@@ -1,0 +1,45 @@
+# pre-commit 钩子配置
+#
+# 定位：把"能自动修的"在提交前修掉，让人在 review 时只看逻辑。
+# 刻意只装了轻量检查 —— 如果 pre-commit 慢到让人想加 --no-verify，
+# 它就失去了意义。mypy 与完整测试留给 CI（make check）。
+#
+# 安装：python scripts/dev.py precommit
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=2048"]
+      - id: detect-private-key
+        # 密钥泄露是最难挽回的事故：一旦推到远端，历史里就永久留着。
+        # 这条钩子在提交前拦住，成本远低于事后轮换密钥。
+      - id: mixed-line-ending
+        args: ["--fix=lf"]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    # rev 必须与 pyproject.toml 的 ruff 版本约束一致：不同源时本地
+    # `make lint` 与提交钩子可能给出不同结论，最后两边都不可信。
+    rev: v0.16.8
+    hooks:
+      - id: ruff
+        args: ["--fix", "--exit-non-zero-on-fix"]
+        files: ^backend/(app|tests)/
+      - id: ruff-format
+        files: ^backend/(app|tests)/
+
+  - repo: local
+    hooks:
+      - id: backend-pytest-fast
+        name: backend 快速测试（仅单元测试，不连外部依赖）
+        entry: bash -c 'cd backend && .venv/Scripts/python.exe -m pytest -q -x --no-header -m "not integration" || .venv/bin/python -m pytest -q -x --no-header -m "not integration"'
+        language: system
+        pass_filenames: false
+        files: ^backend/(app|tests)/

@@ -1,0 +1,92 @@
+# FinTrace 静态配置
+#
+# 分层约定（见 ARCHITECTURE.md §12 与 ROADMAP P0）：
+#   .env            密钥与部署差异（不入库、不进 Git）
+#   config.yaml     结构性配置与默认行为（可进 Git）—— 本文件
+#   dynamic_config  运行时可调项（仅白名单键，可审计）
+#
+# 本文件的默认值保证：删掉整个文件服务也能跑起来。这里的每一项都是"覆盖"。
+
+app:
+  name: FinTrace
+  # 业务接口前缀。健康检查不受它影响（挂在根路径）。
+  api_prefix: /api/v1
+
+logging:
+  # 可选 DEBUG / INFO / WARNING / ERROR / CRITICAL
+  level: INFO
+  # json  —— 生产与 CI 使用，便于采集与检索
+  # console —— 本地开发使用，人眼更友好
+  format: json
+
+http:
+  # 跨域白名单。留空表示不启用 CORS 中间件。
+  # 注意：不要写 ["*"] 同时依赖携带 Cookie —— 浏览器会直接拒绝该组合。
+  cors_origins: []
+  # 贯穿全链路的追踪头。前端/调用方可以主动传入，后端会沿用；不传则自动生成。
+  trace_header: X-Trace-Id
+  access_log: true
+  # 探针会被高频调用，默认不进访问日志，否则业务日志会被淹没。
+  # 前缀匹配：/healthz 同时覆盖 /healthz/error-codes
+  access_log_skip_paths:
+    - /healthz
+    - /readyz
+  # 单个请求的处理时长上限（秒）。<=0 表示不启用。
+  # 没有上限时，慢请求会一直占着连接直到连接池耗尽，表现为"整个服务变慢"
+  # 而不是"某个请求失败"，排查成本极高。
+  request_timeout_s: 300.0
+  # 超时豁免路径（前缀匹配）。**SSE / 长连接端点必须加在这里**：
+  # 它们的"慢"是正常的（一条流可能开几分钟），否则会被超时中间件掐断，
+  # 前端表现成"收到前几条事件后就没有后续了"。
+  # P4 的 /api/v1/runs/{id}/events 之类的推送接口落地时记得补。
+  request_timeout_skip_paths: []
+
+health:
+  # 单个检查的默认超时。探针自身不能挂住，否则会出现"探针超时导致的误判"。
+  timeout_s: 3.0
+  checks:
+    database:
+      enabled: true
+      # critical=true：失败时 /readyz 返回 503（摘流量）
+      critical: true
+      # 给足 3s：拨号失败在部分平台要 ~2s，若超时设成 2s 会把
+      # "连接被拒"误报成"检查超时"，丢失最有用的排障信息
+      timeout_s: 3.0
+    redis:
+      enabled: true
+      # Redis 是可选加速层（短期记忆/事件总线/步骤级 checkpoint），
+      # 挂了不应摘掉整个服务的流量，因此非 critical
+      critical: false
+      timeout_s: 2.0
+    llm:
+      enabled: true
+      # P0 阶段还没有真正的模型调用，模型不可用不应阻止接流量
+      critical: false
+      timeout_s: 5.0
+    disk:
+      enabled: true
+      # 磁盘打满的表现往往是"数据库自身异常"，排查成本极高，提前拦一道
+      critical: true
+      timeout_s: 1.0
+
+storage:
+  data_dir: ./var/data
+  # 可用空间低于该值即判定磁盘检查失败（单位 MB）
+  min_free_mb: 512
+
+llm:
+  # 这三项都会被 .env 覆盖（.env 优先级更高）。
+  # 这里保留的默认值只是"没有 .env 时也能构造出合法配置"的兜底。
+  # 实际使用 DeepSeek：base_url=https://api.deepseek.com, model=deepseek-flash
+  base_url: https://api.openai.com/v1
+  model: gpt-4o-mini
+  timeout_s: 60.0
+  # 是否在 /readyz 里真实发一次 HTTP 探活。
+  #
+  # 默认 false，且建议保持 false：readiness 探针每几秒被调用一次，
+  # 若每次都往外部模型服务发请求，会（1）让探针延迟受外网抖动影响而误判、
+  # （2）对按量计费的服务产生无意义开销、（3）高频探测可能触发对方限流。
+  #
+  # "密钥到底能不能用"属于显式验证，用这个命令代替：
+  #     python scripts/dev.py llm
+  probe_on_ready: false

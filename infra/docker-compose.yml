@@ -1,0 +1,49 @@
+services:
+  postgres:
+    # 用 pgvector 官方镜像而不是 postgres:16 + 自行编译扩展：
+    # 扩展版本与 PG 版本由镜像保证匹配，省掉一整类"编译失败/版本不兼容"的坑。
+    image: pgvector/pgvector:pg16
+    container_name: fintrace-postgres
+    environment:
+      POSTGRES_USER: fintrace
+      POSTGRES_PASSWORD: fintrace
+      POSTGRES_DB: fintrace
+      # 中文排序与大小写行为需要显式指定，否则不同机器默认值不同，
+      # 会导致"同样的 SQL 在别人机器上排序不一样"
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # 注意：initdb 脚本只在数据卷为空时执行一次。
+      # 扩展的真正创建由 alembic 迁移负责（见 migrations/versions），
+      # 这里的脚本只是让"首次启动"更快建立可用基线。
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fintrace -d fintrace"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: fintrace-redis
+    # appendonly 打开：Redis 在本项目承担短期记忆与步骤级 checkpoint，
+    # 纯内存模式在重启后会丢失"可恢复执行"所需的状态
+    command: ["redis-server", "--appendonly", "yes", "--save", "60", "1000"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:

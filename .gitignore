@@ -1,0 +1,58 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# 虚拟环境（每个开发者本地一份，绝不入库）
+.venv/
+venv/
+env/
+
+# ---- 测试与工具缓存 ----
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# ---- 密钥与本地配置 ----
+# .env 里是真实密钥，永远不入库；模板是 .env.example
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---- 运行时数据 ----
+# 原始 PDF、页面图、导出报告等中间产物。体积大且可重建。
+backend/var/
+infra/data/
+*.log
+
+# ---- 编辑器 ----
+.idea/
+*.swp
+
+# VSCode：共享配置要提交，个人配置不进仓库。
+# 为什么共享的 settings.json 需要提交：它固定了 Python 解释器指向
+# backend/.venv。不提交的话，每个新 clone 下来的人都会被 Pylance 的
+# "无法解析导入 pydantic_settings" 绊一次 —— 因为 VSCode 默认会挑 PATH 里的
+# 系统解释器，而依赖只装在项目虚拟环境里。
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.vscode/settings.local.json
+.DS_Store
+Thumbs.db
+
+# ---- 数据集（体积大，用脚本拉取，不入库）----
+data/raw/
+data/processed/

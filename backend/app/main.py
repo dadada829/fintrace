@@ -1,0 +1,308 @@
+"""应用装配入口。
+
+一个关键的顺序约束（踩过坑，记在这里）：**配置必须在 create_app() 阶段加载，
+不能拖到 lifespan 里**。原因是 Starlette 在第一次 ASGI 调用时（也就是 uvicorn
+发 lifespan.startup 的那一刻）就构建完中间件栈，而中间件需要读配置（trace 头名、
+跳过的路径、CORS 白名单）。如果配置在 lifespan 里才初始化，中间件就只能用默认值，
+表现为"改了 config.yaml 但中间件行为不变"这种很难查的问题。
+（例外：超时中间件**每条请求现读**配置，目的是跟上 dynamic_config 的运行期覆盖 ——
+它读的是"已存在的管理器"，不是把值缓存进中间件，见 api/middleware/timeout.py。）
+
+启动序列：
+  1. setup_logging     —— 最先，之后每一步都可能需要日志
+  2. init_config       —— fail-fast，配置错误直接让进程起不来
+  3. 装配中间件/路由    —— 依赖配置，必须在 lifespan 之前
+  4. lifespan 内初始化依赖（DB / Redis / LLM）
+     · Redis、LLM 失败不阻断启动（可选增强层）
+     · DB 引擎构造失败也不阻断启动，由 /readyz 报 503 摘流量
+     · 这样"配置错"（进程起不来）与"依赖挂"（起来但不可接流量）能被明确区分
+  5. 构建健康检查注册表
+
+为什么不用模块级 `app = FastAPI()`：模块级实例会让 import 产生副作用
+（重新配置日志），测试也无法为每个用例构造独立配置。工厂函数把控制权交还调用方。
+"""
+
+from __future__ import annotations
+
+import time
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from dataclasses import dataclass
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.ext.asyncio import AsyncEngine
+
+from app import __version__
+from app.api.middleware.errors import register_exception_handlers
+from app.api.middleware.timeout import RequestTimeoutMiddleware
+from app.api.middleware.trace import TraceIdMiddleware
+from app.api.routers import health, meta
+from app.cache.redis import RedisClient, get_redis_or_none, init_redis, reset_redis
+from app.config.manager import (
+    ConfigManager,
+    get_config,
+    get_config_or_none,
+    init_config,
+    reset_config,
+    set_config,
+)
+from app.config.settings import EnvSettings
+from app.db.session import dispose_engine, get_engine_or_none, init_engine
+from app.health.checks import build_default_registry
+from app.health.registry import CheckRegistry
+from app.health.service import HealthService
+from app.llm.client import LLMClient, get_llm_or_none, init_llm, reset_llm
+from app.observability.logging import get_logger, setup_logging
+
+_logger = get_logger("fintrace.app")
+
+DESCRIPTION = """
+**FinTrace** —— 面向财报尽调的高可靠 Agent 系统（后端控制面）。
+
+本服务是系统的唯一权威（SSOT）：状态流转、工具执行、事实落盘都由它决定，
+模型只产出意图与参数。
+
+**响应约定**：所有接口（含错误）返回统一信封 `{code, message, data, trace_id}`；
+响应头回写 `X-Trace-Id`，可用于在后端日志中定位完整链路。
+"""
+
+
+def create_app(
+    env: EnvSettings | None = None,
+    *,
+    config: ConfigManager | None = None,
+    health_registry: CheckRegistry | None = None,
+    configure_logging: bool = True,
+    load_db_overrides: bool = True,
+) -> FastAPI:
+    """构造 FastAPI 应用。
+
+    参数暴露出来是为了可测试性：测试可以注入临时配置与桩检查，
+    完全不需要真实数据库 / Redis。load_db_overrides=False 用于避免
+    单测/迁移容器在启动时去连库读动态配置。
+    """
+    settings = env or EnvSettings()
+
+    # ---- 1. 配置（必须早于中间件装配） ----
+    if config is None:
+        manager = init_config(settings)
+    else:
+        manager = config
+        set_config(manager)
+
+    # ---- 2. 日志 ----
+    if configure_logging:
+        setup_logging(level=manager.log_level, fmt=manager.log_format)
+
+    _logger.info(
+        "app_created",
+        extra={
+            "service": manager.file.app.name,
+            "version": __version__,
+            "env": settings.env,
+            "config_file": manager.config_path,
+            "api_prefix": manager.file.app.api_prefix,
+        },
+    )
+
+    started_at = time.monotonic()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        deps = _init_dependencies(manager)
+
+        # 建立 Redis 连接。
+        # 必须显式调用 connect()：init_redis() 只构造客户端对象，不会拨号。
+        # 少了这一步，Redis 会永远处于"连接未建立"，而所有依赖它的能力
+        # （短期记忆 / 事件总线 / 步骤级 checkpoint）都会静默降级 ——
+        # 表现为"代码写了但永远不生效"，属于最难排查的一类问题。
+        # connect() 内部已捕获异常并返回 bool，失败不会阻断启动。
+        if deps.redis.enabled:
+            await deps.redis.connect()
+
+        # 动态配置覆盖：DB 不可用时降级为空（refresh 内部已处理），
+        # 这里再兜一层，保证任何意外都不会阻断启动。
+        #
+        # 顺序提醒：依赖是在 refresh **之前**建的，所以 logging.* / llm.model 这类
+        # "只在构造期被消费"的白名单键，DB 覆盖要重启后才生效（health.* /
+        # storage.* 没有这个问题 —— 注册表在 refresh 之后才建）。
+        # 这是"白名单承诺"与"消费时机"的错配，处理策略留给 P7 的热重载设计，
+        # 见 docs/adr/0013-request-timeout-middleware.md 的"已知的同类问题"。
+        if load_db_overrides:
+            try:
+                await manager.refresh(with_db=True)
+            except Exception:
+                _logger.exception("config_refresh_failed")
+
+        registry = health_registry or build_default_registry(manager)
+        app.state.health_service = HealthService(registry, manager)
+        _logger.info("app_started", extra={"health_checks": registry.names()})
+
+        try:
+            yield
+        finally:
+            _logger.info("app_stopping")
+            await _shutdown_dependencies(deps)
+
+    app = FastAPI(
+        title="FinTrace API",
+        description=DESCRIPTION,
+        version=__version__,
+        lifespan=lifespan,
+        docs_url="/docs",
+        redoc_url=None,
+        openapi_url="/openapi.json",
+    )
+    app.state.config = manager
+    app.state.started_at_monotonic = started_at
+
+    _register_middleware(app, manager, settings)
+    register_exception_handlers(app)
+    _register_routes(app, manager)
+
+    return app
+
+
+@dataclass
+class _Dependencies:
+    """本 app 实例创建的进程级资源。
+
+    记下来的目的只有一个：关闭时能回答"当前全局实例是不是我建的"（R-05）。
+    """
+
+    config: ConfigManager
+    engine: AsyncEngine | None
+    redis: RedisClient
+    llm: LLMClient
+
+
+def _init_dependencies(manager: ConfigManager) -> _Dependencies:
+    """初始化 DB / Redis / LLM，并返回本次创建的资源。
+
+    三者都刻意"只记日志不抛异常"：依赖不可用应该是 /readyz 的判定结果，
+    而不是进程启动失败。否则一个探针能修好的问题会被升级成重启风暴。
+    """
+    env = manager.env
+
+    engine: AsyncEngine | None = None
+    try:
+        engine = init_engine(
+            env.database_url,
+            echo=env.db_echo,
+            pool_size=env.db_pool_size,
+            max_overflow=env.db_pool_max_overflow,
+        )
+    except Exception:
+        _logger.exception("db_engine_init_failed")
+
+    redis_client = init_redis(env.redis_url, enabled=env.redis_enabled)
+    llm_client = init_llm(
+        base_url=manager.llm_base_url,
+        api_key=manager.llm_api_key,
+        model=manager.llm_model,
+        timeout_s=manager.file.llm.timeout_s,
+    )
+    return _Dependencies(config=manager, engine=engine, redis=redis_client, llm=llm_client)
+
+
+async def _shutdown_dependencies(deps: _Dependencies) -> None:
+    """按 owner 释放进程级单例（R-05）。
+
+    config / redis / llm / engine 都是**进程级**单例，而 finally 原先是无条件
+    reset 的：同进程里构造两个 app 时（测试的多 app 用例、一次性脚本、将来可能
+    的嵌入/多实例场景），先关闭的那个会把另一个正在用的资源清掉，表现为
+    另一个 app 报"配置管理器尚未初始化"或"数据库引擎尚未初始化" —— 与真正的
+    原因（别人替你清了全局状态）完全不像，排查方向被带偏。
+
+    所以只释放"当前全局实例确实是我创建的"那一份。改动很小，但它把
+    "谁有权销毁全局状态"这件事说清楚了。
+    """
+    if get_redis_or_none() is deps.redis:
+        await reset_redis()
+    if get_llm_or_none() is deps.llm:
+        reset_llm()
+    if deps.engine is not None and get_engine_or_none() is deps.engine:
+        await dispose_engine()
+    if get_config_or_none() is deps.config:
+        reset_config()
+
+
+def _register_middleware(app: FastAPI, manager: ConfigManager, settings: EnvSettings) -> None:
+    """装配中间件。
+
+    **顺序语义以 Starlette 源码为准**（很容易搞反）：`add_middleware` 内部是
+    `user_middleware.insert(0, ...)`，加上 build 时是 `reversed(...)` 逐层包裹，
+    净效果是**最后 add 的在最外层**。所以下面按"从内到外"的顺序书写：
+
+        ServerError → Trace → CORS → Timeout → ExceptionMiddleware → 路由
+
+    为什么 Timeout 必须在最内层：它自己生成的 504 要往外流经 CORS（跨域场景下
+    浏览器才读得到真实错误，否则只报"CORS 错误"，排查方向被带偏）与 Trace
+    （补 trace 头 + 记访问日志）。凡在它外侧的中间件都能看到这个 504，反之看不到。
+
+    为什么 CORS 在 Trace 内侧也可以：4xx/5xx 全部由 ExceptionMiddleware 的处理器
+    生成，它们位于 CORS 内侧，响应照样带上 CORS 头。真正的例外是
+    ServerErrorMiddleware 处理的未捕获异常 —— 它在所有中间件之外，拿不到 CORS 头；
+    那是 Starlette 的结构性限制，靠调顺序解决不了（所以 errors.py 里那批处理器
+    会自己写 trace 头）。
+    """
+    http_cfg = manager.file.http
+    origins = list(http_cfg.cors_origins)
+
+    # 最内层
+    app.add_middleware(RequestTimeoutMiddleware, config=manager)
+
+    if origins:
+        # allow_origins=["*"] 与 allow_credentials=True 是浏览器明确禁止的组合，
+        # 这里显式降级而不是交给浏览器报错
+        allow_credentials = "*" not in origins
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=origins,
+            allow_credentials=allow_credentials,
+            allow_methods=["*"],
+            allow_headers=["*"],
+            expose_headers=[http_cfg.trace_header],
+        )
+
+    # 最外层
+    app.add_middleware(
+        TraceIdMiddleware,
+        header_name=http_cfg.trace_header,
+        access_log=http_cfg.access_log,
+        skip_paths=http_cfg.access_log_skip_paths,
+    )
+
+
+def _register_routes(app: FastAPI, manager: ConfigManager) -> None:
+    """挂载路由。
+
+    健康检查挂根路径（不带版本前缀）：探针是基础设施关注点，不该随业务 API 版本变化。
+    业务接口统一挂 api_prefix（默认 /api/v1）。
+    """
+    prefix = manager.file.app.api_prefix
+    app.include_router(health.router)
+    app.include_router(meta.router, prefix=prefix)
+
+
+def get_app_config() -> ConfigManager:
+    """FastAPI 依赖：取当前配置管理器。"""
+    return get_config()
+
+
+def main() -> None:  # pragma: no cover - 仅用于本地 `python -m app.main`
+    import uvicorn
+
+    settings = EnvSettings()
+    uvicorn.run(
+        "app.main:create_app",
+        factory=True,
+        host="127.0.0.1",
+        port=8000,
+        reload=settings.env in ("local", "dev"),
+    )
+
+
+if __name__ == "__main__":  # pragma: no cover
+    main()

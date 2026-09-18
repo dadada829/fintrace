@@ -1,0 +1,40 @@
+# ADR 索引
+
+架构决策记录（Architecture Decision Record）。每条 ADR 回答四个问题：
+**背景 / 决策 / 备选方案 / 代价**。
+
+写 ADR 的目的不是留档，而是**让"为什么"不随作者记忆蒸发**。
+半年后回头看，或者面试时被追问，靠的就是这些记录，而不是重读一遍代码猜意图。
+
+## 什么情况需要写 ADR
+
+- 引入了新的外部依赖或技术选型
+- 定下了一条别人可能想违反的约定（例如"所有路由必须走信封"）
+- 做了一个有明确代价的取舍（例如"接受 AGPL"）
+- 拒绝了一个看起来更主流的方案（拒绝的理由同样需要记录）
+
+**不需要写**：局部重构、命名调整、纯 bug 修复。
+
+## 索引
+
+| 编号 | 决策 | 状态 | 关联阶段 |
+|---|---|---|---|
+| [0001](./0001-record-architecture-decisions.md) | 用 ADR 记录架构决策 | 已采纳 | P0 |
+| [0002](./0002-unified-response-envelope.md) | 统一响应信封 + 自动信封化路由 | 已采纳 | P0 |
+| [0003](./0003-trace-id-via-contextvar.md) | TraceID 用 contextvar + 纯 ASGI 中间件 | 已采纳 | P0 |
+| [0004](./0004-three-layer-configuration.md) | 三层配置 + 动态覆盖白名单 | 已采纳 | P0 |
+| [0005](./0005-liveness-vs-readiness.md) | liveness 与 readiness 语义分离 | 已采纳 | P0 |
+| [0006](./0006-segmented-error-codes.md) | 分段错误码 + 启动期三表自检 | 已采纳 | P0 |
+| [0007](./0007-degrade-instead-of-fail.md) | 依赖不可用时降级而非失败 | 已采纳 | P0 |
+| [0008](./0008-pdf-parsing-pymupdf.md) | PDF 解析选 PyMuPDF（接受 AGPL） | 已采纳 | P1 |
+| [0009](./0009-pgvector-over-qdrant.md) | 用 pgvector 而非独立向量库 | 已采纳 | P3 |
+| [0010](./0010-dynamic-dag-plan-cursor.md) | 动态 DAG = 固定图 + Plan + Cursor | 已采纳 | P4 |
+| [0011](./0011-deterministic-core-llm-shell.md) | 确定性内核 + LLM 外壳 | 已采纳 | P2/P5 |
+| [0012](./0012-entity-tables-by-phase.md) | 实体表按阶段分期建立 | 已采纳 | P1~P6 |
+| [0013](./0013-request-timeout-middleware.md) | 请求级超时用纯 ASGI 中间件落地（不摘白名单） | 已采纳 | P0 收尾（P4/P7 受益） |
+
+> 编号说明：本目录（`docs/adr/`）是**详细决策记录**；[ARCHITECTURE.md §15](../ARCHITECTURE.md) 是**架构级决策总览表**，
+> 两者编号独立（例如本目录 ADR-0008 对应总览表的 ADR-07，文中已互相指认）。
+>
+> 0010 / 0011 是项目的核心技术主张，详细设计见 [ARCHITECTURE.md](../ARCHITECTURE.md) 与
+> [ROADMAP.md](../ROADMAP.md)。在对应阶段开工前会补全实现细节与实测数据。

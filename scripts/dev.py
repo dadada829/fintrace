@@ -1,0 +1,244 @@
+#!/usr/bin/env python
+"""跨平台任务入口（等价于 Makefile 的目标）。
+
+为什么要有这个文件：Makefile 在 Windows 上默认不可用（Git Bash 通常没装 make），
+docker 也不一定装了。把任务逻辑放在 Python 里，只要有 Python 就能执行，
+Makefile 退化成一层薄封装。两份入口的目标名称保持一致，避免"用哪个都行但
+记不住命令"的团队摩擦。
+
+用法：
+    python scripts/dev.py            # 列出所有任务
+    python scripts/dev.py test       # 运行测试
+    python scripts/dev.py dev        # 启动开发服务器
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BACKEND = ROOT / "backend"
+COMPOSE_FILE = ROOT / "infra" / "docker-compose.yml"
+
+
+def venv_python() -> Path:
+    """返回虚拟环境里的解释器路径（兼容 Windows 与 POSIX 布局）。"""
+    candidates = [
+        BACKEND / ".venv" / "Scripts" / "python.exe",  # Windows
+        BACKEND / ".venv" / "bin" / "python",  # Linux / macOS
+    ]
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    return candidates[0] if os.name == "nt" else candidates[1]
+
+
+def run(cmd: list[str], *, cwd: Path | None = None) -> int:
+    printable = " ".join(str(part) for part in cmd)
+    print(f"$ {printable}")
+    return subprocess.call(cmd, cwd=str(cwd or ROOT))
+
+
+def py_in_backend(*args: str) -> int:
+    return run([str(venv_python()), *args], cwd=BACKEND)
+
+
+def venv() -> int:
+    if venv_python().exists():
+        print(f"虚拟环境已存在：{venv_python()}")
+        return 0
+    return run([sys.executable, "-m", "venv", str(BACKEND / ".venv")])
+
+
+def install() -> int:
+    if not venv_python().exists():
+        code = venv()
+        if code:
+            return code
+    return run([str(venv_python()), "-m", "pip", "install", "-e", ".[dev]"], cwd=BACKEND)
+
+
+def write_env() -> int:
+    target = BACKEND / ".env"
+    if target.exists():
+        print(f"{target} 已存在，跳过（避免覆盖你的本地配置）")
+        return 0
+    shutil.copyfile(BACKEND / ".env.example", target)
+    print(f"已生成 {target}")
+    return 0
+
+
+def compose(*args: str) -> int:
+    docker = shutil.which("docker")
+    if docker is None:
+        print(
+            "未找到 docker。请先安装 Docker Desktop，"
+            "或自行准备 PostgreSQL 16(+pgvector) 与 Redis 7 并修改 backend/.env。",
+            file=sys.stderr,
+        )
+        return 127
+    return run([docker, "compose", "-f", str(COMPOSE_FILE), *args])
+
+
+def migrate() -> int:
+    return py_in_backend("-m", "alembic", "upgrade", "head")
+
+
+def migrate_down() -> int:
+    return py_in_backend("-m", "alembic", "downgrade", "-1")
+
+
+def revision() -> int:
+    message = " ".join(sys.argv[2:]) or "auto"
+    return py_in_backend("-m", "alembic", "revision", "--autogenerate", "-m", message)
+
+
+def serve(*, reload: bool) -> int:
+    args = [
+        "-m",
+        "uvicorn",
+        "app.main:create_app",
+        "--factory",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000",
+    ]
+    if reload:
+        args.append("--reload")
+    return py_in_backend(*args)
+
+
+def clean() -> int:
+    """清理可重新生成的工具缓存与临时产物。
+
+    刻意**保留** `backend/var/backups/`：那里存放手工导出的数据备份
+    （例如删除废弃表之前的导出）。"清理缓存"顺手删掉用户数据是危险的默认行为 ——
+    备份往往是出问题时唯一的退路，不该被一条日常命令带走。
+    """
+    targets = [
+        BACKEND / ".pytest_cache",
+        BACKEND / ".mypy_cache",
+        BACKEND / ".ruff_cache",
+        # 从仓库根跑 ruff 时会在根目录留下缓存
+        ROOT / ".ruff_cache",
+        ROOT / ".pytest_cache",
+        ROOT / ".mypy_cache",
+    ]
+    for target in targets:
+        if target.exists():
+            shutil.rmtree(target, ignore_errors=True)
+            print(f"已删除 {target}")
+
+    # var/ 下的运行期产物可以清，但保留 backups/
+    var_dir = BACKEND / "var"
+    if var_dir.exists():
+        for child in var_dir.iterdir():
+            if child.name == "backups":
+                print(f"已保留 {child}（手工备份，不随缓存清理删除）")
+                continue
+            if child.is_dir():
+                shutil.rmtree(child, ignore_errors=True)
+            else:
+                child.unlink(missing_ok=True)
+            print(f"已删除 {child}")
+
+    # 只清项目自己的字节码缓存。
+    # 必须跳过 .venv：那里面是依赖包的缓存，删掉无害但会让下一次 import
+    # 重新编译全部依赖（明显变慢），而"清理"不该让日常开发变慢。
+    removed = 0
+    for base in (BACKEND / "app", BACKEND / "tests", BACKEND / "migrations", ROOT / "scripts"):
+        if not base.exists():
+            continue
+        for path in base.rglob("__pycache__"):
+            shutil.rmtree(path, ignore_errors=True)
+            removed += 1
+    print(f"已删除 {removed} 个项目内 __pycache__ 目录（跳过 .venv）")
+    print("缓存清理完成")
+    return 0
+
+
+TASKS: dict[str, tuple[str, object]] = {
+    "venv": ("创建虚拟环境", venv),
+    "install": ("安装依赖（含 dev）", install),
+    "env": ("从模板生成 backend/.env", write_env),
+    "up": ("启动 postgres + redis", lambda: compose("up", "-d")),
+    "down": ("停止基础设施（保留数据）", lambda: compose("down")),
+    "nuke": ("停止并删除数据卷（不可逆）", lambda: compose("down", "-v")),
+    "ps": ("查看基础设施状态", lambda: compose("ps")),
+    "logs": ("跟踪基础设施日志", lambda: compose("logs", "-f", "--tail=100")),
+    "migrate": ("升级数据库到最新迁移", migrate),
+    "migrate-down": ("回退一个迁移", migrate_down),
+    "revision": ("生成迁移（python scripts/dev.py revision add xxx）", revision),
+    "dev": ("启动开发服务器（热重载）", lambda: serve(reload=True)),
+    "serve": ("启动生产模式服务器", lambda: serve(reload=False)),
+    "lint": (
+        "ruff 检查（app + tests + migrations + scripts）",
+        lambda: py_in_backend("-m", "ruff", "check", "app", "tests", "migrations", "../scripts"),
+    ),
+    "fmt": (
+        "ruff 格式化 + 自动修复",
+        lambda: (
+            py_in_backend("-m", "ruff", "format", "app", "tests", "migrations", "../scripts")
+            or py_in_backend(
+                "-m", "ruff", "check", "--fix", "app", "tests", "migrations", "../scripts"
+            )
+        ),
+    ),
+    "typecheck": ("mypy 类型检查", lambda: py_in_backend("-m", "mypy")),
+    "test": ("运行测试", lambda: py_in_backend("-m", "pytest")),
+    "cov": (
+        "运行测试并输出覆盖率",
+        lambda: py_in_backend("-m", "pytest", "--cov=app", "--cov-report=term-missing"),
+    ),
+    "check": ("lint + typecheck + test", None),  # 见下方特殊处理
+    "smoke": (
+        "对运行中的服务做链路验收",
+        lambda: run([sys.executable, str(ROOT / "scripts" / "smoke.py")]),
+    ),
+    "llm": (
+        "验证 LLM 配置（密钥/模型名/真实生成）",
+        lambda: run([sys.executable, str(ROOT / "scripts" / "check_llm.py")]),
+    ),
+    "clean": ("清理缓存与临时产物", clean),
+}
+
+
+def check_all() -> int:
+    for task in ("lint", "typecheck", "test"):
+        _, fn = TASKS[task]
+        code = fn()  # type: ignore[operator]
+        if code:
+            print(f"\n任务 {task} 失败（exit={code}），中止后续检查", file=sys.stderr)
+            return code
+    print("\n全部检查通过")
+    return 0
+
+
+TASKS["check"] = ("lint + typecheck + test", check_all)
+
+
+def main() -> int:
+    if len(sys.argv) < 2:
+        print("用法: python scripts/dev.py <task>\n")
+        print("可用任务：")
+        width = max(len(name) for name in TASKS)
+        for name, (desc, _) in TASKS.items():
+            print(f"  {name:<{width}}  {desc}")
+        return 0
+
+    task = sys.argv[1]
+    entry = TASKS.get(task)
+    if entry is None:
+        print(f"未知任务：{task}\n运行 `python scripts/dev.py` 查看可用任务", file=sys.stderr)
+        return 2
+    _, fn = entry
+    return int(fn())  # type: ignore[operator]
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

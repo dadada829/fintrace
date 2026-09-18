@@ -1,0 +1,198 @@
+"""测试公共夹具。
+
+三条原则：
+1. **不依赖外部服务**。单测里没有 PostgreSQL / Redis，也不需要网络。
+   所有检查用桩函数注入，保证在 CI 与本地行为完全一致。
+2. **不用真实的 config.yaml**。配置在内存里构造，避免"改一下配置文件
+   就有一堆测试挂掉"这种脆弱耦合。
+3. **显式清理全局单例**。config / redis / llm / engine 都是进程级单例，
+   测试之间必须重置，否则会出现顺序相关的偶发失败。
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from app.api.envelope import make_router
+from app.config.manager import ConfigManager, reset_config
+from app.config.models import ConfigFile, HealthCheckSection, StorageSection
+from app.config.settings import EnvSettings
+from app.health.registry import CheckFn, CheckOutcome, CheckRegistry
+from app.main import create_app
+
+# 全部指向必然连不上的端口：任何"忘了用桩"的测试都会立刻失败，
+# 而不是碰巧连上了本机在跑的服务而表现不一致。
+UNREACHABLE_PG = "postgresql+asyncpg://tester:secret@127.0.0.1:1/none"
+UNREACHABLE_REDIS = "redis://127.0.0.1:1/0"
+
+
+def make_env(**overrides: object) -> EnvSettings:
+    """构造测试用环境配置。
+
+    显式传 _env_file=None：否则 pydantic-settings 会读取仓库里的 .env，
+    导致"开发机上有 .env 测试就挂"这类不可复现问题。
+    """
+    defaults: dict[str, object] = {
+        "env": "test",
+        "config_file": "__no_such_config__.yaml",
+        "database_url": UNREACHABLE_PG,
+        "redis_url": UNREACHABLE_REDIS,
+        "redis_enabled": False,
+        "log_level": "WARNING",
+        "log_format": "json",
+        "_env_file": None,
+    }
+    defaults.update(overrides)
+    return EnvSettings(**defaults)  # type: ignore[arg-type]
+
+
+def make_config_file(tmp_dir: Path, **overrides: object) -> ConfigFile:
+    """构造测试用静态配置。data_dir 指向临时目录，避免污染仓库。"""
+    payload: dict[str, object] = {
+        "storage": StorageSection(data_dir=str(tmp_dir), min_free_mb=0),
+        "health": {
+            "timeout_s": 1.0,
+            "checks": {
+                "database": HealthCheckSection(critical=True),
+                "redis": HealthCheckSection(critical=False),
+                "llm": HealthCheckSection(critical=False),
+                "disk": HealthCheckSection(critical=True),
+            },
+        },
+    }
+    payload.update(overrides)
+    return ConfigFile.model_validate(payload)
+
+
+def make_registry(
+    *,
+    database: CheckOutcome | None = None,
+    redis: CheckOutcome | None = None,
+    llm: CheckOutcome | None = None,
+    disk: CheckOutcome | None = None,
+) -> CheckRegistry:
+    """构造全部通过的桩注册表，可对个别检查指定特定结果。"""
+    registry = CheckRegistry()
+    outcomes: dict[str, tuple[CheckOutcome, bool]] = {
+        "database": (database or CheckOutcome.ok(), True),
+        "redis": (redis or CheckOutcome.skipped("已禁用"), False),
+        "llm": (llm or CheckOutcome.ok("配置就绪"), False),
+        "disk": (disk or CheckOutcome.ok(details={"free_mb": 10240}), True),
+    }
+    for name, (outcome, critical) in outcomes.items():
+        registry.register(name, _const_check(outcome), critical=critical, timeout_s=1.0)
+    return registry
+
+
+def _const_check(outcome: CheckOutcome) -> CheckFn:
+    async def _check() -> CheckOutcome:
+        return outcome
+
+    return _check
+
+
+def build_app(
+    tmp_dir: Path,
+    *,
+    registry: CheckRegistry | None = None,
+    env: EnvSettings | None = None,
+    config_file: ConfigFile | None = None,
+    extra_router: object | None = None,
+) -> FastAPI:
+    """构造一个不依赖外部服务、可直接跑测试的 app。"""
+    settings = env or make_env()
+    manager = ConfigManager(settings, file_config=config_file or make_config_file(tmp_dir))
+    app = create_app(
+        settings,
+        config=manager,
+        health_registry=registry or make_registry(),
+        configure_logging=False,
+        load_db_overrides=False,
+    )
+    if extra_router is not None:
+        app.include_router(extra_router)  # type: ignore[arg-type]
+    return app
+
+
+@pytest.fixture
+def tmp_app_dir(tmp_path: Path) -> Path:
+    return tmp_path
+
+
+@pytest.fixture
+def client(tmp_app_dir: Path) -> Iterator[TestClient]:
+    """默认客户端：所有健康检查通过。"""
+    app = build_app(tmp_app_dir)
+    with TestClient(app) as test_client:
+        yield test_client
+    reset_config()
+
+
+@pytest.fixture
+def unready_client(tmp_app_dir: Path) -> Iterator[TestClient]:
+    """关键依赖失败（database 为 critical）→ /readyz 应返回 503。"""
+    registry = make_registry(database=CheckOutcome.failed("连接失败：ConnectionRefusedError"))
+    app = build_app(tmp_app_dir, registry=registry)
+    with TestClient(app) as test_client:
+        yield test_client
+    reset_config()
+
+
+@pytest.fixture
+def degraded_client(tmp_app_dir: Path) -> Iterator[TestClient]:
+    """仅非关键依赖失败（llm 为非 critical）→ 仍可接流量，status=degraded。"""
+    registry = make_registry(llm=CheckOutcome.degraded("未配置：缺少 api_key"))
+    app = build_app(tmp_app_dir, registry=registry)
+    with TestClient(app) as test_client:
+        yield test_client
+    reset_config()
+
+
+@pytest.fixture
+def echo_router() -> object:
+    """一个用于验证契约的测试路由。
+
+    刻意覆盖各种返回形态：pydantic 模型 / dict / 抛业务异常 /
+    抛未预期异常 / 返回 Response。这些都必须在信封契约下有一致行为。
+    """
+    from pydantic import BaseModel
+
+    from app.errors import RunNotFoundError
+
+    router = make_router(prefix="/__test__", tags=["test"])
+
+    class Item(BaseModel):
+        name: str
+        count: int
+
+    @router.get("/model")
+    async def _model() -> Item:
+        return Item(name="fintrace", count=3)
+
+    @router.get("/dict")
+    async def _dict() -> dict[str, object]:
+        return {"alpha": 1, "beta": [2, 3]}
+
+    @router.get("/app-error")
+    async def _app_error() -> Item:
+        raise RunNotFoundError("任务不存在", details={"run_id": "run_123"})
+
+    @router.get("/boom")
+    async def _boom() -> Item:
+        raise RuntimeError("内部实现细节：连接串 postgresql://u:p@h/db 失败")
+
+    @router.get("/none")
+    async def _none() -> None:
+        return None
+
+    @router.get("/validate/{count}")
+    async def _validate(count: int) -> dict[str, int]:
+        """用于触发 RequestValidationError（传非整数即失败）。"""
+        return {"count": count}
+
+    return router

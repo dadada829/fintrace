@@ -1,0 +1,115 @@
+"""错误码表一致性测试。
+
+错误码是跨前后端的契约，任何缺口（有码无文案、有码无状态）都会在
+运行时才暴露。这里把"三表齐全 + 全局唯一"变成可执行的断言。
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from app.errors import ErrorCode, default_message, http_status_for
+from app.errors.codes import _DEFAULT_MESSAGES, _HTTP_STATUS
+
+
+def test_every_code_has_message_and_status():
+    for code in ErrorCode:
+        assert default_message(code), code
+        assert 100 <= http_status_for(code) <= 599, code
+
+
+def test_code_values_are_unique():
+    """值重复会让"按码路由"的前端逻辑静默出错。"""
+    values = [c.value for c in ErrorCode]
+    assert len(values) == len(set(values))
+
+
+def test_category_prefix_is_parseable():
+    """前 3 字符是类别，路由器依赖它做重试/提示策略分流。"""
+    for code in ErrorCode:
+        assert code.category in {"OK", "SYS", "INF", "DOC", "RUN", "GATE"}, code
+
+
+def test_categories_match_documented_segments():
+    """分段规则：SYS_1xxx / INF_2xxx / DOC_3xxx / RUN_4xxx / GATE_5xxx。
+
+    这条断言防止有人随手加一个 SYS_2000 —— 那会让"按类别分流"失效。
+    """
+    expected_segment = {"SYS": "1", "INF": "2", "DOC": "3", "RUN": "4", "GATE": "5"}
+    for code in ErrorCode:
+        if code is ErrorCode.OK:
+            continue
+        prefix, number = code.value.split("_", 1)
+        assert number.startswith(expected_segment[prefix]), f"{code.value} 段号不符合约定"
+
+
+def test_infrastructure_codes_are_5xx_retryable_semantics():
+    """基础设施不可用统一 503：调用方语义是"稍后重试"，不是"你请求错了"。"""
+    assert http_status_for(ErrorCode.DB_UNAVAILABLE) == 503
+    assert http_status_for(ErrorCode.REDIS_UNAVAILABLE) == 503
+    assert http_status_for(ErrorCode.LLM_UNAVAILABLE) == 503
+
+
+def test_client_errors_are_4xx():
+    assert http_status_for(ErrorCode.VALIDATION_ERROR) == 422
+    assert http_status_for(ErrorCode.NOT_FOUND) == 404
+    assert http_status_for(ErrorCode.DOCUMENT_NOT_FOUND) == 404
+    assert http_status_for(ErrorCode.RUN_NOT_FOUND) == 404
+    assert http_status_for(ErrorCode.RATE_LIMITED) == 429
+
+
+def test_error_code_tables_have_no_orphans():
+    """反向检查：表里不能有枚举之外的键（删除枚举值后忘了清表）。"""
+    assert set(_DEFAULT_MESSAGES) == set(ErrorCode)
+    assert set(_HTTP_STATUS) == set(ErrorCode)
+
+
+def test_app_error_carries_code_and_status():
+    from app.errors import ConfigError, RunNotFoundError
+
+    exc = RunNotFoundError("任务不存在", details={"run_id": "r1"})
+    assert exc.error_code is ErrorCode.RUN_NOT_FOUND
+    assert exc.http_status_value == 404
+    assert str(exc).startswith("[RUN_4001]")
+    assert exc.to_public_dict()["details"] == {"run_id": "r1"}
+
+    config_exc = ConfigError("配置缺失")
+    assert config_exc.http_status_value == 500
+
+
+def test_app_error_defaults_to_code_message():
+    from app.errors import DocumentParseError
+
+    exc = DocumentParseError()
+    assert exc.message == default_message(ErrorCode.DOCUMENT_PARSE_FAILED)
+
+
+def test_retryable_flag_matches_semantics():
+    """retryable 会被上层的重试策略消费，标错会导致无意义重试或该重试却不重试。"""
+    from app.errors import (
+        DatabaseError,
+        DatabaseUnavailableError,
+        LLMUnavailableError,
+        RateLimitedError,
+        RedisUnavailableError,
+        StorageError,
+        ValidationError,
+    )
+
+    assert RateLimitedError.retryable is True
+    assert DatabaseUnavailableError.retryable is True
+    assert RedisUnavailableError.retryable is True
+    assert LLMUnavailableError.retryable is True
+    # 参数错误重试没有意义
+    assert ValidationError.retryable is False
+    # 存储错误多为权限/空间问题，重试无用
+    assert StorageError.retryable is False
+    assert DatabaseError.retryable is False
+
+
+@pytest.mark.parametrize("code", list(ErrorCode))
+def test_error_code_is_str_serializable(code: ErrorCode) -> None:
+    """StrEnum 必须能直接进 JSON，否则信封序列化会挂。"""
+    import json
+
+    assert json.loads(json.dumps({"code": code}))["code"] == code.value

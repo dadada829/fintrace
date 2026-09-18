@@ -1,0 +1,364 @@
+# FinTrace
+
+面向财报尽调的高可靠 Agent 系统。
+
+输入一份年报 / 招股书 / 监管问询函，输出**每个数字都可锚定、每条结论都可回溯到原文坐标**的风险清单与财务异常报告。
+
+> 定位说明：这不是一个"RAG 问答应用"。系统的差异化在于 **确定性内核 + LLM 外壳**：
+> 数字与规则由确定性代码负责，LLM 只做解释与归因；状态机负责可恢复的长程执行。
+> RAG 只是其中一块拼图（详见 [ROADMAP.md §1 能力价值矩阵](./ROADMAP.md)）。
+
+**当前进度：P0（工程基线）已完成并通过验收。** 后续阶段见路线图。
+
+---
+
+## 目录
+
+- [快速开始](#快速开始)
+- [P0 已完成的能力](#p0-已完成的能力)
+- [API 约定](#api-约定)
+- [如何新增一个 API 路由](#如何新增一个-api-路由)
+- [配置说明](#配置说明)
+- [健康检查语义](#健康检查语义)
+- [质量门](#质量门)
+- [目录结构](#目录结构)
+- [安全设计](#安全设计)
+- [文档索引](#文档索引)
+- [许可证](#许可证)
+
+---
+
+## 快速开始
+
+### 环境要求
+
+| 组件 | 版本 | 必需性 |
+|---|---|---|
+| Python | 3.11+ | 必需 |
+| Docker（含 Compose） | 任意近期版本 | 可选 —— 仅用于跑 PostgreSQL / Redis |
+| `make` | — | 可选 —— 等价命令见下方 `scripts/dev.py` |
+
+**不需要 Docker 也能跑起来**：服务在依赖全部不可用时依然会启动，只是 `/readyz` 返回 503。
+这是刻意设计的（见[健康检查语义](#健康检查语义)），也便于在没有容器的机器上开发与测试。
+
+### 安装
+
+```bash
+# 1) 创建虚拟环境并安装依赖
+python scripts/dev.py install
+
+# 2) 生成 .env（已存在则不会覆盖）
+python scripts/dev.py env
+
+# 3) 启动基础设施（可选，需要 Docker）
+python scripts/dev.py up
+
+# 4) 执行数据库迁移（需要 PostgreSQL 已启动）
+python scripts/dev.py migrate
+
+# 5) 启动开发服务器（热重载）
+python scripts/dev.py dev
+```
+
+服务默认监听 `http://127.0.0.1:8000`，接口文档在 `/docs`。
+
+> 装了 `make` 的话，上面命令一一对应：`make install` / `make env` / `make up` / `make migrate` / `make dev`。
+
+### 验收 P0
+
+```bash
+# 另开一个终端（服务需处于运行状态）
+python scripts/smoke.py
+```
+
+这个脚本是 **P0 退出标准的可执行版本**：实测统一信封、trace 头回写与透传、
+非法 trace 的注入防护、错误路径信封、配置快照脱敏。全部通过时输出 `验收通过`。
+
+### 运行测试
+
+```bash
+python scripts/dev.py test      # 单元测试（不需要任何外部服务）
+python scripts/dev.py check     # lint + typecheck + test
+python scripts/dev.py cov       # 带覆盖率
+```
+
+---
+
+## P0 已完成的能力
+
+| 能力 | 说明 | 关键文件 |
+|---|---|---|
+| 统一响应信封 | 成功 / 失败 / 异常一律 `{code, message, data, trace_id}`，由路由类**自动**套用 | `app/api/envelope.py` |
+| 结构化错误码 | 分段编码（SYS/INF/DOC/RUN/GATE），三表齐全在导入期自检 | `app/errors/codes.py` |
+| 全链路 TraceID | contextvar 贯穿日志与响应；外部传入会被校验（防日志注入） | `app/api/middleware/trace.py` |
+| 请求级超时 | `http.request_timeout_s` 对每个请求生效，超时返回**信封** 504（`SYS_1010`）；SSE / 长连接走 `request_timeout_skip_paths` 豁免 | `app/api/middleware/timeout.py` |
+| 结构化日志 | 单行 JSON、自动带 trace_id、**自动脱敏** | `app/observability/logging.py` |
+| 敏感信息脱敏 | 键名（分词整词 + 复合词）+ 值模式双重匹配；容器递归而非整块抹除；**所有对外出口**（日志 / 响应 message / SSE）共用同一套规则 | `app/observability/redaction.py` |
+| 三层配置 | `.env`（密钥）/ `config.yaml`（结构）/ `dynamic_config`（白名单覆盖），启动 fail-fast | `app/config/` |
+| 健康检查 | liveness 与 readiness 语义分离；检查可插拔、可分关键级别 | `app/health/` |
+| SSE 事件 | 统一构造，自动注入 trace_id 与业务上下文 | `app/observability/sse.py` |
+| 基础设施客户端 | DB / Redis / LLM，延迟建连、失败降级不阻断启动 | `app/db/` `app/cache/` `app/llm/` |
+| 迁移基线 | Alembic + pgvector / pg_trgm 扩展 + `dynamic_config` 表 | `migrations/` |
+
+---
+
+## API 约定
+
+### 响应信封
+
+任何接口（含错误）的响应体结构一致：
+
+```json
+{
+  "code": "OK",
+  "message": "success",
+  "data": {},
+  "trace_id": "0ebec44ad5e6b8919d9a50308dd1639e",
+  "details": null
+}
+```
+
+- `code`：成功固定为 `OK`，失败为结构化错误码（如 `RUN_4001`）
+- `trace_id`：与响应头 `X-Trace-Id` **一致**，可直接用于向后端报障
+- `details`：仅失败时可能出现，已脱敏，**不回显调用方传入的原始值**
+
+### 错误码分段
+
+| 前缀 | 含义 | 调用方应有行为 |
+|---|---|---|
+| `SYS_1xxx` | 系统级（参数、配置、权限） | 修正请求或联系后端 |
+| `INF_2xxx` | 基础设施（DB / Redis / LLM / 存储） | 多数为 503，**稍后重试** |
+| `DOC_3xxx` | 文档与摄取（P1 起用） | 检查文档本身 |
+| `RUN_4xxx` | 任务与状态机（P4 起用） | 检查任务状态 |
+| `GATE_5xxx` | 治理与审批（P6 起用） | 走人工审批流程 |
+
+完整清单可直接取：`GET /healthz/error-codes`
+
+### 追踪头
+
+- 请求可携带 `X-Trace-Id`（名字由 `http.trace_header` 配置）；不传则后端生成
+- 后端会校验传入值（字符集、长度），非法值会被替换为新生成的 ID
+- 响应头始终回写，**包括 500 错误路径**
+
+---
+
+## 如何新增一个 API 路由
+
+P0 的目标就是让下面这张表里**没有需要你做决策的项**。照抄即可：
+
+```python
+# app/api/routers/example.py
+from app.api.envelope import make_router        # ← 必须用这个工厂，不要直接 APIRouter()
+from app.api.schemas.response import ApiResponse
+from app.errors import DocumentNotFoundError    # ← 错误直接抛，状态码/错误码已内置
+
+router = make_router(prefix="/example", tags=["example"])
+
+
+@router.get("/{doc_id}", response_model=ApiResponse[SomeModel])
+async def get_doc(doc_id: str) -> SomeModel:
+    doc = await load(doc_id)                    # 业务逻辑
+    if doc is None:
+        raise DocumentNotFoundError(f"文档不存在: {doc_id}", details={"doc_id": doc_id})
+    return doc                                  # 只返回业务对象，不要手写信封
+```
+
+自动获得的行为：
+
+| 项 | 谁负责 | 你需要做什么 |
+|---|---|---|
+| 响应信封（code/message/data/trace_id） | `EnvelopeAPIRoute` | **什么都不用做** |
+| `X-Trace-Id` 响应头（含异常路径） | `TraceIdMiddleware` + 异常处理器 | **什么都不用做** |
+| 日志带 trace_id | `ContextFilter` + `JsonFormatter` | 用 `get_logger(__name__)` |
+| 敏感信息脱敏 | `JsonFormatter` / 异常处理器 | **什么都不用做**（但别把密钥拼进 message） |
+| 错误码与 HTTP 状态 | `AppError` 子类 | `raise` 对应异常 |
+| 参数校验错误的信封 | `handle_validation_error` | **什么都不用做** |
+| OpenAPI 文档 | `EnvelopeAPIRoute` 自动包 `ApiResponse[X]` | 写 `response_model=ApiResponse[X]` |
+
+三条硬约束（有测试守着）：
+
+1. 业务路由必须用 `make_router()` 创建 —— `tests/test_envelope.py::test_all_business_routes_use_envelope_route` 会拦住绕过信封的路由
+2. 不要在 handler 里手工返回 `ApiResponse` —— 除非确实需要自定义 `message`
+3. 健康检查等基础设施接口挂根路径，业务接口挂 `api_prefix`
+
+---
+
+## 配置说明
+
+三层，优先级从高到低：
+
+| 层 | 内容 | 存放位置 | 是否入库 |
+|---|---|---|---|
+| `dynamic_config` 表 | 运行时可调项（**仅白名单键**） | PostgreSQL | 可审计 |
+| `.env` | 密钥与部署差异（DSN、API Key） | `backend/.env` | ❌ 绝不 |
+| `config.yaml` | 结构性配置与默认行为 | `backend/config.yaml` | ✅ 可进 Git |
+| 代码默认值 | 保证没有配置文件也能跑 | — | ✅ |
+
+**为什么动态覆盖必须走白名单**：允许任意键从数据库覆盖，等于开了一个"改数据库即可改变服务行为"的后门，
+审计与回滚都无从谈起。白名单定义在 `app/config/manager.py::is_overridable`，
+可用 `GET /api/v1/meta/config` 查看当前生效值与白名单。
+
+### 真实地址与密码写在哪里
+
+**写在 `backend/.env`，不要写进 `app/config/settings.py`。**
+`settings.py` 受 Git 跟踪，一旦写入密码就等于提交进版本历史，后续删除也无法挽回；
+它里面的 DSN 是**本地占位值**（指向 `127.0.0.1`、用不存在的账号），
+作用是"忘了配 .env 时立刻连接失败"，而不是一份可用的配置。
+
+`.env` 的路径在代码里用**绝对路径锚定**到 `backend/`，所以从任何目录启动
+（仓库根、IDE、`uvicorn --app-dir`）都能读到同一份配置。
+配置没生效时不必猜：`/readyz` 的 database/redis 检查会直接把
+"当前仍在用本地占位配置（backend/.env 未生效或未配置）"写进失败原因。
+
+确认当前到底用的是哪套配置：
+
+```bash
+GET /api/v1/meta/config        # 生效值（密钥只显示 configured/missing，DSN 密码已脱敏）
+```
+
+启动 fail-fast 的检查项（配错直接起不来，而不是等运行到某个分支才炸）：
+
+- `FINTRACE_DATABASE_URL` 必须是 `postgresql+asyncpg://`（同步驱动会阻塞事件循环）
+- `FINTRACE_REDIS_URL` 必须是 `redis://` / `rediss://`
+- `prod` 环境不允许 `debug=true`，且日志格式必须是 `json`
+
+---
+
+## 健康检查语义
+
+两套探针，语义刻意分开（这是容器编排里最容易做错的地方）：
+
+| 端点 | 检查什么 | 失败时 | 何时用 |
+|---|---|---|---|
+| `/healthz` | **只判断进程存活**，不碰任何外部依赖 | 说明进程真的死了 | liveness probe |
+| `/readyz` | DB / Redis / LLM / 磁盘 | `critical` 失败 → **503**（摘流量）；非 critical 失败 → 200 但 `degraded` | readiness probe |
+
+**为什么 liveness 绝不检查依赖**：依赖抖动时若 liveness 失败，编排器会不停重启容器，
+而重启根本修不好数据库 —— 结果是"某个依赖慢"被放大成"服务永久不可用"。
+
+关键配置（`config.yaml` 的 `health.checks`）：
+
+| 检查 | 默认 critical | 理由 |
+|---|:---:|---|
+| `database` | ✅ | 没有数据库，业务写接口确实无法工作 |
+| `redis` | ❌ | Redis 是可选加速层（短期记忆 / 事件总线 / 步骤级 checkpoint） |
+| `llm` | ❌ | 模型不可用不应该让整个服务下线 |
+| `disk` | ✅ | 磁盘打满的表现往往是"数据库自身异常"，排查成本极高 |
+
+每个检查都带超时（探针自身不能挂住），失败信息会区分"连接被拒"与"检查超时"。
+
+---
+
+## 质量门
+
+```bash
+python scripts/dev.py check
+```
+
+| 门 | 工具 | 当前状态 |
+|---|---|---|
+| Lint + 格式 | Ruff（含 `S` 安全规则、`ASYNC` 异步规则） | 通过（范围 `app` + `tests` + `migrations` + `scripts`） |
+| 类型检查 | mypy（`app` 严格，`tests` 放宽夹具注解） | 通过（59 文件 0 错误） |
+| 单元测试 | pytest（**不依赖任何外部服务**） | 245 passed |
+| 覆盖率 | pytest-cov | 90%（1565 stmts / 160 missed） |
+| 提交前钩子 | pre-commit（ruff + 快速测试） | 已配置 |
+| 端到端验收 | `scripts/smoke.py` | 通过 |
+
+> 口径说明（2026-09-18 复核后重跑）：数字分别由 `ruff check app tests migrations ../scripts`、
+> `mypy`、`pytest -q`、`pytest --cov=app` 的 TOTAL 行产生，**不是手写维护的**；
+> 复核时请重新跑命令，不要复述本表（上一版本停留在 178 / 84%，与实测漂移了一个数量级的事实，
+> 详见 [docs/reviews/2026-09-18-p0-code-review.md](./docs/reviews/2026-09-18-p0-code-review.md) 的 R-07）。
+> 覆盖范围说明：**mypy 只覆盖 `app` + `tests`**；`migrations/` 与 `scripts/` 在 lint 范围内但不在类型检查范围内
+> （`scripts/` 的 CLI 代码需要补注解才能纳入，属独立任务）。
+
+单测不依赖外部服务的做法：所有健康检查用桩函数注入、配置在内存里构造、
+DSN 与 Redis 地址指向必然连不上的端口。这样任何"忘了用桩"的测试都会立刻失败，
+而不是碰巧连上本机在跑的服务、表现不一致。
+
+---
+
+## 目录结构
+
+```
+fintrace/
+├── backend/                        # Python 控制面（唯一权威 / SSOT）
+│   ├── app/
+│   │   ├── api/                    # 路由、信封、中间件
+│   │   │   ├── envelope.py         #   ★ EnvelopeAPIRoute（自动信封化）
+│   │   │   ├── routers/            #   health / meta
+│   │   │   └── middleware/         #   trace / timeout（纯 ASGI）/ errors（异常处理器）
+│   │   ├── config/                 # 三层配置 + 动态覆盖白名单
+│   │   ├── errors/                 # 错误码枚举 + 异常体系
+│   │   ├── observability/          # trace 上下文 / JSON 日志 / 脱敏 / SSE
+│   │   ├── health/                 # 检查注册表 + 具体检查 + 服务
+│   │   ├── db/                     # 引擎、会话、模型基类
+│   │   ├── cache/                  # Redis 封装
+│   │   ├── llm/                    # OpenAI Compatible 客户端
+│   │   └── utils/                  # ID、时钟
+│   ├── migrations/                 # Alembic（含 pgvector 扩展基线）
+│   ├── tests/                      # 单测（不依赖外部服务），数量见上方质量门表
+│   ├── config.yaml                 # 静态配置
+│   └── .env.example                # 密钥模板
+├── infra/
+│   ├── docker-compose.yml          # pgvector/pg16 + redis:7
+│   └── postgres/init/              # 首次启动的扩展与自检函数
+├── scripts/
+│   ├── dev.py                      # 跨平台任务入口（Makefile 的等价物）
+│   └── smoke.py                    # P0 链路验收
+├── docs/
+│   ├── adr/                        # 架构决策记录（为什么这么设计）
+│   └── reviews/                    # 代码审查记录（防线是否真的有效）
+├── Makefile
+├── ROADMAP.md                      # 分阶段实施路线图
+└── ARCHITECTURE.md                 # 架构设计（含与 Luna-AI 的借鉴映射）
+```
+
+---
+
+## 安全设计
+
+P0 就建立的几条底线，均有测试覆盖：
+
+| 措施 | 防的是什么 | 测试 |
+|---|---|---|
+| 日志与响应**全量脱敏** | 密钥 / DSN 一旦进日志即不可撤回 | `tests/test_redaction.py`、`tests/test_envelope.py::test_app_error_message_is_redacted_in_response`、`tests/test_sse.py::TestSseRedaction` |
+| 仓库密钥扫描复用脱敏层的密钥形态 | 扫描与脱敏对"什么是密钥"给出不同答案 → 静默漏检 | `tests/test_secrets.py::TestBothDefencesAgreeOnTheSameString` |
+| 校验 `X-Trace-Id` 字符集与长度 | CRLF 日志注入、超长值撑爆日志存储 | `tests/test_trace.py` |
+| 校验失败**不回显 input** | 参数校验错误变成信息泄露通道 | `tests/test_envelope.py` |
+| 500 不回显堆栈 / 连接串 | 内部实现信息被用于下一步攻击 | `tests/test_envelope.py` |
+| 审计 append-only（P6 加 hash chain） | 事后被篡改 | 规划中 |
+| `detect-private-key` 提交钩子 | 密钥被推到远端（历史永久留存） | `.pre-commit-config.yaml` |
+
+> **已修复（2026-09-18 代码审查的 R-02 / R-08）**：这张表上一版本曾把第一行标为"已知缺口"——
+> `AppError.message` 与 `HTTPException.detail` 只过日志侧脱敏、进响应体时原样回显，
+> `format_sse` 也未脱敏。现在三处出口统一走 `redact_text` / `redact_value`，
+> 仓库扫描与脱敏层共用同一个密钥形态定义（`redaction.SECRET_SHAPE_RE`），
+> 连字符型密钥（`sk-proj-…`）不再漏检。修复明细见
+> [docs/reviews/2026-09-18-p0-review-fixes.md](./docs/reviews/2026-09-18-p0-review-fixes.md)。
+
+**一个值得单独说的点**：脱敏采用"键名 + 值模式"双重匹配，但**容器类型会被递归而不是整块抹除**。
+原因是开发中真实踩到 —— 配置快照里有个叫 `secrets` 的节点，因为键名含 "secret"，
+整块被替换成了字符串，导致响应 schema 校验失败、排障接口 500。
+出于安全的过度处理把可用性做没了，等于把安全做成了对立面。
+
+---
+
+## 文档索引
+
+| 文档 | 内容 |
+|---|---|
+| [ROADMAP.md](./ROADMAP.md) | 九个阶段的详细路线图、能力价值矩阵、评测体系、风险登记册、简历包装模板 |
+| [ARCHITECTURE.md](./ARCHITECTURE.md) | 分层与不变量、数据模型、LangGraph 图拓扑、数值锚定层、MCP 网关与 HITL、与 Luna-AI 的逐条借鉴映射、关键决策 |
+| [docs/adr/](./docs/adr/) | 具体架构决策记录（背景 / 决策 / 备选 / 理由 / 代价） |
+| [docs/reviews/](./docs/reviews/) | 代码审查记录：已完成阶段的防线有效性核查（现象 / 实测证据 / 影响 / 建议改法 / 回归测试建议） |
+
+---
+
+## 许可证
+
+本项目以 **AGPL-3.0** 发布，原因是核心依赖 PyMuPDF（PDF 解析）为 AGPL 许可。
+这是个人项目的可接受选择，但 **AGPL 具有传染性**：若未来需要闭源分发或商用，
+必须替换为 `pypdfium2` + `pdfplumber`（均为 MIT/BSD）。
+
+为此 `app/ingest/parser.py` 将保持为可替换的接口层（统一返回 `PageData` / `TableData`），
+使替换成本可控。详见 [ARCHITECTURE.md](./ARCHITECTURE.md) 的 ADR-07。

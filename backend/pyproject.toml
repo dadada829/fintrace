@@ -1,0 +1,157 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fintrace-backend"
+version = "0.1.0"
+description = "FinTrace —— 面向财报尽调的高可靠 Agent 系统（后端控制面）"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "AGPL-3.0-only" }
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.2",
+    "pyyaml>=6.0",
+    "sqlalchemy[asyncio]>=2.0.30",
+    "asyncpg>=0.30",
+    "alembic>=1.13",
+    "redis>=5.0",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=5.0",
+    # 与 .pre-commit-config.yaml 的 ruff-pre-commit rev 保持一致。
+    # 版本不同源时，本地 `make lint` 与提交钩子可能给出不同结论 ——
+    # 而"哪个说了算"没有答案，最后就变成两边都不可信。
+    "ruff>=0.16.8",
+    "mypy>=1.10",
+    "pre-commit>=3.7",
+    "types-PyYAML>=6.0",
+    # Alembic 迁移走同步 engine（迁移是运维动作，不需要并发，实现更简单也更少坑）。
+    # asyncpg 不能被同步 engine 使用，所以迁移路径需要 psycopg。
+    # migrations/env.py 会自动把 DSN 里的 +asyncpg 替换为 +psycopg。
+    "psycopg[binary]>=3.1",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+# ---------------------------------------------------------------------------
+# ruff —— lint + format
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+# 只排除自动生成的迁移脚本（alembic 产物，无人工可读性诉求）。
+# 刻意**不**排除整个 migrations/：env.py 是手写代码，必须受检查 ——
+# 之前 lint 范围写的是 `app tests`，于是 migrations/env.py 里两处无效的
+# `# noqa: E402` 一直没人发现（R-07）。
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "N",   # pep8-naming
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "SIM", # flake8-simplify
+    "RUF", # ruff-specific
+    "ASYNC", # flake8-async
+    "S",   # flake8-bandit（安全相关，与"高可靠"主线一致）
+    "T20", # flake8-print（禁止裸 print，必须走 logger）
+]
+ignore = [
+    "B008",   # FastAPI 的 Depends() 默认值是惯用法
+    # RUF001/002/003 会标记中文注释与文档字符串里的全角标点（，：（）），
+    # 但对中文技术写作来说全角标点才是正确写法。这三条规则对中文代码库是
+    # 纯误报（本项目 970 条），关掉；其余 RUF 规则（如 RUF100）继续生效。
+    "RUF001",
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# S101（禁止 assert）只在测试里豁免；生产代码的 assert 会被 `python -O` 剥掉，
+# 用它做不变量检查等于"检查只在非生产构建里存在"。之前是全局 ignore，
+# 于是 app/ 下的 assert 长期无人管辖（现已全部换成 cast / 显式 raise）。
+"tests/**" = ["S101", "S105", "S106", "S108"]
+# scripts/ 在仓库根，所以路径要写 ../scripts（相对本配置文件所在目录）。
+# 显式豁免并写明理由 —— 刻意排除与"漏在门之外"在结果上一样，区别只在有没有理由：
+#   T201  print      —— 这些脚本就是给人看的 CLI，print 是它们的输出方式
+#   S105  硬编码密码 —— smoke.py 里是"假装像密钥"的探针样本（已按 fixture 约定命名）
+#   S603  subprocess —— dev.py 只执行本文件内硬编码的命令数组，无外部拼接
+#   S310  urlopen    —— smoke.py 的 URL 来自命令行参数，本就是"让用户指定目标"的脚本
+"../scripts/**" = ["T201", "S105", "S603", "S310"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+# ---------------------------------------------------------------------------
+# mypy
+# ---------------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.11"
+# 范围说明（写在这里，避免"以为全都查了"）：
+#   app + tests 走类型检查；migrations/ 与 scripts/ 只在 lint 范围内。
+#   扩大 mypy 范围需要先给 scripts 的 CLI 代码补注解，属于独立任务。
+files = ["app", "tests"]
+strict = false
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_return_any = true
+show_error_codes = true
+plugins = ["pydantic.mypy"]
+
+# 注：这里原本有一条 `module = ["redis.*"] ignore_missing_imports`，但它是死配置
+# —— redis 是通过 importlib 动态导入的（为了让 Redis 保持可选依赖），mypy 看不到
+# 任何 `redis.*` 的 import 语句，会直接报 unused section。删掉（R-07）。
+
+[[tool.mypy.overrides]]
+# 测试里大量使用 pytest 夹具（tmp_path / client / echo_router ...），
+# 强制给每个夹具参数写类型注解只会增加噪声而几乎没有收益。
+# 注意两个开关都要关：只关 disallow_untyped_defs 时，
+# disallow_incomplete_defs 仍会因为"参数缺注解"报 no-untyped-def。
+module = ["tests", "tests.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+
+# ---------------------------------------------------------------------------
+# pytest
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q --strict-markers"
+markers = [
+    "integration: 需要真实 PostgreSQL / Redis 的测试（默认不跑：-m 'not integration'）",
+]
+filterwarnings = [
+    # 本项目自己的 deprecation 一律当错误处理，逼着我们及时清理
+    "error::DeprecationWarning:app.*",
+    # 第三方库的已知告警不作为失败条件（starlette/httpx 的 TestClient 迁移提示）
+    "ignore::DeprecationWarning:starlette.*",
+    "ignore::DeprecationWarning:fastapi.*",
+]
+
+[tool.coverage.run]
+source = ["app"]
+# 刻意**不** omit app/main.py：文件内已有 `# pragma: no cover` 标记真正的
+# 不可测行（__main__ 分支），再用 omit 把整个文件排除，等于把"中间件顺序 /
+# lifespan 顺序"这段最关键的装配逻辑移出覆盖率 —— 而那正是最容易装错、
+# 出问题又最难查的地方（R-04 的中间件顺序就是例子）。
