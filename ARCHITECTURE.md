@@ -322,8 +322,12 @@ erDiagram
 |---|---|---|
 | `table_id` | uuid | 主键 |
 | `title` | text | 表标题（如"合并资产负债表"） |
-| `n_rows` / `n_cols` | int | 逻辑表尺寸（跨页合并后） |
-| `header_rows` | int | 表头行数（多级表头 > 1） |
+| `n_rows` / `n_cols` | int | 逻辑表尺寸（跨页合并后，即展开后的矩形矩阵尺寸） |
+| `header_rows` | int | 表头行数（多级表头 > 1）。实测 1~6 级不等 |
+| `data_col_start` / `data_col_end` | int | **有效列范围**。实测"18 列里只有 7 列有内容"，其余是排版占位列；不存这个，下游取数值列必然落空 |
+| `statement_kind` | enum | `balance_sheet` / `income_statement` / `cash_flow` / `other`。表头深度无法纯结构推断（封面页/目录页会被误判），必须先按语义锚点定位已知报表 |
+| `extractor` | text | `html_table` / `pdf_lines` / `pdf_text`。主路径与回退路径的质量差异显著，需可按来源统计（见 ADR-0014） |
+| `extract_quality` | jsonb | `{is_rectangular, numeric_ratio, anchor_hits}`。**`find_tables` 的失败是静默的**，没有质量标志下游会把脏数据当事实 |
 | `unit` / `scale` / `currency` | text | **口径来源**：如 `千元` / `1000` / `CNY` |
 | `period_hint` | text | 从表头识别的期间提示 |
 | `spans_pages` | int[] | 跨页表格占据的页码列表 |
@@ -333,14 +337,15 @@ erDiagram
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `cell_id` | uuid | 主键 |
-| `table_id` / `row_idx` / `col_idx` | — | 逻辑坐标 |
-| `row_span` / `col_span` | int | 合并单元格 |
-| `header_path` | text[] | **多级表头路径**，如 `{流动资产,应收账款}` |
-| `raw_text` | text | 原文 |
+| `table_id` / `row_idx` / `col_idx` | — | 逻辑坐标。**存展开后的完整矩形矩阵**（`n_rows × n_cols` 行） |
+| `row_span` / `col_span` | int | 合并单元格。**只写在锚点格上**，默认 1 |
+| `header_path` | text[] | **多级表头路径**，如 `{流动资产,应收账款}`。未识别出表头时为 `NULL`（不是空数组） |
+| `raw_text` | text | 原文（保真、可追溯） |
+| `norm_text` | text | **归一化文本**：弯引号 → 直引号（`’`→`'`）、`\u00a0` → 空格、去首尾空白。实测财报用 U+2019，不归一化则 `stockholders' equity` 这类锚点匹配不上 |
 | `value_num` | numeric | 归一后数值（处理括号负数/破折号） |
-| `value_type` | enum | `number/text/date/percent/empty` |
+| `value_type` | enum | `number/text/date/percent/empty/covered`。`covered` = 被合并覆盖，与 `empty`（源表确实为空）区分 |
 | `is_header` | bool | — |
-| `bbox` | jsonb | 单元格坐标（引用最细粒度落点） |
+| `bbox` | jsonb | 单元格坐标（引用最细粒度落点）。被覆盖格取锚点格 bbox，保证任何格都能反查到坐标 |
 | `page_no` | int | 跨页表格中该行所在页 |
 
 #### L3：事实层（数值可信的核心）
@@ -1268,7 +1273,8 @@ Luna-AI 有完整的三层记忆（短期/情节/长期）。**财务尽调场�
 | ADR-04 | 口径作为 **NOT NULL 一等公民** | 作为可选元数据注释 | 口径错用是财务分析最致命的错误；NOT NULL + 硬过滤让"防错"变成数据库层保障而非人的自觉 | 抽取阶段会有大量 fact 因口径不全被拒（这是**特性不是 bug**，同时产出 `fact_gaps` 诊断） |
 | ADR-05 | 数字锚定层作为**后处理校验** | prompt 约束 / 让 LLM 直接读结构化表 | prompt 是概率约束，达不到 100%；后处理校验可被单元测试与属性测试守护 → 变成**可验证的不变量** | 多一轮校验开销；部分数字因无法锚定而降级，损失少量信息 |
 | ADR-06 | 保留 **PG 全文索引 + jieba 应用层分词** | Elasticsearch / PG 的 zhparser 扩展 | 不引入 ES（运维成本）也不依赖 PG 扩展（可移植性）；中文分词在应用层可控可测 | 写入时多一步分词；无法利用 PG 内置中文分词优化 |
-| ADR-07 | **PDF 解析选 PyMuPDF (fitz)** | pypdfium2 + pdfplumber（两者 MIT/BSD） | 本项目为**个人非商业项目，AGPL 可接受**；PyMuPDF 单依赖即覆盖文本层抽取、版面 block、`find_tables()` 表格识别、页面渲染四件事，能力与性能均优于组合方案，能显著压缩 P1 工期 | **AGPL 是传染性许可**：若未来需闭源分发或商用，必须替换。因此 `ingest/parser.py` 必须保持为可替换的接口层（返回统一的 `PageData`/`TableData` 结构），回退方案已记录在案 → 详见 [ADR-0008](./docs/adr/0008-pdf-parsing-pymupdf.md) |
+| ADR-07 | **PDF 解析选 PyMuPDF (fitz)** | pypdfium2 + pdfplumber（两者 MIT/BSD） | 本项目为**个人非商业项目，AGPL 可接受**；PyMuPDF 覆盖文本层抽取、版面 block、页面渲染，能力与性能均优于组合方案；**表格结构改由结构化申报源提供**（见 ADR-13 行） | **AGPL 是传染性许可**：若未来需闭源分发或商用，必须替换。因此 `ingest/parser.py` 必须保持为可替换的接口层（返回统一的 `PageData`/`TableData` 结构），回退方案已记录在案 → 详见 [ADR-0008](./docs/adr/0008-pdf-parsing-pymupdf.md) |
+| ADR-13 | **表格抽取以结构化数据源为主路径** | ①PDF-only；②PDF + `pymupdf-layout` 布局模型；③TATR 结构识别；④视觉模型直读 | 5 份真实年报实测：三大表**没有线框**，`find_tables(strategy="lines")` 把行背景斑马纹当分隔线（三大表命中 0/5，JPMorgan 误报 5275 张表）；结构化表格解析命中 **14~15/15** | 需维护锚点词表与两类输入路径；PDF/扫描件只能 best-effort → 详见 [ADR-0014](./docs/adr/0014-structured-table-extraction-first.md) |
 | ADR-08 | **图表由代码生成配置，数字由 facts 提供** | 让 LLM 生成图表代码/图片 | LLM 只产出"画什么"的配置，数字仍走锚定层 → 图表不会成为数字泄漏的后门 | 图表类型受限（需预置模板） |
 | ADR-09 | **不做多 Agent 协作** | Planner/Executor/Critic 多 Agent 架构 | 单人项目下多 Agent 的上下文治理成本会吞掉全部工期，且容易变成"互相调用的玩具"；用 LangGraph 并行分支可获得并行度而不引入该复杂度 | 失去"多 Agent"这个简历关键词（但可用"并行证据收集 + 计划-执行-评估循环"替代表述，反而更实在） |
 | ADR-10 | **审批拒绝后进入 run 级黑名单** | 允许重规划再次提议 | 防止"换个说法再试一次"绕过人工否决；这是安全语义而非实现细节 | 某些合法场景下用户改主意后需新建 run |
@@ -1302,7 +1308,8 @@ flowchart LR
 如果时间紧张，**MVP 必须包含**（这些是项目成立的最小集合）：
 
 - ✅ P0 全部
-- ✅ P1 的线框表路线（放弃无框表与扫描件）
+- ✅ P1 的**结构化申报源表格路线**（放弃原生 PDF 与扫描件的高质量还原，
+  它们降为 best-effort；见 [ADR-0014](./docs/adr/0014-structured-table-extraction-first.md)）
 - ✅ **P2 完整**（口径模型 + Grounding 雏形）— **不可裁**
 - ✅ P3 的 BM25 + 向量 + RRF（放弃多跳与 rerank 调优）
 - ✅ **P4 的 Plan/Cursor + checkpoint**（放弃并行步骤）

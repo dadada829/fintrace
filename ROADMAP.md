@@ -71,8 +71,8 @@
 | 向量 | pgvector | 0.7+ | HNSW 索引；**不引入 Qdrant**——少一个组件是加分项 |
 | 缓存 | Redis | 7 | 短期记忆 / 事件总线 / 并行 checkpoint（TTL 24h） |
 | 对象存储 | MinIO（可选） | — | 存原始 PDF 与页面图；MVP 可先用本地磁盘 |
-| PDF 解析 | PyMuPDF (fitz) | 1.24+ | 个人项目，**AGPL 许可可接受**；单依赖覆盖文本层/版面/表格/渲染，能力最强。回退方案见 ADR-07 |
-| 表格结构 | PyMuPDF `find_tables()` + TATR 兜底 | — | PyMuPDF 内置 lines/text 两种策略先跑；无框表结构仍不理想时上 TATR |
+| PDF 解析 | PyMuPDF (fitz) | 1.24+ | 个人项目，**AGPL 许可可接受**；覆盖文本层/版面/渲染与**表格定位**。回退方案见 ADR-0008 |
+| 表格结构 | **结构化申报源优先**（HTML 表格解析），PDF `find_tables` 回退 | — | 实测：年报三大表**没有线框**，`find_tables(strategy="lines")` 把行背景斑马纹当分隔线，三大表命中 0/5；结构化源 14~15/15。见 [ADR-0014](./docs/adr/0014-structured-table-extraction-first.md) |
 | OCR | RapidOCR / PaddleOCR | — | 仅扫描件走此路（PyMuPDF 可渲染页面图供 OCR） |
 | Embedding | BGE-M3 | 1024 维 | 中文强、多粒度；备选 bge-large-zh-v1.5 |
 | Rerank | bge-reranker-v2-m3 | — | top-50 → top-8 |
@@ -174,14 +174,30 @@ Luna-AI 把可观测性放在 Phase 4 而非最后（`backend/docs` 的日志与
 
 #### 任务清单
 
-- [ ] 解析器封装：`PyMuPDF`（fitz）统一封装——文本层抽取、版面 block 切分、内嵌表格提取、页面渲染图，一个依赖全覆盖
+- [ ] 解析器封装：`PyMuPDF`（fitz）统一封装——文本层抽取、版面 block 切分、页面渲染图；
+  表格结构由**独立的表格 provider** 提供（见下条），`PageData` / `TableData` 接口不变
 - [ ] 版面分析：页级 block 切分，类型含 `title / para / table / figure / footnote / header / footer`，保留 `bbox` 与阅读顺序
-- [ ] 表格识别三条路线（按优先级降级）：
-  1. 线框表 → `PyMuPDF` 的 `page.find_tables()`（`strategy="lines"`），年报三大表基本有框，覆盖率最高
-  2. 无框表 → 先用 `strategy="text"` 试，效果不达预期再上 `TATR` 结构识别
-  3. 扫描件 → 用 PyMuPDF 渲染页面图 → OCR + 表格重建
+- [ ] **表格抽取两条路径**（判据是"有没有可解析的表格结构"，不是"文件类型"）：
+  1. **主路径**：结构化申报源（SEC 10-K/20-F 等 HTML 申报）→ 解析 `<table>/<tr>/<td>`，
+     `colspan` 展开补 `NULL`、`rowspan` 向下继承 → 矩形矩阵。
+     实测三大表命中 **14~15/15**，全 5 份样本 4.9s
+  2. **回退**：原生 PDF（A 股/港股年报）→ `find_tables` 按 `lines` → `text` 探测；
+     扫描件 → 渲染页面图 → OCR。**回退路径标注为 best-effort，不与主路径共用 TEDS 目标**
+  - ⚠️ 为什么不是"线框表优先"：实测现代年报三大表**没有线框**，PDF 里的矢量线是
+    行背景色斑马纹（`#efefef`），`strategy="lines"` 会把它当列分隔线 ——
+    Apple 资产负债表被切成 34 列、文字撕裂，JPMorgan 单份误报 5275 张表。
+    详见 [ADR-0014](./docs/adr/0014-structured-table-extraction-first.md)
+- [ ] **抽取质量闸门**（**不可省**，因为 `find_tables` 的失败是静默的）：
+  每次抽取输出 `is_rectangular` / `numeric_ratio` / `data_col_start` / `data_col_end` /
+  `anchor_hits`；`numeric_ratio < 0.15` 或非矩形 → 照常入库但标记低质量、不参与指标抽取
 - [ ] **跨页表格合并**：表头指纹 + 列数一致 + 页码连续 → 合并为一张逻辑表
-- [ ] **多级表头还原**：生成 `header_path`（如 `["流动资产", "应收账款"]`），这是行级检索能被理解的关键
+- [ ] **多级表头还原**：先按语义锚点定 `statement_kind`（表头深度无法纯结构推断，
+  实测封面页/目录页会被误判成 4~6 级表头），再在表内定 `header_rows` 并生成
+  `header_path`（如 `["流动资产", "应收账款"]`）；**未识别出表头时 `header_path` 为 `NULL`**
+- [ ] 文本归一化：弯引号 → 直引号（`’` U+2019 → `'`）、`\u00a0` → 空格。
+  实测不归一化则 `stockholders' equity` 这类锚点直接匹配不上
+- [ ] 锚点词表：从真实样本生长（**先 grep 再定**），持续维护；覆盖中英文与同义表述
+  （`total revenue` / `net sales` / `营业收入`）
 - [ ] 单位与期间归一：
   - 识别 `单位：人民币千元` / `单位：万元` → `unit` + `scale`
   - 识别 `本报告期 / 上年同期 / 期末 / 期初` → `period_type`
@@ -202,8 +218,11 @@ Luna-AI 把可观测性放在 Phase 4 而非最后（`backend/docs` 的日志与
 
 #### 退出标准
 
-- 抽 20 份真实年报，表格还原 **TEDS ≥ 0.85**
+- 抽 20 份真实年报，表格还原 **TEDS ≥ 0.85**（**按抽取路径分别统计**：
+  结构化申报源为主指标；原生 PDF 单独报，达标线另定）
 - 主要科目（营收 / 净利润 / 总资产 / 经营现金流）抽取准确率 **≥ 95%**
+- **抽取质量闸门生效**：低质量抽取（非矩形 / `numeric_ratio < 0.15`）必须被标记，
+  且不进入指标抽取 —— 验收时需演示"故意喂一份切碎的表，指标层不采纳它"
 - 任意 chunk 能反查到 `page_no + bbox`，前端能高亮
 
 #### 简历可写点
@@ -214,9 +233,11 @@ Luna-AI 把可观测性放在 Phase 4 而非最后（`backend/docs` 的日志与
 
 | 风险 | 对策 |
 |---|---|
-| **表格是最大不确定性**，无框表/扫描件效果差 | 明确三级降级路径并写进 README；先只承诺"线框表"的指标，扫描件标注为 best-effort |
+| **表格是最大不确定性**，无框表/扫描件效果差 | 已完成前置验证（[ADR-0014](./docs/adr/0014-structured-table-extraction-first.md)）：主路径改为结构化申报源（命中 14~15/15），PDF 与扫描件明确标注 best-effort 并单独统计指标 |
+| **抽取失败是静默的**（`find_tables` 总返回"表"，只是切错） | 质量闸门：每次抽取输出 `is_rectangular` / `numeric_ratio` / 有效列范围；低质量结果标记后不参与指标抽取。这条是硬要求，不是优化项 |
+| 锚点词表覆盖不足导致"表在但定位不到" | 词表从真实样本生长（先 grep 再定）；归一化弯引号与不可见空白；A 股样本复测（见 [TODO](./TODO.md)） |
 | 不同年份/不同公司报表格式差异大 | 评测集覆盖 3 个行业 × 2 个年份，先做深不做广 |
-| AGPL 许可（个人项目可接受，但要划清边界） | 在 README 与 ADR-07 显式声明 AGPL 依赖；若未来需闭源分发，回退为 `pypdfium2` + `pdfplumber`（已记录为回退方案，接口层需保持可替换） |
+| AGPL 许可（个人项目可接受，但要划清边界） | 在 README 与 ADR-0008 显式声明 AGPL 依赖；若未来需闭源分发，回退为 `pypdfium2` + `pdfplumber`（已记录为回退方案，接口层需保持可替换） |
 
 #### 借鉴来源
 
@@ -692,7 +713,7 @@ Luna-AI 的审计回放与 Context Visualizer 思路；**但砍掉 Live2D / TTS 
 
 | # | 风险 | 概率 | 影响 | 对策 | 触发信号 |
 |:---:|---|:---:|:---:|---|---|
-| R1 | 表格解析效果不达预期，拖垮后续所有指标 | 高 | 高 | 三级降级路径；先只承诺线框表指标 | TEDS < 0.7 |
+| R1 | 表格解析效果不达预期，拖垮后续所有指标 | 高 | 高 | 主路径改为结构化申报源 + 抽取质量闸门（[ADR-0014](./docs/adr/0014-structured-table-extraction-first.md)）；PDF/扫描件单独统计 | TEDS < 0.7（**已由前置验证消解**：结构化源三大表命中 14~15/15；残留风险转移到 A 股 PDF） |
 | R2 | 口径映射陷入无穷适配 | 高 | 中 | 只做 3~5 家标的；映射表配置化 | 单家公司适配超 1 天 |
 | R3 | RAG 调优边际收益递减，吃掉 P2/P4 时间 | 中 | 高 | P3 硬时间盒 1.5 周，到点冻结 | 超过 1.5 周仍在调参 |
 | R4 | LangGraph 版本变动导致返工 | 中 | 中 | 锁版本；图与节点解耦 | 升级后图构建报错 |

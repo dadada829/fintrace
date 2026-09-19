@@ -258,14 +258,23 @@ PDF（天然发布的年报） ──→ find_tables 按策略探测（回退）
 
 ---
 
-## 8. 需要更新的既有文档
+## 8. 对既有文档的修改（**已全部完成**，2026-09-19）
 
-| 文档 | 需要改什么 |
-|---|---|
-| [ADR-0008](../adr/0008-pdf-parsing-pymupdf.md) | 决策前提"PyMuPDF 覆盖 `find_tables()` 表格识别"在**申报 HTML** 这一路径上不成立；需补"结构化表格优先"作为主路径，并说明 PDF 仅作回退 |
-| [ADR-0012](../adr/0012-entity-tables-by-phase.md) | `tables` / `table_cells` 增加 §7.2 / §7.3 的字段；原设计假设"表就是矩形矩阵"，实测需要额外存有效列范围与质量标志 |
-| [ROADMAP.md](../../ROADMAP.md) P1 | 把本验证结论与新增的抽取质量要求写进验收标准 |
-| [TODO.md](../../TODO.md) | 补 A 股年报样本复测锚点词表（§6.2 的已知缺口） |
+本验证推翻了既有决策的前提，若不改文档就会立刻出现"代码与架构文档不一致"。
+
+| 文档 | 改了什么 | 状态 |
+|---|---|---|
+| [ADR-0008](../adr/0008-pdf-parsing-pymupdf.md) | 标注"`find_tables()` 覆盖表格识别 / 年报三大表基本有框"这一前提**已被证伪**，并把该条从选型理由里划掉；其余（AGPL 取舍、可替换接口层、宽松许可回退）保留有效 | ✅ |
+| [ADR-0014](../adr/0014-structured-table-extraction-first.md) | **新增**：决定"结构化数据源优先、PDF 回退"，并把"抽取结果必须带质量标志"定为硬约束 | ✅ |
+| [ADR-0012](../adr/0012-entity-tables-by-phase.md) | `table_cells` 的"尚待验证"标记改为已验证；新增字段（`data_col_start/end`、`statement_kind`、`extractor`、`extract_quality`、`norm_text`）与 4 条语义澄清（展开矩阵、`covered` 枚举、`header_path` 可空、bbox 取锚点） | ✅ |
+| [ARCHITECTURE.md §5](../../ARCHITECTURE.md) | `tables` / `table_cells` 的 DDL 同步上述字段；总览表新增 ADR-13 行；ADR-07 行的选型理由去掉"表格识别"；MVP 边界从"线框表路线"改为"结构化申报源路线" | ✅ |
+| [ROADMAP.md](../../ROADMAP.md) | 技术选型表、P1 任务清单（三路线 → 两路径 + 质量闸门 + 归一化 + 锚点词表）、退出标准（按路径分别统计 + 质量闸门演示）、风险表与风险登记册 R1 | ✅ |
+| [TODO.md](../../TODO.md) | 新增 P1 期间的两个已知缺口：A 股样本复测锚点词表、跨页合并的实测仍缺 | ✅ |
+
+> 顺带修复：核对链接时发现 **6 处既有死链**（`docs/adr/README.md` 与
+> `docs/adr/0012-*.md` 里指向 `../ARCHITECTURE.md` / `../ROADMAP.md`，正确应为
+> `../../`）。它们在首个 commit 里就存在，不是本次引入 —— 已一并修正，
+> 现在全仓 80 个相对链接全部可解析。
 
 ---
 

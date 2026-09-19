@@ -41,7 +41,7 @@ L4 推理层 / 治理层），但 P0 完成后数据库里只有 **1 张 FinTrac
 
 | 表 | 卡在哪 |
 |---|---|
-| `table_cells` | `header_path` 的具体形态（多级表头嵌套方式）、`spans_pages` / `source_pages` 的还原方式，取决于 **PyMuPDF 实际抽出来的结果** —— 而这一点尚未验证 |
+| `table_cells` | ~~`header_path` 的具体形态（多级表头嵌套方式）、`spans_pages` / `source_pages` 的还原方式，取决于 **PyMuPDF 实际抽出来的结果** —— 而这一点尚未验证~~ **已于 2026-09-19 验证完毕**（5 份真实年报 × 1530 页），字段调整见下方"2026-09-19 更新" |
 | `chunks` | 切分粒度与字段取决于 P1 的 chunker 策略选型（语义 / 段落 / 表格行级） |
 | `facts` | 口径三元组（`scope` × `period_type` × `unit`）的建模方式是 **P2 的核心工作**，也是本项目 S 档技术壁垒；现在建等于拍脑袋定 schema |
 | `xbrl_facts` | 字段取决于 SEC XBRL concept 映射表（`concept_map`）的实际覆盖情况 |
@@ -78,5 +78,50 @@ L4 推理层 / 治理层），但 P0 完成后数据库里只有 **1 张 FinTrac
 ## 相关
 
 - 数据模型设计：[ARCHITECTURE.md §5](../../ARCHITECTURE.md)
-- 各层归属阶段：[ROADMAP.md §5](../ROADMAP.md)
-- P0 环境实测记录：[ROADMAP.md §9](../ROADMAP.md)
+- 各层归属阶段：[ROADMAP.md §5](../../ROADMAP.md)
+- P0 环境实测记录：[ROADMAP.md §9](../../ROADMAP.md)
+
+## 2026-09-19 更新：`tables` / `table_cells` 字段随验证结论调整
+
+[P1 表格抽取验证](../reviews/2026-09-19-p1-table-extraction-validation.md) 完成后
+（正是本文所说的"段前验证"），`table_cells` 的形态已确定，并发现原设计缺三类字段。
+**P1 建表时直接按更新后的定义写，不需要写迁移改结构** —— 这正是分期建表要换来的结果。
+
+### 新增字段
+
+**`tables`**
+
+| 字段 | 类型 | 为什么必须有（来自哪条实测） |
+|---|---|---|
+| `data_col_start` / `data_col_end` | int | 实测 Apple 利润表 **18 列里只有 7 列有内容**，其余是排版占位列。不存有效列范围，下游"取第 2 个数值列"必然落到空列 |
+| `statement_kind` | enum | `balance_sheet` / `income_statement` / `cash_flow` / `other`。实测**表头深度无法单靠行结构推断**（封面页、目录页会被算成 4~6 级表头），必须先按语义锚点定位已知报表 |
+| `extractor` | text | `html_table` / `pdf_lines` / `pdf_text`。回退路径的质量显著低于主路径，必须能按来源统计与回归（见 ADR-0014） |
+| `extract_quality` | jsonb | `{is_rectangular, numeric_ratio, anchor_hits}`。**`find_tables` 的失败是静默的**（总返回"表"，只是切错了），没有质量标志下游会把脏数据当事实 |
+
+**`table_cells`**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `norm_text` | text | **归一化文本**（弯引号 → 直引号、`\u00a0` → 空格、去首尾空白）。实测财报里是 `’`（U+2019）而非 ASCII `'`，`stockholders' equity` 直接匹配不上 —— 锚点与金额解析都会踩同一个坑。`raw_text` 保留原文以便追溯 |
+
+### 语义澄清（原设计未写清，实测后确认）
+
+1. **`row_span` / `col_span` 只写在锚点格上**：被合并覆盖的位置单独成行，
+   `value_type = covered`、`raw_text = NULL`。即 `table_cells` 存的是
+   **展开后的完整矩形矩阵**（`n_rows × n_cols` 行），而不是"仅源单元格"。
+
+   为什么不省这点空间：下游最主要的访问模式是"逻辑坐标 `(row_idx, col_idx)`
+   → 取值 / 取 bbox"，展开后是一次索引命中；不展开则每次都要做
+   "判断该坐标是否落在某个 span 内"的范围查询。最大观测规模
+   （JPMorgan 单份约 12 万单元格）在 PG 里只有几 MB 量级，不值得为此牺牲查询简洁性。
+
+2. **`value_type` 枚举增加 `covered`**，与 `empty` 区分：前者是"被合并覆盖"，
+   后者是"源表里这一格确实为空"。混淆两者会让"表格是否缺数据"无法判断。
+
+3. **`header_path` 只在识别出表头时填充**：实测表头深度 1~6 级不等且无法纯结构推断
+   （见上），所以 `header_path` 的填充依赖"先 `statement_kind` 定位报表、
+   再在表内定 `header_rows`"这条链路。未识别出表头的表，`header_path` 为
+   `NULL` 而不是空数组 —— 空数组会被误读成"表头为空"。
+
+4. **`bbox` 是引用高亮的落点**：被覆盖格没有自己的 bbox（它物理上属于锚点格），
+   按 `covered` 语义其 `bbox` 取锚点格的 bbox，保证"任意单元格都能反查到一处坐标"。

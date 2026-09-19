@@ -32,9 +32,10 @@
 | [0011](./0011-deterministic-core-llm-shell.md) | 确定性内核 + LLM 外壳 | 已采纳 | P2/P5 |
 | [0012](./0012-entity-tables-by-phase.md) | 实体表按阶段分期建立 | 已采纳 | P1~P6 |
 | [0013](./0013-request-timeout-middleware.md) | 请求级超时用纯 ASGI 中间件落地（不摘白名单） | 已采纳 | P0 收尾（P4/P7 受益） |
+| [0014](./0014-structured-table-extraction-first.md) | 表格抽取以结构化数据源为主路径，PDF 识别降为回退 | 已采纳（修正 ADR-0008 的部分前提） | P1 |
 
-> 编号说明：本目录（`docs/adr/`）是**详细决策记录**；[ARCHITECTURE.md §15](../ARCHITECTURE.md) 是**架构级决策总览表**，
+> 编号说明：本目录（`docs/adr/`）是**详细决策记录**；[ARCHITECTURE.md §15](../../ARCHITECTURE.md) 是**架构级决策总览表**，
 > 两者编号独立（例如本目录 ADR-0008 对应总览表的 ADR-07，文中已互相指认）。
 >
-> 0010 / 0011 是项目的核心技术主张，详细设计见 [ARCHITECTURE.md](../ARCHITECTURE.md) 与
-> [ROADMAP.md](../ROADMAP.md)。在对应阶段开工前会补全实现细节与实测数据。
+> 0010 / 0011 是项目的核心技术主张，详细设计见 [ARCHITECTURE.md](../../ARCHITECTURE.md) 与
+> [ROADMAP.md](../../ROADMAP.md)。在对应阶段开工前会补全实现细节与实测数据。
