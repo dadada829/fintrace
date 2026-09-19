@@ -305,6 +305,25 @@ class TestLoosePathOtherTables:
         assert paths[1] == "2025"
         assert paths[2] == "2024"
 
+    def test_year_with_text_fragment_header_is_detected(self):
+        """第四轮实测补丁（JPM 形态）：`December 31,` 与 `2025` 分在两个格——
+        行内数字全为年份即可，文本碎片不打断表头计数。"""
+        html = """
+<html><body><table>
+  <tr><td></td><td></td></tr>
+  <tr><td>December 31, (in millions)</td><td>2025</td></tr>
+  <tr><td>Assets</td><td></td></tr>
+  <tr><td>Cash and due from banks</td><td>$21,742</td></tr>
+</table></body></html>
+"""
+        result = parse_html_filing(html.encode("utf-8"), filename="jpm.htm")
+        table = result.tables[0]
+        assert table.statement_kind is StatementKind.OTHER
+        assert table.header_rows == 3
+        paths = build_header_paths(table)
+        assert paths[0] == "December 31, (in millions) / Assets"
+        assert paths[1] == "2025"
+
 
 class TestNonStatementTables:
     def test_toc_page_gets_no_header(self):
