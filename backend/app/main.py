@@ -10,9 +10,10 @@
 
 启动序列：
   1. setup_logging     —— 最先，之后每一步都可能需要日志
-  2. init_config       —— fail-fast，配置错误直接让进程起不来
-  3. 装配中间件/路由    —— 依赖配置，必须在 lifespan 之前
-  4. lifespan 内初始化依赖（DB / Redis / LLM）
+  2. validate_for_env  —— 环境跨字段校验（prod 危险组合直接拒启，见 F-01）
+  3. init_config       —— fail-fast，配置错误直接让进程起不来
+  4. 装配中间件/路由    —— 依赖配置，必须在 lifespan 之前
+  5. lifespan 内初始化依赖（DB / Redis / LLM）
      · Redis、LLM 失败不阻断启动（可选增强层）
      · DB 引擎构造失败也不阻断启动，由 /readyz 报 503 摘流量
      · 这样"配置错"（进程起不来）与"依赖挂"（起来但不可接流量）能被明确区分
@@ -83,6 +84,12 @@ def create_app(
     单测/迁移容器在启动时去连库读动态配置。
     """
     settings = env or EnvSettings()
+
+    # 环境跨字段校验（F-01 回归修复）：prod + debug / prod + console 日志这类
+    # 危险组合必须让进程起不来。放在最前面 —— 晚一步就可能留下半初始化的
+    # 全局单例。校验只依赖 EnvSettings 自身，与注入的 config 无关，测试的
+    # env="test" 默认组合可全部通过。
+    settings.validate_for_env()
 
     # ---- 1. 配置（必须早于中间件装配） ----
     if config is None:

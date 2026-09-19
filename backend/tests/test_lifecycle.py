@@ -169,6 +169,29 @@ def test_closing_one_app_does_not_reset_another_apps_globals(tmp_path: Path):
     reset_config()
 
 
+def test_prod_dangerous_combos_fail_at_app_creation(tmp_path: Path):
+    """F-01 回归：validate_for_env 必须在启动链路被真正调用。
+
+    test_settings.py 只能证明"校验器本身是对的"，证明不了"启动时有人调它"
+    —— 后者正是当初的缺陷：校验器是死代码，prod+debug 会静默通过启动。
+    所以这里必须从 create_app 入口断言，而不是再调一次 validate_for_env。
+    """
+    env = make_env(env="prod", debug=True)
+    with pytest.raises(ConfigError) as excinfo:
+        build_app(tmp_path, env=env, registry=make_registry())
+    assert "debug" in str(excinfo.value.details["problems"])
+    reset_config()
+
+
+def test_valid_prod_env_still_boots(tmp_path: Path):
+    """接入校验不能误伤合法组合：prod + json 日志 + 无 debug 必须能正常启动。"""
+    env = make_env(env="prod")
+    app = build_app(tmp_path, env=env, registry=make_registry())
+    with TestClient(app) as client:
+        assert client.get("/healthz").status_code == 200
+    reset_config()
+
+
 def test_config_error_does_not_leak_internal_hint(tmp_path: Path):
     """R-05 附带：全局配置缺失时，对外文案不能暴露内部函数名。
 
