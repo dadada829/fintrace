@@ -259,9 +259,9 @@ python scripts/dev.py check
 |---|---|---|
 | Lint + 格式 | Ruff（含 `S` 安全规则、`ASYNC` 异步规则） | 通过（范围 `app` + `tests` + `migrations` + `scripts`） |
 | 类型检查 | mypy（`app` 严格，`tests` 放宽夹具注解） | 通过（78 文件 0 错误） |
-| 单元测试 | pytest（**不依赖任何外部服务**） | 387 passed |
+| 单元测试 | pytest（**不依赖任何外部服务**） | 395 passed |
 | 集成测试 | pytest（`-m integration`，需要真实 PostgreSQL） | 15 passed |
-| 覆盖率 | pytest-cov | 91%（2754 stmts / 250 missed） |
+| 覆盖率 | pytest-cov | 91%（2803 stmts / 251 missed） |
 | 提交前钩子 | pre-commit（ruff + 快速测试） | 已配置 |
 | 端到端验收 | `scripts/smoke.py` | 通过 |
 

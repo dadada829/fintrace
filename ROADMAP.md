@@ -220,7 +220,8 @@ Luna-AI 把可观测性放在 Phase 4 而非最后（`backend/docs` 的日志与
 > | ✅ 已落库并实测 | **摄取落库**（`app/ingest/store.py`：`file_hash` 幂等、单事务写五张表、单元格批量插入）+ **任务状态表** `ingest_jobs`（[ADR-0015](./docs/adr/0015-ingest-job-state-table.md)，含"同一文件只允许一个未结束任务"的部分唯一索引）。两者都在目标实例上验证：真实年报 13k 格往返、幂等重放不重复写、版本链 `version+1`、11 条集成测试（`-m integration`） |
 > | ✅ 已实现（2026-09-19） | **表格切片 + 落库**（`app/chunking/tables.py`：ADR-0017 row_qi 配方——行片+问法后缀+intro 片，golden 测试钉死模板；`app/ingest/store.py` 同事务写入 `chunks` 表，L2 迁移 `20260919_2230_p1_l2_chunks` 已应用；选型实测见 [chunk 策略实测记录](./docs/reviews/2026-09-19-p1-chunk-strategy-eval.md)） |
 > | ✅ 已实现（2026-09-19） | **版面块切分**（`app/ingest/layout.py`：HTML 标签语义 / PDF 区域几何双路径，[ADR-0018](./docs/adr/0018-layout-blocks.md)；blocks 随文档同事务落库，AAPL 实测 710 块） |
-> | ⬜ 未开工 | 跨页表格合并（实测 `multi_page_tables = 0`）、text_chunk（blocks 已就绪）、BGE-M3 向量化、全文索引（`pg_jieba` 本地不可用）、SSE 进度事件（表已就绪）、`POST /documents` 与 `GET /documents/{id}/tables` |
+> | ✅ 已实现（2026-09-20） | **text_chunk**（`app/chunking/text.py`：标题链上下文 + 字数边界 800，golden 钉死；`chunks.chunk_type` 扩 text，迁移 `20260920_1000`） |
+> | ⬜ 未开工 | 跨页表格合并（实测 `multi_page_tables = 0`）、BGE-M3 向量化、全文索引（`pg_jieba` 本地不可用）、SSE 进度事件（表已就绪）、`POST /documents` 与 `GET /documents/{id}/tables` |
 >
 > 仍未覆盖的缺口（A 股样本、跨页合并、`data_col_range` 语义、任务状态表、`other` 表表头）
 > 逐条记在 [TODO.md](./TODO.md) 的"P1 期间"一节。

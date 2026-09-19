@@ -41,7 +41,8 @@ from sqlalchemy import insert, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.chunking.tables import chunk_table
+from app.chunking.tables import ChunkType, chunk_table
+from app.chunking.text import text_chunks
 from app.db.models.chunks import Chunk
 from app.db.models.ingest import Block, Document, Page, Table, TableCell
 from app.ingest.header import header_path_levels
@@ -287,6 +288,21 @@ async def store_document(
         table_rows.append(build_table_row(table, table_id=table_id, doc_id=doc_id))
         cell_rows.extend(build_cell_rows(table, table_id=table_id))
         chunk_rows.extend(build_chunk_rows(table, table_id=table_id, doc_id=doc_id))
+
+    # text 片：版面段落（PDF 有页码；HTML 无），table_id/block_id 均为 NULL
+    #（跨多块的文本片 v1 不落块引用，first/last 信息留在 chunking 层）
+    for text_chunk in text_chunks(result.blocks):
+        chunk_rows.append(
+            {
+                "doc_id": doc_id,
+                "table_id": None,
+                "block_id": None,
+                "chunk_type": ChunkType.TEXT,
+                "text": text_chunk.text,
+                "row_idx": None,
+                "has_header_path": bool(text_chunk.section_path),
+            }
+        )
 
     if table_rows:
         await session.execute(insert(Table), table_rows)

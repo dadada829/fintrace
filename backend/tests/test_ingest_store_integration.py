@@ -257,7 +257,7 @@ class TestChunks:
         assert await _count(session, Chunk, doc_id=first.doc_id) == first.n_chunks
 
     async def test_real_filing_chunk_counts_match(self, session):
-        """真实年报（aapl-10k）：intro 片数 = 有数值行的表数（纯文字表不产 intro）。"""
+        """真实年报（aapl-10k）：三类片计数一致——row/intro/text。"""
         data = (SAMPLES / "aapl-10k.htm").read_bytes()
         result = parse_document(data, filename="aapl-10k.htm")
         outcome = await store_document(session, data=data, result=result, filename="aapl-10k.htm")
@@ -265,22 +265,24 @@ class TestChunks:
         chunk_rows = (
             await session.execute(select(Chunk.chunk_type).where(Chunk.doc_id == outcome.doc_id))
         ).scalars().all()
-        n_intro = sum(1 for c in chunk_rows if c is ChunkType.INTRO)
-        n_row = sum(1 for c in chunk_rows if c is ChunkType.ROW)
-        assert outcome.n_chunks == len(chunk_rows) == n_intro + n_row
+        by_type = Counter(str(c) for c in chunk_rows)
+        assert outcome.n_chunks == len(chunk_rows)
+        assert by_type[ChunkType.INTRO.value] == tables_with_numeric_rows_of(result)
+        assert by_type[ChunkType.ROW.value] > 0
+        assert by_type[ChunkType.TEXT.value] > 0  # aapl 有正文段落 → 有 text 片
 
-        # intro 片只发给"产出了至少一个行片"的表——纯文字/布局表没有可概括的内容
-        tables_with_numeric_rows = sum(
-            1
-            for table in result.tables
-            if any(
-                cell is not None and parse_number(cell) is not None
-                for row in table.grid[table.header_rows:]
-                for cell in row
-            )
+
+def tables_with_numeric_rows_of(result):
+    """intro 片只发给"产出了至少一个行片"的表——纯文字/布局表没有可概括的内容。"""
+    return sum(
+        1
+        for table in result.tables
+        if any(
+            cell is not None and parse_number(cell) is not None
+            for row in table.grid[table.header_rows:]
+            for cell in row
         )
-        assert n_intro == tables_with_numeric_rows
-        assert n_row > 0
+    )
 
 
 class TestPdfPages:

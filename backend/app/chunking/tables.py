@@ -44,10 +44,11 @@ KIND_CN = {
 
 
 class ChunkType(StrEnum):
-    """切片类型（落库 `chunks.chunk_type`）。text/summary 随阶段扩充。"""
+    """切片类型（落库 `chunks.chunk_type`）。summary 被实测否决（不实现）。"""
 
     ROW = "row"
     INTRO = "intro"
+    TEXT = "text"
 
 
 @dataclass(frozen=True)
