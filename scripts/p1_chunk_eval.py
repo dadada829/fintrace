@@ -1,19 +1,22 @@
 #!/usr/bin/env python
-"""P1 chunker 选型实测：三种切片策略在真实年报上的检索对比（ADR-0017）。
+"""P1 chunker 切片策略对比（ADR-0017 补充实验）：行片之外有没有更好的方法。
 
-三种策略（对同一批真实三大表）：
-- row    ：ADR-0017 模板——一行一片，段落层前缀 + 列语义 + value_num（纯确定性代码）
-- cell   ：一格一片（粒度更细的备选）
-- summary：LLM 生成的表级摘要（每表一片，DeepSeek，temperature=0）
+前一版（三策略选型）结论：row 模板胜出（cell 成本 2.85 倍、summary 被否决）。
+本轮在同一评测框架上测试行片的**确定性增强方向**（全部无 LLM）：
 
-评测方法：每张表选 2 个真实数值行，构造 2 条查询（"{公司} {科目}" 与
-"{公司} {年份} {科目}"），在全量切片语料上跑 BM25，看目标行的切片排名
-（Recall@1 / Recall@5 / MRR）。BM25 是检索的词汇代理——BGE-M3 向量化未接入，
-但三种策略过的是同一条混合检索管线，相对排序可比较。
+- row        ：ADR-0017 行片（基线）
+- row_q      ：行片 + 模板化问法后缀（"常见问法：X 是多少？"）
+- row_intro  ：row + 每表一张确定性"表头片"（期间/单位/列语义清单）
+- row_is     ：row_intro + 段落聚合片（每个段落一张"构成"片，cap 12 科目）
 
-用法：
-    python scripts/p1_chunk_eval.py                 # 全部样本
-    python scripts/p1_chunk_eval.py --no-llm        # 跳过 summary 策略
+查询三类，各策略的相关片按"能实际回答该查询的片"定义：
+- row 级（科目数值）——所有策略都有相关片；
+- section 级（段落构成）——row/row_q 用该段落下的行片，row_is 用段落聚合片；
+- intro 级（表概况：期间/单位/列构成）——只有带表头片的策略有相关片，
+  row/row_q **无可答片**，按未命中计（这就是增强方向要补的盲区）。
+
+BM25 为检索的词汇代理（BGE-M3 未接入），绝对值不代表生产水平，
+只用于策略间相对比较。明细落盘 var/samples/chunk-eval-extended.json。
 """
 
 from __future__ import annotations
@@ -53,7 +56,7 @@ _TOKEN_RE = re.compile(r"[a-z0-9]+|[\u4e00-\u9fff]")
 
 
 # ---------------------------------------------------------------------------
-# ADR-0017 模板（row 策略）
+# 表预处理：一次计算，各策略共用
 # ---------------------------------------------------------------------------
 
 def _fmt(value) -> str:
@@ -67,128 +70,171 @@ def _table_context(table) -> str:
 
 
 def _split_path(path: list[str]) -> tuple[list[str], str]:
-    sections = [p for p in path if p.endswith(":")]
-    rest = [p for p in path if not p.endswith(":")]
+    """层级划分（本轮实验改用"是否含年份"判据）：
+    含 4 位年份 → 期间层；否则 → 段落层。实测冒号规则太窄——
+    KO 的 Operating Activities、NVDA 的 Assets 这类段落标签不带冒号，
+    整个段落层因此丢失（对比见第五轮探针）。"""
+    sections = [p for p in path if not _YEAR_RE.search(p)]
+    rest = [p for p in path if _YEAR_RE.search(p)]
     return sections, " / ".join(rest)
 
 
-def _row_chunks(table) -> list[dict]:
-    from app.ingest.header import header_path_levels
-    from app.ingest.normalize import parse_number
-
-    levels = header_path_levels(table)
-    context = _table_context(table)
+def _tail(table) -> str:
     tail = "，".join(
-        f"{name}：{table.__getattribute__(attr)}"
+        f"{name}：{getattr(table, attr)}"
         for name, attr in (("单位", "unit"), ("币种", "currency"))
-        if table.__getattribute__(attr)
+        if getattr(table, attr)
     )
-    chunks: list[dict] = []
-    for row_idx, row in enumerate(table.grid):
-        if row_idx < table.header_rows:
-            continue
-        label = next((x for x in row if x), None)
-        if not label:
-            continue
-        cells = [
-            (c, x)
-            for c, x in enumerate(row)
-            if x is not None and parse_number(x) is not None
-        ]
-        if not cells:
-            continue
-        section_cache: list[str] = []
-        parts: list[str] = []
-        for col, cell in cells:
-            sections, semantics = _split_path(levels.get(col, []))
-            for s in sections:
-                if s not in section_cache:
-                    section_cache.append(s)
-            head = f"{semantics} 为 " if semantics else ""
-            parts.append(f"{head}{_fmt(parse_number(cell))}")
-        prefix = f"{' '.join(section_cache)} 下，" if section_cache else ""
-        tail_text = f"（{tail}）" if tail else ""
-        text = f"{context}。{prefix}{label}：{'；'.join(parts)}{tail_text}。"
-        chunks.append({"key": (id(table), row_idx), "text": text})
-    return chunks
+    return f"（{tail}）" if tail else ""
 
 
-def _cell_chunks(table) -> list[dict]:
+@dataclass
+class PreparedTable:
+    """一张表的预计算结构：表上下文 + 每个数值行的标签/段落/列语义/取值。"""
+
+    sample: str
+    table: object
+    context: str
+    tail: str
+    year: str | None
+    rows: list[dict] = field(default_factory=list)      # 数值行
+    sections: dict[str, list[dict]] = field(default_factory=dict)  # 段落 → 行
+    periods: list[str] = field(default_factory=list)    # 去重的列期间语义
+
+
+def _prepare(sample: str, table) -> PreparedTable:
     from app.ingest.header import header_path_levels
     from app.ingest.normalize import parse_number
 
     levels = header_path_levels(table)
-    context = _table_context(table)
-    chunks: list[dict] = []
+    prep = PreparedTable(
+        sample=sample,
+        table=table,
+        context=_table_context(table),
+        tail=_tail(table),
+        year=None,
+    )
+    all_periods: list[str] = []
     for row_idx, row in enumerate(table.grid):
         if row_idx < table.header_rows:
             continue
         label = next((x for x in row if x), None)
         if not label:
             continue
+        cells = []
+        sections: list[str] = []
+        # 段落标签住在**标签列**的路径里（数值列往往只有期间层），
+        # 所以 section 必须从全部非空列收集，不能只看数值格
+        for col, cell in enumerate(row):
+            if cell is not None:
+                sec, _ = _split_path(levels.get(col, []))
+                for s in sec:
+                    if s not in sections:
+                        sections.append(s)
         for col, cell in enumerate(row):
             if cell is None or parse_number(cell) is None:
                 continue
-            sections, semantics = _split_path(levels.get(col, []))
-            prefix = f"{' '.join(sections)} 下，" if sections else ""
-            semantics_text = f"{semantics} 为 " if semantics else ""
-            chunks.append({
-                "key": (id(table), row_idx),
-                "text": f"{context}。{prefix}{label}：{semantics_text}{_fmt(parse_number(cell))}。",
-            })
-    return chunks
-
-
-def _grid_text(table, *, max_rows: int = 40) -> str:
-    from app.ingest.header import build_header_paths
-
-    paths = build_header_paths(table)
-    first_col = min(paths, default=None)
-    header_note = " / ".join(paths.get(first_col, [])) if first_col is not None else ""
-    lines = [f"表名：{_table_context(table)}（表头：{header_note}）"]
-    for row in table.grid[:max_rows]:
-        cells = [str(x)[:24] for x in row if x]
-        if cells:
-            lines.append(" | ".join(cells))
-    return "\n".join(lines)
-
-
-def _summary_chunk(table, *, base_url: str, model: str, api_key: str) -> dict | None:
-    import httpx
-
-    prompt = (
-        "你是财务报表分析助手。下面是一张财务报表的表格内容。\n"
-        "请用两到三句话总结这张表的关键信息：表的主题、覆盖的期间、"
-        "以及两到四个最重要科目及其数值。直接输出总结，不要前言。\n\n"
-        f"{_grid_text(table)}"
-    )
-    try:
-        response = httpx.post(
-            f"{base_url}/chat/completions",
-            headers={"Authorization": f"Bearer {api_key}"},
-            json={
-                "model": model,
-                "messages": [{"role": "user", "content": prompt}],
-                # 推理模型（deepseek-flash）会先产出思维链，250 会被它吃光导致正文为空
-                "max_tokens": 900,
-                "temperature": 0,
-            },
-            timeout=90,
-        )
-        response.raise_for_status()
-        message = response.json()["choices"][0]["message"]
-        text = (message.get("content") or "").strip()
-        if not text:
-            print("    ! summary 正文为空（思维链占满 token 预算），跳过该表")
-            return None
-    except Exception as exc:  # 探针不能因单次 API 异常中断，错误已打印
-        print(f"    ! summary 调用失败：{type(exc).__name__}: {str(exc)[:80]}")
-        return None
-    return {"key": (id(table), "summary"), "text": text}
+            value = parse_number(cell)
+            cells.append((col, value))
+            _, semantics = _split_path(levels.get(col, []))
+            if semantics and semantics not in all_periods:
+                all_periods.append(semantics)
+        if not cells:
+            continue
+        entry = {
+            "idx": row_idx,
+            "label": label,
+            "cells": cells,
+            "sections": sections,
+            "semantics": {col: _split_path(levels.get(col, []))[1] for col, _ in cells},
+        }
+        prep.rows.append(entry)
+        key = " > ".join(sections) if sections else "_root"
+        prep.sections.setdefault(key, []).append(entry)
+    year_match = _YEAR_RE.search(" ".join(all_periods))
+    prep.year = year_match.group(0) if year_match else None
+    prep.periods = all_periods
+    return prep
 
 
 # ---------------------------------------------------------------------------
-# BM25 检索
+# 切片策略
+# ---------------------------------------------------------------------------
+
+def _question_suffix(label: str, period: str | None) -> str:
+    period_text = f"在 {period} " if period else ""
+    return f" 常见问法：{label} 是多少？{label}{period_text}是多少？"
+
+
+def _row_text(prep: PreparedTable, entry: dict, *, question: bool) -> str:
+    section_cache: list[str] = []
+    parts: list[str] = []
+    for col, value in entry["cells"]:
+        for s in entry["sections"]:
+            if s not in section_cache:
+                section_cache.append(s)
+        semantics = entry["semantics"].get(col)
+        head = f"{semantics} 为 " if semantics else ""
+        parts.append(f"{head}{_fmt(value)}")
+    prefix = f"{' '.join(section_cache)} 下，" if section_cache else ""
+    text = f"{prep.context}。{prefix}{entry['label']}：{'；'.join(parts)}{prep.tail}。"
+    if question:
+        first_period = next(
+            (entry["semantics"][col] for col, _ in entry["cells"] if entry["semantics"][col]),
+            None,
+        )
+        text += _question_suffix(entry["label"], first_period)
+    return text
+
+
+def build_chunks(prep: PreparedTable, strategy: str) -> list[dict]:
+    """strategy ∈ {row, row_q, row_intro, row_is}；key = (table_id, kind, sub)。"""
+    from app.ingest.header import header_path_levels
+
+    tid = id(prep.table)
+    question = strategy in ("row_q", "row_is", "row_qi")
+    chunks: list[dict] = [
+        {"key": (tid, "row", entry["idx"]), "text": _row_text(prep, entry, question=question)}
+        for entry in prep.rows
+    ]
+    if strategy in ("row_intro", "row_is", "row_qi"):
+        periods = "、".join(prep.periods[:6])
+        semantics_list = sorted({s for e in prep.rows for s in e["semantics"].values() if s})
+        tail = prep.tail.lstrip("（").rstrip("）")
+        tail_text = f"{tail}。" if tail else ""
+        chunks.append({
+            "key": (tid, "intro", "intro"),
+            "text": (
+                f"{prep.context}（{KIND_CN[str(prep.table.statement_kind)]}）。"
+                f"涵盖期间：{periods}。{tail_text}"
+                f"列构成：{'；'.join(semantics_list[:6])}。"
+            ),
+        })
+    if strategy == "row_is":
+        for section_key, entries in prep.sections.items():
+            if section_key == "_root" or len(entries) < 2:
+                continue
+            section_text = section_key.replace(" > ", " ")
+            for col in sorted({col for e in entries for col, _ in e["cells"]})[:3]:
+                period = next((e["semantics"][col] for e in entries if col in e["semantics"]), f"col{col}")
+                items = [
+                    f"{e['label'].rstrip('：:')}={_fmt(v)}"
+                    for e in entries[:12]
+                    for c2, v in e["cells"]
+                    if c2 == col
+                ]
+                if not items:
+                    continue
+                more = f"（等共 {len(entries)} 项）" if len(entries) > 12 else ""
+                chunks.append({
+                    "key": (tid, "section", (section_key, col)),
+                    "text": f"{prep.context}。{section_text} 下（{period}）：{'；'.join(items)}{more}。",
+                })
+    return chunks
+
+
+# ---------------------------------------------------------------------------
+# BM25
 # ---------------------------------------------------------------------------
 
 def _tokens(text: str) -> list[str]:
@@ -198,7 +244,6 @@ def _tokens(text: str) -> list[str]:
 class BM25:
     def __init__(self, docs: list[list[str]], *, k1: float = 1.5, b: float = 0.75) -> None:
         self.k1, self.b = k1, b
-        self.docs = docs
         self.lengths = [len(d) for d in docs]
         self.avgdl = sum(self.lengths) / len(docs) if docs else 0.0
         self.tf: list[dict[str, int]] = [defaultdict(int) for _ in docs]
@@ -209,11 +254,9 @@ class BM25:
             for token in set(doc):
                 df[token] += 1
         n = len(docs)
-        self.idf = {
-            token: math.log(1 + (n - d + 0.5) / (d + 0.5)) for token, d in df.items()
-        }
+        self.idf = {token: math.log(1 + (n - d + 0.5) / (d + 0.5)) for token, d in df.items()}
 
-    def search(self, query: str, top: int = 10) -> list[int]:
+    def search(self, query: str) -> list[int]:
         tokens = _tokens(query)
         scores: list[tuple[float, int]] = []
         for i, doc_tf in enumerate(self.tf):
@@ -228,32 +271,22 @@ class BM25:
                 )
             scores.append((score, i))
         scores.sort(reverse=True)
-        return [i for _, i in scores[:top]]
+        return [i for _, i in scores]
 
 
 # ---------------------------------------------------------------------------
 # 主流程
 # ---------------------------------------------------------------------------
 
-@dataclass
-class EvalTable:
-    sample: str
-    table: object
-    rows: list[int] = field(default_factory=list)
-    year: str | None = None
-
-
 def main() -> int:
-    parser = argparse.ArgumentParser(description="P1 三种切片策略检索对比（ADR-0017）")
-    parser.add_argument("--no-llm", action="store_true", help="跳过 summary 策略")
+    parser = argparse.ArgumentParser(description="行片增强方向对比（ADR-0017 补充实验）")
+    parser.add_argument("--no-llm", action="store_true", help="保留参数兼容旧调用（本轮无 LLM）")
     args = parser.parse_args()
 
     from app.ingest import parse_document
-    from app.ingest.header import build_header_paths
-    from app.ingest.normalize import parse_number
 
     dirs = [SAMPLES / "html", SAMPLES / "html-new"]
-    eval_tables: list[EvalTable] = []
+    prepared: list[PreparedTable] = []
     started = time.perf_counter()
     for d in dirs:
         for path in sorted(d.glob("*.htm")):
@@ -274,112 +307,103 @@ def main() -> int:
                 )
                 if table is None or picked >= 2:
                     continue
-                numeric_rows = [
-                    r
-                    for r, row in enumerate(table.grid)
-                    if r >= table.header_rows
-                    and any(parse_number(x) is not None for x in row)
-                    and len(next((x for x in row if x), "")) >= 4
-                ]
-                if not numeric_rows:
-                    continue
-                picked_rows = [numeric_rows[0], numeric_rows[-1]][: 2 if picked == 0 else 1]
-                paths_text = " ".join(
-                    " ".join(p) for p in build_header_paths(table).values()
-                )
-                year_match = _YEAR_RE.search(paths_text)
-                eval_tables.append(
-                    EvalTable(
-                        sample=path.stem,
-                        table=table,
-                        rows=picked_rows,
-                        year=year_match.group(0) if year_match else None,
-                    )
-                )
-                picked += 1
-    print(f"评测表：{len(eval_tables)} 张（解析耗时 {time.perf_counter() - started:.1f}s）")
+                prep = _prepare(path.stem, table)
+                if prep.rows:
+                    prepared.append(prep)
+                    picked += 1
+    print(f"评测表：{len(prepared)} 张（解析耗时 {time.perf_counter() - started:.1f}s）")
 
-    # ---- 三种策略的语料 ----
-    corpora: dict[str, list[dict]] = {"row": [], "cell": []}
-    for et in eval_tables:
-        corpora["row"].extend(_row_chunks(et.table))
-        corpora["cell"].extend(_cell_chunks(et.table))
+    strategies = ("row", "row_q", "row_intro", "row_is", "row_qi")
+    corpora = {s: [] for s in strategies}
+    for prep in prepared:
+        for s in strategies:
+            corpora[s].extend(build_chunks(prep, s))
 
-    if not args.no_llm:
-        from app.config.settings import EnvSettings
+    # ---- 查询：row 级 / section 级 / intro 级 ----
+    # 每条查询：(query, table, kind, target)；kind ∈ row/section/intro
+    queries: list[tuple[str, PreparedTable, str, object]] = []
+    for prep in prepared:
+        company = COMPANY[prep.sample]
+        rows = [e for e in prep.rows if len(e["label"]) >= 4]
+        if not rows:
+            continue
+        for entry in (rows[0], rows[-1]):
+            queries.append((f"{company} {entry['label']}", prep, "row", entry["idx"]))
+            if prep.year:
+                queries.append((f"{company} {prep.year} {entry['label']}", prep, "row", entry["idx"]))
+        section_items = [k for k in prep.sections if k != "_root"]
+        for section_key in section_items[:2]:
+            section_text = section_key.replace(" > ", " ").rstrip("：:")
+            queries.append((f"{company} {section_text} 构成", prep, "section", section_key))
+        queries.append((f"{company} {KIND_CN[str(prep.table.statement_kind)]} 概况", prep, "intro", "intro"))
 
-        settings = EnvSettings()
-        api_key = settings.llm_api_key.get_secret_value() if settings.llm_api_key else None
-        if api_key and settings.llm_base_url:
-            base_url = settings.llm_base_url.rstrip("/")
-            print(f"summary 策略：调用 {settings.llm_model} 生成 {len(eval_tables)} 张表摘要 …")
-            ok = 0
-            for et in eval_tables:
-                chunk = _summary_chunk(
-                    et.table, base_url=base_url, model=settings.llm_model, api_key=api_key
-                )
-                if chunk:
-                    corpora.setdefault("summary", []).append(chunk)
-                    ok += 1
-                time.sleep(0.2)
-            print(f"summary：成功 {ok}/{len(eval_tables)}")
-        else:
-            print("summary 策略：LLM 未配置，跳过")
+    print(f"查询：{len(queries)} 条（{sum(1 for q in queries if q[2] == 'row')} row / "
+          f"{sum(1 for q in queries if q[2] == 'section')} section / "
+          f"{sum(1 for q in queries if q[2] == 'intro')} intro）")
 
-    # ---- 查询与评测 ----
-    results: dict[str, dict[str, float]] = {}
-    for name, chunks in corpora.items():
+    def relevant_of(strategy: str, prep: PreparedTable, kind: str, target) -> set[tuple]:
+        tid = id(prep.table)
+        if kind == "row":
+            return {(tid, "row", target)}
+        if kind == "section":
+            if strategy == "row_is":
+                return {k["key"] for k in corpora[strategy] if k["key"][0] == tid and k["key"][1] == "section"
+                        and k["key"][2][0] == target}
+            return {c["key"] for c in corpora[strategy]
+                    if c["key"][0] == tid and c["key"][1] == "row"
+                    and any(target == " > ".join(e["sections"]) or target in e["sections"]
+                            for e in prep.rows if (tid, "row", e["idx"]) == c["key"])}
+        # intro 查询：只有带表头片的策略能回答
+        if strategy in ("row_intro", "row_is", "row_qi"):
+            return {(tid, "intro", "intro")}
+        return set()  # row / row_q 无可答片
+
+    per_type: dict[str, dict[str, dict[str, float]]] = {}
+    for strategy in strategies:
+        chunks = corpora[strategy]
         docs = [_tokens(c["text"]) for c in chunks]
         bm25 = BM25(docs)
-        recalls1, recalls5, rrs = [], [], []
-        for et in eval_tables:
-            key = id(et.table)
-            for row_idx in et.rows:
-                relevant = {
-                    i
-                    for i, c in enumerate(chunks)
-                    if c["key"][0] == key and (c["key"][1] == row_idx or c["key"][1] == "summary")
+        for query, prep, kind, target in queries:
+            relevant = relevant_of(strategy, prep, kind, target)
+            ranked = bm25.search(query)
+            rank = next((r + 1 for r, i in enumerate(ranked) if chunks[i]["key"] in relevant), None)
+            bucket = per_type.setdefault(kind, {}).setdefault(strategy, {"r1": [], "r5": [], "rr": []})
+            bucket["r1"].append(1.0 if rank == 1 else 0.0)
+            bucket["r5"].append(1.0 if rank is not None and rank <= 5 else 0.0)
+            bucket["rr"].append(1.0 / rank if rank else 0.0)
+    def avg(values: list[float]) -> float:
+        return round(statistics.mean(values), 3) if values else 0.0
+
+    print("\n=== 行片增强方向对比（BM25 代理评测，无 LLM）===")
+    print(f"{'策略':<12}{'切片数':>7}{'平均字符':>9}   [row 级 R@1/@5/MRR]   [section 级]   [intro 级]   [整体 MRR]")
+    for strategy in strategies:
+        chunks = corpora[strategy]
+        cells = []
+        overall_rr = []
+        for kind in ("row", "section", "intro"):
+            b = per_type.get(kind, {}).get(strategy, {"r1": [], "r5": [], "rr": []})
+            if b["rr"]:
+                cells.append(f"{avg(b['r1']):.2f}/{avg(b['r5']):.2f}/{avg(b['rr']):.2f}")
+                overall_rr.extend(b["rr"])
+            else:
+                cells.append("  —  （无可答片）")
+        lengths = [len(c["text"]) for c in chunks]
+        print(f"{strategy:<12}{len(chunks):>7}{round(statistics.mean(lengths), 1):>9}   "
+              f"{cells[0]:^18}   {cells[1]:^14}   {cells[2]:^12}   {avg(overall_rr):.3f}")
+
+    out = SAMPLES / "chunk-eval-extended.json"
+    out.write_text(json.dumps(
+        {
+            strategy: {
+                kind: {
+                    m: avg(per_type[kind][strategy][m]) for m in ("r1", "r5", "rr")
                 }
-                if not relevant:
-                    continue
-                label = next(x for x in et.table.grid[row_idx] if x)
-                company = COMPANY[et.sample]
-                for query in (
-                    f"{company} {label}",
-                    f"{company} {et.year or ''} {label}",
-                ):
-                    ranked = bm25.search(query, top=len(chunks))
-                    rank = next(
-                        (r + 1 for r, i in enumerate(ranked) if i in relevant), None
-                    )
-                    if rank is None:
-                        continue
-                    recalls1.append(1.0 if rank == 1 else 0.0)
-                    recalls5.append(1.0 if rank <= 5 else 0.0)
-                    rrs.append(1.0 / rank)
-        results[name] = {
-            "chunks": len(chunks),
-            "avg_chars": round(statistics.mean(len(c["text"]) for c in chunks), 1),
-            "recall@1": round(statistics.mean(recalls1), 3),
-            "recall@5": round(statistics.mean(recalls5), 3),
-            "mrr": round(statistics.mean(rrs), 3),
-            "queries": len(recalls1),
-        }
-
-    print("\n=== 三种切片策略检索对比（BM25 代理评测）===")
-    print(f"{'策略':<10}{'切片数':>8}{'平均字符':>10}{'Recall@1':>10}{'Recall@5':>10}{'MRR':>8}{'查询数':>8}")
-    for name in ("row", "cell", "summary"):
-        if name not in results:
-            print(f"{name:<10}（跳过）")
-            continue
-        r = results[name]
-        print(
-            f"{name:<10}{r['chunks']:>8}{r['avg_chars']:>10}{r['recall@1']:>10}"
-            f"{r['recall@5']:>10}{r['mrr']:>8}{r['queries']:>8}"
-        )
-
-    out = SAMPLES / "chunk-eval.json"
-    out.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
+                if per_type.get(kind, {}).get(strategy) else {}
+                for kind in ("row", "section", "intro")
+            }
+            for strategy in strategies
+        },
+        ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\n明细：{out}")
     return 0
 
