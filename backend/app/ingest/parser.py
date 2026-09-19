@@ -24,6 +24,9 @@
 
 from __future__ import annotations
 
+import codecs
+import re
+from html import unescape as html_unescape
 from pathlib import Path
 
 from app.ingest.header import annotate_headers
@@ -41,11 +44,61 @@ from app.ingest.normalize import (
     detect_unit_scale,
     normalize_text,
 )
-from app.ingest.quality import classify_and_score, guess_title, table_text
+from app.ingest.quality import classify_and_score, guess_title
 
 # 判定"这份内容是不是结构化申报"的最小 HTML 特征。
 # 只看是否含 `<table`：实测 SEC 申报必然含大量表格；PDF 二进制不会长这样。
 _HTML_SNIFF = (b"<table", b"<TABLE", b"<Table")
+
+# BOM → 解码方式（utf-8-sig 会把 BOM 一并吃掉）。
+_BOM_DECODERS: tuple[tuple[bytes, str], ...] = (
+    (codecs.BOM_UTF8, "utf-8-sig"),
+    (codecs.BOM_UTF16_LE, "utf-16"),
+    (codecs.BOM_UTF16_BE, "utf-16"),
+)
+# 编码声明的两种形态：HTML 的 <meta charset="..."> 与 XML 声明的 encoding="..."。
+_CHARSET_RE = re.compile(rb"""(?:charset|encoding)\s*=\s*["']?\s*([A-Za-z0-9_.\-]+)""", re.I)
+
+
+def _decode_html(data: bytes) -> tuple[str, list[str]]:
+    """把字节解码为文本：BOM → 声明的编码 → UTF-8 → UTF-8(replace)。
+
+    为什么不能一把梭 `decode("utf-8", errors="ignore")`：GBK / windows-1252 的
+    字节流按 UTF-8 解码时无效序列被**静默删除**——A 股申报的每个汉字（GBK 两字节）
+    都会消失，"资产总计"等锚点全部失配，且没有任何留痕。这正是本项目要杜绝的
+    "静默失效"形态。因此：
+
+    1. BOM 存在 → 按 BOM 指示的编码（最可靠）；
+    2. 前 2KB 内有 charset / encoding 声明 → 按声明解码（声明错了会在此失败）；
+    3. 直接按 UTF-8 严格解码；
+    4. 失败 → 按 UTF-8(replace) 兜底并返回 warning 留痕 —— 宁可内容里出现
+       U+FFFD，也不能让"哪些字节丢了"无从得知。
+    """
+    warnings: list[str] = []
+    for bom, encoding in _BOM_DECODERS:
+        if data.startswith(bom):
+            return data.decode(encoding), warnings
+
+    declared: str | None = None
+    match = _CHARSET_RE.search(data[:2048])
+    if match:
+        declared = match.group(1).decode("ascii", errors="ignore").lower()
+    if declared:
+        try:
+            return data.decode(declared), warnings
+        except (LookupError, UnicodeDecodeError):
+            warnings.append(
+                f"声明的编码 {declared!r} 不可用或解码失败，回退 UTF-8"
+            )
+
+    try:
+        return data.decode("utf-8"), warnings
+    except UnicodeDecodeError:
+        warnings.append(
+            "内容不是合法 UTF-8 且未声明（或声明了不可用的）编码："
+            "已按 UTF-8(replace) 解码，无法映射的字节替换为 U+FFFD"
+        )
+        return data.decode("utf-8", errors="replace"), warnings
 
 
 def detect_source_kind(data: bytes, filename: str | None = None) -> SourceKind:
@@ -101,8 +154,10 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
     """主路径：结构化申报源。"""
     from app.ingest.html_tables import extract_tables
 
-    html = data.decode("utf-8", errors="ignore")
+    html, decode_warnings = _decode_html(data)
     result = ParseResult(source_kind=SourceKind.HTML_FILING, extractor=Extractor.HTML_TABLE)
+    # 解码降级必须留痕：页文本里出现 U+FFFD 时要能查到"是编码问题不是抽取问题"
+    result.warnings.extend(decode_warnings)
     tables = [_enrich_table(t) for t in extract_tables(html)]
 
     if not tables:
@@ -141,7 +196,9 @@ def parse_document(data: bytes, *, filename: str | None = None) -> ParseResult:
     if kind is SourceKind.NATIVE_PDF:
         return parse_pdf(data, filename=filename)
 
-    result = ParseResult(source_kind=SourceKind.UNKNOWN, extractor=Extractor.HTML_TABLE)
+    # extractor 留空（NULL）：来源未知时写 html_table 是在撒谎，
+    # documents.extractor 可空正是为这种情况准备的
+    result = ParseResult(source_kind=SourceKind.UNKNOWN)
     result.warnings.append(
         f"无法判定来源类型（filename={filename!r}）："
         "既不含 <table 结构，也不是 PDF。请显式指定来源类型。"
@@ -152,14 +209,20 @@ def parse_document(data: bytes, *, filename: str | None = None) -> ParseResult:
 def _strip_tags(html: str) -> str:
     """粗粒度去标签，只用于给 HTML 源提供一份可检索的纯文本。
 
+    三步顺序有讲究：script/style 整块删除 → 注释删除 → 其余标签删除 →
+    **实体解码**。实体必须最后做：`&lt;script&gt;` 解码后会变成文本形式的
+    "<script>"，但我们不再做二次解析，留在纯文本里是安全的；
+    反过来先解码则注释/标签判定会被实体污染。
+
     刻意不引入 BeautifulSoup/lxml：实测 stdlib 解析 1.4~13MB 申报文件在
     0.2~2.5s，够用；而每多一个依赖就多一份维护与许可成本（ADR-0008 已有一例）。
     """
-    import re
-
     text = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", html)
+    text = re.sub(r"(?s)<!--.*?-->", " ", text)
     text = re.sub(r"(?s)<[^>]+>", " ", text)
-    return text
+    # 实体解码（&amp; &nbsp; &#37; ...）：这段文本进切片与检索，
+    # 带着 "&amp;" 的 "AT&amp;T" 会永远匹配不到 "AT&T"
+    return html_unescape(text)
 
 
 __all__ = [
@@ -167,5 +230,4 @@ __all__ = [
     "parse_document",
     "parse_html_filing",
     "parse_pdf",
-    "table_text",
 ]

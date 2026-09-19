@@ -159,6 +159,7 @@ def compute_quality(table: TableData, *, anchor_hits: tuple[str, ...] = ()) -> E
         is_rectangular=rectangular,
         numeric_ratio=(numeric / total) if total else 0.0,
         anchor_hits=anchor_hits,
+        padded=table.padded,
     )
 
 

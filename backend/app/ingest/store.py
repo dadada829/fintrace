@@ -6,7 +6,9 @@ ADR-0008 的可替换接口约定与 `TableData.iter_cells` 的注释都写明�
 ## 四条设计约定
 
 1. **幂等**：`file_hash`（内容 sha256）是去重的键。命中已有文档时**不重复写入**，
-   直接返回已有的 `doc_id`（P1 要求"重复上传直接命中已有文档"）。
+   直接返回已有的 `doc_id`（P1 要求"重复上传直接命中已有文档"）。并发上传同一份
+   内容时的竞态由插入处的 SAVEPOINT 兜底：输掉 IntegrityError 的一方重查后
+   改判为幂等命中（见 `store_document` 内注释）。
 2. **事务由调用方给**：本模块不自建事务、不 commit —— 用 `session_scope()`
    （正常退出 commit、异常 rollback）。理由：五张表必须在**同一个**事务里写
    （L1 的契约是"一次写入、不可变"，半份文档没有业务含义），而"到底哪一层提交的"
@@ -33,6 +35,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from sqlalchemy import insert, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.ingest import Document, Page, Table, TableCell
@@ -154,23 +157,43 @@ async def store_document(
     # HTML 源没有页的概念：解析器给的是 page_no=0 的占位页，不落库
     pdf_pages = [page for page in result.pages if page.page_no > 0]
 
-    doc_id: uuid.UUID = (
-        await session.execute(
-            insert(Document)
-            .values(
-                file_hash=file_hash,
-                filename=filename,
-                byte_size=len(data),
-                source_kind=result.source_kind,
-                page_count=len(pdf_pages),
-                extractor=result.extractor,
-                version=version,
-                supersedes_id=supersedes_id,
-                parse_warnings=result.warnings,
-            )
-            .returning(Document.doc_id)
+    doc_id: uuid.UUID
+    # SAVEPOINT 包住插入：并发上传同一份内容时，两个事务都可能通过上方的
+    # 查重（各自快照里都没有对方），输掉的一方会在 file_hash 的 UNIQUE 约束上
+    # 报 IntegrityError——用嵌套保存点回退本事务的插入，再改判为"命中已有
+    # 文档"（与幂等路径同语义），而不是让调用方吃 500。
+    try:
+        async with session.begin_nested():
+            doc_id = (
+                await session.execute(
+                    insert(Document)
+                    .values(
+                        file_hash=file_hash,
+                        filename=filename,
+                        byte_size=len(data),
+                        source_kind=result.source_kind,
+                        page_count=len(pdf_pages),
+                        extractor=result.extractor,
+                        version=version,
+                        supersedes_id=supersedes_id,
+                        parse_warnings=result.warnings,
+                    )
+                    .returning(Document.doc_id)
+                )
+            ).scalar_one()
+    except IntegrityError:
+        # READ COMMITTED 下重查能看到赢家已提交的行；查不到说明是别的约束问题，
+        # 原样上抛（不能把真故障吞成"幂等命中"）
+        existing = await session.scalar(
+            select(Document.doc_id).where(Document.file_hash == file_hash)
         )
-    ).scalar_one()
+        if existing is None:
+            raise
+        _logger.info(
+            "document_deduplicated_race",
+            extra={"doc_id": str(existing), "file_hash": file_hash},
+        )
+        return StoreOutcome(doc_id=existing, created=False)
 
     if pdf_pages:
         await session.execute(

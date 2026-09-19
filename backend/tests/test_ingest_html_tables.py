@@ -158,3 +158,57 @@ class TestStructurePreservation:
         table = extract_tables(NESTED_FIXTURE)[0]
         assert table.cell_bboxes == {}
         assert table.page_no is None
+
+
+class TestPaddingSignal:
+    """F-02 回归：源结构不规整（发生补齐）必须成为可见信号，不能被抹平。
+
+    补齐把 is_rectangular 恢复成 True，于是"源表本就参差"的唯一证据就是
+    padded 标记——它必须一路传到 extract_quality（jsonb）。
+    """
+
+    def test_ragged_rows_are_padded_and_flagged(self):
+        html = """
+        <table>
+          <tr><td>Cash</td><td>1</td></tr>
+          <tr><td>Other</td></tr>
+        </table>
+        """
+        table = extract_tables(html)[0]
+        assert table.padded is True
+        assert table.grid[1] == ["Other", ""]
+        assert all(len(row) == 2 for row in table.grid)
+
+    def test_clean_table_is_not_padded(self):
+        html = "<table><tr><td>a</td><td>1</td></tr><tr><td>b</td><td>2</td></tr></table>"
+        assert extract_tables(html)[0].padded is False
+
+
+class TestNestedTablesKnownLimitation:
+    """F-03（TODO 5.8）：嵌套表的**当前**行为被钉住——修复时改这里。
+
+    `<table>` 进入时无条件重置 `_row` / `_pending`，于是：
+    1. 外层正在构建的"宿主行"被整体丢弃（3 行只剩 2 行）；
+    2. 跨嵌套边界的 rowspan 继承丢失（'Segment' 的 rowspan=2 只传了一行），
+       后续行可能整体左移一列。
+    对"布局表包数据表"的 SEC 申报，内层数据表能幸存，代价由外层布局表承担；
+    修复方向（栈上保存外层行状态）与触发条件记在 TODO 5.8。
+    """
+
+    def test_nested_table_drops_host_row_and_pending(self):
+        html = """
+        <table>
+          <tr><td rowspan="2">Segment</td><td>2024</td></tr>
+          <tr><td>
+            <table><tr><td>i1</td><td>1</td></tr><tr><td>i2</td><td>2</td></tr></table>
+          </td></tr>
+          <tr><td>APAC</td><td>10</td></tr>
+        </table>
+        """
+        tables = extract_tables(html)
+        assert len(tables) == 2
+        inner, outer = tables[0], tables[1]
+        assert inner.grid == [["i1", "1"], ["i2", "2"]]
+        assert outer.grid == [["Segment", "2024"], ["APAC", "10"]], (
+            f"嵌套表行为发生变化：{outer.grid}——如果是修复了 F-03，请同步更新本测试与 TODO 5.8"
+        )

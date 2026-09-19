@@ -16,7 +16,13 @@ from app.ingest.models import (
     StatementKind,
     TableData,
 )
-from app.ingest.parser import detect_source_kind, parse_pdf
+from app.ingest.parser import (
+    _strip_tags,
+    detect_source_kind,
+    parse_document,
+    parse_html_filing,
+    parse_pdf,
+)
 
 
 class TestDetectSourceKind:
@@ -78,3 +84,95 @@ class TestPdfPathEnrichment:
         )
         result = parse_pdf(b"%PDF-1.7", filename="stub.pdf")
         assert result.pages[0].tables[0].page_no == 1
+
+
+class TestHtmlDecoding:
+    """编码探测回归（F-04）：GBK 按 UTF-8 硬解码会把中文整体静默删除。"""
+
+    def test_declared_charset_in_meta_is_honored(self):
+        text = "单位：人民币千元"
+        html = (
+            '<html><head><meta charset="gbk"></head><body>'
+            "<table><tr><td>科目</td><td>1</td></tr>"
+            "<tr><td>金额</td><td>2</td></tr></table>"
+            f"<p>{text}</p></body></html>"
+        ).encode("gbk")
+        result = parse_html_filing(html, filename="gbk.htm")
+        assert text in result.pages[0].text
+        assert result.warnings == []
+
+    def test_declared_encoding_in_xml_declaration_is_honored(self):
+        text = "经营活动产生的现金流量净额"
+        html = (
+            '<?xml version="1.0" encoding="gbk"?><html><body>'
+            f"<p>{text}</p></body></html>"
+        ).encode("gbk")
+        result = parse_html_filing(html, filename="gbk.xml.htm")
+        assert text in result.pages[0].text
+
+    def test_undeclared_non_utf8_degrades_with_warning_not_silently(self):
+        """无声明且非 UTF-8：内容出现 U+FFFD 是降级，但必须留痕——
+        静默 errors="ignore" 的形态是"中文消失且无任何线索"。"""
+        text = "单位：人民币千元"
+        html = f"<html><body><p>{text}</p></body></html>".encode("gbk")
+        result = parse_html_filing(html, filename="gbk-no-decl.htm")
+        assert result.warnings, "解码降级必须留痕"
+        assert "UTF-8(replace)" in result.warnings[0]
+        assert text not in result.pages[0].text  # 字节确实无法还原
+
+    def test_wrong_declaration_falls_back_with_warning(self):
+        """声明的编码不存在：回退 UTF-8 解码并留痕，而不是崩溃。"""
+        html = (
+            b'<html><head><meta charset="x-not-a-codec"></head>'
+            b"<body><p>revenue</p></body></html>"
+        )
+        result = parse_html_filing(html)
+        assert any("x-not-a-codec" in w for w in result.warnings)
+        assert "revenue" in result.pages[0].text
+
+    def test_utf8_bom_is_consumed(self):
+        html = (
+            "<html><body><table><tr><td>a</td><td>1</td></tr>"
+            "<tr><td>b</td><td>2</td></tr></table>"
+            "<p>abc</p></body></html>"
+        ).encode("utf-8-sig")
+        result = parse_html_filing(html)
+        assert result.warnings == []
+        assert "abc" in result.pages[0].text
+        assert "\ufeff" not in result.pages[0].text
+
+
+class TestStripTags:
+    """检索用页文本的净化回归（F-05）：实体必须解码，注释必须删除。"""
+
+    def test_entities_are_decoded(self):
+        out = _strip_tags("<p>AT&amp;T&nbsp;revenue&#37;</p>")
+        assert "AT&amp;T" not in out
+        assert "AT&T" in out
+        assert "revenue%" in out
+
+    def test_comments_removed_even_with_gt_inside(self):
+        out = _strip_tags("a<!-- x > y --><p>b</p>")
+        assert "x > y" not in out
+        assert "a" in out
+        assert "b" in out
+
+    def test_script_and_style_removed(self):
+        out = _strip_tags("<script>var a=1;</script><style>.x{}</style><p>keep</p>")
+        assert "var a=1" not in out
+        assert ".x{}" not in out
+        assert "keep" in out
+
+    def test_entity_escaped_markup_stays_text(self):
+        """`&lt;` 解码成文本形式的 "<"：不再二次解析，留在纯文本里是安全的。"""
+        assert "1 < 2" in _strip_tags("<p>1 &lt; 2</p>")
+
+
+class TestUnknownSource:
+    def test_unknown_source_has_no_extractor(self):
+        """来源未知时 extractor 必须为 None（落库 NULL）——
+        写 html_table 等于对"没解析过"的文档谎报了抽取器。"""
+        result = parse_document(b"\x00\x01", filename="blob.bin")
+        assert result.source_kind is SourceKind.UNKNOWN
+        assert result.extractor is None
+        assert result.warnings  # 降级留痕

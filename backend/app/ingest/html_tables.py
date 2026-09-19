@@ -20,10 +20,16 @@
 
 ## 已知限制（不装作没有）
 
-HTML 申报文件**没有 PDF 坐标**，所以本 provider 产出的 `TableData`
-`cell_bboxes` / `page_no` 为空（`bbox=None`）。高亮的替代方案是
-"表序号（`ordinal`）+ (row, col) + 原始 HTML"。这条已记入
-[TODO.md](../../../TODO.md)，不要在 P1 验收时当作"已支持坐标级高亮"。
+1. HTML 申报文件**没有 PDF 坐标**，所以本 provider 产出的 `TableData`
+   `cell_bboxes` / `page_no` 为空（`bbox=None`）。高亮的替代方案是
+   "表序号（`ordinal`）+ (row, col) + 原始 HTML"。这条已记入
+   [TODO.md](../../../TODO.md)，不要在 P1 验收时当作"已支持坐标级高亮"。
+2. **嵌套表**：内层表独立成表（栈处理），但**外层的宿主行会被整体丢弃**，
+   且 `<table>` 进入时无条件重置 `_pending`——跨嵌套边界的 rowspan 继承
+   随之丢失，后续行可能整体左移一列。对"布局表包数据表"的 SEC 申报，
+   数据表本身能幸存，代价由外层布局表承担；该行为已被测试钉住
+   （`test_nested_table_drops_host_row_known_limitation`），修复方案与
+   触发条件见 TODO 5.8。
 """
 
 from __future__ import annotations
@@ -177,7 +183,9 @@ def _pad_to_rectangle(table: _RawTable) -> list[list[str | None]]:
 
     补齐用 `""`（源表为空）而不是 `None`（被合并覆盖）—— 两者语义不同
     （ADR-0012 的 `empty` vs `covered`），下游与质量闸门都依赖这个区别。
-    一旦发生补齐，说明源结构本身不规整，所以置 `padded` 让质量闸门标记它。
+    一旦发生补齐，说明源结构本身不规整：`padded` 标记会经 `TableData`
+    传进 `ExtractQuality`（落库为 extract_quality.padded）——补齐会把
+    is_rectangular 抹成 True，这个字段是"源结构参差"的唯一证据。
     """
     width = max((len(row) for row in table.rows), default=0)
     grid: list[list[str | None]] = []
@@ -214,6 +222,9 @@ def extract_tables(
                 spans=dict(raw.spans),
                 raw_overrides=dict(raw.raw_overrides),
                 extractor=Extractor.HTML_TABLE,
+                # 补齐标记透传：落库时经 ExtractQuality.padded 进 extract_quality。
+                # 没有它，"源结构本就参差"会被补齐抹平成 is_rectangular=True。
+                padded=raw.padded,
                 # HTML 无坐标：bbox/page_no 留空，高亮走 ordinal + (row, col)
                 ordinal=ordinal,
             )

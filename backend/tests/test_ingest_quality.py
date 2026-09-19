@@ -114,3 +114,25 @@ class TestQualityGate:
         quality = compute_quality(TableData(grid=[["a", "b"], ["c"]]))
         assert not quality.is_rectangular
         assert quality.is_low_quality
+
+
+class TestPaddingFlowsToQuality:
+    """F-02 回归：padded 必须进 ExtractQuality 并出现在 as_dict（落库 jsonb）里。
+
+    补齐会把 is_rectangular 恢复成 True，padded 是"源结构本就参差"的唯一证据；
+    它刻意**不**参与 is_low_quality 判定（轻微参差不应把整表拦下），但必须可见。
+    """
+
+    def test_padded_is_recorded_in_quality_dict(self):
+        table = TableData(grid=[["Cash", "1"], ["Other"]], padded=True)
+        quality = compute_quality(table)
+        assert quality.padded is True
+        assert quality.as_dict()["padded"] is True
+
+    def test_padded_does_not_flip_low_quality_by_itself(self):
+        """矩形且数字占比达标的补齐表：padded 可见，但不因此被拦下。"""
+        table = TableData(grid=[["Cash", "1,000"], ["Other", "2,000"]], padded=True)
+        quality = compute_quality(table)
+        assert quality.padded is True
+        assert quality.is_rectangular is True
+        assert quality.is_low_quality is False

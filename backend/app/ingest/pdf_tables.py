@@ -145,12 +145,14 @@ def extract_pages(data: bytes, *, filename: str | None = None) -> ParseResult:
         for page_index in range(doc.page_count):
             page = doc[page_index]
             page_no = page_index + 1
+            # get_text 是本路径最贵的操作，只调一次，文本与 text_layer_ok 共用
+            raw_text = page.get_text()
             page_data = PageData(
                 page_no=page_no,
                 width=float(page.rect.width),
                 height=float(page.rect.height),
-                text=normalize_text(page.get_text())[:MAX_PAGE_TEXT],
-                text_layer_ok=bool(page.get_text().strip()),
+                text=normalize_text(raw_text)[:MAX_PAGE_TEXT],
+                text_layer_ok=bool(raw_text.strip()),
             )
             tables = _extract_page_tables(page, page_no, start_ordinal=ordinal)
             page_data.tables.extend(tables)

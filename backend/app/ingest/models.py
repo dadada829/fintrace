@@ -142,6 +142,12 @@ class ExtractQuality:
     is_rectangular: bool = True
     numeric_ratio: float = 0.0
     anchor_hits: tuple[str, ...] = ()
+    # 源结构不规整、由抽取层补齐成矩形时为 True（见 TableData.padded）。
+    # 它让"展开后是矩形"恢复成可审计的信号：没有它，补齐会把源结构的参差
+    # 静默抹平，is_rectangular 永远为 True。
+    # 刻意**不**参与 is_low_quality 判定：轻微参差（补一两个格）不该把整张表
+    # 拦在指标抽取之外；是否降级由下游按 extractor + 该标记复核。
+    padded: bool = False
 
     @property
     def is_low_quality(self) -> bool:
@@ -155,6 +161,7 @@ class ExtractQuality:
             "numeric_ratio": round(self.numeric_ratio, 4),
             "anchor_hits": list(self.anchor_hits),
             "is_low_quality": self.is_low_quality,
+            "padded": self.padded,
         }
 
 
@@ -191,6 +198,10 @@ class TableData:
     statement_kind: StatementKind = StatementKind.OTHER
     extractor: Extractor = Extractor.HTML_TABLE
     quality: ExtractQuality = field(default_factory=ExtractQuality)
+    # 源 HTML 行长不齐、由 _pad_to_rectangle 补齐成矩形时为 True。
+    # 落库时经由 ExtractQuality.padded 进入 extract_quality（补齐会把
+    # is_rectangular 抹成 True，这个字段是"源结构本就参差"的唯一证据）。
+    padded: bool = False
     # 口径来源（由 normalize 层识别）
     unit: str | None = None
     scale: int | None = None
@@ -312,7 +323,9 @@ class ParseResult:
     """
 
     source_kind: SourceKind
-    extractor: Extractor
+    # 实际使用的抽取器。None = 来源未知（UNKNOWN 分支）——
+    # 落库 documents.extractor 可空正是为它准备的，写 html_table 是在撒谎
+    extractor: Extractor | None = None
     pages: list[PageData] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
 
