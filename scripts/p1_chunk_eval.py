@@ -188,9 +188,7 @@ def _row_text(prep: PreparedTable, entry: dict, *, question: bool) -> str:
 
 
 def build_chunks(prep: PreparedTable, strategy: str) -> list[dict]:
-    """strategy ∈ {row, row_q, row_intro, row_is}；key = (table_id, kind, sub)。"""
-    from app.ingest.header import header_path_levels
-
+    """strategy ∈ {row, row_q, row_intro, row_is, row_qi}；key = (table_id, kind, sub)。"""
     tid = id(prep.table)
     question = strategy in ("row_q", "row_is", "row_qi")
     chunks: list[dict] = [
@@ -216,7 +214,10 @@ def build_chunks(prep: PreparedTable, strategy: str) -> list[dict]:
                 continue
             section_text = section_key.replace(" > ", " ")
             for col in sorted({col for e in entries for col, _ in e["cells"]})[:3]:
-                period = next((e["semantics"][col] for e in entries if col in e["semantics"]), f"col{col}")
+                period = next(
+                    (e["semantics"][col] for e in entries if col in e["semantics"]),
+                    f"col{col}",
+                )
                 items = [
                     f"{e['label'].rstrip('：:')}={_fmt(v)}"
                     for e in entries[:12]
@@ -226,10 +227,8 @@ def build_chunks(prep: PreparedTable, strategy: str) -> list[dict]:
                 if not items:
                     continue
                 more = f"（等共 {len(entries)} 项）" if len(entries) > 12 else ""
-                chunks.append({
-                    "key": (tid, "section", (section_key, col)),
-                    "text": f"{prep.context}。{section_text} 下（{period}）：{'；'.join(items)}{more}。",
-                })
+                body = f"{prep.context}。{section_text} 下（{period}）：{'；'.join(items)}{more}。"
+                chunks.append({"key": (tid, "section", (section_key, col)), "text": body})
     return chunks
 
 
@@ -281,7 +280,7 @@ class BM25:
 def main() -> int:
     parser = argparse.ArgumentParser(description="行片增强方向对比（ADR-0017 补充实验）")
     parser.add_argument("--no-llm", action="store_true", help="保留参数兼容旧调用（本轮无 LLM）")
-    args = parser.parse_args()
+    parser.parse_args()
 
     from app.ingest import parse_document
 
@@ -330,12 +329,15 @@ def main() -> int:
         for entry in (rows[0], rows[-1]):
             queries.append((f"{company} {entry['label']}", prep, "row", entry["idx"]))
             if prep.year:
-                queries.append((f"{company} {prep.year} {entry['label']}", prep, "row", entry["idx"]))
+                year_query = f"{company} {prep.year} {entry['label']}"
+                queries.append((year_query, prep, "row", entry["idx"]))
         section_items = [k for k in prep.sections if k != "_root"]
         for section_key in section_items[:2]:
             section_text = section_key.replace(" > ", " ").rstrip("：:")
-            queries.append((f"{company} {section_text} 构成", prep, "section", section_key))
-        queries.append((f"{company} {KIND_CN[str(prep.table.statement_kind)]} 概况", prep, "intro", "intro"))
+            section_query = f"{company} {section_text} 构成"
+            queries.append((section_query, prep, "section", section_key))
+        kind_cn = KIND_CN[str(prep.table.statement_kind)]
+        queries.append((f"{company} {kind_cn} 概况", prep, "intro", "intro"))
 
     print(f"查询：{len(queries)} 条（{sum(1 for q in queries if q[2] == 'row')} row / "
           f"{sum(1 for q in queries if q[2] == 'section')} section / "
@@ -347,8 +349,11 @@ def main() -> int:
             return {(tid, "row", target)}
         if kind == "section":
             if strategy == "row_is":
-                return {k["key"] for k in corpora[strategy] if k["key"][0] == tid and k["key"][1] == "section"
-                        and k["key"][2][0] == target}
+                return {
+                    k["key"]
+                    for k in corpora[strategy]
+                    if k["key"][0] == tid and k["key"][1] == "section" and k["key"][2][0] == target
+                }
             return {c["key"] for c in corpora[strategy]
                     if c["key"][0] == tid and c["key"][1] == "row"
                     and any(target == " > ".join(e["sections"]) or target in e["sections"]
@@ -366,8 +371,12 @@ def main() -> int:
         for query, prep, kind, target in queries:
             relevant = relevant_of(strategy, prep, kind, target)
             ranked = bm25.search(query)
-            rank = next((r + 1 for r, i in enumerate(ranked) if chunks[i]["key"] in relevant), None)
-            bucket = per_type.setdefault(kind, {}).setdefault(strategy, {"r1": [], "r5": [], "rr": []})
+            rank = next(
+                (r + 1 for r, i in enumerate(ranked) if chunks[i]["key"] in relevant), None
+            )
+            bucket = per_type.setdefault(kind, {}).setdefault(
+                strategy, {"r1": [], "r5": [], "rr": []}
+            )
             bucket["r1"].append(1.0 if rank == 1 else 0.0)
             bucket["r5"].append(1.0 if rank is not None and rank <= 5 else 0.0)
             bucket["rr"].append(1.0 / rank if rank else 0.0)
@@ -375,7 +384,11 @@ def main() -> int:
         return round(statistics.mean(values), 3) if values else 0.0
 
     print("\n=== 行片增强方向对比（BM25 代理评测，无 LLM）===")
-    print(f"{'策略':<12}{'切片数':>7}{'平均字符':>9}   [row 级 R@1/@5/MRR]   [section 级]   [intro 级]   [整体 MRR]")
+    header = (
+        f"{'策略':<12}{'切片数':>7}{'平均字符':>9}"
+        f"   [row 级 R@1/@5/MRR]   [section 级]   [intro 级]   [整体 MRR]"
+    )
+    print(header)
     for strategy in strategies:
         chunks = corpora[strategy]
         cells = []
@@ -388,8 +401,10 @@ def main() -> int:
             else:
                 cells.append("  —  （无可答片）")
         lengths = [len(c["text"]) for c in chunks]
-        print(f"{strategy:<12}{len(chunks):>7}{round(statistics.mean(lengths), 1):>9}   "
-              f"{cells[0]:^18}   {cells[1]:^14}   {cells[2]:^12}   {avg(overall_rr):.3f}")
+        print(
+            f"{strategy:<12}{len(chunks):>7}{round(statistics.mean(lengths), 1):>9}   "
+            f"{cells[0]:^18}   {cells[1]:^14}   {cells[2]:^12}   {avg(overall_rr):.3f}"
+        )
 
     out = SAMPLES / "chunk-eval-extended.json"
     out.write_text(json.dumps(
