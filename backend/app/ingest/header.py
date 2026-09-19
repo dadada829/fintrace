@@ -26,8 +26,11 @@ baba-20f depth=6 → ['(Mark One)', ...] / ['REGISTRATION STATEMENT', ...]      
 
 from __future__ import annotations
 
+from decimal import Decimal
+
 from app.ingest.models import TableData
 from app.ingest.normalize import is_blank, normalize_text, parse_number
+from app.ingest.quality import table_text
 
 # 最多探测多少行作为表头：实测最深 6 级，留一点余量。
 MAX_HEADER_ROWS = 8
@@ -183,11 +186,97 @@ def annotate_headers(table: TableData) -> TableData:
     return table
 
 
+# ---------------------------------------------------------------------------
+# 弱路径（ADR-0016）：other 表的表头探测
+# ---------------------------------------------------------------------------
+
+LOOSE_MAX_HEADER_ROWS = 6
+_TOC_WINDOW = 8          # 目录签名检查的窗口行数
+_TOC_MIN_MATCHES = 3     # 窗口内至少多少行命中"页码签名"
+_COVER_SIGNATURES = (    # 封面页的监管标准措辞（table_text 已归一化为小写）
+    "state or other jurisdiction",
+    "commission file number",
+)
+
+
+def _is_small_page_number(value: Decimal) -> bool:
+    return value == value.to_integral_value() and Decimal(1) <= value <= Decimal(999)
+
+
+def _looks_like_toc(table: TableData, header_rows: int) -> bool:
+    """目录 / exhibit index 签名（ADR-0016）。
+
+    目录页的形态：标签列 + 一列**小整数页码**（≤3 位、无千分位、位于行末、
+    随行号单调递增）。真实财务表的数字要么带千分位（4 位以上），要么多列
+    并存——与签名不重叠。窗口内命中 ≥ 3 行即判目录。
+
+    为什么不用总行数门槛：实测 MSFT 目录 64 行、而短目录只有 4 行——
+    "≥3 行命中"本身与行数无关。
+    """
+    matches: list[tuple[int, Decimal]] = []
+    for row in table.grid[header_rows : header_rows + _TOC_WINDOW]:
+        cells = [(c, x) for c, x in enumerate(row) if x is not None and not is_blank(x)]
+        if not cells:
+            continue
+        nums: list[tuple[int, Decimal]] = []
+        for col, cell in cells:
+            value = parse_number(cell)
+            if value is not None:
+                nums.append((col, value))
+        if len(nums) != 1:
+            continue
+        col, value = nums[0]
+        if cells[-1][0] != col or not _is_small_page_number(value):
+            continue
+        matches.append((col, value))
+    if len(matches) < _TOC_MIN_MATCHES:
+        return False
+    if len({col for col, _ in matches}) != 1:
+        return False
+    values = [value for _, value in matches]
+    return all(values[i] <= values[i + 1] for i in range(len(values) - 1))
+
+
+def _looks_like_cover(table: TableData) -> bool:
+    """封面页签名：监管标准措辞（实测 aapl/jpm 封面靠股本数骗过强判据）。"""
+    text = table_text(table)
+    return any(signature in text for signature in _COVER_SIGNATURES)
+
+
+def detect_header_rows_loose(table: TableData) -> int:
+    """other 表的弱路径表头探测（ADR-0016）：强判据 + 目录/封面否决 + 深度上限。
+
+    强路径（statement_kind != other）的语义门控把实测 938/994（94%）的表挡在
+    表头还原之外，而附注/分部表的行切片同样需要 header_path。本函数复用强判据，
+    外加三道只有弱路径才需要的防线（全部来自 5 份真实样本的实测误报形态）：
+
+    1. **目录签名**：`_looks_like_toc`——页码列能骗过"表头后必须跟数据行"
+       （实测 7 张，含 MSFT 64 行目录的穿插 `PART I` 形态）；
+    2. **封面签名**：封面表带股本数等数字，会骗出 3 级"表头"（aapl/jpm 各 1 张）；
+    3. **深度上限 6**：实测深度 5~6 多为真实深表头（JPM 三个月/HQLA 表、
+       BABA 双语表），7~8 多为索引/稀疏噪声——超过即**整体放弃**（不截断：
+       截断会把数据行错标成表头，比没有表头更糟）。
+
+    已知残留（接受，见 ADR-0016 §实测）：exhibit index / 高管名录这类纯文字
+    数据行会让表头过延（实测 28 张），但第一级列头仍正确，内容价值低。
+    """
+    raw = detect_header_rows(table)
+    if raw == 0:
+        return 0
+    if _looks_like_toc(table, raw) or _looks_like_cover(table):
+        return 0
+    if raw > LOOSE_MAX_HEADER_ROWS:
+        return 0
+    return raw
+
+
 __all__ = [
+    "LOOSE_MAX_HEADER_ROWS",
     "MAX_HEADER_ROWS",
     "annotate_headers",
     "build_header_paths",
     "detect_header_rows",
+    "detect_header_rows_loose",
     "header_path_levels",
     "looks_like_header_row",
 ]

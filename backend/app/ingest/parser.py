@@ -29,7 +29,7 @@ import re
 from html import unescape as html_unescape
 from pathlib import Path
 
-from app.ingest.header import annotate_headers
+from app.ingest.header import annotate_headers, detect_header_rows_loose
 from app.ingest.models import (
     Extractor,
     PageData,
@@ -127,15 +127,18 @@ def _enrich_table(table: TableData) -> TableData:
     顺序有依赖，不能随手调换：
     1. `classify_and_score`：先定 `statement_kind`（表头探测的**前提**，
        见 header.py 的实测结论 —— 封面页/目录页会被误判成深表头）
-    2. `annotate_headers`：只在**已确认是报表**（`statement_kind != other`）的表上
-       探测表头。这是实测要求的门控，不是保守：aapl-10k 的目录页在补齐"跳过前导空行"
-       之后又会被算成 3 级表头（目录里有页码 = 有数字，能骗过"表头后必须跟数据行"），
-       而它必然落在 `other` 里。非报表表因此 `header_rows = 0`、`header_path = NULL`。
+    2. 表头探测**分层**（ADR-0016）：已确认是报表（statement_kind != other）
+       走强路径 `annotate_headers`（行为与门控时代完全一致）；other 表
+       （实测占 94%，附注/分部表在其中）走弱路径 `detect_header_rows_loose`
+       ——复用强判据，目录/封面/深度三道否决器挡住强判据在 other 上的
+       已知误报形态
     3. 口径线索：单位/期间通常写在标题或表头里，所以在表头定下来之后再识别
     """
     classify_and_score(table)
     if table.statement_kind is not StatementKind.OTHER:
         annotate_headers(table)
+    else:
+        table.header_rows = detect_header_rows_loose(table)
 
     # 单位/期间/币种的线索来源：标题行 + 表头行（实测单位声明在第 1~2 行）
     hint_rows = table.grid[: max(table.header_rows, 1) + 1]
