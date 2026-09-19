@@ -53,10 +53,14 @@ _PERIOD_WORDS = (
 def looks_like_header_row(row: list[str | None]) -> bool:
     """判断某一行是否像表头行。
 
-    两条独立判据（满足其一即可），都来自实测：
+    三条独立判据（满足其一即可），都来自实测：
     1. **不含数字**：表头基本是文字（期间、单位、科目维度）；
        这是主判据，但单独使用会把"封面页/目录页"也算进来（见模块 docstring）。
     2. **含期间词**：`Year Ended June 30,` / `期末` 这类，是强信号。
+    3. **纯年份行**（ADR-0016 第二轮实测补丁）：所有非空格都是 1900~2100 的
+       整数——附注表头常是裸年份（`2025` / `2024`），被 `parse_number` 当成
+       数字后骗过判据 1（与 TODO 5.3 的裸年份粒度同根）。页码是 1~999，
+       与年份区间不相交，目录签名不受影响。
 
     注意第 1 条的反面不成立：数据行里也有纯文字行（分部名称、科目名），
     所以本函数只用于"从第 0 行往下连续探测"，不能独立成判据。
@@ -67,7 +71,15 @@ def looks_like_header_row(row: list[str | None]) -> bool:
     if any(word in normalize_text(" ".join(texts)).lower() for word in _PERIOD_WORDS):
         return True
     # "不含数字"：用 parse_number 而不是正则，保证与数值解析口径一致
-    return all(parse_number(c) is None for c in texts)
+    if all(parse_number(c) is None for c in texts):
+        return True
+    values = [parse_number(c) for c in texts]
+    return all(
+        value is not None
+        and value == value.to_integral_value()
+        and Decimal(1900) <= value <= Decimal(2100)
+        for value in values
+    )
 
 
 def detect_header_rows(table: TableData, *, max_rows: int = MAX_HEADER_ROWS) -> int:

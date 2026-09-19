@@ -130,6 +130,29 @@ class TestHeaderPathFromRealShape:
         assert paths[1] == "September 27, 2025"
         assert paths[2] == "September 28, 2024"
 
+    def test_bilingual_header_with_bare_year_extends(self):
+        """BABA 20-F 形态：`Year ended March 31,` / `2023` / `RMB` / `(in millions)`。
+
+        裸年份行（'2023'）曾把连续计数打断在 2 级——纯年份行规则（1900~2100）
+        补齐整段表头。这是落库验证文档记载过的目标 path 形态。"""
+        html = """
+<html><body><table>
+  <tr><td></td><td></td></tr>
+  <tr><td></td><td>Year ended March 31,</td></tr>
+  <tr><td></td><td>2023</td></tr>
+  <tr><td></td><td>RMB</td></tr>
+  <tr><td></td><td>(in millions)</td></tr>
+  <tr><td>Revenue</td><td>868,687</td></tr>
+  <tr><td>Net income</td><td>100,000</td></tr>
+</table></body></html>
+"""
+        result = parse_html_filing(html.encode("utf-8"), filename="baba.htm")
+        table = result.tables[0]
+        assert table.statement_kind is StatementKind.INCOME_STATEMENT
+        assert table.header_rows == 5
+        paths = build_header_paths(table)
+        assert paths[1] == "Year ended March 31, / 2023 / RMB / (in millions)"
+
 
 class TestColspanHorizontalInheritance:
     """colspan 锚点的文本必须**横向**传播到被覆盖的列。
@@ -261,6 +284,26 @@ class TestLoosePathOtherTables:
             ]
         )
         assert detect_header_rows_loose(deep) == 5
+
+    BARE_YEAR_FIXTURE = """
+<html><body><table>
+  <tr><td></td><td></td><td></td></tr>
+  <tr><td></td><td>2025</td><td>2024</td></tr>
+  <tr><td>Fair value, end of year</td><td>1,234</td><td>1,000</td></tr>
+</table></body></html>
+"""
+
+    def test_bare_year_header_row_is_detected(self):
+        """第二轮实测补丁：裸年份表头（'2025'）被 parse_number 当成数字，
+        骗过"不含数字"判据——纯年份行规则（1900~2100）恢复它。
+        页码 1~999 与年份区间不相交，目录签名不受影响。"""
+        result = parse_html_filing(self.BARE_YEAR_FIXTURE.encode("utf-8"), filename="years.htm")
+        table = result.tables[0]
+        assert table.statement_kind is StatementKind.OTHER
+        assert table.header_rows == 2
+        paths = build_header_paths(table)
+        assert paths[1] == "2025"
+        assert paths[2] == "2024"
 
 
 class TestNonStatementTables:
