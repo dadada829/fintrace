@@ -140,8 +140,7 @@ smoke: ## 对运行中的服务做一次链路验收（需先 make dev）
 
 .PHONY: clean
 clean: ## 清理缓存与临时产物（保留 backend/var/backups）
-	rm -rf $(BACKEND)/.pytest_cache $(BACKEND)/.mypy_cache $(BACKEND)/.ruff_cache
-	rm -rf .pytest_cache .mypy_cache .ruff_cache
-	find $(BACKEND) scripts -type d -name __pycache__ -prune -exec rm -rf {} +
-	@# 保留 var/backups：那里是手工导出的数据备份，不该被日常清理带走
-	@if [ -d $(BACKEND)/var ]; then 		find $(BACKEND)/var -mindepth 1 -maxdepth 1 -not -name backups -exec rm -rf {} + ; 		[ -d $(BACKEND)/var/backups ] && echo "已保留 $(BACKEND)/var/backups（手工备份）" ; 	fi
+	@# 委托给 scripts/dev.py：清理逻辑只保留一份实现。
+	@# 原先这里用 shell 重写了一遍（含难读的 if 续行），与 dev.py 的清理范围
+	@# 已经出现细微分叉 —— "两份实现都声称做同一件事"正是它们会分叉的原因。
+	$(PY) scripts/dev.py clean
