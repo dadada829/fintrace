@@ -264,11 +264,11 @@ class TestLoosePathOtherTables:
         assert detect_header_rows_loose(toc) == 0
 
     def test_depth_cap_rejects_deep_headers_entirely(self):
-        """深度上限 6：超过即**整体放弃**——不截断，截断会把数据行错标成表头。"""
-        rows = [[f"label {i}", ""] for i in range(7)]
+        """深度上限 7：超过即**整体放弃**——不截断，截断会把数据行错标成表头。"""
+        rows = [[f"label {i}", ""] for i in range(8)]
         rows.append(["value", "1"])
         deep = _table(rows)
-        assert detect_header_rows(deep) == 7
+        assert detect_header_rows(deep) == 8
         assert detect_header_rows_loose(deep) == 0
 
     def test_loose_keeps_real_deep_note_table(self):
@@ -323,6 +323,51 @@ class TestLoosePathOtherTables:
         paths = build_header_paths(table)
         assert paths[0] == "December 31, (in millions) / Assets"
         assert paths[1] == "2025"
+
+    JD_FPAGE_FIXTURE = """
+<html><body><table>
+  <tr><td></td><td></td></tr>
+  <tr><td></td><td>Notes</td></tr>
+  <tr><td></td><td>December 31,</td></tr>
+  <tr><td></td><td>2024</td></tr>
+  <tr><td></td><td>RMB</td></tr>
+  <tr><td>ASSETS</td><td></td></tr>
+  <tr><td>Current assets</td><td></td></tr>
+  <tr><td>Cash and cash equivalents</td><td>4</td></tr>
+</table></body></html>
+"""
+
+    def test_jd_fpage_seven_level_header_survives_cap(self):
+        """第五轮实测补丁（JD 20-F 形态）：Notes/期间/币种/ASSETS 层级的真表头
+        共 7 行（含前导空行）——深度上限 7 必须放行（上限 6 时整表被放弃）。"""
+        result = parse_html_filing(self.JD_FPAGE_FIXTURE.encode("utf-8"), filename="jd.htm")
+        table = result.tables[0]
+        assert table.statement_kind is StatementKind.OTHER
+        assert table.header_rows == 7
+        paths = build_header_paths(table)
+        assert paths[1] == "Notes / December 31, / 2024 / RMB"
+
+    ROMAN_TOC_FIXTURE = """
+<html><body><table>
+  <tr><td></td><td></td></tr>
+  <tr><td>EXPLANATORY NOTE</td><td>ii</td></tr>
+  <tr><td>PART I</td><td>1</td></tr>
+  <tr><td>FORWARD-LOOKING STATEMENTS</td><td>v</td></tr>
+  <tr><td>CONVENTIONS</td><td>vi</td></tr>
+  <tr><td>GLOSSARY</td><td>vii</td></tr>
+  <tr><td>PART II</td><td>3</td></tr>
+</table></body></html>
+"""
+
+    def test_roman_numeral_toc_rejected_by_signature(self):
+        """第五轮实测补丁（BABA 20-F 前置目录形态）：罗马数字页码 `ii`/`v`/`vi`
+        被 parse_number 判为文字，整数页码签名看不到——罗马分支补上。
+        注意罗马行与阿拉伯页码行混排时全局单调会断，两种页码各自单调即可。"""
+        result = parse_html_filing(self.ROMAN_TOC_FIXTURE.encode("utf-8"), filename="roman-toc.htm")
+        table = result.tables[0]
+        assert table.statement_kind is StatementKind.OTHER
+        assert table.header_rows == 0
+        assert build_header_paths(table) == {}
 
 
 class TestNonStatementTables:

@@ -26,6 +26,7 @@ baba-20f depth=6 → ['(Mark One)', ...] / ['REGISTRATION STATEMENT', ...]      
 
 from __future__ import annotations
 
+import re
 from decimal import Decimal
 
 from app.ingest.models import TableData
@@ -202,30 +203,49 @@ def annotate_headers(table: TableData) -> TableData:
 # 弱路径（ADR-0016）：other 表的表头探测
 # ---------------------------------------------------------------------------
 
-LOOSE_MAX_HEADER_ROWS = 6
+LOOSE_MAX_HEADER_ROWS = 7
 _TOC_WINDOW = 8          # 目录签名检查的窗口行数
 _TOC_MIN_MATCHES = 3     # 窗口内至少多少行命中"页码签名"
 _COVER_SIGNATURES = (    # 封面页的监管标准措辞（table_text 已归一化为小写）
     "state or other jurisdiction",
     "commission file number",
 )
+_ROMAN_NUMERAL_RE = re.compile(r"[ivxlcdm]{1,8}")
+_ROMAN_VALUES = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100, "d": 500, "m": 1000}
 
 
 def _is_small_page_number(value: Decimal) -> bool:
     return value == value.to_integral_value() and Decimal(1) <= value <= Decimal(999)
 
 
+def _roman_page_value(text: str) -> int | None:
+    """前置目录的罗马数字页码（'ii' / 'iv' / 'vi'…，实测 BABA 20-F）。
+
+    罗马数字被 parse_number 判为文字，整数页码签名看不到它们；
+    这里单独识别，让目录签名覆盖前置目录形态。限 8 字符防误伤单词。
+    """
+    lowered = text.strip().lower()
+    if not lowered or _ROMAN_NUMERAL_RE.fullmatch(lowered) is None:
+        return None
+    total = 0
+    for ch in lowered:
+        total += _ROMAN_VALUES[ch]
+    return total if total > 0 else None
+
+
 def _looks_like_toc(table: TableData, header_rows: int) -> bool:
     """目录 / exhibit index 签名（ADR-0016）。
 
-    目录页的形态：标签列 + 一列**小整数页码**（≤3 位、无千分位、位于行末、
-    随行号单调递增）。真实财务表的数字要么带千分位（4 位以上），要么多列
-    并存——与签名不重叠。窗口内命中 ≥ 3 行即判目录。
+    目录页的形态：标签列 + 一列**页码**（1~999 小整数、无千分位、位于行末、
+    随行号单调递增；前置目录用罗马数字 `ii` / `iv` / `vi`——被 parse_number
+    判为文字，需单独识别）。真实财务表的数字要么带千分位（4 位以上），要么
+    多列并存——与签名不重叠。窗口内命中 ≥ 3 行即判目录。
 
     为什么不用总行数门槛：实测 MSFT 目录 64 行、而短目录只有 4 行——
     "≥3 行命中"本身与行数无关。
     """
-    matches: list[tuple[int, Decimal]] = []
+    matches_int: list[tuple[int, Decimal]] = []
+    matches_roman: list[tuple[int, Decimal]] = []
     for row in table.grid[header_rows : header_rows + _TOC_WINDOW]:
         cells = [(c, x) for c, x in enumerate(row) if x is not None and not is_blank(x)]
         if not cells:
@@ -235,18 +255,24 @@ def _looks_like_toc(table: TableData, header_rows: int) -> bool:
             value = parse_number(cell)
             if value is not None:
                 nums.append((col, value))
-        if len(nums) != 1:
-            continue
-        col, value = nums[0]
-        if cells[-1][0] != col or not _is_small_page_number(value):
-            continue
-        matches.append((col, value))
-    if len(matches) < _TOC_MIN_MATCHES:
-        return False
-    if len({col for col, _ in matches}) != 1:
-        return False
-    values = [value for _, value in matches]
-    return all(values[i] <= values[i + 1] for i in range(len(values) - 1))
+        last_col, last_cell = cells[-1]
+        last_text = last_cell or ""
+        if len(nums) == 1 and nums[0][0] == last_col and _is_small_page_number(nums[0][1]):
+            matches_int.append((last_col, nums[0][1]))
+        elif len(nums) == 0:
+            roman = _roman_page_value(last_text)
+            if roman is not None:
+                matches_roman.append((last_col, Decimal(roman)))
+
+    def _same_col_monotonic(ms: list[tuple[int, Decimal]]) -> bool:
+        if len(ms) < _TOC_MIN_MATCHES or len({col for col, _ in ms}) != 1:
+            return False
+        values = [value for _, value in ms]
+        return all(values[i] <= values[i + 1] for i in range(len(values) - 1))
+
+    # 罗马页码（ii, iv, v）之后接阿拉伯页码（1, 3）会打破全局单调——
+    # 两种页码各自单调即可。
+    return _same_col_monotonic(matches_int) or _same_col_monotonic(matches_roman)
 
 
 def _looks_like_cover(table: TableData) -> bool:
@@ -263,11 +289,12 @@ def detect_header_rows_loose(table: TableData) -> int:
     外加三道只有弱路径才需要的防线（全部来自 5 份真实样本的实测误报形态）：
 
     1. **目录签名**：`_looks_like_toc`——页码列能骗过"表头后必须跟数据行"
-       （实测 7 张，含 MSFT 64 行目录的穿插 `PART I` 形态）；
+       （实测 7 张，含 MSFT 64 行目录的穿插 `PART I` 形态与 BABA 前置目录的
+       罗马数字页码 `ii`/`iv`）；
     2. **封面签名**：封面表带股本数等数字，会骗出 3 级"表头"（aapl/jpm 各 1 张）；
-    3. **深度上限 6**：实测深度 5~6 多为真实深表头（JPM 三个月/HQLA 表、
-       BABA 双语表），7~8 多为索引/稀疏噪声——超过即**整体放弃**（不截断：
-       截断会把数据行错标成表头，比没有表头更糟）。
+    3. **深度上限 7**：实测深度 5~7 多为真实深表头（JPM 三个月/HQLA 表、
+       BABA 双语表、JD F-page 的 Notes/ASSETS 层级），8 多为索引/稀疏噪声——
+       超过即**整体放弃**（不截断：截断会把数据行错标成表头，比没有表头更糟）。
 
     已知残留（接受，见 ADR-0016 §实测）：exhibit index / 高管名录这类纯文字
     数据行会让表头过延（实测 28 张），但第一级列头仍正确，内容价值低。

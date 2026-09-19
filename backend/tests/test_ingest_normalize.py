@@ -80,6 +80,19 @@ class TestParseNumber:
         """`1,5` 在欧洲写法里是 1.5 —— 与其猜错，不如返回 None。"""
         assert parse_number("1,5") is None
 
+    def test_unclosed_paren_negative_is_parsed(self):
+        """JD 20-F 实测：iXBRL 把负数跨格拆开——'(133' 与 ')' 各占一格。
+        未闭合括号按括号负数语义处理，否则整个数值列被判成文字（ADR-0016 第五轮）。"""
+        assert parse_number("(133") == Decimal("-133")
+        assert parse_number("133)") == Decimal("-133")
+        assert parse_number("(1,234") == Decimal("-1234")
+        assert parse_number("(1,234)") == Decimal("-1234")  # 完整形态不受影响
+        assert parse_number(")") is None  # 孤立右括号无数字，不猜
+
+    def test_unclosed_paren_non_numeric_is_still_rejected(self):
+        assert parse_number("(abc") is None
+        assert parse_number("(") is None
+
     def test_text_is_not_a_number(self):
         assert parse_number("Cash and cash equivalents") is None
         assert parse_number("September 27, 2025") is None

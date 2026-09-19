@@ -48,6 +48,11 @@ NULL_TOKENS: frozenset[str] = frozenset({"-", "--", "—", "–", "n/a", "na", "
 _NUMBER_STRIP_RE = re.compile(r"[\s$€£¥￥]")
 _PAREN_RE = re.compile(r"^\((.*)\)$")
 _PERCENT_RE = re.compile(r"^(.*)%\s*$")
+# 未闭合括号负数：iXBRL/排版会把负数跨格拆开——'(133' 与 ')' 各占一格
+# （实测 JD 20-F F-page）。按括号负数语义处理，否则整个数值列被判成文字，
+# 数据行进而被表头探测误吸（ADR-0016 第五轮）。
+_LOOSE_PAREN_LEFT_RE = re.compile(r"\((\d[\d,]*(?:\.\d+)?)")
+_LOOSE_PAREN_RIGHT_RE = re.compile(r"(\d[\d,]*(?:\.\d+)?)\)")
 
 # 单位与数量级识别。顺序有意义：先匹配更具体的（"万元"必须先于"元"）
 _UNIT_PATTERNS: tuple[tuple[re.Pattern[str], str, int], ...] = (
@@ -129,6 +134,14 @@ def parse_number(text: str | None) -> Decimal | None:
         # (1,234) 是会计惯例的负数写法
         negative = True
         candidate = paren.group(1).strip()
+    else:
+        # 未闭合括号：'(133' / '133)' —— 右/左括号被排版或跨格拆分吃掉
+        loose = _LOOSE_PAREN_LEFT_RE.fullmatch(candidate)
+        if loose is None:
+            loose = _LOOSE_PAREN_RIGHT_RE.fullmatch(candidate)
+        if loose:
+            negative = True
+            candidate = loose.group(1)
 
     percent = _PERCENT_RE.match(candidate)
     if percent:
