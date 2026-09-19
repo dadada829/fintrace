@@ -13,6 +13,6 @@ golden 测试（tests/test_chunking_tables.py）会拦住无意的改动。
 
 from __future__ import annotations
 
-from app.chunking.tables import TableChunk, chunk_table
+from app.chunking.tables import ChunkType, TableChunk, chunk_table
 
-__all__ = ["TableChunk", "chunk_table"]
+__all__ = ["ChunkType", "TableChunk", "chunk_table"]

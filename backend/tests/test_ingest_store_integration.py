@@ -25,11 +25,14 @@ import pytest_asyncio
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
 
+from app.chunking import ChunkType
 from app.config.settings import EnvSettings
+from app.db.models.chunks import Chunk
 from app.db.models.ingest import Document, Page, Table, TableCell
 from app.db.models.jobs import IngestJob, JobStage, JobStatus
 from app.db.session import dispose_engine, get_session_factory, init_engine
 from app.ingest import parse_document
+from app.ingest.normalize import parse_number
 from app.ingest.store import content_hash, store_document
 
 pytestmark = pytest.mark.integration
@@ -219,6 +222,64 @@ class TestIngestJobs:
                         "insert into ingest_jobs (file_hash, status) values (:h, 'not_a_status')"
                     ).bindparams(h="d" * 64)
                 )
+
+
+class TestChunks:
+    """切片落库（ADR-0017 row_qi）：与 L1 同事务，计数与内容可校验。"""
+
+    async def test_chunks_are_stored_with_document(self, session):
+        result = parse_document(FILING, filename="bs.htm")
+        outcome = await store_document(session, data=FILING, result=result, filename="bs.htm")
+
+        # FILING：3 个数值行 → 3 行片；每表 1 张 intro 片
+        assert outcome.n_chunks == 4
+        assert await _count(session, Chunk, doc_id=outcome.doc_id) == 4
+
+        rows = (
+            await session.execute(
+                select(Chunk.chunk_type, Chunk.row_idx, Chunk.text, Chunk.has_header_path).where(
+                    Chunk.doc_id == outcome.doc_id
+                )
+            )
+        ).all()
+        intros = [r for r in rows if r.chunk_type is ChunkType.INTRO]
+        assert len(intros) == 1 and intros[0].row_idx is None
+        total_assets = next(r for r in rows if "Total assets" in r.text)
+        assert "364980" in total_assets.text and total_assets.has_header_path
+
+    async def test_dedup_does_not_duplicate_chunks(self, session):
+        result = parse_document(FILING, filename="bs.htm")
+        first = await store_document(session, data=FILING, result=result, filename="bs.htm")
+        second = await store_document(session, data=FILING, result=result, filename="bs.htm")
+
+        assert second.created is False and second.n_chunks == 0
+        assert await _count(session, Chunk, doc_id=first.doc_id) == first.n_chunks
+
+    async def test_real_filing_chunk_counts_match(self, session):
+        """真实年报（aapl-10k）：intro 片数 = 有数值行的表数（纯文字表不产 intro）。"""
+        data = (SAMPLES / "aapl-10k.htm").read_bytes()
+        result = parse_document(data, filename="aapl-10k.htm")
+        outcome = await store_document(session, data=data, result=result, filename="aapl-10k.htm")
+
+        chunk_rows = (
+            await session.execute(select(Chunk.chunk_type).where(Chunk.doc_id == outcome.doc_id))
+        ).scalars().all()
+        n_intro = sum(1 for c in chunk_rows if c is ChunkType.INTRO)
+        n_row = sum(1 for c in chunk_rows if c is ChunkType.ROW)
+        assert outcome.n_chunks == len(chunk_rows) == n_intro + n_row
+
+        # intro 片只发给"产出了至少一个行片"的表——纯文字/布局表没有可概括的内容
+        tables_with_numeric_rows = sum(
+            1
+            for table in result.tables
+            if any(
+                cell is not None and parse_number(cell) is not None
+                for row in table.grid[table.header_rows:]
+                for cell in row
+            )
+        )
+        assert n_intro == tables_with_numeric_rows
+        assert n_row > 0
 
 
 class TestPdfPages:

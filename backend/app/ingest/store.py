@@ -1,4 +1,4 @@
-"""把一次解析结果落库到 L1 五张表。
+"""把一次解析结果落库到 L1 五张表 + L2 chunks。
 
 分工：解析层（`app/ingest/*`）不依赖 db 层，落库是**这一层**的职责 ——
 ADR-0008 的可替换接口约定与 `TableData.iter_cells` 的注释都写明了这一点。
@@ -10,10 +10,10 @@ ADR-0008 的可替换接口约定与 `TableData.iter_cells` 的注释都写明�
    内容时的竞态由插入处的 SAVEPOINT 兜底：输掉 IntegrityError 的一方重查后
    改判为幂等命中（见 `store_document` 内注释）。
 2. **事务由调用方给**：本模块不自建事务、不 commit —— 用 `session_scope()`
-   （正常退出 commit、异常 rollback）。理由：五张表必须在**同一个**事务里写
-   （L1 的契约是"一次写入、不可变"，半份文档没有业务含义），而"到底哪一层提交的"
-   如果同时在两处存在，出问题时无法推理。
-3. **单元格批量插入**：用 `session.execute(insert(TableCell), rows)` 走
+   （正常退出 commit、异常 rollback）。理由：L1 五张表与 chunks 必须在**同一个**
+   事务里写（切片与 L1 原始数据来自同一次解析，半份切片没有业务含义），而
+   "到底哪一层提交的"如果同时在两处存在，出问题时无法推理。
+3. **单元格/切片批量插入**：用 `session.execute(insert(TableCell), rows)` 走
    SQLAlchemy 的 insertmanyvalues 批量路径，而不是 12 万次 `session.add()` ——
    真实规模（JPMorgan 单份 5873 张表）下这是几秒与几分钟的差别。
 4. **id 的生成方式分两种**：`documents` 用数据库默认值（`gen_random_uuid()`）+
@@ -25,6 +25,9 @@ ADR-0008 的可替换接口约定与 `TableData.iter_cells` 的注释都写明�
 - `blocks`：版面块切分尚未实现（P1 任务），没有块可写
 - `source_pages` / `spans_pages` 的跨页信息：跨页合并尚未实现，`spans_pages` 只写
   "这张表当前所在页"，逻辑行 → 原始页码的映射还不存在
+
+chunks（L2）与 L1 同事务写入但它本身是**可重建层**——切片模板变化可整表删除
+重建（ADR-0017"模板即契约"）；embedding / FTS 属 P3，另行落库。
 """
 
 from __future__ import annotations
@@ -38,6 +41,8 @@ from sqlalchemy import insert, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.chunking.tables import chunk_table
+from app.db.models.chunks import Chunk
 from app.db.models.ingest import Document, Page, Table, TableCell
 from app.ingest.header import header_path_levels
 from app.ingest.models import ParseResult, TableData
@@ -56,6 +61,7 @@ class StoreOutcome:
     n_pages: int = 0
     n_tables: int = 0
     n_cells: int = 0
+    n_chunks: int = 0
 
 
 def content_hash(data: bytes) -> str:
@@ -120,6 +126,28 @@ def build_cell_rows(table: TableData, *, table_id: uuid.UUID) -> list[dict[str, 
             }
         )
     return rows
+
+
+def build_chunk_rows(
+    table: TableData, *, table_id: uuid.UUID, doc_id: uuid.UUID
+) -> list[dict[str, object]]:
+    """`TableData` → `chunks` 表的行（纯函数，ADR-0017 row_qi 配方）。
+
+    与 `build_cell_rows` 同一模式：切片逻辑在 `app/chunking/`（不依赖 db 层），
+    这里只负责映射到列。`chunk_id` 由数据库默认值生成——当前没有需要提前
+    拿到 id 的引用方（chunk_embeddings 在 P3 另行落库时可按 table_id 查）。
+    """
+    return [
+        {
+            "doc_id": doc_id,
+            "table_id": table_id,
+            "chunk_type": chunk.chunk_type,
+            "text": chunk.text,
+            "row_idx": chunk.row_idx,
+            "has_header_path": chunk.has_header_path,
+        }
+        for chunk in chunk_table(table)
+    ]
 
 
 async def store_document(
@@ -214,16 +242,20 @@ async def store_document(
 
     table_rows: list[dict[str, object]] = []
     cell_rows: list[dict[str, object]] = []
+    chunk_rows: list[dict[str, object]] = []
     for table in result.tables:
         # 应用侧生成：单元格行要引用它，而多行 INSERT ... RETURNING 的顺序不保证
         table_id = uuid.uuid4()
         table_rows.append(build_table_row(table, table_id=table_id, doc_id=doc_id))
         cell_rows.extend(build_cell_rows(table, table_id=table_id))
+        chunk_rows.extend(build_chunk_rows(table, table_id=table_id, doc_id=doc_id))
 
     if table_rows:
         await session.execute(insert(Table), table_rows)
     if cell_rows:
         await session.execute(insert(TableCell), cell_rows)
+    if chunk_rows:
+        await session.execute(insert(Chunk), chunk_rows)
 
     _logger.info(
         "document_stored",
@@ -233,6 +265,7 @@ async def store_document(
             "n_pages": len(pdf_pages),
             "n_tables": len(table_rows),
             "n_cells": len(cell_rows),
+            "n_chunks": len(chunk_rows),
         },
     )
     return StoreOutcome(
@@ -241,6 +274,7 @@ async def store_document(
         n_pages=len(pdf_pages),
         n_tables=len(table_rows),
         n_cells=len(cell_rows),
+        n_chunks=len(chunk_rows),
     )
 
 
@@ -256,6 +290,7 @@ async def find_document_id(session: AsyncSession, data: bytes) -> uuid.UUID | No
 __all__ = [
     "StoreOutcome",
     "build_cell_rows",
+    "build_chunk_rows",
     "build_table_row",
     "content_hash",
     "find_document_id",

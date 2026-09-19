@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 
-from app.chunking import chunk_table
+from app.chunking import ChunkType, chunk_table
 from app.ingest import parse_html_filing
 
 # 与 test_ingest_header 的三大表 fixture 同构（前导空行 + 期间行 + 数据行），
@@ -33,7 +33,11 @@ class TestRowChunks:
     def test_golden_row_chunk_text(self):
         """逐字 golden：段落前缀 + 期间归因 + 值规范化 + 口径尾巴 + 问法后缀。"""
         chunks = chunk_table(_bs_table())
-        target = next(c for c in chunks if c.chunk_type == "row" and "Total assets" in c.text)
+        target = next(
+            c
+            for c in chunks
+            if c.chunk_type is ChunkType.ROW and "Total assets" in c.text
+        )
         assert target.text == (
             "资产负债表。ASSETS: 下，Total assets："
             "September 27, 2025 为 364980；September 28, 2024 为 352583。"
@@ -43,14 +47,14 @@ class TestRowChunks:
 
     def test_row_chunk_fields(self):
         chunks = chunk_table(_bs_table())
-        rows = [c for c in chunks if c.chunk_type == "row"]
+        rows = [c for c in chunks if c.chunk_type is ChunkType.ROW]
         assert [c.row_idx for c in rows] == [3, 4, 5]
         assert all(c.has_header_path for c in rows)
 
     def test_header_and_numberless_rows_produce_no_chunk(self):
         """表头行（0~2）与纯文字行不产片；数值行 3~5 产片。"""
         chunks = chunk_table(_bs_table())
-        assert [c.row_idx for c in chunks if c.chunk_type == "row"] == [3, 4, 5]
+        assert [c.row_idx for c in chunks if c.chunk_type is ChunkType.ROW] == [3, 4, 5]
 
     def test_question_suffix_without_period(self):
         """退化形态（无 header_path）：问法后缀没有期间子句。"""
@@ -65,7 +69,7 @@ class TestRowChunks:
 class TestIntroChunk:
     def test_golden_intro_chunk_text(self):
         chunks = chunk_table(_bs_table())
-        intro = next(c for c in chunks if c.chunk_type == "intro")
+        intro = next(c for c in chunks if c.chunk_type is ChunkType.INTRO)
         assert intro.text == (
             "资产负债表。涵盖期间：September 27, 2025、September 28, 2024。段落：ASSETS:。"
         )
@@ -95,10 +99,10 @@ class TestYearHeuristicLevels:
             header_rows=2,
         )
         chunks = chunk_table(table)
-        row = next(c for c in chunks if c.chunk_type == "row" and "Net income" in c.text)
+        row = next(c for c in chunks if c.chunk_type is ChunkType.ROW and "Net income" in c.text)
         assert row.text.startswith("报表附注表。Operating Activities 下，Net income：")
         assert "2025 为 13137" in row.text
-        intro = next(c for c in chunks if c.chunk_type == "intro")
+        intro = next(c for c in chunks if c.chunk_type is ChunkType.INTRO)
         assert "段落：Operating Activities" in intro.text
         assert "涵盖期间：2025、2024" in intro.text
 
@@ -110,6 +114,6 @@ class TestYearHeuristicLevels:
             grid=[["", "2025", "2024"], ["Revenue", "868,687", "886,086"]],
             header_rows=1,
         )
-        row = next(c for c in chunk_table(table) if c.chunk_type == "row")
+        row = next(c for c in chunk_table(table) if c.chunk_type is ChunkType.ROW)
         assert "2025 为 868687" in row.text
         assert "2024 为 886086" in row.text

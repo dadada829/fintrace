@@ -12,7 +12,7 @@ from decimal import Decimal
 
 from app.ingest import parse_html_filing
 from app.ingest.models import BBox, Extractor, SourceKind, StatementKind, TableData
-from app.ingest.store import build_cell_rows, build_table_row, content_hash
+from app.ingest.store import build_cell_rows, build_chunk_rows, build_table_row, content_hash
 
 # 与真实申报同构：前导空行 + 期间行 + 科目行（含 colspan 合并与被覆盖格）
 FILING = """
@@ -161,3 +161,49 @@ class TestSourceKindMapping:
     def test_html_filing_is_recorded_as_source_kind(self):
         result = parse_html_filing(FILING.encode("utf-8"), filename="bs.htm")
         assert result.source_kind is SourceKind.HTML_FILING
+
+
+class TestChunkRows:
+    """切片落库映射（ADR-0017 row_qi 配方）：FILING 表 → 3 行片 + 1 intro 片。"""
+
+    def test_filing_produces_row_and_intro_chunks(self):
+        from app.chunking import ChunkType
+        from app.ingest import parse_document
+
+        result = parse_document(FILING.encode("utf-8"), filename="bs.htm")
+        table = result.tables[0]
+        doc_id, table_id = uuid.uuid4(), uuid.uuid4()
+
+        rows = build_chunk_rows(table, table_id=table_id, doc_id=doc_id)
+
+        assert len(rows) == 4
+        kinds = [r["chunk_type"] for r in rows]
+        assert kinds == [ChunkType.ROW, ChunkType.ROW, ChunkType.ROW, ChunkType.INTRO]
+        assert all(r["doc_id"] == doc_id and r["table_id"] == table_id for r in rows)
+        assert all(r["has_header_path"] for r in rows)
+        # row 片的 row_idx 指向 grid 数据行；intro 片为 None
+        # （FILING 的 header_rows=3：空行 + 期间行 + ASSETS: 行）
+        assert [r["row_idx"] for r in rows if r["chunk_type"] is ChunkType.ROW] == [3, 4, 5]
+        assert rows[-1]["row_idx"] is None
+
+    def test_row_chunk_text_is_self_contained(self):
+        from app.ingest import parse_document
+
+        result = parse_document(FILING.encode("utf-8"), filename="bs.htm")
+        rows = build_chunk_rows(result.tables[0], table_id=uuid.uuid4(), doc_id=uuid.uuid4())
+        total_assets = next(r for r in rows if "Total assets" in str(r["text"]))
+        assert total_assets["text"] == (
+            "资产负债表。ASSETS: 下，Total assets："
+            "September 27, 2025 为 364980；September 28, 2024 为 352583。"
+            " 常见问法：Total assets 是多少？"
+            "Total assets 在 September 27, 2025 是多少？"
+        )
+
+    def test_degenerate_table_has_no_header_path_flag(self):
+        from app.ingest.models import TableData
+
+        table = TableData(grid=[["Note 1", "5"]])
+        rows = build_chunk_rows(table, table_id=uuid.uuid4(), doc_id=uuid.uuid4())
+        assert len(rows) == 2  # 1 行片 + 1 intro 片
+        assert rows[0]["has_header_path"] is False
+        assert rows[0]["row_idx"] == 0

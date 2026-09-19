@@ -25,6 +25,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from decimal import Decimal
+from enum import StrEnum
 
 from app.ingest.header import header_path_levels
 from app.ingest.models import TableData
@@ -42,6 +43,13 @@ KIND_CN = {
 }
 
 
+class ChunkType(StrEnum):
+    """切片类型（落库 `chunks.chunk_type`）。text/summary 随阶段扩充。"""
+
+    ROW = "row"
+    INTRO = "intro"
+
+
 @dataclass(frozen=True)
 class TableChunk:
     """一个表格切片。`row_idx` 指向 `table_cells.row_idx`；intro 片为 None。
@@ -50,7 +58,7 @@ class TableChunk:
     检索侧可据此降权（ADR-0017 逐项规则）。
     """
 
-    chunk_type: str   # "row" | "intro"
+    chunk_type: ChunkType   # "row" | "intro"
     text: str
     row_idx: int | None
     has_header_path: bool
@@ -148,7 +156,7 @@ def chunk_table(table: TableData) -> list[TableChunk]:
         )
         text += _question_suffix(label, first_period)
         row_chunks.append(
-            TableChunk("row", text, row_idx, has_header_path=has_header_path)
+            TableChunk(ChunkType.ROW, text, row_idx, has_header_path=has_header_path)
         )
 
     if not row_chunks:
@@ -165,9 +173,9 @@ def chunk_table(table: TableData) -> list[TableChunk]:
     if seen_sections:
         intro_parts.append(f"段落：{'、'.join(seen_sections[:6])}。")
     chunks.append(
-        TableChunk("intro", "".join(intro_parts), None, has_header_path=bool(levels))
+        TableChunk(ChunkType.INTRO, "".join(intro_parts), None, has_header_path=bool(levels))
     )
     return chunks
 
 
-__all__ = ["TableChunk", "chunk_table"]
+__all__ = ["ChunkType", "TableChunk", "chunk_table"]
