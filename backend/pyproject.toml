@@ -20,6 +20,9 @@ dependencies = [
     "alembic>=1.13",
     "redis>=5.0",
     "httpx>=0.27",
+    # PDF 解析的唯一依赖（ADR-0008）。AGPL-3.0：本项目整体因此以 AGPL 发布，
+    # 见 README 的许可声明；若需闭源分发，替换点集中在 app/ingest/pdf_tables.py。
+    "pymupdf>=1.24",
 ]
 
 [project.optional-dependencies]
@@ -137,9 +140,9 @@ disallow_incomplete_defs = false
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-addopts = "-q --strict-markers"
+addopts = "-q --strict-markers -m 'not integration'"
 markers = [
-    "integration: 需要真实 PostgreSQL / Redis 的测试（默认不跑：-m 'not integration'）",
+    "integration: 需要真实 PostgreSQL / Redis 的测试（默认不跑；显式跑：-m integration）",
 ]
 filterwarnings = [
     # 本项目自己的 deprecation 一律当错误处理，逼着我们及时清理

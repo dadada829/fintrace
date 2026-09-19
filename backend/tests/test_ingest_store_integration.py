@@ -1,0 +1,278 @@
+"""真实 PostgreSQL 上的落库集成测试。
+
+**默认不跑**（标记 `integration`，与 README 的质量门口径一致：单元测试不依赖外部服务）：
+
+```bash
+.venv/Scripts/python.exe -m pytest -m integration tests/test_ingest_store_integration.py
+```
+
+三条约定：
+1. 全程在**一个事务**里，结束时 rollback —— 不给开发库留数据（落库函数本身不 commit，
+   事务边界由调用方给，这正是它的设计）。
+2. 用 `.env` 里的真实 DSN（`EnvSettings().database_url`）；读不到就 skip，而不是失败。
+3. 覆盖三条最容易"看起来对"的行为：幂等去重、版本链、真实年报（aapl-10k）的
+   行数一致性 —— 后者的表/单元格规模（13k 格）顺带验证批量插入路径。
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
+import pytest_asyncio
+from sqlalchemy import func, select, text
+from sqlalchemy.exc import IntegrityError
+
+from app.config.settings import EnvSettings
+from app.db.models.ingest import Document, Page, Table, TableCell
+from app.db.models.jobs import IngestJob, JobStage, JobStatus
+from app.db.session import dispose_engine, get_session_factory, init_engine
+from app.ingest import parse_document
+from app.ingest.store import content_hash, store_document
+
+pytestmark = pytest.mark.integration
+
+SAMPLES = Path(__file__).resolve().parents[1] / "var" / "samples" / "html"
+FILING = (
+    b"<html><body><table>"
+    b'<tr><td colspan="3"></td></tr>'
+    b"<tr><td></td><td>September 27, 2025</td><td>September 28, 2024</td></tr>"
+    b"<tr><td>Cash and cash equivalents</td><td>29,943</td><td>30,737</td></tr>"
+    b"<tr><td>Total assets</td><td>364,980</td><td>352,583</td></tr>"
+    b"<tr><td>Total liabilities and shareholders&rsquo; equity</td>"
+    b"<td>364,980</td><td>352,583</td></tr>"
+    b"</table></body></html>"
+)
+
+
+@pytest_asyncio.fixture
+async def session():
+    """真实库上的会话；结束时 rollback，不留数据。"""
+    try:
+        url = EnvSettings().database_url
+    except Exception as exc:  # 没有 .env / 缺变量
+        pytest.skip(f"未配置 FINTRACE_DATABASE_URL：{exc}")
+
+    init_engine(url)
+    factory = get_session_factory()
+    async with factory() as db:
+        try:
+            yield db
+        finally:
+            await db.rollback()
+    await dispose_engine()
+
+
+async def _count(session, model, **filters) -> int:
+    stmt = select(func.count()).select_from(model)
+    for column, value in filters.items():
+        stmt = stmt.where(getattr(model, column) == value)
+    return (await session.scalar(stmt)) or 0
+
+
+class TestIdempotency:
+    async def test_second_store_of_same_bytes_is_deduplicated(self, session):
+        result = parse_document(FILING, filename="bs.htm")
+
+        first = await store_document(session, data=FILING, result=result, filename="bs.htm")
+        assert first.created is True
+        assert first.n_tables == 1
+        assert first.n_cells == result.tables[0].n_rows * result.tables[0].n_cols
+
+        second = await store_document(session, data=FILING, result=result, filename="bs.htm")
+        assert second.created is False
+        assert second.doc_id == first.doc_id
+        assert second.n_tables == 0  # 没有重复写入
+
+        assert await _count(session, Document, file_hash=content_hash(FILING)) == 1
+        assert await _count(session, Table, doc_id=first.doc_id) == 1
+
+    async def test_html_document_has_no_pages(self, session):
+        """HTML 申报没有页的概念：占位页（page_no=0）不能落库。"""
+        result = parse_document(FILING, filename="bs.htm")
+        outcome = await store_document(session, data=FILING, result=result)
+        assert outcome.n_pages == 0
+        assert await _count(session, Page, doc_id=outcome.doc_id) == 0
+
+    async def test_cells_are_addressable_by_logical_coordinates(self, session):
+        result = parse_document(FILING, filename="bs.htm")
+        outcome = await store_document(session, data=FILING, result=result)
+
+        table_id = await session.scalar(
+            select(Table.table_id).where(Table.doc_id == outcome.doc_id)
+        )
+        assert table_id is not None
+        assert await _count(session, TableCell, table_id=table_id) == outcome.n_cells
+
+        # 逻辑坐标 → 取值的访问模式（下游最主要的用法）：
+        # grid 第 3 行是 "Total assets"，第 1 列是首个期间列
+        row = (
+            await session.execute(
+                select(TableCell.norm_text, TableCell.value_num, TableCell.header_path).where(
+                    TableCell.table_id == table_id,
+                    TableCell.row_idx == 3,
+                    TableCell.col_idx == 1,
+                )
+            )
+        ).one()
+        assert row.norm_text == "364,980"
+        assert row.value_num == 364980
+        assert row.header_path == ["September 27, 2025"]
+
+
+class TestVersionChain:
+    async def test_supersedes_bumps_version(self, session):
+        result = parse_document(FILING, filename="bs.htm")
+        original = await store_document(session, data=FILING, result=result, filename="bs.htm")
+
+        corrected = FILING.replace(b"29,943", b"29,944")
+        corrected_result = parse_document(corrected, filename="bs-corrected.htm")
+        revision = await store_document(
+            session,
+            data=corrected,
+            result=corrected_result,
+            filename="bs-corrected.htm",
+            supersedes_id=original.doc_id,
+        )
+
+        version, supersedes = (
+            await session.execute(
+                select(Document.version, Document.supersedes_id).where(
+                    Document.doc_id == revision.doc_id
+                )
+            )
+        ).one()
+        assert version == 2
+        assert supersedes == original.doc_id
+
+    async def test_unknown_supersedes_id_is_rejected(self, session):
+        result = parse_document(FILING, filename="bs.htm")
+        with pytest.raises(ValueError, match="不存在"):
+            await store_document(
+                session,
+                data=FILING,
+                result=result,
+                supersedes_id=uuid.UUID("00000000-0000-0000-0000-000000000001"),
+            )
+
+
+class TestIngestJobs:
+    """`ingest_jobs` 的约束（ADR-0015）：同一文件只允许一个未结束的任务。"""
+
+    async def test_second_active_job_for_same_file_is_rejected(self, session):
+        file_hash = "a" * 64
+        session.add(IngestJob(file_hash=file_hash, status=JobStatus.RUNNING, stage=JobStage.PARSE))
+        await session.flush()
+
+        with pytest.raises(IntegrityError):
+            # 用 SAVEPOINT 包住：违反约束后 PostgreSQL 会中止整个事务，
+            # 不嵌套保存点的话，后面所有语句都会报"事务已中止"
+            async with session.begin_nested():
+                session.add(
+                    IngestJob(file_hash=file_hash, status=JobStatus.PENDING, stage=JobStage.PARSE)
+                )
+                await session.flush()
+
+    async def test_new_job_allowed_after_previous_finished(self, session):
+        file_hash = "b" * 64
+        session.add(
+            IngestJob(
+                file_hash=file_hash,
+                status=JobStatus.SUCCEEDED,
+                stage=JobStage.EMBED,
+                finished_at=datetime.now(UTC),
+            )
+        )
+        await session.flush()
+
+        retry = IngestJob(file_hash=file_hash, status=JobStatus.RUNNING, stage=JobStage.PARSE)
+        session.add(retry)
+        await session.flush()  # 不应冲突：已结束的任务不占用"进行中"这个唯一槽位
+
+        assert retry.attempt == 1
+        assert retry.progress == {}
+
+    async def test_progress_jsonb_round_trip(self, session):
+        job = IngestJob(
+            file_hash="c" * 64,
+            status=JobStatus.RUNNING,
+            stage=JobStage.CHUNK,
+            progress={
+                "parse": {"processed": 93, "total": 93},
+                "chunk": {"processed": 120, "total": 480},
+            },
+        )
+        session.add(job)
+        await session.flush()
+        await session.refresh(job)
+
+        assert job.progress["chunk"]["processed"] == 120
+        assert job.status is JobStatus.RUNNING
+
+    async def test_invalid_status_is_rejected_by_check(self, session):
+        with pytest.raises(IntegrityError):
+            async with session.begin_nested():
+                await session.execute(
+                    text(
+                        "insert into ingest_jobs (file_hash, status) values (:h, 'not_a_status')"
+                    ).bindparams(h="d" * 64)
+                )
+
+
+class TestPdfPages:
+    async def test_pdf_pages_are_stored_with_geometry(self, session):
+        """PDF 路径要落 `pages`（HTML 源不落）—— 页宽高是高亮坐标换算的基准。"""
+        import pymupdf
+
+        doc = pymupdf.open()
+        for index in range(2):
+            page = doc.new_page()
+            page.insert_text((72, 72), f"Page {index + 1} with 1,234")
+        data = doc.tobytes()
+        doc.close()
+
+        result = parse_document(data, filename="tiny.pdf")
+        outcome = await store_document(session, data=data, result=result, filename="tiny.pdf")
+
+        assert outcome.n_pages == 2
+        rows = (
+            await session.execute(
+                select(Page.page_no, Page.width, Page.height, Page.text_layer_ok)
+                .where(Page.doc_id == outcome.doc_id)
+                .order_by(Page.page_no)
+            )
+        ).all()
+        assert [row.page_no for row in rows] == [1, 2]
+        assert float(rows[0].width) > 0
+        assert rows[0].text_layer_ok is True
+
+
+class TestRealFiling:
+    @pytest.mark.skipif(
+        not (SAMPLES / "aapl-10k.htm").exists(), reason="需要 backend/var/samples 里的真实样本"
+    )
+    async def test_apple_filing_round_trip(self, session):
+        """真实年报（13k 格）：落库计数一致，且三大表能被 SQL 查回来。"""
+        data = (SAMPLES / "aapl-10k.htm").read_bytes()
+        result = parse_document(data, filename="aapl-10k.htm")
+        outcome = await store_document(session, data=data, result=result, filename="aapl-10k.htm")
+
+        expected_cells = sum(table.n_rows * table.n_cols for table in result.tables)
+        assert outcome.n_cells == expected_cells
+        assert await _count(session, Table, doc_id=outcome.doc_id) == len(result.tables)
+
+        rows = (
+            await session.execute(
+                select(Table.statement_kind, func.count(TableCell.cell_id))
+                .join(TableCell, TableCell.table_id == Table.table_id)
+                .where(Table.doc_id == outcome.doc_id)
+                .group_by(Table.statement_kind)
+            )
+        ).all()
+        by_kind = {str(kind): count for kind, count in rows}
+        # 三大表都在，且各自有非零单元格
+        assert by_kind.get("balance_sheet", 0) > 0
+        assert by_kind.get("income_statement", 0) > 0
+        assert by_kind.get("cash_flow", 0) > 0

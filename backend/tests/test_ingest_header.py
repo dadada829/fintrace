@@ -1,0 +1,211 @@
+"""表头探测与 `header_path` 的回归测试。
+
+这一组守的是**在真实样本上实测出来的两个坑**（都不是"代码风格"问题）：
+
+1. **前导空行**：真实申报的三大表第 0 行整行为空（实测 aapl-10k 的 62 张表里
+   54 张、msft-10k 的 83 张里 80 张如此）。第一版从第 0 行起计数，
+   于是深度直接停在 0 —— `header_path` 永远是 NULL，而"表头还原没做"与
+   "这张表没有表头"在结果上无法区分（静默失败）。
+2. **非报表不得探表头**：补上"跳过前导空行"之后，aapl-10k 的**目录页**
+   又被算成 3 级表头（目录里有页码 = 有数字，能骗过"表头后必须跟数据行"
+   这条规则）—— 正是 header.py docstring 里记录的 v1 失败形态。
+   因此表头探测只对 `statement_kind != other` 的表开启。
+"""
+
+from __future__ import annotations
+
+from app.ingest import parse_html_filing
+from app.ingest.header import (
+    MAX_HEADER_ROWS,
+    build_header_paths,
+    detect_header_rows,
+    header_path_levels,
+)
+from app.ingest.models import StatementKind, TableData
+
+# 与真实申报同构的最小样本：前导整行空 + 期间行 + 科目行 + 数据行。
+# 列数固定为 3，便于断言 header_path 落在第几列。
+BALANCE_SHEET_FIXTURE = """
+<html><body><table>
+  <tr><td colspan="3"></td></tr>
+  <tr><td></td><td>September 27, 2025</td><td>September 28, 2024</td></tr>
+  <tr><td>ASSETS:</td><td></td><td></td></tr>
+  <tr><td>Cash and cash equivalents</td><td>29,943</td><td>30,737</td></tr>
+  <tr><td>Total assets</td><td>364,980</td><td>352,583</td></tr>
+  <tr><td>Total liabilities and shareholders&rsquo; equity</td><td>364,980</td><td>352,583</td></tr>
+</table></body></html>
+"""
+
+# aapl-10k 目录页的真实形态：有页码（= 数字），所以"表头后必须跟数据行"挡不住它。
+TOC_FIXTURE = """
+<html><body><table>
+  <tr><td>Part I</td><td>Page</td></tr>
+  <tr><td>Item 1. Business</td><td>5</td></tr>
+  <tr><td>Item 1A. Risk Factors</td><td>12</td></tr>
+  <tr><td>Item 7. MD&amp;A</td><td>30</td></tr>
+</table></body></html>
+"""
+
+# SEC 申报常见的 colspan 期间行："Years ended" 横跨两个期间列（BABA 20-F 的
+# Company/Parent 同理）。第一版只做纵向继承，右侧列的 header_path 会丢掉这一级。
+COLOSPAN_PERIOD_FIXTURE = """
+<html><body><table>
+  <tr><td></td><td colspan="2">Years ended</td></tr>
+  <tr><td></td><td>September 27, 2025</td><td>September 28, 2024</td></tr>
+  <tr><td>Cash and cash equivalents</td><td>29,943</td><td>30,737</td></tr>
+  <tr><td>Total assets</td><td>364,980</td><td>352,583</td></tr>
+  <tr><td>Total liabilities</td><td>100,000</td><td>90,000</td></tr>
+</table></body></html>
+"""
+
+
+def _table(grid: list[list[str | None]]) -> TableData:
+    return TableData(grid=grid)
+
+
+class TestLeadingBlankRows:
+    def test_header_is_detected_after_leading_blank_row(self):
+        """核心断言：第 0 行整行为空时，表头仍必须被探测到（真实三大表形态）。"""
+        table = _table(
+            [
+                [None, None, None],
+                ["", "September 27, 2025", "September 28, 2024"],
+                ["ASSETS:", "", ""],
+                ["Cash and cash equivalents", "29,943", "30,737"],
+                ["Total assets", "364,980", "352,583"],
+            ]
+        )
+        # 空行也计入下标语义（前 3 行属于表头），所以是 1 + 2 = 3
+        assert detect_header_rows(table) == 3
+
+    def test_skipped_blank_rows_stay_in_header_range(self):
+        """两个前导空行同样成立，且返回值把空行算进去（下游据此标 is_header）。"""
+        table = _table(
+            [
+                ["", None, None],
+                [None, None, None],
+                ["", "Years ended", ""],
+                ["", "September 27, 2025", "September 28, 2024"],
+                ["Net sales", "1,234", "1,000"],
+            ]
+        )
+        assert detect_header_rows(table) == 4
+
+    def test_all_blank_table_has_no_header(self):
+        assert detect_header_rows(_table([["", None], [None, None]])) == 0
+
+    def test_header_without_data_rows_is_rejected(self):
+        """封面页形态：整张表都是文字，没有数字行 → 不算表头。"""
+        cover = _table(
+            [
+                [None, None],
+                ["(Mark One)", None],
+                ["REGISTRATION STATEMENT", None],
+                ["Alibaba Group Holding Limited", None],
+            ]
+        )
+        assert detect_header_rows(cover) == 0
+
+    def test_depth_is_bounded_by_max_header_rows(self):
+        """深度受 MAX_HEADER_ROWS 限制：文字型长表不能无界地算成表头。"""
+        rows: list[list[str | None]] = [["", ""]]
+        rows += [[f"label {i}", ""] for i in range(MAX_HEADER_ROWS + 5)]
+        rows.append(["value", "1"])
+        depth = detect_header_rows(_table(rows))
+        assert depth <= MAX_HEADER_ROWS + 1
+
+
+class TestHeaderPathFromRealShape:
+    def test_balance_sheet_header_path_carries_period(self):
+        """端到端：真实形态的资产负债表要产出带期间的 header_path。"""
+        result = parse_html_filing(BALANCE_SHEET_FIXTURE.encode("utf-8"), filename="bs.htm")
+        assert len(result.tables) == 1
+        table = result.tables[0]
+        assert table.statement_kind is StatementKind.BALANCE_SHEET
+        assert table.header_rows == 3
+        paths = build_header_paths(table)
+        assert paths[1] == "September 27, 2025"
+        assert paths[2] == "September 28, 2024"
+
+
+class TestColspanHorizontalInheritance:
+    """colspan 锚点的文本必须**横向**传播到被覆盖的列。
+
+    只做纵向（沿本列上一行）继承时，`<td colspan="2">Years ended</td>` 右侧列的
+    `header_path` 会丢掉 "Years ended" 这一级 —— 而期间行/主体行横跨多列是
+    SEC 申报的常见形态。横向解析出的文本还要回填给纵向，rowspan+colspan
+    组合（跨列 rowspan 锚点的被覆盖列在下一行是 None）才能继续向下传。
+    """
+
+    def test_end_to_end_colspan_period_row(self):
+        """端到端：colspan 期间行的两个数值列都要拿到 "Years ended"。"""
+        result = parse_html_filing(COLOSPAN_PERIOD_FIXTURE.encode("utf-8"), filename="bs.htm")
+        assert len(result.tables) == 1
+        table = result.tables[0]
+        assert table.statement_kind is StatementKind.BALANCE_SHEET
+        assert table.header_rows == 2
+        paths = build_header_paths(table)
+        assert paths[1] == "Years ended / September 27, 2025"
+        assert paths[2] == "Years ended / September 28, 2024"
+
+    def test_docstring_example_three_columns_share_anchor(self):
+        """`["2024", None, None]` 表示 2024 覆盖三列 —— 三列的 path 都应含 2024。"""
+        table = TableData(
+            grid=[["2024", None, None], ["Q1", "Q2", "Q3"], ["Revenue", "10", "20"]],
+            spans={(0, 0): (1, 3)},
+            header_rows=2,
+        )
+        levels = header_path_levels(table)
+        assert levels[0] == ["2024", "Q1"]
+        assert levels[1] == ["2024", "Q2"]
+        assert levels[2] == ["2024", "Q3"]
+
+    def test_rowspan_colspan_combo_carries_down(self):
+        """跨列 rowspan 锚点：下一行的被覆盖列靠纵向沿用，且文本来自横向解析。"""
+        table = TableData(
+            grid=[["Region", None, "2024"], [None, None, "Q1"]],
+            spans={(0, 0): (2, 2)},
+            header_rows=2,
+        )
+        levels = header_path_levels(table)
+        assert levels[0] == ["Region"]
+        assert levels[1] == ["Region"]
+        assert levels[2] == ["2024", "Q1"]
+
+    def test_blank_colspan_anchor_does_not_propagate(self):
+        """占位空白行（colspan 的空 td）不是标签，不能把它传播进任何列的 path。"""
+        table = TableData(
+            grid=[["", None, None], ["", "2024", "2023"], ["Revenue", "10", "20"]],
+            spans={(0, 0): (1, 3)},
+            header_rows=2,
+        )
+        levels = header_path_levels(table)
+        assert levels[1] == ["2024"]
+        assert levels[2] == ["2023"]
+
+
+class TestNonStatementTables:
+    def test_toc_page_gets_no_header(self):
+        """目录页不得被打上表头（否则 header_path 会变成 ['Part I', 'Item 1.'] 这种垃圾）。"""
+        result = parse_html_filing(TOC_FIXTURE.encode("utf-8"), filename="toc.htm")
+        assert len(result.tables) == 1
+        table = result.tables[0]
+        assert table.statement_kind is StatementKind.OTHER
+        assert table.header_rows == 0
+        assert build_header_paths(table) == {}
+
+    def test_detect_header_rows_alone_would_be_fooled(self):
+        """把门控拿掉就会踩坑 —— 这条断言记录"为什么门控必须在调用方"。
+
+        没有 `statement_kind` 门控时，目录页的页码会满足"表头后必须跟数据行"，
+        于是被算成 3 级表头（= header.py docstring 里的 aapl-10k 实测形态）。
+        """
+        toc = _table(
+            [
+                ["Part I", "Page"],
+                ["Item 1.", "Business"],
+                ["Item 1A.", "Risk Factors"],
+                ["Item 7.", "30"],
+            ]
+        )
+        assert detect_header_rows(toc) == 3

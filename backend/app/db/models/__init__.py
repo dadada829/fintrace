@@ -8,5 +8,18 @@ from __future__ import annotations
 
 from app.db.base import Base
 from app.db.models.dynamic_config import DynamicConfig
+from app.db.models.ingest import Block, Document, Page, Table, TableCell
+from app.db.models.jobs import IngestJob, JobStage, JobStatus
 
-__all__ = ["Base", "DynamicConfig"]
+__all__ = [
+    "Base",
+    "Block",
+    "Document",
+    "DynamicConfig",
+    "IngestJob",
+    "JobStage",
+    "JobStatus",
+    "Page",
+    "Table",
+    "TableCell",
+]

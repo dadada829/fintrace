@@ -8,6 +8,9 @@
 
 from __future__ import annotations
 
+from enum import StrEnum
+
+import sqlalchemy as sa
 from sqlalchemy import MetaData
 from sqlalchemy.orm import DeclarativeBase
 
@@ -27,3 +30,30 @@ class Base(DeclarativeBase):
     """所有 ORM 模型的基类。"""
 
     metadata = MetaData(naming_convention=NAMING_CONVENTION, schema=None)
+
+
+def enum_column(enum_cls: type[StrEnum], name: str) -> sa.Enum:
+    """枚举列的统一构造：`VARCHAR(32) + CHECK`（`native_enum=False`）。
+
+    不用 PG 原生 ENUM 的理由：原生类型加成员要 `ALTER TYPE ... ADD VALUE`，
+    而 `statement_kind` / `job_status` 这类枚举会随阶段长出新成员。
+    约束力与原生类型相同（脏值进不来），但改起来只是一次普通的约束替换。
+
+    `values_callable` 让库里存的是枚举的 **value**（`balance_sheet`）而不是成员名
+    （`BALANCE_SHEET`）—— 落库值必须与文档、API 以及迁移脚本里写的一致。
+
+    放在 base 层而不是某个模型文件里：它是**所有**枚举列的公共约定，
+    两个模型文件（ingest / jobs）都要用；复制一份就会漂移。
+    """
+    return sa.Enum(
+        enum_cls,
+        name=name,
+        native_enum=False,
+        create_constraint=True,
+        validate_strings=True,
+        length=32,
+        values_callable=lambda cls: [member.value for member in cls],
+    )
+
+
+__all__ = ["NAMING_CONVENTION", "SCHEMA", "Base", "enum_column"]

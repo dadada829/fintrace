@@ -1,0 +1,240 @@
+"""把一次解析结果落库到 L1 五张表。
+
+分工：解析层（`app/ingest/*`）不依赖 db 层，落库是**这一层**的职责 ——
+ADR-0008 的可替换接口约定与 `TableData.iter_cells` 的注释都写明了这一点。
+
+## 四条设计约定
+
+1. **幂等**：`file_hash`（内容 sha256）是去重的键。命中已有文档时**不重复写入**，
+   直接返回已有的 `doc_id`（P1 要求"重复上传直接命中已有文档"）。
+2. **事务由调用方给**：本模块不自建事务、不 commit —— 用 `session_scope()`
+   （正常退出 commit、异常 rollback）。理由：五张表必须在**同一个**事务里写
+   （L1 的契约是"一次写入、不可变"，半份文档没有业务含义），而"到底哪一层提交的"
+   如果同时在两处存在，出问题时无法推理。
+3. **单元格批量插入**：用 `session.execute(insert(TableCell), rows)` 走
+   SQLAlchemy 的 insertmanyvalues 批量路径，而不是 12 万次 `session.add()` ——
+   真实规模（JPMorgan 单份 5873 张表）下这是几秒与几分钟的差别。
+4. **id 的生成方式分两种**：`documents` 用数据库默认值（`gen_random_uuid()`）+
+   `RETURNING`；`tables` 用应用侧 `uuid4()` —— 因为单元格行必须先拿到 `table_id`
+   才能一起批量写，而多行 `INSERT ... RETURNING` 的返回顺序不保证。
+
+## 现在**没有**写进去的两处（都在 TODO 里）
+
+- `blocks`：版面块切分尚未实现（P1 任务），没有块可写
+- `source_pages` / `spans_pages` 的跨页信息：跨页合并尚未实现，`spans_pages` 只写
+  "这张表当前所在页"，逻辑行 → 原始页码的映射还不存在
+"""
+
+from __future__ import annotations
+
+import hashlib
+import uuid
+from dataclasses import dataclass
+from decimal import Decimal
+
+from sqlalchemy import insert, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db.models.ingest import Document, Page, Table, TableCell
+from app.ingest.header import header_path_levels
+from app.ingest.models import ParseResult, TableData
+from app.ingest.normalize import classify_cell, parse_number
+from app.observability.logging import get_logger
+
+_logger = get_logger("fintrace.ingest")
+
+
+@dataclass(frozen=True)
+class StoreOutcome:
+    """落库结果。`created=False` 表示命中了幂等去重（没有重复写入）。"""
+
+    doc_id: uuid.UUID
+    created: bool
+    n_pages: int = 0
+    n_tables: int = 0
+    n_cells: int = 0
+
+
+def content_hash(data: bytes) -> str:
+    """文档内容哈希（`documents.file_hash` 的值，十六进制 sha256）。"""
+    return hashlib.sha256(data).hexdigest()
+
+
+def build_table_row(
+    table: TableData, *, table_id: uuid.UUID, doc_id: uuid.UUID
+) -> dict[str, object]:
+    """`TableData` → `tables` 的一行（纯函数：不碰数据库，便于单测）。"""
+    col_start, col_end = table.data_col_range()
+    return {
+        "table_id": table_id,
+        "doc_id": doc_id,
+        "page_no": table.page_no,
+        "ordinal": table.ordinal,
+        "title": table.title,
+        "n_rows": table.n_rows,
+        "n_cols": table.n_cols,
+        "header_rows": table.header_rows,
+        "data_col_start": col_start,
+        "data_col_end": col_end,
+        "statement_kind": table.statement_kind,
+        "extractor": table.extractor,
+        "extract_quality": table.quality.as_dict(),
+        "unit": table.unit,
+        "scale": table.scale,
+        "currency": table.currency,
+        "period_hint": table.period_hint,
+        # 跨页合并未实现：这里只写"当前所在页"（单页表就是 [page_no]）
+        "spans_pages": list(table.pages),
+        "source_pages": None,
+    }
+
+
+def build_cell_rows(table: TableData, *, table_id: uuid.UUID) -> list[dict[str, object]]:
+    """`TableData` 的展开矩阵 → `table_cells` 的行（纯函数）。
+
+    三态语义由 `iter_cells()` 给出（`None` = covered、`""` = empty），
+    这里只负责映射到列：`value_type` 用 `classify_cell`，`header_path` 用
+    **分级**形式（`text[]`），`raw_text` 取自 `raw_overrides`（原文保真）。
+    """
+    levels = header_path_levels(table)
+    rows: list[dict[str, object]] = []
+    for row_idx, col_idx, text, row_span, col_span, bbox in table.iter_cells():
+        rows.append(
+            {
+                "table_id": table_id,
+                "row_idx": row_idx,
+                "col_idx": col_idx,
+                "row_span": row_span,
+                "col_span": col_span,
+                "header_path": levels.get(col_idx),
+                "raw_text": table.raw_text_at(row_idx, col_idx),
+                "norm_text": text,
+                "value_num": parse_number(text),
+                "value_type": classify_cell(text),
+                "is_header": row_idx < table.header_rows,
+                "bbox": bbox.as_list() if bbox is not None else None,
+                "page_no": table.page_no,
+            }
+        )
+    return rows
+
+
+async def store_document(
+    session: AsyncSession,
+    *,
+    data: bytes,
+    result: ParseResult,
+    filename: str | None = None,
+    supersedes_id: uuid.UUID | None = None,
+) -> StoreOutcome:
+    """把 `ParseResult` 写进 L1 五张表（不含 blocks，见模块 docstring）。
+
+    `supersedes_id` 非空时表示这是某份文档的新版本（更正公告场景）：
+    `version` 在旧版本基础上 +1，并记下取代关系。
+    """
+    file_hash = content_hash(data)
+
+    existing = await session.scalar(select(Document.doc_id).where(Document.file_hash == file_hash))
+    if existing is not None:
+        _logger.info(
+            "document_deduplicated",
+            extra={"doc_id": str(existing), "file_hash": file_hash},
+        )
+        return StoreOutcome(doc_id=existing, created=False)
+
+    version = 1
+    if supersedes_id is not None:
+        old_version = await session.scalar(
+            select(Document.version).where(Document.doc_id == supersedes_id)
+        )
+        if old_version is None:
+            raise ValueError(f"supersedes_id={supersedes_id} 指向的文档不存在")
+        version = old_version + 1
+
+    # HTML 源没有页的概念：解析器给的是 page_no=0 的占位页，不落库
+    pdf_pages = [page for page in result.pages if page.page_no > 0]
+
+    doc_id: uuid.UUID = (
+        await session.execute(
+            insert(Document)
+            .values(
+                file_hash=file_hash,
+                filename=filename,
+                byte_size=len(data),
+                source_kind=result.source_kind,
+                page_count=len(pdf_pages),
+                extractor=result.extractor,
+                version=version,
+                supersedes_id=supersedes_id,
+                parse_warnings=result.warnings,
+            )
+            .returning(Document.doc_id)
+        )
+    ).scalar_one()
+
+    if pdf_pages:
+        await session.execute(
+            insert(Page),
+            [
+                {
+                    "doc_id": doc_id,
+                    "page_no": page.page_no,
+                    # float → Decimal 显式转换：列是 numeric(12,2)，不依赖驱动的隐式转换
+                    "width": Decimal(str(page.width)),
+                    "height": Decimal(str(page.height)),
+                    "text_layer_ok": page.text_layer_ok,
+                    "render_key": None,
+                }
+                for page in pdf_pages
+            ],
+        )
+
+    table_rows: list[dict[str, object]] = []
+    cell_rows: list[dict[str, object]] = []
+    for table in result.tables:
+        # 应用侧生成：单元格行要引用它，而多行 INSERT ... RETURNING 的顺序不保证
+        table_id = uuid.uuid4()
+        table_rows.append(build_table_row(table, table_id=table_id, doc_id=doc_id))
+        cell_rows.extend(build_cell_rows(table, table_id=table_id))
+
+    if table_rows:
+        await session.execute(insert(Table), table_rows)
+    if cell_rows:
+        await session.execute(insert(TableCell), cell_rows)
+
+    _logger.info(
+        "document_stored",
+        extra={
+            "doc_id": str(doc_id),
+            "source_kind": str(result.source_kind),
+            "n_pages": len(pdf_pages),
+            "n_tables": len(table_rows),
+            "n_cells": len(cell_rows),
+        },
+    )
+    return StoreOutcome(
+        doc_id=doc_id,
+        created=True,
+        n_pages=len(pdf_pages),
+        n_tables=len(table_rows),
+        n_cells=len(cell_rows),
+    )
+
+
+async def find_document_id(session: AsyncSession, data: bytes) -> uuid.UUID | None:
+    """按内容哈希查已有文档（不写库）。上传接口在写入前先判重时用。"""
+    # 显式标注：`session.scalar()` 的静态类型是 Any，靠标注把它收回契约里的类型
+    found: uuid.UUID | None = await session.scalar(
+        select(Document.doc_id).where(Document.file_hash == content_hash(data))
+    )
+    return found
+
+
+__all__ = [
+    "StoreOutcome",
+    "build_cell_rows",
+    "build_table_row",
+    "content_hash",
+    "find_document_id",
+    "store_document",
+]

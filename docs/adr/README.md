@@ -33,6 +33,7 @@
 | [0012](./0012-entity-tables-by-phase.md) | 实体表按阶段分期建立 | 已采纳 | P1~P6 |
 | [0013](./0013-request-timeout-middleware.md) | 请求级超时用纯 ASGI 中间件落地（不摘白名单） | 已采纳 | P0 收尾（P4/P7 受益） |
 | [0014](./0014-structured-table-extraction-first.md) | 表格抽取以结构化数据源为主路径，PDF 识别降为回退 | 已采纳（修正 ADR-0008 的部分前提） | P1 |
+| [0015](./0015-ingest-job-state-table.md) | 摄取任务状态独立成表（`ingest_jobs`），与 L1 分离 | 已采纳（补 ADR-0012 的实体表清单） | P1 |
 
 > 编号说明：本目录（`docs/adr/`）是**详细决策记录**；[ARCHITECTURE.md §15](../../ARCHITECTURE.md) 是**架构级决策总览表**，
 > 两者编号独立（例如本目录 ADR-0008 对应总览表的 ADR-07，文中已互相指认）。

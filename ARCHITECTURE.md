@@ -294,6 +294,10 @@ erDiagram
 | **L4 推理层** | `runs` `run_steps` `hypotheses` `evidence` `findings` `citations` | 推理与结论 | append-only |
 | **治理层** | `tool_calls` `approvals` `audit_logs` `prompt_templates` | 审计与治理 | append-only |
 
+> 另有一张**编排状态表** `ingest_jobs`（摄取进度 / SSE / 中断续跑，
+> [ADR-0015](./docs/adr/0015-ingest-job-state-table.md)）：它不承载业务数据、
+> 不属于上述分层，与 L1 的关系是"一次重跑产生一条任务记录"。
+
 ### 5.3 关键表字段说明
 
 #### L1：版面与表格（引用回溯的基础）
@@ -324,7 +328,7 @@ erDiagram
 | `title` | text | 表标题（如"合并资产负债表"） |
 | `n_rows` / `n_cols` | int | 逻辑表尺寸（跨页合并后，即展开后的矩形矩阵尺寸） |
 | `header_rows` | int | 表头行数（多级表头 > 1）。实测 1~6 级不等 |
-| `data_col_start` / `data_col_end` | int | **有效列范围**。实测"18 列里只有 7 列有内容"，其余是排版占位列；不存这个，下游取数值列必然落空 |
+| `data_col_start` / `data_col_end` | int | **数值列范围** `[start, end)`。实测"18 列里只有 7 列有内容"，其余是排版占位列；不存这个，下游取数值列必然落空。2026-09-19 按实测修正语义：按**含数字的列**取首尾（旧实现按"有内容的列"，会把标签列算进来 → 真实表上退化成 `(0, n_cols)`）。无数据列时为 `(0, 0)`；**逐列**选数据列请看 `TableData.numeric_column_counts()` |
 | `statement_kind` | enum | `balance_sheet` / `income_statement` / `cash_flow` / `other`。表头深度无法纯结构推断（封面页/目录页会被误判），必须先按语义锚点定位已知报表 |
 | `extractor` | text | `html_table` / `pdf_lines` / `pdf_text`。主路径与回退路径的质量差异显著，需可按来源统计（见 ADR-0014） |
 | `extract_quality` | jsonb | `{is_rectangular, numeric_ratio, anchor_hits}`。**`find_tables` 的失败是静默的**，没有质量标志下游会把脏数据当事实 |

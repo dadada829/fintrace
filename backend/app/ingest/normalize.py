@@ -1,0 +1,221 @@
+"""文本与数值归一化。
+
+这一层存在的理由是**实测踩到的具体坑**，不是"代码整洁"：
+
+1. **弯引号**：财报里是 `’`（U+2019）而不是 ASCII `'`。实测 `stockholders' equity`
+   这类锚点直接匹配不上 —— 而且失败形态是"表在，但定位不到"，很容易被误判成
+   抽取器不行。同理还有 `“”`（U+201C/D）、`–—`（U+2013/14）、`\u00a0`（不换行空格）。
+2. **括号负数与破折号**：`(1,234)` 是 -1234，`—` / `–` / `-` 单独出现表示 0 或"无"。
+   这两种写法在财务表里出现频率极高，不处理则数字列会混入字符串。
+3. **全角与千分位**：`１，２３４` 与 `1,234` 都要能解析。
+4. **单位与数量级**：`单位：人民币千元` 表示数值要 ×1000。漏掉这一步的后果是
+   全部数字差三个数量级，而且**看起来完全正常**（都是一串合理的数字）。
+
+只做归一化与解析，**不判断业务含义**（"这个数字是营收还是成本"不属于本层）。
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from decimal import Decimal, InvalidOperation
+
+# 排版字符 → 语义等价字符。表是显式的：新增一条就意味着"这类字符在财报里
+# 与目标字符等价"，必须能说出理由（否则会把有意义的差异抹平）。
+_PUNCTUATION_MAP: dict[str, str] = {
+    "\u2018": "'",  # ‘ 左单引号
+    "\u2019": "'",  # ’ 右单引号 —— 实测导致 stockholders' equity 匹配失败
+    "\u201c": '"',  # “
+    "\u201d": '"',  # ”
+    "\u2013": "-",  # – en dash（财务表里也表示"无"）
+    "\u2014": "-",  # — em dash
+    "\u2212": "-",  # − 数学减号
+    "\u00a0": " ",  # 不换行空格
+    "\u2007": " ",  # 数字空格
+    "\u202f": " ",  # 窄不换行空格
+    "\ufeff": "",  # BOM
+    "\u3000": " ",  # 全角空格
+}
+
+_PUNCTUATION_RE = re.compile("|".join(re.escape(k) for k in _PUNCTUATION_MAP))
+_WHITESPACE_RE = re.compile(r"\s+")
+
+# 表示"零/无"的独立符号。注意：只在**整格**是这些符号时才当空值，
+# 不能把它们从数字中删掉（否则 1-2 会被解析成 12）。
+NULL_TOKENS: frozenset[str] = frozenset({"-", "--", "—", "–", "n/a", "na", "nil", "/"})
+
+# 允许出现在数值里的字符（解析前先剥掉货币符号与空白）
+_NUMBER_STRIP_RE = re.compile(r"[\s$€£¥￥]")
+_PAREN_RE = re.compile(r"^\((.*)\)$")
+_PERCENT_RE = re.compile(r"^(.*)%\s*$")
+
+# 单位与数量级识别。顺序有意义：先匹配更具体的（"万元"必须先于"元"）
+_UNIT_PATTERNS: tuple[tuple[re.Pattern[str], str, int], ...] = (
+    (re.compile(r"百万元|百萬[元圆]"), "百万", 1_000_000),
+    (re.compile(r"千万元|千萬[元圆]"), "千万", 10_000_000),
+    (re.compile(r"亿元|億[元圆]"), "亿", 100_000_000),
+    (re.compile(r"万元|萬[元圆]"), "万", 10_000),
+    (re.compile(r"千元|仟[元圆]"), "千", 1_000),
+    (re.compile(r"\bthousands\b", re.I), "thousand", 1_000),
+    (re.compile(r"\bmillions\b", re.I), "million", 1_000_000),
+    (re.compile(r"\bbillions\b", re.I), "billion", 1_000_000_000),
+    (re.compile(r"(?<![千百亿萬万美])\b元\b|元整"), "元", 1),
+)
+
+_CURRENCY_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"人民币|RMB|CNY|￥", re.I), "CNY"),
+    (re.compile(r"美元|USD|\$", re.I), "USD"),
+    (re.compile(r"港元|港币|HKD", re.I), "HKD"),
+    (re.compile(r"欧元|EUR|€", re.I), "EUR"),
+)
+
+# 期间提示词。用于给表打上"这是期末数还是期间数"的线索（最终口径由 P2 定，
+# 这里只做识别与留痕，不替 P2 做判断）。
+_PERIOD_HINTS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"期末|年末|期終|as of", re.I), "point_in_time"),
+    (re.compile(r"本报告期|本期|年度|本年|year ended|years ended|period ended", re.I), "duration"),
+    (re.compile(r"上年同期|去年同期|上年度"), "duration_prior"),
+    (re.compile(r"期初|年初|beginning"), "point_in_time_prior"),
+)
+
+
+def normalize_text(text: str) -> str:
+    """归一化单元格/段落文本。
+
+    做三件事：排版字符替换、连续空白折叠、首尾去空白。
+    **不**改大小写、**不**去标点 —— 那些会破坏原文语义，而 `raw_text` 要保真。
+    """
+    if not text:
+        return ""
+    mapped = _PUNCTUATION_RE.sub(lambda m: _PUNCTUATION_MAP[m.group(0)], text)
+    return _WHITESPACE_RE.sub(" ", mapped).strip()
+
+
+def is_blank(text: str | None) -> bool:
+    """是否视为"空单元格"。
+
+    注意与"被合并覆盖"（`None`）区分：本函数把 `""`、纯空白、以及
+    `-` / `—` / `n/a` 这类**表示零或无的占位符**都算作空。
+    """
+    if text is None:
+        return True
+    stripped = normalize_text(text)
+    return stripped == "" or stripped.lower() in NULL_TOKENS
+
+
+def parse_number(text: str | None) -> Decimal | None:
+    """把单元格文本解析成数值；无法解析时返回 None。
+
+    处理的形态（全部来自真实财报）：
+      `1,234` / `(1,234)`（负） / `12.5%`（→ 12.5，百分号信息丢弃由 value_type 承载）
+      / `$1,234` / `—`（→ None，表示无） / `1 234`（空格千分位）
+      / 全角数字 `１２３４`
+
+    返回 `Decimal` 而不是 float：财务数值不允许二进制浮点误差，
+    且 `Decimal("0.1") + Decimal("0.2") == Decimal("0.3")` 是后续对账的前提。
+    """
+    if text is None:
+        return None
+    candidate = normalize_text(text)
+    if candidate == "" or candidate.lower() in NULL_TOKENS:
+        return None
+
+    # 全角 → 半角（NFKC 也会把全角数字、全角括号规整化）
+    candidate = unicodedata.normalize("NFKC", candidate)
+
+    negative = False
+    paren = _PAREN_RE.match(candidate)
+    if paren:
+        # (1,234) 是会计惯例的负数写法
+        negative = True
+        candidate = paren.group(1).strip()
+
+    percent = _PERCENT_RE.match(candidate)
+    if percent:
+        candidate = percent.group(1).strip()
+
+    candidate = _NUMBER_STRIP_RE.sub("", candidate)
+    if not candidate:
+        return None
+    # 千分位逗号：只在"逗号后恰好 3 位数字"时才当分隔符，避免把欧洲写法
+    # （1,5 表示 1.5）误读成 15
+    if re.fullmatch(r"-?\d{1,3}(,\d{3})+(\.\d+)?", candidate):
+        candidate = candidate.replace(",", "")
+    elif "," in candidate:
+        return None
+
+    try:
+        value = Decimal(candidate)
+    except InvalidOperation:
+        return None
+    return -value if negative else value
+
+
+def detect_unit_scale(text: str | None) -> tuple[str | None, int | None]:
+    """从表头/标题文本识别单位与数量级。
+
+    返回 `(unit_label, scale)`，例如 `("千元", 1000)`。
+    识别不到时返回 `(None, None)` —— 调用方应把它当作"口径未知"而不是"scale=1"，
+    两者含义不同：前者要在 P2 触发口径校验，后者是已确认的量纲。
+    """
+    if not text:
+        return None, None
+    normalized = normalize_text(text)
+    for pattern, label, scale in _UNIT_PATTERNS:
+        if pattern.search(normalized):
+            return label, scale
+    return None, None
+
+
+def detect_currency(text: str | None) -> str | None:
+    """识别币种。识别不到返回 None（**不要**默认 CNY —— 那是猜）。"""
+    if not text:
+        return None
+    normalized = normalize_text(text)
+    for pattern, code in _CURRENCY_PATTERNS:
+        if pattern.search(normalized):
+            return code
+    return None
+
+
+def detect_period_hint(text: str | None) -> str | None:
+    """识别期间提示（`point_in_time` / `duration` 等），供 P2 的口径模型使用。"""
+    if not text:
+        return None
+    normalized = normalize_text(text)
+    for pattern, hint in _PERIOD_HINTS:
+        if pattern.search(normalized):
+            return hint
+    return None
+
+
+def classify_cell(text: str | None) -> str:
+    """判定单元格的逻辑类型（`CellKind` 的字符串值）。
+
+    `None` → `covered`（被合并覆盖）；空/占位符 → `empty`；其余按内容判。
+    这个判定是 `table_cells.value_type` 的来源。
+    """
+    if text is None:
+        return "covered"
+    if is_blank(text):
+        return "empty"
+    stripped = normalize_text(text)
+    if _PERCENT_RE.match(unicodedata.normalize("NFKC", stripped)):
+        return "percent"
+    if parse_number(stripped) is not None:
+        return "number"
+    if re.search(r"\d{4}\s*[-/年]\s*\d{1,2}", stripped):
+        return "date"
+    return "text"
+
+
+__all__ = [
+    "NULL_TOKENS",
+    "classify_cell",
+    "detect_currency",
+    "detect_period_hint",
+    "detect_unit_scale",
+    "is_blank",
+    "normalize_text",
+    "parse_number",
+]

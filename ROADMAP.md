@@ -212,6 +212,17 @@ Luna-AI 把可观测性放在 Phase 4 而非最后（`backend/docs` 的日志与
 - [ ] 幂等与版本：`file_hash` 去重；更正公告等保留 `version` + `supersedes_id`
 - [ ] 摄取进度事件：SSE 推送（页 / 表 / 切片 / embedding 四段进度），支持中断续跑
 
+> **实现进度（2026-09-19，实测数据见[实现验证报告](./docs/reviews/2026-09-19-p1-ingest-implementation-validation.md)）**
+>
+> | 状态 | 任务 |
+> |---|---|
+> | ✅ 已实现并实测 | 解析器封装（`pdf_tables.py` = `PageData`/`TableData` 可替换层）、两条抽取路径（主路径 15/15、回退路径 93% 被闸门拦下）、抽取质量闸门、多级表头还原（56 张已分类报表中 51 张有 `header_path`）、文本与数值归一化、锚点词表与报表分类、单位/期间识别 |
+> | ✅ 已落库并实测 | **摄取落库**（`app/ingest/store.py`：`file_hash` 幂等、单事务写五张表、单元格批量插入）+ **任务状态表** `ingest_jobs`（[ADR-0015](./docs/adr/0015-ingest-job-state-table.md)，含"同一文件只允许一个未结束任务"的部分唯一索引）。两者都在目标实例上验证：真实年报 13k 格往返、幂等重放不重复写、版本链 `version+1`、11 条集成测试（`-m integration`） |
+> | ⬜ 未开工 | 跨页表格合并（实测 `multi_page_tables = 0`）、多策略 chunker、BGE-M3 向量化、全文索引（`pg_jieba` 本地不可用）、SSE 进度事件（表已就绪）、`POST /documents` 与 `GET /documents/{id}/tables`、版面块切分（`blocks` 表已就绪但无产出） |
+>
+> 仍未覆盖的缺口（A 股样本、跨页合并、`data_col_range` 语义、任务状态表、`other` 表表头）
+> 逐条记在 [TODO.md](./TODO.md) 的"P1 期间"一节。
+
 #### 交付物
 
 `POST /documents` 上传 → 可查 `table_cells` / `chunks`；`GET /documents/{id}/tables` 返回还原后的表格（含 HTML 预览）。

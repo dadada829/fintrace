@@ -125,3 +125,48 @@ L4 推理层 / 治理层），但 P0 完成后数据库里只有 **1 张 FinTrac
 
 4. **`bbox` 是引用高亮的落点**：被覆盖格没有自己的 bbox（它物理上属于锚点格），
    按 `covered` 语义其 `bbox` 取锚点格的 bbox，保证"任意单元格都能反查到一处坐标"。
+
+## 2026-09-19 更新二：L1 建表实现时的三个补充决定
+
+P1 落地 L1 五张表（迁移 `20260919_1930_p1_l1_tables` + ORM `app/db/models/ingest.py`）时，
+有三处文档没写、但实现必须定下来的地方。记在这里，避免下次改表结构时不知道当初为什么这么写。
+（迁移与 ORM 的 DDL 做了等价比对：迁移渲染的离线 SQL 与 `Base.metadata` 编译出的 DDL
+按括号深度拆成子句后逐条比对，5 张表共 77 条子句 + 4 条独立索引完全一致，列注释逐字一致。
+迁移随后**已在目标实例（PostgreSQL 16.15）上执行**，`alembic check` 报 "No new upgrade
+operations detected"（模型与实库零漂移），并用一次事务内写入冒烟验证了
+`gen_random_uuid()` 默认值、`numeric`、`jsonb`、`text[]` 与枚举 CHECK 的行为 —— 冒烟全程回滚，
+不留数据。方法、命令与"没验证到的部分"见
+[实现验证报告](../reviews/2026-09-19-p1-ingest-implementation-validation.md)第 6 节。）
+
+### 1. 枚举列用 VARCHAR + CHECK，不用 PG 原生 ENUM
+
+`source_kind` / `extractor` / `statement_kind` / `value_type` / `block_type` 全部是
+`VARCHAR(32) + CHECK`（SQLAlchemy `native_enum=False, create_constraint=True`，
+`values_callable` 保证库里存的是 value 而非成员名）。
+
+理由：原生 ENUM 加成员要 `ALTER TYPE ... ADD VALUE`，而 `statement_kind` 这类枚举在
+P2/P5 大概率会长新成员（权益变动表、附注类报表）。约束力相同（脏值进不来），
+但改起来只是一次普通的约束替换。
+
+### 2. `tables` 增加 `doc_id` + `ordinal`（主路径需要）
+
+ARCHITECTURE §5.3 的 `tables` 字段表里没有这两列，而结构化申报源（HTML）**没有页的概念**：
+`page_no` 为 `NULL`，没有 `doc_id + ordinal` 就无法定位"哪份文档的第几张表" ——
+而 `ordinal` 正是无坐标源做引用高亮的寻址键（`table_cells.bbox` 为空时的替代）。
+
+配套地，`app/ingest/pdf_tables.py` 的 `ordinal` 从"页内序号"改成"文档级序号"，
+与 `TableData.ordinal` 的既有契约（"该表在源文档中的序号"）一致 —— 按页重置会让
+"第 3 张表"在整份文档里指向多个位置。
+
+### 3. `documents` 增加 `parse_warnings`
+
+`ParseResult.warnings` 的留痕（如"结构化源里没找到表，已回退 PDF 路径"）。抽取降级
+必须能事后查，否则"质量为什么低"永远查不出来 —— 与 ADR-0007 的降级留痕同一条原则。
+
+### 刻意**没有**放进 L1 的：摄取任务状态
+
+进度、中断续跑的水位、SSE 推送状态**不进 `documents`**：L1 的契约是"一次写入、不可变"，
+而进度是高频可变状态。它需要一张独立的任务表 —— 该决策后来落成了
+[ADR-0015](./0015-ingest-job-state-table.md)（`ingest_jobs`，P1 落地）。
+也就是说本文的实体表清单在 P1 之后是 **23 张**（原 22 张 + `ingest_jobs`）。
+

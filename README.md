@@ -258,18 +258,24 @@ python scripts/dev.py check
 | 门 | 工具 | 当前状态 |
 |---|---|---|
 | Lint + 格式 | Ruff（含 `S` 安全规则、`ASYNC` 异步规则） | 通过（范围 `app` + `tests` + `migrations` + `scripts`） |
-| 类型检查 | mypy（`app` 严格，`tests` 放宽夹具注解） | 通过（59 文件 0 错误） |
-| 单元测试 | pytest（**不依赖任何外部服务**） | 245 passed |
-| 覆盖率 | pytest-cov | 90%（1565 stmts / 160 missed） |
+| 类型检查 | mypy（`app` 严格，`tests` 放宽夹具注解） | 通过（78 文件 0 错误） |
+| 单元测试 | pytest（**不依赖任何外部服务**） | 333 passed |
+| 集成测试 | pytest（`-m integration`，需要真实 PostgreSQL） | 11 passed |
+| 覆盖率 | pytest-cov | 90%（2341 stmts / 232 missed） |
 | 提交前钩子 | pre-commit（ruff + 快速测试） | 已配置 |
 | 端到端验收 | `scripts/smoke.py` | 通过 |
 
-> 口径说明（2026-09-18 复核后重跑）：数字分别由 `ruff check app tests migrations ../scripts`、
+> 口径说明（2026-09-19 复核后重跑）：数字分别由 `ruff check app tests migrations ../scripts`、
 > `mypy`、`pytest -q`、`pytest --cov=app` 的 TOTAL 行产生，**不是手写维护的**；
 > 复核时请重新跑命令，不要复述本表（上一版本停留在 178 / 84%，与实测漂移了一个数量级的事实，
 > 详见 [docs/reviews/2026-09-18-p0-code-review.md](./docs/reviews/2026-09-18-p0-code-review.md) 的 R-07）。
 > 覆盖范围说明：**mypy 只覆盖 `app` + `tests`**；`migrations/` 与 `scripts/` 在 lint 范围内但不在类型检查范围内
 > （`scripts/` 的 CLI 代码需要补注解才能纳入，属独立任务）。
+>
+> 一处环境陷阱（2026-09-19 实测）：`mypy app tests` 会因为**与项目无关的包**报错 ——
+> venv 里若装了新版 `numpy`（本次是被否决的 `pymupdf-layout` 实验带进来的），
+> 它的 stub 使用 PEP 695 语法，而 `pyproject.toml` 的 `python_version = "3.11"` 解析不了，
+> 于是整个类型检查挂在一个语法错误上。装包前先看它会不会进 `app` 的导入链。
 
 单测不依赖外部服务的做法：所有健康检查用桩函数注入、配置在内存里构造、
 DSN 与 Redis 地址指向必然连不上的端口。这样任何"忘了用桩"的测试都会立刻失败，

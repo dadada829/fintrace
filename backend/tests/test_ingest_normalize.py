@@ -1,0 +1,154 @@
+"""归一化层测试。
+
+样本形态全部来自真实年报实测（见 docs/reviews/2026-09-19-p1-table-extraction-validation.md），
+不是凭空构造的 —— 例如弯引号那条是真实踩到的：`stockholders' equity` 在财报里
+用的是 `’`（U+2019），不归一化则锚点匹配不上，且失败形态是"表在但定位不到"，
+很容易被误判成抽取器不行。
+"""
+
+from __future__ import annotations
+
+from decimal import Decimal
+
+import pytest
+
+from app.ingest.normalize import (
+    classify_cell,
+    detect_currency,
+    detect_period_hint,
+    detect_unit_scale,
+    is_blank,
+    normalize_text,
+    parse_number,
+)
+
+
+class TestNormalizeText:
+    def test_curly_quotes_become_ascii(self):
+        """实测：财报用 ’ (U+2019)，不归一化则 stockholders' equity 匹配不上。"""
+        assert normalize_text("stockholders\u2019 equity") == "stockholders' equity"
+        assert normalize_text("\u201cquoted\u201d") == '"quoted"'
+
+    def test_dashes_and_spaces_folded(self):
+        # em dash / en dash / 数学减号 → ASCII 连字符；nbsp → 普通空格
+        assert normalize_text("a\u2013b\u2014c\u2212d") == "a-b-c-d"
+        assert normalize_text("1\u00a0234") == "1 234"
+
+    def test_whitespace_collapsed_and_trimmed(self):
+        assert normalize_text("  a \n\t b  ") == "a b"
+
+    def test_empty_input(self):
+        assert normalize_text("") == ""
+        # 签名是 str，但归一化层对空值一律返回空串（`is_blank` 会先挡掉 None，
+        # 这里是第二道防线）。测试体没有注解，所以不需要 type: ignore。
+        assert normalize_text(None) == ""
+
+    def test_does_not_change_case_or_strip_punctuation(self):
+        """不能顺手改大小写或去标点 —— raw_text 要保真（ADR-0012）。"""
+        assert normalize_text("Total Assets:") == "Total Assets:"
+
+
+class TestParseNumber:
+    @pytest.mark.parametrize(
+        ("raw", "expected"),
+        [
+            ("1,234", Decimal("1234")),
+            ("(1,234)", Decimal("-1234")),  # 会计惯例的负数
+            ("12.5%", Decimal("12.5")),
+            ("$1,234", Decimal("1234")),
+            ("1 234", Decimal("1234")),  # 空格千分位
+            ("\uff11\uff12\uff13\uff14", Decimal("1234")),  # 全角数字
+            ("0", Decimal("0")),
+            ("(0.5)", Decimal("-0.5")),
+        ],
+    )
+    def test_parses_real_world_forms(self, raw: str, expected: Decimal):
+        assert parse_number(raw) == expected
+
+    @pytest.mark.parametrize("raw", ["", "   ", "-", "--", "—", "n/a", "N/A", "/"])
+    def test_null_tokens_are_not_numbers(self, raw: str):
+        """`—` 表示"无"，必须返回 None；当成 0 会让"缺失"与"零"混淆。"""
+        assert parse_number(raw) is None
+
+    def test_returns_decimal_not_float(self):
+        """必须用 Decimal：财务数值不允许二进制浮点误差（后续要对账）。"""
+        value = parse_number("0.1")
+        assert isinstance(value, Decimal)
+        assert value + parse_number("0.2") == Decimal("0.3")
+
+    def test_european_decimal_comma_is_rejected_not_misread(self):
+        """`1,5` 在欧洲写法里是 1.5 —— 与其猜错，不如返回 None。"""
+        assert parse_number("1,5") is None
+
+    def test_text_is_not_a_number(self):
+        assert parse_number("Cash and cash equivalents") is None
+        assert parse_number("September 27, 2025") is None
+
+
+class TestIsBlank:
+    def test_none_is_blank(self):
+        assert is_blank(None) is True
+
+    def test_empty_and_whitespace_are_blank(self):
+        assert is_blank("") is True
+        assert is_blank("   ") is True
+
+    def test_null_tokens_are_blank(self):
+        for token in ("-", "—", "n/a", "/"):
+            assert is_blank(token) is True
+
+    def test_zero_is_not_blank(self):
+        """`0` 是有效数据，绝不能当空 —— 与 `—` 的区别是财务语义上的。"""
+        assert is_blank("0") is False
+
+
+class TestUnitAndScale:
+    def test_chinese_units(self):
+        assert detect_unit_scale("单位：人民币千元") == ("千", 1000)
+        assert detect_unit_scale("单位：万元") == ("万", 10000)
+        assert detect_unit_scale("单位：百万元") == ("百万", 1_000_000)
+
+    def test_specific_unit_wins_over_generic(self):
+        """万元 必须优先于 元，否则 scale 会差 10^4。"""
+        assert detect_unit_scale("金额单位：万元")[1] == 10_000
+
+    def test_english_units(self):
+        assert detect_unit_scale("(In millions, except per share amounts)")[1] == 1_000_000
+        assert detect_unit_scale("(in thousands)")[1] == 1_000
+
+    def test_unknown_returns_none_not_one(self):
+        """识别不到时返回 None，**不要**默认 scale=1：'未知口径'与'已确认元'不同。"""
+        assert detect_unit_scale("Consolidated Balance Sheets") == (None, None)
+        assert detect_unit_scale(None) == (None, None)
+
+
+class TestCurrencyAndPeriod:
+    def test_currency_detected(self):
+        assert detect_currency("单位：人民币千元") == "CNY"
+        assert detect_currency("USD $") == "USD"
+
+    def test_currency_unknown_is_none_not_default(self):
+        """不要默认为 CNY —— 那是猜（BABA 的 20-F 就是 USD 报表）。"""
+        assert detect_currency("Consolidated Balance Sheets") is None
+
+    def test_period_hints(self):
+        assert detect_period_hint("Year Ended June 30,") == "duration"
+        assert detect_period_hint("as of September 27, 2025") == "point_in_time"
+        assert detect_period_hint("期末余额") == "point_in_time"
+        assert detect_period_hint("随机文本") is None
+
+
+class TestClassifyCell:
+    def test_none_is_covered(self):
+        """None = 被合并覆盖，与 empty 是两种语义（ADR-0012）。"""
+        assert classify_cell(None) == "covered"
+
+    def test_empty_vs_covered(self):
+        assert classify_cell("") == "empty"
+        assert classify_cell("-") == "empty"
+
+    def test_number_percent_text_date(self):
+        assert classify_cell("1,234") == "number"
+        assert classify_cell("12.5%") == "percent"
+        assert classify_cell("Cash and cash equivalents") == "text"
+        assert classify_cell("2025-09-27") == "date"

@@ -1,0 +1,193 @@
+"""PDF 回退路径的表格抽取（ADR-0014 的 best-effort 路径）。
+
+**精度预期要低**：这条路径在真实年报上的实测表现是三大表命中 0/5，
+且 `strategy="lines"` 会把行背景色斑马纹当列分隔线（Apple 资产负债表被切成
+34 列）。它存在的理由是"结构化源不可得时别无选择"（如 A 股 PDF 年报），
+不是"和主路径等价"。
+
+因此本模块的两个设计原则：
+1. **必须把实际使用的策略记进 `TableData.extractor`**，让下游能按来源区分质量；
+2. **必须让质量闸门照常运行**（`find_tables` 的失败是静默的，
+   没有闸门的话 34 列碎表会被当成好数据落库）。
+
+pymupdf 是可选导入：没装时本模块给出明确错误，而不是让整个 app 起不来
+（P1 只把 pymupdf 用于摄取路径，不装也应能跑测试与健康检查）。
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from app.ingest.models import (
+    BBox,
+    Extractor,
+    PageData,
+    ParseResult,
+    SourceKind,
+    TableData,
+)
+from app.ingest.normalize import normalize_text
+from app.observability.logging import get_logger
+
+_logger = get_logger("fintrace.ingest")
+
+# 页级文本抽取上限：整份 PDF 的文本用于检索，但单页超长时截断，
+# 避免异常 PDF 把内存吃光（实测最大样本 643 页）。
+MAX_PAGE_TEXT = 200_000
+
+
+def _import_pymupdf() -> Any:
+    """延迟且可失败地导入 pymupdf。
+
+    延迟导入的原因与 `app/cache/redis.py` 一致：让"可选依赖"真的可选 ——
+    没装 pymupdf 时健康检查、配置、错误码等模块仍能导入与测试。
+    """
+    try:
+        import pymupdf
+    except ImportError as exc:  # pragma: no cover - 取决于环境是否安装
+        raise RuntimeError(
+            "未安装 pymupdf，无法解析 PDF。请执行 pip install pymupdf（见 ADR-0008）"
+        ) from exc
+    return pymupdf
+
+
+def _table_from_pymupdf(
+    table: object, page_no: int, ordinal: int, extractor: Extractor
+) -> TableData:
+    """把 pymupdf 的 Table 转成我们的 `TableData`。
+
+    实测确认的对应关系：`table.extract()` 与 `table.rows[i].cells` **逐格一一对应**
+    （同一张表两者行列数一致，例如都是 66×34）。所以可以 zip 出"文本 + bbox"。
+
+    这里有一个**关键推断**：`row.cells[j]` 为 `None` 表示该位置不是独立单元格
+    （被相邻格合并覆盖），而 `extract()` 在该位置给的是空串。用 bbox 的
+    `None` 来判定 `covered` 比用文本可靠得多 —— 空串无法区分"合并覆盖"与
+    "源表确实为空"（ADR-0012 要求两者语义不同）。
+
+    spans 是**几何推断**（本路径特有的近似）：同一行内，若位置 j 的 bbox 为
+    None 且 j-1 是锚点，则把 j 并进 j-1 的 `col_span`。这只还原列合并，
+    **不还原行合并** —— 行合并需要跨行几何分析，对一条 best-effort 路径不值当。
+    因此本路径产出的 spans 不完整，落库后不要把"没有 row_span"读成"没有合并"。
+    """
+    raw_rows = table.extract()  # type: ignore[attr-defined]
+    bbox_rows = [list(row.cells) for row in getattr(table, "rows", []) or []]
+
+    grid: list[list[str | None]] = []
+    spans: dict[tuple[int, int], tuple[int, int]] = {}
+    bboxes: dict[tuple[int, int], BBox] = {}
+    raw_overrides: dict[tuple[int, int], str] = {}
+
+    for row_idx, raw_row in enumerate(raw_rows):
+        bbox_row = bbox_rows[row_idx] if row_idx < len(bbox_rows) else []
+        row: list[str | None] = []
+        anchor_col: int | None = None
+        for col_idx in range(len(raw_row)):
+            cell_bbox = bbox_row[col_idx] if col_idx < len(bbox_row) else None
+            if cell_bbox is None:
+                # 被合并覆盖：文本置 None（covered），并把 col_span 累加到锚点
+                row.append(None)
+                if anchor_col is not None:
+                    row_span, col_span = spans[(row_idx, anchor_col)]
+                    spans[(row_idx, anchor_col)] = (row_span, col_span + 1)
+            else:
+                raw_cell = str(raw_row[col_idx] or "")
+                text = normalize_text(raw_cell)
+                row.append(text)
+                if raw_cell != text:
+                    # 原文与归一化文本不同：记下原文（落库 raw_text 用，ADR-0012 要求保真）
+                    raw_overrides[(row_idx, col_idx)] = raw_cell
+                anchor_col = col_idx
+                spans[(row_idx, col_idx)] = (1, 1)
+                try:
+                    bboxes[(row_idx, col_idx)] = BBox(*[float(v) for v in cell_bbox])
+                except (TypeError, ValueError) as exc:
+                    # 不静默吞掉：单元格坐标是引用高亮的落点，缺了要能查到是哪一格
+                    _logger.debug(
+                        "pdf_cell_bbox_unusable",
+                        extra={
+                            "page_no": page_no,
+                            "row": row_idx,
+                            "col": col_idx,
+                            "error": str(exc),
+                        },
+                    )
+        grid.append(row)
+
+    # col_span == 1 的条目没有信息量（默认值就是 1），去掉以保持稀疏
+    spans = {key: value for key, value in spans.items() if value != (1, 1)}
+
+    return TableData(
+        grid=grid,
+        spans=spans,
+        cell_bboxes=bboxes,
+        raw_overrides=raw_overrides,
+        page_no=page_no,
+        pages=[page_no],
+        ordinal=ordinal,
+        extractor=extractor,
+    )
+
+
+def extract_pages(data: bytes, *, filename: str | None = None) -> ParseResult:
+    """解析 PDF：逐页抽文本 + 表格。
+
+    策略顺序 `lines → text`：先试线框（对**真正的**线框表有效），
+    再试文本对齐。两者都会经过质量闸门。
+    """
+    pymupdf = _import_pymupdf()
+    result = ParseResult(source_kind=SourceKind.NATIVE_PDF, extractor=Extractor.PDF_LINES)
+
+    with pymupdf.open(stream=data, filetype="pdf") as doc:
+        # 序号是**文档级**的（跨页连续），与 HTML 路径一致 —— `TableData.ordinal`
+        # 的契约就是"该表在源文档中的序号"，它是无坐标源的高亮寻址键，
+        # 按页重置会让"第 3 张表"在整份文档里指向多个位置。
+        ordinal = 0
+        for page_index in range(doc.page_count):
+            page = doc[page_index]
+            page_no = page_index + 1
+            page_data = PageData(
+                page_no=page_no,
+                width=float(page.rect.width),
+                height=float(page.rect.height),
+                text=normalize_text(page.get_text())[:MAX_PAGE_TEXT],
+                text_layer_ok=bool(page.get_text().strip()),
+            )
+            tables = _extract_page_tables(page, page_no, start_ordinal=ordinal)
+            page_data.tables.extend(tables)
+            ordinal += len(tables)
+            result.pages.append(page_data)
+
+    if not result.tables:
+        result.warnings.append("PDF 中未抽取到任何表格（可能是扫描件或无表格文档）")
+    return result
+
+
+def _extract_page_tables(page: object, page_no: int, *, start_ordinal: int) -> list[TableData]:
+    """在一页上按 `lines → text` 顺序抽取表格。
+
+    两个策略的结果**都**保留（而不是"lines 有结果就丢弃 text"）：
+    实测两者识别的表集合并不互相包含，丢弃任一方都会丢数据；
+    质量闸门会按各自的质量指标区分对待，最后由 P2 的口径校验裁决。
+    因此同一张逻辑表可能同时以 `pdf_lines` 与 `pdf_text` 两条记录存在，
+    它们的 `ordinal` 也不同 —— 这是"保真优先"的代价，不是重复写入。
+    """
+    tables: list[TableData] = []
+    ordinal = start_ordinal
+    for strategy, extractor in (("lines", Extractor.PDF_LINES), ("text", Extractor.PDF_TEXT)):
+        try:
+            finder = page.find_tables(strategy=strategy)  # type: ignore[attr-defined]
+        except Exception as exc:
+            # 不能静默跳过：某个策略整页失败 = 这一页的表格整片缺失。
+            # "跑通了"与"跑对了"在日志上长得一样，正是 ADR-0014 的核心教训。
+            _logger.warning(
+                "pdf_find_tables_failed",
+                extra={"page_no": page_no, "strategy": strategy, "error": str(exc)},
+            )
+            continue
+        for raw_table in finder.tables:
+            tables.append(_table_from_pymupdf(raw_table, page_no, ordinal, extractor))
+            ordinal += 1
+    return tables
+
+
+__all__ = ["MAX_PAGE_TEXT", "extract_pages"]
