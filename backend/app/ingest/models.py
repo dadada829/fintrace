@@ -292,13 +292,18 @@ class TableData:
 
 @dataclass
 class BlockData:
-    """版面块。`bbox` 与阅读顺序供切片与高亮使用。"""
+    """版面块。`bbox` 与阅读顺序供切片与高亮使用。
+
+    `heading_level`：标题块的层级（h1~h6 → 1~6；PDF 标题恒为 1），
+    非标题块为 None——`parent_block_id` 的标题树由它在落库时推导。
+    """
 
     block_type: BlockKind
     order_index: int
     bbox: BBox | None = None
     text: str = ""
     page_no: int | None = None
+    heading_level: int | None = None
 
 
 @dataclass
@@ -327,6 +332,7 @@ class ParseResult:
     # 落库 documents.extractor 可空正是为它准备的，写 html_table 是在撒谎
     extractor: Extractor | None = None
     pages: list[PageData] = field(default_factory=list)
+    blocks: list[BlockData] = field(default_factory=list)   # 版面块（layout 层产出）
     warnings: list[str] = field(default_factory=list)
 
     @property

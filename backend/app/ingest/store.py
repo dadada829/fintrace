@@ -43,9 +43,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.chunking.tables import chunk_table
 from app.db.models.chunks import Chunk
-from app.db.models.ingest import Document, Page, Table, TableCell
+from app.db.models.ingest import Block, Document, Page, Table, TableCell
 from app.ingest.header import header_path_levels
-from app.ingest.models import ParseResult, TableData
+from app.ingest.models import BlockData, BlockKind, ParseResult, TableData
 from app.ingest.normalize import classify_cell, parse_number
 from app.observability.logging import get_logger
 
@@ -62,6 +62,7 @@ class StoreOutcome:
     n_tables: int = 0
     n_cells: int = 0
     n_chunks: int = 0
+    n_blocks: int = 0
 
 
 def content_hash(data: bytes) -> str:
@@ -148,6 +149,43 @@ def build_chunk_rows(
         }
         for chunk in chunk_table(table)
     ]
+
+
+def build_block_rows(
+    blocks: list[BlockData], *, doc_id: uuid.UUID
+) -> list[dict[str, object]]:
+    """`BlockData` 列表 → `blocks` 表的行（纯函数）。
+
+    `parent_block_id` 标题树在这里推导：维护一个 (层级, block_id) 栈——
+    标题块弹出所有 ≥ 自身层级的栈项后挂在栈顶之下并压栈；非标题块挂当前
+    栈顶（最近的标题）。`block_id` 用应用侧 `uuid4()`（父引用在建行时就要）。
+    """
+    rows: list[dict[str, object]] = []
+    stack: list[tuple[int, uuid.UUID]] = []
+    for order_index, block in enumerate(blocks):
+        block_id = uuid.uuid4()
+        parent_id: uuid.UUID | None = None
+        if block.block_type is BlockKind.TITLE and block.heading_level is not None:
+            level = block.heading_level
+            while stack and stack[-1][0] >= level:
+                stack.pop()
+            parent_id = stack[-1][1] if stack else None
+            stack.append((level, block_id))
+        elif stack:
+            parent_id = stack[-1][1]
+        rows.append(
+            {
+                "block_id": block_id,
+                "doc_id": doc_id,
+                "page_no": block.page_no,
+                "block_type": block.block_type,
+                "bbox": block.bbox.as_list() if block.bbox else None,
+                "order_index": order_index,
+                "parent_block_id": parent_id,
+                "text": block.text or None,
+            }
+        )
+    return rows
 
 
 async def store_document(
@@ -257,6 +295,10 @@ async def store_document(
     if chunk_rows:
         await session.execute(insert(Chunk), chunk_rows)
 
+    block_rows = build_block_rows(result.blocks, doc_id=doc_id)
+    if block_rows:
+        await session.execute(insert(Block), block_rows)
+
     _logger.info(
         "document_stored",
         extra={
@@ -266,6 +308,7 @@ async def store_document(
             "n_tables": len(table_rows),
             "n_cells": len(cell_rows),
             "n_chunks": len(chunk_rows),
+            "n_blocks": len(block_rows),
         },
     )
     return StoreOutcome(
@@ -275,6 +318,7 @@ async def store_document(
         n_tables=len(table_rows),
         n_cells=len(cell_rows),
         n_chunks=len(chunk_rows),
+        n_blocks=len(block_rows),
     )
 
 
@@ -289,6 +333,7 @@ async def find_document_id(session: AsyncSession, data: bytes) -> uuid.UUID | No
 
 __all__ = [
     "StoreOutcome",
+    "build_block_rows",
     "build_cell_rows",
     "build_chunk_rows",
     "build_table_row",

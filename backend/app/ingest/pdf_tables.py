@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.ingest.layout import pdf_page_blocks
 from app.ingest.models import (
     BBox,
     Extractor,
@@ -139,14 +140,16 @@ def extract_pages(data: bytes, *, filename: str | None = None) -> ParseResult:
 
     with pymupdf.open(stream=data, filetype="pdf") as doc:
         # 序号是**文档级**的（跨页连续），与 HTML 路径一致 —— `TableData.ordinal`
-        # 的契约就是"该表在源文档中的序号"，它是无坐标源的高亮寻址键，
-        # 按页重置会让"第 3 张表"在整份文档里指向多个位置。
+        # 的契约就是"该表在源文档中的序号"，按页重置会让"第 3 张表"在整份文档里
+        # 指向多个位置。
         ordinal = 0
         for page_index in range(doc.page_count):
             page = doc[page_index]
             page_no = page_index + 1
-            # get_text 是本路径最贵的操作，只调一次，文本与 text_layer_ok 共用
+            # get_text 是本路径最贵的操作；"text" 与 "dict" 两种模式各调一次
+            #（dict 提供版式块：blocks 层的输入），已是可接受的成本
             raw_text = page.get_text()
+            page_dict = page.get_text("dict")
             page_data = PageData(
                 page_no=page_no,
                 width=float(page.rect.width),
@@ -154,9 +157,17 @@ def extract_pages(data: bytes, *, filename: str | None = None) -> ParseResult:
                 text=normalize_text(raw_text)[:MAX_PAGE_TEXT],
                 text_layer_ok=bool(raw_text.strip()),
             )
-            tables = _extract_page_tables(page, page_no, start_ordinal=ordinal)
+            tables, table_bboxes = _extract_page_tables(page, page_no, start_ordinal=ordinal)
             page_data.tables.extend(tables)
             ordinal += len(tables)
+            result.blocks.extend(
+                pdf_page_blocks(
+                    page_dict,
+                    table_bboxes,
+                    page_no=page_no,
+                    page_height=float(page.rect.height),
+                )
+            )
             result.pages.append(page_data)
 
     if not result.tables:
@@ -164,7 +175,9 @@ def extract_pages(data: bytes, *, filename: str | None = None) -> ParseResult:
     return result
 
 
-def _extract_page_tables(page: object, page_no: int, *, start_ordinal: int) -> list[TableData]:
+def _extract_page_tables(
+    page: object, page_no: int, *, start_ordinal: int
+) -> tuple[list[TableData], list[BBox]]:
     """在一页上按 `lines → text` 顺序抽取表格。
 
     两个策略的结果**都**保留（而不是"lines 有结果就丢弃 text"）：
@@ -172,8 +185,12 @@ def _extract_page_tables(page: object, page_no: int, *, start_ordinal: int) -> l
     质量闸门会按各自的质量指标区分对待，最后由 P2 的口径校验裁决。
     因此同一张逻辑表可能同时以 `pdf_lines` 与 `pdf_text` 两条记录存在，
     它们的 `ordinal` 也不同 —— 这是"保真优先"的代价，不是重复写入。
+
+    返回 (表格, 表格区域 bbox)——bbox 供 blocks 层抑制落在表格区域内的
+    文字块（它们的内容已在 table_cells）。
     """
     tables: list[TableData] = []
+    table_bboxes: list[BBox] = []
     ordinal = start_ordinal
     for strategy, extractor in (("lines", Extractor.PDF_LINES), ("text", Extractor.PDF_TEXT)):
         try:
@@ -188,8 +205,11 @@ def _extract_page_tables(page: object, page_no: int, *, start_ordinal: int) -> l
             continue
         for raw_table in finder.tables:
             tables.append(_table_from_pymupdf(raw_table, page_no, ordinal, extractor))
+            bbox = getattr(raw_table, "bbox", None)
+            if bbox is not None:
+                table_bboxes.append(BBox(*[float(v) for v in bbox]))
             ordinal += 1
-    return tables
+    return tables, table_bboxes
 
 
 __all__ = ["MAX_PAGE_TEXT", "extract_pages"]

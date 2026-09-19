@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import uuid
+from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -28,7 +29,7 @@ from sqlalchemy.exc import IntegrityError
 from app.chunking import ChunkType
 from app.config.settings import EnvSettings
 from app.db.models.chunks import Chunk
-from app.db.models.ingest import Document, Page, Table, TableCell
+from app.db.models.ingest import Block, Document, Page, Table, TableCell
 from app.db.models.jobs import IngestJob, JobStage, JobStatus
 from app.db.session import dispose_engine, get_session_factory, init_engine
 from app.ingest import parse_document
@@ -337,3 +338,28 @@ class TestRealFiling:
         assert by_kind.get("balance_sheet", 0) > 0
         assert by_kind.get("income_statement", 0) > 0
         assert by_kind.get("cash_flow", 0) > 0
+
+    async def test_apple_filing_blocks_are_stored(self, session):
+        """版面块随文档落库：aapl 申报无 heading 标签 → 标题树为空是设计行为。"""
+        data = (SAMPLES / "aapl-10k.htm").read_bytes()
+        result = parse_document(data, filename="aapl-10k.htm")
+        outcome = await store_document(session, data=data, result=result, filename="aapl-10k.htm")
+
+        assert outcome.n_blocks == len(result.blocks) > 0
+        assert await _count(session, Block, doc_id=outcome.doc_id) == outcome.n_blocks
+
+        rows = (
+            await session.execute(
+                select(Block.block_type, Block.parent_block_id, Block.order_index).where(
+                    Block.doc_id == outcome.doc_id
+                )
+            )
+        ).all()
+        # 类型分布与解析结果逐类一致（实测 aapl：para 646 / table 62 / figure 2——
+        # figure 来自申报里的 <img>）；AAPL 无 heading 标签 → 标题树为空
+        expected = Counter(str(b.block_type) for b in result.blocks)
+        actual = Counter(str(r.block_type) for r in rows)
+        assert actual == expected
+        assert "title" not in actual
+        assert all(r.parent_block_id is None for r in rows)
+        assert sorted(r.order_index for r in rows) == list(range(len(rows)))

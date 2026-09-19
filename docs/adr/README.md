@@ -35,7 +35,8 @@
 | [0014](./0014-structured-table-extraction-first.md) | 表格抽取以结构化数据源为主路径，PDF 识别降为回退 | 已采纳（修正 ADR-0008 的部分前提） | P1 |
 | [0015](./0015-ingest-job-state-table.md) | 摄取任务状态独立成表（`ingest_jobs`），与 L1 分离 | 已采纳（补 ADR-0012 的实体表清单） | P1 |
 | [0016](./0016-other-table-header-path.md) | `other` 表表头探测：强路径不动，弱路径加目录/封面/深度三道否决器 | 已采纳（五轮实测调参后实现，两批 10 份样本多数值列覆盖 879/907（97%），三大表 100/102） | P1（chunker 前） |
-| [0017](./0017-table-row-chunk-format.md) | `table_row_chunk` 文本模板：一行一片、冒号规则分层、值用 `value_num` | 已采纳（三策略检索实测后采纳：row 胜出，summary 被数据否决，cell 记为备选通道） | P1（chunker） |
+| [0017](./0017-table-row-chunk-format.md) | `table_row_chunk` 文本模板：一行一片、年份启发式分层（row_qi 配方）、值用 `value_num` | 已采纳（三策略检索实测后采纳：row 胜出，summary 被数据否决，cell 记为备选通道） | P1（chunker） |
+| [0018](./0018-layout-blocks.md) | 版面块切分：HTML 标签语义 / PDF 区域几何双路径启发式 | 已采纳（blocks 随文档落库，标题树覆盖有限为已知代价） | P1（text_chunk 前） |
 
 > 编号说明：本目录（`docs/adr/`）是**详细决策记录**；[ARCHITECTURE.md §15](../../ARCHITECTURE.md) 是**架构级决策总览表**，
 > 两者编号独立（例如本目录 ADR-0008 对应总览表的 ADR-07，文中已互相指认）。

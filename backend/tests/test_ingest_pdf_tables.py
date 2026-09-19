@@ -43,7 +43,11 @@ class _FakePage:
         self._count = tables_per_strategy
         self.rect = self._Rect()
 
-    def get_text(self) -> str:
+    def get_text(self, kind: str = "text") -> str | dict:
+        # 生产实现会调 get_text("dict") 取版式块（blocks 层输入）；
+        # 本测试只关心表格与文本，dict 形态给空 blocks 即可
+        if kind == "dict":
+            return {"blocks": []}
         return "page text with 1,234"
 
     def find_tables(self, strategy: str) -> _FakeFinder:

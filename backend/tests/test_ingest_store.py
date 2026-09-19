@@ -12,7 +12,13 @@ from decimal import Decimal
 
 from app.ingest import parse_html_filing
 from app.ingest.models import BBox, Extractor, SourceKind, StatementKind, TableData
-from app.ingest.store import build_cell_rows, build_chunk_rows, build_table_row, content_hash
+from app.ingest.store import (
+    build_block_rows,
+    build_cell_rows,
+    build_chunk_rows,
+    build_table_row,
+    content_hash,
+)
 
 # 与真实申报同构：前导空行 + 期间行 + 科目行（含 colspan 合并与被覆盖格）
 FILING = """
@@ -161,6 +167,49 @@ class TestSourceKindMapping:
     def test_html_filing_is_recorded_as_source_kind(self):
         result = parse_html_filing(FILING.encode("utf-8"), filename="bs.htm")
         assert result.source_kind is SourceKind.HTML_FILING
+
+
+class TestBlockRows:
+    """版面块落库映射：parent_block_id 标题树由 heading_level 栈推导。"""
+
+    def _blocks(self) -> list:
+        from app.ingest.models import BlockData, BlockKind
+
+        return [
+            BlockData(BlockKind.TITLE, 0, text="Chapter", heading_level=1),
+            BlockData(BlockKind.PARA, 1, text="para1"),
+            BlockData(BlockKind.TITLE, 2, text="Section", heading_level=2),
+            BlockData(BlockKind.PARA, 3, text="para2"),
+            BlockData(BlockKind.TITLE, 4, text="Next chapter", heading_level=1),
+        ]
+
+    def test_title_tree_parents(self):
+        rows = build_block_rows(self._blocks(), doc_id=uuid.uuid4())
+        parents = [r["parent_block_id"] for r in rows]
+        # h1 无父；para1 挂 h1；h2 挂 h1（弹出同级的空栈项后）；para2 挂 h2；
+        # 第二个 h1 弹出 h2/h1 → 无父
+        assert parents[0] is None
+        assert parents[1] == rows[0]["block_id"]
+        assert parents[2] == rows[0]["block_id"]
+        assert parents[3] == rows[2]["block_id"]
+        assert parents[4] is None
+
+    def test_order_index_and_text(self):
+        rows = build_block_rows(self._blocks(), doc_id=uuid.uuid4())
+        assert [r["order_index"] for r in rows] == [0, 1, 2, 3, 4]
+        assert rows[0]["text"] == "Chapter"
+        assert all(r["doc_id"] == rows[0]["doc_id"] for r in rows)
+
+    def test_blocks_without_headings_have_no_parent(self):
+        """实测结论的钉子：AAPL/MSFT 申报没有 heading 标签——标题树为空是设计行为。"""
+        from app.ingest.models import BlockData, BlockKind
+
+        blocks = [
+            BlockData(BlockKind.PARA, 0, text="正文"),
+            BlockData(BlockKind.TABLE, 1, text=""),
+        ]
+        rows = build_block_rows(blocks, doc_id=uuid.uuid4())
+        assert all(r["parent_block_id"] is None for r in rows)
 
 
 class TestChunkRows:

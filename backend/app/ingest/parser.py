@@ -30,6 +30,7 @@ from html import unescape as html_unescape
 from pathlib import Path
 
 from app.ingest.header import annotate_headers, detect_header_rows_loose
+from app.ingest.layout import html_blocks
 from app.ingest.models import (
     Extractor,
     PageData,
@@ -172,6 +173,7 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
     # page_no 保持 None 以表明"该来源不支持页级定位"
     page = PageData(page_no=0, text=normalize_text(_strip_tags(html)), tables=tables)
     result.pages.append(page)
+    result.blocks = html_blocks(html)
     return result
 
 
