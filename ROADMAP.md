@@ -218,7 +218,8 @@ Luna-AI 把可观测性放在 Phase 4 而非最后（`backend/docs` 的日志与
 > |---|---|
 > | ✅ 已实现并实测 | 解析器封装（`pdf_tables.py` = `PageData`/`TableData` 可替换层）、两条抽取路径（主路径 15/15、回退路径 93% 被闸门拦下）、抽取质量闸门、多级表头还原（56 张已分类报表中 51 张有 `header_path`）、文本与数值归一化、锚点词表与报表分类、单位/期间识别 |
 > | ✅ 已落库并实测 | **摄取落库**（`app/ingest/store.py`：`file_hash` 幂等、单事务写五张表、单元格批量插入）+ **任务状态表** `ingest_jobs`（[ADR-0015](./docs/adr/0015-ingest-job-state-table.md)，含"同一文件只允许一个未结束任务"的部分唯一索引）。两者都在目标实例上验证：真实年报 13k 格往返、幂等重放不重复写、版本链 `version+1`、11 条集成测试（`-m integration`） |
-> | ⬜ 未开工 | 跨页表格合并（实测 `multi_page_tables = 0`）、多策略 chunker、BGE-M3 向量化、全文索引（`pg_jieba` 本地不可用）、SSE 进度事件（表已就绪）、`POST /documents` 与 `GET /documents/{id}/tables`、版面块切分（`blocks` 表已就绪但无产出） |
+> | ✅ 已实现（2026-09-19） | **表格切片**（`app/chunking/tables.py`：ADR-0017 row_qi 配方——行片+问法后缀+intro 片，golden 测试钉死模板；选型实测见 [chunk 策略实测记录](./docs/reviews/2026-09-19-p1-chunk-strategy-eval.md)） |
+> | ⬜ 未开工 | 跨页表格合并（实测 `multi_page_tables = 0`）、text_chunk（待版面块切分）、BGE-M3 向量化、全文索引（`pg_jieba` 本地不可用）、SSE 进度事件（表已就绪）、`POST /documents` 与 `GET /documents/{id}/tables`、版面块切分（`blocks` 表已就绪但无产出）、chunks 落库（L2 迁移未建） |
 >
 > 仍未覆盖的缺口（A 股样本、跨页合并、`data_col_range` 语义、任务状态表、`other` 表表头）
 > 逐条记在 [TODO.md](./TODO.md) 的"P1 期间"一节。
