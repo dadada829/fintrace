@@ -20,11 +20,13 @@ HNSW 索引真的被规划器采用。假库或 mock 只能验证"我调用了�
 
 from __future__ import annotations
 
+import logging
+import math
 import uuid
 
 import pytest
 import pytest_asyncio
-from sqlalchemy import delete, func, select, text
+from sqlalchemy import delete, func, insert, select, text
 
 from app.config.settings import EnvSettings
 from app.db.models.chunk_embeddings import ChunkEmbedding
@@ -33,6 +35,7 @@ from app.db.models.ingest import Document
 from app.db.session import dispose_engine, get_session_factory, init_engine
 from app.embed.client import EMBEDDING_DIM
 from app.embed.store import (
+    EF_SEARCH_MAX,
     build_embedding_rows,
     nearest_chunks,
     select_pending_chunks,
@@ -273,6 +276,108 @@ class TestNearestDocFilter:
         assert await nearest_chunks(
             session, _basis(0), limit=8, model=MODEL_A, doc_id=uuid.uuid4()
         ) == []
+
+
+def _diverse_vector(first: float, seed: str) -> list[float]:
+    """确定性的"看似随机"向量：第一维固定，其余维按哈希三角函数取微小抖动。
+
+    "多样"是必须的：完全相同的向量在 HNSW 图里形成全连通团，遍历不受
+    ef_search 约束（实测：100 条相同向量在 ef_search=5 下仍能取满 100 条，
+    测试会变成"修不修都过"的假断言）。用哈希+三角函数而不是 `random`：
+    同样确定性（不依赖 PYTHONHASHSEED），且不引入 S311 的安全规则误报
+    （这里要的是数据的离散度，不是密码学随机）。
+    """
+    seed_value = sum(ord(char) * (31 ** position) for position, char in enumerate(seed))
+    vector = [first] + [
+        math.sin(seed_value + index * 12.9898) * 0.02 for index in range(EMBEDDING_DIM - 1)
+    ]
+    norm = sum(value * value for value in vector) ** 0.5
+    return [value / norm for value in vector]
+
+
+async def _seed_near_chunks(session, doc_id: uuid.UUID, *, count: int) -> list[uuid.UUID]:
+    """插 count 条合成切片，向量全部靠近 `_QUERY`（第一维 0.9，多样）。"""
+    chunk_ids = [uuid.uuid4() for _ in range(count)]
+    await session.execute(
+        insert(Chunk),
+        [
+            {
+                "chunk_id": chunk_id,
+                "doc_id": doc_id,
+                "chunk_type": "row",
+                "text": f"synthetic near chunk {index}",
+            }
+            for index, chunk_id in enumerate(chunk_ids)
+        ],
+    )
+    vectors = [_diverse_vector(0.9, f"candidate-{index}") for index in range(count)]
+    await upsert_embeddings(session, build_embedding_rows(chunk_ids, vectors, model=MODEL_A))
+    return chunk_ids
+
+
+# 与 _diverse_vector(0.9, ...) 同向的查询：全部合成切片都是它的近邻
+_QUERY = [1.0] + [0.0] * (EMBEDDING_DIM - 1)
+
+
+class TestCandidateSetContract:
+    """HNSW 候选集契约（2026-09-20 GS 实测：默认 ef_search 下 LIMIT 100 实返 35）。
+
+    执行计划是"索引扫描（全局距离序）→ 后过滤 doc_id → LIMIT"：过滤把大部分行
+    滤掉后，索引扫描的探索宽度（`hnsw.ef_search`）不够，LIMIT 就要不满，且缺额
+    是静默的。`nearest_chunks` 的修法是显式抬 ef_search + 实返不足打 WARNING。
+
+    `enable_seqscan` 与 `enable_sort` **两个都要关**：只关 seqscan 时规划器会选
+    "普通索引扫描 + Sort"（EXPLAIN 实证），那条路径上 ef_search 根本不参与，
+    测的就成了假断言；两个都关后 ORDER BY 只能走 HNSW。生产路径在万行级自然
+    选 HNSW（EXPLAIN 实证见 docs/reviews/2026-09-20-p3-reranker-ab.md §2.2），
+    这里用 GUC 把同一条计划在小数据上确定性地钉出来。
+    """
+
+    async def _prepare(self, session) -> uuid.UUID:
+        # 200 条候选、LIMIT 100：ef=200 的遍历只需覆盖过半就能取满，不受建图
+        # 随机性影响（100 条图的实测覆盖率为 98%，会把断言变成偶发失败）
+        doc_id, _ = await _seed(session)
+        await _seed_near_chunks(session, doc_id, count=200)
+        await session.execute(text("SET LOCAL enable_seqscan = off"))
+        await session.execute(text("SET LOCAL enable_sort = off"))
+        return doc_id
+
+    async def test_adequate_ef_search_returns_full_limit(self, session):
+        doc_id = await self._prepare(session)
+
+        results = await nearest_chunks(
+            session, _QUERY, limit=100, model=MODEL_A, doc_id=doc_id, ef_search=EF_SEARCH_MAX
+        )
+
+        # 探索宽度充足时候选集取满 —— 这是"ef_search 确实在控制候选集规模"的正侧
+        assert len(results) == 100
+        assert all(n.similarity > 0.8 for n in results)
+
+    async def test_ef_search_bounds_the_candidate_set(self, session, caplog):
+        """同一构造三个档位：极小 → 严重缺额（且告警）；自动值介于两者之间。
+
+        不断言自动值的绝对覆盖率：HNSW 建图有随机性，小图上 ef=200 的实测覆盖率
+        在 75~98/200 之间波动（真实万行级库上 ef=200 对 LIMIT 100 是满的，
+        见 docs/reviews/2026-09-20-p3-reranker-ab.md §2.2）。自动值是启发式
+        起点，真正的保证是缺额告警 —— 所以这里只钉"单调关系"与"告警会响"。
+        """
+        doc_id = await self._prepare(session)
+
+        with caplog.at_level(logging.WARNING, logger="fintrace.embed.store"):
+            tiny = await nearest_chunks(
+                session, _QUERY, limit=100, model=MODEL_A, doc_id=doc_id, ef_search=5
+            )
+        auto = await nearest_chunks(session, _QUERY, limit=100, model=MODEL_A, doc_id=doc_id)
+        generous = await nearest_chunks(
+            session, _QUERY, limit=100, model=MODEL_A, doc_id=doc_id, ef_search=EF_SEARCH_MAX
+        )
+
+        # ef=5 实测返回 0~5 条（pgvector 建图随机性：偶尔从入口点一条都扩不到），
+        # 所以不断言"非零"——缺额本身（<100）就是要钉的契约
+        assert len(tiny) < 100
+        assert len(generous) == 100
+        assert len(tiny) < len(auto) <= len(generous)
+        assert "nearest_chunks_candidate_shortfall" in caplog.text
 
 
 class TestCascade:

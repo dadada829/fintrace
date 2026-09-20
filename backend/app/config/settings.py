@@ -113,6 +113,13 @@ class EnvSettings(BaseSettings):
     embedding_base_url: str | None = None
     embedding_model: str | None = None
 
+    # 重排（rerank）。api_key **刻意不设默认**：硅基流动的 rerank 与 embedding
+    # 同 key，manager 层会回退到 embedding_api_key（见 ConfigManager.rerank_api_key）；
+    # 这里单独留一个变量是为了"将来 rerank 换供应商"时不用改代码。
+    rerank_api_key: SecretStr | None = None
+    rerank_base_url: str | None = None
+    rerank_model: str | None = None
+
     def is_using_default_database(self) -> bool:
         """是否在用本地占位值（说明 .env 没配或没被读到）。
 

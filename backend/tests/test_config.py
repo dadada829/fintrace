@@ -259,6 +259,50 @@ class TestConfigManager:
         manager = ConfigManager(make_env(), file_config=make_config_file(tmp_path))
         assert manager.effective_dict()["integrations"]["embedding"]["key_state"] == "missing"
 
+    def test_rerank_defaults_come_from_config_file(self, tmp_path: Path) -> None:
+        manager = ConfigManager(make_env(), file_config=make_config_file(tmp_path))
+        assert manager.rerank_base_url == "https://api.siliconflow.cn/v1"
+        assert manager.rerank_model == "Qwen/Qwen3-Reranker-8B"
+        assert manager.file.rerank.max_documents == 100
+
+    def test_rerank_env_overrides_file_config(self, tmp_path: Path) -> None:
+        """rerank 三项走与 embedding 相同的优先级：.env > config.yaml。"""
+        from pydantic import SecretStr
+
+        env = make_env(
+            rerank_api_key=SecretStr("sk-fixtureA1b2C3d4E5f6"),
+            rerank_base_url="https://rerank.example.com/v1",
+            rerank_model="custom/reranker",
+        )
+        manager = ConfigManager(env, file_config=make_config_file(tmp_path))
+
+        assert manager.rerank_base_url == "https://rerank.example.com/v1"
+        assert manager.rerank_model == "custom/reranker"
+
+    def test_rerank_key_falls_back_to_embedding_key(self, tmp_path: Path) -> None:
+        """同供应商同 key（硅基流动实测两边都通）：没单独配就复用 embedding 的。"""
+        from pydantic import SecretStr
+
+        env = make_env(embedding_api_key=SecretStr("sk-fixtureA1b2C3d4E5f6"))
+        manager = ConfigManager(env, file_config=make_config_file(tmp_path))
+
+        assert manager.rerank_api_key == "sk-fixtureA1b2C3d4E5f6"
+        # 快照里只报状态；且 rerank 的 key_state 看回退后的 key，不能显示 missing
+        snapshot = manager.effective_dict()
+        assert snapshot["integrations"]["rerank"]["key_state"] == "configured"
+        assert "sk-fixtureA1b2C3d4E5f6" not in str(snapshot)
+
+    def test_rerank_key_overrides_embedding_key_when_both_set(self, tmp_path: Path) -> None:
+        from pydantic import SecretStr
+
+        env = make_env(
+            embedding_api_key=SecretStr("sk-embed"),
+            rerank_api_key=SecretStr("sk-rerank"),
+        )
+        manager = ConfigManager(env, file_config=make_config_file(tmp_path))
+
+        assert manager.rerank_api_key == "sk-rerank"
+
     @pytest.mark.asyncio
     async def test_refresh_without_db_reloads_file(self, tmp_path: Path) -> None:
         """with_db=False 时只重载文件，不触碰数据库（测试与离线场景需要）。"""

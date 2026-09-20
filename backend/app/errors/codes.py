@@ -52,6 +52,11 @@ class ErrorCode(StrEnum):
     # 合并成一个码会让\"哪条链路挂了\"在监控上无法区分。
     EMBEDDING_UNAVAILABLE = "INF_2007"
     EMBEDDING_ERROR = "INF_2008"
+    # 重排（rerank）与向量化同为检索链路的外部依赖，但是**不同的模型角色与故障域**：
+    # 向量化是摄取期批量调用，重排是检索期按查询调用；限流额度、模型可用性各自独立。
+    # 复用 EMBEDDING_* 会让"挂的是向量化还是重排"在监控上无法区分。
+    RERANK_UNAVAILABLE = "INF_2009"
+    RERANK_ERROR = "INF_2010"
 
     # --- DOC_3xxx 文档与摄取（P1） ---
     DOCUMENT_NOT_FOUND = "DOC_3001"
@@ -96,6 +101,8 @@ _DEFAULT_MESSAGES: dict[ErrorCode, str] = {
     ErrorCode.STORAGE_ERROR: "存储操作失败",
     ErrorCode.EMBEDDING_UNAVAILABLE: "向量化服务不可用",
     ErrorCode.EMBEDDING_ERROR: "向量化调用失败",
+    ErrorCode.RERANK_UNAVAILABLE: "重排服务不可用",
+    ErrorCode.RERANK_ERROR: "重排调用失败",
     # DOC
     ErrorCode.DOCUMENT_NOT_FOUND: "文档不存在",
     ErrorCode.DOCUMENT_PARSE_FAILED: "文档解析失败",
@@ -133,6 +140,8 @@ _HTTP_STATUS: dict[ErrorCode, int] = {
     ErrorCode.STORAGE_ERROR: 500,
     ErrorCode.EMBEDDING_UNAVAILABLE: 503,
     ErrorCode.EMBEDDING_ERROR: 502,
+    ErrorCode.RERANK_UNAVAILABLE: 503,
+    ErrorCode.RERANK_ERROR: 502,
     # DOC
     ErrorCode.DOCUMENT_NOT_FOUND: 404,
     ErrorCode.DOCUMENT_PARSE_FAILED: 422,

@@ -17,12 +17,16 @@
 3. verify   各表计数 + 用一个真实问题做 HNSW 近邻检索（全库 top-8 + 本文档内
    top-5，命中带来源文档与切片类型），人工核对命中切片是不是"该被检索到的
    那一条"—— 数字对不对要人看文本，脚本只负责把证据打出来。
+   `--rerank` 时追加 P3 两段检索演示：本文档内向量 top-20 作候选集，交
+   cross-encoder 重排（ADR-0020），打印重排后顺序与"向量 top-1 vs rerank
+   top-1"的位移。候选集实返条数会打印——缺额时 `nearest_chunks` 另打 WARNING。
 
 用法：
     python scripts/run_ingest.py                      # aapl 全链路（含向量化）
     python scripts/run_ingest.py --sample tsla-10k    # 换样本
     python scripts/run_ingest.py --stage ingest       # 只跑解析落库
     python scripts/run_ingest.py --stage verify       # 只做计数 + 近邻验证
+    python scripts/run_ingest.py --stage verify --rerank   # 追加二段检索（rerank）
     python scripts/run_ingest.py --max-vectors 100    # 先向量化前 100 条试跑
 """
 
@@ -74,8 +78,15 @@ DEFAULT_QUERY = "What were Apple's total assets at the end of fiscal year 2024?"
 
 LINE = "-" * 100
 
+# 二段检索的候选集规模默认值（--rerank-candidates 可调）。50 条：A/B 实测
+# （docs/reviews/2026-09-20-p3-reranker-ab.md §3）的建议取值——rerank 成本随
+# 条数线性涨，而答案片的向量排名在真实案例里最深到 404（GS），50 是成本与
+# 召实的折中；不够时调大，或按该文档结论去补第一段检索本身。
+RERANK_CANDIDATES = 50
+
 if TYPE_CHECKING:
     from app.embed.client import EmbeddingClient
+    from app.rerank.client import RerankClient
 
 
 async def stage_ingest(data: bytes, filename: str) -> uuid.UUID | None:
@@ -168,13 +179,23 @@ async def stage_embed(doc_id: uuid.UUID, *, model: str, max_vectors: int) -> Non
     )
 
 
-async def stage_verify(doc_id: uuid.UUID | None, *, query: str) -> int:
+async def stage_verify(
+    doc_id: uuid.UUID | None,
+    *,
+    query: str,
+    rerank: bool = False,
+    rerank_candidates: int = RERANK_CANDIDATES,
+) -> int:
     """计数 + 近邻检索。返回非零表示"没有任何向量"，verify 无从进行。
 
     多样本库（当前 6 份申报）里"全库 top-1"完全可能是别家公司的相似段落，
     所以命中必须显示**来源文档**；同时用 doc_id 圈定再查一次本文档内 top-k ——
     前者看链路通不通，后者看"答案在这份年报里能不能被找到"。闸门以本文档内
     top-1 为准（doc_id 缺失时退化为全库 top-1）。
+
+    `rerank=True` 时演示 P3 的两段检索：向量取本文档内 top-N 作候选集，
+    交 cross-encoder 重排后输出。候选集规模受 rerank.max_documents 约束
+    （超出报错不截断——截断会静默丢掉候选片）。
     """
     from sqlalchemy import func, select
 
@@ -182,6 +203,11 @@ async def stage_verify(doc_id: uuid.UUID | None, *, query: str) -> int:
     from app.db.models.chunks import Chunk
     from app.db.session import session_scope
     from app.embed.store import nearest_chunks
+
+    # 候选集规模：不重排时 5 条够看；重排时取 rerank_candidates（默认 50，
+    # 见 RERANK_CANDIDATES 注释），且不得突破 rerank.max_documents 守卫
+    rerank_client = _rerank_client() if rerank else None
+    scoped_limit = min(rerank_candidates, rerank_client.max_documents) if rerank else 5
 
     async with session_scope() as session:
         doc_count = (await session.scalar(select(func.count()).select_from(Chunk))) or 0
@@ -215,14 +241,46 @@ async def stage_verify(doc_id: uuid.UUID | None, *, query: str) -> int:
         scoped: list = []
         scoped_sources: dict = {}
         if doc_id is not None:
-            scoped = await nearest_chunks(session, vector, limit=5, model=model, doc_id=doc_id)
+            scoped = await nearest_chunks(
+                session, vector, limit=scoped_limit, model=model, doc_id=doc_id
+            )
             scoped_sources = await _chunk_sources(session, [n.chunk_id for n in scoped])
+            print(
+                f"本文档候选集：请求 top-{scoped_limit}，实返 {len(scoped)} 条"
+                + ("（有缺额！见 WARNING 日志）" if len(scoped) < scoped_limit else "")
+            )
 
     _print_neighbours(neighbours, sources, f"\n检索验证（全库 top-8）：{query!r}")
     gate = neighbours
     if scoped:
-        _print_neighbours(scoped, scoped_sources, "本文档内 top-5（按 doc_id 圈定）")
+        shown = scoped[:5] if rerank else scoped
+        _print_neighbours(
+            shown, scoped_sources, f"本文档内 top-{len(shown)}（按 doc_id 圈定）"
+        )
         gate = scoped
+
+    if rerank and scoped and rerank_client is not None:
+        items = await rerank_client.rerank(query, [n.text for n in scoped], top_n=8)
+        print(f"\n二段检索（rerank，{rerank_client.model}）top-8：")
+        for rank, item in enumerate(items, start=1):
+            neighbour = scoped[item.index]
+            filename, kind = scoped_sources.get(neighbour.chunk_id, ("?", "?"))
+            snippet = neighbour.text[:96].replace("\n", " ")
+            print(f"  {rank}. score={item.score:.4f}  [{filename} {kind}]  {snippet}")
+        if items:
+            vector_top = scoped_sources.get(scoped[0].chunk_id, ("?", "?"))
+            rerank_top = scoped_sources.get(scoped[items[0].index].chunk_id, ("?", "?"))
+            moved = (
+                "相同"
+                if items[0].index == 0
+                else f"不同（向量第 {items[0].index + 1} 条被提到第 1）"
+            )
+            print(
+                f"  向量 top-1 [{vector_top[0]} {vector_top[1]}] vs "
+                f"rerank top-1 [{rerank_top[0]} {rerank_top[1]}]：{moved}"
+            )
+            gate = [scoped[items[0].index]]
+
     top = gate[0]
     # 经验阈值（不是硬闸门）：事实型问题与目标切片的相似度应明显高于 0.5。
     # 它只是"这条链路在语义上没有断"的快速信号；真正的召回评测是 P3 的活。
@@ -294,6 +352,41 @@ def _embedding_client() -> EmbeddingClient:
     )
 
 
+def _rerank_client() -> RerankClient:
+    """与 `_embedding_client()` 同源构造（.env + config.yaml）。
+
+    api_key 刻意回退到 embedding 的 key：硅基流动的 rerank 与 embedding 是同一套
+    凭证（ADR-0020 实测），少一个必须配的变量就少一个忘配的失效点。
+    """
+    from app.config.loader import load_config_file
+    from app.config.settings import EnvSettings, resolve_backend_path
+    from app.rerank.client import RerankClient
+
+    settings = EnvSettings()
+    file_config = load_config_file(resolve_backend_path(settings.config_file))
+    rerank_cfg = file_config.rerank
+    base_url = settings.rerank_base_url or rerank_cfg.base_url
+    model = settings.rerank_model or rerank_cfg.model
+    key = (
+        settings.rerank_api_key.get_secret_value()
+        if settings.rerank_api_key
+        else (settings.embedding_api_key.get_secret_value() if settings.embedding_api_key else None)
+    )
+    if not base_url or not model or not key:
+        raise SystemExit(
+            "rerank 配置不全：需要 FINTRACE_RERANK_BASE_URL / MODEL / API_KEY"
+            "（API_KEY 未设时回退 FINTRACE_EMBEDDING_API_KEY，见 backend/.env）"
+        )
+    return RerankClient(
+        base_url=base_url,
+        api_key=key,
+        model=model,
+        timeout_s=rerank_cfg.timeout_s,
+        max_documents=rerank_cfg.max_documents,
+        max_retries=rerank_cfg.max_retries,
+    )
+
+
 def main() -> int:
     # Windows 控制台默认 GBK：切片文本里的 •/★ 等字符会让 print 直接崩掉
     # （amzn-10k 实测：检索验证已 PASS，却在打印第 6 条命中时 UnicodeEncodeError）。
@@ -312,6 +405,17 @@ def main() -> int:
     )
     parser.add_argument("--max-vectors", type=int, default=0, help="最多向量化多少条（0=全部）")
     parser.add_argument("--query", default=DEFAULT_QUERY, help="verify 阶段的检索问题")
+    parser.add_argument(
+        "--rerank",
+        action="store_true",
+        help="verify 阶段追加二段检索：本文档内向量 top-N 交 reranker 重排（ADR-0020）",
+    )
+    parser.add_argument(
+        "--rerank-candidates",
+        type=int,
+        default=RERANK_CANDIDATES,
+        help="二段检索的候选集规模（默认 50；上限 rerank.max_documents）",
+    )
     args = parser.parse_args()
 
     path = find_sample(args.sample)
@@ -349,7 +453,10 @@ def main() -> int:
                 )
 
             print(LINE)
-            return await stage_verify(doc_id, query=args.query)
+            return await stage_verify(
+                doc_id, query=args.query, rerank=args.rerank,
+                rerank_candidates=args.rerank_candidates,
+            )
         finally:
             # 引擎是本脚本建的，在同一个 loop 里清干净，避免进程收尾时连接池
             # 往已关闭的 loop 上写（asyncio 噪音报错）

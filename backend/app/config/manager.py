@@ -200,6 +200,25 @@ class ConfigManager:
     def embedding_model(self) -> str:
         return self._env.embedding_model or self._effective.embedding.model
 
+    @property
+    def rerank_api_key(self) -> str | None:
+        """rerank 的 key 回退到 embedding 的 key。
+
+        硅基流动的 rerank 与 embedding 是同一套凭证（2026-09-20 实测两边都通）。
+        单独设 rerank key 是为了"将来 rerank 换供应商"不用改代码；没设就复用
+        embedding 的，少一个必须配的变量就少一个忘配的失效点。
+        """
+        secret = self._env.rerank_api_key or self._env.embedding_api_key
+        return secret.get_secret_value() if secret is not None else None
+
+    @property
+    def rerank_base_url(self) -> str:
+        return self._env.rerank_base_url or self._effective.rerank.base_url
+
+    @property
+    def rerank_model(self) -> str:
+        return self._env.rerank_model or self._effective.rerank.model
+
     # ---- 动态覆盖 ----
 
     def apply_overrides(self, overrides: dict[str, Any]) -> None:
@@ -313,6 +332,14 @@ class ConfigManager:
                     "model": self.embedding_model,
                     "dim": self._effective.embedding.dim,
                     "key_state": "configured" if self._env.embedding_api_key else "missing",
+                },
+                # rerank 的 key_state 看**回退后的** key（没单独配就复用 embedding 的），
+                # 否则会出现"embedding 配了、rerank 显示 missing"的误导快照
+                "rerank": {
+                    "base_url": self.rerank_base_url,
+                    "model": self.rerank_model,
+                    "max_documents": self._effective.rerank.max_documents,
+                    "key_state": "configured" if self.rerank_api_key else "missing",
                 },
             },
         }

@@ -55,7 +55,7 @@ def test_embedding_failures_are_classified():
     """向量化的两类失败必须可区分（ADR-0019）：
 
     - 服务不可达/限流/超时 → 可重试（换时间点大概率就好）；
-    - 契约不符（维度/条数/JSON）→ 不可重试，重试一百次也是同一个结果，
+    - 契约不符（维度/条数/JSON） → 不可重试，重试一百次也是同一个结果，
       而且"维度对了、模型换错了"会静默污染检索质量，必须立刻失败让人去查配置。
     """
     from app.errors import EmbeddingError, EmbeddingUnavailableError
@@ -63,6 +63,23 @@ def test_embedding_failures_are_classified():
     assert EmbeddingUnavailableError.retryable is True
     assert EmbeddingError.retryable is False
     assert http_status_for(ErrorCode.EMBEDDING_ERROR) == 502
+
+
+def test_rerank_failures_are_classified():
+    """重排与向量化同构的两类失败（ADR-0020）：
+
+    - 服务不可达/限流/超时 → 可重试；
+    - 契约不符（条数/index 越界/NaN） → 不可重试，而且 index 错位的后果是
+      调用方按错误下标取到别的候选 —— 静默错，必须立刻失败。
+    与 embedding 分开成码：故障域不同（限流额度/模型可用性各自独立），
+    合并成一个码会让"挂的是向量化还是重排"在监控上无法区分。
+    """
+    from app.errors import RerankError, RerankUnavailableError
+
+    assert RerankUnavailableError.retryable is True
+    assert RerankError.retryable is False
+    assert http_status_for(ErrorCode.RERANK_ERROR) == 502
+    assert http_status_for(ErrorCode.RERANK_UNAVAILABLE) == 503
 
 
 def test_client_errors_are_4xx():

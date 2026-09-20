@@ -121,6 +121,31 @@ class EmbeddingSection(_Section):
     probe_on_ready: bool = False
 
 
+class RerankSection(_Section):
+    """重排（cross-encoder `/rerank`）。选型实测见 docs/reviews/2026-09-20-p3-reranker-ab.md。
+
+    与 `EmbeddingSection` 分开的原因：两者是检索链路上**不同的模型角色**——
+    向量化在摄取期把切片编码成向量（决定"候选集从哪来"），重排在检索期按查询给
+    候选集重新打分（决定"候选集内谁排前面"）。故障域、计费、限流各自独立，
+    配置合在一起会让"换重排模型"和"换向量模型"互相牵连。
+    """
+
+    # 默认值与 embedding 同供应商：硅基流动同时托管 embedding 与 rerank，
+    # 实测（2026-09-20）同一个 key 两边都通 —— 少一套凭证就少一个失效点。
+    base_url: str = "https://api.siliconflow.cn/v1"
+    # Qwen3-Reranker-8B：A/B 实测两个真实案例均第一（nvda 第 1 / gs 第 3），
+    # 4B 为性价比备选（第 1 / 第 7）。bge-reranker-v2-m3 与 0.6B 两案例均失败，不采用。
+    model: str = "Qwen/Qwen3-Reranker-8B"
+    timeout_s: float = Field(default=60.0, gt=0)
+    # 网络抖动的重试次数（仅对超时/5xx/429 生效；条数不符这类契约错误不重试）
+    max_retries: int = Field(default=3, ge=0)
+    # 单次 rerank 的文档数上限。**超出即报错，不静默截断**：截断会静默丢掉候选
+    # （包括答案片），症状是"重排后排名变差"而不是报错——正是本模块要防的那类失败。
+    max_documents: int = Field(default=100, ge=1)
+    # 语义同 llm/embedding 的 probe_on_ready：readiness 探针不打外部 API
+    probe_on_ready: bool = False
+
+
 class ConfigFile(BaseModel):
     """config.yaml 的根结构。"""
 
@@ -133,3 +158,4 @@ class ConfigFile(BaseModel):
     storage: StorageSection = Field(default_factory=StorageSection)
     llm: LLMSection = Field(default_factory=LLMSection)
     embedding: EmbeddingSection = Field(default_factory=EmbeddingSection)
+    rerank: RerankSection = Field(default_factory=RerankSection)

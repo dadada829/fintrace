@@ -258,14 +258,14 @@ python scripts/dev.py check
 | 门 | 工具 | 当前状态 |
 |---|---|---|
 | Lint + 格式 | Ruff（含 `S` 安全规则、`ASYNC` 异步规则） | 通过（范围 `app` + `tests` + `migrations` + `scripts`） |
-| 类型检查 | mypy（`app` 严格，`tests` 放宽夹具注解） | 通过（93 文件 0 错误） |
-| 单元测试 | pytest（**不依赖任何外部服务**） | 437 passed |
-| 集成测试 | pytest（`-m integration`，需要真实 PostgreSQL） | 24 passed |
-| 覆盖率 | pytest-cov | 91%（3109 stmts / 292 missed） |
+| 类型检查 | mypy（`app` 严格，`tests` 放宽夹具注解） | 通过（96 文件 0 错误） |
+| 单元测试 | pytest（**不依赖任何外部服务**） | 470 passed |
+| 集成测试 | pytest（`-m integration`，需要真实 PostgreSQL） | 26 passed |
+| 覆盖率 | pytest-cov | 91%（3331 stmts / 312 missed） |
 | 提交前钩子 | pre-commit（ruff + 快速测试） | 已配置 |
 | 端到端验收 | `scripts/smoke.py` | 通过 |
 
-> 口径说明（2026-09-20 向量化链路落地后重跑）：数字分别由 `ruff check app tests migrations ../scripts`、
+> 口径说明（2026-09-20 reranker 落地后重跑）：数字分别由 `ruff check app tests migrations ../scripts`、
 > `mypy`、`pytest -q`、`pytest --cov=app` 的 TOTAL 行产生，**不是手写维护的**；
 > 复核时请重新跑命令，不要复述本表（上一版本停留在 178 / 84%，与实测漂移了一个数量级的事实，
 > 详见 [docs/reviews/2026-09-18-p0-code-review.md](./docs/reviews/2026-09-18-p0-code-review.md) 的 R-07）。

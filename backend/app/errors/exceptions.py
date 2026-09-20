@@ -149,6 +149,23 @@ class EmbeddingError(InfraError):
     retryable = False
 
 
+class RerankUnavailableError(InfraError):
+    """重排服务不可达/限流/超时 —— 可重试（同 EmbeddingUnavailableError 的语义）。"""
+
+    code = ErrorCode.RERANK_UNAVAILABLE
+
+
+class RerankError(InfraError):
+    """重排服务返回了"能连上但结果不可用"的响应（条数不符、index 越界、JSON 缺字段）。
+
+    不可重试：重排是"给候选集打分"，响应结构与请求对不上属于契约问题，
+    重发一百次也是同一个坏响应。
+    """
+
+    code = ErrorCode.RERANK_ERROR
+    retryable = False
+
+
 class StorageError(InfraError):
     code = ErrorCode.STORAGE_ERROR
     retryable = False

@@ -117,3 +117,18 @@ embedding:
   max_retries: 3
   # 语义同 llm.probe_on_ready：真实探活用 `python scripts/dev.py embedding`
   probe_on_ready: false
+
+rerank:
+  # 重排（cross-encoder，P3 两段检索的第二段）。选型实测：
+  # docs/reviews/2026-09-20-p3-reranker-ab.md（四模型两真实案例 A/B）。
+  # 与 embedding 同供应商同 key（manager 层回退，见 rerank_api_key 的注释）。
+  base_url: https://api.siliconflow.cn/v1
+  # Qwen3-Reranker-8B：A/B 实测两案例均第一；备选 4B（第 1 / 第 7，延迟更低）。
+  model: Qwen/Qwen3-Reranker-8B
+  timeout_s: 60.0
+  # 仅对超时 / 5xx / 429 生效；条数不符、index 越界不重试（契约错误）
+  max_retries: 3
+  # 单次 rerank 的文档数上限。超出**报错**而非截断：截断会静默丢掉候选片，
+  # 症状是"重排后排名变差"而不是报错。调用方应先控候选集规模再调用。
+  max_documents: 100
+  probe_on_ready: false
