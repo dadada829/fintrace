@@ -12,7 +12,7 @@ JD 20-F 只有 h5），文本分布：AAPL 85% 直含在 `div`、MSFT 81% 在 `p
 - **`div` 边界即段落边界**（AAPL 的段落形态就是 div 直含文本）
 - `<table>` → 一个 table 块（内容在 `tables`/`table_cells`，块内文字抑制；
   嵌套表各得一个块）
-- `<img>` → figure 块；`script`/`style` 内容整体抑制
+- `<img>` → figure 块；`script`/`style`/`ix:header`（含 `ix:hidden`）内容整体抑制
 - **不产 header/footer 块**：HTML 没有页的概念，页眉页脚是 PDF 特有形态
 
 ## PDF 路径（`pdf_page_blocks`）
@@ -95,6 +95,17 @@ class _HtmlBlockCollector(HTMLParser):
         if tag in ("script", "style"):
             self._suppress += 1
             return
+        if tag in ("ix:header", "ix:hidden"):
+            # Inline XBRL 的隐藏头部（display:none）：DEI 事实（ix:hidden）与
+            # context/unit 定义（ix:resources，在 </ix:hidden> 之后、</ix:header>
+            # 之前）。实测 AAPL 10-K 只抑制 ix:hidden 会漏掉后半段，剩 13k 字符的
+            # 'iso4217:USD xbrli:shares …' 垃圾段落；必须把 ix:header 整体抑制
+            # （它是超集）。计数式抑制对两层嵌套天然正确：header +1、hidden +1、
+            # hidden -1、header -1，中间的 ix:resources 不动计数。
+            # 畸形源（未闭合）会一路抑制下去——EDGAR 申报是机器生成的良构 XML，
+            # 实际风险可忽略，不值得为此加状态机。
+            self._suppress += 1
+            return
         if self._suppress:
             return
         if tag == "table":
@@ -121,7 +132,7 @@ class _HtmlBlockCollector(HTMLParser):
             self._emit(BlockKind.FIGURE)
 
     def handle_endtag(self, tag: str) -> None:
-        if tag in ("script", "style"):
+        if tag in ("script", "style", "ix:header", "ix:hidden"):
             self._suppress = max(0, self._suppress - 1)
             return
         if self._suppress:

@@ -47,6 +47,11 @@ class ErrorCode(StrEnum):
     LLM_UNAVAILABLE = "INF_2004"
     LLM_ERROR = "INF_2005"
     STORAGE_ERROR = "INF_2006"
+    # 向量化是**独立的外部依赖**（ADR-0019：云端 OpenAI 兼容 embedding 服务），
+    # 不复用 LLM_* 两个码：两者的故障域不同（换供应商 / 换模型 / 限流额度各自独立），
+    # 合并成一个码会让\"哪条链路挂了\"在监控上无法区分。
+    EMBEDDING_UNAVAILABLE = "INF_2007"
+    EMBEDDING_ERROR = "INF_2008"
 
     # --- DOC_3xxx 文档与摄取（P1） ---
     DOCUMENT_NOT_FOUND = "DOC_3001"
@@ -89,6 +94,8 @@ _DEFAULT_MESSAGES: dict[ErrorCode, str] = {
     ErrorCode.LLM_UNAVAILABLE: "模型服务不可用",
     ErrorCode.LLM_ERROR: "模型调用失败",
     ErrorCode.STORAGE_ERROR: "存储操作失败",
+    ErrorCode.EMBEDDING_UNAVAILABLE: "向量化服务不可用",
+    ErrorCode.EMBEDDING_ERROR: "向量化调用失败",
     # DOC
     ErrorCode.DOCUMENT_NOT_FOUND: "文档不存在",
     ErrorCode.DOCUMENT_PARSE_FAILED: "文档解析失败",
@@ -124,6 +131,8 @@ _HTTP_STATUS: dict[ErrorCode, int] = {
     ErrorCode.LLM_UNAVAILABLE: 503,
     ErrorCode.LLM_ERROR: 502,
     ErrorCode.STORAGE_ERROR: 500,
+    ErrorCode.EMBEDDING_UNAVAILABLE: 503,
+    ErrorCode.EMBEDDING_ERROR: 502,
     # DOC
     ErrorCode.DOCUMENT_NOT_FOUND: 404,
     ErrorCode.DOCUMENT_PARSE_FAILED: 422,

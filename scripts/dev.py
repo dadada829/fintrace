@@ -204,6 +204,14 @@ TASKS: dict[str, tuple[str, object]] = {
         "验证 LLM 配置（密钥/模型名/真实生成）",
         lambda: run([sys.executable, str(ROOT / "scripts" / "check_llm.py")]),
     ),
+    "embedding": (
+        "验证向量化配置（密钥/模型/维度/语义区分度）",
+        lambda: run([sys.executable, str(ROOT / "scripts" / "check_embedding.py")]),
+    ),
+    "ingest": (
+        "端到端摄取实测（真实年报→chunks→chunk_embeddings→近邻验证）",
+        lambda: run([sys.executable, str(ROOT / "scripts" / "run_ingest.py")]),
+    ),
     "clean": ("清理缓存与临时产物", clean),
 }
 

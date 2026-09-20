@@ -131,6 +131,24 @@ class LLMError(InfraError):
     code = ErrorCode.LLM_ERROR
 
 
+class EmbeddingUnavailableError(InfraError):
+    """向量化服务不可达/限流/超时 —— 可重试（换一个时间点大概率就好）。"""
+
+    code = ErrorCode.EMBEDDING_UNAVAILABLE
+
+
+class EmbeddingError(InfraError):
+    """向量化服务返回了\"能连上但结果不可用\"的响应（维度不符、条数不匹配、JSON 缺字段）。
+
+    刻意**不可重试**：这类失败重试一百次也是同一个结果，而向量维度写错的代价是
+    静默污染检索质量（pgvector 的列有固定维度，写不进去时会报错，但\"维度对了、
+    模型换错了\"是写不进去也看不出来的）。所以归类为立即失败，让调用方去查配置。
+    """
+
+    code = ErrorCode.EMBEDDING_ERROR
+    retryable = False
+
+
 class StorageError(InfraError):
     code = ErrorCode.STORAGE_ERROR
     retryable = False

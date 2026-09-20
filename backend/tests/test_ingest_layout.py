@@ -68,6 +68,39 @@ class TestHtmlBlocks:
         assert blocks[0].text == "AT&T 10%"
         assert "var a=1" not in blocks[0].text
 
+    def test_ix_hidden_panel_is_suppressed(self):
+        """Inline XBRL 的 ix:header 隐藏头部必须整体抑制（真实缺陷回归）。
+
+        AAPL 10-K FY2024 的隐藏头部漏进过段落：只抑制 ix:hidden 不够——
+        context/unit 定义（ix:resources）在 </ix:hidden> 之后、</ix:header>
+        之前，会剩下 13k 字符的 'iso4217:USD xbrli:shares …' 垃圾段落。
+        """
+        html = (
+            "<html><body>"
+            "<ix:header>"
+            "<ix:hidden><ix:nonNumeric>0000320193</ix:nonNumeric></ix:hidden>"
+            "<ix:resources><xbrli:context><identifier>iso4217:USD</identifier>"
+            "</xbrli:context></ix:resources>"
+            "</ix:header>"
+            "<div>真实正文段落。</div>"
+            "</body></html>"
+        )
+        blocks = html_blocks(html)
+        assert [b.text for b in blocks] == ["真实正文段落。"]
+        assert all("0000320193" not in b.text for b in blocks)
+        assert all("iso4217:USD" not in b.text for b in blocks)
+
+    def test_ix_hidden_does_not_leak_after_close(self):
+        """ix:header 闭合后正文必须恢复采集——抑制不能一路吞到底。"""
+        html = (
+            "<ix:header><ix:hidden><ix:nonNumeric>meta</ix:nonNumeric>"
+            "</ix:hidden><ix:resources><xbrli:context>x</xbrli:context>"
+            "</ix:resources></ix:header>"
+            "<div>第一段。</div><div>第二段。</div>"
+        )
+        blocks = html_blocks(html)
+        assert [b.text for b in blocks] == ["第一段。", "第二段。"]
+
     def test_no_heading_tags_means_no_title_blocks(self):
         """实测结论的钉子：AAPL/MSFT 的申报没有任何 h1~h6——
         标题树在这些申报上为空是设计行为（宁缺勿错）。"""

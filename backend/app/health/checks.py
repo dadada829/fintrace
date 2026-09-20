@@ -17,6 +17,7 @@ from app.cache.redis import get_redis
 from app.config.manager import ConfigManager
 from app.config.settings import resolve_backend_path
 from app.db import session as db_session
+from app.embed.client import get_embedding
 from app.health.registry import CheckFn, CheckOutcome, CheckRegistry, CheckStatus
 from app.llm.client import get_llm
 
@@ -89,6 +90,30 @@ def make_llm_check(*, probe: bool) -> CheckFn:
             # 因为它不应该阻止服务接流量（P0 阶段还没有真正的模型调用）。
             return CheckOutcome.degraded(message, {"model": client.model, "probe": probe})
         return CheckOutcome.ok(message, {"model": client.model, "probe": probe})
+
+    return _check
+
+
+def make_embedding_check(*, probe: bool) -> CheckFn:
+    """向量化检查工厂。probe=False 时只校验配置齐备，不发起网络请求。
+
+    与 llm 检查同构：**故意不使用** embedding.dim 之类的值做"能力校验"，
+    只回答"配置齐不齐"（探针不该去打外部 API 并把外部抖动引进来）。
+    """
+
+    async def _check() -> CheckOutcome:
+        try:
+            client = get_embedding()
+        except RuntimeError as exc:
+            return CheckOutcome.failed(f"未初始化：{exc}")
+
+        ok, message = await client.health(probe=probe)
+        details = {"model": client.model, "dim": client.dim, "probe": probe}
+        if not ok:
+            # 未配置 embedding 很常见（本机没填 .env、或只做摄取不做检索），
+            # 标 degraded 而非 failed：它不该摘掉整个服务的流量。
+            return CheckOutcome.degraded(message, details)
+        return CheckOutcome.ok(message, details)
 
     return _check
 
@@ -174,12 +199,14 @@ def build_default_registry(config: ConfigManager) -> CheckRegistry:
     default_timeout = health_cfg.timeout_s
     storage = config.file.storage
     probe_llm = config.file.llm.probe_on_ready
+    probe_embedding = config.file.embedding.probe_on_ready
 
     env = config.env
     factories = {
         "database": make_database_check(using_placeholder_config=env.is_using_default_database()),
         "redis": make_redis_check(using_placeholder_config=env.is_using_default_redis()),
         "llm": make_llm_check(probe=probe_llm),
+        "embedding": make_embedding_check(probe=probe_embedding),
         "disk": make_disk_check(storage.data_dir, storage.min_free_mb),
     }
 

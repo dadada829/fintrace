@@ -63,6 +63,12 @@ health:
       # P0 阶段还没有真正的模型调用，模型不可用不应阻止接流量
       critical: false
       timeout_s: 5.0
+    embedding:
+      enabled: true
+      # 同理：向量化不可用只影响检索链路，不该摘掉整个服务的流量
+      # （失败时调用方按 INF_2007 处理，可重试）
+      critical: false
+      timeout_s: 5.0
     disk:
       enabled: true
       # 磁盘打满的表现往往是"数据库自身异常"，排查成本极高，提前拦一道
@@ -89,4 +95,25 @@ llm:
   #
   # "密钥到底能不能用"属于显式验证，用这个命令代替：
   #     python scripts/dev.py llm
+  probe_on_ready: false
+
+embedding:
+  # 向量化（检索用的 dense 向量）。决策与备选方案见 ADR-0019。
+  # 与 llm 段同样：base_url / model 会被 .env 覆盖，这里只是兜底默认值。
+  # 实际使用硅基流动托管的 BGE-M3：base_url=https://api.siliconflow.cn/v1
+  #                                  model=BAAI/bge-m3（1024 维）
+  #
+  # 为什么用云端 API 而不是本地跑模型：本地推理要拉 torch + 权重（数 GB），
+  # CPU 上批量编码慢到无法接受，而这份工程的时间成本远高于 API 费用。
+  base_url: https://api.siliconflow.cn/v1
+  model: BAAI/bge-m3
+  # 维度是 **schema 契约**（= chunk_embeddings.embedding 的 Vector(1024)），
+  # 不是可调参数：换模型若维度不同，必须走新迁移 + 全量重建向量。
+  dim: 1024
+  # 单次请求携带的文本条数。32 条是"省往返开销"与"单请求不过大"的折中。
+  batch_size: 32
+  timeout_s: 60.0
+  # 仅对超时 / 5xx / 429 生效；维度不符、条数不匹配这类错误不重试（重试无用）
+  max_retries: 3
+  # 语义同 llm.probe_on_ready：真实探活用 `python scripts/dev.py embedding`
   probe_on_ready: false

@@ -48,6 +48,21 @@ def test_infrastructure_codes_are_5xx_retryable_semantics():
     assert http_status_for(ErrorCode.DB_UNAVAILABLE) == 503
     assert http_status_for(ErrorCode.REDIS_UNAVAILABLE) == 503
     assert http_status_for(ErrorCode.LLM_UNAVAILABLE) == 503
+    assert http_status_for(ErrorCode.EMBEDDING_UNAVAILABLE) == 503
+
+
+def test_embedding_failures_are_classified():
+    """向量化的两类失败必须可区分（ADR-0019）：
+
+    - 服务不可达/限流/超时 → 可重试（换时间点大概率就好）；
+    - 契约不符（维度/条数/JSON）→ 不可重试，重试一百次也是同一个结果，
+      而且"维度对了、模型换错了"会静默污染检索质量，必须立刻失败让人去查配置。
+    """
+    from app.errors import EmbeddingError, EmbeddingUnavailableError
+
+    assert EmbeddingUnavailableError.retryable is True
+    assert EmbeddingError.retryable is False
+    assert http_status_for(ErrorCode.EMBEDDING_ERROR) == 502
 
 
 def test_client_errors_are_4xx():

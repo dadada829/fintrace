@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pytest
 import pytest_asyncio
-from sqlalchemy import func, select, text
+from sqlalchemy import delete, func, select, text
 from sqlalchemy.exc import IntegrityError
 
 from app.chunking import ChunkType
@@ -74,6 +74,23 @@ async def _count(session, model, **filters) -> int:
     for column, value in filters.items():
         stmt = stmt.where(getattr(model, column) == value)
     return (await session.scalar(stmt)) or 0
+
+
+async def _clear_existing_document(session, data: bytes) -> None:
+    """删掉库里同内容的文档，让"从无到有落库"的测试能重跑。
+
+    链路评测（scripts/run_ingest.py）会把真实年报落进开发库；之后再跑这些
+    真实样本的落库测试，store_document 直接命中幂等去重（created=False、
+    计数全 0），断言"计数与解析结果一致"便失败 —— 那是假警报：被测行为没变，
+    只是库里先有了同一份数据。删除发生在测试自己的事务里，teardown 时
+    rollback，库里的真实年报不受影响（documents 的从表都是 CASCADE）。
+    """
+    file_hash = content_hash(data)
+    existing = await session.scalar(
+        select(Document.doc_id).where(Document.file_hash == file_hash)
+    )
+    if existing is not None:
+        await session.execute(delete(Document).where(Document.doc_id == existing))
 
 
 class TestIdempotency:
@@ -259,6 +276,7 @@ class TestChunks:
     async def test_real_filing_chunk_counts_match(self, session):
         """真实年报（aapl-10k）：三类片计数一致——row/intro/text。"""
         data = (SAMPLES / "aapl-10k.htm").read_bytes()
+        await _clear_existing_document(session, data)
         result = parse_document(data, filename="aapl-10k.htm")
         outcome = await store_document(session, data=data, result=result, filename="aapl-10k.htm")
 
@@ -320,6 +338,7 @@ class TestRealFiling:
     async def test_apple_filing_round_trip(self, session):
         """真实年报（13k 格）：落库计数一致，且三大表能被 SQL 查回来。"""
         data = (SAMPLES / "aapl-10k.htm").read_bytes()
+        await _clear_existing_document(session, data)
         result = parse_document(data, filename="aapl-10k.htm")
         outcome = await store_document(session, data=data, result=result, filename="aapl-10k.htm")
 
@@ -344,6 +363,7 @@ class TestRealFiling:
     async def test_apple_filing_blocks_are_stored(self, session):
         """版面块随文档落库：aapl 申报无 heading 标签 → 标题树为空是设计行为。"""
         data = (SAMPLES / "aapl-10k.htm").read_bytes()
+        await _clear_existing_document(session, data)
         result = parse_document(data, filename="aapl-10k.htm")
         outcome = await store_document(session, data=data, result=result, filename="aapl-10k.htm")
 

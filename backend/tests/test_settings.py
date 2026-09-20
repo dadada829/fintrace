@@ -86,6 +86,13 @@ class TestDefaults:
         """默认不配置模型密钥：本地开发不应该被迫申请密钥才能跑起来。"""
         assert _env().llm_api_key is None
 
+    def test_embedding_credentials_absent_by_default(self):
+        """向量化是**独立**的凭证（DeepSeek 不提供 embedding 接口，见 ADR-0019）。"""
+        env = _env()
+        assert env.embedding_api_key is None
+        assert env.embedding_base_url is None
+        assert env.embedding_model is None
+
     def test_redis_enabled_by_default(self):
         assert _env().redis_enabled is True
 

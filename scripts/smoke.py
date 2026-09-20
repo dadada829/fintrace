@@ -164,7 +164,11 @@ def main() -> int:
             f"critical={item['critical']!s:<5} {item['latency_ms']:>7}ms  {item['message']}"
         )
     check("信封结构完整", envelope_ok(body))
-    check("包含全部注册的检查项", names == {"database", "redis", "llm", "disk"}, str(names))
+    check(
+        "包含全部注册的检查项",
+        names == {"database", "redis", "llm", "embedding", "disk"},
+        str(names),
+    )
     is_failed = body.get("data", {}).get("status") == "failed"
     check(
         "状态码与整体状态一致（failed→503）",

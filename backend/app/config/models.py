@@ -69,6 +69,10 @@ class HealthSection(_Section):
             "database": HealthCheckSection(critical=True),
             "redis": HealthCheckSection(critical=False),
             "llm": HealthCheckSection(critical=False),
+            # 向量化是 P3 的整条检索链路的入口（没有向量就没有检索），
+            # 但它同样是**外部依赖**：不可用不该摘掉整个服务的流量，
+            # 因此非 critical，由调用方按 INF_2007 决定重试（同 llm 的处理）。
+            "embedding": HealthCheckSection(critical=False),
             "disk": HealthCheckSection(critical=True),
         }
     )
@@ -87,6 +91,36 @@ class LLMSection(_Section):
     probe_on_ready: bool = False
 
 
+class EmbeddingSection(_Section):
+    """向量化（BGE-M3，OpenAI 兼容 `/embeddings`）。决策见 ADR-0019。
+
+    与 `LLMSection` 分开的四个字段（`dim` / `batch_size` / `max_retries`）都是
+    "检索质量与成本"直接相关、而对话模型没有的参数，所以不并进 llm 段。
+    """
+
+    # 默认值是**本项目的选择**（硅基流动托管 BAAI/bge-m3，见 ADR-0019），
+    # 不是"随便给个兜底"：embedding 服务没有事实标准（OpenAI 的 text-embedding-3
+    # 与 BGE 的维度/口径都不同），给一个点不中的默认值等于每次都要人去查文档。
+    # 实际生效值仍由 .env 覆盖（base_url / model / api_key 三项）。
+    base_url: str = "https://api.siliconflow.cn/v1"
+    model: str = "BAAI/bge-m3"
+    # 维度是 **schema 契约**，不是运行期可调参数：
+    #   chunk_embeddings.embedding = Vector(1024)（迁移 + ORM）
+    #   app/embed/client.py 的 EMBEDDING_DIM
+    # 三处是同一个数字，测试钉死（tests/test_embedding_client.py）。
+    # 换模型若维度不同 → 必须新增迁移改列维度 + 全量重建向量，改这里没用。
+    dim: int = Field(default=1024, gt=0)
+    # 单次 HTTP 请求携带的文本条数。批量的意义是省掉 per-request 开销与 TLS 往返；
+    # 上限受服务端 input 数组长度限制，32 是留有余量的取值（BGE-M3 单条已近 8k token）。
+    batch_size: int = Field(default=32, ge=1)
+    timeout_s: float = Field(default=60.0, gt=0)
+    # 网络抖动的重试次数（仅对超时/5xx/429 生效；维度不符这类错误不重试，见 EmbeddingError）
+    max_retries: int = Field(default=3, ge=0)
+    # 语义同 llm.probe_on_ready：readiness 探针不该去打外部 API，真实探活用
+    # `python scripts/dev.py embedding`
+    probe_on_ready: bool = False
+
+
 class ConfigFile(BaseModel):
     """config.yaml 的根结构。"""
 
@@ -98,3 +132,4 @@ class ConfigFile(BaseModel):
     health: HealthSection = Field(default_factory=HealthSection)
     storage: StorageSection = Field(default_factory=StorageSection)
     llm: LLMSection = Field(default_factory=LLMSection)
+    embedding: EmbeddingSection = Field(default_factory=EmbeddingSection)

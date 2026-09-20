@@ -107,6 +107,12 @@ class EnvSettings(BaseSettings):
     llm_base_url: str | None = None
     llm_model: str | None = None
 
+    # 向量化（embedding）单独一套凭证：对话模型与 embedding 往往不是同一个供应商
+    # （例如对话走 DeepSeek、向量走硅基流动的 BGE-M3），共用一个 key 会立刻不成立。
+    embedding_api_key: SecretStr | None = None
+    embedding_base_url: str | None = None
+    embedding_model: str | None = None
+
     def is_using_default_database(self) -> bool:
         """是否在用本地占位值（说明 .env 没配或没被读到）。
 

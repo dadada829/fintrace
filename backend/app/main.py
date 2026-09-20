@@ -50,6 +50,12 @@ from app.config.manager import (
 )
 from app.config.settings import EnvSettings
 from app.db.session import dispose_engine, get_engine_or_none, init_engine
+from app.embed.client import (
+    EmbeddingClient,
+    get_embedding_or_none,
+    init_embedding,
+    reset_embedding,
+)
 from app.health.checks import build_default_registry
 from app.health.registry import CheckRegistry
 from app.health.service import HealthService
@@ -182,6 +188,7 @@ class _Dependencies:
     engine: AsyncEngine | None
     redis: RedisClient
     llm: LLMClient
+    embedding: EmbeddingClient
 
 
 def _init_dependencies(manager: ConfigManager) -> _Dependencies:
@@ -210,7 +217,25 @@ def _init_dependencies(manager: ConfigManager) -> _Dependencies:
         model=manager.llm_model,
         timeout_s=manager.file.llm.timeout_s,
     )
-    return _Dependencies(config=manager, engine=engine, redis=redis_client, llm=llm_client)
+    # 构造不发起网络请求（同 llm）：向量化配置缺失/服务不可用由 /readyz 报 degraded，
+    # 真正的探活是 `python scripts/dev.py embedding`
+    embedding_cfg = manager.file.embedding
+    embedding_client = init_embedding(
+        base_url=manager.embedding_base_url,
+        api_key=manager.embedding_api_key,
+        model=manager.embedding_model,
+        dim=embedding_cfg.dim,
+        timeout_s=embedding_cfg.timeout_s,
+        batch_size=embedding_cfg.batch_size,
+        max_retries=embedding_cfg.max_retries,
+    )
+    return _Dependencies(
+        config=manager,
+        engine=engine,
+        redis=redis_client,
+        llm=llm_client,
+        embedding=embedding_client,
+    )
 
 
 async def _shutdown_dependencies(deps: _Dependencies) -> None:
@@ -229,6 +254,8 @@ async def _shutdown_dependencies(deps: _Dependencies) -> None:
         await reset_redis()
     if get_llm_or_none() is deps.llm:
         reset_llm()
+    if get_embedding_or_none() is deps.embedding:
+        reset_embedding()
     if deps.engine is not None and get_engine_or_none() is deps.engine:
         await dispose_engine()
     if get_config_or_none() is deps.config:

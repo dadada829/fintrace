@@ -41,6 +41,14 @@ _OVERRIDABLE_EXACT: frozenset[str] = frozenset(
         "llm.model",
         "llm.timeout_s",
         "llm.probe_on_ready",
+        # embedding 段：model 与批大小/超时是可调的（换模型、按服务端限流调批大小），
+        # dim 刻意**不可覆盖** —— 它是 chunk_embeddings.embedding 的列维度契约，
+        # 改它只会让写入在运行期报维度错误，而正确做法是一次新迁移（ADR-0019）。
+        "embedding.model",
+        "embedding.batch_size",
+        "embedding.timeout_s",
+        "embedding.max_retries",
+        "embedding.probe_on_ready",
     }
 )
 
@@ -179,6 +187,19 @@ class ConfigManager:
     def llm_model(self) -> str:
         return self._env.llm_model or self._effective.llm.model
 
+    @property
+    def embedding_api_key(self) -> str | None:
+        secret = self._env.embedding_api_key
+        return secret.get_secret_value() if secret is not None else None
+
+    @property
+    def embedding_base_url(self) -> str:
+        return self._env.embedding_base_url or self._effective.embedding.base_url
+
+    @property
+    def embedding_model(self) -> str:
+        return self._env.embedding_model or self._effective.embedding.model
+
     # ---- 动态覆盖 ----
 
     def apply_overrides(self, overrides: dict[str, Any]) -> None:
@@ -286,6 +307,12 @@ class ConfigManager:
                     # 只报状态，不回显值。字段名不用 "api_key_state"，
                     # 因为它含敏感词 "api_key"，会被脱敏层替换成 [REDACTED]
                     "key_state": "configured" if self._env.llm_api_key else "missing",
+                },
+                "embedding": {
+                    "base_url": self.embedding_base_url,
+                    "model": self.embedding_model,
+                    "dim": self._effective.embedding.dim,
+                    "key_state": "configured" if self._env.embedding_api_key else "missing",
                 },
             },
         }

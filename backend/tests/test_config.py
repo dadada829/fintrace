@@ -102,6 +102,17 @@ class TestOverridableWhitelist:
         assert is_overridable("health.checks.redis.critical")
         assert is_overridable("health.checks.database.timeout_s")
 
+    def test_embedding_keys_allowed_but_dim_is_not(self):
+        """embedding 的可调项与不可调项，边界写在白名单里。
+
+        `model` / `batch_size` 允许覆盖（换模型、按服务端限流调批大小都是运营动作）；
+        **`dim` 不允许** —— 它是 `chunk_embeddings.embedding` 的列维度契约（ADR-0019）。
+        允许覆盖只会把"改配置"和"建迁移"混为一谈，而且症状出现在离动作很远的写入路径上。
+        """
+        for key in ("embedding.model", "embedding.batch_size", "embedding.timeout_s"):
+            assert is_overridable(key), key
+        assert not is_overridable("embedding.dim")
+
     def test_dangerous_keys_rejected(self):
         """这些键不在白名单，改它们会绕过部署流程或泄露信息。
 
@@ -222,6 +233,31 @@ class TestConfigManager:
 
         assert manager.llm_api_key == "sk-fixtureA1b2C3d4E5f6"  # 内部可用
         assert "sk-fixtureA1b2C3d4E5f6" not in str(manager.effective_dict())  # 对外不可见
+
+    def test_embedding_env_overrides_file_config(self, tmp_path: Path) -> None:
+        """embedding 的三项走与 llm 相同的优先级：.env > config.yaml。"""
+        from pydantic import SecretStr
+
+        env = make_env(
+            embedding_api_key=SecretStr("sk-fixtureA1b2C3d4E5f6"),
+            embedding_base_url="https://embed.example.com/v1",
+            embedding_model="BAAI/bge-large-zh-v1.5",
+        )
+        manager = ConfigManager(env, file_config=make_config_file(tmp_path))
+
+        assert manager.embedding_base_url == "https://embed.example.com/v1"
+        assert manager.embedding_model == "BAAI/bge-large-zh-v1.5"
+
+        snapshot = manager.effective_dict()
+        integration = snapshot["integrations"]["embedding"]
+        # 只报状态，不回显密钥本身（同 llm 的 key_state）
+        assert integration["key_state"] == "configured"
+        assert integration["dim"] == 1024
+        assert "sk-fixtureA1b2C3d4E5f6" not in str(snapshot)
+
+    def test_embedding_missing_key_is_reported_as_missing(self, tmp_path: Path) -> None:
+        manager = ConfigManager(make_env(), file_config=make_config_file(tmp_path))
+        assert manager.effective_dict()["integrations"]["embedding"]["key_state"] == "missing"
 
     @pytest.mark.asyncio
     async def test_refresh_without_db_reloads_file(self, tmp_path: Path) -> None:

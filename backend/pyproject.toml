@@ -23,6 +23,8 @@ dependencies = [
     # PDF 解析的唯一依赖（ADR-0008）。AGPL-3.0：本项目整体因此以 AGPL 发布，
     # 见 README 的许可声明；若需闭源分发，替换点集中在 app/ingest/pdf_tables.py。
     "pymupdf>=1.24",
+    # pgvector 的 SQLAlchemy 类型（Vector(1024)，ADR-0019）；纯 Python 无编译依赖
+    "pgvector>=0.3",
 ]
 
 [project.optional-dependencies]
