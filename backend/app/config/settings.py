@@ -99,6 +99,10 @@ class EnvSettings(BaseSettings):
     db_echo: bool = False
     db_pool_size: int = Field(default=10, ge=1)
     db_pool_max_overflow: int = Field(default=5, ge=0)
+    # 取连接的等待上限（秒）。默认 10，见 db/session.py 的 DEFAULT_POOL_TIMEOUT_S：
+    # 必须显式且远小于 http.request_timeout_s，否则池耗尽表现为"偶发 30 s 卡顿"
+    # 而不是可解释的错误（2026-09-21 优化审查 O-17）。
+    db_pool_timeout_s: float = Field(default=10.0, gt=0)
 
     redis_url: str = DEFAULT_REDIS_URL
     redis_enabled: bool = True

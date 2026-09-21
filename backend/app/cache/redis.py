@@ -19,6 +19,11 @@ from app.observability.logging import get_logger
 
 _logger = get_logger("fintrace.redis")
 
+# socket 级超时（秒）。见 connect() 里的理由：不设就让"可选加速层"变成
+# 能把请求拖住的组件（2026-09-21 优化审查 O-18）。
+REDIS_SOCKET_CONNECT_TIMEOUT_S = 2.0
+REDIS_SOCKET_TIMEOUT_S = 3.0
+
 
 class RedisClient:
     """轻量 Redis 封装。所有方法在连接不可用时按策略返回而非抛裸异常。"""
@@ -64,6 +69,12 @@ class RedisClient:
                 encoding="utf-8",
                 decode_responses=True,
                 health_check_interval=30,
+                # socket 级超时（2026-09-21 优化审查 O-18）：不设的话 Redis 变黑洞
+                # （SYN 无响应）时会挂到 OS 级超时（分钟级），而 Redis 在本项目里是
+                # "可选加速层"，本应快速降级。连接超时与健康检查的 2 s 对齐；
+                # 读超时略长，给大 value 留余量。
+                socket_connect_timeout=REDIS_SOCKET_CONNECT_TIMEOUT_S,
+                socket_timeout=REDIS_SOCKET_TIMEOUT_S,
             )
             await self._client.ping()
         except Exception as exc:

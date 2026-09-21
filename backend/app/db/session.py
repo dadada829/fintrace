@@ -15,7 +15,6 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -28,6 +27,13 @@ from app.observability.logging import get_logger
 
 _logger = get_logger("fintrace.db")
 
+# 连接池取连接的等待上限。**必须显式设**（2026-09-21 优化审查 O-17）：
+# SQLAlchemy 默认 30 s，而 `http.request_timeout_s` 默认 300 s —— 池被占满时
+# 第 16 个请求会静默等 30 s 再抛 TimeoutError，客户端却要等 300 s 才看到 504，
+# 表现为"偶发 30 s 卡顿"而不是可解释的错误。设成 10 s：比默认短得多，
+# 也远小于请求超时，失败会快速浮现（映射成 503 属后续，见审查记录 O-17）。
+DEFAULT_POOL_TIMEOUT_S = 10.0
+
 _engine: AsyncEngine | None = None
 _session_factory: async_sessionmaker[AsyncSession] | None = None
 
@@ -38,6 +44,7 @@ def init_engine(
     echo: bool = False,
     pool_size: int = 10,
     max_overflow: int = 5,
+    pool_timeout_s: float = DEFAULT_POOL_TIMEOUT_S,
 ) -> AsyncEngine:
     """初始化（或重建）全局引擎。由应用 lifespan 调用。"""
     global _engine, _session_factory
@@ -47,6 +54,7 @@ def init_engine(
         echo=echo,
         pool_size=pool_size,
         max_overflow=max_overflow,
+        pool_timeout=pool_timeout_s,
         pool_pre_ping=True,
         # 连接回收：避免长时间空闲后被数据库侧单方面断开
         pool_recycle=1800,
@@ -56,7 +64,10 @@ def init_engine(
         expire_on_commit=False,
         autoflush=False,
     )
-    _logger.info("db_engine_initialized", extra={"pool_size": pool_size})
+    _logger.info(
+        "db_engine_initialized",
+        extra={"pool_size": pool_size, "pool_timeout_s": pool_timeout_s},
+    )
     return _engine
 
 
@@ -118,13 +129,21 @@ async def session_scope() -> AsyncIterator[AsyncSession]:
 
 
 async def ping() -> None:
-    """轻量连通性检查（供 /readyz 使用）。失败直接抛异常，由调用方归类。"""
+    """轻量连通性检查（供 /readyz 使用）。失败直接抛异常，由调用方归类。
+
+    **不自己发 `SELECT 1`**：连接池开了 `pool_pre_ping`，取连接这一步本身就会先
+    探一次（池里若有失效连接会换一条；数据库真不可达则在建连/探活时抛）。
+    再显式打一条只是把每次就绪探针的往返翻倍 —— k8s 按秒探活时是纯开销
+    （2026-09-21 优化审查 O-16 实测：`/readyz` 一次两条 `SELECT 1`）。
+    """
     engine = get_engine()
-    async with engine.connect() as conn:
-        await conn.execute(text("SELECT 1"))
+    async with engine.connect():
+        # 取到连接即证明连通；这里刻意不做任何查询（见上面的理由）。
+        pass
 
 
 __all__ = [
+    "DEFAULT_POOL_TIMEOUT_S",
     "Session",
     "dispose_engine",
     "get_engine",

@@ -206,6 +206,7 @@ def _init_dependencies(manager: ConfigManager) -> _Dependencies:
             echo=env.db_echo,
             pool_size=env.db_pool_size,
             max_overflow=env.db_pool_max_overflow,
+            pool_timeout_s=env.db_pool_timeout_s,
         )
     except Exception:
         _logger.exception("db_engine_init_failed")
