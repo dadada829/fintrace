@@ -75,7 +75,7 @@
 | 表格结构 | **结构化申报源优先**（HTML 表格解析），PDF `find_tables` 回退 | — | 实测：年报三大表**没有线框**，`find_tables(strategy="lines")` 把行背景斑马纹当分隔线，三大表命中 0/5；结构化源 14~15/15。见 [ADR-0014](./docs/adr/0014-structured-table-extraction-first.md) |
 | OCR | RapidOCR / PaddleOCR | — | 仅扫描件走此路（PyMuPDF 可渲染页面图供 OCR） |
 | Embedding | BGE-M3 | 1024 维 | 中文强、多粒度；备选 bge-large-zh-v1.5 |
-| Rerank | bge-reranker-v2-m3 | — | top-50 → top-8 |
+| Rerank | **Qwen/Qwen3-Reranker-8B**（备选 4B） | — | 候选 ≤100 → top-8 |
 | 中文分词 | `pg_jieba`（PG 扩展） | 1.1.1 | **已在目标服务器验证可用**（见下方实测记录），优先使用；应用层 jieba 作为回退方案 |
 | LLM | OpenAI Compatible | — | 统一调用层 + Pydantic 强校验结构化输出 |
 | 迁移 | Alembic | — | 所有 schema 变更走迁移 |
@@ -346,7 +346,7 @@ Luna-AI 的 `app/rag/chunker.py`（多策略切片、语义/段落/Token 三种�
 - [ ] BM25 通道：查询分词 → `tsvector` 查询 → 排名
 - [ ] 向量通道：BGE-M3 dense → pgvector HNSW（cosine）
 - [ ] 融合：**RRF**（`score = Σ 1/(60 + rank_i)`），权重可配置
-- [ ] 重排：`bge-reranker-v2-m3`，top-50 → top-8
+- [ ] 重排：`Qwen/Qwen3-Reranker-8B`（备选 4B），候选 ≤100 → top-8
 - [ ] **表格行级检索独立通道**：`table_row_chunk` 单独检索（数值/表格类问题命中率显著更高）
 - [ ] **结构化通道优先**：`query_analysis` 先做确定性路由，能走 SQL 的绝不走向量检索
 - [ ] `query_analysis` 节点：

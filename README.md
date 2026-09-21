@@ -243,7 +243,13 @@ GET /api/v1/meta/config        # 生效值（密钥只显示 configured/missing�
 | `database` | ✅ | 没有数据库，业务写接口确实无法工作 |
 | `redis` | ❌ | Redis 是可选加速层（短期记忆 / 事件总线 / 步骤级 checkpoint） |
 | `llm` | ❌ | 模型不可用不应该让整个服务下线 |
+| `embedding` | ❌ | 向量化不可用只影响检索链路（失败时按 INF_2007 处理，可重试） |
 | `disk` | ✅ | 磁盘打满的表现往往是"数据库自身异常"，排查成本极高 |
+
+> `rerank` 检查**有意缺席**：ADR-0020 明确 lifespan / health 接线在 `app/rag/`
+> 落地时才做（现在没有调用方）。自检入口是 `python scripts/dev.py rerank`
+> （真实调用一次 `/rerank`），不是 `/readyz` —— 排障需求靠显式验证满足，
+> 不靠 readiness 探针。
 
 每个检查都带超时（探针自身不能挂住），失败信息会区分"连接被拒"与"检查超时"。
 
@@ -257,12 +263,12 @@ python scripts/dev.py check
 
 | 门 | 工具 | 当前状态 |
 |---|---|---|
-| Lint | Ruff（含 `S` 安全规则、`ASYNC` 异步规则） | 通过（范围 `app` + `tests` + `migrations` + `scripts`，108 文件 0 错误） |
-| 格式 | `ruff format --check`（同范围，**只读不动文件**） | 通过（108 文件中 0 个需要重排） |
-| 类型检查 | mypy（`app` 严格，`tests` 放宽夹具注解） | 通过（96 文件 0 错误） |
-| 单元测试 | pytest（**不依赖任何外部服务**） | 470 passed |
-| 集成测试 | pytest（`-m integration`，需要真实 PostgreSQL） | 26 passed |
-| 覆盖率 | pytest-cov | 91%（3331 stmts / 312 missed） |
+| Lint | Ruff（含 `S` 安全规则、`ASYNC` 异步规则） | 通过（范围 `app` + `tests` + `migrations` + `scripts`，110 文件 0 错误） |
+| 格式 | `ruff format --check`（同范围，**只读不动文件**） | 通过（110 文件中 0 个需要重排） |
+| 类型检查 | mypy（`app` 严格，`tests` 放宽夹具注解） | 通过（97 文件 0 错误） |
+| 单元测试 | pytest（**不依赖任何外部服务**） | 495 passed |
+| 集成测试 | pytest（`-m integration`，需要真实 PostgreSQL） | 34 passed |
+| 覆盖率 | pytest-cov | 91%（3362 stmts / 307 missed） |
 | 提交前钩子 | pre-commit（detect-private-key + ruff + ruff-format + 快速测试） | 已安装（验证命令见下） |
 | 端到端验收 | `scripts/smoke.py` | 通过 |
 
@@ -276,6 +282,10 @@ python scripts/dev.py check
 > 提交前钩子是**已安装**状态（不是"已配置"）：`python scripts/dev.py precommit` 安装后
 > `ls .git/hooks/pre-commit` 应能看到文件；`.pre-commit-config.yaml` 存在但钩子未安装过，
 > 三道钩子（detect-private-key / ruff-format / 快速测试）曾全部空转（[R-13](./docs/reviews/2026-09-21-p1-p3-retrieval-chain-code-review.md)）。
+> 模型口径：**rerank 模型以 `backend/config.yaml` 的 `rerank.model` 为准**（当前
+> `Qwen/Qwen3-Reranker-8B`，选型实测见 [2026-09-20 reranker A/B](./docs/reviews/2026-09-20-p3-reranker-ab.md)）。
+> `bge-reranker-v2-m3` 只允许出现在 ADR / 审查记录的"被淘汰"语境里 —— 2026-09-21
+> 审查发现 ROADMAP 与 ARCHITECTURE 还停在选型前的默认值，照着它们去申请 bge 额度会落空。
 > 覆盖范围说明：**mypy 只覆盖 `app` + `tests`**；`migrations/` 与 `scripts/` 在 lint 范围内但不在类型检查范围内
 > （`scripts/` 的 CLI 代码需要补注解才能纳入，属独立任务）。
 >
@@ -309,6 +319,10 @@ fintrace/
 │   │   ├── db/                     # 引擎、会话、模型基类
 │   │   ├── cache/                  # Redis 封装
 │   │   ├── llm/                    # OpenAI Compatible 客户端
+│   │   ├── chunking/               # 切片：表格行片 row_qi（ADR-0017）+ 版面段落 text 片
+│   │   ├── ingest/                 # 解析（HTML/PDF 表格、版面块）+ L1/L2 落库
+│   │   ├── embed/                  # 云端 embedding 客户端 + chunk_embeddings 近邻
+│   │   ├── rerank/                 # 云端 rerank 客户端（cross-encoder 重排）
 │   │   └── utils/                  # ID、时钟
 │   ├── migrations/                 # Alembic（含 pgvector 扩展基线）
 │   ├── tests/                      # 单测（不依赖外部服务），数量见上方质量门表
@@ -319,7 +333,11 @@ fintrace/
 │   └── postgres/init/              # 首次启动的扩展与自检函数
 ├── scripts/
 │   ├── dev.py                      # 跨平台任务入口（Makefile 的等价物）
-│   └── smoke.py                    # P0 链路验收
+│   ├── smoke.py                    # P0 链路验收
+│   ├── check_llm.py                # LLM 显式验证（dev.py llm）
+│   ├── check_embedding.py          # 向量化显式验证（dev.py embedding）
+│   ├── check_rerank.py             # 重排显式验证（dev.py rerank）
+│   └── run_ingest.py               # 端到端摄取链路实测（真实年报 → 落库 → 向量化 → 近邻 + rerank）
 ├── docs/
 │   ├── adr/                        # 架构决策记录（为什么这么设计）
 │   └── reviews/                    # 代码审查记录（防线是否真的有效）

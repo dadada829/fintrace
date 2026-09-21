@@ -702,7 +702,7 @@ flowchart TD
         table_r["table_row_retrieve<br/>表格行级独立通道"]
     end
 
-    fanout --> rerank["rerank<br/>bge-reranker-v2-m3<br/>top-50 → top-8"]
+    fanout --> rerank["rerank<br/>Qwen/Qwen3-Reranker-8B<br/>候选 ≤100 → top-8"]
     fact_sql --> bundle
     calc --> bundle
     rerank --> ev{"evidence_evaluate<br/>覆盖度 / 置信度 / 冲突"}
