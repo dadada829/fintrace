@@ -47,7 +47,10 @@ def main() -> int:
     print("LLM 配置验证\n")
     print(f"  base_url : {settings.llm_base_url}")
     print(f"  model    : {settings.llm_model}")
-    print(f"  api_key  : {key[:8]}...{key[-4:]}" if key else "  api_key  : （未配置）")
+    # 只报状态不回显片段（2026-09-21 R-20）：key 片段没有诊断价值，却会被重定向
+    # 进 var/*.txt、贴进求助信息；与 /meta/config"只报状态，不回显值"的口径一致
+    key_state = "已配置（不回显）" if key else "（未配置）"
+    print(f"  api_key  : {key_state}")
     print()
 
     print("1) 配置齐备性")

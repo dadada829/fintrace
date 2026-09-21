@@ -282,7 +282,9 @@ def main() -> int:
     print(f"  base_url : {base_url}")
     print(f"  model    : {model}")
     print(f"  dim      : {embedding_cfg.dim}（代码内 EMBEDDING_DIM={EMBEDDING_DIM}）")
-    print(f"  api_key  : {key[:8]}...{key[-4:]}" if key else "  api_key  : （未配置）")
+    # 只报状态不回显片段（2026-09-21 R-20）：与 /meta/config 的口径一致 ——
+    # key 片段没有诊断价值，却会被重定向进 var/*.txt、贴进求助信息
+    print(f"  api_key  : {'已配置（不回显）' if key else '（未配置）'}")
     print()
 
     check_config(embedding_cfg, key)
