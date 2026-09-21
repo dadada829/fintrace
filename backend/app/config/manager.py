@@ -49,6 +49,18 @@ _OVERRIDABLE_EXACT: frozenset[str] = frozenset(
         "embedding.timeout_s",
         "embedding.max_retries",
         "embedding.probe_on_ready",
+        # rerank 段：与 embedding 的五个键逐一对齐（2026-09-21 R-19）。
+        # 动态覆盖的设计初衷就是"运行时可调、可审计"，模型通道的参数恰是最典型
+        # 对象：ADR-0020 写了"8B 计费不可接受时降档到 4B"（改 rerank.model），
+        # 候选集规模要随检索质量调（改 rerank.max_documents）—— 这两个都是
+        # 明示的运营动作，却曾只能改 config.yaml + 重启。
+        # `base_url` **刻意不加**（换供应商不是运行时动作，embedding 的也没加）；
+        # rerank 没有 dim 这类 schema 契约，所以没有"刻意不可覆盖"的键。
+        "rerank.model",
+        "rerank.timeout_s",
+        "rerank.max_retries",
+        "rerank.max_documents",
+        "rerank.probe_on_ready",
     }
 )
 

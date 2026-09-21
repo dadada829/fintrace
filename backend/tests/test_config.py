@@ -113,6 +113,34 @@ class TestOverridableWhitelist:
             assert is_overridable(key), key
         assert not is_overridable("embedding.dim")
 
+    def test_rerank_keys_allowed_but_base_url_is_not(self):
+        """rerank 与 embedding 对称：五个键可覆盖，base_url 刻意不可（R-19）。
+
+        改 rerank 参数是明示的运营动作 —— ADR-0020 写了"8B 计费不可接受时降档
+        4B"（rerank.model）、候选集规模随检索质量调（rerank.max_documents）。
+        这两个动作曾只能改 config.yaml + 重启；白名单里 llm 有 3 键、
+        embedding 有 5 键而 rerank 一个都没有，读起来会"自然以为 rerank 也有"。
+        `base_url` 不加：换供应商不是运行时动作（embedding 的也没加）。
+        """
+        for key in (
+            "rerank.model",
+            "rerank.timeout_s",
+            "rerank.max_retries",
+            "rerank.max_documents",
+            "rerank.probe_on_ready",
+        ):
+            assert is_overridable(key), key
+        assert not is_overridable("rerank.base_url")
+
+    def test_overridable_keys_include_rerank_model_in_snapshot(self, tmp_path: Path):
+        """/meta/config 的清单必须含 rerank 键：给出不完整清单比不给更糟。"""
+        manager = ConfigManager(make_env(), file_config=make_config_file(tmp_path))
+
+        keys = manager.effective_dict()["overridable_keys"]
+
+        assert "rerank.model" in keys
+        assert "rerank.max_documents" in keys
+
     def test_dangerous_keys_rejected(self):
         """这些键不在白名单，改它们会绕过部署流程或泄露信息。
 
