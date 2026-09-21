@@ -172,7 +172,14 @@ async def _resolve_doc_id(data: bytes) -> uuid.UUID | None:
 
 
 async def stage_embed(doc_id: uuid.UUID, *, model: str, max_vectors: int) -> None:
-    """向量化该文档的待办切片。每批一个 commit，进度即时落盘（可中断续跑）。"""
+    """向量化该文档的待办切片。每批一个 commit，进度即时落盘（可中断续跑）。
+
+    翻页走 keyset 游标（`after=(created_at, chunk_id)`，2026-09-21 R-16）：
+    没有它时每批都要全表 anti-join + 排序（实测 22~62 ms/次且不随进度变便宜）。
+    中断后重跑脚本时游标从 None 重新开始，已写的批由 anti-join 自动跳过。
+    """
+    from datetime import datetime
+
     from app.db.session import session_scope
     from app.embed.store import build_embedding_rows, select_pending_chunks, upsert_embeddings
 
@@ -186,6 +193,7 @@ async def stage_embed(doc_id: uuid.UUID, *, model: str, max_vectors: int) -> Non
     tokens = 0
     # 每批显式 commit：这批完成了就是完成了，中断后 anti-join 自动跳过已写的
     async with session_scope() as session:
+        cursor: tuple[datetime, uuid.UUID] | None = None
         while True:
             if max_vectors and done >= max_vectors:
                 print(f"已达到 --max-vectors={max_vectors}，停止（重跑本脚本即续跑）", flush=True)
@@ -193,18 +201,21 @@ async def stage_embed(doc_id: uuid.UUID, *, model: str, max_vectors: int) -> Non
             limit = (
                 client.batch_size if not max_vectors else min(client.batch_size, max_vectors - done)
             )
-            pending = await select_pending_chunks(session, model=model, doc_id=doc_id, limit=limit)
+            pending = await select_pending_chunks(
+                session, model=model, doc_id=doc_id, limit=limit, after=cursor
+            )
             if not pending:
                 break
             batch_started = time.perf_counter()
-            encoded = await client.embed_texts([text for _, text in pending])
+            encoded = await client.embed_texts([item.text for item in pending])
             rows = build_embedding_rows(
-                [chunk_id for chunk_id, _ in pending], encoded.vectors, model=model
+                [item.chunk_id for item in pending], encoded.vectors, model=model
             )
             await upsert_embeddings(session, rows)
             await session.commit()
             done += len(rows)
             tokens += encoded.prompt_tokens
+            cursor = (pending[-1].created_at, pending[-1].chunk_id)
             print(
                 f"  batch {encoded.batches}: +{len(rows)} 向量（累计 {done}，"
                 f"prompt_tokens {encoded.prompt_tokens}，"

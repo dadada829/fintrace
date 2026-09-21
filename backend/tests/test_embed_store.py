@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import uuid
+from datetime import UTC, datetime
 from typing import Any, cast
 
 import pytest
@@ -16,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.embed.store import (
     ChunkNeighbour,
+    _pending_stmt,
     build_embedding_rows,
     delete_embeddings,
     nearest_chunks,
@@ -124,6 +126,54 @@ class TestChunkNeighbour:
     def test_similarity_of_identical_vector(self):
         neighbour = ChunkNeighbour(chunk_id=uuid.uuid4(), text="x", distance=0.0)
         assert neighbour.similarity == pytest.approx(1.0)
+
+
+class TestPendingStatement:
+    """`_pending_stmt` 的编译断言（不连库）：游标条件确实拼进了 WHERE。
+
+    2026-09-21 审查 R-16：待办挑选每批一次全表 anti-join + Sort（实测
+    22~62 ms/次且不随进度变便宜）。修法是 keyset 游标 —— 但"游标参数接了"
+    不等于"游标条件进了 SQL"，这里把编译结果钉死。
+    """
+
+    @staticmethod
+    def _compile(stmt: Any) -> str:
+        from sqlalchemy.dialects import postgresql
+
+        return str(stmt.compile(dialect=postgresql.dialect()))
+
+    def test_anti_join_and_order_are_always_present(self):
+        sql = self._compile(_pending_stmt(model=MODEL, doc_id=None, limit=None, after=None))
+
+        assert "LEFT OUTER JOIN chunk_embeddings" in sql
+        assert "chunk_embeddings.chunk_id IS NULL" in sql
+        assert "ORDER BY chunks.created_at, chunks.chunk_id" in sql
+
+    def test_cursor_compiles_to_row_value_comparison(self):
+        """行值比较（与 ORDER BY 同形）：PG 才能把它变成索引上的范围扫描。"""
+        ts = datetime(2026, 9, 21, 12, 0, 0, tzinfo=UTC)
+        chunk_id = uuid.uuid4()
+
+        sql = self._compile(_pending_stmt(model=MODEL, doc_id=None, limit=32, after=(ts, chunk_id)))
+
+        assert "(chunks.created_at, chunks.chunk_id) >" in sql
+        # 值是绑定参数，不是拼进 SQL 文本的字面量
+        assert str(ts) not in sql and str(chunk_id) not in sql
+        assert "LIMIT" in sql
+
+    def test_no_cursor_has_no_row_comparison(self):
+        sql = self._compile(_pending_stmt(model=MODEL, doc_id=None, limit=None, after=None))
+
+        assert "(chunks.created_at, chunks.chunk_id) >" not in sql
+        assert "LIMIT" not in sql
+
+    def test_doc_filter_and_limit_are_optional(self):
+        doc_id = uuid.uuid4()
+
+        sql = self._compile(_pending_stmt(model=MODEL, doc_id=doc_id, limit=32, after=None))
+
+        assert "chunks.doc_id" in sql
+        assert "LIMIT" in sql
 
 
 class TestNearestCandidateContract:

@@ -23,6 +23,8 @@ from __future__ import annotations
 import logging
 import math
 import uuid
+from datetime import UTC, datetime
+from typing import Any
 
 import pytest
 import pytest_asyncio
@@ -143,7 +145,7 @@ class TestPendingSelection:
         """
         doc_id, chunk_ids = await _seed(session)
         pending_before = await select_pending_chunks(session, model=MODEL_A, doc_id=doc_id)
-        assert {chunk_id for chunk_id, _ in pending_before} == set(chunk_ids)
+        assert {item.chunk_id for item in pending_before} == set(chunk_ids)
 
         vectors = [_basis(index) for index in range(len(chunk_ids))]
         rows = build_embedding_rows(chunk_ids, vectors, model=MODEL_A)
@@ -151,7 +153,7 @@ class TestPendingSelection:
 
         assert await select_pending_chunks(session, model=MODEL_A, doc_id=doc_id) == []
         pending_model_b = await select_pending_chunks(session, model=MODEL_B, doc_id=doc_id)
-        assert {chunk_id for chunk_id, _ in pending_model_b} == set(chunk_ids)
+        assert {item.chunk_id for item in pending_model_b} == set(chunk_ids)
 
     async def test_limit_and_doc_filter(self, session):
         doc_id, chunk_ids = await _seed(session)
@@ -159,9 +161,93 @@ class TestPendingSelection:
         assert len(limited) == 2
 
         by_doc = await select_pending_chunks(session, model=MODEL_A, doc_id=doc_id)
-        assert {chunk_id for chunk_id, _ in by_doc} == set(chunk_ids)
+        assert {item.chunk_id for item in by_doc} == set(chunk_ids)
         missing = await select_pending_chunks(session, model=MODEL_A, doc_id=uuid.uuid4())
         assert missing == []
+
+    async def test_cursor_pages_through_pending_without_gaps(self, session):
+        """keyset 游标翻页：拼起来与一次全量挑选完全一致，不重不漏。
+
+        这是 R-16 的安全底线 —— 游标改的是"怎么翻页"，不许改"挑哪些"。
+        """
+        doc_id, _ = await _seed(session)
+        full = await select_pending_chunks(session, model=MODEL_A, doc_id=doc_id)
+
+        paged: list = []
+        cursor = None
+        while batch := await select_pending_chunks(
+            session, model=MODEL_A, doc_id=doc_id, limit=2, after=cursor
+        ):
+            paged.extend(batch)
+            cursor = (batch[-1].created_at, batch[-1].chunk_id)
+
+        assert [item.chunk_id for item in paged] == [item.chunk_id for item in full]
+        assert len(paged) == len({item.chunk_id for item in paged})  # 不重
+
+    async def test_cursor_resumes_after_processed_prefix(self, session):
+        """断点续跑语义：处理完前 N 条后带游标续挑，只返回剩下的。
+
+        对应正式向量化任务的中断恢复：已写向量的切片不该再进待办。
+        """
+        doc_id, chunk_ids = await _seed(session)
+        first = await select_pending_chunks(session, model=MODEL_A, doc_id=doc_id, limit=2)
+        await upsert_embeddings(
+            session,
+            build_embedding_rows(
+                [item.chunk_id for item in first], [_basis(0), _basis(1)], model=MODEL_A
+            ),
+        )
+
+        rest = await select_pending_chunks(
+            session,
+            model=MODEL_A,
+            doc_id=doc_id,
+            after=(first[-1].created_at, first[-1].chunk_id),
+        )
+
+        assert {item.chunk_id for item in rest} == set(chunk_ids) - {
+            item.chunk_id for item in first
+        }
+        # 不带游标时 anti-join 自然跳过已写向量的片，返回接下来的待办 ——
+        # 与带游标的结果一致：游标是翻页优化，不是另一套挑取逻辑
+        plain = await select_pending_chunks(session, model=MODEL_A, doc_id=doc_id, limit=2)
+        assert {item.chunk_id for item in plain} == {item.chunk_id for item in rest[:2]}
+
+    async def test_pending_query_uses_the_cursor_index(self, session):
+        """计划断言（R-16）：游标条件下不许再走 Seq Scan on chunks。
+
+        小表上规划器天然选 Seq Scan（几行顺序扫更便宜），那不算缺陷；
+        用 enable_seqscan=off 把"索引可用"确定性地钉出来 —— 与 HNSW 那组
+        测试同一手法（见 TestCandidateSetContract 的注释）。EXPLAIN 跑的是
+        `_pending_stmt` 现编译出来的语句，不是手写副本，不会与实现漂移。
+
+        两种形态分别断言：不带 doc_id 时只有 (created_at, chunk_id) 索引能
+        同时满足游标范围与排序，必须选它；带 doc_id 时规划器可能选
+        ix_chunks_doc_id + Sort（先圈文档再排，小表上更便宜）—— 那也是
+        索引路径，同样不许退化成全表扫。
+        """
+        from sqlalchemy.dialects import postgresql
+
+        from app.embed.store import _pending_stmt
+
+        doc_id, _ = await _seed(session)
+        await session.execute(text("SET LOCAL enable_seqscan = off"))
+
+        async def _plan(stmt: Any) -> list[str]:
+            compiled = str(
+                stmt.compile(dialect=postgresql.dialect(), compile_kwargs={"literal_binds": True})
+            )
+            return [
+                row[0] for row in await session.execute(text(f"EXPLAIN (COSTS OFF) {compiled}"))
+            ]
+
+        cursor = (datetime(2020, 1, 1, tzinfo=UTC), uuid.uuid4())
+        global_plan = await _plan(_pending_stmt(model=MODEL_A, doc_id=None, limit=32, after=cursor))
+        assert not any("Seq Scan on chunks" in line for line in global_plan), global_plan
+        assert any("ix_chunks_created_id" in line for line in global_plan), global_plan
+
+        doc_plan = await _plan(_pending_stmt(model=MODEL_A, doc_id=doc_id, limit=32, after=cursor))
+        assert not any("Seq Scan on chunks" in line for line in doc_plan), doc_plan
 
 
 class TestUpsertIdempotency:

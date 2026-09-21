@@ -105,6 +105,9 @@ class Chunk(Base):
         ),
         Index("ix_chunks_doc_id", "doc_id"),
         Index("ix_chunks_table_id", "table_id"),
+        # select_pending_chunks 的排序键 + keyset 游标（2026-09-21 R-16）：
+        # 没有它，每批待办挑选都是全表扫 + 排序
+        Index("ix_chunks_created_id", "created_at", "chunk_id"),
     )
 
 

@@ -12,6 +12,8 @@
 2. **待办用 anti-join 挑**（`LEFT JOIN ... IS NULL`），不用 `NOT IN`：切片数可到
    六位数，`NOT IN (SELECT ...)` 在 PG 上既低效又对 NULL 敏感。`model` 参与 JOIN
    条件而不是过滤已有行 —— 换模型后要能挑出**全部**切片重算，而不是"有向量的都跳过"。
+   挑选按 `(created_at, chunk_id)` 排序 + keyset 游标翻页（2026-09-21 R-16）：
+   无游标时每批都是全表扫 + 排序（实测 22~62 ms/次且不随进度变便宜）。
 3. **本模块不 commit**（同 `app/ingest/store.py`）：事务边界由调用方给，
    这样"向量与它引用的切片"能落在同一个事务语义里。
 
@@ -29,9 +31,22 @@ from __future__ import annotations
 import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any, Literal, cast
 
-from sqlalchemy import CursorResult, and_, delete, func, select, text
+from sqlalchemy import (
+    CursorResult,
+    DateTime,
+    Select,
+    and_,
+    bindparam,
+    delete,
+    func,
+    select,
+    text,
+    tuple_,
+)
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -66,20 +81,34 @@ class ChunkNeighbour:
         return 1.0 - self.distance
 
 
-async def select_pending_chunks(
-    session: AsyncSession,
+@dataclass(frozen=True, slots=True)
+class PendingChunk:
+    """一条待向量化切片。
+
+    `created_at` 是 keyset 游标的材料：排序键是 `(created_at, chunk_id)`，
+    调用方把最后一条的这两个值传给下一批的 `after`（见 `select_pending_chunks`）。
+    """
+
+    chunk_id: uuid.UUID
+    text: str
+    created_at: datetime
+
+
+def _pending_stmt(
     *,
     model: str,
-    doc_id: uuid.UUID | None = None,
-    limit: int | None = None,
-) -> list[tuple[uuid.UUID, str]]:
-    """挑出"还没有该模型向量"的切片（幂等 / 断点续跑的入口）。
+    doc_id: uuid.UUID | None,
+    limit: int | None,
+    after: tuple[datetime, uuid.UUID] | None,
+) -> Select:
+    """待办挑选的语句（纯函数：拆出来为了能编译断言，见 tests/test_embed_store.py）。
 
-    返回 `(chunk_id, text)`，顺序按写入时间 —— 确定性顺序让"跑了一半中断"之后
-    续跑的进度可复现（同样的数据总是挑出同样的前 N 条）。
+    游标条件用**行值比较** `(created_at, chunk_id) > (:ts, :id)`：与
+    `ORDER BY created_at, chunk_id` 同形，PG 能直接把它变成索引上的范围扫描
+    （配合迁移 20260921_2000_chunks_cursor 建的索引）。
     """
     stmt = (
-        select(Chunk.chunk_id, Chunk.text)
+        select(Chunk.chunk_id, Chunk.text, Chunk.created_at)
         .outerjoin(
             ChunkEmbedding,
             and_(
@@ -92,11 +121,59 @@ async def select_pending_chunks(
     )
     if doc_id is not None:
         stmt = stmt.where(Chunk.doc_id == doc_id)
+    if after is not None:
+        last_created_at, last_chunk_id = after
+        # 显式 bindparam + 类型：值走绑定参数（不拼 SQL 文本），类型显式给出
+        # （DateTime/UUID 的渲染与 literal_binds 都靠它）
+        stmt = stmt.where(
+            tuple_(Chunk.created_at, Chunk.chunk_id)
+            > tuple_(
+                bindparam("after_created_at", last_created_at, type_=DateTime(timezone=True)),
+                bindparam("after_chunk_id", last_chunk_id, type_=UUID(as_uuid=True)),
+            )
+        )
     if limit is not None:
         stmt = stmt.limit(limit)
+    return stmt
+
+
+async def select_pending_chunks(
+    session: AsyncSession,
+    *,
+    model: str,
+    doc_id: uuid.UUID | None = None,
+    limit: int | None = None,
+    after: tuple[datetime, uuid.UUID] | None = None,
+) -> list[PendingChunk]:
+    """挑出"还没有该模型向量"的切片（幂等 / 断点续跑的入口）。
+
+    返回 `PendingChunk`（chunk_id / text / created_at），顺序按写入时间 ——
+    确定性顺序让"跑了一半中断"之后续跑的进度可复现（同样的数据总是挑出同样的前 N 条）。
+
+    `after` 是 keyset 游标：传上一批最后一条的 `(created_at, chunk_id)`，只挑
+    排序键在它之后的行。为什么需要它（2026-09-21 审查 R-16 实测）：anti-join
+    每次调用都是"全表 Seq Scan + Hash Anti Join + Sort"，11.6k 行上约 22~62 ms，
+    **且代价不随"已完成数量"下降**（计划一样、扫的行一样）。每批调一次的正式
+    向量化任务在六位数切片量下会把分钟到十分钟级的纯数据库开销叠在按量计费的
+    关键路径上。游标把每批降到 O(log N + batch)，续跑语义不变。
+
+    调用方典型用法：
+
+        cursor = None
+        while pending := await select_pending_chunks(..., after=cursor):
+            ...处理这一批...
+            cursor = (pending[-1].created_at, pending[-1].chunk_id)
+
+    不传 `after` 时行为与从前一致（从头挑前 N 条）—— 新环境第一次跑、
+    或调用方就是想全量重挑时用它。
+    """
+    stmt = _pending_stmt(model=model, doc_id=doc_id, limit=limit, after=after)
 
     rows = await session.execute(stmt)
-    return [(row.chunk_id, row.text) for row in rows]
+    return [
+        PendingChunk(chunk_id=row.chunk_id, text=row.text, created_at=row.created_at)
+        for row in rows
+    ]
 
 
 def build_embedding_rows(
@@ -305,6 +382,7 @@ async def nearest_chunks(
 
 __all__ = [
     "ChunkNeighbour",
+    "PendingChunk",
     "build_embedding_rows",
     "delete_embeddings",
     "nearest_chunks",
