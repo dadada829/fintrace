@@ -237,6 +237,10 @@ TASKS: dict[str, tuple[str, object]] = {
         "验证向量化配置（密钥/模型/维度/语义区分度）",
         lambda: run([sys.executable, str(ROOT / "scripts" / "check_embedding.py")]),
     ),
+    "rerank": (
+        "验证重排配置（密钥/模型名/相关片是否排在无关片之前）",
+        lambda: run([sys.executable, str(ROOT / "scripts" / "check_rerank.py")]),
+    ),
     "ingest": (
         "端到端摄取实测（真实年报→chunks→chunk_embeddings→近邻验证）",
         lambda: run([sys.executable, str(ROOT / "scripts" / "run_ingest.py")]),

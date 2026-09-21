@@ -69,6 +69,17 @@ health:
       # （失败时调用方按 INF_2007 处理，可重试）
       critical: false
       timeout_s: 5.0
+    rerank:
+      enabled: true
+      # **代码侧尚未接线**（2026-09-21 审查 R-18）：ADR-0020 明确 lifespan 与
+      # health 检查在 app/rag/ 落地时才补（现在 rerank 还没有调用方）。
+      # 注册表对"配置里声明但代码未实现"的检查是**静默忽略**的（见
+      # checks.py build_default_registry 的注释）—— 所以这一段现在不会生效，
+      # 写在这里是为了让"将来要接"成为可跟踪的约定而不是口头约定（TODO 有条目）。
+      # 自检入口是显式验证：python scripts/dev.py rerank（真实调用一次）。
+      # app/rag/ 落地时：在 checks.py 的 factories 里加 make_rerank_check。
+      critical: false
+      timeout_s: 5.0
     disk:
       enabled: true
       # 磁盘打满的表现往往是"数据库自身异常"，排查成本极高，提前拦一道

@@ -68,6 +68,30 @@ ROADMAP 决定"优先用 PG 侧分词"，但本地镜像是 `pgvector/pgvector:p
 
 来源：[2026-09-18 审查 §12](docs/reviews/2026-09-18-p0-code-review.md)。
 
+### 5.9 `app/rag/` 落地时：rerank 的 lifespan + health 接线
+
+rerank 是唯一"既无 health 检查、也无显式验证脚本"的模型通道（llm / embedding
+各有 `/readyz` 配置齐备检查 + `scripts/dev.py llm|embedding` 真实调用两条路径）。
+这不是遗漏而是**一个已知决定只活在 ADR 里**：ADR-0020 §代价与后果明确"lifespan /
+health 接线不在本 ADR，`app/rag/` 落地时再把 rerank 加进 health checks"——
+但 TODO 里没有对应条目，任何人都不会知道"rerank 没接 health"是故意的。
+
+**接线清单**（P3 检索路径动工时逐项打勾）：
+
+1. `app/health/checks.py` 的 `factories` 加 `make_rerank_check`（与
+   `make_embedding_check` 同构：probe=False 只校验配置齐备，probe=True 才发请求）。
+2. `app/main.py` 的 lifespan 里 `init_rerank(...)`（owner 判定用
+   `get_rerank_or_none()`，关闭时只 dispose 自己建的实例）。
+3. `config.yaml` 的 `health.checks.rerank` 段**已预写**（2026-09-21 R-18）——
+   注册表对"配置里声明但代码未实现"的检查是静默忽略的，现在写不会坏启动；
+   接线后即时生效。
+4. README 健康表补 `rerank` 行（现在是"有意缺席"的说明）。
+
+**过渡期自检**：`python scripts/dev.py rerank`（真实调用一次 `/models` +
+`/rerank`，2026-09-21 已落地）——配错 key / 模型名时不用等 P3 接口上线才发现。
+
+来源：[2026-09-21 审查 §9](docs/reviews/2026-09-21-p1-p3-retrieval-chain-code-review.md)（R-18）。
+
 ## P1 期间（表格抽取相关的已知缺口）
 
 > 实测数据见 [P1 抽取层实现验证](docs/reviews/2026-09-19-p1-ingest-implementation-validation.md)
