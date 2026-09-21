@@ -27,6 +27,7 @@ import uuid
 import pytest
 import pytest_asyncio
 from sqlalchemy import delete, func, insert, select, text
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.config.settings import EnvSettings
 from app.db.models.chunk_embeddings import ChunkEmbedding
@@ -318,11 +319,14 @@ _QUERY = [1.0] + [0.0] * (EMBEDDING_DIM - 1)
 
 
 class TestCandidateSetContract:
-    """HNSW 候选集契约（2026-09-20 GS 实测：默认 ef_search 下 LIMIT 100 实返 35）。
+    """HNSW 候选集契约（2026-09-21 GS 实测：ef_search=100 下 LIMIT 50 实返 38）。
 
-    执行计划是"索引扫描（全局距离序）→ 后过滤 doc_id → LIMIT"：过滤把大部分行
-    滤掉后，索引扫描的探索宽度（`hnsw.ef_search`）不够，LIMIT 就要不满，且缺额
-    是静默的。`nearest_chunks` 的修法是显式抬 ef_search + 实返不足打 WARNING。
+    执行计划是"索引扫描（全局距离序）→ 后过滤 doc_id → LIMIT"：探索宽度不够时
+    LIMIT 就要不满，且缺额是静默的。两层防线：
+
+    1. **机制保证** `hnsw.iterative_scan`（默认 relaxed_order）：索引扫描在过滤后
+       继续探索直到凑满 LIMIT —— 见 `test_iterative_scan_fills_the_limit...`；
+    2. **告警兜底**（含 iterative_scan="off" 的旧行为）：实返不足打 WARNING。
 
     `enable_seqscan` 与 `enable_sort` **两个都要关**：只关 seqscan 时规划器会选
     "普通索引扫描 + Sort"（EXPLAIN 实证），那条路径上 ef_search 根本不参与，
@@ -351,23 +355,53 @@ class TestCandidateSetContract:
         assert len(results) == 100
         assert all(n.similarity > 0.8 for n in results)
 
-    async def test_ef_search_bounds_the_candidate_set(self, session, caplog):
-        """同一构造三个档位：极小 → 严重缺额（且告警）；自动值介于两者之间。
+    async def test_auto_parameters_return_full_limit(self, session):
+        """自动参数（ef_search=max(2*limit,100) + 默认 relaxed_order）必须取满。
+
+        这条是 2026-09-21 审查 R-11 的核心断言：修法之前自动值在真实库上
+        实测只返 38/50（缺额与查询相关、间歇性），测试却只敢断言单调关系；
+        iterative_scan 落地后它可以变成硬断言 —— 缺额不允许再悄悄通过。
+        """
+        doc_id = await self._prepare(session)
+
+        results = await nearest_chunks(session, _QUERY, limit=100, model=MODEL_A, doc_id=doc_id)
+
+        assert len(results) == 100
+
+    async def test_ef_search_bounds_the_candidate_set_without_iterative_scan(self, session, caplog):
+        """旧行为（iterative_scan=off）钉死：ef_search 确实在控制探索宽度。
+
+        同一构造三个档位：极小 → 严重缺额（且告警）；自动值介于两者之间。
+        显式传 off 才有这个意义 —— 默认档下 iterative_scan 会绕过 ef_search
+        继续探索（见下一条测试），那时 ef_search 只是起点不是上界。
 
         不断言自动值的绝对覆盖率：HNSW 建图有随机性，小图上 ef=200 的实测覆盖率
         在 75~98/200 之间波动（真实万行级库上 ef=200 对 LIMIT 100 是满的，
-        见 docs/reviews/2026-09-20-p3-reranker-ab.md §2.2）。自动值是启发式
-        起点，真正的保证是缺额告警 —— 所以这里只钉"单调关系"与"告警会响"。
+        见 docs/reviews/2026-09-20-p3-reranker-ab.md §2.2）。
         """
         doc_id = await self._prepare(session)
 
         with caplog.at_level(logging.WARNING, logger="fintrace.embed.store"):
             tiny = await nearest_chunks(
-                session, _QUERY, limit=100, model=MODEL_A, doc_id=doc_id, ef_search=5
+                session,
+                _QUERY,
+                limit=100,
+                model=MODEL_A,
+                doc_id=doc_id,
+                ef_search=5,
+                iterative_scan="off",
             )
-        auto = await nearest_chunks(session, _QUERY, limit=100, model=MODEL_A, doc_id=doc_id)
+        auto = await nearest_chunks(
+            session, _QUERY, limit=100, model=MODEL_A, doc_id=doc_id, iterative_scan="off"
+        )
         generous = await nearest_chunks(
-            session, _QUERY, limit=100, model=MODEL_A, doc_id=doc_id, ef_search=EF_SEARCH_MAX
+            session,
+            _QUERY,
+            limit=100,
+            model=MODEL_A,
+            doc_id=doc_id,
+            ef_search=EF_SEARCH_MAX,
+            iterative_scan="off",
         )
 
         # ef=5 实测返回 0~5 条（pgvector 建图随机性：偶尔从入口点一条都扩不到），
@@ -376,6 +410,78 @@ class TestCandidateSetContract:
         assert len(generous) == 100
         assert len(tiny) < len(auto) <= len(generous)
         assert "nearest_chunks_candidate_shortfall" in caplog.text
+
+    async def test_iterative_scan_fills_the_limit_where_ef_search_alone_cannot(
+        self, session, caplog
+    ):
+        """R-11 的机制证明：同一构造、同一 ef_search，off 缺额、relaxed 取满。
+
+        ef_search=40 时索引扫描最多探索 40 个候选，LIMIT 100 必然凑不齐；
+        iterative_scan 让扫描在过滤后继续，直到凑满。两个断言方向相反、
+        合起来才证明"继续探索"真的是 iterative_scan 的功劳。
+        """
+        doc_id = await self._prepare(session)
+
+        with caplog.at_level(logging.WARNING, logger="fintrace.embed.store"):
+            without = await nearest_chunks(
+                session,
+                _QUERY,
+                limit=100,
+                model=MODEL_A,
+                doc_id=doc_id,
+                ef_search=40,
+                iterative_scan="off",
+            )
+            with_it = await nearest_chunks(
+                session, _QUERY, limit=100, model=MODEL_A, doc_id=doc_id, ef_search=40
+            )
+
+        assert len(without) < 100  # 探索宽度 40 就是硬上界
+        assert len(with_it) == 100  # iterative_scan 探索到凑满
+        # 缺额告警仍然兜底：off 那次响了
+        assert "nearest_chunks_candidate_shortfall" in caplog.text
+
+    async def test_iterative_scan_guc_is_in_effect(self, session):
+        """SET LOCAL 真的被数据库接受了（不是"发了语句但 GUC 不存在"）。
+
+        `current_setting` 在同一事务里读回刚设的值：这是"机制生效"与
+        "语句发了但数据库不认"在数据上的分界线。
+        """
+        doc_id = await self._prepare(session)
+
+        await nearest_chunks(
+            session,
+            _QUERY,
+            limit=10,
+            model=MODEL_A,
+            doc_id=doc_id,
+            iterative_scan="strict_order",
+        )
+
+        current = await session.scalar(text("SELECT current_setting('hnsw.iterative_scan')"))
+        assert current == "strict_order"
+
+    async def test_failed_set_inside_savepoint_does_not_poison_the_transaction(self, session):
+        """降级路径依赖的机制：嵌套事务里的失败 SET 不会把外层事务拖死。
+
+        PG 里事务内的错误会让整个事务进入"已中止"，后续语句全部失败 ——
+        `_set_iterative_scan` 因此把 SET 包在 SAVEPOINT 里。这里用必然失败的
+        SET（给整数 GUC 传非整数值）验证：回滚的只是嵌套事务，外层事务随后
+        的查询照常工作。
+
+        注意"库不支持该 GUC"本身**不会**走到这里：带点的名字不存在时 PG 只会
+        建一个无害占位符（见 store.py 的 `_set_iterative_scan` docstring），
+        所以这条测试证的是 except 分支真正依赖的那半机制。
+        """
+        with pytest.raises(SQLAlchemyError):
+            async with session.begin_nested():
+                # 用内置 GUC（必然已定义）构造必然失败的 SET：库未加载时
+                # hnsw.* 也只是占位符，拿它构造不出失败
+                await session.execute(text("SET LOCAL enable_seqscan = 'maybe'"))
+
+        # 事务仍然可用：计数查询能执行本身就说明没被拖死
+        count = await session.scalar(select(func.count()).select_from(ChunkEmbedding))
+        assert count >= 0
 
 
 class TestCascade:

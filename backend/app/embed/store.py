@@ -19,8 +19,9 @@
 过滤条件（`model` / `doc_id`）是**后过滤**：HNSW 索引只对 `ORDER BY <距离>` 生效，
 `WHERE` 是在候选集上再筛 —— 所以"按 model 过滤 + HNSW"在小候选集下没问题，
 在"表里同时存在多套模型向量"时应该先把旧模型删干净再查（P3 的检索侧注意点）。
-后过滤还有一个直接后果：**索引扫描的探索宽度（`hnsw.ef_search`）必须大于过滤后
-要的条数**，否则 LIMIT 凑不齐且缺额静默 —— 契约与实测见 `nearest_chunks` docstring。
+后过滤还有一个直接后果：**索引扫描的探索宽度（`hnsw.ef_search`）与扫描策略
+（`hnsw.iterative_scan`）必须配合**，否则 LIMIT 凑不齐且缺额静默 ——
+契约与实测见 `nearest_chunks` docstring。
 """
 
 from __future__ import annotations
@@ -28,10 +29,11 @@ from __future__ import annotations
 import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, cast
+from typing import Any, Literal, cast
 
 from sqlalchemy import CursorResult, and_, delete, func, select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.chunk_embeddings import ChunkEmbedding
@@ -43,6 +45,11 @@ _logger = get_logger("fintrace.embed.store")
 # PG 的 hnsw.ef_search 合法上界（超出会被数据库直接拒绝，见 nearest_chunks）。
 # 公开是因为它是 nearest_chunks 入参契约的一部分，调用方与测试都需要知道。
 EF_SEARCH_MAX = 1000
+
+# hnsw.iterative_scan 的合法取值（pgvector >= 0.8.0 引入的 GUC）。
+# "off" = 不设置该 GUC —— 2026-09-21 之前的旧行为，也是库不支持时的降级形态。
+# 取值会拼进 SET 语句，所以必须在代码侧做白名单校验（入参类型只是第一道）。
+ITERATIVE_SCAN_MODES: tuple[str, ...] = ("off", "relaxed_order", "strict_order")
 
 
 @dataclass(frozen=True, slots=True)
@@ -156,6 +163,38 @@ async def delete_embeddings(
     return int(result.rowcount or 0)
 
 
+async def _set_iterative_scan(session: AsyncSession, mode: str) -> bool:
+    """在同一事务里 `SET LOCAL hnsw.iterative_scan`；SET 被拒绝时降级返回 False。
+
+    为什么包 SAVEPOINT：PG 里事务内的任何错误都会把整个事务拖进"已中止"状态 ——
+    紧跟其后的 SELECT 会跟着失败，症状是一次检索整体 500，而不是"少了个优化"。
+    SAVEPOINT 把失败限制在嵌套事务里：回滚的只是这次 SET，外层事务与后续查询
+    毫发无伤（同 `store_document` 处理并发去重竞态的做法）。
+
+    **pgvector < 0.8 走不到这个 except**：不带点的 GUC 名不存在时报语法错误，
+    而 `hnsw.iterative_scan` 带点 —— PG 会把不认识的带点名字当成自定义占位符
+    静默接受（2026-09-21 实测）。旧版库上这个 SET 因此是无害的空操作：
+    iterative scan 不会发生，候选集缺额由 `nearest_chunks_candidate_shortfall`
+    告警暴露（兜底层，见 nearest_chunks docstring）。实测同时确认：先 SET 再走
+    第一个向量操作时，pgvector 库加载后会把占位值采纳为正式定义（ef_search=7
+    在全新 backend 上生效），所以"SET 先于库加载"不会让设置静默丢失。
+
+    返回 False 时调用方按"只有 ef_search"的旧行为继续 —— 缺额告警仍在，
+    所以退化是可观测的，不是静默的。
+    """
+    try:
+        async with session.begin_nested():
+            # 值已由调用方按 ITERATIVE_SCAN_MODES 白名单校验，不存在注入面
+            await session.execute(text(f"SET LOCAL hnsw.iterative_scan = {mode}"))
+    except SQLAlchemyError as exc:
+        _logger.warning(
+            "nearest_chunks_iterative_scan_unsupported",
+            extra={"mode": mode, "error": str(exc)[:200]},
+        )
+        return False
+    return True
+
+
 async def nearest_chunks(
     session: AsyncSession,
     vector: Sequence[float],
@@ -164,6 +203,7 @@ async def nearest_chunks(
     model: str | None = None,
     doc_id: uuid.UUID | None = None,
     ef_search: int | None = None,
+    iterative_scan: Literal["off", "relaxed_order", "strict_order"] = "relaxed_order",
 ) -> list[ChunkNeighbour]:
     """余弦近邻 top-k（走 `ix_chunk_embeddings_embedding_hnsw`）。
 
@@ -175,21 +215,44 @@ async def nearest_chunks(
     公司财报里的相似段落顶到前面，症状是"检索有结果、内容却是另一家公司的"
     —— 静默错。与 `model` 一样是后过滤（见模块 docstring 的距离算子说明）。
 
-    `ef_search` 是**候选集契约**，不是性能旋钮。执行计划是"HNSW 索引扫描（全局
-    距离序）→ 后过滤 doc_id/model → LIMIT"，而索引扫描的探索宽度由
-    `hnsw.ef_search` 决定（默认 40）。过滤把大部分行滤掉后，LIMIT 要的条数可能
-    凑不齐——实测（2026-09-20，GS 文档 LIMIT 100）：默认 40 下**实返 35 条**，
-    且缺额是静默的（"要 100 返 35"不报错）。因此本函数总是在同一个事务里显式
-    `SET LOCAL hnsw.ef_search`，并在实返不足时打 WARNING。
+    `ef_search` 与 `iterative_scan` 合起来是**候选集契约**，不是性能旋钮。
+    执行计划是"HNSW 索引扫描（全局距离序）→ 后过滤 doc_id/model → LIMIT"，
+    索引扫描的探索宽度由 `hnsw.ef_search` 决定（默认 40）。过滤把大部分行
+    滤掉后，LIMIT 要的条数可能凑不齐 —— 实测（2026-09-21，GS 文档 LIMIT 50）：
+    ef_search=100 下**实返 38 条**，同一份文档换个查询又满 50 条。缺额是
+    **查询相关**的，也就是间歇性、静默的（"要 50 返 38"不报错）。
+
+    两层防线，机制优先、告警兜底：
+
+    1. **机制保证**：`iterative_scan`（pgvector 0.8.0+ 的 `hnsw.iterative_scan`）
+       让索引扫描在过滤后按需继续探索，直到凑满 LIMIT —— 实测同一查询
+       ef_search=40 + iterative_scan 即 50/50 取满（开发库 pgvector 0.8.6）。
+       默认 `relaxed_order`：本函数是**候选集生成器**（下游还有 rerank / RRF），
+       候选集要的是"够不够"，不是严格距离序；若向量序直接作为最终排名
+       （P3 的 vector 通道），传 `strict_order`。传 `off` 则不设置该 GUC
+       （旧行为，留作 A/B 对比）。
+    2. **告警兜底**：实返不足时打 `nearest_chunks_candidate_shortfall` WARNING
+       （requested / returned / ef_search / iterative_scan / doc_id / model）
+       —— 机制之外再留一道可观测性，防止"以为取满了其实没有"。
 
     不传 `ef_search` 时取 `max(2 * limit, 100)`：这是**启发式起点，不是保证** ——
-    充足宽度还取决于图结构与过滤幸存率（小图上 ef=200 的实测覆盖率会波动），
-    真正的保证是缺额告警：调用方（尤其 P3 的重排上游）看到 WARNING 就知道
-    "候选集可能没取够"，该调大 ef_search 或改候选策略，而不是把 35 条当 100 条用。
+    配合 iterative_scan 后它对取满率的影响已很小，但"倍数"仍然估不出安全值
+    （缺额由查询与图结构共同决定，实测换查询同参数 38/50 ↔ 50/50）。
 
-    注意 `SET LOCAL` 只在事务内有效：调用方若已 commit 过，本函数的两次 execute
+    数据库是 pgvector < 0.8 时（没有 `hnsw.iterative_scan` 这个 GUC）不会报错：
+    PG 把不认识的带点名字当自定义占位符静默接受，这个 SET 成为无害空操作 ——
+    iterative scan 不发生，行为回落到"只有 ef_search"，缺额由下面第 2 条告警
+    暴露（2026-09-21 实测占位符行为）。SET 真的被数据库拒绝时（异常路径）
+    见 `_set_iterative_scan`：打 WARNING 后同样回落到旧行为。
+
+    注意 `SET LOCAL` 只在事务内有效：调用方若已 commit 过，本函数的 execute
     仍在同一个（自动开始的）事务里，设置生效到该事务结束为止。
     """
+    if iterative_scan not in ITERATIVE_SCAN_MODES:
+        raise ValueError(
+            f"iterative_scan 只能是 {ITERATIVE_SCAN_MODES} 之一，收到 {iterative_scan!r}："
+            "该值会拼进 SET 语句，白名单外的一律拒绝"
+        )
     distance = ChunkEmbedding.embedding.cosine_distance(list(vector)).label("distance")
     stmt = (
         select(ChunkEmbedding.chunk_id, Chunk.text, distance)
@@ -216,6 +279,8 @@ async def nearest_chunks(
     # PG 不允许给 SET 传参数，这里 int() 强转后拼字面量：入参不是字符串，
     # 不存在注入面（与"把用户输入拼进 SQL"是两件事）
     await session.execute(text(f"SET LOCAL hnsw.ef_search = {effective_ef_search}"))
+    if iterative_scan != "off":
+        await _set_iterative_scan(session, iterative_scan)
     rows = await session.execute(stmt)
     results = [
         ChunkNeighbour(chunk_id=row.chunk_id, text=row.text, distance=float(row.distance))
@@ -230,6 +295,7 @@ async def nearest_chunks(
                 "requested": limit,
                 "returned": len(results),
                 "ef_search": effective_ef_search,
+                "iterative_scan": iterative_scan,
                 "doc_id": str(doc_id) if doc_id is not None else None,
                 "model": model,
             },

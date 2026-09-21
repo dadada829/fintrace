@@ -11,6 +11,7 @@ import uuid
 from typing import Any, cast
 
 import pytest
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.embed.store import (
@@ -39,16 +40,46 @@ class _FakeResult:
         return iter(self._rows)
 
 
-class _FakeSession:
-    """记录 execute 顺序的假会话：第一次是 SET LOCAL，第二次才是 SELECT。"""
+class _FakeSavepoint:
+    """begin_nested() 的假实现：进出都成功（失败路径由 execute 抛异常模拟）。"""
 
-    def __init__(self, rows: list[_FakeRow]) -> None:
+    async def __aenter__(self) -> _FakeSavepoint:
+        return self
+
+    async def __aexit__(self, exc_type: object, exc: object, tb: object) -> bool:
+        return False  # 不吞异常：与真实 SAVEPOINT 的"回滚并上抛"一致
+
+
+class _FakeSession:
+    """记录 execute 顺序的假会话：SET LOCAL 在前（ef_search → iterative_scan），SELECT 在后。
+
+    `fail_iterative_scan` 注入"数据库不认识该 GUC"的失败：模拟 pgvector < 0.8 的库，
+    用来验证降级路径既留了 WARNING、又没有把后续 SELECT 带崩。
+    """
+
+    def __init__(
+        self,
+        rows: list[_FakeRow],
+        *,
+        fail_iterative_scan: Exception | None = None,
+    ) -> None:
         self.executed: list[Any] = []
+        self.savepoints = 0
         self._rows = rows
+        self._fail_iterative_scan = fail_iterative_scan
 
     async def execute(self, statement: Any) -> _FakeResult:
+        rendered = str(statement)
         self.executed.append(statement)
-        return _FakeResult([]) if len(self.executed) == 1 else _FakeResult(self._rows)
+        if "hnsw.iterative_scan" in rendered and self._fail_iterative_scan is not None:
+            raise self._fail_iterative_scan
+        if rendered.startswith("SET LOCAL"):
+            return _FakeResult([])
+        return _FakeResult(self._rows)
+
+    def begin_nested(self) -> _FakeSavepoint:
+        self.savepoints += 1
+        return _FakeSavepoint()
 
 
 class TestBuildEmbeddingRows:
@@ -96,10 +127,11 @@ class TestChunkNeighbour:
 
 
 class TestNearestCandidateContract:
-    """`nearest_chunks` 的候选集契约（2026-09-20 GS 实测：LIMIT 100 默认只返 35）。
+    """`nearest_chunks` 的候选集契约（2026-09-21 GS 实测：LIMIT 50 默认只返 38）。
 
     后过滤（doc_id/model）之后 LIMIT 要的条数可能凑不齐，而缺额是静默的 ——
-    所以 ef_search 必须显式抬、实返不足必须响。这两条在这里钉死。
+    所以 ef_search 必须显式抬、iterative_scan 必须开、实返不足必须响。
+    这三条在这里钉死。
     """
 
     @staticmethod
@@ -111,9 +143,12 @@ class TestNearestCandidateContract:
 
         await nearest_chunks(cast(AsyncSession, session), [0.0] * 1024, limit=8)
 
-        assert len(session.executed) == 2  # SET LOCAL 在前，SELECT 在后
-        set_stmt = str(session.executed[0])
-        assert set_stmt.startswith("SET LOCAL hnsw.ef_search = 100")  # max(2*8, 100)
+        # SET ef_search → SET iterative_scan（包在 SAVEPOINT 里）→ SELECT
+        assert len(session.executed) == 3
+        assert str(session.executed[0]) == "SET LOCAL hnsw.ef_search = 100"  # max(2*8, 100)
+        assert str(session.executed[1]) == "SET LOCAL hnsw.iterative_scan = relaxed_order"
+        assert session.savepoints == 1
+        assert not str(session.executed[2]).startswith("SET LOCAL")
 
     async def test_explicit_ef_search_is_honored(self):
         session = _FakeSession(self._rows(8))
@@ -121,6 +156,76 @@ class TestNearestCandidateContract:
         await nearest_chunks(cast(AsyncSession, session), [0.0] * 1024, limit=8, ef_search=40)
 
         assert str(session.executed[0]) == "SET LOCAL hnsw.ef_search = 40"
+
+    async def test_iterative_scan_defaults_to_relaxed_order(self):
+        """候选集生成器的默认档：要"够不够"，不要严格距离序。"""
+        session = _FakeSession(self._rows(8))
+
+        await nearest_chunks(cast(AsyncSession, session), [0.0] * 1024, limit=8)
+
+        assert str(session.executed[1]) == "SET LOCAL hnsw.iterative_scan = relaxed_order"
+
+    async def test_strict_order_is_honored(self):
+        """向量序直接作为最终排名时（P3 的 vector 通道）必须能切严格序。"""
+        session = _FakeSession(self._rows(8))
+
+        await nearest_chunks(
+            cast(AsyncSession, session),
+            [0.0] * 1024,
+            limit=8,
+            iterative_scan="strict_order",
+        )
+
+        assert str(session.executed[1]) == "SET LOCAL hnsw.iterative_scan = strict_order"
+
+    async def test_off_skips_the_guc_entirely(self):
+        """off = 旧行为：只设 ef_search，留给 A/B 对比。"""
+        session = _FakeSession(self._rows(8))
+
+        await nearest_chunks(
+            cast(AsyncSession, session), [0.0] * 1024, limit=8, iterative_scan="off"
+        )
+
+        assert len(session.executed) == 2
+        assert session.savepoints == 0
+        assert all("iterative_scan" not in str(stmt) for stmt in session.executed)
+
+    async def test_unknown_mode_is_rejected_before_any_statement(self) -> None:
+        """该值会拼进 SET 语句：白名单外的一律拒绝，且不能已经发出过语句。"""
+        session = _FakeSession(self._rows(8))
+
+        with pytest.raises(ValueError, match="iterative_scan"):
+            await nearest_chunks(
+                cast(AsyncSession, session),
+                [0.0] * 1024,
+                limit=8,
+                iterative_scan="bogus",  # type: ignore[arg-type]
+            )
+
+        assert session.executed == []
+
+    async def test_unsupported_guc_degrades_without_losing_the_query(
+        self, caplog: pytest.LogCaptureFixture
+    ):
+        """pgvector < 0.8：SET 报错不能把事务拖死，检索照常返回，且必须留痕。
+
+        没有 SAVEPOINT 的话，失败会让整个事务进入"已中止"，后面的 SELECT 跟着
+        失败 —— 症状是一次检索整体 500。这里断言：告警响了、SELECT 仍然执行、
+        结果仍然返回。
+        """
+        session = _FakeSession(
+            self._rows(8),
+            fail_iterative_scan=SQLAlchemyError("unrecognized configuration parameter"),
+        )
+
+        with caplog.at_level(logging.WARNING, logger="fintrace.embed.store"):
+            results = await nearest_chunks(cast(AsyncSession, session), [0.0] * 1024, limit=8)
+
+        assert len(results) == 8
+        assert "nearest_chunks_iterative_scan_unsupported" in caplog.text
+        # ef_search 的设置不受影响；SELECT 在失败的 SET 之后仍然发出了
+        assert str(session.executed[0]) == "SET LOCAL hnsw.ef_search = 100"
+        assert len(session.executed) == 3
 
     async def test_ef_search_above_pg_max_is_clamped_with_warning(
         self, caplog: pytest.LogCaptureFixture
@@ -165,3 +270,4 @@ class TestNearestCandidateContract:
         assert fields["requested"] == 100
         assert fields["returned"] == 35
         assert fields["ef_search"] == 200
+        assert fields["iterative_scan"] == "relaxed_order"

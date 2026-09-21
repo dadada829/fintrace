@@ -1,15 +1,17 @@
-# ADR-0020：P3 重排走云端 rerank API（Qwen3-Reranker-8B）+ HNSW 候选集 ef_search 契约
+# ADR-0020：P3 重排走云端 rerank API（Qwen3-Reranker-8B）+ HNSW 候选集契约（ef_search + iterative_scan）
 
 - **状态**：已采纳
 - **日期**：2026-09-20
 - **关联阶段**：P3（检索链路的重排组件）
 - **相关代码**：`app/rerank/client.py`（客户端 + 单例）、`app/embed/store.py` 的 `nearest_chunks`
-  （ef_search 契约与缺额告警）、`app/config` 的 `rerank` 段（含 api_key 回退）、
+  （ef_search + iterative_scan 契约与缺额告警）、`app/config` 的 `rerank` 段（含 api_key 回退）、
   `app/errors` 的 `RERANK_*` 两个码、`scripts/run_ingest.py --rerank`（二段检索演示）
 - **依赖**：[ADR-0019](./0019-embedding-via-cloud-api.md)（同一供应商同一套 key；向量通道的失败分类先例）
 - **实测依据**：[docs/reviews/2026-09-20-p3-reranker-ab.md](../reviews/2026-09-20-p3-reranker-ab.md)
   （四模型 × 两真实案例 A/B + HNSW 候选集缺额实测）
-- **修订**：ADR-0019 只定了"向量从哪来"；本 ADR 定"候选集怎么排序、候选集怎么取够"
+- **修订**：ADR-0019 只定了"向量从哪来"；本 ADR 定"候选集怎么排序、候选集怎么取够"。
+  2026-09-21 修订（审查 R-11）：候选集契约从"ef_search + 缺额告警"升级为
+  "ef_search + iterative_scan 机制保证 + 缺额告警兜底"，见文末《后续修订》。
 
 ## 背景
 
@@ -75,3 +77,37 @@ ADR-0019 落地后的多样本检索实测（[2026-09-20 向量化链路验证](
 - **lifespan / health 接线不在本 ADR**：`app/rag/`（P3 检索路径）落地时再把
   `init_rerank` 挂进 lifespan、把 rerank 加进 health checks；现在只有客户端 + 配置 +
   验证脚本在用，提前接线是为不存在的调用方服务。
+
+---
+
+## 后续修订（2026-09-21，审查 R-11 落地后回写）
+
+**背景**：本 ADR 原先把"缺额告警"当作候选集契约的唯一保证。2026-09-21 审查
+（[docs/reviews/2026-09-21-p1-p3-retrieval-chain-code-review.md](../reviews/2026-09-21-p1-p3-retrieval-chain-code-review.md)
+§2）实测推翻了这个前提的充分性：同一份 GS 文档、`limit=50`、自动
+`ef_search=100`，问题换成 "total net revenues" 只返 **38 条**，换成
+"total assets" 又满 50 条 —— 缺额是**查询相关**的，间歇且静默，告警只是让
+它可观测，并没有让候选集取满。
+
+**修订后的决策**（`nearest_chunks`，候选集契约改为"机制 + 告警"两层）：
+
+1. **机制保证**：除 `SET LOCAL hnsw.ef_search` 外，显式
+   `SET LOCAL hnsw.iterative_scan`（pgvector 0.8.0+ 引入），默认
+   `relaxed_order` —— 本函数是候选集生成器（下游还有 rerank / RRF），
+   要的是"够不够"不是严格距离序；向量序直接作为最终排名时（P3 的 vector
+   通道）传 `strict_order`；`off` 保留旧行为供 A/B。实测同一查询
+   `ef_search=40 + iterative_scan` 即 50/50 取满（修前 ef=100 只返 38）。
+2. **告警兜底保留**：`nearest_chunks_candidate_shortfall` 字段增加
+   `iterative_scan`，其余不变。
+3. **旧库行为写实**：pgvector < 0.8 没有这个 GUC，而带点的名字不存在时 PG
+   只会建自定义占位符（实测：不报错、静默无效）—— 行为回落到"只有
+   ef_search"，缺额由告警暴露；SET 真被拒绝时（异常路径）走 SAVEPOINT
+   降级 + WARNING，不会把一次检索变成 500。
+
+**代价**：`nearest_chunks` 每次调用多一条 SET（包在 SAVEPOINT 里，实测亚毫秒级）；
+pgvector 版本要求从"任意"变成"0.8+ 才有机制保证"（目标库 0.8.6，已实测）。
+
+**触发重新评估的条件**：① P3 的 vector 通道若要把向量序当最终排名，
+`strict_order` 的延迟代价需要实测；② pgvector 升级改变 iterative_scan 语义时；
+③ 候选集缺额告警在 iterative_scan 开启后仍然频繁出现（说明问题不在探索宽度，
+而在第一段检索本身，回到 BM25 / 结构化路由那条路）。

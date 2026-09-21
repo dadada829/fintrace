@@ -38,7 +38,7 @@
 | [0017](./0017-table-row-chunk-format.md) | `table_row_chunk` 文本模板：一行一片、年份启发式分层（row_qi 配方）、值用 `value_num` | 已采纳（三策略检索实测后采纳：row 胜出，summary 被数据否决，cell 记为备选通道） | P1（chunker） |
 | [0018](./0018-layout-blocks.md) | 版面块切分：HTML 标签语义 / PDF 区域几何双路径启发式 | 已采纳（blocks 随文档落库，标题树覆盖有限为已知代价） | P1（text_chunk 前） |
 | [0019](./0019-embedding-via-cloud-api.md) | 向量化走云端 OpenAI 兼容 API（BGE-M3）+ `chunk_embeddings` 表（HNSW/cosine） | 已采纳（实测：密钥/维度/语义区分度/落库往返/HNSW 计划均通过，见 ADR 实测记录） | P3（向量通道） |
-| [0020](./0020-rerank-via-cloud-api.md) | P3 重排走云端 `/rerank`（Qwen3-Reranker-8B）+ `nearest_chunks` 的 HNSW ef_search 候选集契约（缺额告警） | 已采纳（四模型两真实案例 A/B：8B 两案第一、4B 备选、bge-reranker 与 0.6B 淘汰；候选集缺额实测 LIMIT 100 实返 35） | P3（检索-重排） |
+| [0020](./0020-rerank-via-cloud-api.md) | P3 重排走云端 `/rerank`（Qwen3-Reranker-8B）+ `nearest_chunks` 的 HNSW 候选集契约（ef_search + iterative_scan + 缺额告警） | 已采纳（四模型两真实案例 A/B：8B 两案第一、4B 备选、bge-reranker 与 0.6B 淘汰；候选集缺额实测 LIMIT 100 实返 35。2026-09-21 修订：加 `hnsw.iterative_scan` 机制保证，同查询 38/50 → 50/50） | P3（检索-重排） |
 
 > 编号说明：本目录（`docs/adr/`）是**详细决策记录**；[ARCHITECTURE.md §15](../../ARCHITECTURE.md) 是**架构级决策总览表**，
 > 两者编号独立（例如本目录 ADR-0008 对应总览表的 ADR-07，文中已互相指认）。
