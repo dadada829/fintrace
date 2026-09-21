@@ -32,9 +32,9 @@ dev = [
     "pytest>=8.2",
     "pytest-asyncio>=0.23",
     "pytest-cov>=5.0",
-    # 与 .pre-commit-config.yaml 的 ruff-pre-commit rev 保持一致。
-    # 版本不同源时，本地 `make lint` 与提交钩子可能给出不同结论 ——
-    # 而"哪个说了算"没有答案，最后就变成两边都不可信。
+    # 提交钩子直接用 venv 里的这个 ruff（.pre-commit-config.yaml 的本地
+    # ruff 钩子 cd 进 backend 后调它），版本不同源时本地 `make lint` 与
+    # 提交钩子可能给出不同结论 —— 而"哪个说了算"没有答案，最后两边都不可信。
     "ruff>=0.16.8",
     "mypy>=1.10",
     "pre-commit>=3.7",

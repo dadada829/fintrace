@@ -104,8 +104,9 @@ serve: ## 启动生产模式服务器（无热重载）
 # ---------------------------------------------------------------------------
 
 .PHONY: lint
-lint: ## ruff 检查（app + tests + migrations + scripts）
-	cd $(BACKEND) && $(CURDIR)/$(PY) -m ruff check app tests migrations ../scripts
+lint: ## ruff 检查 + 格式检查（app + tests + migrations + scripts）
+	cd $(BACKEND) && $(CURDIR)/$(PY) -m ruff check app tests migrations ../scripts \
+		&& $(CURDIR)/$(PY) -m ruff format --check app tests migrations ../scripts
 
 .PHONY: fmt
 fmt: ## ruff 格式化 + 自动修复

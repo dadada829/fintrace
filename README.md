@@ -257,18 +257,25 @@ python scripts/dev.py check
 
 | 门 | 工具 | 当前状态 |
 |---|---|---|
-| Lint + 格式 | Ruff（含 `S` 安全规则、`ASYNC` 异步规则） | 通过（范围 `app` + `tests` + `migrations` + `scripts`） |
+| Lint | Ruff（含 `S` 安全规则、`ASYNC` 异步规则） | 通过（范围 `app` + `tests` + `migrations` + `scripts`，108 文件 0 错误） |
+| 格式 | `ruff format --check`（同范围，**只读不动文件**） | 通过（108 文件中 0 个需要重排） |
 | 类型检查 | mypy（`app` 严格，`tests` 放宽夹具注解） | 通过（96 文件 0 错误） |
 | 单元测试 | pytest（**不依赖任何外部服务**） | 470 passed |
 | 集成测试 | pytest（`-m integration`，需要真实 PostgreSQL） | 26 passed |
 | 覆盖率 | pytest-cov | 91%（3331 stmts / 312 missed） |
-| 提交前钩子 | pre-commit（ruff + 快速测试） | 已配置 |
+| 提交前钩子 | pre-commit（detect-private-key + ruff + ruff-format + 快速测试） | 已安装（验证命令见下） |
 | 端到端验收 | `scripts/smoke.py` | 通过 |
 
-> 口径说明（2026-09-20 reranker 落地后重跑）：数字分别由 `ruff check app tests migrations ../scripts`、
-> `mypy`、`pytest -q`、`pytest --cov=app` 的 TOTAL 行产生，**不是手写维护的**；
+> 口径说明（2026-09-21 修复 R-12/R-13 后重跑）：数字分别由 `ruff check app tests migrations ../scripts`、
+> `ruff format --check`（同范围）、`mypy`、`pytest -q`、`pytest --cov=app` 的 TOTAL 行产生，**不是手写维护的**；
 > 复核时请重新跑命令，不要复述本表（上一版本停留在 178 / 84%，与实测漂移了一个数量级的事实，
 > 详见 [docs/reviews/2026-09-18-p0-code-review.md](./docs/reviews/2026-09-18-p0-code-review.md) 的 R-07）。
+> **Lint 与格式是两道门**：2026-09-21 审查实测 `ruff check` 全绿而 `ruff format --check` 20/108
+> 不通过，README 却把两者并成一行写"通过"——从此拆成两行，各自的数字由各自的命令产生
+> （[R-12](./docs/reviews/2026-09-21-p1-p3-retrieval-chain-code-review.md)）。
+> 提交前钩子是**已安装**状态（不是"已配置"）：`python scripts/dev.py precommit` 安装后
+> `ls .git/hooks/pre-commit` 应能看到文件；`.pre-commit-config.yaml` 存在但钩子未安装过，
+> 三道钩子（detect-private-key / ruff-format / 快速测试）曾全部空转（[R-13](./docs/reviews/2026-09-21-p1-p3-retrieval-chain-code-review.md)）。
 > 覆盖范围说明：**mypy 只覆盖 `app` + `tests`**；`migrations/` 与 `scripts/` 在 lint 范围内但不在类型检查范围内
 > （`scripts/` 的 CLI 代码需要补注解才能纳入，属独立任务）。
 >
@@ -335,7 +342,7 @@ P0 就建立的几条底线，均有测试覆盖：
 | 校验失败**不回显 input** | 参数校验错误变成信息泄露通道 | `tests/test_envelope.py` |
 | 500 不回显堆栈 / 连接串 | 内部实现信息被用于下一步攻击 | `tests/test_envelope.py` |
 | 审计 append-only（P6 加 hash chain） | 事后被篡改 | 规划中 |
-| `detect-private-key` 提交钩子 | 密钥被推到远端（历史永久留存） | `.pre-commit-config.yaml` |
+| `detect-private-key` 提交钩子（**已安装**：`python scripts/dev.py precommit`） | 密钥被推到远端（历史永久留存） | `.pre-commit-config.yaml` + `.git/hooks/pre-commit` |
 
 > **已修复（2026-09-18 代码审查的 R-02 / R-08）**：这张表上一版本曾把第一行标为"已知缺口"——
 > `AppError.message` 与 `HTTPException.detail` 只过日志侧脱敏、进响应体时原样回显，

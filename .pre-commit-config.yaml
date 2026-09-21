@@ -15,6 +15,11 @@ repos:
       - id: check-yaml
       - id: check-toml
       - id: check-json
+        # .vscode/ 下两个文件是 JSONC（VSCode 的 settings/extensions 允许注释），
+        # 通用 check-json 用严格 JSON 解析必然失败。它们不受 Git 忽略而是受跟踪的，
+        # 所以 `pre-commit run --all-files`（CI 的兜底扫描）会在这里常红 ——
+        # 一道对无关文件永远报警的检查，等于训练所有人忽略它。
+        exclude: ^\.vscode/
       - id: check-merge-conflict
       - id: check-added-large-files
         args: ["--maxkb=2048"]
@@ -24,19 +29,30 @@ repos:
       - id: mixed-line-ending
         args: ["--fix=lf"]
 
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    # rev 必须与 pyproject.toml 的 ruff 版本约束一致：不同源时本地
-    # `make lint` 与提交钩子可能给出不同结论，最后两边都不可信。
-    rev: v0.16.8
-    hooks:
-      - id: ruff
-        args: ["--fix", "--exit-non-zero-on-fix"]
-        files: ^backend/(app|tests)/
-      - id: ruff-format
-        files: ^backend/(app|tests)/
-
+  # ruff 两条刻意**不用**官方 ruff-pre-commit 仓库，而是在本地钩子里
+  # `cd backend` 后跑与 `make lint` 逐字相同的命令。原因（2026-09-21 实测）：
+  # `scripts/` 在仓库根，从仓库根跑 ruff 时找不到 `backend/pyproject.toml`，
+  # line-length 等配置**静默回落到默认值 88**（make lint 是 100），且
+  # per-file-ignores 的路径 glob（"tests/**"、"../scripts/**"）整体失配
+  # （实测从仓库根带 --config 跑出 1160 个误报）。"同一个约定两个执行者
+  # 给出不同结论"比没有检查更危险 —— 官方仓库的隔离环境解决不了配置发现
+  # 问题，cd 进 backend 才能让钩子与 make lint 的 cwd / 参数 / 范围完全一致。
+  # 代价：用 venv 里的 ruff（pyproject dev 依赖钉住 >=0.16.8，同版本），
+  # 且每次触发跑全量范围（108 文件，亚秒级）而不是只跑改动文件。
   - repo: local
     hooks:
+      - id: ruff
+        name: ruff 检查（与 make lint 同目录同参数）
+        entry: bash -c 'cd backend && .venv/Scripts/python.exe -m ruff check --fix --exit-non-zero-on-fix app tests migrations ../scripts || .venv/bin/python -m ruff check --fix --exit-non-zero-on-fix app tests migrations ../scripts'
+        language: system
+        pass_filenames: false
+        files: ^(backend/(app|tests|migrations)/|scripts/)
+      - id: ruff-format
+        name: ruff 格式检查（与 make lint 同目录同参数）
+        entry: bash -c 'cd backend && .venv/Scripts/python.exe -m ruff format app tests migrations ../scripts || .venv/bin/python -m ruff format app tests migrations ../scripts'
+        language: system
+        pass_filenames: false
+        files: ^(backend/(app|tests|migrations)/|scripts/)
       - id: backend-pytest-fast
         name: backend 快速测试（仅单元测试，不连外部依赖）
         entry: bash -c 'cd backend && .venv/Scripts/python.exe -m pytest -q -x --no-header -m "not integration" || .venv/bin/python -m pytest -q -x --no-header -m "not integration"'

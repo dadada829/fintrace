@@ -151,7 +151,12 @@ def clean() -> int:
     # 必须跳过 .venv：那里面是依赖包的缓存，删掉无害但会让下一次 import
     # 重新编译全部依赖（明显变慢），而"清理"不该让日常开发变慢。
     removed = 0
-    for base in (BACKEND / "app", BACKEND / "tests", BACKEND / "migrations", ROOT / "scripts"):
+    for base in (
+        BACKEND / "app",
+        BACKEND / "tests",
+        BACKEND / "migrations",
+        ROOT / "scripts",
+    ):
         if not base.exists():
             continue
         for path in base.rglob("__pycache__"):
@@ -159,6 +164,26 @@ def clean() -> int:
             removed += 1
     print(f"已删除 {removed} 个项目内 __pycache__ 目录（跳过 .venv）")
     print("缓存清理完成")
+    return 0
+
+
+def lint() -> int:
+    """ruff 检查 + 格式检查（范围与 Makefile 一致：app + tests + migrations + scripts）。
+
+    刻意分成两条命令：`ruff check` 与 `ruff format --check` 回答两个不同的问题
+    （代码规则过不过 / 排版收没收敛），合成一条命令会让"哪条没过"在输出里
+    分不出来。格式检查是**只读**的 —— 与 `fmt`（会改文件）分开：门里只有
+    "全绿"和"明确失败"两种结果，不该有"顺手把你文件改了"的中间态
+    （2026-09-21 审查 R-12：`ruff format --check` 20/108 不过，而 README 写着
+    "Lint + 格式 通过"—— 门里缺的正是这条只读检查）。
+    """
+    for args in (
+        ("check", "app", "tests", "migrations", "../scripts"),
+        ("format", "--check", "app", "tests", "migrations", "../scripts"),
+    ):
+        code = py_in_backend("-m", "ruff", *args)
+        if code:
+            return code
     return 0
 
 
@@ -175,17 +200,21 @@ TASKS: dict[str, tuple[str, object]] = {
     "migrate-down": ("回退一个迁移", migrate_down),
     "revision": ("生成迁移（python scripts/dev.py revision add xxx）", revision),
     "dev": ("启动开发服务器（热重载）", lambda: serve(reload=True)),
-    "serve": ("启动生产模式服务器", lambda: serve(reload=False)),
-    "lint": (
-        "ruff 检查（app + tests + migrations + scripts）",
-        lambda: py_in_backend("-m", "ruff", "check", "app", "tests", "migrations", "../scripts"),
-    ),
+    "serve": ("启动生产模式服务器（无热重载）", lambda: serve(reload=False)),
+    "lint": ("ruff 检查 + 格式检查（app + tests + migrations + scripts）", lint),
     "fmt": (
         "ruff 格式化 + 自动修复",
         lambda: (
             py_in_backend("-m", "ruff", "format", "app", "tests", "migrations", "../scripts")
             or py_in_backend(
-                "-m", "ruff", "check", "--fix", "app", "tests", "migrations", "../scripts"
+                "-m",
+                "ruff",
+                "check",
+                "--fix",
+                "app",
+                "tests",
+                "migrations",
+                "../scripts",
             )
         ),
     ),
@@ -242,7 +271,10 @@ def main() -> int:
     task = sys.argv[1]
     entry = TASKS.get(task)
     if entry is None:
-        print(f"未知任务：{task}\n运行 `python scripts/dev.py` 查看可用任务", file=sys.stderr)
+        print(
+            f"未知任务：{task}\n运行 `python scripts/dev.py` 查看可用任务",
+            file=sys.stderr,
+        )
         return 2
     _, fn = entry
     return int(fn())  # type: ignore[operator]
