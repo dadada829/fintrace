@@ -12,7 +12,10 @@
 - `chunk_type`：row（行片）/ intro（表头片）；text/summary 随阶段扩充——
   VARCHAR + CHECK，加成员是一次约束替换（与全项目枚举同一约定）
 - `row_idx`：row 片指向 `table_cells.row_idx`；intro 片为 NULL
-- `block_id`：为 text_chunk 预留（blocks 产出后接入），当前恒 NULL
+- `min_block_order` / `max_block_order`：text 片覆盖的版面块 `order_index`
+  跨度（供 small-to-big 与相邻块扩展）；row/intro 片为 NULL
+- `block_id`：单值版面块引用（text 片预留）。text 片跨多块，单值表达不了
+  范围 —— v1 不写本列，块跨度见上一条；**检索侧不得依赖本列**（恒 NULL）
 
 唯一约束 `(table_id, chunk_type, row_idx)`：同一张表的同一行只有一个 row 片；
 intro 片 `row_idx` 为 NULL（PG 唯一约束对 NULL 不去重，天然允许多表头片形态）。
@@ -57,7 +60,9 @@ class Chunk(Base):
         UUID(as_uuid=True),
         ForeignKey("blocks.block_id", ondelete="CASCADE"),
         nullable=True,
-        comment="文本片所属版面块（text 片预留）；当前恒 NULL",
+        comment=(
+            "单值版面块引用（text 片预留）；text 片跨多块，v1 恒 NULL，块跨度见 min/max_block_order"
+        ),
     )
     chunk_type: Mapped[ChunkType] = mapped_column(
         enum_column(ChunkType, "chunk_type"),
@@ -73,6 +78,16 @@ class Chunk(Base):
         Integer,
         nullable=True,
         comment="row 片对应 table_cells.row_idx；intro 片 NULL",
+    )
+    min_block_order: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
+        comment="text 片覆盖的起始版面块 order_index；row/intro 片 NULL（small-to-big 用）",
+    )
+    max_block_order: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
+        comment="text 片覆盖的结束版面块 order_index；row/intro 片 NULL（small-to-big 用）",
     )
     has_header_path: Mapped[bool] = mapped_column(
         Boolean,

@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import hashlib
 import uuid
+from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 
@@ -42,7 +43,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.chunking.tables import ChunkType, chunk_table
-from app.chunking.text import text_chunks
+from app.chunking.text import TextChunk, text_chunks
 from app.db.models.chunks import Chunk
 from app.db.models.ingest import Block, Document, Page, Table, TableCell
 from app.ingest.header import header_path_levels
@@ -149,6 +150,34 @@ def build_chunk_rows(
             "has_header_path": chunk.has_header_path,
         }
         for chunk in chunk_table(table)
+    ]
+
+
+def build_text_chunk_rows(
+    chunks: Sequence[TextChunk], *, doc_id: uuid.UUID
+) -> list[dict[str, object]]:
+    """`TextChunk` 列表 → `chunks` 表的 text 片行（纯函数，ADR-0017）。
+
+    与 `build_chunk_rows` 同一模式：切片逻辑在 `app/chunking/`，这里只映射到列。
+
+    `table_id` / `block_id` 均为 NULL：一个 text 片跨多个版面块，单值 FK
+    表达不了范围 —— 块跨度走 `min_block_order` / `max_block_order`
+    （2026-09-21 R-15 落库；此前 first/last 只活在 chunking 层，函数返回即
+    释放，P3/P4 的 small-to-big 与相邻块扩展将无材料可用）。
+    """
+    return [
+        {
+            "doc_id": doc_id,
+            "table_id": None,
+            "block_id": None,
+            "chunk_type": ChunkType.TEXT,
+            "text": chunk.text,
+            "row_idx": None,
+            "has_header_path": bool(chunk.section_path),
+            "min_block_order": chunk.first_block,
+            "max_block_order": chunk.last_block,
+        }
+        for chunk in chunks
     ]
 
 
@@ -287,20 +316,9 @@ async def store_document(
         cell_rows.extend(build_cell_rows(table, table_id=table_id))
         chunk_rows.extend(build_chunk_rows(table, table_id=table_id, doc_id=doc_id))
 
-    # text 片：版面段落（PDF 有页码；HTML 无），table_id/block_id 均为 NULL
-    # （跨多块的文本片 v1 不落块引用，first/last 信息留在 chunking 层）
-    for text_chunk in text_chunks(result.blocks):
-        chunk_rows.append(
-            {
-                "doc_id": doc_id,
-                "table_id": None,
-                "block_id": None,
-                "chunk_type": ChunkType.TEXT,
-                "text": text_chunk.text,
-                "row_idx": None,
-                "has_header_path": bool(text_chunk.section_path),
-            }
-        )
+    # text 片：版面段落（PDF 有页码；HTML 无），table_id/block_id 均为 NULL；
+    # 块跨度（first/last_block）落 min/max_block_order，见 build_text_chunk_rows
+    chunk_rows.extend(build_text_chunk_rows(text_chunks(result.blocks), doc_id=doc_id))
 
     if table_rows:
         await session.execute(insert(Table), table_rows)
@@ -351,6 +369,7 @@ __all__ = [
     "build_cell_rows",
     "build_chunk_rows",
     "build_table_row",
+    "build_text_chunk_rows",
     "content_hash",
     "find_document_id",
     "store_document",

@@ -17,6 +17,7 @@ from app.ingest.store import (
     build_cell_rows,
     build_chunk_rows,
     build_table_row,
+    build_text_chunk_rows,
     content_hash,
 )
 
@@ -256,3 +257,56 @@ class TestChunkRows:
         assert len(rows) == 2  # 1 行片 + 1 intro 片
         assert rows[0]["has_header_path"] is False
         assert rows[0]["row_idx"] == 0
+
+
+class TestTextChunkRows:
+    """text 片的块跨度必须落库（2026-09-21 审查 R-15）。
+
+    chunking 层产出 first_block/last_block 的用途（small-to-big）写在
+    docstring 里，但落库时一度把它们丢在函数返回即释放的栈上 —— 库里查不到，
+    P3/P4 只能重跑解析。这里把"跨度进了 chunks 行"钉死。
+    """
+
+    @staticmethod
+    def _blocks() -> list:
+        from app.ingest.models import BlockData, BlockKind
+
+        return [
+            BlockData(BlockKind.TITLE, 0, text="Chapter", heading_level=1),
+            BlockData(BlockKind.PARA, 1, text="第一段"),
+            BlockData(BlockKind.PARA, 2, text="第二段"),
+            BlockData(BlockKind.TITLE, 3, text="Section", heading_level=2),
+            BlockData(BlockKind.PARA, 4, text="第三段"),
+        ]
+
+    def test_block_span_is_persisted(self):
+        from app.chunking.text import text_chunks
+
+        chunks = text_chunks(self._blocks())
+        rows = build_text_chunk_rows(chunks, doc_id=uuid.uuid4())
+
+        # Chapter 下两段 → 1 片；Section 下第三段 → 1 片
+        assert len(rows) == 2
+        assert rows[0]["min_block_order"] == chunks[0].first_block == 1
+        assert rows[0]["max_block_order"] == chunks[0].last_block == 2
+        assert rows[1]["min_block_order"] == 4
+        assert rows[1]["max_block_order"] == 4
+
+    def test_block_id_stays_none_span_columns_carry_the_range(self):
+        """单值 FK 表达不了跨块范围：block_id 恒 NULL 是设计，范围走两个整数列。"""
+        from app.chunking.text import text_chunks
+
+        rows = build_text_chunk_rows(text_chunks(self._blocks()), doc_id=uuid.uuid4())
+        assert all(r["block_id"] is None and r["table_id"] is None for r in rows)
+        assert all(r["min_block_order"] is not None for r in rows)
+
+    def test_heading_boundary_splits_the_span(self):
+        """标题开新片：两片的块范围不重叠，顺序与 order_index 一致。"""
+        from app.chunking.text import text_chunks
+
+        rows = build_text_chunk_rows(text_chunks(self._blocks()), doc_id=uuid.uuid4())
+        first, second = rows
+        assert first["max_block_order"] < second["min_block_order"]
+
+    def test_empty_blocks_produce_no_rows(self):
+        assert build_text_chunk_rows([], doc_id=uuid.uuid4()) == []

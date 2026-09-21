@@ -289,6 +289,66 @@ class TestChunks:
         assert by_type[ChunkType.ROW.value] > 0
         assert by_type[ChunkType.TEXT.value] > 0  # aapl 有正文段落 → 有 text 片
 
+    async def test_text_chunks_carry_block_span(self, session):
+        """text 片的块跨度落库后可查（2026-09-21 审查 R-15）。
+
+        验三件事：① text 片的 min/max_block_order 非空且与 blocks 表里的
+        order_index 范围对得上（按跨度取块能取回非空集合）；② row/intro 片
+        跨度为 NULL（只有 text 片跨块）；③ block_id 仍恒 NULL（单值 FK 表达
+        不了范围，这是设计而非遗漏）。
+        """
+        html = (
+            "<html><body><h1>ITEM 1. BUSINESS</h1>"
+            "<p>第一段正文，讲公司做什么。</p><p>第二段正文，接着讲。</p>"
+            "<h2>OVERVIEW</h2><p>第三段正文，在二级标题下。</p>"
+            "<table><tr><td></td><td>2025</td></tr>"
+            "<tr><td>Revenue</td><td>1,234</td></tr></table></body></html>"
+        ).encode()
+        result = parse_document(html, filename="span.htm")
+        outcome = await store_document(session, data=html, result=result, filename="span.htm")
+        assert await _count(session, Chunk, chunk_type=ChunkType.TEXT, doc_id=outcome.doc_id) > 0
+
+        text_chunks = (
+            await session.execute(
+                select(
+                    Chunk.chunk_id,
+                    Chunk.min_block_order,
+                    Chunk.max_block_order,
+                    Chunk.block_id,
+                ).where(Chunk.doc_id == outcome.doc_id, Chunk.chunk_type == ChunkType.TEXT)
+            )
+        ).all()
+        assert text_chunks
+        for row in text_chunks:
+            assert row.min_block_order is not None and row.max_block_order is not None
+            assert row.min_block_order <= row.max_block_order
+            assert row.block_id is None  # 单值 FK 表达不了跨块范围
+
+        # 跨度真的能用：按 (min, max) 圈 blocks 取回了这一片的版面块
+        first = text_chunks[0]
+        covered = await session.scalar(
+            select(func.count())
+            .select_from(Block)
+            .where(
+                Block.doc_id == outcome.doc_id,
+                Block.order_index >= first.min_block_order,
+                Block.order_index <= first.max_block_order,
+            )
+        )
+        assert covered and covered >= 1
+
+        # 非 text 片不带跨度：列只对 text 片有意义
+        table_chunks = (
+            await session.execute(
+                select(Chunk.min_block_order, Chunk.max_block_order).where(
+                    Chunk.doc_id == outcome.doc_id,
+                    Chunk.chunk_type != ChunkType.TEXT,
+                )
+            )
+        ).all()
+        assert table_chunks
+        assert all(r.min_block_order is None and r.max_block_order is None for r in table_chunks)
+
 
 def tables_with_numeric_rows_of(result):
     """intro 片只发给"产出了至少一个行片"的表——纯文字/布局表没有可概括的内容。"""
