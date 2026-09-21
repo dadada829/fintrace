@@ -145,6 +145,53 @@ class TestCellRows:
         assert covered["value_type"] == "covered"
         assert covered["bbox"] == [10.0, 20.0, 30.0, 40.0]
 
+    def test_covered_cell_without_bboxes_never_scans_spans(self):
+        """HTML 路径（没有坐标）下，覆盖格不该去遍历 spans。
+
+        2026-09-21 优化审查 O-02：HTML 路径的 `cell_bboxes` 恒为空，而
+        `_anchor_bbox_of` 仍对每个覆盖格线性扫一遍 spans —— 实测一份真实年报
+        （493 表 / 68,532 格）触发 32,869 次注定返回 `None` 的扫描。
+        这里用计数 dict 把"不再扫"这件事钉住：短路被顺手去掉时测试会红。
+        """
+
+        class _CountingSpans(dict[tuple[int, int], tuple[int, int]]):
+            def __init__(self, *args: object, **kwargs: object) -> None:
+                super().__init__(*args, **kwargs)
+                self.items_calls = 0
+
+            def items(self):
+                self.items_calls += 1
+                return super().items()
+
+        spans = _CountingSpans({(0, 0): (1, 2)})
+        table = TableData(grid=[["Merged title", None]], spans=spans)  # cell_bboxes 为空
+
+        rows = build_cell_rows(table, table_id=uuid.uuid4())
+
+        assert spans.items_calls == 0
+        assert _cell(rows, 0, 1)["value_type"] == "covered"
+        assert _cell(rows, 0, 1)["bbox"] is None
+
+    def test_iter_cells_reads_n_cols_once_per_table(self):
+        """`n_cols` 是 `max(行长)`：取一次即可，写在行循环里会变成 O(行数²)。"""
+
+        class _CountingCols(TableData):
+            def __init__(self, *args: object, **kwargs: object) -> None:
+                super().__init__(*args, **kwargs)  # type: ignore[arg-type]
+                self.n_cols_reads = 0
+
+            @property
+            def n_cols(self) -> int:
+                self.n_cols_reads += 1
+                return super().n_cols
+
+        table = _CountingCols(grid=[["a", "b"], ["c", "d"], ["e", "f"]])
+
+        cells = list(table.iter_cells())
+
+        assert table.n_cols_reads == 1
+        assert len(cells) == 6  # 语义没变：仍是 3 行 × 2 列
+
     def test_raw_text_keeps_original_when_normalization_rewrote_it(self):
         """`raw_text` 保真（ADR-0012）：归一化改写过就存原文。"""
         table = TableData(

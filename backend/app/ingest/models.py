@@ -257,9 +257,13 @@ class TableData:
 
         为什么不在这里直接构造 ORM 对象：解析层不该依赖 db 层（ADR-0008 的
         可替换接口约定），落库由 repository 负责。
+
+        `n_cols` 在行循环外取一次：它是 `max(len(r) for r in grid)`，写在循环里
+        会随行数二次放大（O(行数²)）。
         """
+        n_cols = self.n_cols
         for row_idx, row in enumerate(self.grid):
-            for col_idx in range(self.n_cols):
+            for col_idx in range(n_cols):
                 text = row[col_idx] if col_idx < len(row) else None
                 row_span, col_span = self.spans.get((row_idx, col_idx), (1, 1))
                 bbox = self.cell_bboxes.get((row_idx, col_idx))
@@ -280,7 +284,15 @@ class TableData:
         return self.raw_overrides.get((row_idx, col_idx), text)
 
     def _anchor_bbox_of(self, row_idx: int, col_idx: int) -> BBox | None:
-        """找一个覆盖 (row_idx, col_idx) 的锚点格，返回它的 bbox。"""
+        """找一个覆盖 (row_idx, col_idx) 的锚点格，返回它的 bbox。
+
+        先短路：只有 PDF 路径会填 `cell_bboxes`（HTML 路径没有坐标，见模块 docstring），
+        而没有 bbox 时下面那次全 span 扫描的结果**必然是 None**。实测一份真实年报
+        （GS 10-K，493 表 / 68,532 格）在 HTML 路径上触发 32,869 次这种注定无果的扫描
+        （2026-09-21 优化审查 O-02）—— 短路把它降为一次字典真值判断。
+        """
+        if not self.cell_bboxes:
+            return None
         for (anchor_r, anchor_c), (row_span, col_span) in self.spans.items():
             if (
                 anchor_r <= row_idx < anchor_r + row_span
