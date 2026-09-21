@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from app.observability.logging import get_logger
 from app.observability.redaction import redact_text
+from app.utils.http_pool import SharedHttpClient
 
 _logger = get_logger("fintrace.llm")
 
@@ -33,6 +34,8 @@ class LLMClient:
         self._api_key = api_key
         self._model = model
         self._timeout_s = timeout_s
+        # 连接池按需创建、跨调用复用（O-11 第 2 步）：探活此前每次新建 client。
+        self._http = SharedHttpClient(timeout_s=timeout_s)
 
     @property
     def model(self) -> str:
@@ -63,15 +66,10 @@ class LLMClient:
         if not probe:
             return True, "配置就绪（未开启探活）"
 
-        try:
-            import httpx
-        except ImportError:  # pragma: no cover - httpx 是必需依赖
-            return False, "httpx 未安装，无法探活"
-
         url = f"{self._base_url}/models"
         try:
-            async with httpx.AsyncClient(timeout=self._timeout_s) as client:
-                response = await client.get(url, headers=self._headers())
+            client = await self._http.get()
+            response = await client.get(url, headers=self._headers())
         except Exception as exc:
             # 探活失败的原因可能是网络、DNS、证书、鉴权。这里只回传异常类型
             # 与脱敏后的描述，避免把 base_url 里的内网信息或 key 带进日志。
@@ -84,8 +82,8 @@ class LLMClient:
         return False, f"探活返回异常状态 HTTP {response.status_code}"
 
     async def close(self) -> None:
-        """P0 无长连接，保留接口以统一生命周期调用。"""
-        return None
+        """释放共享连接池（幂等）。由应用 lifespan 在关闭时调用。"""
+        await self._http.aclose()
 
 
 _client: LLMClient | None = None

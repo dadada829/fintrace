@@ -21,6 +21,7 @@ import pytest
 
 from app.errors import RateLimitedError, RerankError, RerankUnavailableError
 from app.rerank.client import RerankClient, RerankItem
+from tests.conftest import count_async_client_constructions
 
 MODEL = "Qwen/Qwen3-Reranker-8B"
 KEY = "sk-fixtureA1b2C3d4E5f6"  # 带 fixture 标记：仓库防线据此识别为测试夹具
@@ -291,3 +292,32 @@ class TestHealthAndSingleton:
         assert module.get_rerank() is created
         module.reset_rerank()
         assert module.get_rerank_or_none() is None
+
+
+class TestConnectionReuse:
+    """重排的连接池复用（2026-09-21 优化审查 O-11 第 2 步）。
+
+    检索路径每个用户查询都要 `embed_query` + `rerank` 各建一次连接（实测 38.4 ms/次），
+    而这条路径正是 P3 的门面 —— 白付的建连直接变成体感延迟。
+    """
+
+    async def test_http_client_is_created_once_across_calls(self, monkeypatch):
+        built = count_async_client_constructions(monkeypatch)
+        client, _ = _client(lambda request: httpx.Response(200, json=_ok_payload([0.5])))
+
+        await client.rerank("q", ["d1"])
+        await client.rerank("q", ["d2"])
+
+        assert len(built) == 1, "同一客户端的多次调用不该重复建连"
+        await client.close()
+
+    async def test_close_releases_the_pool(self, monkeypatch):
+        built = count_async_client_constructions(monkeypatch)
+        client, _ = _client(lambda request: httpx.Response(200, json=_ok_payload([0.5])))
+
+        await client.rerank("q", ["d1"])
+        await client.close()
+        await client.rerank("q", ["d2"])
+
+        assert len(built) == 2
+        await client.close()

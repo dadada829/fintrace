@@ -9,7 +9,9 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
+import uuid
 from pathlib import Path
 from types import ModuleType
 
@@ -103,3 +105,63 @@ def test_script_imports_cleanly_under_pytest_capture(script: ModuleType):
     assert script.RERANK_CANDIDATES > 0
     assert any("backend" in entry for entry in sys.path)
     assert script.find_sample("definitely-not-a-real-sample") is None
+
+
+class TestBatchMeterRecord:
+    """每批计量记录（2026-09-21 优化审查 O-11 第 1 步）。
+
+    这些字段存在的理由只有一个：把"向量化到底慢在哪"变成可裁决的问题 ——
+    历史记录里 734.6 s ≈ 4.62 s/批，而今天实测 0.63~0.81 s/批，差 6.6×，
+    没有每批计量就只能猜是"服务端限速"还是"服务端慢"。
+    """
+
+    def test_record_carries_the_deciding_fields(self, script: ModuleType):
+        record = script.batch_meter_record(
+            doc_id=uuid.uuid4(),
+            batch_index=3,
+            model="BAAI/bge-m3",
+            texts=["abc", "de"],
+            prompt_tokens=42,
+            retries=2,
+            api_elapsed_s=0.645,
+            db_elapsed_s=0.005,
+            wall_s=0.651,
+            done=96,
+            tokens_total=3078,
+        )
+
+        assert record["texts"] == 2
+        assert record["chars"] == 5, "字符数由文本自己算，不靠调用方传"
+        assert record["retries"] == 2
+        assert record["batch_index"] == 3
+        # 三个耗时都要在：缺任何一个都无法把墙钟拆成"服务端 / DB / 其他"
+        for field in ("api_elapsed_s", "db_elapsed_s", "wall_s"):
+            assert field in record
+
+    def test_record_is_json_serializable_with_utc_timestamp(self, script: ModuleType):
+        record = script.batch_meter_record(
+            doc_id=uuid.uuid4(),
+            batch_index=1,
+            model="m",
+            texts=["x"],
+            prompt_tokens=1,
+            retries=0,
+            api_elapsed_s=0.1,
+            db_elapsed_s=0.0,
+            wall_s=0.1,
+            done=1,
+            tokens_total=1,
+        )
+
+        parsed = json.loads(json.dumps(record))
+        assert parsed["ts"].endswith("+00:00"), "时间戳必须是带时区的 UTC（同全项目约定）"
+
+    def test_append_writes_one_line_per_batch(self, script: ModuleType, tmp_path: Path):
+        path = tmp_path / "nested" / "meter.jsonl"
+        script.append_meter_record(path, {"batch_index": 1})
+        script.append_meter_record(path, {"batch_index": 2})
+
+        lines = path.read_text(encoding="utf-8").strip().splitlines()
+
+        assert len(lines) == 2, "只追加、不覆盖历史（每批一行）"
+        assert [json.loads(line)["batch_index"] for line in lines] == [1, 2]

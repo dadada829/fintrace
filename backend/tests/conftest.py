@@ -11,7 +11,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
@@ -196,3 +196,24 @@ def echo_router() -> object:
         return {"count": count}
 
     return router
+
+
+def count_async_client_constructions(monkeypatch: pytest.MonkeyPatch) -> list[object]:
+    """把 `httpx.AsyncClient` 换成计数版，返回"已经被构造出来的实例"列表。
+
+    用于钉住连接池复用（2026-09-21 优化审查 O-11 第 2 步）：调用几次就该只建几个。
+    放在 conftest 是因为 embed / rerank 两个测试文件都要用同一条断言 ——
+    两份各写一遍正是它们会分叉的开始。
+    """
+    import httpx
+
+    built: list[object] = []
+    real: Callable[..., httpx.AsyncClient] = httpx.AsyncClient
+
+    def counting(*args: object, **kwargs: object) -> httpx.AsyncClient:
+        client = real(*args, **kwargs)
+        built.append(client)
+        return client
+
+    monkeypatch.setattr(httpx, "AsyncClient", counting)
+    return built

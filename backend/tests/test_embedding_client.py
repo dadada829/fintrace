@@ -24,6 +24,7 @@ from app.config.models import EmbeddingSection
 from app.db.models.chunk_embeddings import ChunkEmbedding
 from app.embed.client import EMBEDDING_DIM, EmbeddingClient
 from app.errors import EmbeddingError, EmbeddingUnavailableError, RateLimitedError
+from tests.conftest import count_async_client_constructions
 
 MODEL = "BAAI/bge-m3"
 KEY = "sk-fixtureA1b2C3d4E5f6"  # 带 fixture 标记：仓库防线据此识别为测试夹具
@@ -315,3 +316,58 @@ class TestDimensionContract:
         client = EmbeddingClient(base_url=BASE_URL, api_key=None, model=MODEL)
         with pytest.raises(RuntimeError, match="api_key"):
             await client.embed_texts(["a"])
+
+
+class TestConnectionReuse:
+    """连接池复用与重试计数（2026-09-21 优化审查 O-11）。
+
+    两件事都属于"坏了不报错、只是慢/查不清"的那类：
+    - 每次调用新建 `AsyncClient`（实测建连 38.4 ms/次，检索路径每查询两次）；
+    - 重试次数不落账，于是"服务端慢"与"服务端限速"在数据上分不开。
+    """
+
+    async def test_http_client_is_created_once_across_calls(self, monkeypatch):
+        built = count_async_client_constructions(monkeypatch)
+        client, _ = _client(_json_ok())
+
+        await client.embed_texts(["a", "b"])
+        await client.embed_texts(["c"])
+
+        assert len(built) == 1, "同一客户端的多次调用不该重复建连"
+        await client.close()
+
+    async def test_close_releases_the_pool_so_a_new_loop_gets_a_fresh_client(self, monkeypatch):
+        """`close()` 之后必须能重建：摄取脚本与测试都可能换事件循环。"""
+        built = count_async_client_constructions(monkeypatch)
+        client, _ = _client(_json_ok())
+
+        await client.embed_texts(["a"])
+        await client.close()
+        await client.embed_texts(["b"])
+
+        assert len(built) == 2
+        await client.close()
+
+    async def test_retries_are_counted_in_the_result(self):
+        calls = {"n": 0}
+
+        def _handler(request: httpx.Request) -> httpx.Response:
+            calls["n"] += 1
+            if calls["n"] == 1:
+                return httpx.Response(503, text="overloaded")
+            return httpx.Response(200, json=_ok_payload(1))
+
+        client, _ = _client(_handler)
+
+        result = await client.embed_texts(["a"])
+
+        assert result.retries == 1, "重试一次必须记账（限速与慢的分水岭）"
+        await client.close()
+
+    async def test_no_retries_is_zero(self):
+        client, _ = _client(_json_ok())
+
+        result = await client.embed_texts(["a"])
+
+        assert result.retries == 0
+        await client.close()

@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING, Any
 from app.errors import RateLimitedError, RerankError, RerankUnavailableError
 from app.observability.logging import get_logger
 from app.observability.redaction import redact_text
+from app.utils.http_pool import SharedHttpClient
 
 if TYPE_CHECKING:  # pragma: no cover - 仅类型检查期需要
     import httpx
@@ -73,8 +74,9 @@ class RerankClient:
         self._max_documents = max(1, int(max_documents))
         self._max_retries = max(0, int(max_retries))
         self._backoff_base_s = max(0.0, backoff_base_s)
-        # 只为测试注入：生产路径下由 httpx 自己建连接池
-        self._transport = transport
+        # 连接池按需创建、跨调用复用（O-11 第 2 步）：检索路径每个查询要
+        # embed_query + rerank 各建一次连接，实测 38.4 ms/次直接叠在交互延迟上。
+        self._http = SharedHttpClient(timeout_s=timeout_s, transport=transport)
 
     # ---- 只读属性 ----
 
@@ -122,8 +124,6 @@ class RerankClient:
                 "重排不做静默截断（会丢掉候选片且无任何报错），请先控制候选集规模"
             )
 
-        import httpx
-
         body: dict[str, Any] = {
             "model": self._model,
             "query": query,
@@ -134,8 +134,8 @@ class RerankClient:
             body["top_n"] = int(top_n)
 
         started = time.perf_counter()
-        async with httpx.AsyncClient(timeout=self._timeout_s, transport=self._transport) as client:
-            payload = await self._request(client, body)
+        client = await self._http.get()
+        payload = await self._request(client, body)
         elapsed = time.perf_counter() - started
 
         items = self._parse_items(payload, expected=len(documents))
@@ -162,13 +162,9 @@ class RerankClient:
         if not probe:
             return True, "配置就绪（未开启探活）"
 
-        import httpx
-
         try:
-            async with httpx.AsyncClient(
-                timeout=self._timeout_s, transport=self._transport
-            ) as client:
-                response = await client.get(f"{self._base_url}/models", headers=self._headers())
+            client = await self._http.get()
+            response = await client.get(f"{self._base_url}/models", headers=self._headers())
         except Exception as exc:
             return False, f"探活失败：{type(exc).__name__} {redact_text(str(exc))}"
 
@@ -179,8 +175,8 @@ class RerankClient:
         return False, f"探活返回异常状态 HTTP {response.status_code}"
 
     async def close(self) -> None:
-        """当前无长连接（每次调用自建 client），保留接口以统一生命周期调用。"""
-        return None
+        """释放共享连接池（幂等）。由应用 lifespan 在关闭时调用。"""
+        await self._http.aclose()
 
     # ---- 内部实现 ----
 

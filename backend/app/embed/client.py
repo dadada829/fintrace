@@ -29,6 +29,7 @@ from typing import TYPE_CHECKING, Any
 from app.errors import EmbeddingError, EmbeddingUnavailableError, RateLimitedError
 from app.observability.logging import get_logger
 from app.observability.redaction import redact_text
+from app.utils.http_pool import SharedHttpClient
 
 if TYPE_CHECKING:  # pragma: no cover - 仅类型检查期需要
     import httpx
@@ -63,6 +64,10 @@ class EmbeddingResult:
     batches: int
     prompt_tokens: int
     elapsed_s: float
+    # 重试次数（attempt-1 的累计）。为什么单列出来：它是"服务端慢"与"服务端限速"
+    # 的分水岭 —— 前者每批耗时高但 retries=0，后者耗时里混着退避等待。
+    # 没有这个数，"要不要加并发/调 batch_size"只能靠猜（2026-09-21 优化审查 O-11）。
+    retries: int = 0
 
     def __len__(self) -> int:
         return len(self.vectors)
@@ -92,8 +97,9 @@ class EmbeddingClient:
         self._batch_size = max(1, int(batch_size))
         self._max_retries = max(0, int(max_retries))
         self._backoff_base_s = max(0.0, backoff_base_s)
-        # 只为测试注入：生产路径下由 httpx 自己建连接池
-        self._transport = transport
+        # 连接池按需创建、跨调用复用（O-11 第 2 步）：此前每次调用都新建一个
+        # AsyncClient，实测建连 38.4 ms/次，检索路径每查询白付两次。
+        self._http = SharedHttpClient(timeout_s=timeout_s, transport=transport)
 
     # ---- 只读属性 ----
 
@@ -135,23 +141,23 @@ class EmbeddingClient:
                 vectors=[], model=self._model, batches=0, prompt_tokens=0, elapsed_s=0.0
             )
 
-        import httpx
-
         batches = [
             list(texts[start : start + self._batch_size])
             for start in range(0, len(texts), self._batch_size)
         ]
         vectors: list[list[float]] = []
         prompt_tokens = 0
+        retries = 0
         started = time.perf_counter()
 
-        async with httpx.AsyncClient(timeout=self._timeout_s, transport=self._transport) as client:
-            for batch in batches:
-                payload = await self._request_batch(client, batch)
-                vectors.extend(self._parse_vectors(payload, expected=len(batch)))
-                usage = payload.get("usage")
-                if isinstance(usage, Mapping):
-                    prompt_tokens += int(usage.get("prompt_tokens") or 0)
+        client = await self._http.get()
+        for batch in batches:
+            payload, attempts = await self._request_batch(client, batch)
+            retries += attempts - 1
+            vectors.extend(self._parse_vectors(payload, expected=len(batch)))
+            usage = payload.get("usage")
+            if isinstance(usage, Mapping):
+                prompt_tokens += int(usage.get("prompt_tokens") or 0)
 
         elapsed = time.perf_counter() - started
         _logger.info(
@@ -161,6 +167,7 @@ class EmbeddingClient:
                 "texts": len(texts),
                 "batches": len(batches),
                 "prompt_tokens": prompt_tokens,
+                "retries": retries,
                 "elapsed_s": round(elapsed, 3),
             },
         )
@@ -170,6 +177,7 @@ class EmbeddingClient:
             batches=len(batches),
             prompt_tokens=prompt_tokens,
             elapsed_s=elapsed,
+            retries=retries,
         )
 
     async def embed_query(self, text: str) -> list[float]:
@@ -185,13 +193,9 @@ class EmbeddingClient:
         if not probe:
             return True, "配置就绪（未开启探活）"
 
-        import httpx
-
         try:
-            async with httpx.AsyncClient(
-                timeout=self._timeout_s, transport=self._transport
-            ) as client:
-                response = await client.get(f"{self._base_url}/models", headers=self._headers())
+            client = await self._http.get()
+            response = await client.get(f"{self._base_url}/models", headers=self._headers())
         except Exception as exc:
             # 同 LLMClient：只回传异常类型与脱敏后的描述，避免把 base_url 里的
             # 内网信息或 key 带进日志
@@ -204,8 +208,13 @@ class EmbeddingClient:
         return False, f"探活返回异常状态 HTTP {response.status_code}"
 
     async def close(self) -> None:
-        """当前无长连接（每次调用自建 client），保留接口以统一生命周期调用。"""
-        return None
+        """释放共享连接池（幂等）。由应用 lifespan 在关闭时调用。
+
+        此前这里是空实现（"每次调用自建 client，无长连接"）—— 复用连接后
+        必须真的关掉，否则每次 `init_embedding` 都会留下一个不回收的连接池
+        （测试里反复构造 app 时会累积）。
+        """
+        await self._http.aclose()
 
     # ---- 内部实现 ----
 
@@ -243,8 +252,12 @@ class EmbeddingClient:
 
     async def _request_batch(
         self, client: httpx.AsyncClient, batch: list[str]
-    ) -> Mapping[str, Any]:
-        """发一批，带指数退避。失败按"能不能重试"归到两个不同的错误码。"""
+    ) -> tuple[Mapping[str, Any], int]:
+        """发一批，带指数退避。失败按"能不能重试"归到两个不同的错误码。
+
+        返回 `(payload, attempts)`：`attempts == 1` 表示一次就过，`> 1` 说明中间
+        吃过退避等待 —— 调用方用 `attempts - 1` 累计重试次数（O-11 的计量依据）。
+        """
         body = {"model": self._model, "input": batch, "encoding_format": "float"}
         # 鉴权头在**循环之外**构造：缺 key 属于配置错误，必须立刻抛出。
         # 放在 try 里会被下面的"网络异常"分支吞掉并重试三次，最后报成
@@ -270,7 +283,7 @@ class EmbeddingClient:
 
             status = response.status_code
             if status == 200:
-                return self._json_object(response)
+                return self._json_object(response), attempt
 
             if self._is_retryable_status(status):
                 if attempt <= self._max_retries:

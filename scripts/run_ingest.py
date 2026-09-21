@@ -34,9 +34,12 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import sys
 import time
 import uuid
+from collections.abc import Mapping, Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -91,6 +94,59 @@ RERANK_CANDIDATES = 50
 # P3 评测时按数据重定，别照抄。
 VECTOR_VERDICT_THRESHOLD = 0.5
 RERANK_VERDICT_THRESHOLD = 0.9
+
+# 每批计量落盘位置（JSONL，只追加）。2026-09-21 优化审查 O-11 第 1 步：
+# 向量化的墙钟由服务端决定，而"每批到底花在哪"此前只存在于控制台输出里
+# （`EmbeddingResult.elapsed_s` 被调用方丢掉），于是"该加并发还是该调 batch_size"
+# 只能靠猜；历史记录里 734.6 s ≈ 4.62 s/批 与今天实测的 0.63~0.81 s/批 差 6.6×，
+# 谁也说不清是限速还是服务端慢。落盘后这两个问题都能用数据回答。
+DEFAULT_METER_LOG = BACKEND / "var" / "embed-meter.jsonl"
+
+
+def batch_meter_record(
+    *,
+    doc_id: uuid.UUID,
+    batch_index: int,
+    model: str,
+    texts: Sequence[str],
+    prompt_tokens: int,
+    retries: int,
+    api_elapsed_s: float,
+    db_elapsed_s: float,
+    wall_s: float,
+    done: int,
+    tokens_total: int,
+) -> dict[str, object]:
+    """一批的计量记录（纯函数：便于测试，也保证字段名不会随手改）。
+
+    `retries` 是分辨"服务端慢"与"服务端限速"的关键：前者每批耗时高但 retries=0，
+    后者的耗时里混着退避等待（`EmbeddingResult.retries` 记账，见 embed/client.py）。
+    """
+    return {
+        "ts": datetime.now(UTC).isoformat(timespec="seconds"),
+        "doc_id": str(doc_id),
+        "batch_index": batch_index,
+        "model": model,
+        "texts": len(texts),
+        "chars": sum(len(text) for text in texts),
+        "prompt_tokens": prompt_tokens,
+        "retries": retries,
+        "api_elapsed_s": round(api_elapsed_s, 3),
+        "db_elapsed_s": round(db_elapsed_s, 3),
+        "wall_s": round(wall_s, 3),
+        "done": done,
+        "tokens_total": tokens_total,
+    }
+
+
+def append_meter_record(path: Path, record: Mapping[str, object]) -> None:
+    """追加一行 JSON（父目录不存在则建）。落盘失败不打断向量化任务。"""
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+    except OSError as exc:
+        print(f"  （计量落盘失败：{type(exc).__name__}: {exc}；不影响向量化）", file=sys.stderr)
 
 
 def verdict(*, vector_similarity: float, rerank_score: float | None) -> bool:
@@ -171,15 +227,19 @@ async def _resolve_doc_id(data: bytes) -> uuid.UUID | None:
         )
 
 
-async def stage_embed(doc_id: uuid.UUID, *, model: str, max_vectors: int) -> None:
+async def stage_embed(
+    doc_id: uuid.UUID, *, model: str, max_vectors: int, meter_log: Path | None = None
+) -> None:
     """向量化该文档的待办切片。每批一个 commit，进度即时落盘（可中断续跑）。
 
     翻页走 keyset 游标（`after=(created_at, chunk_id)`，2026-09-21 R-16）：
     没有它时每批都要全表 anti-join + 排序（实测 22~62 ms/次且不随进度变便宜）。
     中断后重跑脚本时游标从 None 重新开始，已写的批由 anti-join 自动跳过。
-    """
-    from datetime import datetime
 
+    每批追加一行计量到 `meter_log`（默认 `backend/var/embed-meter.jsonl`）：
+    批序号 / 条数 / 字符数 / token / **重试次数** / API 耗时 / DB 耗时 / 墙钟，
+    这是"要不要加并发、要不要调 batch_size"的裁决依据（O-11 第 1 步）。
+    """
     from app.db.session import session_scope
     from app.embed.store import build_embedding_rows, select_pending_chunks, upsert_embeddings
 
@@ -188,9 +248,13 @@ async def stage_embed(doc_id: uuid.UUID, *, model: str, max_vectors: int) -> Non
         f"向量化：model={client.model} dim={client.dim} "
         f"batch_size={client.batch_size} base_url={client.base_url}"
     )
+    meter_path = meter_log if meter_log is not None else DEFAULT_METER_LOG
+    print(f"每批计量落盘：{meter_path}")
     started = time.perf_counter()
     done = 0
     tokens = 0
+    retries_total = 0
+    batch_index = 0
     # 每批显式 commit：这批完成了就是完成了，中断后 anti-join 自动跳过已写的
     async with session_scope() as session:
         cursor: tuple[datetime, uuid.UUID] | None = None
@@ -208,24 +272,48 @@ async def stage_embed(doc_id: uuid.UUID, *, model: str, max_vectors: int) -> Non
                 break
             batch_started = time.perf_counter()
             encoded = await client.embed_texts([item.text for item in pending])
+            api_elapsed = time.perf_counter() - batch_started
             rows = build_embedding_rows(
                 [item.chunk_id for item in pending], encoded.vectors, model=model
             )
             await upsert_embeddings(session, rows)
             await session.commit()
+            batch_index += 1
             done += len(rows)
             tokens += encoded.prompt_tokens
+            retries_total += encoded.retries
             cursor = (pending[-1].created_at, pending[-1].chunk_id)
+            wall_s = time.perf_counter() - batch_started
+            append_meter_record(
+                meter_path,
+                batch_meter_record(
+                    doc_id=doc_id,
+                    batch_index=batch_index,
+                    model=model,
+                    texts=[item.text for item in pending],
+                    prompt_tokens=encoded.prompt_tokens,
+                    retries=encoded.retries,
+                    api_elapsed_s=api_elapsed,
+                    db_elapsed_s=wall_s - api_elapsed,
+                    wall_s=wall_s,
+                    done=done,
+                    tokens_total=tokens,
+                ),
+            )
             print(
-                f"  batch {encoded.batches}: +{len(rows)} 向量（累计 {done}，"
+                f"  batch {batch_index}: +{len(rows)} 向量（累计 {done}，"
                 f"prompt_tokens {encoded.prompt_tokens}，"
-                f"本批 {time.perf_counter() - batch_started:.1f}s）",
+                f"本批 {wall_s:.1f}s"
+                f"（API {api_elapsed:.1f}s / DB {wall_s - api_elapsed:.1f}s）"
+                + (f"，重试 {encoded.retries}" if encoded.retries else "")
+                + "）",
                 flush=True,
             )
     print(
         f"向量化完成：{done} 条，prompt_tokens 累计 {tokens}，"
-        f"耗时 {time.perf_counter() - started:.1f}s"
+        f"重试 {retries_total} 次，耗时 {time.perf_counter() - started:.1f}s"
     )
+    print(f"计量明细（每批一行 JSON）：{meter_path}")
 
 
 async def stage_verify(
@@ -469,6 +557,12 @@ def main() -> int:
         help="执行到哪一阶段",
     )
     parser.add_argument("--max-vectors", type=int, default=0, help="最多向量化多少条（0=全部）")
+    parser.add_argument(
+        "--meter-log",
+        type=Path,
+        default=DEFAULT_METER_LOG,
+        help="每批计量落盘的 JSONL 路径（默认 backend/var/embed-meter.jsonl，只追加）",
+    )
     parser.add_argument("--query", default=DEFAULT_QUERY, help="verify 阶段的检索问题")
     parser.add_argument(
         "--rerank",
@@ -514,7 +608,10 @@ def main() -> int:
             if args.stage in ("all", "embed"):
                 print(LINE)
                 await stage_embed(
-                    doc_id, model=_embedding_client().model, max_vectors=args.max_vectors
+                    doc_id,
+                    model=_embedding_client().model,
+                    max_vectors=args.max_vectors,
+                    meter_log=args.meter_log,
                 )
 
             print(LINE)

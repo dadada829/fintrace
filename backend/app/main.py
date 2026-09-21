@@ -253,8 +253,12 @@ async def _shutdown_dependencies(deps: _Dependencies) -> None:
     if get_redis_or_none() is deps.redis:
         await reset_redis()
     if get_llm_or_none() is deps.llm:
+        # 三个模型通道现在共享各自的 httpx 连接池（O-11 第 2 步），
+        # 不关就会在"同进程反复构造 app"的场景里持续留下未回收的连接池。
+        await deps.llm.close()
         reset_llm()
     if get_embedding_or_none() is deps.embedding:
+        await deps.embedding.close()
         reset_embedding()
     if deps.engine is not None and get_engine_or_none() is deps.engine:
         await dispose_engine()
