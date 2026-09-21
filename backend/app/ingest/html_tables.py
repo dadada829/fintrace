@@ -60,13 +60,16 @@ class _RawTable:
     padded: bool = False
 
 
-class _TableCollector(HTMLParser):
+class TableCollector(HTMLParser):
     """把 HTML 里的表格收集成"展开后的矩形矩阵"。
 
     实现要点：
     - `colspan` 展开为 `[文本, None, None]`（**不是重复文本**）
     - `rowspan` 通过 `_pending` 向下继承文本，并在后续行相应列位补上
     - 嵌套表格（申报文件里常见）用栈处理：内层表独立成表，不污染外层
+
+    公开（而不是 `_` 私有）是为了 `app/ingest/html_pass.py` 的单遍扫描驱动器
+    能把同一个事件流同时喂给它与版面块收集器（2026-09-21 优化审查 O-01）。
     """
 
     def __init__(self) -> None:
@@ -197,18 +200,14 @@ def _pad_to_rectangle(table: _RawTable) -> list[list[str | None]]:
     return grid
 
 
-def extract_tables(
-    html: str, *, min_rows: int = MIN_ROWS, min_cols: int = MIN_COLS
+def tables_from(
+    collector: TableCollector, *, min_rows: int = MIN_ROWS, min_cols: int = MIN_COLS
 ) -> list[TableData]:
-    """从 HTML 文本抽取所有数据表（只做"结构 → 矩阵"，不做质量判定与报表分类）。
+    """把**已经喂好**的收集器转成 `TableData` 列表（过滤 + 补齐 + 序号）。
 
-    不做质量判定是刻意的分工：单测可以只关心矩阵还原是否正确，
-    不必构造完整的 TableData；质量与分类在 quality.py / anchors.py 里做。
+    与 `extract_tables` 拆开是为了支持单遍扫描：驱动器一次 `feed` 同时喂表格与
+    版面块两个收集器，收尾时各取各的结果（2026-09-21 优化审查 O-01）。
     """
-    collector = _TableCollector()
-    collector.feed(html)
-    collector.close()
-
     tables: list[TableData] = []
     for ordinal, raw in enumerate(collector.tables):
         if len(raw.rows) < min_rows:
@@ -232,4 +231,21 @@ def extract_tables(
     return tables
 
 
-__all__ = ["MIN_COLS", "MIN_ROWS", "extract_tables"]
+def extract_tables(
+    html: str, *, min_rows: int = MIN_ROWS, min_cols: int = MIN_COLS
+) -> list[TableData]:
+    """从 HTML 文本抽取所有数据表（只做"结构 → 矩阵"，不做质量判定与报表分类）。
+
+    不做质量判定是刻意的分工：单测可以只关心矩阵还原是否正确，
+    不必构造完整的 TableData；质量与分类在 quality.py / anchors.py 里做。
+
+    只关心表格时用它；同时要表格与版面块（生产路径）请走
+    `app/ingest/html_pass.extract_tables_and_blocks` —— 那是单遍解析。
+    """
+    collector = TableCollector()
+    collector.feed(html)
+    collector.close()
+    return tables_from(collector, min_rows=min_rows, min_cols=min_cols)
+
+
+__all__ = ["MIN_COLS", "MIN_ROWS", "TableCollector", "extract_tables", "tables_from"]

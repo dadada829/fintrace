@@ -7,7 +7,8 @@
 
 ```text
 结构化申报源（HTML）
-    └─→ html_tables.extract_tables           ← 主路径（实测三大表 14~15/15）
+    └─→ html_pass.extract_tables_and_blocks  ← 主路径（实测三大表 14~15/15）
+          （一次词法解析同时产出表格与版面块；表格经 html_tables.tables_from 收尾）
 原生 PDF
     └─→ pdf_tables.extract_pages             ← 回退（best-effort）
 ```
@@ -30,7 +31,6 @@ from html import unescape as html_unescape
 from pathlib import Path
 
 from app.ingest.header import annotate_headers, detect_header_rows_loose
-from app.ingest.layout import html_blocks
 from app.ingest.models import (
     Extractor,
     PageData,
@@ -153,14 +153,19 @@ def _enrich_table(table: TableData) -> TableData:
 
 
 def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResult:
-    """主路径：结构化申报源。"""
-    from app.ingest.html_tables import extract_tables
+    """主路径：结构化申报源。
+
+    表格与版面块走**一次**词法解析（`html_pass`）：此前两者各 `feed(html)` 一遍，
+    实测占本函数耗时的 68%（2026-09-21 优化审查 O-01）。`html` 字符串仍然只解码一次。
+    """
+    from app.ingest.html_pass import extract_tables_and_blocks
 
     html, decode_warnings = _decode_html(data)
     result = ParseResult(source_kind=SourceKind.HTML_FILING, extractor=Extractor.HTML_TABLE)
     # 解码降级必须留痕：页文本里出现 U+FFFD 时要能查到"是编码问题不是抽取问题"
     result.warnings.extend(decode_warnings)
-    tables = [_enrich_table(t) for t in extract_tables(html)]
+    raw_tables, blocks = extract_tables_and_blocks(html)
+    tables = [_enrich_table(table) for table in raw_tables]
 
     if not tables:
         # 留痕：结构化源里没找到任何数据表 —— 这是"该走回退路径"的信号，
@@ -171,7 +176,7 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
     # page_no 保持 None 以表明"该来源不支持页级定位"
     page = PageData(page_no=0, text=normalize_text(_strip_tags(html)), tables=tables)
     result.pages.append(page)
-    result.blocks = html_blocks(html)
+    result.blocks = blocks
     return result
 
 

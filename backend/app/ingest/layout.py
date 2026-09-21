@@ -60,8 +60,12 @@ _BOUNDARY_TAGS = frozenset({"div", "li", "blockquote", "section", "article"})
 # ---------------------------------------------------------------------------
 
 
-class _HtmlBlockCollector(HTMLParser):
-    """把 HTML 流切成版面块。规则见模块 docstring。"""
+class HtmlBlockCollector(HTMLParser):
+    """把 HTML 流切成版面块。规则见模块 docstring。
+
+    公开（而不是 `_` 私有）是为了 `app/ingest/html_pass.py` 的单遍扫描驱动器
+    能把同一个事件流同时喂给它与表格收集器（2026-09-21 优化审查 O-01）。
+    """
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
@@ -161,8 +165,12 @@ class _HtmlBlockCollector(HTMLParser):
 
 
 def html_blocks(html: str) -> list[BlockData]:
-    """HTML → 版面块（page_no/bbox 为 None：HTML 源没有页与坐标的概念）。"""
-    collector = _HtmlBlockCollector()
+    """HTML → 版面块（page_no/bbox 为 None：HTML 源没有页与坐标的概念）。
+
+    只关心版面块时用它；同时要表格与版面块（生产路径）请走
+    `app/ingest/html_pass.extract_tables_and_blocks` —— 那是单遍解析。
+    """
+    collector = HtmlBlockCollector()
     collector.feed(html)
     collector.close()
     return collector.blocks
@@ -243,4 +251,4 @@ def pdf_page_blocks(
     ]
 
 
-__all__ = ["html_blocks", "pdf_page_blocks"]
+__all__ = ["HtmlBlockCollector", "html_blocks", "pdf_page_blocks"]
