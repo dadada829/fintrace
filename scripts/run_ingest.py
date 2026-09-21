@@ -85,6 +85,44 @@ LINE = "-" * 100
 # 召实的折中；不够时调大，或按该文档结论去补第一段检索本身。
 RERANK_CANDIDATES = 50
 
+# verify 阶段的两套判定口径（2026-09-21 审查 R-14）。两个阈值都**不是硬闸门**，
+# 只是"这条链路在语义上没有断"的快速信号；真正的召回评测是 P3 的活。
+# 0.9 取自 A/B 实测里"答案片排第 1"的典型 rerank 分数 0.9990~0.9995，
+# P3 评测时按数据重定，别照抄。
+VECTOR_VERDICT_THRESHOLD = 0.5
+RERANK_VERDICT_THRESHOLD = 0.9
+
+
+def verdict(*, vector_similarity: float, rerank_score: float | None) -> bool:
+    """verify 的通过判定：**有 rerank 分数时只看 rerank 分数**。
+
+    为什么必须是"只看"：重排把向量第 30 条提到第 1，正是二段检索的卖点；
+    而那一行的向量相似度完全可能低于向量阈值（2026-09-20 验证记录里 GS 的
+    答案行片实测 0.4679 < 0.5）。若判定仍读向量相似度，就会出现"重排成功
+    却打印 SUSPECT、返回退出码 1"—— 判定用的量对这次提升完全不敏感。
+    没有重排分数时（纯向量路径）保持原语义：向量相似度说话。
+    """
+    if rerank_score is not None:
+        return rerank_score >= RERANK_VERDICT_THRESHOLD
+    return vector_similarity >= VECTOR_VERDICT_THRESHOLD
+
+
+def resolve_scoped_limit(requested: int, *, max_documents: int) -> tuple[int, str | None]:
+    """候选规模钳制：返回 (生效值, 提示语或 None)。
+
+    `min` 本身不是问题 —— 重排对超过 max_documents 的候选是**报错不截断**，
+    取候选集时就地钳制是必要的。问题在于**静默**：用户传 200 实际用 100，
+    过去只在"请求 top-100"的打印里体现。所以钳制必须伴随一句明示的提示。
+    """
+    effective = min(requested, max_documents)
+    if effective >= requested:
+        return effective, None
+    return effective, (
+        f"--rerank-candidates={requested} 超过 rerank.max_documents={max_documents}，"
+        f"已钳制到 {effective}（重排不接受超限候选：报错不截断）"
+    )
+
+
 if TYPE_CHECKING:
     from app.embed.client import EmbeddingClient
     from app.rerank.client import RerankClient
@@ -195,7 +233,8 @@ async def stage_verify(
 
     `rerank=True` 时演示 P3 的两段检索：向量取本文档内 top-N 作候选集，
     交 cross-encoder 重排后输出。候选集规模受 rerank.max_documents 约束
-    （超出报错不截断——截断会静默丢掉候选片）。
+    （超出报错不截断——截断会静默丢掉候选片）；用户在脚本参数里传得更大时
+    就地钳制并打印提示（见 `resolve_scoped_limit`）。
     """
     from sqlalchemy import func, select
 
@@ -207,7 +246,13 @@ async def stage_verify(
     # 候选集规模：不重排时 5 条够看；重排时取 rerank_candidates（默认 50，
     # 见 RERANK_CANDIDATES 注释），且不得突破 rerank.max_documents 守卫
     rerank_client = _rerank_client() if rerank else None
-    scoped_limit = min(rerank_candidates, rerank_client.max_documents) if rerank else 5
+    scoped_limit, clamp_note = (
+        resolve_scoped_limit(rerank_candidates, max_documents=rerank_client.max_documents)
+        if rerank
+        else (5, None)
+    )
+    if clamp_note is not None:
+        print(f"注意：{clamp_note}")
 
     async with session_scope() as session:
         doc_count = (await session.scalar(select(func.count()).select_from(Chunk))) or 0
@@ -257,6 +302,7 @@ async def stage_verify(
         _print_neighbours(shown, scoped_sources, f"本文档内 top-{len(shown)}（按 doc_id 圈定）")
         gate = scoped
 
+    rerank_score: float | None = None
     if rerank and scoped and rerank_client is not None:
         items = await rerank_client.rerank(query, [n.text for n in scoped], top_n=8)
         print(f"\n二段检索（rerank，{rerank_client.model}）top-8：")
@@ -278,12 +324,24 @@ async def stage_verify(
                 f"rerank top-1 [{rerank_top[0]} {rerank_top[1]}]：{moved}"
             )
             gate = [scoped[items[0].index]]
+            rerank_score = items[0].score
 
-    top = gate[0]
-    # 经验阈值（不是硬闸门）：事实型问题与目标切片的相似度应明显高于 0.5。
-    # 它只是"这条链路在语义上没有断"的快速信号；真正的召回评测是 P3 的活。
-    ok = top.similarity >= 0.5
-    print(f"  顶部相似度 {top.similarity:.4f}（阈值 0.5）→ {'PASS' if ok else 'SUSPECT'}")
+    vector_similarity = gate[0].similarity
+    ok = verdict(vector_similarity=vector_similarity, rerank_score=rerank_score)
+    if rerank_score is not None:
+        # 两个口径分两行打印，并明确哪一个是判据（R-14）：实测两次运行里
+        # rerank 分数 0.9990/0.9995，而判定曾读的向量相似度只有 0.5362/0.5524
+        # —— 相差近一倍，判定用的量对重排的提升完全不敏感
+        print(f"  向量相似度（参考，向量通道口径）：{vector_similarity:.4f}")
+        print(
+            f"  rerank 分数（判定，阈值 {RERANK_VERDICT_THRESHOLD}）：{rerank_score:.4f}"
+            f" → {'PASS' if ok else 'SUSPECT'}"
+        )
+    else:
+        print(
+            f"  顶部相似度 {vector_similarity:.4f}"
+            f"（阈值 {VECTOR_VERDICT_THRESHOLD}）→ {'PASS' if ok else 'SUSPECT'}"
+        )
     return 0 if ok else 1
 
 
