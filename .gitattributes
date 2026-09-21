@@ -1,0 +1,11 @@
+# 行尾策略：仓库内一律 LF。
+#
+# 为什么需要这个文件：.pre-commit-config.yaml 的 mixed-line-ending 钩子配的是
+# --fix=lf（仓库约定 LF），而 Windows 上 core.autocrlf=true 会把工作区检出成
+# CRLF —— 两者对同一个约定给出不同答案，结果是每次 git 触碰文件（checkout /
+# stash / merge）之后，第一次提交都会被 mixed-line-ending 拦一次（2026-09-21
+# 装钩子后连续踩到）。一道在无关行尾上反复报警的检查，训练出来的不是规范，
+# 是 --no-verify。eol=lf 让"检出的就是钩子要的"，两边对齐。
+#
+# 二进制文件（图片 / 样本压缩包等）由 text=auto 自动甄别，不参与转换。
+* text=auto eol=lf
