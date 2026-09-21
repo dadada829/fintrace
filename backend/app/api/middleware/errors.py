@@ -33,6 +33,10 @@ from app.observability.redaction import redact_mapping, redact_text
 
 _logger = get_logger("fintrace.error")
 
+# 校验错误进日志/响应的最大条数（2026-09-21 优化审查 O-20）。
+# 20 条足够定位"哪个字段、什么类型不对"；超出的条数只报数量。
+MAX_VALIDATION_ISSUES = 20
+
 # HTTP 状态码 → 错误码。Starlette/FastAPI 内部抛的 HTTPException 只有状态码，
 # 这里补上结构化错误码，保证调用方永远只需要看 code 字段。
 _STATUS_TO_CODE: dict[int, ErrorCode] = {
@@ -113,6 +117,10 @@ async def handle_app_error(request: Request, exc: Exception) -> JSONResponse:
     # 而全局豁免 S101 会让这类断言长期无人管辖（ruff 已改为只豁免 tests/）。
     error = cast(AppError, exc)
     trace_id = _trace_id_of(request)
+    # 脱敏只算一次：`redact_mapping` 是全递归（键名判定 + 值预筛），实测 50 条
+    # details 单次 388.5 us。日志与响应信封要的是同一份数据，算两遍纯属白付
+    # （2026-09-21 优化审查 O-19）。
+    safe_details = redact_mapping(error.details) if error.details else None
 
     # 4xx 是可预期的调用方问题，用 warning；5xx 是我们的问题，用 error
     log = _logger.error if error.http_status_value >= 500 else _logger.warning
@@ -124,7 +132,7 @@ async def handle_app_error(request: Request, exc: Exception) -> JSONResponse:
             "http_status": error.http_status_value,
             "retryable": error.retryable,
             "path": request.url.path,
-            "details": redact_mapping(error.details) if error.details else None,
+            "details": safe_details,
         },
     )
     return _json(
@@ -132,7 +140,7 @@ async def handle_app_error(request: Request, exc: Exception) -> JSONResponse:
         fail(
             code=str(error.error_code),
             message=_public_message(error.message),
-            details=redact_mapping(error.details) if error.details else None,
+            details=safe_details,
             trace_id=trace_id,
         ),
         error.http_status_value,
@@ -145,24 +153,34 @@ async def handle_validation_error(request: Request, exc: Exception) -> JSONRespo
     trace_id = _trace_id_of(request)
 
     # 只保留定位所需字段，不回显 input（见模块 docstring 第 1 点）
+    #
+    # 条数**封顶**（2026-09-21 优化审查 O-20）：issue 条数完全由请求体决定，
+    # 而每条都要过日志出口的脱敏（实测约 7.8 us/条）再序列化进响应 ——
+    # 一个畸形 body 就能把单次请求的 CPU 放大成 O(错误数)，且这条路径无需认证。
+    # 截断数量必须显式报告：定位信息少几条可以接受，"以为就这些错误"不行。
+    raw_issues = error.errors()
     issues = [
         {
             "loc": [str(part) for part in err.get("loc", ())],
             "type": err.get("type"),
             "msg": err.get("msg"),
         }
-        for err in error.errors()
+        for err in raw_issues[:MAX_VALIDATION_ISSUES]
     ]
+    details: dict[str, object] = {"issues": issues}
+    truncated = len(raw_issues) - len(issues)
+    if truncated > 0:
+        details["issues_truncated"] = truncated
     _logger.warning(
         "validation_error",
-        extra={"path": request.url.path, "issues": issues},
+        extra={"path": request.url.path, "issues": issues, "issues_truncated": truncated},
     )
     return _json(
         request,
         fail(
             code=str(ErrorCode.VALIDATION_ERROR),
             message=default_message(ErrorCode.VALIDATION_ERROR),
-            details={"issues": issues},
+            details=details,
             trace_id=trace_id,
         ),
         422,

@@ -129,7 +129,7 @@ cov: ## 运行测试并输出覆盖率
 	cd $(BACKEND) && $(CURDIR)/$(PY) -m pytest --cov=app --cov-report=term-missing
 
 .PHONY: check
-check: lint typecheck test test-integration ## 一次跑完 lint + typecheck + test + 集成
+check: lint typecheck cov test-integration ## 一次跑完 lint + typecheck + 覆盖率（含阈值）+ 集成
 
 .PHONY: precommit
 precommit: ## 安装 git pre-commit 钩子

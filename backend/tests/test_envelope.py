@@ -323,3 +323,61 @@ def test_error_codes_endpoint_lists_registry(client):
     assert codes["SYS_1001"]["category"] == "SYS"
     assert codes["INF_2001"]["http_status"] == 503
     assert codes["RUN_4001"]["http_status"] == 404
+
+
+def test_app_error_details_are_redacted_exactly_once(tmp_app_dir, echo_router, monkeypatch):
+    """脱敏只算一次（2026-09-21 优化审查 O-19）。
+
+    日志 extra 与响应信封要的是同一份 `details`，此前各调一次 `redact_mapping`
+    —— 实测 50 条 details 单次 388.5 us，等于每次错误响应白付一次全递归。
+    这里用计数器钉住"两次调用合成一次"，同时确认响应里的 details 仍在（没被顺手删掉）。
+    """
+    from app.api.middleware import errors as errors_module
+
+    calls: list[object] = []
+    real = errors_module.redact_mapping
+
+    def counting(value: object) -> object:
+        calls.append(value)
+        return real(value)
+
+    monkeypatch.setattr(errors_module, "redact_mapping", counting)
+
+    with _client_with_echo(tmp_app_dir, echo_router) as client:
+        response = client.get("/__test__/app-error")
+
+    assert response.status_code == 404
+    assert response.json()["details"] == {"run_id": "run_123"}
+    assert len(calls) == 1, "details 只应脱敏一次（日志与响应共用）"
+    reset_config()
+
+
+def test_validation_issues_are_capped_with_visible_truncation(tmp_app_dir, echo_router):
+    """校验错误条数封顶，且被截断的数量必须显式报告（O-20）。
+
+    issue 条数由请求体决定，每条都要过日志出口的脱敏再进响应 ——
+    不封顶的话，一个畸形 body 就能把单次请求的 CPU 放大成 O(错误数)，
+    而且这条路径无需认证。截断可以，但"以为就这些错误"不行。
+    """
+    from app.api.middleware.errors import MAX_VALIDATION_ISSUES
+
+    with _client_with_echo(tmp_app_dir, echo_router) as client:
+        # 路由参数是 `list[ManyErrorsItem]`（非 embedded）→ body 直接是数组
+        response = client.post("/__test__/many-errors", json=[{}] * 30)
+
+    assert response.status_code == 422
+    details = response.json()["details"]
+    assert len(details["issues"]) == MAX_VALIDATION_ISSUES
+    assert details["issues_truncated"] == 60 - MAX_VALIDATION_ISSUES
+    reset_config()
+
+
+def test_validation_issues_are_not_truncated_when_few(tmp_app_dir, echo_router):
+    """条数没超上限时不能出现 issues_truncated 字段（否则前端无法区分"被截断"）。"""
+    with _client_with_echo(tmp_app_dir, echo_router) as client:
+        response = client.get("/__test__/validate/not-a-number")
+
+    details = response.json()["details"]
+    assert len(details["issues"]) == 1
+    assert "issues_truncated" not in details
+    reset_config()

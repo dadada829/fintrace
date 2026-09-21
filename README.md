@@ -266,12 +266,17 @@ python scripts/dev.py check
 | Lint | Ruff（含 `S` 安全规则、`ASYNC` 异步规则） | 通过（范围 `app` + `tests` + `migrations` + `scripts`，110 文件 0 错误） |
 | 格式 | `ruff format --check`（同范围，**只读不动文件**） | 通过（110 文件中 0 个需要重排） |
 | 类型检查 | mypy（`app` 严格，`tests` 放宽夹具注解） | 通过（97 文件 0 错误） |
-| 单元测试 | pytest（**不依赖任何外部服务**） | 495 passed |
+| 单元测试 | pytest（**不依赖任何外部服务**） | 540 passed |
 | 集成测试 | pytest（`-m integration`，需要真实 PostgreSQL） | 34 passed（`check` 在真库可达时自动跑；不可达打印 SKIP 与原因） |
-| 覆盖率 | pytest-cov | 91%（3362 stmts / 307 missed） |
+| 覆盖率 | pytest-cov（**带分支统计 + 阈值**，未达标即失败） | 89.63%（3429 stmts / 292 missed / 852 branches；阈值 `fail_under = 89`） |
 | 提交前钩子 | pre-commit（detect-private-key + ruff + ruff-format + 快速测试） | 已安装（验证命令见下） |
 | 端到端验收 | `scripts/smoke.py` | 通过 |
 
+> **覆盖率是约束，不是展示数字**（2026-09-21 优化审查 O-25）：`pyproject.toml` 打开了
+> 分支统计（`branch = true`）并设了 `fail_under = 89` —— 本项目的卖点之一是"降级路径"，
+> 而行覆盖率对 `try/except` 只看"走没走过这一行"，只走成功分支也算覆盖；带阈值后
+> 覆盖率下滑会直接让 `check` 失败（打开分支统计当天实测 89.37%，行覆盖 91% 里那 2 个点
+> 就是"只走了一条分支"的地方）。`check` 因此跑 `cov` 而不是裸 `test`。
 > **集成测试现在是一道自动门**（2026-09-21 优化审查 O-15）：`python scripts/dev.py check`
 > 与 `make check` 都会调用 `scripts/run_integration.py` —— 真库可达就真跑（退出码即 pytest 的
 > 退出码），不可达则打印 SKIP 与具体原因并退出 0。默认不硬失败是因为开发库是同网段机器、

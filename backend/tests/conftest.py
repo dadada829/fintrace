@@ -17,6 +17,7 @@ from pathlib import Path
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from pydantic import BaseModel
 
 from app.api.envelope import make_router
 from app.config.manager import ConfigManager, reset_config
@@ -51,19 +52,36 @@ def make_env(**overrides: object) -> EnvSettings:
     return EnvSettings(**defaults)  # type: ignore[arg-type]
 
 
+def make_health_checks(**enabled_overrides: bool) -> dict[str, HealthCheckSection]:
+    """健康检查清单 —— 与**代码里实现**的检查项一一对应（`checks.py` 的 factories）。
+
+    embedding 必须在里面（2026-09-21 优化审查 O-25）：夹具此前只有 4 项，
+    而生产 `config.yaml` 与 `scripts/smoke.py` 都是 5 项，于是端点测试全程跑在
+    "少一项"的注册表上，`test_health` 里那条 `names() == [...]` 断言的是夹具
+    而不是生产配置 —— 把 embedding 从 factories 删掉，单测全绿、只有 smoke 才会红。
+
+    `rerank` 不在这里：它在随仓库发布的 config.yaml 里声明了，但**代码侧未接线**
+    （ADR-0020 决定放进 app/rag/），注册表对它静默忽略（见 checks.py 的注释）。
+    """
+    checks = {
+        "database": HealthCheckSection(critical=True),
+        "redis": HealthCheckSection(critical=False),
+        "llm": HealthCheckSection(critical=False),
+        "embedding": HealthCheckSection(critical=False),
+        "disk": HealthCheckSection(critical=True),
+    }
+    for name, enabled in enabled_overrides.items():
+        if name not in checks:
+            raise KeyError(f"未知检查项：{name}（可选：{sorted(checks)}）")
+        checks[name] = checks[name].model_copy(update={"enabled": enabled})
+    return checks
+
+
 def make_config_file(tmp_dir: Path, **overrides: object) -> ConfigFile:
     """构造测试用静态配置。data_dir 指向临时目录，避免污染仓库。"""
     payload: dict[str, object] = {
         "storage": StorageSection(data_dir=str(tmp_dir), min_free_mb=0),
-        "health": {
-            "timeout_s": 1.0,
-            "checks": {
-                "database": HealthCheckSection(critical=True),
-                "redis": HealthCheckSection(critical=False),
-                "llm": HealthCheckSection(critical=False),
-                "disk": HealthCheckSection(critical=True),
-            },
-        },
+        "health": {"timeout_s": 1.0, "checks": make_health_checks()},
     }
     payload.update(overrides)
     return ConfigFile.model_validate(payload)
@@ -74,14 +92,19 @@ def make_registry(
     database: CheckOutcome | None = None,
     redis: CheckOutcome | None = None,
     llm: CheckOutcome | None = None,
+    embedding: CheckOutcome | None = None,
     disk: CheckOutcome | None = None,
 ) -> CheckRegistry:
-    """构造全部通过的桩注册表，可对个别检查指定特定结果。"""
+    """构造全部通过的桩注册表，可对个别检查指定特定结果。
+
+    项数与关键性与 `make_health_checks()` 保持一致（含 embedding，见那里的理由）。
+    """
     registry = CheckRegistry()
     outcomes: dict[str, tuple[CheckOutcome, bool]] = {
         "database": (database or CheckOutcome.ok(), True),
         "redis": (redis or CheckOutcome.skipped("已禁用"), False),
         "llm": (llm or CheckOutcome.ok("配置就绪"), False),
+        "embedding": (embedding or CheckOutcome.ok("配置就绪"), False),
         "disk": (disk or CheckOutcome.ok(details={"free_mb": 10240}), True),
     }
     for name, (outcome, critical) in outcomes.items():
@@ -94,6 +117,16 @@ def _const_check(outcome: CheckOutcome) -> CheckFn:
         return outcome
 
     return _check
+
+
+class ManyErrorsItem(BaseModel):
+    """O-20 封顶测试用的模型：两个必填字段 → 一个空 dict 产出两条 issue。
+
+    定义在模块级的原因见 echo_router 里 `/many-errors` 的注释。
+    """
+
+    name: str
+    count: int
 
 
 def build_app(
@@ -194,6 +227,17 @@ def echo_router() -> object:
     async def _validate(count: int) -> dict[str, int]:
         """用于触发 RequestValidationError（传非整数即失败）。"""
         return {"count": count}
+
+    @router.post("/many-errors")
+    async def _many_errors(items: list[ManyErrorsItem]) -> dict[str, int]:
+        """触发大量校验错误（一次请求几十条）—— O-20 封顶测试用。
+
+        `ManyErrorsItem` 有两个必填字段，所以 30 个 `{}` 会产出 60 条 issue。
+        模型必须定义在**模块级**：conftest 开了 `from __future__ import annotations`，
+        注解是字符串，FastAPI 要在模块命名空间里解析它 —— 局部类解析不到，
+        参数会被静默当成查询参数（loc=['query', ...]），测试就白测了。
+        """
+        return {"count": len(items)}
 
     return router
 

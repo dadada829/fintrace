@@ -228,7 +228,7 @@ TASKS: dict[str, tuple[str, object]] = {
         "运行测试并输出覆盖率",
         lambda: py_in_backend("-m", "pytest", "--cov=app", "--cov-report=term-missing"),
     ),
-    "check": ("lint + typecheck + test + integration", None),  # 见下方特殊处理
+    "check": ("lint + typecheck + cov（含阈值）+ integration", None),  # 见下方特殊处理
     "smoke": (
         "对运行中的服务做链路验收",
         lambda: run([sys.executable, str(ROOT / "scripts" / "smoke.py")]),
@@ -261,8 +261,12 @@ def check_all() -> int:
     于是"向量通道真的能跑"只在有人手动敲命令时才被验证。这里用
     `scripts/run_integration.py` 做**显式的**二选一：真库可达就真跑，
     不可达就打印 SKIP 与原因（跳过不等于通过；CI 用 `--require` 可让它失败）。
+
+    单元测试走 `cov`（带 `--cov=app`）而不是裸 `test`：覆盖率阈值
+    （`pyproject.toml` 的 `fail_under`）只有在带 `--cov` 时才生效 ——
+    否则它是个展示数字，可以静默下滑（O-25）。
     """
-    for task in ("lint", "typecheck", "test", "integration"):
+    for task in ("lint", "typecheck", "cov", "integration"):
         _, fn = TASKS[task]
         code = fn()  # type: ignore[operator]
         if code:
@@ -272,7 +276,7 @@ def check_all() -> int:
     return 0
 
 
-TASKS["check"] = ("lint + typecheck + test + integration", check_all)
+TASKS["check"] = ("lint + typecheck + cov（含覆盖率阈值）+ integration", check_all)
 
 
 def main() -> int:
