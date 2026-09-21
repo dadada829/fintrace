@@ -267,11 +267,19 @@ python scripts/dev.py check
 | 格式 | `ruff format --check`（同范围，**只读不动文件**） | 通过（110 文件中 0 个需要重排） |
 | 类型检查 | mypy（`app` 严格，`tests` 放宽夹具注解） | 通过（97 文件 0 错误） |
 | 单元测试 | pytest（**不依赖任何外部服务**） | 495 passed |
-| 集成测试 | pytest（`-m integration`，需要真实 PostgreSQL） | 34 passed |
+| 集成测试 | pytest（`-m integration`，需要真实 PostgreSQL） | 34 passed（`check` 在真库可达时自动跑；不可达打印 SKIP 与原因） |
 | 覆盖率 | pytest-cov | 91%（3362 stmts / 307 missed） |
 | 提交前钩子 | pre-commit（detect-private-key + ruff + ruff-format + 快速测试） | 已安装（验证命令见下） |
 | 端到端验收 | `scripts/smoke.py` | 通过 |
 
+> **集成测试现在是一道自动门**（2026-09-21 优化审查 O-15）：`python scripts/dev.py check`
+> 与 `make check` 都会调用 `scripts/run_integration.py` —— 真库可达就真跑（退出码即 pytest 的
+> 退出码），不可达则打印 SKIP 与具体原因并退出 0。默认不硬失败是因为开发库是同网段机器、
+> 会休眠，硬失败会让日常检查不可用；**跳过不等于通过**，CI / 发布前用
+> `python scripts/run_integration.py --require` 让"跳过"变成失败。
+> 在此之前它不在任何自动路径里（addopts / pre-commit / Makefile / dev.py 四处都是
+> `-m "not integration"`），而这张表照旧报"34 passed"—— 数字是真的，只是没有人自动验它
+> （[优化机会审查 O-15](./docs/reviews/2026-09-21-p1-optimization-opportunities.md)）。
 > 口径说明（2026-09-21 修复 R-12/R-13 后重跑）：数字分别由 `ruff check app tests migrations ../scripts`、
 > `ruff format --check`（同范围）、`mypy`、`pytest -q`、`pytest --cov=app` 的 TOTAL 行产生，**不是手写维护的**；
 > 复核时请重新跑命令，不要复述本表（上一版本停留在 178 / 84%，与实测漂移了一个数量级的事实，

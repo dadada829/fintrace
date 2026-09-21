@@ -120,12 +120,16 @@ typecheck: ## mypy 类型检查
 test: ## 运行测试
 	cd $(BACKEND) && $(CURDIR)/$(PY) -m pytest
 
+.PHONY: test-integration
+test-integration: ## 集成测试（真实 PG；库不可达时显式跳过并打印原因）
+	$(CURDIR)/$(PY) scripts/run_integration.py
+
 .PHONY: cov
 cov: ## 运行测试并输出覆盖率
 	cd $(BACKEND) && $(CURDIR)/$(PY) -m pytest --cov=app --cov-report=term-missing
 
 .PHONY: check
-check: lint typecheck test ## 一次跑完 lint + typecheck + test
+check: lint typecheck test test-integration ## 一次跑完 lint + typecheck + test + 集成
 
 .PHONY: precommit
 precommit: ## 安装 git pre-commit 钩子

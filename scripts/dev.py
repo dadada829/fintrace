@@ -220,11 +220,15 @@ TASKS: dict[str, tuple[str, object]] = {
     ),
     "typecheck": ("mypy 类型检查", lambda: py_in_backend("-m", "mypy")),
     "test": ("运行测试", lambda: py_in_backend("-m", "pytest")),
+    "integration": (
+        "集成测试（真实 PG；库不可达时显式跳过并打印原因）",
+        lambda: run([str(venv_python()), str(ROOT / "scripts" / "run_integration.py")]),
+    ),
     "cov": (
         "运行测试并输出覆盖率",
         lambda: py_in_backend("-m", "pytest", "--cov=app", "--cov-report=term-missing"),
     ),
-    "check": ("lint + typecheck + test", None),  # 见下方特殊处理
+    "check": ("lint + typecheck + test + integration", None),  # 见下方特殊处理
     "smoke": (
         "对运行中的服务做链路验收",
         lambda: run([sys.executable, str(ROOT / "scripts" / "smoke.py")]),
@@ -250,7 +254,15 @@ TASKS: dict[str, tuple[str, object]] = {
 
 
 def check_all() -> int:
-    for task in ("lint", "typecheck", "test"):
+    """一次跑完四道门。
+
+    集成测试（`integration`）在 2026-09-21 优化审查 O-15 后并入：此前它不在任何
+    自动路径里（addopts / pre-commit / Makefile / dev.py 四处都是 `-m "not integration"`），
+    于是"向量通道真的能跑"只在有人手动敲命令时才被验证。这里用
+    `scripts/run_integration.py` 做**显式的**二选一：真库可达就真跑，
+    不可达就打印 SKIP 与原因（跳过不等于通过；CI 用 `--require` 可让它失败）。
+    """
+    for task in ("lint", "typecheck", "test", "integration"):
         _, fn = TASKS[task]
         code = fn()  # type: ignore[operator]
         if code:
@@ -260,7 +272,7 @@ def check_all() -> int:
     return 0
 
 
-TASKS["check"] = ("lint + typecheck + test", check_all)
+TASKS["check"] = ("lint + typecheck + test + integration", check_all)
 
 
 def main() -> int:
