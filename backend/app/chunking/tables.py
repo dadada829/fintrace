@@ -59,7 +59,7 @@ class TableChunk:
     检索侧可据此降权（ADR-0017 逐项规则）。
     """
 
-    chunk_type: ChunkType   # "row" | "intro"
+    chunk_type: ChunkType  # "row" | "intro"
     text: str
     row_idx: int | None
     has_header_path: bool
@@ -152,13 +152,9 @@ def chunk_table(table: TableData) -> list[TableChunk]:
         prefix = f"{' '.join(row_sections)} 下，" if row_sections else ""
         text = f"{context}。{prefix}{label}：{'；'.join(parts)}{tail}。"
         # 问法后缀对**所有**行片追加（含退化片）——与选型评测的 row_qi 逐字一致
-        first_period = next(
-            (col_semantics[col] for col, _ in cells if col in col_semantics), None
-        )
+        first_period = next((col_semantics[col] for col, _ in cells if col in col_semantics), None)
         text += _question_suffix(label, first_period)
-        row_chunks.append(
-            TableChunk(ChunkType.ROW, text, row_idx, has_header_path=has_header_path)
-        )
+        row_chunks.append(TableChunk(ChunkType.ROW, text, row_idx, has_header_path=has_header_path))
 
     if not row_chunks:
         return []

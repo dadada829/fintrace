@@ -91,6 +91,7 @@ async def select_pending_chunks(
     rows = await session.execute(stmt)
     return [(row.chunk_id, row.text) for row in rows]
 
+
 def build_embedding_rows(
     chunk_ids: Sequence[uuid.UUID],
     vectors: Sequence[Sequence[float]],
@@ -244,4 +245,3 @@ __all__ = [
     "select_pending_chunks",
     "upsert_embeddings",
 ]
-

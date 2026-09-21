@@ -104,8 +104,7 @@ class TestHtmlDecoding:
     def test_declared_encoding_in_xml_declaration_is_honored(self):
         text = "经营活动产生的现金流量净额"
         html = (
-            '<?xml version="1.0" encoding="gbk"?><html><body>'
-            f"<p>{text}</p></body></html>"
+            f'<?xml version="1.0" encoding="gbk"?><html><body><p>{text}</p></body></html>'
         ).encode("gbk")
         result = parse_html_filing(html, filename="gbk.xml.htm")
         assert text in result.pages[0].text
@@ -123,8 +122,7 @@ class TestHtmlDecoding:
     def test_wrong_declaration_falls_back_with_warning(self):
         """声明的编码不存在：回退 UTF-8 解码并留痕，而不是崩溃。"""
         html = (
-            b'<html><head><meta charset="x-not-a-codec"></head>'
-            b"<body><p>revenue</p></body></html>"
+            b'<html><head><meta charset="x-not-a-codec"></head><body><p>revenue</p></body></html>'
         )
         result = parse_html_filing(html)
         assert any("x-not-a-codec" in w for w in result.warnings)

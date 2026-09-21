@@ -86,9 +86,7 @@ async def _clear_existing_document(session, data: bytes) -> None:
     rollback，库里的真实年报不受影响（documents 的从表都是 CASCADE）。
     """
     file_hash = content_hash(data)
-    existing = await session.scalar(
-        select(Document.doc_id).where(Document.file_hash == file_hash)
-    )
+    existing = await session.scalar(select(Document.doc_id).where(Document.file_hash == file_hash))
     if existing is not None:
         await session.execute(delete(Document).where(Document.doc_id == existing))
 
@@ -281,8 +279,10 @@ class TestChunks:
         outcome = await store_document(session, data=data, result=result, filename="aapl-10k.htm")
 
         chunk_rows = (
-            await session.execute(select(Chunk.chunk_type).where(Chunk.doc_id == outcome.doc_id))
-        ).scalars().all()
+            (await session.execute(select(Chunk.chunk_type).where(Chunk.doc_id == outcome.doc_id)))
+            .scalars()
+            .all()
+        )
         by_type = Counter(str(c) for c in chunk_rows)
         assert outcome.n_chunks == len(chunk_rows)
         assert by_type[ChunkType.INTRO.value] == tables_with_numeric_rows_of(result)
@@ -297,7 +297,7 @@ def tables_with_numeric_rows_of(result):
         for table in result.tables
         if any(
             cell is not None and parse_number(cell) is not None
-            for row in table.grid[table.header_rows:]
+            for row in table.grid[table.header_rows :]
             for cell in row
         )
     )

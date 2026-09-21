@@ -204,9 +204,9 @@ def annotate_headers(table: TableData) -> TableData:
 # ---------------------------------------------------------------------------
 
 LOOSE_MAX_HEADER_ROWS = 7
-_TOC_WINDOW = 8          # 目录签名检查的窗口行数
-_TOC_MIN_MATCHES = 3     # 窗口内至少多少行命中"页码签名"
-_COVER_SIGNATURES = (    # 封面页的监管标准措辞（table_text 已归一化为小写）
+_TOC_WINDOW = 8  # 目录签名检查的窗口行数
+_TOC_MIN_MATCHES = 3  # 窗口内至少多少行命中"页码签名"
+_COVER_SIGNATURES = (  # 封面页的监管标准措辞（table_text 已归一化为小写）
     "state or other jurisdiction",
     "commission file number",
 )

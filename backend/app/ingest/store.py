@@ -152,9 +152,7 @@ def build_chunk_rows(
     ]
 
 
-def build_block_rows(
-    blocks: list[BlockData], *, doc_id: uuid.UUID
-) -> list[dict[str, object]]:
+def build_block_rows(blocks: list[BlockData], *, doc_id: uuid.UUID) -> list[dict[str, object]]:
     """`BlockData` 列表 → `blocks` 表的行（纯函数）。
 
     `parent_block_id` 标题树在这里推导：维护一个 (层级, block_id) 栈——
@@ -290,7 +288,7 @@ async def store_document(
         chunk_rows.extend(build_chunk_rows(table, table_id=table_id, doc_id=doc_id))
 
     # text 片：版面段落（PDF 有页码；HTML 无），table_id/block_id 均为 NULL
-    #（跨多块的文本片 v1 不落块引用，first/last 信息留在 chunking 层）
+    # （跨多块的文本片 v1 不落块引用，first/last 信息留在 chunking 层）
     for text_chunk in text_chunks(result.blocks):
         chunk_rows.append(
             {

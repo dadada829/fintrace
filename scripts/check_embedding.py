@@ -68,6 +68,7 @@ def cosine(left: list[float], right: list[float]) -> float:
         return 0.0
     return dot / (norm_left * norm_right)
 
+
 def check_config(model_cfg, key: str | None) -> None:
     from app.embed.client import EMBEDDING_DIM
 
@@ -157,6 +158,7 @@ def check_embedding_calls(client) -> None:
         f"差距只有 {similarity_related - similarity_unrelated:.4f}，向量可能不具区分度",
     )
 
+
 async def db_roundtrip(*, client, model: str, limit: int, keep: bool) -> None:
     """真实切片：编码 → upsert → 近邻查询 → 索引可用性 → 清理（默认不落数据）。"""
     from app.config.settings import EnvSettings
@@ -182,7 +184,7 @@ async def db_roundtrip(*, client, model: str, limit: int, keep: bool) -> None:
             pending = await select_pending_chunks(session, model=model, limit=limit)
             if not pending:
                 warn(
-                    "库里没有\"还没有该模型向量\"的切片 —— 跳过落库往返"
+                    '库里没有"还没有该模型向量"的切片 —— 跳过落库往返'
                     "（可能还没有文档，或已全部向量化）"
                 )
                 return
@@ -249,6 +251,7 @@ async def check_index_plan(session, vector: list[float]) -> None:
         any("hnsw" in line for line in forced_plan),
         str(forced_plan[:3]),
     )
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="向量化配置验证（真实调用，非探针）")
@@ -323,6 +326,3 @@ def report() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
-
-
-

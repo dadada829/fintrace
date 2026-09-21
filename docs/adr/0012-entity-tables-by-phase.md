@@ -169,4 +169,3 @@ ARCHITECTURE §5.3 的 `tables` 字段表里没有这两列，而结构化申报
 而进度是高频可变状态。它需要一张独立的任务表 —— 该决策后来落成了
 [ADR-0015](./0015-ingest-job-state-table.md)（`ingest_jobs`，P1 落地）。
 也就是说本文的实体表清单在 P1 之后是 **23 张**（原 22 张 + `ingest_jobs`）。
-

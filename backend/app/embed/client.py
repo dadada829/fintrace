@@ -67,6 +67,7 @@ class EmbeddingResult:
     def __len__(self) -> int:
         return len(self.vectors)
 
+
 class EmbeddingClient:
     """OpenAI Compatible 向量化客户端。"""
 
@@ -421,6 +422,3 @@ __all__ = [
     "init_embedding",
     "reset_embedding",
 ]
-
-
-

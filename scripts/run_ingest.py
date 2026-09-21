@@ -70,6 +70,7 @@ def known_samples() -> list[str]:
         keys.update(p.stem for p in directory.glob("*.htm"))
     return sorted(keys)
 
+
 sys.path.insert(0, str(BACKEND))
 
 # 验证问题刻意选"资产负债表第一行数字"这一类事实查询：
@@ -118,7 +119,6 @@ async def stage_ingest(data: bytes, filename: str) -> uuid.UUID | None:
     return outcome.doc_id
 
 
-
 async def _resolve_doc_id(data: bytes) -> uuid.UUID | None:
     """按内容哈希反查已落库的 doc_id（ingest 阶段跳过时的入口）。"""
     from sqlalchemy import select
@@ -152,8 +152,8 @@ async def stage_embed(doc_id: uuid.UUID, *, model: str, max_vectors: int) -> Non
             if max_vectors and done >= max_vectors:
                 print(f"已达到 --max-vectors={max_vectors}，停止（重跑本脚本即续跑）", flush=True)
                 break
-            limit = client.batch_size if not max_vectors else min(
-                client.batch_size, max_vectors - done
+            limit = (
+                client.batch_size if not max_vectors else min(client.batch_size, max_vectors - done)
             )
             pending = await select_pending_chunks(session, model=model, doc_id=doc_id, limit=limit)
             if not pending:
@@ -254,9 +254,7 @@ async def stage_verify(
     gate = neighbours
     if scoped:
         shown = scoped[:5] if rerank else scoped
-        _print_neighbours(
-            shown, scoped_sources, f"本文档内 top-{len(shown)}（按 doc_id 圈定）"
-        )
+        _print_neighbours(shown, scoped_sources, f"本文档内 top-{len(shown)}（按 doc_id 圈定）")
         gate = scoped
 
     if rerank and scoped and rerank_client is not None:
@@ -289,9 +287,7 @@ async def stage_verify(
     return 0 if ok else 1
 
 
-async def _chunk_sources(
-    session, chunk_ids: list[uuid.UUID]
-) -> dict[uuid.UUID, tuple[str, str]]:
+async def _chunk_sources(session, chunk_ids: list[uuid.UUID]) -> dict[uuid.UUID, tuple[str, str]]:
     """chunk_id → (来源申报文件名, 切片类型)。命中属于哪份文档必须可见。"""
     from sqlalchemy import select
 
@@ -454,7 +450,9 @@ def main() -> int:
 
             print(LINE)
             return await stage_verify(
-                doc_id, query=args.query, rerank=args.rerank,
+                doc_id,
+                query=args.query,
+                rerank=args.rerank,
                 rerank_candidates=args.rerank_candidates,
             )
         finally:
@@ -467,5 +465,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
-

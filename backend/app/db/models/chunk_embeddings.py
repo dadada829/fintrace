@@ -80,4 +80,3 @@ class ChunkEmbedding(Base):
 
 
 __all__ = ["EMBEDDING_DIM", "ChunkEmbedding"]
-

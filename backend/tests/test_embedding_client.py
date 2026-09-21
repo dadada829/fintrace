@@ -91,6 +91,7 @@ def _json_ok(count: int | None = None, *, reverse: bool = False) -> Handler:
 
     return _handler
 
+
 class TestInputValidation:
     async def test_empty_input_does_not_call_the_api(self):
         """空输入不发请求：省额度，且部分服务端对空数组直接 400。"""
@@ -206,6 +207,7 @@ class TestContractViolations:
         with pytest.raises(EmbeddingError, match="base_url"):
             await client.embed_texts(["a"])
 
+
 class TestRetryClassification:
     async def test_retries_on_503_then_succeeds(self):
         calls = {"n": 0}
@@ -313,5 +315,3 @@ class TestDimensionContract:
         client = EmbeddingClient(base_url=BASE_URL, api_key=None, model=MODEL)
         with pytest.raises(RuntimeError, match="api_key"):
             await client.embed_texts(["a"])
-
-

@@ -115,6 +115,7 @@ async def _seed(
     assert chunk_ids, "落库后应有切片"
     return outcome.doc_id, list(chunk_ids)
 
+
 async def _count_embeddings(
     session, chunk_ids: list[uuid.UUID], *, model: str | None = None
 ) -> int:
@@ -252,15 +253,11 @@ class TestNearestDocFilter:
         unscoped = await nearest_chunks(session, _basis(0), limit=8, model=MODEL_A)
         assert unscoped[0].chunk_id == chunks_b[0]
 
-        scoped = await nearest_chunks(
-            session, _basis(0), limit=50, model=MODEL_A, doc_id=doc_id_a
-        )
+        scoped = await nearest_chunks(session, _basis(0), limit=50, model=MODEL_A, doc_id=doc_id_a)
         assert {n.chunk_id for n in scoped} == set(chunks_a)
         assert all(n.similarity < unscoped[0].similarity for n in scoped)
 
-        only_b = await nearest_chunks(
-            session, _basis(1), limit=50, model=MODEL_A, doc_id=doc_id_b
-        )
+        only_b = await nearest_chunks(session, _basis(1), limit=50, model=MODEL_A, doc_id=doc_id_b)
         assert [n.chunk_id for n in only_b] == [chunks_b[0]]
 
     async def test_doc_filter_with_no_vectors_is_empty_not_global(self, session):
@@ -273,9 +270,10 @@ class TestNearestDocFilter:
             ),
         )
         assert doc_id_a  # 本文档有向量，排除"库里没数据"的干扰解释
-        assert await nearest_chunks(
-            session, _basis(0), limit=8, model=MODEL_A, doc_id=uuid.uuid4()
-        ) == []
+        assert (
+            await nearest_chunks(session, _basis(0), limit=8, model=MODEL_A, doc_id=uuid.uuid4())
+            == []
+        )
 
 
 def _diverse_vector(first: float, seed: str) -> list[float]:
@@ -287,7 +285,7 @@ def _diverse_vector(first: float, seed: str) -> list[float]:
     同样确定性（不依赖 PYTHONHASHSEED），且不引入 S311 的安全规则误报
     （这里要的是数据的离散度，不是密码学随机）。
     """
-    seed_value = sum(ord(char) * (31 ** position) for position, char in enumerate(seed))
+    seed_value = sum(ord(char) * (31**position) for position, char in enumerate(seed))
     vector = [first] + [
         math.sin(seed_value + index * 12.9898) * 0.02 for index in range(EMBEDDING_DIM - 1)
     ]
@@ -393,8 +391,10 @@ class TestCascade:
 
         await session.execute(delete(Document).where(Document.doc_id == doc_id))
 
-        assert await session.scalar(
-            select(func.count()).select_from(Chunk).where(Chunk.doc_id == doc_id)
-        ) == 0
+        assert (
+            await session.scalar(
+                select(func.count()).select_from(Chunk).where(Chunk.doc_id == doc_id)
+            )
+            == 0
+        )
         assert await _count_embeddings(session, chunk_ids) == 0
-

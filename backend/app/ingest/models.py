@@ -332,7 +332,7 @@ class ParseResult:
     # 落库 documents.extractor 可空正是为它准备的，写 html_table 是在撒谎
     extractor: Extractor | None = None
     pages: list[PageData] = field(default_factory=list)
-    blocks: list[BlockData] = field(default_factory=list)   # 版面块（layout 层产出）
+    blocks: list[BlockData] = field(default_factory=list)  # 版面块（layout 层产出）
     warnings: list[str] = field(default_factory=list)
 
     @property

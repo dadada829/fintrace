@@ -34,9 +34,7 @@ class TestRowChunks:
         """逐字 golden：段落前缀 + 期间归因 + 值规范化 + 口径尾巴 + 问法后缀。"""
         chunks = chunk_table(_bs_table())
         target = next(
-            c
-            for c in chunks
-            if c.chunk_type is ChunkType.ROW and "Total assets" in c.text
+            c for c in chunks if c.chunk_type is ChunkType.ROW and "Total assets" in c.text
         )
         assert target.text == (
             "资产负债表。ASSETS: 下，Total assets："

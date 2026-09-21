@@ -59,10 +59,7 @@ class TestHtmlBlocks:
         assert blocks[0].block_type is BlockKind.TABLE
 
     def test_script_style_and_entities(self):
-        html = (
-            "<html><body><script>var a=1;</script>"
-            "<p>AT&amp;T&nbsp;10&#37;</p></body></html>"
-        )
+        html = "<html><body><script>var a=1;</script><p>AT&amp;T&nbsp;10&#37;</p></body></html>"
         blocks = html_blocks(html)
         # &nbsp; 在 normalize_text 中折叠为普通空格（设计行为，与表格路径一致）
         assert blocks[0].text == "AT&T 10%"
@@ -140,9 +137,7 @@ class TestPdfPageBlocks:
             ]
         )
         table_bboxes = [BBox(90, 200, 420, 300)]
-        blocks = pdf_page_blocks(
-            page_dict, table_bboxes, page_no=3, page_height=800.0
-        )
+        blocks = pdf_page_blocks(page_dict, table_bboxes, page_no=3, page_height=800.0)
         # 按 (y0, x0) 排序 = 阅读顺序；'Supply of Components' 字号 12 ≥ 9×1.25 → 标题
         assert [(b.block_type, b.page_no) for b in blocks] == [
             (BlockKind.HEADER, 3),
@@ -168,11 +163,7 @@ class TestPdfPageBlocks:
         assert blocks[1].block_type is BlockKind.PARA
 
     def test_table_region_suppresses_overlapping_text(self):
-        page_dict = self._dict(
-            [self._text_block((100, 220, 400, 280), "表格内文字")]
-        )
-        blocks = pdf_page_blocks(
-            page_dict, [BBox(90, 200, 420, 300)], page_no=1, page_height=800.0
-        )
+        page_dict = self._dict([self._text_block((100, 220, 400, 280), "表格内文字")])
+        blocks = pdf_page_blocks(page_dict, [BBox(90, 200, 420, 300)], page_no=1, page_height=800.0)
         # 文字被抑制后只剩表格块
         assert [b.block_type for b in blocks] == [BlockKind.TABLE]

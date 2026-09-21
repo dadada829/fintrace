@@ -59,6 +59,7 @@ _BOUNDARY_TAGS = frozenset({"div", "li", "blockquote", "section", "article"})
 # HTML 路径
 # ---------------------------------------------------------------------------
 
+
 class _HtmlBlockCollector(HTMLParser):
     """把 HTML 流切成版面块。规则见模块 docstring。"""
 
@@ -66,10 +67,10 @@ class _HtmlBlockCollector(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.blocks: list[BlockData] = []
         self._buf: list[str] = []
-        self._mode: str | None = None   # None | "para" | "title"
+        self._mode: str | None = None  # None | "para" | "title"
         self._level: int | None = None
         self._table_depth = 0
-        self._suppress = 0              # script/style 内容整体抑制
+        self._suppress = 0  # script/style 内容整体抑制
 
     def _emit(self, kind: BlockKind, *, text: str = "", level: int | None = None) -> None:
         self.blocks.append(
@@ -171,6 +172,7 @@ def html_blocks(html: str) -> list[BlockData]:
 # PDF 路径
 # ---------------------------------------------------------------------------
 
+
 def pdf_page_blocks(
     page_dict: dict,
     table_bboxes: list[BBox],
@@ -204,15 +206,11 @@ def pdf_page_blocks(
 
     classified: list[tuple[float, float, BlockData]] = []
     for y0, x0, bbox in figures:
-        classified.append(
-            (y0, x0, BlockData(BlockKind.FIGURE, 0, bbox=bbox, page_no=page_no))
-        )
+        classified.append((y0, x0, BlockData(BlockKind.FIGURE, 0, bbox=bbox, page_no=page_no)))
     for y0, x0, text, max_size, bold, bbox in text_entries:
         center_y = (bbox.y0 + bbox.y1) / 2
         center_x = (bbox.x0 + bbox.x1) / 2
-        if any(
-            tb.x0 <= center_x <= tb.x1 and tb.y0 <= center_y <= tb.y1 for tb in table_bboxes
-        ):
+        if any(tb.x0 <= center_x <= tb.x1 and tb.y0 <= center_y <= tb.y1 for tb in table_bboxes):
             continue  # 表格区域内的文字块 → 内容在 table_cells，跳过
         if bbox.y1 <= _HEADER_ZONE * page_height:
             kind, level = BlockKind.HEADER, None
@@ -229,9 +227,7 @@ def pdf_page_blocks(
             (y0, x0, BlockData(kind, 0, bbox=bbox, text=text, page_no=page_no, heading_level=level))
         )
     for tb in table_bboxes:
-        classified.append(
-            (tb.y0, tb.x0, BlockData(BlockKind.TABLE, 0, bbox=tb, page_no=page_no))
-        )
+        classified.append((tb.y0, tb.x0, BlockData(BlockKind.TABLE, 0, bbox=tb, page_no=page_no)))
 
     classified.sort(key=lambda e: (e[0], e[1]))
     return [

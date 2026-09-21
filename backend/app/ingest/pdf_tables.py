@@ -147,7 +147,7 @@ def extract_pages(data: bytes, *, filename: str | None = None) -> ParseResult:
             page = doc[page_index]
             page_no = page_index + 1
             # get_text 是本路径最贵的操作；"text" 与 "dict" 两种模式各调一次
-            #（dict 提供版式块：blocks 层的输入），已是可接受的成本
+            # （dict 提供版式块：blocks 层的输入），已是可接受的成本
             raw_text = page.get_text()
             page_dict = page.get_text("dict")
             page_data = PageData(

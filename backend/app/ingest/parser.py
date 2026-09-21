@@ -88,9 +88,7 @@ def _decode_html(data: bytes) -> tuple[str, list[str]]:
         try:
             return data.decode(declared), warnings
         except (LookupError, UnicodeDecodeError):
-            warnings.append(
-                f"声明的编码 {declared!r} 不可用或解码失败，回退 UTF-8"
-            )
+            warnings.append(f"声明的编码 {declared!r} 不可用或解码失败，回退 UTF-8")
 
     try:
         return data.decode("utf-8"), warnings

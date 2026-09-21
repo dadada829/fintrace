@@ -46,7 +46,7 @@ def text_chunks(blocks: list[BlockData], *, max_chars: int = MAX_CHARS) -> list[
     buf: list[str] = []
     buf_start = buf_end = 0
     total = 0
-    stack: list[tuple[int, str]] = []   # (层级, 标题文本)
+    stack: list[tuple[int, str]] = []  # (层级, 标题文本)
 
     def flush() -> None:
         nonlocal buf, total

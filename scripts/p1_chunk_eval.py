@@ -45,10 +45,16 @@ KIND_CN = {
     "other": "报表附注表",
 }
 COMPANY = {
-    "aapl-10k": "Apple", "msft-10k": "Microsoft", "tsla-10k": "Tesla",
-    "jpm-10k": "JPMorgan", "baba-20f": "Alibaba",
-    "nvda-10k": "NVIDIA", "amzn-10k": "Amazon", "ko-10k": "Coca-Cola",
-    "gs-10k": "Goldman Sachs", "jd-20f": "JD.com",
+    "aapl-10k": "Apple",
+    "msft-10k": "Microsoft",
+    "tsla-10k": "Tesla",
+    "jpm-10k": "JPMorgan",
+    "baba-20f": "Alibaba",
+    "nvda-10k": "NVIDIA",
+    "amzn-10k": "Amazon",
+    "ko-10k": "Coca-Cola",
+    "gs-10k": "Goldman Sachs",
+    "jd-20f": "JD.com",
 }
 
 _YEAR_RE = re.compile(r"(?:19|20)\d{2}")
@@ -58,6 +64,7 @@ _TOKEN_RE = re.compile(r"[a-z0-9]+|[\u4e00-\u9fff]")
 # ---------------------------------------------------------------------------
 # 表预处理：一次计算，各策略共用
 # ---------------------------------------------------------------------------
+
 
 def _fmt(value) -> str:
     return format(value.normalize(), "f")
@@ -97,9 +104,9 @@ class PreparedTable:
     context: str
     tail: str
     year: str | None
-    rows: list[dict] = field(default_factory=list)      # 数值行
+    rows: list[dict] = field(default_factory=list)  # 数值行
     sections: dict[str, list[dict]] = field(default_factory=dict)  # 段落 → 行
-    periods: list[str] = field(default_factory=list)    # 去重的列期间语义
+    periods: list[str] = field(default_factory=list)  # 去重的列期间语义
 
 
 def _prepare(sample: str, table) -> PreparedTable:
@@ -161,6 +168,7 @@ def _prepare(sample: str, table) -> PreparedTable:
 # 切片策略
 # ---------------------------------------------------------------------------
 
+
 def _question_suffix(label: str, period: str | None) -> str:
     period_text = f"在 {period} " if period else ""
     return f" 常见问法：{label} 是多少？{label}{period_text}是多少？"
@@ -200,14 +208,16 @@ def build_chunks(prep: PreparedTable, strategy: str) -> list[dict]:
         semantics_list = sorted({s for e in prep.rows for s in e["semantics"].values() if s})
         tail = prep.tail.lstrip("（").rstrip("）")
         tail_text = f"{tail}。" if tail else ""
-        chunks.append({
-            "key": (tid, "intro", "intro"),
-            "text": (
-                f"{prep.context}（{KIND_CN[str(prep.table.statement_kind)]}）。"
-                f"涵盖期间：{periods}。{tail_text}"
-                f"列构成：{'；'.join(semantics_list[:6])}。"
-            ),
-        })
+        chunks.append(
+            {
+                "key": (tid, "intro", "intro"),
+                "text": (
+                    f"{prep.context}（{KIND_CN[str(prep.table.statement_kind)]}）。"
+                    f"涵盖期间：{periods}。{tail_text}"
+                    f"列构成：{'；'.join(semantics_list[:6])}。"
+                ),
+            }
+        )
     if strategy == "row_is":
         for section_key, entries in prep.sections.items():
             if section_key == "_root" or len(entries) < 2:
@@ -235,6 +245,7 @@ def build_chunks(prep: PreparedTable, strategy: str) -> list[dict]:
 # ---------------------------------------------------------------------------
 # BM25
 # ---------------------------------------------------------------------------
+
 
 def _tokens(text: str) -> list[str]:
     return _TOKEN_RE.findall(text.lower())
@@ -265,8 +276,11 @@ class BM25:
                     continue
                 tf = doc_tf[token]
                 idf = self.idf.get(token, 0.0)
-                score += idf * tf * (self.k1 + 1) / (
-                    tf + self.k1 * (1 - self.b + self.b * self.lengths[i] / self.avgdl)
+                score += (
+                    idf
+                    * tf
+                    * (self.k1 + 1)
+                    / (tf + self.k1 * (1 - self.b + self.b * self.lengths[i] / self.avgdl))
                 )
             scores.append((score, i))
         scores.sort(reverse=True)
@@ -276,6 +290,7 @@ class BM25:
 # ---------------------------------------------------------------------------
 # 主流程
 # ---------------------------------------------------------------------------
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="行片增强方向对比（ADR-0017 补充实验）")
@@ -339,9 +354,11 @@ def main() -> int:
         kind_cn = KIND_CN[str(prep.table.statement_kind)]
         queries.append((f"{company} {kind_cn} 概况", prep, "intro", "intro"))
 
-    print(f"查询：{len(queries)} 条（{sum(1 for q in queries if q[2] == 'row')} row / "
-          f"{sum(1 for q in queries if q[2] == 'section')} section / "
-          f"{sum(1 for q in queries if q[2] == 'intro')} intro）")
+    print(
+        f"查询：{len(queries)} 条（{sum(1 for q in queries if q[2] == 'row')} row / "
+        f"{sum(1 for q in queries if q[2] == 'section')} section / "
+        f"{sum(1 for q in queries if q[2] == 'intro')} intro）"
+    )
 
     def relevant_of(strategy: str, prep: PreparedTable, kind: str, target) -> set[tuple]:
         tid = id(prep.table)
@@ -354,10 +371,17 @@ def main() -> int:
                     for k in corpora[strategy]
                     if k["key"][0] == tid and k["key"][1] == "section" and k["key"][2][0] == target
                 }
-            return {c["key"] for c in corpora[strategy]
-                    if c["key"][0] == tid and c["key"][1] == "row"
-                    and any(target == " > ".join(e["sections"]) or target in e["sections"]
-                            for e in prep.rows if (tid, "row", e["idx"]) == c["key"])}
+            return {
+                c["key"]
+                for c in corpora[strategy]
+                if c["key"][0] == tid
+                and c["key"][1] == "row"
+                and any(
+                    target == " > ".join(e["sections"]) or target in e["sections"]
+                    for e in prep.rows
+                    if (tid, "row", e["idx"]) == c["key"]
+                )
+            }
         # intro 查询：只有带表头片的策略能回答
         if strategy in ("row_intro", "row_is", "row_qi"):
             return {(tid, "intro", "intro")}
@@ -371,15 +395,14 @@ def main() -> int:
         for query, prep, kind, target in queries:
             relevant = relevant_of(strategy, prep, kind, target)
             ranked = bm25.search(query)
-            rank = next(
-                (r + 1 for r, i in enumerate(ranked) if chunks[i]["key"] in relevant), None
-            )
+            rank = next((r + 1 for r, i in enumerate(ranked) if chunks[i]["key"] in relevant), None)
             bucket = per_type.setdefault(kind, {}).setdefault(
                 strategy, {"r1": [], "r5": [], "rr": []}
             )
             bucket["r1"].append(1.0 if rank == 1 else 0.0)
             bucket["r5"].append(1.0 if rank is not None and rank <= 5 else 0.0)
             bucket["rr"].append(1.0 / rank if rank else 0.0)
+
     def avg(values: list[float]) -> float:
         return round(statistics.mean(values), 3) if values else 0.0
 
@@ -407,18 +430,22 @@ def main() -> int:
         )
 
     out = SAMPLES / "chunk-eval-extended.json"
-    out.write_text(json.dumps(
-        {
-            strategy: {
-                kind: {
-                    m: avg(per_type[kind][strategy][m]) for m in ("r1", "r5", "rr")
+    out.write_text(
+        json.dumps(
+            {
+                strategy: {
+                    kind: {m: avg(per_type[kind][strategy][m]) for m in ("r1", "r5", "rr")}
+                    if per_type.get(kind, {}).get(strategy)
+                    else {}
+                    for kind in ("row", "section", "intro")
                 }
-                if per_type.get(kind, {}).get(strategy) else {}
-                for kind in ("row", "section", "intro")
-            }
-            for strategy in strategies
-        },
-        ensure_ascii=False, indent=2), encoding="utf-8")
+                for strategy in strategies
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
     print(f"\n明细：{out}")
     return 0
 
