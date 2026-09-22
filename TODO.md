@@ -338,3 +338,111 @@ cd backend
 
 上一版 README 停在 `178 passed / 84%` 而实测已是 `208 / 89%` ——
 数字漂移本身不伤人，但它让"我验证过"变得不可信（这也是 R-07 的由来）。
+
+---
+
+# P2 待办（2026-09-22 开工后的剩余项，按依赖顺序排）
+
+> 前置三裁决已清零：5.6 单位继承**已实现**、5.7 PDF 截断**已定（下游硬规则）**、
+> 5.1 A 股复测**改判随 metric_dict 一起做**。以下是事实层起跑的剩余工作。
+> 实测依据：`docs/reviews/2026-09-22-p2-facts-e2e.md` 与 `docs/adr/0021-facts-layer-schema.md`。
+
+## P2-1（最高优先，危险）同名不同数：A 类冲突
+
+550 条冲突拒收里有一类是真错误：**同一 `metric_code` 名下混着不同主体/不同计算口径的值**。
+唯一索引只是让它不冲突，**没有消除误读风险** —— `query_facts` 拿到哪个取决于插入顺序。
+
+| 指标 | 两个值 | 实际是什么 |
+|---|---:|---|
+| `total_assets` | 1,764,829 / 159,545 | 后者疑似**母公司单体**口径，来源表**待查**（segment mode 只认 Consolidated Total 列，为何还有 Parent 值要先定位） |
+| `total_liabilities` | 714,121 / 1,804,227 | 后者是"负债 + 夹层权益 + 权益"合计，被 `total liabilities` 前缀抢中 |
+| `total_loans` | 1,493,429 / 1.83 | 后者是 `Allowance for loan losses` 的**比率**行 |
+| `deposits` | 12,737 / -560 | 后者是现金流量表里的 `Merchant deposits`（不同科目） |
+
+**做法**：给 `MetricDef` 加 `exclude` 列表（别名命中但排除项同时命中 → 不取），
+把上面四个实例写成回归测试。修完才允许写 `query_facts`。
+
+## P2-2 `query_facts(entity, metric, period, scope)`
+
+P2 交付物的第一项（ROADMAP）。**前置 = P2-1 修完**：现在开放查询等于把已知缺陷产品化。
+同时补 `source_chunk_id`（现在全 NULL）。
+
+## P2-3 B 类无害去重（低优先）
+
+同表在 "Selected income statement data" 小节与主表各出现一次，**同值**。
+可比较 `value_num` + `source_cell_id` 后去重，不急（不误导）。
+
+## P2-4 C 类分部行（需要评测集判据）
+
+`Cost of sale Products`(194,116) 与 `Services`(26,844) 都匹配 `cost_of_revenue`。
+拆成独立指标更保值，但"要不要细分到分部"要 P2 评测集回答 —— 不要凭感觉加。
+
+## P2-5 A 股样本复测（TODO 5.1，随 metric_dict 一起）
+
+2~3 份 A 股年报（沪/深各一 + 银行或保险）跑 `scripts/p1_ingest_probe.py`。
+**连带复核三件**：中文科目别名、`单位：人民币千元` 等单位句式、
+以及为 A 股补的中文单位引导词（`app/ingest/normalize.py` 的
+`_UNIT_DECLARATION_GUIDE_RE`，**尚未在真实 A 股样本上验证**）。
+在此之前 `metric_dict` 不得声称覆盖 A 股科目。
+
+## P3-1 `chunk_fts` 全文索引（P3 BM25 的地基）
+
+`pg_jieba` 在目标实例已装（2026-09-22 用户确认，本地镜像装不上不再是阻塞）。
+内容：迁移建 `tsvector` 列 + GIN 索引、读写路径、回归测试。
+**先做一个最小探针确认 `pg_jieba` 的分词结果形态**（中文分词是否会切碎英文科目名），
+再定"落库时生成 tsvector"还是"查询时生成"。
+
+## P3-2 `app/rag/` 起步（依赖 P2-2 或 P3-1 任一先落地）
+
+顺序：BM25 通道 → RRF 融合 → `query_analysis` 确定性路由 → 表格行级独立通道 →
+`EvidenceBundle`。验收口径（ROADMAP）：完整管线 Recall@10 ≥ 0.90 / MRR ≥ 0.75。
+rerank 已就绪（Qwen3-Reranker-8B + 候选集契约），**它是唯一"零件造好未装机"的模块**。
+
+## 挂着的小项（不阻塞上面任何一项）
+
+- `facts.unit_source` 现在用"置信度 < 0.8"权宜判断，P2 应做成显式字段
+- TODO 5.8 嵌套表宿主行丢失（P1 chunker 评估 text 片数据源时复核一次）
+- TODO 1 / 2 动态配置热重载语义（P7 开工前必须处理）
+- O-03 / O-04 单元格视图 + 落库内存峰值 36 MB（优化长尾，建议合成一轮）
+
+## 开新任务前必读的坑（都实测踩过）
+
+1. **质量门从 `backend/` 目录跑**；ruff 的 scripts 路径是 `../scripts`（从仓库根跑会丢
+   `backend/pyproject.toml`，行宽 100→88、per-file-ignores 失配，实测 1160 误报）。
+2. **新文件必须 LF**：`mixed-line-ending` 钩子拒 CRLF，写完先转行尾再 commit。
+3. **这个环境里 heredoc / `python -c` 有时不执行**（无输出、断言通过的假象）——
+   改文件用 Edit 工具，改完必须复核文件内容。
+4. **表级 `comment=` 会造成 alembic 漂移**：既有表只有列注释。`server_default`
+   也要与模型一致（模型用 Python 端 `default` 时，迁移别写 server_default）。
+5. **迁移两个陷阱**：`alembic_version.version_num` 是 varchar(32)，revision id 超长
+   会让整个 upgrade 事务回滚；列注释是 schema 契约，`alter_column(new_comment)`
+   在仅注释变化时**不 emit 任何 SQL**，必须 `COMMENT ON COLUMN`。
+6. **Facts Committer 需要同批次去重**：同指标同期间同口径可在候选里出现多次
+   （aapl 的 `Net sales Products` 与 `Services` 都匹配 `net_sales`），
+   只查库看不见还没插入的行，同一 executemany 会撞唯一索引整批回滚。
+7. **月份正则必须词边界**：`Gross margin` 的 "mar" 会被判成三月（MSFT 财年 6 月底
+   曾因此被填成 3 月 31）。
+8. **期间列要扩展到列组**：年份表头常在 `$` 列上方、数值在右边一列。
+   且 VIE 明细表的模式判定必须用**扩展前**的表头列数。
+9. **别名匹配要两侧词边界**：`current assets` 会在 `non-current assets` 里命中
+   （AAPL 的 "Total assets" 曾因此被判成 "Total current assets"）。连字符算边界字符。
+10. **`blocks` 的 TABLE 块与 `tables` 不是 1:1**（jd-20f 实测 618 块 / 102 张表），
+    对齐必须用 `TableData.ordinal`。
+11. **`backend/var/` 被 gitignore**：样本要 `python scripts/p1_fetch_samples.py` 先抓，
+    探针输出落在那里、不入库。
+12. **单元测试不碰外部服务**（`-m "not integration"`），集成测试 `-m integration`；
+    库不可达时 `run_integration.py` 打印 SKIP + 原因并退出 0 —— **跳过不等于通过**。
+
+## 明确不做（都实测否决过，别重复走）
+
+- **不 push**（用户 2026-09-22 明确要求：可以 commit，不要 push）
+- PDF lines/text 来源的行**不直接进 facts**：先过 P2 结构校验（TODO 5.7）
+- 不给 `is_low_quality` 加"文本完整性"判据：健康 HTML 三大表本身就有 0.90 的
+  标签独行率（jpm），阈值不存在
+- 不用 `n_cols` 当判据："列数 > 15 视为切碎"是 2026-09-19 实测失败过的第一版启发式
+- 不默认 `scale=1` / 不默认 `scope=consolidated` / 不默认 `currency`
+- 不做"文档级默认单位"：会盖掉 256 张本有正确单位的表
+- 不在没有稳态延迟数据时给 embedding 加并发：历史"734.6 s/批"本次未复现
+  （实测 0.63~0.81 s/批），先测量再确权
+- 不用裸词别名（`revenue` / `sales`）：BABA 的 `Revenue from third parties`
+  会被误判成营业总收入。**词组而不是单词**（与 `app/ingest/quality.py` 的锚点同规则）
