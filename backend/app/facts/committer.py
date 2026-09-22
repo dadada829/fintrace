@@ -29,7 +29,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import Select, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.facts import Fact, FactGap, MetricDict
@@ -117,16 +117,23 @@ async def _resolve_source_cell(
     ).scalar_one_or_none()
 
 
-def _existing_fact_query(*, entity_id: uuid.UUID, candidate: FactCandidate):
-    """按唯一索引的口径找已存在的事实（冲突裁决用）。"""
-    return select(Fact).where(
+def _existing_fact_query(*, entity_id: uuid.UUID, candidate: FactCandidate) -> Select[tuple[Fact]]:
+    """按唯一索引的口径找已存在的事实（冲突裁决用）。
+
+    `scope` 为 None 时不进 where 条件：这里只可能被 `is_complete()` 为真的
+    候选调用（scope 必然已解析），但类型上仍然是可空的 —— 显式窄化而不是
+    让 `None` 流进 `where()`（mypy 抓住的正是这个）。
+    """
+    conditions = [
         Fact.entity_id == entity_id,
         Fact.metric_code == candidate.metric_code,
         Fact.period_end == candidate.period_end,
-        Fact.scope == candidate.scope.value if candidate.scope else None,
         Fact.unit == candidate.unit,
         Fact.scale == candidate.scale,
-    )
+    ]
+    if candidate.scope is not None:
+        conditions.append(Fact.scope == candidate.scope.value)
+    return select(Fact).where(*conditions)
 
 
 async def commit_facts(
@@ -169,12 +176,20 @@ async def commit_facts(
             continue
 
         # 规则 2：溯源解析不到 → gaps，不写 facts
+        # `source_cell` 在这里必然非空（`is_complete()` 在上一条规则拦过）。
+        # 绑到局部变量 + 显式断言：既给类型检查器锚点，也守住"绕过 Committer
+        # 直调 commit_facts"时的 fail-loud（坐标为空的事实不可信，I5）。
+        source_cell = candidate.source_cell
+        if source_cell is None:  # pragma: no cover - is_complete() 已拦截
+            raise ValueError(
+                f"{candidate.metric_code} 的 source_cell 未解析却被提交（is_complete 应已拦截）"
+            )
         cell_id = await _resolve_source_cell(
             session,
             document_id=document_id,
             table_ordinal=candidate.source_table_ordinal,
-            row=candidate.source_cell[0],
-            col=candidate.source_cell[1],
+            row=source_cell[0],
+            col=source_cell[1],
         )
         if cell_id is None:
             session.add(
@@ -186,7 +201,7 @@ async def commit_facts(
                     reason="溯源失败：库中找不到对应的 table_cells 行",
                     missing_fields=["source_cell"],
                     source_table_ordinal=candidate.source_table_ordinal,
-                    source_row=candidate.source_cell[0] if candidate.source_cell else None,
+                    source_row=source_cell[0],
                 )
             )
             report.unresolved_cells += 1
@@ -241,8 +256,8 @@ async def commit_facts(
                 value_num=candidate.value,
                 source_cell_id=cell_id,
                 source_table_ordinal=candidate.source_table_ordinal,
-                source_row=candidate.source_cell[0],
-                source_col=candidate.source_cell[1],
+                source_row=source_cell[0],
+                source_col=source_cell[1],
                 label=candidate.label,
                 extractor=candidate.extractor.value,
                 confidence=candidate.confidence,

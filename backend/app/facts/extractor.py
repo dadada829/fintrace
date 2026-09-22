@@ -22,13 +22,22 @@
 10 份 SEC 申报的三大表里**一处 scope 措辞都没有**：合并口径写在注册主体的介绍句里
 （GS："The Goldman Sachs Group, Inc. (the parent company) ... together with its
 consolidated subsidiaries"），而 BABA 的母公司单体报表口径写在**它前面的小节标题**上
-（"Parent company only condensed financial information"）。所以 scope 的两个来源按优先级：
+（"Parent company only condensed financial information"）。所以 scope 的来源按优先级：
 
 1. 表自己的标题 / 前几行标签（最具体）；
-2. 阅读顺序上最近的、带口径措辞的小节标题（往后传给该节的表）；
+2. 阅读顺序上最近的、带母公司措辞的小节标题（往后传给该节的表）；
 3. 文档级回退：注册主体被描述为"母公司 + 合并子公司" → 报表是合并口径。
 4. 都没有 → None，进 `fact_gaps`。**绝不默认合并** —— 猜错的 scope 会让母公司单体
    数字冒充合并口径（2026-09-20 实测 GS 的母公司片真的被排到过第 27 名）。
+
+**两个 2026-09-22 增补的实测订正**：
+
+- 小节级**不认**裸 "consolidated" 提及：`...disclosed in the consolidated
+  financial statements` 是引用不是口径，实测它把已生效的母公司/VIE 状态改回合并。
+  合并口径只由表自己的标题或文档级回退给。
+- **VIE 引导句**（`following table ... VIEs`）让小节进入"非合并实体"状态，
+  其后的表连文档级回退都禁用 —— VIE 简明表（baba 表33 总资产 159,545）是另一个
+  报告主体的数字，与合并口径、母公司口径都不同，不猜、只进 gaps。
 
 ## 明知的边界（进 fact_gaps，不猜）
 
@@ -38,6 +47,9 @@ consolidated subsidiaries"），而 BABA 的母公司单体报表口径写在**�
 - **附注表 / 分部表**（`statement_kind == other`）：期间列形态未验证，本通道不抽。
 - **同一指标多行**（如不同币种的两行）：都产出，靠 scope / period / unit 区分，
   冲突消解交给 Facts Committer。
+- **报表类型门拦掉的行**：现金流量表的变动行不再以资产负债表科目落库
+  （`metric.statement != table.statement_kind` → gap）。代价是分类器一旦把报表
+  类型认错，该表的对应事实会整体缺失（记为 gap，不静默）。
 """
 
 from __future__ import annotations
@@ -64,6 +76,50 @@ _PARENT_MARKERS: tuple[str, ...] = (
     "母公司",
     "本部",
 )
+# 小节级口径标记**只用披露句式**（`parent company only` / `Parent Company-only`）。
+# 裸 "parent company" 不入口 —— 实测它在正文里 95% 是噪声：jpm 的解困策略段、
+# gs 的 PRA 描述段都含这个词，基线曾因此把 11 张正常表误标成母公司口径；
+# 而真正的母公司小节（baba / jd 的 "parent company only condensed financial
+# information"、jpm 的 "Parent Company-only financial statements"）用的都是带
+# only 的句式。连字符/空格两种形态都要（jpm 是 "Company-only"）。
+_SECTION_PARENT_RE = re.compile(
+    r"parent[\s-]?company[\s-]?only|parent-only|母公司|本部",
+    re.I,
+)
+# 单体简明报表的标题句式：`Group Inc. - Condensed Balance Sheets`（gs 实测）/
+# `Condensed Balance Sheets`（jd [3605]）。**不含 "consolidated" 的才算** ——
+# jd 的 `Selected Condensed Consolidated ... Information` 是含合并列的报表，
+# 走合并口径；只有 condensed 单独出现才是单体报表。
+_CONDENSED_ENTITY_TITLE_RE = re.compile(
+    r"condensed (?:balance sheets?|statements?|statements of|statement of)",
+    re.I,
+)
+# 弱信号：正文里提 "consolidated"。只在状态为**未定**时生效 —— 它治不了已生效的
+# 母公司/VIE 状态（实测 clobber bug：jd [3604] 一句 "...disclosed in the
+# consolidated financial statements" 曾把已生效的母公司小节改回合并）。
+_SECTION_CONSOLIDATED_RE = re.compile(r"consolidated|合并", re.I)
+# VIE（可变利益实体）简明表的**引导句**：中概股标配，介绍的是"consolidated VIEs
+# and their subsidiaries"这一**子集**（既不是合并口径也不是母公司口径）的财务信息。
+# 必须带"following table / financial information"：全文到处提 VIE（风险因素即为 118 处），
+# 只有引导句形态才表示"接下来的表是 VIE 口径"。
+# 实测：baba 表33 的总资产 159,545 与 jd 表460 的 85,451 就是这样以合并口径落库的。
+_VIE_INTRO_RE = re.compile(
+    r"following (?:table|financial information|schedules?)[^.]{0,200}\bvies?\b",
+    re.I,
+)
+# F 页家具块：页码 / 目录 / 公司名 / 短小节标签。判据只用**长度**（≤60）——
+# 曾试过 "NOTES TO ... FINANCIAL STATEMENTS" 跑页眉形态，实测它把 jpm 的免责句
+# "The Notes to ... are an integral part of these statements." 也算成家具，VIE
+# 状态会多活一张主表；而所有实测点名集群（baba 表33 / jd 表460-463 / jpm 表333）
+# 的引导句都紧贴表，本来就跨不过去，不需要页眉形态。
+_PAGE_FURNITURE_MAX_LEN = 60
+
+
+def _is_page_furniture(text: str) -> bool:
+    """页码 / 目录 / 公司名 —— 不改变也不终结小节状态的块。"""
+    return len(text.strip()) <= _PAGE_FURNITURE_MAX_LEN
+
+
 _CONSOLIDATED_MARKERS: tuple[str, ...] = ("consolidated", "合并")
 # 注册主体级别的口径声明。SEC 申报 Item 1 的第一句就是这个形态。
 _REGISTRANT_GROUP_RE = re.compile(
@@ -89,6 +145,30 @@ def detect_scope(*texts: str | None) -> Scope | None:
     return None
 
 
+def _is_condensed_entity_title(text: str) -> bool:
+    """单体简明报表标题（gs `Group Inc. - Condensed Balance Sheets` 实测）。
+
+    带 "consolidated" 的不算：那是含合并列的报表（jd `Selected Condensed
+    Consolidated ...`），走合并口径。
+    """
+    lowered = text.lower()
+    if "consolidated" in lowered or "合并" in lowered:
+        return False
+    return bool(_CONDENSED_ENTITY_TITLE_RE.search(lowered))
+
+
+def _detect_section_scope(text: str) -> Scope | None:
+    """小节标题的口径判定。**只认母公司披露句式**（见 `_SECTION_PARENT_RE`），
+    既不听裸 "parent company"（正文噪声），也不听裸 "consolidated"
+    （`...disclosed in the consolidated financial statements` 式引用不是口径，
+    实测它把 baba VIE 表 / jd 母公司表后面的状态改回合并）。合并口径由表自己的
+    标题（第一趟）或文档级回退给，不需要小节级重申。
+    """
+    if _SECTION_PARENT_RE.search(text) or _is_condensed_entity_title(text):
+        return Scope.PARENT
+    return None
+
+
 def detect_document_scope(blocks: Iterable[BlockData]) -> Scope | None:
     """文档级口径回退：注册主体被描述为"母公司 + 合并子公司" → 其报表是合并口径。
 
@@ -106,7 +186,8 @@ def resolve_scopes(tables: Iterable[TableData], blocks: Iterable[BlockData]) -> 
 
     与 TODO 5.6 单位继承同一套机制（TABLE 块下标 ↔ `TableData.ordinal`）。
     **小节口径往后传**：BABA 的 "Parent company only condensed financial information"
-    小节标题之后的所有表都是母公司口径，直到下一个小节标题改变它。
+    小节标题之后的所有表都是母公司口径，直到下一个小节标题改变它；
+    VIE 引导句（`_VIE_INTRO_RE`）之后进入"非合并实体"状态，连文档级回退都禁用。
     找不到的表**不出现在返回值里**（调用方按缺失处理，不猜）。
     """
     table_list = list(tables)
@@ -123,8 +204,17 @@ def resolve_scopes(tables: Iterable[TableData], blocks: Iterable[BlockData]) -> 
         if own is not None:
             resolved[table.ordinal] = own
 
-    # 第二趟：阅读顺序上的小节措辞 + 文档级回退，只补第一趟没定的
+    # 第二趟：阅读顺序上的小节措辞 + 文档级回退，只补第一趟没定的。
+    # 状态机与优先级（实测定的，不是想出来的）：
+    #   未定 < consolidated(弱:正文提及) < parent(强:披露句式) < VIE(引导句)
+    # - 强标记无条件生效，可覆盖低优先级状态；
+    # - 弱 consolidated 只在**未定**时生效 —— 否则 jd 的一句
+    #   "...disclosed in the consolidated financial statements" 就会把已生效的
+    #   母公司/VIE 小节改回合并（实测踩到两次）；
+    # - VIE 有界：穿得过页眉家具（集群常跨页），遇到换话题的正文即清零 ——
+    #   jpm 的 VIE 附注表就夹在主表后面，无边界状态会把后面的主表全标成非合并。
     section_scope: Scope | None = None
+    vie_section = False
     table_block_index = 0
     for block in blocks:
         if block.block_type is BlockKind.TABLE:
@@ -132,21 +222,40 @@ def resolve_scopes(tables: Iterable[TableData], blocks: Iterable[BlockData]) -> 
             table_block_index += 1
             if ordinal not in by_ordinal or ordinal in resolved:
                 continue
-            chosen = section_scope or document_scope
+            chosen = None if vie_section else (section_scope or document_scope)
             if chosen is not None:
                 resolved[ordinal] = chosen
             continue
-        if block.block_type in _SCOPE_BLOCKS:
-            # 注册主体的介绍句**不是小节标题**：`The Goldman Sachs Group, Inc.
-            # (the parent company) ... together with its consolidated subsidiaries`
-            # 既含 parent company 又含 consolidated subsidiaries，`detect_scope` 会按
-            # 前者返回 PARENT，于是整份文档的报表都被标成母公司口径（实测踩到）。
-            # 这句话的语义由 `detect_document_scope` 单独判定（合并），这里跳过。
-            if _REGISTRANT_GROUP_RE.search(block.text or ""):
-                continue
-            marker = detect_scope(block.text)
-            if marker is not None:
-                section_scope = marker
+        if block.block_type not in _SCOPE_BLOCKS:
+            continue
+        # 注册主体的介绍句**不是小节标题**：`The Goldman Sachs Group, Inc.
+        # (the parent company) ... together with its consolidated subsidiaries`
+        # 既含 parent company 又含 consolidated subsidiaries，`detect_scope` 会按
+        # 前者返回 PARENT，于是整份文档的报表都被标成母公司口径（实测踩到）。
+        # 这句话的语义由 `detect_document_scope` 单独判定（合并），这里跳过。
+        text = (block.text or "").strip()
+        if not text or _REGISTRANT_GROUP_RE.search(text):
+            continue
+        if _VIE_INTRO_RE.search(text):
+            section_scope = None
+            vie_section = True
+            continue
+        # 强标记先于家具判据：母公司小节标题本身可能很短（baba [1813] 53 字符），
+        # 被当页眉家具跳过的话 VIE 状态就永远盖不掉了。
+        marker = _detect_section_scope(text)
+        if marker is not None:
+            section_scope = marker
+            vie_section = False
+            continue
+        if vie_section and _is_page_furniture(text):
+            continue
+        if vie_section:
+            # 换话题的正文：VIE 小节到此为止。**这段正文自己的合并措辞算新起点** ——
+            # 否则 VIE 集群后面的表会因状态清空而全部未解析。
+            vie_section = False
+            section_scope = None
+        if section_scope is None and _SECTION_CONSOLIDATED_RE.search(text):
+            section_scope = Scope.CONSOLIDATED
     return resolved
 
 
@@ -223,12 +332,33 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
             gaps.append((label, "行内没有可解析且能归属期间的数值"))
             continue
 
+        # **裸标签优先，小节前缀兜底**（2026-09-22 P2-1 实测订正）。
+        # 拼前缀是为了 `Current assets:` 小节里只有一个 `Total` 的行能命中
+        # `current assets total` 别名；但反过来先试前缀会被**小节名里的别名**污染：
+        # aapl 利润表 `Operating expenses` 小节下的 `Operating income` 行以
+        # "operating expenses" 前缀抢中 total_operating_expenses，`Net income` 行
+        # 同理被抢成两条不同指标 —— 都进了 A 类冲突。行自己的标签才是最具体的
+        # 口径，拼前缀只在它谁都不中时才有资格发言。
         full_label = f"{section} {label}" if section and section not in label else label
-        metric: MetricDef | None = match_metric(full_label)
+        metric: MetricDef | None = match_metric(label)
         if metric is None:
-            metric = match_metric(label)
+            metric = match_metric(full_label)
         if metric is None:
             gaps.append((label, "标签未匹配到指标"))
+            continue
+        # **报表类型门**（P2-1）：指标声明的报表类型必须与表一致。治的是
+        # "同一指标名下混着不同计算口径的值"里最大的一类 —— 现金流量表的**变动行**
+        # （`Net change in Deposits` / `Operating activities Inventories`）以词面
+        # 命中资产负债表科目，与期末余额撞唯一索引（实测：baba 的 Merchant deposits
+        # 现金流转出 -560 vs 负债余额 12,737）。排除短语治不了这类：两行的标签
+        # 逐字相同，能区分它们的只有"数字出自哪张报表"。
+        if metric.statement is not table.statement_kind:
+            gaps.append(
+                (
+                    label,
+                    f"指标与报表类型不符：表是 {kind}，指标属于 {metric.statement.value}",
+                )
+            )
             continue
         if metric.is_computed:
             gaps.append((label, "可计算指标不直接抽取"))

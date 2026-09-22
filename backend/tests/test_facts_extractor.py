@@ -1,6 +1,6 @@
-"""P2 通道 A（确定性事实抽取）的测试（2026-09-22 首批）。
+"""P2 通道 A（确定性事实抽取）的测试（2026-09-22 首批 + P2-1 第二批）。
 
-这组测试守的是**本轮实测确认过**的行为，以及本轮踩到并修掉的三个 bug：
+第一批守的是**本轮实测确认过**的行为，以及本轮踩到并修掉的三个 bug：
 
 1. 月份正则不能把 `Gross margin` 判成三月（MSFT 财年 6 月底曾因此被填成 3 月 31）；
 2. 包含匹配必须按词边界（`current assets` 曾在 `non-current assets` 里跨词命中，
@@ -9,12 +9,27 @@
 
 另外守一条**溯源不变量**：候选的值必须与它声称的源格一致（`test_source_cell_matches_value`）。
 这条是 957/957 实测过的，也是 `facts.source_cell_id` 之所以可信的前提。
+
+P2-1（2026-09-22 第二批）守"A 类冲突：同名不同数"的四层防线，每条都对应
+`docs/reviews/2026-09-22-p2-facts-e2e.md` §2 的实测实例：
+
+1. `MetricDef.exclude` 排除短语（负债+夹层+权益 / 准本金率行 / 收购日账面 /
+   before 变体 / attributable 变体 / 每股行 / 现金+短投合并行）；
+2. **报表类型门**：现金流量表的变动行不许以资产负债表科目落库（baba 的
+   Merchant deposits -560 vs 负债余额 12,737 —— 两行标签逐字相同，只有
+   "数字出自哪张报表"能区分）；
+3. **实体级表不进合并口径**：VIE 引导句 / 母公司披露句式 / Condensed 单体标题；
+4. **裸标签优先**：小节前缀只在裸标签谁都不中时才发言（否则
+   `Operating expenses` 小节下的 `Operating income` 行会被前缀抢成
+   total_operating_expenses）。
 """
 
 from __future__ import annotations
 
 from datetime import date
 from decimal import Decimal
+
+import pytest
 
 from app.facts.calendar import _month_day_of, detect_period_columns
 from app.facts.extractor import extract_facts, extract_table, resolve_scopes
@@ -107,6 +122,118 @@ class TestMetricMatching:
             if metric.is_computed:
                 assert metric.calc_formula
 
+    def test_metric_name_en_matches_its_own_definition(self):
+        """字典自洽：每个指标的英文名必须能匹配回它自己。
+
+        这条同时盯住两样东西：别名的拼写变迁（name_en 改了而别名没跟），
+        以及 exclude 短语误伤自己的指标名（加了排除却发现 name_en 也中招）。
+        """
+        for metric in all_metrics():
+            if metric.is_computed:
+                continue  # 比例指标不参与直接抽取
+            matched = match_metric(metric.name_en)
+            assert matched is not None, (
+                f"{metric.code} 的 name_en {metric.name_en!r} 匹配不到任何指标"
+            )
+            assert matched.code == metric.code, (
+                f"{metric.code} 的 name_en {metric.name_en!r} 匹配到了 {matched.code}"
+            )
+
+    def test_exclude_entries_are_normalized(self):
+        """排除短语必须已归一化（小写 / 去首尾空白）—— 否则静默失效。"""
+        for metric in all_metrics():
+            for phrase in metric.exclude:
+                assert phrase == normalize_label(phrase), (
+                    f"{metric.code} 的排除短语 {phrase!r} 未归一化"
+                )
+
+
+class TestExcludeList:
+    """P2-1 第一层：`MetricDef.exclude` —— "同名不同数"的短语防线。
+
+    每个用例都是 e2e 实测里点名的真实行（或同句式变体），失败样例直接变用例。
+    """
+
+    def test_liabilities_plus_mezzanine_is_not_total_liabilities(self):
+        """baba 表13/14 + jd 表81：负债+夹层+权益的合计行。
+
+        它的值等于资产总计（baba 1,804,227），被 `total liabilities` 前缀
+        抢中后与真值 714,121 撞唯一索引。
+        """
+        assert match_metric("Total liabilities, mezzanine equity and equity") is None
+        assert match_metric("Total liabilities, mezzanine equity and shareholders' equity") is None
+        assert match_metric("Total liabilities").code == "total_liabilities"
+        assert match_metric("Total current liabilities").code == "total_current_liabilities"
+
+    def test_allowance_ratio_row_is_not_total_loans(self):
+        """jpm 表64：`Allowance for loan losses to total retained loans` 1.83%。
+
+        比率行以裸别名 "loans" 命中，与真值 1,493,429 撞唯一索引。
+        """
+        assert match_metric("Allowance for loan losses to total retained loans") is None
+        assert match_metric("Total loans").code == "total_loans"
+        assert match_metric("Loans").code == "total_loans"
+
+    def test_acquired_or_fair_value_rows_are_not_total_assets(self):
+        """jpm 企业合并附注 / 公允价值层级附注的"总资产"行。"""
+        assert match_metric("Total assets acquired") is None
+        assert match_metric("Total assets measured at fair value on a recurring basis") is None
+        assert match_metric("Total assets measured at fair value on a nonrecurring basis") is None
+        assert match_metric("Total assets").code == "total_assets"
+
+    def test_exclude_skips_to_next_longer_candidate(self):
+        """排除不是终点：更长的其他指标别名仍可接住（msft/amzn/jpm 实测）。
+
+        `Total liabilities and stockholders' equity` 该归位
+        total_liabilities_and_equity，而不是变成缺口。
+        """
+        assert (
+            match_metric("Total liabilities and stockholders' equity").code
+            == "total_liabilities_and_equity"
+        )
+        assert (
+            match_metric("Total liabilities and shareholders' equity").code
+            == "total_liabilities_and_equity"
+        )
+        assert match_metric("Total liabilities and equity").code == "total_liabilities_and_equity"
+
+    def test_deposits_keeps_merchant_deposits(self):
+        """e2e 原文建议"exclude merchant deposits"——实测是错的，钉住别那么改。
+
+        baba 表25 的 `Merchant deposits` 12,737 是真实资产负债表科目，
+        要治的是现金流量表里的变动行（-560），由报表类型门负责（见
+        `TestStatementKindGate`）。给 deposits 加 exclude 会把正确的那条也杀掉。
+        """
+        deposits = next(m for m in all_metrics() if m.code == "deposits")
+        assert deposits.exclude == ()
+        assert match_metric("Merchant deposits").code == "deposits"
+
+    def test_income_tax_expense_excludes_before_variant(self):
+        """aapl：`Income before provision for income taxes`（税前利润）曾以
+        "provision for income taxes" 别名抢中所得税费用，两值相差 6 倍。"""
+        assert match_metric("Income before provision for income taxes") is None
+        assert match_metric("Provision for income taxes").code == "income_tax_expense"
+        assert match_metric("Income tax expense").code == "income_tax_expense"
+
+    def test_net_income_excludes_attributable_and_per_share(self):
+        """baba/jd：attributable 变体；jd 表238：每股收益行。"""
+        assert match_metric("Net income attributable to ordinary shareholders") is None
+        assert match_metric("Net income per share Basic") is None
+        assert match_metric("Net income per share Diluted") is None
+        assert match_metric("Net income").code == "net_income"
+        # attributable 的正主仍由长别名接住（更长先试）
+        assert (
+            match_metric("Net income attributable to parent").code
+            == "net_income_attributable_parent"
+        )
+
+    def test_cash_and_equivalents_excludes_combined_row(self):
+        """`Cash and cash equivalents and short-term investments`（合并行）
+        会覆盖纯现金行，与它撞唯一索引。"""
+        assert match_metric("Cash and cash equivalents and short-term investments") is None
+        assert match_metric("Cash and cash equivalents").code == "cash_and_equivalents"
+        assert match_metric("Short-term investments").code == "short_term_investments"
+
 
 class TestExtractTable:
     def test_period_column_group_expansion(self):
@@ -190,6 +317,318 @@ class TestExtractTable:
         assert all("unit" in c.missing() for c in result.candidates)
 
 
+class TestStatementKindGate:
+    """P2-1 第二层：报表类型门 —— 指标声明的报表类型必须与表一致。
+
+    治的是"同一指标名下混着不同计算口径的值"里最大的一类：现金流量表的
+    **变动行**以词面命中资产负债表科目，与期末余额撞唯一索引。
+    """
+
+    def test_cash_flow_change_row_does_not_make_balance_sheet_metric(self):
+        """baba 实测：表25 负债余额 12,737 vs 表30 现金流转出 -560。
+
+        两行的标签逐字相同（`Merchant deposits`），排除短语治不了 ——
+        能区分它们的只有"数字出自哪张报表"。
+        """
+        table = _table(
+            [
+                ["(In millions)", "2025", None, None, None, "2024", None, None],
+                ["Merchant deposits", "", "", "-560", "", "", "", "274"],
+            ],
+            kind=StatementKind.CASH_FLOW,
+            ordinal=0,
+        )
+        result = extract_table(table)
+        assert all(c.metric_code != "deposits" for c in result.candidates)
+        assert any("报表类型不符" in reason for _label, reason in result.gaps)
+
+    def test_cash_flow_statement_keeps_its_own_metrics(self):
+        """门不误伤现金 flow 表自己的指标（cfo/cfi/cff/net change）。"""
+        table = _table(
+            [
+                ["(In millions)", "2025", None, None, None, "2024", None, None],
+                ["Net cash provided by operating activities", "", "", "1,000", "", "", "", "900"],
+                ["Net cash used in investing activities", "", "", "-500", "", "", "", "-400"],
+            ],
+            kind=StatementKind.CASH_FLOW,
+            ordinal=0,
+        )
+        result = extract_table(table)
+        codes = {c.metric_code for c in result.candidates}
+        assert codes == {"cfo_operating", "cfi_investing"}
+        assert len(result.candidates) == 4  # 两行 × 两个期间
+
+    def test_net_income_row_in_cash_flow_is_gated_out(self):
+        """现金流量表开头的 `Net income`（调节起点）不落 net_income 事实。"""
+        table = _table(
+            [
+                ["(In millions)", "2025", None, None, None, "2024", None, None],
+                ["Net income", "", "", "100", "", "", "", "90"],
+            ],
+            kind=StatementKind.CASH_FLOW,
+            ordinal=0,
+        )
+        result = extract_table(table)
+        assert all(c.metric_code != "net_income" for c in result.candidates)
+        assert any("报表类型不符" in reason for _label, reason in result.gaps)
+
+    def test_balance_sheet_metric_from_balance_sheet_table_passes(self):
+        """对照：资产负债表自己的科目不受门影响（防"把门做成一刀切"）。"""
+        table = _table(
+            [
+                ["(In millions)", "2025", None, None, None, "2024", None, None],
+                ["Total liabilities", "", "", "500", "", "", "", "480"],
+            ],
+            kind=StatementKind.BALANCE_SHEET,
+            ordinal=0,
+        )
+        result = extract_table(table)
+        assert [c.metric_code for c in result.candidates] == ["total_liabilities"] * 2
+        assert [c.value for c in result.candidates] == [Decimal("500"), Decimal("480")]
+
+
+class TestBareLabelBeforeSectionPrefix:
+    """P2-1 第四层：裸标签优先，小节前缀只在裸标签谁都不中时发言。"""
+
+    @staticmethod
+    def _income_table(rows: list[list[str | None]]) -> TableData:
+        return _table(rows, kind=StatementKind.INCOME_STATEMENT, ordinal=0)
+
+    def test_section_name_alias_does_not_steal_the_row(self):
+        """aapl 实测：`Operating expenses` 小节下的 `Operating income` 行。
+
+        先试拼了前缀的长标签时，"operating expenses"（小节名里的别名）会抢中
+        total_operating_expenses；裸标签优先后正确归位 operating_income。
+        """
+        table = self._income_table(
+            [
+                ["(In millions)", "2025", None, None, None, "2024", None, None],
+                ["Operating expenses:", None, None, None, None, None, None, None],
+                ["Research and development", "", "", "10", "", "", "", ""],
+                ["Total operating expenses", "", "", "20", "", "", "", ""],
+                ["Operating income", "", "", "30", "", "", "", ""],
+                ["Other income/(expense), net", "", "", "5", "", "", "", ""],
+            ]
+        )
+        result = extract_table(table)
+        by_metric = {c.metric_code for c in result.candidates}
+        assert by_metric == {
+            "research_and_development",
+            "total_operating_expenses",
+            "operating_income",
+        }
+        values = {(c.metric_code, c.value) for c in result.candidates}
+        assert ("operating_income", Decimal("30")) in values
+        assert ("total_operating_expenses", Decimal("20")) in values
+
+    def test_section_prefix_still_rescues_generic_row_labels(self):
+        """前缀兜底仍要有：小节里只有一个 `Total` 的行靠它命中
+        `current assets total` 别名（aapl 无边框表的常见形态）。"""
+        table = _table(
+            [
+                ["(In millions)", "2025", None, None, None, "2024", None, None],
+                ["Current assets:", None, None, None, None, None, None, None],
+                ["Total", "", "", "100", "", "", "", ""],
+            ],
+            kind=StatementKind.BALANCE_SHEET,
+            ordinal=0,
+        )
+        result = extract_table(table)
+        assert [c.metric_code for c in result.candidates] == ["total_current_assets"]
+
+
+class TestEntityLevelTables:
+    """P2-1 第三层：实体级简明表（VIE / 母公司 / 单体 condensed）不进合并口径。
+
+    实测来源：baba 表33（VIE 表总资产 159,545 曾以 consolidated 与真值
+    1,764,829 撞索引）、jpm 表333、gs 表460（Group Inc. condensed）。
+    """
+
+    # baba [977] 的原句（VIE 引导句）
+    _VIE_INTRO = (
+        "The following financial information of the consolidated VIEs and their "
+        "subsidiaries was recorded in the accompanying consolidated financial statements"
+    )
+    # jd [3603] 的原句（母公司披露句式）
+    _PARENT_ONLY = (
+        "and concluded that it was applicable for the Company to disclose the "
+        "financial information for the parent company only."
+    )
+    # jd [3604] 的原句尾部（把已生效的母公司小节改回合并的元凶）
+    _CONSOLIDATED_MENTION = (
+        "... except for those which have been separately disclosed in the "
+        "consolidated financial statements."
+    )
+    # baba [1813] 的标题
+    _PARENT_TITLE = "Parent company only condensed financial information"
+
+    def _one_table(self) -> list[TableData]:
+        return [_table(_REVENUE_TABLE, ordinal=0)]
+
+    def test_vie_intro_suppresses_document_fallback(self):
+        """VIE 引导句之后，连文档级合并回退都禁用 —— 表未解析（进 gaps）。"""
+        tables = self._one_table()
+        blocks = [
+            BlockData(
+                BlockKind.PARA,
+                0,
+                text="The Goldman Sachs Group, Inc. (the parent company), a Delaware "
+                "corporation, together with its consolidated subsidiaries",
+            ),
+            BlockData(BlockKind.PARA, 1, text=self._VIE_INTRO),
+            BlockData(BlockKind.TABLE, 2),
+        ]
+        assert resolve_scopes(tables, blocks) == {}
+
+    def test_vie_state_survives_page_furniture_only(self):
+        """页码 / 目录家具穿得过去；换话题的正文穿不过去。
+
+        文档级合并回退先立起来（注册主体介绍句），这样"VIE 状态是否还活着"
+        才有可判定的差别：活着 → 未解析；死了 → 落回复退的合并口径。
+        """
+        tables = [
+            _table(_REVENUE_TABLE, ordinal=0),
+            _table(_REVENUE_TABLE, ordinal=1),
+            _table(_REVENUE_TABLE, ordinal=2),
+        ]
+        blocks = [
+            BlockData(
+                BlockKind.PARA,
+                0,
+                text="The Goldman Sachs Group, Inc. (the parent company), a Delaware "
+                "corporation, together with its consolidated subsidiaries",
+            ),
+            BlockData(BlockKind.PARA, 1, text=self._VIE_INTRO),
+            BlockData(BlockKind.TABLE, 2),  # 表0：紧贴引导句，VIE
+            BlockData(BlockKind.PARA, 3, text="F-18"),
+            BlockData(BlockKind.PARA, 4, text="Table of Contents"),
+            BlockData(BlockKind.TABLE, 5),  # 表1：只隔页眉家具，仍 VIE
+            BlockData(
+                BlockKind.PARA,
+                6,
+                text="Revenue is recognized when the customer obtains control of the "
+                "promised services, in an amount that reflects the consideration we "
+                "expect to be entitled to in exchange for those services.",
+            ),
+            BlockData(BlockKind.TABLE, 7),  # 表2：正文终结 VIE → 文档级合并
+        ]
+        assert resolve_scopes(tables, blocks) == {2: Scope.CONSOLIDATED}
+
+    def test_substantive_text_ends_vie_state(self):
+        """VIE 集群之后来了正文，后面的表回到正常解析路径。"""
+        tables = [
+            _table(_REVENUE_TABLE, ordinal=0),
+            _table(_REVENUE_TABLE, ordinal=1),
+        ]
+        blocks = [
+            # 注册主体介绍句先立文档级合并口径（detect_document_scope）
+            BlockData(
+                BlockKind.PARA,
+                0,
+                text="The Goldman Sachs Group, Inc. (the parent company), a Delaware "
+                "corporation, together with its consolidated subsidiaries",
+            ),
+            BlockData(BlockKind.PARA, 1, text=self._VIE_INTRO),
+            BlockData(BlockKind.TABLE, 2),  # 表0：VIE 引导句紧贴 → 未解析
+            BlockData(
+                BlockKind.PARA,
+                3,
+                text="Revenue is recognized when the customer obtains control of the "
+                "promised services, in an amount that reflects the consideration we "
+                "expect to be entitled to in exchange for those services.",
+            ),
+            BlockData(BlockKind.TABLE, 4),  # 表1：VIE 状态已结束 → 文档级合并
+        ]
+        assert resolve_scopes(tables, blocks) == {1: Scope.CONSOLIDATED}
+
+    def test_parent_disclosure_beats_later_consolidated_mention(self):
+        """jd [3603]/[3604]：母公司小节后面的引用句不许把状态改回合并。"""
+        tables = self._one_table()
+        blocks = [
+            BlockData(BlockKind.PARA, 0, text=self._PARENT_ONLY),
+            BlockData(BlockKind.PARA, 1, text=self._CONSOLIDATED_MENTION),
+            BlockData(BlockKind.TABLE, 2),
+        ]
+        assert resolve_scopes(tables, blocks) == {0: Scope.PARENT}
+
+    def test_bare_parent_mention_is_not_a_marker(self):
+        """jpm [257] 式正文提 "Parent Company" 不是口径信号（实测噪声段）。"""
+        tables = self._one_table()
+        blocks = [
+            BlockData(
+                BlockKind.PARA,
+                0,
+                text='Federal Reserve rules require JPMorgan Chase & Co. (the "Parent '
+                'Company") to maintain minimum levels of unsecured external long-term '
+                "debt and total loss-absorbing capacity.",
+            ),
+            BlockData(BlockKind.TABLE, 1),
+        ]
+        assert resolve_scopes(tables, blocks) == {}
+
+    def test_condensed_entity_title_is_parent(self):
+        """gs `Group Inc. - Condensed Balance Sheets`（实测母公司简明表标题）。"""
+        tables = self._one_table()
+        blocks = [
+            BlockData(BlockKind.TITLE, 0, text="Group Inc. - Condensed Balance Sheets"),
+            BlockData(BlockKind.TABLE, 1),
+        ]
+        assert resolve_scopes(tables, blocks) == {0: Scope.PARENT}
+
+    def test_condensed_consolidated_title_is_not_parent(self):
+        """jd `Selected Condensed Consolidated Balance Sheets Information`
+        含合并列——不是单体口径；标题里的 "consolidated" 是弱信号，
+        立为 consolidated（由更长先试原则，它不该被 total_current_assets 之类
+        的短别名抢走，这里只验它不是 parent）。"""
+        tables = self._one_table()
+        blocks = [
+            BlockData(
+                BlockKind.TITLE,
+                0,
+                text="Selected Condensed Consolidated Balance Sheets Information",
+            ),
+            BlockData(BlockKind.TABLE, 1),
+        ]
+        assert resolve_scopes(tables, blocks) == {0: Scope.CONSOLIDATED}
+
+    def test_strong_parent_marker_overrides_vie_state(self):
+        """baba：VIE 小节（F-18）之后几百页才是母公司小节 —— parent 句式
+        必须能把 VIE 状态盖掉，否则母公司表全变未解析。"""
+        tables = [
+            _table(_REVENUE_TABLE, ordinal=0),
+            _table(_REVENUE_TABLE, ordinal=1),
+        ]
+        blocks = [
+            BlockData(BlockKind.PARA, 0, text=self._VIE_INTRO),
+            BlockData(BlockKind.TABLE, 1),  # 表0：VIE → 未解析
+            BlockData(BlockKind.PARA, 2, text=self._PARENT_TITLE),
+            BlockData(BlockKind.TABLE, 3),  # 表1：parent 句式盖掉 VIE
+        ]
+        assert resolve_scopes(tables, blocks) == {1: Scope.PARENT}
+
+    def test_free_text_vie_mention_is_not_an_intro(self):
+        """jd [2339] 式风险段提 VIEs 不是引导句（"following table ... VIEs"
+        才算）—— 否则整份文档被 VIE 状态锁死。"""
+        tables = self._one_table()
+        blocks = [
+            BlockData(
+                BlockKind.PARA,
+                0,
+                text="Risks in relations to the VIE structure. The Company believes "
+                "that the contractual arrangements among its subsidiaries, the VIEs "
+                "and their owners are in compliance with the current PRC laws.",
+            ),
+            BlockData(
+                BlockKind.PARA,
+                1,
+                text="The Goldman Sachs Group, Inc. (the parent company), a Delaware "
+                "corporation, together with its consolidated subsidiaries",
+            ),
+            BlockData(BlockKind.TABLE, 2),
+        ]
+        assert resolve_scopes(tables, blocks) == {0: Scope.CONSOLIDATED}
+
+
 class TestScopeResolution:
     def test_section_marker_propagates_to_following_tables(self):
         """BABA 的 `Parent company only condensed financial information` 小节标题
@@ -257,10 +696,75 @@ class TestRealFilingInvariants:
         assert mismatches == 0, f"{mismatches}/{total} 条候选的值与源格不一致"
 
     def test_every_candidate_has_complete_caliber(self, samples_html):
+        """除实体级表外，每个候选的口径必须齐备。
+
+        P2-1 后唯一允许的缺口是 `scope`：VIE / 母公司单体表故意不给 scope
+        （不猜合并），这些候选由 Committer 写进 `fact_gaps` 而不是 `facts`。
+        unit / scale / 期间 / 源格仍然必须齐备 —— 单位继承（TODO 5.6）已覆盖。
+        """
         for path in samples_html:
             result = parse_html_filing(path.read_bytes(), filename=path.name)
             candidates, _gaps = extract_facts(result.tables, result.blocks)
             for candidate in candidates:
-                assert candidate.is_complete(), (
+                assert candidate.is_complete() or candidate.missing() == ("scope",), (
                     f"{path.stem} {candidate.metric_code} 缺口径 {candidate.missing()}"
                 )
+
+    def test_named_conflicts_stay_separated(self, samples_html):
+        """P2-1 四个点名实例在真实样本上不再同身份撞车。
+
+        A 类冲突的定义（e2e 记录 §2）：同一 `(metric_code, period_end, scope,
+        unit, scale)` 下出现多个不同值。这里逐实例断言。
+        """
+        if not samples_html:
+            pytest.skip("本地无样本")
+        from collections import defaultdict
+
+        by_sample: dict[str, list] = defaultdict(list)
+        for path in samples_html:
+            result = parse_html_filing(path.read_bytes(), filename=path.name)
+            by_sample[path.stem] = extract_facts(result.tables, result.blocks)[0]
+
+        def values(sample: str, code: str, period, scope: Scope) -> list[Decimal]:
+            return [
+                c.value
+                for c in by_sample[sample]
+                if c.metric_code == code
+                and c.period_end == period
+                and c.scope is scope
+                and c.unit == "million"
+                and c.scale == 1_000_000
+            ]
+
+        # ① total_liabilities：baba 的 "负债+夹层+权益" 合计（1,804,227）不再出现
+        assert Decimal("1804227") not in values(
+            "baba-20f", "total_liabilities", date(2025, 3, 31), Scope.CONSOLIDATED
+        )
+        assert Decimal("714121") in values(
+            "baba-20f", "total_liabilities", date(2025, 3, 31), Scope.CONSOLIDATED
+        )
+        # ② total_assets：baba VIE 表（159,545）不再以 consolidated 出现
+        assert Decimal("159545") not in values(
+            "baba-20f", "total_assets", date(2024, 3, 31), Scope.CONSOLIDATED
+        )
+        assert Decimal("1764829") in values(
+            "baba-20f", "total_assets", date(2024, 3, 31), Scope.CONSOLIDATED
+        )
+        # ③ total_loans：jpm 的损失准备率行（1.83）不再出现
+        assert Decimal("1.83") not in values(
+            "jpm-10k", "total_loans", date(2025, 12, 31), Scope.CONSOLIDATED
+        )
+        # ④ deposits：baba 现金流转出行（-560）不再出现，负债余额（12,737）保留
+        assert Decimal("-560") not in values(
+            "baba-20f", "deposits", date(2024, 3, 31), Scope.CONSOLIDATED
+        )
+        assert Decimal("12737") in values(
+            "baba-20f", "deposits", date(2024, 3, 31), Scope.CONSOLIDATED
+        )
+        # 顺带钉住 jd 母公司表：只有 parent scope， consolidated 身份下不再有它的值
+        assert Decimal("271631") not in values(
+            "jd-20f", "total_assets", date(2024, 12, 31), Scope.CONSOLIDATED
+        )
+        assert Decimal("271631") in values(
+            "jd-20f", "total_assets", date(2024, 12, 31), Scope.PARENT
+        )

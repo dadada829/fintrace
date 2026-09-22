@@ -349,18 +349,49 @@ cd backend
 
 ## P2-1（最高优先，危险）同名不同数：A 类冲突
 
+> **状态（2026-09-22 深夜：四层防线已修，实测记录
+> [2026-09-22-p2-1-a-class-conflicts.md](docs/reviews/2026-09-22-p2-1-a-class-conflicts.md)）**。
+> A 类冲突 **308 → 155 组**、候选 1970 → 1531、外部真值 13/13 不变、
+> 质量门 617 passed / 覆盖率 89.62%，四个点名实例全部有回归测试
+> （10 个变异测试证明会红）。**但 `query_facts` 仍然不许写** ——
+> 残留 155 组见下方"残留与去向"，其处置依赖 P2-4 的评测集判据。
+
 550 条冲突拒收里有一类是真错误：**同一 `metric_code` 名下混着不同主体/不同计算口径的值**。
 唯一索引只是让它不冲突，**没有消除误读风险** —— `query_facts` 拿到哪个取决于插入顺序。
 
 | 指标 | 两个值 | 实际是什么 |
 |---|---:|---|
-| `total_assets` | 1,764,829 / 159,545 | 后者疑似**母公司单体**口径，来源表**待查**（segment mode 只认 Consolidated Total 列，为何还有 Parent 值要先定位） |
+| `total_assets` | 1,764,829 / 159,545 | 后者是 **VIE 简明报表**的数字（baba 表33，引导句 "financial information of the consolidated VIEs"）——**不是** e2e 原文写的"Parent 列"，该表无 Parent 列 |
 | `total_liabilities` | 714,121 / 1,804,227 | 后者是"负债 + 夹层权益 + 权益"合计，被 `total liabilities` 前缀抢中 |
 | `total_loans` | 1,493,429 / 1.83 | 后者是 `Allowance for loan losses` 的**比率**行 |
-| `deposits` | 12,737 / -560 | 后者是现金流量表里的 `Merchant deposits`（不同科目） |
+| `deposits` | 12,737 / -560 | 后者是现金流量表里的 `Merchant deposits`（**变动行 vs 余额行**，两行标签逐字相同） |
 
-**做法**：给 `MetricDef` 加 `exclude` 列表（别名命中但排除项同时命中 → 不取），
-把上面四个实例写成回归测试。修完才允许写 `query_facts`。
+**已修（四层防线，详见记录文档）**：
+
+1. `MetricDef.exclude` 排除短语（P2-1 原定做法）+ 更长的其他别名可接住
+   （`Total liabilities and stockholders' equity` 归位 `total_liabilities_and_equity`）；
+2. **报表类型门**：现金流量表的变动行不许以资产负债表科目落库。
+   ⚠️ e2e 原文建议的"exclude Merchant deposits"**实测是错的**（会把 baba 表25 的
+   真实科目 12,737 一起杀掉），已按病灶改成报表类型门；
+3. **实体级表 scope 状态机**：VIE 引导句 / `parent company only` 披露句式 /
+   `Group Inc. - Condensed ...` 单体标题，优先级 未定 < consolidated(弱提及) <
+   parent(强句式) < VIE；裸 "parent company" 与裸 "consolidated" 都不作数
+   （实测 95% 是正文噪声/引用）；
+4. **裸标签优先**：小节前缀只在裸标签谁都不中时兜底（否则 `Operating expenses`
+   小节下的 `Operating income` 行被节名抢成 `total_operating_expenses`）。
+
+**残留与去向（155 组，不凭感觉动）**：
+
+- **小节前缀污染**：裸标签匹配不到、前缀兜底又命中"节名自己的别名"
+  （jpm `Revenue` / `Noninterest expense` / `Operating expenses` 节下的行）。
+  候选方案"兜底时排除只由节名贡献的匹配"会同时杀掉 aapl 靠前缀救的
+  `Products` / `Services` 行 —— 与 C 类分部行的去留是同一个决策，等 P2-4；
+- **C 类分部行**（P2-4）：`Cost of sale Products` / `Services` 等；
+- **B 类跨表同值**（P2-3）：主表 vs Selected 数据 vs 分部表的同指标重复；
+- **期间列误判**一条：jpm 表72 `Selected income statement data Net income` 把
+  2023 的值填进 2024 期间列（58,471），是 `calendar.py` 的问题，待查；
+- **落库级 A/B 未重测**（当晚 PG 不可达）：`scripts/p2_facts_e2e.py` 的
+  "写入 / 冲突拒收 / 缺口"三数与 e2e 的 426 / 550 / 0 的对比，留给有库环境。
 
 ## P2-2 `query_facts(entity, metric, period, scope)`
 

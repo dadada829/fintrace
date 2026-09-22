@@ -20,7 +20,9 @@ backend/.venv/Scripts/python.exe -c "<见 docs/reviews/2026-09-22-facts-channel-
    避免"assets"这种短别名把 `Total assets` 抢走；
 3. 再按**别名长度降序**做前缀/包含匹配 —— 长的更具体，与 `app/ingest/header.py`
    的锚点词组思想一致（词组而不是单词，避免正文误命中）；
-4. 都不中 → 返回 None（**不猜**）。未匹配的标签进 `fact_gaps`，
+4. **排除短语**（`MetricDef.exclude`）：候选指标的排除短语命中标签时该候选作废，
+   继续找下一长的；全部作废 → None。治"同名不同数"（负债合计 vs 负债+夹层+权益）；
+5. 都不中 → 返回 None（**不猜**）。未匹配的标签进 `fact_gaps`，
    由人决定是加别名还是这个科目本就不抽。
 
 ## 中文别名的现状
@@ -49,6 +51,10 @@ _METRICS: tuple[MetricDef, ...] = (
         StatementKind.BALANCE_SHEET,
         _PIT,
         ("total assets", "资产总计", "总资产"),
+        # 实测 2026-09-22：jpm 企业合并附注的 `Total assets acquired`（收购日账面数）
+        # 与公允价值层级附注的 `Total assets measured at fair value ...`（公允价值
+        # 计量的子集）都被 `total assets` 前缀命中，与合并总资产撞唯一索引。
+        exclude=("acquired", "measured at fair value"),
     ),
     MetricDef(
         "total_current_assets",
@@ -65,6 +71,9 @@ _METRICS: tuple[MetricDef, ...] = (
         StatementKind.BALANCE_SHEET,
         _PIT,
         ("cash and cash equivalents", "cash and cash equivalent", "货币资金", "现金及现金等价物"),
+        # 实测 2026-09-22：`Cash and cash equivalents and short-term investments`
+        # （现金+短期投资合并行）会覆盖纯现金行，与它撞唯一索引。
+        exclude=("equivalents and",),
     ),
     MetricDef(
         "short_term_investments",
@@ -73,6 +82,9 @@ _METRICS: tuple[MetricDef, ...] = (
         StatementKind.BALANCE_SHEET,
         _PIT,
         ("short-term investments", "short term investments", "短期投资"),
+        # 实测 2026-09-22：`Cash and cash equivalents and short-term investments`
+        # 合并行在 cash_and_equivalents 被排除后会落到这里，同样不是纯短期投资。
+        exclude=("cash and cash equivalents and",),
     ),
     MetricDef(
         "marketable_securities",
@@ -125,6 +137,10 @@ _METRICS: tuple[MetricDef, ...] = (
         StatementKind.BALANCE_SHEET,
         _PIT,
         ("total loans", "loans", "贷款及垫款"),
+        # 实测 2026-09-22：jpm 信用质量附注的
+        # `Allowance for loan losses to total retained loans`（1.83%）以裸别名
+        # "loans" 命中，与真值 1,493,429 撞唯一索引 —— 比率行不是贷款余额。
+        exclude=("allowance for loan losses",),
     ),
     MetricDef(
         "goodwill",
@@ -149,6 +165,10 @@ _METRICS: tuple[MetricDef, ...] = (
         StatementKind.BALANCE_SHEET,
         _PIT,
         ("total liabilities", "负债合计"),
+        # 实测 2026-09-22：baba 的 `Total liabilities, mezzanine equity and equity`
+        # （负债+夹层权益+权益三者合计，值等于资产总计）被 `total liabilities` 前缀
+        # 命中，与真值 652,230 撞唯一索引。JD 同句式同病。
+        exclude=("mezzanine equity", "measured at fair value"),
     ),
     MetricDef(
         "total_current_liabilities",
@@ -272,6 +292,10 @@ _METRICS: tuple[MetricDef, ...] = (
         _PIT,
         (
             "total liabilities and shareholders' equity",
+            # 撇号变体：`normalize_label` 不去撇号，msft / amzn / jpm 的
+            # "Total liabilities and stockholders' equity" 归一化后带撇号，
+            # 没有这一条就会被 total_liabilities 前缀抢中（2026-09-22 实测）。
+            "total liabilities and stockholders' equity",
             "total liabilities and stockholders equity",
             "total liabilities and equity",
             "负债和所有者权益总计",
@@ -437,6 +461,9 @@ _METRICS: tuple[MetricDef, ...] = (
         StatementKind.INCOME_STATEMENT,
         _DUR,
         ("income tax expense", "income tax expenses", "provision for income taxes", "所得税费用"),
+        # 实测 2026-09-22：`Income before provision for income taxes`（税前利润）
+        # 以 "provision for income taxes" 别名抢中所得税费用，两值相差 6 倍。
+        exclude=("before",),
     ),
     MetricDef(
         "net_income",
@@ -445,6 +472,14 @@ _METRICS: tuple[MetricDef, ...] = (
         StatementKind.INCOME_STATEMENT,
         _DUR,
         ("net income", "net profit", "净利润"),
+        # 实测 2026-09-22：
+        # ① `Net income attributable to ordinary shareholders`（归属普通股股东）
+        #    以 "net income" 前缀抢中净利润。attributable 族的行由
+        #    net_income_attributable_parent 的长别名优先接（更长先试）；
+        # ② `Net income per share Basic` / `Diluted`（每股收益，竖着拆行，
+        #    TODO 5.7 形态 (b)）也以 "net income" 前缀抢中 —— 值是每股金额，
+        #    与净利润相差两个数量级。
+        exclude=("attributable", "per share"),
     ),
     MetricDef(
         "net_income_attributable_parent",
@@ -635,6 +670,17 @@ for _metric in _METRICS:
             )
         _BY_ALIAS[_alias] = _metric.code
 
+# 排除短语 → 编译后的词边界模式（与别名同一套边界规则：两侧都不许紧跟
+# 字母或连字符，否则 non-current / pre-tax 会让排除从中间误伤）。
+_BY_CODE_EXCLUDES: dict[str, tuple[re.Pattern[str], ...]] = {
+    metric.code: tuple(
+        re.compile(rf"(?<![a-z\-]){re.escape(phrase)}(?![a-z\-])")
+        for phrase in metric.exclude
+        if phrase
+    )
+    for metric in _METRICS
+}
+
 
 def all_metrics() -> tuple[MetricDef, ...]:
     """全部指标定义（供 `metric_dict` 表种子与测试用）。"""
@@ -662,18 +708,26 @@ def normalize_label(label: str) -> str:
     return _normalize_label(label)
 
 
+def _is_excluded(code: str, normalized: str) -> bool:
+    """这个指标对该标签是否被排除短语否决（P2-1 的"同名不同数"防线）。"""
+    return any(pattern.search(normalized) for pattern in _BY_CODE_EXCLUDES.get(code, ()))
+
+
 def match_metric(label: str) -> MetricDef | None:
     """把表格行标签匹配到指标。匹配不到返回 None —— **不猜**。
 
     顺序：整标签精确 → 别名按长度降序的**包含**匹配。
     后者让 `net cash provided by (used in) operating activities` 这类变体也能命中，
     同时因为按长度降序，`total assets` 会先于 `assets` 被尝试。
+
+    **排除（P2-1）**：候选指标的 `exclude` 短语命中标签时跳过该候选，
+    继续找更长的其他别名；全部被否决 → None（进 `fact_gaps`，由人裁决）。
     """
     normalized = _normalize_label(label)
     if not normalized:
         return None
     code = _BY_ALIAS.get(normalized)
-    if code is not None:
+    if code is not None and not _is_excluded(code, normalized):
         return _BY_CODE[code]
     # 包含匹配必须**按词边界**：否则 `current assets` 会在 `non-current assets` 里命中，
     # `total assets` 也会被更长的跨词别名抢走 —— 实测 AAPL 的 "Total assets" 就是这么
@@ -689,7 +743,11 @@ def match_metric(label: str) -> MetricDef | None:
     if not candidates:
         return None
     candidates.sort(reverse=True)
-    return _BY_CODE[_BY_ALIAS[candidates[0][1]]]
+    for _length, alias in candidates:
+        code = _BY_ALIAS[alias]
+        if not _is_excluded(code, normalized):
+            return _BY_CODE[code]
+    return None
 
 
 __all__ = ["all_metrics", "by_code", "match_metric", "normalize_label"]

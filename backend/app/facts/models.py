@@ -77,7 +77,14 @@ def default_period_type(kind: StatementKind) -> PeriodType | None:
 
 @dataclass(frozen=True)
 class MetricDef:
-    """指标字典的一条。`aliases` 是**归一化后**的匹配形态（见 `normalize_label`）。"""
+    """指标字典的一条。`aliases` 是**归一化后**的匹配形态（见 `normalize_label`）。
+
+    `exclude` 是排除短语（同样归一化、词边界匹配）：标签命中了别名、
+    **同时**命中任一排除短语时，该指标对这个标签不成立，匹配继续往下找。
+    治的是"同名不同数"——实测（`docs/reviews/2026-09-22-p2-facts-e2e.md` §2）:
+    后缀变体行（`Total liabilities, mezzanine equity and equity`）会以
+    `total liabilities` 前缀命中"负债合计"，而那个数其实是负债+夹层+权益三者的合计。
+    """
 
     code: str
     name_cn: str
@@ -85,6 +92,7 @@ class MetricDef:
     statement: StatementKind
     period_type: PeriodType
     aliases: tuple[str, ...]
+    exclude: tuple[str, ...] = ()
     # 比例类指标由其他事实计算得出（`calc_formula` 描述），不从表格直接抽取。
     is_computed: bool = False
     calc_formula: str | None = None
