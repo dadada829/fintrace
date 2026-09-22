@@ -96,8 +96,19 @@ health 接线不在本 ADR，`app/rag/` 落地时再把 rerank 加进 health che
 
 > 实测数据见 [P1 抽取层实现验证](docs/reviews/2026-09-19-p1-ingest-implementation-validation.md)
 > （生产代码 × 5 份真实年报 × 1530 页）。
+>
+> **2026-09-22 重判**：[ROADMAP P1 退出标准已重定义](ROADMAP.md) —— 原四条里有
+> TEDS 与"主要科目准确率 ≥95%"两条**从未被测量**，现分别裁定为"不测（主路径无信息量）"
+> 与"移到 P2"。由此 5.1 改判为 P2 前置项；其余（5.2 跨页合并、5.3~5.8）性质不变，
+> 仍是 P1 期间的真实缺口。
 
 ### 5.1 A 股 / 港股年报样本复测锚点词表
+
+**状态（2026-09-22）**：从"P1 期间"改判为 **P2 前置项**。判定依据：[ROADMAP P1 退出标准口径重定义](ROADMAP.md)
+将"主要科目抽取准确率 ≥95%"从 P1 移出（那条指标的验收对象是 `facts` 层，P1 阶段没有执行点），
+而 A 股复测服务的是 `metric_dict` 的别名表与单位规则 —— 那是 P2 的第一项任务。
+**行动顺序**：随 P2 的 `metric_dict` 一起做，单独跑一次探针没有消费者。
+在此之前，`metric_dict` 不得声称覆盖 A 股科目。
 
 P1 前置验证（[ADR-0014](docs/adr/0014-structured-table-extraction-first.md)）的
 5 份样本**全部是 SEC 申报**（10-K / 20-F），锚点词表（`total assets` / `net income` …）
@@ -197,6 +208,49 @@ other 表 **928 张拿到 header_path**（基线 0）；多数值列表覆盖 **
 **应做**：定一条"单位继承"规则再实现 —— 按阅读顺序向前找最近的单位声明
 （同 section 内的前一张表或标题块），或引入文档级默认单位（一份年报通常只声明一次）。
 在此之前，别把 `tables.unit` 当成"抽到了就有、没抽到就没有"的普通字段。
+
+**结论（2026-09-22 拍板，实测见 [决策记录](docs/reviews/2026-09-22-unit-inherit-rule-decision.md)）**：
+**三级 + 两道闸门** —— ① 表自有单位（现行 hint 行识别）**优先且永不被覆盖**；
+② 否则取阅读顺序上**向前最近**的单位声明（来源 = title/para 文本块 **或** 前一张表自有单位，
+后者自动处理 section 切换），带两道闸门：
+**闸门 A** 句式过滤（单位词前必须紧跟 `in` / `dollars in` / `per` / `$` 等引导词，
+实测挡掉 18 处"billions of people / thousands of parts"式正文叙述）；
+**闸门 B** 位置优先（一段里多个单位词取位置最早的 —— 治
+`(In millions, except number of shares, which are reflected in thousands...)` 被判成
+thousand 的 1000 倍错误）；
+③ 仍无则 `unit` / `scale` = **None**（语义"口径未知"，触发 P2 的口径校验，**绝不默认
+scale=1**）。
+
+**明确否决"文档级默认单位"**（本条目原文的第二个候选）：覆盖率看着最高
+（1836/1862 vs R1 的 1772），但会把 **256 张本来有正确自有单位的表**盖成文档首个声明
+（jpm 一家 25 张 billion↔million 混淆）。R1 的对应数字是 0。
+
+覆盖率实测（10 份真实 SEC 申报 × 1862 表 / 102 三大表）：R0 现状 547/1862（三大表 68/102）
+→ R1 **1772/1862（三大表 102/102）**；加两道闸门后 1669/1862（三大表仍是 102/102，
+即**闸门在三大表上零代价**）。
+
+**实现时要注意的两件事**（同一份记录里）：`blocks` 的 TABLE 块与 `tables` 不是 1:1
+（jd-20f 618 块 / 102 张表），对齐必须用 `TableData.ordinal`；闸门 A 的引导词只有英文形态，
+A 股的 `单位：人民币千元` 等中文句式随 5.1 的 A 股复测补齐后再定稿。
+**`currency` 本次不纳入继承**（只继承 unit/scale）。
+
+**已实现（2026-09-22，生产路径全绿）**：`app/ingest/unit_inherit.py` 的
+`apply_unit_inheritance(tables, blocks)` 接在 `parser.parse_html_filing` 与
+`parser.parse_pdf` 的 `_enrich_table` 之后；读取端 `normalize.detect_unit_declaration()`
+（自带两道闸门）。回归测试 `tests/test_ingest_unit_inherit.py` 24 条 + `normalize` 2 条。
+生产数字与决策记录**逐项一致**：基线（关掉继承）547/1862 与三大表 68/102 →
+继承后 1669/1862 与 **102/102**；`scripts/p1_unit_inherit_verify.py` 是同进程 A/B。
+
+**顺带修掉一个 P1 既存 bug（比本条更贵）**：`_UNIT_PATTERNS` 里 `\bbillions\b` 的
+scale 写成 1_000_000（与标签 billion 不配套，**差 1000 倍**），10 份样本里 **88 张表**
+命中（GS / AMZN / JPM 的 "in billions" 段）。既有三条单位测试只断言 million / thousand /
+中文，从没覆盖 billions，所以它一直静默。已修（`1_000_000_000`）并用一条**全表**测试
+`test_unit_labels_and_scales_are_paired` 钉住每个 label↔scale 配套。三条新断言都用
+变异测试证明会红（把 scale 改回去 / 把闸门 B 退回模式表顺序 / 把 ordinal 对齐换成位置对齐）。
+
+**留给 P2 的一件事**：`tables` 表只落 `unit` / `scale`，**没有"这个单位是表自带的还是继承来的"**
+这一列。P2 做 `facts` 的冲突消解与置信度时需要区分（继承来的单位置信度低于表头自带的），
+届时要加 `unit_source` 列 + 迁移，现在不加是因为动 schema 要单独拍板。
 
 
 
