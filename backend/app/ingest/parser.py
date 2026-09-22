@@ -46,6 +46,7 @@ from app.ingest.normalize import (
     normalize_text,
 )
 from app.ingest.quality import classify_and_score, guess_title
+from app.ingest.unit_inherit import apply_unit_inheritance
 
 # 判定"这份内容是不是结构化申报"的最小 HTML 特征。
 # 只看是否含 `<table`：实测 SEC 申报必然含大量表格；PDF 二进制不会长这样。
@@ -166,6 +167,9 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
     result.warnings.extend(decode_warnings)
     raw_tables, blocks = extract_tables_and_blocks(html)
     tables = [_enrich_table(table) for table in raw_tables]
+    # 单位继承必须在 _enrich_table 之后：表自有单位最具体，既不被覆盖也往后传。
+    # 只看 blocks 是因为单位声明写在上文的标题/段落里（TODO 5.6）。
+    apply_unit_inheritance(tables, blocks)
 
     if not tables:
         # 留痕：结构化源里没找到任何数据表 —— 这是"该走回退路径"的信号，
@@ -193,6 +197,10 @@ def parse_pdf(data: bytes, *, filename: str | None = None) -> ParseResult:
     for page in result.pages:
         for index, table in enumerate(page.tables):
             page.tables[index] = _enrich_table(table)
+    # 与主路径同一套规则（TODO 5.6）：PDF 的单位声明同样常在表格网格之外。
+    # PDF 的 ordinal 是文档级连续序号、表格区域与表格按同一迭代顺序产出，
+    # 因此 `apply_unit_inheritance` 的 ordinal 对齐在这里同样成立。
+    apply_unit_inheritance(result.tables, result.blocks)
     return result
 
 

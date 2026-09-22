@@ -19,6 +19,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from decimal import Decimal, InvalidOperation
+from typing import Literal
 
 # 排版字符 → 语义等价字符。表是显式的：新增一条就意味着"这类字符在财报里
 # 与目标字符等价"，必须能说出理由（否则会把有意义的差异抹平）。
@@ -55,10 +56,15 @@ _LOOSE_PAREN_LEFT_RE = re.compile(r"\((\d[\d,]*(?:\.\d+)?)")
 _LOOSE_PAREN_RIGHT_RE = re.compile(r"(\d[\d,]*(?:\.\d+)?)\)")
 
 # 单位与数量级识别。顺序有意义：先匹配更具体的（"万元"必须先于"元"）
+#
+# 2026-09-22 修：`\bbillions\b` 的 scale 原先是 1_000_000（百万），与标签 billion 不配套，
+# **差 1000 倍**。实测 10 份真实申报里有 88 张表命中这一条（GS/AMZN/JPM 的 "in billions"
+# 段），全部被静默少算三个数量级。label 与 scale 的配套由
+# `tests/test_ingest_normalize.py::test_unit_labels_and_scales_are_paired` 钉住。
 _UNIT_PATTERNS: tuple[tuple[re.Pattern[str], str, int], ...] = (
     (re.compile(r"百万元|百萬[元圆]"), "百万", 1_000_000),
     (re.compile(r"千万元|千萬[元圆]"), "千万", 10_000_000),
-    (re.compile(r"亿元|億[元圆]"), "亿", 100_000_000),
+    (re.compile(r"亿元|億元[元圆]"), "亿", 100_000_000),
     (re.compile(r"万元|萬[元圆]"), "万", 10_000),
     (re.compile(r"千元|仟[元圆]"), "千", 1_000),
     (re.compile(r"\bthousands\b", re.I), "thousand", 1_000),
@@ -66,6 +72,21 @@ _UNIT_PATTERNS: tuple[tuple[re.Pattern[str], str, int], ...] = (
     (re.compile(r"\bbillions\b", re.I), "billion", 1_000_000_000),
     (re.compile(r"(?<![千百亿萬万美])\b元\b|元整"), "元", 1),
 )
+
+# 单位**声明**的引导词：单位词前面必须紧跟这些词，整段才算"在声明单位"，
+# 否则是正文叙述。实测形态（`docs/reviews/2026-09-22-unit-inherit-rule-decision.md` §2）：
+#   ✓ (in millions) / dollars in millions / $ in millions / per share in thousands
+#   ✗ Microsoft is expanding how billions of people globally access...
+#   ✗ Our products contain thousands of parts purchased globally...
+# 中文引导词（`单位：` / 币种名）是**为 A 股补的**，尚未在真实 A 股样本上验证
+# （TODO 5.1 的复测要连它一起复核）：没有它们，`单位：人民币千元` 会被判成 prose，
+# 中文段落的继承整体失效。加上不会改变已实测的 10 份英文样本上的任何数字。
+_UNIT_DECLARATION_GUIDE_RE = re.compile(
+    r"(?:\bin|\bdollars\s+in|\bper|\busd|\brmb|\$|单位\s*[:：]|人民币|美元|港元)\s*$", re.I
+)
+_UNIT_DECLARATION_LOOKBACK = 24
+
+UnitDeclarationKind = Literal["none", "declaration", "prose"]
 
 _CURRENCY_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"人民币|RMB|CNY|￥", re.I), "CNY"),
@@ -170,6 +191,12 @@ def detect_unit_scale(text: str | None) -> tuple[str | None, int | None]:
     返回 `(unit_label, scale)`，例如 `("千元", 1000)`。
     识别不到时返回 `(None, None)` —— 调用方应把它当作"口径未知"而不是"scale=1"，
     两者含义不同：前者要在 P2 触发口径校验，后者是已确认的量纲。
+
+    注意这个函数按 **`_UNIT_PATTERNS` 的模式表顺序**返回第一个命中，用于
+    **表内 hint 行**（表头里出现多个单位词的概率只有 4/1862，实测见
+    `docs/reviews/2026-09-22-unit-inherit-rule-decision.md` §4）。
+    **从段落/标题块继承单位**请用 `detect_unit_declaration` —— 那边"模式顺序"
+    与"位置顺序"的不一致会放大到 5/205 处声明，且会差出 1000 倍。
     """
     if not text:
         return None, None
@@ -178,6 +205,49 @@ def detect_unit_scale(text: str | None) -> tuple[str | None, int | None]:
         if pattern.search(normalized):
             return label, scale
     return None, None
+
+
+def detect_unit_declaration(text: str | None) -> tuple[str | None, int | None, UnitDeclarationKind]:
+    """从**一段文本**里读单位声明（TODO 5.6 单位继承的读取端）。
+
+    与 `detect_unit_scale` 的三点差别，全部来自实测（2026-09-22，
+    `docs/reviews/2026-09-22-unit-inherit-rule-decision.md`）：
+
+    1. **闸门 A（句式过滤）**：单位词前必须紧跟引导词（`in` / `dollars in` /
+       `per` / `$` …）才算声明，否则判为 `prose` 并**整个不作为声明来源**。
+       实测挡掉 18 处：`how billions of people globally access...`、
+       `Our products contain thousands of parts...` 这类正文叙述。
+    2. **闸门 B（位置优先）**：一段里有多个单位词时取**在文本中出现位置最早**的，
+       不按模式表顺序。治的是 Apple 句式
+       `(In millions, except number of shares, which are reflected in thousands...)`
+       —— 数字单位是 millions（只有股数是 thousands），按模式表顺序会判成
+       `thousand`，**差 1000 倍**。
+    3. **命中不到时返回 `(None, None, "none")`**，与 `detect_unit_scale` 一致：
+       不给默认量级。
+
+    返回 `(label, scale, kind)`，kind ∈ `none` / `declaration` / `prose`。
+    """
+    if not text:
+        return None, None, "none"
+    normalized = normalize_text(text)
+    best_start = -1
+    best_label: str | None = None
+    best_scale: int | None = None
+    best_guided = False
+    for pattern, label, scale in _UNIT_PATTERNS:
+        match = pattern.search(normalized)
+        if match is None:
+            continue
+        if best_start != -1 and match.start() >= best_start:
+            continue
+        prefix = normalized[max(0, match.start() - _UNIT_DECLARATION_LOOKBACK) : match.start()]
+        best_start = match.start()
+        best_label = label
+        best_scale = scale
+        best_guided = bool(_UNIT_DECLARATION_GUIDE_RE.search(prefix))
+    if best_label is None:
+        return None, None, "none"
+    return best_label, best_scale, ("declaration" if best_guided else "prose")
 
 
 def detect_currency(text: str | None) -> str | None:
@@ -224,9 +294,11 @@ def classify_cell(text: str | None) -> str:
 
 __all__ = [
     "NULL_TOKENS",
+    "UnitDeclarationKind",
     "classify_cell",
     "detect_currency",
     "detect_period_hint",
+    "detect_unit_declaration",
     "detect_unit_scale",
     "is_blank",
     "normalize_text",

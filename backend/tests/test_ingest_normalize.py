@@ -129,6 +129,42 @@ class TestUnitAndScale:
         assert detect_unit_scale("(In millions, except per share amounts)")[1] == 1_000_000
         assert detect_unit_scale("(in thousands)")[1] == 1_000
 
+    def test_unit_labels_and_scales_are_paired(self):
+        """label 与 scale 必须一一配套（2026-09-22 修 bug 后新增）。
+
+        这一条钉的是**整张表**而不是某个例子：原先 `\\bbillions\\b` 的 scale 写成
+        1_000_000（百万），标签说 billion、量级是百万，**差 1000 倍**，
+        而既有三条测试只断言了 million / thousand / 中文单位，从来没有任何一条
+        覆盖 billions —— 所以 10 份真实申报里 88 张 "in billions" 的表全部被
+        静默少算三个数量级（`detect_unit_scale` 与 `detect_unit_declaration`
+        共用 `_UNIT_PATTERNS`，两条路径一起中招）。
+        """
+        expected = {
+            # 中文
+            "百万元": 1_000_000,
+            "千万元": 10_000_000,
+            "亿元": 100_000_000,
+            "万元": 10_000,
+            "千元": 1_000,
+            "元": 1,
+            # 英文
+            "thousands": 1_000,
+            "millions": 1_000_000,
+            "billions": 1_000_000_000,
+        }
+        for phrase, scale in expected.items():
+            label, detected = detect_unit_scale(f"({phrase})")
+            assert detected == scale, (
+                f"{phrase!r} 的 scale 应为 {scale}，实得 {detected}（label={label}）"
+            )
+
+    def test_billions_is_not_millions(self):
+        """单独钉一条最贵的：billions 少一个零 = 全部金额差 1000 倍且看起来合理。"""
+        assert detect_unit_scale("(in billions, except where otherwise noted)") == (
+            "billion",
+            1_000_000_000,
+        )
+
     def test_unknown_returns_none_not_one(self):
         """识别不到时返回 None，**不要**默认 scale=1：'未知口径'与'已确认元'不同。"""
         assert detect_unit_scale("Consolidated Balance Sheets") == (None, None)
