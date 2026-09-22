@@ -398,12 +398,17 @@ cd backend
 P2 交付物的第一项（ROADMAP）。**前置 = P2-1 修完**：现在开放查询等于把已知缺陷产品化。
 同时补 `source_chunk_id`（现在全 NULL）。
 
-> **状态（2026-09-22 深夜，见 [P2-4 记录](docs/reviews/2026-09-22-p2-4-total-row-priority.md)）**：
-> 最危险的"分部行冒充合计"在**表内**已清零（A 类 308 → 122 组），可以动手写，
-> 但两条硬约束：① 必须带 `scope` 过滤参数（VIE/母公司表的候选故意无 scope，
-> 查不到不等于查错）；② 上线前处置或明写 §B 残留的 4 例 jpm 跨表
-> （MD&A 表 72 的值会抢先于主表/调节表）——那需要表级权威度，与 ADR-0021 §3
-> 的冲突消解优先级一起拍板。
+> **状态（2026-09-22 深夜，已落地，见 [P2-2 记录](docs/reviews/2026-09-22-p2-2-query-facts.md)）**：
+> `app/facts/query.py` 的 `query_facts(entity_id, metric_code, period_end, scope)` +
+> `FactView` / `FactSource`。契约三件套：① `scope` 可过滤，不给则两个口径都返回
+> （各带 scope 字段）**不默认合并**；② 排序确定（来源优先级 → confidence →
+> period_end 倒序 → fact_id），与 Committer 排行表同源（测试钉死）；③
+> `superseded_by` 旧事实默认隐藏。单测 12 + 真库集成 5 + 变异 5 全过。
+> 落库级 e2e（欠两轮后跑成）：候选 976→632、冲突拒收 **550→158**、写入 458、
+> 缺口 0→16（jd 的 VIE 表候选正确地拒绝猜 scope，进 fact_gaps）。
+> **两笔欠账**：`source_chunk_id` 仍全 NULL（TODO 原文要求的回填要 schema 决策，
+> 查询层透出 NULL 不让调用方误读成 0）；§B 的 4 例 jpm 跨表仍在（MD&A 抢先于
+> 主表），需要表级权威度，与 ADR-0021 §3 一起拍板。
 
 ## P2-3 B 类无害去重（低优先）
 

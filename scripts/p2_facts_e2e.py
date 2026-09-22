@@ -27,6 +27,7 @@ from app.db.session import (  # noqa: E402
 )
 from app.facts.committer import commit_facts, seed_metric_dict  # noqa: E402
 from app.facts.extractor import extract_facts  # noqa: E402
+from app.facts.query import query_facts  # noqa: E402
 from app.ingest.parser import parse_html_filing  # noqa: E402
 
 
@@ -88,26 +89,36 @@ async def main() -> None:
                 f"坐标=({fact.source_table_ordinal},{fact.source_row},{fact.source_col})"
             )
 
-        print("\n=== 外部真值复核 ===")
+        print("\n=== 外部真值复核（走 query_facts，P2-2 的端到端验证） ===")
         checks = [
             ("aapl-10k", "total_assets", "359241"),
             ("aapl-10k", "net_income", "112010"),
             ("msft-10k", "total_revenue", "281724"),
             ("baba-20f", "total_assets", "1804227"),
         ]
-        by_entity = {}
-        for fact in n_facts:
-            by_entity.setdefault(fact.entity_id, []).append(fact)
         for name, code, expect in checks:
             entity = (
                 await session.execute(select(Entity).where(Entity.name == name))
             ).scalar_one_or_none()
-            hit = [f for f in by_entity.get(entity.entity_id, []) if f.metric_code == code]
-            got = str(hit[0].value_num) if hit else None
+            if entity is None:
+                # 库里没入库该样本（6 份之外的申报）→ 明记 SKIP，不假装通过
+                print(f"  SKIP {name:10s} {code:16s} 期望 {expect:>9s} 样本未入库")
+                continue
+            views = await query_facts(
+                session, entity_id=entity.entity_id, metric_code=code, scope="consolidated"
+            )
+            got = str(views[0].value) if views else None
             print(
                 f"  {name:10s} {code:16s} 期望 {expect:>9s} 实得 {got} "
                 f"{'OK' if got == expect else '✗'}"
             )
+            if views:
+                view = views[0]
+                print(
+                    f"          坐标=({view.source.table_ordinal},{view.source.row},"
+                    f"{view.source.col}) scope={view.scope} unit={view.unit}/{view.scale} "
+                    f"chunk_id={view.source.chunk_id}（回填未做，见 P2-2 记录）"
+                )
 
         print("\n（本脚本不改库：外层未 commit，退出即 rollback）")
         await session.rollback()
