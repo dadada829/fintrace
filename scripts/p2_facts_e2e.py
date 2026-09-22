@@ -71,6 +71,7 @@ async def main() -> None:
             )
             total["written"] += report.written
             total["conflicts"] += report.rejected_conflicts
+            total["duplicates"] += report.duplicates
             total["gaps"] += report.gaps
             total["unresolved"] += report.unresolved_cells
             print(f"{path.stem:12s} 候选 {len(candidates):4d} → {report.summary()}")

@@ -12,7 +12,9 @@ Committer"。落到本项目的具体形态：`facts` 的字段里有四个可�
 2. **溯源丢了** —— `source_cell_id` NOT NULL，解析不到 `(ordinal, row, col)` 对应的
    `table_cells` 行就**不写**：没有源格的事实不可信，宁可进 gaps。
 3. **冲突被静默覆盖** —— 撞 `uq_facts_identity` 时不覆盖，记 `chosen_reason`
-   并保留先到者（可追溯 > 方便）。
+   并保留先到者（可追溯 > 方便）。P2-3 起按值分账：**同值**记 `duplicates`
+   （主表与 Selected 数据小节各出现一次的同一事实，无害），**异值**才是
+   `rejected_conflicts`（同名不同数，危险）——混记账会让冲突指标虚高。
 4. **单位来源不分** —— `unit_source` 区分"表头自带"与"继承来的"（TODO 5.6 的遗留项），
    不然后者无法在 P2 的冲突消解里降权。
 
@@ -46,18 +48,27 @@ _EXTRACTOR_RANK: dict[str, int] = {
 
 @dataclass
 class CommitReport:
-    """一次提交的结果。三个数字都必须能看到，否则"写进去了"是不可信的。"""
+    """一次提交的结果。四个数字都必须能看到，否则"写进去了"是不可信的。
+
+    `duplicates`（P2-3）= **同值重复**：同身份下值与先到者完全一致的候选。
+    它不计入 `rejected_conflicts` —— 后者是真冲突（同身份不同值，
+    "同名不同数"）。混在一起会让冲突数虚高：实测 10 份样本 468 条富余候选里
+    105 条（22%）是同值重复（主表 vs Selected 数据小节），把它们算成冲突
+    会让"冲突"这个指标失去意义。
+    """
 
     written: int = 0
     rejected_conflicts: int = 0
+    duplicates: int = 0
     gaps: int = 0
     unresolved_cells: int = 0
     conflict_details: list[str] = field(default_factory=list)
+    duplicate_details: list[str] = field(default_factory=list)
 
     def summary(self) -> str:
         return (
             f"写入 {self.written} / 冲突拒收 {self.rejected_conflicts} / "
-            f"缺口 {self.gaps} / 溯源失败 {self.unresolved_cells}"
+            f"同值重复 {self.duplicates} / 缺口 {self.gaps} / 溯源失败 {self.unresolved_cells}"
         )
 
 
@@ -151,11 +162,12 @@ async def commit_facts(
     冲突的拒收并留 `chosen_reason`。
     """
     report = CommitReport()
-    # 同批次内的已写身份。**必须有这个集合**：候选里同指标同期间同口径可以出现多次
-    # （实测 aapl 的 `Net sales Products` 与 `Net sales Services` 都匹配 `net_sales`），
-    # 而基于 SELECT 的冲突检查看不到"还没插入的行"—— 只查库会让同一 executemany
-    # 里的两条撞唯一索引，整批回滚。先写内存集合，再查库兜底。
-    seen: set[tuple[str, object, str, str, int]] = set()
+    # 同批次内的已写身份 → 先到者的值。**必须有这个字典**：候选里同指标同期间
+    # 同口径可以出现多次（实测 aapl 的 `Net sales Products` 与 `Net sales Services`
+    # 都匹配 `net_sales`），而基于 SELECT 的冲突检查看不到"还没插入的行"——
+    # 只查库会让同一 executemany 里的两条撞唯一索引，整批回滚。先写内存字典
+    # （顺带记下值，供 P2-3 分辨同值重复与真冲突），再查库兜底。
+    seen: dict[tuple[str, object, str, str, int], Decimal] = {}
 
     for candidate in candidates:
         # 规则 1：口径不全 → gaps，不写 facts
@@ -208,6 +220,10 @@ async def commit_facts(
             continue
 
         # 规则 3：冲突 → 拒收并留痕，不覆盖。先查**本批已写**，再查库。
+        # P2-3：同身份撞车时先比**值** —— 完全一致记 `duplicates`（同值重复，
+        # 主表与 Selected 数据小节各出现一次的同一事实），不一致才是
+        # `rejected_conflicts`（同名不同数）。混记账会让"冲突"这个指标虚高
+        # （实测 468 条富余候选里 105 条同值），也会埋掉真冲突。
         identity = (
             candidate.metric_code,
             candidate.period_end,
@@ -215,18 +231,33 @@ async def commit_facts(
             candidate.unit or "",
             candidate.scale or 0,
         )
-        if identity in seen:
-            report.rejected_conflicts += 1
-            report.conflict_details.append(
-                f"{candidate.metric_code} {candidate.period_end} {candidate.label!r}："
-                f"同批已有同口径事实，保留先到者"
-            )
+        prior_value = seen.get(identity)
+        if prior_value is not None:
+            if candidate.value == prior_value:
+                report.duplicates += 1
+                report.duplicate_details.append(
+                    f"{candidate.metric_code} {candidate.period_end} {candidate.label!r}："
+                    f"同批同值重复，保留先到者"
+                )
+            else:
+                report.rejected_conflicts += 1
+                report.conflict_details.append(
+                    f"{candidate.metric_code} {candidate.period_end} {candidate.label!r}："
+                    f"同批已有同口径事实（值 {prior_value} ≠ {candidate.value}），保留先到者"
+                )
             continue
 
         existing = (
             await session.execute(_existing_fact_query(entity_id=entity_id, candidate=candidate))
         ).scalar_one_or_none()
         if existing is not None:
+            if existing.value_num == candidate.value:
+                report.duplicates += 1
+                report.duplicate_details.append(
+                    f"{candidate.metric_code} {candidate.period_end} {candidate.label!r}："
+                    f"库内已有同值事实，保留先到者"
+                )
+                continue
             new_rank = _EXTRACTOR_RANK[candidate.extractor.value]
             old_rank = _EXTRACTOR_RANK[existing.extractor]
             if new_rank > old_rank:
@@ -237,7 +268,7 @@ async def commit_facts(
             report.rejected_conflicts += 1
             continue
 
-        seen.add(identity)
+        seen[identity] = candidate.value
         session.add(
             Fact(
                 entity_id=entity_id,
