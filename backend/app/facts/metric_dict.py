@@ -1,0 +1,695 @@
+"""P2 事实层：指标字典（`metric_dict`）。
+
+## 词表怎么长出来的（项目的既定规矩）
+
+ADR-0014 的教训：锚点词表"凭印象写"会在真实文件上**静默失效**
+（`financing activities` 在 MSFT 全文档出现 0 次，而它明明在别的申报里到处都是）。
+所以本字典的别名不是编的，是从 10 份真实 SEC 申报的三大表标签里**抓出来再归类**的
+（`var/samples/{html,html-new}/`，1069 个不同标签，本文件覆盖其中出现频次最高的那些）。
+
+抓取命令（可复现）：
+
+```bash
+backend/.venv/Scripts/python.exe -c "<见 docs/reviews/2026-09-22-facts-channel-a.md §2>"
+```
+
+## 匹配规则（`match_metric`）
+
+1. 标签先过 `normalize_label`（小写 / 去尾标点 / 去括号备注 / 折叠空白）；
+2. **整标签精确命中**优先（`Total assets` → `total_assets`），
+   避免"assets"这种短别名把 `Total assets` 抢走；
+3. 再按**别名长度降序**做前缀/包含匹配 —— 长的更具体，与 `app/ingest/header.py`
+   的锚点词组思想一致（词组而不是单词，避免正文误命中）；
+4. 都不中 → 返回 None（**不猜**）。未匹配的标签进 `fact_gaps`，
+   由人决定是加别名还是这个科目本就不抽。
+
+## 中文别名的现状
+
+A 股科目（`营业收入` / `归属于母公司股东的净利润` …）**尚未在真实样本上验证**
+（TODO 5.1 的 A 股复测）。这里先按通用会计科目写入，复测后按同样流程校正。
+"""
+
+from __future__ import annotations
+
+import re
+
+from app.facts.models import MetricDef, PeriodType
+from app.ingest.models import StatementKind
+
+# 期间类型缩写，让字典可读
+_PIT = PeriodType.POINT_IN_TIME
+_DUR = PeriodType.DURATION
+
+_METRICS: tuple[MetricDef, ...] = (
+    # ---------------- 资产负债表（point_in_time） ----------------
+    MetricDef(
+        "total_assets",
+        "资产总计",
+        "Total assets",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        ("total assets", "资产总计", "总资产"),
+    ),
+    MetricDef(
+        "total_current_assets",
+        "流动资产合计",
+        "Total current assets",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        ("total current assets", "流动资产合计", "current assets total"),
+    ),
+    MetricDef(
+        "cash_and_equivalents",
+        "货币资金",
+        "Cash and cash equivalents",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        ("cash and cash equivalents", "cash and cash equivalent", "货币资金", "现金及现金等价物"),
+    ),
+    MetricDef(
+        "short_term_investments",
+        "短期投资",
+        "Short-term investments",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        ("short-term investments", "short term investments", "短期投资"),
+    ),
+    MetricDef(
+        "marketable_securities",
+        "可交易证券",
+        "Marketable securities",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        ("marketable securities", "可交易证券"),
+    ),
+    MetricDef(
+        "accounts_receivable_net",
+        "应收账款净额",
+        "Accounts receivable, net",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        ("accounts receivable, net", "accounts receivable net", "应收账款净额"),
+    ),
+    MetricDef(
+        "inventories",
+        "存货",
+        "Inventories",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        ("inventories", "inventory", "存货"),
+    ),
+    MetricDef(
+        "prepaid_and_other_current_assets",
+        "预付款项及其他流动资产",
+        "Prepayments and other current assets",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        (
+            "prepayments and other current assets",
+            "prepaid expenses and other current assets",
+            "预付款项及其他流动资产",
+        ),
+    ),
+    MetricDef(
+        "other_current_assets",
+        "其他流动资产",
+        "Other current assets",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        ("other current assets", "其他流动资产"),
+    ),
+    MetricDef(
+        "total_loans",
+        "贷款及垫款",
+        "Total loans",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        ("total loans", "loans", "贷款及垫款"),
+    ),
+    MetricDef(
+        "goodwill",
+        "商誉",
+        "Goodwill",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        ("goodwill", "商誉"),
+    ),
+    MetricDef(
+        "other_assets",
+        "其他资产",
+        "Other assets",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        ("other assets", "其他资产"),
+    ),
+    MetricDef(
+        "total_liabilities",
+        "负债合计",
+        "Total liabilities",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        ("total liabilities", "负债合计"),
+    ),
+    MetricDef(
+        "total_current_liabilities",
+        "流动负债合计",
+        "Total current liabilities",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        ("total current liabilities", "流动负债合计"),
+    ),
+    MetricDef(
+        "accounts_payable",
+        "应付账款",
+        "Accounts payable",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        ("accounts payable", "应付账款"),
+    ),
+    MetricDef(
+        "deferred_revenue",
+        "合同负债/递延收益",
+        "Deferred revenue",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        (
+            "deferred revenue",
+            "deferred revenue and customer advances",
+            "contract liabilities",
+            "合同负债",
+            "递延收益",
+        ),
+    ),
+    MetricDef(
+        "deposits",
+        "吸收存款",
+        "Deposits",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        ("deposits", "吸收存款"),
+    ),
+    MetricDef(
+        "short_term_borrowings",
+        "短期借款",
+        "Short-term borrowings",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        ("short-term borrowings", "short term borrowings", "短期借款"),
+    ),
+    MetricDef(
+        "long_term_debt",
+        "长期借款/应付债券",
+        "Long-term debt",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        ("long-term debt", "long term debt", "长期借款", "应付债券"),
+    ),
+    MetricDef(
+        "other_long_term_liabilities",
+        "其他非流动负债",
+        "Other long-term liabilities",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        ("other long-term liabilities", "其他非流动负债"),
+    ),
+    MetricDef(
+        "total_equity",
+        "所有者权益合计",
+        "Total shareholders' equity",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        (
+            "total shareholders' equity",
+            "total stockholders's equity",
+            "total stockholders equity",
+            "total equity",
+            "所有者权益合计",
+            "股东权益合计",
+        ),
+    ),
+    MetricDef(
+        "retained_earnings",
+        "留存收益/未分配利润",
+        "Retained earnings",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        ("retained earnings", "未分配利润", "留存收益"),
+    ),
+    MetricDef(
+        "additional_paid_in_capital",
+        "资本公积/实收资本",
+        "Additional paid-in capital",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        ("additional paid-in capital", "paid-in capital", "资本公积"),
+    ),
+    MetricDef(
+        "accumulated_other_comprehensive",
+        "其他综合收益",
+        "Accumulated other comprehensive loss",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        (
+            "accumulated other comprehensive loss",
+            "accumulated other comprehensive income",
+            "accumulated other comprehensive",
+            "其他综合收益",
+        ),
+    ),
+    MetricDef(
+        "minority_interest",
+        "少数股东权益",
+        "Noncontrolling interests",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        ("noncontrolling interests", "minority interest", "少数股东权益"),
+    ),
+    MetricDef(
+        "total_liabilities_and_equity",
+        "负债和所有者权益总计",
+        "Total liabilities and shareholders' equity",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        (
+            "total liabilities and shareholders' equity",
+            "total liabilities and stockholders equity",
+            "total liabilities and equity",
+            "负债和所有者权益总计",
+        ),
+    ),
+    # ---------------- 利润表（duration） ----------------
+    MetricDef(
+        "total_revenue",
+        "营业收入",
+        "Total net revenue",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        # 刻意**不放裸 "revenue" / "sales"**：BABA 的 VIE 明细表里有
+        # "Revenue from third parties" / "Revenue from group companies" 两个分部行，
+        # 裸词会把它们误判成营业总收入（实测踩到）。与 `app/ingest/quality.py` 的
+        # 锚点词组规则同源：词组而不是单词，避免在非目标行上误命中。
+        (
+            "total net revenue",
+            "total revenues",
+            "total revenue",
+            "net revenues",
+            "营业收入",
+            "营业总收入",
+        ),
+    ),
+    MetricDef(
+        "net_sales",
+        "销售收入",
+        "Net sales",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("net sales", "销售收入"),
+    ),
+    MetricDef(
+        "cost_of_revenue",
+        "营业成本",
+        "Cost of revenues",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("cost of revenues", "cost of revenue", "cost of sales", "营业成本"),
+    ),
+    MetricDef(
+        "gross_profit",
+        "毛利",
+        "Gross profit",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("gross profit", "毛利"),
+    ),
+    MetricDef(
+        "research_and_development",
+        "研发费用",
+        "Research and development",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("research and development", "研发费用"),
+    ),
+    MetricDef(
+        "marketing",
+        "销售费用",
+        "Marketing",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("marketing", "selling expenses", "销售费用"),
+    ),
+    MetricDef(
+        "general_and_administrative",
+        "管理费用",
+        "General and administrative",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("general and administrative", "管理费用"),
+    ),
+    MetricDef(
+        "fulfillment",
+        "履约成本",
+        "Fulfillment",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("fulfillment", "履约成本"),
+    ),
+    MetricDef(
+        "total_operating_expenses",
+        "营业费用合计",
+        "Total operating expenses",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("total operating expenses", "operating expenses", "营业费用合计"),
+    ),
+    MetricDef(
+        "operating_income",
+        "营业利润",
+        "Operating income",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("operating income", "income from operations", "operating profit", "营业利润"),
+    ),
+    MetricDef(
+        "interest_income",
+        "利息收入",
+        "Interest income",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("interest income", "利息收入"),
+    ),
+    MetricDef(
+        "interest_expense",
+        "利息费用",
+        "Interest expense",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("interest expense", "利息支出", "利息费用"),
+    ),
+    MetricDef(
+        "net_interest_income",
+        "净利息收入",
+        "Net interest income",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("net interest income", "净利息收入"),
+    ),
+    MetricDef(
+        "noninterest_revenue",
+        "非利息收入",
+        "Noninterest revenue",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("noninterest revenue", "非利息收入"),
+    ),
+    MetricDef(
+        "total_noninterest_expense",
+        "非利息支出合计",
+        "Total noninterest expense",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("total noninterest expense", "非利息支出合计"),
+    ),
+    MetricDef(
+        "provision_for_credit_losses",
+        "信用减值损失",
+        "Provision for credit losses",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("provision for credit losses", "credit loss provision", "信用减值损失"),
+    ),
+    MetricDef(
+        "income_before_tax",
+        "利润总额",
+        "Income before income tax expense",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        (
+            "income before income tax expense",
+            "income before income tax",
+            "income before tax",
+            "利润总额",
+        ),
+    ),
+    MetricDef(
+        "income_tax_expense",
+        "所得税费用",
+        "Income tax expense",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("income tax expense", "income tax expenses", "provision for income taxes", "所得税费用"),
+    ),
+    MetricDef(
+        "net_income",
+        "净利润",
+        "Net income",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("net income", "net profit", "净利润"),
+    ),
+    MetricDef(
+        "net_income_attributable_parent",
+        "归母净利润",
+        "Net income attributable to parent",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        (
+            "net income attributable to parent",
+            "net income attributable to shareholders",
+            "归属于母公司股东的净利润",
+            "归母净利润",
+        ),
+    ),
+    MetricDef(
+        "basic_eps",
+        "基本每股收益",
+        "Basic earnings per share",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("basic earnings per share", "basic eps", "基本每股收益"),
+    ),
+    MetricDef(
+        "diluted_eps",
+        "稀释每股收益",
+        "Diluted earnings per share",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("diluted earnings per share", "diluted eps", "稀释每股收益"),
+    ),
+    # ---------------- 现金流量表（duration） ----------------
+    MetricDef(
+        "cfo_operating",
+        "经营活动现金流量净额",
+        "Net cash provided by operating activities",
+        StatementKind.CASH_FLOW,
+        _DUR,
+        (
+            "net cash provided by operating activities",
+            "net cash provided by (used in) operating activities",
+            "net cash from operating activities",
+            "经营活动产生的现金流量净额",
+            "经营活动现金流量净额",
+        ),
+    ),
+    MetricDef(
+        "cfi_investing",
+        "投资活动现金流量净额",
+        "Net cash used in investing activities",
+        StatementKind.CASH_FLOW,
+        _DUR,
+        (
+            "net cash used in investing activities",
+            "net cash provided by (used in) investing activities",
+            "net cash from investing activities",
+            "投资活动产生的现金流量净额",
+        ),
+    ),
+    MetricDef(
+        "cff_financing",
+        "筹资活动现金流量净额",
+        "Net cash used in financing activities",
+        StatementKind.CASH_FLOW,
+        _DUR,
+        (
+            "net cash used in financing activities",
+            "net cash provided by (used in) financing activities",
+            "net cash from financing activities",
+            "筹资活动产生的现金流量净额",
+        ),
+    ),
+    MetricDef(
+        "depreciation_amortization",
+        "折旧与摊销",
+        "Depreciation and amortization",
+        StatementKind.CASH_FLOW,
+        _DUR,
+        ("depreciation and amortization", "折旧与摊销", "折旧及摊销"),
+    ),
+    MetricDef(
+        "net_change_in_cash",
+        "现金及现金等价物净增加额",
+        "Net increase (decrease) in cash",
+        StatementKind.CASH_FLOW,
+        _DUR,
+        (
+            "net increase (decrease) in cash",
+            "net increase in cash",
+            "net decrease in cash",
+            "现金及现金等价物净增加额",
+        ),
+    ),
+    MetricDef(
+        "cash_at_end_of_period",
+        "期末现金及现金等价物余额",
+        "Cash at end of period",
+        StatementKind.CASH_FLOW,
+        _DUR,
+        (
+            "cash at end of period",
+            "cash and cash equivalents at end of period",
+            "期末现金及现金等价物余额",
+        ),
+    ),
+    # ---------------- 可计算比例（不直接抽取，由 committer 生成） ----------------
+    MetricDef(
+        "gross_margin",
+        "毛利率",
+        "Gross margin",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("gross margin", "毛利率"),
+        is_computed=True,
+        calc_formula="gross_profit / total_revenue",
+    ),
+    MetricDef(
+        "operating_margin",
+        "营业利润率",
+        "Operating margin",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("operating margin", "营业利润率"),
+        is_computed=True,
+        calc_formula="operating_income / total_revenue",
+    ),
+    MetricDef(
+        "net_margin",
+        "净利率",
+        "Net margin",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("net margin", "净利率"),
+        is_computed=True,
+        calc_formula="net_income / total_revenue",
+    ),
+    MetricDef(
+        "roe",
+        "净资产收益率",
+        "Return on equity",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("return on equity", "roe", "净资产收益率"),
+        is_computed=True,
+        calc_formula="net_income / total_equity",
+    ),
+    MetricDef(
+        "roa",
+        "总资产收益率",
+        "Return on assets",
+        StatementKind.INCOME_STATEMENT,
+        _DUR,
+        ("return on assets", "roa", "总资产收益率"),
+        is_computed=True,
+        calc_formula="net_income / total_assets",
+    ),
+    MetricDef(
+        "current_ratio",
+        "流动比率",
+        "Current ratio",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        ("current ratio", "流动比率"),
+        is_computed=True,
+        calc_formula="total_current_assets / total_current_liabilities",
+    ),
+    MetricDef(
+        "debt_to_equity",
+        "产权比率",
+        "Debt to equity",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        ("debt to equity", "debt-to-equity", "产权比率"),
+        is_computed=True,
+        calc_formula="total_liabilities / total_equity",
+    ),
+)
+
+_BY_CODE: dict[str, MetricDef] = {metric.code: metric for metric in _METRICS}
+# 别名 → code。**构建期就去重并让冲突显式失败**：静默取一个会让词表悄悄失效
+# （ADR-0014 的教训），而"两个指标抢同一个别名"必须由人裁决。
+_BY_ALIAS: dict[str, str] = {}
+for _metric in _METRICS:
+    for _alias in _metric.aliases:
+        if _alias in _BY_ALIAS and _BY_ALIAS[_alias] != _metric.code:
+            raise ValueError(
+                f"别名 {_alias!r} 同时指向 {_BY_ALIAS[_alias]!r} 与 {_metric.code!r}；"
+                "请让其中一个更具体（别名冲突会让匹配结果不确定）"
+            )
+        _BY_ALIAS[_alias] = _metric.code
+
+
+def all_metrics() -> tuple[MetricDef, ...]:
+    """全部指标定义（供 `metric_dict` 表种子与测试用）。"""
+    return _METRICS
+
+
+def by_code(code: str) -> MetricDef | None:
+    return _BY_CODE.get(code)
+
+
+def _normalize_label(label: str) -> str:
+    """标签归一化：小写、去尾标点、折叠空白。
+
+    刻意**不做**去括号备注：`net income attributable to parent` 与
+    `net income (attributable to parent)` 都该命中同一个指标，
+    所以别名侧与标签侧都要走同一种归一化。
+    """
+    text = label.strip().lower()
+    text = " ".join(text.split())
+    return text.strip(" .:;，。")
+
+
+def normalize_label(label: str) -> str:
+    """公开的归一化入口（抽取与测试共用，保证两侧口径一致）。"""
+    return _normalize_label(label)
+
+
+def match_metric(label: str) -> MetricDef | None:
+    """把表格行标签匹配到指标。匹配不到返回 None —— **不猜**。
+
+    顺序：整标签精确 → 别名按长度降序的**包含**匹配。
+    后者让 `net cash provided by (used in) operating activities` 这类变体也能命中，
+    同时因为按长度降序，`total assets` 会先于 `assets` 被尝试。
+    """
+    normalized = _normalize_label(label)
+    if not normalized:
+        return None
+    code = _BY_ALIAS.get(normalized)
+    if code is not None:
+        return _BY_CODE[code]
+    # 包含匹配必须**按词边界**：否则 `current assets` 会在 `non-current assets` 里命中，
+    # `total assets` 也会被更长的跨词别名抢走 —— 实测 AAPL 的 "Total assets" 就是这么
+    # 被判成 "Total current assets" 的。两侧都不允许紧跟字母或连字符：连字符必须算
+    # 边界字符，否则 non-current / pre-tax 这类前缀会让短别名从中间命中。
+    candidates: list[tuple[int, str]] = []
+    for alias in _BY_ALIAS:
+        if not alias:
+            continue
+        pattern = re.compile(rf"(?<![a-z\-]){re.escape(alias)}(?![a-z\-])")
+        if pattern.search(normalized):
+            candidates.append((len(alias), alias))
+    if not candidates:
+        return None
+    candidates.sort(reverse=True)
+    return _BY_CODE[_BY_ALIAS[candidates[0][1]]]
+
+
+__all__ = ["all_metrics", "by_code", "match_metric", "normalize_label"]

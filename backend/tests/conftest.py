@@ -261,3 +261,18 @@ def count_async_client_constructions(monkeypatch: pytest.MonkeyPatch) -> list[ob
 
     monkeypatch.setattr(httpx, "AsyncClient", counting)
     return built
+
+
+# --- P2 事实层：真实样本（只读，供不变量测试用） ---
+@pytest.fixture(scope="session")
+def samples_html() -> list[Path]:
+    """`var/samples/html*/` 下的真实 SEC 申报（HTML 形态）。
+
+    文件不存在（未抓样本）时返回空列表，测试自行跳过 ——
+    不让 CI 因为一份可选资源而红。
+    """
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1] / "var" / "samples"
+    files = sorted(root.glob("html/*.htm")) + sorted(root.glob("html-new/*.htm"))
+    return files
