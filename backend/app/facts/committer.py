@@ -167,7 +167,9 @@ async def commit_facts(
     # 都匹配 `net_sales`），而基于 SELECT 的冲突检查看不到"还没插入的行"——
     # 只查库会让同一 executemany 里的两条撞唯一索引，整批回滚。先写内存字典
     # （顺带记下值，供 P2-3 分辨同值重复与真冲突），再查库兜底。
-    seen: dict[tuple[str, object, str, str, int], Decimal] = {}
+    # 值类型带 None 是类型检查的折中：走到这里的候选都过了 is_complete()，
+    # value 必然非空；mypy 推不出去，写 `Decimal | None` 比加不可达分支干净。
+    seen: dict[tuple[str, object, str, str, int], Decimal | None] = {}
 
     for candidate in candidates:
         # 规则 1：口径不全 → gaps，不写 facts
