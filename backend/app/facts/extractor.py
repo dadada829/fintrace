@@ -310,7 +310,10 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
     if not periods:
         return ExtractionResult(table.ordinal, kind, (), (("", "未识别出期间列"),))
 
-    candidates: list[FactCandidate] = []
+    # 候选与它的**原始行标签**成对收集：合计行优先的判定要看标签原文
+    # （带小节前缀的全标签 `Net sales Total net sales` 不以 total 开头，
+    # 会把真合计行全漏判 —— 2026-09-22 评测集 v0 实测踩到）。
+    candidates: list[tuple[FactCandidate, str]] = []
     gaps: list[tuple[str, str]] = []
     section = ""
     period_type = default_period_type(table.statement_kind)
@@ -367,23 +370,106 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
         for period, (cell_at, value) in values.items():
             col = cell_at[1]
             candidates.append(
-                FactCandidate(
-                    metric_code=metric.code,
-                    value=value,
-                    source_table_ordinal=table.ordinal,
-                    source_cell=(row_idx, col),
-                    label=full_label,
-                    period_end=period.period_end,
-                    period_type=period_type,
-                    scope=scope,
-                    unit=table.unit,
-                    scale=table.scale,
-                    currency=table.currency,
-                    confidence=Decimal("0.9") if period.precision == "exact" else Decimal("0.7"),
+                (
+                    FactCandidate(
+                        metric_code=metric.code,
+                        value=value,
+                        source_table_ordinal=table.ordinal,
+                        source_cell=(row_idx, col),
+                        label=full_label,
+                        period_end=period.period_end,
+                        period_type=period_type,
+                        scope=scope,
+                        unit=table.unit,
+                        scale=table.scale,
+                        currency=table.currency,
+                        confidence=Decimal("0.9")
+                        if period.precision == "exact"
+                        else Decimal("0.7"),
+                    ),
+                    label,
                 )
             )
 
-    return ExtractionResult(table.ordinal, kind, tuple(candidates), tuple(gaps))
+    kept = _prefer_own_total_rows(candidates, gaps)
+    return ExtractionResult(table.ordinal, kind, tuple(kept), tuple(gaps))
+
+
+def _is_own_total_row(label_norm: str, metric: MetricDef) -> bool:
+    """原始标签是不是**这个指标自己的**合计行。
+
+    认两种形态：`Total assets`（别名自带 total）与 `Total net sales`
+    （total 是行类型、别名是 net sales）；允许脚注标记（jpm 的
+    `Total assets(a)`）。**合并行不算**：`Total cash, cash equivalents,
+    and short-term investments` 的头部名词是 cash 而不是 short-term
+    investments —— 它是现金与短投的合计，哪个单科指标都不是
+    （2026-09-22 评测集实测，msft/ko 各 2 例）。
+
+    这是 metric_dict 排除短语之后的**第二道防线**：已测到的合并行都在
+    字典层被排除（`cash, cash equivalents` 短语），这里防的是将来出现的
+    没有对应排除的新合并行。边界判定（别名后只允许脚注/冒号/结尾）让
+    `Total liabilities and equity` 不算 total_liabilities 的合计行。
+    """
+    if not label_norm.startswith("total"):
+        return False
+    for alias in metric.aliases:
+        for candidate in (alias, f"total {alias}"):
+            if label_norm.startswith(candidate):
+                tail = label_norm[len(candidate) :]
+                # 别名后只允许：结尾 / 复数 s（`Total net revenues`，jd/gs 实测）/
+                # 脚注与冒号（jpm `Total assets(a)`）。再跟单词就是合并行或
+                # 分部小计（`Total net revenue Treasury and CIO`）—— 不算。
+                if not tail or tail == "s" or tail[0] in "(:;,）":
+                    return True
+    return False
+
+
+def _prefer_own_total_rows(
+    candidates: list[tuple[FactCandidate, str]], gaps: list[tuple[str, str]]
+) -> list[FactCandidate]:
+    """同表同指标同期间多行时，该指标自己的合计行胜出（P2-4 判据落地）。
+
+    实测依据（`scripts/p2_eval_set.py`，10 份样本 164 个可判定身份）：
+    first-writer-wins 有 21 处选错，其中 15 处是**表内**分部行抢先 ——
+    aapl 的 `Net sales Products`(307,003) 排在 `Total net sales`(416,161)
+    前面，msft 的 `Cost of revenue Product`(13,501) 排在 `Total cost of
+    revenue`(87,831) 前面。分部行不是合计，`query_facts` 返回它等于把
+    科目值换成组成部分。
+
+    只治**表内**：跨表冲突（主表 vs MD&A 的 Selected 数据 vs 分部附表）
+    是表级排序问题（ADR-0021 §3 的"审计后报表 > 管理层讨论"），留给
+    冲突消解那一层 —— 在那里"哪张表更权威"有明确信号，在行级没有。
+    """
+    from app.facts.metric_dict import by_code, normalize_label
+
+    groups: dict[tuple[str, object], list[tuple[FactCandidate, str]]] = {}
+    for candidate, raw_label in candidates:
+        groups.setdefault((candidate.metric_code, candidate.period_end), []).append(
+            (candidate, raw_label)
+        )
+
+    kept: list[FactCandidate] = []
+    for group in groups.values():
+        if len(group) == 1:
+            kept.append(group[0][0])
+            continue
+        metric = by_code(group[0][0].metric_code)
+        own_total = [
+            candidate
+            for candidate, raw_label in group
+            if metric is not None and _is_own_total_row(normalize_label(raw_label), metric)
+        ]
+        if not own_total:
+            kept.extend(candidate for candidate, _raw in group)
+            continue
+        winner = own_total[0]
+        kept.append(winner)
+        for candidate, raw_label in group:
+            if candidate is not winner:
+                gaps.append(
+                    (raw_label, f"同表同指标多行，合计行优先：保留 {winner.label!r} 所在行")
+                )
+    return kept
 
 
 def extract_facts(

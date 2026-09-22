@@ -72,8 +72,10 @@ _METRICS: tuple[MetricDef, ...] = (
         _PIT,
         ("cash and cash equivalents", "cash and cash equivalent", "货币资金", "现金及现金等价物"),
         # 实测 2026-09-22：`Cash and cash equivalents and short-term investments`
-        # （现金+短期投资合并行）会覆盖纯现金行，与它撞唯一索引。
-        exclude=("equivalents and",),
+        # 系列（合并行）不是纯现金 —— 逗号形态（msft/ko 实测）与不带逗号
+        # 形态（baba 实测）都要挡住；纯现金行 `Cash and cash equivalents`
+        # 不含这些短语，不受影响。
+        exclude=("cash, cash equivalents", "equivalents and"),
     ),
     MetricDef(
         "short_term_investments",
@@ -83,8 +85,10 @@ _METRICS: tuple[MetricDef, ...] = (
         _PIT,
         ("short-term investments", "short term investments", "短期投资"),
         # 实测 2026-09-22：`Cash and cash equivalents and short-term investments`
-        # 合并行在 cash_and_equivalents 被排除后会落到这里，同样不是纯短期投资。
-        exclude=("cash and cash equivalents and",),
+        # 系列合并行不是纯短期投资（msft 的 94,565 含现金，纯行是 64,323），
+        # 在 cash_and_equivalents 被排除后会落到这里 —— 同样要挡。
+        # 逗号与不带逗号两种形态（ko / msft vs baba 实测）。
+        exclude=("cash and cash equivalents and", "cash, cash equivalents"),
     ),
     MetricDef(
         "marketable_securities",
@@ -168,7 +172,8 @@ _METRICS: tuple[MetricDef, ...] = (
         # 实测 2026-09-22：baba 的 `Total liabilities, mezzanine equity and equity`
         # （负债+夹层权益+权益三者合计，值等于资产总计）被 `total liabilities` 前缀
         # 命中，与真值 652,230 撞唯一索引。JD 同句式同病。
-        exclude=("mezzanine equity", "measured at fair value"),
+        # jpm 表653 收购附注的 `Total liabilities assumed`（收购日账面）同类。
+        exclude=("mezzanine equity", "measured at fair value", "assumed"),
     ),
     MetricDef(
         "total_current_liabilities",
@@ -241,6 +246,12 @@ _METRICS: tuple[MetricDef, ...] = (
         (
             "total shareholders' equity",
             "total stockholders's equity",
+            # 撇号单位变体（jpm 表648 实测）：没有这一条时，`Total stockholders'
+            # equity` 裸标签匹配落空，被小节前缀兜底抢成别的指标
+            # （"Short-term borrowings" 节下的该行曾以 short_term_borrowings
+            # 落库，值还是母公司权益合计 362,438）。与 P2-1 给
+            # total_liabilities_and_equity 补撇号变体是同一次坑。
+            "total stockholders' equity",
             "total stockholders equity",
             "total equity",
             "所有者权益合计",

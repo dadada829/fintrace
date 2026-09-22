@@ -234,6 +234,168 @@ class TestExcludeList:
         assert match_metric("Cash and cash equivalents").code == "cash_and_equivalents"
         assert match_metric("Short-term investments").code == "short_term_investments"
 
+    def test_combined_cash_row_excluded_with_comma_too(self):
+        """合并行的逗号形态（msft `Total cash, cash equivalents, and short-term
+        investments` / ko `Total Cash, Cash Equivalents and Short-Term
+        Investments` 实测）—— 两个指标都不接：它既不是纯现金也不是纯短投。"""
+        assert match_metric("Total cash, cash equivalents, and short-term investments") is None
+        assert match_metric("Total cash, cash equivalents and short-term investments") is None
+        assert match_metric("Cash and cash equivalents").code == "cash_and_equivalents"
+
+    def test_total_stockholders_equity_apostrophe_variant(self):
+        """jpm 表648 实测：缺撇号变体别名时，`Total stockholders' equity`
+        裸标签匹配落空，被小节前缀兜底抢成别的指标（"Short-term borrowings"
+        节下的该行曾以 short_term_borrowings 落库，值还是母公司权益合计）。"""
+        assert match_metric("Total stockholders' equity").code == "total_equity"
+        assert match_metric("Total stockholders equity").code == "total_equity"
+
+    def test_acquired_and_assumed_rows_are_not_totals(self):
+        """jpm 企业合并附注的两行收购日账面数（表653 实测）。"""
+        assert match_metric("Total liabilities assumed") is None
+        assert match_metric("Total liabilities").code == "total_liabilities"
+
+
+class TestTotalRowPriority:
+    """P2-4 判据落地：同表同指标多行时，该指标**自己的合计行**胜出。
+
+    实测依据（`scripts/p2_eval_set.py` §A 判据，10 份样本）：修复前
+    291 个适用组里 38 组选错 —— aapl 的 `Net sales Products`(307,003) 排在
+    `Total net sales`(416,161) 前面，`query_facts` 会返回分部值。
+    """
+
+    @staticmethod
+    def _income(rows: list[list[str | None]]) -> TableData:
+        header = ["(In millions)", "2025", None, None, None, "2024", None, None]
+        return _table([header, *rows], kind=StatementKind.INCOME_STATEMENT, ordinal=0)
+
+    def test_total_row_wins_over_segment_rows(self):
+        """aapl 形态：Products / Services / Total 三行同指标，只留 Total。"""
+        table = self._income(
+            [
+                ["Net sales:", None, None, None, None, None, None, None],
+                ["Products", "", "", "307,003", "", "", "", "294,866"],
+                ["Services", "", "", "109,158", "", "", "", "96,169"],
+                ["Total net sales", "", "", "416,161", "", "", "", "391,035"],
+            ]
+        )
+        result = extract_table(table)
+        values = {(c.period_end, c.value) for c in result.candidates}
+        assert values == {
+            (date(2025, 12, 31), Decimal("416161")),
+            (date(2024, 12, 31), Decimal("391035")),
+        }
+        # 被丢的分部行必须留痕（防静默）
+        assert any("合计行优先" in reason for _label, reason in result.gaps)
+
+    def test_total_row_wins_over_section_pollution_rows(self):
+        """aapl 实测：`Operating expenses` 节下的 `Other income/(expense), net`
+        与 `Income before provision for income taxes` 都被节名抢中
+        total_operating_expenses —— 合计行必须赢。"""
+        table = self._income(
+            [
+                ["Operating expenses:", None, None, None, None, None, None, None],
+                ["Research and development", "", "", "10", "", "", "", "9"],
+                ["Total operating expenses", "", "", "20", "", "", "", "18"],
+                ["Other income/(expense), net", "", "", "5", "", "", "", "4"],
+                ["Income before provision for income taxes", "", "", "30", "", "", "", "27"],
+            ]
+        )
+        result = extract_table(table)
+        by_metric: dict[str, list[Decimal]] = {}
+        for c in result.candidates:
+            by_metric.setdefault(c.metric_code, []).append(c.value)
+        assert by_metric["total_operating_expenses"] == [Decimal("20"), Decimal("18")]
+
+    def test_combined_total_row_does_not_take_pure_metric(self):
+        """msft/ko 实测：`Total cash, cash equivalents, and short-term
+        investments` 的头部名词是 cash，不是 short-term investments ——
+        它不许接管纯短期投资行（94,565 vs 64,323）。"""
+        table = _table(
+            [
+                ["(In millions)", "2025", None, None, None, "2024", None, None],
+                ["Current assets:", None, None, None, None, None, None, None],
+                ["Cash and cash equivalents", "", "", "11,000", "", "", "", "10,000"],
+                ["Short-term investments", "", "", "64,323", "", "", "", "57,228"],
+                [
+                    "Total cash, cash equivalents, and short-term investments",
+                    "",
+                    "",
+                    "94,565",
+                    "",
+                    "",
+                    "",
+                    "75,543",
+                ],
+            ],
+            kind=StatementKind.BALANCE_SHEET,
+            ordinal=0,
+        )
+        result = extract_table(table)
+        by_metric: dict[str, list[Decimal]] = {}
+        for c in result.candidates:
+            by_metric.setdefault(c.metric_code, []).append(c.value)
+        # 纯行保留；合并行在 metric_dict 层已被排除（不产候选）
+        assert by_metric["short_term_investments"] == [Decimal("64323"), Decimal("57228")]
+        assert by_metric["cash_and_equivalents"] == [Decimal("11000"), Decimal("10000")]
+
+    def test_rows_without_own_total_row_all_survive(self):
+        """没有自有合计行时全部保留（宁缺勿滥：规则只在该有合计时说话）。"""
+        table = self._income(
+            [
+                ["Interest income", "", "", "10", "", "", "", "9"],
+                ["Interest expense", "", "", "5", "", "", "", "4"],
+            ]
+        )
+        result = extract_table(table)
+        codes = sorted(c.metric_code for c in result.candidates)
+        assert codes == [
+            "interest_expense",
+            "interest_expense",
+            "interest_income",
+            "interest_income",
+        ]
+
+    def test_combined_total_row_before_pure_total_row(self):
+        """合并行排在纯合计行**前面**时，赢的仍必须是纯合计行。
+
+        边界判定的判别用例：`Total operating expenses and other costs` 以别名
+        前缀命中 total_operating_expenses，但它不是该指标的合计（and other
+        costs 是续词）。没有边界判定（纯前缀匹配）时它会赢 —— 值就错了。
+        """
+        table = self._income(
+            [
+                ["Total operating expenses and other costs", "", "", "30", "", "", "", "27"],
+                ["Total operating expenses", "", "", "20", "", "", "", "18"],
+            ]
+        )
+        result = extract_table(table)
+        values = [(c.period_end, c.value) for c in result.candidates]
+        assert values == [
+            (date(2025, 12, 31), Decimal("20")),
+            (date(2024, 12, 31), Decimal("18")),
+        ]
+
+    def test_section_fallback_cannot_steal_a_total_row_of_another_metric(self):
+        """jpm 表648 实测：`Short-term borrowings` 节下的
+        `Total stockholders' equity` 行归 total_equity，不许被节名
+        抢成 short_term_borrowings（值还是母公司权益合计 362,438）。"""
+        table = _table(
+            [
+                ["(In millions)", "2025", None, None, None, "2024", None, None],
+                ["Short-term borrowings", "", "", "13,656", "", "", "", "12,349"],
+                ["Total stockholders' equity", "", "", "362,438", "", "", "", "344,758"],
+            ],
+            kind=StatementKind.BALANCE_SHEET,
+            ordinal=0,
+        )
+        result = extract_table(table)
+        by_metric: dict[str, list[Decimal]] = {}
+        for c in result.candidates:
+            by_metric.setdefault(c.metric_code, []).append(c.value)
+        assert by_metric["total_equity"] == [Decimal("362438"), Decimal("344758")]
+        #  borrowings 只剩借款行自己的值 —— 权益合计（362,438）不许混进来
+        assert by_metric["short_term_borrowings"] == [Decimal("13656"), Decimal("12349")]
+
 
 class TestExtractTable:
     def test_period_column_group_expansion(self):
@@ -700,7 +862,7 @@ class TestRealFilingInvariants:
 
         P2-1 后唯一允许的缺口是 `scope`：VIE / 母公司单体表故意不给 scope
         （不猜合并），这些候选由 Committer 写进 `fact_gaps` 而不是 `facts`。
-        unit / scale / 期间 / 源格仍然必须齐备 —— 单位继承（TODO 5.6）已覆盖。
+        unit / scale / 期间 / 源格 仍然必须齐备 —— 单位继承（TODO 5.6）已覆盖。
         """
         for path in samples_html:
             result = parse_html_filing(path.read_bytes(), filename=path.name)
@@ -709,6 +871,62 @@ class TestRealFilingInvariants:
                 assert candidate.is_complete() or candidate.missing() == ("scope",), (
                     f"{path.stem} {candidate.metric_code} 缺口径 {candidate.missing()}"
                 )
+
+    def test_total_row_wins_within_table(self, samples_html):
+        """P2-4 表内判据：合计行还在的组里，不许有分部行/污染行的值活下来。
+
+        这是 `scripts/p2_eval_set.py` §A 的测试版（同口径、同判定）。修复前
+        10 份样本 291 个适用组里 38 组选错；现在必须 0。
+        """
+        if not samples_html:
+            pytest.skip("本地无样本")
+        from collections import defaultdict
+
+        from app.facts.metric_dict import by_code, normalize_label
+
+        def _is_own_total(label_norm: str, code: str) -> bool:
+            if not label_norm.startswith("total"):
+                return False
+            metric = by_code(code)
+            if metric is None:
+                return False
+            return any(
+                label_norm.startswith(alias) or label_norm.startswith(f"total {alias}")
+                for alias in metric.aliases
+            )
+
+        bad: list[str] = []
+        for path in samples_html:
+            result = parse_html_filing(path.read_bytes(), filename=path.name)
+            scopes = resolve_scopes(result.tables, result.blocks)
+            for table in result.tables:
+                if table.statement_kind.value == "other":
+                    continue
+                table_result = extract_table(table, scope=scopes.get(table.ordinal))
+                groups: dict[tuple, list] = defaultdict(list)
+                for candidate in table_result.candidates:
+                    raw = ""
+                    if candidate.source_cell is not None:
+                        row_idx = candidate.source_cell[0]
+                        if row_idx < len(table.grid) and table.grid[row_idx]:
+                            raw = table.grid[row_idx][0] or ""
+                    groups[(candidate.metric_code, candidate.period_end)].append(
+                        (candidate, raw or candidate.label)
+                    )
+                for (code, period_end), group in groups.items():
+                    total_values = {
+                        c.value for c, raw in group if _is_own_total(normalize_label(raw), code)
+                    }
+                    if not total_values:
+                        continue
+                    survivors = [c for c, _raw in group if c.value not in total_values]
+                    if survivors:
+                        bad.append(
+                            f"{path.stem} 表{table.ordinal} {code} {period_end}: "
+                            f"合计行 {sorted(total_values, key=str)} 但存活 "
+                            f"{[(str(c.value), c.label) for c in survivors]}"
+                        )
+        assert not bad, "合计行优先被破坏（§A 判据）：\n" + "\n".join(bad[:10])
 
     def test_named_conflicts_stay_separated(self, samples_html):
         """P2-1 四个点名实例在真实样本上不再同身份撞车。

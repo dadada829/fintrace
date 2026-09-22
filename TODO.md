@@ -398,15 +398,40 @@ cd backend
 P2 交付物的第一项（ROADMAP）。**前置 = P2-1 修完**：现在开放查询等于把已知缺陷产品化。
 同时补 `source_chunk_id`（现在全 NULL）。
 
+> **状态（2026-09-22 深夜，见 [P2-4 记录](docs/reviews/2026-09-22-p2-4-total-row-priority.md)）**：
+> 最危险的"分部行冒充合计"在**表内**已清零（A 类 308 → 122 组），可以动手写，
+> 但两条硬约束：① 必须带 `scope` 过滤参数（VIE/母公司表的候选故意无 scope，
+> 查不到不等于查错）；② 上线前处置或明写 §B 残留的 4 例 jpm 跨表
+> （MD&A 表 72 的值会抢先于主表/调节表）——那需要表级权威度，与 ADR-0021 §3
+> 的冲突消解优先级一起拍板。
+
 ## P2-3 B 类无害去重（低优先）
 
 同表在 "Selected income statement data" 小节与主表各出现一次，**同值**。
 可比较 `value_num` + `source_cell_id` 后去重，不急（不误导）。
 
-## P2-4 C 类分部行（需要评测集判据）
+## P2-4 C 类分部行（评测集已建，表内已修，跨表待表级排序）
 
 `Cost of sale Products`(194,116) 与 `Services`(26,844) 都匹配 `cost_of_revenue`。
-拆成独立指标更保值，但"要不要细分到分部"要 P2 评测集回答 —— 不要凭感觉加。
+
+> **状态（2026-09-22 深夜）**：评测集 `scripts/p2_eval_set.py` 已建成并入库。
+> 它把原问题修正为两问：**"合计行被骗位置"（已修）**与
+> **"要不要拆成分部指标"（仍开放，不要凭感觉加）**。
+>
+> - **已修（表内合计行优先）**：同表同指标多行时该指标自己的合计行胜出，
+>   被丢的行进 gaps。§A 判据 38 失败 → 0（10 份样本），顺带修了合并行
+>   （`Total cash, cash equivalents, and short-term investments`）、
+>   `total stockholders' equity` 撇号别名、`Total liabilities assumed` 排除。
+>   **连带订正**：e2e 抽查的 aapl net_sales / cost_of_revenue "真值"其实是
+>   Products 分部行的值，现已改按合计行口径。
+> - **仍开放（要评测集继续回答）**：分部行要不要拆成独立指标
+>   （`cost_of_revenue_products` / `_services` 之类）。拆之前先让 §A 覆盖面
+>   扩到更多指标/更多样本。
+> - **残留（需要表级权威度，不是行级规则）**：§B 4 例全在 jpm —— MD&A
+>   Selected 数据表抢先于主表；分部汇总表（表156）的 `Total net income`
+>   与主表 `Net income` 撞身份（实选值本身是对的）。信号候选：F 页位置 /
+>   引导句 "audited" / "by business segments" / "Parent Company-only"，
+>   与 ADR-0021 §3 的冲突消解优先级一起拍板。
 
 ## P2-5 A 股样本复测（TODO 5.1，随 metric_dict 一起）
 

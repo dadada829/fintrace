@@ -107,13 +107,16 @@ def main() -> None:
         print(f"{code:20s} 候选 {len(focus_rows[code]):3d}")
     print("\n=== 外部真值核对（e2e 记录 §1 的点名值） ===")
     # (样本, 指标, 值)。值必须作为候选存在且与源格一致才算过。
+    # 2026-09-22 深夜起改口径：aapl 的 net_sales / cost_of_revenue 用**合计行**
+    # 值（e2e 当年抽查的 307,003 / 194,116 是 Products 分部行的值 —— 值与源格
+    # 相符但行选错了，P2-4 合计行优先修复后以合计行为准）。
     truth = (
-        ("aapl-10k", "net_sales", "307003"),
-        ("aapl-10k", "net_sales", "294866"),
-        ("aapl-10k", "net_sales", "298085"),
-        ("aapl-10k", "cost_of_revenue", "194116"),
-        ("aapl-10k", "cost_of_revenue", "185233"),
-        ("aapl-10k", "cost_of_revenue", "189282"),
+        ("aapl-10k", "net_sales", "416161"),
+        ("aapl-10k", "net_sales", "391035"),
+        ("aapl-10k", "net_sales", "383285"),
+        ("aapl-10k", "cost_of_revenue", "220960"),
+        ("aapl-10k", "cost_of_revenue", "210352"),
+        ("aapl-10k", "cost_of_revenue", "214137"),
         ("aapl-10k", "research_and_development", "34550"),
         ("aapl-10k", "total_assets", "359241"),
         ("aapl-10k", "net_income", "112010"),
