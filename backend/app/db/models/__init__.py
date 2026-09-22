@@ -11,21 +11,39 @@ from app.db.base import Base
 from app.db.models.chunk_embeddings import ChunkEmbedding
 from app.db.models.chunks import Chunk
 from app.db.models.dynamic_config import DynamicConfig
+from app.db.models.facts import (
+    Agreement,
+    ConceptMap,
+    Fact,
+    FactGap,
+    MetricDict,
+    PeriodPrecision,
+    UnitSource,
+    XbrlFact,
+)
 from app.db.models.ingest import Block, Document, Page, Table, TableCell
 from app.db.models.jobs import IngestJob, JobStage, JobStatus
 
 __all__ = [
+    "Agreement",
     "Base",
     "Block",
     "Chunk",
     "ChunkEmbedding",
     "ChunkType",
+    "ConceptMap",
     "Document",
     "DynamicConfig",
+    "Fact",
+    "FactGap",
     "IngestJob",
     "JobStage",
     "JobStatus",
+    "MetricDict",
     "Page",
+    "PeriodPrecision",
     "Table",
     "TableCell",
+    "UnitSource",
+    "XbrlFact",
 ]
