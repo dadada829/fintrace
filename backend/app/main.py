@@ -123,6 +123,19 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        # 动态覆盖必须先于依赖构造加载：LLM/Embedding 等客户端在构造时
+        # 固化 model/timeout，若先初始化再 refresh，启动后的实例会继续使用旧值。
+        if load_db_overrides:
+            try:
+                await manager.refresh(with_db=True)
+            except Exception:
+                _logger.exception("config_refresh_failed")
+
+        # logging.* 同样是在构造期消费；刷新后重新应用，确保动态日志配置
+        # 在本次启动中生效。setup_logging 本身支持幂等调用。
+        if configure_logging:
+            setup_logging(level=manager.log_level, fmt=manager.log_format)
+
         deps = _init_dependencies(manager)
 
         # 建立 Redis 连接。
@@ -133,20 +146,6 @@ def create_app(
         # connect() 内部已捕获异常并返回 bool，失败不会阻断启动。
         if deps.redis.enabled:
             await deps.redis.connect()
-
-        # 动态配置覆盖：DB 不可用时降级为空（refresh 内部已处理），
-        # 这里再兜一层，保证任何意外都不会阻断启动。
-        #
-        # 顺序提醒：依赖是在 refresh **之前**建的，所以 logging.* / llm.model 这类
-        # "只在构造期被消费"的白名单键，DB 覆盖要重启后才生效（health.* /
-        # storage.* 没有这个问题 —— 注册表在 refresh 之后才建）。
-        # 这是"白名单承诺"与"消费时机"的错配，处理策略留给 P7 的热重载设计，
-        # 见 docs/adr/0013-request-timeout-middleware.md 的"已知的同类问题"。
-        if load_db_overrides:
-            try:
-                await manager.refresh(with_db=True)
-            except Exception:
-                _logger.exception("config_refresh_failed")
 
         registry = health_registry or build_default_registry(manager)
         app.state.health_service = HealthService(registry, manager)

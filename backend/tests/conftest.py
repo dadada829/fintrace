@@ -136,6 +136,7 @@ def build_app(
     env: EnvSettings | None = None,
     config_file: ConfigFile | None = None,
     extra_router: object | None = None,
+    load_db_overrides: bool = False,
 ) -> FastAPI:
     """构造一个不依赖外部服务、可直接跑测试的 app。"""
     settings = env or make_env()
@@ -145,7 +146,7 @@ def build_app(
         config=manager,
         health_registry=registry or make_registry(),
         configure_logging=False,
-        load_db_overrides=False,
+        load_db_overrides=load_db_overrides,
     )
     if extra_router is not None:
         app.include_router(extra_router)  # type: ignore[arg-type]

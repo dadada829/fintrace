@@ -99,6 +99,37 @@ def test_startup_survives_unreachable_dependencies(tmp_path: Path):
     reset_config()
 
 
+def test_dynamic_llm_override_is_applied_before_dependency_init(monkeypatch, tmp_path: Path):
+    """启动时必须先加载动态覆盖，再构造 LLM 客户端。
+
+    LLM 在构造期固化 model；若生命周期顺序反了，配置快照虽然显示新值，
+    实际请求仍会使用旧模型，形成难以发现的配置与运行时分裂。
+    """
+    import app.main as main_module
+    from app.config.manager import ConfigManager
+    from app.llm.client import LLMClient
+
+    async def fake_load_overrides(self: ConfigManager) -> dict[str, str]:
+        return {"llm.model": "dynamic-startup-model"}
+
+    captured: list[LLMClient] = []
+    original_init_llm = main_module.init_llm
+
+    def capture_init_llm(**kwargs):
+        client = original_init_llm(**kwargs)
+        captured.append(client)
+        return client
+
+    monkeypatch.setattr(ConfigManager, "load_overrides_from_db", fake_load_overrides)
+    monkeypatch.setattr(main_module, "init_llm", capture_init_llm)
+
+    app = build_app(tmp_path, registry=make_registry(), load_db_overrides=True)
+    with TestClient(app):
+        assert captured and captured[0].model == "dynamic-startup-model"
+
+    reset_config()
+
+
 @pytest.mark.asyncio
 async def test_dynamic_config_reports_unavailable_without_silent_empty_result():
     """数据库不可用时必须区别于“没有 active 覆盖”，避免刷新清空旧快照。
