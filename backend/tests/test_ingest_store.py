@@ -88,6 +88,25 @@ class TestTableRow:
         row = build_table_row(table, table_id=uuid.uuid4(), doc_id=uuid.uuid4())
         assert row["page_no"] == 7
         assert row["spans_pages"] == [7]
+        assert row["source_pages"] == {"rows": {"0": {"pages": [7], "bboxes": [None, None]}}}
+
+    def test_source_pages_preserves_cross_page_logical_rows_and_bboxes(self):
+        table = TableData(
+            grid=[["continued", "10"]],
+            pages=[7, 8],
+            row_pages=[[7, 8]],
+            row_bboxes=[[BBox(1, 2, 3, 4), BBox(5, 6, 7, 8)]],
+            extractor=Extractor.PDF_TEXT,
+        )
+        row = build_table_row(table, table_id=uuid.uuid4(), doc_id=uuid.uuid4())
+        assert row["source_pages"] == {
+            "rows": {
+                "0": {
+                    "pages": [7, 8],
+                    "bboxes": [[1, 2, 3, 4], [5, 6, 7, 8]],
+                }
+            }
+        }
 
 
 class TestCellRows:

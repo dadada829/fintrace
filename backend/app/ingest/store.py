@@ -23,8 +23,8 @@ ADR-0008 的可替换接口约定与 `TableData.iter_cells` 的注释都写明�
 ## 现在**没有**写进去的两处（都在 TODO 里）
 
 - `blocks`：版面块切分尚未实现（P1 任务），没有块可写
-- `source_pages` / `spans_pages` 的跨页信息：跨页合并尚未实现，`spans_pages` 只写
-  "这张表当前所在页"，逻辑行 → 原始页码的映射还不存在
+- `source_pages`：PDF 表按逻辑行保留页码和单元格 bbox；当前解析器尚未把相邻页
+  的重复表头与续表合并成一张逻辑表，因此跨页行的合并仍由后续阶段负责
 
 chunks（L2）与 L1 同事务写入但它本身是**可重建层**——切片模板变化可整表删除
 重建（ADR-0017"模板即契约"）；embedding / FTS 属 P3，另行落库。
@@ -95,10 +95,35 @@ def build_table_row(
         "scale": table.scale,
         "currency": table.currency,
         "period_hint": table.period_hint,
-        # 跨页合并未实现：这里只写"当前所在页"（单页表就是 [page_no]）
+        # `source_pages` 是逻辑行到原始页和 bbox 的稳定映射。旧数据没有
+        # row_pages 时仍按单页表推导，保证现有调用方兼容。
         "spans_pages": list(table.pages),
-        "source_pages": None,
+        "source_pages": _source_pages(table),
     }
+
+
+def _source_pages(table: TableData) -> dict[str, object] | None:
+    """Serialize row-level source locations for the JSONB `source_pages` column."""
+    row_pages = table.row_pages
+    if not row_pages and table.pages and table.grid:
+        # Compatibility for callers that construct the pre-mapping TableData shape.
+        row_pages = [[table.pages[0]] for _ in table.grid]
+    if not row_pages:
+        return None
+    rows: dict[str, dict[str, object]] = {}
+    for row_idx, pages in enumerate(row_pages):
+        if not pages:
+            continue
+        bboxes = (
+            table.row_bboxes[row_idx]
+            if row_idx < len(table.row_bboxes)
+            else [None] * len(table.grid[row_idx])
+        )
+        rows[str(row_idx)] = {
+            "pages": list(dict.fromkeys(pages)),
+            "bboxes": [bbox.as_list() if bbox is not None else None for bbox in bboxes],
+        }
+    return {"rows": rows} if rows else None
 
 
 def build_cell_rows(table: TableData, *, table_id: uuid.UUID) -> list[dict[str, object]]:

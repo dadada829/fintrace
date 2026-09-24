@@ -8,10 +8,10 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import ClassVar, Literal
 
-from app.ingest.models import Extractor
-from app.ingest.pdf_tables import extract_pages
+from app.ingest.models import BBox, Extractor
+from app.ingest.pdf_tables import _table_from_pymupdf, extract_pages
 
 
 class _FakeTable:
@@ -27,6 +27,21 @@ class _FakeTable:
     def rows(self) -> list[object]:
         # 空 rows → 没有 bbox → 不产生 covered 语义（本测试只关心 ordinal）
         return []
+
+
+class _FakeTableWithBboxes:
+    def extract(self) -> list[list[str]]:
+        return [["Cash", "1,234"]]
+
+    @property
+    def rows(self) -> list[object]:
+        class _Row:
+            cells: ClassVar[list[tuple[int, int, int, int] | None]] = [
+                (1, 2, 3, 4),
+                None,
+            ]
+
+        return [_Row()]
 
 
 class _FakeFinder:
@@ -104,3 +119,12 @@ class TestOrdinalIsDocumentScoped:
 
         assert result.pages[0].text_layer_ok
         assert result.pages[0].width == 612.0
+
+
+def test_pdf_table_records_row_source_pages_and_cell_bboxes():
+    table = _table_from_pymupdf(
+        _FakeTableWithBboxes(), page_no=7, ordinal=0, extractor=Extractor.PDF_TEXT
+    )
+
+    assert table.row_pages == [[7]]
+    assert table.row_bboxes == [[BBox(1, 2, 3, 4), None]]

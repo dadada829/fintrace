@@ -117,6 +117,13 @@ def _table_from_pymupdf(
     # col_span == 1 的条目没有信息量（默认值就是 1），去掉以保持稀疏
     spans = {key: value for key, value in spans.items() if value != (1, 1)}
 
+    row_pages = [[page_no] for _ in grid]
+    row_bboxes: list[list[BBox | None]] = []
+    for row_idx, row in enumerate(grid):
+        row_bbox = [bboxes.get((row_idx, col_idx)) for col_idx in range(len(row))]
+        # Retain cell-level bboxes so callers can highlight the precise source area.
+        row_bboxes.append(row_bbox)
+
     return TableData(
         grid=grid,
         spans=spans,
@@ -124,6 +131,8 @@ def _table_from_pymupdf(
         raw_overrides=raw_overrides,
         page_no=page_no,
         pages=[page_no],
+        row_pages=row_pages,
+        row_bboxes=row_bboxes,
         ordinal=ordinal,
         extractor=extractor,
     )

@@ -194,6 +194,12 @@ class TableData:
     ordinal: int = 0
     # 跨页表的页码列表；单页表为 [page_no]
     pages: list[int] = field(default_factory=list)
+    # 逻辑行到原始页的映射。一个逻辑行可跨多个页；每个元素是该行涉及的
+    # 页码集合。HTML 源没有页，因此保持为空。
+    row_pages: list[list[int]] = field(default_factory=list)
+    # 逻辑行在原始页上的包围框。索引与 row_pages 对齐；跨页行可有多个 bbox，
+    # 顺序与对应页码一致。解析器无法提供坐标时使用 None。
+    row_bboxes: list[list[BBox | None]] = field(default_factory=list)
     header_rows: int = 0
     statement_kind: StatementKind = StatementKind.OTHER
     extractor: Extractor = Extractor.HTML_TABLE
