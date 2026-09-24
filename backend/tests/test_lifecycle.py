@@ -100,8 +100,8 @@ def test_startup_survives_unreachable_dependencies(tmp_path: Path):
 
 
 @pytest.mark.asyncio
-async def test_dynamic_config_degrades_without_raising():
-    """数据库不可用时读动态配置必须返回空 dict 而不是抛异常。
+async def test_dynamic_config_reports_unavailable_without_silent_empty_result():
+    """数据库不可用时必须区别于“没有 active 覆盖”，避免刷新清空旧快照。
 
     asyncpg 在库没启动时抛的是 ConnectionRefusedError（OSError 子类），
     不是 SQLAlchemyError。只捕后者会让"本地没起数据库"这个最常见场景
@@ -111,8 +111,10 @@ async def test_dynamic_config_degrades_without_raising():
 
     init_engine("postgresql+asyncpg://u:p@127.0.0.1:1/none")
 
-    overrides = await fetch_active_overrides()
-    assert overrides == {}
+    from app.config.store import DynamicConfigUnavailableError
+
+    with pytest.raises(DynamicConfigUnavailableError):
+        await fetch_active_overrides()
 
 
 def test_meta_config_reports_effective_configuration(tmp_path: Path):

@@ -273,7 +273,10 @@ class ConfigManager:
             _log_rejected(rejected)
 
     async def load_overrides_from_db(self) -> dict[str, Any]:
-        """从 dynamic_config 表读取启用的覆盖项。DB 不可用时降级为空（不阻塞启动）。"""
+        """从 dynamic_config 表读取启用的覆盖项。
+
+        存储层用专用异常区分读取失败和正常没有 active 覆盖。
+        """
         # 延迟导入：避免 config 层依赖 db 层造成导入环
         from app.config.store import fetch_active_overrides
 
@@ -288,8 +291,22 @@ class ConfigManager:
     async def refresh(self, *, with_db: bool = True) -> None:
         """重新加载 config.yaml 与动态覆盖，并通知回调。"""
         self._base_file = _anchor_relative_paths(load_config_file(self._config_path))
-        overrides = await self.load_overrides_from_db() if with_db else self._overrides
-        self.apply_overrides(overrides)
+        if with_db:
+            from app.config.store import DynamicConfigUnavailableError
+
+            try:
+                overrides = await self.load_overrides_from_db()
+            except DynamicConfigUnavailableError as exc:
+                # 数据库暂时不可用时保留 last-known-good 动态覆盖；只有数据库
+                # 成功返回空 dict 时才应清空覆盖。
+                _logger.warning(
+                    "dynamic_config_refresh_skipped",
+                    extra={"reason": type(exc).__name__, "detail": str(exc)[:200]},
+                )
+            else:
+                self.apply_overrides(overrides)
+        else:
+            self.apply_overrides(self._overrides)
 
         for hook in self._reload_hooks:
             try:

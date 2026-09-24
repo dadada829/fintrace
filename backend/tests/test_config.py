@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 import yaml
@@ -343,6 +344,40 @@ class TestConfigManager:
         path.write_text(yaml.safe_dump({"logging": {"level": "WARNING"}}), encoding="utf-8")
         await manager.refresh(with_db=False)
         assert manager.file.logging.level == "WARNING"
+
+    @pytest.mark.asyncio
+    async def test_refresh_keeps_last_known_good_overrides_when_db_unavailable(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from app.config.store import DynamicConfigUnavailableError
+
+        manager = ConfigManager(make_env(), file_config=make_config_file(tmp_path))
+        manager.apply_overrides({"logging.level": "DEBUG"})
+
+        async def unavailable() -> dict[str, Any]:
+            raise DynamicConfigUnavailableError("database unavailable")
+
+        monkeypatch.setattr(manager, "load_overrides_from_db", unavailable)
+        await manager.refresh()
+
+        assert manager.file.logging.level == "DEBUG"
+        assert manager.overrides == {"logging.level": "DEBUG"}
+
+    @pytest.mark.asyncio
+    async def test_refresh_clears_overrides_when_db_healthy_but_empty(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        manager = ConfigManager(make_env(), file_config=make_config_file(tmp_path))
+        manager.apply_overrides({"logging.level": "DEBUG"})
+
+        async def empty() -> dict[str, Any]:
+            return {}
+
+        monkeypatch.setattr(manager, "load_overrides_from_db", empty)
+        await manager.refresh()
+
+        assert manager.file.logging.level == "INFO"
+        assert manager.overrides == {}
 
 
 class TestMachineReadableFilesStayAscii:

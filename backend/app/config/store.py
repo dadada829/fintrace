@@ -19,6 +19,10 @@ from app.observability.logging import get_logger
 _logger = get_logger("fintrace.config")
 
 
+class DynamicConfigUnavailableError(RuntimeError):
+    """动态配置存储暂时不可读。"""
+
+
 async def fetch_active_overrides() -> dict[str, Any]:
     """读取启用的动态配置覆盖项。
 
@@ -42,11 +46,11 @@ async def fetch_active_overrides() -> dict[str, Any]:
             extra={
                 "reason": type(exc).__name__,
                 "detail": str(exc)[:200],
-                "impact": "使用静态配置（config.yaml + 默认值）",
+                "impact": "由调用方保留当前动态配置快照",
             },
         )
-        return {}
+        raise DynamicConfigUnavailableError from exc
     except RuntimeError as exc:
         # session_scope 在未配置 engine 时会抛 RuntimeError
         _logger.warning("dynamic_config_skipped", extra={"reason": str(exc)})
-        return {}
+        raise DynamicConfigUnavailableError from exc
