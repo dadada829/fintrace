@@ -27,51 +27,13 @@ PERIOD_ENDS = {
     date(2024, 12, 31),
 }
 
-# metric, table ordinal, source cell, period end, period start, CNY value
-GOLDENS: dict[str, list[tuple[str, int, tuple[int, int], str, str | None, str]]] = {
-    "000001": [
-        ("total_assets", 264, (25, 2), "2024-12-31", None, "5769270000000"),
-        ("total_assets", 264, (25, 3), "2023-12-31", None, "5587116000000"),
-        ("total_liabilities", 264, (45, 2), "2024-12-31", None, "5274428000000"),
-        ("total_liabilities", 264, (45, 3), "2023-12-31", None, "5114788000000"),
-        ("net_income", 268, (41, 2), "2024-12-31", "2024-01-01", "44508000000"),
-        ("net_income", 268, (41, 3), "2023-12-31", "2023-01-01", "46455000000"),
-        ("cfo_operating", 276, (27, 2), "2024-12-31", "2024-01-01", "63336000000"),
-        ("cfo_operating", 276, (97, 2), "2024-12-31", "2024-01-01", "63336000000"),
-        ("cfo_operating", 276, (27, 3), "2023-12-31", "2023-01-01", "92461000000"),
-        ("cfo_operating", 276, (97, 3), "2023-12-31", "2023-01-01", "92461000000"),
-    ],
-    "600519": [
-        ("total_assets", 123, (48, 2), "2024-12-31", None, "298944579918.70"),
-        ("total_assets", 123, (48, 3), "2023-12-31", None, "272699660092.25"),
-        ("total_liabilities", 123, (84, 2), "2024-12-31", None, "56933264798.10"),
-        ("total_liabilities", 123, (84, 3), "2023-12-31", None, "49043190797.43"),
-        ("total_operating_revenue", 134, (1, 2), "2024-12-31", "2024-01-01", "174144069958.25"),
-        ("total_operating_revenue", 134, (1, 3), "2023-12-31", "2023-01-01", "150560330316.45"),
-        ("total_revenue", 134, (2, 2), "2024-12-31", "2024-01-01", "170899152276.34"),
-        ("total_revenue", 134, (2, 3), "2023-12-31", "2023-01-01", "147693604994.14"),
-        ("net_income", 134, (37, 2), "2024-12-31", "2024-01-01", "89334728025.90"),
-        ("net_income", 134, (37, 3), "2023-12-31", "2023-01-01", "77521476277.80"),
-        ("cfo_operating", 142, (27, 2), "2024-12-31", "2024-01-01", "92463692168.43"),
-        ("cfo_operating", 142, (27, 3), "2023-12-31", "2023-01-01", "66593247721.09"),
-        ("cfi_investing", 142, (41, 2), "2024-12-31", "2024-01-01", "-1785202630.71"),
-        ("cfi_investing", 142, (41, 3), "2023-12-31", "2023-01-01", "-9724414015.16"),
-        ("cff_financing", 142, (53, 2), "2024-12-31", "2024-01-01", "-71067506484.81"),
-        ("cff_financing", 142, (53, 3), "2023-12-31", "2023-01-01", "-58889101991.94"),
-    ],
-    "601318": [
-        ("total_assets", 79, (60, 3), "2024-12-31", None, "12957827000000"),
-        ("total_assets", 79, (60, 4), "2023-12-31", None, "11583417000000"),
-        ("total_liabilities", 79, (107, 3), "2024-12-31", None, "11653115000000"),
-        ("total_liabilities", 79, (107, 4), "2023-12-31", None, "10354453000000"),
-        ("total_equity", 79, (132, 3), "2024-12-31", None, "1304712000000"),
-        ("total_equity", 79, (132, 4), "2023-12-31", None, "1228964000000"),
-        ("net_income", 82, (76, 2), "2024-12-31", "2024-01-01", "146733000000"),
-        ("net_income", 82, (76, 3), "2023-12-31", "2023-01-01", "109274000000"),
-        ("cfo_operating", 86, (60, 2), "2024-12-31", "2024-01-01", "382474000000"),
-        ("cfo_operating", 86, (60, 3), "2023-12-31", "2023-01-01", "360403000000"),
-    ],
-}
+GOLDEN_COUNTS = {"000001": 38, "600519": 68, "601318": 44}
+
+
+def _annual_goldens(ticker: str) -> list[dict[str, object]]:
+    path = FIXTURES / "a-share-annual-goldens.json"
+    records = cast(list[dict[str, object]], json.loads(path.read_text(encoding="utf-8")))
+    return [record for record in records if record["ticker"] == ticker]
 
 
 def _sina_rows(ticker: str, statement: str) -> list[dict[str, object]]:
@@ -139,32 +101,53 @@ def test_real_sina_balance_rows_remain_point_in_time(ticker: str) -> None:
     assert all(item.period_type == PeriodType.POINT_IN_TIME for item in observations)
 
 
-@pytest.mark.parametrize("ticker", tuple(GOLDENS))
+@pytest.mark.parametrize("ticker", tuple(TICKERS))
 def test_real_a_share_annual_facts_match_independent_sina_goldens(ticker: str) -> None:
     candidates, _ = extract_facts(_annual_tables(ticker), blocks=[])
     observations = _sina_observations(ticker)
 
-    for metric, ordinal, cell, end_text, start_text, value in GOLDENS[ticker]:
-        period_end = date.fromisoformat(end_text)
-        period_start = date.fromisoformat(start_text) if start_text else None
+    goldens = _annual_goldens(ticker)
+    assert len(goldens) == GOLDEN_COUNTS[ticker]
+    golden_keys = [
+        (
+            str(golden["metric"]),
+            cast(int, golden["table"]),
+            tuple(cast(list[int], golden["cell"])),
+            str(golden["period_start"]),
+            str(golden["period_end"]),
+            str(golden["scope"]),
+        )
+        for golden in goldens
+    ]
+    assert len(golden_keys) == len(set(golden_keys))
+    for golden in goldens:
+        assert golden["sample"] == f"{ticker}-annual.pdf"
+        metric = str(golden["metric"])
+        ordinal = cast(int, golden["table"])
+        cell = tuple(cast(list[int], golden["cell"]))
+        period_end = date.fromisoformat(str(golden["period_end"]))
+        period_start = (
+            date.fromisoformat(str(golden["period_start"])) if golden["period_start"] else None
+        )
+        scope = Scope(str(golden["scope"]))
         matching = [
             candidate
             for candidate in candidates
             if candidate.metric_code == metric
             and candidate.period_end == period_end
             and candidate.period_start == period_start
-            and candidate.scope == Scope.CONSOLIDATED
+            and candidate.scope == scope
             and candidate.source_table_ordinal == ordinal
             and candidate.source_cell == cell
         ]
         assert len(matching) == 1, f"{ticker} {metric} {period_end} {cell}: {matching}"
         candidate = matching[0]
-        expected = Decimal(value)
+        expected = Decimal(str(golden["pdf_value_cny"]))
         assert candidate.value is not None and candidate.scale is not None
         assert candidate.value * candidate.scale == expected
-        assert candidate.currency == "CNY"
+        assert candidate.scope == scope
+        assert candidate.currency == str(golden["currency"]) == "CNY"
         assert candidate.period_precision == PeriodPrecision.EXACT
         result = validate_candidate(candidate, observations, entity_key=TICKERS[ticker])
         assert result.agreement == Agreement.MATCH
-        assert result.reference_value is not None
-        assert abs(result.reference_value - expected) <= Decimal("0.001")
+        assert result.reference_value == Decimal(str(golden["sina_value_cny"]))

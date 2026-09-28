@@ -7,7 +7,7 @@
 |---|---|---|
 | [P2 第一批基线](./2026-09-28-p2-priority-implementation.md) | 历史快照 | P2 首轮代码与质量门基线；后续真实样本复核见本轮验证记录 |
 | [P2 后续实现](./2026-09-28-p2-completion.md) | 进行中 | 能力交付范围、小阶段结果与尚未关闭的总验收项 |
-| [A 股生产探针与金标准](./2026-09-28-p2-a-share-priority.md) | 部分完成 | 三家公司全文解析；36 项 2023/2024 核心指标金标准通过，字典全覆盖和港股待补 |
+| [A 股生产探针与金标准](./2026-09-28-p2-a-share-priority.md) | 部分完成 | 三家公司全文解析；150 条 2023/2024 source-cell 金标准匹配，字典全覆盖和港股待补 |
 
 本轮设计：[ADR-0022](../adr/0022-p2-pdf-continuation-and-period-coordinates.md)、
 [ADR-0023](../adr/0023-p2-authority-history-and-calculation.md)、

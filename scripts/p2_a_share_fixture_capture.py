@@ -85,7 +85,11 @@ def capture(ticker: str) -> Path:
         )
     target = ROOT / f"backend/tests/fixtures/p2/{ticker}-annual-financials.json"
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(snapshots, ensure_ascii=False, indent=2), encoding="utf-8")
+    target.write_text(
+        json.dumps(snapshots, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
     for table in snapshots:
         print(
             f"{ticker} {table['title']}: table={table['ordinal']} pages={table['pages']} "
@@ -115,7 +119,11 @@ def capture_sina(ticker: str) -> list[Path]:
         fixture = [{key: row.get(key) for key in fields} for row in period_rows]
         target = ROOT / f"backend/tests/fixtures/p2/sina-{ticker}-{statement}.json"
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(json.dumps(fixture, ensure_ascii=False, indent=2), encoding="utf-8")
+        target.write_text(
+            json.dumps(fixture, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
         targets.append(target)
     return targets
 

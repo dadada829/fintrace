@@ -269,8 +269,8 @@ python scripts/dev.py check
 | Lint | Ruff（含 `S` 安全规则、`ASYNC` 异步规则） | 2026-09-28：通过，`All checks passed!` |
 | 格式 | `ruff format --check`（同范围，**只读不动文件**） | 2026-09-28：通过，176 files already formatted |
 | 类型检查 | mypy（`app` 严格，`tests` 放宽夹具注解） | 2026-09-28：通过，139 source files，0 错误 |
-| 单元测试 | pytest（**不依赖任何外部服务**） | 2026-09-28：700 passed，67 deselected |
-| 集成测试 | pytest（`-m integration`，需要真实 PostgreSQL） | 2026-09-28：67 passed，700 deselected |
+| 单元测试 | pytest（**不依赖任何外部服务**） | 2026-09-28：700 passed，67 deselected（99.64 s） |
+| 集成测试 | pytest（`-m integration`，需要真实 PostgreSQL） | 2026-09-28：67 passed，700 deselected（138.87 s） |
 | 覆盖率 | pytest-cov（单元与集成追加到同一分支覆盖率报告，阈值 89%） | 2026-09-28：90.16%（5215 stmts / 405 missed / 1566 branches / 152 partial） |
 | 提交前钩子 | pre-commit（detect-private-key + ruff + ruff-format + 快速测试） | 已安装（验证命令见下） |
 | 端到端验收 | `scripts/smoke.py` | 通过 |
