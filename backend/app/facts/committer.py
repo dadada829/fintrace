@@ -49,7 +49,13 @@ from sqlalchemy import Select, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.facts import Fact, FactGap, MetricDict
-from app.facts.authority import AUTHORITY_RANK, EXTRACTOR_RANK, FORMAT_RANK, candidate_rank
+from app.facts.authority import (
+    AUTHORITY_RANK,
+    EXTRACTOR_RANK,
+    FORMAT_RANK,
+    candidate_order_key,
+    candidate_rank,
+)
 from app.facts.models import ExtractionGap, ExtractorKind, FactCandidate, PeriodType, Scope
 
 # 冲突消解优先级（ARCHITECTURE §5.3）：XBRL / 官方数据 > 审计后报表 > 附注明细 > MD&A。
@@ -234,14 +240,7 @@ async def commit_facts(
     # table, row) 只落一行，跨调用（同事务重跑 / 多次 commit）也不翻倍。
     add_gap = await _gap_writer(session, entity_id=entity_id, document_id=document_id)
 
-    ordered = sorted(
-        candidates,
-        key=lambda c: (
-            tuple(-rank for rank in candidate_rank(c)),
-            c.source_table_ordinal,
-            c.source_cell or (-1, -1),
-        ),
-    )
+    ordered = sorted(candidates, key=candidate_order_key)
     for candidate in ordered:
         # 规则 1：口径不全 → gaps，不写 facts
         if not candidate.is_complete():

@@ -794,6 +794,26 @@ class TestBareLabelBeforeSectionPrefix:
         result = extract_table(table)
         assert [c.metric_code for c in result.candidates] == ["total_current_assets"]
 
+    def test_total_row_ends_section_prefix_before_unrelated_rows(self):
+        """JPM 分部摘要的 Employees 行不应继承上一节的 Net income/(loss)。"""
+        table = self._income_table(
+            [
+                [None, "2023", None],
+                ["Net income/(loss)", None, None],
+                ["Treasury and CIO", "4,206", None],
+                ["Other Corporate", "(1,385)", None],
+                ["Total net income/(loss)", "2,821", None],
+                ["Employees", "47,530", None],
+            ]
+        )
+
+        result = extract_table(table)
+
+        assert not any(
+            candidate.metric_code == "net_income" and candidate.source_cell == (5, 1)
+            for candidate in result.candidates
+        )
+
 
 class TestEntityLevelTables:
     """P2-1 第三层：实体级简明表（VIE / 母公司 / 单体 condensed）不进合并口径。
@@ -1086,10 +1106,14 @@ class TestRealFilingInvariants:
             metric = by_code(code)
             if metric is None:
                 return False
-            return any(
-                label_norm.startswith(alias) or label_norm.startswith(f"total {alias}")
-                for alias in metric.aliases
-            )
+            for alias in metric.aliases:
+                for candidate in (alias, f"total {alias}"):
+                    if not label_norm.startswith(candidate):
+                        continue
+                    tail = label_norm[len(candidate) :]
+                    if not tail or tail == "s" or tail[0] in "(:;,）":
+                        return True
+            return False
 
         bad: list[str] = []
         for path in samples_html:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""P2 最小评测集（v0）：**表内合计行优先**判据 × 10 份真实样本。
+"""P2 最小评测集（v1）：**表内合计行优先**判据 × 18 份 SEC 年报样本。
 
 ## 它回答什么问题
 
@@ -18,10 +18,10 @@ Facts Committer 的"先到者胜"让**分部行赢**（它在表里排在合计�
 （`Total cash, cash equivalents, and short-term investments`，头部名词不是
 本指标）不算任何单科指标的合计行。
 
-**§B 全流判据（残留报告，不设门）**：整条候选流按 Committer 的
-first-writer-wins 选出每个身份的值，与"权威合计行"比对。失败只分类报告：
-表内分部行抢先（修复后应为 0）／跨表撞序（MD&A Selected 数据表 vs 主表）／
-分部汇总表的 Total 行（行级规则分辨不了哪张表权威，属 ADR-0021 §3 的表级排序）。
+**§B 全流判据（残留报告，不设门）**：每个身份按 Committer 共用的
+`candidate_order_key` 选择最高权威候选。低权威表的合计行不能推翻审计主表值；
+若主表候选优先于唯一合计行，计入"由权威度正确优先"，而不是错报。仍无法
+由权威度区分的候选才列为失败，供人工复核。
 
 复跑：
 
@@ -42,6 +42,7 @@ SAMPLES = BACKEND / "var" / "samples"
 
 sys.path.insert(0, str(BACKEND))
 
+from app.facts.authority import candidate_order_key, candidate_rank  # noqa: E402
 from app.facts.extractor import extract_facts, extract_table, resolve_scopes  # noqa: E402
 from app.facts.metric_dict import by_code, normalize_label  # noqa: E402
 from app.ingest.parser import parse_html_filing  # noqa: E402
@@ -64,10 +65,15 @@ def _is_own_total_row(label_norm: str, code: str) -> bool:
     metric = by_code(code)
     if metric is None:
         return False
-    return any(
-        label_norm.startswith(alias) or label_norm.startswith(f"total {alias}")
-        for alias in metric.aliases
-    )
+    for alias in metric.aliases:
+        for candidate in (alias, f"total {alias}"):
+            if not label_norm.startswith(candidate):
+                continue
+            tail = label_norm[len(candidate) :]
+            # 与生产 extractor 同步：alias 后有另一段词的分部 subtotal 不算本指标合计。
+            if not tail or tail == "s" or tail[0] in "(:;,）":
+                return True
+    return False
 
 
 def _table_groups(result) -> tuple[dict[tuple, list], int]:
@@ -120,8 +126,8 @@ def section_a(result) -> tuple[int, int, list[tuple]]:
     return applicable, dropped, failures
 
 
-def section_b(result) -> tuple[int, list[tuple]]:
-    """全流 first-wins 判据（残留报告）。返回 `(判定数, 失败列表)`。"""
+def section_b(result) -> tuple[int, int, list[tuple]]:
+    """检查生产裁决是否选中权威合计；返回判定数、权威度化解数和失败列表。"""
     candidates, _gaps = extract_facts(result.tables, result.blocks)
     by_ordinal = {t.ordinal: t for t in result.tables}
 
@@ -139,35 +145,49 @@ def section_b(result) -> tuple[int, list[tuple]]:
         by_identity[_identity_of(candidate)].append(candidate)
 
     judged = 0
+    resolved_by_authority = 0
     failures: list[tuple] = []
     for identity, group in by_identity.items():
-        total_values = {
-            c.value for c in group if _is_own_total_row(normalize_label(_raw(c)), identity[0])
-        }
+        total_candidates = [
+            c for c in group if _is_own_total_row(normalize_label(_raw(c)), identity[0])
+        ]
+        total_values = {c.value for c in total_candidates}
         if not total_values or len(total_values) > 1:
             continue
         judged += 1
-        picked = group[0]
+        # 复用 Committer 的完整排序键，防止评测结果受解析/插入顺序影响。
+        picked = min(group, key=candidate_order_key)
         if picked.value not in total_values:
+            best_total = min(total_candidates, key=candidate_order_key)
+            # JPM 的分部表也会出现名为 Total 的行。若被选中的审计主表高于
+            # 这类分部/附注表，恰好是来源权威度在起作用，不应当报成错值。
+            if candidate_rank(picked) > candidate_rank(best_total):
+                resolved_by_authority += 1
+                continue
             failures.append(
                 (
                     identity[0],
                     str(identity),
-                    f"{sorted(total_values, key=str)[0]}",
+                    f"{best_total.value}（{best_total.label}）表{best_total.source_table_ordinal}",
                     f"{picked.value}（{picked.label}）表{picked.source_table_ordinal}",
                 )
             )
-    return judged, failures
+    return judged, resolved_by_authority, failures
 
 
 def run(stems: list[str] | None = None) -> int:
-    paths = sorted(SAMPLES.glob("html/*.htm")) + sorted(SAMPLES.glob("html-new/*.htm"))
+    paths = (
+        sorted(SAMPLES.glob("html/*.htm"))
+        + sorted(SAMPLES.glob("html-new/*.htm"))
+        + sorted(SAMPLES.glob("holdout/*.htm"))
+    )
     if stems:
         paths = [p for p in paths if p.stem in stems]
 
     total_applicable = 0
     total_dropped = 0
     total_judged_b = 0
+    total_resolved_by_authority = 0
     a_failures: list[tuple[str, tuple]] = []
     b_failures: list[tuple[str, tuple]] = []
     for path in paths:
@@ -176,11 +196,12 @@ def run(stems: list[str] | None = None) -> int:
         total_applicable += applicable
         total_dropped += dropped
         a_failures.extend((path.stem, f) for f in failures)
-        judged_b, failures_b = section_b(result)
+        judged_b, resolved_b, failures_b = section_b(result)
         total_judged_b += judged_b
+        total_resolved_by_authority += resolved_b
         b_failures.extend((path.stem, f) for f in failures_b)
 
-    print("=== P2 最小评测集 v0 ===")
+    print(f"=== P2 最小评测集 v1（{len(paths)} 份年报）===")
     print(
         f"\n§A 表内合计行优先（门）：适用组 {total_applicable}，"
         f"合计行优先丢弃 {total_dropped} 行，失败 {len(a_failures)}"
@@ -188,8 +209,8 @@ def run(stems: list[str] | None = None) -> int:
     for sample, (ordinal, code, period_end, truth, bad) in a_failures:
         print(f"  FAIL {sample} 表{ordinal} {code} {period_end} 合计行值 {truth} 存活异值 {bad}")
     print(
-        f"\n§B 全流 first-wins（残留报告，不设门）：判定 {total_judged_b}，失败 {len(b_failures)}"
-        "（跨表/分部表 Total 行，需要表级权威度，见 ADR-0021 §3）"
+        f"\n§B 全流权威度裁决（残留报告，不设门）：判定 {total_judged_b}，"
+        f"低权威 Total 被正确压过 {total_resolved_by_authority}，失败 {len(b_failures)}"
     )
     for sample, (metric, _identity, truth, picked) in b_failures:
         print(f"  {sample:10s} {metric:22s} 合计行 {truth:12s} 实选 {picked}")

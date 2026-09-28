@@ -61,7 +61,7 @@ from decimal import Decimal
 
 from app.facts.authority import table_authority
 from app.facts.calendar import PRECISION_EXACT, ColumnPeriod, detect_period_columns
-from app.facts.metric_dict import MetricDef, match_metric
+from app.facts.metric_dict import MetricDef, match_metric, normalize_label
 from app.facts.models import (
     ExtractionGap,
     FactCandidate,
@@ -387,6 +387,9 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
         # 同理被抢成两条不同指标 —— 都进了 A 类冲突。行自己的标签才是最具体的
         # 口径，拼前缀只在它谁都不中时才有资格发言。
         full_label = f"{section} {label}" if section and section not in label else label
+        if normalize_label(canonical_label(label)).startswith("total"):
+            # 合计行结束当前小节，避免后续独立行（如 Employees）继承旧指标前缀。
+            section = ""
         metric: MetricDef | None = match_metric(canonical_label(label))
         if metric is None:
             metric = match_metric(full_label)

@@ -39,3 +39,20 @@ def candidate_rank(candidate: FactCandidate) -> tuple[int, int, int]:
         FORMAT_RANK.get(candidate.source_format, 0),
         EXTRACTOR_RANK[candidate.extractor.value],
     )
+
+
+def candidate_order_key(candidate: FactCandidate) -> tuple[int, int, int, int, int, int]:
+    """写入与验收共用同一排序：权威度降序，再按源表和格坐标稳定排序。
+
+    坐标只负责同权威候选的确定性顺序，不会让较早出现的低权威表抢先落库。
+    """
+    authority, source_format, extractor = candidate_rank(candidate)
+    row, col = candidate.source_cell or (-1, -1)
+    return (
+        -authority,
+        -source_format,
+        -extractor,
+        candidate.source_table_ordinal,
+        row,
+        col,
+    )
