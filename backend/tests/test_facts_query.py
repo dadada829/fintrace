@@ -141,7 +141,8 @@ class TestToView:
 
         view = to_view(_make_fact())
         with pytest.raises(FrozenInstanceError):
-            view.value = Decimal("1")  # type: ignore[misc]
+            # frozen dataclass 的赋值是运行时检查，mypy 不报错 —— 不需要 ignore
+            view.value = Decimal("1")
 
 
 class TestFactViewContract:

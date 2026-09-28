@@ -25,7 +25,7 @@ from app.db.session import (  # noqa: E402
     get_session_factory,
     init_engine,
 )
-from app.facts.committer import commit_facts, seed_metric_dict  # noqa: E402
+from app.facts.committer import commit_facts, record_extraction_gaps, seed_metric_dict  # noqa: E402
 from app.facts.extractor import extract_facts  # noqa: E402
 from app.facts.query import query_facts  # noqa: E402
 from app.ingest.parser import parse_html_filing  # noqa: E402
@@ -65,18 +65,27 @@ async def main() -> None:
                 await session.flush()
 
             result = parse_html_filing(path.read_bytes(), filename=path.name)
-            candidates, _gaps = extract_facts(result.tables, result.blocks)
+            candidates, gaps = extract_facts(result.tables, result.blocks)
             report = await commit_facts(
                 session, entity_id=entity.entity_id, document_id=doc, candidates=candidates
+            )
+            n_gap_rows = await record_extraction_gaps(
+                session, entity_id=entity.entity_id, document_id=doc, gaps=gaps
             )
             total["written"] += report.written
             total["conflicts"] += report.rejected_conflicts
             total["duplicates"] += report.duplicates
             total["gaps"] += report.gaps
             total["unresolved"] += report.unresolved_cells
+            total["extraction_gaps"] += n_gap_rows
             print(f"{path.stem:12s} 候选 {len(candidates):4d} → {report.summary()}")
+            print(f"{'':12s} 抽取层缺口 {len(gaps):4d} → 落库 {n_gap_rows:4d} 条")
 
         print(f"\n合计：{dict(total)}")
+        # 先 flush 再数：session 是 autoflush=False，最后一批 session.add 的
+        # fact_gaps 还没进库，不 flush 就 count 会少算一整份样本的量
+        # （2026-09-23 实测：nvda 的 109 条缺口就这样被漏数）。
+        await session.flush()
         n_facts = (await session.execute(select(Fact))).scalars().all()
         n_gaps = (await session.execute(select(FactGap))).scalars().all()
         print(f"库内 facts {len(n_facts)} 条 / fact_gaps {len(n_gaps)} 条")

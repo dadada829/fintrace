@@ -34,7 +34,7 @@ import pytest
 from app.facts.calendar import _month_day_of, detect_period_columns
 from app.facts.extractor import extract_facts, extract_table, resolve_scopes
 from app.facts.metric_dict import all_metrics, match_metric, normalize_label
-from app.facts.models import PeriodType, Scope
+from app.facts.models import PeriodPrecision, PeriodType, Scope, UnitSource
 from app.ingest.models import BlockData, BlockKind, StatementKind, TableData
 from app.ingest.parser import parse_html_filing
 
@@ -57,9 +57,11 @@ def _table(
     )
 
 
-# 一个"标准"美股利润表，形状与 MSFT 实测一致：年份表头在 col 1/5，
+# 显式标注：这个 mypy 版本把"有的行带 None、有的不带"的嵌套 list 字面量
+# join 成 list[object]（内联 [["a", None], ["b", "c"]] 也 reveal 成 list[object]），
+# 不标注就过不了 _table 的参数类型。形状与 MSFT 实测一致：年份表头在 col 1/5，
 # `$` 各占一列（col 2/6），数值在 col 3/7 —— 年份与数值错开一列是 SEC 申报的常态。
-_REVENUE_TABLE = [
+_REVENUE_TABLE: list[list[str | None]] = [
     ["(In millions, except per share data)", "2025", None, None, None, "2024", None, None],
     ["Total revenue", "", "$", "1,234", "", "", "$", "1,100"],
     ["Cost of revenues", "", "", "567", "", "", "", "500"],
@@ -71,16 +73,147 @@ class TestMonthParsing:
     def test_full_month_names(self):
         assert _month_day_of("June 30,") == (6, 30)
         assert _month_day_of("September 30, 2025") == (9, 30)
-        assert _month_day_of("March") == (3, 31)
+        # 无日 → None（日由调用方按该年该月真月末补，不在解析层拍 31）
+        assert _month_day_of("March") == (3, None)
 
     def test_three_letter_abbreviations(self):
         assert _month_day_of("Dec 31,") == (12, 31)
+
+    def test_chinese_dates_and_years(self):
+        assert _month_day_of("2024年12月31日") == (12, 31)
+        assert _month_day_of("2024 年12 月31 日") == (12, 31)
+        assert _month_day_of("2024年12月") == (12, None)
+        assert _month_day_of("12月31日") == (12, 31)
+
+    def test_chinese_year_is_detected_in_period_columns(self):
+        table = _table(
+            [["2024 年", "2024年12月31日"], ["营业收入", "1", "2"]],
+            kind=StatementKind.INCOME_STATEMENT,
+        )
+        periods = detect_period_columns(table)
+        assert periods[0].period_end == date(2024, 12, 31)
+        assert periods[0].precision == "year"
+        assert periods[1].period_end == date(2024, 12, 31)
+        assert periods[1].precision == "exact"
 
     def test_word_starting_with_month_name_is_not_a_month(self):
         """`Gross margin` / `Operating margin` 不是三月（实测踩到，见模块 docstring）。"""
         assert _month_day_of("Gross margin") is None
         assert _month_day_of("Operating margin") is None
         assert _month_day_of("Mayonnaise sales") is None  # may + onnaise
+
+
+class TestSourceMarking:
+    """F-06（2026-09-23）：候选必须**显式**带 period_precision 与 unit_source。
+
+    修复前这两个字段在 committer 里由 `confidence < 0.8` 推导：
+    期间精度是"只写年份"，单位来源是"继承来的"—— 一个数同时决定两个语义。
+    表自有单位 + 只写年份的表会被错标 inherited；通道 B 一降 confidence
+    两个字段一起错。现在抽取层按列精度与表的 unit_source 直填。
+    """
+
+    def test_precision_follows_column(self):
+        """year 精度的列出 year 候选，exact 列出 exact 候选。"""
+        table = _table(
+            [
+                ["(In millions)", "2025", None, None, None, "June 30, 2024", None, None],
+                ["Total revenue", "", "", "1,234", "", "", "", "1,100"],
+            ],
+            ordinal=0,
+        )
+        result = extract_table(table)
+        by_period = {c.period_end: c for c in result.candidates}
+        assert by_period[date(2025, 12, 31)].period_precision is PeriodPrecision.YEAR
+        assert by_period[date(2024, 6, 30)].period_precision is PeriodPrecision.EXACT
+
+    def test_unit_source_follows_table_marking(self):
+        """表自带 → TABLE；unit_inherit 补的 → INHERITED。"""
+        own = _table([["2025"], ["Total revenue", "1"]], ordinal=0)
+        assert all(c.unit_source is UnitSource.TABLE for c in extract_table(own).candidates)
+        # _table 默认 unit_source="table"，这里手动打 inherited 模拟继承后的表
+        inherited = _table([["2025"], ["Total revenue", "1"]], ordinal=0)
+        inherited.unit_source = "inherited"
+        assert all(
+            c.unit_source is UnitSource.INHERITED for c in extract_table(inherited).candidates
+        )
+
+    def test_unit_missing_leaves_unit_source_unmarked(self):
+        """单位都没解析出来：不猜来源（候选本来就因口径不全进 gaps）。"""
+        table = _table([["2025"], ["Total revenue", "1"]], ordinal=0, unit=None, scale=None)
+        result = extract_table(table)
+        assert result.candidates
+        assert all(c.unit_source is None for c in result.candidates)
+
+
+class TestMonthYearSwallowing:
+    """F-05（2026-09-23）："月 + 4位年" 不许把年的前两位吞成日。
+
+    失败样例（修复前真实输出）：`_month_day_of("February 2025") == (2, 20)` →
+    period_end 静默变成 2025-02-20。真实语料命中 122 处（gs `As of December 2025`、
+    jd 表271 `May 2035`、ko 表8 `October 2022`…），当前全部落在 other 表不可达，
+    新语料（A 股/港股）一出现就是静默错日期。
+    """
+
+    def test_month_plus_year_has_no_day(self):
+        assert _month_day_of("February 2025") == (2, None)
+        assert _month_day_of("September 2024") == (9, None)
+        assert _month_day_of("May 2035") == (5, None)  # jd-20f 表271 原样
+        assert _month_day_of("As of December 2025") == (12, None)
+        assert _month_day_of("June 2025 财年") == (6, None)
+        # 日期区间：只取段的起始月，不许吞到 20xx 的数字
+        assert _month_day_of("March 2025-January 2031") == (3, None)
+
+    def test_month_only_uses_real_month_end_not_thirty_first(self):
+        """无日时取该年该月真月末 —— 30 天月份不再构造出 `date(y, m, 31)` 崩掉。"""
+        for cell, year, month, day in [
+            ("November", 2025, 11, 30),
+            ("September", 2025, 9, 30),
+            ("April", 2025, 4, 30),
+            ("June", 2025, 6, 30),
+            ("February", 2025, 2, 28),
+            ("February", 2024, 2, 29),  # 闰年
+            ("March", 2025, 3, 31),
+        ]:
+            month_num, day_num = _month_day_of(cell)
+            assert (month_num, day_num) == (month, None)
+            from app.facts.calendar import _period_end
+
+            assert _period_end(year, month_num, day_num) == date(year, month, day)
+
+    def test_detect_period_columns_month_year_header(self):
+        """表头只写"月 年"：period_end 落在该月真月末、标 exact。"""
+        table = _table(
+            [["February 2025", "2024"], ["Total assets", "1", "2"]],
+            kind=StatementKind.BALANCE_SHEET,
+            ordinal=0,
+        )
+        periods = detect_period_columns(table)
+        assert periods[0].period_end == date(2025, 2, 28)
+        assert periods[0].precision == "exact"
+        # col 1 的纯年份向左继承 col 0 的月份（"月份写行首"的既有设计）→ 2024 年 2 月末
+        assert periods[1].period_end == date(2024, 2, 29)
+        assert periods[1].precision == "exact"
+
+    def test_pure_year_without_any_month_is_still_year_precision(self):
+        """对照：整行没有任何月份时才是 year 精度（12-31 是补的）。"""
+        table = _table(
+            [["2025", "2024"], ["Total assets", "1", "2"]],
+            kind=StatementKind.BALANCE_SHEET,
+            ordinal=0,
+        )
+        periods = detect_period_columns(table)
+        assert periods[1].period_end == date(2024, 12, 31)
+        assert periods[1].precision == "year"
+
+    def test_detect_period_columns_bare_month_with_year_does_not_crash(self):
+        """裸 30 天月份 + 同年份：修复前 `date(2025, 11, 31)` ValueError 崩整份抽取。"""
+        table = _table(
+            [["November", None, "2025"], ["Total assets", "", "", "1"]],
+            kind=StatementKind.BALANCE_SHEET,
+            ordinal=0,
+        )
+        periods = detect_period_columns(table)
+        assert periods[2].period_end == date(2025, 11, 30)
 
 
 class TestMetricMatching:
@@ -227,6 +360,22 @@ class TestExcludeList:
             == "net_income_attributable_parent"
         )
 
+    def test_net_income_excludes_chinese_non_recurring(self):
+        """F-04（2026-09-23，A 股）：扣非净利润不是净利润。
+
+        失败样例（修复前真实输出）：`match_metric("扣除非经常性损益后的净利润").code
+        == "net_income"` —— 中文没有词边界，"净利润"别名把扣非行整条收编。
+        扣非值与净利润不同口径，first-writer-wins 会让扣非值留下、真值被当冲突拒收。
+        激活条件：该行所在表被分类为 income_statement（A 股期间列修好后）。
+        """
+        assert match_metric("扣除非经常性损益后的净利润") is None
+        assert match_metric("扣非净利润") is None
+        assert match_metric("归属于母公司股东的扣除非经常性损益后的净利润") is None
+        # 正主不受影响
+        assert match_metric("净利润").code == "net_income"
+        assert match_metric("Net income").code == "net_income"
+        assert match_metric("归属于母公司股东的净利润").code == "net_income_attributable_parent"
+
     def test_cash_and_equivalents_excludes_combined_row(self):
         """`Cash and cash equivalents and short-term investments`（合并行）
         会覆盖纯现金行，与它撞唯一索引。"""
@@ -285,7 +434,7 @@ class TestTotalRowPriority:
             (date(2024, 12, 31), Decimal("391035")),
         }
         # 被丢的分部行必须留痕（防静默）
-        assert any("合计行优先" in reason for _label, reason in result.gaps)
+        assert any("合计行优先" in gap.reason for gap in result.gaps)
 
     def test_total_row_wins_over_section_pollution_rows(self):
         """aapl 实测：`Operating expenses` 节下的 `Other income/(expense), net`
@@ -462,13 +611,13 @@ class TestExtractTable:
         table = _table([["a", "1"]], kind=StatementKind.OTHER, ordinal=0)
         result = extract_table(table)
         assert result.candidates == ()
-        assert result.gaps and "other" in result.gaps[0][1]
+        assert result.gaps and "other" in result.gaps[0].reason
 
     def test_unmatched_label_becomes_gap(self):
         table = _table([["2025", "2024"], ["Vendor non-trade receivables", "1", "2"]], ordinal=0)
         result = extract_table(table)
         assert result.candidates == ()
-        assert any("未匹配" in reason for _label, reason in result.gaps)
+        assert any("未匹配" in gap.reason for gap in result.gaps)
 
     def test_missing_unit_lands_in_gap_not_in_facts(self):
         """TODO 5.6 的前提：没跑单位继承的表，口径不全 → 进 gaps 而不是猜。"""
@@ -477,6 +626,53 @@ class TestExtractTable:
         assert result.candidates  # 候选仍然产出
         assert all(not c.is_complete() for c in result.candidates)
         assert all("unit" in c.missing() for c in result.candidates)
+
+
+class TestExtractionGaps:
+    """F-02（2026-09-23）：抽取层缺口必须带出处 —— 它们是 fact_gaps 的落库原料。
+
+    修复前 `gaps` 是裸 `(label, reason)` 元组、`extract_facts` 还把它丢在调用方
+    的 `_gaps` 里；实测 aapl-10k 抽取 121 条缺口 → fact_gaps 落库 0 条。
+    现在每条缺口带 `table_ordinal`（落库后查得回来）与 `row`（行级缺口）。
+    """
+
+    def test_row_level_gap_carries_table_and_row(self):
+        """行级缺口（标签未匹配）必须带表号与行号。"""
+        table = _table([["2025", "2024"], ["Vendor non-trade receivables", "1", "2"]], ordinal=7)
+        result = extract_table(table)
+        # 表头行 "2025" 自己也是未匹配缺口（row=0）——真实行为，不是缺陷
+        gaps = [gap for gap in result.gaps if gap.label == "Vendor non-trade receivables"]
+        assert len(gaps) == 1
+        assert gaps[0].table_ordinal == 7
+        assert gaps[0].row == 1  # 表头占第 0 行
+
+    def test_table_level_gap_has_no_row(self):
+        """表级缺口（整张表不抽 / 期间未识别）没有行 —— None 不是"默认 0"。"""
+        other = _table([["a", "1"]], kind=StatementKind.OTHER, ordinal=3)
+        result = extract_table(other)
+        assert result.gaps[0].table_ordinal == 3
+        assert result.gaps[0].row is None
+
+        no_period = _table([["Total assets", "1"]], ordinal=4)
+        gap = extract_table(no_period).gaps[0]
+        assert "未识别出期间列" in gap.reason
+        assert gap.table_ordinal == 4
+        assert gap.row is None
+
+    def test_extract_facts_gaps_carry_each_tables_ordinal(self):
+        """`extract_facts` 聚合时必须把每张表的 ordinal 带给它的缺口。"""
+        tables = [
+            _table([["2025"], ["Vendor non-trade receivables", "1"]], ordinal=0),
+            _table(
+                [["2025"], ["Total assets", "10"], ["Vendor non-trade receivables", "1"]],
+                kind=StatementKind.BALANCE_SHEET,
+                ordinal=5,
+            ),
+        ]
+        candidates, gaps = extract_facts(tables)
+        assert any(c.metric_code == "total_assets" for c in candidates)
+        ordinals = {gap.table_ordinal for gap in gaps}
+        assert ordinals == {0, 5}  # 每张表的缺口挂自己的 ordinal，不许混
 
 
 class TestStatementKindGate:
@@ -502,7 +698,7 @@ class TestStatementKindGate:
         )
         result = extract_table(table)
         assert all(c.metric_code != "deposits" for c in result.candidates)
-        assert any("报表类型不符" in reason for _label, reason in result.gaps)
+        assert any("报表类型不符" in gap.reason for gap in result.gaps)
 
     def test_cash_flow_statement_keeps_its_own_metrics(self):
         """门不误伤现金 flow 表自己的指标（cfo/cfi/cff/net change）。"""
@@ -532,7 +728,7 @@ class TestStatementKindGate:
         )
         result = extract_table(table)
         assert all(c.metric_code != "net_income" for c in result.candidates)
-        assert any("报表类型不符" in reason for _label, reason in result.gaps)
+        assert any("报表类型不符" in gap.reason for gap in result.gaps)
 
     def test_balance_sheet_metric_from_balance_sheet_table_passes(self):
         """对照：资产负债表自己的科目不受门影响（防"把门做成一刀切"）。"""

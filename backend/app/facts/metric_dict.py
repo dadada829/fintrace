@@ -490,7 +490,12 @@ _METRICS: tuple[MetricDef, ...] = (
         # ② `Net income per share Basic` / `Diluted`（每股收益，竖着拆行，
         #    TODO 5.7 形态 (b)）也以 "net income" 前缀抢中 —— 值是每股金额，
         #    与净利润相差两个数量级。
-        exclude=("attributable", "per share"),
+        # ③ 2026-09-23 F-04（A 股）：`扣除非经常性损益后的净利润` / `扣非净利润`
+        #    含"净利润"子串，中文没有词边界，被整条收编成净利润。扣非值与净利润
+        #    不同（经常性损益口径），first-writer-wins 会让扣非值留下、真值被当
+        #    冲突拒收 —— 与"同名不同数"同族但更隐蔽。A 股期间列修复后即激活。
+        #    `match_metric("扣除非经常性损益后的净利润")` 修复前实测返回 net_income。
+        exclude=("attributable", "per share", "扣除非经常性损益", "扣非"),
     ),
     MetricDef(
         "net_income_attributable_parent",

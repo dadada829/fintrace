@@ -52,6 +52,10 @@ _DECLARATION_BLOCKS = frozenset({BlockKind.TITLE, BlockKind.PARA})
 def apply_unit_inheritance(tables: Sequence[TableData], blocks: Iterable[BlockData]) -> int:
     """在阅读顺序上向前传播单位；就地改写缺失单位的表，返回被补上的表数。
 
+    同时给被补单位的表打 `unit_source = "inherited"`（F-06）—— 表自有的保持
+    `"table"`。这个标记一路带到 `facts.unit_source`，是冲突消解给继承单位
+    降权的依据。
+
     调用时机：**必须在 `_enrich_table` 之后**（表自有单位要先算出来，它既参与
     "永不覆盖"也参与"往后传"）。HTML 与 PDF 两条路径都适用 —— 对齐靠 `ordinal`
     契约，与来源无关。
@@ -82,6 +86,11 @@ def apply_unit_inheritance(tables: Sequence[TableData], blocks: Iterable[BlockDa
             elif current_unit is not None:
                 table.unit = current_unit
                 table.scale = current_scale
+                # F-06：继承来的单位打标。抽取层据此填 FactCandidate.unit_source，
+                # 落库后 conflicts 消解可以给 inherited 降权 —— 此前这个区分是
+                # committer 用 confidence<0.8 反推的（与"只写年份"的月份兜底
+                # 混为一个数），表自有单位 + year 精度的表会被错标成 inherited。
+                table.unit_source = "inherited"
                 inherited += 1
             continue
 

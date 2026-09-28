@@ -13,8 +13,12 @@ xbrl_facts ──(映射)── concept_map ── metric_dict       （交叉�
 抽不出的事实 ──> fact_gaps                            （I5 的落地）
 ```
 
-口径枚举与 `app/facts/models.py` **同源不同职责**：facts 侧是"抽取结果"
-（字段可空，空 = 未解析，进 fact_gaps），db 侧是"落库约束"（NOT NULL + CHECK）。
+口径枚举（`UnitSource` / `PeriodPrecision` / `Agreement`）**定义在
+`app/facts/models.py`**、这里 import（2026-09-23 F-06）：它们是 `FactCandidate`
+的显式字段词汇，存储层从领域层拿类型，方向才对；此前 db 层各存一份
+（`Agreement` 与 facts 侧逐字重复），改一处忘另一处就是静默分叉。
+本模块与 `app/facts/models.py` 的分工不变：facts 侧是"抽取结果"（字段可空，
+空 = 未解析，进 fact_gaps），这里 db 侧是"落库约束"（NOT NULL + CHECK）。
 """
 
 from __future__ import annotations
@@ -22,7 +26,6 @@ from __future__ import annotations
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
-from enum import StrEnum
 
 import sqlalchemy as sa
 from sqlalchemy import (
@@ -41,37 +44,7 @@ from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, enum_column
-
-
-class UnitSource(StrEnum):
-    """单位来自表头自带还是从段落继承（TODO 5.6 遗留项，ADR-0021 §2）。
-
-    必须落库的理由：继承来的单位置信度低于表头自带的，P2 做冲突消解时
-    要能给前者降权；不区分就退化成"看起来一样可信"。
-    """
-
-    TABLE = "table"
-    INHERITED = "inherited"
-
-
-class PeriodPrecision(StrEnum):
-    """期间精度：`exact` = 表里写全了月日；`year` = 只有年份，12-31 是补的。
-
-    MSFT 财年 6 月底：只写 `2025` 时补出的 `2025-12-31` 是**错的**。
-    不标这个精度，下游无法区分"表里写的"和"我们补的"。
-    """
-
-    EXACT = "exact"
-    YEAR = "year"
-
-
-class Agreement(StrEnum):
-    """与独立来源（XBRL / 官方数据）比对的结果。四值与 ARCHITECTURE §5.3 一致。"""
-
-    MATCH = "match"
-    MISMATCH = "mismatch"
-    ROUNDING_DIFF = "rounding_diff"
-    NO_DATA = "no_data"
+from app.facts.models import Agreement, PeriodPrecision, UnitSource
 
 
 class Entity(Base):
@@ -189,16 +162,22 @@ class Fact(Base):
     chosen_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     __table_args__ = (
-        # 同一标的同一指标同一期间同一口径只应有一个值（ADR-0021 §3）。
-        # 违例不静默覆盖：Facts Committer 记 chosen_reason 并保留先到者。
-        UniqueConstraint(
+        # 同一标的同一指标同一期间同一口径只应有一个**当前有效**的值（ADR-0021 §3）。
+        # 部分唯一索引 `WHERE superseded_by IS NULL`（2026-09-23 F-03）：被更正公告
+        # 取代的旧事实按版本链留在表里（ADR-0021 §4），不参与唯一性。修复前是全表
+        # 唯一约束 —— 同身份插新行（更正的写入入口）直接撞 `uq_facts_identity`，
+        # `UniqueViolationError`，版本链根本无法写入；`query_facts` 的
+        # `include_superseded` 对真实数据曾是死参数。
+        Index(
+            "uq_facts_identity",
             "entity_id",
             "metric_code",
             "period_end",
             "scope",
             "unit",
             "scale",
-            name="uq_facts_identity",
+            unique=True,
+            postgresql_where=sa.text("superseded_by IS NULL"),
         ),
         Index("ix_facts_lookup", "entity_id", "metric_code", "period_end", "scope"),
     )

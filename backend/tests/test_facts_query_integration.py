@@ -187,6 +187,57 @@ class TestQueryFactsOnRealDb:
         )
         assert any(v.fact_id == old.fact_id for v in with_old)
 
+    async def test_same_identity_supersede_is_writable(self, session):
+        """F-03：更正公告（同身份版本链）现在写得进去。
+
+        失败样例（修复前真实输出）：同身份插新行即
+        `UniqueViolationError ... uq_facts_identity` —— 版本链的写入路径
+        根本不存在。现有 `test_superseded_hidden_unless_requested` 用不同
+        period_end 造旧/新两行，绕开了身份碰撞，从没测过这条路径。
+        """
+        entity_id, cell_id, _ordinal = await _seed(session)
+        old = await _fact(
+            session,
+            entity_id=entity_id,
+            cell_id=cell_id,
+            period_end=date(2024, 12, 31),
+            value_num=Decimal("4002814"),
+        )
+        new = await _fact(
+            session,
+            entity_id=entity_id,
+            cell_id=cell_id,
+            period_end=date(2024, 12, 31),
+            value_num=Decimal("4002815"),  # 更正后的值
+            label="Total assets (restated)",
+        )
+        old.superseded_by = new.fact_id
+        await session.flush()
+
+        visible = await query_facts(
+            session, entity_id=entity_id, metric_code="total_assets", period_end=date(2024, 12, 31)
+        )
+        assert [v.fact_id for v in visible] == [new.fact_id]
+        assert [v.value for v in visible] == [Decimal("4002815")]
+        with_old = await query_facts(
+            session,
+            entity_id=entity_id,
+            metric_code="total_assets",
+            period_end=date(2024, 12, 31),
+            include_superseded=True,
+        )
+        assert {v.fact_id for v in with_old} == {old.fact_id, new.fact_id}
+
+    async def test_second_live_row_still_violates_identity(self, session):
+        """对照：未取代的同身份第二行仍然被唯一索引拒（防线没被部分索引拆掉）。"""
+        entity_id, cell_id, _ordinal = await _seed(session)
+        await _fact(session, entity_id=entity_id, cell_id=cell_id)
+        from sqlalchemy.exc import IntegrityError
+
+        with pytest.raises(IntegrityError):
+            await _fact(session, entity_id=entity_id, cell_id=cell_id)
+        await session.rollback()
+
     async def test_source_traceback_resolves_to_cell(self, session):
         """坐标回读：source_cell_id 必须指向 table_cells 里真实存在的那一格。"""
         entity_id, cell_id, ordinal = await _seed(session)

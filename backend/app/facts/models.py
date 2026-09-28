@@ -61,6 +61,32 @@ class Agreement(StrEnum):
     NO_DATA = "no_data"
 
 
+class UnitSource(StrEnum):
+    """单位来自表头自带还是从段落继承（TODO 5.6 遗留项，ADR-0021 §2）。
+
+    必须落库的理由：继承来的单位置信度低于表头自带的，P2 做冲突消解时
+    要能给前者降权；不区分就退化成"看起来一样可信"。
+
+    **住在领域层而不是 db 层**（2026-09-23 F-06）：这两个值是 `FactCandidate`
+    的显式字段（原来由 committer 从 confidence 阈值推导，见该字段注释），
+    db 层从这边 import —— 存储词汇由领域层拥有，方向才是对的。
+    """
+
+    TABLE = "table"
+    INHERITED = "inherited"
+
+
+class PeriodPrecision(StrEnum):
+    """期间精度：`exact` = 表里写全了月日；`year` = 只有年份，12-31 是补的。
+
+    MSFT 财年 6 月底：只写 `2025` 时补出的 `2025-12-31` 是**错的**。
+    不标这个精度，下游无法区分"表里写的"和"我们补的"。
+    """
+
+    EXACT = "exact"
+    YEAR = "year"
+
+
 # 报表类型 → 期间类型的默认映射。只对"整张表就是一张报表"成立；
 # 附注表（other）不在此列，它们的 period_type 由表头判定。
 _PERIOD_TYPE_BY_KIND: dict[StatementKind, PeriodType] = {
@@ -103,6 +129,24 @@ class MetricDef:
 
 
 @dataclass(frozen=True)
+class ExtractionGap:
+    """一条**抽取层缺口**：这个行/表根本没产出候选，原因在现场就能说清。
+
+    与 `FactCandidate` 的 gap 路径分工：那边是"候选有了但口径不全"（Committer
+    写 `fact_gaps`），这边是"标签未匹配 / 报表类型不符 / 期间列未识别 /
+    行内无可归属期间的数值"（2026-09-23 审查 F-02 之前这些只留在内存里）。
+
+    `table_ordinal` 必带：`fact_gaps` 按文档归集缺口，没有出处的缺口落库也查不回来。
+    `row` 可空：表级缺口（整张表不抽 / 期间未识别）没有行，`None` 不是"默认 0"。
+    """
+
+    label: str
+    reason: str
+    table_ordinal: int
+    row: int | None = None
+
+
+@dataclass(frozen=True)
 class FactCandidate:
     """一条**待落库的事实**。口径字段为 None 表示未解析——不是"默认值"。
 
@@ -124,6 +168,13 @@ class FactCandidate:
     scale: int | None = None
     currency: str | None = None
     extractor: ExtractorKind = ExtractorKind.RULE
+    # 期间精度与单位来源（F-06：**显式字段，不再由 confidence 阈值推导**）。
+    # 修复前 committer 写 `unit_source` / `period_precision` 时看
+    # `confidence < 0.8` —— 一个数同时决定两个语义字段，任何以非期间原因降
+    # confidence 的抽取（通道 B）都会顺带错标两者。None = 未标记（外部候选
+    # 忘记给），committer 据此写 fact_gaps 而不是猜一个值。
+    period_precision: PeriodPrecision | None = None
+    unit_source: UnitSource | None = None
     confidence: Decimal = field(default_factory=lambda: Decimal("0.5"))
     xbrl_agreement: Agreement = Agreement.NO_DATA
 
@@ -161,10 +212,13 @@ class FactCandidate:
 
 __all__ = [
     "Agreement",
+    "ExtractionGap",
     "ExtractorKind",
     "FactCandidate",
     "MetricDef",
+    "PeriodPrecision",
     "PeriodType",
     "Scope",
+    "UnitSource",
     "default_period_type",
 ]

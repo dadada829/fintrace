@@ -83,7 +83,7 @@ def _table_groups(result) -> tuple[dict[tuple, list], int]:
         if table.statement_kind.value == "other":
             continue
         table_result = extract_table(table, scope=scopes.get(table.ordinal))
-        dropped += sum(1 for _label, reason in table_result.gaps if "合计行优先" in reason)
+        dropped += sum(1 for gap in table_result.gaps if "合计行优先" in gap.reason)
         for candidate in table_result.candidates:
             raw = ""
             if candidate.source_cell is not None:

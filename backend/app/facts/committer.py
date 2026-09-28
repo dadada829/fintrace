@@ -15,19 +15,33 @@ Committer"。落到本项目的具体形态：`facts` 的字段里有四个可�
    并保留先到者（可追溯 > 方便）。P2-3 起按值分账：**同值**记 `duplicates`
    （主表与 Selected 数据小节各出现一次的同一事实，无害），**异值**才是
    `rejected_conflicts`（同名不同数，危险）——混记账会让冲突指标虚高。
-4. **单位来源不分** —— `unit_source` 区分"表头自带"与"继承来的"（TODO 5.6 的遗留项），
-   不然后者无法在 P2 的冲突消解里降权。
+4. **单位来源不分** —— `unit_source` 区分"表头自带"与"继承来的"（F-06 起是
+   `FactCandidate` 的**显式字段**，不再由 confidence 阈值反推），不然后者无法在
+   P2 的冲突消解里降权。
+5. **来源标记缺失也写进去** —— `period_precision` / `unit_source` 未给的候选
+   进 `fact_gaps`（规则 1b）。落库列 NOT NULL，猜一个值比缺口更危险。
+
+落库面分成两个入口：候选走 `commit_facts`（上面四条规则）；**抽不出候选的缺口**
+走 `record_extraction_gaps`（F-02：标签未匹配 / 报表类型不符 / 期间未识别…）。
+两类都写 `fact_gaps`，ARCHITECTURE §5.3 的"抽不出来就写 fact_gaps 用于诊断"
+才对整条路径成立。
 
 ## 事务边界
 
 与 `app/ingest/store.py` 的既定约定一致：**Committer 不 commit，事务由调用方给**。
 落库幂等由唯一索引 + 冲突裁决保证（重跑同一份文档不会翻倍，也不会改已有事实）。
+
+**同一事务内多次调用也成立**：入口处先 `flush()` 再查库 —— session 是
+`autoflush=False`（`app/db/session.py`），不 flush 的话第二次调用的 SELECT
+看不到第一次 pending 的 Fact，同身份候选会被当成"库里没有"再写一次，
+`report` 重复计数，flush 时撞 `uq_facts_identity` 崩掉（2026-09-23 审查 F-01
+的失败样例，回归测试 `test_same_transaction_rerun_*` 钉住）。
 """
 
 from __future__ import annotations
 
 import uuid
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
 
@@ -35,7 +49,7 @@ from sqlalchemy import Select, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.facts import Fact, FactGap, MetricDict
-from app.facts.models import ExtractorKind, FactCandidate, PeriodType, Scope
+from app.facts.models import ExtractionGap, ExtractorKind, FactCandidate, PeriodType, Scope
 
 # 冲突消解优先级（ARCHITECTURE §5.3）：XBRL / 官方数据 > 审计后报表 > 附注明细 > MD&A。
 # 现在只会用到 rule / xbrl 两档，llm 留位（通道 B 未实现）。
@@ -60,6 +74,8 @@ class CommitReport:
     written: int = 0
     rejected_conflicts: int = 0
     duplicates: int = 0
+    # 本批**新写入**的 gap 行数（自然键去重后，F-07）：同键的缺口第二次提交
+    # 不再新写，计数器为 0 —— 与 written/duplicates 同一套"这批新增了什么"语义。
     gaps: int = 0
     unresolved_cells: int = 0
     conflict_details: list[str] = field(default_factory=list)
@@ -128,12 +144,50 @@ async def _resolve_source_cell(
     ).scalar_one_or_none()
 
 
+async def _resolve_source_chunk(
+    session: AsyncSession, *, document_id: uuid.UUID, table_ordinal: int, row: int
+) -> uuid.UUID | None:
+    """`(表 ordinal, row)` -> `chunks.chunk_id` for the canonical row chunk.
+
+    Row chunks are rebuilt independently from the L1 table cells, so a cell can
+    exist while its searchable chunk is missing.  Facts must keep that
+    distinction explicit instead of guessing by text or binding to another row.
+    """
+    from app.chunking.tables import ChunkType
+    from app.db.models.chunks import Chunk
+    from app.db.models.ingest import Table
+
+    table_id = (
+        await session.execute(
+            select(Table.table_id).where(
+                Table.doc_id == document_id, Table.ordinal == table_ordinal
+            )
+        )
+    ).scalar_one_or_none()
+    if table_id is None:
+        return None
+    return (
+        await session.execute(
+            select(Chunk.chunk_id).where(
+                Chunk.table_id == table_id,
+                Chunk.chunk_type == ChunkType.ROW,
+                Chunk.row_idx == row,
+            )
+        )
+    ).scalar_one_or_none()
+
+
 def _existing_fact_query(*, entity_id: uuid.UUID, candidate: FactCandidate) -> Select[tuple[Fact]]:
     """按唯一索引的口径找已存在的事实（冲突裁决用）。
 
     `scope` 为 None 时不进 where 条件：这里只可能被 `is_complete()` 为真的
     候选调用（scope 必然已解析），但类型上仍然是可空的 —— 显式窄化而不是
     让 `None` 流进 `where()`（mypy 抓住的正是这个）。
+
+    `superseded_by IS NULL`（F-03）：与 `uq_facts_identity` 的部分唯一索引
+    同口径 —— 被更旧事实取代的行不参与冲突裁决（新事实才是当前有效值）。
+    没有这个过滤时，更正公告场景（同身份旧+新两行）会让这个查询一次匹配
+    两行，`scalar_one_or_none()` 直接 `MultipleResultsFound`。
     """
     conditions = [
         Fact.entity_id == entity_id,
@@ -141,6 +195,7 @@ def _existing_fact_query(*, entity_id: uuid.UUID, candidate: FactCandidate) -> S
         Fact.period_end == candidate.period_end,
         Fact.unit == candidate.unit,
         Fact.scale == candidate.scale,
+        Fact.superseded_by.is_(None),
     ]
     if candidate.scope is not None:
         conditions.append(Fact.scope == candidate.scope.value)
@@ -160,8 +215,12 @@ async def commit_facts(
     四条规则见模块 docstring。任何一条不满足都不会"部分写入"：
     溯源失败的候选写 gap（`reason` 说明原因），口径不全的写 gap，
     冲突的拒收并留 `chosen_reason`。
+
+    入口先 flush（F-01）：让下面的 SELECT 看见同一事务里上一次调用写的 Fact。
+    flush ≠ commit，不破坏"事务由调用方给"的约定。
     """
     report = CommitReport()
+    await session.flush()
     # 同批次内的已写身份 → 先到者的值。**必须有这个字典**：候选里同指标同期间
     # 同口径可以出现多次（实测 aapl 的 `Net sales Products` 与 `Net sales Services`
     # 都匹配 `net_sales`），而基于 SELECT 的冲突检查看不到"还没插入的行"——
@@ -170,23 +229,47 @@ async def commit_facts(
     # 值类型带 None 是类型检查的折中：走到这里的候选都过了 is_complete()，
     # value 必然非空；mypy 推不出去，写 `Decimal | None` 比加不可达分支干净。
     seen: dict[tuple[str, object, str, str, int], Decimal | None] = {}
+    # gap 写入走统一记录器（自然键去重，F-02/F-07）：本批内同一 (label, reason,
+    # table, row) 只落一行，跨调用（同事务重跑 / 多次 commit）也不翻倍。
+    add_gap = await _gap_writer(session, entity_id=entity_id, document_id=document_id)
 
     for candidate in candidates:
         # 规则 1：口径不全 → gaps，不写 facts
         if not candidate.is_complete():
-            session.add(
-                FactGap(
-                    entity_id=entity_id,
-                    document_id=document_id,
-                    metric_code=candidate.metric_code,
-                    label=candidate.label,
-                    reason=f"口径不全：缺 {'/'.join(candidate.missing())}",
-                    missing_fields=list(candidate.missing()),
-                    source_table_ordinal=candidate.source_table_ordinal,
-                    source_row=candidate.source_cell[0] if candidate.source_cell else None,
+            if add_gap(
+                label=candidate.label,
+                reason=f"口径不全：缺 {'/'.join(candidate.missing())}",
+                table_ordinal=candidate.source_table_ordinal,
+                row=candidate.source_cell[0] if candidate.source_cell else None,
+                metric_code=candidate.metric_code,
+                missing_fields=list(candidate.missing()),
+            ):
+                report.gaps += 1
+            continue
+
+        # 规则 1b（F-06）：来源标记未给 → gaps，不猜。
+        # `period_precision` / `unit_source` 是 FactCandidate 的显式字段
+        # （修复前 committer 用 confidence<0.8 推导，一个数决定两个语义）。
+        # 通道 A 两个都填；外部候选（测试 / 未来的通道 B）忘了给就进 gaps ——
+        # 落库列 NOT NULL，猜一个值比缺口更危险。
+        if candidate.period_precision is None or candidate.unit_source is None:
+            missing = [
+                name
+                for name, value in (
+                    ("period_precision", candidate.period_precision),
+                    ("unit_source", candidate.unit_source),
                 )
-            )
-            report.gaps += 1
+                if value is None
+            ]
+            if add_gap(
+                label=candidate.label,
+                reason=f"来源标记缺失：{'/'.join(missing)}",
+                table_ordinal=candidate.source_table_ordinal,
+                row=candidate.source_cell[0] if candidate.source_cell else None,
+                metric_code=candidate.metric_code,
+                missing_fields=missing,
+            ):
+                report.gaps += 1
             continue
 
         # 规则 2：溯源解析不到 → gaps，不写 facts
@@ -206,19 +289,33 @@ async def commit_facts(
             col=source_cell[1],
         )
         if cell_id is None:
-            session.add(
-                FactGap(
-                    entity_id=entity_id,
-                    document_id=document_id,
-                    metric_code=candidate.metric_code,
-                    label=candidate.label,
-                    reason="溯源失败：库中找不到对应的 table_cells 行",
-                    missing_fields=["source_cell"],
-                    source_table_ordinal=candidate.source_table_ordinal,
-                    source_row=source_cell[0],
-                )
-            )
-            report.unresolved_cells += 1
+            if add_gap(
+                label=candidate.label,
+                reason="溯源失败：库中找不到对应的 table_cells 行",
+                table_ordinal=candidate.source_table_ordinal,
+                row=source_cell[0],
+                metric_code=candidate.metric_code,
+                missing_fields=["source_cell"],
+            ):
+                report.unresolved_cells += 1
+            continue
+
+        source_chunk_id = await _resolve_source_chunk(
+            session,
+            document_id=document_id,
+            table_ordinal=candidate.source_table_ordinal,
+            row=source_cell[0],
+        )
+        if source_chunk_id is None:
+            if add_gap(
+                label=candidate.label,
+                reason="溯源失败：库中找不到对应的 row chunk",
+                table_ordinal=candidate.source_table_ordinal,
+                row=source_cell[0],
+                metric_code=candidate.metric_code,
+                missing_fields=["source_chunk"],
+            ):
+                report.unresolved_cells += 1
             continue
 
         # 规则 3：冲突 → 拒收并留痕，不覆盖。先查**本批已写**，再查库。
@@ -288,14 +385,19 @@ async def commit_facts(
                 currency=candidate.currency,
                 value_num=candidate.value,
                 source_cell_id=cell_id,
+                source_chunk_id=source_chunk_id,
                 source_table_ordinal=candidate.source_table_ordinal,
                 source_row=source_cell[0],
                 source_col=source_cell[1],
                 label=candidate.label,
                 extractor=candidate.extractor.value,
                 confidence=candidate.confidence,
-                unit_source=("inherited" if _is_inherited(candidate) else "table"),
-                period_precision=("year" if candidate.confidence < Decimal("0.8") else "exact"),
+                # F-06：候选显式给的来源标记直写（规则 1b 已保证非 None）。
+                # 修复前这里是 `unit_source=("inherited" if confidence<0.8 ...)`、
+                # `period_precision=("year" if confidence<0.8 ...)` —— 一个阈值
+                # 同时决定两个语义字段，通道 B 一降 confidence 两个一起错。
+                unit_source=candidate.unit_source.value,
+                period_precision=candidate.period_precision.value,
             )
         )
         report.written += 1
@@ -303,14 +405,103 @@ async def commit_facts(
     return report
 
 
-def _is_inherited(candidate: FactCandidate) -> bool:
-    """这个单位是继承来的吗。
+async def _gap_writer(
+    session: AsyncSession, *, entity_id: uuid.UUID, document_id: uuid.UUID
+) -> Callable[..., bool]:
+    """造一个"只补不删"的 `fact_gaps` 记录器（F-02/F-07 共用）。
 
-    临时判据（P2 完整方案见 ADR-0021 §2）：`unit_source` 要做成显式字段，
-    但现在 `FactCandidate` 还没有它，先用"置信度 < 0.8"——继承路径必然伴随
-    `precision=year` 而置信度降到 0.7。**这是权宜之计，已在 TODO 5.6 记录**。
+    自然键 = (label, reason, source_table_ordinal, source_row)。`fact_gaps`
+    没有唯一约束，重跑同一文档会把同一行缺口再插一遍（F-07 实测：同一不全
+    候选提交两次 → 2 行）；这里查一次已有键、只补缺口。不用 delete+insert ——
+    那会误伤别的写入方留下的行。
     """
-    return candidate.confidence < Decimal("0.8")
+    await session.flush()
+    existing = {
+        tuple(row)
+        for row in (
+            await session.execute(
+                select(
+                    FactGap.label,
+                    FactGap.reason,
+                    FactGap.source_table_ordinal,
+                    FactGap.source_row,
+                ).where(
+                    FactGap.entity_id == entity_id,
+                    FactGap.document_id == document_id,
+                )
+            )
+        ).all()
+    }
+
+    def add(
+        *,
+        label: str,
+        reason: str,
+        table_ordinal: int,
+        row: int | None,
+        metric_code: str | None = None,
+        missing_fields: list[str],
+    ) -> bool:
+        key = (label, reason, table_ordinal, row)
+        if key in existing:
+            return False
+        existing.add(key)
+        session.add(
+            FactGap(
+                entity_id=entity_id,
+                document_id=document_id,
+                metric_code=metric_code,
+                label=label,
+                reason=reason,
+                missing_fields=missing_fields,
+                source_table_ordinal=table_ordinal,
+                source_row=row,
+            )
+        )
+        return True
+
+    return add
 
 
-__all__ = ["CommitReport", "commit_facts", "seed_metric_dict"]
+async def record_extraction_gaps(
+    session: AsyncSession,
+    *,
+    entity_id: uuid.UUID,
+    document_id: uuid.UUID,
+    gaps: Sequence[ExtractionGap],
+) -> int:
+    """把**抽取层**缺口写进 `fact_gaps`（F-02：ARCHITECTURE §5.3 的诊断承诺）。
+
+    与 `commit_facts` 写的几类 gap（口径不全 / 来源标记缺失 / 溯源失败）分工：
+    这里落的是"这个行/表根本没产出候选"的缺口 —— 标签未匹配到指标、指标与报表
+    类型不符、期间列未识别、行内无可归属期间的数值、other 表不抽。它们在抽出
+    候选之前就注定产不出事实，`commit_facts` 看不到它们；在 F-02 修复前它们全部
+    留在 `extract_facts` 调用方的 `_gaps` 里被丢掉，`fact_gaps` 只剩 committer
+    路径（实测 aapl-10k：抽取 121 条缺口 → 落库 0 条）。
+
+    幂等按自然键"只补不删"（与 `commit_facts` 的 gap 路径同一套记录器），
+    重跑同一文档不会翻倍。
+    """
+    if not gaps:
+        return 0
+    add = await _gap_writer(session, entity_id=entity_id, document_id=document_id)
+    written = 0
+    for gap in gaps:
+        if add(
+            label=gap.label,
+            reason=gap.reason,
+            table_ordinal=gap.table_ordinal,
+            row=gap.row,
+            metric_code=None,
+            missing_fields=[],
+        ):
+            written += 1
+    return written
+
+
+__all__ = [
+    "CommitReport",
+    "commit_facts",
+    "record_extraction_gaps",
+    "seed_metric_dict",
+]

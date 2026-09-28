@@ -137,6 +137,32 @@ class TestApplyUnitInheritance:
         blocks = [_block(BlockKind.PARA, "(in millions)"), _block(BlockKind.TABLE, order=1)]
         assert apply_unit_inheritance([table], blocks) == 0
         assert (table.unit, table.scale) == ("thousand", 1_000)
+        assert table.unit_source == "table"  # 自有的，不是继承的
+
+    def test_inherited_tables_are_marked(self):
+        """F-06：被补单位的表打 `inherited`，自有的保持 `table`。
+
+        修复前这个区分是 committer 用 confidence<0.8 反推的 —— 表自有单位 +
+        只写年份（月份兜底）的表会被错标成 inherited。
+        """
+        own = _table(ordinal=0, unit="thousand", scale=1_000)
+        filled = _table(ordinal=1)
+        blocks = [
+            _block(BlockKind.TABLE, order=1),
+            _block(BlockKind.PARA, "(in millions)"),
+            _block(BlockKind.TABLE, order=2),
+        ]
+        assert apply_unit_inheritance([own, filled], blocks) == 1
+        assert own.unit_source == "table"
+        assert filled.unit_source == "inherited"
+
+    def test_unfilled_table_keeps_default_marking(self):
+        """拿不到单位的表 unit_source 仍是默认（unit 为 None，候选进 gaps）。"""
+        table = _table(ordinal=0)
+        blocks = [_block(BlockKind.TITLE, "Notes"), _block(BlockKind.TABLE, order=1)]
+        apply_unit_inheritance([table], blocks)
+        assert table.unit is None
+        assert table.unit_source == "table"
 
     def test_preceding_table_own_unit_propagates_section_switch(self):
         """jpm 一份申报里 billion ↔ million 切 25 次：换量级的信号必须来自表自己。"""

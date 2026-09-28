@@ -31,20 +31,32 @@ row 4:  Revenue                 $      281,724 ''   $      245,122
 from __future__ import annotations
 
 import re
+from calendar import monthrange
 from dataclasses import dataclass
 from datetime import date
 
 from app.ingest.models import TableData
 
-_YEAR_RE = re.compile(r"\b(19|20)\d{2}\b")
+_YEAR_RE = re.compile(r"(?<!\d)(?:19|20)\d{2}(?!\d)")
 # 月份必须是**完整 token**。第一版用 `\b(jan|feb|mar|…)[a-z]*`，结果把 "Gross **mar**gin"
 # 判成三月 —— MSFT 财年 6 月底被填成 3 月 31（实测踩到）。改成显式全名 + 缩写，
 # 结尾词边界挡住前缀匹配；全名放前面，避免 sep 抢先匹配 september。
+#
+# 日组后面的 `(?!\d)`（2026-09-23 F-05 修）：没有它，"February 2025" 的日组会
+# **吞掉四位年的前两位** → day=20，period_end 静默变成 2025-02-20（真实语料里
+# "May 2035" / "As of December 2025" 就是这个形态）。加上后日组匹配不到数字时
+# 整体回退，表示"只写了月"。
 _MONTH_DAY_RE = re.compile(
     r"\b(january|february|march|april|june|july|august|september|october|november|december"
-    r"|sept|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b\.?\s*(\d{1,2})?",
+    r"|sept|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b\.?\s*(\d{1,2})?(?!\d)",
     re.I,
 )
+# Chinese filings commonly put the year/month/day markers directly next to the
+# digits, with optional spaces around each marker.
+_CN_YEAR_MONTH_RE = re.compile(
+    r"(?<!\d)(?:19|20)\d{2}\s*年\s*(\d{1,2})\s*月(?:\s*(\d{1,2})\s*日?)?"
+)
+_CN_MONTH_DAY_RE = re.compile(r"(?<!\d)(\d{1,2})\s*月\s*(\d{1,2})\s*日")
 _MONTHS = {
     "jan": 1,
     "feb": 2,
@@ -81,14 +93,36 @@ def _year_of(text: str) -> int | None:
     return int(match.group(0)) if match else None
 
 
-def _month_day_of(text: str) -> tuple[int, int] | None:
-    """单元格里的月/日。`March` 与 `mar` 都归一到 3（取前三个字母查表）。"""
+def _month_day_of(text: str) -> tuple[int, int | None] | None:
+    """单元格里的月/日。`March` 与 `mar` 都归一到 3（取前三个字母查表）。
+
+    第二个元素 None = **只写了月**（`February 2025` / 裸 `March`）—— 日由调用方
+    按该年该月的真月末补（`monthrange`），不在这一层拍 31：那样 11 月/9 月会得到
+    `date(y, 11, 31)` 直接 ValueError（裸月份单元格在 jpm/gs 真实表头出现过 4 次）。
+    """
+    chinese = _CN_YEAR_MONTH_RE.search(text)
+    if chinese is not None:
+        return int(chinese.group(1)), (
+            int(chinese.group(2)) if chinese.group(2) is not None else None
+        )
+    chinese = _CN_MONTH_DAY_RE.search(text)
+    if chinese is not None:
+        return int(chinese.group(1)), int(chinese.group(2))
     match = _MONTH_DAY_RE.search(text)
     if match is None:
         return None
     month = _MONTHS[match.group(1).lower()[:3]]
-    day = int(match.group(2)) if match.group(2) else 31
+    day = int(match.group(2)) if match.group(2) else None
     return month, day
+
+
+def _period_end(year: int, month: int, day: int | None) -> date:
+    """月日补全：无日时取该年该月的**真月末**。
+
+    财报期间必然结束在月末（`June 30,` / `March 31,` 形态），所以"只写月"时
+    月末是唯一合理推断，仍标 `exact`（月份与年都是表里写了的）。
+    """
+    return date(year, month, day if day is not None else monthrange(year, month)[1])
 
 
 def _scan_column_periods(table: TableData) -> dict[int, ColumnPeriod]:
@@ -99,7 +133,7 @@ def _scan_column_periods(table: TableData) -> dict[int, ColumnPeriod]:
     月份写在行首、年份写在值列上方，这是 SEC 申报的常见排版。
     """
     years: dict[int, int] = {}
-    month_days: dict[int, tuple[int, int]] = {}
+    month_days: dict[int, tuple[int, int | None]] = {}
     for row in table.grid[:_MAX_HEADER_SCAN_ROWS]:
         for col, cell in enumerate(row):
             if not cell:
@@ -123,7 +157,7 @@ def _scan_column_periods(table: TableData) -> dict[int, ColumnPeriod]:
         if md is None:
             periods[col] = ColumnPeriod(date(year, 12, 31), PRECISION_YEAR)
         else:
-            periods[col] = ColumnPeriod(date(year, md[0], md[1]), PRECISION_EXACT)
+            periods[col] = ColumnPeriod(_period_end(year, md[0], md[1]), PRECISION_EXACT)
     return periods
 
 

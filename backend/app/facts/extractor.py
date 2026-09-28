@@ -59,11 +59,25 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from decimal import Decimal
 
-from app.facts.calendar import ColumnPeriod, detect_period_columns
+from app.facts.calendar import PRECISION_EXACT, ColumnPeriod, detect_period_columns
 from app.facts.metric_dict import MetricDef, match_metric
-from app.facts.models import FactCandidate, Scope, default_period_type
+from app.facts.models import (
+    ExtractionGap,
+    FactCandidate,
+    PeriodPrecision,
+    Scope,
+    UnitSource,
+    default_period_type,
+)
 from app.ingest.models import BlockData, BlockKind, TableData
 from app.ingest.normalize import is_blank, parse_number
+
+# TableData.unit_source 的字面量 → 领域枚举。只认这两个值，别的（含未来的新
+# 来源）返回 None 让 committer 走 gap，不猜。
+_UNIT_SOURCES: dict[str, UnitSource] = {
+    "table": UnitSource.TABLE,
+    "inherited": UnitSource.INHERITED,
+}
 
 # scope 的显式措辞。**只有显式出现才判定**，否则逐级回退（见模块 docstring）。
 # 顺序有意义：`parent company only` 必须先于 `parent company` 检查 ——
@@ -261,12 +275,16 @@ def resolve_scopes(tables: Iterable[TableData], blocks: Iterable[BlockData]) -> 
 
 @dataclass(frozen=True)
 class ExtractionResult:
-    """一张表的抽取结果。`gaps` 记下"为什么没抽出来"，便于按类型统计。"""
+    """一张表的抽取结果。`gaps` 记下"为什么没抽出来"，便于按类型统计。
+
+    `gaps` 的元素是 `ExtractionGap`（带表序号，行可空）—— 落 `fact_gaps` 的
+    原料，见 F-02 修复（2026-09-23）：抽取层缺口曾经只留在调用方的 `_gaps` 里。
+    """
 
     table_ordinal: int
     statement_kind: str
     candidates: tuple[FactCandidate, ...]
-    gaps: tuple[tuple[str, str], ...]  # (label, reason)
+    gaps: tuple[ExtractionGap, ...]
 
 
 def _value_cells_by_period(
@@ -304,17 +322,27 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
     """从单张表抽事实候选。只处理三大表（`other` 返回空 + 一条 gap 说明原因）。"""
     kind = table.statement_kind.value
     if kind == "other":
-        return ExtractionResult(table.ordinal, kind, (), (("", "other 表不抽：期间形态未验证"),))
+        return ExtractionResult(
+            table.ordinal,
+            kind,
+            (),
+            (ExtractionGap("", "other 表不抽：期间形态未验证", table.ordinal),),
+        )
 
     periods = detect_period_columns(table)
     if not periods:
-        return ExtractionResult(table.ordinal, kind, (), (("", "未识别出期间列"),))
+        return ExtractionResult(
+            table.ordinal,
+            kind,
+            (),
+            (ExtractionGap("", "未识别出期间列", table.ordinal),),
+        )
 
     # 候选与它的**原始行标签**成对收集：合计行优先的判定要看标签原文
     # （带小节前缀的全标签 `Net sales Total net sales` 不以 total 开头，
     # 会把真合计行全漏判 —— 2026-09-22 评测集 v0 实测踩到）。
     candidates: list[tuple[FactCandidate, str]] = []
-    gaps: list[tuple[str, str]] = []
+    gaps: list[ExtractionGap] = []
     section = ""
     period_type = default_period_type(table.statement_kind)
 
@@ -332,7 +360,9 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
 
         values = _value_cells_by_period(row, periods, start_col=1)
         if not values:
-            gaps.append((label, "行内没有可解析且能归属期间的数值"))
+            gaps.append(
+                ExtractionGap(label, "行内没有可解析且能归属期间的数值", table.ordinal, row_idx)
+            )
             continue
 
         # **裸标签优先，小节前缀兜底**（2026-09-22 P2-1 实测订正）。
@@ -347,7 +377,7 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
         if metric is None:
             metric = match_metric(full_label)
         if metric is None:
-            gaps.append((label, "标签未匹配到指标"))
+            gaps.append(ExtractionGap(label, "标签未匹配到指标", table.ordinal, row_idx))
             continue
         # **报表类型门**（P2-1）：指标声明的报表类型必须与表一致。治的是
         # "同一指标名下混着不同计算口径的值"里最大的一类 —— 现金流量表的**变动行**
@@ -357,18 +387,29 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
         # 逐字相同，能区分它们的只有"数字出自哪张报表"。
         if metric.statement is not table.statement_kind:
             gaps.append(
-                (
+                ExtractionGap(
                     label,
                     f"指标与报表类型不符：表是 {kind}，指标属于 {metric.statement.value}",
+                    table.ordinal,
+                    row_idx,
                 )
             )
             continue
         if metric.is_computed:
-            gaps.append((label, "可计算指标不直接抽取"))
+            gaps.append(ExtractionGap(label, "可计算指标不直接抽取", table.ordinal, row_idx))
             continue
 
+        # F-06：期间精度与单位来源**在这里显式决定**（原来 committer 从
+        # confidence<0.8 反推两个字段）。单位没解析出来的表 unit_source 也标记
+        # None —— 那种候选本来就因口径不全进 gaps，不猜来源。
+        unit_source = _UNIT_SOURCES.get(table.unit_source) if table.unit is not None else None
         for period, (cell_at, value) in values.items():
             col = cell_at[1]
+            precision = (
+                PeriodPrecision.EXACT
+                if period.precision == PRECISION_EXACT
+                else PeriodPrecision.YEAR
+            )
             candidates.append(
                 (
                     FactCandidate(
@@ -379,10 +420,12 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
                         label=full_label,
                         period_end=period.period_end,
                         period_type=period_type,
+                        period_precision=precision,
                         scope=scope,
                         unit=table.unit,
                         scale=table.scale,
                         currency=table.currency,
+                        unit_source=unit_source,
                         confidence=Decimal("0.9")
                         if period.precision == "exact"
                         else Decimal("0.7"),
@@ -391,7 +434,7 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
                 )
             )
 
-    kept = _prefer_own_total_rows(candidates, gaps)
+    kept = _prefer_own_total_rows(candidates, gaps, table_ordinal=table.ordinal)
     return ExtractionResult(table.ordinal, kind, tuple(kept), tuple(gaps))
 
 
@@ -425,7 +468,10 @@ def _is_own_total_row(label_norm: str, metric: MetricDef) -> bool:
 
 
 def _prefer_own_total_rows(
-    candidates: list[tuple[FactCandidate, str]], gaps: list[tuple[str, str]]
+    candidates: list[tuple[FactCandidate, str]],
+    gaps: list[ExtractionGap],
+    *,
+    table_ordinal: int,
 ) -> list[FactCandidate]:
     """同表同指标同期间多行时，该指标自己的合计行胜出（P2-4 判据落地）。
 
@@ -449,6 +495,12 @@ def _prefer_own_total_rows(
         )
 
     kept: list[FactCandidate] = []
+    # 缺口按**行**去重、且跨期间组共享：同一行的分部值在每个期间组里各有一条候选
+    # （aapl 表22 的 Products 行 × 3 个期间 = 3 个组各丢一次），按组内去重挡不住
+    # 跨组重复 —— 而 fact_gaps 没有列字段，落到库里就是完全相同的 3 行
+    # （2026-09-23 F-02 修复实测：121 条缺口里 12 条是这样重复的）。
+    # 键含 reason：同一行被两个不同指标合计行丢下时，两条原因都要留。
+    dropped_rows: dict[tuple[str, int | None, str], None] = {}
     for group in groups.values():
         if len(group) == 1:
             kept.append(group[0][0])
@@ -465,25 +517,38 @@ def _prefer_own_total_rows(
         winner = own_total[0]
         kept.append(winner)
         for candidate, raw_label in group:
-            if candidate is not winner:
-                gaps.append(
-                    (raw_label, f"同表同指标多行，合计行优先：保留 {winner.label!r} 所在行")
-                )
+            if candidate is winner:
+                continue
+            row = candidate.source_cell[0] if candidate.source_cell else None
+            dropped_rows.setdefault(
+                (
+                    raw_label,
+                    row,
+                    f"同表同指标多行，合计行优先：保留 {winner.label!r} 所在行",
+                ),
+                None,
+            )
+    for raw_label, row, reason in dropped_rows:
+        gaps.append(ExtractionGap(raw_label, reason, table_ordinal, row))
     return kept
 
 
 def extract_facts(
     tables: list[TableData], blocks: Iterable[BlockData] | None = None
-) -> tuple[list[FactCandidate], list[tuple[str, str]]]:
+) -> tuple[list[FactCandidate], list[ExtractionGap]]:
     """整份文档的通道 A 抽取。返回 `(candidates, gaps)`。
 
     `tables` 必须已经跑过 `apply_unit_inheritance`（TODO 5.6）：否则 `unit` / `scale`
     为空的表全部会因口径缺口进 `fact_gaps` —— 那是上一轮的结论，不是本轮的失败。
     `blocks` 给定时才解析 scope（小节措辞 + 文档级回退）。
+
+    `gaps` 是 `ExtractionGap`（带表序号，行可空）而不是裸元组：它是
+    `committer.record_extraction_gaps()` 的原料，没有出处的缺口落库也查不回来
+    （F-02：曾经这些缺口全部留在调用方的 `_gaps` 里被丢掉）。
     """
     scopes = resolve_scopes(tables, blocks) if blocks is not None else {}
     candidates: list[FactCandidate] = []
-    gaps: list[tuple[str, str]] = []
+    gaps: list[ExtractionGap] = []
     for table in tables:
         result = extract_table(table, scope=scopes.get(table.ordinal))
         candidates.extend(result.candidates)

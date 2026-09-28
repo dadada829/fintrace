@@ -92,7 +92,7 @@ def probe(path: Path) -> None:
                     f"scope={c.scope} unit={c.unit}/{c.scale}"
                 )
             if tr.gaps:
-                reasons: Counter[str] = Counter(r.split("：")[0] for _l, r in tr.gaps)
+                reasons: Counter[str] = Counter(g.reason.split("：")[0] for g in tr.gaps)
                 print(f"    gaps {len(tr.gaps)} 条：{dict(reasons)}")
 
     # ③ 跨表汇总：通道 A 全量候选 + 中文科目覆盖

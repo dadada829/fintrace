@@ -213,6 +213,12 @@ class TableData:
     scale: int | None = None
     currency: str | None = None
     period_hint: str | None = None
+    # 单位来源（F-06）：`"table"` = 表自有（表头/单位行），`"inherited"` =
+    # `apply_unit_inheritance` 从阅读顺序上更早的声明补来的。默认 "table"：
+    # 解析产出时就带着自己单位的表是常态，只有被继承填值的表才改这个标记。
+    # 抽取层把它带进 `FactCandidate.unit_source`，落库后参与冲突消解降权。
+    # （此前 committer 用 confidence<0.8 反推，月份兜底与单位继承被混成一个数。）
+    unit_source: str = "table"
 
     @property
     def n_rows(self) -> int:
