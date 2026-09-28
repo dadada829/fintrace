@@ -187,6 +187,32 @@ def lint() -> int:
     return 0
 
 
+def cov() -> int:
+    """合并单元与真库集成用例的覆盖率，再统一应用项目阈值。"""
+    coverage_args = ("--cov=app", "--cov-report=term-missing", "--cov-fail-under=0")
+    code = py_in_backend("-m", "pytest", *coverage_args)
+    if code:
+        return code
+
+    integration = run(
+        [
+            str(venv_python()),
+            str(ROOT / "scripts" / "run_integration.py"),
+            "--",
+            "--cov=app",
+            "--cov-append",
+            "--cov-report=term-missing",
+            "--cov-fail-under=0",
+        ]
+    )
+    if integration:
+        return integration
+
+    # The integration runner prints SKIP when the database is unavailable. In that
+    # case the combined report remains below the threshold and this command fails.
+    return py_in_backend("-m", "coverage", "report", "--show-missing")
+
+
 TASKS: dict[str, tuple[str, object]] = {
     "venv": ("创建虚拟环境", venv),
     "install": ("安装依赖（含 dev）", install),
@@ -224,11 +250,8 @@ TASKS: dict[str, tuple[str, object]] = {
         "集成测试（真实 PG；库不可达时显式跳过并打印原因）",
         lambda: run([str(venv_python()), str(ROOT / "scripts" / "run_integration.py")]),
     ),
-    "cov": (
-        "运行测试并输出覆盖率",
-        lambda: py_in_backend("-m", "pytest", "--cov=app", "--cov-report=term-missing"),
-    ),
-    "check": ("lint + typecheck + cov（含阈值）+ integration", None),  # 见下方特殊处理
+    "cov": ("单元 + 真库集成覆盖率（统一应用覆盖率阈值）", cov),
+    "check": ("lint + typecheck + 单元/集成合并覆盖率", None),  # 见下方特殊处理
     "smoke": (
         "对运行中的服务做链路验收",
         lambda: run([sys.executable, str(ROOT / "scripts" / "smoke.py")]),
@@ -254,7 +277,7 @@ TASKS: dict[str, tuple[str, object]] = {
 
 
 def check_all() -> int:
-    """一次跑完四道门。
+    """一次跑完静态检查与包含集成用例的覆盖率门。
 
     集成测试（`integration`）在 2026-09-21 优化审查 O-15 后并入：此前它不在任何
     自动路径里（addopts / pre-commit / Makefile / dev.py 四处都是 `-m "not integration"`），
@@ -262,11 +285,11 @@ def check_all() -> int:
     `scripts/run_integration.py` 做**显式的**二选一：真库可达就真跑，
     不可达就打印 SKIP 与原因（跳过不等于通过；CI 用 `--require` 可让它失败）。
 
-    单元测试走 `cov`（带 `--cov=app`）而不是裸 `test`：覆盖率阈值
-    （`pyproject.toml` 的 `fail_under`）只有在带 `--cov` 时才生效 ——
-    否则它是个展示数字，可以静默下滑（O-25）。
+    `cov` 先运行单元测试，再将真库集成测试追加到同一覆盖率数据，最后应用
+    `pyproject.toml` 的 `fail_under`。P2 的数据库写入/流水线代码由集成测试覆盖；
+    若先对不含集成测试的单元集计算阈值，会把已由真库测试覆盖的代码误记为漏测。
     """
-    for task in ("lint", "typecheck", "cov", "integration"):
+    for task in ("lint", "typecheck", "cov"):
         _, fn = TASKS[task]
         code = fn()  # type: ignore[operator]
         if code:
@@ -276,7 +299,7 @@ def check_all() -> int:
     return 0
 
 
-TASKS["check"] = ("lint + typecheck + cov（含覆盖率阈值）+ integration", check_all)
+TASKS["check"] = ("lint + typecheck + 单元/集成合并覆盖率", check_all)
 
 
 def main() -> int:

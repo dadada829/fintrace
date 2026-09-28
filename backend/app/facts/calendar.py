@@ -32,7 +32,7 @@ from __future__ import annotations
 
 import re
 from calendar import monthrange
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 from app.ingest.models import TableData
@@ -86,6 +86,7 @@ class ColumnPeriod:
 
     period_end: date
     precision: str
+    period_start: date | None = None
 
 
 def _year_of(text: str) -> int | None:
@@ -134,6 +135,22 @@ def _scan_column_periods(table: TableData) -> dict[int, ColumnPeriod]:
     """
     years: dict[int, int] = {}
     month_days: dict[int, tuple[int, int | None]] = {}
+    if table.period_labels:
+        for col, label in table.period_labels.items():
+            year = _year_of(label)
+            if year is not None:
+                years[col] = year
+                md = _month_day_of(label)
+                if md is not None:
+                    month_days[col] = md
+        # PDF 位置提示只覆盖已验证的数值列，不再扫描被切碎的日期单元格。
+        return {
+            col: ColumnPeriod(
+                _period_end(year, *month_days[col]) if col in month_days else date(year, 12, 31),
+                PRECISION_EXACT if col in month_days else PRECISION_YEAR,
+            )
+            for col, year in years.items()
+        }
     for row in table.grid[:_MAX_HEADER_SCAN_ROWS]:
         for col, cell in enumerate(row):
             if not cell:
@@ -265,7 +282,7 @@ def _expand_to_column_groups(
     return expanded
 
 
-def detect_period_columns(table: TableData) -> dict[int, ColumnPeriod]:
+def _detect_period_columns(table: TableData) -> dict[int, ColumnPeriod]:
     """表格的取值列映射：列号 → `ColumnPeriod`。找不到期间返回空 dict。
 
     两种列语义（**实测出来的，不是设计出来的**）：
@@ -290,9 +307,73 @@ def detect_period_columns(table: TableData) -> dict[int, ColumnPeriod]:
     # 分部列被当成期间列，取到 Other Subsidiaries 的 833,583 而不是
     # Consolidated Total 的 996,347）。
     raw = _scan_column_periods(table)
+    if table.period_labels:
+        return raw  # 几何提示已经指向数值列，扩展会把附注号误当金额
     if len(raw) >= 2:
         return _expand_to_column_groups(table, raw)
     return _segment_mode_columns(table, _expand_to_column_groups(table, raw))
+
+
+def detect_period_columns(table: TableData) -> dict[int, ColumnPeriod]:
+    """期间起点只从年度/月份数的明确声明推导，不按期末猜年度。"""
+    from app.ingest.header import header_path_levels
+
+    periods = _detect_period_columns(table)
+    for col, period in list(periods.items()):
+        contexts = {
+            context
+            for (row, column), context in table.cell_periods.items()
+            if column == col
+            and context[0][:4] == str(period.period_end.year)
+            and (context[1] is None) == (table.statement_kind.value == "balance_sheet")
+        }
+        if len(contexts) == 1:
+            context_end, context_start = next(iter(contexts))
+            periods[col] = ColumnPeriod(
+                date.fromisoformat(context_end),
+                PRECISION_EXACT,
+                date.fromisoformat(context_start) if context_start else None,
+            )
+    if table.statement_kind.value == "balance_sheet":
+        return periods
+    levels = header_path_levels(table)
+    header_limit = max(table.header_rows, _MAX_HEADER_SCAN_ROWS)
+    common = " ".join((row[0] or "") for row in table.grid[:header_limit] if row)
+    for col, period in periods.items():
+        column_context = " ".join([*levels.get(col, []), table.period_labels.get(col, "")])
+        text = " ".join([common, column_context]).lower()
+        lengths: set[int] = set()
+        for phrase, months in (
+            (r"\bthree\s+months\b", 3),
+            (r"\bsix\s+months\b", 6),
+            (r"\bnine\s+months\b", 9),
+            (r"\b(?:fiscal\s+)?years?\s+ended\b", 12),
+        ):
+            if re.search(phrase, text):
+                lengths.add(months)
+        if "年度" in text:
+            lengths.add(12)
+        if len(lengths) == 1 and period.period_start is None:
+            months = next(iter(lengths))
+            end = period.period_end
+            # 从结束月份后的第一天回移 months，处理跨年与非十二月财年。
+            month_index = end.year * 12 + end.month - months
+            start = date(month_index // 12, month_index % 12 + 1, 1)
+            if end.day == monthrange(end.year, end.month)[1]:
+                # 中国上市公司年报以公历年度为报告期。列头明确写出“2024年度”
+                # 时，起止日均已确定；单独出现“2024”仍保留 year 精度，避免猜财年。
+                explicit_cn_year = re.search(
+                    rf"(?<!\d){period.period_end.year}\s*年度", column_context
+                )
+                exact_cn_calendar_year = (
+                    explicit_cn_year is not None and end.month == 12 and end.day == 31
+                )
+                periods[col] = replace(
+                    period,
+                    precision=PRECISION_EXACT if exact_cn_calendar_year else period.precision,
+                    period_start=start,
+                )
+    return periods
 
 
 __all__ = ["PRECISION_EXACT", "PRECISION_YEAR", "ColumnPeriod", "detect_period_columns"]

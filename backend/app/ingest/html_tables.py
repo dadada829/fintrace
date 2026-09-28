@@ -58,6 +58,9 @@ class _RawTable:
     raw_overrides: dict[tuple[int, int], str] = field(default_factory=dict)
     # 是否发生过程序性补齐（说明源结构不规整），交给质量闸门标记
     padded: bool = False
+    unit_refs: dict[tuple[int, int], str] = field(default_factory=dict)
+    context_refs: dict[tuple[int, int], str] = field(default_factory=dict)
+    concepts: dict[tuple[int, int], str] = field(default_factory=dict)
 
 
 class TableCollector(HTMLParser):
@@ -109,6 +112,14 @@ class TableCollector(HTMLParser):
             self._emit_inherited_at_current_col()
         elif tag == "br" and self._cell is not None:
             self._cell.append(" ")
+        elif tag == "ix:nonfraction" and self._cell is not None and self._stack:
+            at = (self._row_index, self._col)
+            if attr.get("unitref"):
+                self._stack[-1].unit_refs[at] = str(attr["unitref"])
+            if attr.get("contextref"):
+                self._stack[-1].context_refs[at] = str(attr["contextref"])
+            if attr.get("name"):
+                self._stack[-1].concepts[at] = str(attr["name"]).split(":")[-1]
 
     def handle_endtag(self, tag: str) -> None:
         if tag == "table" and self._stack:
@@ -220,6 +231,9 @@ def tables_from(
                 grid=grid,
                 spans=dict(raw.spans),
                 raw_overrides=dict(raw.raw_overrides),
+                cell_unit_refs=dict(raw.unit_refs),
+                cell_context_refs=dict(raw.context_refs),
+                cell_concepts=dict(raw.concepts),
                 extractor=Extractor.HTML_TABLE,
                 # 补齐标记透传：落库时经 ExtractQuality.padded 进 extract_quality。
                 # 没有它，"源结构本就参差"会被补齐抹平成 is_rectangular=True。

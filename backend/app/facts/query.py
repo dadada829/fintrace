@@ -44,12 +44,13 @@ from sqlalchemy import Select, case, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.facts import Entity, Fact
+from app.facts.authority import AUTHORITY_RANK, EXTRACTOR_RANK, FORMAT_RANK
 
 # 来源优先级（ADR-0021 §3：XBRL / 官方数据 > 审计后报表 > 附注明细 > MD&A）。
 # 与 `committer._EXTRACTOR_RANK` 同源同值 —— 两边各存一份是因为 committer
 # 在写侧裁决、这里在读侧排序，共用一个常量会让"改了写侧忘了读侧"变成
 # 一次静默的行为分叉；测试钉死两边一致。
-_EXTRACTOR_RANK: dict[str, int] = {"xbrl": 3, "rule": 2, "llm": 1}
+_EXTRACTOR_RANK = EXTRACTOR_RANK
 
 
 @dataclass(frozen=True)
@@ -90,6 +91,8 @@ class FactView:
     xbrl_agreement: str
     source: FactSource
     chosen_reason: str | None
+    source_authority: str = "unknown"
+    source_format: str = "unknown"
 
     @property
     def scaled_value(self) -> Decimal:
@@ -112,6 +115,9 @@ def build_fact_query(
     metric_code: str | None = None,
     period_end: date | None = None,
     scope: str | None = None,
+    period_start: date | None = None,
+    period_type: str | None = None,
+    currency: str | None = None,
     include_superseded: bool = False,
 ) -> Select[tuple[Fact]]:
     """构造查询（纯函数，不执行）—— 单测通过编译校验语句形态。"""
@@ -122,14 +128,32 @@ def build_fact_query(
         conditions.append(Fact.period_end == period_end)
     if scope is not None:
         conditions.append(Fact.scope == scope)
+    if period_start is not None:
+        conditions.append(Fact.period_start == period_start)
+    if period_type is not None:
+        conditions.append(Fact.period_type == period_type)
+    if currency is not None:
+        conditions.append(Fact.currency == currency)
     if not include_superseded:
         conditions.append(Fact.superseded_by.is_(None))
 
     rank = case(_EXTRACTOR_RANK, value=Fact.extractor, else_=0)
+    authority = case(
+        (Fact.extractor == "xbrl", 4),
+        else_=case(AUTHORITY_RANK, value=Fact.source_authority, else_=0),
+    )
+    source_format = case(FORMAT_RANK, value=Fact.source_format, else_=0)
     return (
         select(Fact)
         .where(*conditions)
-        .order_by(rank.desc(), Fact.confidence.desc(), Fact.period_end.desc(), Fact.fact_id.asc())
+        .order_by(
+            authority.desc(),
+            source_format.desc(),
+            rank.desc(),
+            Fact.confidence.desc(),
+            Fact.period_end.desc(),
+            Fact.fact_id.asc(),
+        )
     )
 
 
@@ -161,6 +185,8 @@ def to_view(fact: Fact) -> FactView:
             chunk_id=fact.source_chunk_id,
         ),
         chosen_reason=fact.chosen_reason,
+        source_authority=fact.source_authority or "unknown",
+        source_format=fact.source_format or "unknown",
     )
 
 
@@ -178,6 +204,9 @@ async def query_facts(
     metric_code: str | None = None,
     period_end: date | None = None,
     scope: str | None = None,
+    period_start: date | None = None,
+    period_type: str | None = None,
+    currency: str | None = None,
     include_superseded: bool = False,
     limit: int | None = None,
 ) -> list[FactView]:
@@ -193,6 +222,9 @@ async def query_facts(
         metric_code=metric_code,
         period_end=period_end,
         scope=scope,
+        period_start=period_start,
+        period_type=period_type,
+        currency=currency,
         include_superseded=include_superseded,
     )
     if limit is not None:

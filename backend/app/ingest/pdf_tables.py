@@ -135,10 +135,15 @@ def _table_from_pymupdf(
         row_bboxes=row_bboxes,
         ordinal=ordinal,
         extractor=extractor,
+        table_bbox=BBox(*[float(v) for v in getattr(table, "bbox", [])])
+        if getattr(table, "bbox", None)
+        else None,
     )
 
 
-def extract_pages(data: bytes, *, filename: str | None = None) -> ParseResult:
+def extract_pages(
+    data: bytes, *, filename: str | None = None, page_numbers: set[int] | None = None
+) -> ParseResult:
     """解析 PDF：逐页抽文本 + 表格。
 
     策略顺序 `lines → text`：先试线框（对**真正的**线框表有效），
@@ -153,6 +158,8 @@ def extract_pages(data: bytes, *, filename: str | None = None) -> ParseResult:
         # 指向多个位置。
         ordinal = 0
         for page_index in range(doc.page_count):
+            if page_numbers is not None and page_index + 1 not in page_numbers:
+                continue
             page = doc[page_index]
             page_no = page_index + 1
             # get_text 是本路径最贵的操作；"text" 与 "dict" 两种模式各调一次
@@ -167,6 +174,10 @@ def extract_pages(data: bytes, *, filename: str | None = None) -> ParseResult:
                 text_layer_ok=bool(raw_text.strip()),
             )
             tables, table_bboxes = _extract_page_tables(page, page_no, start_ordinal=ordinal)
+            from app.ingest.pdf_context import annotate_pdf_context
+
+            for table in tables:
+                annotate_pdf_context(table, page_dict)
             page_data.tables.extend(tables)
             ordinal += len(tables)
             result.blocks.extend(

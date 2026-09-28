@@ -144,9 +144,9 @@ def _enrich_table(table: TableData) -> TableData:
     hint_rows = table.grid[: max(table.header_rows, 1) + 1]
     hint_text = " ".join(cell for row in hint_rows for cell in row if cell)
     unit, scale = detect_unit_scale(hint_text)
-    table.unit = unit
-    table.scale = scale
-    table.currency = detect_currency(hint_text)
+    table.unit = unit or table.unit
+    table.scale = scale or table.scale
+    table.currency = detect_currency(hint_text) or table.currency
     table.period_hint = detect_period_hint(hint_text)
     if table.title is None:
         table.title = guess_title(table)
@@ -167,6 +167,38 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
     result.warnings.extend(decode_warnings)
     raw_tables, blocks = extract_tables_and_blocks(html)
     tables = [_enrich_table(table) for table in raw_tables]
+    from app.ingest.inline_xbrl import annotate_inline_context
+
+    annotate_inline_context(tables, html)
+    # inline XBRL 的唯一报告币种是显式元数据；多币种文件不能作此继承。
+    measures = re.findall(r"<[^>]*measure[^>]*>\s*iso4217:([A-Z]{3})\s*</", html)
+    if len(set(measures)) == 1:
+        currency = measures[0]
+        for table in tables:
+            if table.currency is None:
+                table.currency = currency
+        result.warnings.append(f"HTML 唯一 inline XBRL 报告币种：{currency}")
+    # 最近的独立报表标题用于权威度，不依据正文引用推断审计状态。
+    from app.facts.authority import _STATEMENT
+
+    table_index = 0
+    by_ordinal = {table.ordinal: table for table in tables}
+    nearby_title: str | None = None
+    for block in blocks:
+        if block.block_type.value == "table":
+            context_table = by_ordinal.get(table_index)
+            if context_table is not None and nearby_title:
+                context_table.title = context_table.title or nearby_title
+                context_table.source_authority = "statement"
+            table_index += 1
+            nearby_title = None
+        else:
+            text = (block.text or "").strip()
+            match = _STATEMENT.search(text)
+            if match and len(text) < 140 and text.lower().strip(" .:") == match.group(0).lower():
+                nearby_title = text
+            elif text and len(text) > 200:
+                nearby_title = None
     # 单位继承必须在 _enrich_table 之后：表自有单位最具体，既不被覆盖也往后传。
     # 只看 blocks 是因为单位声明写在上文的标题/段落里（TODO 5.6）。
     apply_unit_inheritance(tables, blocks)
@@ -184,11 +216,17 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
     return result
 
 
-def parse_pdf(data: bytes, *, filename: str | None = None) -> ParseResult:
+def parse_pdf(
+    data: bytes, *, filename: str | None = None, page_numbers: set[int] | None = None
+) -> ParseResult:
     """回退路径：原生 PDF（best-effort，见 ADR-0014 的代价说明）。"""
     from app.ingest.pdf_tables import extract_pages
 
-    result = extract_pages(data, filename=filename)
+    result = (
+        extract_pages(data, filename=filename, page_numbers=page_numbers)
+        if page_numbers is not None
+        else extract_pages(data, filename=filename)
+    )
     # 质量闸门必须与主路径同样生效。`find_tables` 的失败是**静默的**
     # （34 列碎表与好数据在结果上长得一样），ADR-0014 因此要求"任何抽取结果
     # 必须携带质量标志"。漏掉这一步的后果不是"少个字段"：`TableData.quality`
@@ -201,6 +239,9 @@ def parse_pdf(data: bytes, *, filename: str | None = None) -> ParseResult:
     # PDF 的 ordinal 是文档级连续序号、表格区域与表格按同一迭代顺序产出，
     # 因此 `apply_unit_inheritance` 的 ordinal 对齐在这里同样成立。
     apply_unit_inheritance(result.tables, result.blocks)
+    from app.ingest.continuations import merge_continuations
+
+    merge_continuations(result)
     return result
 
 

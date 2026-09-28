@@ -59,6 +59,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from decimal import Decimal
 
+from app.facts.authority import table_authority
 from app.facts.calendar import PRECISION_EXACT, ColumnPeriod, detect_period_columns
 from app.facts.metric_dict import MetricDef, match_metric
 from app.facts.models import (
@@ -70,7 +71,7 @@ from app.facts.models import (
     default_period_type,
 )
 from app.facts.pdf_guard import canonical_label, pdf_row_error
-from app.ingest.models import BlockData, BlockKind, TableData
+from app.ingest.models import BlockData, BlockKind, Extractor, TableData
 from app.ingest.normalize import is_blank, parse_number
 
 # TableData.unit_source 的字面量 → 领域枚举。只认这两个值，别的（含未来的新
@@ -90,6 +91,9 @@ _PARENT_MARKERS: tuple[str, ...] = (
     "parent company",
     "母公司",
     "本部",
+    "银行资产负债表",
+    "银行利润表",
+    "银行现金流量表",
 )
 # 小节级口径标记**只用披露句式**（`parent company only` / `Parent Company-only`）。
 # 裸 "parent company" 不入口 —— 实测它在正文里 95% 是噪声：jpm 的解困策略段、
@@ -237,6 +241,8 @@ def resolve_scopes(tables: Iterable[TableData], blocks: Iterable[BlockData]) -> 
             table_block_index += 1
             if ordinal not in by_ordinal or ordinal in resolved:
                 continue
+            if by_ordinal[ordinal].extractor is not Extractor.HTML_TABLE:
+                continue  # PDF 主体只信表自己的标题或合并续表继承，不能跨页沿用正文口径
             chosen = None if vie_section else (section_scope or document_scope)
             if chosen is not None:
                 resolved[ordinal] = chosen
@@ -322,6 +328,13 @@ def _value_cells_by_period(
 def extract_table(table: TableData, *, scope: Scope | None = None) -> ExtractionResult:
     """从单张表抽事实候选。只处理三大表（`other` 返回空 + 一条 gap 说明原因）。"""
     kind = table.statement_kind.value
+    if table.context_error:
+        return ExtractionResult(
+            table.ordinal,
+            kind,
+            (),
+            (ExtractionGap("", table.context_error, table.ordinal),),
+        )
     if kind == "other":
         return ExtractionResult(
             table.ordinal,
@@ -348,9 +361,9 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
     period_type = default_period_type(table.statement_kind)
 
     for row_idx, row in enumerate(table.grid):
-        label = (row[0] if row else "") or ""
+        label = (row[table.label_column] if len(row) > table.label_column else "") or ""
         label = label.strip()
-        rest = row[1:]
+        rest = row[table.label_column + 1 :]
         if not label:
             continue
         if all(cell is None or is_blank(cell) for cell in rest):
@@ -359,7 +372,7 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
                 section = label.rstrip(":：")
             continue
 
-        values = _value_cells_by_period(row, periods, start_col=1)
+        values = _value_cells_by_period(row, periods, start_col=table.label_column + 1)
         if not values:
             gaps.append(
                 ExtractionGap(label, "行内没有可解析且能归属期间的数值", table.ordinal, row_idx)
@@ -425,12 +438,18 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
                         source_cell=(row_idx, col),
                         label=full_label,
                         period_end=period.period_end,
+                        period_start=period.period_start,
                         period_type=period_type,
                         period_precision=precision,
                         scope=scope,
-                        unit=table.unit,
-                        scale=table.scale,
-                        currency=table.currency,
+                        unit="per_share"
+                        if metric.code in {"basic_eps", "diluted_eps"}
+                        else table.unit,
+                        scale=1 if metric.code in {"basic_eps", "diluted_eps"} else table.scale,
+                        currency=table.cell_currencies.get((row_idx, col), table.currency),
+                        source_authority=table_authority(table),
+                        source_format=table.extractor.value,
+                        source_concept=table.cell_concepts.get((row_idx, col)),
                         unit_source=unit_source,
                         confidence=Decimal("0.9")
                         if period.precision == "exact"

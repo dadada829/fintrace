@@ -219,6 +219,19 @@ class TableData:
     # 抽取层把它带进 `FactCandidate.unit_source`，落库后参与冲突消解降权。
     # （此前 committer 用 confidence<0.8 反推，月份兜底与单位继承被混成一个数。）
     unit_source: str = "table"
+    # PDF 原始文字坐标提供的列标签，与被切碎的表格网格分开保存。
+    period_labels: dict[int, str] = field(default_factory=dict)
+    numeric_column_edges: dict[int, float] = field(default_factory=dict)
+    label_column: int = 0
+    table_bbox: BBox | None = None
+    row_origins: list[dict[str, object]] = field(default_factory=list)
+    context_error: str | None = None
+    source_authority: str = "unknown"
+    cell_unit_refs: dict[tuple[int, int], str] = field(default_factory=dict)
+    cell_context_refs: dict[tuple[int, int], str] = field(default_factory=dict)
+    cell_periods: dict[tuple[int, int], tuple[str, str | None]] = field(default_factory=dict)
+    cell_currencies: dict[tuple[int, int], str] = field(default_factory=dict)
+    cell_concepts: dict[tuple[int, int], str] = field(default_factory=dict)
 
     @property
     def n_rows(self) -> int:

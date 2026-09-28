@@ -185,6 +185,8 @@ def header_path_levels(table: TableData) -> dict[int, list[str]]:
                 parts.append(text)
         if parts:
             levels[col] = parts
+    for col, label in table.period_labels.items():
+        levels[col] = [label]
     return levels
 
 

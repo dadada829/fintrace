@@ -49,15 +49,12 @@ from sqlalchemy import Select, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.facts import Fact, FactGap, MetricDict
+from app.facts.authority import AUTHORITY_RANK, EXTRACTOR_RANK, FORMAT_RANK, candidate_rank
 from app.facts.models import ExtractionGap, ExtractorKind, FactCandidate, PeriodType, Scope
 
 # 冲突消解优先级（ARCHITECTURE §5.3）：XBRL / 官方数据 > 审计后报表 > 附注明细 > MD&A。
 # 现在只会用到 rule / xbrl 两档，llm 留位（通道 B 未实现）。
-_EXTRACTOR_RANK: dict[str, int] = {
-    "xbrl": 3,
-    "rule": 2,
-    "llm": 1,
-}
+_EXTRACTOR_RANK = EXTRACTOR_RANK
 
 
 @dataclass
@@ -72,6 +69,7 @@ class CommitReport:
     """
 
     written: int = 0
+    superseded: int = 0
     rejected_conflicts: int = 0
     duplicates: int = 0
     # 本批**新写入**的 gap 行数（自然键去重后，F-07）：同键的缺口第二次提交
@@ -195,6 +193,9 @@ def _existing_fact_query(*, entity_id: uuid.UUID, candidate: FactCandidate) -> S
         Fact.period_end == candidate.period_end,
         Fact.unit == candidate.unit,
         Fact.scale == candidate.scale,
+        Fact.period_type == (candidate.period_type.value if candidate.period_type else None),
+        Fact.period_start == candidate.period_start,
+        Fact.currency == candidate.currency,
         Fact.superseded_by.is_(None),
     ]
     if candidate.scope is not None:
@@ -228,12 +229,20 @@ async def commit_facts(
     # （顺带记下值，供 P2-3 分辨同值重复与真冲突），再查库兜底。
     # 值类型带 None 是类型检查的折中：走到这里的候选都过了 is_complete()，
     # value 必然非空；mypy 推不出去，写 `Decimal | None` 比加不可达分支干净。
-    seen: dict[tuple[str, object, str, str, int], Decimal | None] = {}
+    seen: dict[tuple[object, ...], Decimal | None] = {}
     # gap 写入走统一记录器（自然键去重，F-02/F-07）：本批内同一 (label, reason,
     # table, row) 只落一行，跨调用（同事务重跑 / 多次 commit）也不翻倍。
     add_gap = await _gap_writer(session, entity_id=entity_id, document_id=document_id)
 
-    for candidate in candidates:
+    ordered = sorted(
+        candidates,
+        key=lambda c: (
+            tuple(-rank for rank in candidate_rank(c)),
+            c.source_table_ordinal,
+            c.source_cell or (-1, -1),
+        ),
+    )
+    for candidate in ordered:
         # 规则 1：口径不全 → gaps，不写 facts
         if not candidate.is_complete():
             if add_gap(
@@ -329,6 +338,9 @@ async def commit_facts(
             candidate.scope.value if candidate.scope else Scope.CONSOLIDATED.value,
             candidate.unit or "",
             candidate.scale or 0,
+            candidate.period_type,
+            candidate.period_start,
+            candidate.currency,
         )
         prior_value = seen.get(identity)
         if prior_value is not None:
@@ -344,62 +356,112 @@ async def commit_facts(
                     f"{candidate.metric_code} {candidate.period_end} {candidate.label!r}："
                     f"同批已有同口径事实（值 {prior_value} ≠ {candidate.value}），保留先到者"
                 )
+                add_gap(
+                    label=candidate.label,
+                    reason="同批异值冲突：按权威度保留候选，拒收此来源",
+                    table_ordinal=candidate.source_table_ordinal,
+                    row=source_cell[0],
+                    metric_code=candidate.metric_code,
+                    missing_fields=[],
+                )
             continue
 
         existing = (
             await session.execute(_existing_fact_query(entity_id=entity_id, candidate=candidate))
         ).scalar_one_or_none()
         if existing is not None:
-            if existing.value_num == candidate.value:
+            if (existing.currency, existing.period_type, existing.period_start) != (
+                candidate.currency,
+                candidate.period_type.value if candidate.period_type else None,
+                candidate.period_start,
+            ):
+                report.rejected_conflicts += 1
+                add_gap(
+                    label=candidate.label,
+                    reason="同身份口径冲突：币种/期间类型/起点不同",
+                    table_ordinal=candidate.source_table_ordinal,
+                    row=source_cell[0],
+                    metric_code=candidate.metric_code,
+                    missing_fields=[],
+                )
+                continue
+            old_rank = (
+                max(
+                    AUTHORITY_RANK.get(existing.source_authority, 0),
+                    4 if existing.extractor == "xbrl" else 0,
+                ),
+                FORMAT_RANK.get(existing.source_format, 0),
+                EXTRACTOR_RANK[existing.extractor],
+            )
+            if existing.value_num == candidate.value and candidate_rank(candidate) <= old_rank:
                 report.duplicates += 1
                 report.duplicate_details.append(
                     f"{candidate.metric_code} {candidate.period_end} {candidate.label!r}："
                     f"库内已有同值事实，保留先到者"
                 )
                 continue
-            new_rank = _EXTRACTOR_RANK[candidate.extractor.value]
-            old_rank = _EXTRACTOR_RANK[existing.extractor]
-            if new_rank > old_rank:
-                report.conflict_details.append(
-                    f"{candidate.metric_code} {candidate.period_end}: 保留 {existing.extractor}"
-                    f"（候选 {candidate.extractor.value} 优先级更低）"
+            if candidate_rank(candidate) <= old_rank:
+                reason = "跨表异值冲突：现有来源权威度更高或相同，拒收候选"
+                existing.chosen_reason = reason
+                report.conflict_details.append(f"{candidate.metric_code}: {reason}")
+                report.rejected_conflicts += 1
+                add_gap(
+                    label=candidate.label,
+                    reason=reason,
+                    table_ordinal=candidate.source_table_ordinal,
+                    row=source_cell[0],
+                    metric_code=candidate.metric_code,
+                    missing_fields=[],
                 )
-            report.rejected_conflicts += 1
-            continue
+                continue
 
         seen[identity] = candidate.value
-        session.add(
-            Fact(
-                entity_id=entity_id,
-                metric_code=candidate.metric_code,
-                scope=candidate.scope.value if candidate.scope else Scope.CONSOLIDATED.value,
-                period_type=(
-                    candidate.period_type.value
-                    if candidate.period_type
-                    else PeriodType.POINT_IN_TIME.value
-                ),
-                period_end=candidate.period_end,
-                period_start=candidate.period_start,
-                unit=candidate.unit,
-                scale=candidate.scale,
-                currency=candidate.currency,
-                value_num=candidate.value,
-                source_cell_id=cell_id,
-                source_chunk_id=source_chunk_id,
-                source_table_ordinal=candidate.source_table_ordinal,
-                source_row=source_cell[0],
-                source_col=source_cell[1],
-                label=candidate.label,
-                extractor=candidate.extractor.value,
-                confidence=candidate.confidence,
-                # F-06：候选显式给的来源标记直写（规则 1b 已保证非 None）。
-                # 修复前这里是 `unit_source=("inherited" if confidence<0.8 ...)`、
-                # `period_precision=("year" if confidence<0.8 ...)` —— 一个阈值
-                # 同时决定两个语义字段，通道 B 一降 confidence 两个一起错。
-                unit_source=candidate.unit_source.value,
-                period_precision=candidate.period_precision.value,
-            )
+        new_fact = Fact(
+            fact_id=uuid.uuid4(),
+            entity_id=entity_id,
+            metric_code=candidate.metric_code,
+            scope=candidate.scope.value if candidate.scope else Scope.CONSOLIDATED.value,
+            period_type=(
+                candidate.period_type.value
+                if candidate.period_type
+                else PeriodType.POINT_IN_TIME.value
+            ),
+            period_end=candidate.period_end,
+            period_start=candidate.period_start,
+            unit=candidate.unit,
+            scale=candidate.scale,
+            currency=candidate.currency,
+            value_num=candidate.value,
+            source_cell_id=cell_id,
+            source_chunk_id=source_chunk_id,
+            source_table_ordinal=candidate.source_table_ordinal,
+            source_row=source_cell[0],
+            source_col=source_cell[1],
+            label=candidate.label,
+            extractor=candidate.extractor.value,
+            confidence=candidate.confidence,
+            source_authority=candidate.source_authority,
+            source_format=candidate.source_format,
+            xbrl_agreement=candidate.xbrl_agreement.value,
+            # F-06：候选显式给的来源标记直写（规则 1b 已保证非 None）。
+            # 修复前这里是 `unit_source=("inherited" if confidence<0.8 ...)`、
+            # `period_precision=("year" if confidence<0.8 ...)` —— 一个阈值
+            # 同时决定两个语义字段，通道 B 一降 confidence 两个一起错。
+            unit_source=candidate.unit_source.value,
+            period_precision=candidate.period_precision.value,
         )
+        if existing is not None:
+            new_fact.superseded_by = existing.fact_id
+            new_fact.chosen_reason = "更高权威来源替换旧事实；旧行保留在版本链"
+            session.add(new_fact)
+            await session.flush()
+            existing.superseded_by = new_fact.fact_id
+            await session.flush()
+            new_fact.superseded_by = None
+            await session.flush()
+            report.superseded += 1
+        else:
+            session.add(new_fact)
         report.written += 1
 
     return report

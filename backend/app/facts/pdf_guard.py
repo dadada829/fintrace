@@ -34,13 +34,13 @@ def pdf_row_error(
     if table.quality.is_low_quality:
         return "PDF 质量闸门未通过"
     row = table.grid[row_idx]
-    label = canonical_label(row[0] or "")
+    label = canonical_label(row[table.label_column] or "")
     aliases = {canonical_label(alias) for alias in metric.aliases}
     aliases |= {f"total {alias}" for alias in tuple(aliases)}
     if label not in aliases:
         return "PDF 标签不完整或含未验证的限定词"
     # 附注号、货币符号可单独占列；非标签列出现正文碎片意味着标签被横切。
-    for col, cell in enumerate(row[1:], start=1):
+    for col, cell in enumerate(row[table.label_column + 1 :], start=table.label_column + 1):
         if is_blank(cell) or (cell is not None and _NOTE.fullmatch(cell.strip())):
             continue
         if parse_number(cell) is None:

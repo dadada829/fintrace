@@ -125,11 +125,11 @@ test-integration: ## 集成测试（真实 PG；库不可达时显式跳过并�
 	$(CURDIR)/$(PY) scripts/run_integration.py
 
 .PHONY: cov
-cov: ## 运行测试并输出覆盖率
-	cd $(BACKEND) && $(CURDIR)/$(PY) -m pytest --cov=app --cov-report=term-missing
+cov: ## 单元 + 真库集成测试的合并覆盖率（统一应用阈值）
+	$(CURDIR)/$(PY) scripts/dev.py cov
 
 .PHONY: check
-check: lint typecheck cov test-integration ## 一次跑完 lint + typecheck + 覆盖率（含阈值）+ 集成
+check: lint typecheck cov ## 一次跑完 lint + typecheck + 单元/集成合并覆盖率
 
 .PHONY: precommit
 precommit: ## 安装 git pre-commit 钩子

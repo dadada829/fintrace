@@ -37,7 +37,6 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
-    UniqueConstraint,
     func,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
@@ -160,6 +159,8 @@ class Fact(Base):
         UUID(as_uuid=True), ForeignKey("facts.fact_id"), nullable=True
     )
     chosen_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source_authority: Mapped[str] = mapped_column(String(16), nullable=False, default="unknown")
+    source_format: Mapped[str] = mapped_column(String(16), nullable=False, default="unknown")
 
     __table_args__ = (
         # 同一标的同一指标同一期间同一口径只应有一个**当前有效**的值（ADR-0021 §3）。
@@ -176,8 +177,12 @@ class Fact(Base):
             "scope",
             "unit",
             "scale",
+            "period_type",
+            "period_start",
+            "currency",
             unique=True,
             postgresql_where=sa.text("superseded_by IS NULL"),
+            postgresql_nulls_not_distinct=True,
         ),
         Index("ix_facts_lookup", "entity_id", "metric_code", "period_end", "scope"),
     )
@@ -234,10 +239,21 @@ class XbrlFact(Base):
     form: Mapped[str | None] = mapped_column(String(16), nullable=True)
     filed_at: Mapped[date | None] = mapped_column(Date, nullable=True)
     raw: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    accession: Mapped[str] = mapped_column(String(64), nullable=False, default="unknown")
 
     __table_args__ = (
-        UniqueConstraint(
-            "entity_id", "concept", "period_end", "unit", "scale", name="uq_xbrl_facts_identity"
+        Index(
+            "uq_xbrl_facts_identity",
+            "entity_id",
+            "concept",
+            "period_end",
+            "period_start",
+            "unit",
+            "scale",
+            "currency",
+            "accession",
+            unique=True,
+            postgresql_nulls_not_distinct=True,
         ),
     )
 

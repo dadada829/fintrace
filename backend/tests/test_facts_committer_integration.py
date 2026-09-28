@@ -38,6 +38,7 @@ from app.db.models.chunks import Chunk
 from app.db.models.facts import Entity, Fact, FactGap
 from app.db.models.ingest import Document, Table, TableCell
 from app.db.session import dispose_engine, get_session_factory, init_engine
+from app.facts.backfill import backfill_source_chunks
 from app.facts.committer import commit_facts, record_extraction_gaps, seed_metric_dict
 from app.facts.models import (
     ExtractionGap,
@@ -51,6 +52,53 @@ from app.facts.models import (
 from app.ingest.models import Extractor, SourceKind
 
 pytestmark = pytest.mark.integration
+
+
+async def test_higher_authority_supersedes_with_real_version_chain(session):
+    entity, doc, _ = await _seed(session)
+    low = _candidate(2, Decimal("100"), source_authority="mda", source_format="html_table")
+    high = _candidate(3, Decimal("200"), source_authority="statement", source_format="html_table")
+    await commit_facts(session, entity_id=entity, document_id=doc, candidates=[low])
+    report = await commit_facts(session, entity_id=entity, document_id=doc, candidates=[high])
+    assert report.superseded == 1
+    rows = (await session.execute(select(Fact).where(Fact.entity_id == entity))).scalars().all()
+    current = [fact for fact in rows if fact.superseded_by is None]
+    assert len(rows) == 2 and len(current) == 1
+    assert current[0].value_num == 200
+    assert next(f for f in rows if f.value_num == 100).superseded_by == current[0].fact_id
+    assert current[0].chosen_reason
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+async def test_batch_authority_is_independent_of_input_order(session, reverse):
+    entity, doc, _ = await _seed(session)
+    low = _candidate(2, Decimal("100"), source_authority="mda")
+    high = _candidate(3, Decimal("200"), source_authority="statement")
+    candidates = [high, low] if reverse else [low, high]
+    report = await commit_facts(session, entity_id=entity, document_id=doc, candidates=candidates)
+    await session.flush()
+    fact = (await session.execute(select(Fact).where(Fact.entity_id == entity))).scalar_one()
+    assert fact.value_num == 200
+    assert report.rejected_conflicts == 1
+    gap = (await session.execute(select(FactGap).where(FactGap.entity_id == entity))).scalar_one()
+    assert "冲突" in gap.reason
+
+
+async def test_history_backfill_uses_cell_and_diagnoses_bad_coordinates(session):
+    entity, doc, _ = await _seed(session)
+    await commit_facts(
+        session, entity_id=entity, document_id=doc, candidates=[_candidate(2, Decimal("100"))]
+    )
+    await session.flush()
+    fact = (await session.execute(select(Fact).where(Fact.entity_id == entity))).scalar_one()
+    fact.source_chunk_id = None
+    report = await backfill_source_chunks(session)
+    assert report.linked >= 1 and fact.source_chunk_id
+    fact.source_chunk_id = None
+    fact.source_row = 4
+    report = await backfill_source_chunks(session)
+    assert any(str(fact.fact_id) in reason for reason in report.unresolved)
+    assert fact.source_chunk_id is None
 
 
 @pytest_asyncio.fixture

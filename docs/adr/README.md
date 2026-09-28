@@ -39,6 +39,10 @@
 | [0018](./0018-layout-blocks.md) | 版面块切分：HTML 标签语义 / PDF 区域几何双路径启发式 | 已采纳（blocks 随文档落库，标题树覆盖有限为已知代价） | P1（text_chunk 前） |
 | [0019](./0019-embedding-via-cloud-api.md) | 向量化走云端 OpenAI 兼容 API（BGE-M3）+ `chunk_embeddings` 表（HNSW/cosine） | 已采纳（实测：密钥/维度/语义区分度/落库往返/HNSW 计划均通过，见 ADR 实测记录） | P3（向量通道） |
 | [0020](./0020-rerank-via-cloud-api.md) | P3 重排走云端 `/rerank`（Qwen3-Reranker-8B）+ `nearest_chunks` 的 HNSW 候选集契约（ef_search + iterative_scan + 缺额告警） | 已采纳（四模型两真实案例 A/B：8B 两案第一、4B 备选、bge-reranker 与 0.6B 淘汰；候选集缺额实测 LIMIT 100 实返 35。2026-09-21 修订：加 `hnsw.iterative_scan` 机制保证，同查询 38/50 → 50/50） | P3（检索-重排） |
+| [0021](./0021-facts-layer-schema.md) | 事实层口径模型、表结构与 Facts Committer 唯一落盘入口 | 提议；实现及后续修订见 0023 / 0024 | P2 |
+| [0022](./0022-p2-pdf-continuation-and-period-coordinates.md) | PDF 期间映射用金额文字坐标；续表保守合并并保留原行来源 | 已采纳；阶段验收进行中 | P2 |
+| [0023](./0023-p2-authority-history-and-calculation.md) | 跨表权威度、版本链替换、历史 row chunk 回填与 Decimal 计算 | 已采纳；阶段验收进行中 | P2 |
+| [0024](./0024-p2-external-validation-and-llm-channel.md) | SEC / A 股独立校验、期间身份与 LLM 坐标建议通道 | 已采纳；阶段验收进行中 | P2 |
 
 > 编号说明：本目录（`docs/adr/`）是**详细决策记录**；[ARCHITECTURE.md §15](../../ARCHITECTURE.md) 是**架构级决策总览表**，
 > 两者编号独立（例如本目录 ADR-0008 对应总览表的 ADR-07，文中已互相指认）。

@@ -90,7 +90,14 @@ def build_table_row(
         "data_col_end": col_end,
         "statement_kind": table.statement_kind,
         "extractor": table.extractor,
-        "extract_quality": table.quality.as_dict(),
+        "extract_quality": {
+            **table.quality.as_dict(),
+            **(
+                {"period_labels": table.period_labels, "label_column": table.label_column}
+                if table.period_labels
+                else {}
+            ),
+        },
         "unit": table.unit,
         "scale": table.scale,
         "currency": table.currency,
@@ -122,6 +129,7 @@ def _source_pages(table: TableData) -> dict[str, object] | None:
         rows[str(row_idx)] = {
             "pages": list(dict.fromkeys(pages)),
             "bboxes": [bbox.as_list() if bbox is not None else None for bbox in bboxes],
+            **({"origin": table.row_origins[row_idx]} if row_idx < len(table.row_origins) else {}),
         }
     return {"rows": rows} if rows else None
 
@@ -150,7 +158,9 @@ def build_cell_rows(table: TableData, *, table_id: uuid.UUID) -> list[dict[str, 
                 "value_type": classify_cell(text),
                 "is_header": row_idx < table.header_rows,
                 "bbox": bbox.as_list() if bbox is not None else None,
-                "page_no": table.page_no,
+                "page_no": table.row_pages[row_idx][0]
+                if row_idx < len(table.row_pages) and table.row_pages[row_idx]
+                else table.page_no,
             }
         )
     return rows

@@ -123,6 +123,15 @@ def match_anchors(
 
     `max_rows` 默认整张表：现金流量表的行名可以落在第 50 行（见 `table_text`）。
     """
+    if table.title:
+        titles = (
+            (r"(?:合并|母公司|银行)资产负债表", StatementKind.BALANCE_SHEET),
+            (r"(?:合并|母公司|银行)(?:利润表|损益表)", StatementKind.INCOME_STATEMENT),
+            (r"(?:合并|母公司|银行)现金流量表", StatementKind.CASH_FLOW),
+        )
+        for pattern, kind in titles:
+            if re.search(pattern, table.title):
+                return kind, (table.title,)
     text = table_text(table, max_rows=max_rows)
     best_kind = StatementKind.OTHER
     best_hits: tuple[str, ...] = ()

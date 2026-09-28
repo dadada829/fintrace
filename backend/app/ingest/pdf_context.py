@@ -1,0 +1,138 @@
+"""由 PDF 原文位置提供标题、单位及期间列，不改写原始单元格。"""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
+from statistics import median
+from typing import Any
+
+from app.ingest.models import BBox, TableData
+from app.ingest.normalize import detect_currency, detect_unit_scale, normalize_text, parse_number
+
+STATEMENT_TITLE = re.compile(r"(?:合并|母公司|银行)(?:资产负债表|利润表|损益表|现金流量表)")
+_DATE = re.compile(r"(?<!\d)(?:19|20)\d{2}\s*年(?:\s*\d{1,2}\s*月(?:\s*\d{1,2}\s*日)?)?(?:度)?")
+
+
+def text_lines(page_dict: dict[str, Any]) -> list[tuple[str, BBox]]:
+    result: list[tuple[str, BBox]] = []
+    for block in page_dict.get("blocks", []):
+        for line in block.get("lines", []):
+            spans = line.get("spans", [])
+            text = normalize_text(" ".join(span["text"] for span in spans))
+            if text and "bbox" in line:
+                result.append((text, BBox(*line["bbox"])))
+    return result
+
+
+def column_edges(table: TableData) -> dict[int, float]:
+    if table.numeric_column_edges:
+        return table.numeric_column_edges
+    edges: dict[int, list[float]] = {}
+    for (row, col), bbox in table.cell_bboxes.items():
+        if row >= len(table.grid) or col >= len(table.grid[row]):
+            continue
+        cell = table.grid[row][col]
+        if cell and parse_number(cell) is not None:
+            edges.setdefault(col, []).append(bbox.x1)
+    return {col: median(values) for col, values in edges.items()}
+
+
+def _text_column_edges(table: TableData, lines: list[tuple[str, BBox]]) -> dict[int, float]:
+    """用金额原文位置代替抽表网格的空白边界；同值且坐标相交才绑定。"""
+    edges: dict[int, list[float]] = {}
+    numeric = [(parse_number(text), box) for text, box in lines]
+    for (row, col), cell_box in table.cell_bboxes.items():
+        value = parse_number(table.grid[row][col])
+        if value is None:
+            continue
+        matches = [
+            box
+            for number, box in numeric
+            if number == value
+            and cell_box.y0 <= (box.y0 + box.y1) / 2 <= cell_box.y1
+            and min(box.x1, cell_box.x1) > max(box.x0, cell_box.x0)
+        ]
+        if len(matches) == 1:
+            edges.setdefault(col, []).append(matches[0].x1)
+    return {col: median(values) for col, values in edges.items()}
+
+
+def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
+    bbox = table.table_bbox
+    if bbox is None:
+        return
+    lines = text_lines(page_dict)
+    titles = [(text, box) for text, box in lines if STATEMENT_TITLE.search(text)]
+    # 大区域同时罩住不同报表时不能给整块套一个标题。
+    enclosed = {
+        match.group(0)
+        for text, box in titles
+        if bbox.y0 <= box.y0 <= bbox.y1 and (match := STATEMENT_TITLE.search(text)) is not None
+    }
+    if len(enclosed) > 1:
+        table.context_error = "PDF 表格区域包含不同报表标题，不能确认主体/报表边界"
+    else:
+        preceding = [(text, box) for text, box in titles if box.y0 <= bbox.y0 + 160]
+        if preceding:
+            text, title_box = max(preceding, key=lambda item: item[1].y0)
+            if bbox.y0 - title_box.y1 <= 180:
+                match = STATEMENT_TITLE.search(text)
+                if match is not None:
+                    table.title = match.group(0)
+    # 标签列由真实数据行的文字分布确定，避免固定 col0 丢失保险表标签。
+    counts: Counter[int] = Counter()
+    for row in table.grid:
+        for col, cell in enumerate(row):
+            if cell and re.search(r"[\u3400-\u9fff]", cell) and parse_number(cell) is None:
+                counts[col] += 1
+    if counts:
+        table.label_column = counts.most_common(1)[0][0]
+    table.numeric_column_edges = _text_column_edges(table, lines)
+    edges = column_edges(table)
+    note_columns = {
+        col for row in table.grid[:8] for col, cell in enumerate(row) if cell and "附注" in cell
+    }
+    edges = {col: edge for col, edge in edges.items() if col not in note_columns}
+    data_top = min(
+        (
+            box.y0
+            for (row, col), box in table.cell_bboxes.items()
+            if table.grid[row][col]
+            and (value := parse_number(table.grid[row][col])) is not None
+            and abs(value) >= 1000
+            and col > table.label_column
+        ),
+        default=bbox.y0 + 150,
+    )
+    date_lines = [
+        (text, box)
+        for text, box in lines
+        if len(list(_DATE.finditer(text))) == 1 and bbox.y0 - 20 <= box.y0 < data_top
+    ]
+    # 列头在同一水平线上至少有两个年份；单独的财年日期/运行页眉不提供列位置。
+    date_lines = [
+        (text, box)
+        for text, box in date_lines
+        if sum(abs(other.y0 - box.y0) <= 3 for _, other in date_lines) >= 2
+    ]
+    candidates: dict[int, set[str]] = {}
+    for text, box in date_lines:
+        matches = list(_DATE.finditer(text))
+        if len(matches) != 1 or not edges:
+            continue
+        col = min(edges, key=lambda key: abs(edges[key] - box.x1))
+        if col <= table.label_column or abs(edges[col] - box.x1) > 50:
+            continue
+        candidates.setdefault(col, set()).add(re.sub(r"\s+", "", matches[0].group(0)))
+    # 重复的报表日期不压过真正的列头；有歧义时不生成位置提示。
+    table.period_labels = {
+        col: next(iter(values)) for col, values in candidates.items() if len(values) == 1
+    }
+    hint_lines = [text for text, box in lines if bbox.y0 - 90 <= box.y0 < data_top]
+    for text in hint_lines:
+        if "单位" in text or "币种" in text:
+            unit, scale = detect_unit_scale(text)
+            if unit is not None:
+                table.unit, table.scale = unit, scale
+            table.currency = detect_currency(text) or table.currency

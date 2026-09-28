@@ -177,6 +177,9 @@ class FactCandidate:
     unit_source: UnitSource | None = None
     confidence: Decimal = field(default_factory=lambda: Decimal("0.5"))
     xbrl_agreement: Agreement = Agreement.NO_DATA
+    source_authority: str = "unknown"
+    source_format: str = "unknown"
+    source_concept: str | None = None
 
     def is_complete(self) -> bool:
         """能否写 `facts`。缺任何一项口径 → 走 `fact_gaps`（ARCHITECTURE 的硬约束）。"""

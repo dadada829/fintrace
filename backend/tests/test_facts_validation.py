@@ -1,0 +1,103 @@
+"""真实 SEC 数据子集回归；季度/全年、单位、重述与负向差异。"""
+
+import json
+from dataclasses import replace
+from decimal import Decimal
+from pathlib import Path
+
+from app.facts.metric_dict import by_code
+from app.facts.models import Agreement, FactCandidate, PeriodPrecision, PeriodType, UnitSource
+from app.facts.validation import validate_candidate
+from app.facts.xbrl import CONCEPT_MAP, parse_companyfacts
+
+
+def observations():
+    path = Path(__file__).parent / "fixtures/p2/320193-companyfacts.json"
+    return parse_companyfacts(json.loads(path.read_text(encoding="utf-8")))
+
+
+def candidate(observation):
+    return FactCandidate(
+        observation.metric_code,
+        observation.value / 1_000_000,
+        0,
+        (1, 1),
+        period_end=observation.period_end,
+        period_start=observation.period_start,
+        period_type=observation.period_type,
+        scope=observation.scope,
+        currency=observation.currency,
+        unit="million",
+        scale=1_000_000,
+        period_precision=PeriodPrecision.EXACT,
+        unit_source=UnitSource.TABLE,
+    )
+
+
+def test_real_sec_assets_match_and_changed_value_is_mismatch():
+    refs = observations()
+    reference = next(obs for obs in refs if obs.metric_code == "total_assets")
+    c = candidate(reference)
+    assert validate_candidate(c, [reference], entity_key="320193").agreement == Agreement.MATCH
+    bad = replace(c, value=c.value + Decimal("1000000"))
+    assert validate_candidate(bad, [reference], entity_key="320193").agreement == Agreement.MISMATCH
+
+
+def test_real_durations_do_not_match_different_start_or_scope():
+    reference = next(
+        obs for obs in observations() if obs.metric_code == "cfo_operating" and obs.period_start
+    )
+    c = candidate(reference)
+    assert validate_candidate(c, [reference], entity_key="320193").agreement == Agreement.MATCH
+    assert (
+        validate_candidate(
+            replace(c, period_start=None), [reference], entity_key="320193"
+        ).agreement
+        == Agreement.NO_DATA
+    )
+    assert (
+        validate_candidate(
+            c, [replace(reference, entity_key="789019")], entity_key="320193"
+        ).agreement
+        == Agreement.NO_DATA
+    )
+    assert (
+        validate_candidate(c, [replace(reference, currency="CNY")], entity_key="320193").agreement
+        == Agreement.NO_DATA
+    )
+
+
+def test_ambiguous_restatement_is_not_chosen_by_order():
+    reference = next(obs for obs in observations() if obs.metric_code == "total_assets")
+    other = replace(reference, value=reference.value + 1_000_000, accession="restated")
+    c = candidate(reference)
+    result = validate_candidate(c, [reference, other], entity_key="320193")
+    assert result.agreement == Agreement.NO_DATA and "异值" in result.reason
+    assert (
+        validate_candidate(
+            c, [reference, other], entity_key="320193", accession=reference.accession
+        ).agreement
+        == Agreement.MATCH
+    )
+
+
+def test_rounding_and_year_precision_are_distinct():
+    reference = next(obs for obs in observations() if obs.metric_code == "total_assets")
+    c = replace(candidate(reference), value=(reference.value + 400_000) / 1_000_000)
+    assert (
+        validate_candidate(c, [reference], entity_key="320193").agreement == Agreement.ROUNDING_DIFF
+    )
+    assert (
+        validate_candidate(
+            replace(c, period_precision=PeriodPrecision.YEAR), [reference], entity_key="320193"
+        ).agreement
+        == Agreement.NO_DATA
+    )
+
+
+def test_concept_map_has_thirty_supported_core_metrics():
+    assert len(CONCEPT_MAP) >= 30
+    assert all(by_code(code) is not None for code in CONCEPT_MAP)
+    assert all(
+        obs.period_type in {PeriodType.DURATION, PeriodType.POINT_IN_TIME} for obs in observations()
+    )

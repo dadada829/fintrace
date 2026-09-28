@@ -95,7 +95,7 @@ def _git(*args: str) -> subprocess.CompletedProcess[str]:
     # ruff 的 S603 在此为误报：args 全部来自本文件内的硬编码字面量，
     # 不存在外部输入参与命令构造（这一点由调用点可审阅确认）。
     return subprocess.run(  # noqa: S603
-        [GIT, *args], cwd=REPO_ROOT, capture_output=True, text=True, check=False
+        [GIT, *args], cwd=REPO_ROOT, capture_output=True, text=True, encoding="utf-8", check=False
     )
 
 
