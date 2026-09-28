@@ -8,7 +8,10 @@
 > 数字与规则由确定性代码负责，LLM 只做解释与归因；状态机负责可恢复的长程执行。
 > RAG 只是其中一块拼图（详见 [ROADMAP.md §1 能力价值矩阵](./ROADMAP.md)）。
 
-**当前进度：P0（工程基线）已完成并通过验收。** 后续阶段见路线图。
+**当前进度：P0 工程基线已验收；P1 摄取链路已实现；P2 可信事实层正在完成阶段验收。**
+当前已接入 PDF 结构防线与续表、口径事实查询、权威度版本链、独立校验和计算流水线；
+能力边界及本轮真实结果见 [P2 实现记录](./docs/implementation/2026-09-28-p2-completion.md)。
+P2 整体尚未达到路线图退出标准，后续阶段见 [TODO](./TODO.md)。
 
 ---
 
@@ -78,8 +81,8 @@ python scripts/smoke.py
 
 ```bash
 python scripts/dev.py test      # 单元测试（不需要任何外部服务）
-python scripts/dev.py check     # lint + typecheck + test
-python scripts/dev.py cov       # 带覆盖率
+python scripts/dev.py check     # lint + typecheck + 单元/集成合并覆盖率
+python scripts/dev.py cov       # 同一覆盖率门（需要真实 PostgreSQL）
 ```
 
 ---
@@ -263,12 +266,12 @@ python scripts/dev.py check
 
 | 门 | 工具 | 当前状态 |
 |---|---|---|
-| Lint | Ruff（含 `S` 安全规则、`ASYNC` 异步规则） | 通过（范围 `app` + `tests` + `migrations` + `scripts`，110 文件 0 错误） |
-| 格式 | `ruff format --check`（同范围，**只读不动文件**） | 通过（110 文件中 0 个需要重排） |
-| 类型检查 | mypy（`app` 严格，`tests` 放宽夹具注解） | 通过（97 文件 0 错误） |
-| 单元测试 | pytest（**不依赖任何外部服务**） | 540 passed |
-| 集成测试 | pytest（`-m integration`，需要真实 PostgreSQL） | 34 passed（`check` 在真库可达时自动跑；不可达打印 SKIP 与原因） |
-| 覆盖率 | pytest-cov（**带分支统计 + 阈值**，未达标即失败） | 89.63%（3429 stmts / 292 missed / 852 branches；阈值 `fail_under = 89`） |
+| Lint | Ruff（含 `S` 安全规则、`ASYNC` 异步规则） | 2026-09-28：通过，`All checks passed!` |
+| 格式 | `ruff format --check`（同范围，**只读不动文件**） | 2026-09-28：通过，176 files already formatted |
+| 类型检查 | mypy（`app` 严格，`tests` 放宽夹具注解） | 2026-09-28：通过，139 source files，0 错误 |
+| 单元测试 | pytest（**不依赖任何外部服务**） | 2026-09-28：700 passed，67 deselected |
+| 集成测试 | pytest（`-m integration`，需要真实 PostgreSQL） | 2026-09-28：67 passed，700 deselected |
+| 覆盖率 | pytest-cov（单元与集成追加到同一分支覆盖率报告，阈值 89%） | 2026-09-28：90.16%（5215 stmts / 405 missed / 1566 branches / 152 partial） |
 | 提交前钩子 | pre-commit（detect-private-key + ruff + ruff-format + 快速测试） | 已安装（验证命令见下） |
 | 端到端验收 | `scripts/smoke.py` | 通过 |
 
@@ -276,11 +279,11 @@ python scripts/dev.py check
 > 分支统计（`branch = true`）并设了 `fail_under = 89` —— 本项目的卖点之一是"降级路径"，
 > 而行覆盖率对 `try/except` 只看"走没走过这一行"，只走成功分支也算覆盖；带阈值后
 > 覆盖率下滑会直接让 `check` 失败（打开分支统计当天实测 89.37%，行覆盖 91% 里那 2 个点
-> 就是"只走了一条分支"的地方）。`check` 因此跑 `cov` 而不是裸 `test`。
-> **集成测试现在是一道自动门**（2026-09-21 优化审查 O-15）：`python scripts/dev.py check`
-> 与 `make check` 都会调用 `scripts/run_integration.py` —— 真库可达就真跑（退出码即 pytest 的
-> 退出码），不可达则打印 SKIP 与具体原因并退出 0。默认不硬失败是因为开发库是同网段机器、
-> 会休眠，硬失败会让日常检查不可用；**跳过不等于通过**，CI / 发布前用
+> 就是"只走了一条分支"的地方）。`cov` 先统计单元测试，再把集成测试追加到同一覆盖率数据，
+> 最后统一应用 `fail_under`，避免漏算只由真库用例覆盖的数据库路径。
+> **集成测试是一道自动门**（2026-09-21 优化审查 O-15）：真库可达就真跑（退出码即 pytest 的
+> 退出码）；不可达时 `run_integration.py` 会打印 SKIP 与具体原因，但合并覆盖率仍会低于阈值，
+> 因而完整质量门失败。单独运行 `python scripts/dev.py integration` 仍按开发机约定允许显式 SKIP；CI / 发布前用
 > `python scripts/run_integration.py --require` 让"跳过"变成失败。
 > 在此之前它不在任何自动路径里（addopts / pre-commit / Makefile / dev.py 四处都是
 > `-m "not integration"`），而这张表照旧报"34 passed"—— 数字是真的，只是没有人自动验它
@@ -395,8 +398,13 @@ P0 就建立的几条底线，均有测试覆盖：
 |---|---|
 | [ROADMAP.md](./ROADMAP.md) | 九个阶段的详细路线图、能力价值矩阵、评测体系、风险登记册、简历包装模板 |
 | [ARCHITECTURE.md](./ARCHITECTURE.md) | 分层与不变量、数据模型、LangGraph 图拓扑、数值锚定层、MCP 网关与 HITL、与 Luna-AI 的逐条借鉴映射、关键决策 |
-| [docs/adr/](./docs/adr/) | 具体架构决策记录（背景 / 决策 / 备选 / 理由 / 代价） |
-| [docs/reviews/](./docs/reviews/) | 代码审查记录：已完成阶段的防线有效性核查（现象 / 实测证据 / 影响 / 建议改法 / 回归测试建议） |
+| [ADR 索引](./docs/adr/README.md) | 全部决策及状态，新增 ADR 同步登记 |
+| [ADR-0022](./docs/adr/0022-p2-pdf-continuation-and-period-coordinates.md) | P2 PDF 期间列与跨页续表的设计及来源保留 |
+| [ADR-0023](./docs/adr/0023-p2-authority-history-and-calculation.md) | P2 权威度、历史来源、版本链与确定性计算 |
+| [ADR-0024](./docs/adr/0024-p2-external-validation-and-llm-channel.md) | P2 独立数据校验、发生额期间身份与 LLM 补充抽取 |
+| [实现记录索引](./docs/implementation/README.md) | 实现阶段、质量门、真实样本结果和剩余问题 |
+| [审查记录索引](./docs/reviews/README.md) | 用户明确要求 review 时的代码审查记录 |
+| [P2 本轮实现记录](./docs/implementation/2026-09-28-p2-completion.md) | 追加保存每次验证命令、真实输出及阶段交付总结 |
 
 ---
 
