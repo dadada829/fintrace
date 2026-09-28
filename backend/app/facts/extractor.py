@@ -390,9 +390,14 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
         if normalize_label(canonical_label(label)).startswith("total"):
             # 合计行结束当前小节，避免后续独立行（如 Employees）继承旧指标前缀。
             section = ""
+        candidate_label = label
         metric: MetricDef | None = match_metric(canonical_label(label))
         if metric is None:
             metric = match_metric(full_label)
+            if metric is not None:
+                # 仅在裸标签无法匹配时保留继承上下文。MSFT PDF 的跨行标签曾让
+                # 直接命中的 "Goodwill" 错带上一行的 "investments" 前缀。
+                candidate_label = full_label
         if metric is None:
             gaps.append(ExtractionGap(label, "标签未匹配到指标", table.ordinal, row_idx))
             continue
@@ -439,7 +444,7 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
                         value=value,
                         source_table_ordinal=table.ordinal,
                         source_cell=(row_idx, col),
-                        label=full_label,
+                        label=candidate_label,
                         period_end=period.period_end,
                         period_start=period.period_start,
                         period_type=period_type,

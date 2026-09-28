@@ -794,6 +794,24 @@ class TestBareLabelBeforeSectionPrefix:
         result = extract_table(table)
         assert [c.metric_code for c in result.candidates] == ["total_current_assets"]
 
+    def test_direct_metric_match_keeps_raw_label_without_stale_section_prefix(self):
+        """直接命中的标签不继承跨行 PDF 标签尾词（MSFT PDF 第 129 页实测）。"""
+        table = _table(
+            [
+                ["(In millions)", "June 30, 2025", None, None, None, "June 30, 2024", None, None],
+                ["Equity and other investments", None, None, None, None, None, None, None],
+                ["Goodwill", "", "", "119,509", "", "", "", "119,220"],
+                ["Total assets", "", "$", "619,003", "", "", "$", "512,163"],
+            ],
+            kind=StatementKind.BALANCE_SHEET,
+        )
+
+        result = extract_table(table)
+
+        raw_labels = {(candidate.metric_code, candidate.label) for candidate in result.candidates}
+        assert ("goodwill", "Goodwill") in raw_labels
+        assert ("total_assets", "Total assets") in raw_labels
+
     def test_total_row_ends_section_prefix_before_unrelated_rows(self):
         """JPM 分部摘要的 Employees 行不应继承上一节的 Net income/(loss)。"""
         table = self._income_table(
