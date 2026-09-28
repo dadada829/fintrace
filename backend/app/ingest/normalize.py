@@ -182,6 +182,9 @@ def parse_number(text: str | None) -> Decimal | None:
         value = Decimal(candidate)
     except InvalidOperation:
         return None
+    # Decimal 接受 NaN / Infinity 而不抛异常；它们不能参与金额排序或校验，按无效文本拒收。
+    if not value.is_finite():
+        return None
     return -value if negative else value
 
 

@@ -70,6 +70,11 @@ class TestParseNumber:
         """`—` 表示"无"，必须返回 None；当成 0 会让"缺失"与"零"混淆。"""
         assert parse_number(raw) is None
 
+    @pytest.mark.parametrize("raw", ["NaN", "nan", "Infinity", "-Infinity", "+Infinity"])
+    def test_non_finite_decimal_values_are_not_numbers(self, raw: str):
+        """Decimal 接受这些特殊值，但它们不能作为财报金额参与比较。"""
+        assert parse_number(raw) is None
+
     def test_returns_decimal_not_float(self):
         """必须用 Decimal：财务数值不允许二进制浮点误差（后续要对账）。"""
         value = parse_number("0.1")
