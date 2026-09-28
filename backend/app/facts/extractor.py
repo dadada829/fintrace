@@ -69,6 +69,7 @@ from app.facts.models import (
     UnitSource,
     default_period_type,
 )
+from app.facts.pdf_guard import canonical_label, pdf_row_error
 from app.ingest.models import BlockData, BlockKind, TableData
 from app.ingest.normalize import is_blank, parse_number
 
@@ -373,7 +374,7 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
         # 同理被抢成两条不同指标 —— 都进了 A 类冲突。行自己的标签才是最具体的
         # 口径，拼前缀只在它谁都不中时才有资格发言。
         full_label = f"{section} {label}" if section and section not in label else label
-        metric: MetricDef | None = match_metric(label)
+        metric: MetricDef | None = match_metric(canonical_label(label))
         if metric is None:
             metric = match_metric(full_label)
         if metric is None:
@@ -397,6 +398,11 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
             continue
         if metric.is_computed:
             gaps.append(ExtractionGap(label, "可计算指标不直接抽取", table.ordinal, row_idx))
+            continue
+
+        structure_error = pdf_row_error(table, row_idx, metric, set(periods))
+        if structure_error is not None:
+            gaps.append(ExtractionGap(label, structure_error, table.ordinal, row_idx))
             continue
 
         # F-06：期间精度与单位来源**在这里显式决定**（原来 committer 从

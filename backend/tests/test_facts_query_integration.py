@@ -210,8 +210,11 @@ class TestQueryFactsOnRealDb:
             period_end=date(2024, 12, 31),
             value_num=Decimal("4002815"),  # 更正后的值
             label="Total assets (restated)",
+            superseded_by=old.fact_id,  # 先作为非当前行插入，避免两个当前值同时存在
         )
         old.superseded_by = new.fact_id
+        await session.flush()
+        new.superseded_by = None
         await session.flush()
 
         visible = await query_facts(
