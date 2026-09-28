@@ -45,22 +45,22 @@
 
 ### P2-1 / P2-4 跨表权威度、剩余冲突与分部指标
 
-**状态（2026-09-28）：现有 18 份 SEC 年报评测中，表内判据 0 失败、全流权威裁决 0 失败；JPM 当前持有的 FY2023/FY2024/FY2025 年报期间均与 Selected 表头一致。**
+**状态（2026-09-28）：现有 18 份 SEC 年报评测中，表内判据 0 失败、全流权威裁决 0 失败；数据库事务回读还发现并修复 BABA 同值候选选错来源表的问题。**
 
-- [x] 定义审计主报表、附注明细、分部表和 MD&A 的来源权威度，并让写侧、读侧及评测共享候选排序。
-- [x] 复测 JPM 跨表撞身份案例；数据库事务回读保留 table 328 主报表候选，且不受较早出现的低权威来源抢先影响。
+- [x] 定义审计主报表、附注明细、分部表和 MD&A 的来源权威度，并让写侧、读侧及评测共享候选排序；无标题主表按结构补认，VIE breakdown 仍归附注。
+- [x] 复测 JPM 跨表撞身份案例；数据库事务回读保留 table 328 主报表候选，且不受较早出现的低权威来源抢先影响。BABA FY2025 总资产也从 VIE breakdown table 13 改由审计主表 table 25 提供。
 - [x] 复核当前 JPM 表72：FY2025 的 57,048 对应 2025-12-31，58,471 对应 2024-12-31；FY2024 表79 与 FY2023 表73 的期间和值也一致。
 - [x] 扩展 `scripts/p2_eval_set.py` 到 18 份年报，并加入分部 subtotal 尾部判定、小节前缀终止与输入顺序稳定性回归。
 
 限制：旧记录引用的 JPM 表72历史原始文件不在现有样本缓存，不能逐字复现当时的映射错误；本轮确认的是现有三份年报与生产解析结果。细节见[权威度与期间复核记录](docs/reviews/2026-09-28-p2-authority-period-evaluation.md)。
 
-依据：[A 类冲突记录](docs/reviews/2026-09-22-p2-1-a-class-conflicts.md)、[合计行优先与跨表残留](docs/reviews/2026-09-22-p2-4-total-row-priority.md)、[ADR-0021](docs/adr/0021-facts-layer-schema.md)。
+依据：[A 类冲突记录](docs/reviews/2026-09-22-p2-1-a-class-conflicts.md)、[合计行优先与跨表残留](docs/reviews/2026-09-22-p2-4-total-row-priority.md)、[ADR-0021](docs/adr/0021-facts-layer-schema.md)、[数据库端到端验收](docs/reviews/2026-09-28-p2-facts-database-e2e.md)。
 
 ### P2-2 历史事实的 `source_chunk_id` 回填与生命周期验证
 
-**状态（2026-09-28）：历史 `source_chunk_id` 精确回填路径已实现；历史数据只读盘点与回填结果仍待验证。** 新事实关联规范 row chunk，缺失时进入 `fact_gaps`。
+**状态（2026-09-28）：精确回填路径与开发库只读盘点均已验证。** 新事实关联规范 row chunk，缺失时进入 `fact_gaps`；本轮开发库中没有历史 facts，因此不需要写入回填。
 
-- [ ] 只读核实历史事实是否仍有 NULL；若有，按同文档、表 ordinal、行号及规范 row chunk 身份回填，禁止模糊文本匹配。
+- [x] 只读核实历史事实是否仍有 NULL；开发库结果为 0 facts / 0 NULL。执行 `--rollback` 探针得到 `BackfillReport(linked=0, unresolved=[])`，没有提交任何变更。
 - [x] 对不可绑定的数据保留诊断记录，不猜测关联。
 - [x] 集成测试验证 chunk 重建时事实来源关联不变、源格变化时拒绝重建。
 
@@ -68,12 +68,12 @@
 
 ### P2-V 事实版本链迁移与在线验证欠账
 
-**状态（2026-09-28）：开发库在线升级、`alembic check` 和真实迁移/版本链集成测试通过；完整年报落库验收仍待完成。**
+**状态（2026-09-28）：开发库在线升级、`alembic check`、真实迁移/版本链集成测试和 SEC 年报数据库端到端回滚验收通过。**
 
 - [x] 确认使用预期数据库配置，执行 `alembic current`、在线 `upgrade head` 和 `alembic check`。
 - [x] 跑版本链、当前事实唯一性、同事务幂等、缺口幂等及来源字段的真实集成验证。
 - [x] 在事务内临时 schema 验证降级，结束 rollback；没有降级开发库。
-- [ ] 重跑事实落库端到端脚本，将结果写入新的 Markdown 记录，区分通过、失败和跳过。
+- [x] 重跑事实落库端到端脚本：10 份年报处理、8 项精确值/期间/源格/chunk 查询通过，回滚前后数据库行数一致；结果写入[端到端验证记录](docs/reviews/2026-09-28-p2-facts-database-e2e.md)。
 
 依据：[F-03~F-07 修复与验证限制](docs/reviews/2026-09-23-p2-f03-f07-fixes.md)、[迁移专项记录](docs/reviews/2026-09-24-f06-migration-online-verification.md)。
 

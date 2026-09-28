@@ -11,21 +11,21 @@ P2-1 记录里的原话："A 类修完之前，`facts` 表不要对外提供查�
    （jpm 4,424,900 vs 710,044）。不给 scope 参数的查询会把两者一起
    返回 —— 可以，但结果里必须带 scope 字段，让调用方自己看见。
 2. **排序确定性**：同一身份在库里只有一行（唯一索引六列保证），
-   多条只出现在多期间 / 多 scope 时。排序规则写死：
-   来源优先级（XBRL > rule > llm，与 Committer 的 `_EXTRACTOR_RANK`
-   同源）→ confidence → period_end 倒序 → fact_id 正序。
+   多条只出现在多期间 / 多 scope 时。排序规则写死：来源权威度 →
+   来源格式 → 抽取器 → confidence → period_end 倒序 → fact_id 正序。
+   写侧和评测的候选排序实现于 `authority.candidate_order_key`；读侧保留
+   相同的前三层来源优先级。
    "拿到哪个取决于插入顺序"正是 P2-1 要消灭的东西。
 3. **被更正的事实默认不可见**：`superseded_by IS NOT NULL` 是旧事实
    （更正公告场景，ADR-0021 §4 版本链），默认过滤；显式
    `include_superseded=True` 才返回。
 
-## `source_chunk_id` 现在全 NULL
+## `source_chunk_id` 与历史回填
 
-TODO P2-2 原文要求"同时补 source_chunk_id"。它填的是
-`table_cells → chunks` 的映射（facts 的行片来源），需要一次库内回填 +
-迁移，**本轮没有库环境**（开发库不可达），因此查询只透出该字段
-（NULL 即"未回填"），回填留到有库会话——查得到比查得全优先，
-NULL 不会让调用方误读成 0。
+新写入事实必须关联精确匹配的 row chunk；无法定位时进入 `fact_gaps`，
+不会写入没有行级来源的事实。历史记录可由 `facts.backfill` 按文档、表
+ordinal、行号和源格身份精确回填，不使用模糊文本匹配。对未回填的兼容旧行，
+查询视图保留 `chunk_id=None`；当前开发库盘点及回填结果见 P2 验收记录。
 
 ## 事务边界
 
@@ -47,15 +47,13 @@ from app.db.models.facts import Entity, Fact
 from app.facts.authority import AUTHORITY_RANK, EXTRACTOR_RANK, FORMAT_RANK
 
 # 来源优先级（ADR-0021 §3：XBRL / 官方数据 > 审计后报表 > 附注明细 > MD&A）。
-# 与 `committer._EXTRACTOR_RANK` 同源同值 —— 两边各存一份是因为 committer
-# 在写侧裁决、这里在读侧排序，共用一个常量会让"改了写侧忘了读侧"变成
-# 一次静默的行为分叉；测试钉死两边一致。
+# 保留 SQL case 表达式使用的本地名称；优先级常量来自 authority.py，写侧也从该模块读取。
 _EXTRACTOR_RANK = EXTRACTOR_RANK
 
 
 @dataclass(frozen=True)
 class FactSource:
-    """溯源坐标。`chunk_id` 为 None = 尚未回填（见模块 docstring）。"""
+    """溯源坐标。旧事实尚未回填时 `chunk_id` 可为空，新写入由 committer 校验。"""
 
     table_ordinal: int
     row: int

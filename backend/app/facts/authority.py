@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 from app.facts.models import FactCandidate
-from app.ingest.models import TableData
+from app.ingest.models import StatementKind, TableData
 
 AUTHORITY_RANK = {"official": 4, "statement": 3, "note": 2, "mda": 1, "unknown": 0}
 FORMAT_RANK = {"xbrl": 3, "html_table": 2, "pdf_lines": 1, "pdf_text": 1, "unknown": 0}
@@ -17,17 +17,70 @@ _STATEMENT = re.compile(
     r"|(?:(?:合并|母公司|银行|公司)(?:资产负债表|利润表|损益表|现金流量表))",
     re.I,
 )
+_MANAGEMENT = re.compile(
+    r"(?:selected|segment|management|financial performance|managed basis|"
+    r"fully taxable|overhead ratio|分部|摘要|管理层)",
+    re.I,
+)
+_VIE_BREAKDOWN = re.compile(
+    r"(?:major vies?|eliminations|other subsidiaries and consolidated entities|"
+    r"primary beneficiaries of major vies)",
+    re.I,
+)
 
 
 def table_authority(table: TableData) -> str:
     if table.source_authority != "unknown":
         return table.source_authority
-    title = " ".join(
+    header = " ".join(
         [table.title or "", *[c for row in table.grid[: table.header_rows] for c in row if c]]
     )
-    if re.search(r"selected|segment|分部|摘要|management|管理层", title, re.I):
-        return "mda" if re.search(r"selected|management|管理层|摘要", title, re.I) else "note"
-    return "statement" if _STATEMENT.search(title) else "unknown"
+    if _MANAGEMENT.search(header):
+        return "mda"
+    if _VIE_BREAKDOWN.search(header):
+        return "note"
+    if _STATEMENT.search(header):
+        return "statement"
+    if _has_audited_statement_structure(table):
+        return "statement"
+    return "unknown"
+
+
+def _has_audited_statement_structure(table: TableData) -> bool:
+    """Use section rows to recover untitled primary statements without trusting kind alone.
+
+    Statement classification can also match segment summaries. Require the explicit
+    top-level sections of the relevant statement, so a VIE/entity breakdown cannot
+    outrank the audited consolidated balance sheet just because it has Total assets.
+    """
+    if table.statement_kind is StatementKind.OTHER:
+        return False
+    labels = {
+        re.sub(r"\s+", " ", (row[table.label_column] or "").strip().lower()).rstrip(":")
+        for row in table.grid
+        if table.label_column < len(row) and row[table.label_column]
+    }
+    if table.statement_kind is StatementKind.BALANCE_SHEET:
+        has_assets_section = "assets" in labels or "asset" in labels
+        has_balance_total = "total assets" in labels and any(
+            label.startswith("liabilities") for label in labels
+        )
+        return has_assets_section and has_balance_total
+    if table.statement_kind is StatementKind.INCOME_STATEMENT:
+        has_revenue_section = any(
+            label in {"revenue", "net sales", "sales"} or label.startswith("revenue ")
+            for label in labels
+        )
+        has_profit_total = any(label in {"net income", "net loss"} for label in labels)
+        return has_revenue_section and has_profit_total
+    if table.statement_kind is StatementKind.CASH_FLOW:
+        text = " ".join(cell or "" for row in table.grid for cell in row).lower()
+        return (
+            "operating activities" in text
+            and "investing activities" in text
+            and "financing activities" in text
+        )
+    return False
 
 
 def candidate_rank(candidate: FactCandidate) -> tuple[int, int, int]:

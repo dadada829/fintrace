@@ -6,18 +6,40 @@ import asyncio
 import sys
 from pathlib import Path
 
+from sqlalchemy import func, select
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
 from app.config.settings import EnvSettings  # noqa: E402
+from app.db.models.chunks import Chunk  # noqa: E402
+from app.db.models.facts import Fact, FactGap  # noqa: E402
+from app.db.models.ingest import Document, Table, TableCell  # noqa: E402
 from app.db.session import dispose_engine, get_session_factory, init_engine  # noqa: E402
 from app.facts.backfill import backfill_source_chunks, inspect_source_chunks  # noqa: E402
+
+
+async def _persisted_counts(session) -> dict[str, int]:
+    """Read-only row counts used to confirm a rollback did not leave e2e data behind."""
+    models = {
+        "documents": Document,
+        "tables": Table,
+        "table_cells": TableCell,
+        "chunks": Chunk,
+        "facts": Fact,
+        "fact_gaps": FactGap,
+    }
+    return {
+        name: await session.scalar(select(func.count()).select_from(model)) or 0
+        for name, model in models.items()
+    }
 
 
 async def main() -> None:
     init_engine(EnvSettings().database_url)
     try:
         async with get_session_factory()() as session:
+            print("开发库持久化行数:", await _persisted_counts(session))
             print("回填前 (全部事实, NULL 来源):", await inspect_source_chunks(session))
             if "--apply" in sys.argv or "--rollback" in sys.argv:
                 report = await backfill_source_chunks(session)
