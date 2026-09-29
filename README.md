@@ -266,13 +266,13 @@ python scripts/dev.py check
 
 | 门 | 工具 | 当前状态 |
 |---|---|---|
-| Lint | Ruff（含 `S` 安全规则、`ASYNC` 异步规则） | 2026-09-28：通过，`All checks passed!` |
-| 格式 | `ruff format --check`（同范围，**只读不动文件**） | 2026-09-28：通过，176 files already formatted |
-| 类型检查 | mypy（`app` 严格，`tests` 放宽夹具注解） | 2026-09-28：通过，139 source files，0 错误 |
-| 单元测试 | pytest（**不依赖任何外部服务**） | 2026-09-28：700 passed，67 deselected（99.64 s） |
-| 集成测试 | pytest（`-m integration`，需要真实 PostgreSQL） | 2026-09-28：67 passed，700 deselected（138.87 s） |
-| 覆盖率 | pytest-cov（单元与集成追加到同一分支覆盖率报告，阈值 89%） | 2026-09-28：90.16%（5215 stmts / 405 missed / 1566 branches / 152 partial） |
-| 提交前钩子 | pre-commit（detect-private-key + ruff + ruff-format + 快速测试） | 已安装（验证命令见下） |
+| Lint | Ruff（含 `S` 安全规则、`ASYNC` 异步规则） | 2026-09-29：通过，`All checks passed!` |
+| 格式 | `ruff format --check`（同范围，**只读不动文件**） | 2026-09-29：通过，180 files already formatted |
+| 类型检查 | mypy（`app` 严格，`tests` 放宽夹具注解） | 2026-09-29：通过，140 source files，0 错误 |
+| 单元测试 | pytest（**不依赖任何外部服务**） | 2026-09-29：714 passed，67 deselected（109.84 s） |
+| 集成测试 | pytest（`-m integration`，需要真实 PostgreSQL） | 2026-09-29：67 passed，714 deselected（141.14 s） |
+| 覆盖率 | pytest-cov（单元与集成追加到同一分支覆盖率报告，阈值 89%） | 2026-09-29：**90.2282%**（5250 stmts / 406 missed / 1586 branches / 156 partial） |
+| 提交前钩子 | pre-commit（detect-private-key + ruff + ruff-format + 快速测试） | 已安装；2026-09-29 本地提交钩子全通过 |
 | 端到端验收 | `scripts/smoke.py` | 通过 |
 
 > **覆盖率是约束，不是展示数字**（2026-09-21 优化审查 O-25）：`pyproject.toml` 打开了
@@ -404,6 +404,7 @@ P0 就建立的几条底线，均有测试覆盖：
 | [ADR-0024](./docs/adr/0024-p2-external-validation-and-llm-channel.md) | P2 独立数据校验、发生额期间身份与 LLM 补充抽取 |
 | [实现记录索引](./docs/implementation/README.md) | 实现阶段、质量门、真实样本结果和剩余问题 |
 | [审查记录索引](./docs/reviews/README.md) | 用户明确要求 review 时的代码审查记录 |
+| [P2 总体验收记录](./docs/reviews/2026-09-29-p2-total-acceptance.md) | P2 完整质量门、真实样本证据与尚未关闭的退出标准 |
 | [P2 本轮实现记录](./docs/implementation/2026-09-28-p2-completion.md) | 追加保存每次验证命令、真实输出及阶段交付总结 |
 
 ---
