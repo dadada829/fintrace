@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Run three A-share annual PDFs through parse, storage, fact commit, and readback.
 
-All database writes are made inside one transaction and rolled back. The 150-row
+All database writes are made inside one transaction and rolled back. The 162-row
 golden fixture covers exact PDF coordinates and cached Sina reference values.
 """
 
@@ -119,8 +119,8 @@ async def _persisted_counts(session: AsyncSession) -> dict[str, int]:
 def _load_samples() -> tuple[dict[str, dict[str, Any]], dict[tuple[Any, ...], FactCandidate]]:
     """Parse PDFs before opening the DB transaction and bind all fixture rows to cells."""
     goldens = json.loads(GOLDEN_PATH.read_text(encoding="utf-8"))
-    if len(goldens) != 150:
-        raise ValueError(f"expected 150 A-share golden rows, got {len(goldens)}")
+    if len(goldens) != 162:
+        raise ValueError(f"expected 162 A-share golden rows, got {len(goldens)}")
 
     samples: dict[str, dict[str, Any]] = {}
     candidate_by_source: dict[tuple[Any, ...], FactCandidate] = {}

@@ -37,6 +37,11 @@ SINA_FIELDS = {
     "非流动负债合计": "total_noncurrent_liabilities",
     "递延所得税资产": "deferred_tax_assets",
     "递延所得税负债": "deferred_tax_liabilities",
+    # 真实年报缓存仍使用旧称时，借项/贷项分别是递延所得税资产/负债。
+    "递延税款借项": "deferred_tax_assets",
+    "递延税款贷项": "deferred_tax_liabilities",
+    # 新浪会把完整标准名中的说明括号保留在字段键里，语义仍是权益合计。
+    "所有者权益(或股东权益)合计": "total_equity",
     "客户存款(吸收存款)": "deposits",
     "吸收存款": "deposits",
     "短期借款": "short_term_borrowings",
@@ -49,8 +54,11 @@ SINA_FIELDS = {
     "营业总收入": "total_operating_revenue",
     "净利润": "net_income",
     "归属于母公司所有者的净利润": "net_income_attributable_parent",
+    # 部分报表省略“所有者”一词；保留归属主体，不映射到净利润总额。
+    "归属于母公司的净利润": "net_income_attributable_parent",
     "净利息收入": "net_interest_income",
     "手续费及佣金收入": "fee_commission_income",
+    "手续费及佣金净收入": "net_fee_commission_income",
     "投资收益": "investment_income",
     "其他收益": "other_income",
     "营业利润": "operating_income",

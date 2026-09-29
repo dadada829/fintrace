@@ -27,7 +27,7 @@ PERIOD_ENDS = {
     date(2024, 12, 31),
 }
 
-GOLDEN_COUNTS = {"000001": 38, "600519": 68, "601318": 44}
+GOLDEN_COUNTS = {"000001": 42, "600519": 70, "601318": 50}
 
 
 def _annual_goldens(ticker: str) -> list[dict[str, object]]:
@@ -99,6 +99,55 @@ def test_real_sina_balance_rows_remain_point_in_time(ticker: str) -> None:
     assert {item.period_end for item in observations} == PERIOD_ENDS
     assert all(item.period_start is None for item in observations)
     assert all(item.period_type == PeriodType.POINT_IN_TIME for item in observations)
+
+
+@pytest.mark.parametrize(
+    ("statement", "fields", "expected"),
+    [
+        (
+            "资产负债表",
+            {
+                "递延税款借项": "120",
+                "递延税款贷项": "40",
+                "所有者权益(或股东权益)合计": "800",
+            },
+            {
+                "deferred_tax_assets": Decimal("120"),
+                "deferred_tax_liabilities": Decimal("40"),
+                "total_equity": Decimal("800"),
+            },
+        ),
+        (
+            "利润表",
+            {
+                "归属于母公司的净利润": "90",
+                "手续费及佣金净收入": "15",
+            },
+            {
+                "net_income_attributable_parent": Decimal("90"),
+                "net_fee_commission_income": Decimal("15"),
+            },
+        ),
+    ],
+)
+def test_sina_explicit_statement_aliases_preserve_source_values(
+    statement: str,
+    fields: dict[str, str],
+    expected: dict[str, Decimal],
+) -> None:
+    row = {
+        "报告日": "20241231",
+        "币种": "CNY",
+        "类型": "合并期末",
+        **fields,
+    }
+
+    observations, diagnostics = normalize_sina_report([row], ticker="sz000001", statement=statement)
+
+    assert diagnostics == []
+    assert {item.metric_code: item.value for item in observations} == expected
+    assert all(item.scope == Scope.CONSOLIDATED for item in observations)
+    assert all(item.period_end == date(2024, 12, 31) for item in observations)
 
 
 @pytest.mark.parametrize("ticker", tuple(TICKERS))

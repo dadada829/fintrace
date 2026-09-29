@@ -88,6 +88,30 @@ def result_record(result: ValidationResult, *, sample: str, fact: dict[str, Any]
     }
 
 
+def classify_no_data_scope(
+    candidate: FactCandidate,
+    observations: list[OfficialObservation],
+    *,
+    entity_key: str,
+) -> str:
+    """Separate scope-only gaps from metrics absent at the candidate's exact period."""
+    comparable_period = [
+        observation
+        for observation in observations
+        if (
+            observation.metric_code == candidate.metric_code
+            and observation.entity_key == entity_key
+            and observation.currency == candidate.currency
+            and observation.period_type == candidate.period_type
+            and observation.period_end == candidate.period_end
+            and observation.period_start == candidate.period_start
+        )
+    ]
+    if comparable_period and all(item.scope != candidate.scope for item in comparable_period):
+        return "仅有不同主体范围的观察值"
+    return "无该指标同期间观察值"
+
+
 async def load_observations(ticker: str) -> tuple[list[OfficialObservation], dict[str, int]]:
     observations = []
     counts = {}
@@ -114,6 +138,9 @@ async def main() -> int:
     reports = json.loads(probe_path.read_text(encoding="utf-8"))
     all_results: list[dict[str, Any]] = []
     failures = 0
+    total_agreements: Counter[str] = Counter()
+    total_no_data_scope_classes: Counter[str] = Counter()
+    total_observations = 0
     for report in reports:
         sample = report["sample"]
         ticker = TICKERS.get(sample)
@@ -121,24 +148,36 @@ async def main() -> int:
             continue
         observations, reference_counts = await load_observations(ticker)
         sample_results = []
+        no_data_scope_classes: Counter[str] = Counter()
         for raw_fact in report["facts"]:
             candidate = candidate_from_probe(raw_fact)
             if candidate is None:
                 continue
             result = validate_candidate(candidate, observations, entity_key=ticker)
+            if (
+                result.agreement.value == "no_data"
+                and result.reason == "独立来源没有相同口径的数据"
+            ):
+                no_data_scope_classes[
+                    classify_no_data_scope(candidate, observations, entity_key=ticker)
+                ] += 1
             sample_results.append(result_record(result, sample=sample, fact=raw_fact))
         agreements = Counter(result["agreement"] for result in sample_results)
+        total_agreements.update(agreements)
         no_data_reasons = Counter(
             result["reason"] for result in sample_results if result["agreement"] == "no_data"
         )
         mismatches = [result for result in sample_results if result["agreement"] == "mismatch"]
         failures += len(mismatches)
         all_results.extend(sample_results)
+        total_no_data_scope_classes.update(no_data_scope_classes)
         observation_count = sum(reference_counts.values())
+        total_observations += observation_count
         print(
             f"{sample} ({ticker}): 候选={len(sample_results)}，"
             f"新浪规范化观察值={observation_count}，"
-            f"裁决={dict(agreements)}，no_data原因={dict(no_data_reasons)}"
+            f"裁决={dict(agreements)}，no_data原因={dict(no_data_reasons)}，"
+            f"no_data范围分类={dict(no_data_scope_classes)}"
         )
         for mismatch in mismatches:
             print(
@@ -157,6 +196,11 @@ async def main() -> int:
         json.dumps(all_results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     print(f"验证明细写入 Git 忽略文件：{output}")
+    print(
+        f"总计：候选={len(all_results)}，新浪规范化观察值="
+        f"{total_observations}，"
+        f"裁决={dict(total_agreements)}，no_data范围分类={dict(total_no_data_scope_classes)}"
+    )
     return int(failures > 0)
 
 
