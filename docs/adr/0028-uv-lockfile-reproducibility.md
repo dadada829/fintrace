@@ -1,12 +1,12 @@
 # ADR-0028：用 uv.lock 固定 Python 依赖
 
 - 日期：2026-09-30
-- 状态：已实施，干净环境验收进行中
+- 状态：已实施，双干净环境验收通过
 - 关联阶段：P0、P8
 
 ## 背景
 
-仓库当前只有带下限的 `backend/pyproject.toml`，没有 `uv.lock`、Poetry lock 或受约束的 requirements 文件。
+选型时仓库只有带下限的 `backend/pyproject.toml`，没有 `uv.lock`、Poetry lock 或受约束的 requirements 文件。
 现有 venv 能通过质量门，只能证明这一台机器的解析结果可用，不能证明下一次安装得到同一组依赖。README
 曾写“uv 或 Poetry 二选一，锁死 lockfile”，但没有选择，也没有验收门。
 
@@ -49,3 +49,15 @@ lockfile 包含当前机器未安装的分支。换来的收益是干净环境�
 
 安装 uv 后生成 `backend/uv.lock`；在两个没有现有 venv 的 Python 3.11 环境运行 frozen sync，随后执行
 迁移、`scripts/dev.py check` 和 smoke。两次解析的 lock hash 必须相同。
+
+## 实施验收（2026-09-30）
+
+同源代码候选 `66c2a08` 在两个新建的 Python 3.11.16 虚拟环境 A-v3 / B-v2 冻结安装；
+两者不继承系统 site-packages，包清单、源代码和锁文件 SHA-256 均相同。
+每套环境均通过 862 单元、68 真库集成、203 文件格式、152 源文件类型检查；
+合并分支覆盖率 91%，超过 90% 硬门。各自真实迁移往返、`alembic check`、
+真实 Uvicorn HTTP smoke 和 lifespan 关闭均通过；同源候选全仓 13 个提交钩子通过。
+原始失败、复跑、完整指纹和命令见 [P0 关闭记录](../reviews/2026-09-30-p0-closure.md)。
+
+本次验证同一 Windows 主机的独立环境，不宣称跨平台或远程 CI 已运行；
+未执行可选 A 股在线 extra 的业务验收，readiness 的真实降级与第三方弃用告警仍保留。

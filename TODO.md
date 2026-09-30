@@ -1,8 +1,9 @@
 # FinTrace —— TODO
 
-> 更新日期：2026-09-29。按当前主干提交、生产代码和本日验证记录核对。
+> 更新日期：2026-09-30。按当前主干提交、生产代码和本日验证记录核对。
+> P0 工程底座已关闭：依赖锁、离线锁门、双干净 Python 3.11 完整质量门、真实迁移往返与 HTTP 启停均通过；同源候选 `66c2a08`，详见 [P0 关闭记录](docs/reviews/2026-09-30-p0-closure.md)。这是 Phase 0 的关闭，不表示历史审查中 P2/P3 的 P0 优先级业务风险已关闭。
 > 当前阶段：P2 主干能力已接入；A 股完整金标准、其余外部来源覆盖和阶段验收仍未关闭。
-> 最新完整质量门（2026-09-30）：852 单测、68 真库集成测试通过；合并分支覆盖率 91%；Ruff、199 文件格式检查、151 源文件 mypy、隔离 schema 迁移往返与 `alembic check` 均通过。三份 A 股年报源格金标准仍为 162 match、152 no_data、0 mismatch；20 份年报 Sina 辅助比对为 495 match、13 mismatch、1,115 no_data；六份 Q1/Q3 季报为 224 match、160 no_data、0 mismatch，`no_data` 均不计通过。新增上交所 XBRL 有限交叉核验：茅台 2024 Q1/Q3 14/14 match；5 家沪市年报 49 个候选中 32 match、17 no_data，4 份 2024 年报接口无数据。港交所样本仍为 7 match、3 no_data。完整关闭项见[最新上交所 XBRL 来源复核](docs/reviews/2026-09-29-p2-continuation-code-review.md#十上交所-xbrl-官方来源有限交叉核验2026-09-29)、[季度补修验收复核](docs/reviews/2026-09-29-p2-continuation-code-review.md#九季度主表标题与-no_data-验收契约补修2026-09-29)、[本轮 P2 代码续做记录](docs/reviews/2026-09-29-p2-code-continuation.md)、[P2 总体验收记录](docs/reviews/2026-09-29-p2-total-acceptance.md)和[A 股 PDF 数据库回读记录](docs/reviews/2026-09-29-p2-a-share-pdf-database-e2e.md)。
+> 最新完整质量门（2026-09-30）：双干净环境均 862 单测、68 真库集成测试通过；合并分支覆盖率 91%；Ruff、203 文件格式检查、152 源文件 mypy、隔离 schema 迁移往返与 `alembic check` 均通过，见 [P0 关闭记录](docs/reviews/2026-09-30-p0-closure.md)。业务数据仍引用前轮原始记录，本轮未复跑 P2 外部样本：三份 A 股年报源格金标准仍为 162 match、152 no_data、0 mismatch；20 份年报 Sina 辅助比对为 495 match、13 mismatch、1,115 no_data；六份 Q1/Q3 季报为 224 match、160 no_data、0 mismatch，`no_data` 均不计通过。前轮上交所 XBRL 有限交叉核验：茅台 2024 Q1/Q3 14/14 match；5 家沪市年报 49 个候选中 32 match、17 no_data，4 份 2024 年报接口无数据。港交所样本仍为 7 match、3 no_data。业务关闭项见[最新上交所 XBRL 来源复核](docs/reviews/2026-09-29-p2-continuation-code-review.md#十上交所-xbrl-官方来源有限交叉核验2026-09-29)、[季度补修验收复核](docs/reviews/2026-09-29-p2-continuation-code-review.md#九季度主表标题与-no_data-验收契约补修2026-09-29)、[本轮 P2 代码续做记录](docs/reviews/2026-09-29-p2-code-continuation.md)、[P2 总体验收记录](docs/reviews/2026-09-29-p2-total-acceptance.md)和[A 股 PDF 数据库回读记录](docs/reviews/2026-09-29-p2-a-share-pdf-database-e2e.md)。
 > 保留旧编号，方便代码注释和审查记录引用；已关闭项移到文末，不再混入待办。
 
 ## 当前优先：P2 可信事实与验收

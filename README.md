@@ -8,7 +8,9 @@
 > 数字与规则由确定性代码负责，LLM 只做解释与归因；状态机负责可恢复的长程执行。
 > RAG 只是其中一块拼图（详见 [ROADMAP.md §1 能力价值矩阵](./ROADMAP.md)）。
 
-**当前进度：P0 工程底座已实现，但按 2026-09-30 新门仍缺 `uv.lock` 的干净环境复现；P1 摄取主链已实现；P2 可信事实层正在完成阶段验收。**
+**当前进度：P0 工程底座已于 2026-09-30 完成验收关闭；P1 摄取主链已实现；P2 可信事实层正在完成阶段验收。**
+P0 已提交依赖锁，同一候选在两套干净 Python 3.11 环境通过完整质量门、迁移往返与真实 HTTP 启停；
+过程与边界见 [P0 关闭记录](./docs/reviews/2026-09-30-p0-closure.md)。
 当前已接入 PDF 结构防线与续表、口径事实查询、权威度版本链、独立校验和计算流水线；
 能力边界及本轮真实结果见 [P2 实现记录](./docs/implementation/2026-09-28-p2-completion.md)；季度标题修复、真实季报复测见 [P2 季度补修复核](./docs/reviews/2026-09-29-p2-continuation-code-review.md#九季度主表标题与-no_data-验收契约补修2026-09-29)，上交所官方 XBRL 有限交叉核验及覆盖限制见 [P2 官方来源复核](./docs/reviews/2026-09-29-p2-continuation-code-review.md#十上交所-xbrl-官方来源有限交叉核验2026-09-29)。
 P2 整体尚未达到路线图退出标准，后续阶段见 [TODO](./TODO.md)。
@@ -277,14 +279,21 @@ python scripts/dev.py check
 
 | 门 | 工具 | 当前状态 |
 |---|---|---|
-| Lint | Ruff（含 `S` 安全规则、`ASYNC` 异步规则） | 2026-09-29：通过，`All checks passed!` |
-| 格式 | `ruff format --check`（同范围，**只读不动文件**） | 2026-09-29：通过，199 files already formatted |
-| 类型检查 | mypy（`app` 严格，`tests` 放宽夹具注解） | 2026-09-29：通过，151 source files，0 错误 |
-| 单元测试 | pytest（**不依赖任何外部服务**） | 2026-09-30：852 passed，68 deselected（105.56 s） |
-| 集成测试 | pytest（`-m integration`，需要真实 PostgreSQL） | 2026-09-30：68 passed，852 deselected（140.83 s） |
-| 覆盖率 | pytest-cov（单元与集成追加到同一分支覆盖率报告，阈值 90%） | 2026-09-30：**91%**（5839 stmts / 412 missed / 1840 branches / 211 partial） |
-| 提交前钩子 | pre-commit（detect-private-key + ruff + ruff-format + 快速测试） | 已安装；2026-09-30 全部改动文件复验通过 |
-| 端到端验收 | `scripts/smoke.py` | 通过 |
+| 依赖锁 | `uv lock --check --offline`，通过后 frozen sync | 2026-09-30：双干净环境通过；过期/缺失锁的真实负向回归通过 |
+| Lint | Ruff（含 `S` 安全规则、`ASYNC` 异步规则） | 2026-09-30：双环境均 `All checks passed!` |
+| 格式 | `ruff format --check`（同范围，**只读不动文件**） | 2026-09-30：双环境均 203 files already formatted |
+| 类型检查 | mypy（`app` 严格，`tests` 放宽夹具注解） | 2026-09-30：双环境均 152 source files，0 错误 |
+| 单元测试 | pytest（**不依赖任何外部服务**） | 2026-09-30：双环境均 862 passed，68 deselected |
+| 集成测试 | pytest（`-m integration`，需要真实 PostgreSQL） | 2026-09-30：双环境均 68 passed，862 deselected，未 SKIP |
+| 覆盖率 | pytest-cov（单元与集成追加到同一分支覆盖率报告，阈值 90%） | 2026-09-30：双环境均 **91%**（5840 stmts / 412 missed / 1840 branches / 211 partial） |
+| 提交前钩子 | pre-commit（离线锁门 + 私钥/格式扫描 + 快速测试） | 已安装；最终代码候选全仓 13 个钩子通过 |
+| 端到端验收 | `scripts/p0_smoke.py` 启动真实 Uvicorn 后执行 `scripts/smoke.py` | 双环境均通过；lifespan 正常关闭、数据库引擎释放 |
+
+本表同源候选为 `66c2a08`，精确耗时、失败与复跑输出见
+[P0 关闭记录](./docs/reviews/2026-09-30-p0-closure.md)。测试各保留一条第三方 TestClient 弃用告警。
+两套环境为同一 Windows 主机上的独立虚拟环境，不代表跨操作系统或远程 CI 验收。
+HTTP smoke 显式禁用收费模型调用；Redis 不可达、模型未配置及数据目录缺失时 readiness 按契约降级，
+不宣称所有运行依赖已健康，也不代替 P2/P3 的业务验收。
 
 > **覆盖率是约束，不是展示数字**（2026-09-21 优化审查 O-25）：`pyproject.toml` 打开了
 > 分支统计（`branch = true`）并设了 `fail_under = 90`（2026-09-29 合并基线为 91%）——本项目的卖点之一是"降级路径"，
@@ -417,6 +426,7 @@ P0 就建立的几条底线，均有测试覆盖：
 | [ADR-0024](./docs/adr/0024-p2-external-validation-and-llm-channel.md) | P2 独立数据校验、发生额期间身份与 LLM 补充抽取 |
 | [实现记录索引](./docs/implementation/README.md) | 实现阶段、质量门、真实样本结果和剩余问题 |
 | [审查记录索引](./docs/reviews/README.md) | 用户明确要求 review 时的代码审查记录 |
+| [P0 关闭记录](./docs/reviews/2026-09-30-p0-closure.md) | 分阶段提交、冻结安装、双干净环境完整质量门与失败/复跑证据 |
 | [P2 总体验收记录](./docs/reviews/2026-09-29-p2-total-acceptance.md) | P2 完整质量门、真实样本证据与尚未关闭的退出标准 |
 | [P2 本轮代码续做记录](./docs/reviews/2026-09-29-p2-code-continuation.md) | 20 份 A 股年报、Q1/Q3 季报、港股试解析及更新后的质量门 |
 | [P2 本轮实现记录](./docs/implementation/2026-09-28-p2-completion.md) | 追加保存每次验证命令、真实输出及阶段交付总结 |

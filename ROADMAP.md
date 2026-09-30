@@ -4,13 +4,13 @@
 
 **不要把它定位成"RAG 项目"。** 它真正的差异化在于"高可靠"三个字：确定性内核负责数字与规则，LLM 负责解释与归因，状态机负责可恢复的长程执行。RAG 只是其中一块拼图（见 §1 能力价值矩阵）。
 
-## 当前实施状态（2026-09-29）
+## 当前实施状态（2026-09-30）
 
 路线图中的任务清单包含历史规划，勾选项只表示代码存在，阶段完成仍以退出标准和实测记录为准。
 
 | 阶段 | 状态 | 当前边界 | 下一道门 |
 |---|---|---|---|
-| P0 | 代码质量门通过，可复现性待补 | 配置、错误、trace、健康检查、数据库、迁移与 90% 覆盖率门已通过；当前缺依赖 lockfile | 提交 `uv.lock` 并在干净环境复现安装后关闭 |
+| P0 | 已验收关闭 | 同一候选冻结安装；双干净 Python 3.11 环境完整质量门、迁移往返、HTTP 启停及安全基线通过 | 持续维护依赖锁与硬门；[关闭证据](./docs/reviews/2026-09-30-p0-closure.md) |
 | P1 | 主链已实现 | HTML/PDF 解析、版面/表格、落库、切片和向量原语已存在 | OCR、HTTP 摄取与进度 SSE 尚未实现 |
 | P2 | 实现中 | 事实 schema、规则抽取、提交器、计算和外部校验通道已存在 | 冻结 `p2-gold-v1`；全分母 exact ≥95%、覆盖率 ≥96%、返回项精确率 ≥99% |
 | P3 | 部分实现 | embedding、pgvector/HNSW、rerank 客户端及探针已存在 | BM25、RRF、结构化路由和检索评测集 |
@@ -102,8 +102,10 @@
 | 容器 | Docker Compose | — | postgres + redis（+ minio） |
 
 **依赖管理**：选择 `uv`（[ADR-0028](./docs/adr/0028-uv-lockfile-reproducibility.md)），以
-`backend/pyproject.toml` 为声明、`backend/uv.lock` 为唯一解析结果。当前仓库尚无
-lockfile，P0 可以开发运行但不能按新的可复现性门判定完成；补锁前不得声称干净环境可复现。
+`backend/pyproject.toml` 为声明、已提交的 `backend/uv.lock` 为唯一解析结果。
+安装、完整质量门和提交钩子先检查 `uv lock --check --offline`；安装用
+`uv sync --frozen --extra dev`，依赖变更同时更新声明与锁。
+双干净环境验收见 [P0 关闭记录](./docs/reviews/2026-09-30-p0-closure.md)。
 
 ---
 
@@ -157,7 +159,7 @@ lockfile，P0 可以开发运行但不能按新的可复现性门判定完成；
 
 - [x] 初始化 `backend/`、`infra/`、`docs/`；`frontend/` 明确留到 P7
 - [x] 工具链：`ruff`（lint + format）、`mypy`、`pytest`、`pre-commit`
-- [ ] 依赖可复现：提交 `uv.lock`，CI/干净环境用 `uv sync --frozen --extra dev`，禁止解析出锁文件之外的版本
+- [x] 依赖可复现：提交 `uv.lock`；先执行离线锁一致性检查，再在干净环境用 `uv sync --frozen --extra dev`，禁止安装时更新锁
 - [x] `infra/docker-compose.yml`：`postgres:16`、`redis:7`（MinIO 可选）
 - [x] PostgreSQL 初始化脚本：启用 `pgvector`、`pg_trgm` 扩展
 - [x] Alembic 迁移骨架与完整迁移链
@@ -172,19 +174,23 @@ lockfile，P0 可以开发运行但不能按新的可复现性门判定完成；
 
 #### 交付物
 
-`make up && make dev` 一键起服务；`curl /readyz` 全绿；任意请求可按 `trace_id` 查全链路日志。
+`make up && make dev` 起服务；依赖就绪时 `/readyz` 健康，故障或缺配置时按契约显式返回 failed/degraded；
+任意请求可按 `trace_id` 查全链路日志。工程底座验收不把可选外部模型配置等同于必需交付。
 
 #### 退出标准
 
 | 门 | 通过线 | 当前证据（2026-09-30） |
 |---|---|---|
-| 工程质量 | Ruff lint/format、mypy、单元测试和强制真库集成测试均 0 失败；合并**分支覆盖率 ≥90%** | 852 单元 + 68 集成；151 个 mypy 文件；199 个格式文件；合并覆盖率 91%，本候选版本复验通过 |
-| 迁移 | 空 schema 可 `upgrade head`；`alembic check` 无漂移；最新迁移可 downgrade/upgrade；目标库升级前数据预检为 0 冲突 | 隔离 schema 全链与末版往返通过；4 类预检均为 0；开发库与模型无漂移 |
-| 运行时契约 | `/healthz`、`/readyz`、错误包络、合法/非法 TraceID、超时和 lifespan 资源释放的回归用例全部通过；未知 readiness 检查必须失败 | 已纳入完整测试，0 失败 |
-| 安全基线 | pre-commit 的私钥扫描、日志/响应脱敏、合并冲突和大文件检查全部通过；测试夹具覆盖嵌套密钥与超深对象 | 12 个 pre-commit 钩子全绿 |
-| 可复现性 | 提交唯一 `uv.lock`；干净 Python 3.11 环境用 `uv sync --frozen --extra dev` 后可执行启动、迁移和质量门；必需集成测试不能以 SKIP 代替通过 | 真库 68 项曾实际运行，但仓库当前无 lockfile，未通过新门 |
+| 工程质量 | Ruff lint/format、mypy、单元测试和强制真库集成测试均 0 失败；合并**分支覆盖率 ≥90%** | 双环境均 862 单元 + 68 集成；152 个 mypy 文件；203 个格式文件；合并分支覆盖率 91% |
+| 迁移 | 空 schema 可 `upgrade head`；`alembic check` 无漂移；最新迁移可 downgrade/upgrade；目标库升级前数据预检为 0 冲突 | 双环境均隔离 schema 全链与末版往返通过；4 类预检均为 0；开发库与模型无漂移 |
+| 运行时契约 | `/healthz`、`/readyz`、错误包络、合法/非法 TraceID、超时和 lifespan 资源释放的回归用例全部通过；未知 readiness 检查必须失败 | 双环境完整测试 0 失败；真实 Uvicorn HTTP smoke 与关闭通过；Windows 超时归属缺陷已修复并回归 |
+| 安全基线 | pre-commit 的私钥扫描、日志/响应脱敏、合并冲突和大文件检查全部通过；测试夹具覆盖嵌套密钥与超深对象 | 同源候选全仓 13 个 pre-commit 钩子通过（含离线锁门） |
+| 可复现性 | 提交唯一 `uv.lock`；两个干净 Python 3.11 环境用 `uv sync --frozen --extra dev` 后可执行启动、迁移和质量门；必需集成测试不能以 SKIP 代替通过 | A-v3 / B-v2 均冻结安装；代码、锁、包清单指纹相同，各自 68 项真库测试实际执行 |
 
-P0 只有在上表同一候选版本全部通过时才算完成。测试数量允许增长，验收看失败数、覆盖范围和门槛，不把固定的 “852” 写成永久标准。
+P0 已由同源候选 `66c2a08` 通过上表并完成关闭，命令、输出与限制见
+[P0 关闭记录](./docs/reviews/2026-09-30-p0-closure.md)。双环境均在同一 Windows 主机，
+不宣称跨平台或远程 CI 已执行；smoke 保留 readiness 的真实降级状态。
+P0 只有在上表同一候选版本全部通过时才算完成。测试数量允许增长，验收看失败数、覆盖范围和门槛，不把本轮测试数量写成永久标准。
 
 #### 简历可写点
 
