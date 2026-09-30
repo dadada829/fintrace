@@ -8,9 +8,9 @@
 > 数字与规则由确定性代码负责，LLM 只做解释与归因；状态机负责可恢复的长程执行。
 > RAG 只是其中一块拼图（详见 [ROADMAP.md §1 能力价值矩阵](./ROADMAP.md)）。
 
-**当前进度：P0 工程基线已验收；P1 摄取链路已实现；P2 可信事实层正在完成阶段验收。**
+**当前进度：P0 工程底座已实现，但按 2026-09-30 新门仍缺 `uv.lock` 的干净环境复现；P1 摄取主链已实现；P2 可信事实层正在完成阶段验收。**
 当前已接入 PDF 结构防线与续表、口径事实查询、权威度版本链、独立校验和计算流水线；
-能力边界及本轮真实结果见 [P2 实现记录](./docs/implementation/2026-09-28-p2-completion.md)。
+能力边界及本轮真实结果见 [P2 实现记录](./docs/implementation/2026-09-28-p2-completion.md)；季度标题修复、真实季报复测见 [P2 季度补修复核](./docs/reviews/2026-09-29-p2-continuation-code-review.md#九季度主表标题与-no_data-验收契约补修2026-09-29)，上交所官方 XBRL 有限交叉核验及覆盖限制见 [P2 官方来源复核](./docs/reviews/2026-09-29-p2-continuation-code-review.md#十上交所-xbrl-官方来源有限交叉核验2026-09-29)。
 P2 整体尚未达到路线图退出标准，后续阶段见 [TODO](./TODO.md)。
 
 ---
@@ -18,7 +18,7 @@ P2 整体尚未达到路线图退出标准，后续阶段见 [TODO](./TODO.md)�
 ## 目录
 
 - [快速开始](#快速开始)
-- [P0 已完成的能力](#p0-已完成的能力)
+- [P0 已落地的能力](#p0-已落地的能力)
 - [API 约定](#api-约定)
 - [如何新增一个 API 路由](#如何新增一个-api-路由)
 - [配置说明](#配置说明)
@@ -66,8 +66,12 @@ python scripts/dev.py dev
 服务默认监听 `http://127.0.0.1:8000`，接口文档在 `/docs`。
 
 > 装了 `make` 的话，上面命令一一对应：`make install` / `make env` / `make up` / `make migrate` / `make dev`。
+>
+> 当前 `dev.py install` 仍是开发机的非冻结安装，仓库尚无 `backend/uv.lock`。它可以用于现有环境，
+> 但不构成干净环境可复现证据；P0 新退出门要求按 [ADR-0028](./docs/adr/0028-uv-lockfile-reproducibility.md)
+> 提交锁文件并执行 frozen sync。
 
-### 验收 P0
+### 验证 P0 运行底座
 
 ```bash
 # 另开一个终端（服务需处于运行状态）
@@ -87,7 +91,7 @@ python scripts/dev.py cov       # 同一覆盖率门（需要真实 PostgreSQL�
 
 ---
 
-## P0 已完成的能力
+## P0 已落地的能力
 
 | 能力 | 说明 | 关键文件 |
 |---|---|---|
@@ -234,7 +238,7 @@ GET /api/v1/meta/config        # 生效值（密钥只显示 configured/missing�
 | 端点 | 检查什么 | 失败时 | 何时用 |
 |---|---|---|---|
 | `/healthz` | **只判断进程存活**，不碰任何外部依赖 | 说明进程真的死了 | liveness probe |
-| `/readyz` | DB / Redis / LLM / 磁盘 | `critical` 失败 → **503**（摘流量）；非 critical 失败 → 200 但 `degraded` | readiness probe |
+| `/readyz` | DB / Redis / LLM / embedding / rerank / 磁盘 | `critical` 失败 → **503**（摘流量）；非 critical 失败 → 200 但 `degraded` | readiness probe |
 
 **为什么 liveness 绝不检查依赖**：依赖抖动时若 liveness 失败，编排器会不停重启容器，
 而重启根本修不好数据库 —— 结果是"某个依赖慢"被放大成"服务永久不可用"。
@@ -244,15 +248,14 @@ GET /api/v1/meta/config        # 生效值（密钥只显示 configured/missing�
 | 检查 | 默认 critical | 理由 |
 |---|:---:|---|
 | `database` | ✅ | 没有数据库，业务写接口确实无法工作 |
-| `redis` | ❌ | Redis 是可选加速层（短期记忆 / 事件总线 / 步骤级 checkpoint） |
+| `redis` | ❌ | Redis 是可选缓存与通知层；持久恢复状态不放在 Redis |
 | `llm` | ❌ | 模型不可用不应该让整个服务下线 |
 | `embedding` | ❌ | 向量化不可用只影响检索链路（失败时按 INF_2007 处理，可重试） |
+| `rerank` | ❌ | 重排不可用时检索可显式降级到融合/向量排序 |
 | `disk` | ✅ | 磁盘打满的表现往往是"数据库自身异常"，排查成本极高 |
 
-> `rerank` 检查**有意缺席**：ADR-0020 明确 lifespan / health 接线在 `app/rag/`
-> 落地时才做（现在没有调用方）。自检入口是 `python scripts/dev.py rerank`
-> （真实调用一次 `/rerank`），不是 `/readyz` —— 排障需求靠显式验证满足，
-> 不靠 readiness 探针。
+模型类检查默认只验证配置齐备，不调用外部计费接口；需要真实验证时分别运行
+`python scripts/dev.py llm|embedding|rerank`。
 
 每个检查都带超时（探针自身不能挂住），失败信息会区分"连接被拒"与"检查超时"。
 
@@ -267,16 +270,16 @@ python scripts/dev.py check
 | 门 | 工具 | 当前状态 |
 |---|---|---|
 | Lint | Ruff（含 `S` 安全规则、`ASYNC` 异步规则） | 2026-09-29：通过，`All checks passed!` |
-| 格式 | `ruff format --check`（同范围，**只读不动文件**） | 2026-09-29：通过，180 files already formatted |
-| 类型检查 | mypy（`app` 严格，`tests` 放宽夹具注解） | 2026-09-29：通过，140 source files，0 错误 |
-| 单元测试 | pytest（**不依赖任何外部服务**） | 2026-09-29：714 passed，67 deselected（109.84 s） |
-| 集成测试 | pytest（`-m integration`，需要真实 PostgreSQL） | 2026-09-29：67 passed，714 deselected（141.14 s） |
-| 覆盖率 | pytest-cov（单元与集成追加到同一分支覆盖率报告，阈值 89%） | 2026-09-29：**90.2282%**（5250 stmts / 406 missed / 1586 branches / 156 partial） |
-| 提交前钩子 | pre-commit（detect-private-key + ruff + ruff-format + 快速测试） | 已安装；2026-09-29 本地提交钩子全通过 |
+| 格式 | `ruff format --check`（同范围，**只读不动文件**） | 2026-09-29：通过，199 files already formatted |
+| 类型检查 | mypy（`app` 严格，`tests` 放宽夹具注解） | 2026-09-29：通过，151 source files，0 错误 |
+| 单元测试 | pytest（**不依赖任何外部服务**） | 2026-09-30：852 passed，68 deselected（105.56 s） |
+| 集成测试 | pytest（`-m integration`，需要真实 PostgreSQL） | 2026-09-30：68 passed，852 deselected（140.83 s） |
+| 覆盖率 | pytest-cov（单元与集成追加到同一分支覆盖率报告，阈值 90%） | 2026-09-30：**91%**（5839 stmts / 412 missed / 1840 branches / 211 partial） |
+| 提交前钩子 | pre-commit（detect-private-key + ruff + ruff-format + 快速测试） | 已安装；2026-09-30 全部改动文件复验通过 |
 | 端到端验收 | `scripts/smoke.py` | 通过 |
 
 > **覆盖率是约束，不是展示数字**（2026-09-21 优化审查 O-25）：`pyproject.toml` 打开了
-> 分支统计（`branch = true`）并设了 `fail_under = 89` —— 本项目的卖点之一是"降级路径"，
+> 分支统计（`branch = true`）并设了 `fail_under = 90`（2026-09-29 合并基线为 91%）——本项目的卖点之一是"降级路径"，
 > 而行覆盖率对 `try/except` 只看"走没走过这一行"，只走成功分支也算覆盖；带阈值后
 > 覆盖率下滑会直接让 `check` 失败（打开分支统计当天实测 89.37%，行覆盖 91% 里那 2 个点
 > 就是"只走了一条分支"的地方）。`cov` 先统计单元测试，再把集成测试追加到同一覆盖率数据，
@@ -398,6 +401,8 @@ P0 就建立的几条底线，均有测试覆盖：
 |---|---|
 | [ROADMAP.md](./ROADMAP.md) | 九个阶段的详细路线图、能力价值矩阵、评测体系、风险登记册、简历包装模板 |
 | [ARCHITECTURE.md](./ARCHITECTURE.md) | 分层与不变量、数据模型、LangGraph 图拓扑、数值锚定层、MCP 网关与 HITL、与 Luna-AI 的逐条借鉴映射、关键决策 |
+| [全量审查报告](./review.md) | 2026-09-29 全仓代码与架构发现、重构结果、验证证据和剩余风险 |
+| [阶段验收标准重构](./docs/reviews/2026-09-30-stage-acceptance-redesign.md) | P0～P8 的版本化评测集、固定分母、holdout、硬错误与通过线 |
 | [ADR 索引](./docs/adr/README.md) | 全部决策及状态，新增 ADR 同步登记 |
 | [ADR-0022](./docs/adr/0022-p2-pdf-continuation-and-period-coordinates.md) | P2 PDF 期间列与跨页续表的设计及来源保留 |
 | [ADR-0023](./docs/adr/0023-p2-authority-history-and-calculation.md) | P2 权威度、历史来源、版本链与确定性计算 |
@@ -405,6 +410,7 @@ P0 就建立的几条底线，均有测试覆盖：
 | [实现记录索引](./docs/implementation/README.md) | 实现阶段、质量门、真实样本结果和剩余问题 |
 | [审查记录索引](./docs/reviews/README.md) | 用户明确要求 review 时的代码审查记录 |
 | [P2 总体验收记录](./docs/reviews/2026-09-29-p2-total-acceptance.md) | P2 完整质量门、真实样本证据与尚未关闭的退出标准 |
+| [P2 本轮代码续做记录](./docs/reviews/2026-09-29-p2-code-continuation.md) | 20 份 A 股年报、Q1/Q3 季报、港股试解析及更新后的质量门 |
 | [P2 本轮实现记录](./docs/implementation/2026-09-28-p2-completion.md) | 追加保存每次验证命令、真实输出及阶段交付总结 |
 
 ---

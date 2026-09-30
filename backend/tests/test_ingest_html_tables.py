@@ -195,7 +195,7 @@ class TestNestedTablesKnownLimitation:
     修复方向（栈上保存外层行状态）与触发条件记在 TODO 5.8。
     """
 
-    def test_nested_table_drops_host_row_and_pending(self):
+    def test_nested_table_preserves_host_row_and_pending(self):
         html = """
         <table>
           <tr><td rowspan="2">Segment</td><td>2024</td></tr>
@@ -207,8 +207,7 @@ class TestNestedTablesKnownLimitation:
         """
         tables = extract_tables(html)
         assert len(tables) == 2
-        inner, outer = tables[0], tables[1]
+        outer, inner = tables[0], tables[1]
         assert inner.grid == [["i1", "1"], ["i2", "2"]]
-        assert outer.grid == [["Segment", "2024"], ["APAC", "10"]], (
-            f"嵌套表行为发生变化：{outer.grid}——如果是修复了 F-03，请同步更新本测试与 TODO 5.8"
-        )
+        assert outer.grid == [["Segment", "2024"], ["Segment", ""], ["APAC", "10"]]
+        assert (outer.ordinal, inner.ordinal) == (0, 1)

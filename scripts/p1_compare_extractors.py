@@ -163,7 +163,7 @@ def extract_pdf(key: str, *, strategy: str, layout: bool = False) -> Stats:
                 for table in finder.tables:
                     _record(stats, table.extract())
                 stats.tables += len(finder.tables)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 -- 评测必须隔离单个解析器失败后继续比较
         stats.error = f"{type(exc).__name__}: {str(exc)[:120]}"
     stats.elapsed_s = time.perf_counter() - started
     return stats
@@ -282,7 +282,7 @@ def extract_html(key: str) -> Stats:
     parser = _TableGrabber()
     try:
         parser.feed(raw)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 -- 评测必须记录任意解析失败而非中断样本集
         stats.error = f"{type(exc).__name__}: {str(exc)[:120]}"
     for rows in parser.tables:
         # 单格表（HTML 排版里大量用于布局）不算数据表
@@ -343,7 +343,9 @@ def main() -> int:
 
     OUT.write_text(
         json.dumps(
-            [{**asdict(s), "col_counts": s.col_counts} for s in runs], ensure_ascii=False, indent=2
+            [{**asdict(s), "col_counts": s.col_counts} for s in runs],
+            ensure_ascii=False,
+            indent=2,
         ),
         encoding="utf-8",
     )

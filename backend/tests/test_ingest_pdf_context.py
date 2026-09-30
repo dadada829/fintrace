@@ -21,7 +21,7 @@ from app.ingest.models import (
     StatementKind,
     TableData,
 )
-from app.ingest.pdf_context import annotate_pdf_context
+from app.ingest.pdf_context import _DATE, STATEMENT_TITLE, annotate_pdf_context
 from app.ingest.store import build_cell_rows, build_table_row
 
 
@@ -48,6 +48,49 @@ def restore(raw):
         },
         table_bbox=BBox(**raw["table_bbox"]),
     )
+
+
+@pytest.mark.parametrize(
+    "title",
+    ["合并及公司资产负债表", "2024年度合并及公司利润表", "合并及母公司现金流量表"],
+)
+def test_statement_context_recognizes_combined_and_company_titles(title: str) -> None:
+    assert STATEMENT_TITLE.search(title) is not None
+
+
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [
+        ("2、合并年初到报告期末利润表", StatementKind.INCOME_STATEMENT),
+        ("3、合并年初到报告期末现金流量表", StatementKind.CASH_FLOW),
+        ("合并年初至报告期末利润表", StatementKind.INCOME_STATEMENT),
+    ],
+)
+def test_ytd_statement_titles_are_recognized_and_classified(
+    title: str, expected: StatementKind
+) -> None:
+    from app.ingest.quality import match_anchors
+
+    table = TableData(grid=[[title]], title=title)
+
+    assert STATEMENT_TITLE.search(title) is not None
+    assert match_anchors(table)[0] is expected
+
+
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [
+        ("Consolidated Income Statement", StatementKind.INCOME_STATEMENT),
+        ("Consolidated Statement of Financial Position", StatementKind.BALANCE_SHEET),
+        ("Consolidated Statement of Cash Flows", StatementKind.CASH_FLOW),
+    ],
+)
+def test_statement_context_recognizes_english_titles(title: str, expected: StatementKind) -> None:
+    from app.ingest.quality import match_anchors
+
+    table = TableData(grid=[[title]], title=title)
+    assert STATEMENT_TITLE.search(title) is not None
+    assert match_anchors(table)[0] is expected
 
 
 @pytest.mark.parametrize("index", [0, 1, 2])
@@ -86,6 +129,110 @@ def test_real_merged_row_sources_survive_storage(snapshots):
     assert any(row["origin"]["table_ordinal"] == 2 for row in sources.values())
 
 
+def test_pdf_period_hint_keeps_quarter_month_range() -> None:
+    for text in ("2024 年1-3 月", "2023 年1-3 月"):
+        match = _DATE.fullmatch(text)
+        assert match is not None
+        assert match.group(0) == text
+    assert _DATE.fullmatch("2024") is not None
+
+
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [
+        ("宁德时代新能源科技股份有限公司2024 年第一季度报告", date(2024, 3, 31)),
+        ("宁德时代新能源科技股份有限公司2024 年第三季度报告", date(2024, 9, 30)),
+    ],
+)
+def test_pdf_context_reads_unique_quarter_report_title(title: str, expected: date) -> None:
+    table = TableData(grid=[["期末余额"]], table_bbox=BBox(20, 100, 500, 200))
+    page = {
+        "blocks": [
+            {
+                "lines": [
+                    {"spans": [{"text": title}], "bbox": [20, 20, 500, 38]},
+                ]
+            }
+        ]
+    }
+
+    annotate_pdf_context(table, page)
+
+    assert table.filing_period_end == expected
+
+
+def test_pdf_context_does_not_choose_between_conflicting_quarter_titles(caplog) -> None:
+    table = TableData(grid=[["期末余额"]], table_bbox=BBox(20, 100, 500, 200))
+    page = {
+        "blocks": [
+            {
+                "lines": [
+                    {
+                        "spans": [{"text": "2024 年第一季度报告"}],
+                        "bbox": [20, 20, 250, 38],
+                    },
+                    {
+                        "spans": [{"text": "2024 年第三季度报告"}],
+                        "bbox": [20, 40, 250, 58],
+                    },
+                ]
+            }
+        ]
+    }
+
+    with caplog.at_level("WARNING", logger="fintrace.ingest"):
+        annotate_pdf_context(table, page)
+
+    assert table.filing_period_end is None
+    assert "pdf_quarter_report_period_ambiguous" in caplog.text
+
+
+def test_english_statement_heading_sets_hkd_and_million_from_local_context() -> None:
+    table = TableData(
+        grid=[["", "2024", "$m"], ["Revenue", "", "1,234"]],
+        table_bbox=BBox(0, 120, 500, 300),
+        cell_bboxes={
+            (0, 1): BBox(300, 80, 350, 95),
+            (1, 2): BBox(300, 250, 350, 270),
+        },
+    )
+    page = {
+        "blocks": [
+            {
+                "lines": [
+                    {
+                        "spans": [{"text": "Financial figures are expressed in Hong Kong Dollar"}],
+                        "bbox": [20, 40, 420, 55],
+                    },
+                    {"spans": [{"text": "2024"}], "bbox": [300, 80, 350, 95]},
+                    {"spans": [{"text": "$m"}], "bbox": [300, 100, 350, 115]},
+                    {"spans": [{"text": "1,234"}], "bbox": [300, 250, 350, 270]},
+                ]
+            }
+        ]
+    }
+
+    annotate_pdf_context(table, page)
+
+    assert table.currency == "HKD"
+    assert table.unit == "million"
+    assert table.scale == 1_000_000
+
+
+def test_explicit_pdf_currency_context_survives_ambiguous_dollar_table_header() -> None:
+    from app.ingest.parser import _enrich_table
+
+    table = TableData(
+        grid=[["Consolidated Income Statement"], ["2024 $m"], ["Revenue", "1,234"]],
+        title="Consolidated Income Statement",
+        currency="HKD",
+    )
+
+    _enrich_table(table)
+
+    assert table.currency == "HKD"
+
+
 def test_continuation_does_not_merge_parent_or_different_currency(snapshots):
     left = restore(snapshots[1])
     left.pages = [126]
@@ -106,3 +253,55 @@ def test_continuation_does_not_merge_parent_or_different_currency(snapshots):
     left.currency, right.currency = "CNY", "USD"
     merge_continuations(result)
     assert len(result.tables) == 2
+
+
+def test_continuation_uses_explicit_filing_period_when_date_labels_are_absent() -> None:
+    left = TableData(
+        grid=[
+            ["", "项目", "", "", "本期发生额", "", "", "上期发生额", ""],
+            ["", "营业收入", "", "100", "", "", "90", "", ""],
+        ],
+        title="合并利润表",
+        page_no=1,
+        pages=[1],
+        header_rows=1,
+        statement_kind=StatementKind.INCOME_STATEMENT,
+        extractor=Extractor.PDF_LINES,
+        filing_period_end=date(2024, 3, 31),
+        numeric_column_edges={3: 120, 6: 260},
+        cell_bboxes={
+            (1, 3): BBox(100, 600, 120, 620),
+            (1, 6): BBox(240, 600, 260, 620),
+        },
+        table_bbox=BBox(20, 500, 540, 800),
+    )
+    right = TableData(
+        grid=[["", "营业成本", "", "60", "", "", "55", "", ""]],
+        ordinal=1,
+        page_no=2,
+        pages=[2],
+        statement_kind=StatementKind.OTHER,
+        extractor=Extractor.PDF_LINES,
+        numeric_column_edges={3: 120, 6: 260},
+        cell_bboxes={
+            (0, 3): BBox(100, 120, 120, 140),
+            (0, 6): BBox(240, 120, 260, 140),
+        },
+        table_bbox=BBox(20, 100, 540, 300),
+    )
+    result = ParseResult(
+        source_kind=SourceKind.NATIVE_PDF,
+        pages=[
+            PageData(page_no=1, height=842, tables=[left]),
+            PageData(page_no=2, height=842, tables=[right]),
+        ],
+    )
+
+    merge_continuations(result)
+
+    assert len(result.tables) == 1
+    assert result.tables[0].grid[-1][3] == "60"
+    assert result.tables[0].grid[-1][6] == "55"
+    periods = detect_period_columns(result.tables[0])
+    assert periods[3].period_start == date(2024, 1, 1)
+    assert periods[6].period_start == date(2023, 1, 1)

@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import uuid
+from datetime import date
 from decimal import Decimal
 
 from app.ingest import parse_html_filing
@@ -89,6 +90,13 @@ class TestTableRow:
         assert row["page_no"] == 7
         assert row["spans_pages"] == [7]
         assert row["source_pages"] == {"rows": {"0": {"pages": [7], "bboxes": [None, None]}}}
+
+    def test_table_row_persists_pdf_filing_period_context(self):
+        table = TableData(grid=[["期末余额"]], filing_period_end=date(2024, 3, 31))
+
+        row = build_table_row(table, table_id=uuid.uuid4(), doc_id=uuid.uuid4())
+
+        assert row["extract_quality"]["filing_period_end"] == "2024-03-31"
 
     def test_source_pages_preserves_cross_page_logical_rows_and_bboxes(self):
         table = TableData(

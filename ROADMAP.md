@@ -4,6 +4,22 @@
 
 **不要把它定位成"RAG 项目"。** 它真正的差异化在于"高可靠"三个字：确定性内核负责数字与规则，LLM 负责解释与归因，状态机负责可恢复的长程执行。RAG 只是其中一块拼图（见 §1 能力价值矩阵）。
 
+## 当前实施状态（2026-09-29）
+
+路线图中的任务清单包含历史规划，勾选项只表示代码存在，阶段完成仍以退出标准和实测记录为准。
+
+| 阶段 | 状态 | 当前边界 | 下一道门 |
+|---|---|---|---|
+| P0 | 代码质量门通过，可复现性待补 | 配置、错误、trace、健康检查、数据库、迁移与 90% 覆盖率门已通过；当前缺依赖 lockfile | 提交 `uv.lock` 并在干净环境复现安装后关闭 |
+| P1 | 主链已实现 | HTML/PDF 解析、版面/表格、落库、切片和向量原语已存在 | OCR、HTTP 摄取与进度 SSE 尚未实现 |
+| P2 | 实现中 | 事实 schema、规则抽取、提交器、计算和外部校验通道已存在 | 冻结 `p2-gold-v1`；全分母 exact ≥95%、覆盖率 ≥96%、返回项精确率 ≥99% |
+| P3 | 部分实现 | embedding、pgvector/HNSW、rerank 客户端及探针已存在 | BM25、RRF、结构化路由和检索评测集 |
+| P4～P8 | 规划 | 尚无 workflow/MCP/前端生产模块 | 按本路线图的新顺序实施 |
+
+当前实现与目标架构的边界见 [ARCHITECTURE.md](./ARCHITECTURE.md)；本次调整见
+[ADR-0025](./docs/adr/0025-review-boundaries-and-source-contract.md) 与
+[ADR-0026](./docs/adr/0026-durable-workflow-semantics.md)。
+
 ---
 
 ## 目录
@@ -29,11 +45,11 @@
 | **S** | 数字锚定层 Numeric Grounding | LLM 输出的每个数字必须绑定到 `facts` 或 `table_cells`；绑不上则标 `[UNVERIFIED]` 或拒绝输出 | 极低 | P2 + P5 |
 | **S** | 口径三元组建模 `scope × period × unit` | 合并/母公司、期末/期间、千元/万元——口径错一位结论全反 | 极低 | P2 |
 | **S** | 确定性内核 + LLM 外壳的架构分离 | 数字与规则由确定性代码负责，LLM 只解释与归因 | 低 | P2 + P5 |
-| **A** | 双层动态 DAG（固定图 + Plan + Cursor） | 每步都是真实 LangGraph 节点 → 断点恢复能力白拿 | 低 | P4 |
+| **A** | 双层动态 DAG（固定图 + Plan + Cursor） | 每步提供明确的持久化与恢复边界 | 低 | P4 |
 | **A** | Goal-Stable / Plan-Mutable + 三维预算 | 能自愈，但不会陷入重规划死循环 | 中 | P4 |
 | **A** | Checkpoint 恢复 + 幂等键 | `kill -9` 后续跑；重放时危险动作不重复执行 | 中 | P4 + P6 |
-| **A** | MCP 网关 + L0~L3 风险分级 + HITL | 副作用唯一入口；高风险挂起等人批准再恢复 | 中 | P6 |
-| **A** | 证据链数据模型 + hash-chain 审计 | 每条结论挂证据；审计记录防篡改 | 低 | P5 + P6 |
+| **A** | MCP 网关 + L0~L3 风险分级 + HITL | 模型外部动作唯一入口；高风险挂起等人批准再恢复 | 中 | P6 |
+| **A** | 证据链数据模型 + hash-chain 审计 | 每条结论挂证据；链头外部锚定后可检测修改/截断 | 低 | P5 + P6 |
 | **B** | 表格感知解析 + 跨页表格还原 | 财报 70% 信息在表格里，普通切分直接废掉 | 中 | P1 |
 | **B** | 财务规则库（勾稽 + 异动） | 资产=负债+权益、收入与现金流背离、毛利率偏离同业 | 中 | P5 |
 | **B** | XBRL 交叉校验 | 用 SEC 官方数据当 ground truth 校验 PDF 抽取结果 | 低 | P2 |
@@ -54,7 +70,8 @@
 这四条是整个系统的"宪法"。任何设计冲突时，优先级从高到低。
 
 1. **数字不可由 LLM 产生。** 报告中出现的每一个数值，必须能追溯到 `facts` 表的一行或 `table_cells` 的一个单元格。违反此条的功能一律不做。
-2. **副作用必须经过网关。** 模型不能直连数据库写入、文件系统、外部 API。所有写操作走 MCP 网关 + 风险分级 + 审计。
+2. **模型发起的外部副作用必须经过网关。** 网络、外发、导入、批处理与删除走工具网关；
+   事实提交、摄取和状态迁移等内部确定性写入走领域服务事务，模型不能直接写库。
 3. **全局目标不可变，局部步骤可重规划。** 目标一旦锁定（`goal_lock` 之后），重规划只能修改步骤，不能修改目标。
 4. **任何一步执行都必须可从断点恢复。** 不为任何"跑得快所以不用存"的路径开后门。
 
@@ -69,7 +86,7 @@
 | 编排 | LangGraph | 锁定版本 | 图构建集中在 `graph_factory.py`，节点与图解耦 |
 | 主库 | PostgreSQL | 16 | 关系 + 向量 + 全文，一库多能 |
 | 向量 | pgvector | 0.7+ | HNSW 索引；**不引入 Qdrant**——少一个组件是加分项 |
-| 缓存 | Redis | 7 | 短期记忆 / 事件总线 / 并行 checkpoint（TTL 24h） |
+| 缓存 | Redis | 7 | 可丢缓存 / Pub/Sub 唤醒与通知；不承载唯一 checkpoint 或恢复真相 |
 | 对象存储 | MinIO（可选） | — | 存原始 PDF 与页面图；MVP 可先用本地磁盘 |
 | PDF 解析 | PyMuPDF (fitz) | 1.24+ | 个人项目，**AGPL 许可可接受**；覆盖文本层/版面/渲染与**表格定位**。回退方案见 ADR-0008 |
 | 表格结构 | **结构化申报源优先**（HTML 表格解析），PDF `find_tables` 回退 | — | 实测：年报三大表**没有线框**，`find_tables(strategy="lines")` 把行背景斑马纹当分隔线，三大表命中 0/5；结构化源 14~15/15。见 [ADR-0014](./docs/adr/0014-structured-table-extraction-first.md) |
@@ -84,7 +101,9 @@
 | 可观测 | 自建 TraceID + OpenTelemetry（可选） | — | 见 §5 P0/P7 |
 | 容器 | Docker Compose | — | postgres + redis（+ minio） |
 
-**依赖管理**：`uv`（快）或 Poetry，二选一，锁死 lockfile。
+**依赖管理**：选择 `uv`（[ADR-0028](./docs/adr/0028-uv-lockfile-reproducibility.md)），以
+`backend/pyproject.toml` 为声明、`backend/uv.lock` 为唯一解析结果。当前仓库尚无
+lockfile，P0 可以开发运行但不能按新的可复现性门判定完成；补锁前不得声称干净环境可复现。
 
 ---
 
@@ -113,6 +132,19 @@
 
 每个阶段的固定结构：**目标 → 任务清单 → 交付物 → 退出标准 → 简历可写点 → 风险与对策 → 借鉴来源**。
 
+### 统一验收契约
+
+从 2026-09-29 起，所有阶段统一遵守以下规则，避免“代码存在”“跑过几个样本”和“阶段验收”混为一谈：
+
+1. **先冻结评测集再调参。** 每个评测集必须有名称、版本、文件 hash、样本清单和标注说明；至少 20% 按文档划为 holdout，最终验收前不参与规则/提示词调整。
+2. **率必须同时给分子和分母。** `no_data` 计入覆盖率和全分母指标的失败项；只报“有返回项准确率”不能通过验收。无官方参考值的样本单列为 `unscored`，不得从既定分母里临时删除。
+3. **硬不变量与统计指标分开。** 来源值篡改、跨实体/跨口径误用、预算超支、授权绕过等错误要求 0 例；召回率、F1 等质量指标才使用百分比门槛。
+4. **同一候选版本一次跑完。** 阶段通过要求代码、配置、数据集版本和环境清单固定，在同一候选提交上跑完全部硬门；不能从多次运行中挑最好数字拼接。
+5. **当前值与目标值分开。** 下表中“当前证据”只陈述已经复现的数据；“通过线”是下一次验收条件。没有评测集时状态就是“未测”，不能用单测数量或代码覆盖率替代业务指标。
+6. **性能先记录基线再约束回归。** 首个合格版本记录参考硬件、数据规模、P50/P95、token 和费用；后续候选在相同环境下不得无解释退化超过 20%。
+
+这套口径由 [ADR-0027](./docs/adr/0027-stage-acceptance-evidence-contract.md) 固化。
+
 ---
 
 ### Phase 0 — 工程基线与运行底座
@@ -123,19 +155,20 @@
 
 #### 任务清单
 
-- [ ] 初始化仓库结构：`backend/` `frontend/` `infra/` `docs/`
-- [ ] 工具链：`ruff`（lint + format）、`mypy`（strict 可选）、`pytest`、`pre-commit`
-- [ ] `infra/docker-compose.yml`：`postgres:16`、`redis:7`（MinIO 可选）
-- [ ] PostgreSQL 初始化脚本：启用 `pgvector`、`pg_trgm` 扩展
-- [ ] Alembic 迁移骨架（第一个空迁移跑通）
-- [ ] 配置分层：`.env`（密钥，不入库）+ `config.yaml`（静态）+ 数据库表（动态，可热重载）
-- [ ] Pydantic Settings 统一校验，启动即 fail-fast
-- [ ] 统一错误码枚举 + 结构化响应 `{code, message, data, trace_id}`
-- [ ] 结构化日志：JSON 输出、`trace_id` 贯穿、敏感信息正则脱敏为 `[REDACTED]`
-- [ ] TraceID 中间件：HTTP 入站生成或透传，SSE 事件携带同一 `trace_id`
-- [ ] 健康检查：`/healthz`（进程）、`/readyz`（DB / Redis / 模型 / 磁盘）
-- [ ] `Makefile`：`make up / migrate / dev / test / lint / eval`
-- [ ] `docs/` 建 ADR 目录，写第一批决策记录
+- [x] 初始化 `backend/`、`infra/`、`docs/`；`frontend/` 明确留到 P7
+- [x] 工具链：`ruff`（lint + format）、`mypy`、`pytest`、`pre-commit`
+- [ ] 依赖可复现：提交 `uv.lock`，CI/干净环境用 `uv sync --frozen --extra dev`，禁止解析出锁文件之外的版本
+- [x] `infra/docker-compose.yml`：`postgres:16`、`redis:7`（MinIO 可选）
+- [x] PostgreSQL 初始化脚本：启用 `pgvector`、`pg_trgm` 扩展
+- [x] Alembic 迁移骨架与完整迁移链
+- [x] 配置分层：`.env`（密钥，不入库）+ `config.yaml`（静态）+ 数据库表（动态，可热重载）
+- [x] Pydantic Settings 统一校验，启动即 fail-fast
+- [x] 统一错误码枚举 + 结构化响应 `{code, message, data, trace_id}`
+- [x] 结构化日志：JSON 输出、`trace_id` 贯穿、键名与文本双重脱敏
+- [x] TraceID 中间件：HTTP 入站生成或透传，SSE 事件携带同一 `trace_id`
+- [x] 健康检查：`/healthz`（进程）、`/readyz`（DB / Redis / LLM / embedding / rerank / 磁盘）
+- [x] `Makefile` / `scripts/dev.py`：开发、迁移、lint、类型、单元与强制集成测试入口；`eval` 留到 P8
+- [x] `docs/adr/` 决策记录与索引
 
 #### 交付物
 
@@ -143,7 +176,15 @@
 
 #### 退出标准
 
-新增一个 API 路由时，"打日志 / 带 trace / 抛错误码"三件事不需要额外做决策——都是默认行为。
+| 门 | 通过线 | 当前证据（2026-09-30） |
+|---|---|---|
+| 工程质量 | Ruff lint/format、mypy、单元测试和强制真库集成测试均 0 失败；合并**分支覆盖率 ≥90%** | 852 单元 + 68 集成；151 个 mypy 文件；199 个格式文件；合并覆盖率 91%，本候选版本复验通过 |
+| 迁移 | 空 schema 可 `upgrade head`；`alembic check` 无漂移；最新迁移可 downgrade/upgrade；目标库升级前数据预检为 0 冲突 | 隔离 schema 全链与末版往返通过；4 类预检均为 0；开发库与模型无漂移 |
+| 运行时契约 | `/healthz`、`/readyz`、错误包络、合法/非法 TraceID、超时和 lifespan 资源释放的回归用例全部通过；未知 readiness 检查必须失败 | 已纳入完整测试，0 失败 |
+| 安全基线 | pre-commit 的私钥扫描、日志/响应脱敏、合并冲突和大文件检查全部通过；测试夹具覆盖嵌套密钥与超深对象 | 12 个 pre-commit 钩子全绿 |
+| 可复现性 | 提交唯一 `uv.lock`；干净 Python 3.11 环境用 `uv sync --frozen --extra dev` 后可执行启动、迁移和质量门；必需集成测试不能以 SKIP 代替通过 | 真库 68 项曾实际运行，但仓库当前无 lockfile，未通过新门 |
+
+P0 只有在上表同一候选版本全部通过时才算完成。测试数量允许增长，验收看失败数、覆盖范围和门槛，不把固定的 “852” 写成永久标准。
 
 #### 简历可写点
 
@@ -174,10 +215,10 @@ Luna-AI 把可观测性放在 Phase 4 而非最后（`backend/docs` 的日志与
 
 #### 任务清单
 
-- [ ] 解析器封装：`PyMuPDF`（fitz）统一封装——文本层抽取、版面 block 切分、页面渲染图；
+- [x] 解析器封装：`PyMuPDF`（fitz）统一封装——文本层抽取、版面 block 切分、页面渲染图；
   表格结构由**独立的表格 provider** 提供（见下条），`PageData` / `TableData` 接口不变
-- [ ] 版面分析：页级 block 切分，类型含 `title / para / table / figure / footnote / header / footer`，保留 `bbox` 与阅读顺序
-- [ ] **表格抽取两条路径**（判据是"有没有可解析的表格结构"，不是"文件类型"）：
+- [x] 版面分析：页级 block 切分，保留 `bbox` 与全局阅读顺序；当前分类以实际 `BlockKind` 为准
+- [x] **表格抽取两条路径**（结构化 HTML + 原生 PDF 已实现；扫描件 OCR 仍规划）：
   1. **主路径**：结构化申报源（SEC 10-K/20-F 等 HTML 申报）→ 解析 `<table>/<tr>/<td>`，
      `colspan` 展开补 `NULL`、`rowspan` 向下继承 → 矩形矩阵。
      实测三大表命中 **14~15/15**，全 5 份样本 4.9s
@@ -187,29 +228,27 @@ Luna-AI 把可观测性放在 Phase 4 而非最后（`backend/docs` 的日志与
     行背景色斑马纹（`#efefef`），`strategy="lines"` 会把它当列分隔线 ——
     Apple 资产负债表被切成 34 列、文字撕裂，JPMorgan 单份误报 5275 张表。
     详见 [ADR-0014](./docs/adr/0014-structured-table-extraction-first.md)
-- [ ] **抽取质量闸门**（**不可省**，因为 `find_tables` 的失败是静默的）：
+- [x] **抽取质量闸门**（**不可省**，因为 `find_tables` 的失败是静默的）：
   每次抽取输出 `is_rectangular` / `numeric_ratio` / `data_col_start` / `data_col_end` /
   `anchor_hits`；`numeric_ratio < 0.15` 或非矩形 → 照常入库但标记低质量、不参与指标抽取
-- [ ] **跨页表格合并**：表头指纹 + 列数一致 + 页码连续 → 合并为一张逻辑表
-- [ ] **多级表头还原**：先按语义锚点定 `statement_kind`（表头深度无法纯结构推断，
+- [x] **跨页表格保守合并**：表头/列结构/页码连续等条件同时满足才合并，并保留原行来源
+- [x] **多级表头还原**：先按语义锚点定 `statement_kind`（表头深度无法纯结构推断，
   实测封面页/目录页会被误判成 4~6 级表头），再在表内定 `header_rows` 并生成
   `header_path`（如 `["流动资产", "应收账款"]`）；**未识别出表头时 `header_path` 为 `NULL`**
-- [ ] 文本归一化：弯引号 → 直引号（`’` U+2019 → `'`）、`\u00a0` → 空格。
+- [x] 文本归一化：弯引号 → 直引号（`’` U+2019 → `'`）、`\u00a0` → 空格。
   实测不归一化则 `stockholders' equity` 这类锚点直接匹配不上
-- [ ] 锚点词表：从真实样本生长（**先 grep 再定**），持续维护；覆盖中英文与同义表述
+- [x] 锚点词表：从真实样本生长（**先 grep 再定**），持续维护；覆盖中英文与同义表述
   （`total revenue` / `net sales` / `营业收入`）
-- [ ] 单位与期间归一：
+- [x] 单位与期间归一：
   - 识别 `单位：人民币千元` / `单位：万元` → `unit` + `scale`
   - 识别 `本报告期 / 上年同期 / 期末 / 期初` → `period_type`
   - 数值字符串 → `value_num` + 处理负号、括号负数、`—` 空值
-- [ ] 单元格级定位：`table_id + (row_idx, col_idx) + bbox`，供后续引用高亮
-- [ ] 多策略 chunker：
-  - `text_chunk`：按标题树 + 语义边界切
-  - `table_row_chunk`：一行 + 其 `header_path` 拼成自然语言（如"合并资产负债表中，流动资产-应收账款，2023年末为 1,234 千元"）
-  - `table_summary_chunk`：LLM 生成的表级摘要（**仅作补充通道**）
-- [ ] 向量化：BGE-M3 批量 embedding → `chunk_embeddings` + HNSW 索引
+- [x] 单元格级定位：`table_id + (row_idx, col_idx) + bbox`；HTML 用原表 ordinal + 坐标
+- [x] `text_chunk` 与 `table_row_chunk` 两种确定性切片已实现并落库
+- [ ] `table_summary_chunk`：LLM 生成的表级摘要（仅在评测证明增益后作为补充通道）
+- [x] 向量化原语：BGE-M3 批量 embedding → `chunk_embeddings` + HNSW 索引
 - [ ] 全文索引：**优先 `pg_jieba`**（目标服务器已装 1.1.1）→ `tsvector` 列 + GIN 索引；若换到未装该扩展的环境，回退为应用层 jieba 分词后写入 `tsvector`
-- [ ] 幂等与版本：`file_hash` 去重；更正公告等保留 `version` + `supersedes_id`
+- [x] 幂等与版本：`file_hash` 去重；更正公告等保留 `version` + `supersedes_id`
 - [ ] 摄取进度事件：SSE 推送（页 / 表 / 切片 / embedding 四段进度），支持中断续跑
 
 > **实现进度（2026-09-19，实测数据见[实现验证报告](./docs/reviews/2026-09-19-p1-ingest-implementation-validation.md)）**
@@ -221,7 +260,7 @@ Luna-AI 把可观测性放在 Phase 4 而非最后（`backend/docs` 的日志与
 > | ✅ 已实现（2026-09-19） | **表格切片 + 落库**（`app/chunking/tables.py`：ADR-0017 row_qi 配方——行片+问法后缀+intro 片，golden 测试钉死模板；`app/ingest/store.py` 同事务写入 `chunks` 表，L2 迁移 `20260919_2230_p1_l2_chunks` 已应用；选型实测见 [chunk 策略实测记录](./docs/reviews/2026-09-19-p1-chunk-strategy-eval.md)） |
 > | ✅ 已实现（2026-09-19） | **版面块切分**（`app/ingest/layout.py`：HTML 标签语义 / PDF 区域几何双路径，[ADR-0018](./docs/adr/0018-layout-blocks.md)；blocks 随文档同事务落库，AAPL 实测 710 块） |
 > | ✅ 已实现（2026-09-20） | **text_chunk**（`app/chunking/text.py`：标题链上下文 + 字数边界 800，golden 钉死；`chunks.chunk_type` 扩 text，迁移 `20260920_1000`） |
-> | ⬜ 未开工 | 跨页表格合并（实测 `multi_page_tables = 0`）、BGE-M3 向量化、全文索引（`pg_jieba` 本地不可用）、SSE 进度事件（表已就绪）、`POST /documents` 与 `GET /documents/{id}/tables` |
+> | 🔄 2026-09-29 对账 | 跨页续表与 BGE-M3/HNSW 原语已实现；仍缺全文索引、扫描件 OCR、SSE 进度事件、`POST /documents` 与 `GET /documents/{id}/tables`。旧实测数字保留为当时样本结论，不自动升级为新验收结果 |
 >
 > 仍未覆盖的缺口（A 股样本、跨页合并、`data_col_range` 语义、任务状态表、`other` 表表头）
 > 逐条记在 [TODO.md](./TODO.md) 的"P1 期间"一节。
@@ -237,70 +276,19 @@ Luna-AI 把可观测性放在 Phase 4 而非最后（`backend/docs` 的日志与
 
 #### 退出标准
 
-> **2026-09-22 拍板：口径重定义。** 原口径写在 P1 开工之前，四条里有两条**从来没被测过**
-> （TEDS、主要科目准确率）、一条**只在 PDF 路径成立**（坐标级高亮）。重定义的原则：
-> 退出标准必须能用**本轮已有的实测数字**回答；答不了的两条 —— DOM 里根本不存在的（TEDS）
-> 和事实层才存在的（科目准确率）—— **移到能测的阶段**，不删、也不假装已通过。
-> 原文完整保留在下方，供追溯，不再作为验收依据。
+P1 使用 `p1-core-v1`：10 份 SEC 结构化年报、3 份 A 股完整 PDF，以及至少 20 张人工标注的健康 PDF 表和 20 张已知碎裂表。按文档划出至少 20% holdout；扫描件样本在 OCR 实现后加入同一 manifest。
 
-**新口径（2026-09-22 起），四条全部有实测出处：**
+| 门 | 通过线 | 当前证据（2026-09-29） |
+|---|---|---|
+| 评测集可复现 | manifest 含来源、hash、预期报表/表格和 holdout 标记；评测脚本一条命令输出逐文档分子/分母 | 历史样本和结果存在，但尚未冻结为统一 `p1-core-v1`，未通过 |
+| 结构化主路径 | 预期三大表定位率 ≥98%，且任何文档不能三表全部漏失 | 10 份样本 100/102 = 98.04%，达到候选线 |
+| 表头可用性 | 已分类报表 `header_path` 覆盖率 ≥90%；C 类多数值列覆盖率 ≥95%，两项分别报告 | 51/56 = 91.07%；879/907 = 96.91%，达到候选线 |
+| 落库与来源 | 完整 PDF 的 cell 文本、数值、页码/坐标和 ordinal 往返一致率 =100%；所有 chunk 来源可解析；同文件重放新增业务行 =0 | 3 份 A 股年报 158,948/158,948 单元格一致；幂等与来源约束真库用例通过 |
+| PDF 质量闸门 | 人工标注碎裂表召回率 =100%；健康表误拒率 ≤5%；每个被拒表都给出可解释原因 | 8,338/8,953 被标低质量只说明回退路径很差，不是带真值的准确率；统一标注集未完成 |
+| 产品入口 | HTML、文本 PDF、扫描 PDF 各至少 3 份从 `POST /documents` 进入；任务中断后可恢复；SSE 重放 0 丢事件 | HTTP 摄取、OCR 与进度 SSE 尚未实现，未通过 |
+| 性能基线 | 在固定硬件上记录 3 次运行的 P50/P95、峰值内存和每页耗时；后续同数据退化 >20% 必须解释 | 5 份结构化样本曾测约 4.0 s，但缺环境/重复运行口径，只作历史参考 |
 
-**1. 结构化主路径：三大表定位 + 表头路径覆盖**
-
-- 三大表（资产负债表 / 利润表 / 现金流量表）**定位**（锚点命中）：**15/15**，
-  5 份 SEC 样本 × 994 张表 / 4.0 s（[实现验证 §3](./docs/reviews/2026-09-19-p1-ingest-implementation-validation.md)；
-  修复前实测 14/15）；扩大到 10 份样本复测 **100/102（98%）**（[ADR-0016](./docs/adr/0016-other-table-header-path.md)）。
-- 表头路径 `header_path`：已分类报表 **51/56（91%）**；`other` 表 **928 张**拿得到
-  （C 类多数值列 **879/907 = 97%**；覆盖只按 C 类报，总数口径会误导）。
-- 表格规模抽查 + 会计等式：Apple 资产负债表 **42×12**（与手工口径一致），
-  `Total assets 364,980 = 负债 + 权益 364,980` 成立 —— 这是**列对齐 / rowspan 的先决判据**。
-
-**2. 抽取质量闸门生效（语义是下限过滤，不是正确性证书）**
-
-- 回退路径（原生 PDF）**8,338 / 8,953 = 93.1%** 判为低质量；锚点命中的三大表里
-  通过闸门的是 aapl **0/4**、jpm **0/26**、tsla **0/8**、msft **3/4**、baba **4/18**。
-- 验收演示改为"**故意喂一份切碎的表 → 标志位（`extract_quality` / `is_low_quality`）正确**"；
-  原口径"不进入指标抽取"的**执行点在 P2 的事实层**（ADR-0014 已注明，`facts` 表尚不存在），
-  已移到 P2 的进入条件。
-- 已知盲区（不装作没有）：闸门量不出"固定宽度切字 / 表边界抓错"—— MSFT 那种 79% 长科目名
-  只剩残片的表**照样通过闸门**（[TODO 5.7](./TODO.md)）。
-
-**3. 可定位性：两种源的寻址键不同，都已定义并落库**
-
-- **PDF 源**（有真坐标）：`chunks.table_id + row_idx → table_cells.(row_idx, col_idx).bbox/page_no`；
-  `chunks.block_id → blocks.bbox/page_no`。
-- **HTML 源**（DOM 没有页与坐标，`bbox=None`、`page_no` 是 0 占位不落库）：寻址键是
-  **`tables.ordinal + (row_idx, col_idx) + 原始 HTML`**（ADR-0012 / ADR-0014 已定名的替代方案）。
-  含义是"HTML 的高亮靠渲染原文件 + DOM 定位，不是页面图圈框"。
-- 2026-09-22 定：P1 退出只要求"**寻址键已定义、落库字段齐备**"；前端高亮的渲染演示
-  推迟到 P7（前端尚不存在），不构成 P1 未完成的理由。
-
-**4. 主要科目抽取准确率：明确推迟到 P2**（原口径的 ≥95% 移入 P2 退出标准）
-
-- 理由：这个指标度量"抽出来的数字对不对"，前提是先有"该抽什么"的定义
-  （`metric_dict` + 口径三元组），而那是 P2 的产出。P1 阶段用探针测它，等于用临时脚本质疑事实层，
-  数字也不可用于回归。
-- P2 已有一条同源但更严的指标（主要科目 exact match ≥ 97%，含单位归一），不在此重复。
-
-<details>
-<summary>原口径（2026-09-17，保留以供追溯，不作验收依据）</summary>
-
-- 抽 20 份真实年报，表格还原 **TEDS ≥ 0.85**（按抽取路径分别统计：结构化申报源为主指标；原生 PDF 单独报，达标线另定）
-- 主要科目（营收 / 净利润 / 总资产 / 经营现金流）抽取准确率 **≥ 95%**
-- **抽取质量闸门生效**：低质量抽取（非矩形 / `numeric_ratio < 0.15`）必须被标记，且不进入指标抽取
-- 任意 chunk 能反查到 `page_no + bbox`，前端能高亮
-
-</details>
-
-**为什么不再追求 TEDS（2026-09-22 结论，写在这里免得后人再捡起来）**：
-
-1. **主路径测它没有信息量**。TEDS 是"预测表格树 vs 真值表格树"的树编辑距离，而主路径的输入
-   是 HTML `<table>` 元素 —— **结构本来就是真的**，树距离恒接近 1。主路径真正的失败模式是
-   "表在但定位不到 / 表头路径丢"，量它的是上面第 1 条的锚点命中率与覆盖率。
-2. **要有信息量就得手标 20 份年报的表格结构真值**，2 周量级，而引用这个数字的下游
-   （检索 / 事实 / 报告）一个都没有。
-3. "表结构对不对"在本项目里**已经换成三条可测判据**：三大表定位、`header_path` 覆盖、
-   规模抽查 + 会计等式。
+TEDS 不再是 P1 主路径硬门：结构化 HTML 的 DOM 本身就是来源结构，TEDS 接近 1 不能反映定位、表头或来源错误。若未来引入独立 OCR/表格重建模型，只在该模型的人工结构真值集上单独报告 TEDS，不与结构化主路径混算。主要科目数值正确性属于 P2。
 
 #### 简历可写点
 
@@ -341,30 +329,30 @@ Luna-AI 的 `app/rag/chunker.py`（多策略切片、语义/段落/Token 三种�
 
 #### 任务清单
 
-- [ ] 定义指标字典 `metric_dict`（≥ 80 个科目）：
+- [x] 定义指标字典 `metric_dict`（当前 83 个科目）：
   - 覆盖三表主要科目 + 常用比率（毛利率、ROE、周转天数、有息负债率…）
   - 每个指标含：`metric_code`、中英文名、别名列表、报表归属（BS/IS/CF）、`calc_formula`、默认单位
-- [ ] **事实抽取双通道 + 冲突消解**：
+- [x] **事实抽取双通道 + 冲突消解**：
   - 通道 A：表格规则匹配（基于 `header_path` + 指标别名精确/模糊匹配）
   - 通道 B：LLM 结构化输出（Pydantic 强校验）
   - 冲突时以通道 A / 交叉验证为准，并记录 `chosen_reason`
-- [ ] **口径三元组建模**（核心）：
+- [x] **口径三元组建模**（核心）：
   - `scope`：合并 / 母公司
   - `period_type`：FY / Q / 期末余额 / 期间发生额 / 平均
   - `unit + scale`：元 / 千元 / 万元
-- [ ] 时间轴归一：`period_end` 统一为 `date`；区分"上年同期"与"上期末"
-- [ ] **XBRL 交叉校验（美股）**：
+- [x] 时间轴归一：`period_end` 统一为 `date`；区分点时与期间并校验起止日
+- [x] **XBRL 交叉校验（美股）**：
   - 从 `data.sec.gov/api/xbrl/companyfacts/CIK##########.json` 拉官方事实（需带 `User-Agent`）
   - 与 PDF 抽取结果做 exact match / 容差比对（容差 = `1e-6 × max(|a|,|b|)`）
   - 输出 `fact_confidence` + 差异报告（这是**独立可信的第二来源**）
-- [ ] A 股二次校验：交易所 / 巨潮公开数据 + `akshare`，维护口径映射表
-- [ ] **勾稽关系校验（确定性）**：
+- [x] A 股二次校验通道：交易所 / 巨潮快照、SSE XBRL 与 `akshare` 探针；阶段覆盖率仍由评测裁决
+- [x] **基础勾稽与派生计算（确定性）**：
   - 资产 = 负债 + 所有者权益
   - 三表联动：净利润 ↔ 经营活动现金流起点；期末现金 ↔ 现金净增加额
   - 表内小计 / 合计一致性（`header_path` 相同前缀求和）
-- [ ] **冲突消解优先级**：XBRL / 官方数据 > 审计后报表 > 附注明细 > 管理层讨论与分析
-- [ ] `facts` 表 + 索引 `(entity_id, metric_code, period_end, scope)`
-- [ ] **事实写入必须由 Facts Committer 统一落盘**（借鉴 Luna "记忆写入不能由模型想写就写"）
+- [x] **冲突消解优先级**：XBRL / 官方数据 > 审计后报表 > 附注明细 > 管理层讨论与分析
+- [x] `facts` / `fact_gaps` / `metric_dict` / `entities` / 外部事实表与约束索引
+- [x] **事实写入由 Facts Committer 统一落盘**：验证源格原值、完整事实身份与并发裁决
 - [ ] 自建事实抽取评测集：手标 20 份文档 × 主要科目 ≈ 数百条金标准
 
 #### 交付物
@@ -375,25 +363,30 @@ Luna-AI 的 `app/rag/chunker.py`（多策略切片、语义/段落/Token 三种�
 
 #### 退出标准
 
-> **2026-09-22 追加两条承接项**（从 P1 退出标准迁来，原文见 P1 §退出标准的重定义）：
-> 这两条在 P1 阶段要么没有执行点、要么缺定义，现在有了 —— 一并列在这里，
-> 免得"移过来"变成"消失了"。
+P2 使用冻结的 `p2-gold-v1`：20 份年度报告（SEC 10 份、A 股 10 份，覆盖至少 3 个行业和 2 个报告期），每份至少标注 20 个核心事实，总计不少于 400 个 gold item；按文档划分 20% holdout。季度报告、港股和附注作为独立扩展集报告，未进入 manifest 前不得混入核心分母。
 
-- 主要科目 exact match **≥ 97%**（含单位归一后）—— **含 P1 迁来的"主要科目抽取准确率 ≥ 95%"**，
-  二者同源：前者是带容差与单位归一的版本，后者是原始口径的数字。以 ≥97% 为验收值。
-- 任意 fact 可回溯到 `source_cell_id`
-- 缺口径的 fact **不进入**后续推理（硬约束，不是警告）
-- **（自 P1 迁来）质量闸门的"不进入指标抽取"执行点**：`extractor in (pdf_lines, pdf_text)`
-  的行进入 `facts` 前必须过结构校验，不只看 `extract_quality` —— 验收演示改成
-  "喂一张通过闸门但文字被截断的表（MSFT 形态，79% 残片）→ 事实层拒绝接纳"。
-  依据：[TODO 5.7](./TODO.md) 与 [实现验证 §4.1](./docs/reviews/2026-09-19-p1-ingest-implementation-validation.md)。
-- **（自 P1 迁来）坐标级高亮**：PDF 源 `page_no + bbox`、HTML 源 `ordinal + (row, col)`。
-  寻址键在 P1 已定义并落库；渲染演示推迟到 P7（前端尚不存在），此处只要求
-  `source_cell_id` 落到 `table_cells` 的主键上。
+三个主指标必须同时报告：
+
+- `returned_precision = match / (match + mismatch)`：系统返回值里有多少正确；
+- `coverage = (match + mismatch) / 全部 gold item`：有多少目标被系统实际回答；
+- `end_to_end_exact = match / 全部 gold item`：把 `no_data` 算失败后的真实完成度。
+
+| 门 | 通过线 | 当前证据（2026-09-29） |
+|---|---|---|
+| 金标准完整性 | ≥400 个 item 全部有人审标注值、实体、scope、期间、单位、来源和可用性；holdout 在调参前冻结 | 尚未建立统一 `p2-gold-v1`，未通过 |
+| 核心事实质量 | `returned_precision ≥99%`、`coverage ≥96%`、`end_to_end_exact ≥95%`；SEC/A 股两个切片各自 `end_to_end_exact ≥93%` | A 股辅助筛查：主要科目 88 match / 4 mismatch / 100 no_data，原始精确率 95.65%、覆盖率 47.92%、全分母 exact 45.83%；重述复核不能补回覆盖率。未通过 |
+| 扩展指标筛查 | 所有非核心指标单独报上述三项，不得用高返回项精确率掩盖 `no_data` | 495 match / 13 mismatch / 1,115 no_data：精确率 97.44%、覆盖率 31.30%、全分母 exact 30.50%，仅作定位缺口 |
+| 零容忍错误 | 源格值不一致、跨实体、跨 scope、期间身份错误、非有限金额、scale 相差 ≥1000 倍均为 0 例 | 来源值、有限数、期间和 scale 已有代码/数据库约束；仍需在冻结 gold 上复验 |
+| 可追溯性 | 100% 已提交事实可解析到 `source_cell_id` 或版本化外部事实；PDF 用页码+bbox，HTML 用 table ordinal+row/col | 160/160 事实查询唯一，158,948/158,948 源格往返一致；当前样本通过 |
+| 第二来源 | 至少 100 个有官方双来源的 item；归一后相对容差内一致率 ≥99%，差异必须分类为重述/舍入/来源冲突/抽取错误 | SEC、SSE XBRL、巨潮和辅助通道已存在，尚未汇总为同一冻结双来源集 |
+| 提交与重放 | 同一输入重跑新增 active fact =0；并发提交无重复 active identity；冲突和 gap 计数可重建 | 真库集成与唯一约束通过 |
+| PDF 拒收 | `p1-core-v1` 中所有已知碎裂表不得产生可推理 fact；健康表事实不因闸门被误删超过 5% | 防线已实现；统一带真值的健康/碎裂集尚未冻结 |
+
+`no_data` 只有在 gold manifest 运行前已标为来源确实不可用时才能记为 `unscored`；运行后发现抽不到而临时移出分母，属于验收失败。
 
 #### 简历可写点
 
-"数值可信层：XBRL 官方数据交叉校验 + `scope×period×unit` 口径三元组建模，主要科目抽取准确率 97%+；口径缺失事实自动隔离，杜绝跨口径误用。"
+"数值可信层：XBRL/官方数据交叉校验 + `scope×period×unit` 口径三元组建模；在冻结金标准上同时报告返回项精确率、覆盖率和全分母 exact，口径缺失事实自动隔离。"
 
 #### 风险与对策
 
@@ -424,15 +417,17 @@ Luna-AI 的 `app/rag/chunker.py`（多策略切片、语义/段落/Token 三种�
 #### 任务清单
 
 - [ ] BM25 通道：查询分词 → `tsvector` 查询 → 排名
-- [ ] 向量通道：BGE-M3 dense → pgvector HNSW（cosine）
+- [x] 向量原语：BGE-M3 客户端、批量校验、pgvector HNSW（cosine）、候选缺额告警
+- [ ] 向量检索应用服务：查询分析、文档/模型作用域、EvidenceBundle 组装
 - [ ] 融合：**RRF**（`score = Σ 1/(60 + rank_i)`），权重可配置
-- [ ] 重排：`Qwen/Qwen3-Reranker-8B`（备选 4B），候选 ≤100 → top-8
+- [x] 重排原语：`Qwen/Qwen3-Reranker-8B` 客户端（备选 4B）、候选与响应契约校验
+- [ ] 重排接入检索服务：候选 ≤100 → top-8，失败时显式降级到融合排序
 - [ ] **表格行级检索独立通道**：`table_row_chunk` 单独检索（数值/表格类问题命中率显著更高）
 - [ ] **结构化通道优先**：`query_analysis` 先做确定性路由，能走 SQL 的绝不走向量检索
 - [ ] `query_analysis` 节点：
   - 意图分类：事实查询 / 文本证据 / 计算 / 对比
   - 要素抽取：指标、期间、口径、对比对象
-- [ ] **多跳 agentic 检索**：
+- [ ] **条件性增强：多跳 agentic 检索**（只有单跳错误分析证明需要且消融有 ≥5pp 增益时保留）：
   - `evidence_evaluate` 判定充分性（覆盖度 / 置信度 / 冲突）
   - 不足 → `query_rewrite` 拆解重查 → 回到检索
   - 受 `RetrievalBudget` 硬约束：**轮次 ≤ 3，工具调用 ≤ N**
@@ -440,19 +435,32 @@ Luna-AI 的 `app/rag/chunker.py`（多策略切片、语义/段落/Token 三种�
 - [ ] 编码与乱码防护（借鉴 luna 的 unicode_guard 思路，自实现）
 - [ ] 检索评测：人工标注 200 条 query-证据对，计算 Recall@5 / Recall@10 / MRR / nDCG
 
+**实施顺序**：先完成 SQL/结构化优先 + BM25/向量/RRF 的单跳基线，并冻结一版 200 条评测集；
+只有当错误分析证明主要缺口来自跨段证据、且单跳 Recall@10 达到基线门槛后，才实现多跳改写。
+多跳不再是 P3 默认前置项，避免在没有基线时用复杂编排掩盖召回问题。
+
 #### 交付物
 
 `POST /retrieve` 返回带坐标的证据包；检索评测报告（含分意图类别的指标）。
 
 #### 退出标准
 
-- Recall@10 ≥ 0.90，MRR ≥ 0.75
-- **表格类问题（数值定位）Recall@5 ≥ 0.85**
-- 多跳检索在预算内 100% 收敛（不允许超预算）
+P3 使用 `p3-retrieval-v1` 的 200 条查询：60 条可由 facts/确定性计算回答、100 条单跳证据查询（50 条表格、50 条叙述文本）、40 条多跳诊断题；至少 20% 按文档划为 holdout。每条查询标注允许的目标文档、正确路由和一个或多个证据 ID。
 
+| 门 | 通过线 | 当前证据（2026-09-29） |
+|---|---|---|
+| 评测集 | 200 条全部有 query、意图、目标文档、gold evidence 和 holdout 标记；同义改写不得跨 train/holdout 泄漏 | 现有 chunk 策略和 reranker 探针不是冻结评测集，未通过 |
+| 结构化路由 | 60 条 facts/计算题路由准确率 ≥98%；任何可由 facts 回答的数值都不得由自由文本生成 | query analysis 与结构化路由尚未实现 |
+| 单跳召回 | 100 条单跳题整体 Recall@10 ≥90%、MRR ≥0.70；表格子集 Recall@5 ≥85%；任一市场/语言切片 Recall@10 ≥85% | BM25-only 的 row_qi 试验 MRR 0.552 仅用于选切片，不能作为完整链基线 |
+| 作用域隔离 | 有 `doc_id` 约束的查询 top-10 跨文档污染 =0；模型/embedding 版本不匹配必须显式失败 | `doc_id` 圈定和模型约束已有原语，尚待服务级评测 |
+| 降级 | embedding/rerank 各 20 次超时、429、5xx 和坏响应注入均返回显式 degraded 结果或受控错误；不能静默换模型/维度 | 客户端重试与响应校验已有测试，检索服务尚未组装 |
+| 性能与成本 | 在固定硬件/服务版本上记录 3 次运行的 P50/P95、候选数、token/费用；后续退化 >20% 必须解释 | 仅有历史 API 探针，尚无版本化服务基线 |
++
++**多跳不是 P3-core 的默认硬门。** 只有错误分析证明单跳的主要缺口确实来自跨段证据时才实现。若实现，则在 40 条多跳诊断题上必须相对最佳单跳 Recall@10 提升至少 5 个百分点，并在 `≤3` 轮内 100% 终止、0 次预算超支；达不到增益就删除多跳路径，不能靠“更复杂”通过验收。
++
 #### 简历可写点
 
-"混合检索（BM25 + 向量 + RRF + 重排）叠加多跳 agentic 检索与证据充分性评估，Recall@10 0.9x；表格类问题独立检索通道 Recall@5 0.8x。"
+"结构化优先的混合检索（BM25 + 向量 + RRF + 重排）：在 200 条冻结评测上报告路由准确率、Recall@10、MRR 与表格 Recall@5；多跳仅在相对单跳有实测增益时启用。"
 
 #### 风险与对策
 
@@ -475,7 +483,8 @@ Luna-AI `app/rag/`：`hybrid_retriever.py`（混合召回）、`bm25_retriever.p
 
 #### 目标
 
-搭出"**固定图 + Plan 列表 + Cursor 指针**"的双层可恢复状态机。
+先搭出**线性、单 worker、PostgreSQL 持久化**的可恢复状态机，通过崩溃恢复后，再演进为
+"固定图 + Plan 列表 + Cursor 指针"的双层动态 DAG。恢复正确性优先于并行度。
 
 #### 核心洞察（本项目最重要的借鉴）
 
@@ -484,11 +493,24 @@ Luna-AI `app/rag/`：`hybrid_retriever.py`（混合召回）、`bm25_retriever.p
 其中每个 State 的执行 = 固定子图 + Step 列表 + StepCursor
 ```
 
-**为什么这样设计**：如果用 `while` 循环在单个节点内跑完整个 Plan，那么整个 Plan 执行就是一次不可分割的节点调用，**拿不到 LangGraph 的 checkpoint 能力**。拆成"每步都是真实节点调用"之后，断点恢复是**白拿的**，不需要自己实现序列化整个运行时。
+**为什么这样设计**：如果用 `while` 循环在单个节点内跑完整个 Plan，那么整个 Plan 执行就是一次不可分割的节点调用，拿不到步骤边界。拆成真实节点后会获得明确的持久化时机，
+但断点恢复仍需要数据库状态、事务、lease、幂等和外部调用对账，不能把框架 checkpoint
+当成“免费正确性”。
 
 > 这一条是本项目在面试中最值得展开的工程洞察。参考实现：`reference/Luna-AI/backend/ai-service/app/workflow/dag/engine.py` 开头的注释。
 
 #### 任务清单
+
+**P4-A：最小持久内核（必须先完成）**
+
+- [ ] PostgreSQL 迁移：`runs`、`run_steps`、`run_events`、`budget_ledger`；状态与事件同事务写入
+- [ ] 单 worker lease + fencing token；孤儿 run 只在 lease 过期后可被 CAS 接管
+- [ ] 线性 Plan/Cursor 执行器：每步开始、成功、失败与 checkpoint 都有稳定事务边界
+- [ ] SSE 使用 `run_events.event_id` 支持 `Last-Event-ID` 重放；Redis Pub/Sub 只负责唤醒
+- [ ] 预算先原子 `reserve`、调用后按真实用量 `settle/release`；并发时不得超支
+- [ ] `kill -9` 集成测试：在领取后、外调前、外调后/本地提交前、提交后四个窗口注入崩溃
+
+**P4-B：在 P4-A 通过后增加动态图能力**
 
 - [ ] `DueDiligenceState` 定义，字段至少含：
   - run 元数据（`run_id` / `trace_id` / `target_entity` / `peer_set`）
@@ -502,17 +524,17 @@ Luna-AI `app/rag/`：`hybrid_retriever.py`（混合召回）、`bm25_retriever.p
 - [ ] **Executor 子图**节点：
   `skill_screening` → `step_plan` → `step_cursor_router` ⇄ `step_executor` → `step_evaluate` →（`step_retry` | `step_merge`）
 - [ ] **路由函数纯函数化**：`route_by_cursor` / `route_by_step_cursor` / `route_by_eval`，不碰 IO，**可独立单测**（借鉴 Luna `dag/nodes/cursor_router.py` 的做法）
-- [ ] **Checkpoint 双层**：
-  - 图级：LangGraph `AsyncPostgresSaver`
-  - 步骤级 / 并行快照：Redis，TTL 24h（借鉴 Luna `dag/checkpoint_manager.py`）
+- [ ] **Checkpoint 单一真相**：图状态和步骤状态都在 PostgreSQL；可采用
+  LangGraph `AsyncPostgresSaver` 作为序列化实现，但必须与 `runs/run_steps` 约定唯一恢复游标
 - [ ] **恢复接口**：`POST /runs/{id}/resume`，从断点继续
-- [ ] **幂等键**：`idempotency_key = run_id + state_id + step_id + tool_call_seq`，保证恢复重放时**危险动作不重复执行**
-- [ ] **BudgetTracker 三维预算**：token / 工具调用数 / 重规划次数（借鉴 Luna `dag/budget.py`）
+- [ ] **稳定动作键**：`run_id + logical_step_id + operation + canonical_request_hash`；
+  序号不参与身份，状态支持 `running/succeeded/failed/unknown`，恢复时先对账再决定是否重试
+- [ ] **BudgetTracker 三维预算**：token / 工具调用数 / 重规划次数，账本持久化且 reserve/settle 原子
 - [ ] **Goal-Stable / Plan-Mutable**：
   - `goal_lock` 之后 `goal` 字段进入只读（在 state 层做写入断言）
   - `state_evaluate` 失败 → `plan_replan` 生成**修补步骤插入 Cursor 之后**，不重排已完成步骤
 - [ ] **Prompt 模板注册与版本化**：`prompt_templates` 表 + Jinja2 渲染 + 内容 hash 版本（借鉴 Luna `prompt/simple/` 的目录化组织方式）
-- [ ] 事件总线：节点状态 → Redis Pub/Sub → SSE
+- [ ] 事件总线：事务内写 PostgreSQL outbox/run_events → 提交后 Redis 通知 → SSE 从 PG 重放
 - [ ] **五条路径单测**（用 FakeLLM）：`pass` / `fail→replan` / `budget_exhausted` / `checkpoint_resume` / `approval_suspend`
 
 #### 交付物
@@ -521,14 +543,35 @@ Luna-AI `app/rag/`：`hybrid_retriever.py`（混合召回）、`bm25_retriever.p
 
 #### 退出标准
 
-- 五条路径单测全绿
-- **断点恢复成功率 100%（含并行步骤场景）**
-- 重规划次数绝不超预算
-- 同一 `idempotency_key` 的工具调用在整个 run 内只实际执行一次
+P4 分两次验收。P4-A 未通过前不得启用 P4-B 的并行或动态重规划。
+
+**P4-A：持久线性内核**
+
+| 门 | 通过线 |
+|---|---|
+| 真实崩溃恢复 | 领取后、外调前、外调成功后/本地提交前、提交后四个窗口，各执行 10 次独立进程 `kill -9`/强制终止；40/40 恢复到与无崩溃基线相同的最终状态和结果 digest |
+| 状态一致性 | 每次运行的 `runs`、`run_steps`、checkpoint、`run_events` 和预算账本可互相重建；非法状态迁移 0 例；已提交步骤不倒退 |
+| lease/fencing | 50 轮双 worker 同时抢占中，每个 step 最多一个有效 owner；旧 fencing token 的回写 100% 被拒绝 |
+| 原子预算 | 10 个并发 worker 共执行至少 1,000 次 reserve/settle/release；余额从不为负、从不超上限，账本重放后的余额与快照完全一致 |
+| SSE 重放 | 生成 1,000 个事件并在 20 个断点重连；每次查询只返回 `event_id > Last-Event-ID`，顺序严格递增、0 丢失、单次响应 0 重复 |
+| 外部不确定性 | “供应商成功、本地提交前崩溃”无法确认时必须进入 `unknown`；L2/L3 不自动重放，可查询供应商时先对账 |
+
+**P4-B：动态图能力**
+
+| 门 | 通过线 |
+|---|---|
+| 五条核心路径 | `pass`、`fail→replan`、`budget_exhausted`、`checkpoint_resume`、`approval_suspend` 的确定性测试全部通过，每条至少覆盖成功与一个失败变体 |
+| Goal-Stable | `goal_lock` 后所有直接写、重规划写和恢复写尝试均被拒绝；0 次目标漂移 |
+| Plan-Mutable | 修补步骤只能插入当前 cursor 之后；已完成步骤的稳定身份、输出 digest 和顺序保持不变 |
+| 预算收敛 | 重规划、工具和 token 任一预算耗尽后不再发生新消耗；所有测试在声明上限内终止 |
+| 动作身份 | 同一稳定动作键不能被两个 worker 同时执行；不把本地唯一键表述成外部 exactly-once |
+
+验收报告必须保存每次强制终止的窗口、进程号、恢复决策和最终 digest。模拟抛异常的单测只能作为补充，不能替代真实进程终止。
 
 #### 简历可写点
 
-"设计并实现 Goal-Stable / Plan-Mutable 双层动态 DAG：固定 LangGraph 图 + Plan 列表 + Cursor 指针，使每一步执行都是真实节点调用，天然获得 checkpoint 断点恢复能力；三维预算约束防止重规划死循环；幂等键保证恢复重放不重复执行副作用。"
+"设计并实现 Goal-Stable / Plan-Mutable 双层动态 DAG：固定图 + Plan/Cursor 提供步骤边界，
+PostgreSQL 持久状态与事件、lease/fencing、原子预算账本和 unknown 对账协议共同保证崩溃后可解释恢复。"
 
 #### 风险与对策
 
@@ -536,14 +579,14 @@ Luna-AI `app/rag/`：`hybrid_retriever.py`（混合召回）、`bm25_retriever.p
 |---|---|
 | LangGraph 版本 API 变动导致返工 | **锁定版本**；图构建集中在 `graph_factory.py`；节点实现与图拓扑解耦 |
 | 状态字段膨胀成"万能字典" | `DueDiligenceState` 分区块（run / plan / evidence / finance），每区块有明确 owner |
-| 恢复时并行步骤重复执行 | 步骤级 Redis 快照 + 幂等键双保险；测试里专门覆盖 crash-during-parallel 场景 |
+| 恢复时并行步骤重复执行 | P4-A 先禁并行；P4-B 用 PG step 状态、lease/fencing 与稳定动作键，再覆盖 crash-during-parallel |
 
 #### 借鉴来源
 
 - 动态 DAG / Plan + Cursor：`app/workflow/dag/engine.py`
 - 路由纯函数：`app/workflow/dag/nodes/cursor_router.py`
 - 预算控制：`app/workflow/dag/budget.py`
-- 并行 checkpoint：`app/workflow/dag/checkpoint_manager.py`
+- 并行 checkpoint：借鉴粒度思想；持久真相改为 PostgreSQL，不照搬 Redis TTL
 - 图工厂 + 节点注册表分离：`app/workflow/graph_factory.py`、`app/workflow/registry.py`
 
 > **降级说明**：Luna 的 `worker_pool.py` + `ready_queue.py` 是自研并行调度器。你的 MVP **不需要自研调度器**——直接用 LangGraph 的并行分支 + `state_join` 即可，把自研调度留到有余力时再说（见 P8 可选增强）。
@@ -600,10 +643,19 @@ Luna-AI `app/rag/`：`hybrid_retriever.py`（混合召回）、`bm25_retriever.p
 
 #### 退出标准
 
-- 异常检测在标注集上 **F1 ≥ 0.80**
-- 报告中 **100% 数字可锚定**，0 条无证据的重大结论
-- 至少 1 个 case 触发过 `plan_replan` 并成功收敛（证明 Plan-Mutable 真的工作）
-- 至少 1 个 case 有 hypothesis 被 `rejected` 且理由可查（证明证据链真的双向）
+P5 使用 `p5-rules-v1`：首批 12～15 条规则，每条至少 5 个正例和 5 个负例，总计不少于 120 个标注判断；另取 10 份未参与调规则的完整年报作为端到端 holdout，并人工审阅至少 100 条 citation。
+
+| 门 | 通过线 |
+|---|---|
+| 规则检测 | 宏平均 Precision ≥0.85、Recall ≥0.75、F1 ≥0.80；任何单条规则 F1 不得低于 0.65；逐规则公开 TP/FP/FN，不能只报 micro average |
+| 确定性计算 | 同一 facts 快照重复运行结果与输入 fact ID 集完全一致；所有勾稽和比率 gold case exact 通过；LLM 不参与数值计算 |
+| 数字锚定 | 最终报告中的金额、百分比、倍数和数量 100% 绑定 fact/cell；未绑定数字只能进入明确的 `UNVERIFIED` 区，不得出现在重大 finding 的断言中 |
+| 重大结论证据 | 重大 finding 证据覆盖率 =100%，无证据重大结论 =0；人工抽检 ≥100 条 citation，引用正确率 ≥95% |
+| 假设生命周期 | 至少 10 个 confirmed 和 10 个 rejected gold case；每次状态变化都有支持/反对证据和原因，终态后不能无审计改写 |
+| 重规划 | 10 个证据缺失/工具失败注入 case 全部在预算内收敛；完成步骤不重跑，0 次目标漂移 |
+| 端到端 | 10 份 holdout 全部产出 `completed` 或有明确缺口的 `degraded` 报告；静默缺章节、伪造补全和未记录外部失败均为 0 |
+
+LLM-as-judge 只能作为错误筛查，不能单独决定通过。规则标签、数字锚定和 citation 正确性以人工/确定性真值为准。
 
 #### 简历可写点
 
@@ -632,11 +684,13 @@ Luna-AI `app/rag/`：`hybrid_retriever.py`（混合召回）、`bm25_retriever.p
 
 #### 目标
 
-让**所有副作用**只有一个入口，且高风险操作必须挂起等人批准。
+让**模型/工作流发起的外部副作用**只有一个入口，且高风险操作必须挂起等人批准。
+内部摄取、事实提交和状态迁移仍由领域服务在数据库事务中完成。
 
 #### 任务清单
 
-- [ ] **MCP 网关作为副作用唯一入口**：注册 → schema 校验 → 风险分级 → 三阶段路由 → 执行 → 结果序列化（借鉴 Luna `mcp/gateway.py`）
+- [ ] **MCP 网关作为模型外部副作用唯一入口**：注册 → schema 校验 → 风险分级 →
+  稳定动作身份 → 授权与预算预留 → 执行/对账 → 结果序列化（借鉴 Luna `mcp/gateway.py`）
 - [ ] **工具清单与风险分级**：
 
 | 风险 | 工具 | 策略 |
@@ -646,7 +700,8 @@ Luna-AI `app/rag/`：`hybrid_retriever.py`（混合召回）、`bm25_retriever.p
 | L2 | `export_report`（外发/写盘）、`import_document`（入库占存储）、`recompute_all_facts`（重跑批处理） | **需人工确认** |
 | L3 | `delete_document`、`purge_run_data` | **需显式授权**；`execute_sql_write` 默认不注册 |
 
-- [ ] `tool_calls` 审计表：参数脱敏、结果摘要（**存 digest 不存全文**）、耗时、幂等键、状态
+- [ ] `tool_calls` 状态表：参数脱敏、结果摘要（**存 digest 不存全文**）、耗时、
+  稳定动作键、`pending/running/succeeded/failed/unknown/denied`、lease/fencing 与供应商回执
 - [ ] **HITL 流程**：
   1. 命中 L2/L3 → 写 `approvals(status=pending)` + `tool_calls(status=pending)`
   2. 挂起 LangGraph（写 checkpoint）
@@ -654,8 +709,10 @@ Luna-AI `app/rag/`：`hybrid_retriever.py`（混合召回）、`bm25_retriever.p
   4. 用户批准/拒绝 → 更新 `approvals`
   5. `resume(run_id, checkpoint_id)` → 继续执行（携带 `approval_id`）
 - [ ] **拒绝后的硬约束**：被拒绝的工具在本次 run 内不允许被 `plan_replan` 再次提议（防止"换个说法再试一次"）
-- [ ] 幂等与防重放：同 `idempotency_key` 只执行一次
-- [ ] `audit_logs` 表：**append-only + hash chain**（`entry_hash = H(prev_hash + payload)`），提供篡改检测脚本
+- [ ] 幂等与防重放：本地唯一索引防重复领取；供应商支持时透传同一幂等键；
+  “外部成功/本地未提交”进入 `unknown`，先查询/对账，无法确认的 L2/L3 转 HITL
+- [ ] `audit_logs`：应用角色 append-only + hash chain + 周期性签名链头外部锚定；
+  校验脚本覆盖内容修改、尾部截断和整链替换
 
 #### 交付物
 
@@ -663,13 +720,24 @@ Luna-AI `app/rag/`：`hybrid_retriever.py`（混合召回）、`bm25_retriever.p
 
 #### 退出标准
 
-- L2/L3 **零绕过**（单测证明无法通过任何路径直连执行器）
-- 拒绝后重规划不重复提议同一工具
-- hash chain 校验脚本能检测出人为篡改的一条记录
+P6 使用只执行假动作的 `p6-gateway-v1`：每个风险等级至少 2 个工具，覆盖 API、workflow、replan、resume 和 replay 五条调用路径；L2/L3 测试不得触发真实外发或删除。
+
+| 门 | 通过线 |
+|---|---|
+| 网关唯一入口 | 工具注册表与静态依赖检查覆盖全部模型可达工具；调用矩阵中 L2/L3 绕过授权成功数 =0，未注册工具执行数 =0 |
+| 风险策略 | L0/L1/L2/L3 的 allow/audit/approval/explicit-authorization 行为 100% 符合清单；默认未知风险按拒绝处理 |
+| 审批并发 | 50 轮批准/拒绝/重复提交竞态中，每个 approval 只有一个终态；拒绝后的 20 次 replan 均不能以同一或等价稳定动作键再次提议 |
+| 崩溃与 unknown | 外调前、外调后/本地提交前、提交后各 10 次终止注入；可对账供应商先查询，无对账能力的 L2/L3 保持 `unknown` 并转人工；自动盲重放 =0 |
+| 审计链 | 1,000 条干净链校验通过；内容修改、尾部截断、整链替换各至少 30 个变体，检测率 =100%；外部链头缺失时明确报告“只能校验链内一致性” |
+| 秘密与最小记录 | 至少 100 组嵌套 credential/大结果夹具中明文秘密泄漏 =0；tool_calls 只保留脱敏参数、结果 digest 和必要回执 |
+| 恢复一致性 | approval、tool_call、run_step、run_event 在恢复后指向同一稳定动作身份；孤儿状态和互相矛盾终态 =0 |
+
+这里验证的是“授权不绕过、状态可解释、未知不盲重放”，不把任何结果描述为外部副作用 exactly-once。
 
 #### 简历可写点
 
-"副作用治理：MCP 网关作为唯一入口 + L0~L3 风险分级 + Human-in-the-loop 挂起恢复；审计日志采用 hash chain 防篡改，拒绝的操作在同一 run 内不可被重规划再次提议。"
+"外部动作治理：模型工具网关 + L0~L3 风险分级 + Human-in-the-loop；稳定动作键、
+lease/fencing 与 unknown 对账避免崩溃后盲目重放；审计链通过外部签名链头检测修改与截断。"
 
 #### 风险与对策
 
@@ -708,7 +776,19 @@ Luna-AI `app/rag/`：`hybrid_retriever.py`（混合召回）、`bm25_retriever.p
 
 #### 退出标准
 
-任意一次尽调都能在 UI 里完整回看；点击报告中任意数字能定位到原文坐标。
+P7 用 10 个 P5 holdout run 生成 UI/回放数据，并准备 100 个有效引用（PDF 50、HTML 50）、20 个无效/已删除引用和 30 份超长上下文夹具。
+
+| 门 | 通过线 |
+|---|---|
+| Trace 回放 | 10/10 run 的步骤、事件、工具、审批、token 和费用都能按 trace_id 重建；数据库计数与 UI 展示一致，缺失/孤儿事件 =0 |
+| SSE/UI 恢复 | 每个 run 至少在 2 个不同事件点断线，共 ≥20 次；重连后最终状态、事件集合和服务端一致，0 丢事件；UI 按 event_id 去重 |
+| 引用导航 | 100/100 有效引用可定位到正确 PDF 页+bbox 或 HTML table ordinal+cell；20/20 无效引用显示受控错误，不跳到错误位置 |
+| 上下文压缩 | 30 份夹具中必须保留的 fact ID、citation ID、金额和口径字段保留率 =100%；中位 token 缩减 ≥40%；压缩前后 P5 事实/引用指标下降 ≤2 个百分点 |
+| 成本核对 | 10 个 run 的 token 与费用汇总相对客户端/供应商回执误差 ≤1%；缺回执项单列，不能按 0 处理 |
+| 前端最小面 | 任务流、报告、审批、回放 4 个页面在最新稳定 Chromium 的 1440×900 与 390×844 视口完成 smoke；未处理异常、永久 loading 和不可恢复空白页 =0 |
+| 性能基线 | 固定环境记录首屏、SSE 更新、引用跳转和回放查询 P50/P95；后续候选退化 >20% 必须解释并获准 |
+
+“能打开页面”不算回放完成；必须能把 UI 上的状态追溯到 PostgreSQL 事件和来源对象。
 
 #### 简历可写点
 
@@ -734,7 +814,7 @@ Luna-AI 的审计回放与 Context Visualizer 思路；**但砍掉 Live2D / TTS 
 #### 任务清单
 
 - [ ] **评测脚本化**：`make eval` 一键跑全量评测，输出 Markdown 报告
-- [ ] **消融实验**（简历数字的来源）：
+- [ ] **消融实验**（只对已实现能力做，同一 holdout 至少 4 组；零增益/负增益也保留）：
   | 配置 | 指标 | 目的 |
   |---|---|---|
   | 完整系统 | 全指标 | 基线 |
@@ -742,7 +822,7 @@ Luna-AI 的审计回放与 Context Visualizer 思路；**但砍掉 Live2D / TTS 
   | − 口径三元组 | 跨口径误用次数 ↑ | 证明口径建模的价值 |
   | − XBRL 交叉校验 | 事实准确率 ↓ | 证明第二来源的价值 |
   | − rerank | Recall@10 ↓ | 证明重排的价值 |
-  | − 多跳检索 | 复杂 query 召回 ↓ | 证明 agentic 检索的价值 |
+  | − 多跳检索（仅实现且达到增益门时） | 复杂 query 召回变化 | 判断该路径是否值得保留 |
   | − 规则引擎（纯 LLM） | 异常检测 F1 ↓ | **证明"确定性内核"的价值** |
 - [ ] README：架构图 + 一图流 demo + 快速开始 + 评测结果表
 - [ ] 3 分钟 demo 视频 / GIF（评审只看 30 秒，GIF 必须直接展示"点数字跳原文"）
@@ -751,13 +831,21 @@ Luna-AI 的审计回放与 Context Visualizer 思路；**但砍掉 Live2D / TTS 
 
 #### 退出标准
 
-- `make eval` 输出完整指标表与消融结果
-- 陌生人按 README 能在 15 分钟内跑起来
-- 你能不看稿讲清每个 S/A 档模块的设计权衡
+| 门 | 通过线 |
+|---|---|
+| 发布候选一致性 | P0～P7 所有适用硬门在同一 release candidate、同一数据集 manifest 和环境清单上通过；历史最好成绩不能拼接进本次结果 |
+| 一键评测 | 从干净 checkout 执行 `make eval` 两次均成功；确定性指标、分母和逐 case 结果完全一致；远程模型/数据源评测固定版本并运行 3 次，报告均值、范围、失败率和费用 |
+| 消融 | 对已实现能力至少完成 4 组高价值消融，使用同一 holdout；效果为 0 或负数也必须报告，未实现能力不得放入消融表 |
+| 性能与成本 | 至少 10 份完整文档报告端到端 P50/P95、峰值内存、token 和费用；相对冻结基线退化 >20% 必须解释，不能只展示最快样本 |
+| 冷启动复现 | 两个干净环境按 README 从依赖安装到 smoke 通过均 ≤30 分钟，其中至少一次由未参与实现的人执行；大模型下载和外部审批耗时单独列出，不能从记录中消失 |
+| 文档真实性 | README、架构、路线图、ADR 和简历 bullet 不含占位数字；每个对外数字可链接到版本化评测报告、命令、分子/分母和原始 case |
+| 已知问题 | 所有 warning、degraded case 和未支持市场/格式集中列出；阻断级问题 =0，非阻断问题有 owner 或明确“不做”决策 |
+
+P8 是证据汇总阶段，不允许在这里临时改变前面阶段的分母或阈值。确需调整时新增数据集/标准版本和 ADR，旧结果继续保留。
 
 #### 简历可写点
 
-"建立包含数值准确率 / 引用正确率 / 异常检测 F1 / TEDS / 端到端时延与成本的评测体系，并通过消融实验量化各模块贡献。"
+"建立覆盖来源定位、全分母事实准确率、检索召回、引用正确率、异常检测、恢复语义及端到端成本的版本化评测体系，并用同一 holdout 做消融。"
 
 ---
 
@@ -768,7 +856,7 @@ Luna-AI 的审计回放与 Context Visualizer 思路；**但砍掉 Live2D / TTS 
 1. **并行证据收集**（fan-out/fan-in）：S5→S6 阶段对多个 hypothesis 并行归因，展示 LangGraph 并行能力 + `state_join`
 2. **反事实解释**：报告里给出"若 X 指标为 Y，则结论会变成 Z"，展示深度财务建模能力
 3. **可视化图表生成**：让 LLM 生成图表**配置**（不是数字），数字仍来自 `facts`
-4. **审计 hash chain 的可视化验证器**：前端一键验签
+4. **审计 hash chain + 外部签名链头的可视化验证器**：前端一键验签
 5. **多语言财报**：英文 10-K 的 `concept_map` 扩展
 6. **自研并行调度器**（Luna 的 `worker_pool` 思路）：仅当 1~4 都做完且你想深入调度时才做
 
@@ -776,30 +864,47 @@ Luna-AI 的审计回放与 Context Visualizer 思路；**但砍掉 Live2D / TTS 
 
 ## 6. 评测体系
 
-### 指标定义
+### 核心指标与硬门
 
-| 层 | 指标 | 定义 | 目标 |
+| 阶段 | 指标 | 定义 | 通过线 |
 |---|---|---|---|
-| 解析 | **TEDS** | 表格结构相似度（树编辑距离） | ≥ 0.85 |
-| 解析 | 单元格定位准确率 | bbox 与人工标注 IoU ≥ 0.5 的比例 | ≥ 0.90 |
-| 事实 | 数值 exact match | 归一后与金标准完全一致 | ≥ 0.97 |
-| 事实 | 口径标注覆盖率 | 有完整 scope/period/unit 的 fact 占比 | ≥ 0.95 |
-| 事实 | XBRL 一致率 | 与官方数据在相对容差内一致的比例 | ≥ 0.98 |
-| 检索 | Recall@5 / @10 | 标注证据是否在 top-k | ≥ 0.85 / 0.90 |
-| 检索 | MRR | 平均倒数排名 | ≥ 0.75 |
-| 生成 | **数字可锚定率** | 报告中数字能绑定到 fact/cell 的比例 | **= 1.00** |
-| 生成 | 引用正确率 | citation 真的支持该结论的比例 | ≥ 0.90 |
-| 生成 | 事实一致性 Faithfulness | LLM-as-judge + 人工抽检 100 条 | ≥ 0.92 |
-| 业务 | 异常检测 P / R / F1 | 对标注异常集 | F1 ≥ 0.80 |
-| 系统 | 恢复成功率 | `kill -9` 后恢复且结果一致的比例 | = 1.00 |
-| 系统 | 端到端时延 | P50 / P95（按 200 页文档） | 记录值 |
-| 系统 | 单份成本 | token 费用 / 份 | 记录值 |
+| P0 | 合并分支覆盖率 | 单元与真库集成追加到同一 coverage 数据 | ≥90%，且所有静态/测试门 0 失败 |
+| P1 | 三大表定位率 | 正确定位的预期主表 / gold 主表 | ≥98%，任何文档不能三表全漏 |
+| P1 | 表头可用性 | 有 header_path 的已分类报表 / 全部已分类报表；C 类多数值列单列 | ≥90%；C 类 ≥95% |
+| P1 | 落库往返一致率 | 文本、数值、来源身份都一致的 cell / 全部 gold cell | =100% |
+| P1 | PDF 闸门 | 已知碎裂表召回；健康表误拒 | 100%；≤5% |
+| P2 | 返回项精确率 | match / (match + mismatch) | ≥99% |
+| P2 | 覆盖率 | (match + mismatch) / 全部 gold item | ≥96% |
+| P2 | 全分母 exact | match / 全部 gold item，`no_data` 计失败 | ≥95%；SEC/A 股各 ≥93% |
+| P2 | 严重口径/来源错误 | 跨实体、跨 scope/期间、源格不一致、scale×1000 等 | =0 |
+| P3 | 路由准确率 | 正确进入 facts/计算/检索通道的 query / gold query | ≥98% |
+| P3 | 单跳检索 | Recall@10、MRR；表格子集 Recall@5 | ≥0.90、≥0.70；≥0.85 |
+| P3 | 作用域污染 | doc-scoped top-10 中来自其他文档的结果 | =0 |
+| P4 | 崩溃恢复 | 4 窗口 × 10 次真实终止后与基线 digest 一致 | 40/40 |
+| P4 | 并发安全 | 双 owner、旧 fencing 写入、预算超支、SSE 丢失 | 均为 0 |
+| P5 | 规则质量 | 宏平均 Precision / Recall / F1 | ≥0.85 / ≥0.75 / ≥0.80；单规则 F1 ≥0.65 |
+| P5 | 报告可信度 | 数字锚定；重大 finding 证据覆盖；citation 正确率 | 100%；100%；≥95%（人工 ≥100 条） |
+| P6 | 治理 | L2/L3 授权绕过、unknown 盲重放、明文秘密泄漏 | 均为 0 |
+| P6 | 审计篡改检测 | 修改/截断/整链替换注入的检测率 | =100%，三类各 ≥30 个变体 |
+| P7 | 回放与导航 | 事件/状态重建；有效引用定位；无效引用受控失败 | 10/10；100/100；20/20 |
+| P7 | 压缩忠实度 | 必保 fact/citation/金额/口径字段保留；中位 token 缩减 | 100%；≥40%，P5 指标下降 ≤2pp |
+| P8 | 可复现性 | 两次离线 eval 的确定性结果；两个干净环境冷启动 | 完全一致；均 ≤30 分钟 |
 
-### 评测集构建
+### 版本化评测集
 
-- **规模**：20 份文档（美股 10 + A 股 10），覆盖 3 个行业 × 2 个年份
-- **金标准**：数值（对照 XBRL / 官方数据）+ 检索证据（人工标注 200 条）+ 异常（人工标注）+ 引用正确性（人工抽检 100 条）
-- **原则**：评测集**先于**系统完成构建（否则会不自觉地把系统调到评测集上）
+| 名称 | 最小规模 | 用途 |
+|---|---|---|
+| `p1-core-v1` | SEC 年报 10 份、A 股完整 PDF 3 份、健康/碎裂 PDF 表各 ≥20 | 定位、表头、来源、落库、PDF 质量闸门 |
+| `p2-gold-v1` | 年报 20 份（SEC 10 + A 股 10），核心事实 ≥400 | 数值、口径、覆盖率、来源和第二来源校验 |
+| `p3-retrieval-v1` | 查询 200 条（结构化 60、单跳 100、多跳诊断 40） | 路由、单跳召回、作用域和多跳增益决策 |
+| `p5-rules-v1` | 规则判断 ≥120、端到端年报 10 份、人工 citation ≥100 | 异常检测、报告、证据和假设生命周期 |
+| `p6-gateway-v1` | 每风险级 ≥2 个假工具、五条调用路径、审计破坏变体 ≥90 | 授权、HITL、unknown、脱敏和审计链 |
+
+所有评测集必须记录许可/来源、文件 hash、标注者、标注版本和 holdout。P2/P3/P5 至少 20% 按文档 holdout；同一文档的表、切片和改写 query 不得跨集合泄漏。
+
+### 报告格式
+
+每次验收报告至少包含：代码提交、dirty 状态、配置 hash、数据集版本、环境与依赖版本、完整命令、退出码、逐 case 结果、分子/分母、按市场/格式切片、P50/P95、费用、失败与 `no_data` 清单。只给一个百分比或截图不构成验收证据。
 
 ---
 
@@ -807,7 +912,7 @@ Luna-AI 的审计回放与 Context Visualizer 思路；**但砍掉 Live2D / TTS 
 
 | # | 风险 | 概率 | 影响 | 对策 | 触发信号 |
 |:---:|---|:---:|:---:|---|---|
-| R1 | 表格解析效果不达预期，拖垮后续所有指标 | 高 | 高 | 主路径改为结构化申报源 + 抽取质量闸门（[ADR-0014](./docs/adr/0014-structured-table-extraction-first.md)）；PDF/扫描件单独统计 | TEDS < 0.7（**已由前置验证消解**：结构化源三大表命中 14~15/15；残留风险转移到 A 股 PDF） |
+| R1 | 表格解析效果不达预期，拖垮后续所有指标 | 高 | 高 | 主路径改为结构化申报源 + 抽取质量闸门（[ADR-0014](./docs/adr/0014-structured-table-extraction-first.md)）；PDF/扫描件单独统计 | 冻结集主表定位率 <98%，或碎裂表漏拦/健康表误拒超过 P1 门槛 |
 | R2 | 口径映射陷入无穷适配 | 高 | 中 | 只做 3~5 家标的；映射表配置化 | 单家公司适配超 1 天 |
 | R3 | RAG 调优边际收益递减，吃掉 P2/P4 时间 | 中 | 高 | P3 硬时间盒 1.5 周，到点冻结 | 超过 1.5 周仍在调参 |
 | R4 | LangGraph 版本变动导致返工 | 中 | 中 | 锁版本；图与节点解耦 | 升级后图构建报错 |
@@ -833,22 +938,23 @@ Luna-AI 的审计回放与 Context Visualizer 思路；**但砍掉 Live2D / TTS 
 > 括号内为占位，P8 完成后替换为真实数字。**每条 bullet 都对应一个档位，面试官追问时你能往下讲三层。**
 
 **[S] 数值可信层**
-> 设计并实现财报数值可信层：以 `scope×period×unit` 口径三元组建模消除跨口径误用，并通过 SEC XBRL 官方数据交叉校验 PDF 抽取结果，主要科目抽取准确率达 (97%+)，口径缺失事实自动隔离不进入推理链。
+> 设计并实现财报数值可信层：以 `scope×period×unit` 口径三元组建模消除跨口径误用，并通过官方第二来源校验抽取结果；在 `p2-gold-v1` 上达到返回项精确率 (xx.x%)、覆盖率 (xx.x%)、全分母 exact (xx.x%)，口径缺失事实自动隔离。
 
 **[S] 架构分离**
-> 采用"确定性内核 + LLM 外壳"双层架构：财务规则与数值计算全部由确定性代码承担，LLM 仅负责归因解释，将数值幻觉概率降至 0（报告中 (100%) 数字可锚定到原文单元格）。消融实验显示纯 LLM 方案的异常检测 F1 从 (0.8x) 降至 (0.6x)。
+> 采用"确定性内核 + LLM 外壳"双层架构：财务规则与数值计算由确定性代码承担，LLM 只做有证据的归因；发布报告数字锚定率 (100%)，规则宏 F1 为 (0.xx)，同一 holdout 的纯 LLM 消融为 (0.xx)。
 
 **[A] 状态机编排**
-> 基于 LangGraph 实现 Goal-Stable / Plan-Mutable 双层动态 DAG（固定图 + Plan 列表 + Cursor 指针），使每次步骤执行均为真实节点调用，天然获得 checkpoint 断点恢复能力；配合 token/工具调用/重规划三维预算约束防止循环失控，进程被 `kill -9` 后断点恢复成功率 (100%)。
+> 基于 LangGraph 实现 Goal-Stable / Plan-Mutable 双层动态 DAG，以 PostgreSQL 步骤/事件、lease/fencing 和预算账本提供恢复边界；四个真实终止窗口共 (40/40) 恢复到一致结果，0 次预算超支。
 
 **[A] 副作用治理**
-> 构建 MCP 工具网关作为副作用唯一入口，实现 L0~L3 风险分级与 Human-in-the-loop 挂起恢复；审计日志采用 hash chain 防篡改，被拒绝的高危操作在同一任务内不可被重规划再次提议。
+> 构建模型工具网关作为外部动作唯一入口，实现 L0~L3 风险分级与 Human-in-the-loop；
+> 用稳定动作键、unknown 对账和外部签名链头实现可解释恢复与审计篡改检测。
 
 **[B] 文档解析**
-> 实现表格感知的文档解析流水线：跨页表格自动合并 + 多级表头路径还原，表格结构相似度 TEDS 达 (0.9x)，所有检索切片可回溯至原文单元格坐标。
+> 实现表格感知的文档解析流水线：冻结集主表定位率 (xx.x%)、表头路径覆盖率 (xx.x%)、gold cell 落库往返一致率 (100%)，所有检索切片可回溯至原文单元格或 DOM 坐标。
 
 **[方法论] 评测**
-> 建立覆盖解析/事实/检索/生成/系统的五层评测体系（TEDS、数值准确率、引用正确率、异常检测 F1、恢复成功率等），并通过 (6) 组消融实验量化各模块贡献。
+> 建立覆盖摄取、事实、检索、报告、治理和恢复的版本化评测体系，所有比例保留分子/分母与 holdout；通过 (≥4) 组同分母消融量化已实现模块贡献。
 
 ### 面试追问预案（每模块三段式）
 
@@ -1026,14 +1132,14 @@ readiness 探针每几秒被调用一次，让探针去发外部 HTTP 请求会�
 | 动态 DAG（固定图 + Plan + Cursor） | `workflow/dag/engine.py` | 全套采用，作为编排内核 | 否 |
 | 路由纯函数 | `workflow/dag/nodes/cursor_router.py` | 全套采用 | 否 |
 | 三维预算 | `workflow/dag/budget.py` | 全套采用 | 否 |
-| 并行 checkpoint | `workflow/dag/checkpoint_manager.py` | 采用（Redis） | 否 |
+| 并行 checkpoint | `workflow/dag/checkpoint_manager.py` | 借鉴粒度；持久状态改存 PostgreSQL | 是 |
 | 图工厂 / 节点注册表分离 | `workflow/graph_factory.py`、`registry.py` | 全套采用 | 否 |
 | MCP 网关 + L0~L3 | `mcp/gateway.py`、`mcp/types.py` | 采用，但重新定义分级语义（外发/批处理/删除） | 需改造 |
 | HITL 挂起恢复 | `gating/scheduler.py`、`service.py`、`snapshot.py` | 采用，并扩展到"结论侧 gating" | 扩展 |
 | 混合检索 + 多策略切片 | `rag/hybrid_retriever.py`、`chunker.py` | 采用，增加表格行级通道 | 增强 |
 | 结构化输出强校验 | `agent/schemas/` | 全套采用 | 否 |
 | Prompt 目录化 + 版本化 | `prompt/simple/` | 采用 | 否 |
-| TraceID + 审计 + 回放 | `docs/system/日志、监控与审计方案.md` | 采用，审计加 hash chain | 增强 |
+| TraceID + 审计 + 回放 | `docs/system/日志、监控与审计方案.md` | 采用，审计加 hash chain 与外部链头锚定 | 增强 |
 | 上下文压缩治理 | `context/compression_*.py` | 采用简化版（保留压缩比审计） | 降级 |
 | 分层记忆（短期/长期） | `memory/manager.py` | **大幅降级**：财务场景记忆需求弱，只保留 run 级工作记忆 | 降级 |
 | 多 Agent 协作 | Phase 15（未完成） | **不做**：单人项目做多 Agent 易成玩具 | 砍掉 |

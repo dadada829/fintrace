@@ -73,6 +73,20 @@ async def seed(session):
     return entity, stored.doc_id, parsed, table
 
 
+async def test_candidate_value_must_equal_its_real_source_cell(session):
+    entity, doc, _, table = await seed(session)
+    candidates = extract_table(table, scope=Scope.CONSOLIDATED).candidates
+    assets = next(candidate for candidate in candidates if candidate.metric_code == "total_assets")
+    assert assets.value is not None
+    forged = replace(assets, value=assets.value + 1)
+    report = await commit_facts(
+        session, entity_id=entity.entity_id, document_id=doc, candidates=[forged]
+    )
+    assert report.written == 0
+    assert report.gaps == 1
+    assert await query_facts(session, entity_id=entity.entity_id, metric_code="total_assets") == []
+
+
 async def test_real_pipeline_preserves_cell_value_and_computes_ratio(session):
     entity, doc, parsed, _ = await seed(session)
     observations = parse_companyfacts(

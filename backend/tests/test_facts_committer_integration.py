@@ -55,7 +55,7 @@ pytestmark = pytest.mark.integration
 
 
 async def test_higher_authority_supersedes_with_real_version_chain(session):
-    entity, doc, _ = await _seed(session)
+    entity, doc, _ = await _seed(session, ("100", "200"))
     low = _candidate(2, Decimal("100"), source_authority="mda", source_format="html_table")
     high = _candidate(3, Decimal("200"), source_authority="statement", source_format="html_table")
     await commit_facts(session, entity_id=entity, document_id=doc, candidates=[low])
@@ -71,7 +71,7 @@ async def test_higher_authority_supersedes_with_real_version_chain(session):
 
 @pytest.mark.parametrize("reverse", [False, True])
 async def test_batch_authority_is_independent_of_input_order(session, reverse):
-    entity, doc, _ = await _seed(session)
+    entity, doc, _ = await _seed(session, ("100", "200"))
     low = _candidate(2, Decimal("100"), source_authority="mda")
     high = _candidate(3, Decimal("200"), source_authority="statement")
     candidates = [high, low] if reverse else [low, high]
@@ -85,7 +85,7 @@ async def test_batch_authority_is_independent_of_input_order(session, reverse):
 
 
 async def test_history_backfill_uses_cell_and_diagnoses_bad_coordinates(session):
-    entity, doc, _ = await _seed(session)
+    entity, doc, _ = await _seed(session, ("100", "200"))
     await commit_facts(
         session, entity_id=entity, document_id=doc, candidates=[_candidate(2, Decimal("100"))]
     )
@@ -112,7 +112,9 @@ async def session():
     await dispose_engine()
 
 
-async def _seed(session) -> tuple[uuid.UUID, uuid.UUID, list[TableCell]]:
+async def _seed(
+    session, values=("4424900", "4424900")
+) -> tuple[uuid.UUID, uuid.UUID, list[TableCell]]:
     """metric_dict + entity + document + table + 两个 table_cells。"""
     await seed_metric_dict(session)
     entity = Entity(name="integration-committer-test")
@@ -125,8 +127,15 @@ async def _seed(session) -> tuple[uuid.UUID, uuid.UUID, list[TableCell]]:
     session.add(table)
     await session.flush()
     cells: list[TableCell] = []
-    for row_idx in (2, 3):
-        cell = TableCell(table_id=table.table_id, row_idx=row_idx, col_idx=1, raw_text="x")
+    for row_idx, value in zip((2, 3), values, strict=True):
+        cell = TableCell(
+            table_id=table.table_id,
+            row_idx=row_idx,
+            col_idx=1,
+            raw_text=value,
+            norm_text=value,
+            value_num=Decimal(value),
+        )
         session.add(cell)
         session.add(
             Chunk(
@@ -192,7 +201,7 @@ class TestCommitFactsOnRealDb:
 
     async def test_different_value_is_conflict_keeps_first(self, session):
         """同身份异值 → conflicts；先到者留下（值不翻）。"""
-        entity_id, doc_id, _cells = await _seed(session)
+        entity_id, doc_id, _cells = await _seed(session, ("4424900", "710044"))
         report = await commit_facts(
             session,
             entity_id=entity_id,
@@ -268,7 +277,15 @@ class TestCommitFactsOnRealDb:
         """cell 存在但 row chunk 缺失时不得静默写入事实。"""
         entity_id, doc_id, cells = await _seed(session)
         table_id = cells[0].table_id
-        session.add(TableCell(table_id=table_id, row_idx=4, col_idx=1, raw_text="x"))
+        session.add(
+            TableCell(
+                table_id=table_id,
+                row_idx=4,
+                col_idx=1,
+                raw_text="4424900",
+                value_num=Decimal("4424900"),
+            )
+        )
         await session.flush()
         report = await commit_facts(
             session,
@@ -335,7 +352,7 @@ class TestSameTransactionRerun:
 
     async def test_rerun_different_value_is_conflict_not_crash(self, session):
         """同事务重跑异值 → 冲突拒收、先到者留下，而不是 flush 时崩。"""
-        entity_id, doc_id, _cells = await _seed(session)
+        entity_id, doc_id, _cells = await _seed(session, ("4424900", "710044"))
         await commit_facts(
             session,
             entity_id=entity_id,
@@ -346,7 +363,7 @@ class TestSameTransactionRerun:
             session,
             entity_id=entity_id,
             document_id=doc_id,
-            candidates=[_candidate(2, Decimal("710044"), label="重跑改了值")],
+            candidates=[_candidate(3, Decimal("710044"), label="重跑改了值")],
         )
         assert second.written == 0
         assert second.rejected_conflicts == 1

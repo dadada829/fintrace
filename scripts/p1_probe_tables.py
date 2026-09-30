@@ -153,7 +153,12 @@ def looks_like_financial_statement(text: str) -> dict[str, bool]:
     return {
         "balance_sheet": any(
             k in lowered
-            for k in ("total assets", "total liabilities", "balance sheet", "stockholders' equity")
+            for k in (
+                "total assets",
+                "total liabilities",
+                "balance sheet",
+                "stockholders' equity",
+            )
         ),
         "income_statement": any(
             k in lowered
@@ -200,7 +205,7 @@ def main() -> int:
         else:
             try:
                 pages, convert_s = html_to_pdf(src, pdf_path)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 -- 批量探针隔离单个文档的转换失败
                 print(f"  [转换失败] {type(exc).__name__}: {str(exc)[:160]}")
                 continue
             size_mb = pdf_path.stat().st_size / 1024 / 1024
@@ -208,7 +213,7 @@ def main() -> int:
 
         try:
             result = probe_pdf(pdf_path, key)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 -- 批量探针隔离单个文档的解析失败
             print(f"  [解析失败] {type(exc).__name__}: {str(exc)[:160]}")
             continue
         result.convert_s = convert_s

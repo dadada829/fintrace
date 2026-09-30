@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""P2-5 A 股复测探针：3 份真实 A 股年报（沪/深/保险）走生产代码路径。
+"""P2-5 A 股复测探针：10 份真实 A 股年报走生产代码路径。
 
 回答 TODO 5.1 / P2-5 的三个问题：
 
@@ -32,10 +32,10 @@ SAMPLES = BACKEND / "var" / "samples" / "a-share"
 
 sys.path.insert(0, str(BACKEND))
 
-from app.facts.extractor import extract_table  # noqa: E402
-from app.ingest.models import StatementKind  # noqa: E402
-from app.ingest.normalize import detect_unit_declaration  # noqa: E402
-from app.ingest.parser import parse_pdf  # noqa: E402
+from app.facts.extractor import extract_table
+from app.ingest.models import StatementKind
+from app.ingest.normalize import detect_unit_declaration
+from app.ingest.parser import parse_pdf
 
 
 def _unit_line_candidates(result) -> list[str]:
@@ -138,7 +138,7 @@ def main() -> None:
     for path in paths:
         try:
             probe(path)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 -- 批量探针需报告单个样本失败并继续
             print(f"\n=== {path.stem} 失败：{type(exc).__name__}: {exc}")
     return 0
 

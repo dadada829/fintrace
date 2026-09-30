@@ -74,6 +74,7 @@ class HtmlBlockCollector(HTMLParser):
         self._mode: str | None = None  # None | "para" | "title"
         self._level: int | None = None
         self._table_depth = 0
+        self._table_ordinal = 0
         self._suppress = 0  # script/style 内容整体抑制
 
     def _emit(self, kind: BlockKind, *, text: str = "", level: int | None = None) -> None:
@@ -118,6 +119,8 @@ class HtmlBlockCollector(HTMLParser):
             self._table_depth += 1
             self._mode = None
             self._emit(BlockKind.TABLE)
+            self.blocks[-1].source_table_ordinal = self._table_ordinal
+            self._table_ordinal += 1
             return
         if self._table_depth:
             return
@@ -163,6 +166,10 @@ class HtmlBlockCollector(HTMLParser):
             return
         self._buf.append(data)
 
+    def close(self) -> None:
+        super().close()
+        self._flush()
+
 
 def html_blocks(html: str) -> list[BlockData]:
     """HTML → 版面块（page_no/bbox 为 None：HTML 源没有页与坐标的概念）。
@@ -187,6 +194,7 @@ def pdf_page_blocks(
     *,
     page_no: int,
     page_height: float,
+    table_ordinals: list[int] | None = None,
 ) -> list[BlockData]:
     """一页的版式 dict（`page.get_text("dict")`）+ 表格区域 → 版面块。
 
@@ -234,8 +242,17 @@ def pdf_page_blocks(
         classified.append(
             (y0, x0, BlockData(kind, 0, bbox=bbox, text=text, page_no=page_no, heading_level=level))
         )
-    for tb in table_bboxes:
-        classified.append((tb.y0, tb.x0, BlockData(BlockKind.TABLE, 0, bbox=tb, page_no=page_no)))
+    for index, tb in enumerate(table_bboxes):
+        ordinal = table_ordinals[index] if table_ordinals is not None else None
+        classified.append(
+            (
+                tb.y0,
+                tb.x0,
+                BlockData(
+                    BlockKind.TABLE, 0, bbox=tb, page_no=page_no, source_table_ordinal=ordinal
+                ),
+            )
+        )
 
     classified.sort(key=lambda e: (e[0], e[1]))
     return [
@@ -246,6 +263,7 @@ def pdf_page_blocks(
             text=data.text,
             page_no=page_no,
             heading_level=data.heading_level,
+            source_table_ordinal=data.source_table_ordinal,
         )
         for order, (_, _, data) in enumerate(classified)
     ]

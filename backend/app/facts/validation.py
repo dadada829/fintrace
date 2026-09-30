@@ -27,6 +27,8 @@ class OfficialObservation:
     accession: str = ""
     filed_at: date | None = None
     scale: int = 1
+    # Smallest displayed unit in `value` units; e.g. CNINFO snapshot reports integer 百万元.
+    rounding_quantum: Decimal | None = None
 
 
 @dataclass(frozen=True)
@@ -61,6 +63,7 @@ def validate_candidate(
 
     if (
         value is None
+        or candidate.value is None
         or candidate.scale is None
         or not candidate.is_complete()
         or candidate.currency is None
@@ -94,10 +97,25 @@ def validate_candidate(
     tolerance = Decimal("0.000001") * max(abs(value), abs(reference))
     if abs(delta) <= tolerance:
         agreement = Agreement.MATCH
-    elif abs(delta) <= Decimal(candidate.scale) / 2:
-        agreement = Agreement.ROUNDING_DIFF
     else:
-        agreement = Agreement.MISMATCH
+        exponent = candidate.value.as_tuple().exponent
+        if not isinstance(exponent, int):
+            return no_data("数值精度无法判定")
+        candidate_quantum = Decimal(1).scaleb(exponent)
+        candidate_half_unit = abs(candidate_quantum * candidate.scale) / 2
+        reference_half_unit = max(
+            (
+                abs(observation.rounding_quantum * observation.scale) / 2
+                for observation in matches
+                if observation.rounding_quantum is not None
+            ),
+            default=Decimal(0),
+        )
+        displayed_half_unit = max(candidate_half_unit, reference_half_unit)
+        if abs(delta) <= displayed_half_unit:
+            agreement = Agreement.ROUNDING_DIFF
+        else:
+            agreement = Agreement.MISMATCH
     return ValidationResult(
         candidate.metric_code,
         agreement,

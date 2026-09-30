@@ -62,7 +62,7 @@ from app.ingest.models import BlockKind, CellKind, Extractor, SourceKind, Statem
 
 # 数值列的精度：18 位整数 + 10 位小数。财报里的极端量级（万亿级货币单位）
 # 与百分比/比率都能装下，且 `Decimal` ↔ `numeric` 不做隐式转换。
-VALUE_NUMERIC = Numeric(precision=28, scale=10)
+VALUE_NUMERIC = Numeric()
 
 
 def _uuid_pk() -> Mapped[uuid.UUID]:
@@ -167,6 +167,9 @@ class Block(Base):
     )
     bbox: Mapped[list[float] | None] = mapped_column(JSONB, nullable=True, comment="[x0,y0,x1,y1]")
     order_index: Mapped[int] = mapped_column(Integer, nullable=False, comment="阅读顺序")
+    source_table_ordinal: Mapped[int | None] = mapped_column(
+        Integer, nullable=True, comment="TABLE 块对应的源表序号；不依赖阅读顺序计数推断"
+    )
     parent_block_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("blocks.block_id", ondelete="SET NULL"),
@@ -176,6 +179,7 @@ class Block(Base):
     text: Mapped[str | None] = mapped_column(Text, nullable=True, comment="归一化后的文本")
 
     __table_args__ = (
+        Index("uq_blocks_doc_order", "doc_id", "order_index", unique=True),
         Index("ix_blocks_doc_id_page_no_order_index", "doc_id", "page_no", "order_index"),
     )
 
@@ -239,7 +243,7 @@ class Table(Base):
 
     __table_args__ = (
         Index("ix_tables_doc_id_statement_kind", "doc_id", "statement_kind"),
-        Index("ix_tables_doc_id_ordinal", "doc_id", "ordinal"),
+        Index("ix_tables_doc_id_ordinal", "doc_id", "ordinal", unique=True),
     )
 
 
@@ -271,7 +275,7 @@ class TableCell(Base):
     norm_text: Mapped[str | None] = mapped_column(
         Text, nullable=True, comment="归一化文本（弯引号 → 直引号等），锚点与数值解析都用它"
     )
-    value_num: Mapped[Any | None] = mapped_column(
+    value_num: Mapped[Decimal | None] = mapped_column(
         VALUE_NUMERIC, nullable=True, comment="归一后的数值；括号负数、破折号已处理"
     )
     value_type: Mapped[CellKind] = mapped_column(

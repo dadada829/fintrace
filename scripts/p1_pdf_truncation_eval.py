@@ -40,7 +40,7 @@ OUT = SAMPLES / "pdf-truncation-eval.json"
 
 sys.path.insert(0, str(BACKEND))
 
-from app.ingest.parser import parse_html_filing, parse_pdf  # noqa: E402
+from app.ingest.parser import parse_html_filing, parse_pdf
 
 MAJOR_KINDS = ("balance_sheet", "income_statement", "cash_flow")
 

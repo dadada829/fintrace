@@ -55,6 +55,11 @@ class _FanOutParser(HTMLParser):
         for sink in self._sinks:
             sink.handle_data(data)
 
+    def close(self) -> None:
+        super().close()
+        for sink in self._sinks:
+            sink.close()
+
 
 def extract_tables_and_blocks(html: str) -> tuple[list[TableData], list[BlockData]]:
     """单遍解析：返回 `(tables, blocks)`，与分别调用两个抽取函数的结果**逐字段相同**。

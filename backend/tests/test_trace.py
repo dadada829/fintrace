@@ -209,6 +209,25 @@ def test_skip_paths_use_prefix_matching(tmp_app_dir, caplog):
     reset_config()
 
 
+def test_access_log_dynamic_override_takes_effect_without_restart(tmp_app_dir, caplog):
+    """http.access_log 在动态白名单中，运行中的中间件必须逐请求读取生效值。"""
+    import logging
+
+    app = build_app(tmp_app_dir)
+    manager = app.state.config
+    caplog.clear()
+    with caplog.at_level(logging.INFO, logger="fintrace.access"), TestClient(app) as client:
+        client.get("/api/v1/meta/ping")
+        before = len([record for record in caplog.records if record.name == "fintrace.access"])
+        manager.apply_overrides({"http.access_log": False})
+        client.get("/api/v1/meta/ping")
+        after = len([record for record in caplog.records if record.name == "fintrace.access"])
+
+    assert before == 1
+    assert after == before
+    reset_config()
+
+
 def test_matches_path_prefix_helper():
     from app.utils.paths import matches_path_prefix
 

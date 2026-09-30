@@ -14,6 +14,7 @@ _ENUMERATION = re.compile(
     r"^(?:[一二三四五六七八九十]+[、.]|[（(][一二三四五六七八九十]+[）)]|\d+[、.])"
 )
 _NOTE = re.compile(r"^(?:\d{1,3}(?:\(\d{1,2}\))?|[()$¥￥])$")
+_PER_SHARE_UNIT = re.compile(r"[（(]\s*(?:人民币)?元\s*/\s*(?:股|每股)\s*[）)]$")
 
 
 def canonical_label(text: str) -> str:
@@ -26,7 +27,12 @@ def canonical_label(text: str) -> str:
 
 
 def pdf_row_error(
-    table: TableData, row_idx: int, metric: MetricDef, value_cols: set[int]
+    table: TableData,
+    row_idx: int,
+    metric: MetricDef,
+    value_cols: set[int],
+    *,
+    label: str | None = None,
 ) -> str | None:
     """只接受完整指标标签及独立数值；无法证明完整就记录缺口。"""
     if table.extractor not in _PDF:
@@ -34,16 +40,25 @@ def pdf_row_error(
     if table.quality.is_low_quality:
         return "PDF 质量闸门未通过"
     row = table.grid[row_idx]
-    label = canonical_label(row[table.label_column] or "")
+    raw_label = label if label is not None else row[table.label_column] or ""
+    label = canonical_label(raw_label)
+    if metric.code in {"basic_eps", "diluted_eps"}:
+        label = _PER_SHARE_UNIT.sub("", label)
     aliases = {canonical_label(alias) for alias in metric.aliases}
     aliases |= {f"total {alias}" for alias in tuple(aliases)}
     if label not in aliases:
         return "PDF 标签不完整或含未验证的限定词"
-    # 附注号、货币符号可单独占列；非标签列出现正文碎片意味着标签被横切。
+    # 期间映射以外的尾列可能把未选期间（例如 1–9 月两年值）粘成一格；
+    # 它不能改变当前已识别数值列的标签完整性。
+    last_value_column = max(value_cols, default=table.label_column)
     for col, cell in enumerate(row[table.label_column + 1 :], start=table.label_column + 1):
-        if is_blank(cell) or (cell is not None and _NOTE.fullmatch(cell.strip())):
+        if col > last_value_column:
+            break
+        if cell is None or is_blank(cell):
             continue
-        if parse_number(cell) is None:
+        if _NOTE.fullmatch(cell.strip()):
+            continue
+        if parse_number(cell) is None and cell.strip() not in normalize_label(raw_label):
             return "PDF 行含相邻列文字碎片"
         if col in value_cols and cell is not None and cell.count("(") != cell.count(")"):
             return "PDF 数值括号跨列，无法确认完整数值"

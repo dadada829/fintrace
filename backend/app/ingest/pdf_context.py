@@ -4,14 +4,52 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from datetime import date
 from statistics import median
 from typing import Any
 
 from app.ingest.models import BBox, TableData
-from app.ingest.normalize import detect_currency, detect_unit_scale, normalize_text, parse_number
+from app.ingest.normalize import (
+    detect_explicit_currency,
+    detect_unit_scale,
+    normalize_text,
+    parse_number,
+)
+from app.observability.logging import get_logger
 
-STATEMENT_TITLE = re.compile(r"(?:合并|母公司|银行)(?:资产负债表|利润表|损益表|现金流量表)")
-_DATE = re.compile(r"(?<!\d)(?:19|20)\d{2}\s*年(?:\s*\d{1,2}\s*月(?:\s*\d{1,2}\s*日)?)?(?:度)?")
+_logger = get_logger("fintrace.ingest")
+
+STATEMENT_TITLE = re.compile(
+    r"(?:合并(?:及(?:母公司|公司))?|母公司|银行)"
+    r"(?:年初(?:到|至)(?:本)?报告期末)?"
+    r"(?:资产负债表|利润表|损益表|现金流量表)"
+    r"|(?:consolidated\s+)?(?:balance sheet|income statement|"
+    r"statement of financial position|statement of cash flows?)",
+    re.I,
+)
+_DATE = re.compile(
+    r"(?<!\d)(?:19|20)\d{2}(?!\d)\s*年?"
+    r"(?:\s*\d{1,2}\s*[-至~～]\s*\d{1,2}\s*月"
+    r"|\s*\d{1,2}\s*月(?:\s*\d{1,2}\s*日)?)?(?:度)?"
+)
+_YEAR_TOKEN = re.compile(r"(?:19|20)\d{2}")
+_A_SHARE_QUARTER_REPORT = re.compile(
+    r"(?<!\d)((?:19|20)\d{2})\s*年\s*第?\s*([一二三四1-4])\s*季度\s*报告"
+)
+_QUARTER_NUMBER = {"一": 1, "二": 2, "三": 3, "四": 4, "1": 1, "2": 2, "3": 3, "4": 4}
+
+
+def _quarter_report_period_end(texts: list[str]) -> date | None:
+    """从页面中唯一的正式季度报告标题取期末；标题冲突时不推断。"""
+    period_ends = {
+        date(int(match.group(1)), quarter * 3, (31, 30, 30, 31)[quarter - 1])
+        for text in texts
+        for match in _A_SHARE_QUARTER_REPORT.finditer(text)
+        if (quarter := _QUARTER_NUMBER[match.group(2)])
+    }
+    if len(period_ends) == 1:
+        return next(iter(period_ends))
+    return None
 
 
 def text_lines(page_dict: dict[str, Any]) -> list[tuple[str, BBox]]:
@@ -59,10 +97,18 @@ def _text_column_edges(table: TableData, lines: list[tuple[str, BBox]]) -> dict[
 
 
 def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
+    lines = text_lines(page_dict)
+    report_period_end = _quarter_report_period_end([text for text, _box in lines])
+    if report_period_end is not None:
+        table.filing_period_end = report_period_end
+    elif any(_A_SHARE_QUARTER_REPORT.search(text) for text, _box in lines):
+        _logger.warning(
+            "pdf_quarter_report_period_ambiguous",
+            extra={"table_ordinal": table.ordinal},
+        )
     bbox = table.table_bbox
     if bbox is None:
         return
-    lines = text_lines(page_dict)
     titles = [(text, box) for text, box in lines if STATEMENT_TITLE.search(text)]
     # 大区域同时罩住不同报表时不能给整块套一个标题。
     enclosed = {
@@ -98,9 +144,11 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
         (
             box.y0
             for (row, col), box in table.cell_bboxes.items()
-            if table.grid[row][col]
-            and (value := parse_number(table.grid[row][col])) is not None
+            if (cell := table.grid[row][col]) is not None
+            and cell
+            and (value := parse_number(cell)) is not None
             and abs(value) >= 1000
+            and _YEAR_TOKEN.fullmatch(cell.strip()) is None
             and col > table.label_column
         ),
         default=bbox.y0 + 150,
@@ -131,8 +179,22 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
     }
     hint_lines = [text for text, box in lines if bbox.y0 - 90 <= box.y0 < data_top]
     for text in hint_lines:
-        if "单位" in text or "币种" in text:
-            unit, scale = detect_unit_scale(text)
-            if unit is not None:
-                table.unit, table.scale = unit, scale
-            table.currency = detect_currency(text) or table.currency
+        unit, scale = detect_unit_scale(text)
+        if unit is not None:
+            table.unit, table.scale = unit, scale
+    # Choose the nearest explicit currency line above the table. A report-wide
+    # HKD declaration can share this heading area with a table-specific USD hint;
+    # searching the concatenated text would choose by pattern priority instead
+    # of proximity and could overwrite the table's local caliber.
+    currency_hints = [
+        (box.y0, currency)
+        for text, box in lines
+        if bbox.y0 - 90 <= box.y0 < data_top
+        if (currency := detect_explicit_currency(text)) is not None
+    ]
+    if currency_hints:
+        nearest_y = max(y0 for y0, _currency in currency_hints)
+        nearest_currencies = {
+            currency for y0, currency in currency_hints if abs(y0 - nearest_y) <= 3
+        }
+        table.currency = next(iter(nearest_currencies)) if len(nearest_currencies) == 1 else None

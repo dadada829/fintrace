@@ -15,7 +15,9 @@ import pytest
 from app.ingest.normalize import (
     classify_cell,
     detect_currency,
+    detect_explicit_currency,
     detect_period_hint,
+    detect_report_currency,
     detect_unit_scale,
     is_blank,
     normalize_text,
@@ -170,6 +172,16 @@ class TestUnitAndScale:
             1_000_000_000,
         )
 
+    def test_dollar_m_suffix_is_millions(self):
+        assert detect_unit_scale("2024 $m") == ("million", 1_000_000)
+
+    @pytest.mark.parametrize("text", ["HK$m", "RMB$m", "US$m"])
+    def test_currency_prefixed_dollar_m_suffix_is_millions(self, text: str):
+        assert detect_unit_scale(text) == ("million", 1_000_000)
+
+    def test_singular_million_is_supported(self):
+        assert detect_unit_scale("Amounts in HKD million") == ("million", 1_000_000)
+
     def test_unknown_returns_none_not_one(self):
         """识别不到时返回 None，**不要**默认 scale=1：'未知口径'与'已确认元'不同。"""
         assert detect_unit_scale("Consolidated Balance Sheets") == (None, None)
@@ -180,6 +192,20 @@ class TestCurrencyAndPeriod:
     def test_currency_detected(self):
         assert detect_currency("单位：人民币千元") == "CNY"
         assert detect_currency("USD $") == "USD"
+        assert detect_currency("Financial figures are expressed in Hong Kong Dollar") == "HKD"
+        assert detect_currency("2024 $m; expressed in Hong Kong Dollar") == "HKD"
+        assert detect_currency("US$ million") == "USD"
+        assert detect_explicit_currency("$m") is None
+
+    def test_report_currency_requires_a_report_wide_declaration(self):
+        assert (
+            detect_report_currency(
+                "Financial figures in this Annual Report are expressed in HKD "
+                "unless otherwise stated"
+            )
+            == "HKD"
+        )
+        assert detect_report_currency("Hong Kong is a major financial centre") is None
 
     def test_currency_unknown_is_none_not_default(self):
         """不要默认为 CNY —— 那是猜（BABA 的 20-F 就是 USD 报表）。"""

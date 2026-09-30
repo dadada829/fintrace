@@ -10,11 +10,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.ingest.parser import parse_html_filing  # noqa: E402
+from app.ingest.parser import parse_html_filing
 
 
 def main() -> None:
-    for name, ordinals in [("msft-10k", {23, 25}), ("jpm-10k", {72, 108, 113, 328, 332})]:
+    for name, ordinals in [
+        ("msft-10k", {23, 25}),
+        ("jpm-10k", {72, 108, 113, 328, 332}),
+    ]:
         path = ROOT / f"backend/var/samples/html/{name}.htm"
         parsed = parse_html_filing(path.read_bytes(), filename=path.name)
         output = []

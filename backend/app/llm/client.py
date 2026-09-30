@@ -44,6 +44,11 @@ class LLMClient:
     def model(self) -> str:
         return self._model
 
+    def reconfigure(self, *, model: str, timeout_s: float) -> None:
+        self._model = model
+        self._timeout_s = timeout_s
+        self._http.set_timeout(timeout_s)
+
     @property
     def base_url(self) -> str:
         return self._base_url
@@ -63,12 +68,15 @@ class LLMClient:
 
     async def structured_completion(self, *, prompt: str, schema: dict[str, Any]) -> str:
         """结构化建议只取 message.content；截断、拒绝及异常交给调用方留缺口。"""
+        # 一次请求使用同一份模型快照。动态配置可能在等待连接池期间刷新；
+        # 若后半段再读 self._model，主请求与 fallback 会落到两个不同模型上。
+        model = self._model
         client = await self._http.get()
         response = await client.post(
             f"{self._base_url}/chat/completions",
             headers=self._headers(),
             json={
-                "model": self._model,
+                "model": model,
                 "messages": [
                     {
                         "role": "system",
@@ -82,7 +90,7 @@ class LLMClient:
                     "json_schema": {"name": "fact_suggestions", "strict": True, "schema": schema},
                 },
                 "max_tokens": 8192,
-                **({"enable_thinking": False} if "qwen" in self._model.lower() else {}),
+                **({"enable_thinking": False} if "qwen" in model.lower() else {}),
             },
         )
         if response.status_code in {400, 422}:
@@ -94,12 +102,12 @@ class LLMClient:
             except ValueError:
                 description = ""
             if "json_schema" in description or "response_format" in description:
-                _logger.warning("llm_structured_json_object_fallback", extra={"model": self._model})
+                _logger.warning("llm_structured_json_object_fallback", extra={"model": model})
                 response = await client.post(
                     f"{self._base_url}/chat/completions",
                     headers=self._headers(),
                     json={
-                        "model": self._model,
+                        "model": model,
                         "messages": [
                             {
                                 "role": "system",
@@ -110,7 +118,7 @@ class LLMClient:
                         ],
                         "response_format": {"type": "json_object"},
                         "max_tokens": 8192,
-                        **({"enable_thinking": False} if "qwen" in self._model.lower() else {}),
+                        **({"enable_thinking": False} if "qwen" in model.lower() else {}),
                     },
                 )
         response.raise_for_status()
@@ -138,7 +146,7 @@ class LLMClient:
         try:
             client = await self._http.get()
             response = await client.get(url, headers=self._headers())
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 -- 健康检查边界承诺不向调用方抛异常
             # 探活失败的原因可能是网络、DNS、证书、鉴权。这里只回传异常类型
             # 与脱敏后的描述，避免把 base_url 里的内网信息或 key 带进日志。
             return False, f"探活失败：{type(exc).__name__} {redact_text(str(exc))}"

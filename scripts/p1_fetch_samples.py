@@ -104,8 +104,13 @@ def _download(sample: Sample, out_dir: Path) -> dict[str, object]:
 
                 raw = gzip.decompress(raw)
     except urllib.error.HTTPError as exc:
-        return {"key": sample.key, "status": "http_error", "code": exc.code, "url": sample.url}
-    except Exception as exc:
+        return {
+            "key": sample.key,
+            "status": "http_error",
+            "code": exc.code,
+            "url": sample.url,
+        }
+    except Exception as exc:  # noqa: BLE001 -- 批量下载隔离单个样本的网络、解压与文件错误
         return {
             "key": sample.key,
             "status": "error",

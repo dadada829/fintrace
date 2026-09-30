@@ -253,7 +253,7 @@ class TestContainerKeysAreRecursedNotNuked:
         out = redact_value(payload)
 
         assert isinstance(out["credentials"], list)
-        assert out["credentials"][0] == "plain"
+        assert out["credentials"][0] == REDACTED
         # 值级模式是容器递归之后的安全兜底
         assert out["credentials"][1] == REDACTED
 

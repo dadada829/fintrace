@@ -8,12 +8,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.config.manager import ConfigManager  # noqa: E402
-from app.facts.llm_extractor import extract_table_llm  # noqa: E402
-from app.facts.models import Scope  # noqa: E402
-from app.ingest.models import StatementKind, TableData  # noqa: E402
-from app.ingest.quality import compute_quality  # noqa: E402
-from app.llm.client import LLMClient  # noqa: E402
+from app.config.manager import ConfigManager
+from app.facts.llm_extractor import extract_table_llm
+from app.facts.models import Scope
+from app.ingest.models import StatementKind, TableData
+from app.ingest.quality import compute_quality
+from app.llm.client import LLMClient
 
 
 async def main() -> int:

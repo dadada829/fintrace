@@ -16,9 +16,9 @@ SAMPLES = BACKEND / "var" / "samples"
 
 sys.path.insert(0, str(BACKEND))
 
-from app.facts.extractor import _VIE_INTRO_RE  # noqa: E402
-from app.ingest.models import BlockKind  # noqa: E402
-from app.ingest.parser import parse_html_filing  # noqa: E402
+from app.facts.extractor import _VIE_INTRO_RE
+from app.ingest.models import BlockKind
+from app.ingest.parser import parse_html_filing
 
 
 def main() -> None:
@@ -33,9 +33,10 @@ def main() -> None:
             ]
             hits = []
             for i, block in enumerate(result.blocks):
-                if block.block_type in (BlockKind.TITLE, BlockKind.PARA) and _VIE_INTRO_RE.search(
-                    block.text or ""
-                ):
+                if block.block_type in (
+                    BlockKind.TITLE,
+                    BlockKind.PARA,
+                ) and _VIE_INTRO_RE.search(block.text or ""):
                     next_tables = [n for n, pos in enumerate(table_blocks) if pos > i][:3]
                     hits.append((i, (block.text or "")[:150], str(next_tables)))
             print(f"{path.stem}: {len(hits)} 处命中")

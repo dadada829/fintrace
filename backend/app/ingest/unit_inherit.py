@@ -76,7 +76,12 @@ def apply_unit_inheritance(tables: Sequence[TableData], blocks: Iterable[BlockDa
             # TABLE 块下标 == 过滤前的 <table> 序号 == 该表的 ordinal。
             # 取不到说明那张表被 MIN_ROWS/MIN_COLS 过滤掉了：它不是声明来源，
             # 也**不重置** current（它只是没内容，不是"单位声明到此结束"）。
-            table = by_ordinal.get(table_block_index)
+            ordinal = (
+                block.source_table_ordinal
+                if block.source_table_ordinal is not None
+                else table_block_index
+            )
+            table = by_ordinal.get(ordinal)
             table_block_index += 1
             if table is None:
                 continue

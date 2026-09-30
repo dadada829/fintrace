@@ -68,6 +68,18 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     """在线模式：直连数据库执行迁移。"""
+    supplied_connection = config.attributes.get("connection")
+    if supplied_connection is not None:
+        context.configure(
+            connection=supplied_connection,
+            target_metadata=target_metadata,
+            compare_type=True,
+            compare_server_default=True,
+            version_table_schema=config.attributes.get("version_table_schema"),
+        )
+        with context.begin_transaction():
+            context.run_migrations()
+        return
     section = config.get_section(config.config_ini_section, {})
     section["sqlalchemy.url"] = _sync_database_url()
 

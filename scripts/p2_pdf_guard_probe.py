@@ -13,10 +13,10 @@ BACKEND = ROOT / "backend"
 SAMPLES = BACKEND / "var" / "samples"
 sys.path.insert(0, str(BACKEND))
 
-from app.facts.extractor import extract_facts, extract_table  # noqa: E402
-from app.facts.models import Agreement, PeriodPrecision, Scope  # noqa: E402
-from app.facts.validation import validate_candidate  # noqa: E402
-from app.ingest.parser import parse_html_filing, parse_pdf  # noqa: E402
+from app.facts.extractor import extract_facts, extract_table
+from app.facts.models import Agreement, PeriodPrecision, Scope
+from app.facts.validation import validate_candidate
+from app.ingest.parser import parse_html_filing, parse_pdf
 
 # These are one-based pages containing primary audited statements in the cached PDF
 # twins. Keeping this explicit page set makes the table-level probe repeatable.
@@ -83,7 +83,11 @@ def evaluate(
             if same_metric_value_year:
                 coarse_year_matches += 1
                 matched_goldens.add(
-                    (candidate.metric_code, candidate.period_end.year, str(candidate.value))
+                    (
+                        candidate.metric_code,
+                        candidate.period_end.year,
+                        str(candidate.value),
+                    )
                 )
             exact = [
                 fact for fact in same_metric_value_year if fact.period_end == candidate.period_end
@@ -91,7 +95,11 @@ def evaluate(
             if exact and candidate.period_precision is PeriodPrecision.EXACT:
                 exact_period_matches += 1
                 matched_exact_goldens.add(
-                    (candidate.metric_code, candidate.period_end.isoformat(), str(candidate.value))
+                    (
+                        candidate.metric_code,
+                        candidate.period_end.isoformat(),
+                        str(candidate.value),
+                    )
                 )
             if candidate.period_precision is PeriodPrecision.YEAR:
                 validation = validate_candidate(candidate, [], entity_key=stem)
@@ -154,9 +162,15 @@ def main() -> int:
     exact_observed: dict[str, set[tuple]] = {}
     year_precision_blocks: dict[str, int] = {}
     for stem, pages in PROBE_PAGES.items():
-        tables, blocked, coarse, exact, year_blocks, matches, exact_matches_for_sample = evaluate(
-            stem, pages
-        )
+        (
+            tables,
+            blocked,
+            coarse,
+            exact,
+            year_blocks,
+            matches,
+            exact_matches_for_sample,
+        ) = evaluate(stem, pages)
         observed[stem] = matches
         exact_observed[stem] = exact_matches_for_sample
         year_precision_blocks[stem] = year_blocks

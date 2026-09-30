@@ -176,6 +176,15 @@ class TestContractViolations:
         assert excinfo.value.details["got_dim"] == 2
         assert len(recorder.requests) == 1, "维度错误不该重试"
 
+    async def test_zero_vector_fails_fast(self):
+        payload = {"data": [{"index": 0, "embedding": [0.0] * EMBEDDING_DIM}]}
+        client, recorder = _client(lambda request: httpx.Response(200, json=payload))
+
+        with pytest.raises(EmbeddingError, match="零向量"):
+            await client.embed_texts(["一条文本"])
+
+        assert len(recorder.requests) == 1, "零向量属于响应契约错误，不该重试"
+
     async def test_count_mismatch_fails_fast(self):
         client, _ = _client(_json_ok(1))
         with pytest.raises(EmbeddingError, match="条数与请求不符"):

@@ -163,6 +163,17 @@ class Fact(Base):
     source_format: Mapped[str] = mapped_column(String(16), nullable=False, default="unknown")
 
     __table_args__ = (
+        sa.CheckConstraint("scale > 0", name="ck_facts_positive_scale"),
+        sa.CheckConstraint("confidence >= 0 AND confidence <= 1", name="ck_facts_confidence"),
+        sa.CheckConstraint(
+            "value_num NOT IN ('NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric)",
+            name="ck_facts_finite_value",
+        ),
+        sa.CheckConstraint(
+            "period_start IS NULL OR (period_start <= period_end "
+            "AND period_type <> 'point_in_time')",
+            name="ck_facts_period_start",
+        ),
         # 同一标的同一指标同一期间同一口径只应有一个**当前有效**的值（ADR-0021 §3）。
         # 部分唯一索引 `WHERE superseded_by IS NULL`（2026-09-23 F-03）：被更正公告
         # 取代的旧事实按版本链留在表里（ADR-0021 §4），不参与唯一性。修复前是全表

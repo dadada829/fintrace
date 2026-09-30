@@ -19,6 +19,66 @@ from app.errors import ConfigError
 from tests.conftest import build_app, make_env, make_registry
 
 
+def test_database_exists_when_startup_reads_dynamic_configuration(monkeypatch, tmp_path):
+    from app.config.manager import ConfigManager
+    from app.db.session import get_engine_or_none
+
+    async def fetch(self):
+        assert get_engine_or_none() is not None
+        return {"llm.model": "loaded-after-database"}
+
+    monkeypatch.setattr(ConfigManager, "load_overrides_from_db", fetch)
+    app = build_app(tmp_path, registry=make_registry(), load_db_overrides=True)
+    with TestClient(app):
+        assert app.state.resources.llm.model == "loaded-after-database"
+
+
+def test_refresh_updates_all_model_channels_and_removes_hook_on_shutdown(tmp_path):
+    app = build_app(tmp_path, registry=make_registry())
+    manager = app.state.config
+    with TestClient(app) as client:
+        manager.apply_overrides(
+            {
+                "llm.model": "llm-refreshed",
+                "embedding.model": "embedding-refreshed",
+                "rerank.model": "rerank-refreshed",
+                "embedding.timeout_s": 11,
+            }
+        )
+        assert client.portal is not None
+
+        async def refresh():
+            await manager.refresh(with_db=False, reload_file=False)
+
+        client.portal.call(refresh)
+        resources = app.state.resources
+        assert (resources.llm.model, resources.embedding.model, resources.rerank.model) == (
+            "llm-refreshed",
+            "embedding-refreshed",
+            "rerank-refreshed",
+        )
+        pool = client.portal.call(resources.embedding._http.get)
+        assert pool.timeout.read == 11
+    assert pool.is_closed
+    assert manager._reload_hooks == []
+
+
+def test_closing_an_app_releases_its_resources_after_another_app_starts(tmp_path):
+    first_app = build_app(tmp_path, registry=make_registry())
+    second_app = build_app(tmp_path, registry=make_registry())
+    first, second = TestClient(first_app), TestClient(second_app)
+    first.__enter__()
+    second.__enter__()
+    try:
+        assert first.portal is not None
+        own_pool = first.portal.call(first_app.state.resources.llm._http.get)
+        first.__exit__(None, None, None)
+        assert own_pool.is_closed
+        assert second.get("/healthz").status_code == 200
+    finally:
+        second.__exit__(None, None, None)
+
+
 def test_redis_connect_is_actually_called_on_startup(monkeypatch, tmp_path: Path):
     """回归测试：启动时必须真的拨号，而不是只构造客户端对象。
 

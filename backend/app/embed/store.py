@@ -28,6 +28,7 @@
 
 from __future__ import annotations
 
+import math
 import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -53,6 +54,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.chunk_embeddings import ChunkEmbedding
 from app.db.models.chunks import Chunk
+from app.embed.constants import EMBEDDING_DIM
 from app.observability.logging import get_logger
 
 _logger = get_logger("fintrace.embed.store")
@@ -65,6 +67,20 @@ EF_SEARCH_MAX = 1000
 # "off" = 不设置该 GUC —— 2026-09-21 之前的旧行为，也是库不支持时的降级形态。
 # 取值会拼进 SET 语句，所以必须在代码侧做白名单校验（入参类型只是第一道）。
 ITERATIVE_SCAN_MODES: tuple[str, ...] = ("off", "relaxed_order", "strict_order")
+
+
+def _validated_vector(vector: Sequence[float], *, label: str) -> list[float]:
+    """把数据库边界上的向量校验成 pgvector 可安全消费的值。"""
+    if len(vector) != EMBEDDING_DIM:
+        raise ValueError(f"{label}维度必须是 {EMBEDDING_DIM}，实际 {len(vector)}")
+    values: list[float] = []
+    for position, value in enumerate(vector):
+        if type(value) not in (int, float) or not math.isfinite(value):
+            raise ValueError(f"{label}第 {position} 维必须是有限数值")
+        values.append(float(value))
+    if not any(values):
+        raise ValueError(f"{label}不能是零向量：余弦距离没有定义且 HNSW 不会索引")
+    return values
 
 
 @dataclass(frozen=True, slots=True)
@@ -193,9 +209,15 @@ def build_embedding_rows(
             f"切片数 {len(chunk_ids)} 与向量数 {len(vectors)} 不一致："
             "错位写入会让向量挂在别的切片上，且检索时看不出来"
         )
+    if not model.strip():
+        raise ValueError("向量模型名不能为空")
     return [
-        {"chunk_id": chunk_id, "model": model, "embedding": list(vector)}
-        for chunk_id, vector in zip(chunk_ids, vectors, strict=True)
+        {
+            "chunk_id": chunk_id,
+            "model": model,
+            "embedding": _validated_vector(vector, label=f"第 {position} 条向量"),
+        }
+        for position, (chunk_id, vector) in enumerate(zip(chunk_ids, vectors, strict=True))
     ]
 
 
@@ -325,12 +347,19 @@ async def nearest_chunks(
     注意 `SET LOCAL` 只在事务内有效：调用方若已 commit 过，本函数的 execute
     仍在同一个（自动开始的）事务里，设置生效到该事务结束为止。
     """
+    if type(limit) is not int or limit < 1:
+        raise ValueError("limit 必须是正整数")
+    if ef_search is not None and (type(ef_search) is not int or ef_search < 1):
+        raise ValueError("ef_search 必须是正整数")
+    if model is not None and not model.strip():
+        raise ValueError("model 不能是空字符串")
     if iterative_scan not in ITERATIVE_SCAN_MODES:
         raise ValueError(
             f"iterative_scan 只能是 {ITERATIVE_SCAN_MODES} 之一，收到 {iterative_scan!r}："
             "该值会拼进 SET 语句，白名单外的一律拒绝"
         )
-    distance = ChunkEmbedding.embedding.cosine_distance(list(vector)).label("distance")
+    query_vector = _validated_vector(vector, label="查询向量")
+    distance = ChunkEmbedding.embedding.cosine_distance(query_vector).label("distance")
     stmt = (
         select(ChunkEmbedding.chunk_id, Chunk.text, distance)
         .join(Chunk, Chunk.chunk_id == ChunkEmbedding.chunk_id)

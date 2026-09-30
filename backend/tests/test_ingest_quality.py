@@ -54,6 +54,53 @@ class TestAnchorMatching:
         assert kind is StatementKind.CASH_FLOW
         assert sum(len(word) for word in hits) > sum(len(w) for w in ("net income", "revenue"))
 
+    def test_a_share_quarter_income_statement_head_is_enough_to_classify_first_page(self):
+        table = TableData(
+            grid=[
+                ["项目", "本期发生额", "上期发生额"],
+                ["一、营业总收入", "100", "90"],
+                ["二、营业总成本", "80", "70"],
+            ]
+        )
+
+        kind, hits = match_anchors(table)
+
+        assert kind is StatementKind.INCOME_STATEMENT
+        assert "营业总收入" in hits
+
+    def test_a_share_quarter_cash_flow_first_page_is_classified_by_its_section(self):
+        table = TableData(
+            grid=[
+                ["项目", "本期发生额", "上期发生额"],
+                ["一、经营活动产生的现金流量：", "", ""],
+                ["销售商品、提供劳务收到的现金", "100", "90"],
+            ]
+        )
+
+        kind, hits = match_anchors(table)
+
+        assert kind is StatementKind.CASH_FLOW
+        assert "经营活动产生的现金流量" in hits
+
+    def test_change_explanation_summary_is_not_classified_as_cash_flow(self):
+        table = TableData(
+            grid=[
+                [
+                    "资产负债表项目",
+                    "2024 年9 月30 日",
+                    "2023 年12 月31 日",
+                    "变动率",
+                    "重大变化说明",
+                ],
+                ["经营活动产生的现金流量净额", "100", "90", "11.11%", "经营活动变化"],
+            ]
+        )
+
+        kind, hits = match_anchors(table)
+
+        assert kind is StatementKind.OTHER
+        assert hits == ()
+
 
 class TestDataColumnRange:
     """`data_col_start/end` 的语义：**数值列**范围（2026-09-19 按实测改过）。

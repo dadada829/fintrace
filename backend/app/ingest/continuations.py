@@ -6,11 +6,24 @@ from copy import deepcopy
 
 from app.ingest.models import BBox, ParseResult, StatementKind, TableData
 from app.ingest.pdf_context import column_edges
+from app.ingest.periods import detect_period_columns
 from app.ingest.quality import compute_quality
 
 
 def _column_mapping(left: TableData, right: TableData) -> dict[int, int] | None:
-    if not left.period_labels:
+    left_periods = detect_period_columns(left)
+    right_periods = detect_period_columns(right)
+    left_numeric_counts = left.numeric_column_counts()
+    left_period_columns = (
+        set(left.period_labels)
+        if left.period_labels
+        else {
+            col
+            for col in left_periods
+            if col < len(left_numeric_counts) and left_numeric_counts[col] > 0
+        }
+    )
+    if not left_period_columns:
         return None
     mapping = {right.label_column: left.label_column}
     left_edges, right_edges = column_edges(left), column_edges(right)
@@ -20,7 +33,7 @@ def _column_mapping(left: TableData, right: TableData) -> dict[int, int] | None:
             continue
         choices = [
             target
-            for target in left.period_labels
+            for target in left_period_columns
             if target in left_edges and abs(left_edges[target] - edge) <= 12
         ]
         if len(choices) != 1:
@@ -28,10 +41,20 @@ def _column_mapping(left: TableData, right: TableData) -> dict[int, int] | None:
         target = choices[0]
         if target in mapping.values():
             return None
-        if col in right.period_labels and right.period_labels[col] != left.period_labels[target]:
+        if (
+            col in right.period_labels
+            and target in left.period_labels
+            and right.period_labels[col] != left.period_labels[target]
+        ):
+            return None
+        if (
+            col in right_periods
+            and target in left_periods
+            and right_periods[col] != left_periods[target]
+        ):
             return None
         mapping[col] = target
-    if not set(left.period_labels).issubset(mapping.values()):
+    if not left_period_columns.issubset(mapping.values()):
         return None
     # 剩余列仅允许映射到对应的附注/排版列；不能丢掉内容。
     for col in range(right.n_cols):
@@ -60,13 +83,19 @@ def _append(left: TableData, right: TableData, mapping: dict[int, int]) -> None:
     if not left.row_origins:
         left.row_origins = [_origin(left, row) for row in range(left.n_rows)]
     start = right.header_rows
+    numeric_counts = left.numeric_column_counts()
+    period_columns = set(left.period_labels) or {
+        col
+        for col in detect_period_columns(left)
+        if col < len(numeric_counts) and numeric_counts[col] > 0
+    }
     # 不依据表头深度删数据：只有含期间/项目等列头且没有金额的行才跳过。
     for row_idx in range(start):
         row = right.grid[row_idx]
         if any(
             right.cell_bboxes.get((row_idx, col)) is not None
             and col in mapping
-            and mapping[col] in left.period_labels
+            and mapping[col] in period_columns
             and row[col]
             and not any(word in (row[col] or "") for word in ("年", "月", "日"))
             for col in range(len(row))

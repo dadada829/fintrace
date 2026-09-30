@@ -76,7 +76,7 @@ def envelope_model_for(endpoint: Callable[..., Any]) -> Any | None:
     """从端点返回注解推断信封模型；无法推断时返回 None。"""
     try:
         hints = get_type_hints(endpoint)
-    except Exception:
+    except Exception:  # noqa: BLE001 -- 任意第三方注解对象都可能在解析时抛出自定义异常
         # 注解里有无法解析的前向引用时不要崩，退化为"无 schema"
         return None
 

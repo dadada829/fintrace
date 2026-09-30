@@ -46,9 +46,12 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 
 from sqlalchemy import Select, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.facts import Fact, FactGap, MetricDict
+from app.db.models.chunks import Chunk
+from app.db.models.facts import Entity, Fact, FactGap, MetricDict
+from app.db.models.ingest import Table, TableCell
 from app.facts.authority import (
     AUTHORITY_RANK,
     EXTRACTOR_RANK,
@@ -57,6 +60,7 @@ from app.facts.authority import (
     candidate_rank,
 )
 from app.facts.models import ExtractionGap, ExtractorKind, FactCandidate, PeriodType, Scope
+from app.ingest.normalize import parse_number
 
 # 冲突消解优先级（ARCHITECTURE §5.3）：XBRL / 官方数据 > 审计后报表 > 附注明细 > MD&A。
 # 现在只会用到 rule / xbrl 两档，llm 留位（通道 B 未实现）。
@@ -96,89 +100,51 @@ async def seed_metric_dict(session: AsyncSession) -> int:
     """把 `all_metrics()` 播种进 `metric_dict`（幂等：已存在的跳过）。"""
     from app.facts.metric_dict import all_metrics
 
-    existing = set((await session.execute(select(MetricDict.code))).scalars().all())
     rows = []
     for metric in all_metrics():
-        if metric.code in existing:
-            continue
         rows.append(
-            MetricDict(
-                code=metric.code,
-                name_cn=metric.name_cn,
-                name_en=metric.name_en,
-                statement=metric.statement.value,
-                period_type=metric.period_type.value,
-                aliases=list(metric.aliases),
-                is_computed=metric.is_computed,
-                calc_formula=metric.calc_formula,
-            )
+            {
+                "code": metric.code,
+                "name_cn": metric.name_cn,
+                "name_en": metric.name_en,
+                "statement": metric.statement.value,
+                "period_type": metric.period_type.value,
+                "aliases": list(metric.aliases),
+                "is_computed": metric.is_computed,
+                "calc_formula": metric.calc_formula,
+            }
         )
-    if rows:
-        session.add_all(rows)
-    return len(rows)
+    result = await session.execute(
+        pg_insert(MetricDict)
+        .values(rows)
+        .on_conflict_do_nothing(index_elements=[MetricDict.code])
+        .returning(MetricDict.code)
+    )
+    return len(result.scalars().all())
 
 
-async def _resolve_source_cell(
-    session: AsyncSession, *, document_id: uuid.UUID, table_ordinal: int, row: int, col: int
-) -> uuid.UUID | None:
-    """`(表 ordinal, row, col)` → `table_cells.cell_id`。
-
-    两步：`tables` 按 (doc_id, ordinal) 定位，再按 (table_id, row_idx, col_idx)
-    定位单元格。**任一步落空就返回 None** —— Committer 据此拒绝该候选。
-    """
-    from app.db.models.ingest import Table, TableCell
-
-    table_id = (
-        await session.execute(
-            select(Table.table_id).where(
-                Table.doc_id == document_id, Table.ordinal == table_ordinal
-            )
+async def _load_sources(
+    session: AsyncSession, *, document_id: uuid.UUID, ordinals: set[int]
+) -> dict[tuple[int, int, int], tuple[TableCell, uuid.UUID | None]]:
+    """批量解析源格与对应行片；来源必须属于同一文档。"""
+    if not ordinals:
+        return {}
+    result = await session.execute(
+        select(Table.ordinal, TableCell, Chunk.chunk_id)
+        .join(TableCell, TableCell.table_id == Table.table_id)
+        .outerjoin(
+            Chunk,
+            (Chunk.table_id == Table.table_id)
+            & (Chunk.doc_id == document_id)
+            & (Chunk.chunk_type == "row")
+            & (Chunk.row_idx == TableCell.row_idx),
         )
-    ).scalar_one_or_none()
-    if table_id is None:
-        return None
-    return (
-        await session.execute(
-            select(TableCell.cell_id).where(
-                TableCell.table_id == table_id,
-                TableCell.row_idx == row,
-                TableCell.col_idx == col,
-            )
-        )
-    ).scalar_one_or_none()
-
-
-async def _resolve_source_chunk(
-    session: AsyncSession, *, document_id: uuid.UUID, table_ordinal: int, row: int
-) -> uuid.UUID | None:
-    """`(表 ordinal, row)` -> `chunks.chunk_id` for the canonical row chunk.
-
-    Row chunks are rebuilt independently from the L1 table cells, so a cell can
-    exist while its searchable chunk is missing.  Facts must keep that
-    distinction explicit instead of guessing by text or binding to another row.
-    """
-    from app.chunking.tables import ChunkType
-    from app.db.models.chunks import Chunk
-    from app.db.models.ingest import Table
-
-    table_id = (
-        await session.execute(
-            select(Table.table_id).where(
-                Table.doc_id == document_id, Table.ordinal == table_ordinal
-            )
-        )
-    ).scalar_one_or_none()
-    if table_id is None:
-        return None
-    return (
-        await session.execute(
-            select(Chunk.chunk_id).where(
-                Chunk.table_id == table_id,
-                Chunk.chunk_type == ChunkType.ROW,
-                Chunk.row_idx == row,
-            )
-        )
-    ).scalar_one_or_none()
+        .where(Table.doc_id == document_id, Table.ordinal.in_(ordinals))
+    )
+    return {
+        (ordinal, cell.row_idx, cell.col_idx): (cell, chunk_id)
+        for ordinal, cell, chunk_id in result.all()
+    }
 
 
 def _existing_fact_query(*, entity_id: uuid.UUID, candidate: FactCandidate) -> Select[tuple[Fact]]:
@@ -240,6 +206,9 @@ async def commit_facts(
     # table, row) 只落一行，跨调用（同事务重跑 / 多次 commit）也不翻倍。
     add_gap = await _gap_writer(session, entity_id=entity_id, document_id=document_id)
 
+    sources = await _load_sources(
+        session, document_id=document_id, ordinals={c.source_table_ordinal for c in candidates}
+    )
     ordered = sorted(candidates, key=candidate_order_key)
     for candidate in ordered:
         # 规则 1：口径不全 → gaps，不写 facts
@@ -289,13 +258,8 @@ async def commit_facts(
             raise ValueError(
                 f"{candidate.metric_code} 的 source_cell 未解析却被提交（is_complete 应已拦截）"
             )
-        cell_id = await _resolve_source_cell(
-            session,
-            document_id=document_id,
-            table_ordinal=candidate.source_table_ordinal,
-            row=source_cell[0],
-            col=source_cell[1],
-        )
+        resolved = sources.get((candidate.source_table_ordinal, *source_cell))
+        cell_id = resolved[0].cell_id if resolved is not None else None
         if cell_id is None:
             if add_gap(
                 label=candidate.label,
@@ -306,14 +270,29 @@ async def commit_facts(
                 missing_fields=["source_cell"],
             ):
                 report.unresolved_cells += 1
+                report.gaps += 1
             continue
 
-        source_chunk_id = await _resolve_source_chunk(
-            session,
-            document_id=document_id,
-            table_ordinal=candidate.source_table_ordinal,
-            row=source_cell[0],
-        )
+        if resolved is None:  # pragma: no cover - 上面的来源缺口已拦截
+            raise ValueError("源格未解析")
+        cell, source_chunk_id = resolved
+        source_value = parse_number(cell.norm_text if cell.norm_text is not None else cell.raw_text)
+        if (
+            source_value is None
+            or not source_value.is_finite()
+            or source_value != candidate.value
+            or (cell.value_num is not None and cell.value_num != source_value)
+        ):
+            if add_gap(
+                label=candidate.label,
+                reason="源格值不一致或源格非数值：拒收候选",
+                table_ordinal=candidate.source_table_ordinal,
+                row=source_cell[0],
+                metric_code=candidate.metric_code,
+                missing_fields=["source_value"],
+            ):
+                report.gaps += 1
+            continue
         if source_chunk_id is None:
             if add_gap(
                 label=candidate.label,
@@ -324,6 +303,7 @@ async def commit_facts(
                 missing_fields=["source_chunk"],
             ):
                 report.unresolved_cells += 1
+                report.gaps += 1
             continue
 
         # 规则 3：冲突 → 拒收并留痕，不覆盖。先查**本批已写**，再查库。
@@ -331,16 +311,7 @@ async def commit_facts(
         # 主表与 Selected 数据小节各出现一次的同一事实），不一致才是
         # `rejected_conflicts`（同名不同数）。混记账会让"冲突"这个指标虚高
         # （实测 468 条富余候选里 105 条同值），也会埋掉真冲突。
-        identity = (
-            candidate.metric_code,
-            candidate.period_end,
-            candidate.scope.value if candidate.scope else Scope.CONSOLIDATED.value,
-            candidate.unit or "",
-            candidate.scale or 0,
-            candidate.period_type,
-            candidate.period_start,
-            candidate.currency,
-        )
+        identity = candidate.identity
         prior_value = seen.get(identity)
         if prior_value is not None:
             if candidate.value == prior_value:
@@ -477,6 +448,10 @@ async def _gap_writer(
     那会误伤别的写入方留下的行。
     """
     await session.flush()
+    # 同主体的事实与缺口裁决串行，防止并发先查后写撞唯一索引或重复记缺口。
+    await session.execute(
+        select(Entity.entity_id).where(Entity.entity_id == entity_id).with_for_update()
+    )
     existing = {
         tuple(row)
         for row in (

@@ -2,12 +2,20 @@
 
 import json
 from dataclasses import replace
+from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
 from app.facts.metric_dict import by_code
-from app.facts.models import Agreement, FactCandidate, PeriodPrecision, PeriodType, UnitSource
-from app.facts.validation import validate_candidate
+from app.facts.models import (
+    Agreement,
+    FactCandidate,
+    PeriodPrecision,
+    PeriodType,
+    Scope,
+    UnitSource,
+)
+from app.facts.validation import OfficialObservation, validate_candidate
 from app.facts.xbrl import CONCEPT_MAP, parse_companyfacts
 
 
@@ -82,8 +90,11 @@ def test_ambiguous_restatement_is_not_chosen_by_order():
 
 
 def test_rounding_and_year_precision_are_distinct():
-    reference = next(obs for obs in observations() if obs.metric_code == "total_assets")
-    c = replace(candidate(reference), value=(reference.value + 400_000) / 1_000_000)
+    reference = replace(
+        next(obs for obs in observations() if obs.metric_code == "total_assets"),
+        value=Decimal("100000400000"),
+    )
+    c = replace(candidate(reference), value=Decimal("100000"))
     assert (
         validate_candidate(c, [reference], entity_key="320193").agreement == Agreement.ROUNDING_DIFF
     )
@@ -93,6 +104,67 @@ def test_rounding_and_year_precision_are_distinct():
         ).agreement
         == Agreement.NO_DATA
     )
+
+
+def test_per_share_precision_does_not_hide_a_material_eps_difference():
+    source = next(obs for obs in observations() if obs.metric_code == "basic_eps")
+    reference = replace(source, value=Decimal("0.7038"))
+    c = replace(candidate(reference), value=Decimal("0.7061"), unit="per_share", scale=1)
+
+    result = validate_candidate(c, [reference], entity_key="320193")
+
+    assert result.agreement == Agreement.MISMATCH
+    assert result.difference == Decimal("0.0023")
+
+
+def test_per_share_rounding_uses_the_reported_decimal_place():
+    source = next(obs for obs in observations() if obs.metric_code == "basic_eps")
+    reference = replace(source, value=Decimal("0.7038"))
+    c = replace(candidate(reference), value=Decimal("0.70"), unit="per_share", scale=1)
+
+    result = validate_candidate(c, [reference], entity_key="320193")
+
+    assert result.agreement == Agreement.ROUNDING_DIFF
+
+
+def test_reference_reported_precision_is_included_in_rounding_classification():
+    reference = OfficialObservation(
+        metric_code="total_assets",
+        value=Decimal("100000"),
+        currency="CNY",
+        period_end=date(2024, 12, 31),
+        period_start=None,
+        scope=Scope.CONSOLIDATED,
+        period_type=PeriodType.POINT_IN_TIME,
+        entity_key="002594",
+        source_url="https://www.cninfo.com.cn/new/snapshot/companyDetailCn?code=002594",
+        concept="总资产",
+        scale=1_000_000,
+        rounding_quantum=Decimal(1),
+    )
+    candidate = FactCandidate(
+        metric_code="total_assets",
+        value=Decimal("100000400000"),
+        source_table_ordinal=1,
+        source_cell=(1, 1),
+        period_end=date(2024, 12, 31),
+        period_start=None,
+        period_type=PeriodType.POINT_IN_TIME,
+        scope=Scope.CONSOLIDATED,
+        unit="元",
+        scale=1,
+        currency="CNY",
+        period_precision=PeriodPrecision.EXACT,
+        unit_source=UnitSource.TABLE,
+    )
+
+    rounded = validate_candidate(candidate, [reference], entity_key="002594")
+    beyond_source_precision = validate_candidate(
+        replace(candidate, value=Decimal("100000600000")), [reference], entity_key="002594"
+    )
+
+    assert rounded.agreement == Agreement.ROUNDING_DIFF
+    assert beyond_source_precision.agreement == Agreement.MISMATCH
 
 
 def test_concept_map_has_thirty_supported_core_metrics():

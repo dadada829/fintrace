@@ -97,6 +97,11 @@ def build_table_row(
                 if table.period_labels
                 else {}
             ),
+            **(
+                {"filing_period_end": table.filing_period_end.isoformat()}
+                if table.filing_period_end is not None
+                else {}
+            ),
         },
         "unit": table.unit,
         "scale": table.scale,
@@ -244,6 +249,7 @@ def build_block_rows(blocks: list[BlockData], *, doc_id: uuid.UUID) -> list[dict
                 "block_type": block.block_type,
                 "bbox": block.bbox.as_list() if block.bbox else None,
                 "order_index": order_index,
+                "source_table_ordinal": block.source_table_ordinal,
                 "parent_block_id": parent_id,
                 "text": block.text or None,
             }

@@ -29,7 +29,10 @@ import socket
 import sys
 from pathlib import Path
 
+from pydantic import ValidationError
+from pydantic_settings import SettingsError
 from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
 
 BACKEND = Path(__file__).resolve().parents[1] / "backend"
 sys.path.insert(0, str(BACKEND))
@@ -59,8 +62,8 @@ def decide(database_url: str, *, timeout_s: float = DEFAULT_TIMEOUT_S) -> tuple[
     """集成测试能不能跑：(可达?, 不可达时的原因)。纯 I/O 判断，不碰 pytest。"""
     try:
         host, port = parse_host_port(database_url)
-    except Exception as exc:  # DSN 形态不确定，原因要原样带给用户
-        return False, f"DSN 无法解析：{type(exc).__name__}: {exc}"
+    except (ArgumentError, TypeError, ValueError) as exc:
+        return False, f"DSN 无法解析：{type(exc).__name__}（检查连接地址格式）"
     reason = probe_reachable(host, port, timeout_s=timeout_s)
     if reason is None:
         return True, ""
@@ -73,7 +76,11 @@ def mask_dsn(database_url: str) -> str:
     单独抽出来是为了能被测试钉住 —— "跳过提示里不能带密码"属于安全属性，
     靠人肉 review 一句 f-string 是守不住的（R-20 的 key 回显就是同一类问题）。
     """
-    return database_url.split("@")[-1]
+    try:
+        url = make_url(database_url)
+        return f"{url.host or '<missing-host>'}:{url.port or DEFAULT_PORT}/{url.database or ''}"
+    except (ArgumentError, TypeError, ValueError):
+        return "<invalid-dsn>"
 
 
 def skip_notice(target: str, reason: str) -> str:
@@ -113,8 +120,9 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         database_url = EnvSettings().database_url
-    except Exception as exc:  # 缺 .env / 缺变量都归到"不可达"
-        reason = f"未配置 FINTRACE_DATABASE_URL（{type(exc).__name__}: {exc}）"
+    except (ValidationError, SettingsError) as exc:
+        # 配置异常可能携带整段 DSN；只输出类型，避免验证日志泄露密码。
+        reason = f"未配置 FINTRACE_DATABASE_URL（{type(exc).__name__}）"
         target = "backend/.env"
         reachable = False
     else:

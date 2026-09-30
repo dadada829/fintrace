@@ -4,6 +4,29 @@
 >
 > 配套文档：[`ROADMAP.md`](./ROADMAP.md)（分阶段实施路线）
 
+## 文档口径与当前快照（2026-09-29）
+
+本文同时保存**当前实现**和**目标架构**。没有状态标签的未来模块曾容易被误读成已经存在，
+因此从本次审查起使用以下口径：
+
+| 状态 | 含义 |
+|---|---|
+| **已实现** | 仓库中已有生产代码、迁移和相应测试 |
+| **部分实现** | 已有可独立验证的原语，但尚未形成阶段级产品链路 |
+| **规划** | 设计输入，尚不能作为项目现有能力对外表述 |
+
+当前状态：P0 运行底座已实现，但按 ADR-0027 的新验收门仍缺
+[ADR-0028](./docs/adr/0028-uv-lockfile-reproducibility.md) 规定的依赖 lockfile 与干净环境复现；
+P1 的解析、落库和切片已实现，OCR 与 HTTP 摄取/SSE 编排仍规划；
+P2 的事实模型、规则抽取、提交器及外部校验通道已实现，但阶段验收指标仍未达成；P3 只有
+向量、HNSW 与 rerank 原语，混合检索/RRF/评测集仍规划；P4～P8 规划中。数据库当前只有
+L1～L3、动态配置与 `ingest_jobs` 表，§5 中的 L4/治理表属于目标模型。
+
+架构变更由 [ADR-0025](./docs/adr/0025-review-boundaries-and-source-contract.md)、
+[ADR-0026](./docs/adr/0026-durable-workflow-semantics.md) 与
+[ADR-0027](./docs/adr/0027-stage-acceptance-evidence-contract.md) 记录。阶段完成按版本化评测集、
+固定分母、holdout 和零容忍硬门裁决，详细阈值只在 `ROADMAP.md` 维护，避免两份数字漂移。
+
 ---
 
 ## 目录
@@ -40,9 +63,9 @@ FinTrace 是一个**面向财报尽调的高可靠 Agent 系统**：输入一份
 | # | 不变量 | 强制手段 | 违反的后果 |
 |:---:|---|---|---|
 | I1 | **数字不可由 LLM 产生** | Grounding 校验器 + 报告生成后置校验 | 报告不可信，整个项目失去意义 |
-| I2 | **副作用必须经过网关** | 网关是唯一执行入口；单测断言无绕过路径 | 不可审计、不可控、危险动作失控 |
+| I2 | **模型发起的外部副作用必须经过网关** | 工具网关是模型调用外部能力的唯一入口；内部确定性写入走领域服务事务 | 不可审计、不可控、危险动作失控 |
 | I3 | **目标不可变，步骤可重规划** | `goal_lock` 后 state 层写保护断言 | 长程任务漂移，"跑偏了还在跑" |
-| I4 | **任何一步都可断点恢复** | 每步为真实图节点 + checkpoint | 长任务崩溃即全部重来，不可用 |
+| I4 | **已确认完成的一步可从持久状态恢复** | PostgreSQL 持久化状态、步骤与事件；恢复协议实测 | 长任务崩溃后重复执行或丢进度 |
 | I5 | **口径缺失的数据不可进入推理** | Facts 层硬过滤（不是警告） | 合并/母公司混用，结论反向 |
 
 > I1 与 I5 是本项目区别于"又一个财报 Agent"的根本。市面上大量同类项目的失败模式正是：**能流畅回答，但数字和口径是错的**。
@@ -79,7 +102,7 @@ FinTrace 是一个**面向财报尽调的高可靠 Agent 系统**：输入一份
 │  │              LangGraph 编排内核（双层动态 DAG）                    │     │
 │  │   固定主图 + Plan 列表 + Cursor 指针                              │     │
 │  │   └─ StateExecutor 子图：固定子图 + Step 列表 + StepCursor        │     │
-│  │   Checkpoint(图级 PG / 步骤级 Redis) · BudgetTracker · Replan     │     │
+│  │   PostgreSQL 持久 checkpoint/run_steps · Budget Ledger · Replan   │     │
 │  └───────┬──────────────┬──────────────┬──────────────┬────────────┘     │
 │          │              │              │              │                   │
 │   ┌──────┴─────┐ ┌──────┴─────┐ ┌──────┴─────┐ ┌──────┴──────┐          │
@@ -90,7 +113,7 @@ FinTrace 是一个**面向财报尽调的高可靠 Agent 系统**：输入一份
 │   └──────┬─────┘ └──────┬─────┘ └──────┬─────┘ └──────┬──────┘          │
 │          │              │              │              │                   │
 │   ┌──────┴──────────────┴──────────────┴──────────────┴──────┐          │
-│   │        MCP 工具网关（副作用唯一入口）+ 风险分级 + 审计      │          │
+│   │    模型工具网关（外部副作用唯一入口）+ 风险分级 + 审计       │          │
 │   └──────┬──────────────────────────────────────────┬─────────┘          │
 │          │                                          │                     │
 │   ┌──────┴──────┐                          ┌────────┴────────┐           │
@@ -108,7 +131,7 @@ FinTrace 是一个**面向财报尽调的高可靠 Agent 系统**：输入一份
 │   runs / run_steps / hypotheses / evidence / findings / citations         │
 │   tool_calls / approvals / audit_logs(hash-chain) / prompt_templates      │
 │  ────────────────────────────────────────────────────────                 │
-│  Redis 7 :  短期工作记忆 · 事件总线(Pub/Sub) · 步骤级 checkpoint(24h TTL) │
+│  Redis 7 :  可丢缓存 · Pub/Sub 唤醒/通知（不承载唯一恢复状态）           │
 │  MinIO(可选) : 原始 PDF · 页面渲染图                                       │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
@@ -117,28 +140,33 @@ FinTrace 是一个**面向财报尽调的高可靠 Agent 系统**：输入一份
 
 ```mermaid
 flowchart TD
-    A["api 层<br/>FastAPI / SSE / DTO"] --> B["workflow 层<br/>LangGraph 图与节点"]
-    B --> C["领域服务层<br/>facts / rag / rules / grounding / mcp"]
-    C --> D["基础设施层<br/>db / llm / cache / storage / observability"]
+    A["api 层<br/>FastAPI / SSE / DTO"] --> B["应用服务层<br/>用例 / workflow / 事务边界"]
+    B --> C["领域层<br/>ingest / facts / rag / rules / grounding"]
+    B --> P["基础设施端口"]
+    C --> P
+    D["组合根 app.main<br/>构造并注入资源"] --> A
+    D --> I["基础设施实现<br/>db / llm / cache / storage / observability"]
+    I -.->|实现| P
+    B --> G["模型工具网关<br/>外部副作用 / HITL / 审计"]
+    G --> E["外部系统"]
 
-    A -.->|禁止| D
-    C -.->|禁止反向依赖| B
-    B -.->|禁止绕过网关直连副作用| E["外部副作用<br/>文件 / 网络 / 写库"]
-    C --> E
-
+    style G fill:#fff2cc
     style E fill:#ffe6e6
 ```
 
 **硬规则**：
-- `api` 层不允许直接访问 DB（必须经领域服务）
-- `workflow` 层不允许直接调用外部副作用（必须经 MCP 网关）
+- `api` 路由不直接拼 SQL；通过应用服务或注入的健康/查询服务访问资源
+- 模型提出的网络、外发、批处理、导入或删除操作必须经工具网关；确定性的内部落库由领域服务
+  在显式事务中直接完成，避免把普通数据库写入伪装成 MCP 调用
 - 领域服务之间**不允许循环依赖**（`facts` 不依赖 `rag`，`rag` 可依赖 `facts` 的只读查询接口）
+- `app.main` 是组合根，允许依赖具体基础设施以完成构造；业务模块通过窄接口接收资源
 
 ---
 
 ## 3. 控制面与数据面分离
 
-借鉴 Luna-AI 最核心的一条：**Python 控制面是唯一权威（SSOT）**，模型只产出意图与参数，不产生副作用。
+借鉴 Luna-AI 最核心的一条：**Python 控制面是唯一权威（SSOT）**，模型只产出意图与参数，
+不能自行执行外部副作用或直接写事实。
 
 | 职责 | 归属 | 说明 |
 |---|---|---|
@@ -157,106 +185,86 @@ flowchart TD
 
 ## 4. 目录结构
 
-> 标注 ✅ 的模块已在 **P0** 落地（含测试），其余为规划。P0 的实际实现见
-> [README.md](./README.md) 与 [docs/adr/](./docs/adr/)（8 篇 P0 决策记录）。
+本节把**当前文件**和**目标增量**分开。当前树只列仓库中真实存在的模块；完整文件清单以
+`rg --files backend/app` 为准。目标模块不再用 ✅/★ 伪装成目录存在性断言。
 
+### 4.1 当前后端（2026-09-30）
+
+```text
+backend/app/
+├── api/
+│   ├── envelope.py
+│   ├── middleware/{errors,timeout,trace}.py
+│   ├── routers/{health,meta}.py
+│   └── schemas/response.py
+├── cache/redis.py
+├── chunking/{tables,text}.py
+├── config/{loader,manager,models,settings,store}.py
+├── db/
+│   ├── {base,session}.py
+│   └── models/{chunk_embeddings,chunks,dynamic_config,facts,ingest,jobs}.py
+├── embed/{client,constants,store}.py
+├── errors/{codes,exceptions}.py
+├── facts/
+│   ├── {authority,committer,extractor,llm_extractor,models,validation}.py
+│   ├── {metric_dict,calculations,query,pipeline,pdf_guard}.py
+│   ├── {xbrl,a_share,cninfo_snapshot,sse_xbrl}.py
+│   └── {backfill,chunk_lifecycle,calendar}.py
+├── health/{checks,registry,service}.py
+├── ingest/
+│   ├── {parser,models,layout,store,quality}.py
+│   ├── {html_pass,html_tables,inline_xbrl}.py
+│   ├── {pdf_tables,pdf_context,continuations}.py
+│   └── {header,normalize,periods,statements,unit_inherit}.py
+├── llm/client.py
+├── observability/{context,logging,redaction,sse}.py
+├── rerank/client.py
+├── utils/{clock,http_pool,ids,paths}.py
+└── main.py
 ```
-fintrace/
-├── backend/
-│   ├── app/
-│   │   ├── api/
-│   │   │   ├── envelope.py       # ✅ EnvelopeAPIRoute（自动信封化，P0 核心机制）
-│   │   │   ├── routers/          # ✅ health / meta；规划：documents / runs / retrieve / approvals
-│   │   │   ├── schemas/          # ✅ ApiResponse / PageMeta
-│   │   │   └── middleware/       # ✅ trace（纯 ASGI）/ errors（异常处理器）
-│   │   ├── config/               # ✅ 三层配置 + 动态覆盖白名单 + fail-fast 校验
-│   │   ├── errors/               # ✅ 分段错误码 + 异常体系（导入期三表自检）
-│   │   ├── observability/        # ✅ trace 上下文 / JSON 日志 / 脱敏 / SSE
-│   │   ├── health/               # ✅ 检查注册表 / 具体检查 / 服务（liveness 与 readiness 分离）
-│   │   ├── db/                   # ✅ 引擎、会话、模型基类；规划：完整业务表
-│   │   ├── cache/                # ✅ Redis 封装（降级不阻断启动）
-│   │   ├── llm/                  # ✅ OpenAI Compatible 客户端（P0 仅健康检查能力）
-│   │   ├── utils/                # ✅ ID、时钟
-│   │   ├── ingest/               # ★ 文档摄取（P1）
-│   │   │   ├── parser.py         #   PyMuPDF(fitz) 封装：文本层/版面/渲染
-│   │   │   ├── layout.py         #   版面分析 → blocks
-│   │   │   ├── tables.py         #   表格识别三级降级
-│   │   │   ├── merge_tables.py   #   跨页表格合并 + header_path
-│   │   │   ├── normalize.py      #   单位/期间/数值归一
-│   │   │   └── pipeline.py       #   编排 + 进度事件 + 幂等
-│   │   ├── chunking/             # 多策略 chunker（text / table_row / table_summary）
-│   │   ├── embed/                # BGE-M3 批量向量化
-│   │   ├── facts/                # ★ 结构化事实层
-│   │   │   ├── extractor.py      #   双通道抽取
-│   │   │   ├── metric_dict.py    #   指标字典
-│   │   │   ├── concept_map.py    #   XBRL concept ↔ 中文科目
-│   │   │   ├── calendar.py       #   期间/时间轴归一
-│   │   │   ├── committer.py      #   ★ 事实唯一落盘入口
-│   │   │   ├── reconcile.py      #   勾稽关系校验
-│   │   │   └── xbrl_check.py     #   XBRL 交叉校验
-│   │   ├── rag/                  # ★ 检索子系统
-│   │   │   ├── bm25.py
-│   │   │   ├── vector.py
-│   │   │   ├── hybrid.py         #   RRF 融合
-│   │   │   ├── rerank.py
-│   │   │   ├── table_row.py      #   表格行级独立通道
-│   │   │   ├── router.py         #   确定性优先路由（SQL 优先于向量）
-│   │   │   ├── multi_hop.py      #   多跳 agentic 检索 + 预算
-│   │   │   ├── evidence_eval.py  #   证据充分性评估
-│   │   │   └── unicode_guard.py  #   乱码/截断防护
-│   │   ├── grounding/            # ★ 数字锚定层
-│   │   │   ├── extractor.py      #   从文本中抽取数字 token
-│   │   │   ├── matcher.py        #   数字 → fact / cell 绑定
-│   │   │   ├── validator.py      #   校验 + 降级策略
-│   │   │   └── report_check.py   #   报告级全量校验
-│   │   ├── rules/                # ★ 确定性规则引擎
-│   │   │   ├── engine.py
-│   │   │   ├── dsl.py            #   规则声明式定义
-│   │   │   └── rules/            #   勾稽类 / 异动类 / 治理类
-│   │   ├── workflow/             # ★ LangGraph 编排
-│   │   │   ├── graph_factory.py  #   图构建（唯一入口）
-│   │   │   ├── registry.py       #   节点/路由注册表
-│   │   │   ├── context.py        #   DueDiligenceState 定义
-│   │   │   ├── events.py         #   事件发布
-│   │   │   ├── nodes/impl/       #   外层主图节点
-│   │   │   └── dd/               #   Plan + Cursor 动态 DAG
-│   │   │       ├── engine.py
-│   │   │       ├── cursor_router.py
-│   │   │       ├── budget.py
-│   │   │       ├── checkpoint_manager.py
-│   │   │       ├── planner.py
-│   │   │       ├── replanner.py
-│   │   │       └── nodes/        #   state_executor 子图节点
-│   │   ├── mcp/                  # ★ 工具网关
-│   │   │   ├── gateway.py        #   唯一入口 + 风险分级 + 三阶段路由
-│   │   │   ├── registry.py       #   工具注册
-│   │   │   ├── types.py          #   ToolRiskLevel L0~L3
-│   │   │   ├── executor.py
-│   │   │   └── tools/            #   具体工具实现
-│   │   ├── gating/               # ★ HITL
-│   │   │   ├── service.py        #   审批请求生命周期
-│   │   │   └── resume.py         #   挂起/恢复
-│   │   ├── memory/               # 分层记忆（克制版，见 §13）
-│   │   ├── context/              # 上下文治理 + 压缩审计
-│   │   ├── llm/                  # 统一模型层 + 结构化输出
-│   │   ├── prompt/               # 模板注册 + 版本 + Jinja2 渲染
-│   │   ├── repository/           # 数据访问（唯一 SQL 出口）
-│   │   └── db/                   # 连接池 / 会话 / 迁移
-│   ├── migrations/               # alembic
-│   ├── eval/                     # 评测集、指标计算、消融脚本
-│   └── tests/
-├── frontend/                     # Next.js 14 + SSE
-├── infra/                        # docker-compose / pg init / 种子数据
-└── docs/
-    ├── adr/                      # 架构决策记录
-    └── eval/                     # 评测报告
-```
+
+`concept_map` 当前是数据库表及映射数据，不是 `facts/concept_map.py`；勾稽实现位于
+`facts/calculations.py`，XBRL 适配位于 `facts/xbrl.py` 等真实文件。`facts/calendar.py` 仅保留兼容导出，
+期间实现已移到 `ingest/periods.py`。
+
+### 4.2 目标增量
+
+| 阶段 | 尚未存在的主要模块/入口 |
+|---|---|
+| P1 收尾 | documents HTTP 路由、OCR provider、摄取进度 SSE |
+| P3 | `rag/`：结构化路由、BM25、向量服务、RRF、重排接线、EvidenceBundle；多跳为条件性增强 |
+| P4 | `workflow/`：runs/run_steps/run_events、线性执行器、Plan/Cursor、预算账本与恢复接口 |
+| P5 | `grounding/`、`rules/` 与尽调报告生成服务 |
+| P6 | `mcp/` 工具网关、`gating/` 审批与治理表 |
+| P7 | `context/`、prompt 版本治理及 `frontend/` 四个 MVP 页面 |
+| P8 | `eval/` manifest、指标、消融与版本化报告 |
+
+新增模块时先更新实际树或由脚本生成清单，再更新目标表；不能只改注释标记阶段完成。
 
 ---
 
 ## 5. 数据模型
 
-### 5.1 ER 总览
+### 5.1 当前已实现表与目标模型
+
+截至 2026-09-29，迁移实际创建的业务表为：
+
+| 范围 | 当前表 |
+|---|---|
+| 配置/任务 | `dynamic_config`、`ingest_jobs` |
+| L1 原始层 | `documents`、`pages`、`blocks`、`tables`、`table_cells` |
+| L2 检索层 | `chunks`、`chunk_embeddings` |
+| L3 事实层 | `entities`、`metric_dict`、`facts`、`fact_gaps`、`xbrl_facts`、`concept_map` |
+
+关键现行约束包括：文档内 block 阅读序与 table 序号唯一；block 可用
+`source_table_ordinal` 指向同文档原表；表格数值使用无固定精度上限的 `numeric`；fact 的倍率、
+置信度、期间与有限数值受数据库约束；一个 chunk/model 当前只保留一条向量。若将来要求同模型的
+多版本向量并存，再以 `embedding_revision` 扩展复合键，不能在配置层假装已经支持。
+
+下面的 ER 图是**目标模型**。其中 `runs`、`run_steps`、`run_events`、预算账本、推理层和治理层表
+均要到 P4～P6 通过迁移落地后才算已实现。
+
+### 5.2 目标 ER 总览
 
 ```mermaid
 erDiagram
@@ -282,23 +290,23 @@ erDiagram
     tool_calls ||--o| approvals : "may require"
 ```
 
-### 5.2 数据分层
+### 5.3 数据分层
 
 数据模型按"从原始到结论"分四层，**每层只依赖上一层**：
 
 | 层 | 表 | 职责 | 可变性 |
 |---|---|---|---|
 | **L1 原始层** | `documents` `pages` `blocks` `tables` `table_cells` | 忠实还原 PDF | 一次写入，不可变 |
-| **L2 检索层** | `chunks` `chunk_embeddings` `chunk_fts` | 支持召回 | 随切分策略版本重建 |
+| **L2 检索层** | `chunks` `chunk_embeddings`；规划 `chunk_fts` | 支持召回 | 随切分策略版本重建 |
 | **L3 事实层** | `facts` `metric_dict` `concept_map` `xbrl_facts` | **可信数字** | append-only + 版本化 |
-| **L4 推理层** | `runs` `run_steps` `hypotheses` `evidence` `findings` `citations` | 推理与结论 | append-only |
-| **治理层** | `tool_calls` `approvals` `audit_logs` `prompt_templates` | 审计与治理 | append-only |
+| **L4 推理层（规划）** | `runs` `run_steps` `run_events` `hypotheses` `evidence` `findings` `citations` | 推理与结论 | 状态行受控更新，事件 append-only |
+| **治理层（规划）** | `tool_calls` `approvals` `audit_logs` `prompt_templates` `budget_ledger` | 审计与治理 | 状态机受控更新，日志/账本 append-only |
 
 > 另有一张**编排状态表** `ingest_jobs`（摄取进度 / SSE / 中断续跑，
 > [ADR-0015](./docs/adr/0015-ingest-job-state-table.md)）：它不承载业务数据、
 > 不属于上述分层，与 L1 的关系是"一次重跑产生一条任务记录"。
 
-### 5.3 关键表字段说明
+### 5.4 关键表字段说明
 
 #### L1：版面与表格（引用回溯的基础）
 
@@ -418,13 +426,21 @@ erDiagram
 | `call_id` / `run_id` / `step_id` | — |
 | `server` / `tool` | 工具标识 |
 | `risk_level` | L0~L3 |
+| `logical_step_id` / `operation` | 跨恢复稳定的逻辑动作身份；不能由重试次数生成 |
+| `request_hash` | 规范化参数的摘要；同逻辑动作参数变化必须冲突而非复用旧结果 |
 | `args_redacted` | 参数（脱敏后） |
 | `result_digest` | 结果摘要 |
-| `status` | `ok` / `error` / `timeout` / `pending` / `denied` |
-| `idempotency_key` | **`run_id + state_id + step_id + seq`**，唯一索引 |
+| `status` | `pending` / `running` / `succeeded` / `failed` / `unknown` / `denied` |
+| `idempotency_key` | `run_id + logical_step_id + operation + request_hash`，唯一索引 |
+| `lease_owner` / `lease_until` / `fencing_token` | 防止两个恢复进程同时执行同一动作 |
+| `provider_request_id` | 外部系统的幂等键或回执；用于对账与 unknown 状态恢复 |
 | `latency_ms` | 耗时 |
 
-**`audit_logs`**（hash chain 防篡改）
+> 唯一索引只能阻止本地重复领取，不能证明外部副作用“恰好一次”。进程可能在外部系统成功后、
+> 本地写 `succeeded` 前崩溃，此时必须进入 `unknown` 并调用供应商查询/对账；无法对账的 L2/L3
+> 动作进入 HITL，禁止盲目重试。只有供应商支持幂等键时，才能把同一个 key 透传给对方。
+
+**`audit_logs`**（tamper-evident hash chain，规划）
 | 字段 | 说明 |
 |---|---|
 | `seq` | 单调递增 |
@@ -433,7 +449,9 @@ erDiagram
 | `prev_hash` | 前一条的 `entry_hash` |
 | `entry_hash` | `H(prev_hash ‖ payload ‖ seq)` |
 
-> 校验脚本：从 `seq=1` 重算 hash 链，任意一条被改动都会导致后续全部不匹配。
+> hash chain 能发现链内内容被修改，但单独使用时不能发现整条链被替换或尾部被截断。实现时还要：
+> 让应用角色只拥有 INSERT 权限；用行锁/CAS 串行推进链头；周期性把签名后的链头锚定到独立介质。
+> 校验脚本同时核对序号连续性、链头签名与外部锚点。文档统一称“可检测篡改”，不称“防篡改”。
 
 ---
 
@@ -484,7 +502,9 @@ async def state_evaluate_node(state): ...     # 评估这个 State 的结果
 async def plan_replan_node(state): ...        # 失败时生成修补步骤
 ```
 
-效果：**每一步执行都是真实的图节点调用 → checkpoint 断点恢复能力是免费获得的**，不需要自己实现整个运行时的序列化。
+效果：每一步执行都有稳定的 checkpoint 边界，可单步展示、重试和审批。真正的断点恢复仍需
+PostgreSQL 状态模型、事务边界、lease、幂等与外部调用对账；图节点边界只提供落盘时机，
+不会“免费”解决 crash consistency。
 
 > 借鉴自 Luna-AI：`reference/Luna-AI/backend/ai-service/app/workflow/dag/engine.py` 开头的注释明确记录了这次重构的动机。这是整个项目最值得在面试中展开的设计点。
 
@@ -631,9 +651,15 @@ flowchart LR
 
 **防死循环三道闸**：
 
-1. **硬预算**：任一维度耗尽即拒绝新的消耗型操作，走降级而非报错
+1. **硬预算**：任一维度耗尽即拒绝新的消耗型操作，走降级而非报错。检查与扣减必须是
+   PostgreSQL 中的一次原子预留（条件更新或锁定账本行），不能“先检查、调用后再扣”，否则并行
+   worker 会同时看到余额充足而超支。调用结束后按真实 token/费用结算，释放未使用预留；结果未知时
+   保留预留直到对账或人工裁决
 2. **进展断言**：`plan_replan` 生成的新步骤必须与已有步骤不重复（按 `rule_code + target` 去重）；重复即判定无进展，直接降级
 3. **重规划上限**：Plan 级 replan 次数 ≤ 2（超过说明计划本身有问题，应降级产出而非继续烧钱）
+
+预算变化写入 append-only `budget_ledger`（reserve/settle/release），`runs` 上的余额只是可重建快照。
+这样 crash recovery 不会靠进程内计数猜剩余额度，思维链 token 也必须计入实际结算。
 
 ### 6.7 Checkpoint 与恢复
 
@@ -641,44 +667,52 @@ flowchart LR
 sequenceDiagram
     autonumber
     participant W as workflow 节点
-    participant LG as LangGraph<br/>AsyncPostgresSaver
-    participant R as Redis<br/>步骤级快照
     participant DB as PostgreSQL
+    participant R as Redis<br/>可丢通知
     participant API as resume 接口
 
-    W->>DB: 写入 run_steps(started)
-    W->>R: save_step_checkpoint(run_id, step_id, output_digest, 24h TTL)
-    W->>LG: 节点返回 → 图级 checkpoint 落库
-    W->>DB: 写入 run_steps(finished, tokens, cost)
+    W->>DB: 事务：领取 step lease + 预算 reserve
+    W->>DB: 事务：run_steps(succeeded) + checkpoint + run_event + budget settle
+    DB-->>R: 提交后发布 event_id（仅唤醒）
 
     Note over W,DB: ── 进程崩溃 ──
 
-    API->>DB: 查询 status=RUNNING 且心跳超时的 run
-    DB-->>API: 孤儿 run 列表
-    API->>DB: 标记为 PAUSED
-    API->>LG: 加载最新图级 checkpoint
-    API->>R: 加载步骤级快照
-    API->>API: 按 idempotency_key 比对已完成步骤
-    API->>W: resume，跳过已完成步骤（幂等）
-    W->>DB: 写 audit_logs(resume)
+    API->>DB: 查过期 lease 与最新已提交 checkpoint/run_steps
+    API->>DB: CAS 领取新 lease；核对 running/unknown 外部调用
+    API->>W: 从第一个未确认步骤恢复
+    W->>DB: 写 run_event(resumed)
+    API->>DB: Last-Event-ID 后重放 run_events
+    R-->>API: 后续新事件仅作低延迟唤醒
 ```
 
-**双层 checkpoint 的分工**：
+**持久化分工**：
 
-| 层 | 存储 | 粒度 | 作用 |
-|---|---|---|---|
-| 图级 | LangGraph `AsyncPostgresSaver` | 节点边界 | 恢复图的执行位置与 state |
-| 步骤级 | Redis（TTL 24h） | Step 边界 | 并行步骤场景下避免重复执行；比图级更细 |
+| 数据 | 唯一权威存储 | 作用 |
+|---|---|---|
+| 图状态/checkpoint | PostgreSQL | 恢复 cursor、稳定 state 与版本 |
+| `run_steps` | PostgreSQL | 记录步骤状态、lease、输入/输出摘要与尝试次数 |
+| `run_events` | PostgreSQL append-only | SSE 按 `event_id` 重放；与状态更新同事务写入 |
+| Redis | 无 | 缓存、Pub/Sub 唤醒和跨实例通知；丢失后从 PostgreSQL 补放 |
 
-> **为什么需要步骤级**：LangGraph 的 checkpoint 在节点边界，若一个 State 内部有并行 Step 且部分已完成，图级 checkpoint 无法区分。步骤级快照 + 幂等键补上这一层。借鉴自 Luna `dag/checkpoint_manager.py` 的 `checkpoint:parallel:{task_id}` 设计。
+LangGraph saver 可以作为 checkpoint 的序列化实现，但不能成为第二套相互竞争的运行真相。
+若采用它，saver 记录与 `runs/run_steps/run_events` 必须共用 PostgreSQL，并明确单一恢复游标。
+第一版先实现**线性、单 worker、可恢复**的最小工作流，通过 `kill -9` 后再增加并行分支；
+并行不是恢复能力的前置条件。
 
-**幂等键构成**：
+**稳定动作身份**：
 
 ```
-idempotency_key = f"{run_id}:{state_id}:{step_id}:{tool_call_seq}"
+request_hash = sha256(canonical_json(validated_args))
+idempotency_key = f"{run_id}:{logical_step_id}:{operation}:{request_hash}"
 ```
 
-唯一索引保证同一 key 只执行一次。**恢复重放时，网关先查 `tool_calls` 表**：若该 key 已存在且 `status=ok`，直接返回缓存结果，不重新执行。这是 R6（重复执行副作用）的唯一防线。
+`logical_step_id` 在重试和恢复间不变，`tool_call_seq` 只用于展示，不能参与动作身份。恢复时：
+
+1. `succeeded` 直接复用已持久化结果摘要；`failed` 按显式重试策略处理。
+2. `running` 且 lease 未过期由原 worker 继续；lease 过期后用 fencing token 防止旧 worker 回写。
+3. `unknown` 先用 `provider_request_id/idempotency_key` 对账；无法确认的高风险动作转人工裁决。
+4. 内部数据库写入依赖同一事务、唯一约束和 compare-and-swap；外部系统没有幂等协议时不承诺
+   exactly-once，只承诺不盲目重复执行和状态可解释。
 
 ---
 
@@ -913,16 +947,19 @@ class GroundingValidator:
 
 ```python
 class FactScope(BaseModel):
-    """口径三元组 + 期间，任一缺失则该 fact 不可用。"""
+    """口径三元组 + 期间，任一必填项缺失则该 fact 不可用。"""
     scope: Literal["consolidated", "parent"]           # 合并 / 母公司
     period_type: Literal["point_in_time", "duration", "average"]
-    unit: Literal["CNY", "USD", "HKD"]
-    scale: Literal[1, 1000, 10000, 100000000]          # 元/千元/万元/亿元
+    unit: str                                           # 元/million/千元等计量单位文本
+    scale: int                                          # > 0；可含 million/billion 的倍率
+    currency: Literal["CNY", "USD", "HKD"] | None     # 币种独立于单位；来源未披露时不猜
     period_end: date
     period_start: date | None                          # duration 类必填
 
     def is_complete(self) -> bool:
         """不变量 I5 的判定入口。"""
+        if not self.unit or self.scale <= 0:
+            return False
         if self.period_type == "duration" and self.period_start is None:
             return False
         return True
@@ -972,7 +1009,10 @@ async def align_scope(
 
 ## 10. 工具治理：MCP 网关与 HITL
 
-### 10.1 网关作为副作用唯一入口
+### 10.1 网关作为模型外部副作用的唯一入口
+
+本节约束模型/工作流发起的外部工具动作。`FactsCommitter`、摄取落库、状态迁移等内部确定性
+写入继续走领域服务与数据库事务；把这些内部写入强行绕到 MCP 会破坏事务原子性，也不会增加安全性。
 
 ```mermaid
 flowchart TD
@@ -981,20 +1021,21 @@ flowchart TD
     B --> C["① 注册表校验<br/>工具是否已注册"]
     C --> D["② Schema 校验<br/>参数是否符合 Pydantic 模型"]
     D --> E["③ 风险分级<br/>读取 ToolRiskLevel"]
-    E --> F{"④ 幂等检查<br/>idempotency_key 是否已执行"}
-    F -- "已执行" --> G["返回缓存结果<br/>不重复执行"]
-    F -- "未执行" --> H{"⑤ 授权判定"}
+    E --> F{"④ 稳定动作身份<br/>状态 + lease + request_hash"}
+    F -- "succeeded" --> G["返回已持久化结果<br/>不重复执行"]
+    F -- "running / unknown" --> R["续租或对账<br/>必要时转 HITL"]
+    F -- "可领取" --> H{"⑤ 授权与预算预留"}
 
     H -- "L0 / L1" --> I["直接执行"]
     H -- "L2 / L3" --> J["抛 ApprovalRequired<br/>→ HITL 流程"]
     H -- "在拒绝黑名单中" --> K["🚫 直接拒绝<br/>不进入审批"]
 
-    I --> L["⑥ 执行 + 超时控制"]
+    I --> L["⑥ 写 running 后执行<br/>透传供应商幂等键"]
     J --> M["挂起 → 等审批 → resume"]
     M --> L
     L --> N["⑦ 结果序列化 + 脱敏"]
-    N --> O["⑧ 写 tool_calls 审计"]
-    O --> P["⑨ 写 audit_logs（hash chain）"]
+    N --> O["⑧ 事务写 tool_calls 状态<br/>run_event + budget settle"]
+    O --> P["⑨ 写 audit_logs（可检测篡改链）"]
     P --> Q["返回给 workflow"]
 
     style J fill:#ffe6e6
@@ -1075,7 +1116,8 @@ sequenceDiagram
 
 1. **审批失效保护**：`approval_id` 必须与本 `call_id` 绑定，且一次性使用。防止"批了 A 却被用来执行 B"。
 2. **拒绝黑名单**：被拒工具在本次 run 内不允许被 `plan_replan` 再次提议。这是防止"换个说法再试一次"的关键（R6 的兄弟风险）。
-3. **无绕过路径**：单测断言 —— 任何领域服务都不允许直接引用工具实现模块，只能引用 `mcp.gateway`。可用静态检查（import-linter）强制。
+3. **无绕过路径**：单测断言 —— workflow 中由模型选择的工具不允许直接引用工具实现模块，
+   只能引用 `mcp.gateway`。内部领域持久化不属于这条规则。
 
 ---
 
@@ -1094,7 +1136,7 @@ HTTP 请求 → 生成 trace_id（或透传）
    → 前端回放页（按 trace_id 聚合全部记录）
 ```
 
-### 11.2 审计日志的 hash chain
+### 11.2 审计日志的 hash chain 与外部锚定
 
 ```python
 async def append_audit(entry_type: str, payload: dict) -> None:
@@ -1115,7 +1157,11 @@ async def append_audit(entry_type: str, payload: dict) -> None:
 
 **`FOR UPDATE` 是必须的**：否则并发写入会产生 hash 链分叉。这是并发场景下容易被忽略的正确性细节。
 
-**校验接口**：`POST /audit/verify` 重算全链，返回首个不一致的 `seq`。
+应用数据库角色对审计表只授予 INSERT/SELECT；链头按固定周期签名后写入独立对象存储或外部
+日志系统。没有这个外部锚点，攻击者可重写整链或删除尾部再重算，内部校验仍会通过。
+
+**校验接口**：`POST /audit/verify` 重算全链、检查 `seq` 连续性，并核对最近外部签名链头；
+返回首个不一致位置。该机制提供 tamper evidence，不声称数据库记录不可篡改。
 
 ### 11.3 回放（Replay）
 
@@ -1194,7 +1240,7 @@ Luna-AI 有完整的三层记忆（短期/情节/长期）。**财务尽调场�
 
 | 层 | 保留 | 用途 | 存储 |
 |---|---|---|---|
-| run 工作记忆 | ✅ | 当前任务的 Plan / cursor / 证据池 | state + Redis |
+| run 工作记忆 | ✅（P4 规划） | 当前任务的 Plan / cursor / 证据池 | PostgreSQL checkpoint；Redis 仅缓存 |
 | 标的画像 | ✅（轻量） | 某标的历史口径偏好（如该公司习惯用"千元"） | PG |
 | 跨会话长期记忆 | ❌ | 不做 | — |
 | 情节记忆 | ❌ | 不做 | — |
@@ -1211,14 +1257,14 @@ Luna-AI 有完整的三层记忆（短期/情节/长期）。**财务尽调场�
 
 | Luna-AI 机制 | 源文件 | FinTrace 用法 | 借鉴的核心思想 |
 |---|---|---|---|
-| 动态 DAG（固定图 + Plan + Cursor） | `workflow/dag/engine.py` | 编排内核（§6） | **把可变部分放进 state，把固定部分放进图，从而每步都是真实节点 → 免费获得 checkpoint** |
+| 动态 DAG（固定图 + Plan + Cursor） | `workflow/dag/engine.py` | 编排内核（§6） | 把可变部分放进 state、固定部分放进图，为每步提供明确持久化边界 |
 | 路由函数纯函数化 | `workflow/dag/nodes/cursor_router.py` | `dd/cursor_router.py` | 决策逻辑无 IO → 可独立单测 → 状态机 bug 大幅减少 |
 | 三维预算控制 | `workflow/dag/budget.py` | `dd/budget.py` | 自愈能力必须有成本上限，否则变成烧钱循环 |
-| 并行步骤 checkpoint | `workflow/dag/checkpoint_manager.py` | `dd/checkpoint_manager.py` | 图级 checkpoint 粒度不够时，用步骤级快照补 |
+| 并行步骤 checkpoint | `workflow/dag/checkpoint_manager.py` | P4 后续并行阶段 | 借鉴粒度思想；唯一恢复状态改存 PostgreSQL，不采用 Redis TTL 作为真相 |
 | 图工厂与节点注册表分离 | `workflow/graph_factory.py`、`registry.py` | `workflow/graph_factory.py`、`registry.py` | 图拓扑与节点实现解耦 → 框架升级影响面可控 |
 | 结构化输出强校验 | `agent/schemas/` | 全项目 | 模型输出必须过 Pydantic，不合格即重试/拒绝 |
 | Prompt 目录化组织 | `prompt/simple/*` | `prompt/` | 模板按用途分目录，便于版本化与检索 |
-| 副作用唯一入口 | `mcp/gateway.py` | `mcp/gateway.py` | 模型不能直连副作用，网关是唯一权威 |
+| 模型外部副作用唯一入口 | `mcp/gateway.py` | `mcp/gateway.py` | 模型不能直连外部动作，网关负责授权、预算、审计与对账 |
 | Risk Level 分级 | `mcp/types.py`（L0~L3） | `mcp/types.py` | 风险分级而非布尔开关，策略可细调 |
 | HITL 挂起/恢复 | `gating/scheduler.py`、`service.py`、`snapshot.py` | `gating/` | 审批与 checkpoint 结合 → 危险动作可控且可恢复 |
 | TraceID 全链路 | `docs/system/日志、监控与审计方案.md` | `observability/` | 可观测性前置，不留到最后 |
@@ -1236,7 +1282,7 @@ Luna-AI 有完整的三层记忆（短期/情节/长期）。**财务尽调场�
 | 切片策略 | 增加表格行级、表摘要切片 | 财报 70% 信息在表格 |
 | 记忆系统 | 大幅降级为 run 级工作记忆（§13） | 尽调任务独立性强，长期记忆价值低 |
 | 上下文压缩 | 增加"**数字与事实不参与压缩**"约束 | 通用压缩会破坏数值精确性 |
-| 审计日志 | 增加 **hash chain** 防篡改 | 尽调报告的审计要求高于陪伴型助理 |
+| 审计日志 | 增加 **hash chain + 外部锚定** 以检测篡改 | 尽调报告的审计要求高于陪伴型助理；单链不能防整链替换/截断 |
 | Prompt 版本化 | 增加 `content_hash` 写入 LLM 调用记录 | 支持"指标变化是否由 prompt 变更引起"的归因 |
 | 状态机 | 增加"终态不可迁移"断言 | 尽调结果的不可变性是合规要求 |
 
@@ -1257,7 +1303,7 @@ Luna-AI 有完整的三层记忆（短期/情节/长期）。**财务尽调场�
 
 > **借"控制面设计"的内核，不借"陪伴产品"的外壳。**
 >
-> Luna 的可迁移资产是：控制面 SSOT、动态 DAG 的 Plan/Cursor 拆分、预算约束、副作用唯一入口、风险分级、可观测前置。这些是**架构模式**，与业务领域无关。
+> Luna 的可迁移资产是：控制面 SSOT、动态 DAG 的 Plan/Cursor 拆分、预算约束、模型工具网关、风险分级、可观测前置。这些是**架构模式**，与业务领域无关。
 >
 > Luna 不可迁移的是：情绪状态机、多模态表现、桌面端集成。这些是**产品形态**，换个领域就失去意义。
 
@@ -1272,7 +1318,7 @@ Luna-AI 有完整的三层记忆（短期/情节/长期）。**财务尽调场�
 | # | 决策 | 备选方案 | 选择理由 | 代价 |
 |:---:|---|---|---|---|
 | ADR-01 | 用 **pgvector** 而非 Qdrant | Qdrant / Milvus / Chroma | 关系数据、向量、全文、审计同库 → 事务一致（事实与向量可同事务写入）、少一个运维组件 | 超大规模（亿级向量）性能不及专用库；本项目规模远未触及 |
-| ADR-02 | **动态 DAG = 固定图 + Plan + Cursor** | 单节点内 while 循环 / 每个任务动态建图 | 每步是真实节点 → 免费获得 checkpoint、可实时展示进度、可对单步做重试与审批；动态建图会失去图的可测试性 | state 结构更复杂；需要 cursor 路由的纯函数纪律 |
+| ADR-02 | **动态 DAG = 固定图 + Plan + Cursor** | 单节点内 while 循环 / 每个任务动态建图 | 每步是真实节点 → 获得明确持久化边界、可实时展示进度、可单步重试与审批；动态建图会失去图的可测试性 | 仍需实现持久状态、事务、lease 与恢复协议；state 更复杂 |
 | ADR-03 | **确定性内核 + LLM 外壳** | 全 LLM 端到端 / 全规则 | 数字与规则由确定性代码负责 → 可靠性从概率域挪到确定域；消融实验可量化 LLM 的贡献与不足 | 需要维护规则库与指标字典（脏活）；规则覆盖不全时会漏检 |
 | ADR-04 | 口径作为 **NOT NULL 一等公民** | 作为可选元数据注释 | 口径错用是财务分析最致命的错误；NOT NULL + 硬过滤让"防错"变成数据库层保障而非人的自觉 | 抽取阶段会有大量 fact 因口径不全被拒（这是**特性不是 bug**，同时产出 `fact_gaps` 诊断） |
 | ADR-05 | 数字锚定层作为**后处理校验** | prompt 约束 / 让 LLM 直接读结构化表 | prompt 是概率约束，达不到 100%；后处理校验可被单元测试与属性测试守护 → 变成**可验证的不变量** | 多一轮校验开销；部分数字因无法锚定而降级，损失少量信息 |
@@ -1282,8 +1328,10 @@ Luna-AI 有完整的三层记忆（短期/情节/长期）。**财务尽调场�
 | ADR-08 | **图表由代码生成配置，数字由 facts 提供** | 让 LLM 生成图表代码/图片 | LLM 只产出"画什么"的配置，数字仍走锚定层 → 图表不会成为数字泄漏的后门 | 图表类型受限（需预置模板） |
 | ADR-09 | **不做多 Agent 协作** | Planner/Executor/Critic 多 Agent 架构 | 单人项目下多 Agent 的上下文治理成本会吞掉全部工期，且容易变成"互相调用的玩具"；用 LangGraph 并行分支可获得并行度而不引入该复杂度 | 失去"多 Agent"这个简历关键词（但可用"并行证据收集 + 计划-执行-评估循环"替代表述，反而更实在） |
 | ADR-10 | **审批拒绝后进入 run 级黑名单** | 允许重规划再次提议 | 防止"换个说法再试一次"绕过人工否决；这是安全语义而非实现细节 | 某些合法场景下用户改主意后需新建 run |
-| ADR-11 | **审计日志用 hash chain** | 普通 append-only 表 | append-only 只防误删，不防篡改；hash chain 使篡改可被检测 | 写入需串行（`FOR UPDATE`）→ 吞吐下降（本项目规模可接受） |
+| ADR-11 | **审计日志用 hash chain + 外部签名链头** | 普通 append-only 表 / 仅 hash chain | 链内修改、尾部截断和整链替换都有独立校验材料 | 写入需串行，且要维护独立锚点与密钥轮换 |
 | ADR-12 | **数字与事实不参与上下文压缩** | 统一压缩全部上下文 | 压缩会破坏数值精确性；叙述可压缩，数字不可 | 上下文体积下降幅度受限 |
+| ADR-14 | **阶段验收用版本化评测集与全分母指标** | 单一准确率 / 单测与覆盖率代替业务评测 | 固定 manifest、holdout、分子/分母和零容忍错误，避免高精确率掩盖大量 `no_data` | 标注与数据治理成本增加；总体高分仍可能被硬错误阻断（详见 [ADR-0027](./docs/adr/0027-stage-acceptance-evidence-contract.md)） |
+| ADR-15 | **用 `uv.lock` 固定 Python 依赖** | Poetry / pip freeze / 仅版本下限 | 标准 PEP 621 声明不变，干净环境和 CI 使用同一解析图 | 增加 uv 工具与 lock diff 维护；当前尚未生成锁（详见 [ADR-0028](./docs/adr/0028-uv-lockfile-reproducibility.md)） |
 
 ---
 
@@ -1311,15 +1359,15 @@ flowchart LR
 
 如果时间紧张，**MVP 必须包含**（这些是项目成立的最小集合）：
 
-- ✅ P0 全部
-- ✅ P1 的**结构化申报源表格路线**（放弃原生 PDF 与扫描件的高质量还原，
+- P0 全部
+- P1 的**结构化申报源表格路线**（放弃原生 PDF 与扫描件的高质量还原，
   它们降为 best-effort；见 [ADR-0014](./docs/adr/0014-structured-table-extraction-first.md)）
-- ✅ **P2 完整**（口径模型 + Grounding 雏形）— **不可裁**
-- ✅ P3 的 BM25 + 向量 + RRF（放弃多跳与 rerank 调优）
-- ✅ **P4 的 Plan/Cursor + checkpoint**（放弃并行步骤）
-- ✅ P5 的 3 个 State（S1 定位 / S2 抽数 / S8 报告）+ 5 条规则
-- ✅ P6 的 L0/L1 + 一个 L2 审批流
-- ✅ P8 的数值锚定率 + 事实准确率两个指标
+- **P2 完整**（口径模型 + Grounding 雏形）— **不可裁**
+- P3 的 BM25 + 向量 + RRF（放弃多跳与 rerank 调优）
+- **P4 的 Plan/Cursor + PostgreSQL 持久恢复**（放弃并行步骤）
+- P5 的 3 个 State（S1 定位 / S2 抽数 / S8 报告）+ 5 条规则
+- P6 的 L0/L1 + 一个 L2 审批流
+- P8 的数值锚定率 + 事实准确率两个指标
 
 **MVP 可以砍掉**：多跳检索、并行证据收集、图表、回放 UI、上下文压缩、hash chain（用普通 append-only 替代）。
 
@@ -1334,11 +1382,11 @@ flowchart LR
 | # | 不变量 | 证明方式 | 状态 |
 |:---:|---|---|:---:|
 | I1 | 数字不可由 LLM 产生 | `validate_report` 单测 + 属性测试 + 端到端守恒断言 | ☐ |
-| I2 | 副作用必须经过网关 | import-linter 静态检查 + 网关单元测试（无绕过路径） | ☐ |
+| I2 | 模型外部副作用必须经过网关 | import-linter 静态检查 + 网关单元测试（无绕过路径） | ☐ |
 | I3 | 目标不可变 | `goal_lock` 后写入 goal 抛异常的单测 | ☐ |
-| I4 | 任何一步可断点恢复 | `kill -9` 集成测试（含并行步骤场景） | ☐ |
+| I4 | 已确认步骤可断点恢复 | 四个窗口各 10 次真实 `kill -9`/强制终止；最终状态与结果 digest 对齐基线 | ☐ |
 | I5 | 口径缺失不入推理 | DB NOT NULL 约束 + 检索层过滤单测 | ☐ |
-| — | 幂等不重复执行 | `idempotency_key` 唯一索引 + 重放集成测试 | ☐ |
-| — | 审计不可篡改 | hash chain 校验脚本 + 篡改注入测试 | ☐ |
+| — | 外部动作不盲目重放 | 稳定动作键 + lease/fencing + unknown 对账集成测试 | ☐ |
+| — | 审计篡改可检测 | hash chain + 外部链头；修改/截断/整链替换各 ≥30 个注入变体，检测率 100% | ☐ |
 | — | 拒绝不被绕过 | 拒绝黑名单 + 重规划不得重提的单测 | ☐ |
-| — | 预算不超支 | BudgetTracker 单测（三个维度各一条） | ☐ |
+| — | 预算不超支 | 10 worker、≥1,000 次并发 reserve/settle/release；0 超支且账本可重建快照 | ☐ |

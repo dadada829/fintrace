@@ -154,6 +154,7 @@ class ConsoleFormatter(logging.Formatter):
             }
         )
         if extras:
+            extras = redact_mapping(extras)
             base += " " + " ".join(f"{k}={v!r}" for k, v in extras.items())
         if record.exc_info:
             base += "\n" + self.formatException(record.exc_info)

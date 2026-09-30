@@ -2,7 +2,7 @@
 
 > 更新日期：2026-09-29。按当前主干提交、生产代码和本日验证记录核对。
 > 当前阶段：P2 主干能力已接入；A 股完整金标准、其余外部来源覆盖和阶段验收仍未关闭。
-> 本轮完整质量门：714 单测、67 真库集成测试通过；合并分支覆盖率 90.2282%；`alembic check` 无漂移。三份 A 股年报金标准为 162 match、152 no_data、0 mismatch，`no_data` 不计为通过。详见[P2 总体验收记录](docs/reviews/2026-09-29-p2-total-acceptance.md)和[A 股 PDF 数据库回读记录](docs/reviews/2026-09-29-p2-a-share-pdf-database-e2e.md)。
+> 最新完整质量门（2026-09-30）：852 单测、68 真库集成测试通过；合并分支覆盖率 91%；Ruff、199 文件格式检查、151 源文件 mypy、隔离 schema 迁移往返与 `alembic check` 均通过。三份 A 股年报源格金标准仍为 162 match、152 no_data、0 mismatch；20 份年报 Sina 辅助比对为 495 match、13 mismatch、1,115 no_data；六份 Q1/Q3 季报为 224 match、160 no_data、0 mismatch，`no_data` 均不计通过。新增上交所 XBRL 有限交叉核验：茅台 2024 Q1/Q3 14/14 match；5 家沪市年报 49 个候选中 32 match、17 no_data，4 份 2024 年报接口无数据。港交所样本仍为 7 match、3 no_data。完整关闭项见[最新上交所 XBRL 来源复核](docs/reviews/2026-09-29-p2-continuation-code-review.md#十上交所-xbrl-官方来源有限交叉核验2026-09-29)、[季度补修验收复核](docs/reviews/2026-09-29-p2-continuation-code-review.md#九季度主表标题与-no_data-验收契约补修2026-09-29)、[本轮 P2 代码续做记录](docs/reviews/2026-09-29-p2-code-continuation.md)、[P2 总体验收记录](docs/reviews/2026-09-29-p2-total-acceptance.md)和[A 股 PDF 数据库回读记录](docs/reviews/2026-09-29-p2-a-share-pdf-database-e2e.md)。
 > 保留旧编号，方便代码注释和审查记录引用；已关闭项移到文末，不再混入待办。
 
 ## 当前优先：P2 可信事实与验收
@@ -33,14 +33,20 @@
 
 ### 5.1 / P2-5 A 股、港股真实样本覆盖
 
-**状态（2026-09-29）：三家公司 2023–2024 年报已走生产解析；162 条年度主报表金标准独立校验通过，并从数据库回读 160 个唯一事实身份。独立来源扩展字段探针为 162 match、152 no_data、0 mismatch；全指标/附注覆盖、152 条无同口径参考数据审阅和港股范围仍未闭环。**
+**状态（2026-09-29）：三家公司 2023–2024 年报已走完整数据库回读；另已采集 10 家公司 20 份 CNINFO 正式年报，并试跑 Q1/Q3 与港股报告。20 份年报的新浪辅助比对为 495 match、13 mismatch、1,115 no_data；no_data 不能算通过。港交所 2024 年报的一份有限交叉核对为 7/10 match，3 条 no_data 未计通过。完整独立金标准、官方结构化来源、差异/no_data 审阅、港股与附注覆盖仍未闭环。**
 
 - [x] 依赖 5.2 合并跨页表，传递期间列、单位和原始来源。
 - [x] 以新浪真实快照覆盖 2023–2024 的 8 个季末期间；发生额按年初至今显式标记。
 - [x] 为三家公司主报表可比指标建立 2023/2024 独立来源金标准（162 条，含精确源格与期间）。
 - [x] 将三份年报完整 PDF 落库并回读全部表格格值/来源坐标；162 条金标准映射为 160 个唯一事实身份，查询 160/160 通过，回滚前后数据库计数一致。
-- [ ] 扩展其余 `metric_dict` 科目与附注事实金标准；逐项审阅 152 条无同口径参考的候选，不能将 `no_data` 计作通过。
-- [ ] 用真实港股样本验证词表与单位/期间规则；验证之前明确能力边界。
+- [x] 采集 10 家公司 2023/2024 年 CNINFO 正式年报 PDF（20 份，sidecar 保存 URL/SHA256），最终生产报表页探针产出 1,894 个候选及 3,865 个缺口。
+- [x] 采集平安银行、贵州茅台、宁德时代 2024 Q1/Q3 正式报告（6 份）；修复中文标题选页、年初至报告期末标题分类、季度期间/续页映射、EPS 拆行及变动说明摘要表误分类。full / 标题选页探针分别产出 484/1,013 与 480/741 个候选/缺口；Sina 对照 384 个去重身份为 224 match、160 no_data、0 mismatch、0 incomplete。
+- [ ] 关闭季度数据验收：160 条 no_data 中 62 条无同指标同期间新浪观察值，98 条宁德时代候选因币种未披露/未能从表格上下文确认而不可比较；已确认不默认 CNY。需要补同口径独立来源或逐条人工金标准，no_data 不计通过。
+- [ ] 建立 `p2-gold-v1`：20 份年报、至少 400 个核心事实、20% 文档级 holdout；同一固定分母同时达到返回项精确率 ≥99%、覆盖率 ≥96%、全分母 exact ≥95%，SEC/A 股各自全分母 exact ≥93%。当前主要科目 192 个身份为 88 match、4 mismatch、100 no_data，即原始精确率 95.65%、覆盖率 47.92%、全分母 exact 45.83%；三一重工重述复核只改变 mismatch 归因，不能补回覆盖率。
+- [x] 接入上交所 XBRL 有限交叉校验适配器并复测真实数据：茅台 2024 Q1/Q3 为 14/14 match；5 家沪市目标的 2023/2024 年报候选为 32 match、17 no_data，4 份 2024 年报无接口数据。来源与限制见[上交所 XBRL 来源复核](docs/reviews/2026-09-29-p2-continuation-code-review.md#十上交所-xbrl-官方来源有限交叉核验2026-09-29)。
+- [ ] 建立覆盖 20 份年报的 A 股官方/交易所结构化来源交叉校验；当前 SSE 映射只覆盖 8 个合并口径主表指标，母公司候选和 YEAR 精度继续 no_data，4 家沪市样本的 2024 年报在接口不可用；深交所同等级来源与 CNINFO 数据服务 API 覆盖仍未确认。不能以 32 条 match 关闭全体年报官方来源项。
+- [ ] 扩展其余 `metric_dict` 科目与附注事实金标准；逐项审阅 20 份年报批次中的 1,115 条 `no_data` 候选，不能将 `no_data` 计作通过。
+- [ ] 扩大港股样本并验证词表、币种/数量级与期间规则；当前 HKEX 2024 年报优先页探针得到 7 个事实候选和 148 个缺口，10 条选定事实与独立 HKEX 年度财务报表对照为 7 match、3 no_data；单一样本不足以关闭覆盖项。
 
 依据：[A 股首轮复测](docs/reviews/2026-09-22-p2-5-a-share-retest.md)、[中文期间修复及限制](docs/reviews/2026-09-24-f05-chinese-period-fix.md)。
 入口：`scripts/p2_priority_probe.py --full`；独立来源比对：`scripts/p2_a_share_validation_probe.py`；样本缓存：`backend/var/samples/a-share/`。
@@ -84,11 +90,11 @@
 这些属于 P2 阶段任务，不能因基础查询可用就视为已完成：
 
 - [x] LLM 结构化补充抽取通道（通道 B）及与规则通道的候选去重/冲突处理已接入；仍需扩大真实样本验收。
-- [x] SEC XBRL 适配、事实落库与差异分类已接入；A 股目前使用新浪辅助来源，不等于交易所官方校验。
+- [x] SEC XBRL 适配、事实落库与差异分类已接入；新增 SSE XBRL validation-only 适配器用于有限 A 股官方交叉核验，但不提供完整年报/主体范围覆盖，也不会为 PDF 候选补币种。
 - [x] 确定性勾稽关系校验与计算指标执行已实现并纳入流水线；广覆盖金标准仍待补充。
 - [x] 核对字典数量门槛：`all_metrics()` 定义 83 项（ROADMAP 要求至少 80）；生产流水线会幂等播种字典。
-- [ ] 用 20 份年报 × 主要科目评测主要科目 exact match ≥97%；当前 A 股 162 条指定主报表金标准为 162/162，但覆盖只有三家公司，SEC 18 份评测主要验证权威排序，不构成该准确率评测。
-- [ ] 真实季度样本期间解析、EPS 跨行标签、附注表事实抽取的覆盖需求评估。
+- [ ] 用版本化 `p2-gold-v1` 跑 P2 三指标门：返回项精确率 ≥99%、覆盖率 ≥96%、全分母 exact ≥95%，并验证严重口径/来源错误为 0。当前 Sina 辅助比对只在 92/192 个主要科目身份上可比，原始精确率 95.65%、重述复核后的可比子集 98.91%、覆盖率 47.92%，不构成完整金标准验收。SEC 18 份评测主要验证权威排序，也不能替代该门。
+- [x] 平安银行 2024 Q1/Q3 样本已验证季度期间边界与 EPS 拆行标签；[ ] 修复贵州茅台期间精度和宁德时代零候选问题，再扩大季度报告及附注表覆盖评测。
 - [x] 复核年粒度的限制：BABA PDF 只抽到 YEAR 的两项事实被 `validate_candidate` 判为 `NO_DATA`；补出的 12-31 未当成精确财年日期。
 
 依据：[ROADMAP P2](ROADMAP.md)、`backend/app/facts/extractor.py`、`backend/app/facts/calendar.py`。
@@ -120,9 +126,9 @@
 
 ### 5.9 rerank 的生命周期与健康检查接线
 
-- [ ] `backend/app/main.py` 初始化 rerank；按 owner 关闭自己创建的客户端。
-- [ ] `backend/app/health/checks.py` 增加 rerank 检查，区分配置校验与真实探活。
-- [ ] 使用已有 `health.checks.rerank` 配置，补齐 README 健康表。
+- [x] `backend/app/main.py` 初始化 rerank；按 owner 关闭自己创建的客户端（2026-09-29 全量审查）。
+- [x] `backend/app/health/checks.py` 增加 rerank 检查，区分配置校验与真实探活（2026-09-29 全量审查）。
+- [x] 使用已有 `health.checks.rerank` 配置，补齐 README 健康表（2026-09-29 全量审查）。
 
 过渡期真实自检入口已存在：`python scripts/dev.py rerank`。依据：[ADR-0020](docs/adr/0020-rerank-via-cloud-api.md)。
 
@@ -143,12 +149,13 @@ P4 预算追踪使用 `prompt_tokens` / `completion_tokens` / `reasoning_tokens`
 
 ### 2. 运行期动态配置热更新语义
 
-**状态：启动时先 refresh 再创建依赖、重新配置日志已修；运行期间刷新后既有客户端的热更新仍待设计。**
+**状态：2026-09-29 已完成。** 启动先初始化 DB、原子 refresh 后再创建依赖；运行期通过可注销
+reload hook 更新日志与 LLM/embedding/rerank 客户端，访问日志与请求超时逐请求读取生效配置。
 
-- [ ] 为每个可覆盖键明确每请求读取、reload hook 或下一次实例生效的策略。
-- [ ] 接入日志与模型客户端更新，验证并发请求和连接池替换/关闭行为。
-- [ ] 配置快照显示生效方式；P7 自动刷新不能只更新快照而不更新实际行为。
-- [ ] 更新 ADR-0007 中“动态配置读取失败返回空字典”的过时描述，使其与已实现的保留上次成功配置一致。
+- [x] 为每个可覆盖键明确逐请求读取、reload hook 或需要重启的策略。
+- [x] 接入日志与模型客户端更新，验证 app 所有的连接池在交错生命周期下仍会关闭。
+- [x] 静态配置建立启动快照，运行时修改会被拒绝并提示重启；动态快照与实际行为同步。
+- [x] 更新 ADR-0007：数据库覆盖读取失败保留上次有效覆盖，同时允许已验证的新文件动态值生效。
 
 依据：[启动刷新顺序修复及限制](docs/reviews/2026-09-24-f02-config-refresh-dependency-order.md)。
 
@@ -156,8 +163,8 @@ P4 预算追踪使用 `prompt_tokens` / `completion_tokens` / `reasoning_tokens`
 
 ### 5.8 嵌套表宿主行与 rowspan 继承
 
-**状态：限制已被测试记录，尚未修复。** 进入嵌套表时 `_row` / `_pending` 被重置，外层宿主行丢失、继承可能断链。外层布局表需要参与数据抽取/检索时，先验证真实影响，再实现栈帧保存与恢复。
-代码：`backend/app/ingest/html_tables.py`；修复时将现有限制测试改为正确行为回归测试。
+**状态：2026-09-29 已修复。** 嵌套表进入时保存完整父表栈帧，退出后恢复 `_row`、rowspan
+pending 状态与父表顺序；回归测试覆盖宿主行和多层嵌套。
 
 ### 5.3 数值列范围的残留边界
 
@@ -184,8 +191,8 @@ P4 预算追踪使用 `prompt_tokens` / `completion_tokens` / `reasoning_tokens`
 
 ### 7. 文档与代码注释同步
 
-- [ ] README “当前只完成 P0”、ROADMAP 旧进度表及代码注释同步到实际实现。
-- [ ] 清理 `facts/query.py` 的“source_chunk_id 全 NULL”、`ingest/store.py` 的“blocks 未实现”、`chunking/__init__.py` 的旧向量化待办等描述。
+- [x] README “当前只完成 P0”、ROADMAP 旧进度表及代码注释已同步到实际实现。
+- [x] 清理 `facts/query.py` 的“source_chunk_id 全 NULL”、`ingest/store.py` 的“blocks 未实现”以及 `chunking/__init__.py` 把 embedding 与 FTS 混写成均未实现的旧描述；FTS 仍作为 P3 独立开放项保留。
 - [ ] 每次报告测试/覆盖率结果时重跑对应命令并落 Markdown 记录，不能沿用旧数字。
 
 ## 已关闭事项（保留编号与证据）
@@ -219,17 +226,17 @@ P4 预算追踪使用 `prompt_tokens` / `completion_tokens` / `reasoning_tokens`
 5. **迁移两个陷阱**：`alembic_version.version_num` 是 varchar(32)，revision id 超长
    会让整个 upgrade 事务回滚；列注释是 schema 契约，`alter_column(new_comment)`
    在仅注释变化时**不 emit 任何 SQL**，必须 `COMMENT ON COLUMN`。
-6. **Facts Committer 需要同批次去重**：同指标同期间同口径可在候选里出现多次
+6. **Facts Committer 同批次去重（已修）**：同指标同期间同口径可在候选里出现多次
    （aapl 的 `Net sales Products` 与 `Services` 都匹配 `net_sales`），
    只查库看不见还没插入的行，同一 executemany 会撞唯一索引整批回滚。
 7. **月份正则必须词边界**：`Gross margin` 的 "mar" 会被判成三月（MSFT 财年 6 月底
    曾因此被填成 3 月 31）。
-8. **期间列要扩展到列组**：年份表头常在 `$` 列上方、数值在右边一列。
+8. **期间列扩展到列组（已修）**：年份表头常在 `$` 列上方、数值在右边一列。
    且 VIE 明细表的模式判定必须用**扩展前**的表头列数。
 9. **别名匹配要两侧词边界**：`current assets` 会在 `non-current assets` 里命中
    （AAPL 的 "Total assets" 曾因此被判成 "Total current assets"）。连字符算边界字符。
-10. **`blocks` 的 TABLE 块与 `tables` 不是 1:1**（jd-20f 实测 618 块 / 102 张表），
-    对齐必须用 `TableData.ordinal`。
+10. **TABLE block 与 table 对齐（已修）**：两者不是按数量 1:1；现在显式持久化
+    `source_table_ordinal`，且文档内 ordinal 唯一。
 11. **`backend/var/` 被 gitignore**：样本要 `python scripts/p1_fetch_samples.py` 先抓，
     探针输出落在那里、不入库。
 12. **单元测试不碰外部服务**（`-m "not integration"`），集成测试 `-m integration`；

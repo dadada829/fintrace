@@ -100,6 +100,12 @@ class Chunk(Base):
     )
 
     __table_args__ = (
+        Index(
+            "uq_chunks_table_intro",
+            "table_id",
+            unique=True,
+            postgresql_where=sa.text("chunk_type = 'intro' AND table_id IS NOT NULL"),
+        ),
         sa.UniqueConstraint(
             "table_id", "chunk_type", "row_idx", name="uq_chunks_table_id_chunk_type_row_idx"
         ),

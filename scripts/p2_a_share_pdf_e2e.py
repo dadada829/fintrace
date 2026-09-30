@@ -26,23 +26,36 @@ SAMPLE_ROOT = BACKEND / "var" / "samples" / "a-share"
 GOLDEN_PATH = BACKEND / "tests" / "fixtures" / "p2" / "a-share-annual-goldens.json"
 sys.path.insert(0, str(BACKEND))
 
-from app.chunking.tables import ChunkType  # noqa: E402
-from app.config.settings import EnvSettings  # noqa: E402
-from app.db.models.chunks import Chunk  # noqa: E402
-from app.db.models.facts import Entity, Fact, FactGap, MetricDict  # noqa: E402
-from app.db.models.ingest import Block, Document, Page, Table, TableCell  # noqa: E402
-from app.db.session import dispose_engine, get_session_factory, init_engine  # noqa: E402
-from app.facts.committer import commit_facts, record_extraction_gaps, seed_metric_dict  # noqa: E402
-from app.facts.extractor import extract_facts  # noqa: E402
-from app.facts.metric_dict import by_code  # noqa: E402
-from app.facts.models import Agreement, FactCandidate, PeriodPrecision, Scope  # noqa: E402
-from app.facts.query import query_facts  # noqa: E402
-from app.facts.validation import OfficialObservation, validate_candidate  # noqa: E402
-from app.ingest.header import header_path_levels  # noqa: E402
-from app.ingest.models import ParseResult, TableData  # noqa: E402
-from app.ingest.normalize import classify_cell, parse_number  # noqa: E402
-from app.ingest.parser import parse_pdf  # noqa: E402
-from app.ingest.store import StoreOutcome, store_document  # noqa: E402
+from app.chunking.tables import ChunkType
+from app.config.settings import EnvSettings
+from app.db.models.chunks import Chunk
+from app.db.models.facts import Entity, Fact, FactGap, MetricDict
+from app.db.models.ingest import Block, Document, Page, Table, TableCell
+from app.db.session import (
+    dispose_engine,
+    get_session_factory,
+    init_engine,
+)
+from app.facts.committer import (
+    commit_facts,
+    record_extraction_gaps,
+    seed_metric_dict,
+)
+from app.facts.extractor import extract_facts
+from app.facts.metric_dict import by_code
+from app.facts.models import (
+    Agreement,
+    FactCandidate,
+    PeriodPrecision,
+    Scope,
+)
+from app.facts.query import query_facts
+from app.facts.validation import OfficialObservation, validate_candidate
+from app.ingest.header import header_path_levels
+from app.ingest.models import ParseResult, TableData
+from app.ingest.normalize import classify_cell, parse_number
+from app.ingest.parser import parse_pdf
+from app.ingest.store import StoreOutcome, store_document
 
 SAMPLES = {
     "000001": "000001-annual.pdf",
@@ -319,7 +332,14 @@ async def _readback_table_cells(
         if stored_table is None:
             continue
         levels = header_path_levels(parsed_table)
-        for row_idx, col_idx, text, row_span, col_span, bbox in parsed_table.iter_cells():
+        for (
+            row_idx,
+            col_idx,
+            text,
+            row_span,
+            col_span,
+            bbox,
+        ) in parsed_table.iter_cells():
             cell = actual_cells.get((stored_table.table_id, row_idx, col_idx))
             if cell is None:
                 failures.append(f"{ticker} table {ordinal} missing cell ({row_idx},{col_idx})")

@@ -43,19 +43,19 @@ repos:
     hooks:
       - id: ruff
         name: ruff 检查（与 make lint 同目录同参数）
-        entry: bash -c 'cd backend && .venv/Scripts/python.exe -m ruff check --fix --exit-non-zero-on-fix app tests migrations ../scripts || .venv/bin/python -m ruff check --fix --exit-non-zero-on-fix app tests migrations ../scripts'
+        entry: python scripts/precommit_backend.py lint
         language: system
         pass_filenames: false
         files: ^(backend/(app|tests|migrations)/|scripts/)
       - id: ruff-format
         name: ruff 格式检查（与 make lint 同目录同参数）
-        entry: bash -c 'cd backend && .venv/Scripts/python.exe -m ruff format app tests migrations ../scripts || .venv/bin/python -m ruff format app tests migrations ../scripts'
+        entry: python scripts/precommit_backend.py format
         language: system
         pass_filenames: false
         files: ^(backend/(app|tests|migrations)/|scripts/)
       - id: backend-pytest-fast
         name: backend 快速测试（仅单元测试，不连外部依赖）
-        entry: bash -c 'cd backend && .venv/Scripts/python.exe -m pytest -q -x --no-header -m "not integration" || .venv/bin/python -m pytest -q -x --no-header -m "not integration"'
+        entry: python scripts/precommit_backend.py test
         language: system
         pass_filenames: false
         files: ^backend/(app|tests)/

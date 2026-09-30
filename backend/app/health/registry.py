@@ -163,7 +163,7 @@ class CheckRegistry:
                 latency_ms=elapsed(),
                 message=f"检查超时（>{check.timeout_s}s）",
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 -- 注册表隔离每个插件式检查，保证其余检查继续执行
             # 检查函数自身抛异常也是一种失败信号，但必须记录类型，
             # 否则会把"代码 bug"和"依赖真的挂了"混为一谈。
             _logger.warning(

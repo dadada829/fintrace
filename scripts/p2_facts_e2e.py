@@ -23,20 +23,24 @@ SAMPLES = BACKEND / "var" / "samples"
 
 sys.path.insert(0, str(BACKEND))
 
-from app.config.settings import EnvSettings  # noqa: E402
-from app.db.models.chunks import Chunk  # noqa: E402
-from app.db.models.facts import Entity, Fact, FactGap  # noqa: E402
-from app.db.models.ingest import Document, Table, TableCell  # noqa: E402
-from app.db.session import (  # noqa: E402
+from app.config.settings import EnvSettings
+from app.db.models.chunks import Chunk
+from app.db.models.facts import Entity, Fact, FactGap
+from app.db.models.ingest import Document, Table, TableCell
+from app.db.session import (
     dispose_engine,
     get_session_factory,
     init_engine,
 )
-from app.facts.committer import commit_facts, record_extraction_gaps, seed_metric_dict  # noqa: E402
-from app.facts.extractor import extract_facts  # noqa: E402
-from app.facts.query import query_facts  # noqa: E402
-from app.ingest.parser import parse_html_filing  # noqa: E402
-from app.ingest.store import store_document  # noqa: E402
+from app.facts.committer import (
+    commit_facts,
+    record_extraction_gaps,
+    seed_metric_dict,
+)
+from app.facts.extractor import extract_facts
+from app.facts.query import query_facts
+from app.ingest.parser import parse_html_filing
+from app.ingest.store import store_document
 
 
 async def persisted_counts(session: AsyncSession) -> dict[str, int]:
@@ -105,7 +109,10 @@ async def main() -> None:
 
                 candidates, gaps = extract_facts(result.tables, result.blocks)
                 report = await commit_facts(
-                    session, entity_id=entity.entity_id, document_id=doc, candidates=candidates
+                    session,
+                    entity_id=entity.entity_id,
+                    document_id=doc,
+                    candidates=candidates,
                 )
                 n_gap_rows = await record_extraction_gaps(
                     session, entity_id=entity.entity_id, document_id=doc, gaps=gaps
@@ -205,7 +212,14 @@ async def main() -> None:
                 ),
             ]
             passed = 0
-            for name, code, period, expected, expected_cell, expected_authority in checks:
+            for (
+                name,
+                code,
+                period,
+                expected,
+                expected_cell,
+                expected_authority,
+            ) in checks:
                 entity = (
                     await session.execute(select(Entity).where(Entity.name == name))
                 ).scalar_one_or_none()

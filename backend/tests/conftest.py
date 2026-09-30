@@ -55,19 +55,20 @@ def make_env(**overrides: object) -> EnvSettings:
 def make_health_checks(**enabled_overrides: bool) -> dict[str, HealthCheckSection]:
     """健康检查清单 —— 与**代码里实现**的检查项一一对应（`checks.py` 的 factories）。
 
-    embedding 必须在里面（2026-09-21 优化审查 O-25）：夹具此前只有 4 项，
-    而生产 `config.yaml` 与 `scripts/smoke.py` 都是 5 项，于是端点测试全程跑在
+    embedding 与 rerank 必须在里面（2026-09-21/29 优化审查）：夹具此前只有 4 项，
+    而生产 `config.yaml` 与 `scripts/smoke.py` 当时都是 5 项，于是端点测试全程跑在
     "少一项"的注册表上，`test_health` 里那条 `names() == [...]` 断言的是夹具
     而不是生产配置 —— 把 embedding 从 factories 删掉，单测全绿、只有 smoke 才会红。
 
-    `rerank` 不在这里：它在随仓库发布的 config.yaml 里声明了，但**代码侧未接线**
-    （ADR-0020 决定放进 app/rag/），注册表对它静默忽略（见 checks.py 的注释）。
+    rerank 已在客户端实现时就应纳入健康检查；不能等 app/rag/ 再接线，否则配置已声明
+    却没有真实检查，readiness 会给出错误的依赖状态。
     """
     checks = {
         "database": HealthCheckSection(critical=True),
         "redis": HealthCheckSection(critical=False),
         "llm": HealthCheckSection(critical=False),
         "embedding": HealthCheckSection(critical=False),
+        "rerank": HealthCheckSection(critical=False),
         "disk": HealthCheckSection(critical=True),
     }
     for name, enabled in enabled_overrides.items():

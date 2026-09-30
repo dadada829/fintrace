@@ -47,6 +47,11 @@ class SharedHttpClient:
         """连接池是否已经建过（可观测性 / 测试用；不代表"当前可用"）。"""
         return self._client is not None
 
+    def set_timeout(self, timeout_s: float) -> None:
+        self._timeout_s = timeout_s
+        if self._client is not None:
+            self._client.timeout = httpx.Timeout(timeout_s)
+
     async def get(self) -> httpx.AsyncClient:
         """取共享客户端；首次调用时创建。并发首用只会创建一个。"""
         if self._client is None:

@@ -54,6 +54,9 @@ ANCHORS: dict[StatementKind, tuple[tuple[str, ...], ...]] = {
         ("net income", "revenue"),  # TSLA
         ("营业收入", "净利润"),
         ("营业总收入", "净利润"),
+        # 巨潮季度报告会在页间拆开主表；首屏尚未出现净利润时，以标准报表
+        # 表头和营业收入/成本合计共同确认，供续表合并后再做完整抽取。
+        ("本期发生额", "上期发生额", "营业总收入", "营业总成本"),
     ),
     StatementKind.CASH_FLOW: (
         ("operating activities", "investing activities"),
@@ -67,6 +70,8 @@ ANCHORS: dict[StatementKind, tuple[tuple[str, ...], ...]] = {
         ("net cash from operations", "net cash used in investing"),
         ("经营活动产生的现金流量净额",),
         ("经营活动", "投资活动"),
+        # 巨潮现金流量表首屏可能只含经营活动段，尚未出现投资活动段。
+        ("本期发生额", "上期发生额", "经营活动产生的现金流量"),
     ),
 }
 
@@ -76,8 +81,8 @@ _TITLE_HINTS: tuple[re.Pattern[str], ...] = (
     re.compile(r"consolidated statements? of (income|operations)", re.I),
     re.compile(r"consolidated statements? of cash flows?", re.I),
     re.compile(r"合并资产负债表"),
-    re.compile(r"合并利润表|合并损益表"),
-    re.compile(r"合并现金流量表"),
+    re.compile(r"合并(?:年初(?:到|至)(?:本)?报告期末)?(?:利润表|损益表)"),
+    re.compile(r"合并(?:年初(?:到|至)(?:本)?报告期末)?现金流量表"),
 )
 
 
@@ -125,14 +130,39 @@ def match_anchors(
     """
     if table.title:
         titles = (
-            (r"(?:合并|母公司|银行)资产负债表", StatementKind.BALANCE_SHEET),
-            (r"(?:合并|母公司|银行)(?:利润表|损益表)", StatementKind.INCOME_STATEMENT),
-            (r"(?:合并|母公司|银行)现金流量表", StatementKind.CASH_FLOW),
+            (
+                r"(?:合并(?:及(?:母公司|公司))?|母公司|银行|公司)"
+                r"(?:年初(?:到|至)(?:本)?报告期末)?资产负债表",
+                StatementKind.BALANCE_SHEET,
+            ),
+            (
+                r"(?:合并(?:及(?:母公司|公司))?|母公司|银行|公司)"
+                r"(?:年初(?:到|至)(?:本)?报告期末)?(?:利润表|损益表)",
+                StatementKind.INCOME_STATEMENT,
+            ),
+            (
+                r"(?:合并(?:及(?:母公司|公司))?|母公司|银行|公司)"
+                r"(?:年初(?:到|至)(?:本)?报告期末)?现金流量表",
+                StatementKind.CASH_FLOW,
+            ),
+            (
+                r"(?i)(?:consolidated\s+)?(?:balance sheet|statement of financial position)",
+                StatementKind.BALANCE_SHEET,
+            ),
+            (r"(?i)(?:consolidated\s+)?income statement", StatementKind.INCOME_STATEMENT),
+            (
+                r"(?i)(?:consolidated\s+)?statement of cash flows?",
+                StatementKind.CASH_FLOW,
+            ),
         )
         for pattern, kind in titles:
             if re.search(pattern, table.title):
                 return kind, (table.title,)
     text = table_text(table, max_rows=max_rows)
+    # Period-comparison narratives can contain financial-statement row names. They
+    # are not statement tables and must not become facts through generic anchors.
+    if "变动率" in text and "重大变化说明" in text:
+        return StatementKind.OTHER, ()
     best_kind = StatementKind.OTHER
     best_hits: tuple[str, ...] = ()
     for kind, groups in ANCHORS.items():

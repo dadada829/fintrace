@@ -11,15 +11,22 @@ from pathlib import Path
 import httpx
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "backend"))
 
-from p1_fetch_samples import UA  # noqa: E402
-
-from app.facts.authority import candidate_rank  # noqa: E402
-from app.facts.extractor import extract_facts  # noqa: E402
-from app.facts.validation import export_validation_report, validate_candidate  # noqa: E402
-from app.facts.xbrl import CONCEPT_MAP, fetch_companyfacts, parse_companyfacts  # noqa: E402
-from app.ingest.parser import parse_html_filing  # noqa: E402
+from app.facts.authority import candidate_rank
+from app.facts.extractor import extract_facts
+from app.facts.validation import (
+    export_validation_report,
+    validate_candidate,
+)
+from app.facts.xbrl import (
+    CONCEPT_MAP,
+    fetch_companyfacts,
+    parse_companyfacts,
+)
+from app.ingest.parser import parse_html_filing
+from scripts.p1_fetch_samples import UA
 
 
 async def main() -> int:
@@ -35,7 +42,7 @@ async def main() -> int:
                     payload = await fetch_companyfacts(cik, user_agent=UA, client=client)
                     cache.parent.mkdir(parents=True, exist_ok=True)
                     cache.write_text(json.dumps(payload, default=str), encoding="utf-8")
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 -- 官方数据批量探针隔离网络、缓存与解析错误
                 status = (
                     exc.response.status_code
                     if isinstance(exc, httpx.HTTPStatusError)
@@ -117,7 +124,8 @@ async def main() -> int:
                     subset["facts"]["us-gaap"][concept] = {"units": units}
             fixture = ROOT / f"backend/tests/fixtures/p2/{cik}-companyfacts.json"
             fixture.write_text(
-                json.dumps(subset, default=str, ensure_ascii=False, indent=2), encoding="utf-8"
+                json.dumps(subset, default=str, ensure_ascii=False, indent=2),
+                encoding="utf-8",
             )
     return int(failed)
 

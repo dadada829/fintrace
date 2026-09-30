@@ -55,7 +55,7 @@ def resolve_trace_header_name(request: Any) -> str:
     try:
         app = request.app
         return str(app.state.config.file.http.trace_header)
-    except Exception:
+    except Exception:  # noqa: BLE001 -- 异常响应路径必须在任何应用状态下回落到默认头名
         return DEFAULT_TRACE_HEADER
 
 
@@ -69,11 +69,13 @@ class TraceIdMiddleware:
         header_name: str = DEFAULT_TRACE_HEADER,
         access_log: bool = True,
         skip_paths: Iterable[str] = (),
+        config: Any = None,
     ) -> None:
         self.app = app
         self.header_name = header_name
         self.access_log = access_log
         self.skip_paths = tuple(skip_paths)
+        self.config = config
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -92,6 +94,9 @@ class TraceIdMiddleware:
         started = time.perf_counter()
         status_code: int | None = None
         logged = False
+        access_log = (
+            self.config.file.http.access_log if self.config is not None else self.access_log
+        )
 
         async def send_wrapper(message: Message) -> None:
             nonlocal status_code, logged
@@ -102,7 +107,7 @@ class TraceIdMiddleware:
                 # 在响应头发出时记一次访问日志，而不是等 body 结束。
                 # 对 SSE 这类长连接，等 body 结束意味着日志会在几分钟后才出现，
                 # 观测价值归零；因此这里的耗时语义是"到首字节"（TTFB）。
-                if self.access_log and not logged and not self._skip(scope):
+                if access_log and not logged and not self._skip(scope):
                     logged = True
                     self._log(scope, status_code, started)
             await send(message)
@@ -113,7 +118,7 @@ class TraceIdMiddleware:
             # 未走到 response.start 就抛了（例如未捕获异常）。
             # 这里只补一条访问日志，异常本身由异常处理器/上层日志负责，
             # 避免同一错误被记两遍。
-            if self.access_log and not logged and not self._skip(scope):
+            if access_log and not logged and not self._skip(scope):
                 logged = True
                 self._log(scope, status_code or 500, started, failed=True)
             raise

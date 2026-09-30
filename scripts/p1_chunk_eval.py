@@ -200,7 +200,10 @@ def build_chunks(prep: PreparedTable, strategy: str) -> list[dict]:
     tid = id(prep.table)
     question = strategy in ("row_q", "row_is", "row_qi")
     chunks: list[dict] = [
-        {"key": (tid, "row", entry["idx"]), "text": _row_text(prep, entry, question=question)}
+        {
+            "key": (tid, "row", entry["idx"]),
+            "text": _row_text(prep, entry, question=question),
+        }
         for entry in prep.rows
     ]
     if strategy in ("row_intro", "row_is", "row_qi"):
@@ -395,7 +398,10 @@ def main() -> int:
         for query, prep, kind, target in queries:
             relevant = relevant_of(strategy, prep, kind, target)
             ranked = bm25.search(query)
-            rank = next((r + 1 for r, i in enumerate(ranked) if chunks[i]["key"] in relevant), None)
+            rank = next(
+                (r + 1 for r, i in enumerate(ranked) if chunks[i]["key"] in relevant),
+                None,
+            )
             bucket = per_type.setdefault(kind, {}).setdefault(
                 strategy, {"r1": [], "r5": [], "rr": []}
             )

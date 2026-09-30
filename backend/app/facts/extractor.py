@@ -41,9 +41,9 @@ consolidated subsidiaries"），而 BABA 的母公司单体报表口径写在**�
 
 ## 明知的边界（进 fact_gaps，不猜）
 
-- **每股收益**：`Diluted` / `Basic` 单独一行、`earnings per share` 在下一行 ——
-  竖着拆行（TODO 5.7 的形态 (b)）。现在这类行的标签拼不出完整指标名 → 进 gaps；
-  等评测集给出"必须覆盖多少 EPS 行"的判据再决定是否加跨行拼接。
+- **每股收益**：中文 EPS 行横向拆在相邻单元格的形态已支持；英文 `Basic` /
+  `Diluted` 与 `earnings per share` 竖向拆行仍拼不出完整指标名 → 进 gaps，
+  等真实样本评测确定覆盖要求后再扩展。
 - **附注表 / 分部表**（`statement_kind == other`）：期间列形态未验证，本通道不抽。
 - **同一指标多行**（如不同币种的两行）：都产出，靠 scope / period / unit 区分，
   冲突消解交给 Facts Committer。
@@ -60,7 +60,6 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from app.facts.authority import table_authority
-from app.facts.calendar import PRECISION_EXACT, ColumnPeriod, detect_period_columns
 from app.facts.metric_dict import MetricDef, match_metric, normalize_label
 from app.facts.models import (
     ExtractionGap,
@@ -73,6 +72,7 @@ from app.facts.models import (
 from app.facts.pdf_guard import canonical_label, pdf_row_error
 from app.ingest.models import BlockData, BlockKind, Extractor, TableData
 from app.ingest.normalize import is_blank, parse_number
+from app.ingest.periods import PRECISION_EXACT, ColumnPeriod, detect_period_columns
 
 # TableData.unit_source 的字面量 → 领域枚举。只认这两个值，别的（含未来的新
 # 来源）返回 None 让 committer 走 gap，不猜。
@@ -80,6 +80,50 @@ _UNIT_SOURCES: dict[str, UnitSource] = {
     "table": UnitSource.TABLE,
     "inherited": UnitSource.INHERITED,
 }
+_LABEL_CURRENCY_CELLS = frozenset({"$", "¥", "￥", "€", "£", "RMB", "USD", "CNY", "HKD"})
+
+
+def _row_label(row: list[str | None], label_column: int) -> str:
+    """Join horizontally split label fragments up to the first numeric cell."""
+    start_column = label_column
+    if start_column > 0:
+        preceding = (row[start_column - 1] or "").strip()
+        current = (row[start_column] or "").strip() if len(row) > start_column else ""
+        if (preceding in {"（", "("} and current[:1] not in {"（", "("}) or (
+            current
+            and re.fullmatch(r"[\u3400-\u9fff]{1,2}", preceding)
+            and match_metric(canonical_label(preceding)) is None
+            and match_metric(canonical_label(current)) is None
+        ):
+            start_column -= 1
+    first = (row[start_column] if len(row) > start_column else "") or ""
+    first = first.strip()
+    if first and match_metric(canonical_label(first)) is not None:
+        return first
+    parts: list[str] = []
+    for cell in row[start_column:]:
+        text = (cell or "").strip()
+        if not text:
+            continue
+        if parse_number(text) is not None:
+            break
+        if text.upper() in _LABEL_CURRENCY_CELLS:
+            continue
+        parts.append(text)
+    label = ""
+    for part in parts:
+        separator = (
+            " "
+            if label
+            and label[-1].isascii()
+            and label[-1].isalnum()
+            and part[0].isascii()
+            and part[0].isalnum()
+            else ""
+        )
+        label += separator + part
+    return label.strip()
+
 
 # scope 的显式措辞。**只有显式出现才判定**，否则逐级回退（见模块 docstring）。
 # 顺序有意义：`parent company only` 必须先于 `parent company` 检查 ——
@@ -210,6 +254,7 @@ def resolve_scopes(tables: Iterable[TableData], blocks: Iterable[BlockData]) -> 
     找不到的表**不出现在返回值里**（调用方按缺失处理，不猜）。
     """
     table_list = list(tables)
+    blocks = list(blocks)
     by_ordinal = {table.ordinal: table for table in table_list}
     if not by_ordinal:
         return {}
@@ -237,7 +282,11 @@ def resolve_scopes(tables: Iterable[TableData], blocks: Iterable[BlockData]) -> 
     table_block_index = 0
     for block in blocks:
         if block.block_type is BlockKind.TABLE:
-            ordinal = table_block_index
+            ordinal = (
+                block.source_table_ordinal
+                if block.source_table_ordinal is not None
+                else table_block_index
+            )
             table_block_index += 1
             if ordinal not in by_ordinal or ordinal in resolved:
                 continue
@@ -361,8 +410,7 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
     period_type = default_period_type(table.statement_kind)
 
     for row_idx, row in enumerate(table.grid):
-        label = (row[table.label_column] if len(row) > table.label_column else "") or ""
-        label = label.strip()
+        label = _row_label(row, table.label_column)
         rest = row[table.label_column + 1 :]
         if not label:
             continue
@@ -392,6 +440,18 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
             section = ""
         candidate_label = label
         metric: MetricDef | None = match_metric(canonical_label(label))
+        if metric is not None and metric.code == "net_income" and section:
+            # A 股利润表可能把“归属于母公司股东的”单独放在无数值行，下一行只写
+            # “净利润”。裸标签仍优先的一般规则会抹掉这个限制口径，错把归母净利润
+            # 标成总净利润（真实样本：美的集团 2024 年报）。只有当继承完整标签
+            # 明确命中归母指标时才覆盖，其他小节别名仍不能抢裸标签。
+            section_metric = match_metric(canonical_label(full_label))
+            if (
+                section_metric is not None
+                and section_metric.code == "net_income_attributable_parent"
+            ):
+                metric = section_metric
+                candidate_label = full_label
         if metric is None:
             metric = match_metric(full_label)
             if metric is not None:
@@ -421,7 +481,7 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
             gaps.append(ExtractionGap(label, "可计算指标不直接抽取", table.ordinal, row_idx))
             continue
 
-        structure_error = pdf_row_error(table, row_idx, metric, set(periods))
+        structure_error = pdf_row_error(table, row_idx, metric, set(periods), label=candidate_label)
         if structure_error is not None:
             gaps.append(ExtractionGap(label, structure_error, table.ordinal, row_idx))
             continue
@@ -521,11 +581,9 @@ def _prefer_own_total_rows(
     """
     from app.facts.metric_dict import by_code, normalize_label
 
-    groups: dict[tuple[str, object], list[tuple[FactCandidate, str]]] = {}
+    groups: dict[tuple[object, ...], list[tuple[FactCandidate, str]]] = {}
     for candidate, raw_label in candidates:
-        groups.setdefault((candidate.metric_code, candidate.period_end), []).append(
-            (candidate, raw_label)
-        )
+        groups.setdefault(candidate.identity, []).append((candidate, raw_label))
 
     kept: list[FactCandidate] = []
     # 缺口按**行**去重、且跨期间组共享：同一行的分部值在每个期间组里各有一条候选

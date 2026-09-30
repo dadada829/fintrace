@@ -77,7 +77,7 @@ class RedisClient:
                 socket_timeout=REDIS_SOCKET_TIMEOUT_S,
             )
             await self._client.ping()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 -- 可选依赖边界把导入与驱动错误统一降级
             # 只保留异常类型 + 截断描述：原始异常文本可能带 DSN（含密码）
             self._last_error = f"{type(exc).__name__}: {str(exc)[:200]}"
             _logger.warning(
@@ -94,7 +94,7 @@ class RedisClient:
         if self._client is not None:
             try:
                 await self._client.aclose()
-            except Exception:
+            except Exception:  # noqa: BLE001 -- 关闭边界只记录错误，不能阻断进程退出
                 # 关闭失败不应影响进程退出，记一条日志即可
                 _logger.warning("redis_close_failed")
             self._client = None

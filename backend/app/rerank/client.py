@@ -18,18 +18,18 @@ bge-reranker-v2-m3 与 Qwen3-Reranker-0.6B 两案例均失败（答案片垫底�
 from __future__ import annotations
 
 import asyncio
+import math
 import time
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import Any
+
+import httpx
 
 from app.errors import RateLimitedError, RerankError, RerankUnavailableError
 from app.observability.logging import get_logger
 from app.observability.redaction import redact_text
 from app.utils.http_pool import SharedHttpClient
-
-if TYPE_CHECKING:  # pragma: no cover - 仅类型检查期需要
-    import httpx
 
 _logger = get_logger("fintrace.rerank")
 
@@ -84,6 +84,15 @@ class RerankClient:
     def model(self) -> str:
         return self._model
 
+    def reconfigure(
+        self, *, model: str, timeout_s: float, max_documents: int, max_retries: int
+    ) -> None:
+        self._model = model
+        self._timeout_s = timeout_s
+        self._max_documents = max_documents
+        self._max_retries = max_retries
+        self._http.set_timeout(timeout_s)
+
     @property
     def base_url(self) -> str:
         return self._base_url
@@ -118,6 +127,8 @@ class RerankClient:
         """
         _validate_query(query)
         _validate_documents(documents)
+        if top_n is not None and (type(top_n) is not int or top_n <= 0):
+            raise ValueError("top_n 必须是正整数")
         if len(documents) > self._max_documents:
             raise ValueError(
                 f"候选文档数 {len(documents)} 超过 max_documents={self._max_documents}："
@@ -131,7 +142,7 @@ class RerankClient:
             "return_documents": False,
         }
         if top_n is not None:
-            body["top_n"] = int(top_n)
+            body["top_n"] = top_n
 
         started = time.perf_counter()
         client = await self._http.get()
@@ -141,7 +152,7 @@ class RerankClient:
         items = self._parse_items(payload, expected=len(documents))
         items.sort(key=lambda item: (-item.score, item.index))
         if top_n is not None:
-            items = items[: max(1, int(top_n))]
+            items = items[:top_n]
         _logger.info(
             "rerank_completed",
             extra={
@@ -165,7 +176,7 @@ class RerankClient:
         try:
             client = await self._http.get()
             response = await client.get(f"{self._base_url}/models", headers=self._headers())
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 -- 健康检查边界必须把客户端构造失败也转为状态
             return False, f"探活失败：{type(exc).__name__} {redact_text(str(exc))}"
 
         if response.status_code == 200:
@@ -225,7 +236,7 @@ class RerankClient:
                 response = await client.post(
                     f"{self._base_url}/rerank", headers=headers, json=dict(body)
                 )
-            except Exception as exc:
+            except httpx.TransportError as exc:
                 if attempt > self._max_retries:
                     raise RerankUnavailableError(
                         f"重排请求不可达：{type(exc).__name__} {redact_text(str(exc))}",
@@ -336,6 +347,8 @@ class RerankClient:
                 raise RerankError(
                     f"重排结果第 {position} 项的分数是 NaN", details={"index": raw_index}
                 )
+            if not math.isfinite(score):
+                raise RerankError("重排分数必须是有限数值", details={"index": raw_index})
             parsed.append(RerankItem(index=raw_index, score=score))
         return parsed
 

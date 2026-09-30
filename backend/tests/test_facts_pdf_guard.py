@@ -1,5 +1,8 @@
 """用历史实测碎表形态验证事实层防线，不以闸门通过代替完整性。"""
 
+from datetime import date
+from decimal import Decimal
+
 from app.facts.extractor import extract_table
 from app.facts.models import Scope
 from app.ingest.models import Extractor, ExtractQuality, StatementKind, TableData
@@ -54,3 +57,96 @@ def test_html_fallback_matching_is_unchanged():
     table = pdf_table("Total assets cut fragment")
     table.extractor = Extractor.HTML_TABLE
     assert extract_table(table).candidates
+
+
+def test_pdf_accepts_split_parent_attribution_when_full_label_is_reconstructed():
+    table = TableData(
+        grid=[
+            ["项目", "2024年度", "2023年度"],
+            ["归属于母公司股东的", None, None],
+            ["净利润", "38,537,237", "33,719,935"],
+        ],
+        extractor=Extractor.PDF_TEXT,
+        statement_kind=StatementKind.INCOME_STATEMENT,
+        quality=ExtractQuality(numeric_ratio=0.3),
+        unit="yuan",
+        scale=1,
+    )
+
+    result = extract_table(table)
+
+    assert [candidate.metric_code for candidate in result.candidates] == [
+        "net_income_attributable_parent",
+        "net_income_attributable_parent",
+    ]
+    assert not any("PDF 标签" in gap.reason for gap in result.gaps)
+
+
+def test_pdf_accepts_horizontally_split_eps_label_and_per_share_unit():
+    table = TableData(
+        grid=[
+            ["项目", "2024年1-3月", "2023年1-3月"],
+            ["营", "业收入", "38,770", "45,098"],
+            ["（", "一）基本每股收益(元/股)", "0.66", "0.65"],
+        ],
+        extractor=Extractor.PDF_TEXT,
+        statement_kind=StatementKind.INCOME_STATEMENT,
+        quality=ExtractQuality(numeric_ratio=0.3),
+        period_labels={2: "2024年1-3月", 3: "2023年1-3月"},
+        unit="CNY",
+        scale=1,
+        label_column=1,
+    )
+
+    result = extract_table(table)
+
+    assert [(candidate.metric_code, candidate.value) for candidate in result.candidates] == [
+        ("total_revenue", Decimal("38770")),
+        ("total_revenue", Decimal("45098")),
+        ("basic_eps", Decimal("0.66")),
+        ("basic_eps", Decimal("0.65")),
+    ]
+    assert {candidate.period_end for candidate in result.candidates} == {
+        date(2024, 3, 31),
+        date(2023, 3, 31),
+    }
+    assert {candidate.period_start for candidate in result.candidates} == {
+        date(2024, 1, 1),
+        date(2023, 1, 1),
+    }
+
+
+def test_pdf_ignores_unselected_trailing_period_values_after_q3_columns():
+    table = TableData(
+        grid=[
+            ["项目", "2024年7-9月", "2023年7-9月", "2024/2023年1-9月"],
+            ["营", "业收入", "34,450", "39,024", "111,582 127,634"],
+            ["（", "（一）基本每股收益(元/股)", "0.71", "0.73", "1.94 1.94"],
+        ],
+        extractor=Extractor.PDF_TEXT,
+        statement_kind=StatementKind.INCOME_STATEMENT,
+        quality=ExtractQuality(numeric_ratio=0.3),
+        period_labels={2: "2024年7-9月", 3: "2023年7-9月"},
+        unit="CNY",
+        scale=1,
+        label_column=1,
+    )
+
+    result = extract_table(table)
+
+    assert [(candidate.metric_code, candidate.value) for candidate in result.candidates] == [
+        ("total_revenue", Decimal("34450")),
+        ("total_revenue", Decimal("39024")),
+        ("basic_eps", Decimal("0.71")),
+        ("basic_eps", Decimal("0.73")),
+    ]
+    assert [candidate.period_start for candidate in result.candidates] == [
+        date(2024, 7, 1),
+        date(2023, 7, 1),
+        date(2024, 7, 1),
+        date(2023, 7, 1),
+    ]
+    assert {candidate.period_end for candidate in result.candidates} == {
+        date(2024, 9, 30),
+        date(2023, 9, 30),
+    }

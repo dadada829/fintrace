@@ -90,7 +90,7 @@ def check_models(base_url: str, headers: dict[str, str], model: str) -> None:
     print("\n2) GET /models —— 密钥有效性与模型可用性")
     try:
         response = httpx.get(f"{base_url}/models", headers=headers, timeout=20)
-    except Exception as exc:
+    except httpx.HTTPError as exc:
         check("模型列表请求可达", False, f"{type(exc).__name__}: {exc}")
         return
 
@@ -110,7 +110,11 @@ def check_models(base_url: str, headers: dict[str, str], model: str) -> None:
     else:
         print(f"       可用模型共 {len(model_ids)} 个（太多，仅列出与本项目相关的）")
         print(f"       含 bge 的: {[m for m in model_ids if 'bge' in str(m).lower()]}")
-    check(f"配置的模型 {model!r} 在可用列表中", model in model_ids, f"可用的是 {model_ids}")
+    check(
+        f"配置的模型 {model!r} 在可用列表中",
+        model in model_ids,
+        f"可用的是 {model_ids}",
+    )
 
 
 def check_embedding_calls(client) -> None:
@@ -120,7 +124,7 @@ def check_embedding_calls(client) -> None:
     started = time.perf_counter()
     try:
         result = asyncio.run(client.embed_texts(texts))
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 -- 顶层验证器要把任意客户端失败汇总成检查结果
         check("批量编码请求成功", False, f"{type(exc).__name__}: {exc}")
         return
     elapsed = (time.perf_counter() - started) * 1000
@@ -161,6 +165,9 @@ def check_embedding_calls(client) -> None:
 
 async def db_roundtrip(*, client, model: str, limit: int, keep: bool) -> None:
     """真实切片：编码 → upsert → 近邻查询 → 索引可用性 → 清理（默认不落数据）。"""
+    from pydantic import ValidationError
+    from pydantic_settings import SettingsError
+
     from app.config.settings import EnvSettings
     from app.db.session import dispose_engine, init_engine, session_scope
     from app.embed.store import (
@@ -174,7 +181,7 @@ async def db_roundtrip(*, client, model: str, limit: int, keep: bool) -> None:
     print(f"\n4) 落库往返 —— {limit} 条真实切片（表：chunk_embeddings）")
     try:
         dsn = EnvSettings().database_url
-    except Exception as exc:
+    except (ValidationError, SettingsError) as exc:
         check("读取 FINTRACE_DATABASE_URL", False, f"{type(exc).__name__}: {exc}")
         return
 

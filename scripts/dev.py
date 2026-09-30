@@ -198,6 +198,7 @@ def cov() -> int:
         [
             str(venv_python()),
             str(ROOT / "scripts" / "run_integration.py"),
+            "--require",
             "--",
             "--cov=app",
             "--cov-append",
@@ -208,8 +209,7 @@ def cov() -> int:
     if integration:
         return integration
 
-    # The integration runner prints SKIP when the database is unavailable. In that
-    # case the combined report remains below the threshold and this command fails.
+    # 真库不可达直接失败；不能让较高单元覆盖率掩盖集成测试被跳过。
     return py_in_backend("-m", "coverage", "report", "--show-missing")
 
 

@@ -4,8 +4,8 @@
 - `chunk_table`：表格 → 行片 + intro 片（全部确定性代码，无 LLM）
 - `text_chunks`：版面段落 → text 片（标题链上下文 + 字数边界，输入为 blocks）
 
-待实现：
-- text 片与 chunk_embeddings / chunk_fts 的落库扩展（P3 向量化）
+当前向量落库已由 `app.embed.store` 写入 `chunk_embeddings`；仍待实现的是
+`chunk_fts` 全文索引和 P3 检索应用服务，不能把两者合写成“向量化未实现”。
 
 切片即契约：模板措辞的任何改动 = chunks 全量重建 + 重跑 P3 评测基线，
 golden 测试（tests/test_chunking_tables.py）会拦住无意的改动。

@@ -108,10 +108,10 @@ def detect_source_kind(data: bytes, filename: str | None = None) -> SourceKind:
     而内容里的 `<table` 是结构存在的直接证据。
     """
     head = data[:4096]
-    if any(sniff in head for sniff in _HTML_SNIFF):
-        return SourceKind.HTML_FILING
     if head.startswith(b"%PDF-"):
         return SourceKind.NATIVE_PDF
+    if any(sniff in head for sniff in _HTML_SNIFF):
+        return SourceKind.HTML_FILING
     # 内容里没有 `<table`（可能只是采样的前 4KB 没覆盖到），退回扩展名判断
     suffix = Path(filename).suffix.lower() if filename else ""
     if suffix in (".htm", ".html"):
@@ -146,7 +146,9 @@ def _enrich_table(table: TableData) -> TableData:
     unit, scale = detect_unit_scale(hint_text)
     table.unit = unit or table.unit
     table.scale = scale or table.scale
-    table.currency = detect_currency(hint_text) or table.currency
+    # PDF page context may already have resolved an ambiguous "$" from a
+    # nearby explicit currency declaration. Keep that stronger evidence.
+    table.currency = table.currency or detect_currency(hint_text)
     table.period_hint = detect_period_hint(hint_text)
     if table.title is None:
         table.title = guess_title(table)
@@ -179,19 +181,25 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
                 table.currency = currency
         result.warnings.append(f"HTML 唯一 inline XBRL 报告币种：{currency}")
     # 最近的独立报表标题用于权威度，不依据正文引用推断审计状态。
-    from app.facts.authority import _STATEMENT
+    from app.ingest.statements import STATEMENT_TITLE as _STATEMENT
 
     table_index = 0
     by_ordinal = {table.ordinal: table for table in tables}
     nearby_title: str | None = None
     for block in blocks:
         if block.block_type.value == "table":
-            context_table = by_ordinal.get(table_index)
+            ordinal = (
+                block.source_table_ordinal
+                if block.source_table_ordinal is not None
+                else table_index
+            )
+            context_table = by_ordinal.get(ordinal)
             if context_table is not None and nearby_title:
                 context_table.title = context_table.title or nearby_title
                 context_table.source_authority = "statement"
             table_index += 1
-            nearby_title = None
+            if context_table is not None:
+                nearby_title = None
         else:
             text = (block.text or "").strip()
             match = _STATEMENT.search(text)

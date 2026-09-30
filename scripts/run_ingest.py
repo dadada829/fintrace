@@ -146,7 +146,10 @@ def append_meter_record(path: Path, record: Mapping[str, object]) -> None:
         with path.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(record, ensure_ascii=False) + "\n")
     except OSError as exc:
-        print(f"  （计量落盘失败：{type(exc).__name__}: {exc}；不影响向量化）", file=sys.stderr)
+        print(
+            f"  （计量落盘失败：{type(exc).__name__}: {exc}；不影响向量化）",
+            file=sys.stderr,
+        )
 
 
 def verdict(*, vector_similarity: float, rerank_score: float | None) -> bool:
@@ -241,7 +244,11 @@ async def stage_embed(
     这是"要不要加并发、要不要调 batch_size"的裁决依据（O-11 第 1 步）。
     """
     from app.db.session import session_scope
-    from app.embed.store import build_embedding_rows, select_pending_chunks, upsert_embeddings
+    from app.embed.store import (
+        build_embedding_rows,
+        select_pending_chunks,
+        upsert_embeddings,
+    )
 
     client = _embedding_client()
     print(
@@ -260,7 +267,10 @@ async def stage_embed(
         cursor: tuple[datetime, uuid.UUID] | None = None
         while True:
             if max_vectors and done >= max_vectors:
-                print(f"已达到 --max-vectors={max_vectors}，停止（重跑本脚本即续跑）", flush=True)
+                print(
+                    f"已达到 --max-vectors={max_vectors}，停止（重跑本脚本即续跑）",
+                    flush=True,
+                )
                 break
             limit = (
                 client.batch_size if not max_vectors else min(client.batch_size, max_vectors - done)

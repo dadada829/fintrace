@@ -42,10 +42,14 @@ SAMPLES = BACKEND / "var" / "samples"
 
 sys.path.insert(0, str(BACKEND))
 
-from app.facts.authority import candidate_order_key, candidate_rank  # noqa: E402
-from app.facts.extractor import extract_facts, extract_table, resolve_scopes  # noqa: E402
-from app.facts.metric_dict import by_code, normalize_label  # noqa: E402
-from app.ingest.parser import parse_html_filing  # noqa: E402
+from app.facts.authority import candidate_order_key, candidate_rank
+from app.facts.extractor import (
+    extract_facts,
+    extract_table,
+    resolve_scopes,
+)
+from app.facts.metric_dict import by_code, normalize_label
+from app.ingest.parser import parse_html_filing
 
 
 def _identity_of(candidate) -> tuple:

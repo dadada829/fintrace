@@ -27,7 +27,7 @@ from app.ingest.models import (
     SourceKind,
     TableData,
 )
-from app.ingest.normalize import normalize_text
+from app.ingest.normalize import detect_explicit_currency, detect_report_currency, normalize_text
 from app.observability.logging import get_logger
 
 _logger = get_logger("fintrace.ingest")
@@ -151,6 +151,7 @@ def extract_pages(
     """
     pymupdf = _import_pymupdf()
     result = ParseResult(source_kind=SourceKind.NATIVE_PDF, extractor=Extractor.PDF_LINES)
+    report_currencies: set[str] = set()
 
     with pymupdf.open(stream=data, filetype="pdf") as doc:
         # 序号是**文档级**的（跨页连续），与 HTML 路径一致 —— `TableData.ordinal`
@@ -158,13 +159,17 @@ def extract_pages(
         # 指向多个位置。
         ordinal = 0
         for page_index in range(doc.page_count):
+            page = doc[page_index]
+            # Selected-page probes still need unambiguous report currency context
+            # from the front matter. Only plain text is read on skipped pages.
+            raw_text = page.get_text()
+            if (report_currency := detect_report_currency(raw_text)) is not None:
+                report_currencies.add(report_currency)
             if page_numbers is not None and page_index + 1 not in page_numbers:
                 continue
-            page = doc[page_index]
             page_no = page_index + 1
             # get_text 是本路径最贵的操作；"text" 与 "dict" 两种模式各调一次
             # （dict 提供版式块：blocks 层的输入），已是可接受的成本
-            raw_text = page.get_text()
             page_dict = page.get_text("dict")
             page_data = PageData(
                 page_no=page_no,
@@ -180,15 +185,43 @@ def extract_pages(
                 annotate_pdf_context(table, page_dict)
             page_data.tables.extend(tables)
             ordinal += len(tables)
-            result.blocks.extend(
-                pdf_page_blocks(
-                    page_dict,
-                    table_bboxes,
-                    page_no=page_no,
-                    page_height=float(page.rect.height),
-                )
+            page_blocks = pdf_page_blocks(
+                page_dict,
+                table_bboxes,
+                page_no=page_no,
+                page_height=float(page.rect.height),
+                table_ordinals=[table.ordinal for table in tables if table.table_bbox is not None],
             )
+            for block in page_blocks:
+                block.order_index = len(result.blocks)
+                result.blocks.append(block)
+            page_data.blocks = page_blocks
             result.pages.append(page_data)
+
+    if len(report_currencies) == 1:
+        report_currency = next(iter(report_currencies))
+        for table in result.tables:
+            explicit = {
+                currency
+                for row in table.grid[:8]
+                for cell in row
+                if cell
+                if (currency := detect_explicit_currency(cell)) is not None
+            }
+            if len(explicit) == 1:
+                table.currency = next(iter(explicit))
+            elif not explicit:
+                # A local bare `$` is ambiguous in HKD reports. Honor an explicit
+                # local hint first, then the report-wide declaration, unless the
+                # table names another currency.
+                table.currency = table.currency or report_currency
+            else:
+                # A single table-level currency cannot describe a multi-currency
+                # header; leave it unknown instead of choosing one side.
+                table.currency = None
+        result.warnings.append(
+            f"PDF 报告级币种声明明确为 {report_currency}；已用于无明确表内币种的表"
+        )
 
     if not result.tables:
         result.warnings.append("PDF 中未抽取到任何表格（可能是扫描件或无表格文档）")
@@ -215,7 +248,7 @@ def _extract_page_tables(
     for strategy, extractor in (("lines", Extractor.PDF_LINES), ("text", Extractor.PDF_TEXT)):
         try:
             finder = page.find_tables(strategy=strategy)  # type: ignore[attr-defined]
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 -- 隔离 PyMuPDF 单策略失败并继续保留另一策略结果
             # 不能静默跳过：某个策略整页失败 = 这一页的表格整片缺失。
             # "跑通了"与"跑对了"在日志上长得一样，正是 ADR-0014 的核心教训。
             _logger.warning(

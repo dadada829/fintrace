@@ -70,6 +70,7 @@ select = [
     "N",   # pep8-naming
     "UP",  # pyupgrade
     "B",   # flake8-bugbear
+    "BLE", # 禁止无说明的宽泛异常捕获；边界层确需兜底时必须写局部理由
     "C4",  # flake8-comprehensions
     "SIM", # flake8-simplify
     "RUF", # ruff-specific
@@ -98,7 +99,8 @@ ignore = [
 #   S105  硬编码密码 —— smoke.py 里是"假装像密钥"的探针样本（已按 fixture 约定命名）
 #   S603  subprocess —— dev.py 只执行本文件内硬编码的命令数组，无外部拼接
 #   S310  urlopen    —— smoke.py 的 URL 来自命令行参数，本就是"让用户指定目标"的脚本
-"../scripts/**" = ["T201", "S105", "S603", "S310"]
+#   E402  延后导入     —— 独立脚本先把 backend/ 加进 sys.path，再导入 app；这是启动协议
+"../scripts/**" = ["T201", "S105", "S603", "S310", "E402"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["app"]
@@ -112,6 +114,7 @@ python_version = "3.11"
 #   app + tests 走类型检查；migrations/ 与 scripts/ 只在 lint 范围内。
 #   扩大 mypy 范围需要先给 scripts 的 CLI 代码补注解，属于独立任务。
 files = ["app", "tests"]
+mypy_path = [".."]
 strict = false
 warn_unused_configs = true
 disallow_untyped_defs = true
@@ -164,13 +167,12 @@ source = ["app"]
 #
 # 统计分支（2026-09-21 优化审查 O-25）：本项目的卖点之一是"降级路径"，
 # 而行覆盖率对 `try/except` 只看"走没走过这一行" —— 只走成功分支也算覆盖。
-# 打开 branch 后同一套测试是 89%（行覆盖 91%），差的 2 个点正是那些
-# "只走了一条分支"的地方。
+# 2026-09-29 全量审查的单元+真库集成合并基线为 91%；阈值取 90%，
+# 保留约 1 个百分点的非业务波动空间，同时让明显回退直接失败。
 branch = true
 
 [tool.coverage.report]
 # 覆盖率必须是**会失败的约束**，不是展示数字：没有阈值时它可以静默下滑，
 # 而没人会注意到（同 R-07 的"数字漂移"）。
-# 89 是开启分支统计当天的实测值（2026-09-21：3429 stmts / 300 missed /
-# 852 branches / 90 partial）。提高覆盖后请上调它；下调必须写明理由。
-fail_under = 89
+# 基线或实现范围变化后可以上调；下调必须有新的实测记录和 ADR/审查说明。
+fail_under = 90

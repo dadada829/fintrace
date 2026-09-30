@@ -68,8 +68,9 @@ _UNIT_PATTERNS: tuple[tuple[re.Pattern[str], str, int], ...] = (
     (re.compile(r"万元|萬[元圆]"), "万", 10_000),
     (re.compile(r"千元|仟[元圆]"), "千", 1_000),
     (re.compile(r"\bthousands\b", re.I), "thousand", 1_000),
-    (re.compile(r"\bmillions\b", re.I), "million", 1_000_000),
-    (re.compile(r"\bbillions\b", re.I), "billion", 1_000_000_000),
+    (re.compile(r"\$m\b", re.I), "million", 1_000_000),
+    (re.compile(r"\bmillions?\b", re.I), "million", 1_000_000),
+    (re.compile(r"\bbillions?\b", re.I), "billion", 1_000_000_000),
     (re.compile(r"(?<![千百亿萬万美])\b元\b|元整"), "元", 1),
 )
 
@@ -90,9 +91,20 @@ UnitDeclarationKind = Literal["none", "declaration", "prose"]
 
 _CURRENCY_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"人民币|RMB|CNY|￥", re.I), "CNY"),
-    (re.compile(r"美元|USD|\$", re.I), "USD"),
-    (re.compile(r"港元|港币|HKD", re.I), "HKD"),
+    (re.compile(r"港元|港币|HKD|HK\$|Hong\s+Kong\s+dollars?", re.I), "HKD"),
+    (re.compile(r"美元|USD|US\$|U\.?S\.?\s+dollars?", re.I), "USD"),
     (re.compile(r"欧元|EUR|€", re.I), "EUR"),
+    # A bare dollar sign remains a USD fallback for existing statements whose
+    # currency is shown only as "$". Explicit HKD/US dollar wording takes priority.
+    (re.compile(r"\$"), "USD"),
+)
+_EXPLICIT_CURRENCY_PATTERNS = _CURRENCY_PATTERNS[:-1]
+_REPORT_CURRENCY_RE = re.compile(
+    r"\b(?:financial\s+figures|all\s+(?:financial\s+)?(?:figures|amounts))"
+    r"\s+in\s+this\s+(?:annual\s+)?report\s+are\s+expressed\s+in\s+"
+    r"(?P<currency>Hong\s+Kong\s+dollars?|HKD|US\$|U\.?S\.?\s+dollars?|USD|"
+    r"RMB|Renminbi|CNY|人民币|港元|港币|EUR|Euro|欧元)",
+    re.I,
 )
 
 # 期间提示词。用于给表打上"这是期末数还是期间数"的线索（最终口径由 P2 定，
@@ -264,6 +276,25 @@ def detect_currency(text: str | None) -> str | None:
     return None
 
 
+def detect_explicit_currency(text: str | None) -> str | None:
+    """识别明确的币种名称/代码，不把裸 `$` 当成 USD。"""
+    if not text:
+        return None
+    normalized = normalize_text(text)
+    for pattern, code in _EXPLICIT_CURRENCY_PATTERNS:
+        if pattern.search(normalized):
+            return code
+    return None
+
+
+def detect_report_currency(text: str | None) -> str | None:
+    """只接受明确声明整份年报金额币种的句式，不从一般正文猜报告口径。"""
+    if not text:
+        return None
+    match = _REPORT_CURRENCY_RE.search(normalize_text(text))
+    return detect_explicit_currency(match.group("currency")) if match else None
+
+
 def detect_period_hint(text: str | None) -> str | None:
     """识别期间提示（`point_in_time` / `duration` 等），供 P2 的口径模型使用。"""
     if not text:
@@ -300,7 +331,9 @@ __all__ = [
     "UnitDeclarationKind",
     "classify_cell",
     "detect_currency",
+    "detect_explicit_currency",
     "detect_period_hint",
+    "detect_report_currency",
     "detect_unit_declaration",
     "detect_unit_scale",
     "is_blank",

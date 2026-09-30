@@ -8,7 +8,6 @@ from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.facts.authority import table_authority
-from app.facts.calendar import detect_period_columns
 from app.facts.metric_dict import all_metrics, by_code, match_metric
 from app.facts.models import (
     ExtractionGap,
@@ -21,6 +20,7 @@ from app.facts.models import (
 from app.facts.pdf_guard import pdf_row_error
 from app.ingest.models import Extractor, TableData
 from app.ingest.normalize import parse_number
+from app.ingest.periods import detect_period_columns
 from app.llm.client import LLMClient
 
 
@@ -140,7 +140,7 @@ async def extract_table_llm(
             prompt=prompt, schema=SuggestionBatch.model_json_schema()
         )
         suggestions = SuggestionBatch.model_validate_json(content)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 -- 外部模型边界将所有失败显式转成 extraction gap
         import httpx
 
         detail = (

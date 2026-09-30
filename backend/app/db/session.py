@@ -94,14 +94,16 @@ def get_session_factory() -> async_sessionmaker[AsyncSession]:
     return _session_factory
 
 
-async def dispose_engine() -> None:
+async def dispose_engine(engine: AsyncEngine | None = None) -> None:
     """释放连接池。应用关闭时调用，避免测试进程挂住不退出。"""
     global _engine, _session_factory
-    if _engine is not None:
-        await _engine.dispose()
+    target = engine if engine is not None else _engine
+    if target is not None:
+        await target.dispose()
         _logger.info("db_engine_disposed")
-    _engine = None
-    _session_factory = None
+    if target is _engine:
+        _engine = None
+        _session_factory = None
 
 
 async def get_session() -> AsyncIterator[AsyncSession]:

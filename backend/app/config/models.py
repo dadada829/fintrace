@@ -36,7 +36,12 @@ class LoggingSection(_Section):
 
 class HttpSection(_Section):
     cors_origins: list[str] = Field(default_factory=list)
-    trace_header: str = "X-Trace-Id"
+    trace_header: str = Field(
+        default="X-Trace-Id",
+        min_length=1,
+        pattern=r"^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$",
+        description="合法的 HTTP field-name；禁止空白、冒号与控制字符",
+    )
     access_log: bool = True
     # 健康检查会被探针高频调用，默认不进访问日志，否则会淹没业务日志。
     # 前缀匹配：/healthz 同时覆盖 /healthz/error-codes
@@ -73,6 +78,7 @@ class HealthSection(_Section):
             # 但它同样是**外部依赖**：不可用不该摘掉整个服务的流量，
             # 因此非 critical，由调用方按 INF_2007 决定重试（同 llm 的处理）。
             "embedding": HealthCheckSection(critical=False),
+            "rerank": HealthCheckSection(critical=False),
             "disk": HealthCheckSection(critical=True),
         }
     )

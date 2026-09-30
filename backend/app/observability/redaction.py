@@ -230,7 +230,7 @@ def redact_text(text: str) -> str:
 def redact_value(value: Any, *, max_depth: int = 6, _depth: int = 0) -> Any:
     """递归脱敏任意值。超深或未知类型降级为字符串表示后再脱敏。"""
     if _depth >= max_depth:
-        return redact_text(str(value))
+        return REDACTED
 
     if value is None or isinstance(value, (bool, int, float)):
         return value
@@ -242,9 +242,13 @@ def redact_value(value: Any, *, max_depth: int = 6, _depth: int = 0) -> Any:
         result: dict[str, Any] = {}
         for key, item in value.items():
             key_str = str(key)
-            if is_sensitive_key(key_str) and _is_scalar(item):
+            if is_sensitive_key(key_str) and not isinstance(item, Mapping):
                 # 敏感键 + 叶子值 → 整值替换
-                result[key_str] = REDACTED
+                result[key_str] = (
+                    [REDACTED for _ in item]
+                    if isinstance(item, (list, tuple, set, frozenset))
+                    else REDACTED
+                )
             else:
                 # 其余情况一律递归：
                 # - 非敏感键：正常往下走

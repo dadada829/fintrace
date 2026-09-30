@@ -13,16 +13,21 @@ from __future__ import annotations
 import asyncio
 import shutil
 
-from app.cache.redis import get_redis
+from sqlalchemy.ext.asyncio import AsyncEngine
+
+from app.cache.redis import RedisClient, get_redis
 from app.config.manager import ConfigManager
 from app.config.settings import resolve_backend_path
 from app.db import session as db_session
-from app.embed.client import get_embedding
+from app.embed.client import EmbeddingClient, get_embedding
 from app.health.registry import CheckFn, CheckOutcome, CheckRegistry, CheckStatus
-from app.llm.client import get_llm
+from app.llm.client import LLMClient, get_llm
+from app.rerank.client import RerankClient, get_rerank
 
 
-def make_database_check(*, using_placeholder_config: bool) -> CheckFn:
+def make_database_check(
+    *, using_placeholder_config: bool, engine: AsyncEngine | None = None
+) -> CheckFn:
     """数据库检查工厂。
 
     using_placeholder_config=True 表示当前 DSN 仍是 settings.py 里的本地占位值，
@@ -33,11 +38,15 @@ def make_database_check(*, using_placeholder_config: bool) -> CheckFn:
 
     async def _check() -> CheckOutcome:
         try:
-            await db_session.ping()
+            if engine is None:
+                await db_session.ping()
+            else:
+                async with engine.connect():
+                    pass
         except RuntimeError as exc:
             # 引擎未初始化：不是"数据库挂了"，而是"还没启动到那一步"
             return CheckOutcome.failed(f"未初始化：{exc}")
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 -- 驱动可抛多种连接异常，健康检查统一转为失败状态
             detail = {"error": str(exc)[:200]}
             if using_placeholder_config:
                 return CheckOutcome.failed(
@@ -51,17 +60,19 @@ def make_database_check(*, using_placeholder_config: bool) -> CheckFn:
     return _check
 
 
-def make_redis_check(*, using_placeholder_config: bool) -> CheckFn:
+def make_redis_check(
+    *, using_placeholder_config: bool, resource: RedisClient | None = None
+) -> CheckFn:
     """Redis 检查工厂。理由同 make_database_check。"""
 
     async def _check() -> CheckOutcome:
-        client = get_redis()
+        client = resource or get_redis()
         if not client.enabled:
             # "被禁用"与"通过"必须区分，否则会给出虚假的安全感
             return CheckOutcome.skipped("已禁用，不参与就绪判定", {"enabled": False})
         try:
             await client.ping()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 -- Redis 驱动异常在健康检查边界统一归类
             detail = {"error": str(exc)[:200]}
             if using_placeholder_config:
                 return CheckOutcome.failed(
@@ -75,12 +86,12 @@ def make_redis_check(*, using_placeholder_config: bool) -> CheckFn:
     return _check
 
 
-def make_llm_check(*, probe: bool) -> CheckFn:
+def make_llm_check(*, probe: bool, resource: LLMClient | None = None) -> CheckFn:
     """LLM 检查工厂。probe=False 时只校验配置齐备，不发起网络请求。"""
 
     async def _check() -> CheckOutcome:
         try:
-            client = get_llm()
+            client = resource or get_llm()
         except RuntimeError as exc:
             return CheckOutcome.failed(f"未初始化：{exc}")
 
@@ -94,7 +105,7 @@ def make_llm_check(*, probe: bool) -> CheckFn:
     return _check
 
 
-def make_embedding_check(*, probe: bool) -> CheckFn:
+def make_embedding_check(*, probe: bool, resource: EmbeddingClient | None = None) -> CheckFn:
     """向量化检查工厂。probe=False 时只校验配置齐备，不发起网络请求。
 
     与 llm 检查同构：**故意不使用** embedding.dim 之类的值做"能力校验"，
@@ -103,7 +114,7 @@ def make_embedding_check(*, probe: bool) -> CheckFn:
 
     async def _check() -> CheckOutcome:
         try:
-            client = get_embedding()
+            client = resource or get_embedding()
         except RuntimeError as exc:
             return CheckOutcome.failed(f"未初始化：{exc}")
 
@@ -112,6 +123,24 @@ def make_embedding_check(*, probe: bool) -> CheckFn:
         if not ok:
             # 未配置 embedding 很常见（本机没填 .env、或只做摄取不做检索），
             # 标 degraded 而非 failed：它不该摘掉整个服务的流量。
+            return CheckOutcome.degraded(message, details)
+        return CheckOutcome.ok(message, details)
+
+    return _check
+
+
+def make_rerank_check(*, probe: bool, resource: RerankClient | None = None) -> CheckFn:
+    """重排检查工厂。probe=False 时只校验配置齐备，不发起网络请求。"""
+
+    async def _check() -> CheckOutcome:
+        try:
+            client = resource or get_rerank()
+        except RuntimeError as exc:
+            return CheckOutcome.failed(f"未初始化：{exc}")
+
+        ok, message = await client.health(probe=probe)
+        details = {"model": client.model, "probe": probe}
+        if not ok:
             return CheckOutcome.degraded(message, details)
         return CheckOutcome.ok(message, details)
 
@@ -188,11 +217,18 @@ def make_disk_check(data_dir: str, min_free_mb: int) -> CheckFn:
     return _check
 
 
-def build_default_registry(config: ConfigManager) -> CheckRegistry:
+def build_default_registry(
+    config: ConfigManager,
+    *,
+    engine: AsyncEngine | None = None,
+    redis: RedisClient | None = None,
+    llm: LLMClient | None = None,
+    embedding: EmbeddingClient | None = None,
+    rerank: RerankClient | None = None,
+) -> CheckRegistry:
     """按 config.yaml 的 health.checks 装配注册表。
 
-    配置里声明了但代码未实现的检查会被忽略（而不是报错），这样配置文件可以
-    预先写上未来的检查项而不阻塞当前启动。
+    配置里声明但代码未实现的检查注册为 failed；静默忽略会让 readiness 少跑防线。
     """
     registry = CheckRegistry()
     health_cfg = config.file.health
@@ -200,20 +236,26 @@ def build_default_registry(config: ConfigManager) -> CheckRegistry:
     storage = config.file.storage
     probe_llm = config.file.llm.probe_on_ready
     probe_embedding = config.file.embedding.probe_on_ready
+    probe_rerank = config.file.rerank.probe_on_ready
 
     env = config.env
     factories = {
-        "database": make_database_check(using_placeholder_config=env.is_using_default_database()),
-        "redis": make_redis_check(using_placeholder_config=env.is_using_default_redis()),
-        "llm": make_llm_check(probe=probe_llm),
-        "embedding": make_embedding_check(probe=probe_embedding),
+        "database": make_database_check(
+            using_placeholder_config=env.is_using_default_database(), engine=engine
+        ),
+        "redis": make_redis_check(
+            using_placeholder_config=env.is_using_default_redis(), resource=redis
+        ),
+        "llm": make_llm_check(probe=probe_llm, resource=llm),
+        "embedding": make_embedding_check(probe=probe_embedding, resource=embedding),
+        "rerank": make_rerank_check(probe=probe_rerank, resource=rerank),
         "disk": make_disk_check(storage.data_dir, storage.min_free_mb),
     }
 
     for name, check_cfg in health_cfg.checks.items():
         fn = factories.get(name)
         if fn is None:
-            continue
+            fn = _unimplemented_check
         registry.register(
             name,
             fn,
@@ -222,3 +264,7 @@ def build_default_registry(config: ConfigManager) -> CheckRegistry:
             enabled=check_cfg.enabled,
         )
     return registry
+
+
+async def _unimplemented_check() -> CheckOutcome:
+    return CheckOutcome.failed("已配置的检查尚未实现")

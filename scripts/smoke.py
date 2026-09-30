@@ -166,7 +166,7 @@ def main() -> int:
     check("信封结构完整", envelope_ok(body))
     check(
         "包含全部注册的检查项",
-        names == {"database", "redis", "llm", "embedding", "disk"},
+        names == {"database", "redis", "llm", "embedding", "rerank", "disk"},
         str(names),
     )
     is_failed = body.get("data", {}).get("status") == "failed"
@@ -195,7 +195,11 @@ def main() -> int:
 
     # ---- 4. trace 注入防护 ----
     print("\n4) 非法 TraceID 防护")
-    for label, bad in [("含空格", "has space"), ("超长", "a" * 200), ("含分号", "semi;colon")]:
+    for label, bad in [
+        ("含空格", "has space"),
+        ("超长", "a" * 200),
+        ("含分号", "semi;colon"),
+    ]:
         status, body, headers = request("/api/v1/meta/ping", headers={TRACE_HEADER: bad})
         got = body.get("trace_id") or ""
         # 被拒绝后应换成新生成的合法 id，而不是原样回显
@@ -236,7 +240,11 @@ def main() -> int:
     print("\n5) 错误路径信封")
     status, body, headers = request("/api/v1/definitely-not-exist")
     check("HTTP 404", status == 404, f"实际 {status}")
-    check("错误也是统一信封", envelope_ok(body), json.dumps(body, ensure_ascii=False)[:200])
+    check(
+        "错误也是统一信封",
+        envelope_ok(body),
+        json.dumps(body, ensure_ascii=False)[:200],
+    )
     check(
         "code 为结构化错误码",
         str(body.get("code", "")).startswith("SYS_"),

@@ -28,6 +28,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from datetime import date
 from enum import StrEnum
 from typing import Any
 
@@ -213,6 +214,8 @@ class TableData:
     scale: int | None = None
     currency: str | None = None
     period_hint: str | None = None
+    # PDF 内明确的中国上市公司季度报告期末，用于表格只写“本期/期末”时补齐期间。
+    filing_period_end: date | None = None
     # 单位来源（F-06）：`"table"` = 表自有（表头/单位行），`"inherited"` =
     # `apply_unit_inheritance` 从阅读顺序上更早的声明补来的。默认 "table"：
     # 解析产出时就带着自己单位的表是常态，只有被继承填值的表才改这个标记。
@@ -221,6 +224,7 @@ class TableData:
     unit_source: str = "table"
     # PDF 原始文字坐标提供的列标签，与被切碎的表格网格分开保存。
     period_labels: dict[int, str] = field(default_factory=dict)
+    invalid_period_columns: set[int] = field(default_factory=set)
     numeric_column_edges: dict[int, float] = field(default_factory=dict)
     label_column: int = 0
     table_bbox: BBox | None = None
@@ -341,6 +345,7 @@ class BlockData:
     text: str = ""
     page_no: int | None = None
     heading_level: int | None = None
+    source_table_ordinal: int | None = None
 
 
 @dataclass

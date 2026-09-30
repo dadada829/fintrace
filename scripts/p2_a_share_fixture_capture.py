@@ -11,8 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.facts.a_share import SINA_FIELDS  # noqa: E402
-from app.ingest.parser import parse_pdf  # noqa: E402
+from app.facts.a_share import SINA_FIELDS
+from app.ingest.parser import parse_pdf
 
 SAMPLES = {
     "000001": "000001-annual.pdf",

@@ -43,6 +43,10 @@
 | [0022](./0022-p2-pdf-continuation-and-period-coordinates.md) | PDF 期间映射用金额文字坐标；续表保守合并并保留原行来源 | 已采纳；阶段验收进行中 | P2 |
 | [0023](./0023-p2-authority-history-and-calculation.md) | 跨表权威度、版本链替换、历史 row chunk 回填与 Decimal 计算 | 已采纳；阶段验收进行中 | P2 |
 | [0024](./0024-p2-external-validation-and-llm-channel.md) | SEC / A 股独立校验、期间身份与 LLM 坐标建议通道 | 已采纳；阶段验收进行中 | P2 |
+| [0025](./0025-review-boundaries-and-source-contract.md) | 解析边界、来源契约与 app 资源归属 | 已采纳 | P0～P2 |
+| [0026](./0026-durable-workflow-semantics.md) | PostgreSQL 作为工作流恢复真相；Redis 只做可丢通知 | 已采纳（P4 实现约束） | P4/P6/P7 |
+| [0027](./0027-stage-acceptance-evidence-contract.md) | 阶段验收采用版本化评测集、固定分母、holdout 与零容忍硬门 | 已采纳 | P0～P8 |
+| [0028](./0028-uv-lockfile-reproducibility.md) | 用 `uv.lock` 固定 Python 依赖，干净环境只做 frozen sync | 已采纳，待实施 | P0/P8 |
 
 > 编号说明：本目录（`docs/adr/`）是**详细决策记录**；[ARCHITECTURE.md §15](../../ARCHITECTURE.md) 是**架构级决策总览表**，
 > 两者编号独立（例如本目录 ADR-0008 对应总览表的 ADR-07，文中已互相指认）。

@@ -143,7 +143,11 @@ def _find_in_pdf(key: str) -> list[StatementHit]:
                         continue
                     if not hit.found or ratio > hit.numeric_ratio:
                         hit.found = True
-                        hit.n_rows, hit.n_cols, hit.numeric_ratio = n_rows, n_cols, ratio
+                        hit.n_rows, hit.n_cols, hit.numeric_ratio = (
+                            n_rows,
+                            n_cols,
+                            ratio,
+                        )
                         hit.header = [c[:30] for c in rows[0]]
                         hit.sample_rows = [[c[:22] for c in r[:8]] for r in rows[:6]]
                         hit.degenerate = n_cols > 15

@@ -18,7 +18,7 @@ SAMPLES = BACKEND / "var" / "samples"
 
 sys.path.insert(0, str(BACKEND))
 
-from app.ingest.parser import parse_html_filing  # noqa: E402
+from app.ingest.parser import parse_html_filing
 
 
 def main() -> None:

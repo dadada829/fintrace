@@ -11,12 +11,19 @@ from sqlalchemy import func, select
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.config.settings import EnvSettings  # noqa: E402
-from app.db.models.chunks import Chunk  # noqa: E402
-from app.db.models.facts import Fact, FactGap  # noqa: E402
-from app.db.models.ingest import Document, Table, TableCell  # noqa: E402
-from app.db.session import dispose_engine, get_session_factory, init_engine  # noqa: E402
-from app.facts.backfill import backfill_source_chunks, inspect_source_chunks  # noqa: E402
+from app.config.settings import EnvSettings
+from app.db.models.chunks import Chunk
+from app.db.models.facts import Fact, FactGap
+from app.db.models.ingest import Document, Table, TableCell
+from app.db.session import (
+    dispose_engine,
+    get_session_factory,
+    init_engine,
+)
+from app.facts.backfill import (
+    backfill_source_chunks,
+    inspect_source_chunks,
+)
 
 
 async def _persisted_counts(session) -> dict[str, int]:
@@ -45,7 +52,10 @@ async def main() -> None:
                 report = await backfill_source_chunks(session)
                 await session.flush()
                 print("回填:", report)
-                print("回填后 (全部事实, NULL 来源):", await inspect_source_chunks(session))
+                print(
+                    "回填后 (全部事实, NULL 来源):",
+                    await inspect_source_chunks(session),
+                )
                 if "--apply" in sys.argv:
                     await session.commit()
                 else:

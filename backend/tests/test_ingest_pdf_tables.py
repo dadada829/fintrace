@@ -8,9 +8,12 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
 from typing import ClassVar, Literal
 
-from app.ingest.models import BBox, Extractor
+import pytest
+
+from app.ingest.models import BBox, Extractor, TableData
 from app.ingest.pdf_tables import _table_from_pymupdf, extract_pages
 
 
@@ -128,3 +131,84 @@ def test_pdf_table_records_row_source_pages_and_cell_bboxes():
 
     assert table.row_pages == [[7]]
     assert table.row_bboxes == [[BBox(1, 2, 3, 4), None]]
+
+
+@pytest.mark.parametrize(
+    ("local_currency_hint", "expected_currency"),
+    [("Amounts in US dollars", "USD"), (None, "HKD")],
+)
+def test_report_currency_preserves_nearer_local_currency_hint(
+    monkeypatch, local_currency_hint: str | None, expected_currency: str
+) -> None:
+    report_hint = (
+        "Financial figures in this Annual Report are expressed in HKD unless otherwise stated"
+    )
+    report_line = {
+        "spans": [{"text": report_hint, "size": 10.0}],
+        "bbox": [10, 40, 450, 55],
+    }
+    unit_line = {"spans": [{"text": "2024 $m", "size": 10.0}], "bbox": [10, 90, 150, 105]}
+    local_lines = [unit_line]
+    page_text = ["2024 $m"]
+    if local_currency_hint is not None:
+        local_lines.append(
+            {
+                "spans": [{"text": local_currency_hint, "size": 10.0}],
+                "bbox": [10, 70, 300, 85],
+            }
+        )
+        page_text.append(local_currency_hint)
+
+    class _Page:
+        rect = SimpleNamespace(width=612.0, height=792.0)
+
+        def __init__(self, text: str, lines: list[dict]) -> None:
+            self._text = text
+            self._lines = lines
+
+        def get_text(self, kind: str = "text") -> str | dict:
+            if kind == "dict":
+                return {
+                    "blocks": [
+                        {"type": 0, "bbox": line["bbox"], "lines": [line]} for line in self._lines
+                    ]
+                }
+            return self._text
+
+    pages = [
+        _Page(report_hint, [report_line]),
+        _Page("\n".join(page_text), local_lines),
+    ]
+
+    class _Doc:
+        page_count = len(pages)
+
+        def __getitem__(self, index: int) -> _Page:
+            return pages[index]
+
+        def __enter__(self) -> _Doc:
+            return self
+
+        def __exit__(self, *exc: object) -> Literal[False]:
+            return False
+
+    class _Pymupdf:
+        @staticmethod
+        def open(stream: bytes | None = None, filetype: str | None = None) -> _Doc:
+            return _Doc()
+
+    table = TableData(
+        grid=[["", "2024 $m"], ["Revenue", "1,234"]],
+        table_bbox=BBox(0, 110, 500, 300),
+    )
+    monkeypatch.setattr("app.ingest.pdf_tables._import_pymupdf", lambda: _Pymupdf)
+    monkeypatch.setattr(
+        "app.ingest.pdf_tables._extract_page_tables",
+        lambda _page, page_no, *, start_ordinal: (
+            ([table], [table.table_bbox]) if page_no == 2 else ([], [])
+        ),
+    )
+
+    result = extract_pages(b"%PDF-1.7", filename="currency-context.pdf")
+
+    assert result.tables[0].currency == expected_currency

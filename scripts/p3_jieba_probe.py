@@ -31,16 +31,19 @@ ROOT = Path(__file__).resolve().parents[1]
 BACKEND = ROOT / "backend"
 sys.path.insert(0, str(BACKEND))
 
-from sqlalchemy import text  # noqa: E402
-from sqlalchemy.ext.asyncio import AsyncSession  # noqa: E402
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.config.settings import EnvSettings  # noqa: E402
-from app.db.session import dispose_engine, init_engine  # noqa: E402
+from app.config.settings import EnvSettings
+from app.db.session import dispose_engine, init_engine
 
 # 探针文本：覆盖三类真实形态（英文科目行 / 中文科目行 / 混排）
 PROBES = [
     ("英文多词科目", "Total cash and cash equivalents and short-term investments"),
-    ("英文长句", "Net cash provided by operating activities was 307,003 million in fiscal 2025"),
+    (
+        "英文长句",
+        "Net cash provided by operating activities was 307,003 million in fiscal 2025",
+    ),
     ("中文科目", "货币资金 应收账款净额 归属于母公司股东的净利润"),
     ("中英混排", "营业收入 Total net revenue 416,161 百万元 2024年12月31日"),
     ("数字标点", "1,234,567.89 (13,676) -0.24%"),
@@ -96,7 +99,7 @@ async def probe(session: AsyncSession) -> int:
                 )
             ).scalar_one()
             print(f"   [{label}] {sample[:40]!r}\n      → {row}")
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 -- 数据库扩展探针把驱动与 SQL 错误统一报告
             print(f"   [{label}] 失败：{type(exc).__name__}: {str(exc)[:160]}")
             return 3
     return 0

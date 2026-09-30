@@ -26,17 +26,18 @@ P2-1（2026-09-22 第二批）守"A 类冲突：同名不同数"的四层防线�
 
 from __future__ import annotations
 
+import logging
 from datetime import date
 from decimal import Decimal
 
 import pytest
 
-from app.facts.calendar import _month_day_of, detect_period_columns
 from app.facts.extractor import extract_facts, extract_table, resolve_scopes
 from app.facts.metric_dict import all_metrics, match_metric, normalize_label
 from app.facts.models import PeriodPrecision, PeriodType, Scope, UnitSource
 from app.ingest.models import BlockData, BlockKind, StatementKind, TableData
 from app.ingest.parser import parse_html_filing
+from app.ingest.periods import _month_day_of, detect_period_columns
 
 
 def _table(
@@ -95,6 +96,128 @@ class TestMonthParsing:
         assert periods[0].precision == "year"
         assert periods[1].period_end == date(2024, 12, 31)
         assert periods[1].precision == "exact"
+
+    def test_chinese_month_range_sets_quarter_end_and_start(self):
+        table = _table(
+            [["项目", "2024年1-3月", "2023年1-3月"], ["营业收入", "10", "9"]],
+            kind=StatementKind.INCOME_STATEMENT,
+        )
+        table.period_labels = {1: "2024年1-3月", 2: "2023年1-3月"}
+
+        periods = detect_period_columns(table)
+
+        assert periods[1].period_end == date(2024, 3, 31)
+        assert periods[1].period_start == date(2024, 1, 1)
+        assert periods[1].precision == "exact"
+        assert periods[2].period_end == date(2023, 3, 31)
+        assert periods[2].period_start == date(2023, 1, 1)
+
+    @pytest.mark.parametrize(
+        ("current_label", "prior_label", "current_end", "current_start"),
+        [
+            (
+                "2024 年第一季度",
+                "2023 年第一季度",
+                date(2024, 3, 31),
+                date(2024, 1, 1),
+            ),
+            (
+                "2024 年前三季度（1-9 月）",
+                "2023 年前三季度（1-9 月）",
+                date(2024, 9, 30),
+                date(2024, 1, 1),
+            ),
+        ],
+    )
+    def test_chinese_quarter_words_override_year_only_pdf_hints(
+        self, current_label, prior_label, current_end, current_start
+    ):
+        table = _table(
+            [["项目", current_label, prior_label], ["营业收入", "100", "90"]],
+            kind=StatementKind.INCOME_STATEMENT,
+        )
+        table.header_rows = 1
+        table.period_labels = {1: "2024年", 2: "2023年"}
+
+        periods = detect_period_columns(table)
+
+        assert periods[1].period_end == current_end
+        assert periods[1].period_start == current_start
+        assert periods[1].precision == "exact"
+        assert periods[2].period_end.year == current_end.year - 1
+        assert periods[2].period_end.month == current_end.month
+        assert periods[2].period_start == date(current_start.year - 1, 1, 1)
+        assert periods[2].precision == "exact"
+
+    @pytest.mark.parametrize(
+        ("kind", "current_header", "prior_header", "current_end", "prior_end"),
+        [
+            (
+                StatementKind.BALANCE_SHEET,
+                "期末余额",
+                "期初余额",
+                date(2024, 3, 31),
+                date(2023, 12, 31),
+            ),
+            (
+                StatementKind.INCOME_STATEMENT,
+                "本期发生额",
+                "上期发生额",
+                date(2024, 3, 31),
+                date(2023, 3, 31),
+            ),
+        ],
+    )
+    def test_quarter_filing_context_maps_standard_a_share_headers(
+        self, kind, current_header, prior_header, current_end, prior_end
+    ):
+        label = "货币资金" if kind is StatementKind.BALANCE_SHEET else "营业收入"
+        table = _table(
+            [
+                ["", "项目", "", "", current_header, "", "", prior_header, ""],
+                ["", label, "", "100", "", "", "90", "", ""],
+            ],
+            kind=kind,
+        )
+        table.header_rows = 1
+        table.filing_period_end = date(2024, 3, 31)
+
+        periods = detect_period_columns(table)
+
+        assert periods[3].period_end == current_end
+        assert periods[6].period_end == prior_end
+        assert periods[3].precision == periods[6].precision == "exact"
+        if kind is StatementKind.INCOME_STATEMENT:
+            assert periods[3].period_start == date(2024, 1, 1)
+            assert periods[6].period_start == date(2023, 1, 1)
+
+    def test_pdf_year_header_to_right_of_amount_maps_each_year_correctly(self):
+        table = _table(
+            [
+                ["", "项目", "", "", "2024 年度", "", "", "2023 年度"],
+                ["", "营业收入", "", "100", "", "", "90", ""],
+            ],
+            kind=StatementKind.INCOME_STATEMENT,
+        )
+        table.label_column = 1
+
+        result = extract_table(table)
+
+        assert [candidate.value for candidate in result.candidates] == [
+            Decimal("100"),
+            Decimal("90"),
+        ]
+        assert [candidate.period_end for candidate in result.candidates] == [
+            date(2024, 12, 31),
+            date(2023, 12, 31),
+        ]
+        assert [candidate.period_start for candidate in result.candidates] == [
+            date(2024, 1, 1),
+            date(2023, 1, 1),
+        ]
+        assert all(
+            candidate.period_precision is PeriodPrecision.EXACT for candidate in result.candidates
+        )
 
     def test_word_starting_with_month_name_is_not_a_month(self):
         """`Gross margin` / `Operating margin` 不是三月（实测踩到，见模块 docstring）。"""
@@ -176,7 +299,7 @@ class TestMonthYearSwallowing:
         ]:
             month_num, day_num = _month_day_of(cell)
             assert (month_num, day_num) == (month, None)
-            from app.facts.calendar import _period_end
+            from app.ingest.periods import _period_end
 
             assert _period_end(year, month_num, day_num) == date(year, month, day)
 
@@ -555,6 +678,22 @@ class TestExtractTable:
         assert periods[2].period_end == date(2025, 12, 31)  # 同一列组
         assert periods[5].period_end == date(2024, 12, 31)
 
+    def test_tied_left_and_right_period_layout_emits_warning(self, caplog):
+        table = _table(
+            [
+                ["", "2023年度", None, None, "2024年度"],
+                ["营业收入", "", "1,000", "", ""],
+            ],
+            ordinal=0,
+        )
+
+        with caplog.at_level(logging.WARNING, logger="app.facts.calendar"):
+            periods = detect_period_columns(table)
+
+        # col 2 is both right of the 2023 heading and left of the 2024 heading.
+        assert periods[2].period_end == date(2023, 12, 31)
+        assert "period_column_layout_vote_tied" in caplog.text
+
     def test_extracts_both_periods_of_a_row(self):
         table = _table(_REVENUE_TABLE, ordinal=0)
         result = extract_table(table)
@@ -793,6 +932,29 @@ class TestBareLabelBeforeSectionPrefix:
         )
         result = extract_table(table)
         assert [c.metric_code for c in result.candidates] == ["total_current_assets"]
+
+    def test_restrictive_attribution_section_overrides_bare_net_income_label(self):
+        """美的 2024 年报把归母修饰语与“净利润”拆成相邻两行。"""
+        table = self._income_table(
+            [
+                ["项目", "2024年度", "2023年度"],
+                ["净利润", "38,757,214", "33,745,352"],
+                ["归属于母公司股东的", None, None],
+                ["净利润", "38,537,237", "33,719,935"],
+            ]
+        )
+
+        result = extract_table(table)
+
+        values = {(candidate.metric_code, candidate.value) for candidate in result.candidates}
+        assert ("net_income", Decimal("38757214")) in values
+        assert ("net_income_attributable_parent", Decimal("38537237")) in values
+        parent = next(
+            candidate
+            for candidate in result.candidates
+            if candidate.metric_code == "net_income_attributable_parent"
+        )
+        assert parent.label == "归属于母公司股东的 净利润"
 
     def test_direct_metric_match_keeps_raw_label_without_stale_section_prefix(self):
         """直接命中的标签不继承跨行 PDF 标签尾词（MSFT PDF 第 129 页实测）。"""

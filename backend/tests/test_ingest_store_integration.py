@@ -23,6 +23,8 @@ from pathlib import Path
 
 import pytest
 import pytest_asyncio
+from pydantic import ValidationError
+from pydantic_settings import SettingsError
 from sqlalchemy import delete, func, select, text
 from sqlalchemy.exc import IntegrityError
 
@@ -56,7 +58,7 @@ async def session():
     """真实库上的会话；结束时 rollback，不留数据。"""
     try:
         url = EnvSettings().database_url
-    except Exception as exc:  # 没有 .env / 缺变量
+    except (ValidationError, SettingsError) as exc:  # 没有 .env / 缺变量
         pytest.skip(f"未配置 FINTRACE_DATABASE_URL：{exc}")
 
     init_engine(url)

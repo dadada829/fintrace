@@ -64,7 +64,7 @@ def main() -> int:
     print("\n2) GET /models —— 密钥有效性与可用模型列表")
     try:
         resp = httpx.get(f"{settings.llm_base_url}/models", headers=headers, timeout=20)
-    except Exception as exc:
+    except httpx.HTTPError as exc:
         check("模型列表请求可达", False, f"{type(exc).__name__}: {exc}")
         return _report()
 
@@ -97,7 +97,7 @@ def main() -> int:
             json=body,
             timeout=60,
         )
-    except Exception as exc:
+    except httpx.HTTPError as exc:
         check("补全请求可达", False, f"{type(exc).__name__}: {exc}")
         return _report()
 

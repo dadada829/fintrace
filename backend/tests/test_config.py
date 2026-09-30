@@ -92,6 +92,11 @@ class TestLoader:
             load_config_file(path)
         assert secret_like not in str(excinfo.value.details)
 
+    @pytest.mark.parametrize("name", ["", "X Bad", "X:Bad", "X\r\nInjected"])
+    def test_trace_header_must_be_valid_http_field_name(self, name: str) -> None:
+        with pytest.raises(ValueError, match="trace_header"):
+            ConfigFile(http={"trace_header": name})
+
 
 class TestOverridableWhitelist:
     def test_known_keys_allowed(self):
@@ -236,8 +241,8 @@ class TestConfigManager:
         assert manager.file.logging.level == "DEBUG"
 
         manager.apply_overrides({"logging.level": "NOT_A_LEVEL"})  # 非法枚举值
-        assert manager.file.logging.level == "INFO", "非法覆盖后应回落到静态配置"
-        assert manager.overrides == {}
+        assert manager.file.logging.level == "DEBUG", "非法覆盖应保留最近有效配置"
+        assert manager.overrides == {"logging.level": "DEBUG"}
 
     def test_mixed_valid_and_invalid_keeps_valid(self, tmp_path: Path) -> None:
         manager = ConfigManager(make_env(), file_config=make_config_file(tmp_path))

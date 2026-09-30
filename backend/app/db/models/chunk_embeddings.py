@@ -33,7 +33,7 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
-from app.embed.client import EMBEDDING_DIM
+from app.embed.constants import EMBEDDING_DIM
 
 
 class ChunkEmbedding(Base):

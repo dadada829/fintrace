@@ -183,21 +183,15 @@ class FactCandidate:
 
     def is_complete(self) -> bool:
         """能否写 `facts`。缺任何一项口径 → 走 `fact_gaps`（ARCHITECTURE 的硬约束）。"""
-        return (
-            self.value is not None
-            and self.period_end is not None
-            and self.period_type is not None
-            and self.scope is not None
-            and self.unit is not None
-            and self.scale is not None
-            and self.source_cell is not None
-        )
+        return not self.missing()
 
     def missing(self) -> tuple[str, ...]:
         """缺口清单（写 `fact_gaps` 的 `reason` 用，便于按缺口类型统计）。"""
         gaps: list[str] = []
         if self.value is None:
             gaps.append("value")
+        elif not self.value.is_finite():
+            gaps.append("finite_value")
         if self.period_end is None:
             gaps.append("period_end")
         if self.period_type is None:
@@ -208,9 +202,34 @@ class FactCandidate:
             gaps.append("unit")
         if self.scale is None:
             gaps.append("scale")
+        elif self.scale <= 0:
+            gaps.append("positive_scale")
         if self.source_cell is None:
             gaps.append("source_cell")
+        elif any(index < 0 for index in self.source_cell):
+            gaps.append("valid_source_cell")
+        if not self.confidence.is_finite() or not Decimal(0) <= self.confidence <= Decimal(1):
+            gaps.append("valid_confidence")
+        if self.period_start is not None and (
+            self.period_end is None
+            or self.period_start > self.period_end
+            or self.period_type == PeriodType.POINT_IN_TIME
+        ):
+            gaps.append("valid_period_start")
         return tuple(gaps)
+
+    @property
+    def identity(self) -> tuple[object, ...]:
+        return (
+            self.metric_code,
+            self.scope,
+            self.period_type,
+            self.period_start,
+            self.period_end,
+            self.unit,
+            self.scale,
+            self.currency,
+        )
 
 
 __all__ = [

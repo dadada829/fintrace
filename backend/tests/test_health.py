@@ -220,13 +220,13 @@ class TestDefaultRegistry:
     def test_registers_all_configured_checks(self, tmp_path: Path) -> None:
         manager = ConfigManager(make_env(), file_config=make_config_file(tmp_path))
         registry = build_default_registry(manager)
-        assert registry.names() == ["database", "disk", "embedding", "llm", "redis"]
+        assert registry.names() == ["database", "disk", "embedding", "llm", "redis", "rerank"]
 
     def test_fixture_covers_every_declared_check(self, tmp_path: Path) -> None:
         """夹具清单必须覆盖**配置里声明且已接线**的每一项检查（O-25）。
 
         此前夹具只有 4 项（缺 embedding），而生产 `config.yaml` 与 `scripts/smoke.py`
-        都是 5 项：端点测试全程跑在"少一项"的注册表上，`test_health` 里那条
+        当时都是 5 项：端点测试全程跑在"少一项"的注册表上，`test_health` 里那条
         `names() == [...]` 断言的其实是夹具自己 —— 把 embedding 从 `checks.py` 的
         factories 删掉，单测全绿，只有 smoke 才会红。
 
@@ -235,22 +235,19 @@ class TestDefaultRegistry:
         （这个错版用变异验证过：删 embedding 接线它不红）。所以这里以
         **随仓库发布的 config.yaml 声明**为准，减去一份显式的"未接线"清单。
 
-        `rerank` 之所以在豁免清单里：它在 config.yaml 里声明了，但 ADR-0020 决定
-        lifespan/health 接线随 app/rag/ 一起做（TODO 5.9），注册表当前静默忽略它。
-        豁免必须是**列出来**的，而不是"少哪项都行"。
+        rerank 客户端已经实现，因此现在与 embedding 一样必须在夹具和生产注册表接线。
         """
         from app.config.loader import load_config_file
         from app.config.settings import BACKEND_DIR
 
         shipped = load_config_file(Path(BACKEND_DIR) / "config.yaml")
         declared = set(shipped.health.checks)
-        documented_not_wired = {"rerank"}  # 见 TODO 5.9；接线后请从这份清单删掉
         fixture_names = set(make_config_file(tmp_path).health.checks)
         production_names = set(
             build_default_registry(ConfigManager(make_env(), file_config=shipped)).names()
         )
 
-        expected = declared - documented_not_wired
+        expected = declared
         missing_in_fixture = expected - fixture_names
         missing_in_registry = expected - production_names
         assert not missing_in_fixture, f"夹具缺少已声明的检查项：{sorted(missing_in_fixture)}"
@@ -259,7 +256,6 @@ class TestDefaultRegistry:
         assert not missing_in_registry, (
             f"配置声明了但注册表里没有（未接线）：{sorted(missing_in_registry)}"
         )
-        assert documented_not_wired - declared == set(), "豁免清单里有未声明的项"
 
     @pytest.mark.asyncio
     async def test_disabled_llm_check_reports_skipped_through_the_real_registry(
@@ -287,18 +283,17 @@ class TestDefaultRegistry:
         assert llm.status is CheckStatus.SKIPPED, "enabled=false 必须变成 SKIPPED，而不是照常执行"
         assert "禁用" in llm.message, f"跳过原因应当来自禁用分支，实际是：{llm.message!r}"
 
-    def test_unknown_check_in_config_is_ignored(self, tmp_path: Path) -> None:
-        """配置里写了尚未实现的检查不能导致启动失败。
-
-        这样配置文件可以先于代码演进（例如预留 custom_check），
-        而不是必须两边同时改。
-        """
+    @pytest.mark.asyncio
+    async def test_unknown_check_in_config_is_visible_as_failed(self, tmp_path: Path) -> None:
+        """配置声明未知检查时必须可见地失败，不能静默少跑一道防线。"""
         config = make_config_file(tmp_path)
         config.health.checks["not_yet_implemented"] = config.health.checks["database"].model_copy()
         manager = ConfigManager(make_env(), file_config=config)
 
         registry = build_default_registry(manager)
-        assert "not_yet_implemented" not in registry.names()
+        assert "not_yet_implemented" in registry.names()
+        results = {result.name: result for result in await registry.run_all()}
+        assert results["not_yet_implemented"].status is CheckStatus.FAILED
 
 
 class TestDiskCheck:

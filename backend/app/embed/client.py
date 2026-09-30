@@ -21,18 +21,19 @@
 from __future__ import annotations
 
 import asyncio
+import math
 import time
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
+import httpx
+
+from app.embed.constants import EMBEDDING_DIM
 from app.errors import EmbeddingError, EmbeddingUnavailableError, RateLimitedError
 from app.observability.logging import get_logger
 from app.observability.redaction import redact_text
 from app.utils.http_pool import SharedHttpClient
-
-if TYPE_CHECKING:  # pragma: no cover - 仅类型检查期需要
-    import httpx
 
 _logger = get_logger("fintrace.embed")
 
@@ -41,7 +42,6 @@ _logger = get_logger("fintrace.embed")
 #   config.yaml                        → embedding.dim
 # 刻意不做成"从配置读"：维度是列类型的一部分，配置改了列不会变，
 # 让它看起来可配只会把"改配置"和"建迁移"这两件事混为一谈（ADR-0019）。
-EMBEDDING_DIM = 1024
 
 # 可重试的 HTTP 状态：网络/限流/服务端问题。
 # 408 请求超时、409 冲突、425 太早、429 限流，再加全部 5xx（按 >=500 判断）。
@@ -107,6 +107,15 @@ class EmbeddingClient:
     def model(self) -> str:
         return self._model
 
+    def reconfigure(
+        self, *, model: str, timeout_s: float, batch_size: int, max_retries: int
+    ) -> None:
+        self._model = model
+        self._timeout_s = timeout_s
+        self._batch_size = batch_size
+        self._max_retries = max_retries
+        self._http.set_timeout(timeout_s)
+
     @property
     def base_url(self) -> str:
         return self._base_url
@@ -145,6 +154,7 @@ class EmbeddingClient:
             list(texts[start : start + self._batch_size])
             for start in range(0, len(texts), self._batch_size)
         ]
+        model = self._model
         vectors: list[list[float]] = []
         prompt_tokens = 0
         retries = 0
@@ -152,7 +162,7 @@ class EmbeddingClient:
 
         client = await self._http.get()
         for batch in batches:
-            payload, attempts = await self._request_batch(client, batch)
+            payload, attempts = await self._request_batch(client, batch, model=model)
             retries += attempts - 1
             vectors.extend(self._parse_vectors(payload, expected=len(batch)))
             usage = payload.get("usage")
@@ -173,7 +183,7 @@ class EmbeddingClient:
         )
         return EmbeddingResult(
             vectors=vectors,
-            model=self._model,
+            model=model,
             batches=len(batches),
             prompt_tokens=prompt_tokens,
             elapsed_s=elapsed,
@@ -196,7 +206,7 @@ class EmbeddingClient:
         try:
             client = await self._http.get()
             response = await client.get(f"{self._base_url}/models", headers=self._headers())
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 -- 健康检查边界必须把客户端构造失败也转为状态
             # 同 LLMClient：只回传异常类型与脱敏后的描述，避免把 base_url 里的
             # 内网信息或 key 带进日志
             return False, f"探活失败：{type(exc).__name__} {redact_text(str(exc))}"
@@ -251,14 +261,14 @@ class EmbeddingClient:
             await asyncio.sleep(delay)
 
     async def _request_batch(
-        self, client: httpx.AsyncClient, batch: list[str]
+        self, client: httpx.AsyncClient, batch: list[str], *, model: str | None = None
     ) -> tuple[Mapping[str, Any], int]:
         """发一批，带指数退避。失败按"能不能重试"归到两个不同的错误码。
 
         返回 `(payload, attempts)`：`attempts == 1` 表示一次就过，`> 1` 说明中间
         吃过退避等待 —— 调用方用 `attempts - 1` 累计重试次数（O-11 的计量依据）。
         """
-        body = {"model": self._model, "input": batch, "encoding_format": "float"}
+        body = {"model": model or self._model, "input": batch, "encoding_format": "float"}
         # 鉴权头在**循环之外**构造：缺 key 属于配置错误，必须立刻抛出。
         # 放在 try 里会被下面的"网络异常"分支吞掉并重试三次，最后报成
         # "请求不可达：RuntimeError" —— 一个配置问题伪装成网络问题，日志还会
@@ -271,7 +281,7 @@ class EmbeddingClient:
                 response = await client.post(
                     f"{self._base_url}/embeddings", headers=headers, json=body
                 )
-            except Exception as exc:
+            except httpx.TransportError as exc:
                 # 网络/DNS/TLS/超时：换一个时间点大概率能成，所以可重试
                 if attempt > self._max_retries:
                     raise EmbeddingUnavailableError(
@@ -342,9 +352,13 @@ class EmbeddingClient:
 
         # 按 index 重排：OpenAI 兼容接口保证 index 是请求内的下标，但不保证数组
         # 本身有序（并发实现里很常见）。而错位的后果是静默的。
-        ordered = sorted(
-            items, key=lambda item: item.get("index", 0) if isinstance(item, Mapping) else 0
-        )
+        indexed: dict[int, Mapping[str, Any]] = {}
+        for item in items:
+            index = item.get("index") if isinstance(item, Mapping) else None
+            if type(index) is not int or not 0 <= index < expected or index in indexed:
+                raise EmbeddingError("向量化 index 缺失、重复、越界或不是整数")
+            indexed[index] = item
+        ordered = [indexed[index] for index in range(expected)]
 
         vectors: list[list[float]] = []
         for item in ordered:
@@ -353,6 +367,8 @@ class EmbeddingClient:
                 raise EmbeddingError(
                     "向量化返回项缺少 embedding 字段", details={"model": self._model}
                 )
+            if any(type(value) not in (int, float) or not math.isfinite(value) for value in raw):
+                raise EmbeddingError("向量化 embedding 必须全部是有限数值")
             vector = [float(value) for value in raw]
             if len(vector) != self._dim:
                 raise EmbeddingError(
@@ -364,6 +380,8 @@ class EmbeddingClient:
                         "got_dim": len(vector),
                     },
                 )
+            if not any(vector):
+                raise EmbeddingError("向量化返回了零向量：余弦距离没有定义且 HNSW 不会索引")
             vectors.append(vector)
         return vectors
 

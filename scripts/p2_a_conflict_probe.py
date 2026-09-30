@@ -26,8 +26,8 @@ SAMPLES = BACKEND / "var" / "samples"
 
 sys.path.insert(0, str(BACKEND))
 
-from app.facts.extractor import extract_facts  # noqa: E402
-from app.ingest.parser import parse_html_filing  # noqa: E402
+from app.facts.extractor import extract_facts
+from app.ingest.parser import parse_html_filing
 
 # 2026-09-22 e2e 实测点名的四个指标（A 类冲突）。
 _FOCUS = ("total_assets", "total_liabilities", "total_loans", "deposits")
@@ -62,7 +62,14 @@ def main() -> None:
         for c in candidates:
             # 按**样本**分组：库里 entity 按申报分，跨公司的同名不是冲突。
             by_identity[(path.stem, _identity(c))].append(
-                (c.value, c.label, c.source_table_ordinal, c.source_cell, path.stem, c.scope)
+                (
+                    c.value,
+                    c.label,
+                    c.source_table_ordinal,
+                    c.source_cell,
+                    path.stem,
+                    c.scope,
+                )
             )
             if c.metric_code in _FOCUS:
                 focus_rows[c.metric_code].append(

@@ -25,6 +25,8 @@ from app.embed.store import (
 )
 
 MODEL = "BAAI/bge-m3"
+VECTOR_A = [1.0] + [0.0] * 1023
+VECTOR_B = [0.0, 1.0] + [0.0] * 1022
 
 
 class _FakeRow:
@@ -87,12 +89,12 @@ class _FakeSession:
 class TestBuildEmbeddingRows:
     def test_maps_ids_and_vectors_one_to_one(self):
         ids = [uuid.uuid4(), uuid.uuid4()]
-        rows = build_embedding_rows(ids, [[0.1, 0.2], [0.3, 0.4]], model=MODEL)
+        rows = build_embedding_rows(ids, [VECTOR_A, VECTOR_B], model=MODEL)
 
         assert [row["chunk_id"] for row in rows] == ids
         assert rows[0]["model"] == MODEL
-        assert rows[0]["embedding"] == [0.1, 0.2]
-        assert rows[1]["embedding"] == [0.3, 0.4]
+        assert rows[0]["embedding"] == VECTOR_A
+        assert rows[1]["embedding"] == VECTOR_B
 
     def test_length_mismatch_raises(self):
         """错位写入是静默错误：检索会返回"别的切片"，且没有任何报错。"""
@@ -100,10 +102,27 @@ class TestBuildEmbeddingRows:
             build_embedding_rows([uuid.uuid4()], [[0.1], [0.2]], model=MODEL)
 
     def test_vectors_are_copied_not_aliased(self):
-        vector = [0.1, 0.2]
+        vector = VECTOR_A.copy()
         rows = build_embedding_rows([uuid.uuid4()], [vector], model=MODEL)
         vector[0] = 9.9
-        assert rows[0]["embedding"] == [0.1, 0.2]
+        assert rows[0]["embedding"] == VECTOR_A
+
+    @pytest.mark.parametrize(
+        "vector, message",
+        [
+            ([1.0], "维度"),
+            ([float("nan")] + [0.0] * 1023, "有限数值"),
+            ([float("inf")] + [0.0] * 1023, "有限数值"),
+            ([0.0] * 1024, "零向量"),
+        ],
+    )
+    def test_invalid_vector_is_rejected_before_database(self, vector, message):
+        with pytest.raises(ValueError, match=message):
+            build_embedding_rows([uuid.uuid4()], [vector], model=MODEL)
+
+    def test_blank_model_is_rejected(self):
+        with pytest.raises(ValueError, match="模型名"):
+            build_embedding_rows([uuid.uuid4()], [VECTOR_A], model="  ")
 
 
 class TestEmptyPaths:
@@ -191,7 +210,7 @@ class TestNearestCandidateContract:
     async def test_ef_search_is_set_explicitly_before_the_query(self):
         session = _FakeSession(self._rows(8))
 
-        await nearest_chunks(cast(AsyncSession, session), [0.0] * 1024, limit=8)
+        await nearest_chunks(cast(AsyncSession, session), VECTOR_A, limit=8)
 
         # SET ef_search → SET iterative_scan（包在 SAVEPOINT 里）→ SELECT
         assert len(session.executed) == 3
@@ -203,7 +222,7 @@ class TestNearestCandidateContract:
     async def test_explicit_ef_search_is_honored(self):
         session = _FakeSession(self._rows(8))
 
-        await nearest_chunks(cast(AsyncSession, session), [0.0] * 1024, limit=8, ef_search=40)
+        await nearest_chunks(cast(AsyncSession, session), VECTOR_A, limit=8, ef_search=40)
 
         assert str(session.executed[0]) == "SET LOCAL hnsw.ef_search = 40"
 
@@ -211,7 +230,7 @@ class TestNearestCandidateContract:
         """候选集生成器的默认档：要"够不够"，不要严格距离序。"""
         session = _FakeSession(self._rows(8))
 
-        await nearest_chunks(cast(AsyncSession, session), [0.0] * 1024, limit=8)
+        await nearest_chunks(cast(AsyncSession, session), VECTOR_A, limit=8)
 
         assert str(session.executed[1]) == "SET LOCAL hnsw.iterative_scan = relaxed_order"
 
@@ -221,7 +240,7 @@ class TestNearestCandidateContract:
 
         await nearest_chunks(
             cast(AsyncSession, session),
-            [0.0] * 1024,
+            VECTOR_A,
             limit=8,
             iterative_scan="strict_order",
         )
@@ -232,9 +251,7 @@ class TestNearestCandidateContract:
         """off = 旧行为：只设 ef_search，留给 A/B 对比。"""
         session = _FakeSession(self._rows(8))
 
-        await nearest_chunks(
-            cast(AsyncSession, session), [0.0] * 1024, limit=8, iterative_scan="off"
-        )
+        await nearest_chunks(cast(AsyncSession, session), VECTOR_A, limit=8, iterative_scan="off")
 
         assert len(session.executed) == 2
         assert session.savepoints == 0
@@ -247,9 +264,31 @@ class TestNearestCandidateContract:
         with pytest.raises(ValueError, match="iterative_scan"):
             await nearest_chunks(
                 cast(AsyncSession, session),
-                [0.0] * 1024,
+                VECTOR_A,
                 limit=8,
                 iterative_scan="bogus",  # type: ignore[arg-type]
+            )
+
+        assert session.executed == []
+
+    @pytest.mark.parametrize(
+        ("vector", "limit", "ef_search", "message"),
+        [
+            ([1.0], 8, None, "维度"),
+            ([float("nan")] + [0.0] * 1023, 8, None, "有限数值"),
+            ([0.0] * 1024, 8, None, "零向量"),
+            (VECTOR_A, 0, None, "limit"),
+            (VECTOR_A, 8, 0, "ef_search"),
+        ],
+    )
+    async def test_invalid_query_contract_fails_before_sql(
+        self, vector, limit, ef_search, message
+    ) -> None:
+        session = _FakeSession(self._rows(8))
+
+        with pytest.raises(ValueError, match=message):
+            await nearest_chunks(
+                cast(AsyncSession, session), vector, limit=limit, ef_search=ef_search
             )
 
         assert session.executed == []
@@ -269,7 +308,7 @@ class TestNearestCandidateContract:
         )
 
         with caplog.at_level(logging.WARNING, logger="fintrace.embed.store"):
-            results = await nearest_chunks(cast(AsyncSession, session), [0.0] * 1024, limit=8)
+            results = await nearest_chunks(cast(AsyncSession, session), VECTOR_A, limit=8)
 
         assert len(results) == 8
         assert "nearest_chunks_iterative_scan_unsupported" in caplog.text
@@ -287,7 +326,7 @@ class TestNearestCandidateContract:
         session = _FakeSession(self._rows(8))
 
         with caplog.at_level(logging.WARNING, logger="fintrace.embed.store"):
-            await nearest_chunks(cast(AsyncSession, session), [0.0] * 1024, limit=8, ef_search=5000)
+            await nearest_chunks(cast(AsyncSession, session), VECTOR_A, limit=8, ef_search=5000)
 
         assert str(session.executed[0]) == "SET LOCAL hnsw.ef_search = 1000"
         assert "nearest_chunks_ef_search_clamped" in caplog.text
@@ -296,7 +335,7 @@ class TestNearestCandidateContract:
         session = _FakeSession(self._rows(5))
 
         with caplog.at_level(logging.WARNING, logger="fintrace.embed.store"):
-            results = await nearest_chunks(cast(AsyncSession, session), [0.0] * 1024, limit=5)
+            results = await nearest_chunks(cast(AsyncSession, session), VECTOR_A, limit=5)
 
         assert len(results) == 5
         assert "candidate_shortfall" not in caplog.text
@@ -306,7 +345,7 @@ class TestNearestCandidateContract:
         session = _FakeSession(self._rows(35))
 
         with caplog.at_level(logging.WARNING, logger="fintrace.embed.store"):
-            results = await nearest_chunks(cast(AsyncSession, session), [0.0] * 1024, limit=100)
+            results = await nearest_chunks(cast(AsyncSession, session), VECTOR_A, limit=100)
 
         assert len(results) == 35
         warning = next(

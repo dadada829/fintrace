@@ -30,12 +30,13 @@ def main() -> int:
         text=True,
         encoding="utf-8",
         errors="replace",
+        check=False,
     )
     output = result.stdout + result.stderr
     record = ROOT / "docs/reviews/2026-09-28-p2-validation-results.md"
     log_dir = ROOT / "backend/var/p2-runs"
     log_dir.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    stamp = datetime.now().astimezone().strftime("%Y%m%d-%H%M%S")
     log = log_dir / f"{stamp}.log"
     log.write_text(output, encoding="utf-8")
     record.parent.mkdir(parents=True, exist_ok=True)
@@ -50,12 +51,17 @@ def main() -> int:
     if git is None:
         raise RuntimeError("找不到 git")
     revision = subprocess.run(
-        [git, "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True
+        [git, "rev-parse", "--short", "HEAD"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
     ).stdout.strip()
     summary = " ".join(args.summary.splitlines()).replace("|", "\\|")
     with record.open("a", encoding="utf-8", newline="\n") as stream:
         stream.write(
-            f"\n| {datetime.now().isoformat(timespec='seconds')} | {revision} + 工作树 | "
+            f"\n| {datetime.now().astimezone().isoformat(timespec='seconds')} | "
+            f"{revision} + 工作树 | "
             f"`{' '.join(command)}` | {summary}；"
             f"exit={result.returncode}；原始输出见 `{log.relative_to(ROOT).as_posix()}` |\n"
         )

@@ -209,12 +209,16 @@ async def handle_http_exception(request: Request, exc: Exception) -> JSONRespons
             "http_exception",
             extra={"path": request.url.path, "http_status": error.status_code, "detail": message},
         )
-    return _json(
+    response = _json(
         request,
         fail(code=str(code), message=message, trace_id=trace_id),
         error.status_code,
         trace_id,
     )
+    for name, value in (error.headers or {}).items():
+        if name.lower() not in {"content-length", "content-type", "x-trace-id"}:
+            response.headers[name] = value
+    return response
 
 
 async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:

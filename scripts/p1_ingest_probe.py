@@ -103,7 +103,7 @@ def run_sample(key: str, source: str, *, track_memory: bool = False) -> SampleRe
     started = time.perf_counter()
     try:
         result = parse_document(data, filename=filename)
-    except Exception as exc:  # 探针的目的就是暴露"跑不起来"，不能吞
+    except Exception as exc:  # noqa: BLE001 -- 探针记录任意解析失败及资源统计后继续
         report.error = f"{type(exc).__name__}: {exc}"
         if track_memory:
             tracemalloc.stop()

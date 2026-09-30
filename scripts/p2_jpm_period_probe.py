@@ -14,9 +14,9 @@ CURRENT_SAMPLE = BACKEND / "var" / "samples" / "html" / "jpm-10k.htm"
 
 sys.path.insert(0, str(BACKEND))
 
-from app.facts.calendar import detect_period_columns  # noqa: E402
-from app.facts.extractor import extract_facts  # noqa: E402
-from app.ingest.parser import parse_html_filing  # noqa: E402
+from app.facts.calendar import detect_period_columns
+from app.facts.extractor import extract_facts
+from app.ingest.parser import parse_html_filing
 
 REPORTS = {
     "jpm-2023-12-31": (73, {date(2023, 12, 31): "49552"}),

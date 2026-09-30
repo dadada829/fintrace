@@ -16,10 +16,13 @@
 
 from __future__ import annotations
 
+import asyncio
 import re
 from collections.abc import Callable, Iterable
 from copy import deepcopy
 from typing import Any
+
+from pydantic import ValidationError
 
 from app.config.loader import load_config_file
 from app.config.models import ConfigFile
@@ -152,6 +155,12 @@ class ConfigManager:
         self._overrides: dict[str, Any] = {}
         self._effective: ConfigFile = self._base_file
         self._reload_hooks: list[Callable[[ConfigManager], None]] = []
+        self._refresh_lock = asyncio.Lock()
+        self._static_snapshot: dict[str, Any] | None = None
+
+    def lock_static_settings(self) -> None:
+        """中间件、地址、凭证与 schema 参数在 app 运行期间保持启动快照。"""
+        self._static_snapshot = _static_settings(self._effective.model_dump(mode="json"))
 
     # ---- 基础访问 ----
 
@@ -235,6 +244,13 @@ class ConfigManager:
 
     def apply_overrides(self, overrides: dict[str, Any]) -> None:
         """应用动态覆盖。非法键被拒绝，非法值被拒绝（类型校验走 ConfigFile）。"""
+        snapshot = self._prepare_snapshot(self._base_file, overrides)
+        if snapshot is not None:
+            self._effective, self._overrides = snapshot
+
+    def _prepare_snapshot(
+        self, base: ConfigFile, overrides: dict[str, Any]
+    ) -> tuple[ConfigFile, dict[str, Any]] | None:
         accepted: dict[str, Any] = {}
         rejected: dict[str, str] = {}
 
@@ -244,33 +260,38 @@ class ConfigManager:
                 continue
             accepted[key] = value
 
-        if not accepted:
-            self._overrides = {}
-            self._effective = self._base_file
-            if rejected:
-                _log_rejected(rejected)
-            return
+        if not accepted and rejected:
+            _log_rejected(rejected)
+            return None
 
-        candidate = deepcopy(self._base_file.model_dump(mode="json"))
+        candidate = deepcopy(base.model_dump(mode="json"))
         for key, value in accepted.items():
             _set_dotted(candidate, key, value)
 
         try:
-            self._effective = ConfigFile.model_validate(candidate)
-        except Exception as exc:
+            effective = ConfigFile.model_validate(candidate)
+        except ValidationError as exc:
             # 动态覆盖把配置改坏了：拒绝整批覆盖，保留原配置继续服务。
             # 宁可"改动不生效"也不能"启动不了"。
-            self._overrides = {}
-            self._effective = self._base_file
             _logger.error(
                 "config_override_rejected",
                 extra={"reason": "类型校验失败", "overrides": accepted, "error": str(exc)},
             )
-            return
+            return None
 
-        self._overrides = accepted
+        if (
+            self._static_snapshot is not None
+            and _static_settings(effective.model_dump(mode="json")) != self._static_snapshot
+        ):
+            _logger.error("config_refresh_rejected", extra={"reason": "结构参数变化，需要重启"})
+            return None
+        if self._env.env == "prod" and (self._env.log_format or effective.logging.format) != "json":
+            _logger.error("config_refresh_rejected", extra={"reason": "生产环境要求 JSON 日志"})
+            return None
+
         if rejected:
             _log_rejected(rejected)
+        return effective, accepted
 
     async def load_overrides_from_db(self) -> dict[str, Any]:
         """从 dynamic_config 表读取启用的覆盖项。
@@ -288,9 +309,22 @@ class ConfigManager:
         """注册刷新回调（P7 的自动热重载会复用同一入口）。"""
         self._reload_hooks.append(hook)
 
-    async def refresh(self, *, with_db: bool = True) -> None:
+    def unregister_reload_hook(self, hook: Callable[[ConfigManager], None]) -> None:
+        if hook in self._reload_hooks:
+            self._reload_hooks.remove(hook)
+
+    async def refresh(self, *, with_db: bool = True, reload_file: bool = True) -> None:
         """重新加载 config.yaml 与动态覆盖，并通知回调。"""
-        self._base_file = _anchor_relative_paths(load_config_file(self._config_path))
+        async with self._refresh_lock:
+            await self._refresh(with_db=with_db, reload_file=reload_file)
+
+    async def _refresh(self, *, with_db: bool, reload_file: bool) -> None:
+        base = (
+            _anchor_relative_paths(load_config_file(self._config_path))
+            if reload_file
+            else self._base_file
+        )
+        overrides = self._overrides
         if with_db:
             from app.config.store import DynamicConfigUnavailableError
 
@@ -303,10 +337,12 @@ class ConfigManager:
                     "dynamic_config_refresh_skipped",
                     extra={"reason": type(exc).__name__, "detail": str(exc)[:200]},
                 )
-            else:
-                self.apply_overrides(overrides)
-        else:
-            self.apply_overrides(self._overrides)
+
+        snapshot = self._prepare_snapshot(base, overrides)
+        if snapshot is None:
+            return
+        self._base_file = base
+        self._effective, self._overrides = snapshot
 
         for hook in self._reload_hooks:
             try:
@@ -376,6 +412,17 @@ class ConfigManager:
 
 def _log_rejected(rejected: dict[str, str]) -> None:
     _logger.warning("config_override_rejected", extra={"rejected": rejected})
+
+
+def _static_settings(tree: dict[str, Any], prefix: str = "") -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in tree.items():
+        dotted = f"{prefix}.{key}" if prefix else key
+        if isinstance(value, dict):
+            result.update(_static_settings(value, dotted))
+        elif not is_overridable(dotted):
+            result[dotted] = value
+    return result
 
 
 # ---------------------------------------------------------------------------

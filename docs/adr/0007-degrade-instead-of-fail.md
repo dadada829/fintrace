@@ -30,7 +30,7 @@
 | PostgreSQL | 引擎构造失败只记日志；`/readyz` 报 503（critical）。业务写接口自然失败并返回 `INF_2001` |
 | Redis | 连接失败只记 warning；`/readyz` 报 degraded（非 critical）；依赖 Redis 的能力降级 |
 | LLM | 未配置或探活失败 → degraded；P0 阶段还没有真实推理调用，不影响接流量 |
-| `dynamic_config` 读取 | 失败返回空 dict，直接使用静态配置 |
+| `dynamic_config` 读取 | 失败保留最近一次有效数据库覆盖；若配置文件已产生合法新版本，其动态字段仍原子生效 |
 
 ### 3. 引擎延迟创建，不在 import 时连库
 

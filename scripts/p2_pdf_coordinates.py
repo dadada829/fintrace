@@ -10,10 +10,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-import pymupdf  # noqa: E402
+import pymupdf
 
-from app.ingest.parser import parse_pdf  # noqa: E402
-from app.ingest.pdf_context import column_edges, text_lines  # noqa: E402
+from app.ingest.parser import parse_pdf
+from app.ingest.pdf_context import column_edges, text_lines
 
 
 def main() -> None:
@@ -23,7 +23,13 @@ def main() -> None:
     with pymupdf.open(path) as document:
         snapshot = []
         for table in result.tables:
-            print(table.ordinal, table.pages, table.title, table.period_labels, column_edges(table))
+            print(
+                table.ordinal,
+                table.pages,
+                table.title,
+                table.period_labels,
+                column_edges(table),
+            )
             for row in table.grid[:12]:
                 print(row)
             for text, box in text_lines(document[table.pages[0] - 1].get_text("dict")):

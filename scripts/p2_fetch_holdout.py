@@ -8,9 +8,10 @@ from pathlib import Path
 import httpx
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "backend"))
 
-from p1_fetch_samples import UA  # noqa: E402
+from scripts.p1_fetch_samples import UA
 
 
 async def main() -> int:
@@ -66,7 +67,13 @@ async def main() -> int:
                     "source_url": url,
                 }
                 target.with_suffix(".json").write_text(json.dumps(metadata), encoding="utf-8")
-                print("真实泛化申报:", target.name, accession, "字节", target.stat().st_size)
+                print(
+                    "真实泛化申报:",
+                    target.name,
+                    accession,
+                    "字节",
+                    target.stat().st_size,
+                )
     print("下载/缓存:", succeeded, "失败:", failures)
     return int(succeeded != 7)
 

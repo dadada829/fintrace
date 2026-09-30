@@ -49,7 +49,7 @@ from app.config.manager import (
     set_config,
 )
 from app.config.settings import EnvSettings
-from app.db.session import dispose_engine, get_engine_or_none, init_engine
+from app.db.session import dispose_engine, init_engine
 from app.embed.client import (
     EmbeddingClient,
     get_embedding_or_none,
@@ -61,6 +61,7 @@ from app.health.registry import CheckRegistry
 from app.health.service import HealthService
 from app.llm.client import LLMClient, get_llm_or_none, init_llm, reset_llm
 from app.observability.logging import get_logger, setup_logging
+from app.rerank.client import RerankClient, get_rerank_or_none, init_rerank, reset_rerank
 
 _logger = get_logger("fintrace.app")
 
@@ -103,6 +104,7 @@ def create_app(
     else:
         manager = config
         set_config(manager)
+    manager.lock_static_settings()
 
     # ---- 2. 日志 ----
     if configure_logging:
@@ -123,11 +125,12 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        engine = _init_database(manager)
         # 动态覆盖必须先于依赖构造加载：LLM/Embedding 等客户端在构造时
         # 固化 model/timeout，若先初始化再 refresh，启动后的实例会继续使用旧值。
         if load_db_overrides:
             try:
-                await manager.refresh(with_db=True)
+                await manager.refresh(with_db=True, reload_file=False)
             except Exception:
                 _logger.exception("config_refresh_failed")
 
@@ -136,24 +139,66 @@ def create_app(
         if configure_logging:
             setup_logging(level=manager.log_level, fmt=manager.log_format)
 
-        deps = _init_dependencies(manager)
+        deps = _init_dependencies(manager, engine=engine)
+        app.state.resources = deps
 
         # 建立 Redis 连接。
         # 必须显式调用 connect()：init_redis() 只构造客户端对象，不会拨号。
         # 少了这一步，Redis 会永远处于"连接未建立"，而所有依赖它的能力
-        # （短期记忆 / 事件总线 / 步骤级 checkpoint）都会静默降级 ——
+        # （短期缓存 / 事件唤醒 / 跨实例通知）都会静默降级 ——
         # 表现为"代码写了但永远不生效"，属于最难排查的一类问题。
         # connect() 内部已捕获异常并返回 bool，失败不会阻断启动。
         if deps.redis.enabled:
             await deps.redis.connect()
 
-        registry = health_registry or build_default_registry(manager)
+        registry = health_registry or build_default_registry(
+            manager,
+            engine=deps.engine,
+            redis=deps.redis,
+            llm=deps.llm,
+            embedding=deps.embedding,
+            rerank=deps.rerank,
+        )
         app.state.health_service = HealthService(registry, manager)
+
+        def reload_resources(current: ConfigManager) -> None:
+            deps.llm.reconfigure(model=current.llm_model, timeout_s=current.file.llm.timeout_s)
+            cfg = current.file.embedding
+            deps.embedding.reconfigure(
+                model=current.embedding_model,
+                timeout_s=cfg.timeout_s,
+                batch_size=cfg.batch_size,
+                max_retries=cfg.max_retries,
+            )
+            rerank_cfg = current.file.rerank
+            deps.rerank.reconfigure(
+                model=current.rerank_model,
+                timeout_s=rerank_cfg.timeout_s,
+                max_documents=rerank_cfg.max_documents,
+                max_retries=rerank_cfg.max_retries,
+            )
+            if configure_logging:
+                setup_logging(level=current.log_level, fmt=current.log_format)
+            if health_registry is None:
+                app.state.health_service = HealthService(
+                    build_default_registry(
+                        current,
+                        engine=deps.engine,
+                        redis=deps.redis,
+                        llm=deps.llm,
+                        embedding=deps.embedding,
+                        rerank=deps.rerank,
+                    ),
+                    current,
+                )
+
+        manager.register_reload_hook(reload_resources)
         _logger.info("app_started", extra={"health_checks": registry.names()})
 
         try:
             yield
         finally:
+            manager.unregister_reload_hook(reload_resources)
             _logger.info("app_stopping")
             await _shutdown_dependencies(deps)
 
@@ -188,19 +233,13 @@ class _Dependencies:
     redis: RedisClient
     llm: LLMClient
     embedding: EmbeddingClient
+    rerank: RerankClient
 
 
-def _init_dependencies(manager: ConfigManager) -> _Dependencies:
-    """初始化 DB / Redis / LLM，并返回本次创建的资源。
-
-    三者都刻意"只记日志不抛异常"：依赖不可用应该是 /readyz 的判定结果，
-    而不是进程启动失败。否则一个探针能修好的问题会被升级成重启风暴。
-    """
+def _init_database(manager: ConfigManager) -> AsyncEngine | None:
     env = manager.env
-
-    engine: AsyncEngine | None = None
     try:
-        engine = init_engine(
+        return init_engine(
             env.database_url,
             echo=env.db_echo,
             pool_size=env.db_pool_size,
@@ -209,6 +248,16 @@ def _init_dependencies(manager: ConfigManager) -> _Dependencies:
         )
     except Exception:
         _logger.exception("db_engine_init_failed")
+        return None
+
+
+def _init_dependencies(manager: ConfigManager, *, engine: AsyncEngine | None) -> _Dependencies:
+    """初始化 DB / Redis / LLM，并返回本次创建的资源。
+
+    三者都刻意"只记日志不抛异常"：依赖不可用应该是 /readyz 的判定结果，
+    而不是进程启动失败。否则一个探针能修好的问题会被升级成重启风暴。
+    """
+    env = manager.env
 
     redis_client = init_redis(env.redis_url, enabled=env.redis_enabled)
     llm_client = init_llm(
@@ -229,12 +278,22 @@ def _init_dependencies(manager: ConfigManager) -> _Dependencies:
         batch_size=embedding_cfg.batch_size,
         max_retries=embedding_cfg.max_retries,
     )
+    rerank_cfg = manager.file.rerank
+    rerank_client = init_rerank(
+        base_url=manager.rerank_base_url,
+        api_key=manager.rerank_api_key,
+        model=manager.rerank_model,
+        timeout_s=rerank_cfg.timeout_s,
+        max_documents=rerank_cfg.max_documents,
+        max_retries=rerank_cfg.max_retries,
+    )
     return _Dependencies(
         config=manager,
         engine=engine,
         redis=redis_client,
         llm=llm_client,
         embedding=embedding_client,
+        rerank=rerank_client,
     )
 
 
@@ -252,16 +311,21 @@ async def _shutdown_dependencies(deps: _Dependencies) -> None:
     """
     if get_redis_or_none() is deps.redis:
         await reset_redis()
+    else:
+        await deps.redis.close()
+    await deps.llm.close()
     if get_llm_or_none() is deps.llm:
         # 三个模型通道现在共享各自的 httpx 连接池（O-11 第 2 步），
         # 不关就会在"同进程反复构造 app"的场景里持续留下未回收的连接池。
-        await deps.llm.close()
         reset_llm()
+    await deps.embedding.close()
     if get_embedding_or_none() is deps.embedding:
-        await deps.embedding.close()
         reset_embedding()
-    if deps.engine is not None and get_engine_or_none() is deps.engine:
-        await dispose_engine()
+    await deps.rerank.close()
+    if get_rerank_or_none() is deps.rerank:
+        reset_rerank()
+    if deps.engine is not None:
+        await dispose_engine(deps.engine)
     if get_config_or_none() is deps.config:
         reset_config()
 
@@ -310,6 +374,7 @@ def _register_middleware(app: FastAPI, manager: ConfigManager, settings: EnvSett
         header_name=http_cfg.trace_header,
         access_log=http_cfg.access_log,
         skip_paths=http_cfg.access_log_skip_paths,
+        config=manager,
     )
 
 

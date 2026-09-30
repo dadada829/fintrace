@@ -35,16 +35,16 @@ OUT = SAMPLES / "unit-inherit-probe.json"
 
 sys.path.insert(0, str(BACKEND))
 
-from app.ingest.models import BlockKind  # noqa: E402
-from app.ingest.normalize import (  # noqa: E402
+from app.ingest.models import BlockKind
+from app.ingest.normalize import (
     _UNIT_PATTERNS,
     detect_unit_scale,
     normalize_text,
 )
-from app.ingest.parser import parse_html_filing  # noqa: E402
+from app.ingest.parser import parse_html_filing
 
 MAJOR_KINDS = ("balance_sheet", "income_statement", "cash_flow")
-_GUIDE_RE = re.compile(r"(?:\bin|\bdollars\s+in|\bper|\busd|\brmb|\$)\s*$", re.I)
+_GUIDE_RE = re.compile(r"(?:\bin|\bdollars\s+in|\bper|\busd|\brmb|\$)\s*$", re.IGNORECASE)
 
 
 def declaration(text: str) -> tuple[str | None, int | None, str]:

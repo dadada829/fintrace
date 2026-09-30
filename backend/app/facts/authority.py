@@ -6,17 +6,12 @@ import re
 
 from app.facts.models import FactCandidate
 from app.ingest.models import StatementKind, TableData
+from app.ingest.statements import STATEMENT_TITLE as _STATEMENT
 
 AUTHORITY_RANK = {"official": 4, "statement": 3, "note": 2, "mda": 1, "unknown": 0}
 FORMAT_RANK = {"xbrl": 3, "html_table": 2, "pdf_lines": 1, "pdf_text": 1, "unknown": 0}
 EXTRACTOR_RANK = {"xbrl": 3, "rule": 2, "llm": 1}
 
-_STATEMENT = re.compile(
-    r"(?:consolidated\s+(?:balance\s+sheets?|statements?\s+of\s+"
-    r"(?:income|operations|earnings|cash\s+flows?|financial\s+position)))"
-    r"|(?:(?:合并|母公司|银行|公司)(?:资产负债表|利润表|损益表|现金流量表))",
-    re.I,
-)
 _MANAGEMENT = re.compile(
     r"(?:selected|segment|management|financial performance|managed basis|"
     r"fully taxable|overhead ratio|分部|摘要|管理层)",

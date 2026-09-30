@@ -51,6 +51,7 @@ MIN_COLS = 2
 class _RawTable:
     """解析出的原始表：矩阵 + 合并信息 + 归一化改写记录。"""
 
+    ordinal: int = 0
     rows: list[list[str | None]] = field(default_factory=list)
     # (row, col) -> (row_span, col_span)，只记跨度 > 1 的锚点格
     spans: dict[tuple[int, int], tuple[int, int]] = field(default_factory=dict)
@@ -87,14 +88,30 @@ class TableCollector(HTMLParser):
         self._row_index = 0
         # 列号 -> (文本, 还需向下继承的行数)
         self._pending: dict[int, tuple[str | None, int]] = {}
+        self._ordinal = 0
+        self._parents: list[tuple] = []
 
     # ---- HTMLParser 回调 ----
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attr = {name.lower(): value for name, value in attrs}
         if tag == "table":
-            self._stack.append(_RawTable())
+            self._parents.append(
+                (
+                    self._row,
+                    self._cell,
+                    self._colspan,
+                    self._rowspan,
+                    self._col,
+                    self._row_index,
+                    self._pending,
+                )
+            )
+            self._stack.append(_RawTable(ordinal=self._ordinal))
+            self._ordinal += 1
             self._row = None
+            self._cell = None
+            self._col = 0
             self._pending = {}
             self._row_index = 0
         elif tag == "tr" and self._stack:
@@ -124,8 +141,15 @@ class TableCollector(HTMLParser):
     def handle_endtag(self, tag: str) -> None:
         if tag == "table" and self._stack:
             self.tables.append(self._stack.pop())
-            self._row = None
-            self._pending = {}
+            (
+                self._row,
+                self._cell,
+                self._colspan,
+                self._rowspan,
+                self._col,
+                self._row_index,
+                self._pending,
+            ) = self._parents.pop()
         elif tag == "tr" and self._row is not None and self._stack:
             # 行尾**不做**任何补齐：`_pending` 里的条目语义是"接下来的行该列被占据"，
             # 它们在下一行开头由 `_emit_inherited_at_current_col()` 消费。
@@ -220,7 +244,7 @@ def tables_from(
     版面块两个收集器，收尾时各取各的结果（2026-09-21 优化审查 O-01）。
     """
     tables: list[TableData] = []
-    for ordinal, raw in enumerate(collector.tables):
+    for raw in sorted(collector.tables, key=lambda table: table.ordinal):
         if len(raw.rows) < min_rows:
             continue
         if max((len(r) for r in raw.rows), default=0) < min_cols:
@@ -239,7 +263,7 @@ def tables_from(
                 # 没有它，"源结构本就参差"会被补齐抹平成 is_rectangular=True。
                 padded=raw.padded,
                 # HTML 无坐标：bbox/page_no 留空，高亮走 ordinal + (row, col)
-                ordinal=ordinal,
+                ordinal=raw.ordinal,
             )
         )
     return tables
