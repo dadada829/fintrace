@@ -83,14 +83,17 @@ class RequestTimeoutMiddleware:
                 response_started = True
             await send(message)
 
+        timeout = asyncio.timeout_at(deadline)
         try:
-            async with asyncio.timeout_at(deadline):
+            async with timeout:
                 await self.app(scope, receive, send_wrapper)
         except TimeoutError:
             # 必须区分"我们的 deadline 到了"与"应用自己抛了 TimeoutError"：
             # 后者是业务代码的 bug（例如调用方的 httpx 超时被直接抛上来），
             # 把它美化成 504 会让真实的异常路径静默消失。
-            if loop.time() < deadline:
+            # 事件循环允许定时器在一个时钟分辨率内提前调度（Windows 3.11 实测）。
+            # 时钟比较无法证明异常归属；expired() 才表示本次 timer 触发了取消。
+            if not timeout.expired():
                 raise
             if response_started:
                 # 响应已经开始（例如流式响应发到一半卡住），无法再补一个信封。

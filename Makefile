@@ -29,11 +29,15 @@ help: ## 显示所有可用任务
 
 .PHONY: venv
 venv: ## 创建虚拟环境
-	cd $(BACKEND) && python -m venv .venv
+	python scripts/dev.py venv
 
 .PHONY: install
 install: ## 安装依赖（含 dev）
-	cd $(BACKEND) && $(CURDIR)/$(PY) -m pip install -e ".[dev]"
+	python scripts/dev.py install
+
+.PHONY: lock-check
+lock-check: ## 检查 pyproject 与 uv.lock 一致（离线，不更新锁）
+	python scripts/dev.py lock-check
 
 .PHONY: env
 env: ## 从模板生成 .env（已存在则不覆盖）
@@ -73,11 +77,11 @@ logs: ## 跟踪基础设施日志
 
 .PHONY: migrate
 migrate: ## 升级到最新迁移
-	cd $(BACKEND) && $(CURDIR)/$(PY) -m alembic upgrade head
+	python scripts/dev.py migrate
 
 .PHONY: migrate-down
 migrate-down: ## 回退一个迁移
-	cd $(BACKEND) && $(CURDIR)/$(PY) -m alembic downgrade -1
+	python scripts/dev.py migrate-down
 
 .PHONY: revision
 revision: ## 生成迁移（用法：make revision m="add xxx table"）
@@ -105,35 +109,35 @@ serve: ## 启动生产模式服务器（无热重载）
 
 .PHONY: lint
 lint: ## ruff 检查 + 格式检查（app + tests + migrations + scripts）
-	cd $(BACKEND) && $(CURDIR)/$(PY) -m ruff check app tests migrations ../scripts \
-		&& $(CURDIR)/$(PY) -m ruff format --check app tests migrations ../scripts
+	python scripts/dev.py lint
 
 .PHONY: fmt
 fmt: ## ruff 格式化 + 自动修复
-	cd $(BACKEND) && $(CURDIR)/$(PY) -m ruff format app tests migrations ../scripts && $(CURDIR)/$(PY) -m ruff check --fix app tests migrations ../scripts
+	python scripts/dev.py fmt
 
 .PHONY: typecheck
 typecheck: ## mypy 类型检查
-	cd $(BACKEND) && $(CURDIR)/$(PY) -m mypy
+	python scripts/dev.py typecheck
 
 .PHONY: test
 test: ## 运行测试
-	cd $(BACKEND) && $(CURDIR)/$(PY) -m pytest
+	python scripts/dev.py test
 
 .PHONY: test-integration
 test-integration: ## 集成测试（真实 PG；库不可达时显式跳过并打印原因）
-	$(CURDIR)/$(PY) scripts/run_integration.py
+	python scripts/dev.py integration
 
 .PHONY: cov
 cov: ## 单元 + 真库集成测试的合并覆盖率（统一应用阈值）
-	$(CURDIR)/$(PY) scripts/dev.py cov
+	python scripts/dev.py cov
 
 .PHONY: check
-check: lint typecheck cov ## 一次跑完 lint + typecheck + 单元/集成合并覆盖率
+check: ## 一次跑完依赖锁 + lint + typecheck + 单元/集成合并覆盖率
+	python scripts/dev.py check
 
 .PHONY: precommit
 precommit: ## 安装 git pre-commit 钩子
-	cd $(BACKEND) && $(CURDIR)/$(PY) -m pre_commit install
+	python scripts/dev.py precommit
 
 # ---------------------------------------------------------------------------
 # 其他

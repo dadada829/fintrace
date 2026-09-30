@@ -38,6 +38,7 @@ P2 整体尚未达到路线图退出标准，后续阶段见 [TODO](./TODO.md)�
 | 组件 | 版本 | 必需性 |
 |---|---|---|
 | Python | 3.11+ | 必需 |
+| uv | 0.12.21 | 必需 —— 工具版本与依赖锁一起固定 |
 | Docker（含 Compose） | 任意近期版本 | 可选 —— 仅用于跑 PostgreSQL / Redis |
 | `make` | — | 可选 —— 等价命令见下方 `scripts/dev.py` |
 
@@ -47,7 +48,8 @@ P2 整体尚未达到路线图退出标准，后续阶段见 [TODO](./TODO.md)�
 ### 安装
 
 ```bash
-# 1) 创建虚拟环境并安装依赖
+# 1) 安装固定版本的 uv，再检查锁并冻结安装依赖
+python -m pip install uv==0.12.21
 python scripts/dev.py install
 
 # 2) 生成 .env（已存在则不会覆盖）
@@ -67,9 +69,15 @@ python scripts/dev.py dev
 
 > 装了 `make` 的话，上面命令一一对应：`make install` / `make env` / `make up` / `make migrate` / `make dev`。
 >
-> 当前 `dev.py install` 仍是开发机的非冻结安装，仓库尚无 `backend/uv.lock`。它可以用于现有环境，
-> 但不构成干净环境可复现证据；P0 新退出门要求按 [ADR-0028](./docs/adr/0028-uv-lockfile-reproducibility.md)
-> 提交锁文件并执行 frozen sync。
+> `dev.py install` 先运行 `uv lock --check --offline`，再执行 `uv sync --frozen --extra dev`。
+> `--frozen` 单独使用不检查声明与锁是否一致，所以安装、完整质量门和提交钩子都显式检查锁。
+> A 股在线探针额外执行 `uv sync --project backend --locked --extra dev --extra a-share`。
+> 依赖变更时先修改 `backend/pyproject.toml`，再执行 `uv lock --project backend`，审查并同时提交两者。
+> 具体决策见 [ADR-0028](./docs/adr/0028-uv-lockfile-reproducibility.md)。
+
+默认环境为 `backend/.venv`。需要独立复验时设置 `UV_PROJECT_ENVIRONMENT` 为新目录的绝对路径，
+执行 `uv sync --project backend --frozen --extra dev --python 3.11`；`dev.py` 和提交钩子会使用同一个环境。
+本轮两套干净环境的命令与证据见 [P0 关闭记录](./docs/reviews/2026-09-30-p0-closure.md)。
 
 ### 验证 P0 运行底座
 
@@ -85,7 +93,7 @@ python scripts/smoke.py
 
 ```bash
 python scripts/dev.py test      # 单元测试（不需要任何外部服务）
-python scripts/dev.py check     # lint + typecheck + 单元/集成合并覆盖率
+python scripts/dev.py check     # 依赖锁 + lint + typecheck + 单元/集成合并覆盖率
 python scripts/dev.py cov       # 同一覆盖率门（需要真实 PostgreSQL）
 ```
 

@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from typing import Any
 
 import pytest
@@ -237,3 +238,56 @@ def test_http_section_rejects_zero_timeout():
         HttpSection(request_timeout_s=0)
     with pytest.raises(ValidationError):
         HttpSection(request_timeout_s=-1)
+
+
+@pytest.mark.asyncio
+async def test_expired_timer_is_recognised_even_before_clock_deadline(monkeypatch):
+    """Windows 3.11 真实探针复现了 timer 已过期但 loop.time() 仍小于 deadline。
+
+    用真实 asyncio.Timeout 提前触发取消，确定性固定该状态，不依赖机器时钟精度。
+    """
+    manager = _manager(ConfigFile(http=HttpSection(request_timeout_s=5.0)))
+    original_timeout_at = asyncio.timeout_at
+    monkeypatch.setattr(
+        asyncio,
+        "timeout_at",
+        lambda deadline: original_timeout_at(asyncio.get_running_loop().time()),
+    )
+    sent = []
+
+    async def inner(scope, receive, send):
+        await asyncio.sleep(30)
+
+    async def receive():
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(message):
+        sent.append(message)
+
+    middleware = RequestTimeoutMiddleware(inner, config=manager)
+    await middleware({"type": "http", "path": "/early", "method": "GET"}, receive, send)
+    assert sent[0]["status"] == 504
+    assert b"SYS_1010" in sent[1]["body"]
+
+
+@pytest.mark.asyncio
+async def test_app_timeout_after_deadline_is_not_middleware_expiry():
+    """阻塞应用耗过 deadline 后自行报错，timer 尚未调度，不能被改写为 504。"""
+    manager = _manager(ConfigFile(http=HttpSection(request_timeout_s=0.01)))
+
+    def blocked_application():
+        time.sleep(0.03)
+        raise TimeoutError("fixture application timeout")
+
+    async def inner(scope, receive, send):
+        blocked_application()
+
+    async def receive():
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(message):
+        pytest.fail("应用 TimeoutError 不应由请求超时中间件生成响应")
+
+    middleware = RequestTimeoutMiddleware(inner, config=manager)
+    with pytest.raises(TimeoutError, match="fixture application timeout"):
+        await middleware({"type": "http", "path": "/blocked", "method": "GET"}, receive, send)

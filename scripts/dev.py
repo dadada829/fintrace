@@ -27,9 +27,13 @@ COMPOSE_FILE = ROOT / "infra" / "docker-compose.yml"
 
 def venv_python() -> Path:
     """返回虚拟环境里的解释器路径（兼容 Windows 与 POSIX 布局）。"""
+    # 与 uv 共用环境选择；相对路径按 uv 的协议锚定在项目目录。
+    environment = Path(os.environ.get("UV_PROJECT_ENVIRONMENT", str(BACKEND / ".venv")))
+    if not environment.is_absolute():
+        environment = BACKEND / environment
     candidates = [
-        BACKEND / ".venv" / "Scripts" / "python.exe",  # Windows
-        BACKEND / ".venv" / "bin" / "python",  # Linux / macOS
+        environment / "Scripts" / "python.exe",  # Windows
+        environment / "bin" / "python",  # Linux / macOS
     ]
     for candidate in candidates:
         if candidate.exists():
@@ -51,15 +55,37 @@ def venv() -> int:
     if venv_python().exists():
         print(f"虚拟环境已存在：{venv_python()}")
         return 0
-    return run([sys.executable, "-m", "venv", str(BACKEND / ".venv")])
+    return run_uv("venv", str(venv_python().parent.parent), "--python", "3.11")
+
+
+def uv_executable() -> str | None:
+    """优先使用所选项目环境的 uv，其次当前解释器旁的 uv 和 PATH。"""
+    name = "uv.exe" if os.name == "nt" else "uv"
+    for directory in (venv_python().parent, Path(sys.executable).parent):
+        candidate = directory / name
+        if candidate.is_file():
+            return str(candidate)
+    return shutil.which("uv")
+
+
+def run_uv(*args: str) -> int:
+    executable = uv_executable()
+    if executable is None:
+        print("未找到 uv。请先运行：python -m pip install uv==0.12.21", file=sys.stderr)
+        return 127
+    return run([executable, *args], cwd=BACKEND)
+
+
+def lock_check() -> int:
+    """声明与锁必须一致；frozen sync 本身不会执行这一检查。"""
+    return run_uv("lock", "--check", "--offline")
 
 
 def install() -> int:
-    if not venv_python().exists():
-        code = venv()
-        if code:
-            return code
-    return run([str(venv_python()), "-m", "pip", "install", "-e", ".[dev]"], cwd=BACKEND)
+    code = lock_check()
+    if code:
+        return code
+    return run_uv("sync", "--frozen", "--extra", "dev")
 
 
 def write_env() -> int:
@@ -215,7 +241,8 @@ def cov() -> int:
 
 TASKS: dict[str, tuple[str, object]] = {
     "venv": ("创建虚拟环境", venv),
-    "install": ("安装依赖（含 dev）", install),
+    "install": ("检查依赖锁并冻结安装（含 dev）", install),
+    "lock-check": ("检查 pyproject 与 uv.lock 一致（离线，不更新锁）", lock_check),
     "env": ("从模板生成 backend/.env", write_env),
     "up": ("启动 postgres + redis", lambda: compose("up", "-d")),
     "down": ("停止基础设施（保留数据）", lambda: compose("down")),
@@ -251,7 +278,8 @@ TASKS: dict[str, tuple[str, object]] = {
         lambda: run([str(venv_python()), str(ROOT / "scripts" / "run_integration.py")]),
     ),
     "cov": ("单元 + 真库集成覆盖率（统一应用覆盖率阈值）", cov),
-    "check": ("lint + typecheck + 单元/集成合并覆盖率", None),  # 见下方特殊处理
+    "check": ("依赖锁 + lint + typecheck + 单元/集成合并覆盖率", None),
+    "precommit": ("安装 Git 提交钩子", lambda: py_in_backend("-m", "pre_commit", "install")),
     "smoke": (
         "对运行中的服务做链路验收",
         lambda: run([sys.executable, str(ROOT / "scripts" / "smoke.py")]),
@@ -289,7 +317,7 @@ def check_all() -> int:
     `pyproject.toml` 的 `fail_under`。P2 的数据库写入/流水线代码由集成测试覆盖；
     若先对不含集成测试的单元集计算阈值，会把已由真库测试覆盖的代码误记为漏测。
     """
-    for task in ("lint", "typecheck", "cov"):
+    for task in ("lock-check", "lint", "typecheck", "cov"):
         _, fn = TASKS[task]
         code = fn()  # type: ignore[operator]
         if code:
@@ -299,7 +327,7 @@ def check_all() -> int:
     return 0
 
 
-TASKS["check"] = ("lint + typecheck + 单元/集成合并覆盖率", check_all)
+TASKS["check"] = ("依赖锁 + lint + typecheck + 单元/集成合并覆盖率", check_all)
 
 
 def main() -> int:

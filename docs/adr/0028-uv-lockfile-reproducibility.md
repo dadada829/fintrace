@@ -1,7 +1,7 @@
 # ADR-0028：用 uv.lock 固定 Python 依赖
 
 - 日期：2026-09-30
-- 状态：已采纳，待实施
+- 状态：已实施，干净环境验收进行中
 - 关联阶段：P0、P8
 
 ## 背景
@@ -16,7 +16,18 @@
 开发/CI 用 `uv sync --frozen --extra dev`；运行需要 A 股探针时额外加 `--extra a-share`。CI 必须拒绝
 lockfile 与 pyproject 不同步，不允许安装时临时升级锁外依赖。
 
-当前环境没有 uv，且仓库没有 `uv.lock`，因此本 ADR 只完成选型，P0 新可复现性门仍为未通过。
+实施中固定 uv 为 `0.12.21`、构建后端 hatchling 为 `1.32.4`；`dev` extra 也声明相同 uv 版本。
+安装、完整质量门和 pre-commit 都先执行 `uv lock --check --offline`。
+`--frozen` 不校验声明与锁是否一致，故必须由该检查拒绝过期或缺失的锁。
+官方语义见 [uv 锁定与同步](https://docs.astral.sh/uv/concepts/projects/sync/)。
+
+`UV_PROJECT_ENVIRONMENT` 是 uv、开发命令和提交钩子共用的环境选择入口；相对路径统一以
+`backend/` 为基准。独立验收使用新目录，保留原开发环境。
+进展和原始证据见 [P0 关闭记录](../reviews/2026-09-30-p0-closure.md)。
+
+干净环境实测补充：仅按原版本下限解析会安装 SQLAlchemy 2.1.1，其 `Select` 泛型协议
+与现有 2.0 注解不同，mypy 在两个领域模块报 14 个错误。因此声明增加 `<2.1`，本轮锁定
+2.0 系列；完整门和真实数据库回归验证该兼容边界。2.1 升级需要单独迁移 ORM 类型契约后复验。
 
 ## 备选方案
 

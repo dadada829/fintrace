@@ -5,7 +5,7 @@ from __future__ import annotations
 import subprocess
 import sys
 
-from dev import BACKEND, venv_python
+from dev import BACKEND, lock_check, venv_python
 
 COMMANDS = {
     "lint": [
@@ -26,8 +26,10 @@ COMMANDS = {
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
+    if len(args) == 1 and args[0] == "lock":
+        return lock_check()
     if len(args) != 1 or args[0] not in COMMANDS:
-        raise SystemExit("用法：python scripts/precommit_backend.py lint|format|test")
+        raise SystemExit("用法：python scripts/precommit_backend.py lock|lint|format|test")
     return subprocess.call([str(venv_python()), *COMMANDS[args[0]]], cwd=BACKEND)
 
 

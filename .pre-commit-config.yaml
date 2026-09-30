@@ -41,6 +41,12 @@ repos:
   # 且每次触发跑全量范围（108 文件，亚秒级）而不是只跑改动文件。
   - repo: local
     hooks:
+      - id: uv-lock-check
+        name: uv 依赖锁一致性（离线，不更新锁）
+        entry: python scripts/precommit_backend.py lock
+        language: system
+        pass_filenames: false
+        always_run: true
       - id: ruff
         name: ruff 检查（与 make lint 同目录同参数）
         entry: python scripts/precommit_backend.py lint
