@@ -8,11 +8,11 @@
 |---|---|---|---|
 | 2026-10-02 | `8ca3257` + 本会话已关闭的 P1 工作树 | 先保存已验收 P1 基线，再独立提交 P2 审查和评测工具 | 本轮进行中；不将格式/入口完成宣称为 P2 全阶段业务验收通过 |
 
-| 2026-10-02 | `3901ce3` + 当次工作树 | P1基线保存前：确认记录、固定候选、依赖和完整关闭证据核对 [run-1] | exit=0；原始输出见同名节 |
-| 2026-10-02 | `3901ce3` + 当次工作树 | 阶段P1基线：通过提交钩子后独立本地提交已关闭P1 [run-2] | exit=1；原始输出见同名节 |
-| 2026-10-02 | `3901ce3` + 当次工作树 | 基线钩子修复：历史stdout恢复、旧JSON仅换行且语义一致 [run-3] | exit=0；原始输出见同名节 |
-| 2026-10-02 | `3901ce3` + 当次工作树 | 基线钩子修复后：已批准候选与原始证据重新核对 [run-4] | exit=0；原始输出见同名节 |
-| 2026-10-02 | `3901ce3` + 当次工作树 | 阶段P1基线：恢复证据保护后本地提交 [run-5] | exit=0；原始输出见同名节 |
+| 2026-10-02 | `8ca3257` + 当次工作树 | P1基线保存前：确认记录、固定候选、依赖和完整关闭证据核对 [run-1] | exit=0；原始输出见同名节 |
+| 2026-10-02 | `8ca3257` + 当次工作树 | 阶段P1基线：通过提交钩子后独立本地提交已关闭P1 [run-2] | exit=1；原始输出见同名节 |
+| 2026-10-02 | `8ca3257` + 当次工作树 | 基线钩子修复：历史stdout恢复、旧JSON仅换行且语义一致 [run-3] | exit=0；原始输出见同名节 |
+| 2026-10-02 | `8ca3257` + 当次工作树 | 基线钩子修复后：已批准候选与原始证据重新核对 [run-4] | exit=0；原始输出见同名节 |
+| 2026-10-02 | `8ca3257` + 当次工作树 | 阶段P1基线：恢复证据保护后本地提交 [run-5] | exit=0；原始输出见同名节 |
 | 2026-10-02 | `3901ce3` + 当次工作树 | 只读P2验收：人工确认PDF碎表在规则与坐标接地通道中的泄漏探针 [run-6] | exit=0；原始输出见同名节 |
 | 2026-10-02 | `3901ce3` + 当次工作树 | 只读P2验收：既有事实单元测试与真实数据库集成回归 [run-7] | exit=2；原始输出见同名节 |
 | 2026-10-02 | `3901ce3` + 当次工作树 | 只读P2复验：真实PDF解析复现人工网格并保留完整期间单位口径元数据 [run-8] | exit=0；原始输出见同名节 |
@@ -24,6 +24,16 @@
 | 2026-10-02 | `3901ce3` + 当次工作树 | 格式阶段最终回归：逐字Schema及固定分母25项 [run-14] | exit=0；原始输出见同名节 |
 
 | 2026-10-02 | `3901ce3` + 当次工作树 | 阶段提交：金标准格式与真实候审pilot [run-15] | exit=1；原始输出见同名节 |
+
+| 2026-10-02 | `7a241e3` + 当次工作树 | 阶段提交重试：README末尾格式由钩子修正后提交金标准契约 [run-16] | exit=0；原始输出见同名节 |
+| 2026-10-02 | `7a241e3` + 当次工作树 | 统一入口初验：双市场原报告生产解析、真库落盘查询及账目硬门 [run-17] | exit=1；原始输出见同名节 |
+| 2026-10-02 | `7a241e3` + 当次工作树 | F-02真实回归输入：截取MSFT源表净利润同身份异值，不制造财务真值 [run-18] | exit=0；原始输出见同名节 |
+| 2026-10-02 | `7a241e3` + 当次工作树 | F-02修复前红灯：真实MSFT冲突漏计与重跑新增缺口 [run-19] | exit=1；原始输出见同名节 |
+| 2026-10-02 | `7a241e3` + 当次工作树 | F-02修复后：真实冲突新增计数、原因稳定、原提交及版本链回归 [run-20] | exit=0；原始输出见同名节 |
+| 2026-10-02 | `7a241e3` + 当次工作树 | F-02阶段提交前：完整锁、Ruff、类型、单元与必须真库合并覆盖率 [run-21] | exit=1；原始输出见同名节 |
+| 2026-10-02 | `7a241e3` + 当次工作树 | F-02阶段完整质量门复验：修正新契约测试的返回类型 [run-22] | exit=0；原始输出见同名节 |
+
+| 2026-10-02 | `7a241e3` + 当次工作树 | 独立阶段提交：真实冲突缺口漏计与重跑修复 [run-23] | exit=1；原始输出见同名节 |
 
 ## 本轮范围与阶段
 
@@ -44,6 +54,24 @@
 - 新测试首次有收集语法错误，修正后通过；初次 Ruff 指出 E402 和长行，随后按项目配置格式化并修正导入标记，失败事实保留。格式冻结文件与主入口分阶段交付，不据 pilot 声称 P2 已关闭。
 
 格式说明见 [金标准格式](../evaluation/p2-gold-v1.md)。下一阶段接生产解析、真库提交与查询，运行同一候选的固定分母和全部硬门；不足的硬门明确返回非零。
+
+### F-02：真实净利润异值冲突漏计缺口，重跑追加不同文案的缺口
+
+位置：`backend/app/facts/committer.py` 的同批/库内冲突分支及 `_gap_writer` 自然键。
+统一入口初验实际 MSFT：报告缺口合计 144、真实行数 145；重跑 `fact_gaps` 增加 1。
+同口径 2024-06-30 净利润的原表 23 格(36,7)为 88136，原表 45 格(7,3)为 88308；保留原报告
+hash 和两个原表到 `msft-net-income-conflict-v1.json`，未制造财务值。
+修复前 2 条真库回归分别复现 `gaps=0` 但新增行数为 1，以及重跑新增原因不同的缺口。
+修正：所有新冲突缺口按写入器的去重返回值计数；同批/库内使用稳定理由；兼容旧理由但不改写旧记录。
+
+修复验证：真实原表红灯回归已转绿，另补两种历史理由的兼容回归。完整质量门通过：921 条单元测试、82 条必须真库集成测试，合并分支覆盖率 91%；锁文件、Ruff 和 mypy 均通过。命令和原始输出见末尾同名记录。本阶段仅提交生产缺口修复和回归，统一入口仍在下一阶段验收。
+
+### F-03：初版来源审计重复携带大块表元数据
+
+位置：新入口 `read_actual` 的源格查询。初验直接选出整 `Table`，使跨页 `source_pages` 等大 JSON
+随每格重复传回。实际长运行的 PG 查询与定向取消证据见 [运行诊断](2026-10-02-p2-runtime-diagnostics.md)。
+本轮失败和取消保留，不能把它记为通过。修正为只查询返回事实引用的源格，投影必要列，不携带跨页整表 JSON；
+后续由真库读回和查询 SQL 回归验证。
 
 ## 原始命令与输出
 
@@ -482,6 +510,606 @@ fix end of files.........................................................Failed
 
 Fixing docs/reviews/README.md
 
+check yaml...........................................(no files to check)Skipped
+check toml...........................................(no files to check)Skipped
+check json...............................................................Passed
+check for merge conflicts................................................Passed
+check for added large files..............................................Passed
+detect private key.......................................................Passed
+mixed line ending........................................................Passed
+uv 依赖锁一致性（离线，不更新锁）........................................Passed
+ruff 检查（与 make lint 同目录同参数）...................................Passed
+ruff 格式检查（与 make lint 同目录同参数）...............................Passed
+backend 快速测试（仅单元测试，不连外部依赖）.............................Passed
+
+```
+
+## 阶段提交重试：README末尾格式由钩子修正后提交金标准契约
+
+- 开始时间（UTC）：`2026-10-02T12:52:34+00:00`
+- 工作目录：`C:\Users\wyh30\.zcode\workspace\default\fintrace`
+- 命令（参数按 POSIX 引号展示）：`git commit -F backend/var/p2-format-commit.txt`
+- 退出码：`0`
+
+```text
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check yaml...........................................(no files to check)Skipped
+check toml...........................................(no files to check)Skipped
+check json...............................................................Passed
+check for merge conflicts................................................Passed
+check for added large files..............................................Passed
+detect private key.......................................................Passed
+mixed line ending........................................................Passed
+uv 依赖锁一致性（离线，不更新锁）........................................Passed
+ruff 检查（与 make lint 同目录同参数）...................................Passed
+ruff 格式检查（与 make lint 同目录同参数）...............................Passed
+backend 快速测试（仅单元测试，不连外部依赖）.............................Passed
+[main 7a241e3] feat: 冻结 P2 金标准格式和双市场真实候审样例
+ 11 files changed, 4089 insertions(+)
+ create mode 100644 backend/tests/fixtures/p2/p2-metrics-contract-v1.json
+ create mode 100644 backend/tests/fixtures/p2/p2-pilot-v1.json
+ create mode 100644 backend/tests/test_p2_gold_contract.py
+ create mode 100644 docs/evaluation/p2-gold-approval-v1.schema.json
+ create mode 100644 docs/evaluation/p2-gold-v1.md
+ create mode 100644 docs/evaluation/p2-gold-v1.schema.json
+ create mode 100644 docs/reviews/2026-10-02-p2-code-acceptance.md
+ create mode 100644 scripts/p2_gold_contract.py
+ create mode 100644 scripts/p2_migrate_gold_pilot.py
+ create mode 100644 scripts/p2_pdf_acceptance_probe.py
+
+```
+
+## 统一入口初验：双市场原报告生产解析、真库落盘查询及账目硬门
+
+- 开始时间（UTC）：`2026-10-02T13:01:34+00:00`
+- 工作目录：`C:\Users\wyh30\.zcode\workspace\default\fintrace`
+- 命令（参数按 POSIX 引号展示）：`'C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p1-full\Scripts\python.exe' scripts/p2_gold_eval.py --out-dir backend/var/p2-eval/initial-v1`
+- 退出码：`1`
+
+```text
+{"document_id": "msft-2025", "sha256": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5", "pages": 1, "tables": 83, "active_facts": 75, "commit": {"written": 75, "superseded": 0, "rejected_conflicts": 2, "duplicates": 0, "gaps": 0, "unresolved_cells": 0, "conflict_details": ["net_income 2024-06-30 'Net income'：同批已有同口径事实（值 88136 ≠ 88308），保留先到者", "net_income 2023-06-30 'Net income'：同批已有同口径事实（值 72361 ≠ 71383），保留先到者"], "duplicate_details": []}, "extraction_gaps_written": 144, "gap_rows": 145, "accounted_gap_rows": 144, "replay_delta": {"documents": 0, "pages": 0, "blocks": 0, "tables": 0, "table_cells": 0, "chunks": 0, "entities": 0, "facts": 0, "fact_gaps": 1, "metric_dict": 0, "xbrl_facts": 0}, "replay": {"written": 0, "superseded": 0, "rejected_conflicts": 2, "duplicates": 75, "gaps": 0, "unresolved_cells": 0, "conflict_details": ["net_income: 跨表异值冲突：现有来源权威度更高或相同，拒收候选", "net_income: 跨表异值冲突：现有来源权威度更高或相同，拒收候选"], "duplicate_details": ["operating_income 2025-12-31 'Operating income'：库内已有同值事实，保留先到者", "operating_income 2024-12-31 'Operating income'：库内已有同值事实，保留先到者", "net_income 2025-12-31 'Net income'：库内已有同值事实，保留先到者", "net_income 2024-12-31 'Net income'：库内已有同值事实，保留先到者", "diluted_eps 2025-12-31 'Diluted earnings per share'：库内已有同值事实，保留先到者", "diluted_eps 2024-12-31 'Diluted earnings per share'：库内已有同值事实，保留先到者", "total_revenue 2025-06-30 'Total revenue'：库内已有同值事实，保留先到者", "total_revenue 2024-06-30 'Total revenue'：库内已有同值事实，保留先到者", "total_revenue 2023-06-30 'Total revenue'：库内已有同值事实，保留先到者", "cost_of_revenue 2025-06-30 'Total cost of revenue'：库内已有同值事实，保留先到者", "cost_of_revenue 2024-06-30 'Total cost of revenue'：库内已有同值事实，保留先到者", "cost_of_revenue 2023-06-30 'Total cost of revenue'：库内已有同值事实，保留先到者", "research_and_development 2025-06-30 'Research and development'：库内已有同值事实，保留先到者", "research_and_development 2024-06-30 'Research and development'：库内已有同值事实，保留先到者", "research_and_development 2023-06-30 'Research and development'：库内已有同值事实，保留先到者", "marketing 2025-06-30 'Sales and marketing'：库内已有同值事实，保留先到者", "marketing 2024-06-30 'Sales and marketing'：库内已有同值事实，保留先到者", "marketing 2023-06-30 'Sales and marketing'：库内已有同值事实，保留先到者", "general_and_administrative 2025-06-30 'General and administrative'：库内已有同值事实，保留先到者", "general_and_administrative 2024-06-30 'General and administrative'：库内已有同值事实，保留先到者", "general_and_administrative 2023-06-30 'General and administrative'：库内已有同值事实，保留先到者", "operating_income 2025-06-30 'Operating income'：库内已有同值事实，保留先到者", "operating_income 2024-06-30 'Operating income'：库内已有同值事实，保留先到者", "operating_income 2023-06-30 'Operating income'：库内已有同值事实，保留先到者", "income_tax_expense 2025-06-30 'Provision for income taxes'：库内已有同值事实，保留先到者", "income_tax_expense 2024-06-30 'Provision for income taxes'：库内已有同值事实，保留先到者", "income_tax_expense 2023-06-30 'Provision for income taxes'：库内已有同值事实，保留先到者", "net_income 2025-06-30 'Net income'：库内已有同值事实，保留先到者", "net_income 2024-06-30 'Net income'：库内已有同值事实，保留先到者", "net_income 2023-06-30 'Net income'：库内已有同值事实，保留先到者", "cash_and_equivalents 2025-06-30 'Cash and cash equivalents'：库内已有同值事实，保留先到者", "cash_and_equivalents 2024-06-30 'Cash and cash equivalents'：库内已有同值事实，保留先到者", "short_term_investments 2025-06-30 'Short-term investments'：库内已有同值事实，保留先到者", "short_term_investments 2024-06-30 'Short-term investments'：库内已有同值事实，保留先到者", "accounts_receivable_net 2025-06-30 'Accounts receivable, net of allowance for doubtful accounts of $944 and $830'：库内已有同值事实，保留先到者", "accounts_receivable_net 2024-06-30 'Accounts receivable, net of allowance for doubtful accounts of $944 and $830'：库内已有同值事实，保留先到者", "inventories 2025-06-30 'Inventories'：库内已有同值事实，保留先到者", "inventories 2024-06-30 'Inventories'：库内已有同值事实，保留先到者", "other_current_assets 2025-06-30 'Other current assets'：库内已有同值事实，保留先到者", "other_current_assets 2024-06-30 'Other current assets'：库内已有同值事实，保留先到者", "total_current_assets 2025-06-30 'Total current assets'：库内已有同值事实，保留先到者", "total_current_assets 2024-06-30 'Total current assets'：库内已有同值事实，保留先到者", "property_plant_equipment 2025-06-30 'Property and equipment, net of accumulated depreciation of $93,653 and $76,421'：库内已有同值事实，保留先到者", "property_plant_equipment 2024-06-30 'Property and equipment, net of accumulated depreciation of $93,653 and $76,421'：库内已有同值事实，保留先到者", "goodwill 2025-06-30 'Goodwill'：库内已有同值事实，保留先到者", "goodwill 2024-06-30 'Goodwill'：库内已有同值事实，保留先到者", "intangible_assets 2025-06-30 'Intangible assets, net'：库内已有同值事实，保留先到者", "intangible_assets 2024-06-30 'Intangible assets, net'：库内已有同值事实，保留先到者", "total_assets 2025-06-30 'Total assets'：库内已有同值事实，保留先到者", "total_assets 2024-06-30 'Total assets'：库内已有同值事实，保留先到者", "accounts_payable 2025-06-30 'Accounts payable'：库内已有同值事实，保留先到者", "accounts_payable 2024-06-30 'Accounts payable'：库内已有同值事实，保留先到者", "total_current_liabilities 2025-06-30 'Total current liabilities'：库内已有同值事实，保留先到者", "total_current_liabilities 2024-06-30 'Total current liabilities'：库内已有同值事实，保留先到者", "long_term_debt 2025-06-30 'Long-term debt'：库内已有同值事实，保留先到者", "long_term_debt 2024-06-30 'Long-term debt'：库内已有同值事实，保留先到者", "other_long_term_liabilities 2025-06-30 'Other long-term liabilities'：库内已有同值事实，保留先到者", "other_long_term_liabilities 2024-06-30 'Other long-term liabilities'：库内已有同值事实，保留先到者", "total_liabilities 2025-06-30 'Total liabilities'：库内已有同值事实，保留先到者", "total_liabilities 2024-06-30 'Total liabilities'：库内已有同值事实，保留先到者", "additional_paid_in_capital 2025-06-30 'Common stock and paid-in capital - shares authorized 24,000; outstanding 7,434 and 7,434'：库内已有同值事实，保留先到者", "additional_paid_in_capital 2024-06-30 'Common stock and paid-in capital - shares authorized 24,000; outstanding 7,434 and 7,434'：库内已有同值事实，保留先到者", "retained_earnings 2025-06-30 'Retained earnings'：库内已有同值事实，保留先到者", "retained_earnings 2024-06-30 'Retained earnings'：库内已有同值事实，保留先到者", "accumulated_other_comprehensive 2025-06-30 'Accumulated other comprehensive loss'：库内已有同值事实，保留先到者", "accumulated_other_comprehensive 2024-06-30 'Accumulated other comprehensive loss'：库内已有同值事实，保留先到者", "total_equity 2025-06-30 \"Total stockholders' equity\"：库内已有同值事实，保留先到者", "total_equity 2024-06-30 \"Total stockholders' equity\"：库内已有同值事实，保留先到者", "total_liabilities_and_equity 2025-06-30 \"Total liabilities and stockholders' equity\"：库内已有同值事实，保留先到者", "total_liabilities_and_equity 2024-06-30 \"Total liabilities and stockholders' equity\"：库内已有同值事实，保留先到者", "diluted_eps 2024-06-30 'Diluted earnings per share'：库内已有同值事实，保留先到者", "diluted_eps 2023-06-30 'Diluted earnings per share'：库内已有同值事实，保留先到者", "cash_dividends_paid 2025-06-30 'Common stock cash dividends paid'：库内已有同值事实，保留先到者", "cash_dividends_paid 2024-06-30 'Common stock cash dividends paid'：库内已有同值事实，保留先到者", "cash_dividends_paid 2023-06-30 'Common stock cash dividends paid'：库内已有同值事实，保留先到者"]}, "warnings": ["LLM 补充通道未启用"]}
+pdf_quarter_report_period_ambiguous
+pdf_quarter_report_period_ambiguous
+pdf_quarter_report_period_ambiguous
+pdf_quarter_report_period_ambiguous
+pdf_quarter_report_period_ambiguous
+Consider using the pymupdf_layout package for a greatly improved page layout analysis.
+{"status": "failed", "error_type": "DBAPIError", "reason": "运行失败；检查输入/依赖，不能记为跳过通过"}
+实测记录：C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p2-eval\initial-v1\report.md
+
+```
+
+## F-02真实回归输入：截取MSFT源表净利润同身份异值，不制造财务真值
+
+- 开始时间（UTC）：`2026-10-02T13:10:46+00:00`
+- 工作目录：`C:\Users\wyh30\.zcode\workspace\default\fintrace`
+- 命令（参数按 POSIX 引号展示）：`'C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p1-full\Scripts\python.exe' scripts/p2_capture_fact_conflicts.py`
+- 退出码：`0`
+
+```text
+{"source_sha256": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5", "conflicts": [{"table": 23, "cell": [36, 7], "value": "88136", "period_start": "2023-07-01", "period_end": "2024-06-30"}, {"table": 45, "cell": [7, 3], "value": "88308", "period_start": "2023-07-01", "period_end": "2024-06-30"}]}
+
+```
+
+## F-02修复前红灯：真实MSFT冲突漏计与重跑新增缺口
+
+- 开始时间（UTC）：`2026-10-02T13:11:49+00:00`
+- 工作目录：`C:\Users\wyh30\.zcode\workspace\default\fintrace`
+- 命令（参数按 POSIX 引号展示）：`'C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p1-full\Scripts\python.exe' scripts/run_integration.py --require -- tests/test_facts_acceptance_integration.py`
+- 退出码：`1`
+
+```text
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_________ test_facts_real_conflict_report_counts_actual_new_gap_rows __________
+
+real_conflict = (<sqlalchemy.ext.asyncio.session.AsyncSession object at 0x000001DC94CEE110>, UUID('522afa3e-e2b3-46e0-8ae1-27d4b28d3db...source_authority='statement', source_format='html_table', source_concept='BusinessAcquisitionsProFormaNetIncomeLoss')])
+
+    async def test_facts_real_conflict_report_counts_actual_new_gap_rows(real_conflict):
+        session, entity_id, document_id, candidates = real_conflict
+        report = await commit_facts(session, entity_id=entity_id, document_id=document_id,
+                                    candidates=candidates)
+        await session.flush()
+        actual = await session.scalar(select(func.count()).select_from(FactGap).where(FactGap.entity_id == entity_id))
+        assert report.rejected_conflicts == 2 and actual == 1
+>       assert report.gaps == actual
+E       assert 0 == 1
+E        +  where 0 = CommitReport(written=3, superseded=0, rejected_conflicts=2, duplicates=0, gaps=0, unresolved_cells=0, conflict_details...（值 88136 ≠ 88308），保留先到者", "net_income 2023-06-30 'Net income'：同批已有同口径事实（值 72361 ≠ 71383），保留先到者"], duplicate_details=[]).gaps
+
+tests\test_facts_acceptance_integration.py:65: AssertionError
+_____ test_facts_real_conflict_replay_does_not_change_gap_reason_or_count _____
+
+real_conflict = (<sqlalchemy.ext.asyncio.session.AsyncSession object at 0x000001DC953E1190>, UUID('dcf11bb4-2f7f-4f1f-816d-48373afce40...source_authority='statement', source_format='html_table', source_concept='BusinessAcquisitionsProFormaNetIncomeLoss')])
+
+    async def test_facts_real_conflict_replay_does_not_change_gap_reason_or_count(real_conflict):
+        session, entity_id, document_id, candidates = real_conflict
+        await commit_facts(session, entity_id=entity_id, document_id=document_id, candidates=candidates)
+        await session.flush()
+        before = (await session.execute(select(FactGap).where(FactGap.entity_id == entity_id))).scalars().all()
+        replay = await commit_facts(session, entity_id=entity_id, document_id=document_id, candidates=candidates)
+        await session.flush()
+        after = (await session.execute(select(FactGap).where(FactGap.entity_id == entity_id))).scalars().all()
+        assert replay.written == 0 and replay.gaps == 0 and replay.rejected_conflicts == 2
+>       assert [(g.gap_id, g.reason) for g in before] == [(g.gap_id, g.reason) for g in after]
+E       AssertionError: assert [(UUID('22e90...度保留候选，拒收此来源')] == [(UUID('22e90...度更高或相同，拒收候选')]
+E         
+E         Right contains one more item: (UUID('5ffa2c12-2ea6-4b11-aa5a-51780f8bbed0'), '跨表异值冲突：现有来源权威度更高或相同，拒收候选')
+E         Use -v to get more diff
+
+tests\test_facts_acceptance_integration.py:77: AssertionError
+============================== warnings summary ===============================
+var\p1-full\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p1-full\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_facts_acceptance_integration.py::test_facts_real_conflict_report_counts_actual_new_gap_rows
+FAILED tests/test_facts_acceptance_integration.py::test_facts_real_conflict_replay_does_not_change_gap_reason_or_count
+2 failed, 1 warning in 5.24s
+
+```
+
+## F-02修复后：真实冲突新增计数、原因稳定、原提交及版本链回归
+
+- 开始时间（UTC）：`2026-10-02T13:12:51+00:00`
+- 工作目录：`C:\Users\wyh30\.zcode\workspace\default\fintrace`
+- 命令（参数按 POSIX 引号展示）：`'C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p1-full\Scripts\python.exe' scripts/run_integration.py --require -- tests/test_facts_acceptance_integration.py tests/test_facts_committer_integration.py`
+- 退出码：`0`
+
+```text
+.......................                                                  [100%]
+============================== warnings summary ===============================
+var\p1-full\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p1-full\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+23 passed, 1 warning in 11.30s
+
+```
+
+## F-02阶段提交前：完整锁、Ruff、类型、单元与必须真库合并覆盖率
+
+- 开始时间（UTC）：`2026-10-02T13:15:36+00:00`
+- 工作目录：`C:\Users\wyh30\.zcode\workspace\default\fintrace`
+- 命令（参数按 POSIX 引号展示）：`python scripts/dev.py check`
+- 退出码：`1`
+
+```text
+Resolved 104 packages in 2ms
+All checks passed!
+232 files already formatted
+tests\test_redaction.py:211: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_secrets.py:259: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_facts_extractor.py:368: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_facts_extractor.py:576: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_facts_extractor.py:606: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_facts_extractor.py:664: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_facts_extractor.py:1298: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_facts_extractor.py:1306: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_facts_extractor.py:1341: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_ingest_header.py:114: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_embedding_store_integration.py:178: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_timeout.py:157: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_timeout.py:209: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_timeout.py:252: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_envelope.py:283: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_envelope.py:337: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_p2_gold_contract.py:28: error: Returning Any from function declared to return "dict[Any, Any]"  [no-any-return]
+tests\test_facts_query.py:156: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+Found 1 error in 1 file (checked 161 source files)
+
+任务 typecheck 失败（exit=1），中止后续检查
+$ C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p1-full\Scripts\uv.exe lock --check --offline
+$ C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p1-full\Scripts\python.exe -m ruff check app tests migrations ../scripts
+$ C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p1-full\Scripts\python.exe -m ruff format --check app tests migrations ../scripts
+$ C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p1-full\Scripts\python.exe -m mypy
+
+```
+
+## F-02阶段完整质量门复验：修正新契约测试的返回类型
+
+- 开始时间（UTC）：`2026-10-02T13:15:54+00:00`
+- 工作目录：`C:\Users\wyh30\.zcode\workspace\default\fintrace`
+- 命令（参数按 POSIX 引号展示）：`python scripts/dev.py check`
+- 退出码：`0`
+
+```text
+Resolved 104 packages in 2ms
+All checks passed!
+232 files already formatted
+tests\test_redaction.py:211: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_secrets.py:259: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_facts_query.py:156: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_facts_extractor.py:368: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_facts_extractor.py:576: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_facts_extractor.py:606: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_facts_extractor.py:664: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_facts_extractor.py:1298: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_facts_extractor.py:1306: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_facts_extractor.py:1341: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_ingest_header.py:114: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_embedding_store_integration.py:178: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_timeout.py:157: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_timeout.py:209: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_timeout.py:252: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_envelope.py:283: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+tests\test_envelope.py:337: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+Success: no issues found in 161 source files
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 23%]
+........................................................................ [ 31%]
+........................................................................ [ 39%]
+........................................................................ [ 46%]
+........................................................................ [ 54%]
+........................................................................ [ 62%]
+........................................................................ [ 70%]
+........................................................................ [ 78%]
+........................................................................ [ 85%]
+........................................................................ [ 93%]
+.........................................................                [100%]
+============================== warnings summary ===============================
+var\p1-full\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p1-full\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.11.16-final-0 _______________
+
+Name                                Stmts   Miss Branch BrPart  Cover   Missing
+-------------------------------------------------------------------------------
+app\__init__.py                         3      0      0      0   100%
+app\api\__init__.py                     4      0      0      0   100%
+app\api\envelope.py                    71     12     26      7    80%   47, 66, 68, 71, 89, 93-94, 107, 117-121
+app\api\middleware\__init__.py          4      0      0      0   100%
+app\api\middleware\errors.py           80      4     16      3    93%   75-76, 196, 208, 219->218
+app\api\middleware\timeout.py          49      0     10      0   100%
+app\api\middleware\trace.py            75      2     18      1    97%   58-59, 121->124
+app\api\routers\__init__.py             3      0      0      0   100%
+app\api\routers\documents.py          107     56     34      1    43%   42-57, 81-89, 94, 99-103, 113-145, 162-229
+app\api\routers\health.py              30      0      2      0   100%
+app\api\routers\meta.py                34      0      0      0   100%
+app\api\schemas\__init__.py             3      0      0      0   100%
+app\api\schemas\response.py            25      1      0      0    96%   43
+app\cache\__init__.py                   3      0      0      0   100%
+app\cache\redis.py                     94     38     24      4    53%   45, 49, 54-56, 58, 95-100, 108-112, 117-126, 129-136, 140-148, 182->184
+app\chunking\__init__.py                4      0      0      0   100%
+app\chunking\tables.py                 96      4     38      5    93%   84, 123, 129, 132->131, 171
+app\chunking\text.py                   44      0     14      0   100%
+app\config\__init__.py                  6      0      0      0   100%
+app\config\loader.py                   29      3      6      0    91%   27-28, 71
+app\config\manager.py                 199      8     44      3    95%   110-111, 289-290, 302-304, 313->exit, 350-351
+app\config\models.py                   65      0      0      0   100%
+app\config\settings.py                 69      1     16      1    98%   168
+app\config\store.py                    20      4      0      0    80%   37, 53-56
+app\db\__init__.py                      4      0      0      0   100%
+app\db\base.py                         12      0      0      0   100%
+app\db\models\__init__.py              10      0      0      0   100%
+app\db\models\chunk_embeddings.py      17      0      0      0   100%
+app\db\models\chunks.py                24      0      0      0   100%
+app\db\models\dynamic_config.py        17      0      0      0   100%
+app\db\models\facts.py                 98      0      0      0   100%
+app\db\models\ingest.py                87      0      0      0   100%
+app\db\models\jobs.py                  48      0      0      0   100%
+app\db\session.py                      52      5      8      2    88%   93, 101->104, 115-117, 127
+app\embed\__init__.py                   3      0      0      0   100%
+app\embed\client.py                   199     10     60      6    94%   73, 121, 125, 129, 169->164, 209-212, 218, 261, 317->319, 338, 367
+app\embed\constants.py                  1      0      0      0   100%
+app\embed\store.py                    114     13     40      5    88%   186-189, 232-244, 255-262, 355, 370, 372
+app\errors\__init__.py                  4      0      0      0   100%
+app\errors\codes.py                    44      0      0      0   100%
+app\errors\exceptions.py               80      0      2      1    99%   62->64
+app\facts\__init__.py                   0      0      0      0   100%
+app\facts\a_share.py                   62     20     18      4    68%   93-105, 112, 120-121, 124-126, 132-133, 144-146, 148
+app\facts\authority.py                 45      2     18      2    94%   52, 78
+app\facts\backfill.py                  40     25     10      0    30%   24-77, 82-88
+app\facts\calculations.py             113      9     46      9    89%   45, 47, 49, 74, 76, 91, 109, 118, 160
+app\facts\calendar.py                   2      0      0      0   100%
+app\facts\chunk_lifecycle.py           39     29     16      0    18%   21-79
+app\facts\cninfo_snapshot.py           63      9     22      7    81%   45, 62, 85, 109, 118, 120, 124-125, 127
+app\facts\committer.py                150    115     54      0    17%   100, 108-130, 137-151, 169-182, 202-447, 460-514, 536-550
+app\facts\extractor.py                251      3    134      3    98%   260, 294, 381
+app\facts\llm_extractor.py             74      9     32     12    80%   52, 54, 64, 66, 67->78, 69->78, 77, 84, 117, 119, 123, 151->153
+app\facts\metric_dict.py               50      3     22      3    92%   892, 953, 964
+app\facts\models.py                   107     10     26     10    85%   128, 192, 194, 196, 198, 206, 208, 210, 212, 218
+app\facts\pdf_guard.py                 43      1     20      1    97%   58
+app\facts\pipeline.py                  65     40     22      0    29%   51-125
+app\facts\query.py                     78      9     16      3    85%   130, 132, 134, 193, 218-231
+app\facts\sse_xbrl.py                  88     16     36     12    77%   60, 62, 84, 87, 89, 92, 95-96, 98, 130, 133, 186, 189, 192-193, 195
+app\facts\validation.py                67      3     14      1    95%   103, 132-133
+app\facts\xbrl.py                      57     23     26      4    55%   67-77, 90, 94, 104, 106, 132-171
+app\health\__init__.py                  5      0      0      0   100%
+app\health\checks.py                  118     28     26      3    73%   44-45, 58, 73-84, 98-103, 121-127, 141-145, 187-189, 210
+app\health\registry.py                 93      1     10      1    98%   139
+app\health\service.py                  19      0      2      0   100%
+app\ingest\__init__.py                  4      0      0      0   100%
+app\ingest\continuations.py           121     23     72     18    76%   27, 33, 40, 43, 49, 55, 58, 66-67, 83->86, 88->93, 102-112, 124, 126-129, 158, 160, 164, 168, 171
+app\ingest\header.py                  135      1     66      1    99%   140
+app\ingest\html_pass.py                30      0      8      0   100%
+app\ingest\html_tables.py             135      1     56      4    97%   130->132, 132->134, 134->exit, 208
+app\ingest\inline_xbrl.py              25      0     20      1    98%   24->19
+app\ingest\jobs.py                    225    173     56      1    19%   40-45, 49, 66-70, 75-76, 95-130, 134-141, 171-183, 189, 193-222, 225-334, 337-345, 348-416
+app\ingest\layout.py                  137      1     60      1    99%   215
+app\ingest\models.py                  183      3     28      2    98%   131, 352->351, 357, 412
+app\ingest\normalize.py               140      2     70      2    98%   283, 294
+app\ingest\ocr.py                      51      1     12      0    98%   29
+app\ingest\parser.py                  132      4     52      2    96%   240, 292-294
+app\ingest\pdf_context.py             106      8     56      6    89%   71-75, 120, 125->130, 127->130, 171, 174
+app\ingest\pdf_quality.py              31      2     14      2    91%   41, 60
+app\ingest\pdf_tables.py              128     24     46      7    80%   47-53, 100, 175, 178-204, 237, 250, 259, 265, 292-299
+app\ingest\periods.py                 292     26    150     18    89%   145->152, 153, 185, 189, 204->193, 208, 212, 236-244, 248, 250, 281->279, 321-323, 336, 348-354, 436, 441-444, 462, 465, 519->518
+app\ingest\quality.py                  61      0     38      1    99%   159->162
+app\ingest\statements.py                2      0      0      0   100%
+app\ingest\store.py                   119     46     38      1    57%   125, 270-384, 398-401
+app\ingest\unit_inherit.py             34      0     16      0   100%
+app\llm\__init__.py                     3      0      0      0   100%
+app\llm\client.py                      85     17     20      4    74%   54, 66, 97-106, 134, 154-158, 183
+app\main.py                           138     12     30      7    89%   113, 136-137, 142, 183, 185, 213->215, 263-265, 341->343, 375-376, 409
+app\observability\__init__.py           6      0      0      0   100%
+app\observability\context.py           34      1      2      0    97%   56
+app\observability\logging.py           79     19     30      5    72%   112, 122, 156->159, 160, 174, 179-197
+app\observability\redaction.py         59      2     26      2    95%   216, 270->268, 272
+app\observability\sse.py               28      3     12      2    82%   51-53, 54->59
+app\rerank\__init__.py                  3      0      0      0   100%
+app\rerank\client.py                  192     24     70     10    85%   98, 102, 174, 179-180, 184-186, 199, 223, 239-246, 270-271, 285-286, 291, 319, 325, 363, 368
+app\utils\__init__.py                   4      0      0      0   100%
+app\utils\clock.py                     10      3      2      0    58%   28-30
+app\utils\http_pool.py                 27      1      8      2    91%   53, 59->63
+app\utils\ids.py                       28      0      8      0   100%
+app\utils\paths.py                      4      0      0      0   100%
+-------------------------------------------------------------------------------
+TOTAL                                6351    913   1994    213    83%
+921 passed, 82 deselected, 1 warning in 195.72s (0:03:15)
+........................................................................ [ 87%]
+..........                                                               [100%]
+============================== warnings summary ===============================
+var\p1-full\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p1-full\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.11.16-final-0 _______________
+
+Name                                Stmts   Miss Branch BrPart  Cover   Missing
+-------------------------------------------------------------------------------
+app\__init__.py                         3      0      0      0   100%
+app\api\__init__.py                     4      0      0      0   100%
+app\api\envelope.py                    71     12     26      7    80%   47, 66, 68, 71, 89, 93-94, 107, 117-121
+app\api\middleware\__init__.py          4      0      0      0   100%
+app\api\middleware\errors.py           80      4     16      3    93%   75-76, 196, 208, 219->218
+app\api\middleware\timeout.py          49      0     10      0   100%
+app\api\middleware\trace.py            75      2     18      1    97%   58-59, 121->124
+app\api\routers\__init__.py             3      0      0      0   100%
+app\api\routers\documents.py          107     16     34      6    77%   56, 99-103, 127->128, 127->exit, 139-143, 164->166, 165, 177-178, 189-190
+app\api\routers\health.py              30      0      2      0   100%
+app\api\routers\meta.py                34      0      0      0   100%
+app\api\schemas\__init__.py             3      0      0      0   100%
+app\api\schemas\response.py            25      1      0      0    96%   43
+app\cache\__init__.py                   3      0      0      0   100%
+app\cache\redis.py                     94     38     24      4    53%   45, 49, 54-56, 58, 95-100, 108-112, 117-126, 129-136, 140-148, 182->184
+app\chunking\__init__.py                4      0      0      0   100%
+app\chunking\tables.py                 96      0     38      0   100%
+app\chunking\text.py                   44      0     14      0   100%
+app\config\__init__.py                  6      0      0      0   100%
+app\config\loader.py                   29      3      6      0    91%   27-28, 71
+app\config\manager.py                 199      8     44      3    95%   110-111, 289-290, 302-304, 313->exit, 350-351
+app\config\models.py                   65      0      0      0   100%
+app\config\settings.py                 69      1     16      1    98%   168
+app\config\store.py                    20      4      0      0    80%   37, 53-56
+app\db\__init__.py                      4      0      0      0   100%
+app\db\base.py                         12      0      0      0   100%
+app\db\models\__init__.py              10      0      0      0   100%
+app\db\models\chunk_embeddings.py      17      0      0      0   100%
+app\db\models\chunks.py                24      0      0      0   100%
+app\db\models\dynamic_config.py        17      0      0      0   100%
+app\db\models\facts.py                 98      0      0      0   100%
+app\db\models\ingest.py                87      0      0      0   100%
+app\db\models\jobs.py                  48      0      0      0   100%
+app\db\session.py                      52      5      8      2    88%   93, 101->104, 115-117, 127
+app\embed\__init__.py                   3      0      0      0   100%
+app\embed\client.py                   199      9     60      5    95%   73, 121, 125, 209-212, 218, 261, 317->319, 338, 367
+app\embed\constants.py                  1      0      0      0   100%
+app\embed\store.py                    114      3     40      2    97%   255-262, 355
+app\errors\__init__.py                  4      0      0      0   100%
+app\errors\codes.py                    44      0      0      0   100%
+app\errors\exceptions.py               80      0      2      1    99%   62->64
+app\facts\__init__.py                   0      0      0      0   100%
+app\facts\a_share.py                   62     20     18      4    68%   93-105, 112, 120-121, 124-126, 132-133, 144-146, 148
+app\facts\authority.py                 45      2     18      2    94%   52, 78
+app\facts\backfill.py                  40      7     10      2    82%   44-45, 65, 82-88
+app\facts\calculations.py             113      8     46      8    90%   45, 47, 49, 74, 76, 91, 118, 160
+app\facts\calendar.py                   2      0      0      0   100%
+app\facts\chunk_lifecycle.py           39      7     16      4    76%   48, 55-60, 70, 73
+app\facts\cninfo_snapshot.py           63      9     22      7    81%   45, 62, 85, 109, 118, 120, 124-125, 127
+app\facts\committer.py                150      4     54      6    94%   180->182, 248->257, 271->281, 293->302, 304->314, 356-366
+app\facts\extractor.py                251      2    134      2    99%   294, 381
+app\facts\llm_extractor.py             74      9     32     12    80%   52, 54, 64, 66, 67->78, 69->78, 77, 84, 117, 119, 123, 151->153
+app\facts\metric_dict.py               50      3     22      3    92%   892, 953, 964
+app\facts\models.py                   107     10     26     10    85%   128, 192, 194, 196, 198, 206, 208, 210, 212, 218
+app\facts\pdf_guard.py                 43      1     20      1    97%   58
+app\facts\pipeline.py                  65     11     22      4    78%   55-67, 72, 85, 111->115
+app\facts\query.py                     78      2     16      2    96%   132, 229
+app\facts\sse_xbrl.py                  88     16     36     12    77%   60, 62, 84, 87, 89, 92, 95-96, 98, 130, 133, 186, 189, 192-193, 195
+app\facts\validation.py                67      3     14      1    95%   103, 132-133
+app\facts\xbrl.py                      57     13     26      5    73%   67-77, 90, 94, 106, 149, 164
+app\health\__init__.py                  5      0      0      0   100%
+app\health\checks.py                  118     28     26      3    73%   44-45, 58, 73-84, 98-103, 121-127, 141-145, 187-189, 210
+app\health\registry.py                 93      1     10      1    98%   139
+app\health\service.py                  19      0      2      0   100%
+app\ingest\__init__.py                  4      0      0      0   100%
+app\ingest\continuations.py           121     20     72     16    79%   27, 33, 43, 49, 55, 58, 66-67, 83->86, 111-112, 124, 126-129, 158, 160, 164, 168, 171
+app\ingest\header.py                  135      1     66      1    99%   140
+app\ingest\html_pass.py                30      0      8      0   100%
+app\ingest\html_tables.py             135      1     56      4    97%   130->132, 132->134, 134->exit, 208
+app\ingest\inline_xbrl.py              25      0     20      1    98%   24->19
+app\ingest\jobs.py                    225     27     56     17    84%   42, 69, 125, 136, 140, 171->172, 174, 181, 189, 196, 202, 207, 210, 215->222, 228, 251-260, 280, 284, 343-345, 383
+app\ingest\layout.py                  137      1     60      1    99%   215
+app\ingest\models.py                  183      3     28      2    98%   131, 352->351, 357, 412
+app\ingest\normalize.py               140      2     70      2    98%   283, 294
+app\ingest\ocr.py                      51      1     12      0    98%   29
+app\ingest\parser.py                  132      2     52      2    98%   240, 293
+app\ingest\pdf_context.py             106      8     56      6    89%   71-75, 120, 125->130, 127->130, 171, 174
+app\ingest\pdf_quality.py              31      1     14      1    96%   41
+app\ingest\pdf_tables.py              128     19     46      5    84%   100, 178-204, 237, 250, 259, 292-299
+app\ingest\periods.py                 292     26    150     18    89%   145->152, 153, 185, 189, 204->193, 208, 212, 236-244, 248, 250, 281->279, 321-323, 336, 348-354, 436, 441-444, 462, 465, 519->518
+app\ingest\quality.py                  61      0     38      1    99%   159->162
+app\ingest\statements.py                2      0      0      0   100%
+app\ingest\store.py                   119      9     38      2    92%   125, 316-328, 365->368, 398-401
+app\ingest\unit_inherit.py             34      0     16      0   100%
+app\llm\__init__.py                     3      0      0      0   100%
+app\llm\client.py                      85     17     20      4    74%   54, 66, 97-106, 134, 154-158, 183
+app\main.py                           138     12     30      7    89%   113, 136-137, 142, 183, 185, 213->215, 263-265, 341->343, 375-376, 409
+app\observability\__init__.py           6      0      0      0   100%
+app\observability\context.py           34      1      2      0    97%   56
+app\observability\logging.py           79     19     30      5    72%   112, 122, 156->159, 160, 174, 179-197
+app\observability\redaction.py         59      2     26      2    95%   216, 270->268, 272
+app\observability\sse.py               28      3     12      2    82%   51-53, 54->59
+app\rerank\__init__.py                  3      0      0      0   100%
+app\rerank\client.py                  192     24     70     10    85%   98, 102, 174, 179-180, 184-186, 199, 223, 239-246, 270-271, 285-286, 291, 319, 325, 363, 368
+app\utils\__init__.py                   4      0      0      0   100%
+app\utils\clock.py                     10      3      2      0    58%   28-30
+app\utils\http_pool.py                 27      1      8      2    91%   53, 59->63
+app\utils\ids.py                       28      0      8      0   100%
+app\utils\paths.py                      4      0      0      0   100%
+-------------------------------------------------------------------------------
+TOTAL                                6351    465   1994    235    91%
+82 passed, 921 deselected, 1 warning in 206.36s (0:03:26)
+Name                                Stmts   Miss Branch BrPart  Cover   Missing
+-------------------------------------------------------------------------------
+app\__init__.py                         3      0      0      0   100%
+app\api\__init__.py                     4      0      0      0   100%
+app\api\envelope.py                    71     12     26      7    80%   47, 66, 68, 71, 89, 93-94, 107, 117-121
+app\api\middleware\__init__.py          4      0      0      0   100%
+app\api\middleware\errors.py           80      4     16      3    93%   75-76, 196, 208, 219->218
+app\api\middleware\timeout.py          49      0     10      0   100%
+app\api\middleware\trace.py            75      2     18      1    97%   58-59, 121->124
+app\api\routers\__init__.py             3      0      0      0   100%
+app\api\routers\documents.py          107     16     34      6    77%   56, 99-103, 127->128, 127->exit, 139-143, 164->166, 165, 177-178, 189-190
+app\api\routers\health.py              30      0      2      0   100%
+app\api\routers\meta.py                34      0      0      0   100%
+app\api\schemas\__init__.py             3      0      0      0   100%
+app\api\schemas\response.py            25      1      0      0    96%   43
+app\cache\__init__.py                   3      0      0      0   100%
+app\cache\redis.py                     94     38     24      4    53%   45, 49, 54-56, 58, 95-100, 108-112, 117-126, 129-136, 140-148, 182->184
+app\chunking\__init__.py                4      0      0      0   100%
+app\chunking\tables.py                 96      0     38      0   100%
+app\chunking\text.py                   44      0     14      0   100%
+app\config\__init__.py                  6      0      0      0   100%
+app\config\loader.py                   29      3      6      0    91%   27-28, 71
+app\config\manager.py                 199      8     44      3    95%   110-111, 289-290, 302-304, 313->exit, 350-351
+app\config\models.py                   65      0      0      0   100%
+app\config\settings.py                 69      1     16      1    98%   168
+app\config\store.py                    20      4      0      0    80%   37, 53-56
+app\db\__init__.py                      4      0      0      0   100%
+app\db\base.py                         12      0      0      0   100%
+app\db\models\__init__.py              10      0      0      0   100%
+app\db\models\chunk_embeddings.py      17      0      0      0   100%
+app\db\models\chunks.py                24      0      0      0   100%
+app\db\models\dynamic_config.py        17      0      0      0   100%
+app\db\models\facts.py                 98      0      0      0   100%
+app\db\models\ingest.py                87      0      0      0   100%
+app\db\models\jobs.py                  48      0      0      0   100%
+app\db\session.py                      52      5      8      2    88%   93, 101->104, 115-117, 127
+app\embed\__init__.py                   3      0      0      0   100%
+app\embed\client.py                   199      9     60      5    95%   73, 121, 125, 209-212, 218, 261, 317->319, 338, 367
+app\embed\constants.py                  1      0      0      0   100%
+app\embed\store.py                    114      3     40      2    97%   255-262, 355
+app\errors\__init__.py                  4      0      0      0   100%
+app\errors\codes.py                    44      0      0      0   100%
+app\errors\exceptions.py               80      0      2      1    99%   62->64
+app\facts\__init__.py                   0      0      0      0   100%
+app\facts\a_share.py                   62     20     18      4    68%   93-105, 112, 120-121, 124-126, 132-133, 144-146, 148
+app\facts\authority.py                 45      2     18      2    94%   52, 78
+app\facts\backfill.py                  40      7     10      2    82%   44-45, 65, 82-88
+app\facts\calculations.py             113      8     46      8    90%   45, 47, 49, 74, 76, 91, 118, 160
+app\facts\calendar.py                   2      0      0      0   100%
+app\facts\chunk_lifecycle.py           39      7     16      4    76%   48, 55-60, 70, 73
+app\facts\cninfo_snapshot.py           63      9     22      7    81%   45, 62, 85, 109, 118, 120, 124-125, 127
+app\facts\committer.py                150      4     54      6    94%   180->182, 248->257, 271->281, 293->302, 304->314, 356-366
+app\facts\extractor.py                251      2    134      2    99%   294, 381
+app\facts\llm_extractor.py             74      9     32     12    80%   52, 54, 64, 66, 67->78, 69->78, 77, 84, 117, 119, 123, 151->153
+app\facts\metric_dict.py               50      3     22      3    92%   892, 953, 964
+app\facts\models.py                   107     10     26     10    85%   128, 192, 194, 196, 198, 206, 208, 210, 212, 218
+app\facts\pdf_guard.py                 43      1     20      1    97%   58
+app\facts\pipeline.py                  65     11     22      4    78%   55-67, 72, 85, 111->115
+app\facts\query.py                     78      2     16      2    96%   132, 229
+app\facts\sse_xbrl.py                  88     16     36     12    77%   60, 62, 84, 87, 89, 92, 95-96, 98, 130, 133, 186, 189, 192-193, 195
+app\facts\validation.py                67      3     14      1    95%   103, 132-133
+app\facts\xbrl.py                      57     13     26      5    73%   67-77, 90, 94, 106, 149, 164
+app\health\__init__.py                  5      0      0      0   100%
+app\health\checks.py                  118     28     26      3    73%   44-45, 58, 73-84, 98-103, 121-127, 141-145, 187-189, 210
+app\health\registry.py                 93      1     10      1    98%   139
+app\health\service.py                  19      0      2      0   100%
+app\ingest\__init__.py                  4      0      0      0   100%
+app\ingest\continuations.py           121     20     72     16    79%   27, 33, 43, 49, 55, 58, 66-67, 83->86, 111-112, 124, 126-129, 158, 160, 164, 168, 171
+app\ingest\header.py                  135      1     66      1    99%   140
+app\ingest\html_pass.py                30      0      8      0   100%
+app\ingest\html_tables.py             135      1     56      4    97%   130->132, 132->134, 134->exit, 208
+app\ingest\inline_xbrl.py              25      0     20      1    98%   24->19
+app\ingest\jobs.py                    225     27     56     17    84%   42, 69, 125, 136, 140, 171->172, 174, 181, 189, 196, 202, 207, 210, 215->222, 228, 251-260, 280, 284, 343-345, 383
+app\ingest\layout.py                  137      1     60      1    99%   215
+app\ingest\models.py                  183      3     28      2    98%   131, 352->351, 357, 412
+app\ingest\normalize.py               140      2     70      2    98%   283, 294
+app\ingest\ocr.py                      51      1     12      0    98%   29
+app\ingest\parser.py                  132      2     52      2    98%   240, 293
+app\ingest\pdf_context.py             106      8     56      6    89%   71-75, 120, 125->130, 127->130, 171, 174
+app\ingest\pdf_quality.py              31      1     14      1    96%   41
+app\ingest\pdf_tables.py              128     19     46      5    84%   100, 178-204, 237, 250, 259, 292-299
+app\ingest\periods.py                 292     26    150     18    89%   145->152, 153, 185, 189, 204->193, 208, 212, 236-244, 248, 250, 281->279, 321-323, 336, 348-354, 436, 441-444, 462, 465, 519->518
+app\ingest\quality.py                  61      0     38      1    99%   159->162
+app\ingest\statements.py                2      0      0      0   100%
+app\ingest\store.py                   119      9     38      2    92%   125, 316-328, 365->368, 398-401
+app\ingest\unit_inherit.py             34      0     16      0   100%
+app\llm\__init__.py                     3      0      0      0   100%
+app\llm\client.py                      85     17     20      4    74%   54, 66, 97-106, 134, 154-158, 183
+app\main.py                           138     12     30      7    89%   113, 136-137, 142, 183, 185, 213->215, 263-265, 341->343, 375-376, 409
+app\observability\__init__.py           6      0      0      0   100%
+app\observability\context.py           34      1      2      0    97%   56
+app\observability\logging.py           79     19     30      5    72%   112, 122, 156->159, 160, 174, 179-197
+app\observability\redaction.py         59      2     26      2    95%   216, 270->268, 272
+app\observability\sse.py               28      3     12      2    82%   51-53, 54->59
+app\rerank\__init__.py                  3      0      0      0   100%
+app\rerank\client.py                  192     24     70     10    85%   98, 102, 174, 179-180, 184-186, 199, 223, 239-246, 270-271, 285-286, 291, 319, 325, 363, 368
+app\utils\__init__.py                   4      0      0      0   100%
+app\utils\clock.py                     10      3      2      0    58%   28-30
+app\utils\http_pool.py                 27      1      8      2    91%   53, 59->63
+app\utils\ids.py                       28      0      8      0   100%
+app\utils\paths.py                      4      0      0      0   100%
+-------------------------------------------------------------------------------
+TOTAL                                6351    465   1994    235    91%
+$ C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p1-full\Scripts\uv.exe lock --check --offline
+$ C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p1-full\Scripts\python.exe -m ruff check app tests migrations ../scripts
+$ C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p1-full\Scripts\python.exe -m ruff format --check app tests migrations ../scripts
+$ C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p1-full\Scripts\python.exe -m mypy
+$ C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p1-full\Scripts\python.exe -m pytest --cov=app --cov-report=term-missing --cov-fail-under=0
+$ C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p1-full\Scripts\python.exe C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\run_integration.py --require -- --cov=app --cov-append --cov-report=term-missing --cov-fail-under=0
+$ C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p1-full\Scripts\python.exe -m coverage report --show-missing
+
+全部检查通过
+
+```
+
+## 独立阶段提交：真实冲突缺口漏计与重跑修复
+
+- 开始时间（UTC）：`2026-10-02T13:24:24+00:00`
+- 工作目录：`C:\Users\wyh30\.zcode\workspace\default\fintrace`
+- 命令（参数按 POSIX 引号展示）：`git commit -F backend/var/p2-gap-fix-commit.txt`
+- 退出码：`1`
+
+```text
+trim trailing whitespace.................................................Failed
+- hook id: trailing-whitespace
+- exit code: 1
+- files were modified by this hook
+
+Fixing docs/reviews/2026-10-02-p2-code-acceptance.md
+
+fix end of files.........................................................Passed
 check yaml...........................................(no files to check)Skipped
 check toml...........................................(no files to check)Skipped
 check json...............................................................Passed

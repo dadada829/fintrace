@@ -12,7 +12,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from p2_gold_contract import (  # noqa: E402 -- 仓库脚本入口的契约也由 backend 测试约束
+from scripts.p2_gold_contract import (  # noqa: E402 -- 仓库脚本入口的契约也由 backend 测试约束
     Approval,
     Artifact,
     GoldManifest,
@@ -25,7 +25,7 @@ PILOT = ROOT / "backend/tests/fixtures/p2/p2-pilot-v1.json"
 
 
 def payload() -> dict:
-    return json.loads(PILOT.read_bytes())
+    return dict(json.loads(PILOT.read_bytes()))
 
 
 def test_schema_is_byte_frozen():

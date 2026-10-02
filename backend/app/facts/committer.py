@@ -65,6 +65,13 @@ from app.ingest.normalize import parse_number
 # 冲突消解优先级（ARCHITECTURE §5.3）：XBRL / 官方数据 > 审计后报表 > 附注明细 > MD&A。
 # 现在只会用到 rule / xbrl 两档，llm 留位（通道 B 未实现）。
 _EXTRACTOR_RANK = EXTRACTOR_RANK
+_CONFLICT_GAP_REASON = "异值冲突：现有来源权威度更高或相同，拒收候选"
+_LEGACY_CONFLICT_REASONS = frozenset(
+    {
+        "同批异值冲突：按权威度保留候选，拒收此来源",
+        "跨表异值冲突：现有来源权威度更高或相同，拒收候选",
+    }
+)
 
 
 @dataclass
@@ -326,14 +333,15 @@ async def commit_facts(
                     f"{candidate.metric_code} {candidate.period_end} {candidate.label!r}："
                     f"同批已有同口径事实（值 {prior_value} ≠ {candidate.value}），保留先到者"
                 )
-                add_gap(
+                if add_gap(
                     label=candidate.label,
-                    reason="同批异值冲突：按权威度保留候选，拒收此来源",
+                    reason=_CONFLICT_GAP_REASON,
                     table_ordinal=candidate.source_table_ordinal,
                     row=source_cell[0],
                     metric_code=candidate.metric_code,
                     missing_fields=[],
-                )
+                ):
+                    report.gaps += 1
             continue
 
         existing = (
@@ -346,14 +354,15 @@ async def commit_facts(
                 candidate.period_start,
             ):
                 report.rejected_conflicts += 1
-                add_gap(
+                if add_gap(
                     label=candidate.label,
                     reason="同身份口径冲突：币种/期间类型/起点不同",
                     table_ordinal=candidate.source_table_ordinal,
                     row=source_cell[0],
                     metric_code=candidate.metric_code,
                     missing_fields=[],
-                )
+                ):
+                    report.gaps += 1
                 continue
             old_rank = (
                 max(
@@ -371,18 +380,19 @@ async def commit_facts(
                 )
                 continue
             if candidate_rank(candidate) <= old_rank:
-                reason = "跨表异值冲突：现有来源权威度更高或相同，拒收候选"
+                reason = _CONFLICT_GAP_REASON
                 existing.chosen_reason = reason
                 report.conflict_details.append(f"{candidate.metric_code}: {reason}")
                 report.rejected_conflicts += 1
-                add_gap(
+                if add_gap(
                     label=candidate.label,
                     reason=reason,
                     table_ordinal=candidate.source_table_ordinal,
                     row=source_cell[0],
                     metric_code=candidate.metric_code,
                     missing_fields=[],
-                )
+                ):
+                    report.gaps += 1
                 continue
 
         seen[identity] = candidate.value
@@ -453,7 +463,12 @@ async def _gap_writer(
         select(Entity.entity_id).where(Entity.entity_id == entity_id).with_for_update()
     )
     existing = {
-        tuple(row)
+        (
+            row[0],
+            _CONFLICT_GAP_REASON if row[1] in _LEGACY_CONFLICT_REASONS else row[1],
+            row[2],
+            row[3],
+        )
         for row in (
             await session.execute(
                 select(
