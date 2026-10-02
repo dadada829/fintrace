@@ -32,13 +32,13 @@ from dataclasses import dataclass
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy.ext.asyncio import AsyncEngine
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from app import __version__
 from app.api.middleware.errors import register_exception_handlers
 from app.api.middleware.timeout import RequestTimeoutMiddleware
 from app.api.middleware.trace import TraceIdMiddleware
-from app.api.routers import health, meta
+from app.api.routers import documents, health, meta
 from app.cache.redis import RedisClient, get_redis_or_none, init_redis, reset_redis
 from app.config.manager import (
     ConfigManager,
@@ -59,6 +59,7 @@ from app.embed.client import (
 from app.health.checks import build_default_registry
 from app.health.registry import CheckRegistry
 from app.health.service import HealthService
+from app.ingest.jobs import IngestRuntime
 from app.llm.client import LLMClient, get_llm_or_none, init_llm, reset_llm
 from app.observability.logging import get_logger, setup_logging
 from app.rerank.client import RerankClient, get_rerank_or_none, init_rerank, reset_rerank
@@ -83,6 +84,7 @@ def create_app(
     health_registry: CheckRegistry | None = None,
     configure_logging: bool = True,
     load_db_overrides: bool = True,
+    ingest_session_factory: async_sessionmaker[AsyncSession] | None = None,
 ) -> FastAPI:
     """构造 FastAPI 应用。
 
@@ -193,11 +195,23 @@ def create_app(
                 )
 
         manager.register_reload_hook(reload_resources)
+        app.state.ingest = (
+            IngestRuntime(
+                ingest_session_factory
+                or async_sessionmaker(engine, expire_on_commit=False, autoflush=False),
+                manager.file.ingest,
+                deps.embedding,
+            )
+            if engine is not None
+            else None
+        )
         _logger.info("app_started", extra={"health_checks": registry.names()})
 
         try:
             yield
         finally:
+            if app.state.ingest is not None:
+                await app.state.ingest.close()
             manager.unregister_reload_hook(reload_resources)
             _logger.info("app_stopping")
             await _shutdown_dependencies(deps)
@@ -387,6 +401,7 @@ def _register_routes(app: FastAPI, manager: ConfigManager) -> None:
     prefix = manager.file.app.api_prefix
     app.include_router(health.router)
     app.include_router(meta.router, prefix=prefix)
+    app.include_router(documents.router, prefix=prefix)
 
 
 def get_app_config() -> ConfigManager:

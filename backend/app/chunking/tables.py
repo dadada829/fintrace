@@ -67,7 +67,9 @@ class TableChunk:
 
 def _fmt(value: Decimal) -> str:
     """Decimal → 可读数字串（去尾零、保留负号；format f 会展开 1E+2 这类计数法）。"""
-    return format(value.normalize(), "f")
+    # normalize 会按当前上下文舍入。格式化仅去小数尾零，不对源值做运算。
+    text = format(value, "f")
+    return text.rstrip("0").rstrip(".") if "." in text else text
 
 
 def _split_path(path: list[str]) -> tuple[list[str], list[str]]:

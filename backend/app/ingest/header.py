@@ -29,7 +29,7 @@ from __future__ import annotations
 import re
 from decimal import Decimal
 
-from app.ingest.models import TableData
+from app.ingest.models import Extractor, TableData
 from app.ingest.normalize import is_blank, normalize_text, parse_number
 from app.ingest.quality import table_text
 
@@ -104,7 +104,11 @@ def detect_header_rows(table: TableData, *, max_rows: int = MAX_HEADER_ROWS) -> 
         start += 1
     depth = 0
     for row in rows[start:]:
-        if looks_like_header_row(row):
+        # DOM 空白是排版；PDF provider 的空行是原行边界，续表裁剪依赖它。
+        html_spacer = table.extractor == Extractor.HTML_TABLE and all(
+            is_blank(cell) for cell in row
+        )
+        if html_spacer or looks_like_header_row(row):
             depth += 1
             continue
         break
@@ -306,7 +310,13 @@ def detect_header_rows_loose(table: TableData) -> int:
         return 0
     if _looks_like_toc(table, raw) or _looks_like_cover(table):
         return 0
-    if raw > LOOSE_MAX_HEADER_ROWS:
+    # 这里限制的是内容层级；源表的排版空行不会增加表头层级。
+    content_depth = (
+        sum(not all(is_blank(cell) for cell in row) for row in table.grid[:raw])
+        if table.extractor == Extractor.HTML_TABLE
+        else raw
+    )
+    if content_depth > LOOSE_MAX_HEADER_ROWS:
         return 0
     return raw
 

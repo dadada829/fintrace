@@ -16,6 +16,7 @@ pymupdf 是可选导入：没装时本模块给出明确错误，而不是让整
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 from app.ingest.layout import pdf_page_blocks
@@ -142,7 +143,12 @@ def _table_from_pymupdf(
 
 
 def extract_pages(
-    data: bytes, *, filename: str | None = None, page_numbers: set[int] | None = None
+    data: bytes,
+    *,
+    filename: str | None = None,
+    page_numbers: set[int] | None = None,
+    ocr_enabled: bool = False,
+    on_page: Callable[[int, int], None] | None = None,
 ) -> ParseResult:
     """解析 PDF：逐页抽文本 + 表格。
 
@@ -168,6 +174,36 @@ def extract_pages(
             if page_numbers is not None and page_index + 1 not in page_numbers:
                 continue
             page_no = page_index + 1
+            if not raw_text.strip() and page.get_images() and ocr_enabled:
+                from app.ingest.ocr import recognize_page
+
+                recognized = recognize_page(page, page_no=page_no, start_order=len(result.blocks))
+                if recognized.blocks:
+                    result.pages.append(
+                        PageData(
+                            page_no=page_no,
+                            width=float(page.rect.width),
+                            height=float(page.rect.height),
+                            text="\n".join(block.text for block in recognized.blocks)[
+                                :MAX_PAGE_TEXT
+                            ],
+                            text_layer_ok=False,
+                            blocks=recognized.blocks,
+                        )
+                    )
+                    result.blocks.extend(recognized.blocks)
+                    result.source_kind = SourceKind.SCANNED_PDF
+                    result.extractor = Extractor.RAPIDOCR
+                    result.warnings.append(
+                        f"扫描页 {page_no} 使用 RapidOCR；保留识别文本与坐标，表格结构未重建；"
+                        f"拒收低置信文本 {recognized.rejected_lines} 行"
+                    )
+                    if on_page is not None:
+                        on_page(len(result.pages), doc.page_count)
+                    continue
+                result.warnings.append(
+                    f"无文本图像页 {page_no} OCR 无输出，保留原页和图像；未生成可检索文本"
+                )
             # get_text 是本路径最贵的操作；"text" 与 "dict" 两种模式各调一次
             # （dict 提供版式块：blocks 层的输入），已是可接受的成本
             page_dict = page.get_text("dict")
@@ -197,6 +233,8 @@ def extract_pages(
                 result.blocks.append(block)
             page_data.blocks = page_blocks
             result.pages.append(page_data)
+            if on_page is not None:
+                on_page(len(result.pages), doc.page_count)
 
     if len(report_currencies) == 1:
         report_currency = next(iter(report_currencies))
@@ -245,6 +283,9 @@ def _extract_page_tables(
     tables: list[TableData] = []
     table_bboxes: list[BBox] = []
     ordinal = start_ordinal
+    from app.ingest.pdf_quality import source_word_fragments
+
+    words = page.get_text("words")  # type: ignore[attr-defined]
     for strategy, extractor in (("lines", Extractor.PDF_LINES), ("text", Extractor.PDF_TEXT)):
         try:
             finder = page.find_tables(strategy=strategy)  # type: ignore[attr-defined]
@@ -257,7 +298,9 @@ def _extract_page_tables(
             )
             continue
         for raw_table in finder.tables:
-            tables.append(_table_from_pymupdf(raw_table, page_no, ordinal, extractor))
+            table = _table_from_pymupdf(raw_table, page_no, ordinal, extractor)
+            table.source_fragments = source_word_fragments(table, words)
+            tables.append(table)
             bbox = getattr(raw_table, "bbox", None)
             if bbox is not None:
                 table_bboxes.append(BBox(*[float(v) for v in bbox]))

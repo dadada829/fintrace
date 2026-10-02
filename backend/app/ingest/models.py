@@ -63,6 +63,7 @@ class SourceKind(StrEnum):
 
     HTML_FILING = "html_filing"  # 结构化申报源（SEC 10-K / 20-F）→ 主路径
     NATIVE_PDF = "native_pdf"  # 原生 PDF（A 股 / 港股年报）→ 回退路径
+    SCANNED_PDF = "scanned_pdf"  # 含扫描页，经显式 OCR 识别的回退路径
     UNKNOWN = "unknown"
 
 
@@ -76,6 +77,7 @@ class Extractor(StrEnum):
     HTML_TABLE = "html_table"
     PDF_LINES = "pdf_lines"
     PDF_TEXT = "pdf_text"
+    RAPIDOCR = "rapidocr"
 
 
 class StatementKind(StrEnum):
@@ -149,11 +151,31 @@ class ExtractQuality:
     # 刻意**不**参与 is_low_quality 判定：轻微参差（补一两个格）不该把整张表
     # 拦在指标抽取之外；是否降级由下游按 extractor + 该标记复核。
     padded: bool = False
+    source_fragments: tuple[dict[str, Any], ...] = ()
 
     @property
     def is_low_quality(self) -> bool:
         """是否应被排除在指标抽取之外（ADR-0014：照常入库但标记）。"""
         return (not self.is_rectangular) or self.numeric_ratio < MIN_NUMERIC_RATIO
+
+    @property
+    def needs_review(self) -> bool:
+        """P1 表级闸门：密度下限或可证实的源词碎裂都要求复核。
+
+        P2 仍逐行验证完整标签和数值，不因一处页脚碎裂丢弃已验证的其他行。
+        """
+        return self.is_low_quality or bool(self.source_fragments)
+
+    @property
+    def rejection_reasons(self) -> list[str]:
+        reasons = []
+        if not self.is_rectangular:
+            reasons.append("non_rectangular")
+        if self.numeric_ratio < MIN_NUMERIC_RATIO:
+            reasons.append(f"numeric_ratio_below_{MIN_NUMERIC_RATIO}")
+        if self.source_fragments:
+            reasons.append("source_word_fragment")
+        return reasons
 
     def as_dict(self) -> dict[str, Any]:
         """落库为 `tables.extract_quality`（jsonb）。"""
@@ -163,6 +185,9 @@ class ExtractQuality:
             "anchor_hits": list(self.anchor_hits),
             "is_low_quality": self.is_low_quality,
             "padded": self.padded,
+            "needs_review": self.needs_review,
+            "rejection_reasons": self.rejection_reasons,
+            "source_fragments": list(self.source_fragments),
         }
 
 
@@ -236,6 +261,7 @@ class TableData:
     cell_periods: dict[tuple[int, int], tuple[str, str | None]] = field(default_factory=dict)
     cell_currencies: dict[tuple[int, int], str] = field(default_factory=dict)
     cell_concepts: dict[tuple[int, int], str] = field(default_factory=dict)
+    source_fragments: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def n_rows(self) -> int:

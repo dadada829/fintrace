@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 
-from app.ingest.models import BBox, ParseResult, StatementKind, TableData
+from app.ingest.models import BBox, BlockKind, ParseResult, StatementKind, TableData
 from app.ingest.pdf_context import column_edges
 from app.ingest.periods import detect_period_columns
 from app.ingest.quality import compute_quality
@@ -82,6 +82,14 @@ def _origin(table: TableData, row: int, cols: dict[int, int] | None = None) -> d
 def _append(left: TableData, right: TableData, mapping: dict[int, int]) -> None:
     if not left.row_origins:
         left.row_origins = [_origin(left, row) for row in range(left.n_rows)]
+    # 兼容尚未填行映射的单页 TableData；必须先补原有行，续页才能按逻辑行追加。
+    if not left.row_pages:
+        left.row_pages = [[left.pages[0]] for _ in left.grid]
+    if not left.row_bboxes:
+        left.row_bboxes = [
+            [left.cell_bboxes.get((row, col)) for col in range(left.n_cols)]
+            for row in range(left.n_rows)
+        ]
     start = right.header_rows
     numeric_counts = left.numeric_column_counts()
     period_columns = set(left.period_labels) or {
@@ -124,6 +132,7 @@ def _append(left: TableData, right: TableData, mapping: dict[int, int]) -> None:
         left.row_bboxes.append(boxes)
         left.row_origins.append(_origin(right, row_idx, mapping))
     left.pages = list(dict.fromkeys([*left.pages, *right.pages]))
+    left.source_fragments.extend(right.source_fragments)
     left.quality = compute_quality(left, anchor_hits=left.quality.anchor_hits)
 
 
@@ -131,6 +140,7 @@ def merge_continuations(result: ParseResult) -> None:
     page_heights = {page.page_no: page.height for page in result.pages}
     previous: dict[str, TableData] = {}
     removed: set[int] = set()
+    merged_into: dict[int, int] = {}
     for table in result.tables:
         key = table.extractor.value
         left = previous.get(key)
@@ -164,8 +174,15 @@ def merge_continuations(result: ParseResult) -> None:
         left.table_bbox = deepcopy(table.table_bbox)
         previous[key] = left
         removed.add(table.ordinal)
+        merged_into[table.ordinal] = left.ordinal
         result.warnings.append(
             f"跨页续表合并：表{table.ordinal} → 表{left.ordinal}，页{table.pages}"
         )
     for page in result.pages:
         page.tables = [table for table in page.tables if table.ordinal not in removed]
+    # 版面块必须指向仍存在的逻辑表。原始表序号/行列仍保留在 row_origins，
+    # 不改块的页码、bbox 和阅读顺序，也不删除续页高亮区域。
+    for block in [*result.blocks, *(block for page in result.pages for block in page.blocks)]:
+        ordinal = block.source_table_ordinal
+        if block.block_type is BlockKind.TABLE and ordinal is not None and ordinal in merged_into:
+            block.source_table_ordinal = merged_into[ordinal]

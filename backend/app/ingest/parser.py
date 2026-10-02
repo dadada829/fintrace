@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import codecs
 import re
+from collections.abc import Callable
 from html import unescape as html_unescape
 from pathlib import Path
 
@@ -225,16 +226,39 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
 
 
 def parse_pdf(
-    data: bytes, *, filename: str | None = None, page_numbers: set[int] | None = None
+    data: bytes,
+    *,
+    filename: str | None = None,
+    page_numbers: set[int] | None = None,
+    ocr_enabled: bool = False,
+    on_page: Callable[[int, int], None] | None = None,
 ) -> ParseResult:
     """回退路径：原生 PDF（best-effort，见 ADR-0014 的代价说明）。"""
     from app.ingest.pdf_tables import extract_pages
 
-    result = (
-        extract_pages(data, filename=filename, page_numbers=page_numbers)
-        if page_numbers is not None
-        else extract_pages(data, filename=filename)
-    )
+    if on_page is not None:
+        result = extract_pages(
+            data,
+            filename=filename,
+            page_numbers=page_numbers,
+            ocr_enabled=ocr_enabled,
+            on_page=on_page,
+        )
+    else:
+        result = (
+            extract_pages(
+                data,
+                filename=filename,
+                page_numbers=page_numbers,
+                ocr_enabled=True,
+            )
+            if ocr_enabled
+            else (
+                extract_pages(data, filename=filename, page_numbers=page_numbers)
+                if page_numbers is not None
+                else extract_pages(data, filename=filename)
+            )
+        )
     # 质量闸门必须与主路径同样生效。`find_tables` 的失败是**静默的**
     # （34 列碎表与好数据在结果上长得一样），ADR-0014 因此要求"任何抽取结果
     # 必须携带质量标志"。漏掉这一步的后果不是"少个字段"：`TableData.quality`
@@ -253,13 +277,25 @@ def parse_pdf(
     return result
 
 
-def parse_document(data: bytes, *, filename: str | None = None) -> ParseResult:
+def parse_document(
+    data: bytes,
+    *,
+    filename: str | None = None,
+    ocr_enabled: bool = False,
+    on_page: Callable[[int, int], None] | None = None,
+) -> ParseResult:
     """文档解析入口。按内容判定来源，走对应路径。"""
     kind = detect_source_kind(data, filename)
     if kind is SourceKind.HTML_FILING:
         return parse_html_filing(data, filename=filename)
     if kind is SourceKind.NATIVE_PDF:
-        return parse_pdf(data, filename=filename)
+        if on_page is not None:
+            return parse_pdf(data, filename=filename, ocr_enabled=ocr_enabled, on_page=on_page)
+        return (
+            parse_pdf(data, filename=filename, ocr_enabled=True)
+            if ocr_enabled
+            else parse_pdf(data, filename=filename)
+        )
 
     # extractor 留空（NULL）：来源未知时写 html_table 是在撒谎，
     # documents.extractor 可空正是为这种情况准备的

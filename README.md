@@ -8,7 +8,7 @@
 > 数字与规则由确定性代码负责，LLM 只做解释与归因；状态机负责可恢复的长程执行。
 > RAG 只是其中一块拼图（详见 [ROADMAP.md §1 能力价值矩阵](./ROADMAP.md)）。
 
-**当前进度：P0 工程底座已于 2026-09-30 完成验收关闭；P1 摄取主链已实现；P2 可信事实层正在完成阶段验收。**
+**当前进度：P0、P1 已验收关闭；P1 的 HTTP 摄取、扫描页 OCR、持久进度、恢复与全部退出门均已通过；P2 可信事实层正在完成阶段验收。**
 P0 已提交依赖锁，同一候选在两套干净 Python 3.11 环境通过完整质量门、迁移往返与真实 HTTP 启停；
 过程与边界见 [P0 关闭记录](./docs/reviews/2026-09-30-p0-closure.md)。
 当前已接入 PDF 结构防线与续表、口径事实查询、权威度版本链、独立校验和计算流水线；
@@ -118,6 +118,35 @@ python scripts/dev.py cov       # 同一覆盖率门（需要真实 PostgreSQL�
 | 迁移基线 | Alembic + pgvector / pg_trgm 扩展 + `dynamic_config` 表 | `migrations/` |
 
 ---
+
+## 文档摄取
+
+上传支持 SEC HTML 和 PDF。扫描 PDF 需要安装 OCR 扩展：
+
+```bash
+uv sync --project backend --frozen --extra dev --extra ocr
+python scripts/dev.py migrate
+python scripts/dev.py dev
+```
+
+```bash
+curl -F "file=@annual.pdf" http://127.0.0.1:8000/api/v1/documents
+curl http://127.0.0.1:8000/api/v1/ingest-jobs/JOB_ID
+curl -N http://127.0.0.1:8000/api/v1/ingest-events/JOB_ID
+curl -X POST http://127.0.0.1:8000/api/v1/ingest-jobs/JOB_ID/resume
+curl http://127.0.0.1:8000/api/v1/documents/DOC_ID/tables
+```
+
+上传返回 `202` 和 `data.job_id`，任务成功后可从状态接口取得 `doc_id`。
+默认摄取文本、表格和切片；在上传 URL 添加 `?embed=true` 可同时向量化，需配置 embedding 供应商。
+SSE 使用任务内递增事件 ID，断线后发送 `Last-Event-ID` 重放；页、表、切片和向量进度保存在任务状态中。
+失败任务的 `/resume` 返回新的任务 ID；运行中断的任务沿用原 ID 恢复。重复上传同一文件复用已有文档。
+
+默认上传上限 64 MB、同时执行 1 个任务，可通过 `ingest.max_upload_mb` 和
+`ingest.max_concurrent_jobs` 配置。OCR 保留原页坐标与识别来源；当前提供文本切片，表格结构尚未重建。
+表格接口含原文、数值、来源、span、质量原因和 HTML 预览；`offset`/`limit` 支持分页。
+
+P1 的冻结输入、人工标签确认、全部运行证据和关闭边界见 [整体验收记录](./docs/reviews/2026-09-30-p1-full-closure.md)。
 
 ## API 约定
 

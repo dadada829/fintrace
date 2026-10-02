@@ -14,9 +14,9 @@ HttpSection、写在 config.yaml、还进了动态覆盖白名单，但全仓没
    上下文就会在端点里读不到（trace.py 的模块注释记的是同一个坑）。
 2. **超时响应必须走统一信封**（SYS_1010 / HTTP 504），不能返回裸 504：
    前端只需要一套解析逻辑，多一个裸状态码就多一条分支。
-3. **SSE / 长连接端点必须列进 `http.request_timeout_skip_paths`**。它们的"慢"
-   是正常的（一条流可能开几分钟），超时中间件会把流掐断 —— P4 的节点状态
-   推送踩到这条会表现成"前端偶尔收不到后续事件"，属于最难查的一类现象。
+3. P1 的 `ingest-events` 随实际 API 前缀自动豁免；其他 SSE / 长连接端点须列进
+   `http.request_timeout_skip_paths`。它们可以正常持续几分钟，不能用普通请求的
+   总时长上限截断。
 
 为什么超时中间件要装在中间件栈的**最内层**（在 main.py 的 _register_middleware
 里第一个 add，因为 Starlette 的 add_middleware 是 insert(0)，最后 add 的最外层）：
@@ -67,8 +67,14 @@ class RequestTimeoutMiddleware:
 
         http_cfg = self._config.file.http
         timeout_s = http_cfg.request_timeout_s
-        if timeout_s <= 0 or matches_path_prefix(
-            str(scope.get("path", "")), http_cfg.request_timeout_skip_paths
+        # P1 自带的持久事件流随 api_prefix 变化；普通 job/status/resume 仍有超时。
+        stream_prefix = self._config.file.app.api_prefix.rstrip("/") + "/ingest-events"
+        path = str(scope.get("path", ""))
+        if (
+            timeout_s <= 0
+            or path == stream_prefix
+            or path.startswith(stream_prefix + "/")
+            or matches_path_prefix(path, http_cfg.request_timeout_skip_paths)
         ):
             await self.app(scope, receive, send)
             return

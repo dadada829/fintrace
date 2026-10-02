@@ -18,10 +18,11 @@
 当前状态：P0 运行底座已按 ADR-0027 完成验收关闭，
 [ADR-0028](./docs/adr/0028-uv-lockfile-reproducibility.md) 规定的依赖锁、离线锁门与双干净环境复现已落地，
 完整质量门、真实迁移和 HTTP 启停证据见 [P0 关闭记录](./docs/reviews/2026-09-30-p0-closure.md)；
-P1 的解析、落库和切片已实现，OCR 与 HTTP 摄取/SSE 编排仍规划；
+P1 的解析、落库、切片、扫描页 OCR、HTTP 摄取与持久 SSE/恢复已实现，
+全部退出门已按同一候选通过验收并关闭，见 [P1 关闭记录](./docs/reviews/2026-09-30-p1-full-closure.md)；
 P2 的事实模型、规则抽取、提交器及外部校验通道已实现，但阶段验收指标仍未达成；P3 只有
 向量、HNSW 与 rerank 原语，混合检索/RRF/评测集仍规划；P4～P8 规划中。数据库当前只有
-L1～L3、动态配置与 `ingest_jobs` 表，§5 中的 L4/治理表属于目标模型。
+L1～L3、动态配置与 `ingest_jobs` / `ingest_events` 表，§5 中的 L4/治理表属于目标模型。
 
 架构变更由 [ADR-0025](./docs/adr/0025-review-boundaries-and-source-contract.md)、
 [ADR-0026](./docs/adr/0026-durable-workflow-semantics.md) 与
@@ -196,7 +197,7 @@ backend/app/
 ├── api/
 │   ├── envelope.py
 │   ├── middleware/{errors,timeout,trace}.py
-│   ├── routers/{health,meta}.py
+│   ├── routers/{health,meta,documents}.py
 │   └── schemas/response.py
 ├── cache/redis.py
 ├── chunking/{tables,text}.py
@@ -213,7 +214,7 @@ backend/app/
 │   └── {backfill,chunk_lifecycle,calendar}.py
 ├── health/{checks,registry,service}.py
 ├── ingest/
-│   ├── {parser,models,layout,store,quality}.py
+│   ├── {parser,models,layout,store,quality,jobs,ocr,pdf_quality}.py
 │   ├── {html_pass,html_tables,inline_xbrl}.py
 │   ├── {pdf_tables,pdf_context,continuations}.py
 │   └── {header,normalize,periods,statements,unit_inherit}.py
@@ -232,7 +233,6 @@ backend/app/
 
 | 阶段 | 尚未存在的主要模块/入口 |
 |---|---|
-| P1 收尾 | documents HTTP 路由、OCR provider、摄取进度 SSE |
 | P3 | `rag/`：结构化路由、BM25、向量服务、RRF、重排接线、EvidenceBundle；多跳为条件性增强 |
 | P4 | `workflow/`：runs/run_steps/run_events、线性执行器、Plan/Cursor、预算账本与恢复接口 |
 | P5 | `grounding/`、`rules/` 与尽调报告生成服务 |
@@ -248,11 +248,11 @@ backend/app/
 
 ### 5.1 当前已实现表与目标模型
 
-截至 2026-09-29，迁移实际创建的业务表为：
+截至 2026-09-30 P1 关闭时，迁移实际创建的业务表为：
 
 | 范围 | 当前表 |
 |---|---|
-| 配置/任务 | `dynamic_config`、`ingest_jobs` |
+| 配置/任务 | `dynamic_config`、`ingest_jobs`、`ingest_events` |
 | L1 原始层 | `documents`、`pages`、`blocks`、`tables`、`table_cells` |
 | L2 检索层 | `chunks`、`chunk_embeddings` |
 | L3 事实层 | `entities`、`metric_dict`、`facts`、`fact_gaps`、`xbrl_facts`、`concept_map` |
@@ -303,9 +303,11 @@ erDiagram
 | **L4 推理层（规划）** | `runs` `run_steps` `run_events` `hypotheses` `evidence` `findings` `citations` | 推理与结论 | 状态行受控更新，事件 append-only |
 | **治理层（规划）** | `tool_calls` `approvals` `audit_logs` `prompt_templates` `budget_ledger` | 审计与治理 | 状态机受控更新，日志/账本 append-only |
 
-> 另有一张**编排状态表** `ingest_jobs`（摄取进度 / SSE / 中断续跑，
-> [ADR-0015](./docs/adr/0015-ingest-job-state-table.md)）：它不承载业务数据、
-> 不属于上述分层，与 L1 的关系是"一次重跑产生一条任务记录"。
+> 摄取编排使用 `ingest_jobs` 和 `ingest_events`，不属于上述业务分层，遵循
+> [ADR-0015](./docs/adr/0015-ingest-job-state-table.md)。任务保存上传输入、进度、水位和执行器 token；
+> 事件与任务状态同事务写入，SSE 按任务内序号重放。失败重试创建新 job；进程中断恢复沿用 job
+> 并增加 attempt。解析整份重跑，L1 与 chunks 同事务写入，向量按实际落库水位续跑。
+> 这是 P1 的最小摄取执行器；P4 的动态 DAG、lease 与预算内核仍是目标增量。
 
 ### 5.4 关键表字段说明
 
@@ -339,8 +341,8 @@ erDiagram
 | `header_rows` | int | 表头行数（多级表头 > 1）。实测 1~6 级不等 |
 | `data_col_start` / `data_col_end` | int | **数值列范围** `[start, end)`。实测"18 列里只有 7 列有内容"，其余是排版占位列；不存这个，下游取数值列必然落空。2026-09-19 按实测修正语义：按**含数字的列**取首尾（旧实现按"有内容的列"，会把标签列算进来 → 真实表上退化成 `(0, n_cols)`）。无数据列时为 `(0, 0)`；**逐列**选数据列请看 `TableData.numeric_column_counts()` |
 | `statement_kind` | enum | `balance_sheet` / `income_statement` / `cash_flow` / `other`。表头深度无法纯结构推断（封面页/目录页会被误判），必须先按语义锚点定位已知报表 |
-| `extractor` | text | `html_table` / `pdf_lines` / `pdf_text`。主路径与回退路径的质量差异显著，需可按来源统计（见 ADR-0014） |
-| `extract_quality` | jsonb | `{is_rectangular, numeric_ratio, anchor_hits}`。**`find_tables` 的失败是静默的**，没有质量标志下游会把脏数据当事实 |
+| `extractor` | text | `html_table` / `pdf_lines` / `pdf_text`；CHECK 也允许 `rapidocr`，当前 OCR 只生成识别文本块，不重建表格。主路径与回退路径按来源分别统计（见 ADR-0014） |
+| `extract_quality` | jsonb | 矩形/数值密度/锚点等下限，另含 `needs_review`、拒收原因和原页词/bbox 碎裂反例。L1 保留原数据；进入 P2 仍须独立结构校验 |
 | `unit` / `scale` / `currency` | text | **口径来源**：如 `千元` / `1000` / `CNY` |
 | `period_hint` | text | 从表头识别的期间提示 |
 | `spans_pages` | int[] | 跨页表格占据的页码列表 |

@@ -53,8 +53,8 @@ class HttpSection(_Section):
     request_timeout_skip_paths: list[str] = Field(
         default_factory=list,
         description=(
-            "超时豁免路径（前缀匹配）。**SSE / 长连接端点必须列在这里**，"
-            "否则一条正常的长流会被超时中间件掐断"
+            "额外的超时豁免路径（前缀匹配）；P1 ingest-events 自动随 api_prefix 豁免。"
+            "其他 SSE / 长连接端点必须显式配置"
         ),
     )
 
@@ -87,6 +87,14 @@ class HealthSection(_Section):
 class StorageSection(_Section):
     data_dir: str = "./var/data"
     min_free_mb: int = Field(default=512, ge=0)
+
+
+class IngestSection(_Section):
+    max_upload_mb: int = Field(default=64, ge=1, le=512)
+    max_concurrent_jobs: int = Field(default=1, ge=1, le=4)
+    ocr_enabled: bool = True
+    sse_poll_s: float = Field(default=0.5, gt=0, le=10)
+    sse_heartbeat_s: float = Field(default=10.0, gt=0, le=60)
 
 
 class LLMSection(_Section):
@@ -162,6 +170,7 @@ class ConfigFile(BaseModel):
     http: HttpSection = Field(default_factory=HttpSection)
     health: HealthSection = Field(default_factory=HealthSection)
     storage: StorageSection = Field(default_factory=StorageSection)
+    ingest: IngestSection = Field(default_factory=IngestSection)
     llm: LLMSection = Field(default_factory=LLMSection)
     embedding: EmbeddingSection = Field(default_factory=EmbeddingSection)
     rerank: RerankSection = Field(default_factory=RerankSection)

@@ -1,16 +1,16 @@
 """摄取任务状态（P1 的进度 / SSE / 中断续跑）。
 
 与 L1 五张表的关系：`documents` 是**不可变的原始层**，本表是**高频可变的编排状态**；
-一次重跑产生一个 job，因此"这份文档被处理过几次、每次什么结果"才表达得出来。
+失败重试产生新 job；进程中断恢复沿用 job 并增加 attempt，保留各次运行事件。
 决策与取舍见 [ADR-0015](../../../docs/adr/0015-ingest-job-state-table.md)。
 
-`progress` 用 jsonb 存各阶段水位（如 `{"parse": {"processed": 93, "total": 93}}`）：
+`progress` 用 jsonb 存各阶段水位（如 `{"pages": {"processed": 93, "total": 93}}`）：
 阶段形状会随 P3/P5 变，每加一段写一次迁移不划算，而任务表不需要按 `progress` 查询。
 代价是它没有 schema 约束 —— 由应用层保证，键名约定：
 
 ```text
 progress[stage] = {"processed": int, "total": int}
-stage ∈ {parse, chunk, embed}
+stage ∈ {pages, tables, chunk, embed}；warnings 为显式解析/OCR 提示
 ```
 
 **续跑的水位语义（容易误解，必须写在这里）**：`parse` 阶段不支持"半份文档"续跑
@@ -26,7 +26,17 @@ from enum import StrEnum
 from typing import Any
 
 import sqlalchemy as sa
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Text, func
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    LargeBinary,
+    String,
+    Text,
+    func,
+)
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -101,6 +111,14 @@ class IngestJob(Base):
         Integer, nullable=False, server_default=sa.text("1"), comment="重试时 +1"
     )
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    filename: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    source_data: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True, deferred=True)
+    embed_requested: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=sa.text("false")
+    )
+    event_seq: Mapped[int] = mapped_column(Integer, nullable=False, server_default=sa.text("0"))
+    trace_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    owner_token: Mapped[str | None] = mapped_column(String(36), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
@@ -123,4 +141,20 @@ class IngestJob(Base):
     )
 
 
-__all__ = ["IngestJob", "JobStage", "JobStatus"]
+class IngestEvent(Base):
+    """摄取进度的持久事件；序号仅在一个 job 内递增，与任务状态同事务写入。"""
+
+    __tablename__ = "ingest_events"
+
+    job_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("ingest_jobs.job_id", ondelete="CASCADE"), primary_key=True
+    )
+    event_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    event_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+__all__ = ["IngestEvent", "IngestJob", "JobStage", "JobStatus"]

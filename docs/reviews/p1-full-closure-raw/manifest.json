@@ -1,0 +1,967 @@
+{
+  "original_report_sha256": "87269f0f8936be797b2d5cc439c4dfcd3d215cb351f9e1cad2c93fcb7659d7e1",
+  "initial_state_sha256": "37a218b6d59331e1e8bad2c063e3e66b78d97b0d50a888022d6e6fad301acb70",
+  "encoding": "UTF-8；stdout JSON 字符串按文件/行顺序解码拼接",
+  "parts": [
+    {
+      "path": "stdout-01.md",
+      "bytes": 1483693,
+      "sha256": "dec84bae43c9d724a4b3206745ba04ed571dc7849fc29fe25acc4ba014abac4a"
+    },
+    {
+      "path": "stdout-02.md",
+      "bytes": 1307386,
+      "sha256": "ca7dfdb3507bad76d226b319b57e589aad5cdc6eac599d0161a5c2e77d203c28"
+    },
+    {
+      "path": "stdout-03.md",
+      "bytes": 1299219,
+      "sha256": "591035e2ebd74dc22d7b3e86f54659c9278418f3907576aba6aa828dc290432d"
+    },
+    {
+      "path": "stdout-04.md",
+      "bytes": 1458567,
+      "sha256": "11a7999606f029974758e255603a1d86493284d6f256940f200b4efa0298a3cb"
+    }
+  ],
+  "runs": [
+    {
+      "id": 1,
+      "label": "依赖：为 OCR 可选扩展生成冻结锁",
+      "started_at": "2026-09-30T07:26:54+00:00",
+      "exit_code": 2,
+      "metadata": "## 依赖：为 OCR 可选扩展生成冻结锁\n\n- 开始时间（UTC）：`2026-09-30T07:26:54+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p0-clean-b-v2\\Scripts\\uv.exe' lock`\n- 退出码：`2`\n",
+      "stdout_sha256": "dfec821e9b4e48db2766ea86c669a0956bf8b59696d0627b3cc251eeedaff2c3",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 2,
+      "label": "依赖：同盘缓存下重跑 OCR 与上传依赖锁",
+      "started_at": "2026-09-30T07:29:23+00:00",
+      "exit_code": 0,
+      "metadata": "## 依赖：同盘缓存下重跑 OCR 与上传依赖锁\n\n- 开始时间（UTC）：`2026-09-30T07:29:23+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p0-clean-b-v2\\Scripts\\uv.exe' lock`\n- 退出码：`0`\n",
+      "stdout_sha256": "956f063d1289ff22ef70c18170b98de542a8ce8545cbe245783a5fff94c14753",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 3,
+      "label": "依赖：独立 P1 环境冻结安装 dev 与 OCR",
+      "started_at": "2026-09-30T07:32:25+00:00",
+      "exit_code": 0,
+      "metadata": "## 依赖：独立 P1 环境冻结安装 dev 与 OCR\n\n- 开始时间（UTC）：`2026-09-30T07:32:25+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p0-clean-b-v2\\Scripts\\uv.exe' sync --frozen --extra dev --extra ocr --python 'var\\p0-clean-b-v2\\Scripts\\python.exe'`\n- 退出码：`0`\n",
+      "stdout_sha256": "62e513d5e2f5a2b7894b6ce8d16c0a95f77919f264f9a0b99292de3b20e4f0b6",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 4,
+      "label": "实现检查：摄取入口与 OCR 定向静态规则",
+      "started_at": "2026-09-30T07:43:41+00:00",
+      "exit_code": 1,
+      "metadata": "## 实现检查：摄取入口与 OCR 定向静态规则\n\n- 开始时间（UTC）：`2026-09-30T07:43:41+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' -m ruff check --fix app/ingest/jobs.py app/ingest/ocr.py app/ingest/parser.py app/ingest/pdf_tables.py app/ingest/models.py app/db/models/jobs.py app/db/models/__init__.py app/config/models.py app/main.py app/api/routers/documents.py`\n- 退出码：`1`\n",
+      "stdout_sha256": "bab27071a97919814ef4736a6aa8b9895d35ec88d6bd7ba8f0bee7f53c61d086",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 5,
+      "label": "实现检查：摄取入口与 OCR 格式化",
+      "started_at": "2026-09-30T07:43:42+00:00",
+      "exit_code": 0,
+      "metadata": "## 实现检查：摄取入口与 OCR 格式化\n\n- 开始时间（UTC）：`2026-09-30T07:43:42+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' -m ruff format app/ingest/jobs.py app/ingest/ocr.py app/ingest/parser.py app/ingest/pdf_tables.py app/ingest/models.py app/db/models/jobs.py app/db/models/__init__.py app/config/models.py app/main.py app/api/routers/documents.py migrations/versions/20260930_1600_p1_ingest_events.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "f44b53d267035ed67c39d51a75f0904eb2b02d3259125237fb42f0a6b35cb9a0",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 6,
+      "label": "实现检查：全仓静态与格式检查",
+      "started_at": "2026-09-30T07:44:18+00:00",
+      "exit_code": 0,
+      "metadata": "## 实现检查：全仓静态与格式检查\n\n- 开始时间（UTC）：`2026-09-30T07:44:18+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' 'scripts\\dev.py' lint`\n- 退出码：`0`\n",
+      "stdout_sha256": "464a0e07f3e68116c0e661876751f198c2bace754e38dc05a7f3b3211368448d",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 7,
+      "label": "实现检查：全仓静态规则与类型检查",
+      "started_at": "2026-09-30T07:44:17+00:00",
+      "exit_code": 1,
+      "metadata": "## 实现检查：全仓静态规则与类型检查\n\n- 开始时间（UTC）：`2026-09-30T07:44:17+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' 'scripts\\dev.py' typecheck`\n- 退出码：`1`\n",
+      "stdout_sha256": "ac616029f7720e56fa33ae04ec139b23aeabdf3f6dad083f0ac6ec84fd487c8f",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 8,
+      "label": "实现检查：指定独立 P1 环境的类型检查",
+      "started_at": "2026-09-30T07:45:18+00:00",
+      "exit_code": 1,
+      "metadata": "## 实现检查：指定独立 P1 环境的类型检查\n\n- 开始时间（UTC）：`2026-09-30T07:45:18+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' 'scripts\\dev.py' typecheck`\n- 退出码：`1`\n",
+      "stdout_sha256": "006e6b800a8c73d229e8c46069a899e862863e323efd0216c00b6683347360fa",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 9,
+      "label": "迁移：新摄取 schema 离线 SQL",
+      "started_at": "2026-09-30T07:47:12+00:00",
+      "exit_code": 4294967295,
+      "metadata": "## 迁移：新摄取 schema 离线 SQL\n\n- 开始时间（UTC）：`2026-09-30T07:47:12+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' -m alembic upgrade head --sql`\n- 退出码：`4294967295`\n",
+      "stdout_sha256": "3493c5290f8d7bd37720e8c9baceb892405d497a38977389e9090819b0b669dc",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 10,
+      "label": "迁移：单一 head 下新摄取 schema 离线 SQL",
+      "started_at": "2026-09-30T07:49:33+00:00",
+      "exit_code": 0,
+      "metadata": "## 迁移：单一 head 下新摄取 schema 离线 SQL\n\n- 开始时间（UTC）：`2026-09-30T07:49:33+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' -m alembic upgrade head --sql`\n- 退出码：`0`\n",
+      "stdout_sha256": "b15c5f33dc9cbd2715e24f211fe2542bb09c3c2502ed11dc0645d6a7b564a814",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 11,
+      "label": "实现检查：修正适配接口后的类型检查",
+      "started_at": "2026-09-30T07:49:35+00:00",
+      "exit_code": 0,
+      "metadata": "## 实现检查：修正适配接口后的类型检查\n\n- 开始时间（UTC）：`2026-09-30T07:49:35+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' 'scripts\\dev.py' typecheck`\n- 退出码：`0`\n",
+      "stdout_sha256": "82c19da108b0479b756d881de91a3dc77646859871a95f4ce869778009c7846a",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 12,
+      "label": "迁移：隔离 schema 升级、降级、再升级及回滚",
+      "started_at": "2026-09-30T07:51:18+00:00",
+      "exit_code": 0,
+      "metadata": "## 迁移：隔离 schema 升级、降级、再升级及回滚\n\n- 开始时间（UTC）：`2026-09-30T07:51:18+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' 'scripts\\p1_migration_probe.py'`\n- 退出码：`0`\n",
+      "stdout_sha256": "2c8aa8175f5184ae05272378477108dea749564656a4df01442a390b16694811",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 13,
+      "label": "实现回归：真实 HTTP、SSE、幂等、向量续跑与来源输入防线",
+      "started_at": "2026-09-30T07:55:28+00:00",
+      "exit_code": 1,
+      "metadata": "## 实现回归：真实 HTTP、SSE、幂等、向量续跑与来源输入防线\n\n- 开始时间（UTC）：`2026-09-30T07:55:28+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' -m pytest -o addopts= tests/test_ingest_jobs_integration.py`\n- 退出码：`1`\n",
+      "stdout_sha256": "53f8b09ae3dc1690e34859d6379062d61d16cca29ebdccd8f467795eb6497893",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 14,
+      "label": "实现回归：修正隔离 schema 的 public 可见性后重跑",
+      "started_at": "2026-09-30T07:56:16+00:00",
+      "exit_code": 0,
+      "metadata": "## 实现回归：修正隔离 schema 的 public 可见性后重跑\n\n- 开始时间（UTC）：`2026-09-30T07:56:16+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' -m pytest -o addopts= --tb=short tests/test_ingest_jobs_integration.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "d96f4b8d9a8853c2bbed127c31d7d264a5da71955668168ad171c97053b4cbd2",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 15,
+      "label": "页级进度与现存向量水位：静态检查",
+      "started_at": "2026-09-30T08:10:20+00:00",
+      "exit_code": 1,
+      "metadata": "## 页级进度与现存向量水位：静态检查\n\n- 开始时间（UTC）：`2026-09-30T08:10:20+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/dev.py lint`\n- 退出码：`1`\n",
+      "stdout_sha256": "7630ccf53d54561470c91cc2206cd1858d213c4ba1998e9a4c690f2e28953f3a",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 16,
+      "label": "冻结未见文档来源，不调用生产解析器",
+      "started_at": "2026-09-30T08:10:20+00:00",
+      "exit_code": 0,
+      "metadata": "## 冻结未见文档来源，不调用生产解析器\n\n- 开始时间（UTC）：`2026-09-30T08:10:20+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_freeze_holdout.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "bdfbc899ae783662def8cd6eea937d6a1cbc4bd7c8b61283cfc3adf683d6bdfa",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 17,
+      "label": "准备原页派生输入与逐表人审候选包",
+      "started_at": "2026-09-30T08:15:00+00:00",
+      "exit_code": 1,
+      "metadata": "## 准备原页派生输入与逐表人审候选包\n\n- 开始时间（UTC）：`2026-09-30T08:15:00+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_prepare_review.py`\n- 退出码：`1`\n",
+      "stdout_sha256": "bd9777fe1dc065f7b4d284cd1d8ab8181d80242fa578c87bb146d2a9c9cd90b3",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 18,
+      "label": "页级进度代码：类型检查",
+      "started_at": "2026-09-30T08:15:38+00:00",
+      "exit_code": 0,
+      "metadata": "## 页级进度代码：类型检查\n\n- 开始时间（UTC）：`2026-09-30T08:15:38+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/dev.py typecheck`\n- 退出码：`0`\n",
+      "stdout_sha256": "749adcd820dae01ef79a85a24babe12f0fbdea3e519bbd6c71498298df76ebb8",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 19,
+      "label": "按已验证的增量迁移升级开发库",
+      "started_at": "2026-09-30T08:16:03+00:00",
+      "exit_code": 0,
+      "metadata": "## 按已验证的增量迁移升级开发库\n\n- 开始时间（UTC）：`2026-09-30T08:16:03+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/dev.py migrate`\n- 退出码：`0`\n",
+      "stdout_sha256": "9ee6bc0b89c5714433de649315758369b7d20c3d66a4d4fcdd23f0fc2a5089f2",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 20,
+      "label": "扩展财务附注原页以准备足额人审候选",
+      "started_at": "2026-09-30T08:15:38+00:00",
+      "exit_code": 0,
+      "metadata": "## 扩展财务附注原页以准备足额人审候选\n\n- 开始时间（UTC）：`2026-09-30T08:15:38+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_prepare_review.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "9774ca990493b52f66528a72ead363a014f37a716bc213477e2908b50fc23e3c",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 21,
+      "label": "视觉核对排除误识别正文：重新准备财务表候选",
+      "started_at": "2026-09-30T08:17:03+00:00",
+      "exit_code": 1,
+      "metadata": "## 视觉核对排除误识别正文：重新准备财务表候选\n\n- 开始时间（UTC）：`2026-09-30T08:17:03+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_prepare_review.py`\n- 退出码：`1`\n",
+      "stdout_sha256": "f6aa32ba3973995e93bf5a83ed5f8078616e89340b9dd9823672eab1e6672af3",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 22,
+      "label": "覆盖三份报告的完整表候选，标签仍待人审",
+      "started_at": "2026-09-30T08:21:32+00:00",
+      "exit_code": 1,
+      "metadata": "## 覆盖三份报告的完整表候选，标签仍待人审\n\n- 开始时间（UTC）：`2026-09-30T08:21:32+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_prepare_review.py`\n- 退出码：`1`\n",
+      "stdout_sha256": "9fb8cf6095f7a8e8fcc7dcf1e9587cadfc9dc03ed565f5140d24dc04877d76f3",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 23,
+      "label": "完成三份真实报告的足额人审候选与扫描输入封存",
+      "started_at": "2026-09-30T08:23:27+00:00",
+      "exit_code": 0,
+      "metadata": "## 完成三份真实报告的足额人审候选与扫描输入封存\n\n- 开始时间（UTC）：`2026-09-30T08:23:27+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_prepare_review.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "ee82d38fc62f1a94dd80d78a250fbaf8a1e112597da51cf123c6a6dfc34d13a8",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 24,
+      "label": "真实 Uvicorn 上传三类文档、终止进程后恢复、SSE 与幂等",
+      "started_at": "2026-09-30T08:24:49+00:00",
+      "exit_code": 1,
+      "metadata": "## 真实 Uvicorn 上传三类文档、终止进程后恢复、SSE 与幂等\n\n- 开始时间（UTC）：`2026-09-30T08:24:49+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_http_recovery_probe.py`\n- 退出码：`1`\n",
+      "stdout_sha256": "6c48db43a5d66f1cb80d70a3976a02ee475b5956ad51e9191b1c0e9c7cc1900d",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 25,
+      "label": "补齐续表各原页截图，保留已封存上传输入字节",
+      "started_at": "2026-09-30T08:27:05+00:00",
+      "exit_code": 0,
+      "metadata": "## 补齐续表各原页截图，保留已封存上传输入字节\n\n- 开始时间（UTC）：`2026-09-30T08:27:05+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_prepare_review.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "ee82d38fc62f1a94dd80d78a250fbaf8a1e112597da51cf123c6a6dfc34d13a8",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 26,
+      "label": "原页词坐标核对候选切词形态，尚未作为人工 gold",
+      "started_at": "2026-09-30T08:29:20+00:00",
+      "exit_code": 0,
+      "metadata": "## 原页词坐标核对候选切词形态，尚未作为人工 gold\n\n- 开始时间（UTC）：`2026-09-30T08:29:20+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_pdf_word_audit.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "639fdda6356dc875a19536d6decec11fc77fe8e9ac11134114514a65698faa46",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 27,
+      "label": "修正回读字段后复跑真实 HTTP 全链路",
+      "started_at": "2026-09-30T08:27:06+00:00",
+      "exit_code": 0,
+      "metadata": "## 修正回读字段后复跑真实 HTTP 全链路\n\n- 开始时间（UTC）：`2026-09-30T08:27:06+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_http_recovery_probe.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "127a974822e46378267a663636cb94ccefbc8923a2d3c83671b6e996f53f41a3",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 28,
+      "label": "按原页形态修正健康候选，加入原词碎裂证据",
+      "started_at": "2026-09-30T08:33:34+00:00",
+      "exit_code": 0,
+      "metadata": "## 按原页形态修正健康候选，加入原词碎裂证据\n\n- 开始时间（UTC）：`2026-09-30T08:33:34+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_prepare_review.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "df12fb9a37a922932b176581c05753c127e216b46154e5e40471315119f6aaff",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 29,
+      "label": "更新后的候选原页切词核对",
+      "started_at": "2026-09-30T08:36:38+00:00",
+      "exit_code": 0,
+      "metadata": "## 更新后的候选原页切词核对\n\n- 开始时间（UTC）：`2026-09-30T08:36:38+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_pdf_word_audit.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "f66aa129895bc363a751f79cd0d68f2c0d0c32320d4e21cd5d056f22502412a2",
+      "parts": [
+        "stdout-01.md"
+      ]
+    },
+    {
+      "id": 30,
+      "label": "上传、OCR、原词碎裂及原有 PDF/续表回归",
+      "started_at": "2026-09-30T08:36:38+00:00",
+      "exit_code": 1,
+      "metadata": "## 上传、OCR、原词碎裂及原有 PDF/续表回归\n\n- 开始时间（UTC）：`2026-09-30T08:36:38+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' -m pytest tests/test_p1_ingest_contracts.py tests/test_ingest_pdf_tables.py tests/test_ingest_parser.py tests/test_ingest_unit_inherit.py tests/test_p1_source_regressions.py`\n- 退出码：`1`\n",
+      "stdout_sha256": "ea85b48a736d0c6daffdc3b0ce391c69c904c0604e8a169de876a65759fd0875",
+      "parts": [
+        "stdout-01.md",
+        "stdout-02.md",
+        "stdout-03.md",
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 31,
+      "label": "修正 Windows pytest 超长参数 ID 后回归",
+      "started_at": "2026-09-30T08:38:15+00:00",
+      "exit_code": 0,
+      "metadata": "## 修正 Windows pytest 超长参数 ID 后回归\n\n- 开始时间（UTC）：`2026-09-30T08:38:15+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' -m pytest tests/test_p1_ingest_contracts.py tests/test_ingest_pdf_tables.py tests/test_ingest_parser.py tests/test_ingest_unit_inherit.py tests/test_p1_source_regressions.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "e16f4d0e996bbeccb402fade1cb760e0fd8b4d502181a7b583f0b312d21d0d5d",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 32,
+      "label": "独立 DOM 来源标注并冻结 p1-core-v1，未使用生产分类器",
+      "started_at": "2026-09-30T08:42:03+00:00",
+      "exit_code": 1,
+      "metadata": "## 独立 DOM 来源标注并冻结 p1-core-v1，未使用生产分类器\n\n- 开始时间（UTC）：`2026-09-30T08:42:03+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_freeze_core.py`\n- 退出码：`1`\n",
+      "stdout_sha256": "c7f5ee1850ec123d6f7f03c825539febba80b08f58afbe15a773708673b7560b",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 33,
+      "label": "从原申报上下文确认报告期与官方来源 URL，冻结统一清单",
+      "started_at": "2026-09-30T08:42:51+00:00",
+      "exit_code": 0,
+      "metadata": "## 从原申报上下文确认报告期与官方来源 URL，冻结统一清单\n\n- 开始时间（UTC）：`2026-09-30T08:42:51+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_freeze_core.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "695a0b3052f1a056e072a9a127e9dbe38be6f32385bf82c7a715f32b106fe013",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 34,
+      "label": "统一冻结集：逐来源表定位、分层表头与 PDF 闸门候选验收",
+      "started_at": "2026-09-30T08:46:53+00:00",
+      "exit_code": 1,
+      "metadata": "## 统一冻结集：逐来源表定位、分层表头与 PDF 闸门候选验收\n\n- 开始时间（UTC）：`2026-09-30T08:46:53+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_core_eval.py`\n- 退出码：`1`\n",
+      "stdout_sha256": "97ca9d2fd0ece046dd8110a8c163adc6e6f2aff00824cbad647d26da432ec2a2",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 35,
+      "label": "统一冻结集正式计分；缺失表头计入失败分母",
+      "started_at": "2026-09-30T08:47:40+00:00",
+      "exit_code": 1,
+      "metadata": "## 统一冻结集正式计分；缺失表头计入失败分母\n\n- 开始时间（UTC）：`2026-09-30T08:47:40+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_core_eval.py`\n- 退出码：`1`\n",
+      "stdout_sha256": "4677e554c90ab6f59594662b2eb0fd3bd2bcdf54f600652e082c68109a7caf6a",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 36,
+      "label": "开发集 MSFT 表头失败原表定位；不据 holdout 调参",
+      "started_at": "2026-09-30T08:49:09+00:00",
+      "exit_code": 0,
+      "metadata": "## 开发集 MSFT 表头失败原表定位；不据 holdout 调参\n\n- 开始时间（UTC）：`2026-09-30T08:49:09+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_header_failures_probe.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "2b70107ed5f4ec24ce055930e3a5a63514a6cb03878644a62440b14159265eb9",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 37,
+      "label": "原始 manifest 保留：纠正 JPM 财务摘要被当主表的独立来源标注错误",
+      "started_at": "2026-09-30T08:51:08+00:00",
+      "exit_code": 0,
+      "metadata": "## 原始 manifest 保留：纠正 JPM 财务摘要被当主表的独立来源标注错误\n\n- 开始时间（UTC）：`2026-09-30T08:51:08+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_freeze_core.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "6252e0c63a7888e4727690611031901a075513df9f1651c027dc66ab588f6425",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 38,
+      "label": "将 MSFT 空行表头与 GS 利润表真实失败输入保存为离线回归 fixture",
+      "started_at": "2026-09-30T08:54:03+00:00",
+      "exit_code": 1,
+      "metadata": "## 将 MSFT 空行表头与 GS 利润表真实失败输入保存为离线回归 fixture\n\n- 开始时间（UTC）：`2026-09-30T08:54:03+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_capture_regressions.py`\n- 退出码：`1`\n",
+      "stdout_sha256": "a81b821fb786a364f799ab41e222f605d4a5710bf7f7754973fb9f8757a3252e",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 39,
+      "label": "真实源码截取：使用不冲突的定位方法重跑",
+      "started_at": "2026-09-30T08:54:32+00:00",
+      "exit_code": 0,
+      "metadata": "## 真实源码截取：使用不冲突的定位方法重跑\n\n- 开始时间（UTC）：`2026-09-30T08:54:32+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_capture_regressions.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "d85c44f161ab00c41681211db08d5035f4139c1c0fd66f169146561d5abac432",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 40,
+      "label": "内部空行、GS 分类、自定义前缀超时边界回归",
+      "started_at": "2026-09-30T08:54:35+00:00",
+      "exit_code": 1,
+      "metadata": "## 内部空行、GS 分类、自定义前缀超时边界回归\n\n- 开始时间（UTC）：`2026-09-30T08:54:35+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' -m pytest tests/test_p1_ingest_contracts.py tests/test_timeout.py tests/test_ingest_header.py tests/test_ingest_quality.py`\n- 退出码：`1`\n",
+      "stdout_sha256": "c1cd0fb236bfeba9d4eced5270a999eebed3785b79b2c5cb63bff6b3b647f4b7",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 41,
+      "label": "仅开发集修复后复验同一 core 与已消费 holdout，保留首次失败",
+      "started_at": "2026-09-30T08:54:35+00:00",
+      "exit_code": 1,
+      "metadata": "## 仅开发集修复后复验同一 core 与已消费 holdout，保留首次失败\n\n- 开始时间（UTC）：`2026-09-30T08:54:35+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_core_eval.py`\n- 退出码：`1`\n",
+      "stdout_sha256": "d18e68e71a2e572c03b411918a5338301443841633c84118f09c87d30860d24a",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 42,
+      "label": "来源核对排除 JPM 财务摘要与母公司报表；所有修订版本保留",
+      "started_at": "2026-09-30T08:57:11+00:00",
+      "exit_code": 0,
+      "metadata": "## 来源核对排除 JPM 财务摘要与母公司报表；所有修订版本保留\n\n- 开始时间（UTC）：`2026-09-30T08:57:11+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_freeze_core.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "06df102cf266effb20790947058554efcd9fd43cd0de97603df67ecdf910b8af",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 43,
+      "label": "空白不计语义表头层级，目录否决与超时边界继续生效",
+      "started_at": "2026-09-30T08:57:21+00:00",
+      "exit_code": 0,
+      "metadata": "## 空白不计语义表头层级，目录否决与超时边界继续生效\n\n- 开始时间（UTC）：`2026-09-30T08:57:21+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' -m pytest tests/test_p1_ingest_contracts.py tests/test_timeout.py tests/test_ingest_header.py tests/test_ingest_quality.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "85836cbe07f5e2a60a6e2077cd340347009a376de21c913536a65b1088fc794b",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 44,
+      "label": "同源 core：严格主表位置与固定表头分母复验",
+      "started_at": "2026-09-30T08:57:22+00:00",
+      "exit_code": 2,
+      "metadata": "## 同源 core：严格主表位置与固定表头分母复验\n\n- 开始时间（UTC）：`2026-09-30T08:57:22+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_core_eval.py`\n- 退出码：`2`\n",
+      "stdout_sha256": "54a295f30b40c8b58209c415e40c287447bc7cb7db609492ae54363ba7688ab0",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 45,
+      "label": "最终候选 C-v1：完整质量门（锁、静态、单元、真库、覆盖率）",
+      "started_at": "2026-09-30T09:15:43+00:00",
+      "exit_code": 1,
+      "metadata": "## 最终候选 C-v1：完整质量门（锁、静态、单元、真库、覆盖率）\n\n- 开始时间（UTC）：`2026-09-30T09:15:43+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/dev.py check`\n- 退出码：`1`\n",
+      "stdout_sha256": "67e223b7fe72cbc14ac9817ec6faebea594a2db08e06e75e9c820cecae0ac038",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 46,
+      "label": "最终候选 C-v2：完整质量门（正确项目目录与100列配置）",
+      "started_at": "2026-09-30T09:17:44+00:00",
+      "exit_code": 1,
+      "metadata": "## 最终候选 C-v2：完整质量门（正确项目目录与100列配置）\n\n- 开始时间（UTC）：`2026-09-30T09:17:44+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/dev.py check`\n- 退出码：`1`\n",
+      "stdout_sha256": "a78080e12a5c278ec3f8edae9c369366306d791b6e1ce0b84e4d647ccc48a27d",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 47,
+      "label": "最终候选 C-v3：完整质量门（锁、静态、单元、真库、覆盖率）",
+      "started_at": "2026-09-30T09:18:49+00:00",
+      "exit_code": 0,
+      "metadata": "## 最终候选 C-v3：完整质量门（锁、静态、单元、真库、覆盖率）\n\n- 开始时间（UTC）：`2026-09-30T09:18:49+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/dev.py check`\n- 退出码：`0`\n",
+      "stdout_sha256": "8473d61c866e5543c16ca131b79dc05e03b7758e0eebf0a3964604c950e56960",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 48,
+      "label": "最终候选 C-v3：真实 HTTP 九份上传、终止进程恢复、SSE、OCR与真实供应商向量落库",
+      "started_at": "2026-09-30T09:24:55+00:00",
+      "exit_code": 0,
+      "metadata": "## 最终候选 C-v3：真实 HTTP 九份上传、终止进程恢复、SSE、OCR与真实供应商向量落库\n\n- 开始时间（UTC）：`2026-09-30T09:24:55+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_http_recovery_probe.py --with-provider`\n- 退出码：`0`\n",
+      "stdout_sha256": "5bc85ea39c1331dff1f26aa00402b6c6c7ffd779aebc643badc906e2d4957940",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 49,
+      "label": "F-P1-08：真实 PG 复现 SSE 断连取消会话清理（修复前）",
+      "started_at": "2026-09-30T09:31:46+00:00",
+      "exit_code": 1,
+      "metadata": "## F-P1-08：真实 PG 复现 SSE 断连取消会话清理（修复前）\n\n- 开始时间（UTC）：`2026-09-30T09:31:46+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' -m pytest tests/test_ingest_jobs_integration.py -m integration -k sse_disconnect`\n- 退出码：`1`\n",
+      "stdout_sha256": "c2bb076d0e3d47eeb39c16e6dfea447de5966cd039f1c8d6dfbc3901b40bad86",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 50,
+      "label": "F-P1-08：SSE 只读事务清理屏蔽断连取消（真实 PG 回归）",
+      "started_at": "2026-09-30T09:32:53+00:00",
+      "exit_code": 0,
+      "metadata": "## F-P1-08：SSE 只读事务清理屏蔽断连取消（真实 PG 回归）\n\n- 开始时间（UTC）：`2026-09-30T09:32:53+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' -m pytest tests/test_ingest_jobs_integration.py -m integration -k sse_disconnect`\n- 退出码：`0`\n",
+      "stdout_sha256": "ad2c758e722b9d40b76c14696f9670563cb26a403dc8e79175af0daf814c0e35",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 51,
+      "label": "C-v4：声明 AnyIO 直接依赖，更新锁且不升级包",
+      "started_at": "2026-09-30T09:32:57+00:00",
+      "exit_code": 0,
+      "metadata": "## C-v4：声明 AnyIO 直接依赖，更新锁且不升级包\n\n- 开始时间（UTC）：`2026-09-30T09:32:57+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\uv.exe' lock --offline`\n- 退出码：`0`\n",
+      "stdout_sha256": "a9735be98dca1f0d64935652fb6a6693ca850fded6e2724a3a1cd496d4a2cddc",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 52,
+      "label": "最终候选 C-v4：完整质量门（锁、静态、单元、真库、覆盖率）",
+      "started_at": "2026-09-30T09:34:16+00:00",
+      "exit_code": 1,
+      "metadata": "## 最终候选 C-v4：完整质量门（锁、静态、单元、真库、覆盖率）\n\n- 开始时间（UTC）：`2026-09-30T09:34:16+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/dev.py check`\n- 退出码：`1`\n",
+      "stdout_sha256": "e5c0403c38f3401062baf5d93ca20c44fd5a2c83aa6de1578e65d48b8850ee0e",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 53,
+      "label": "C-v4.b：冻结核心集与候选 PDF 标签复验（无人工确认返回2）",
+      "started_at": "2026-09-30T09:35:13+00:00",
+      "exit_code": 2,
+      "metadata": "## C-v4.b：冻结核心集与候选 PDF 标签复验（无人工确认返回2）\n\n- 开始时间（UTC）：`2026-09-30T09:35:13+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_core_eval.py`\n- 退出码：`2`\n",
+      "stdout_sha256": "49876f9b07741a7fcecbfe5f0ab69e1423a0d55cb2934da051e827a297f24def",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 54,
+      "label": "最终候选 C-v4.b：隔离迁移往返、OCR 来源 CHECK 与回滚",
+      "started_at": "2026-09-30T09:40:10+00:00",
+      "exit_code": 0,
+      "metadata": "## 最终候选 C-v4.b：隔离迁移往返、OCR 来源 CHECK 与回滚\n\n- 开始时间（UTC）：`2026-09-30T09:40:10+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_migration_probe.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "2c8aa8175f5184ae05272378477108dea749564656a4df01442a390b16694811",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 55,
+      "label": "最终候选 C-v4.b：真实数据库与 ORM 迁移一致性",
+      "started_at": "2026-09-30T09:40:14+00:00",
+      "exit_code": 0,
+      "metadata": "## 最终候选 C-v4.b：真实数据库与 ORM 迁移一致性\n\n- 开始时间（UTC）：`2026-09-30T09:40:14+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' -m alembic check`\n- 退出码：`0`\n",
+      "stdout_sha256": "f53f6df9f18f5f13c72948cce8e94ee70bb40b3a5025fb39517ba54e42e38052",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 56,
+      "label": "最终候选 C-v4.b：完整质量门（锁、静态、单元、真库、覆盖率）",
+      "started_at": "2026-09-30T09:35:02+00:00",
+      "exit_code": 0,
+      "metadata": "## 最终候选 C-v4.b：完整质量门（锁、静态、单元、真库、覆盖率）\n\n- 开始时间（UTC）：`2026-09-30T09:35:02+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/dev.py check`\n- 退出码：`0`\n",
+      "stdout_sha256": "8b1d77ffed592715a15624bd63fae6c3567547aad7b5a7c108fa91087aed4cf2",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 57,
+      "label": "最终候选 C-v4.b：三份完整 PDF 全源格、全部 chunk、重复摄取及事实回归（事务回滚）",
+      "started_at": "2026-09-30T09:41:47+00:00",
+      "exit_code": 1,
+      "metadata": "## 最终候选 C-v4.b：三份完整 PDF 全源格、全部 chunk、重复摄取及事实回归（事务回滚）\n\n- 开始时间（UTC）：`2026-09-30T09:41:47+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p2_a_share_pdf_e2e.py`\n- 退出码：`1`\n",
+      "stdout_sha256": "f4e436b0005cdaa59d95c8a739f40bb1baf3d97a409527aa33802a13d8de0d2a",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 58,
+      "label": "F-P1-09：完整平安银行 PDF 固定源格回归失败诊断（原分母不变）",
+      "started_at": "2026-09-30T09:45:48+00:00",
+      "exit_code": 1,
+      "metadata": "## F-P1-09：完整平安银行 PDF 固定源格回归失败诊断（原分母不变）\n\n- 开始时间（UTC）：`2026-09-30T09:45:48+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_pdf_regression_probe.py`\n- 退出码：`1`\n",
+      "stdout_sha256": "1f8941450547d8f19615863367eb70526147d91377a0a7262441393cea02bcc9",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 59,
+      "label": "最终候选 C-v4.b：真实 HTTP 九份上传、进程恢复、全部 SSE 后缀、断连清理、OCR 与供应商",
+      "started_at": "2026-09-30T09:41:46+00:00",
+      "exit_code": 0,
+      "metadata": "## 最终候选 C-v4.b：真实 HTTP 九份上传、进程恢复、全部 SSE 后缀、断连清理、OCR 与供应商\n\n- 开始时间（UTC）：`2026-09-30T09:41:46+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_http_recovery_probe.py --with-provider`\n- 退出码：`0`\n",
+      "stdout_sha256": "df75d923e80a4e95f79f78a70acce164382bdaaed4bcc69b2d3ab2eb7343a361",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 60,
+      "label": "F-P1-09：PDF 原始表头边界回归（修复前）",
+      "started_at": "2026-09-30T09:47:47+00:00",
+      "exit_code": 1,
+      "metadata": "## F-P1-09：PDF 原始表头边界回归（修复前）\n\n- 开始时间（UTC）：`2026-09-30T09:47:47+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' -m pytest tests/test_p1_ingest_contracts.py -k native_pdf_spacer`\n- 退出码：`1`\n",
+      "stdout_sha256": "b8c1973c8e2ea7a419583edefc9a6f73c3a8d6b24dd7a4d7a159b8023ea0471e",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 61,
+      "label": "F-P1-09：按实际 gap 字段回读完整 PDF 源格、表头和期间失败现场",
+      "started_at": "2026-09-30T09:48:12+00:00",
+      "exit_code": 0,
+      "metadata": "## F-P1-09：按实际 gap 字段回读完整 PDF 源格、表头和期间失败现场\n\n- 开始时间（UTC）：`2026-09-30T09:48:12+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_pdf_regression_probe.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "d0c646fbcf725ce51df96506165e3fef766bee098b3ea823cf54a58f6cec67ff",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 62,
+      "label": "F-P1-09：HTML 空白与原生 PDF 原行边界分开处理后回归",
+      "started_at": "2026-09-30T09:50:04+00:00",
+      "exit_code": 4,
+      "metadata": "## F-P1-09：HTML 空白与原生 PDF 原行边界分开处理后回归\n\n- 开始时间（UTC）：`2026-09-30T09:50:04+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' -m pytest tests/test_p1_ingest_contracts.py tests/test_ingest_header.py tests/test_continuations.py`\n- 退出码：`4`\n",
+      "stdout_sha256": "34558d41c4afa671e1ef4064853789c02fad75f87db73d90ce57bf84e3940455",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 63,
+      "label": "F-P1-09：定向表头与续表回归（按实际用例路径复跑）",
+      "started_at": "2026-09-30T09:50:59+00:00",
+      "exit_code": 4,
+      "metadata": "## F-P1-09：定向表头与续表回归（按实际用例路径复跑）\n\n- 开始时间（UTC）：`2026-09-30T09:50:59+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' -m pytest tests/test_p1_ingest_contracts.py tests/test_ingest_header.py tests/test_ingest_continuations.py`\n- 退出码：`4`\n",
+      "stdout_sha256": "b9971b2d53b1c90f74fd974e3508675222b19bce4c9f512dd8021139aee4bcce",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 64,
+      "label": "最终候选 C-v5：冻结集定位、表头、候选 PDF 标签复验",
+      "started_at": "2026-09-30T09:51:02+00:00",
+      "exit_code": 2,
+      "metadata": "## 最终候选 C-v5：冻结集定位、表头、候选 PDF 标签复验\n\n- 开始时间（UTC）：`2026-09-30T09:51:02+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_core_eval.py`\n- 退出码：`2`\n",
+      "stdout_sha256": "06b609560623d434f1eda4c3a417067378c00eaa2f75a99bda04425911231e05",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 65,
+      "label": "F-P1-09：真实 PDF 表头边界、MSFT 表头与目录守卫回归",
+      "started_at": "2026-09-30T09:51:37+00:00",
+      "exit_code": 0,
+      "metadata": "## F-P1-09：真实 PDF 表头边界、MSFT 表头与目录守卫回归\n\n- 开始时间（UTC）：`2026-09-30T09:51:37+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' -m pytest tests/test_p1_ingest_contracts.py tests/test_ingest_header.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "17660f1260191e7f0101984e146abf86bf5eb0d8f70d50fdf22d04ca67c3199e",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 66,
+      "label": "最终候选 C-v5：三份完整 PDF 全源格、全部 chunk、幂等及事实回归（回滚）",
+      "started_at": "2026-09-30T09:50:07+00:00",
+      "exit_code": 0,
+      "metadata": "## 最终候选 C-v5：三份完整 PDF 全源格、全部 chunk、幂等及事实回归（回滚）\n\n- 开始时间（UTC）：`2026-09-30T09:50:07+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p2_a_share_pdf_e2e.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "feec2af0abc1902fa93ca47dad3ddf40274ed674262c00577a5b2ffa0349a30c",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 67,
+      "label": "最终候选 C-v5：锁定依赖下冻结同步 dev+OCR（离线）",
+      "started_at": "2026-09-30T09:55:00+00:00",
+      "exit_code": 0,
+      "metadata": "## 最终候选 C-v5：锁定依赖下冻结同步 dev+OCR（离线）\n\n- 开始时间（UTC）：`2026-09-30T09:55:00+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\uv.exe' sync --frozen --extra dev --extra ocr --offline`\n- 退出码：`0`\n",
+      "stdout_sha256": "996c3d4f11742c69e17e7d8163581bd56c2003bfd2c71d2e60df5d4713574217",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 68,
+      "label": "最终候选 C-v5：完整质量门（锁、静态、单元、强制真库、分支覆盖率）",
+      "started_at": "2026-09-30T09:55:49+00:00",
+      "exit_code": 0,
+      "metadata": "## 最终候选 C-v5：完整质量门（锁、静态、单元、强制真库、分支覆盖率）\n\n- 开始时间（UTC）：`2026-09-30T09:55:49+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/dev.py check`\n- 退出码：`0`\n",
+      "stdout_sha256": "d58bfa5994d801d1c9d3b2553a8f2b2db9f96cb188adc195a7ff8ed612e561fa",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 69,
+      "label": "最终候选 C-v5：真实 HTTP 九份上传、恢复、SSE、断连清理、OCR 与真实供应商",
+      "started_at": "2026-09-30T09:55:50+00:00",
+      "exit_code": 0,
+      "metadata": "## 最终候选 C-v5：真实 HTTP 九份上传、恢复、SSE、断连清理、OCR 与真实供应商\n\n- 开始时间（UTC）：`2026-09-30T09:55:50+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_http_recovery_probe.py --with-provider`\n- 退出码：`0`\n",
+      "stdout_sha256": "bbe8df552df22497945e3a7065524f9ea43d170372eeab6b2ab069d01170c481",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 70,
+      "label": "最终候选 C-v5：隔离迁移往返、OCR来源 CHECK 与回滚",
+      "started_at": "2026-09-30T10:02:49+00:00",
+      "exit_code": 0,
+      "metadata": "## 最终候选 C-v5：隔离迁移往返、OCR来源 CHECK 与回滚\n\n- 开始时间（UTC）：`2026-09-30T10:02:49+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_migration_probe.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "2c8aa8175f5184ae05272378477108dea749564656a4df01442a390b16694811",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 71,
+      "label": "最终候选 C-v5：实际数据库与ORM迁移一致性",
+      "started_at": "2026-09-30T10:02:52+00:00",
+      "exit_code": 0,
+      "metadata": "## 最终候选 C-v5：实际数据库与ORM迁移一致性\n\n- 开始时间（UTC）：`2026-09-30T10:02:52+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' -m alembic check`\n- 退出码：`0`\n",
+      "stdout_sha256": "f53f6df9f18f5f13c72948cce8e94ee70bb40b3a5025fb39517ba54e42e38052",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 72,
+      "label": "最终候选 C-v5：SEC十份完整HTML摄取与事实来源回归（回滚，历史库复用单列）",
+      "started_at": "2026-09-30T10:02:38+00:00",
+      "exit_code": 0,
+      "metadata": "## 最终候选 C-v5：SEC十份完整HTML摄取与事实来源回归（回滚，历史库复用单列）\n\n- 开始时间（UTC）：`2026-09-30T10:02:38+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p2_facts_e2e.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "21521e70122a44080fc7f8422f68e0f03ac482d5274f54c61927925395ecab97",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 73,
+      "label": "最终候选 C-v5：固定环境串行三轮、每文档独立进程的CPU与原生峰值内存基线",
+      "started_at": "2026-09-30T10:11:06+00:00",
+      "exit_code": 1,
+      "metadata": "## 最终候选 C-v5：固定环境串行三轮、每文档独立进程的CPU与原生峰值内存基线\n\n- 开始时间（UTC）：`2026-09-30T10:11:06+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_performance_baseline.py`\n- 退出码：`1`\n",
+      "stdout_sha256": "a465f2584da6848f54a5d441329e26b906e4dd857fc55854df906fe6938b1115",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 74,
+      "label": "F-P1-10：无文字插图 OCR 空输出与低置信拒绝分开（定向回归）",
+      "started_at": "2026-09-30T10:26:47+00:00",
+      "exit_code": 0,
+      "metadata": "## F-P1-10：无文字插图 OCR 空输出与低置信拒绝分开（定向回归）\n\n- 开始时间（UTC）：`2026-09-30T10:26:47+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' -m pytest tests/test_p1_ingest_contracts.py tests/test_ingest_pdf_tables.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "ef884c657f12a6ae1f992e4c82e2d2b72ec580fce6459c0de2a6bb8642ca5b91",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 75,
+      "label": "F-P1-10：只有图像无可用文本时显式失败且不落空文档（真实 PG）",
+      "started_at": "2026-09-30T10:26:50+00:00",
+      "exit_code": 0,
+      "metadata": "## F-P1-10：只有图像无可用文本时显式失败且不落空文档（真实 PG）\n\n- 开始时间（UTC）：`2026-09-30T10:26:50+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' -m pytest tests/test_ingest_jobs_integration.py -m integration -k figure_only`\n- 退出码：`0`\n",
+      "stdout_sha256": "64150cfbe0f64f506abf2f1a2fa968838fecf7c1ac39476a26ffd9b167b1401e",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 76,
+      "label": "F-P1-10：真实平安完整年报末页图像保留与OCR空输出提示",
+      "started_at": "2026-09-30T10:29:37+00:00",
+      "exit_code": 0,
+      "metadata": "## F-P1-10：真实平安完整年报末页图像保留与OCR空输出提示\n\n- 开始时间（UTC）：`2026-09-30T10:29:37+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_ocr_decoration_probe.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "0e06febf48d8bf62ed972821c075b6cf07b1e3bb53dcb6a8316ebf1965ecb0c9",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 77,
+      "label": "最终候选 C-v6：完整质量门（锁、静态、单元、强制真库、分支覆盖率）",
+      "started_at": "2026-09-30T10:29:45+00:00",
+      "exit_code": 1,
+      "metadata": "## 最终候选 C-v6：完整质量门（锁、静态、单元、强制真库、分支覆盖率）\n\n- 开始时间（UTC）：`2026-09-30T10:29:45+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/dev.py check`\n- 退出码：`1`\n",
+      "stdout_sha256": "0cc0d20116c55344b2ff866f78441fa8a80271d5df2ec6fffae0dcca4b7678ce",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 78,
+      "label": "最终候选 C-v6：冻结定位、表头与待确认PDF标签同源复验",
+      "started_at": "2026-09-30T10:31:17+00:00",
+      "exit_code": 2,
+      "metadata": "## 最终候选 C-v6：冻结定位、表头与待确认PDF标签同源复验\n\n- 开始时间（UTC）：`2026-09-30T10:31:17+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_core_eval.py`\n- 退出码：`2`\n",
+      "stdout_sha256": "9938b3c45af149251a64e6bb60cdc368facfd646483491140dfa8264120f7f9f",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 79,
+      "label": "最终候选 C-v6：真实HTTP九份上传、恢复、SSE、断连清理、OCR与供应商",
+      "started_at": "2026-09-30T10:29:44+00:00",
+      "exit_code": 0,
+      "metadata": "## 最终候选 C-v6：真实HTTP九份上传、恢复、SSE、断连清理、OCR与供应商\n\n- 开始时间（UTC）：`2026-09-30T10:29:44+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_http_recovery_probe.py --with-provider`\n- 退出码：`0`\n",
+      "stdout_sha256": "43e72cbee4b249ad8a3aa4ec704d679678f4e7e6260f890e0217872782a61ede",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 80,
+      "label": "最终候选 C-v6：OCR开启下三份完整PDF全源格、全部chunk、幂等及事实回归",
+      "started_at": "2026-09-30T10:31:07+00:00",
+      "exit_code": 0,
+      "metadata": "## 最终候选 C-v6：OCR开启下三份完整PDF全源格、全部chunk、幂等及事实回归\n\n- 开始时间（UTC）：`2026-09-30T10:31:07+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p2_a_share_pdf_e2e.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "5272483c7d9352f910b5d4ba244a2cc2564fa7d69bd932a3f0ee3eab873c6022",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 81,
+      "label": "最终候选 C-v6：完整质量门（诊断断言不随-O优化消失，重跑）",
+      "started_at": "2026-09-30T10:30:56+00:00",
+      "exit_code": 0,
+      "metadata": "## 最终候选 C-v6：完整质量门（诊断断言不随-O优化消失，重跑）\n\n- 开始时间（UTC）：`2026-09-30T10:30:56+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/dev.py check`\n- 退出码：`0`\n",
+      "stdout_sha256": "32bf64b0756fed455c017265e97fb68a0583bed8c9e06c458f15b31e5e31e6f6",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 82,
+      "label": "最终候选 C-v6：隔离迁移往返、OCR来源 CHECK 与回滚",
+      "started_at": "2026-09-30T10:45:53+00:00",
+      "exit_code": 0,
+      "metadata": "## 最终候选 C-v6：隔离迁移往返、OCR来源 CHECK 与回滚\n\n- 开始时间（UTC）：`2026-09-30T10:45:53+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_migration_probe.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "2c8aa8175f5184ae05272378477108dea749564656a4df01442a390b16694811",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 83,
+      "label": "最终候选 C-v6：实际数据库与ORM迁移一致性",
+      "started_at": "2026-09-30T10:45:56+00:00",
+      "exit_code": 0,
+      "metadata": "## 最终候选 C-v6：实际数据库与ORM迁移一致性\n\n- 开始时间（UTC）：`2026-09-30T10:45:56+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' -m alembic check`\n- 退出码：`0`\n",
+      "stdout_sha256": "f53f6df9f18f5f13c72948cce8e94ee70bb40b3a5025fb39517ba54e42e38052",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 84,
+      "label": "最终候选 C-v6：SEC十份完整HTML摄取与事实来源回归（回滚，历史库复用单列）",
+      "started_at": "2026-09-30T10:45:59+00:00",
+      "exit_code": 0,
+      "metadata": "## 最终候选 C-v6：SEC十份完整HTML摄取与事实来源回归（回滚，历史库复用单列）\n\n- 开始时间（UTC）：`2026-09-30T10:45:59+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p2_facts_e2e.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "d6f74d46a1149d63174919dcb82fc6c333e0891d8bd24bd1891ffacfd860d329",
+      "parts": [
+        "stdout-04.md"
+      ]
+    },
+    {
+      "id": 85,
+      "label": "最终候选 C-v6：固定环境串行三轮、每文档独立进程的CPU与原生峰值内存基线",
+      "started_at": "2026-09-30T10:52:04+00:00",
+      "exit_code": 0,
+      "metadata": "## 最终候选 C-v6：固定环境串行三轮、每文档独立进程的CPU与原生峰值内存基线\n\n- 开始时间（UTC）：`2026-09-30T10:52:04+00:00`\n- 工作目录：`C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace`\n- 命令（参数按 POSIX 引号展示）：`'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\p1-full\\Scripts\\python.exe' scripts/p1_performance_baseline.py`\n- 退出码：`0`\n",
+      "stdout_sha256": "218a7ca8a1963fe4df58df188fed0bc10c98b0b0f441a93d3adaca185b06eca8",
+      "parts": [
+        "stdout-04.md"
+      ]
+    }
+  ]
+}

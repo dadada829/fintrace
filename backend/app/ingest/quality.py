@@ -51,6 +51,7 @@ ANCHORS: dict[StatementKind, tuple[tuple[str, ...], ...]] = {
         ("net income", "total net sales"),  # AAPL
         ("net income", "total revenue"),  # MSFT / JPM
         ("net income", "total revenues"),
+        ("net earnings", "total net revenues"),  # GS 主利润表的原始措辞。
         ("net income", "revenue"),  # TSLA
         ("营业收入", "净利润"),
         ("营业总收入", "净利润"),
@@ -199,6 +200,7 @@ def compute_quality(table: TableData, *, anchor_hits: tuple[str, ...] = ()) -> E
         numeric_ratio=(numeric / total) if total else 0.0,
         anchor_hits=anchor_hits,
         padded=table.padded,
+        source_fragments=tuple(table.source_fragments),
     )
 
 

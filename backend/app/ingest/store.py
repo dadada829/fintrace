@@ -20,11 +20,8 @@ ADR-0008 的可替换接口约定与 `TableData.iter_cells` 的注释都写明�
    `RETURNING`；`tables` 用应用侧 `uuid4()` —— 因为单元格行必须先拿到 `table_id`
    才能一起批量写，而多行 `INSERT ... RETURNING` 的返回顺序不保证。
 
-## 现在**没有**写进去的两处（都在 TODO 里）
-
-- `blocks`：版面块切分尚未实现（P1 任务），没有块可写
-- `source_pages`：PDF 表按逻辑行保留页码和单元格 bbox；当前解析器尚未把相邻页
-  的重复表头与续表合并成一张逻辑表，因此跨页行的合并仍由后续阶段负责
+版面块通过 `build_block_rows` 同事务写入；PDF 续表保守合并后，
+`source_pages` 保存每个逻辑行的原始页码、单元格 bbox 与原始表/行列映射。
 
 chunks（L2）与 L1 同事务写入但它本身是**可重建层**——切片模板变化可整表删除
 重建（ADR-0017"模板即契约"）；embedding / FTS 属 P3，另行落库。
@@ -265,7 +262,7 @@ async def store_document(
     filename: str | None = None,
     supersedes_id: uuid.UUID | None = None,
 ) -> StoreOutcome:
-    """把 `ParseResult` 写进 L1 五张表（不含 blocks，见模块 docstring）。
+    """把 `ParseResult` 写进 L1 五张表与 L2 chunks。
 
     `supersedes_id` 非空时表示这是某份文档的新版本（更正公告场景）：
     `version` 在旧版本基础上 +1，并记下取代关系。

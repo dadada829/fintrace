@@ -24,12 +24,8 @@
    `cell_bboxes` / `page_no` 为空（`bbox=None`）。高亮的替代方案是
    "表序号（`ordinal`）+ (row, col) + 原始 HTML"。这条已记入
    [TODO.md](../../../TODO.md)，不要在 P1 验收时当作"已支持坐标级高亮"。
-2. **嵌套表**：内层表独立成表（栈处理），但**外层的宿主行会被整体丢弃**，
-   且 `<table>` 进入时无条件重置 `_pending`——跨嵌套边界的 rowspan 继承
-   随之丢失，后续行可能整体左移一列。对"布局表包数据表"的 SEC 申报，
-   数据表本身能幸存，代价由外层布局表承担；该行为已被测试钉住
-   （`test_nested_table_drops_host_row_known_limitation`），修复方案与
-   触发条件见 TODO 5.8。
+2. **嵌套表**：内层表独立成表，栈上保存并恢复外层行与 rowspan 状态。
+   外层宿主格保留自己的文本；内层内容只进入内层表，不重复塞进宿主格。
 """
 
 from __future__ import annotations
@@ -86,8 +82,8 @@ class TableCollector(HTMLParser):
         self._rowspan = 1
         self._col = 0
         self._row_index = 0
-        # 列号 -> (文本, 还需向下继承的行数)
-        self._pending: dict[int, tuple[str | None, int]] = {}
+        # 列号 -> (归一化文本, 被改写前的原文, 还需向下继承的行数)
+        self._pending: dict[int, tuple[str | None, str | None, int]] = {}
         self._ordinal = 0
         self._parents: list[tuple] = []
 
@@ -151,11 +147,18 @@ class TableCollector(HTMLParser):
                 self._pending,
             ) = self._parents.pop()
         elif tag == "tr" and self._row is not None and self._stack:
-            # 行尾**不做**任何补齐：`_pending` 里的条目语义是"接下来的行该列被占据"，
-            # 它们在下一行开头由 `_emit_inherited_at_current_col()` 消费。
-            # 第一版在这里把 pending 全量追加到当前行，结果行长多出一列
-            # （锚点文本被写了两遍）—— 行长不一致会被质量闸门判为低质量，
-            # 但根因是这里写错了，不是数据脏。
+            # 行尾仍可能有来自上一行的 rowspan：没有下一个 td 触发继承时，
+            # 必须在当前列消费它，否则剩余次数不减，下一行会错位。
+            # 本行新登记的 rowspan 在 _col 之前，不会被再次消费。
+            self._emit_inherited_at_current_col()
+            # SEC 的隐藏排版列有时在续行中省略，尾部继承列因而并不连续。
+            # 保留列位并显式标记补齐，不能把继承格左移或留到下一行。
+            while trailing := [col for col in self._pending if col >= self._col]:
+                next_col = min(trailing)
+                self._row.extend([""] * (next_col - self._col))
+                self._col = next_col
+                self._stack[-1].padded = True
+                self._emit_inherited_at_current_col()
             self._stack[-1].rows.append(self._row)
             self._row = None
         elif tag in ("td", "th") and self._cell is not None and self._row is not None:
@@ -179,6 +182,7 @@ class TableCollector(HTMLParser):
                 for offset in range(self._colspan):
                     self._pending[anchor_col + offset] = (
                         text if offset == 0 else None,
+                        raw if offset == 0 and raw != text else None,
                         self._rowspan - 1,
                     )
             self._col += self._colspan
@@ -190,7 +194,7 @@ class TableCollector(HTMLParser):
 
     # ---- rowspan 继承 ----
     #
-    # `_pending[col] = (text, remaining)` 的语义是"**接下来的 remaining 行**
+    # `_pending[col] = (text, raw, remaining)` 的语义是"**接下来的 remaining 行**
     # 第 col 列由这个格占据"，不包含当前行（当前行已经写过了）。
     # 第一版混淆了这两者，导致行尾又把锚点文本追加一遍 —— 行长变成 4 而矩阵是 3 列。
 
@@ -203,10 +207,12 @@ class TableCollector(HTMLParser):
         if self._row is None or not self._stack:
             return
         while self._col in self._pending:
-            text, remaining = self._pending.pop(self._col)
+            text, raw, remaining = self._pending.pop(self._col)
             self._row.append(text)
+            if raw is not None:
+                self._stack[-1].raw_overrides[(self._row_index, self._col)] = raw
             if remaining - 1 > 0:
-                self._pending[self._col] = (text, remaining - 1)
+                self._pending[self._col] = (text, raw, remaining - 1)
             self._col += 1
 
 

@@ -38,6 +38,67 @@ from app.ingest import parse_document
 from app.ingest.normalize import parse_number
 from app.ingest.store import content_hash, store_document
 
+
+@pytest.mark.parametrize("source", ["html", "pdf"])
+async def test_p1_repaired_source_contract_roundtrip_and_replay(session, source):
+    """真实 rowspan 与续表修复经真库回读；重放不增加业务行。"""
+    import json
+
+    from app.ingest.models import BlockKind
+    from app.ingest.parser import parse_pdf
+
+    if source == "html":
+        fixture = json.loads(
+            (Path(__file__).parent / "fixtures/p1/jpm-rowspan-tail.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        data = fixture["html"].encode("utf-8")
+        result = parse_document(data, filename="jpm-rowspan-tail.htm")
+    else:
+        data = (SAMPLES.parent / "a-share/000001-annual.pdf").read_bytes()
+        result = parse_pdf(data, page_numbers={126, 127, 128})
+    await _clear_existing_document(session, data)
+    outcome = await store_document(session, data=data, result=result)
+    assert outcome.created
+    tables = list(
+        (await session.scalars(select(Table).where(Table.doc_id == outcome.doc_id))).all()
+    )
+    by_ordinal = {table.ordinal: table for table in tables}
+    stored_blocks = list(
+        (await session.scalars(select(Block).where(Block.doc_id == outcome.doc_id))).all()
+    )
+    assert stored_blocks
+    if source == "html":
+        table = by_ordinal[0]
+        text = await session.scalar(
+            select(TableCell.norm_text).where(
+                TableCell.table_id == table.table_id,
+                TableCell.row_idx == 2,
+                TableCell.col_idx == 6,
+            )
+        )
+        assert text == "Regulatory Minimum ratios(a)"
+    else:
+        assert any("合并" in warning for warning in result.warnings)
+        assert all(
+            block.source_table_ordinal in by_ordinal
+            for block in stored_blocks
+            if block.block_type == BlockKind.TABLE
+        )
+        merged = next(table for table in tables if len(table.spans_pages) > 1)
+        assert any(
+            row["origin"]["table_ordinal"] != merged.ordinal
+            for row in merged.source_pages["rows"].values()
+        )
+    counted = (Document, Page, Table, TableCell, Block, Chunk)
+    before = [await _count(session, model) for model in counted]
+    replay = await store_document(session, data=data, result=result)
+    after = [await _count(session, model) for model in counted]
+    assert not replay.created and replay.doc_id == outcome.doc_id
+    assert before == after
+
+
 pytestmark = pytest.mark.integration
 
 SAMPLES = Path(__file__).resolve().parents[1] / "var" / "samples" / "html"

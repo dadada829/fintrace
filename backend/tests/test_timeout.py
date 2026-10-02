@@ -21,10 +21,45 @@ from fastapi.testclient import TestClient
 from app.api.envelope import make_router
 from app.api.middleware.timeout import RequestTimeoutMiddleware
 from app.config.manager import ConfigManager, is_overridable
-from app.config.models import ConfigFile, HttpSection, StorageSection
+from app.config.models import AppSection, ConfigFile, HttpSection, StorageSection
 from tests.conftest import build_app, reset_config
 
 TRACE_HEADER = "X-Trace-Id"
+
+
+@pytest.mark.parametrize(
+    "path,expected",
+    [
+        ("/custom/ingest-events/job", 200),
+        ("/custom/ingest-jobs/job", 504),
+        ("/custom/ingest-events-extra/job", 504),
+    ],
+)
+async def test_ingest_stream_timeout_exemption_tracks_actual_api_prefix(path, expected):
+    messages = []
+
+    async def slow(scope, receive, send):
+        await asyncio.sleep(0.04)
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"done"})
+
+    async def receive():
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(message):
+        messages.append(message)
+
+    middleware = RequestTimeoutMiddleware(
+        slow,
+        config=_manager(
+            ConfigFile(
+                app=AppSection(api_prefix="/custom"),
+                http=HttpSection(request_timeout_s=0.01, request_timeout_skip_paths=[]),
+            )
+        ),
+    )
+    await middleware({"type": "http", "path": path, "method": "GET"}, receive, send)
+    assert messages[0]["status"] == expected
 
 
 def _slow_router(delay_s: float) -> Any:

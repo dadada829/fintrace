@@ -26,6 +26,8 @@ SAMPLE_ROOT = BACKEND / "var" / "samples" / "a-share"
 GOLDEN_PATH = BACKEND / "tests" / "fixtures" / "p2" / "a-share-annual-goldens.json"
 sys.path.insert(0, str(BACKEND))
 
+from p1_pdf_storage_contract import check_sources_and_replay
+
 from app.chunking.tables import ChunkType
 from app.config.settings import EnvSettings
 from app.db.models.chunks import Chunk
@@ -143,7 +145,7 @@ def _load_samples() -> tuple[dict[str, dict[str, Any]], dict[tuple[Any, ...], Fa
     for ticker, filename in SAMPLES.items():
         path = SAMPLE_ROOT / filename
         data = path.read_bytes()
-        result = parse_pdf(data, filename=filename)
+        result = parse_pdf(data, filename=filename, ocr_enabled=True)
         candidates, gaps = extract_facts(result.tables, result.blocks)
         sample_goldens = [golden for golden in goldens if golden["ticker"] == ticker]
         candidate_matches = 0
@@ -604,6 +606,7 @@ async def main() -> int:
             golden_cell_ids, table_by_key = await _readback_table_cells(
                 session, samples, doc_ids, failures
             )
+            await check_sources_and_replay(session, samples, doc_ids, golden_cell_ids, table_by_key)
             checked, duplicate_groups = await _validate_facts(
                 session,
                 samples,

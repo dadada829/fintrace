@@ -22,7 +22,7 @@ from app.db.models.facts import (
     XbrlFact,
 )
 from app.db.models.ingest import Block, Document, Page, Table, TableCell
-from app.db.models.jobs import IngestJob, JobStage, JobStatus
+from app.db.models.jobs import IngestEvent, IngestJob, JobStage, JobStatus
 
 __all__ = [
     "Agreement",
@@ -36,6 +36,7 @@ __all__ = [
     "DynamicConfig",
     "Fact",
     "FactGap",
+    "IngestEvent",
     "IngestJob",
     "JobStage",
     "JobStatus",

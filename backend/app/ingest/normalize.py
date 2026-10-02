@@ -197,7 +197,8 @@ def parse_number(text: str | None) -> Decimal | None:
     # Decimal 接受 NaN / Infinity 而不抛异常；它们不能参与金额排序或校验，按无效文本拒收。
     if not value.is_finite():
         return None
-    return -value if negative else value
+    # 一元负号会按 Decimal 当前上下文舍入；copy_negate 只改符号，保留源格精度。
+    return value.copy_negate() if negative else value
 
 
 def detect_unit_scale(text: str | None) -> tuple[str | None, int | None]:
