@@ -1,0 +1,2328 @@
+{
+  "schema_version": "p2-gold-v1",
+  "dataset_id": "p2-pilot-v1",
+  "purpose": "pilot",
+  "frozen_at": "2026-10-02T12:44:20.569675+00:00",
+  "documents": [
+    {
+      "document_id": "msft-2025",
+      "entity_key": "789019",
+      "market": "SEC",
+      "industry": "软件",
+      "report_year": 2025,
+      "report_type": "annual",
+      "split": "development",
+      "previously_consumed": true,
+      "source_kind": "html_filing",
+      "artifact": {
+        "path": "backend/var/samples/html/msft-10k.htm",
+        "sha256": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm"
+      },
+      "references": [
+        {
+          "path": "backend/tests/fixtures/p2/789019-companyfacts.json",
+          "sha256": "dec3523e372eb528839eb772d7a5a4ff4142e8cfabe382e261d2242939ed967f",
+          "source_url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
+          "kind": "sec_companyfacts",
+          "statement": null,
+          "accession": "0000950170-25-100235"
+        }
+      ]
+    },
+    {
+      "document_id": "moutai-2024",
+      "entity_key": "sh600519",
+      "market": "A_SHARE",
+      "industry": "食品饮料",
+      "report_year": 2024,
+      "report_type": "annual",
+      "split": "development",
+      "previously_consumed": true,
+      "source_kind": "native_pdf",
+      "artifact": {
+        "path": "backend/var/samples/a-share/600519-annual.pdf",
+        "sha256": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+        "source_url": "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF"
+      },
+      "references": [
+        {
+          "path": "backend/tests/fixtures/p2/sina-600519-资产负债表.json",
+          "sha256": "e024ec03b7e5b3babcd64372b9bf56c55d72e43ca63319ca615d64283f44115a",
+          "source_url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vFD_FinanceSummary/stockid/600519/displaytype/4.phtml",
+          "kind": "sina",
+          "statement": "资产负债表",
+          "accession": null
+        },
+        {
+          "path": "backend/tests/fixtures/p2/sina-600519-利润表.json",
+          "sha256": "a6d0687e8583bb2602424df750a4f7f19fef3d513935fac36fdb29b4eeef5c47",
+          "source_url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vFD_FinanceSummary/stockid/600519/displaytype/4.phtml",
+          "kind": "sina",
+          "statement": "利润表",
+          "accession": null
+        },
+        {
+          "path": "backend/tests/fixtures/p2/sina-600519-现金流量表.json",
+          "sha256": "f0bcdf07a3dddc16aa2ddc67742eb701eeecf3187396f2b9f19c66c925e09b7e",
+          "source_url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vFD_FinanceSummary/stockid/600519/displaytype/4.phtml",
+          "kind": "sina",
+          "statement": "现金流量表",
+          "accession": null
+        }
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "case_id": "msft-total_assets-2025",
+      "document_id": "msft-2025",
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2025-06-30",
+      "unit": "million",
+      "scale": 1000000,
+      "currency": "USD",
+      "value": "619003",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 25,
+          "row": 27,
+          "col": 3,
+          "page": null,
+          "bbox": null
+        }
+      ],
+      "annotation_origin": "既有 msft-10k-tables.json 合计行；本版待人工确认"
+    },
+    {
+      "case_id": "msft-total_assets-2024",
+      "document_id": "msft-2025",
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-06-30",
+      "unit": "million",
+      "scale": 1000000,
+      "currency": "USD",
+      "value": "512163",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 25,
+          "row": 27,
+          "col": 7,
+          "page": null,
+          "bbox": null
+        }
+      ],
+      "annotation_origin": "既有 msft-10k-tables.json 合计行；本版待人工确认"
+    },
+    {
+      "case_id": "msft-total_liabilities-2025",
+      "document_id": "msft-2025",
+      "metric_code": "total_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2025-06-30",
+      "unit": "million",
+      "scale": 1000000,
+      "currency": "USD",
+      "value": "275524",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 25,
+          "row": 50,
+          "col": 3,
+          "page": null,
+          "bbox": null
+        }
+      ],
+      "annotation_origin": "既有 msft-10k-tables.json 合计行；本版待人工确认"
+    },
+    {
+      "case_id": "msft-total_liabilities-2024",
+      "document_id": "msft-2025",
+      "metric_code": "total_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-06-30",
+      "unit": "million",
+      "scale": 1000000,
+      "currency": "USD",
+      "value": "243686",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 25,
+          "row": 50,
+          "col": 7,
+          "page": null,
+          "bbox": null
+        }
+      ],
+      "annotation_origin": "既有 msft-10k-tables.json 合计行；本版待人工确认"
+    },
+    {
+      "case_id": "msft-total_equity-2025",
+      "document_id": "msft-2025",
+      "metric_code": "total_equity",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2025-06-30",
+      "unit": "million",
+      "scale": 1000000,
+      "currency": "USD",
+      "value": "343479",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 25,
+          "row": 60,
+          "col": 3,
+          "page": null,
+          "bbox": null
+        }
+      ],
+      "annotation_origin": "既有 msft-10k-tables.json 合计行；本版待人工确认"
+    },
+    {
+      "case_id": "msft-total_equity-2024",
+      "document_id": "msft-2025",
+      "metric_code": "total_equity",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-06-30",
+      "unit": "million",
+      "scale": 1000000,
+      "currency": "USD",
+      "value": "268477",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 25,
+          "row": 60,
+          "col": 7,
+          "page": null,
+          "bbox": null
+        }
+      ],
+      "annotation_origin": "既有 msft-10k-tables.json 合计行；本版待人工确认"
+    },
+    {
+      "case_id": "moutai-006",
+      "document_id": "moutai-2024",
+      "metric_code": "cash_and_equivalents",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "69070136376.12",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 2,
+          "col": 3,
+          "page": 58,
+          "bbox": [
+            413.22999572753906,
+            732.9399719238281,
+            530.8120239257812,
+            747.3359985351562
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-007",
+      "document_id": "moutai-2024",
+      "metric_code": "other_receivables",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "27502107.30",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 14,
+          "col": 3,
+          "page": 59,
+          "bbox": [
+            413.22999572753906,
+            220.34002685546875,
+            530.7473680145887,
+            234.6199951171875
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-008",
+      "document_id": "moutai-2024",
+      "metric_code": "inventories",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "46435185061.53",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 18,
+          "col": 3,
+          "page": 59,
+          "bbox": [
+            413.22999572753906,
+            277.8499755859375,
+            530.7473680145887,
+            292.1300048828125
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-009",
+      "document_id": "moutai-2024",
+      "metric_code": "other_current_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "71403906.57",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 23,
+          "col": 3,
+          "page": 59,
+          "bbox": [
+            413.22999572753906,
+            349.60997009277344,
+            530.7473680145887,
+            364.00999450683594
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-010",
+      "document_id": "moutai-2024",
+      "metric_code": "total_current_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "225172517821.28",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 24,
+          "col": 3,
+          "page": 59,
+          "bbox": [
+            413.22999572753906,
+            364.00999450683594,
+            530.7473680145887,
+            378.4099884033203
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-011",
+      "document_id": "moutai-2024",
+      "metric_code": "property_plant_equipment",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "19909280655.97",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 34,
+          "col": 3,
+          "page": 59,
+          "bbox": [
+            413.22999572753906,
+            507.6699676513672,
+            530.7473680145887,
+            522.0699768066406
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-012",
+      "document_id": "moutai-2024",
+      "metric_code": "intangible_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "8572267313.84",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 39,
+          "col": 3,
+          "page": 59,
+          "bbox": [
+            413.22999572753906,
+            579.5499877929688,
+            530.7473680145887,
+            593.9499816894531
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-013",
+      "document_id": "moutai-2024",
+      "metric_code": "deferred_tax_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "4645887425.10",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 45,
+          "col": 3,
+          "page": 59,
+          "bbox": [
+            413.22999572753906,
+            665.7399597167969,
+            530.7473680145887,
+            680.1399841308594
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-014",
+      "document_id": "moutai-2024",
+      "metric_code": "total_noncurrent_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "47527142270.97",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 47,
+          "col": 3,
+          "page": 59,
+          "bbox": [
+            413.22999572753906,
+            694.5399780273438,
+            530.7473680145887,
+            708.8199768066406
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-015",
+      "document_id": "moutai-2024",
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "272699660092.25",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 48,
+          "col": 3,
+          "page": 59,
+          "bbox": [
+            413.22999572753906,
+            708.8199768066406,
+            530.7473680145887,
+            723.219970703125
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-016",
+      "document_id": "moutai-2024",
+      "metric_code": "accounts_payable",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "3093091103.67",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 52,
+          "col": 3,
+          "page": 60,
+          "bbox": [
+            413.22999572753906,
+            134.05999755859375,
+            530.7473680145887,
+            148.46002197265625
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-017",
+      "document_id": "moutai-2024",
+      "metric_code": "contract_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "14125755802.29",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 54,
+          "col": 3,
+          "page": 60,
+          "bbox": [
+            413.22999572753906,
+            162.8599853515625,
+            530.7473680145887,
+            177.260009765625
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-018",
+      "document_id": "moutai-2024",
+      "metric_code": "other_payables",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "5213133685.87",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 61,
+          "col": 3,
+          "page": 60,
+          "bbox": [
+            413.22999572753906,
+            263.41998291015625,
+            530.7473680145887,
+            277.8499755859375
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-019",
+      "document_id": "moutai-2024",
+      "metric_code": "total_current_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "48697611501.20",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 69,
+          "col": 3,
+          "page": 60,
+          "bbox": [
+            413.22999572753906,
+            378.4099884033203,
+            530.7473680145887,
+            392.6899871826172
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-020",
+      "document_id": "moutai-2024",
+      "metric_code": "deferred_tax_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "78943062.19",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 81,
+          "col": 3,
+          "page": 60,
+          "bbox": [
+            413.22999572753906,
+            550.75,
+            530.7473680145887,
+            565.1499633789062
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-021",
+      "document_id": "moutai-2024",
+      "metric_code": "total_noncurrent_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "345579296.23",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 83,
+          "col": 3,
+          "page": 60,
+          "bbox": [
+            413.22999572753906,
+            579.5499877929688,
+            530.7473680145887,
+            593.9499816894531
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-022",
+      "document_id": "moutai-2024",
+      "metric_code": "total_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "49043190797.43",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 84,
+          "col": 3,
+          "page": 60,
+          "bbox": [
+            413.22999572753906,
+            593.9499816894531,
+            530.7473680145887,
+            608.22998046875
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-023",
+      "document_id": "moutai-2024",
+      "metric_code": "additional_paid_in_capital",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "1374964415.72",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 90,
+          "col": 3,
+          "page": 60,
+          "bbox": [
+            413.22999572753906,
+            680.1399841308594,
+            530.7473680145887,
+            694.5399780273438
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-024",
+      "document_id": "moutai-2024",
+      "metric_code": "accumulated_other_comprehensive",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "-6061727.51",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 92,
+          "col": 3,
+          "page": 60,
+          "bbox": [
+            413.22999572753906,
+            708.8199768066406,
+            530.7473680145887,
+            723.219970703125
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-025",
+      "document_id": "moutai-2024",
+      "metric_code": "retained_earnings",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "172983178300.09",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 96,
+          "col": 3,
+          "page": 61,
+          "bbox": [
+            413.22999572753906,
+            76.48800048828124,
+            530.7584831042168,
+            90.97998046875
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-026",
+      "document_id": "moutai-2024",
+      "metric_code": "minority_interest",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "7987897687.39",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 98,
+          "col": 3,
+          "page": 61,
+          "bbox": [
+            413.22999572753906,
+            118.94000244140625,
+            530.7584831042168,
+            133.34002685546875
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-027",
+      "document_id": "moutai-2024",
+      "metric_code": "total_equity",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "223656469294.82",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 99,
+          "col": 3,
+          "page": 61,
+          "bbox": [
+            413.22999572753906,
+            133.34002685546875,
+            530.7584831042168,
+            161.29998779296875
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-028",
+      "document_id": "moutai-2024",
+      "metric_code": "total_operating_revenue",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "150560330316.45",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 1,
+          "col": 3,
+          "page": 63,
+          "bbox": [
+            425.9499969482422,
+            300.28997802734375,
+            531.239976671007,
+            314.33001708984375
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-029",
+      "document_id": "moutai-2024",
+      "metric_code": "total_revenue",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "147693604994.14",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 2,
+          "col": 3,
+          "page": 63,
+          "bbox": [
+            425.9499969482422,
+            314.33001708984375,
+            531.239976671007,
+            328.489990234375
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-030",
+      "document_id": "moutai-2024",
+      "metric_code": "cost_of_revenue",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "11867273851.78",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 7,
+          "col": 3,
+          "page": 63,
+          "bbox": [
+            425.9499969482422,
+            385.0099639892578,
+            531.239976671007,
+            399.04998779296875
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-031",
+      "document_id": "moutai-2024",
+      "metric_code": "marketing",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "4648613585.82",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 16,
+          "col": 3,
+          "page": 63,
+          "bbox": [
+            425.9499969482422,
+            511.989990234375,
+            531.239976671007,
+            526.1499633789062
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-032",
+      "document_id": "moutai-2024",
+      "metric_code": "general_and_administrative",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "9729389252.31",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 17,
+          "col": 3,
+          "page": 63,
+          "bbox": [
+            425.9499969482422,
+            526.1499633789062,
+            531.239976671007,
+            540.3099975585938
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-033",
+      "document_id": "moutai-2024",
+      "metric_code": "research_and_development",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "157371873.01",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 18,
+          "col": 3,
+          "page": 63,
+          "bbox": [
+            425.9499969482422,
+            540.3099975585938,
+            531.239976671007,
+            554.3499755859375
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-034",
+      "document_id": "moutai-2024",
+      "metric_code": "operating_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "103708655208.38",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 32,
+          "col": 3,
+          "page": 64,
+          "bbox": [
+            425.9499969482422,
+            187.46002197265625,
+            531.3474655151367,
+            201.6199951171875
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-035",
+      "document_id": "moutai-2024",
+      "metric_code": "income_before_tax",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "103662553689.81",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 35,
+          "col": 3,
+          "page": 64,
+          "bbox": [
+            425.9499969482422,
+            229.82000732421875,
+            531.3474655151367,
+            257.53997802734375
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-036",
+      "document_id": "moutai-2024",
+      "metric_code": "net_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "77521476277.80",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 37,
+          "col": 3,
+          "page": 64,
+          "bbox": [
+            425.9499969482422,
+            271.72998046875,
+            531.3474655151367,
+            285.77001953125
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-037",
+      "document_id": "moutai-2024",
+      "metric_code": "cfo_operating",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "66593247721.09",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 142,
+          "row": 27,
+          "col": 3,
+          "page": 67,
+          "bbox": [
+            425.8299865722656,
+            274.1300048828125,
+            531.3456798735119,
+            288.28997802734375
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-038",
+      "document_id": "moutai-2024",
+      "metric_code": "cfi_investing",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "-9724414015.16",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 142,
+          "row": 41,
+          "col": 3,
+          "page": 67,
+          "bbox": [
+            425.8299865722656,
+            526.2699584960938,
+            531.3456798735119,
+            540.4299926757812
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-039",
+      "document_id": "moutai-2024",
+      "metric_code": "cash_dividends_paid",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "58754786730.01",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 142,
+          "row": 49,
+          "col": 3,
+          "page": 67,
+          "bbox": [
+            425.8299865722656,
+            652.9000244140625,
+            531.3456798735119,
+            680.6199645996094
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-040",
+      "document_id": "moutai-2024",
+      "metric_code": "cff_financing",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "-58889101991.94",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 142,
+          "row": 53,
+          "col": 3,
+          "page": 67,
+          "bbox": [
+            425.8299865722656,
+            736.5399780273438,
+            531.3456798735119,
+            750.7439575195312
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-041",
+      "document_id": "moutai-2024",
+      "metric_code": "cash_and_equivalents",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "59295822956.89",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 2,
+          "col": 2,
+          "page": 58,
+          "bbox": [
+            288.88999938964844,
+            732.9399719238281,
+            413.22999572753906,
+            747.3359985351562
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-042",
+      "document_id": "moutai-2024",
+      "metric_code": "other_receivables",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "29955673.47",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 14,
+          "col": 2,
+          "page": 59,
+          "bbox": [
+            288.88999938964844,
+            220.34002685546875,
+            413.22999572753906,
+            234.6199951171875
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-043",
+      "document_id": "moutai-2024",
+      "metric_code": "inventories",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "54343285157.47",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 18,
+          "col": 2,
+          "page": 59,
+          "bbox": [
+            288.88999938964844,
+            277.8499755859375,
+            413.22999572753906,
+            292.1300048828125
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-044",
+      "document_id": "moutai-2024",
+      "metric_code": "other_current_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "160176582.69",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 23,
+          "col": 2,
+          "page": 59,
+          "bbox": [
+            288.88999938964844,
+            349.60997009277344,
+            413.22999572753906,
+            364.00999450683594
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-045",
+      "document_id": "moutai-2024",
+      "metric_code": "total_current_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "251726674636.66",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 24,
+          "col": 2,
+          "page": 59,
+          "bbox": [
+            288.88999938964844,
+            364.00999450683594,
+            413.22999572753906,
+            378.4099884033203
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-046",
+      "document_id": "moutai-2024",
+      "metric_code": "property_plant_equipment",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "21871446747.14",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 34,
+          "col": 2,
+          "page": 59,
+          "bbox": [
+            288.88999938964844,
+            507.6699676513672,
+            413.22999572753906,
+            522.0699768066406
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-047",
+      "document_id": "moutai-2024",
+      "metric_code": "intangible_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "8850205831.00",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 39,
+          "col": 2,
+          "page": 59,
+          "bbox": [
+            288.88999938964844,
+            579.5499877929688,
+            413.22999572753906,
+            593.9499816894531
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-048",
+      "document_id": "moutai-2024",
+      "metric_code": "deferred_tax_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "5520006868.83",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 45,
+          "col": 2,
+          "page": 59,
+          "bbox": [
+            288.88999938964844,
+            665.7399597167969,
+            413.22999572753906,
+            680.1399841308594
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-049",
+      "document_id": "moutai-2024",
+      "metric_code": "total_noncurrent_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "47217905282.04",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 47,
+          "col": 2,
+          "page": 59,
+          "bbox": [
+            288.88999938964844,
+            694.5399780273438,
+            413.22999572753906,
+            708.8199768066406
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-050",
+      "document_id": "moutai-2024",
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "298944579918.70",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 48,
+          "col": 2,
+          "page": 59,
+          "bbox": [
+            288.88999938964844,
+            708.8199768066406,
+            413.22999572753906,
+            723.219970703125
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-051",
+      "document_id": "moutai-2024",
+      "metric_code": "accounts_payable",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "3514969230.31",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 52,
+          "col": 2,
+          "page": 60,
+          "bbox": [
+            288.88999938964844,
+            134.05999755859375,
+            413.22999572753906,
+            148.46002197265625
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-052",
+      "document_id": "moutai-2024",
+      "metric_code": "contract_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "9592453014.66",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 54,
+          "col": 2,
+          "page": 60,
+          "bbox": [
+            288.88999938964844,
+            162.8599853515625,
+            413.22999572753906,
+            177.260009765625
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-053",
+      "document_id": "moutai-2024",
+      "metric_code": "other_payables",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "5429006700.86",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 61,
+          "col": 2,
+          "page": 60,
+          "bbox": [
+            288.88999938964844,
+            263.41998291015625,
+            413.22999572753906,
+            277.8499755859375
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-054",
+      "document_id": "moutai-2024",
+      "metric_code": "total_current_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "56515990618.96",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 69,
+          "col": 2,
+          "page": 60,
+          "bbox": [
+            288.88999938964844,
+            378.4099884033203,
+            413.22999572753906,
+            392.6899871826172
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-055",
+      "document_id": "moutai-2024",
+      "metric_code": "deferred_tax_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "103367763.38",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 81,
+          "col": 2,
+          "page": 60,
+          "bbox": [
+            288.88999938964844,
+            550.75,
+            413.22999572753906,
+            565.1499633789062
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-056",
+      "document_id": "moutai-2024",
+      "metric_code": "total_noncurrent_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "417274179.14",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 83,
+          "col": 2,
+          "page": 60,
+          "bbox": [
+            288.88999938964844,
+            579.5499877929688,
+            413.22999572753906,
+            593.9499816894531
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-057",
+      "document_id": "moutai-2024",
+      "metric_code": "total_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "56933264798.10",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 84,
+          "col": 2,
+          "page": 60,
+          "bbox": [
+            288.88999938964844,
+            593.9499816894531,
+            413.22999572753906,
+            608.22998046875
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-058",
+      "document_id": "moutai-2024",
+      "metric_code": "additional_paid_in_capital",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "1374964415.72",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 90,
+          "col": 2,
+          "page": 60,
+          "bbox": [
+            288.88999938964844,
+            680.1399841308594,
+            413.22999572753906,
+            694.5399780273438
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-059",
+      "document_id": "moutai-2024",
+      "metric_code": "accumulated_other_comprehensive",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "-9916224.69",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 92,
+          "col": 2,
+          "page": 60,
+          "bbox": [
+            288.88999938964844,
+            708.8199768066406,
+            413.22999572753906,
+            723.219970703125
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-060",
+      "document_id": "moutai-2024",
+      "metric_code": "retained_earnings",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "182787415205.05",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 96,
+          "col": 2,
+          "page": 61,
+          "bbox": [
+            288.88999938964844,
+            76.48800048828124,
+            413.22999572753906,
+            90.97998046875
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-061",
+      "document_id": "moutai-2024",
+      "metric_code": "minority_interest",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "8905330721.13",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 98,
+          "col": 2,
+          "page": 61,
+          "bbox": [
+            288.88999938964844,
+            118.94000244140625,
+            413.22999572753906,
+            133.34002685546875
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-062",
+      "document_id": "moutai-2024",
+      "metric_code": "total_equity",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "242011315120.60",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 99,
+          "col": 2,
+          "page": 61,
+          "bbox": [
+            288.88999938964844,
+            133.34002685546875,
+            413.22999572753906,
+            161.29998779296875
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-063",
+      "document_id": "moutai-2024",
+      "metric_code": "total_operating_revenue",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "174144069958.25",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 1,
+          "col": 2,
+          "page": 63,
+          "bbox": [
+            316.75001525878906,
+            300.28997802734375,
+            425.9499969482422,
+            314.33001708984375
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-064",
+      "document_id": "moutai-2024",
+      "metric_code": "total_revenue",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "170899152276.34",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 2,
+          "col": 2,
+          "page": 63,
+          "bbox": [
+            316.75001525878906,
+            314.33001708984375,
+            425.9499969482422,
+            328.489990234375
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-065",
+      "document_id": "moutai-2024",
+      "metric_code": "cost_of_revenue",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "13789482367.98",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 7,
+          "col": 2,
+          "page": 63,
+          "bbox": [
+            316.75001525878906,
+            385.0099639892578,
+            425.9499969482422,
+            399.04998779296875
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-066",
+      "document_id": "moutai-2024",
+      "metric_code": "marketing",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "5639300059.49",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 16,
+          "col": 2,
+          "page": 63,
+          "bbox": [
+            316.75001525878906,
+            511.989990234375,
+            425.9499969482422,
+            526.1499633789062
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-067",
+      "document_id": "moutai-2024",
+      "metric_code": "general_and_administrative",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "9315650060.38",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 17,
+          "col": 2,
+          "page": 63,
+          "bbox": [
+            316.75001525878906,
+            526.1499633789062,
+            425.9499969482422,
+            540.3099975585938
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-068",
+      "document_id": "moutai-2024",
+      "metric_code": "research_and_development",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "218375472.87",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 18,
+          "col": 2,
+          "page": 63,
+          "bbox": [
+            316.75001525878906,
+            540.3099975585938,
+            425.9499969482422,
+            554.3499755859375
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-069",
+      "document_id": "moutai-2024",
+      "metric_code": "operating_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "119688579453.23",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 32,
+          "col": 2,
+          "page": 64,
+          "bbox": [
+            316.75001525878906,
+            187.46002197265625,
+            425.9499969482422,
+            201.6199951171875
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-070",
+      "document_id": "moutai-2024",
+      "metric_code": "income_before_tax",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "119638578194.46",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 35,
+          "col": 2,
+          "page": 64,
+          "bbox": [
+            316.75001525878906,
+            229.82000732421875,
+            425.9499969482422,
+            257.53997802734375
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-071",
+      "document_id": "moutai-2024",
+      "metric_code": "net_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "89334728025.90",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 37,
+          "col": 2,
+          "page": 64,
+          "bbox": [
+            316.75001525878906,
+            271.72998046875,
+            425.9499969482422,
+            285.77001953125
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-072",
+      "document_id": "moutai-2024",
+      "metric_code": "cfo_operating",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "92463692168.43",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 142,
+          "row": 27,
+          "col": 2,
+          "page": 67,
+          "bbox": [
+            319.87001037597656,
+            274.1300048828125,
+            425.8299865722656,
+            288.28997802734375
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-073",
+      "document_id": "moutai-2024",
+      "metric_code": "cfi_investing",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "-1785202630.71",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 142,
+          "row": 41,
+          "col": 2,
+          "page": 67,
+          "bbox": [
+            319.87001037597656,
+            526.2699584960938,
+            425.8299865722656,
+            540.4299926757812
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-074",
+      "document_id": "moutai-2024",
+      "metric_code": "cash_dividends_paid",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "70951027702.94",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 142,
+          "row": 49,
+          "col": 2,
+          "page": 67,
+          "bbox": [
+            319.87001037597656,
+            652.9000244140625,
+            425.8299865722656,
+            680.6199645996094
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    },
+    {
+      "case_id": "moutai-075",
+      "document_id": "moutai-2024",
+      "metric_code": "cff_financing",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "-71067506484.81",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 142,
+          "row": 53,
+          "col": 2,
+          "page": 67,
+          "bbox": [
+            319.87001037597656,
+            736.5399780273438,
+            425.8299865722656,
+            750.7439575195312
+          ]
+        }
+      ],
+      "annotation_origin": "既有 a-share-annual-goldens.json 值与 P1 原格几何；P1 结构确认不等于本版事实确认，本版待人工确认"
+    }
+  ]
+}

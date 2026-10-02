@@ -1,0 +1,420 @@
+{
+  "$defs": {
+    "Artifact": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "source_url": {
+          "pattern": "^https://\\S+$",
+          "title": "Source Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "source_url"
+      ],
+      "title": "Artifact",
+      "type": "object"
+    },
+    "GoldDocument": {
+      "additionalProperties": false,
+      "properties": {
+        "document_id": {
+          "minLength": 1,
+          "title": "Document Id",
+          "type": "string"
+        },
+        "entity_key": {
+          "minLength": 1,
+          "title": "Entity Key",
+          "type": "string"
+        },
+        "market": {
+          "enum": [
+            "SEC",
+            "A_SHARE"
+          ],
+          "title": "Market",
+          "type": "string"
+        },
+        "industry": {
+          "minLength": 1,
+          "title": "Industry",
+          "type": "string"
+        },
+        "report_year": {
+          "maximum": 2100,
+          "minimum": 1990,
+          "title": "Report Year",
+          "type": "integer"
+        },
+        "report_type": {
+          "const": "annual",
+          "title": "Report Type",
+          "type": "string"
+        },
+        "split": {
+          "enum": [
+            "development",
+            "holdout"
+          ],
+          "title": "Split",
+          "type": "string"
+        },
+        "previously_consumed": {
+          "title": "Previously Consumed",
+          "type": "boolean"
+        },
+        "source_kind": {
+          "enum": [
+            "html_filing",
+            "native_pdf"
+          ],
+          "title": "Source Kind",
+          "type": "string"
+        },
+        "artifact": {
+          "$ref": "#/$defs/Artifact"
+        },
+        "references": {
+          "items": {
+            "$ref": "#/$defs/Reference"
+          },
+          "title": "References",
+          "type": "array"
+        }
+      },
+      "required": [
+        "document_id",
+        "entity_key",
+        "market",
+        "industry",
+        "report_year",
+        "report_type",
+        "split",
+        "previously_consumed",
+        "source_kind",
+        "artifact",
+        "references"
+      ],
+      "title": "GoldDocument",
+      "type": "object"
+    },
+    "GoldFact": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "minLength": 1,
+          "title": "Case Id",
+          "type": "string"
+        },
+        "document_id": {
+          "minLength": 1,
+          "title": "Document Id",
+          "type": "string"
+        },
+        "metric_code": {
+          "minLength": 1,
+          "title": "Metric Code",
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "consolidated",
+            "parent"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "period_type": {
+          "enum": [
+            "point_in_time",
+            "duration",
+            "average"
+          ],
+          "title": "Period Type",
+          "type": "string"
+        },
+        "period_start": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Period Start"
+        },
+        "period_end": {
+          "minLength": 1,
+          "title": "Period End",
+          "type": "string"
+        },
+        "unit": {
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        },
+        "scale": {
+          "exclusiveMinimum": 0,
+          "title": "Scale",
+          "type": "integer"
+        },
+        "currency": {
+          "pattern": "^[A-Z]{3}$",
+          "title": "Currency",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        },
+        "availability": {
+          "enum": [
+            "available",
+            "source_unavailable"
+          ],
+          "title": "Availability",
+          "type": "string"
+        },
+        "unavailable_reason": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Unavailable Reason"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/Locator"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "annotation_origin": {
+          "minLength": 1,
+          "title": "Annotation Origin",
+          "type": "string"
+        }
+      },
+      "required": [
+        "case_id",
+        "document_id",
+        "metric_code",
+        "scope",
+        "period_type",
+        "period_start",
+        "period_end",
+        "unit",
+        "scale",
+        "currency",
+        "value",
+        "availability",
+        "unavailable_reason",
+        "sources",
+        "annotation_origin"
+      ],
+      "title": "GoldFact",
+      "type": "object"
+    },
+    "Locator": {
+      "additionalProperties": false,
+      "properties": {
+        "table_ordinal": {
+          "minimum": 0,
+          "title": "Table Ordinal",
+          "type": "integer"
+        },
+        "row": {
+          "minimum": 0,
+          "title": "Row",
+          "type": "integer"
+        },
+        "col": {
+          "minimum": 0,
+          "title": "Col",
+          "type": "integer"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "bbox": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 4,
+              "minItems": 4,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bbox"
+        }
+      },
+      "required": [
+        "table_ordinal",
+        "row",
+        "col"
+      ],
+      "title": "Locator",
+      "type": "object"
+    },
+    "Reference": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "source_url": {
+          "pattern": "^https://\\S+$",
+          "title": "Source Url",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "sec_companyfacts",
+            "sina"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "statement": {
+          "anyOf": [
+            {
+              "enum": [
+                "资产负债表",
+                "利润表",
+                "现金流量表"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Statement"
+        },
+        "accession": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accession"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "source_url",
+        "kind"
+      ],
+      "title": "Reference",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "p2-gold-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "dataset_id": {
+      "minLength": 1,
+      "title": "Dataset Id",
+      "type": "string"
+    },
+    "purpose": {
+      "enum": [
+        "pilot",
+        "core"
+      ],
+      "title": "Purpose",
+      "type": "string"
+    },
+    "frozen_at": {
+      "minLength": 1,
+      "title": "Frozen At",
+      "type": "string"
+    },
+    "documents": {
+      "items": {
+        "$ref": "#/$defs/GoldDocument"
+      },
+      "minItems": 1,
+      "title": "Documents",
+      "type": "array"
+    },
+    "facts": {
+      "items": {
+        "$ref": "#/$defs/GoldFact"
+      },
+      "minItems": 1,
+      "title": "Facts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "dataset_id",
+    "purpose",
+    "frozen_at",
+    "documents",
+    "facts"
+  ],
+  "title": "GoldManifest",
+  "type": "object"
+}

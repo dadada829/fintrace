@@ -1,0 +1,33 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "manifest_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Manifest Sha256",
+      "type": "string"
+    },
+    "reviewer": {
+      "minLength": 1,
+      "title": "Reviewer",
+      "type": "string"
+    },
+    "confirmed_at": {
+      "minLength": 1,
+      "title": "Confirmed At",
+      "type": "string"
+    },
+    "evidence": {
+      "minLength": 1,
+      "title": "Evidence",
+      "type": "string"
+    }
+  },
+  "required": [
+    "manifest_sha256",
+    "reviewer",
+    "confirmed_at",
+    "evidence"
+  ],
+  "title": "Approval",
+  "type": "object"
+}
