@@ -10,7 +10,8 @@
 
 manifest 固定版本、数据集名、用途、带时区冻结时间、文档和事实。文档记录原报告 ID、主体、市场、行业、
 年度、文档级集合、是否已被生产解析器消费、来源类型、路径、原文 SHA256 和 URL。路径限仓库内相对 POSIX
-路径，所有文件在运行前后验 hash；同一原报告 hash 不能拆作多个文档。已消费样本不能追认为未见 holdout。
+路径，所有文件在运行前后验 hash；相同 hash 或相同市场/主体/年度/报告类型的原报告不能拆作多个文档。
+HTML/PDF 两种文件格式仍属于同一原报告。已消费样本不能追认为未见 holdout。
 
 每条事实填写完整身份：文档、指标、主体口径、期间类型、起止日期、单位、正整数倍率、币种，以及使用
 十进制字符串表达的原格真值。金额真值保留格内值，实际金额为 `value × scale`。相同身份的等价来源并入
@@ -45,3 +46,46 @@ SEC 数据算官方第二来源；新浪只算辅助来源。季度、港股、�
 `scripts/p2_migrate_gold_pilot.py --out <新文件>` 从既有 MSFT 源表合计行、茅台年报独立金标准值及已存
 原格几何迁移示例，不使用待测解析输出制造真值，不覆盖已有文件，不创建人工审批，不更改旧标签。
 旧样本均标为已消费的开发集。完整迁移输出和失败原文见本轮验收记录。
+
+## 统一评测入口
+
+安装冻结的开发与 OCR 依赖，完成数据库迁移；按 manifest 归档原报告和参考缓存。这些原文在
+`backend/var/`，未随 Git 分发。入口只读取已归档且 hash 一致的文件，不自动抓取或生成金标准。
+
+```powershell
+# 仓库根目录，Windows 默认项目虚拟环境
+uv sync --project backend --frozen --extra dev --extra ocr
+backend/.venv/Scripts/python.exe scripts/p2_gold_eval.py
+
+# 只核对格式、冻结时间和输入 hash，不执行业务验收
+backend/.venv/Scripts/python.exe scripts/p2_gold_eval.py --check-only
+
+# 完整核心集准备并获人工确认后，使用相同入口
+backend/.venv/Scripts/python.exe scripts/p2_gold_eval.py --manifest path/to/p2-gold-v1.json --approval path/to/approval.json
+```
+
+Linux/macOS 使用 `backend/.venv/bin/python`。已有独立环境则使用该环境的解释器；不能用系统 Python
+替代项目依赖。默认 manifest 是待确认的双市场 pilot，默认输出位于 `backend/var/p2-eval/` 的唯一运行目录；
+可用 `--out-dir <新目录>` 指定，已有目录拒绝覆盖。
+
+每次完整运行依次执行生产解析、真实数据库摄取、事实流水线、查询与全量返回事实来源审计；
+再重放同一输入并核对冲突缺口计数。事务最终回滚，公开运行前后行数。另执行人工确认的 PDF 网格
+两通道探针和 `run_integration.py --require -- -k facts`，包括两条独立数据库事务的并发回归。
+未执行、失败、超时或跳过的硬门不能通过。坐标接地探针使用独立原格建议，不调用线上 LLM；
+本次配置的事实流水线也不启用 LLM，输出中明确记录该范围。
+
+输出包含 `summary.json`、`details.json`、`cases.csv`、`report.md`。Markdown 保存代码/评测器/manifest/审批
+摘要、完整依赖版本、复跑命令、逐事实结果、真库提交重放账目及硬门原始输出；JSON 另保留全量返回事实
+与源格绑定、官方差异。摘要中分子和分母均为整数，金额为十进制字符串。格式由逐字 golden 回归固定。
+
+| 退出码 | 状态 | 含义 |
+|---|---|---|
+| 0 | `passed` | 人工确认核心集及所有业务、来源和运行硬门同时通过 |
+| 2 | `incomplete` | 已执行指标/硬门通过，但核心样本、人工审批、holdout 或官方来源数量尚不满足关闭门 |
+| 2 | `validated_only` | 仅验证输入契约，不构成业务验收 |
+| 1 | `failed` | 指标、硬门、输入/代码一致性或运行失败；保存失败及已完成的部分结果 |
+
+结果必须逐条覆盖冻结 case，不允许遗漏、重复、移动切片或将运行失败改成 `unscored`。
+官方比对分母在抽取前由冻结参考中的同口径存在性决定，来源异值和查询未返回仍留在分母。
+新浪不计入官方数量；同口径异值归来源冲突，不能在未核对原报告前自动归为重述。
+本轮真实失败、修复与运行结果见 [代码验收记录](../reviews/2026-10-02-p2-code-acceptance.md)。

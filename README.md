@@ -14,6 +14,8 @@ P0 已提交依赖锁，同一候选在两套干净 Python 3.11 环境通过完�
 当前已接入 PDF 结构防线与续表、口径事实查询、权威度版本链、独立校验和计算流水线；
 能力边界及本轮真实结果见 [P2 实现记录](./docs/implementation/2026-09-28-p2-completion.md)；季度标题修复、真实季报复测见 [P2 季度补修复核](./docs/reviews/2026-09-29-p2-continuation-code-review.md#九季度主表标题与-no_data-验收契约补修2026-09-29)，上交所官方 XBRL 有限交叉核验及覆盖限制见 [P2 官方来源复核](./docs/reviews/2026-09-29-p2-continuation-code-review.md#十上交所-xbrl-官方来源有限交叉核验2026-09-29)。
 P2 整体尚未达到路线图退出标准，后续阶段见 [TODO](./TODO.md)。
+P2 金标准格式及统一评测使用 [同一入口](./docs/evaluation/p2-gold-v1.md#统一评测入口)，
+已修复真实冲突缺口漏计和重跑重复；完整核心集、事实人工确认与未见保留集仍待补齐。
 
 ---
 

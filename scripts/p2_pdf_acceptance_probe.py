@@ -12,8 +12,10 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 from app.facts.extractor import extract_table, resolve_scopes
 from app.facts.llm_extractor import MetricSuggestion, SuggestionBatch, ground_suggestions
+from app.facts.metric_dict import all_metrics, match_metric
 from app.facts.models import Scope
 from app.ingest.models import TableData
+from app.ingest.normalize import parse_number
 from app.ingest.parser import parse_pdf
 
 
@@ -58,6 +60,29 @@ def load_cases() -> list[tuple[str, str, TableData, Scope | None]]:
     return result
 
 
+def independent_suggestions(table: TableData) -> SuggestionBatch:
+    """只读取真实网格与词典，不从规则候选取坐标；碎表同样收到非空建议。"""
+    metrics = [
+        m for m in all_metrics() if not m.is_computed and m.statement == table.statement_kind
+    ]
+    fallback = metrics[0].code if metrics else "total_assets"
+    suggestions = []
+    for row, cells in enumerate(table.grid):
+        if row < table.header_rows:
+            continue
+        metric = match_metric(cells[table.label_column] or "")
+        for col, value in enumerate(cells):
+            if col != table.label_column and parse_number(value) is not None:
+                suggestions.append(
+                    MetricSuggestion(
+                        metric_code=metric.code if metric else fallback, row=row, col=col
+                    )
+                )
+    if not suggestions:
+        suggestions.append(MetricSuggestion(metric_code=fallback, row=table.header_rows, col=0))
+    return SuggestionBatch(suggestions=suggestions[:150])
+
+
 def main() -> int:
     leaked = []
     counts = {
@@ -65,25 +90,22 @@ def main() -> int:
         "fragmented": 0,
         "fragmented_with_rule_candidates": 0,
         "fragmented_with_grounded_llm_candidates": 0,
+        "healthy_rejected_by_gate": 0,
+        "fragmented_received_suggestions": 0,
     }
     for case_id, label, table, scope in load_cases():
         result = extract_table(table, scope=scope)
-        batch = SuggestionBatch(
-            suggestions=[
-                MetricSuggestion(
-                    metric_code=c.metric_code, row=c.source_cell[0], col=c.source_cell[1]
-                )
-                for c in result.candidates
-                if c.source_cell is not None
-            ][:150]
-        )
-        grounded, _ = ground_suggestions(table, batch, scope=scope)
+        batch = independent_suggestions(table)
+        grounded, rejected = ground_suggestions(table, batch, scope=scope)
         counts[label] += 1
         if label == "fragmented":
+            counts["fragmented_received_suggestions"] += bool(batch.suggestions)
             counts["fragmented_with_rule_candidates"] += bool(result.candidates)
             counts["fragmented_with_grounded_llm_candidates"] += bool(grounded)
             if result.candidates or grounded:
                 leaked.append(case_id)
+        else:
+            counts["healthy_rejected_by_gate"] += table.quality.needs_review
         print(
             json.dumps(
                 {
@@ -92,6 +114,8 @@ def main() -> int:
                     "needs_review": table.quality.needs_review,
                     "rule_candidates": len(result.candidates),
                     "llm_candidates": len(grounded),
+                    "independent_suggestions": len(batch.suggestions),
+                    "rejected_suggestions": len(rejected),
                     "example": [
                         {
                             "metric": c.metric_code,
@@ -104,17 +128,24 @@ def main() -> int:
                 ensure_ascii=False,
             )
         )
+    passed = (
+        not leaked
+        and counts["healthy"] >= 20
+        and counts["fragmented"] >= 20
+        and counts["fragmented_received_suggestions"] == counts["fragmented"]
+        and counts["healthy_rejected_by_gate"] * 20 <= counts["healthy"]
+    )
     print(
         json.dumps(
             {
                 "counts": counts,
                 "fragment_leaks": leaked,
-                "status": "failed" if leaked else "passed",
+                "status": "passed" if passed else "failed",
             },
             ensure_ascii=False,
         )
     )
-    return int(bool(leaked))
+    return int(not passed)
 
 
 if __name__ == "__main__":

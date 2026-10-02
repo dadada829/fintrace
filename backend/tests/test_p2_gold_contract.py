@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 from scripts.p2_gold_contract import (  # noqa: E402 -- 仓库脚本入口的契约也由 backend 测试约束
     Approval,
     Artifact,
@@ -103,6 +103,16 @@ def test_duplicate_json_keys_are_rejected(tmp_path):
     path.write_text('{"purpose":"core","purpose":"pilot"}')
     with pytest.raises(ValueError, match="字段重复"):
         load_manifest(path)
+
+
+def test_one_original_report_cannot_be_split_by_format():
+    raw = payload()
+    other = deepcopy(raw["documents"][0])
+    other["document_id"] = "same-annual-report-different-format"
+    other["artifact"]["sha256"] = "0" * 64
+    raw["documents"].append(other)
+    with pytest.raises(ValueError, match="原报告"):
+        GoldManifest.model_validate(raw)
 
 
 def test_source_unavailable_is_prefrozen_and_has_no_truth_value():

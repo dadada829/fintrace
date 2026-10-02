@@ -1,0 +1,155 @@
+{
+  "schema_version": "p2-evaluation-v1",
+  "dataset_id": "p2-pilot-v1",
+  "status": "incomplete",
+  "metrics": {
+    "counts": {
+      "match": 76,
+      "mismatch": 0,
+      "no_data": 0,
+      "unscored": 0
+    },
+    "returned_precision": [
+      76,
+      76
+    ],
+    "coverage": [
+      76,
+      76
+    ],
+    "end_to_end_exact": [
+      76,
+      76
+    ]
+  },
+  "slices": {
+    "document_id": {
+      "moutai-2024": {
+        "counts": {
+          "match": 70,
+          "mismatch": 0,
+          "no_data": 0,
+          "unscored": 0
+        },
+        "returned_precision": [
+          70,
+          70
+        ],
+        "coverage": [
+          70,
+          70
+        ],
+        "end_to_end_exact": [
+          70,
+          70
+        ]
+      },
+      "msft-2025": {
+        "counts": {
+          "match": 6,
+          "mismatch": 0,
+          "no_data": 0,
+          "unscored": 0
+        },
+        "returned_precision": [
+          6,
+          6
+        ],
+        "coverage": [
+          6,
+          6
+        ],
+        "end_to_end_exact": [
+          6,
+          6
+        ]
+      }
+    },
+    "market": {
+      "A_SHARE": {
+        "counts": {
+          "match": 70,
+          "mismatch": 0,
+          "no_data": 0,
+          "unscored": 0
+        },
+        "returned_precision": [
+          70,
+          70
+        ],
+        "coverage": [
+          70,
+          70
+        ],
+        "end_to_end_exact": [
+          70,
+          70
+        ]
+      },
+      "SEC": {
+        "counts": {
+          "match": 6,
+          "mismatch": 0,
+          "no_data": 0,
+          "unscored": 0
+        },
+        "returned_precision": [
+          6,
+          6
+        ],
+        "coverage": [
+          6,
+          6
+        ],
+        "end_to_end_exact": [
+          6,
+          6
+        ]
+      }
+    },
+    "split": {
+      "development": {
+        "counts": {
+          "match": 76,
+          "mismatch": 0,
+          "no_data": 0,
+          "unscored": 0
+        },
+        "returned_precision": [
+          76,
+          76
+        ],
+        "coverage": [
+          76,
+          76
+        ],
+        "end_to_end_exact": [
+          76,
+          76
+        ]
+      }
+    }
+  },
+  "checks": {
+    "returned_precision": true,
+    "coverage": true,
+    "end_to_end_exact": true,
+    "market_slices": true,
+    "serious_errors_zero": true,
+    "runtime_gates": true
+  },
+  "official_within_tolerance": [
+    0,
+    0
+  ],
+  "readiness": [
+    "试运行集不能关闭 P2",
+    "缺少绑定 manifest SHA256 的人工审批",
+    "核心集须有 SEC/A股各10份年报",
+    "不足3个行业",
+    "可评分事实不足400条或有文档不足20条",
+    "文档级未见 holdout 不足20%",
+    "官方双来源可比较事实不足100条（辅助来源不计入）"
+  ],
+  "serious_errors": []
+}

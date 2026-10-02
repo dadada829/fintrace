@@ -8,7 +8,7 @@ from collections import Counter
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path, PurePosixPath
-from typing import Annotated, Literal
+from typing import Annotated, Literal, TypedDict
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -171,6 +171,10 @@ class GoldManifest(StrictModel):
             {d.artifact.sha256 for d in self.documents}
         ) != len(docs):
             raise ValueError("文档 ID/hash 重复；同一原报告不能拆作独立样本")
+        if len(
+            {(d.market, d.entity_key, d.report_year, d.report_type) for d in self.documents}
+        ) != len(docs):
+            raise ValueError("同一主体年度原报告不能按文件格式拆作独立样本")
         if len({f.case_id for f in self.facts}) != len(self.facts):
             raise ValueError("case_id 重复")
         if len({f.identity for f in self.facts}) != len(self.facts):
@@ -244,7 +248,14 @@ def load_manifest(path: Path) -> tuple[GoldManifest, str]:
     return GoldManifest.model_validate_json(data), hashlib.sha256(data).hexdigest()
 
 
-def metrics(statuses: list[str]) -> dict[str, object]:
+class MetricSummary(TypedDict):
+    counts: dict[str, int]
+    returned_precision: list[int]
+    coverage: list[int]
+    end_to_end_exact: list[int]
+
+
+def metrics(statuses: list[str]) -> MetricSummary:
     counts = Counter(statuses)
     if set(counts) - {"match", "mismatch", "no_data", "unscored"}:
         raise ValueError("未知评测状态")
