@@ -2,6 +2,9 @@
 
 用户授权启动 P2 现有代码验收、金标准格式和统一评测入口，并要求每完成一个可独立回退且验证通过的阶段就本地 commit；默认不 push。
 
+当前交付：严格格式 `7a241e3`、真实冲突修复 `12c412b`、统一入口 `e403caf` 均已本地提交。
+完整质量门及同次双市场 pilot 工具验收完成；核心 P2 业务退出门未关闭，具体分母和缺口见末尾交付表。
+
 ## 运行记录
 
 | 日期 | 代码版本 | 策略或配置 | 一句话结论 |
@@ -40,6 +43,10 @@
 | 2026-10-02 | `12c412b` + 当次工作树 | 统一入口只验输入：真实pilot及参考字节一致；预期validated_only退出2 [run-31] | exit=2；原始输出见同名节 |
 | 2026-10-02 | `12c412b` + 当次工作树 | 入口最终完整质量门：契约、并发回归与生产候选合并覆盖率 [run-32] | exit=0；原始输出见同名节 |
 | 2026-10-02 | `12c412b` + 当次工作树 | 统一入口完整pilot复验：双市场原报告、全量来源、重放账目、独立PDF建议及必须真库硬门 [run-33] | exit=2；原始输出见同名节 |
+| 2026-10-02 | `12c412b` + 当次工作树 | 阶段提交：统一入口与双市场同次pilot证据 [run-34] | exit=0；原始输出见同名节 |
+| 2026-10-02 | `e403caf` + 当次工作树 | 提交后封存核对：生产、评测、冻结输入和完整同次归档一致 [run-35] | exit=0；原始输出见同名节 |
+
+| 2026-10-02 | `e403caf` + 文档增量 | 文档封存提交首次未继承项目环境 [doc-commit-1] | exit=1；锁钩子找不到 uv（127）；恢复此前完整环境后重试 |
 
 ## 本轮范围与阶段
 
@@ -1743,3 +1750,86 @@ PDF 探针旧版从规则候选生成补充建议，在规则产出为零时建�
 完整同次结果、环境和逐事实输出见 [pilot 归档](2026-10-02-p2-pilot-evaluation.md)；
 复跑与退出语义见 [统一入口说明](../evaluation/p2-gold-v1.md#统一评测入口)。
 后续需在人审直接对照原报告的前提下补齐核心集；当前已经用于开发的报告不能追认为未见 holdout。
+
+## 阶段提交：统一入口与双市场同次pilot证据
+
+- 开始时间（UTC）：`2026-10-02T13:48:00+00:00`
+- 工作目录：`C:\Users\wyh30\.zcode\workspace\default\fintrace`
+- 命令（参数按 POSIX 引号展示）：`git commit -F backend/var/p2-entry-commit.txt`
+- 退出码：`0`
+
+```text
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check yaml...........................................(no files to check)Skipped
+check toml...........................................(no files to check)Skipped
+check json...............................................................Passed
+check for merge conflicts................................................Passed
+check for added large files..............................................Passed
+detect private key.......................................................Passed
+mixed line ending........................................................Passed
+uv 依赖锁一致性（离线，不更新锁）........................................Passed
+ruff 检查（与 make lint 同目录同参数）...................................Passed
+ruff 格式检查（与 make lint 同目录同参数）...............................Passed
+backend 快速测试（仅单元测试，不连外部依赖）.............................Passed
+[main e403caf] feat: 交付固定金标准分母的 P2 统一真库评测入口
+ 15 files changed, 12036 insertions(+), 22 deletions(-)
+ create mode 100644 backend/tests/fixtures/p2/p2-evaluation-summary-v1.json
+ create mode 100644 backend/tests/test_facts_concurrency_integration.py
+ create mode 100644 backend/tests/test_p2_gold_eval.py
+ create mode 100644 docs/reviews/2026-10-02-p2-pilot-evaluation.md
+ create mode 100644 docs/reviews/p2-pilot-v2/details.json
+ create mode 100644 docs/reviews/p2-pilot-v2/summary.json
+ create mode 100644 scripts/p2_gold_eval.py
+
+```
+
+## 提交后封存核对：生产、评测、冻结输入和完整同次归档一致
+
+- 开始时间（UTC）：`2026-10-02T13:50:22+00:00`
+- 工作目录：`C:\Users\wyh30\.zcode\workspace\default\fintrace`
+- 命令（参数按 POSIX 引号展示）：`'C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p1-full\Scripts\python.exe' backend/var/p2-verify-delivery.py`
+- 退出码：`0`
+
+```text
+{"status": "verified", "git_head": "e403caf13b2b9f4df64ac7ec0f1d2a448cb0d8ab", "checks": {"manifest_unchanged": true, "production_unchanged": true, "evaluator_unchanged": true, "fixed_cases": true, "full_source_audit": true, "rollback_counts": true, "replay_and_accounting": true, "required_runtime_gates": true, "not_false_closure": true}, "archive_sha256": {"summary.json": "b95528f928cda7a12b44be738ee9ee1f97225ae1836dd7c13a390025df4e4307", "details.json": "19a858a4dc0131de31d8cc775a4fc9a74d99533d845062bfafb9f07fc3be1f11"}}
+
+```
+
+## 本地分阶段提交
+
+| 提交 | 内容 | 验证与边界 |
+|---|---|---|
+| `7a241e3` | 严格金标准格式与候审双市场 pilot | 不创建人工审批；逐字格式回归通过 |
+| `12c412b` | F-02 冲突缺口漏计与重跑修复 | 真实原表红灯转绿、历史理由兼容、完整质量门通过 |
+| `e403caf` | 统一入口、并发真库、独立 PDF 坐标硬门及同次归档 | 949 单元/83 真库，91% 分支覆盖率；pilot incomplete/退出 2 |
+
+提交后封存核对通过，代码/输入指纹与原始归档字节一致，未 push。最后仅提交文档增量，业务候选不变。
+
+## 文档封存提交的环境失败记录
+
+命令：`git commit -F backend/var/p2-records-commit.txt`，退出 1；未继承本轮
+`UV_PROJECT_ENVIRONMENT`，导致锁钩子选择默认环境并找不到 uv（钩子退出 127）。
+这次没有执行业务测试，也没有创建提交。恢复完整质量门所用的同一虚拟环境后重试。
+实际控制台输出（默认环境未设置 UTF-8，乱码按收到的文本保留）：
+
+```text
+trim trailing whitespace.............................(no files to check)Skipped
+fix end of files.....................................(no files to check)Skipped
+check yaml...........................................(no files to check)Skipped
+check toml...........................................(no files to check)Skipped
+check json...........................................(no files to check)Skipped
+check for merge conflicts................................................Passed
+check for added large files..............................................Passed
+detect private key.......................................................Passed
+mixed line ending....................................(no files to check)Skipped
+uv 依赖锁一致性（离线，不更新锁）........................................Failed
+- hook id: uv-lock-check
+- exit code: 127
+
+δ�ҵ� uv���������У�python -m pip install uv==0.12.21
+
+ruff 检查（与 make lint 同目录同参数）...............(no files to check)Skipped
+ruff 格式检查（与 make lint 同目录同参数）...........(no files to check)Skipped
+backend 快速测试（仅单元测试，不连外部依赖）.........(no files to check)Skipped
+```
