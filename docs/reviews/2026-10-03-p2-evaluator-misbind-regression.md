@@ -53,6 +53,23 @@ backend/.venv/Scripts/python.exe -m pytest backend/tests/test_p2_first_core_regr
 PYTHONIOENCODING=utf-8 backend/.venv/Scripts/python.exe backend/var/p2-data/diagnose-no-data-budget-v2.py
 ```
 
+## 恢复复核（追加，同日）
+
+针对"修复了吗"的逐条验证：`backend/var/p2-data/verify-first-core-repair.py`（只读，
+按回归测试同一口径对 fixture 内可核金标准逐条断言同身份+同值+同原格）：
+
+```text
+pg-2024: 12/12 恢复（另有 39 条引用 fixture 未收录的表，跳过）
+ashare-600887-2024: 24/24 恢复
+pep-2024: 30/30 恢复（另有 12 条引用 fixture 未收录的表，跳过）
+合计: 66/66
+```
+
+要点：P&G 恢复走的是**重分类**路径——table 29 原被判 `OTHER`，`classify_and_score`
+修复后判为损益表，抽取才产出；复核探针最初漏跑分类得到 0/12，补上后 12/12，
+本身即修复机制的直接证据。此复核为抽取层等价条件（生产查询"同身份且原格一致"
+的前提），官方门 427→441 的最终数字仍以冻结分母上的正式验收为准。
+
 ## 边界
 
 - 本次只改评测器与测试，未动生产抽取代码；P&G/伊利/百事修复属执行序第 2 项，另行提交。
