@@ -33,6 +33,30 @@ PAGES = {
     "600031": [90, 94],
     "600887": [87],
     "601088": [136],
+    # v3 新增保留成员；物理页由独立原字层核对确定（2026-10-03，
+    # 见 docs/reviews/2026-10-03-p2-next-core-data.md 的 inspect-native-v3-pages）。
+    "600690": [117, 118, 119],
+    "601633": [171, 172],
+    # 000001/600519/601318 无条目是刻意的：其原格标签经 p2-data-pilot-v2
+    # 原样保留进 manifest（build 的 preserved 路径），在此重标会产生重复身份。
+}
+# 每股票的双年度表头 y 窗口覆盖（原页实测证据，2026-10-03）：
+# 海尔智家 p117 列头在 y≈435.5、p119 在 y≈686.5（页首审计块把表推到下方）；
+# 各页另有的标题日期行孤立"2024"（y≈393/644）无同排"2023"，成对唯一性校验拦住误配。
+HEADER_Y_WINDOWS = {
+    "600690": (250, 750),
+}
+# 续页 -> 声明页：续页不重复打印"合并/人民币/年度头"，列锚点与单位声明继承声明页。
+# 海尔智家 BS 跨 p117-119；p118 无年份词（实测），p119 表头 x 与 p117 相同（350.5/447）
+# 但页内无"合并"字样，统一走继承更一致且 proof 如实记录。
+CONTINUATION_PAGES = {
+    "600690": {118: 117, 119: 117},
+}
+# 合并/母公司报表同页时的合并段上界（原页实测：母公司标题 y，2026-10-03）。
+# 海尔智家 p119 下半页开始母公司资产负债表（其货币资金 8,721,089,765.37 与合并口径
+# 55,583,842,589.70 同身份异值——标注器的同身份冲突护栏当场拦下，正是设计行为）。
+BALANCE_SCOPE_MAX_Y = {
+    "600690": {119: 624.0},
 }
 LABELS = {
     "货币资金": "cash_and_equivalents",
@@ -101,6 +125,8 @@ def annotate(document: dict, root: Path = ROOT) -> tuple[list[dict], list[dict],
     proofs, diagnostics = [], []
     pages = PAGES[stock]
     ordinal = 0
+    declaration_anchor: dict[int, float] = {}
+    declared_scale_unit: dict[int, tuple[int, str]] = {}
     with pymupdf.open(root / document["artifact"]["path"]) as pdf:
         currency_evidence = ""
         if stock == "002594":
@@ -116,41 +142,61 @@ def annotate(document: dict, root: Path = ROOT) -> tuple[list[dict], list[dict],
             raw_text = page.get_text() if page_no in pages else ""
             text = re.sub(r"\s+", "", raw_text)
             if page_no in pages:
+                # 续页（如海尔 BS p118）不重复"合并/人民币/年度头"打印，列锚点继承声明页；
+                # 声明页必须先行处理（页序升序）并通过全部独立检查。续页映射须指向本股票
+                # PAGES 内的声明页，防止把任意页当成已声明报表的一部分。
+                continuation_of = CONTINUATION_PAGES.get(stock, {}).get(page_no)
                 scope_y = 0.0
-                if stock == "600031" and page_no == 94:
-                    titles = [w for w in words if w[4] == "合并利润表"]
-                    if len(titles) != 1:
-                        raise ValueError("同页合并利润表标题不唯一")
-                    scope_y = titles[0][1]
-                if "合并" not in text or "2024" not in text or "2023" not in text:
-                    raise ValueError("声明原页缺少合并报表/双年度依据")
-                if stock == "000333" and not (
-                    "合并及公司资产负债表" in text and "合并合并公司公司" in text
-                ):
-                    raise ValueError("美的并列主体列不能确认为前两列合并、后两列公司")
-                if stock != "002594" and "人民币" not in text:
-                    raise ValueError("原页未声明人民币，不能默认 CNY")
-                scale = 1_000_000 if "百万元" in text else 1000 if "千元" in text else 1
-                unit = {1: "元", 1000: "千", 1_000_000: "百万"}[scale]
-                years = [
-                    w
-                    for w in words
-                    if re.fullmatch(r"202[34](?:年)?", w[4])
-                    and (scope_y < w[1] < scope_y + 125 if scope_y else 100 < w[1] < 240)
-                    and w[0] > page.rect.width * 0.4
-                ]
-                pairs = [
-                    (a, b)
-                    for a in years
-                    if "2024" in a[4]
-                    for b in years
-                    if "2023" in b[4] and a[0] < b[0] and abs(a[1] - b[1]) < 4
-                ]
-                if not pairs:
-                    raise ValueError("原页双年度列不唯一或无法确认")
-                current, previous = min(pairs, key=lambda pair: pair[0][0])
-                numeric_left = current[0] - 20
-                header_proof = [list(current), list(previous)]
+                if continuation_of is None:
+                    if stock == "600031" and page_no == 94:
+                        titles = [w for w in words if w[4] == "合并利润表"]
+                        if len(titles) != 1:
+                            raise ValueError("同页合并利润表标题不唯一")
+                        scope_y = titles[0][1]
+                    if "合并" not in text or "2024" not in text or "2023" not in text:
+                        raise ValueError("声明原页缺少合并报表/双年度依据")
+                    if stock == "000333" and not (
+                        "合并及公司资产负债表" in text and "合并合并公司公司" in text
+                    ):
+                        raise ValueError("美的并列主体列不能确认为前两列合并、后两列公司")
+                    if stock != "002594" and "人民币" not in text:
+                        raise ValueError("原页未声明人民币，不能默认 CNY")
+                    scale = 1_000_000 if "百万元" in text else 1000 if "千元" in text else 1
+                    unit = {1: "元", 1000: "千", 1_000_000: "百万"}[scale]
+                    y_lo, y_hi = (
+                        (scope_y, scope_y + 125)
+                        if scope_y
+                        else HEADER_Y_WINDOWS.get(stock, (100, 240))
+                    )
+                    years = [
+                        w
+                        for w in words
+                        if re.fullmatch(r"202[34](?:年)?", w[4])
+                        and y_lo < w[1] < y_hi
+                        and w[0] > page.rect.width * 0.4
+                    ]
+                    pairs = [
+                        (a, b)
+                        for a in years
+                        if "2024" in a[4]
+                        for b in years
+                        if "2023" in b[4] and a[0] < b[0] and abs(a[1] - b[1]) < 4
+                    ]
+                    if not pairs:
+                        raise ValueError("原页双年度列不唯一或无法确认")
+                    current, previous = min(pairs, key=lambda pair: pair[0][0])
+                    numeric_left = current[0] - 20
+                    header_proof = [list(current), list(previous)]
+                    declaration_anchor[page_no] = numeric_left
+                    declared_scale_unit[page_no] = (scale, unit)
+                else:
+                    anchor = declaration_anchor.get(continuation_of)
+                    inherited = declared_scale_unit.get(continuation_of)
+                    if anchor is None or inherited is None:
+                        raise ValueError("续页的声明页未先通过双年度定位")
+                    numeric_left = anchor
+                    scale, unit = inherited
+                    header_proof = [f"继承声明页 {continuation_of} 的双年度列锚点"]
             for strategy in ("lines", "text"):
                 finder = page.find_tables(strategy=strategy)
                 for table in finder.tables:
@@ -170,6 +216,15 @@ def annotate(document: dict, root: Path = ROOT) -> tuple[list[dict], list[dict],
                         if not in_scope_row(
                             metric.statement.value, table.rows[row_index].cells[0], scope_y
                         ):
+                            continue
+                        balance_max_y = BALANCE_SCOPE_MAX_Y.get(stock, {}).get(page_no)
+                        if (
+                            balance_max_y is not None
+                            and metric.statement.value == "balance_sheet"
+                            and table.rows[row_index].cells[0] is not None
+                            and table.rows[row_index].cells[0][1] >= balance_max_y
+                        ):
+                            # 本页合并段上界之外的同类行属于母公司报表，不冒充合并口径。
                             continue
                         native_cells = amount_cells(
                             words, table.rows[row_index].cells, numeric_left
@@ -248,7 +303,11 @@ def annotate(document: dict, root: Path = ROOT) -> tuple[list[dict], list[dict],
                                     "unit": unit,
                                     "scale": scale,
                                     "currency_evidence": currency_evidence
-                                    or "原页明确人民币单位声明",
+                                    or (
+                                        f"继承声明页 {continuation_of} 的人民币/单位声明"
+                                        if continuation_of is not None
+                                        else "原页明确人民币单位声明"
+                                    ),
                                 }
                             )
             if page_no in pages:

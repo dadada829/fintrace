@@ -72,8 +72,10 @@ def dei_date(raw: str) -> str:
         "November",
         "December",
     )
-    if match and match[1] in months:
-        return date(int(match[3]), months.index(match[1]) + 1, int(match[2])).isoformat()
+    canonical_months = tuple(month.lower() for month in months)
+    if match and match[1].lower() in canonical_months:
+        month_index = canonical_months.index(match[1].lower()) + 1
+        return date(int(match[3]), month_index, int(match[2])).isoformat()
     raise ValueError("原文 DEI 日期格式不能确定性归一")
 
 

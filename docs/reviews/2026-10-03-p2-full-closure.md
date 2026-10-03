@@ -111,3 +111,50 @@ pdf_quarter_report_period_ambiguous
 实际统一入口状态failed、退出1。返回项精确率未达99%，严重口径错误12条，官方427/445未达99%；PDF、严格真库、重放、回滚硬门通过，readiness为空不代表业务通过。
 四份原保留报告从本轮起已消费。针对失败调参后不能再用它们冒称新保留集；需要冻结新成员并独立建立下一版事实/审批，原版全部781事实及32个失败/缺失继续保留回归，不静默移除原分母。
 原始结果及完整环境在p2-core-revision2-first-run/results；details按ledger顺序拼接，整文件摘要587484293aadacc20838c455c79b99c69128d72d9172ab0c08e93fcb0e2373d6。整体P2未关闭。
+
+## 首次核心真实失败完整阶段本地提交
+
+- 开始时间（UTC）：`2026-10-03T11:03:31+00:00`
+- 工作目录：`C:\Users\wyh30\.zcode\workspace\default\fintrace`
+- 命令（参数按 POSIX 引号展示）：`git commit -F backend/var/p2-data/first-core-baseline-commit.txt`
+- 退出码：`0`
+
+```text
+[WARNING] Unstaged files detected.
+[INFO] Stashing unstaged files to C:\Users\wyh30\.cache\pre-commit\patch1791025413-9820.
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check yaml...............................................................Passed
+check toml...........................................(no files to check)Skipped
+check json...............................................................Passed
+check for merge conflicts................................................Passed
+check for added large files..............................................Passed
+detect private key.......................................................Passed
+mixed line ending........................................................Passed
+uv 依赖锁一致性（离线，不更新锁）........................................Passed
+ruff 检查（与 make lint 同目录同参数）...............(no files to check)Skipped
+ruff 格式检查（与 make lint 同目录同参数）...........(no files to check)Skipped
+backend 快速测试（仅单元测试，不连外部依赖）.........(no files to check)Skipped
+[INFO] Restored changes from C:\Users\wyh30\.cache\pre-commit\patch1791025413-9820.
+[main 6281032] test(p2): 封存修订2首次完整核心失败及保留集消费
+ 24 files changed, 99333 insertions(+), 5 deletions(-)
+ create mode 100644 docs/reviews/2026-10-03-p2-evidence-integrity.md
+ create mode 100644 docs/reviews/2026-10-03-p2-full-closure.md
+ create mode 100644 docs/reviews/p2-core-revision2-first-run/consumption-start.json
+ create mode 100644 docs/reviews/p2-core-revision2-first-run/core-readonly-progress.py.txt
+ create mode 100644 docs/reviews/p2-core-revision2-first-run/freeze-first-core-run.py.txt
+ create mode 100644 docs/reviews/p2-core-revision2-first-run/ledger.json
+ create mode 100644 docs/reviews/p2-core-revision2-first-run/results/cases.csv
+ create mode 100644 docs/reviews/p2-core-revision2-first-run/results/details.json.part-01
+ create mode 100644 docs/reviews/p2-core-revision2-first-run/results/details.json.part-02
+ create mode 100644 docs/reviews/p2-core-revision2-first-run/results/details.json.part-03
+ create mode 100644 docs/reviews/p2-core-revision2-first-run/results/ledger.json
+ create mode 100644 docs/reviews/p2-core-revision2-first-run/results/report.md
+ create mode 100644 docs/reviews/p2-core-revision2-first-run/results/summary.json
+ create mode 100644 docs/reviews/p2-core-revision2-first-run/verify-stage-evidence.py.txt
+ create mode 100644 docs/reviews/p2-extension-metrics-v1/ledger.json
+ create mode 100644 docs/reviews/p2-extension-metrics-v1/metrics.json
+ create mode 100644 docs/reviews/p2-extension-metrics-v1/report-extension-metrics.py.txt
+ create mode 100644 docs/reviews/p2-extension-metrics-v1/verify-stage-evidence.py.txt
+
+```

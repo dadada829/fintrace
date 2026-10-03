@@ -68,7 +68,14 @@ MAIN_TABLES = {
     "wmt-2025": {49, 51, 53},
     "pg-2024": {29, 31, 33},
     "pep-2024": {27, 35},
+    # v3 新增保留成员；ordinal 由概念签名定位探针独立确定（2026-10-03）。
+    # 强生的现金流量表被排版拆成两表（83: 经营+投资；85: 筹资），见 CASHFLOW_PARTIAL_TABLES。
+    "jnj-2024": {75, 77, 83, 85},
+    "nke-2024": {31, 33, 34},
 }
+
+# 独立定位确认为主表的现金流量表续表：不满足完整三概念签名，但概念确属本主表。
+CASHFLOW_PARTIAL_TABLES = {"jnj-2024": {83, 85}}
 
 
 def annual_period(period: dict) -> bool:
@@ -150,7 +157,9 @@ def annotate(document: dict, root: Path = ROOT) -> tuple[list[dict], list[dict],
             "NetCashProvidedByUsedInInvestingActivities",
             "NetCashProvidedByUsedInFinancingActivities",
         } <= concepts
-        if not (balance or income or cashflow):
+        # 独立定位确认为现金流量表续表的 ordinal 按原样放行；不放宽未定位的表。
+        cashflow_continuation = ordinal in CASHFLOW_PARTIAL_TABLES.get(document["document_id"], ())
+        if not (balance or income or cashflow or cashflow_continuation):
             continue
         locations = dom.table_locations(table)
         for node in inline:
@@ -298,12 +307,13 @@ def main() -> int:
             source = (
                 f"https://data.sec.gov/api/xbrl/companyfacts/CIK{int(doc['entity_key']):010d}.json"
             )
-            if cached:
+            if doc["document_id"] in cached:
                 reference = cached[doc["document_id"]]["references"][0]
                 path = ROOT / reference["path"]
                 if digest(path) != reference["sha256"] or reference["source_url"] != source:
                     raise ValueError("官方参考快照 hash/主体 URL 变化")
             else:
+                # --references-from 只复用已缓存成员；新成员（如 v3 新保留集）照常下载。
                 response = client.get(source)
                 response.raise_for_status()
                 path = out / (doc["entity_key"] + "-companyfacts.json")

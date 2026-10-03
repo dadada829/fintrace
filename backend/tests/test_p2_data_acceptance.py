@@ -21,6 +21,15 @@ def test_real_nested_dei_date_matches_archive_metadata(case):
     assert {k: result[k] for k in case["expected"]} == case["expected"]
 
 
+def test_original_uppercase_month_is_exact_and_invalid_month_still_fails():
+    case = json.loads(
+        (ROOT / "backend/tests/fixtures/p2/dei-uppercase-original-v2.json").read_bytes()
+    )
+    assert html_identity(case["html_excerpt"].encode()) == case["expected"]
+    with pytest.raises(ValueError, match="日期格式"):
+        html_identity(case["html_excerpt"].replace("MAY", "UNKNOWN").encode())
+
+
 def seed_case(tmp_path):
     case = CASES[0]
     path = tmp_path / "backend/var/samples/p1-unseen/aapl.htm"
