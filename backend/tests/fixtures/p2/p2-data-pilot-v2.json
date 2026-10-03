@@ -1,0 +1,5136 @@
+{
+  "schema_version": "p2-gold-v1",
+  "dataset_id": "p2-data-pilot-v2",
+  "purpose": "pilot",
+  "frozen_at": "2026-10-03T04:14:06.855776+00:00",
+  "documents": [
+    {
+      "document_id": "msft-2025",
+      "entity_key": "789019",
+      "market": "SEC",
+      "industry": "软件",
+      "report_year": 2025,
+      "report_type": "annual",
+      "split": "development",
+      "previously_consumed": true,
+      "source_kind": "html_filing",
+      "artifact": {
+        "path": "backend/var/samples/html/msft-10k.htm",
+        "sha256": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm"
+      },
+      "references": [
+        {
+          "path": "backend/tests/fixtures/p2/789019-companyfacts.json",
+          "sha256": "dec3523e372eb528839eb772d7a5a4ff4142e8cfabe382e261d2242939ed967f",
+          "source_url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
+          "kind": "sec_companyfacts",
+          "statement": null,
+          "accession": "0000950170-25-100235"
+        }
+      ]
+    },
+    {
+      "document_id": "ashare-000001-2024",
+      "entity_key": "sz000001",
+      "market": "A_SHARE",
+      "industry": "银行",
+      "report_year": 2024,
+      "report_type": "annual",
+      "split": "development",
+      "previously_consumed": true,
+      "source_kind": "native_pdf",
+      "artifact": {
+        "path": "backend/var/samples/a-share/000001-annual.pdf",
+        "sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+        "source_url": "https://static.cninfo.com.cn/finalpage/2025-03-15/1222806505.PDF"
+      },
+      "references": [
+        {
+          "path": "backend/tests/fixtures/p2/sina-000001-资产负债表.json",
+          "sha256": "98e58918e9018ac9bf2a6b381cee88efe8065b69c06406af6e5c96f031354b26",
+          "source_url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vFD_FinanceSummary/stockid/000001/displaytype/4.phtml",
+          "kind": "sina",
+          "statement": "资产负债表",
+          "accession": null
+        },
+        {
+          "path": "backend/tests/fixtures/p2/sina-000001-利润表.json",
+          "sha256": "cb7220cbd640084ecad3e4cf734062ef542ac6a688e559e7f80604ebf1635bca",
+          "source_url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vFD_FinanceSummary/stockid/000001/displaytype/4.phtml",
+          "kind": "sina",
+          "statement": "利润表",
+          "accession": null
+        },
+        {
+          "path": "backend/tests/fixtures/p2/sina-000001-现金流量表.json",
+          "sha256": "703b011fb8a8ad26db920c3c4dbeb1d0f194bfa7ead145975d8cb6804926ade9",
+          "source_url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vFD_FinanceSummary/stockid/000001/displaytype/4.phtml",
+          "kind": "sina",
+          "statement": "现金流量表",
+          "accession": null
+        }
+      ]
+    },
+    {
+      "document_id": "ashare-600519-2024",
+      "entity_key": "sh600519",
+      "market": "A_SHARE",
+      "industry": "食品饮料",
+      "report_year": 2024,
+      "report_type": "annual",
+      "split": "development",
+      "previously_consumed": true,
+      "source_kind": "native_pdf",
+      "artifact": {
+        "path": "backend/var/samples/a-share/600519-annual.pdf",
+        "sha256": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+        "source_url": "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF"
+      },
+      "references": [
+        {
+          "path": "backend/tests/fixtures/p2/sina-600519-资产负债表.json",
+          "sha256": "e024ec03b7e5b3babcd64372b9bf56c55d72e43ca63319ca615d64283f44115a",
+          "source_url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vFD_FinanceSummary/stockid/600519/displaytype/4.phtml",
+          "kind": "sina",
+          "statement": "资产负债表",
+          "accession": null
+        },
+        {
+          "path": "backend/tests/fixtures/p2/sina-600519-利润表.json",
+          "sha256": "a6d0687e8583bb2602424df750a4f7f19fef3d513935fac36fdb29b4eeef5c47",
+          "source_url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vFD_FinanceSummary/stockid/600519/displaytype/4.phtml",
+          "kind": "sina",
+          "statement": "利润表",
+          "accession": null
+        },
+        {
+          "path": "backend/tests/fixtures/p2/sina-600519-现金流量表.json",
+          "sha256": "f0bcdf07a3dddc16aa2ddc67742eb701eeecf3187396f2b9f19c66c925e09b7e",
+          "source_url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vFD_FinanceSummary/stockid/600519/displaytype/4.phtml",
+          "kind": "sina",
+          "statement": "现金流量表",
+          "accession": null
+        }
+      ]
+    },
+    {
+      "document_id": "ashare-601318-2024",
+      "entity_key": "sh601318",
+      "market": "A_SHARE",
+      "industry": "保险",
+      "report_year": 2024,
+      "report_type": "annual",
+      "split": "development",
+      "previously_consumed": true,
+      "source_kind": "native_pdf",
+      "artifact": {
+        "path": "backend/var/samples/a-share/601318-annual.pdf",
+        "sha256": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+        "source_url": "https://static.cninfo.com.cn/finalpage/2025-03-20/1222847447.PDF"
+      },
+      "references": [
+        {
+          "path": "backend/tests/fixtures/p2/sina-601318-资产负债表.json",
+          "sha256": "4ed3c26cdd41bc1c19da035182708c744a3fb984b69decca737c8a1cc74ce73d",
+          "source_url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vFD_FinanceSummary/stockid/601318/displaytype/4.phtml",
+          "kind": "sina",
+          "statement": "资产负债表",
+          "accession": null
+        },
+        {
+          "path": "backend/tests/fixtures/p2/sina-601318-利润表.json",
+          "sha256": "63ebd6aa2677eb8bc5594ac5f7d6cda4629c7c21ee72fdbe01168872f62c8a8b",
+          "source_url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vFD_FinanceSummary/stockid/601318/displaytype/4.phtml",
+          "kind": "sina",
+          "statement": "利润表",
+          "accession": null
+        },
+        {
+          "path": "backend/tests/fixtures/p2/sina-601318-现金流量表.json",
+          "sha256": "ed50f552d88659ce02e64622ecfc84d02ef2bc937bf85875c5c3e9bea9466565",
+          "source_url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vFD_FinanceSummary/stockid/601318/displaytype/4.phtml",
+          "kind": "sina",
+          "statement": "现金流量表",
+          "accession": null
+        }
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "case_id": "msft-total_assets-2025",
+      "document_id": "msft-2025",
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2025-06-30",
+      "unit": "million",
+      "scale": 1000000,
+      "currency": "USD",
+      "value": "619003",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 25,
+          "row": 27,
+          "col": 3,
+          "page": null,
+          "bbox": null
+        }
+      ],
+      "annotation_origin": "既有 msft-10k-tables.json 合计行；本版待人工确认"
+    },
+    {
+      "case_id": "msft-total_assets-2024",
+      "document_id": "msft-2025",
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-06-30",
+      "unit": "million",
+      "scale": 1000000,
+      "currency": "USD",
+      "value": "512163",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 25,
+          "row": 27,
+          "col": 7,
+          "page": null,
+          "bbox": null
+        }
+      ],
+      "annotation_origin": "既有 msft-10k-tables.json 合计行；本版待人工确认"
+    },
+    {
+      "case_id": "msft-total_liabilities-2025",
+      "document_id": "msft-2025",
+      "metric_code": "total_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2025-06-30",
+      "unit": "million",
+      "scale": 1000000,
+      "currency": "USD",
+      "value": "275524",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 25,
+          "row": 50,
+          "col": 3,
+          "page": null,
+          "bbox": null
+        }
+      ],
+      "annotation_origin": "既有 msft-10k-tables.json 合计行；本版待人工确认"
+    },
+    {
+      "case_id": "msft-total_liabilities-2024",
+      "document_id": "msft-2025",
+      "metric_code": "total_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-06-30",
+      "unit": "million",
+      "scale": 1000000,
+      "currency": "USD",
+      "value": "243686",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 25,
+          "row": 50,
+          "col": 7,
+          "page": null,
+          "bbox": null
+        }
+      ],
+      "annotation_origin": "既有 msft-10k-tables.json 合计行；本版待人工确认"
+    },
+    {
+      "case_id": "msft-total_equity-2025",
+      "document_id": "msft-2025",
+      "metric_code": "total_equity",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2025-06-30",
+      "unit": "million",
+      "scale": 1000000,
+      "currency": "USD",
+      "value": "343479",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 25,
+          "row": 60,
+          "col": 3,
+          "page": null,
+          "bbox": null
+        }
+      ],
+      "annotation_origin": "既有 msft-10k-tables.json 合计行；本版待人工确认"
+    },
+    {
+      "case_id": "msft-total_equity-2024",
+      "document_id": "msft-2025",
+      "metric_code": "total_equity",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-06-30",
+      "unit": "million",
+      "scale": 1000000,
+      "currency": "USD",
+      "value": "268477",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 25,
+          "row": 60,
+          "col": 7,
+          "page": null,
+          "bbox": null
+        }
+      ],
+      "annotation_origin": "既有 msft-10k-tables.json 合计行；本版待人工确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-000",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "property_plant_equipment",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "9814",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 264,
+          "row": 18,
+          "col": 3,
+          "page": 122,
+          "bbox": [
+            482.2799987792969,
+            377.71761322021484,
+            526.6905517578125,
+            391.8773651123047
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-001",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "intangible_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "6622",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 264,
+          "row": 20,
+          "col": 3,
+          "page": 122,
+          "bbox": [
+            482.2799987792969,
+            406.03711700439453,
+            526.6905517578125,
+            420.16737365722656
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-002",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "goodwill",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "7568",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 264,
+          "row": 21,
+          "col": 3,
+          "page": 122,
+          "bbox": [
+            482.2799987792969,
+            420.16737365722656,
+            526.6905517578125,
+            434.29762268066406
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-003",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "deferred_tax_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "45757",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 264,
+          "row": 22,
+          "col": 3,
+          "page": 122,
+          "bbox": [
+            482.2799987792969,
+            434.29762268066406,
+            526.6905517578125,
+            448.33712005615234
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-004",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "other_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "50231",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 264,
+          "row": 23,
+          "col": 3,
+          "page": 122,
+          "bbox": [
+            482.2799987792969,
+            448.33712005615234,
+            526.6905517578125,
+            460.6352233886719
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-005",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "5587116",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 264,
+          "row": 25,
+          "col": 3,
+          "page": 122,
+          "bbox": [
+            482.2799987792969,
+            477.9800109863281,
+            526.6905517578125,
+            488.1742248535156
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-006",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "deposits",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "3458287",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 264,
+          "row": 37,
+          "col": 3,
+          "page": 123,
+          "bbox": [
+            452.3999938964844,
+            278.65736389160156,
+            526.810546875,
+            292.8168640136719
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-007",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "total_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "5114788",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 264,
+          "row": 45,
+          "col": 3,
+          "page": 123,
+          "bbox": [
+            452.3999938964844,
+            393.74261474609375,
+            526.810546875,
+            403.69261169433594
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-008",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "additional_paid_in_capital",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "80761",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 264,
+          "row": 53,
+          "col": 3,
+          "page": 123,
+          "bbox": [
+            452.3999938964844,
+            490.93736267089844,
+            526.810546875,
+            505.0976104736328
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-009",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "accumulated_other_comprehensive",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "2264",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 264,
+          "row": 54,
+          "col": 3,
+          "page": 123,
+          "bbox": [
+            452.3999938964844,
+            505.0976104736328,
+            526.810546875,
+            519.2573547363281
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-010",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "retained_earnings",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "221255",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 264,
+          "row": 57,
+          "col": 3,
+          "page": 123,
+          "bbox": [
+            452.3999938964844,
+            547.3971252441406,
+            526.810546875,
+            559.5726318359375
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-011",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "fee_commission_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "35042",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 268,
+          "row": 8,
+          "col": 3,
+          "page": 126,
+          "bbox": [
+            484.20001220703125,
+            239.0026092529297,
+            527.2684326171875,
+            251.05735397338867
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-012",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "net_fee_commission_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "29430",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 268,
+          "row": 10,
+          "col": 3,
+          "page": 126,
+          "bbox": [
+            484.20001220703125,
+            265.2489242553711,
+            527.2684326171875,
+            277.3352355957031
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-013",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "investment_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "16054",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 268,
+          "row": 12,
+          "col": 3,
+          "page": 126,
+          "bbox": [
+            484.20001220703125,
+            295.5821228027344,
+            527.2684326171875,
+            306.25475056966144
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-014",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "other_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "234",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 268,
+          "row": 20,
+          "col": 3,
+          "page": 126,
+          "bbox": [
+            484.20001220703125,
+            389.1747538248698,
+            527.2684326171875,
+            401.6552429199219
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-015",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "operating_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "57928",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 268,
+          "row": 34,
+          "col": 3,
+          "page": 126,
+          "bbox": [
+            484.20001220703125,
+            562.0426330566406,
+            527.2684326171875,
+            574.0976257324219
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-016",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "income_before_tax",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "57718",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 268,
+          "row": 38,
+          "col": 3,
+          "page": 126,
+          "bbox": [
+            484.20001220703125,
+            618.68212890625,
+            527.2684326171875,
+            630.7373809814453
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-017",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "net_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "46455",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 268,
+          "row": 41,
+          "col": 3,
+          "page": 126,
+          "bbox": [
+            484.20001220703125,
+            659.5452270507812,
+            527.2684326171875,
+            670.2090454101562
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-018",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "cfo_operating",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "92461",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 276,
+          "row": 27,
+          "col": 3,
+          "page": 134,
+          "bbox": [
+            482.5199890136719,
+            505.82000732421875,
+            525.3133544921875,
+            516.0152587890625
+          ]
+        },
+        {
+          "table_ordinal": 276,
+          "row": 97,
+          "col": 3,
+          "page": 136,
+          "bbox": [
+            483.239990234375,
+            521.0590209960938,
+            526.0917358398438,
+            531.2552490234375
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-019",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "fx_effect_on_cash",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "1485",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 276,
+          "row": 62,
+          "col": 3,
+          "page": 135,
+          "bbox": [
+            482.15899658203125,
+            544.7000122070312,
+            525.3133544921875,
+            554.895263671875
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-021",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "property_plant_equipment",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "8634",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 264,
+          "row": 18,
+          "col": 2,
+          "page": 122,
+          "bbox": [
+            384.4800109863281,
+            377.71761322021484,
+            482.2799987792969,
+            391.8773651123047
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-022",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "intangible_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "6238",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 264,
+          "row": 20,
+          "col": 2,
+          "page": 122,
+          "bbox": [
+            384.4800109863281,
+            406.03711700439453,
+            482.2799987792969,
+            420.16737365722656
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-023",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "goodwill",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "7568",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 264,
+          "row": 21,
+          "col": 2,
+          "page": 122,
+          "bbox": [
+            384.4800109863281,
+            420.16737365722656,
+            482.2799987792969,
+            434.29762268066406
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-024",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "deferred_tax_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "52329",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 264,
+          "row": 22,
+          "col": 2,
+          "page": 122,
+          "bbox": [
+            384.4800109863281,
+            434.29762268066406,
+            482.2799987792969,
+            448.33712005615234
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-025",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "other_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "18962",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 264,
+          "row": 23,
+          "col": 2,
+          "page": 122,
+          "bbox": [
+            384.4800109863281,
+            448.33712005615234,
+            482.2799987792969,
+            460.6352233886719
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-026",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "5769270",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 264,
+          "row": 25,
+          "col": 2,
+          "page": 122,
+          "bbox": [
+            384.4800109863281,
+            477.9800109863281,
+            482.2799987792969,
+            488.1742248535156
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-027",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "deposits",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "3592313",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 264,
+          "row": 37,
+          "col": 2,
+          "page": 123,
+          "bbox": [
+            354.6000061035156,
+            278.65736389160156,
+            452.3999938964844,
+            292.8168640136719
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-028",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "total_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "5274428",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 264,
+          "row": 45,
+          "col": 2,
+          "page": 123,
+          "bbox": [
+            354.6000061035156,
+            393.74261474609375,
+            452.3999938964844,
+            403.69261169433594
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-029",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "additional_paid_in_capital",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "80713",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 264,
+          "row": 53,
+          "col": 2,
+          "page": 123,
+          "bbox": [
+            354.6000061035156,
+            490.93736267089844,
+            452.3999938964844,
+            505.0976104736328
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-030",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "accumulated_other_comprehensive",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "2127",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 264,
+          "row": 54,
+          "col": 2,
+          "page": 123,
+          "bbox": [
+            354.6000061035156,
+            505.0976104736328,
+            452.3999938964844,
+            519.2573547363281
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-031",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "retained_earnings",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "243605",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 264,
+          "row": 57,
+          "col": 2,
+          "page": 123,
+          "bbox": [
+            354.6000061035156,
+            547.3971252441406,
+            452.3999938964844,
+            559.5726318359375
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-032",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "fee_commission_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "27844",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 268,
+          "row": 8,
+          "col": 2,
+          "page": 126,
+          "bbox": [
+            386.3999938964844,
+            239.0026092529297,
+            484.20001220703125,
+            251.05735397338867
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-033",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "net_fee_commission_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "24112",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 268,
+          "row": 10,
+          "col": 2,
+          "page": 126,
+          "bbox": [
+            386.3999938964844,
+            265.2489242553711,
+            484.20001220703125,
+            277.3352355957031
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-034",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "investment_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "24604",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 268,
+          "row": 12,
+          "col": 2,
+          "page": 126,
+          "bbox": [
+            386.3999938964844,
+            295.5821228027344,
+            484.20001220703125,
+            306.25475056966144
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-035",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "other_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "178",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 268,
+          "row": 20,
+          "col": 2,
+          "page": 126,
+          "bbox": [
+            386.3999938964844,
+            389.1747538248698,
+            484.20001220703125,
+            401.6552429199219
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-036",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "operating_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "55206",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 268,
+          "row": 34,
+          "col": 2,
+          "page": 126,
+          "bbox": [
+            386.3999938964844,
+            562.0426330566406,
+            484.20001220703125,
+            574.0976257324219
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-037",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "income_before_tax",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "54738",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 268,
+          "row": 38,
+          "col": 2,
+          "page": 126,
+          "bbox": [
+            386.3999938964844,
+            618.68212890625,
+            484.20001220703125,
+            630.7373809814453
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-038",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "net_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "44508",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 268,
+          "row": 41,
+          "col": 2,
+          "page": 126,
+          "bbox": [
+            386.3999938964844,
+            659.5452270507812,
+            484.20001220703125,
+            670.2090454101562
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-039",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "cfo_operating",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "63336",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 276,
+          "row": 27,
+          "col": 2,
+          "page": 134,
+          "bbox": [
+            384.7200012207031,
+            505.82000732421875,
+            482.5199890136719,
+            516.0152587890625
+          ]
+        },
+        {
+          "table_ordinal": 276,
+          "row": 97,
+          "col": 2,
+          "page": 136,
+          "bbox": [
+            385.44000244140625,
+            521.0590209960938,
+            483.239990234375,
+            531.2552490234375
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-000001-legacy-040",
+      "document_id": "ashare-000001-2024",
+      "metric_code": "fx_effect_on_cash",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "1183",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 276,
+          "row": 62,
+          "col": 2,
+          "page": 135,
+          "bbox": [
+            384.4800109863281,
+            544.7000122070312,
+            482.15899658203125,
+            554.895263671875
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-042",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "cash_and_equivalents",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "69070136376.12",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 2,
+          "col": 3,
+          "page": 58,
+          "bbox": [
+            413.22999572753906,
+            732.9399719238281,
+            530.8120239257812,
+            747.3359985351562
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-043",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "other_receivables",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "27502107.30",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 14,
+          "col": 3,
+          "page": 59,
+          "bbox": [
+            413.22999572753906,
+            220.34002685546875,
+            530.7473680145887,
+            234.6199951171875
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-044",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "inventories",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "46435185061.53",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 18,
+          "col": 3,
+          "page": 59,
+          "bbox": [
+            413.22999572753906,
+            277.8499755859375,
+            530.7473680145887,
+            292.1300048828125
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-045",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "other_current_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "71403906.57",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 23,
+          "col": 3,
+          "page": 59,
+          "bbox": [
+            413.22999572753906,
+            349.60997009277344,
+            530.7473680145887,
+            364.00999450683594
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-046",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "total_current_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "225172517821.28",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 24,
+          "col": 3,
+          "page": 59,
+          "bbox": [
+            413.22999572753906,
+            364.00999450683594,
+            530.7473680145887,
+            378.4099884033203
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-047",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "property_plant_equipment",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "19909280655.97",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 34,
+          "col": 3,
+          "page": 59,
+          "bbox": [
+            413.22999572753906,
+            507.6699676513672,
+            530.7473680145887,
+            522.0699768066406
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-048",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "intangible_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "8572267313.84",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 39,
+          "col": 3,
+          "page": 59,
+          "bbox": [
+            413.22999572753906,
+            579.5499877929688,
+            530.7473680145887,
+            593.9499816894531
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-049",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "deferred_tax_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "4645887425.10",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 45,
+          "col": 3,
+          "page": 59,
+          "bbox": [
+            413.22999572753906,
+            665.7399597167969,
+            530.7473680145887,
+            680.1399841308594
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-050",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "total_noncurrent_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "47527142270.97",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 47,
+          "col": 3,
+          "page": 59,
+          "bbox": [
+            413.22999572753906,
+            694.5399780273438,
+            530.7473680145887,
+            708.8199768066406
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-051",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "272699660092.25",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 48,
+          "col": 3,
+          "page": 59,
+          "bbox": [
+            413.22999572753906,
+            708.8199768066406,
+            530.7473680145887,
+            723.219970703125
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-052",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "accounts_payable",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "3093091103.67",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 52,
+          "col": 3,
+          "page": 60,
+          "bbox": [
+            413.22999572753906,
+            134.05999755859375,
+            530.7473680145887,
+            148.46002197265625
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-053",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "contract_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "14125755802.29",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 54,
+          "col": 3,
+          "page": 60,
+          "bbox": [
+            413.22999572753906,
+            162.8599853515625,
+            530.7473680145887,
+            177.260009765625
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-054",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "other_payables",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "5213133685.87",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 61,
+          "col": 3,
+          "page": 60,
+          "bbox": [
+            413.22999572753906,
+            263.41998291015625,
+            530.7473680145887,
+            277.8499755859375
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-055",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "total_current_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "48697611501.20",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 69,
+          "col": 3,
+          "page": 60,
+          "bbox": [
+            413.22999572753906,
+            378.4099884033203,
+            530.7473680145887,
+            392.6899871826172
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-056",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "deferred_tax_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "78943062.19",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 81,
+          "col": 3,
+          "page": 60,
+          "bbox": [
+            413.22999572753906,
+            550.75,
+            530.7473680145887,
+            565.1499633789062
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-057",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "total_noncurrent_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "345579296.23",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 83,
+          "col": 3,
+          "page": 60,
+          "bbox": [
+            413.22999572753906,
+            579.5499877929688,
+            530.7473680145887,
+            593.9499816894531
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-058",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "total_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "49043190797.43",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 84,
+          "col": 3,
+          "page": 60,
+          "bbox": [
+            413.22999572753906,
+            593.9499816894531,
+            530.7473680145887,
+            608.22998046875
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-059",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "additional_paid_in_capital",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "1374964415.72",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 90,
+          "col": 3,
+          "page": 60,
+          "bbox": [
+            413.22999572753906,
+            680.1399841308594,
+            530.7473680145887,
+            694.5399780273438
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-060",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "accumulated_other_comprehensive",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "-6061727.51",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 92,
+          "col": 3,
+          "page": 60,
+          "bbox": [
+            413.22999572753906,
+            708.8199768066406,
+            530.7473680145887,
+            723.219970703125
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-061",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "retained_earnings",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "172983178300.09",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 96,
+          "col": 3,
+          "page": 61,
+          "bbox": [
+            413.22999572753906,
+            76.48800048828124,
+            530.7584831042168,
+            90.97998046875
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-062",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "minority_interest",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "7987897687.39",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 98,
+          "col": 3,
+          "page": 61,
+          "bbox": [
+            413.22999572753906,
+            118.94000244140625,
+            530.7584831042168,
+            133.34002685546875
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-063",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "total_equity",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "223656469294.82",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 99,
+          "col": 3,
+          "page": 61,
+          "bbox": [
+            413.22999572753906,
+            133.34002685546875,
+            530.7584831042168,
+            161.29998779296875
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-064",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "total_operating_revenue",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "150560330316.45",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 1,
+          "col": 3,
+          "page": 63,
+          "bbox": [
+            425.9499969482422,
+            300.28997802734375,
+            531.239976671007,
+            314.33001708984375
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-065",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "total_revenue",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "147693604994.14",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 2,
+          "col": 3,
+          "page": 63,
+          "bbox": [
+            425.9499969482422,
+            314.33001708984375,
+            531.239976671007,
+            328.489990234375
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-066",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "cost_of_revenue",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "11867273851.78",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 7,
+          "col": 3,
+          "page": 63,
+          "bbox": [
+            425.9499969482422,
+            385.0099639892578,
+            531.239976671007,
+            399.04998779296875
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-067",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "marketing",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "4648613585.82",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 16,
+          "col": 3,
+          "page": 63,
+          "bbox": [
+            425.9499969482422,
+            511.989990234375,
+            531.239976671007,
+            526.1499633789062
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-068",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "general_and_administrative",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "9729389252.31",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 17,
+          "col": 3,
+          "page": 63,
+          "bbox": [
+            425.9499969482422,
+            526.1499633789062,
+            531.239976671007,
+            540.3099975585938
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-069",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "research_and_development",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "157371873.01",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 18,
+          "col": 3,
+          "page": 63,
+          "bbox": [
+            425.9499969482422,
+            540.3099975585938,
+            531.239976671007,
+            554.3499755859375
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-070",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "operating_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "103708655208.38",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 32,
+          "col": 3,
+          "page": 64,
+          "bbox": [
+            425.9499969482422,
+            187.46002197265625,
+            531.3474655151367,
+            201.6199951171875
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-071",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "income_before_tax",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "103662553689.81",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 35,
+          "col": 3,
+          "page": 64,
+          "bbox": [
+            425.9499969482422,
+            229.82000732421875,
+            531.3474655151367,
+            257.53997802734375
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-072",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "net_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "77521476277.80",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 37,
+          "col": 3,
+          "page": 64,
+          "bbox": [
+            425.9499969482422,
+            271.72998046875,
+            531.3474655151367,
+            285.77001953125
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-073",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "cfo_operating",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "66593247721.09",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 142,
+          "row": 27,
+          "col": 3,
+          "page": 67,
+          "bbox": [
+            425.8299865722656,
+            274.1300048828125,
+            531.3456798735119,
+            288.28997802734375
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-074",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "cfi_investing",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "-9724414015.16",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 142,
+          "row": 41,
+          "col": 3,
+          "page": 67,
+          "bbox": [
+            425.8299865722656,
+            526.2699584960938,
+            531.3456798735119,
+            540.4299926757812
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-075",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "cash_dividends_paid",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "58754786730.01",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 142,
+          "row": 49,
+          "col": 3,
+          "page": 67,
+          "bbox": [
+            425.8299865722656,
+            652.9000244140625,
+            531.3456798735119,
+            680.6199645996094
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-076",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "cff_financing",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "-58889101991.94",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 142,
+          "row": 53,
+          "col": 3,
+          "page": 67,
+          "bbox": [
+            425.8299865722656,
+            736.5399780273438,
+            531.3456798735119,
+            750.7439575195312
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-077",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "cash_and_equivalents",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "59295822956.89",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 2,
+          "col": 2,
+          "page": 58,
+          "bbox": [
+            288.88999938964844,
+            732.9399719238281,
+            413.22999572753906,
+            747.3359985351562
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-078",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "other_receivables",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "29955673.47",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 14,
+          "col": 2,
+          "page": 59,
+          "bbox": [
+            288.88999938964844,
+            220.34002685546875,
+            413.22999572753906,
+            234.6199951171875
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-079",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "inventories",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "54343285157.47",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 18,
+          "col": 2,
+          "page": 59,
+          "bbox": [
+            288.88999938964844,
+            277.8499755859375,
+            413.22999572753906,
+            292.1300048828125
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-080",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "other_current_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "160176582.69",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 23,
+          "col": 2,
+          "page": 59,
+          "bbox": [
+            288.88999938964844,
+            349.60997009277344,
+            413.22999572753906,
+            364.00999450683594
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-081",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "total_current_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "251726674636.66",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 24,
+          "col": 2,
+          "page": 59,
+          "bbox": [
+            288.88999938964844,
+            364.00999450683594,
+            413.22999572753906,
+            378.4099884033203
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-082",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "property_plant_equipment",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "21871446747.14",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 34,
+          "col": 2,
+          "page": 59,
+          "bbox": [
+            288.88999938964844,
+            507.6699676513672,
+            413.22999572753906,
+            522.0699768066406
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-083",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "intangible_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "8850205831.00",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 39,
+          "col": 2,
+          "page": 59,
+          "bbox": [
+            288.88999938964844,
+            579.5499877929688,
+            413.22999572753906,
+            593.9499816894531
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-084",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "deferred_tax_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "5520006868.83",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 45,
+          "col": 2,
+          "page": 59,
+          "bbox": [
+            288.88999938964844,
+            665.7399597167969,
+            413.22999572753906,
+            680.1399841308594
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-085",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "total_noncurrent_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "47217905282.04",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 47,
+          "col": 2,
+          "page": 59,
+          "bbox": [
+            288.88999938964844,
+            694.5399780273438,
+            413.22999572753906,
+            708.8199768066406
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-086",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "298944579918.70",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 48,
+          "col": 2,
+          "page": 59,
+          "bbox": [
+            288.88999938964844,
+            708.8199768066406,
+            413.22999572753906,
+            723.219970703125
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-087",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "accounts_payable",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "3514969230.31",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 52,
+          "col": 2,
+          "page": 60,
+          "bbox": [
+            288.88999938964844,
+            134.05999755859375,
+            413.22999572753906,
+            148.46002197265625
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-088",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "contract_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "9592453014.66",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 54,
+          "col": 2,
+          "page": 60,
+          "bbox": [
+            288.88999938964844,
+            162.8599853515625,
+            413.22999572753906,
+            177.260009765625
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-089",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "other_payables",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "5429006700.86",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 61,
+          "col": 2,
+          "page": 60,
+          "bbox": [
+            288.88999938964844,
+            263.41998291015625,
+            413.22999572753906,
+            277.8499755859375
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-090",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "total_current_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "56515990618.96",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 69,
+          "col": 2,
+          "page": 60,
+          "bbox": [
+            288.88999938964844,
+            378.4099884033203,
+            413.22999572753906,
+            392.6899871826172
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-091",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "deferred_tax_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "103367763.38",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 81,
+          "col": 2,
+          "page": 60,
+          "bbox": [
+            288.88999938964844,
+            550.75,
+            413.22999572753906,
+            565.1499633789062
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-092",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "total_noncurrent_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "417274179.14",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 83,
+          "col": 2,
+          "page": 60,
+          "bbox": [
+            288.88999938964844,
+            579.5499877929688,
+            413.22999572753906,
+            593.9499816894531
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-093",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "total_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "56933264798.10",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 84,
+          "col": 2,
+          "page": 60,
+          "bbox": [
+            288.88999938964844,
+            593.9499816894531,
+            413.22999572753906,
+            608.22998046875
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-094",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "additional_paid_in_capital",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "1374964415.72",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 90,
+          "col": 2,
+          "page": 60,
+          "bbox": [
+            288.88999938964844,
+            680.1399841308594,
+            413.22999572753906,
+            694.5399780273438
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-095",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "accumulated_other_comprehensive",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "-9916224.69",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 92,
+          "col": 2,
+          "page": 60,
+          "bbox": [
+            288.88999938964844,
+            708.8199768066406,
+            413.22999572753906,
+            723.219970703125
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-096",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "retained_earnings",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "182787415205.05",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 96,
+          "col": 2,
+          "page": 61,
+          "bbox": [
+            288.88999938964844,
+            76.48800048828124,
+            413.22999572753906,
+            90.97998046875
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-097",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "minority_interest",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "8905330721.13",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 98,
+          "col": 2,
+          "page": 61,
+          "bbox": [
+            288.88999938964844,
+            118.94000244140625,
+            413.22999572753906,
+            133.34002685546875
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-098",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "total_equity",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "242011315120.60",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 123,
+          "row": 99,
+          "col": 2,
+          "page": 61,
+          "bbox": [
+            288.88999938964844,
+            133.34002685546875,
+            413.22999572753906,
+            161.29998779296875
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-099",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "total_operating_revenue",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "174144069958.25",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 1,
+          "col": 2,
+          "page": 63,
+          "bbox": [
+            316.75001525878906,
+            300.28997802734375,
+            425.9499969482422,
+            314.33001708984375
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-100",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "total_revenue",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "170899152276.34",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 2,
+          "col": 2,
+          "page": 63,
+          "bbox": [
+            316.75001525878906,
+            314.33001708984375,
+            425.9499969482422,
+            328.489990234375
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-101",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "cost_of_revenue",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "13789482367.98",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 7,
+          "col": 2,
+          "page": 63,
+          "bbox": [
+            316.75001525878906,
+            385.0099639892578,
+            425.9499969482422,
+            399.04998779296875
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-102",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "marketing",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "5639300059.49",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 16,
+          "col": 2,
+          "page": 63,
+          "bbox": [
+            316.75001525878906,
+            511.989990234375,
+            425.9499969482422,
+            526.1499633789062
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-103",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "general_and_administrative",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "9315650060.38",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 17,
+          "col": 2,
+          "page": 63,
+          "bbox": [
+            316.75001525878906,
+            526.1499633789062,
+            425.9499969482422,
+            540.3099975585938
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-104",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "research_and_development",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "218375472.87",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 18,
+          "col": 2,
+          "page": 63,
+          "bbox": [
+            316.75001525878906,
+            540.3099975585938,
+            425.9499969482422,
+            554.3499755859375
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-105",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "operating_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "119688579453.23",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 32,
+          "col": 2,
+          "page": 64,
+          "bbox": [
+            316.75001525878906,
+            187.46002197265625,
+            425.9499969482422,
+            201.6199951171875
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-106",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "income_before_tax",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "119638578194.46",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 35,
+          "col": 2,
+          "page": 64,
+          "bbox": [
+            316.75001525878906,
+            229.82000732421875,
+            425.9499969482422,
+            257.53997802734375
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-107",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "net_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "89334728025.90",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 134,
+          "row": 37,
+          "col": 2,
+          "page": 64,
+          "bbox": [
+            316.75001525878906,
+            271.72998046875,
+            425.9499969482422,
+            285.77001953125
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-108",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "cfo_operating",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "92463692168.43",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 142,
+          "row": 27,
+          "col": 2,
+          "page": 67,
+          "bbox": [
+            319.87001037597656,
+            274.1300048828125,
+            425.8299865722656,
+            288.28997802734375
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-109",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "cfi_investing",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "-1785202630.71",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 142,
+          "row": 41,
+          "col": 2,
+          "page": 67,
+          "bbox": [
+            319.87001037597656,
+            526.2699584960938,
+            425.8299865722656,
+            540.4299926757812
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-110",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "cash_dividends_paid",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "70951027702.94",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 142,
+          "row": 49,
+          "col": 2,
+          "page": 67,
+          "bbox": [
+            319.87001037597656,
+            652.9000244140625,
+            425.8299865722656,
+            680.6199645996094
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-600519-legacy-111",
+      "document_id": "ashare-600519-2024",
+      "metric_code": "cff_financing",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "-71067506484.81",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 142,
+          "row": 53,
+          "col": 2,
+          "page": 67,
+          "bbox": [
+            319.87001037597656,
+            736.5399780273438,
+            425.8299865722656,
+            750.7439575195312
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-112",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "cash_and_equivalents",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "577212",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 9,
+          "col": 4,
+          "page": 155,
+          "bbox": [
+            495.1959228515625,
+            179.38507080078125,
+            547.0938720703125,
+            188.7529754638672
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-113",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "goodwill",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "44116",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 43,
+          "col": 4,
+          "page": 155,
+          "bbox": [
+            495.1959228515625,
+            456.0088806152344,
+            547.0938720703125,
+            465.37677001953125
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-114",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "property_plant_equipment",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "47412",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 49,
+          "col": 4,
+          "page": 155,
+          "bbox": [
+            495.1959228515625,
+            504.82489013671875,
+            547.0938720703125,
+            514.1928100585938
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-115",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "intangible_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "32613",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 51,
+          "col": 4,
+          "page": 155,
+          "bbox": [
+            495.1959228515625,
+            521.0968627929688,
+            547.0938720703125,
+            530.4647827148438
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-116",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "deferred_tax_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "101337",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 55,
+          "col": 4,
+          "page": 155,
+          "bbox": [
+            495.1959228515625,
+            553.6409301757812,
+            547.0938720703125,
+            563.0088500976562
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-117",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "11583417",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 60,
+          "col": 4,
+          "page": 155,
+          "bbox": [
+            495.1959228515625,
+            589.081787109375,
+            547.0938720703125,
+            598.4739379882812
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-118",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "short_term_borrowings",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "93322",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 67,
+          "col": 4,
+          "page": 156,
+          "bbox": [
+            495.1959228515625,
+            211.9200439453125,
+            547.0938720703125,
+            221.28794860839844
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-119",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "accounts_payable",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "8858",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 83,
+          "col": 4,
+          "page": 156,
+          "bbox": [
+            495.1959228515625,
+            342.09588623046875,
+            547.0938720703125,
+            351.4637756347656
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-120",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "deposits",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "3418155",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 91,
+          "col": 4,
+          "page": 156,
+          "bbox": [
+            495.1959228515625,
+            407.18389892578125,
+            547.0938720703125,
+            416.5517883300781
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-121",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "deferred_tax_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "14148",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 103,
+          "col": 4,
+          "page": 156,
+          "bbox": [
+            495.1959228515625,
+            504.81591796875,
+            547.0938720703125,
+            514.183837890625
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-122",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "total_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "10354453",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 107,
+          "col": 4,
+          "page": 156,
+          "bbox": [
+            495.1959228515625,
+            540.2786865234375,
+            547.0938720703125,
+            549.6708374023438
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-123",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "additional_paid_in_capital",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "134606",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 116,
+          "col": 4,
+          "page": 157,
+          "bbox": [
+            495.1959228515625,
+            228.1920166015625,
+            547.0938720703125,
+            237.55992126464844
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-124",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "retained_earnings",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "621723",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 126,
+          "col": 4,
+          "page": 157,
+          "bbox": [
+            495.1959228515625,
+            309.5518798828125,
+            547.0938720703125,
+            318.9197692871094
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-125",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "minority_interest",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "329953",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 130,
+          "col": 4,
+          "page": 157,
+          "bbox": [
+            495.1959228515625,
+            345.0703125,
+            547.0938720703125,
+            354.4382019042969
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-126",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "total_equity",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "1228964",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 132,
+          "col": 4,
+          "page": 157,
+          "bbox": [
+            495.1959228515625,
+            364.3327941894531,
+            547.0938720703125,
+            373.7249450683594
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-127",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "investment_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "36891",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 82,
+          "row": 20,
+          "col": 3,
+          "page": 158,
+          "bbox": [
+            517.0514526367188,
+            318.5302734375,
+            547.1295166015625,
+            327.8981628417969
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-128",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "other_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "2560",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 82,
+          "row": 34,
+          "col": 3,
+          "page": 158,
+          "bbox": [
+            517.0514526367188,
+            432.4342956542969,
+            547.1295166015625,
+            441.80218505859375
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-129",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "operating_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "120853",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 82,
+          "row": 66,
+          "col": 3,
+          "page": 159,
+          "bbox": [
+            517.04248046875,
+            163.1220703125,
+            547.1046752929688,
+            172.51422119140625
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-130",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "income_before_tax",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "120117",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 82,
+          "row": 72,
+          "col": 3,
+          "page": 159,
+          "bbox": [
+            517.04248046875,
+            214.92431640625,
+            547.1046752929688,
+            224.31646728515625
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-131",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "net_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "109274",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 82,
+          "row": 76,
+          "col": 3,
+          "page": 159,
+          "bbox": [
+            517.04248046875,
+            250.45880126953125,
+            547.1046752929688,
+            259.8509521484375
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-132",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "net_income_attributable_parent",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "85665",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 82,
+          "row": 78,
+          "col": 3,
+          "page": 159,
+          "bbox": [
+            517.04248046875,
+            269.7255859375,
+            547.1046752929688,
+            279.11773681640625
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-133",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "basic_eps",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "per_share",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "4.84",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 82,
+          "row": 88,
+          "col": 3,
+          "page": 159,
+          "bbox": [
+            517.04248046875,
+            357.0575866699219,
+            547.1046752929688,
+            366.42547607421875
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-134",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "diluted_eps",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "per_share",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "4.74",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 82,
+          "row": 90,
+          "col": 3,
+          "page": 159,
+          "bbox": [
+            517.04248046875,
+            373.32958984375,
+            547.1046752929688,
+            382.6974792480469
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-135",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "cfo_operating",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "360403",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 86,
+          "row": 60,
+          "col": 3,
+          "page": 162,
+          "bbox": [
+            510.0495300292969,
+            646.882080078125,
+            547.0956420898438,
+            656.2742309570312
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-136",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "fx_effect_on_cash",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "1924",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 86,
+          "row": 123,
+          "col": 3,
+          "page": 163,
+          "bbox": [
+            510.042724609375,
+            681.1442260742188,
+            547.0939331054688,
+            690.5363159179688
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-137",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "cash_and_equivalents",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "683433",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 9,
+          "col": 3,
+          "page": 155,
+          "bbox": [
+            406.40087890625,
+            179.38507080078125,
+            495.1959228515625,
+            188.7529754638672
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-138",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "goodwill",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "43539",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 43,
+          "col": 3,
+          "page": 155,
+          "bbox": [
+            406.40087890625,
+            456.0088806152344,
+            495.1959228515625,
+            465.37677001953125
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-139",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "property_plant_equipment",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "46277",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 49,
+          "col": 3,
+          "page": 155,
+          "bbox": [
+            406.40087890625,
+            504.82489013671875,
+            495.1959228515625,
+            514.1928100585938
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-140",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "intangible_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "31387",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 51,
+          "col": 3,
+          "page": 155,
+          "bbox": [
+            406.40087890625,
+            521.0968627929688,
+            495.1959228515625,
+            530.4647827148438
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-141",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "deferred_tax_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "122012",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 55,
+          "col": 3,
+          "page": 155,
+          "bbox": [
+            406.40087890625,
+            553.6409301757812,
+            495.1959228515625,
+            563.0088500976562
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-142",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "12957827",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 60,
+          "col": 3,
+          "page": 155,
+          "bbox": [
+            406.40087890625,
+            589.081787109375,
+            495.1959228515625,
+            598.4739379882812
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-143",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "short_term_borrowings",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "95662",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 67,
+          "col": 3,
+          "page": 156,
+          "bbox": [
+            406.40087890625,
+            211.9200439453125,
+            495.1959228515625,
+            221.28794860839844
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-144",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "accounts_payable",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "6871",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 83,
+          "col": 3,
+          "page": 156,
+          "bbox": [
+            406.40087890625,
+            342.09588623046875,
+            495.1959228515625,
+            351.4637756347656
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-145",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "deposits",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "3541448",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 91,
+          "col": 3,
+          "page": 156,
+          "bbox": [
+            406.40087890625,
+            407.18389892578125,
+            495.1959228515625,
+            416.5517883300781
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-146",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "deferred_tax_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "13977",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 103,
+          "col": 3,
+          "page": 156,
+          "bbox": [
+            406.40087890625,
+            504.81591796875,
+            495.1959228515625,
+            514.183837890625
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-147",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "total_liabilities",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "11653115",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 107,
+          "col": 3,
+          "page": 156,
+          "bbox": [
+            406.40087890625,
+            540.2786865234375,
+            495.1959228515625,
+            549.6708374023438
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-148",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "additional_paid_in_capital",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "121204",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 116,
+          "col": 3,
+          "page": 157,
+          "bbox": [
+            406.40087890625,
+            228.1920166015625,
+            495.1959228515625,
+            237.55992126464844
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-149",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "retained_earnings",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "693470",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 126,
+          "col": 3,
+          "page": 157,
+          "bbox": [
+            406.40087890625,
+            309.5518798828125,
+            495.1959228515625,
+            318.9197692871094
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-150",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "minority_interest",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "376112",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 130,
+          "col": 3,
+          "page": 157,
+          "bbox": [
+            406.40087890625,
+            345.0703125,
+            495.1959228515625,
+            354.4382019042969
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-151",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "total_equity",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "1304712",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 79,
+          "row": 132,
+          "col": 3,
+          "page": 157,
+          "bbox": [
+            406.40087890625,
+            364.3327941894531,
+            495.1959228515625,
+            373.7249450683594
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-152",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "investment_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "83613",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 82,
+          "row": 20,
+          "col": 2,
+          "page": 158,
+          "bbox": [
+            419.77960205078125,
+            318.5302734375,
+            517.0514526367188,
+            327.8981628417969
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-153",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "other_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "2021",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 82,
+          "row": 34,
+          "col": 2,
+          "page": 158,
+          "bbox": [
+            419.77960205078125,
+            432.4342956542969,
+            517.0514526367188,
+            441.80218505859375
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-154",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "operating_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "171649",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 82,
+          "row": 66,
+          "col": 2,
+          "page": 159,
+          "bbox": [
+            427.8794860839844,
+            163.1220703125,
+            517.04248046875,
+            172.51422119140625
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-155",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "income_before_tax",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "170495",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 82,
+          "row": 72,
+          "col": 2,
+          "page": 159,
+          "bbox": [
+            427.8794860839844,
+            214.92431640625,
+            517.04248046875,
+            224.31646728515625
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-156",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "net_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "146733",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 82,
+          "row": 76,
+          "col": 2,
+          "page": 159,
+          "bbox": [
+            427.8794860839844,
+            250.45880126953125,
+            517.04248046875,
+            259.8509521484375
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-157",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "net_income_attributable_parent",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "126607",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 82,
+          "row": 78,
+          "col": 2,
+          "page": 159,
+          "bbox": [
+            427.8794860839844,
+            269.7255859375,
+            517.04248046875,
+            279.11773681640625
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-158",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "basic_eps",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "per_share",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "7.16",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 82,
+          "row": 88,
+          "col": 2,
+          "page": 159,
+          "bbox": [
+            427.8794860839844,
+            357.0575866699219,
+            517.04248046875,
+            366.42547607421875
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-159",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "diluted_eps",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "per_share",
+      "scale": 1,
+      "currency": "CNY",
+      "value": "6.99",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 82,
+          "row": 90,
+          "col": 2,
+          "page": 159,
+          "bbox": [
+            427.8794860839844,
+            373.32958984375,
+            517.04248046875,
+            382.6974792480469
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-160",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "cfo_operating",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "382474",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 86,
+          "row": 60,
+          "col": 2,
+          "page": 162,
+          "bbox": [
+            419.7795104980469,
+            646.882080078125,
+            510.0495300292969,
+            656.2742309570312
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    },
+    {
+      "case_id": "ashare-601318-legacy-161",
+      "document_id": "ashare-601318-2024",
+      "metric_code": "fx_effect_on_cash",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "百万",
+      "scale": 1000000,
+      "currency": "CNY",
+      "value": "1399",
+      "availability": "available",
+      "unavailable_reason": null,
+      "sources": [
+        {
+          "table_ordinal": 86,
+          "row": 123,
+          "col": 2,
+          "page": 163,
+          "bbox": [
+            419.772705078125,
+            681.1442260742188,
+            510.042724609375,
+            690.5363159179688
+          ]
+        }
+      ],
+      "annotation_origin": "旧标签经原 PDF 与新浪缓存核对；待人工事实确认"
+    }
+  ]
+}
