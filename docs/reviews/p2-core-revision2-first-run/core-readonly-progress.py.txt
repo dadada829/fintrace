@@ -1,0 +1,18 @@
+import sys,asyncio,json,re
+from pathlib import Path
+root=Path(__file__).resolve().parents[3];sys.path.insert(0,str(root/'backend'))
+from app.config.settings import EnvSettings
+from app.db.session import init_engine,dispose_engine
+from sqlalchemy import text
+async def main():
+ engine=init_engine(EnvSettings().database_url)
+ try:
+  async with engine.connect() as connection:
+   rows=(await connection.execute(text("SELECT pid,state,wait_event_type,wait_event,xact_start,query FROM pg_stat_activity WHERE datname=current_database() AND backend_type='client backend' AND pid<>pg_backend_pid() AND xact_start IS NOT NULL"))).mappings().all()
+   result=[]
+   for row in rows:
+    operations=re.findall(r'\b(INSERT INTO|UPDATE|DELETE FROM|FROM)\s+([a-z_]+)',row['query'],re.I)
+    result.append({k:str(row[k]) if k=='xact_start' else row[k] for k in ['pid','state','wait_event_type','wait_event','xact_start']}|{'operations':operations})
+   print(json.dumps({'activity':result,'boundary':'只读进程进度；不返回查询参数、连接配置或事实值，不代表评分或通过。'},ensure_ascii=False))
+ finally:await dispose_engine()
+asyncio.run(main())

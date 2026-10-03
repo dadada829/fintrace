@@ -1,0 +1,19 @@
+import json,hashlib,sys
+from pathlib import Path
+root=Path(__file__).resolve().parents[3];sys.path.insert(0,str(root));sys.path.insert(0,str(root/'backend'))
+from scripts.p1_candidate_fingerprint import fingerprint
+from scripts.p2_gold_eval import evaluator_hash
+files=bytes_count=0
+for folder in ['docs/reviews/p2-extensions-v1','docs/reviews/p2-development-v2/complete-first-run','backend/tests/fixtures/p2/extension-regressions-v1']:
+ p=root/folder
+ for e in json.loads((p/'ledger.json').read_bytes()):
+  parts=e.get('parts',[{'file':e['file'],'sha256':e['sha256']}]) if 'file' in e else e['parts']
+  raw=b''
+  for piece in parts:
+   blob=(p/piece['file']).read_bytes();assert hashlib.sha256(blob).hexdigest()==piece['sha256'];raw+=blob;files+=1
+  assert hashlib.sha256(raw).hexdigest()==e['sha256'];bytes_count+=len(raw)
+  if e.get('original','').startswith('backend/var/') and (root/e['original']).is_file():assert (root/e['original']).read_bytes()==raw
+start=json.loads((root/'docs/reviews/p2-core-revision2-first-run/consumption-start.json').read_bytes())
+assert fingerprint()==start['production_sha256'];assert evaluator_hash()==start['evaluator_sha256']
+assert hashlib.sha256((root/start['manifest']).read_bytes()).hexdigest()==start['manifest_sha256']
+print(json.dumps({'sealed_parts_verified':files,'original_bytes_verified':bytes_count,'production_unchanged':True,'evaluator_unchanged':True,'gold_unchanged':True,'boundary':'只验证已封存字节与当前候选身份；不替代正在运行的核心生产分数。'},ensure_ascii=False))

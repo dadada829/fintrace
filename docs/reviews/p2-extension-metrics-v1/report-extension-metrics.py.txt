@@ -1,0 +1,30 @@
+import json,sys,io
+from pathlib import Path
+from collections import Counter
+from contextlib import redirect_stdout
+from decimal import Decimal
+root=Path(__file__).resolve().parents[3];sys.path.insert(0,str(root))
+from scripts.p2_hk_validation_probe import main as hk_main
+p=root/'docs/reviews/p2-extensions-v1'
+quarter=Counter(r['agreement'] for r in json.loads((p/'quarterly-after-validation.json').read_bytes()))
+buf=io.StringIO()
+with redirect_stdout(buf):hk_exit=hk_main(p/'hk-after.json')
+last=buf.getvalue().splitlines()[-1]
+hk={k:int(v) for k,v in (part.split('=') for part in last.split() if '=' in part)}
+result={}
+for label,counts in [('季度候选辅助筛查',quarter),('港股固定完整身份',hk)]:
+ matched,wrong,missing=counts['match'],counts.get('mismatch',0),counts['no_data']
+ total=matched+wrong+missing;returned=matched+wrong
+ result[label]={'available':total,'match':matched,'mismatch':wrong,'no_data':missing,'returned':returned,'returned_precision':str(Decimal(matched)/returned) if returned else None,'coverage':str(Decimal(returned)/total),'end_to_end_exact':str(Decimal(matched)/total)}
+result['附注明细']={'available':None,'match':None,'mismatch':None,'no_data':None,'returned_precision':None,'coverage':None,'end_to_end_exact':None,'status':'未建立独立事实金标准；未评测'}
+out=root/'docs/reviews/p2-extension-metrics-v1';out.mkdir(exist_ok=False)
+with (out/'metrics.json').open('x',encoding='utf-8',newline='\n') as f:f.write(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+with (out/'report-extension-metrics.py.txt').open('xb') as f:f.write(Path(__file__).read_bytes())
+report=root/'docs/reviews/2026-10-03-p2-extension-status.md'
+with report.open('a',encoding='utf-8',newline='\n') as f:
+ f.write('\n## 独立扩展三指标及分母\n\n| 范围 | 匹配/返回/全部 | 返回项精确率 | 覆盖率 | 全分母 exact |\n|---|---|---|---|---|\n')
+ for label,c in result.items():
+  if c['available'] is None:f.write(f'| {label} | 分母未建立 | 未评测 | 未评测 | 未评测 |\n');continue
+  f.write(f"| {label} | {c['match']}/{c['returned']}/{c['available']} | {Decimal(c['returned_precision'])*100:.6f}% | {Decimal(c['coverage'])*100:.6f}% | {Decimal(c['end_to_end_exact'])*100:.6f}% |\n")
+ f.write('\n季度是所支持候选对辅助缓存的覆盖，港股是原来固定十条完整身份的覆盖；二者不代表全部报告/指标的独立金标准覆盖，缺数据照计失败。\n')
+print(json.dumps(result,ensure_ascii=False))

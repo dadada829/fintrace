@@ -1,0 +1,15 @@
+import sys,json,hashlib,subprocess
+from pathlib import Path
+from datetime import datetime,UTC
+root=Path(__file__).resolve().parents[3];sys.path.insert(0,str(root));sys.path.insert(0,str(root/'backend'))
+from scripts.p1_candidate_fingerprint import fingerprint
+from scripts.p2_gold_eval import evaluator_hash
+manifest=root/'backend/tests/fixtures/p2/p2-gold-v1-revision-2.json'
+data=json.loads(manifest.read_bytes())
+approval=root/'docs/reviews/p2-core-labels-v2/approval.json'
+out=root/'docs/reviews/p2-core-revision2-first-run'
+out.mkdir(exist_ok=False)
+record={'started_at':datetime.now(UTC).isoformat(),'git_head':subprocess.check_output(['git','rev-parse','HEAD'],cwd=root).decode().strip(),'production_sha256':fingerprint(),'evaluator_sha256':evaluator_hash(),'manifest':str(manifest.relative_to(root)),'manifest_sha256':hashlib.sha256(manifest.read_bytes()).hexdigest(),'approval_sha256':hashlib.sha256(approval.read_bytes()).hexdigest(),'first_consumed_holdout':[d for d in data['documents'] if not d['previously_consumed']],'holdout_facts':len([f for f in data['facts'] if f['document_id'] in {d['document_id'] for d in data['documents'] if not d['previously_consumed']}]),'boundary':'原manifest中previously_consumed是冻结前历史，原包字节不改；此次起这四份生产已消费，今后不得宣称新保留集。结果尚未产生，不能据此关闭。'}
+with (out/'consumption-start.json').open('x',encoding='utf-8',newline='\n') as f:f.write(json.dumps(record,ensure_ascii=False,indent=2)+'\n')
+with (out/'freeze-first-core-run.py.txt').open('xb') as f:f.write(Path(__file__).read_bytes())
+print(json.dumps(record,ensure_ascii=False))

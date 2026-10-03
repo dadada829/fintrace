@@ -4,6 +4,7 @@
 
 | 日期 | 代码版本 | 策略或配置 | 结论 |
 |---|---|---|---|
+| 2026-10-03 | c89e1eb；生产71307d6481e6 | 扩展及PDF硬门完整阶段本地提交（UTC 10:29:08） | exit 0；原输出见同名节 |
 | 2026-10-03 | 20a8193 后扩展及硬门补修 | 筛查前冻结七份既有扩展报告与九份辅助参考缓存（UTC 09:42:04） | exit 0；完整原输出见同名节 |
 | 2026-10-03 | 20a8193 后扩展及硬门补修 | 当前候选六份季度完整原文生产解析，仅扩展候选筛查（UTC 09:42:06） | exit 0；完整原输出见同名节 |
 | 2026-10-03 | 20a8193 后扩展及硬门补修 | 季度全部选定候选对冻结新浪辅助缓存，同口径缺失保留no_data（UTC 09:43:29） | exit 1；完整原输出见同名节 |
@@ -323,3 +324,83 @@ FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\wyh30\\.zcod
 `p2-extensions-v1/ledger.json` 中绑定原字节摘要。大文件按顺序拼接 `.part-NN` 后应匹配整文件摘要。
 最后真实在线模型为三批完整、59条原格绑定、原格差异0、每表非空；保留JSON Schema
 400响应及JSON Object fallback的200响应，不把降级隐藏。该专项独立于规则核心评分。
+
+## 扩展及PDF硬门完整阶段本地提交
+
+- 开始时间（UTC）：`2026-10-03T10:29:08+00:00`
+- 工作目录：`C:\Users\wyh30\.zcode\workspace\default\fintrace`
+- 命令（参数按 POSIX 引号展示）：`git commit -F backend/var/p2-data/extension-stage-commit.txt`
+- 退出码：`0`
+
+```text
+[WARNING] Unstaged files detected.
+[INFO] Stashing unstaged files to C:\Users\wyh30\.cache\pre-commit\patch1791023349-33916.
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check yaml...............................................................Passed
+check toml...........................................(no files to check)Skipped
+check json...............................................................Passed
+check for merge conflicts................................................Passed
+check for added large files..............................................Passed
+detect private key.......................................................Passed
+mixed line ending........................................................Passed
+uv 依赖锁一致性（离线，不更新锁）........................................Passed
+ruff 检查（与 make lint 同目录同参数）...................................Passed
+ruff 格式检查（与 make lint 同目录同参数）...............................Passed
+backend 快速测试（仅单元测试，不连外部依赖）.............................Passed
+[INFO] Restored changes from C:\Users\wyh30\.cache\pre-commit\patch1791023349-33916.
+[main c89e1eb] fix(p2): 修复季度拼格、港股日期及跨页原证据并完成硬门复验
+ 53 files changed, 316771 insertions(+), 9 deletions(-)
+ create mode 100644 backend/tests/fixtures/p2/extension-regressions-v1/hk-explicit-statement-date.json
+ create mode 100644 backend/tests/fixtures/p2/extension-regressions-v1/ledger.json
+ create mode 100644 backend/tests/fixtures/p2/extension-regressions-v1/pdf-continuation-negative-proof.json
+ create mode 100644 backend/tests/fixtures/p2/extension-regressions-v1/pdf-reviewed-negative-repair.json
+ create mode 100644 backend/tests/fixtures/p2/extension-regressions-v1/quarterly-multiple-amounts.json
+ create mode 100644 backend/tests/test_p2_extension_regressions.py
+ create mode 100644 docs/reviews/2026-10-03-p2-extension-status.md
+ create mode 100644 docs/reviews/2026-10-03-p2-extraction-quality-final.md
+ create mode 100644 docs/reviews/p2-development-v2/complete-first-run/cases.csv
+ create mode 100644 docs/reviews/p2-development-v2/complete-first-run/details.json.part-01
+ create mode 100644 docs/reviews/p2-development-v2/complete-first-run/details.json.part-02
+ create mode 100644 docs/reviews/p2-development-v2/complete-first-run/details.json.part-03
+ create mode 100644 docs/reviews/p2-development-v2/complete-first-run/ledger.json
+ create mode 100644 docs/reviews/p2-development-v2/complete-first-run/report.md
+ create mode 100644 docs/reviews/p2-development-v2/complete-first-run/summary.json
+ create mode 100644 docs/reviews/p2-extensions-v1/freeze-inputs.py.txt
+ create mode 100644 docs/reviews/p2-extensions-v1/hk-after.json
+ create mode 100644 docs/reviews/p2-extensions-v1/hk-before.json
+ create mode 100644 docs/reviews/p2-extensions-v1/hk-original-date.py.txt
+ create mode 100644 docs/reviews/p2-extensions-v1/inputs.json
+ create mode 100644 docs/reviews/p2-extensions-v1/ledger.json
+ create mode 100644 docs/reviews/p2-extensions-v1/online-final.json
+ create mode 100644 docs/reviews/p2-extensions-v1/pdf-continuation-before.json
+ create mode 100644 docs/reviews/p2-extensions-v1/pdf-continuation-capture.py.txt
+ create mode 100644 docs/reviews/p2-extensions-v1/pdf-original-grid.py.txt
+ create mode 100644 docs/reviews/p2-extensions-v1/quarterly-after-validation.json
+ create mode 100644 docs/reviews/p2-extensions-v1/quarterly-after.json
+ create mode 100644 docs/reviews/p2-extensions-v1/quarterly-before-validation.json
+ create mode 100644 docs/reviews/p2-extensions-v1/quarterly-before.json
+ create mode 100644 docs/reviews/p2-extensions-v1/quarterly-original-error.py.txt
+ create mode 100644 docs/reviews/p2-extensions-v1/seal-evaluation.py.txt
+ create mode 100644 docs/reviews/p2-extensions-v1/seal-extension.py.txt
+ create mode 100644 "docs/reviews/p2-extensions-v1/sina-sh600519-\345\210\251\346\266\246\350\241\250.json"
+ create mode 100644 "docs/reviews/p2-extensions-v1/sina-sh600519-\347\216\260\351\207\221\346\265\201\351\207\217\350\241\250.json"
+ create mode 100644 "docs/reviews/p2-extensions-v1/sina-sh600519-\350\265\204\344\272\247\350\264\237\345\200\272\350\241\250.json"
+ create mode 100644 "docs/reviews/p2-extensions-v1/sina-sz000001-\345\210\251\346\266\246\350\241\250.json"
+ create mode 100644 "docs/reviews/p2-extensions-v1/sina-sz000001-\347\216\260\351\207\221\346\265\201\351\207\217\350\241\250.json"
+ create mode 100644 "docs/reviews/p2-extensions-v1/sina-sz000001-\350\265\204\344\272\247\350\264\237\345\200\272\350\241\250.json"
+ create mode 100644 "docs/reviews/p2-extensions-v1/sina-sz300750-\345\210\251\346\266\246\350\241\250.json"
+ create mode 100644 "docs/reviews/p2-extensions-v1/sina-sz300750-\347\216\260\351\207\221\346\265\201\351\207\217\350\241\250.json"
+ create mode 100644 "docs/reviews/p2-extensions-v1/sina-sz300750-\350\265\204\344\272\247\350\264\237\345\200\272\350\241\250.json"
+
+```
+
+## 独立扩展三指标及分母
+
+| 范围 | 匹配/返回/全部 | 返回项精确率 | 覆盖率 | 全分母 exact |
+|---|---|---|---|---|
+| 季度候选辅助筛查 | 224/224/410 | 100.000000% | 54.634146% | 54.634146% |
+| 港股固定完整身份 | 7/7/10 | 100.000000% | 70.000000% | 70.000000% |
+| 附注明细 | 分母未建立 | 未评测 | 未评测 | 未评测 |
+
+季度是所支持候选对辅助缓存的覆盖，港股是原来固定十条完整身份的覆盖；二者不代表全部报告/指标的独立金标准覆盖，缺数据照计失败。

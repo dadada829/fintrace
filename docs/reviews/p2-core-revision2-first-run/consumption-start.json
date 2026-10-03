@@ -1,0 +1,99 @@
+{
+  "started_at": "2026-10-03T10:30:55.379994+00:00",
+  "git_head": "c89e1eba8e21551e76e581ed88858a0bed6bd02b",
+  "production_sha256": "71307d6481e6a74c912ad9ebdd1ef5972bbf75098cf2e1985e324af07e14afc8",
+  "evaluator_sha256": "4f78ff6e0bf281be2e11e5c4c6643b716fc748a74217f18b5c7d06aa9a2e7494",
+  "manifest": "backend\\tests\\fixtures\\p2\\p2-gold-v1-revision-2.json",
+  "manifest_sha256": "bbeed9de93862bae59c77d04cb230eb7bb2429e1f8da65fdb826fc5e0f411922",
+  "approval_sha256": "88a0b0f04b49d1a15aecb02b7e592da7c7969dfcb6aaf2701f40a1410829cd78",
+  "first_consumed_holdout": [
+    {
+      "document_id": "pg-2024",
+      "entity_key": "80424",
+      "market": "SEC",
+      "industry": "日用消费品",
+      "report_year": 2024,
+      "report_type": "annual",
+      "split": "holdout",
+      "previously_consumed": false,
+      "source_kind": "html_filing",
+      "artifact": {
+        "path": "backend/var/p2-data/core-originals-v1/pg-2024.htm",
+        "sha256": "7cd7ba09e0daa204f8df02215d011218e28e934ab2f1e0f87312124d380e5d39",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/80424/000008042424000083/pg-20240630.htm"
+      },
+      "references": [
+        {
+          "path": "backend/var/p2-data/core-sec-labels-v1/80424-companyfacts.json",
+          "sha256": "606ad7056b611e91cfab9f7568b747404405772add188600efa5ccda5824f3d8",
+          "source_url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000080424.json",
+          "kind": "sec_companyfacts",
+          "statement": null,
+          "accession": "0000080424-24-000083"
+        }
+      ]
+    },
+    {
+      "document_id": "pep-2024",
+      "entity_key": "77476",
+      "market": "SEC",
+      "industry": "食品饮料",
+      "report_year": 2024,
+      "report_type": "annual",
+      "split": "holdout",
+      "previously_consumed": false,
+      "source_kind": "html_filing",
+      "artifact": {
+        "path": "backend/var/p2-data/core-originals-v1/pep-2024.htm",
+        "sha256": "8b193be29130137d159eb2d4d00ec028243212b08dfdf370e040f5fc5e41d1ff",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/77476/000007747625000007/pep-20241228.htm"
+      },
+      "references": [
+        {
+          "path": "backend/var/p2-data/core-sec-labels-v1/77476-companyfacts.json",
+          "sha256": "7694c322779ef273d15b3791729e5f2d261ce6ed1839be8ff014a33f537375be",
+          "source_url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000077476.json",
+          "kind": "sec_companyfacts",
+          "statement": null,
+          "accession": "0000077476-25-000007"
+        }
+      ]
+    },
+    {
+      "document_id": "ashare-600887-2024",
+      "entity_key": "sh600887",
+      "market": "A_SHARE",
+      "industry": "食品饮料",
+      "report_year": 2024,
+      "report_type": "annual",
+      "split": "holdout",
+      "previously_consumed": false,
+      "source_kind": "native_pdf",
+      "artifact": {
+        "path": "backend/var/p2-data/core-originals-v1/ashare-600887-2024.pdf",
+        "sha256": "a82a81e52f52da3cd1b7f38ded08625dc18e3d4522b15d3ef76bf921e54c1f43",
+        "source_url": "https://static.cninfo.com.cn/finalpage/2025-04-30/1223421123.PDF"
+      },
+      "references": []
+    },
+    {
+      "document_id": "ashare-601088-2024",
+      "entity_key": "sh601088",
+      "market": "A_SHARE",
+      "industry": "能源",
+      "report_year": 2024,
+      "report_type": "annual",
+      "split": "holdout",
+      "previously_consumed": false,
+      "source_kind": "native_pdf",
+      "artifact": {
+        "path": "backend/var/p2-data/core-originals-v1/ashare-601088-2024.pdf",
+        "sha256": "4b3a8db26ae2fb07083966fadea0f92535cfbe6d0791c3318c6511113b138e8f",
+        "source_url": "https://static.cninfo.com.cn/finalpage/2025-03-22/1222870380.PDF"
+      },
+      "references": []
+    }
+  ],
+  "holdout_facts": 137,
+  "boundary": "原manifest中previously_consumed是冻结前历史，原包字节不改；此次起这四份生产已消费，今后不得宣称新保留集。结果尚未产生，不能据此关闭。"
+}
