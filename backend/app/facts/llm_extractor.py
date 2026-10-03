@@ -18,7 +18,7 @@ from app.facts.models import (
     Scope,
     UnitSource,
 )
-from app.facts.pdf_guard import pdf_row_error
+from app.facts.pdf_guard import pdf_row_error, pdf_value_error
 from app.ingest.models import Extractor, TableData
 from app.ingest.normalize import parse_number
 from app.ingest.periods import detect_period_columns
@@ -67,7 +67,9 @@ def ground_suggestions(
         elif parse_number(table.grid[suggestion.row][suggestion.col]) is None:
             reason = "LLM 坐标原格不是独立数值"
         elif metric is not None:
-            reason = pdf_row_error(table, suggestion.row, metric, set(periods))
+            reason = pdf_value_error(table, suggestion.row, suggestion.col) or pdf_row_error(
+                table, suggestion.row, metric, set(periods)
+            )
             if reason is None:
                 label = table.grid[suggestion.row][table.label_column] or ""
                 matched = match_metric(label)

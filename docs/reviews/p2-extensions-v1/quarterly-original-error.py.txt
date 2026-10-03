@@ -1,0 +1,23 @@
+import json,sys
+from pathlib import Path
+from dataclasses import asdict
+import pymupdf
+root=Path(__file__).resolve().parents[3]
+sys.path.insert(0,str(root));sys.path.insert(0,str(root/'backend'))
+from app.ingest.parser import parse_pdf
+from scripts.p2_development_tables import encoded
+from scripts.p1_candidate_fingerprint import fingerprint
+results=json.loads((root/'backend/var/p2-current-quarters-validation.json').read_bytes())
+case=next(r for r in results if r.get('agreement')=='mismatch')
+print(json.dumps(case,ensure_ascii=False),flush=True)
+path=root/'backend/var/samples/a-share/quarterly'/case['sample']
+parsed=parse_pdf(path.read_bytes(),filename=path.name)
+table=next(t for t in parsed.tables if t.ordinal==case['table'])
+row,col=case['cell'];box=table.cell_bboxes[row,col]
+with pymupdf.open(path) as pdf:
+ words=pdf[table.page_no-1].get_text('words')
+ original=[w for w in words if box.x0<=(w[0]+w[2])/2<box.x1 and box.y0<=(w[1]+w[3])/2<box.y1]
+ context=pdf[table.page_no-1].get_text('text')
+result={'production_sha256':fingerprint(),'artifact':json.loads(path.with_suffix('.json').read_bytes()),'case':case,'table':encoded(asdict(table)),'original_words_in_source_bbox':original,'original_page_words':words,'original_page_text':context}
+with (root/'backend/var/p2-data/quarterly-source-error-v1.json').open('x',encoding='utf-8',newline='\n') as output:output.write(json.dumps(result,ensure_ascii=False,indent=2,default=str)+'\n')
+print(json.dumps({'page':table.page_no,'grid_row':table.grid[row],'raw':table.raw_text_at(row,col),'bbox':asdict(box),'original_words_in_source_bbox':original,'context':context},ensure_ascii=False))

@@ -1,0 +1,19 @@
+import json,sys
+from pathlib import Path
+from dataclasses import asdict
+import pymupdf
+root=Path(__file__).resolve().parents[3]
+sys.path.insert(0,str(root));sys.path.insert(0,str(root/'backend'))
+from app.ingest.parser import parse_pdf
+from scripts.p2_development_tables import encoded
+from scripts.p2_priority_probe import selected_pages
+from scripts.p1_candidate_fingerprint import fingerprint
+path=root/'backend/var/samples/hk-share/00388-2024-annual.pdf'
+parsed=parse_pdf(path.read_bytes(),filename=path.name,page_numbers=selected_pages(path))
+tables=[t for t in parsed.tables if t.ordinal in {0,3}]
+with pymupdf.open(path) as pdf:
+ pages={str(t.page_no):{'words':pdf[t.page_no-1].get_text('words'),'text':pdf[t.page_no-1].get_text('text')} for t in tables}
+result={'production_sha256':fingerprint(),'artifact':json.loads(path.with_suffix('.json').read_bytes()),'tables':[encoded(asdict(t)) for t in tables],'original_pages':pages,'policy':'仅已消费港股原页日期声明，不混核心集合'}
+out=root/'backend/var/p2-data/hk-original-date-v1.json'
+with out.open('x',encoding='utf-8',newline='\n') as target:target.write(json.dumps(result,ensure_ascii=False,indent=2,default=str)+'\n')
+print(json.dumps({'file':str(out),'original_headers':[{'ordinal':t.ordinal,'page':t.page_no,'grid_head':t.grid[:8],'period_labels':t.period_labels} for t in tables]},ensure_ascii=False))

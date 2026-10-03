@@ -1,0 +1,23 @@
+import json,sys,argparse
+from pathlib import Path
+from dataclasses import asdict
+root=Path(__file__).resolve().parents[3]
+sys.path.insert(0,str(root));sys.path.insert(0,str(root/'backend'))
+from app.ingest.parser import parse_pdf
+from app.ingest.normalize import normalize_text
+from scripts.p2_development_tables import encoded
+data=json.loads((root/'backend/tests/fixtures/p1/pdf-review-candidates-v1.json').read_bytes())
+parser=argparse.ArgumentParser();parser.add_argument('--case',default='pdf-24');parser.add_argument('--out',default='pdf-reviewed-negative-repair-v1.json');args=parser.parse_args()
+case=next(c for c in data['cases'] if c['case_id']==args.case)
+approval=json.loads((root/'backend/tests/fixtures/p1/pdf-review-approval-v1.json').read_bytes())
+selected={page for c in data['cases'] if c['source_path']==case['source_path'] for page in c['pages']}
+parsed=parse_pdf((root/case['source_path']).read_bytes(),filename=Path(case['source_path']).name,page_numbers=selected)
+rows=[]
+for t in parsed.tables:
+ if t.extractor.value!=case['extractor'] or not set(case['pages']).issubset(t.pages) or len(t.grid)!=len(case['grid']):continue
+ diff=[{'cell':[r,c],'frozen':v,'current':t.grid[r][c]} for r,row in enumerate(case['grid']) for c,v in enumerate(row) if c<len(t.grid[r]) and t.grid[r][c]!=v]
+ rows.append({'ordinal':t.ordinal,'differences':diff,'repairs':t.numeric_cell_repairs,'table':encoded(asdict(t))})
+result={'case':case,'human_label':approval['labels'][case['case_id']],'current':rows}
+out=root/'backend/var/p2-data'/args.out
+with out.open('x',encoding='utf-8',newline='\n') as f:f.write(json.dumps(result,ensure_ascii=False,indent=2,default=str)+'\n')
+print(json.dumps({'case':{k:v for k,v in case.items() if k not in {'grid','cell_bboxes','source_fragments'}},'label':result['human_label'],'current':[{'ordinal':r['ordinal'],'pages':r['table']['pages'],'differences':r['differences'],'repairs':r['repairs'],'raw_overrides':r['table']['raw_overrides']} for r in rows],'nearby':[{'ordinal':t.ordinal,'pages':t.pages,'rows':t.n_rows,'columns':t.n_cols} for t in parsed.tables if set(t.pages)&set(case['pages'])]},ensure_ascii=False))

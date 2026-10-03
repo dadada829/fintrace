@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import sys
 from pathlib import Path
@@ -17,6 +18,17 @@ from app.facts.models import Scope
 from app.ingest.models import TableData
 from app.ingest.normalize import parse_number
 from app.ingest.parser import parse_pdf
+
+
+def original_review_grid(table: TableData) -> list[list[str | None]]:
+    """按已记录的修复前原格复现人工冻结网格，实际两通道仍使用当前生产网格。"""
+    original = [list(row) for row in table.grid]
+    for proof in table.numeric_cell_repairs:
+        row, col = proof["row"], proof["col"]
+        if table.grid[row][col] != proof["original_word"]:
+            raise ValueError("负数修复记录与当前生产网格不一致")
+        original[row][col] = proof["raw_fragment"]
+    return original
 
 
 def load_cases() -> list[tuple[str, str, TableData, Scope | None]]:
@@ -44,7 +56,9 @@ def load_cases() -> list[tuple[str, str, TableData, Scope | None]]:
             matches = [
                 t
                 for t in parsed.tables
-                if t.grid == case["grid"] and t.extractor.value == case["extractor"]
+                if original_review_grid(t) == case["grid"]
+                and t.pages == case["pages"]
+                and t.extractor.value == case["extractor"]
             ]
             if len(matches) != 1:
                 raise ValueError(f"{case['case_id']} 不能唯一重现已确认的真实网格")
@@ -149,5 +163,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8")
     raise SystemExit(main())

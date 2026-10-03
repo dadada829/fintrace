@@ -36,7 +36,7 @@ from calendar import monthrange
 from dataclasses import dataclass, replace
 from datetime import date
 
-from app.ingest.models import TableData
+from app.ingest.models import Extractor, TableData
 from app.observability.logging import get_logger
 
 _logger = get_logger(__name__)
@@ -82,6 +82,12 @@ _MONTHS = {
     "nov": 11,
     "dec": 12,
 }
+_DATED_STATEMENT_HEADER = re.compile(
+    r"^(for the year ended|as at|as of|at)\s+(\d{1,2})\s+"
+    r"(january|february|march|april|june|july|august|september|october|november|december"
+    r"|sept|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\.?\s+((?:19|20)\d{2})$",
+    re.I,
+)
 
 PRECISION_YEAR = "year"
 PRECISION_EXACT = "exact"
@@ -89,6 +95,30 @@ PRECISION_EXACT = "exact"
 # 只在前 8 行找期间头：真实表头高度实测 1~3 级（`header.py`），
 # 留 8 行是给"空行 + 单位行 + 日期行"这种松散排版留余量。
 _MAX_HEADER_SCAN_ROWS = 8
+
+
+def _statement_header_month_day(table: TableData, years: set[int]) -> tuple[int, int] | None:
+    """裸年份位置提示继承同表明确日期；只认原表完整年度/时点声明。"""
+    if table.extractor not in {Extractor.PDF_LINES, Extractor.PDF_TEXT}:
+        return None
+    allowed = (
+        {"for the year ended"}
+        if table.statement_kind.value in {"income_statement", "cash_flow"}
+        else {"as at", "as of", "at"}
+    )
+    found = set()
+    for row in table.grid[:_MAX_HEADER_SCAN_ROWS]:
+        text = " ".join(" ".join(cell for cell in row if cell).split())
+        match = _DATED_STATEMENT_HEADER.fullmatch(text)
+        if match is None or match[1].lower() not in allowed or int(match[4]) not in years:
+            continue
+        day, month, year = int(match[2]), _MONTHS[match[3].lower()[:3]], int(match[4])
+        try:
+            date(year, month, day)
+        except ValueError:
+            return None
+        found.add((month, day))
+    return next(iter(found)) if len(found) == 1 else None
 
 
 @dataclass(frozen=True)
@@ -291,6 +321,7 @@ def _scan_column_periods(table: TableData) -> dict[int, ColumnPeriod]:
                     if md is not None:
                         month_days[col] = md
         # PDF 位置提示只覆盖已验证的数值列，不再扫描被切碎的日期单元格。
+        statement_month_day = _statement_header_month_day(table, set(years.values()))
         labeled_periods: dict[int, ColumnPeriod] = {}
         for col, year in years.items():
             try:
@@ -304,6 +335,10 @@ def _scan_column_periods(table: TableData) -> dict[int, ColumnPeriod]:
                 elif col in month_days:
                     labeled_periods[col] = ColumnPeriod(
                         _period_end(year, *month_days[col]), PRECISION_EXACT
+                    )
+                elif statement_month_day is not None:
+                    labeled_periods[col] = ColumnPeriod(
+                        _period_end(year, *statement_month_day), PRECISION_EXACT
                     )
                 else:
                     explicit_annual = _has_explicit_cn_annual_year(table, col, year)

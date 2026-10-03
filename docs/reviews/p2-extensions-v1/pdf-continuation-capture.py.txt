@@ -1,0 +1,23 @@
+import json,sys
+from pathlib import Path
+from dataclasses import asdict
+root=Path(__file__).resolve().parents[3]
+sys.path.insert(0,str(root));sys.path.insert(0,str(root/'backend'))
+from app.ingest import continuations
+from app.ingest.parser import parse_pdf
+from scripts.p2_development_tables import encoded
+data=json.loads((root/'backend/tests/fixtures/p1/pdf-review-candidates-v1.json').read_bytes())
+case=next(c for c in data['cases'] if c['case_id']=='pdf-27')
+captures=[]
+original=continuations._append
+def capture(left,right,mapping):
+ if left.pages==[39] and right.pages==[40] and right.numeric_cell_repairs:
+  captures.append({'left':encoded(asdict(left)),'right':encoded(asdict(right)),'mapping':mapping})
+ original(left,right,mapping)
+continuations._append=capture
+pages={page for c in data['cases'] if c['source_path']==case['source_path'] for page in c['pages']}
+parsed=parse_pdf((root/case['source_path']).read_bytes(),filename=Path(case['source_path']).name,page_numbers=pages)
+out=root/'backend/tests/fixtures/p2/extension-regressions-v1/pdf-continuation-negative-proof.json'
+with out.open('x',encoding='utf-8',newline='\n') as f:
+ f.write(json.dumps({'case':case,'pairs':captures},ensure_ascii=False,indent=2,default=str)+'\n')
+print(json.dumps({'case_id':case['case_id'],'pairs':len(captures),'right_repairs':[p['right']['numeric_cell_repairs'] for p in captures],'output':str(out)},ensure_ascii=False))

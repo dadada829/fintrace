@@ -1,0 +1,23 @@
+import json,sys,hashlib
+from pathlib import Path
+root=Path(__file__).resolve().parents[3]
+sys.path.insert(0,str(root))
+from scripts.p1_candidate_fingerprint import fingerprint
+out=root/'backend/var/p2-data/extensions-current-v1'
+out.mkdir(exist_ok=False)
+files=[]
+paths=[*sorted((root/'backend/var/samples/a-share/quarterly').glob('*.pdf')),root/'backend/var/samples/hk-share/00388-2024-annual.pdf']
+for path in paths:
+ meta=json.loads(path.with_suffix('.json').read_bytes());raw=path.read_bytes();sha=hashlib.sha256(raw).hexdigest()
+ assert sha==meta['sha256']
+ files.append({'path':path.relative_to(root).as_posix(),'sha256':sha,'source_url':meta['source_url'],'purpose':'consumed_extension_only'})
+cache_files=[]
+for ticker in ['sz000001','sh600519','sz300750']:
+ for statement in ['资产负债表','利润表','现金流量表']:
+  path=root/f'backend/var/samples/a-share/sina-{ticker}-{statement}.json'
+  raw=path.read_bytes()
+  with (out/path.name).open('xb') as target:target.write(raw)
+  cache_files.append({'path':path.relative_to(root).as_posix(),'copy':path.name,'sha256':hashlib.sha256(raw).hexdigest(),'kind':'auxiliary_sina_only'})
+result={'production_sha256':fingerprint(),'documents':files,'references':cache_files,'boundary':'早已消费扩展，只筛查；不混核心分母；输入先冻结，禁止读取新保留集'}
+(out/'inputs.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
+print(json.dumps(result,ensure_ascii=False))

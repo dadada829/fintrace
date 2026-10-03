@@ -1,0 +1,23 @@
+import argparse,hashlib,json
+from pathlib import Path
+root=Path(__file__).resolve().parents[3]
+parser=argparse.ArgumentParser()
+parser.add_argument('--source',type=Path,required=True)
+parser.add_argument('--out-dir',type=Path,required=True)
+args=parser.parse_args()
+args.out_dir.mkdir(parents=True,exist_ok=False)
+ledger=[]
+for name in ['summary.json','details.json','cases.csv','report.md']:
+ raw=(args.source/name).read_bytes()
+ entry={'original':(args.source/name).as_posix(),'sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw),'parts':[]}
+ chunks=[raw[i:i+1024*1024] for i in range(0,len(raw),1024*1024)] if len(raw)>1900*1024 else [raw]
+ for index,chunk in enumerate(chunks,1):
+  filename=name if len(chunks)==1 else f'{name}.part-{index:02d}'
+  with (args.out_dir/filename).open('xb') as f:f.write(chunk)
+  entry['parts'].append({'file':filename,'sha256':hashlib.sha256(chunk).hexdigest(),'bytes':len(chunk)})
+ assert b''.join((args.out_dir/p['file']).read_bytes() for p in entry['parts'])==raw
+ ledger.append(entry)
+(args.out_dir/'ledger.json').write_text(json.dumps(ledger,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
+summary=json.loads((args.source/'summary.json').read_bytes())
+details=json.loads((args.source/'details.json').read_bytes())
+print(json.dumps({'files':ledger,'status':summary['status'],'metrics':summary['metrics'],'checks':summary['checks'],'official':summary['official_within_tolerance'],'official_outside_tolerance':[r for r in details['official_comparisons'] if r['agreement'] not in ['match','rounding_diff']]},ensure_ascii=False,default=str))

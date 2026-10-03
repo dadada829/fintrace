@@ -1,0 +1,41 @@
+import json,hashlib
+from pathlib import Path
+root=Path(__file__).resolve().parents[3]
+dest=root/'docs/reviews/p2-extensions-v1'
+dest.mkdir(exist_ok=True)
+files={
+ 'inputs.json':'backend/var/p2-data/extensions-current-v1/inputs.json',
+ 'quarterly-before.json':'backend/var/p2-current-quarters-priority.json',
+ 'quarterly-before-validation.json':'backend/var/p2-current-quarters-validation.json',
+ 'quarterly-after.json':'backend/var/p2-current-quarters-priority-v2.json',
+ 'quarterly-after-validation.json':'backend/var/p2-current-quarters-priority-v2-validation.json',
+ 'hk-before.json':'backend/var/p2-current-hk-priority.json',
+ 'hk-after.json':'backend/var/p2-current-hk-priority-v2.json',
+ 'online-final.json':'backend/var/p2-data/live-llm-final-extension-v1/result.json',
+ 'pdf-continuation-before.json':'backend/var/p2-data/pdf-reviewed-negative-repair-v2.json',
+ 'freeze-inputs.py.txt':'backend/var/p2-data/freeze-extension-inputs.py',
+ 'quarterly-original-error.py.txt':'backend/var/p2-data/inspect-quarterly-source-error.py',
+ 'hk-original-date.py.txt':'backend/var/p2-data/capture-hk-original-date.py',
+ 'pdf-original-grid.py.txt':'backend/var/p2-data/inspect-pdf-review-repair.py',
+ 'pdf-continuation-capture.py.txt':'backend/var/p2-data/capture-pdf-continuation-proof.py',
+ 'seal-evaluation.py.txt':'backend/var/p2-data/seal-complete-evaluation.py',
+ 'seal-extension.py.txt':'backend/var/p2-data/seal-extension-stage.py',
+}
+for p in (root/'backend/var/p2-data/extensions-current-v1').glob('sina-*.json'):
+ files[p.name]=p.relative_to(root).as_posix()
+ledger=[]
+for filename,source in files.items():
+ raw=(root/source).read_bytes()
+ entry={'original':source,'sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw),'parts':[]}
+ chunks=[raw[i:i+1048576] for i in range(0,len(raw),1048576)] if len(raw)>1900*1024 else [raw]
+ for i,chunk in enumerate(chunks,1):
+  name=filename if len(chunks)==1 else f'{filename}.part-{i:02d}'
+  if (dest/name).exists():
+   assert (dest/name).read_bytes()==chunk
+  else:
+   with (dest/name).open('xb') as f:f.write(chunk)
+  entry['parts'].append({'file':name,'sha256':hashlib.sha256(chunk).hexdigest(),'bytes':len(chunk)})
+ assert b''.join((dest/p['file']).read_bytes() for p in entry['parts'])==raw
+ ledger.append(entry)
+(dest/'ledger.json').write_text(json.dumps(ledger,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
+print(json.dumps({'files':len(ledger),'bytes':sum(e['bytes'] for e in ledger),'ledger':str(dest/'ledger.json'),'online_production':json.loads((dest/'online-final.json').read_bytes())['production_sha256']},ensure_ascii=False))

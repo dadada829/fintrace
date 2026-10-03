@@ -128,6 +128,12 @@ def _append(left: TableData, right: TableData, mapping: dict[int, int]) -> None:
                 if covered == list(range(target_col, target_col + col_span)):
                     left.spans[(target_row, target_col)] = row_span, col_span
         left.grid.append(projected)
+        # 原词修复证据必须和金额、原格一起映射到逻辑表；否则续页修复无法追溯。
+        for proof in right.numeric_cell_repairs:
+            if proof["row"] == row_idx and proof["col"] in mapping:
+                projected_proof = deepcopy(proof)
+                projected_proof.update(row=target_row, col=mapping[proof["col"]])
+                left.numeric_cell_repairs.append(projected_proof)
         left.row_pages.append(right.row_pages[row_idx] if right.row_pages else list(right.pages))
         left.row_bboxes.append(boxes)
         left.row_origins.append(_origin(right, row_idx, mapping))

@@ -70,7 +70,7 @@ from app.facts.models import (
     UnitSource,
     default_period_type,
 )
-from app.facts.pdf_guard import canonical_label, pdf_row_error
+from app.facts.pdf_guard import canonical_label, pdf_row_error, pdf_value_error
 from app.ingest.models import BlockData, BlockKind, Extractor, StatementKind, TableData
 from app.ingest.normalize import is_blank, parse_number
 from app.ingest.periods import PRECISION_EXACT, ColumnPeriod, detect_period_columns
@@ -546,6 +546,10 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
         unit_source = _UNIT_SOURCES.get(table.unit_source) if table.unit is not None else None
         for (period, cell_scope), (cell_at, value) in values.items():
             col = cell_at[1]
+            value_error = pdf_value_error(table, row_idx, col)
+            if value_error is not None:
+                gaps.append(ExtractionGap(label, value_error, table.ordinal, row_idx))
+                continue
             cell_period = table.cell_periods.get((row_idx, col)) if inline_bound else None
             if cell_period is not None:
                 end, start = cell_period

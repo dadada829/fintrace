@@ -30,6 +30,13 @@ def canonical_label(text: str) -> str:
     return normalized.removeprefix("其中：").removeprefix("其中:").strip()
 
 
+def pdf_value_error(table: TableData, row: int, col: int) -> str | None:
+    """PDF 独立金额不得由空白分隔的多段数字拼接，按格拒收并保留其他期间。"""
+    if table.extractor in _PDF and re.search(r"\d\s+\d", table.grid[row][col] or ""):
+        return "PDF 数值格包含多个独立数字片段，无法确认唯一金额"
+    return None
+
+
 def pdf_row_error(
     table: TableData,
     row_idx: int,
