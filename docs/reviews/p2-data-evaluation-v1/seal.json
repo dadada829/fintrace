@@ -1,0 +1,226 @@
+{
+  "checks": {
+    "production_code_unchanged": true,
+    "evaluator_code_unchanged": true,
+    "frozen_manifest_unchanged": true,
+    "all_audit_inputs_unchanged": true,
+    "audit_script_unchanged": true,
+    "all_166_cases_returned": true,
+    "transaction_rollback_unchanged": true
+  },
+  "summary": {
+    "schema_version": "p2-evaluation-v1",
+    "dataset_id": "p2-data-pilot-v2",
+    "status": "incomplete",
+    "metrics": {
+      "counts": {
+        "match": 166,
+        "mismatch": 0,
+        "no_data": 0,
+        "unscored": 0
+      },
+      "returned_precision": [
+        166,
+        166
+      ],
+      "coverage": [
+        166,
+        166
+      ],
+      "end_to_end_exact": [
+        166,
+        166
+      ]
+    },
+    "slices": {
+      "document_id": {
+        "ashare-000001-2024": {
+          "counts": {
+            "match": 40,
+            "mismatch": 0,
+            "no_data": 0,
+            "unscored": 0
+          },
+          "returned_precision": [
+            40,
+            40
+          ],
+          "coverage": [
+            40,
+            40
+          ],
+          "end_to_end_exact": [
+            40,
+            40
+          ]
+        },
+        "ashare-600519-2024": {
+          "counts": {
+            "match": 70,
+            "mismatch": 0,
+            "no_data": 0,
+            "unscored": 0
+          },
+          "returned_precision": [
+            70,
+            70
+          ],
+          "coverage": [
+            70,
+            70
+          ],
+          "end_to_end_exact": [
+            70,
+            70
+          ]
+        },
+        "ashare-601318-2024": {
+          "counts": {
+            "match": 50,
+            "mismatch": 0,
+            "no_data": 0,
+            "unscored": 0
+          },
+          "returned_precision": [
+            50,
+            50
+          ],
+          "coverage": [
+            50,
+            50
+          ],
+          "end_to_end_exact": [
+            50,
+            50
+          ]
+        },
+        "msft-2025": {
+          "counts": {
+            "match": 6,
+            "mismatch": 0,
+            "no_data": 0,
+            "unscored": 0
+          },
+          "returned_precision": [
+            6,
+            6
+          ],
+          "coverage": [
+            6,
+            6
+          ],
+          "end_to_end_exact": [
+            6,
+            6
+          ]
+        }
+      },
+      "market": {
+        "A_SHARE": {
+          "counts": {
+            "match": 160,
+            "mismatch": 0,
+            "no_data": 0,
+            "unscored": 0
+          },
+          "returned_precision": [
+            160,
+            160
+          ],
+          "coverage": [
+            160,
+            160
+          ],
+          "end_to_end_exact": [
+            160,
+            160
+          ]
+        },
+        "SEC": {
+          "counts": {
+            "match": 6,
+            "mismatch": 0,
+            "no_data": 0,
+            "unscored": 0
+          },
+          "returned_precision": [
+            6,
+            6
+          ],
+          "coverage": [
+            6,
+            6
+          ],
+          "end_to_end_exact": [
+            6,
+            6
+          ]
+        }
+      },
+      "split": {
+        "development": {
+          "counts": {
+            "match": 166,
+            "mismatch": 0,
+            "no_data": 0,
+            "unscored": 0
+          },
+          "returned_precision": [
+            166,
+            166
+          ],
+          "coverage": [
+            166,
+            166
+          ],
+          "end_to_end_exact": [
+            166,
+            166
+          ]
+        }
+      }
+    },
+    "checks": {
+      "returned_precision": true,
+      "coverage": true,
+      "end_to_end_exact": true,
+      "market_slices": true,
+      "serious_errors_zero": true,
+      "runtime_gates": true
+    },
+    "official_within_tolerance": [
+      6,
+      6
+    ],
+    "readiness": [
+      "试运行集不能关闭 P2",
+      "缺少绑定 manifest SHA256 的人工审批",
+      "核心集须有 SEC/A股各10份年报",
+      "可评分事实不足400条或有文档不足20条",
+      "文档级未见 holdout 不足20%",
+      "官方双来源可比较事实不足100条（辅助来源不计入）"
+    ],
+    "serious_errors": []
+  },
+  "actual_facts": 387,
+  "runtime_gates": [
+    {
+      "name": "PDF真实人工网格两通道",
+      "exit_code": 0
+    },
+    {
+      "name": "严格真库：来源/版本链/并发/冲突账目",
+      "exit_code": 0
+    }
+  ],
+  "hashes": {
+    "production": "f47fb427be3355c213455eafba2df621c537bf981956d35edec7413f5e4a0cd4",
+    "evaluator": "4b89f1322308c902090484d15d94ebfff1e9d55755e52c0478616a52ae38eac8",
+    "manifest": "fc4463a0b5424d324c4c3c9d7c80eb4279b6e3777120ff65f620779a2f1fb641",
+    "audit_json": "35cf321f7e93a2d8215f047ac107cf9524eaeba0d2aeb04cb9ab5f5752ce90c0",
+    "summary.json": "052349c13718bbcfb3d66b06a8d4b2d7efd96f339800df8aa73c11d0f5dd3afd",
+    "details.json": "44b031bf1bf4b08d52b82e6bdb005737f9f19fff8a97e87c6e5e2a1f66b83a45",
+    "cases.csv": "592c08af4c248a22e5810f93f6a06831c3af4a6f324b910f80c51af1af729bfa",
+    "report.md": "3dc764d65e7ba1f4b3b401adab8fc51e50879ccf06f24c306671ac9043d7e782"
+  }
+}
