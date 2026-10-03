@@ -53,6 +53,13 @@ SEC 数据算官方第二来源；新浪只算辅助来源。季度、港股、�
 输入字节摘要、逐项原页核对和仍缺少的核心门见
 [数据续验记录](../reviews/2026-10-03-p2-data-label-acceptance.md)。该包不含人工审批或未见保留集。
 
+核心报告成员已独立冻结为 `backend/tests/fixtures/p2/p2-core-roster-v1.json`，选样依据及下载前
+原文基线保存在 `p2-core-selection-v1.json`。该 roster 只冻结原报告、字节和集合，不是含事实标签的
+gold manifest，也不包含人工审批。使用 `scripts/p2_prepare_core_data.py --check-roster <roster>`
+复验原文、成员绑定和下载时间顺序；实际准备与验证见
+[核心报告准备记录](../reviews/2026-10-03-p2-core-data-preparation.md)。保留集在后续首次生产评测前继续封存，
+事实标签只从原文独立建立；首次消费及之后的开发使用必须另行留痕，不能重新宣称未见。
+
 ## 统一评测入口
 
 安装冻结的开发与 OCR 依赖，完成数据库迁移；按 manifest 归档原报告和参考缓存。这些原文在
