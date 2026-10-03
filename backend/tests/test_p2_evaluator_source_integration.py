@@ -30,11 +30,40 @@ FIXTURE = (
 
 
 @pytest.mark.parametrize("damage", [None, "missing_column", "negative_row", "non_object"])
-async def test_real_continuation_source_projection_and_corrupt_origin(damage):
+@pytest.mark.parametrize("gold_view", ["original", "logical", "wrong_cell"])
+async def test_real_continuation_source_projection_and_corrupt_origin(damage, gold_view):
     raw = FIXTURE.read_bytes()
     pair = json.loads(raw)["pairs"][0]
     left, right = restored_table(pair["left"]), restored_table(pair["right"])
     _append(left, right, {int(col): target for col, target in pair["mapping"].items()})
+    # 三种金标准来源约定：original=物理原格（已消费 AAPL 回归约定）、logical=续表合并后
+    # 逻辑格（v3 冻结金标准约定，首次正式验收 100 条 gold_source_mismatch 的形态）、
+    # wrong_cell=指向另一个物理格的负例，证明兼容不以放松错绑判定为代价。
+    if gold_view == "logical":
+        gold_source = {
+            "table_ordinal": left.ordinal,
+            "row": 78,
+            "col": 6,
+            "page": 40,
+            "bbox": right.cell_bboxes[10, 3].as_list(),
+        }
+    elif gold_view == "original":
+        gold_source = {
+            "table_ordinal": right.ordinal,
+            "row": 10,
+            "col": 3,
+            "page": 40,
+            "bbox": right.cell_bboxes[10, 3].as_list(),
+        }
+    else:
+        wrong_row = 8
+        gold_source = {
+            "table_ordinal": right.ordinal,
+            "row": wrong_row,
+            "col": 3,
+            "page": 40,
+            "bbox": right.cell_bboxes[wrong_row, 3].as_list(),
+        }
     gold = GoldFact.model_validate(
         {
             "case_id": "consumed-aapl-retained-earnings-previous",
@@ -50,15 +79,7 @@ async def test_real_continuation_source_projection_and_corrupt_origin(damage):
             "value": "-19154",
             "availability": "available",
             "unavailable_reason": None,
-            "sources": [
-                {
-                    "table_ordinal": right.ordinal,
-                    "row": 10,
-                    "col": 3,
-                    "page": 40,
-                    "bbox": right.cell_bboxes[10, 3].as_list(),
-                }
-            ],
+            "sources": [gold_source],
             "annotation_origin": "已消费真实续表原词修复回归；不进入业务金标准",
         }
     )
@@ -115,9 +136,15 @@ async def test_real_continuation_source_projection_and_corrupt_origin(damage):
                     "col": 3,
                 }
                 assert not actual["source_errors"]
-                assert score_case(gold, facts)["status"] == "match"
-                actual["scope"] = "parent"
-                assert score_case(gold, facts)["serious_errors"] == ["caliber_mismatch"]
+                if gold_view == "wrong_cell":
+                    # 物理格换一个：逻辑格与原格约定都不命中，错绑判定不松。
+                    result = score_case(gold, facts)
+                    assert result["status"] == "mismatch"
+                    assert result["serious_errors"] == ["gold_source_mismatch"]
+                else:
+                    assert score_case(gold, facts)["status"] == "match"
+                    actual["scope"] = "parent"
+                    assert score_case(gold, facts)["serious_errors"] == ["caliber_mismatch"]
             else:
                 assert actual["source_errors"] == ["invalid_source_origin"]
                 assert score_case(gold, facts)["serious_errors"] == ["invalid_source_origin"]

@@ -195,13 +195,22 @@ def score_case(gold: GoldFact, actual: list[dict]) -> dict:
 
 
 def source_matches_gold(source: dict, gold: GoldFact) -> bool:
-    """全身份查询的其他合法口径不代表回答了 gold；原格错绑仍是严重错误。"""
-    coordinates = source.get("original_coordinates", source)
+    """全身份查询的其他合法口径不代表回答了 gold；原格错绑仍是严重错误。
+
+    金标准的来源坐标有两套并行合法的约定：逻辑格（续表合并后的当前位置——v3 金标准
+    930/930 独立原格回读用的就是它）与原格（续表持久化映射回物理页的位置——已消费
+    AAPL 续表回归用的就是它）。同一条物理格在两套约定下坐标不同，evaluator 曾只认
+    原格，把 100 条"值与格都对"的旧确认事实误判成严重错口径（2026-10-03 首次正式
+    验收）。这里任一约定命中即认定同一物理格；page 与 bbox 仍逐位核对——绑到别的
+    物理格在两套坐标下都不命中，错绑防线不因兼容而放松。
+    """
+    original = source.get("original_coordinates")
+    views = [source] if original is None else [source, {**source, **original}]
     return any(
         (
-            coordinates["table_ordinal"],
-            coordinates["row"],
-            coordinates["col"],
+            view["table_ordinal"],
+            view["row"],
+            view["col"],
             source["page"],
         )
         == (s.table_ordinal, s.row, s.col, s.page)
@@ -215,6 +224,7 @@ def source_matches_gold(source: dict, gold: GoldFact) -> bool:
                 )
             )
         )
+        for view in views
         for s in gold.sources
     )
 

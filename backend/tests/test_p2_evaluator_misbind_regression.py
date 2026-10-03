@@ -104,3 +104,81 @@ def test_sealed_gold_cell_misbound_in_any_dimension_stays_severe(case_id, field,
     result = score_case(gold, [actual])
     assert result["status"] == "mismatch", (case_id, field)
     assert result["serious_errors"] == ["caliber_mismatch"], (case_id, field)
+
+
+def _same_cell_fact(
+    gold: GoldFact, *, logical: tuple[int, int], original: tuple[int, int] | None
+) -> dict:
+    """构造一条来源事实：逻辑格=(table,row) 覆盖 logical，original_coordinates 覆盖 original。"""
+    src = gold.sources[0]
+    fact = gold.model_dump()
+    fact["value"] = gold.value
+    fact["fact_id"] = "00000000-0000-4000-8000-000000000000"
+    fact["source"] = {
+        "table_ordinal": logical[0],
+        "row": logical[1],
+        "col": src.col,
+        "cell_id": "00000000-0000-4000-8000-000000000001",
+        "chunk_id": "00000000-0000-4000-8000-000000000002",
+        "document_sha256": "0" * 64,
+        "page": src.page,
+        "bbox": src.bbox,
+    }
+    if original is not None:
+        fact["source"]["original_coordinates"] = {
+            "table_ordinal": original[0],
+            "row": original[1],
+            "col": src.col,
+        }
+    fact["source_errors"] = []
+    return fact
+
+
+def test_source_matching_accepts_both_coordinate_conventions():
+    """同一物理格的两套坐标约定都必须算命中（2026-10-03 首次正式验收 100 条误判的回归）。
+
+    logical=gold 来源坐标（v3 冻结金标准 930/930 独立回读的约定）而 original_coordinates
+    指向续表物理格时，值对格也对；original=gold 来源坐标（已消费 AAPL 续表回归的约定）
+    而逻辑格指向合并后位置时，同样命中。两套坐标是同一物理格的两种记法，page+bbox 不变。
+    """
+    gold = _yili_gold(SEALED_RECLASSIFIED_CASES[0])
+    src = gold.sources[0]
+    stitched = (src.table_ordinal + 1, src.row - 4)
+    v3_shape = score_case(
+        gold, [_same_cell_fact(gold, logical=(src.table_ordinal, src.row), original=stitched)]
+    )
+    assert v3_shape["status"] == "match", v3_shape
+    aapl_shape = score_case(
+        gold, [_same_cell_fact(gold, logical=stitched, original=(src.table_ordinal, src.row))]
+    )
+    assert aapl_shape["status"] == "match", aapl_shape
+
+
+def test_source_matching_still_rejects_other_physical_cell():
+    """兼容两套约定不放宽错绑：逻辑格与原格都不命中 gold 物理格就是 severe。"""
+    gold = _yili_gold(SEALED_RECLASSIFIED_CASES[0])
+    src = gold.sources[0]
+    other = (src.table_ordinal, src.row + 1)
+    result = score_case(
+        gold, [_same_cell_fact(gold, logical=other, original=(src.table_ordinal + 1, src.row - 3))]
+    )
+    assert result["status"] == "mismatch", result
+    assert result["serious_errors"] == ["gold_source_mismatch"], result
+    # bbox 不同也是异格：坐标即使碰巧相同，page/bbox 仍逐位核对。
+    fact = _same_cell_fact(gold, logical=(src.table_ordinal, src.row), original=None)
+    fact["source"]["bbox"] = [0.0, 0.0, 1.0, 1.0]
+    shifted = score_case(gold, [fact])
+    assert shifted["status"] == "mismatch", shifted
+    assert shifted["serious_errors"] == ["gold_source_mismatch"], shifted
+
+
+def test_misbound_scan_sees_original_coordinates_convention():
+    """原格约定下身份错绑仍被扫出：gold 物理格出现在别的口径里 = caliber_mismatch。"""
+    gold = _yili_gold(SEALED_RECLASSIFIED_CASES[0])
+    src = gold.sources[0]
+    stitched = (src.table_ordinal + 1, src.row - 4)
+    fact = _same_cell_fact(gold, logical=stitched, original=(src.table_ordinal, src.row))
+    fact["scope"] = "parent"
+    result = score_case(gold, [fact])
+    assert result["status"] == "mismatch", result
+    assert result["serious_errors"] == ["caliber_mismatch"], result
