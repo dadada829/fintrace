@@ -8,6 +8,7 @@ from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.facts.authority import table_authority
+from app.facts.extractor import resolve_column_scopes
 from app.facts.metric_dict import all_metrics, by_code, match_metric
 from app.facts.models import (
     ExtractionGap,
@@ -40,6 +41,7 @@ def ground_suggestions(
     table: TableData, suggestions: SuggestionBatch, *, scope: Scope | None
 ) -> tuple[list[FactCandidate], list[ExtractionGap]]:
     periods = detect_period_columns(table)
+    column_scopes = resolve_column_scopes(table, scope)
     candidates: list[FactCandidate] = []
     gaps: list[ExtractionGap] = []
     for suggestion in suggestions.suggestions:
@@ -60,7 +62,7 @@ def ground_suggestions(
             reason = "LLM 坐标越界或指向表头"
         elif suggestion.col not in periods:
             reason = "LLM 坐标没有确定性期间映射"
-        elif scope is None or table.unit is None or table.scale is None:
+        elif column_scopes.get(suggestion.col) is None or table.unit is None or table.scale is None:
             reason = "LLM 补充缺少确定性口径"
         elif parse_number(table.grid[suggestion.row][suggestion.col]) is None:
             reason = "LLM 坐标原格不是独立数值"
@@ -94,7 +96,7 @@ def ground_suggestions(
                 period_end=period.period_end,
                 period_type=metric.period_type,
                 period_start=period.period_start,
-                scope=scope,
+                scope=column_scopes.get(suggestion.col),
                 unit="per_share" if per_share else table.unit,
                 scale=1 if per_share else table.scale,
                 currency=table.currency,

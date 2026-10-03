@@ -106,6 +106,12 @@ _REPORT_CURRENCY_RE = re.compile(
     r"RMB|Renminbi|CNY|人民币|港元|港币|EUR|Euro|欧元)",
     re.I,
 )
+_CN_REPORT_CURRENCY_RE = re.compile(
+    r"(?:编制(?:本|合并)?财务报表|本(?:合并)?财务报表)"
+    r"(?:所采用的货币|的列报货币)(?:均)?(?:为|是)"
+    r"(?P<currency>人民币|美元|港元|港币|CNY|RMB|USD|HKD)",
+    re.I,
+)
 
 # 期间提示词。用于给表打上"这是期末数还是期间数"的线索（最终口径由 P2 定，
 # 这里只做识别与留痕，不替 P2 做判断）。
@@ -292,7 +298,8 @@ def detect_report_currency(text: str | None) -> str | None:
     """只接受明确声明整份年报金额币种的句式，不从一般正文猜报告口径。"""
     if not text:
         return None
-    match = _REPORT_CURRENCY_RE.search(normalize_text(text))
+    normalized = normalize_text(text)
+    match = _REPORT_CURRENCY_RE.search(normalized) or _CN_REPORT_CURRENCY_RE.search(normalized)
     return detect_explicit_currency(match.group("currency")) if match else None
 
 

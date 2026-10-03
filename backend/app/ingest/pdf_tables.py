@@ -216,8 +216,11 @@ def extract_pages(
             )
             tables, table_bboxes = _extract_page_tables(page, page_no, start_ordinal=ordinal)
             from app.ingest.pdf_context import annotate_pdf_context
+            from app.ingest.pdf_numbers import repair_pdf_numeric_cells
 
+            words = page.get_text("words")
             for table in tables:
+                repair_pdf_numeric_cells(table, words)
                 annotate_pdf_context(table, page_dict)
             page_data.tables.extend(tables)
             ordinal += len(tables)

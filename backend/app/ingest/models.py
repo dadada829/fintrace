@@ -262,6 +262,8 @@ class TableData:
     cell_currencies: dict[tuple[int, int], str] = field(default_factory=dict)
     cell_concepts: dict[tuple[int, int], str] = field(default_factory=dict)
     source_fragments: list[dict[str, Any]] = field(default_factory=list)
+    # 原页完整金额词元证明的括号修复；原格文本仍由 raw_overrides 保留。
+    numeric_cell_repairs: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def n_rows(self) -> int:

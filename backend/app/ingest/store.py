@@ -90,6 +90,11 @@ def build_table_row(
         "extract_quality": {
             **table.quality.as_dict(),
             **(
+                {"numeric_cell_repairs": table.numeric_cell_repairs}
+                if table.numeric_cell_repairs
+                else {}
+            ),
+            **(
                 {"period_labels": table.period_labels, "label_column": table.label_column}
                 if table.period_labels
                 else {}

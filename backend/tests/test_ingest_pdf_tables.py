@@ -61,11 +61,13 @@ class _FakePage:
         self._count = tables_per_strategy
         self.rect = self._Rect()
 
-    def get_text(self, kind: str = "text") -> str | dict:
+    def get_text(self, kind: str = "text") -> str | dict | list:
         # 生产实现会调 get_text("dict") 取版式块（blocks 层输入）；
         # 本测试只关心表格与文本，dict 形态给空 blocks 即可
         if kind == "dict":
             return {"blocks": []}
+        if kind == "words":
+            return []
         return "page text with 1,234"
 
     def find_tables(self, strategy: str) -> _FakeFinder:
@@ -166,7 +168,9 @@ def test_report_currency_preserves_nearer_local_currency_hint(
             self._text = text
             self._lines = lines
 
-        def get_text(self, kind: str = "text") -> str | dict:
+        def get_text(self, kind: str = "text") -> str | dict | list:
+            if kind == "words":
+                return []
             if kind == "dict":
                 return {
                     "blocks": [

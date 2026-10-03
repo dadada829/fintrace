@@ -14,6 +14,10 @@ _ENUMERATION = re.compile(
     r"^(?:[一二三四五六七八九十]+[、.]|[（(][一二三四五六七八九十]+[）)]|\d+[、.])"
 )
 _NOTE = re.compile(r"^(?:\d{1,3}(?:\(\d{1,2}\))?|[()$¥￥])$")
+_CN_NOTE = re.compile(
+    r"^[一二三四五六七八九十]+(?:、\d{1,3}|\(\d{1,3}\))"
+    r"(?:[,，][一二三四五六七八九十]+(?:、\d{1,3}|\(\d{1,3}\)))*$"
+)
 _PER_SHARE_UNIT = re.compile(r"[（(]\s*(?:人民币)?元\s*/\s*(?:股|每股)\s*[）)]$")
 
 
@@ -57,6 +61,15 @@ def pdf_row_error(
         if cell is None or is_blank(cell):
             continue
         if _NOTE.fullmatch(cell.strip()):
+            continue
+        if (
+            col < min(value_cols, default=table.n_cols)
+            and re.fullmatch(r"\d{1,3}\s*\(", cell.strip())
+            and any(p["row"] == row_idx and p["col"] > col for p in table.numeric_cell_repairs)
+        ):
+            # 例如“43 (”：括号被抽表边界带进附注格，但本行原页完整金额已单独证明。
+            continue
+        if col < min(value_cols, default=table.n_cols) and _CN_NOTE.fullmatch(cell.strip()):
             continue
         if parse_number(cell) is None and cell.strip() not in normalize_label(raw_label):
             return "PDF 行含相邻列文字碎片"

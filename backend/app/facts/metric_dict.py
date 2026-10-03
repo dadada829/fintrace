@@ -50,7 +50,7 @@ _METRICS: tuple[MetricDef, ...] = (
         "Total assets",
         StatementKind.BALANCE_SHEET,
         _PIT,
-        ("total assets", "资产总计", "总资产"),
+        ("total assets", "资产总计", "资产合计", "总资产"),
         # 实测 2026-09-22：jpm 企业合并附注的 `Total assets acquired`（收购日账面数）
         # 与公允价值层级附注的 `Total assets measured at fair value ...`（公允价值
         # 计量的子集）都被 `total assets` 前缀命中，与合并总资产撞唯一索引。
@@ -104,7 +104,7 @@ _METRICS: tuple[MetricDef, ...] = (
         "Accounts receivable, net",
         StatementKind.BALANCE_SHEET,
         _PIT,
-        ("accounts receivable, net", "accounts receivable net", "应收账款净额"),
+        ("accounts receivable, net", "accounts receivable net", "应收账款净额", "应收账款"),
     ),
     MetricDef(
         "inventories",
@@ -140,7 +140,7 @@ _METRICS: tuple[MetricDef, ...] = (
         "Total loans",
         StatementKind.BALANCE_SHEET,
         _PIT,
-        ("total loans", "loans", "贷款及垫款"),
+        ("total loans", "loans", "贷款及垫款", "贷款和垫款"),
         # 实测 2026-09-22：jpm 信用质量附注的
         # `Allowance for loan losses to total retained loans`（1.83%）以裸别名
         # "loans" 命中，与真值 1,493,429 撞唯一索引 —— 比率行不是贷款余额。
@@ -210,7 +210,7 @@ _METRICS: tuple[MetricDef, ...] = (
         "Deposits",
         StatementKind.BALANCE_SHEET,
         _PIT,
-        ("deposits", "吸收存款"),
+        ("deposits", "吸收存款", "客户存款"),
     ),
     MetricDef(
         "short_term_borrowings",
@@ -227,7 +227,7 @@ _METRICS: tuple[MetricDef, ...] = (
         StatementKind.BALANCE_SHEET,
         _PIT,
         ("long-term debt", "long term debt", "长期借款", "应付债券"),
-        exclude=("current portion", "current maturities", "一年内到期"),
+        exclude=("current portion", "current maturities", "due within one year", "一年内到期"),
     ),
     MetricDef(
         "other_long_term_liabilities",
@@ -295,6 +295,7 @@ _METRICS: tuple[MetricDef, ...] = (
         StatementKind.BALANCE_SHEET,
         _PIT,
         ("noncontrolling interests", "minority interest", "少数股东权益"),
+        exclude=("redeemable noncontrolling interests", "redeemable noncontrolling interest"),
     ),
     MetricDef(
         "total_liabilities_and_equity",
@@ -330,6 +331,7 @@ _METRICS: tuple[MetricDef, ...] = (
             "total revenue",
             "net revenues",
             "营业收入",
+            "营业收入合计",
         ),
     ),
     MetricDef(
@@ -740,7 +742,7 @@ _METRICS: tuple[MetricDef, ...] = (
         "Net fee and commission income",
         StatementKind.INCOME_STATEMENT,
         _DUR,
-        ("net fee and commission income", "手续费及佣金净收入"),
+        ("net fee and commission income", "手续费及佣金净收入", "净手续费及佣金收入"),
     ),
     MetricDef(
         "cash_at_beginning_of_period",

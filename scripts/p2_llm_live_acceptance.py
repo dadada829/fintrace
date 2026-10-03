@@ -7,6 +7,9 @@ import json
 import sys
 from dataclasses import asdict
 from pathlib import Path
+from typing import Any
+
+import httpx
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root))
@@ -24,11 +27,11 @@ from scripts.p2_original_html import OriginalDOM
 
 
 class RecordingClient(LLMClient):
-    def __init__(self, **kwargs):
+    def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.calls = []
+        self.calls: list[dict[str, Any]] = []
 
-    async def structured_completion(self, *, prompt, schema):
+    async def structured_completion(self, *, prompt: str, schema: dict[str, Any]) -> str:
         try:
             content = await super().structured_completion(prompt=prompt, schema=schema)
             self.calls.append(
@@ -52,7 +55,7 @@ class RecordingClient(LLMClient):
             raise
 
 
-def acceptance_checks(result):
+def acceptance_checks(result: dict[str, Any]) -> dict[str, bool]:
     return {
         "model_batches_completed": bool(result["calls"])
         and all(c["status"] == "returned" for c in result["calls"]),
@@ -65,7 +68,7 @@ def acceptance_checks(result):
     }
 
 
-async def main():
+async def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out-dir", type=Path, required=True)
     parser.add_argument("--table", type=int, action="append")
@@ -90,11 +93,11 @@ async def main():
     )
     output = args.out_dir
     output.mkdir(exist_ok=False)
-    results = []
-    http_calls = []
+    results: list[dict[str, Any]] = []
+    http_calls: list[dict[str, Any]] = []
     http = await client._http.get()
 
-    async def capture_response(response):
+    async def capture_response(response: httpx.Response) -> None:
         await response.aread()
         body = response.json()
         safe_body = dict(body)
@@ -128,6 +131,8 @@ async def main():
             locations = {at: cell for cell, at in dom.table_locations(originals[ordinal]).items()}
             source_checks = []
             for candidate in candidates:
+                if candidate.source_cell is None:
+                    raise ValueError("生产候选没有原格坐标")
                 expected, proof = original_amount(dom, locations[candidate.source_cell])
                 source_checks.append(
                     {
@@ -170,7 +175,7 @@ async def main():
             )
     finally:
         await client.close()
-    result = {
+    result: dict[str, Any] = {
         "schema_version": "p2-live-llm-grounding-v1",
         "configured": client.configured,
         "model": client.model,

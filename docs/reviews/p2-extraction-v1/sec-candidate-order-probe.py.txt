@@ -1,0 +1,32 @@
+import json,sys
+from dataclasses import asdict
+from pathlib import Path
+from collections import Counter
+root=Path(__file__).resolve().parents[3]
+sys.path.insert(0,str(root));sys.path.insert(0,str(root/'backend'))
+from app.ingest.parser import parse_document
+from app.facts.extractor import extract_facts
+from app.facts.authority import candidate_order_key
+from scripts.p2_gold_contract import load_manifest
+from scripts.p1_candidate_fingerprint import fingerprint
+
+manifest,_=load_manifest(root/'docs/reviews/p2-development-v1/manifest.json')
+fp=fingerprint()
+result=[]
+for doc in manifest.documents:
+    if doc.market!='SEC':continue
+    parsed=parse_document(doc.artifact.read(root),filename=Path(doc.artifact.path).name)
+    candidates,gaps=extract_facts(parsed.tables,parsed.blocks)
+    candidates.sort(key=candidate_order_key)
+    rows=[]
+    for f in manifest.facts:
+        if f.document_id!=doc.document_id:continue
+        same=[c for c in candidates if c.metric_code==f.metric_code and c.scope==f.scope and c.unit==f.unit and c.scale==f.scale and c.currency==f.currency and c.period_type==f.period_type and c.period_end.isoformat()==f.period_end and (c.period_start.isoformat() if c.period_start else None)==f.period_start]
+        source_matches=lambda c:any(c.source_table_ordinal==s.table_ordinal and c.source_cell==(s.row,s.col) for s in f.sources)
+        status='missing' if not same else ('match' if str(same[0].value)==f.value and source_matches(same[0]) else 'mismatch')
+        rows.append({'case_id':f.case_id,'status':status,'expected':f.model_dump(),'actual_first':asdict(same[0]) if same else None,'other': [asdict(c) for c in same[1:3]]})
+    result.extend(rows)
+    print(json.dumps({'document':doc.document_id,'candidate_layer':dict(Counter(r['status'] for r in rows)),'failed':[r for r in rows if r['status']!='match'],'boundary':'仅完整原文规则候选排序，未落库/查询或计入正式业务分数'},ensure_ascii=False,default=str),flush=True)
+(root/'backend/var/p2-data/sec-candidate-order-v2.json').write_text(json.dumps({'production_sha256':fp,'cases':result},ensure_ascii=False,indent=2,default=str)+'\n',encoding='utf-8',newline='\n')
+if fingerprint()!=fp:raise ValueError('代码变化')
+

@@ -6,6 +6,7 @@ import re
 
 from app.facts.models import FactCandidate
 from app.ingest.models import StatementKind, TableData
+from app.ingest.normalize import parse_number
 from app.ingest.statements import STATEMENT_TITLE as _STATEMENT
 
 AUTHORITY_RANK = {"official": 4, "statement": 3, "note": 2, "mda": 1, "unknown": 0}
@@ -67,13 +68,31 @@ def _has_audited_statement_structure(table: TableData) -> bool:
             for label in labels
         )
         has_profit_total = any(label in {"net income", "net loss"} for label in labels)
-        return has_revenue_section and has_profit_total
+        sections = {
+            label
+            for row in table.grid
+            if table.label_column < len(row)
+            and (label := (row[table.label_column] or "").strip().lower().rstrip(":"))
+            and not any(parse_number(c) is not None for c in row[table.label_column + 1 :])
+        }
+        detailed_section = bool(
+            sections & {"revenue", "revenues", "net sales", "sales", "costs and expenses"}
+        )
+        return has_revenue_section and has_profit_total and detailed_section
     if table.statement_kind is StatementKind.CASH_FLOW:
-        text = " ".join(cell or "" for row in table.grid for cell in row).lower()
-        return (
-            "operating activities" in text
-            and "investing activities" in text
-            and "financing activities" in text
+        sections = {
+            (row[table.label_column] or "").strip().lower().rstrip(":")
+            for row in table.grid
+            if table.label_column < len(row)
+            and not any(parse_number(c) is not None for c in row[table.label_column + 1 :])
+        }
+        return all(
+            sections & labels
+            for labels in (
+                {"operating activities", "cash flows from operating activities", "operations"},
+                {"investing activities", "cash flows from investing activities", "investing"},
+                {"financing activities", "cash flows from financing activities", "financing"},
+            )
         )
     return False
 

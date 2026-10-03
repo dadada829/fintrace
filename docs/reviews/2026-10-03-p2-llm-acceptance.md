@@ -4,6 +4,7 @@
 
 | 日期 | 代码版本 | 策略或配置 | 结论 |
 |---|---|---|---|
+| 2026-10-03 | 生产 6a6510050bc8 | 确定性抽取修复后同候选真实在线三主表 | 61 条绑定、原格差异 0，三批完整、每表非空，退出 0 |
 | 2026-10-03 | 3cecf5e + LLM 补修；生产 764b1da83709 | 同份三主表、显式原 row/col、逐表非空与独立原格校验 | 49 条绑定、原格差异 0，三批完整；剩余建议明确拒绝 |
 | 2026-10-03 | 3cecf5e 的真实失败证据 | 官方 DeepSeek Flash，MSFT 已消费现金流主表 | reasoning 占满 8192 token，无最终 JSON，退出 1；原 HTTP 记录已冻结 |
 
@@ -220,5 +221,71 @@ var\p1-full\Lib\site-packages\fastapi\testclient.py:1
 
 ```text
 All checks passed!
+
+```
+
+## LLM 两项真实缺陷修复阶段本地提交及完整钩子
+
+- 开始时间（UTC）：`2026-10-03T07:53:09+00:00`
+- 工作目录：`C:\Users\wyh30\.zcode\workspace\default\fintrace`
+- 命令（参数按 POSIX 引号展示）：`git commit -F backend/var/p2-data/llm-stage-commit.txt`
+- 退出码：`0`
+
+```text
+[WARNING] Unstaged files detected.
+[INFO] Stashing unstaged files to C:\Users\wyh30\.cache\pre-commit\patch1791013990-36284.
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check yaml...............................................................Passed
+check toml...........................................(no files to check)Skipped
+check json...............................................................Passed
+check for merge conflicts................................................Passed
+check for added large files..............................................Passed
+detect private key.......................................................Passed
+mixed line ending........................................................Passed
+uv 依赖锁一致性（离线，不更新锁）........................................Passed
+ruff 检查（与 make lint 同目录同参数）...................................Passed
+ruff 格式检查（与 make lint 同目录同参数）...............................Passed
+backend 快速测试（仅单元测试，不连外部依赖）.............................Passed
+[INFO] Restored changes from C:\Users\wyh30\.cache\pre-commit\patch1791013990-36284.
+[main 2413ef1] fix(p2): 修复 DeepSeek 思考截断与稀疏主表坐标建议
+ 13 files changed, 5427 insertions(+), 9 deletions(-)
+ create mode 100644 backend/tests/test_llm_deepseek_completion.py
+ create mode 100644 docs/reviews/2026-10-03-p2-llm-acceptance.md
+ create mode 100644 docs/reviews/p2-llm-v1/coordinates-failure.json
+ create mode 100644 docs/reviews/p2-llm-v1/indexed-success.json
+ create mode 100644 docs/reviews/p2-llm-v1/ledger.json
+ create mode 100644 scripts/p2_llm_live_acceptance.py
+
+```
+
+## 确定性抽取最终候选真实在线模型复验
+
+- 开始时间（UTC）：`2026-10-03T09:16:45+00:00`
+- 工作目录：`C:\Users\wyh30\.zcode\workspace\default\fintrace`
+- 命令（参数按 POSIX 引号展示）：`'C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p1-full\Scripts\python.exe' scripts/p2_llm_live_acceptance.py --manifest backend/tests/fixtures/p2/p2-gold-v1.json --out-dir backend/var/p2-data/live-llm-final-extraction-v1`
+- 退出码：`2`
+
+```text
+usage: p2_llm_live_acceptance.py [-h] --out-dir OUT_DIR [--table TABLE]
+p2_llm_live_acceptance.py: error: unrecognized arguments: --manifest backend/tests/fixtures/p2/p2-gold-v1.json
+
+```
+
+## 确定性抽取最终候选真实在线模型复验（实际CLI参数）
+
+- 开始时间（UTC）：`2026-10-03T09:17:02+00:00`
+- 工作目录：`C:\Users\wyh30\.zcode\workspace\default\fintrace`
+- 命令（参数按 POSIX 引号展示）：`'C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p1-full\Scripts\python.exe' scripts/p2_llm_live_acceptance.py --out-dir backend/var/p2-data/live-llm-final-extraction-v1`
+- 退出码：`0`
+
+```text
+llm_structured_json_object_fallback
+{"table_ordinal": 23, "candidates": 33, "gaps": [{"label": "income_before_tax", "reason": "LLM 标签映射缺少词表或源格 XBRL 概念证据", "table_ordinal": 23, "row": 32}, {"label": "income_before_tax", "reason": "LLM 标签映射缺少词表或源格 XBRL 概念证据", "table_ordinal": 23, "row": 32}, {"label": "income_before_tax", "reason": "LLM 标签映射缺少词表或源格 XBRL 概念证据", "table_ordinal": 23, "row": 32}], "source_checks": [{"metric": "net_income", "source_cell": [36, 3], "value": "101832", "original_value": "101832", "match": true, "original_sign_proof": null}, {"metric": "net_income", "source_cell": [36, 7], "value": "88136", "original_value": "88136", "match": true, "original_sign_proof": null}, {"metric": "net_income", "source_cell": [36, 11], "value": "72361", "original_value": "72361", "match": true, "original_sign_proof": null}, {"metric": "total_revenue", "source_cell": [11, 3], "value": "281724", "original_value": "281724", "match": true, "original_sign_proof": null}, {"metric": "total_revenue", "source_cell": [11, 7], "value": "245122", "original_value": "245122", "match": true, "original_sign_proof": null}, {"metric": "total_revenue", "source_cell": [11, 11], "value": "211915", "original_value": "211915", "match": true, "original_sign_proof": null}, {"metric": "cost_of_revenue", "source_cell": [19, 3], "value": "87831", "original_value": "87831", "match": true, "original_sign_proof": null}, {"metric": "cost_of_revenue", "source_cell": [19, 7], "value": "74114", "original_value": "74114", "match": true, "original_sign_proof": null}, {"metric": "cost_of_revenue", "source_cell": [19, 11], "value": "65863", "original_value": "65863", "match": true, "original_sign_proof": null}, {"metric": "gross_profit", "source_cell": [22, 3], "value": "193893", "original_value": "193893", "match": true, "original_sign_proof": null}, {"metric": "gross_profit", "source_cell": [22, 7], "value": "171008", "original_value": "171008", "match": true, "original_sign_proof": null}, {"metric": "gross_profit", "source_cell": [22, 11], "value": "146052", "original_value": "146052", "match": true, "original_sign_proof": null}, {"metric": "research_and_development", "source_cell": [23, 3], "value": "32488", "original_value": "32488", "match": true, "original_sign_proof": null}, {"metric": "research_and_development", "source_cell": [23, 7], "value": "29510", "original_value": "29510", "match": true, "original_sign_proof": null}, {"metric": "research_and_development", "source_cell": [23, 11], "value": "27195", "original_value": "27195", "match": true, "original_sign_proof": null}, {"metric": "marketing", "source_cell": [24, 3], "value": "25654", "original_value": "25654", "match": true, "original_sign_proof": null}, {"metric": "marketing", "source_cell": [24, 7], "value": "24456", "original_value": "24456", "match": true, "original_sign_proof": null}, {"metric": "marketing", "source_cell": [24, 11], "value": "22759", "original_value": "22759", "match": true, "original_sign_proof": null}, {"metric": "general_and_administrative", "source_cell": [25, 3], "value": "7223", "original_value": "7223", "match": true, "original_sign_proof": null}, {"metric": "general_and_administrative", "source_cell": [25, 7], "value": "7609", "original_value": "7609", "match": true, "original_sign_proof": null}, {"metric": "general_and_administrative", "source_cell": [25, 11], "value": "7575", "original_value": "7575", "match": true, "original_sign_proof": null}, {"metric": "operating_income", "source_cell": [28, 3], "value": "128528", "original_value": "128528", "match": true, "original_sign_proof": null}, {"metric": "operating_income", "source_cell": [28, 7], "value": "109433", "original_value": "109433", "match": true, "original_sign_proof": null}, {"metric": "operating_income", "source_cell": [28, 11], "value": "88523", "original_value": "88523", "match": true, "original_sign_proof": null}, {"metric": "income_tax_expense", "source_cell": [33, 3], "value": "21795", "original_value": "21795", "match": true, "original_sign_proof": null}, {"metric": "income_tax_expense", "source_cell": [33, 7], "value": "19651", "original_value": "19651", "match": true, "original_sign_proof": null}, {"metric": "income_tax_expense", "source_cell": [33, 11], "value": "16950", "original_value": "16950", "match": true, "original_sign_proof": null}, {"metric": "basic_eps", "source_cell": [40, 3], "value": "13.70", "original_value": "13.70", "match": true, "original_sign_proof": null}, {"metric": "basic_eps", "source_cell": [40, 7], "value": "11.86", "original_value": "11.86", "match": true, "original_sign_proof": null}, {"metric": "basic_eps", "source_cell": [40, 11], "value": "9.72", "original_value": "9.72", "match": true, "original_sign_proof": null}, {"metric": "diluted_eps", "source_cell": [41, 3], "value": "13.64", "original_value": "13.64", "match": true, "original_sign_proof": null}, {"metric": "diluted_eps", "source_cell": [41, 7], "value": "11.80", "original_value": "11.80", "match": true, "original_sign_proof": null}, {"metric": "diluted_eps", "source_cell": [41, 11], "value": "9.68", "original_value": "9.68", "match": true, "original_sign_proof": null}]}
+llm_structured_json_object_fallback
+{"table_ordinal": 25, "candidates": 19, "gaps": [{"label": "short_term_borrowings", "reason": "LLM 标签映射缺少词表或源格 XBRL 概念证据", "table_ordinal": 25, "row": 33}], "source_checks": [{"metric": "cash_and_equivalents", "source_cell": [8, 3], "value": "30242", "original_value": "30242", "match": true, "original_sign_proof": null}, {"metric": "short_term_investments", "source_cell": [9, 3], "value": "64323", "original_value": "64323", "match": true, "original_sign_proof": null}, {"metric": "accounts_receivable_net", "source_cell": [13, 3], "value": "69905", "original_value": "69905", "match": true, "original_sign_proof": null}, {"metric": "inventories", "source_cell": [14, 3], "value": "938", "original_value": "938", "match": true, "original_sign_proof": null}, {"metric": "other_current_assets", "source_cell": [15, 3], "value": "25723", "original_value": "25723", "match": true, "original_sign_proof": null}, {"metric": "total_current_assets", "source_cell": [18, 3], "value": "191131", "original_value": "191131", "match": true, "original_sign_proof": null}, {"metric": "property_plant_equipment", "source_cell": [19, 3], "value": "204966", "original_value": "204966", "match": true, "original_sign_proof": null}, {"metric": "goodwill", "source_cell": [22, 3], "value": "119509", "original_value": "119509", "match": true, "original_sign_proof": null}, {"metric": "intangible_assets", "source_cell": [23, 3], "value": "22604", "original_value": "22604", "match": true, "original_sign_proof": null}, {"metric": "total_assets", "source_cell": [27, 3], "value": "619003", "original_value": "619003", "match": true, "original_sign_proof": null}, {"metric": "accounts_payable", "source_cell": [32, 3], "value": "27724", "original_value": "27724", "match": true, "original_sign_proof": null}, {"metric": "total_current_liabilities", "source_cell": [41, 3], "value": "141218", "original_value": "141218", "match": true, "original_sign_proof": null}, {"metric": "long_term_debt", "source_cell": [42, 3], "value": "40152", "original_value": "40152", "match": true, "original_sign_proof": null}, {"metric": "total_liabilities", "source_cell": [50, 3], "value": "275524", "original_value": "275524", "match": true, "original_sign_proof": null}, {"metric": "additional_paid_in_capital", "source_cell": [55, 3], "value": "109095", "original_value": "109095", "match": true, "original_sign_proof": null}, {"metric": "retained_earnings", "source_cell": [56, 3], "value": "237731", "original_value": "237731", "match": true, "original_sign_proof": null}, {"metric": "accumulated_other_comprehensive", "source_cell": [57, 3], "value": "-3347", "original_value": "-3347", "match": true, "original_sign_proof": "下一原格独立右括号"}, {"metric": "total_equity", "source_cell": [60, 3], "value": "343479", "original_value": "343479", "match": true, "original_sign_proof": null}, {"metric": "total_liabilities_and_equity", "source_cell": [63, 3], "value": "619003", "original_value": "619003", "match": true, "original_sign_proof": null}]}
+llm_structured_json_object_fallback
+{"table_ordinal": 26, "candidates": 9, "gaps": [{"label": "net_change_in_cash", "reason": "LLM 标签映射缺少词表或源格 XBRL 概念证据", "table_ordinal": 26, "row": 56}, {"label": "net_change_in_cash", "reason": "LLM 标签映射缺少词表或源格 XBRL 概念证据", "table_ordinal": 26, "row": 56}, {"label": "net_change_in_cash", "reason": "LLM 标签映射缺少词表或源格 XBRL 概念证据", "table_ordinal": 26, "row": 56}, {"label": "cash_at_end_of_period", "reason": "LLM 标签映射缺少词表或源格 XBRL 概念证据", "table_ordinal": 26, "row": 60}, {"label": "cash_at_end_of_period", "reason": "LLM 标签映射缺少词表或源格 XBRL 概念证据", "table_ordinal": 26, "row": 60}, {"label": "cash_at_end_of_period", "reason": "LLM 标签映射缺少词表或源格 XBRL 概念证据", "table_ordinal": 26, "row": 60}, {"label": "cash_at_beginning_of_period", "reason": "LLM 标签映射缺少词表或源格 XBRL 概念证据", "table_ordinal": 26, "row": 57}, {"label": "cash_at_beginning_of_period", "reason": "LLM 标签映射缺少词表或源格 XBRL 概念证据", "table_ordinal": 26, "row": 57}, {"label": "cash_at_beginning_of_period", "reason": "LLM 标签映射缺少词表或源格 XBRL 概念证据", "table_ordinal": 26, "row": 57}, {"label": "fx_effect_on_cash", "reason": "LLM 标签映射缺少词表或源格 XBRL 概念证据", "table_ordinal": 26, "row": 53}, {"label": "fx_effect_on_cash", "reason": "LLM 标签映射缺少词表或源格 XBRL 概念证据", "table_ordinal": 26, "row": 53}], "source_checks": [{"metric": "cfo_operating", "source_cell": [25, 3], "value": "136162", "original_value": "136162", "match": true, "original_sign_proof": null}, {"metric": "cfo_operating", "source_cell": [25, 7], "value": "118548", "original_value": "118548", "match": true, "original_sign_proof": null}, {"metric": "cfo_operating", "source_cell": [25, 11], "value": "87582", "original_value": "87582", "match": true, "original_sign_proof": null}, {"metric": "cfi_investing", "source_cell": [50, 3], "value": "-72599", "original_value": "-72599", "match": true, "original_sign_proof": "下一原格独立右括号"}, {"metric": "cfi_investing", "source_cell": [50, 7], "value": "-96970", "original_value": "-96970", "match": true, "original_sign_proof": "下一原格独立右括号"}, {"metric": "cfi_investing", "source_cell": [50, 11], "value": "-22680", "original_value": "-22680", "match": true, "original_sign_proof": "下一原格独立右括号"}, {"metric": "cff_financing", "source_cell": [38, 3], "value": "-51699", "original_value": "-51699", "match": true, "original_sign_proof": "下一原格独立右括号"}, {"metric": "cff_financing", "source_cell": [38, 7], "value": "-37757", "original_value": "-37757", "match": true, "original_sign_proof": "下一原格独立右括号"}, {"metric": "cff_financing", "source_cell": [38, 11], "value": "-43935", "original_value": "-43935", "match": true, "original_sign_proof": "下一原格独立右括号"}]}
+{"model": "deepseek-flash", "calls": 3, "failed": 0, "grounded": 61, "source_mismatch": 0, "unchanged": true, "checks": {"model_batches_completed": true, "every_selected_table_has_grounded_fact": true, "original_cells_match": true, "production_unchanged": true}, "http_results": [{"status": 400, "usage": null, "finish": [], "reasoning_length": []}, {"status": 200, "usage": {"prompt_tokens": 2496, "completion_tokens": 580, "total_tokens": 3076, "prompt_tokens_details": {"cached_tokens": 2304}, "prompt_cache_hit_tokens": 2304, "prompt_cache_miss_tokens": 192}, "finish": ["stop"], "reasoning_length": [null]}, {"status": 400, "usage": null, "finish": [], "reasoning_length": []}, {"status": 200, "usage": {"prompt_tokens": 3256, "completion_tokens": 486, "total_tokens": 3742, "prompt_tokens_details": {"cached_tokens": 3072}, "prompt_cache_hit_tokens": 3072, "prompt_cache_miss_tokens": 184}, "finish": ["stop"], "reasoning_length": [null]}, {"status": 400, "usage": null, "finish": [], "reasoning_length": []}, {"status": 200, "usage": {"prompt_tokens": 3945, "completion_tokens": 505, "total_tokens": 4450, "prompt_tokens_details": {"cached_tokens": 3712}, "prompt_cache_hit_tokens": 3712, "prompt_cache_miss_tokens": 233}, "finish": ["stop"], "reasoning_length": [null]}]}
 
 ```

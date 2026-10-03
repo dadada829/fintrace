@@ -182,11 +182,13 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
                 table.currency = currency
         result.warnings.append(f"HTML 唯一 inline XBRL 报告币种：{currency}")
     # 最近的独立报表标题用于权威度，不依据正文引用推断审计状态。
+    from app.ingest.html_authority import section_authority
     from app.ingest.statements import STATEMENT_TITLE as _STATEMENT
 
     table_index = 0
     by_ordinal = {table.ordinal: table for table in tables}
     nearby_title: str | None = None
+    current_authority = "unknown"
     for block in blocks:
         if block.block_type.value == "table":
             ordinal = (
@@ -195,14 +197,19 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
                 else table_index
             )
             context_table = by_ordinal.get(ordinal)
-            if context_table is not None and nearby_title:
-                context_table.title = context_table.title or nearby_title
-                context_table.source_authority = "statement"
+            if context_table is not None:
+                if current_authority == "mda":
+                    context_table.source_authority = "mda"
+                elif nearby_title:
+                    context_table.title = context_table.title or nearby_title
+                    context_table.source_authority = "statement"
             table_index += 1
             if context_table is not None:
                 nearby_title = None
         else:
             text = (block.text or "").strip()
+            if (declared_authority := section_authority(text)) is not None:
+                current_authority = declared_authority
             match = _STATEMENT.search(text)
             if match and len(text) < 140 and text.lower().strip(" .:") == match.group(0).lower():
                 nearby_title = text

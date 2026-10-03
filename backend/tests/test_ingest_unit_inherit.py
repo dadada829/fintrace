@@ -300,7 +300,9 @@ class _FakePage:
         self._count = tables_per_strategy
         self.rect = self._Rect()
 
-    def get_text(self, kind: str = "text") -> str | dict:
+    def get_text(self, kind: str = "text") -> str | dict | list:
+        if kind == "words":
+            return []
         if kind == "dict":
             # bbox 刻意放在页眉区（y1 ≤ 8% 页高）**之外**：页眉块不是单位声明的来源，
             # 放进去会测不到继承。字号取 14 会让它落到 PARA（body_size 中位数就是它自己）。

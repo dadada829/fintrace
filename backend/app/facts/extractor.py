@@ -11,11 +11,11 @@
 1. `detect_period_columns` 找出各列对应的 `period_end`（见 `calendar.py` 的行分行形态）；
 2. 标签列 = 第一列（实测三大表的科目名都在第 0 列；`Current assets:` 这种**小节标签**
    用 `section` 变量往后带，拼进匹配文本）；
-3. 对每个数据行：整标签优先精确命中指标；命中后取该行**第一个能 parse 出数字、
-   且其列有期间**的格子作为值，并记下 `(row, col)` 供溯源；
+3. 对每个数据行：原格唯一 XBRL 概念可确认指标；一对多概念由标签消歧。
+   其余行沿用裸标签优先规则。每个期间/口径组取第一个独立数值格，记 `(row, col)`；
 4. 口径：`unit` / `scale` / `currency` 取表级（TODO 5.6 的继承已在这之前跑完）；
-   `scope` 由 `resolve_scopes` 按阅读顺序解析（见下）；
-   `period_type` 按报表类型给（`default_period_type`）。
+   `scope` 由阅读顺序和显式合并/公司列头解析；
+   原格概念绑定时取其精确期间，否则按报表类型和期间列给。
 
 ## scope 为什么不能只看表内（实测）
 
@@ -41,9 +41,8 @@ consolidated subsidiaries"），而 BABA 的母公司单体报表口径写在**�
 
 ## 明知的边界（进 fact_gaps，不猜）
 
-- **每股收益**：中文 EPS 行横向拆在相邻单元格的形态已支持；英文 `Basic` /
-  `Diluted` 与 `earnings per share` 竖向拆行仍拼不出完整指标名 → 进 gaps，
-  等真实样本评测确定覆盖要求后再扩展。
+- **每股收益**：中文 EPS 横向拆行和带明确 XBRL 概念的英文 Basic/Diluted 已验证。
+  不带概念且标签无法确认的简写仍进 gaps。
 - **附注表 / 分部表**（`statement_kind == other`）：期间列形态未验证，本通道不抽。
 - **同一指标多行**（如不同币种的两行）：都产出，靠 scope / period / unit 区分，
   冲突消解交给 Facts Committer。
@@ -57,20 +56,22 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
+from datetime import date
 from decimal import Decimal
 
 from app.facts.authority import table_authority
-from app.facts.metric_dict import MetricDef, match_metric, normalize_label
+from app.facts.metric_dict import MetricDef, by_code, match_metric, normalize_label
 from app.facts.models import (
     ExtractionGap,
     FactCandidate,
     PeriodPrecision,
+    PeriodType,
     Scope,
     UnitSource,
     default_period_type,
 )
 from app.facts.pdf_guard import canonical_label, pdf_row_error
-from app.ingest.models import BlockData, BlockKind, Extractor, TableData
+from app.ingest.models import BlockData, BlockKind, Extractor, StatementKind, TableData
 from app.ingest.normalize import is_blank, parse_number
 from app.ingest.periods import PRECISION_EXACT, ColumnPeriod, detect_period_columns
 
@@ -348,7 +349,8 @@ def _value_cells_by_period(
     periods: dict[int, ColumnPeriod],
     *,
     start_col: int,
-) -> dict[ColumnPeriod, tuple[tuple[int, int], Decimal]]:
+    scopes: dict[int, Scope | None],
+) -> dict[tuple[ColumnPeriod, Scope | None], tuple[tuple[int, int], Decimal]]:
     """一行里**每个期间组各取第一个**可解析的值格。
 
     为什么不能只取第一格：三大表的每个数据行都跨多个期间（`Total revenue` 同时有
@@ -359,10 +361,11 @@ def _value_cells_by_period(
     `start_col` 从标签列之后开始：标签列是文字，不会命中 `parse_number`，
     显式跳过更省也更不易误判（`$` 单独占一列的排版由 `parse_number` 天然排除）。
     """
-    found: dict[ColumnPeriod, tuple[tuple[int, int], Decimal]] = {}
+    found: dict[tuple[ColumnPeriod, Scope | None], tuple[tuple[int, int], Decimal]] = {}
     for col in range(start_col, len(row)):
         period = periods.get(col)
-        if period is None or period in found:
+        key = (period, scopes.get(col)) if period is not None else None
+        if key is None or key in found:
             continue
         cell = row[col]
         if cell is None or is_blank(cell):
@@ -370,8 +373,44 @@ def _value_cells_by_period(
         value = parse_number(cell)
         if value is None:
             continue
-        found[period] = (0, col), value
+        found[key] = (0, col), value
     return found
+
+
+def resolve_column_scopes(table: TableData, scope: Scope | None) -> dict[int, Scope | None]:
+    """同表合并/公司列必须按显式列头分开，缺少列头时不套用整表口径。"""
+    if not re.search(r"合并及(?:母公司|公司)", table.title or ""):
+        return dict.fromkeys(range(table.n_cols), scope)
+    result: dict[int, Scope | None] = dict.fromkeys(range(table.n_cols))
+    for col in range(table.n_cols):
+        declarations = {
+            Scope.CONSOLIDATED if cell == "合并" else Scope.PARENT
+            for row in table.grid[: table.header_rows]
+            if col < len(row) and (cell := (row[col] or "").strip()) in {"合并", "母公司", "公司"}
+        }
+        if len(declarations) == 1:
+            result[col] = next(iter(declarations))
+    return result
+
+
+def _inline_metric(
+    table: TableData, row: int, columns: Iterable[int], label_metric: MetricDef | None
+) -> tuple[MetricDef | None, bool]:
+    """原格概念是确定性证据；一对多概念仍须标签消歧，不按字典顺序猜。"""
+    from app.facts.xbrl import CONCEPT_MAP
+
+    concepts = {
+        table.cell_concepts[(row, col)] for col in columns if (row, col) in table.cell_concepts
+    }
+    if len(concepts) != 1:
+        return label_metric, False
+    concept = next(iter(concepts))
+    codes = {code for code, names in CONCEPT_MAP.items() if concept in names}
+    if label_metric is not None and label_metric.code in codes:
+        return label_metric, True
+    if len(codes) == 1:
+        return by_code(next(iter(codes))), True
+    return label_metric, False
 
 
 def extract_table(table: TableData, *, scope: Scope | None = None) -> ExtractionResult:
@@ -408,6 +447,7 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
     gaps: list[ExtractionGap] = []
     section = ""
     period_type = default_period_type(table.statement_kind)
+    column_scopes = resolve_column_scopes(table, scope)
 
     for row_idx, row in enumerate(table.grid):
         label = _row_label(row, table.label_column)
@@ -420,7 +460,9 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
                 section = label.rstrip(":：")
             continue
 
-        values = _value_cells_by_period(row, periods, start_col=table.label_column + 1)
+        values = _value_cells_by_period(
+            row, periods, start_col=table.label_column + 1, scopes=column_scopes
+        )
         if not values:
             gaps.append(
                 ExtractionGap(label, "行内没有可解析且能归属期间的数值", table.ordinal, row_idx)
@@ -452,6 +494,9 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
             ):
                 metric = section_metric
                 candidate_label = full_label
+        metric, inline_bound = _inline_metric(
+            table, row_idx, (cell[0][1] for cell in values.values()), metric
+        )
         if metric is None:
             metric = match_metric(full_label)
             if metric is not None:
@@ -467,7 +512,16 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
         # 命中资产负债表科目，与期末余额撞唯一索引（实测：baba 的 Merchant deposits
         # 现金流转出 -560 vs 负债余额 12,737）。排除短语治不了这类：两行的标签
         # 逐字相同，能区分它们的只有"数字出自哪张报表"。
-        if metric.statement is not table.statement_kind:
+        inline_cash_balance = (
+            inline_bound
+            and table.statement_kind is StatementKind.CASH_FLOW
+            and metric.code == "cash_and_equivalents"
+            and all(
+                table.cell_periods.get((row_idx, cell[0][1]), ("", "unknown"))[1] is None
+                for cell in values.values()
+            )
+        )
+        if metric.statement is not table.statement_kind and not inline_cash_balance:
             gaps.append(
                 ExtractionGap(
                     label,
@@ -490,8 +544,23 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
         # confidence<0.8 反推两个字段）。单位没解析出来的表 unit_source 也标记
         # None —— 那种候选本来就因口径不全进 gaps，不猜来源。
         unit_source = _UNIT_SOURCES.get(table.unit_source) if table.unit is not None else None
-        for period, (cell_at, value) in values.items():
+        for (period, cell_scope), (cell_at, value) in values.items():
             col = cell_at[1]
+            cell_period = table.cell_periods.get((row_idx, col)) if inline_bound else None
+            if cell_period is not None:
+                end, start = cell_period
+                period = ColumnPeriod(
+                    date.fromisoformat(end),
+                    PRECISION_EXACT,
+                    date.fromisoformat(start) if start else None,
+                )
+                if (metric.period_type is PeriodType.POINT_IN_TIME) != (start is None):
+                    gaps.append(
+                        ExtractionGap(
+                            label, "原格 XBRL 期间与指标期间类型不符", table.ordinal, row_idx
+                        )
+                    )
+                    continue
             precision = (
                 PeriodPrecision.EXACT
                 if period.precision == PRECISION_EXACT
@@ -507,9 +576,9 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
                         label=candidate_label,
                         period_end=period.period_end,
                         period_start=period.period_start,
-                        period_type=period_type,
+                        period_type=metric.period_type if inline_bound else period_type,
                         period_precision=precision,
-                        scope=scope,
+                        scope=cell_scope,
                         unit="per_share"
                         if metric.code in {"basic_eps", "diluted_eps"}
                         else table.unit,
@@ -653,5 +722,6 @@ __all__ = [
     "detect_scope",
     "extract_facts",
     "extract_table",
+    "resolve_column_scopes",
     "resolve_scopes",
 ]
