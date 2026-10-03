@@ -2324,3 +2324,59 @@ $ C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p1-full\Scripts\p
 全部检查通过
 
 ```
+
+## 本地阶段提交：真实主表确定性修复与冻结回归
+
+- 开始时间（UTC）：`2026-10-03T09:26:51+00:00`
+- 工作目录：`C:\Users\wyh30\.zcode\workspace\default\fintrace`
+- 命令（参数按 POSIX 引号展示）：`git commit --file backend/var/p2-data/extraction-commit-message.txt`
+- 退出码：`0`
+
+```text
+[WARNING] Unstaged files detected.
+[INFO] Stashing unstaged files to C:\Users\wyh30\.cache\pre-commit\patch1791019613-5184.
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check yaml...............................................................Passed
+check toml...........................................(no files to check)Skipped
+check json...............................................................Passed
+check for merge conflicts................................................Passed
+check for added large files..............................................Passed
+detect private key.......................................................Passed
+mixed line ending........................................................Passed
+uv 依赖锁一致性（离线，不更新锁）........................................Passed
+ruff 检查（与 make lint 同目录同参数）...................................Passed
+ruff 格式检查（与 make lint 同目录同参数）...............................Passed
+backend 快速测试（仅单元测试，不连外部依赖）.............................Passed
+[INFO] Restored changes from C:\Users\wyh30\.cache\pre-commit\patch1791019613-5184.
+[main 291b095] fix(p2): 修复真实主表身份、口径、来源排序与PDF负数边界
+ 46 files changed, 242142 insertions(+), 51 deletions(-)
+ create mode 100644 backend/app/ingest/html_authority.py
+ create mode 100644 backend/app/ingest/pdf_numbers.py
+ create mode 100644 backend/tests/fixtures/p2/development-tables-v1/aapl-2025.json
+ create mode 100644 backend/tests/fixtures/p2/development-tables-v1/amzn-2025.json
+ create mode 100644 backend/tests/fixtures/p2/development-tables-v1/ashare-000333-2024.json
+ create mode 100644 backend/tests/fixtures/p2/development-tables-v1/ashare-002594-2024.json
+ create mode 100644 backend/tests/fixtures/p2/development-tables-v1/ashare-600031-2024.json
+ create mode 100644 backend/tests/fixtures/p2/development-tables-v1/ashare-600036-2024.json
+ create mode 100644 backend/tests/fixtures/p2/development-tables-v1/ashare-600276-2024.json
+ create mode 100644 backend/tests/fixtures/p2/development-tables-v1/authority-comparisons.json
+ create mode 100644 backend/tests/fixtures/p2/development-tables-v1/gs-2025.json
+ create mode 100644 backend/tests/fixtures/p2/development-tables-v1/jpm-2025.json
+ create mode 100644 backend/tests/fixtures/p2/development-tables-v1/ledger.json
+ create mode 100644 backend/tests/fixtures/p2/development-tables-v1/meta-2024.json
+ create mode 100644 backend/tests/fixtures/p2/development-tables-v1/msft-2025.json
+ create mode 100644 backend/tests/fixtures/p2/development-tables-v1/tsla-2024.json
+ create mode 100644 backend/tests/fixtures/p2/development-tables-v1/wmt-2025.json
+ create mode 100644 backend/tests/test_p2_extraction_regressions.py
+ create mode 100644 docs/reviews/2026-10-03-p2-extraction-repair.md
+ create mode 100644 docs/reviews/p2-extraction-v1/ledger.json
+ create mode 100644 docs/reviews/p2-extraction-v1/sec-candidate-order-after.json
+ create mode 100644 docs/reviews/p2-extraction-v1/sec-candidate-order-before.json
+ create mode 100644 docs/reviews/p2-extraction-v1/sec-candidate-order-probe.py.txt
+ create mode 100644 docs/reviews/p2-llm-v1/extraction-final-success.json
+ create mode 100644 scripts/p2_capture_authority_regressions.py
+ create mode 100644 scripts/p2_development_tables.py
+ create mode 100644 scripts/p2_freeze_development_regressions.py
+
+```

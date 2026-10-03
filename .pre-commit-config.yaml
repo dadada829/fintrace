@@ -12,9 +12,9 @@ repos:
     hooks:
       - id: trailing-whitespace
         # 历史验收含逐字 stdout；格式改写会破坏审查证据。
-        exclude: ^docs/reviews/(2026-(09-30-p1|10-02-p2)-(code|data)-acceptance\.md|2026-10-03-p2-(data-label-acceptance|core-data-preparation|core-gold-annotation|development-acceptance|llm-acceptance|extraction-repair)\.md|p1-full-closure-raw/|p2-data-evaluation-v1/|p2-core-labels-v1/check-only/|p2-development-v1/|p2-llm-v1/|p2-extraction-v1/)
+        exclude: ^docs/reviews/(2026-(09-30-p1|10-02-p2)-(code|data)-acceptance\.md|2026-10-03-p2-(data-label-acceptance|core-data-preparation|core-gold-annotation|development-acceptance|llm-acceptance|extraction-repair|core-label-revision)\.md|p1-full-closure-raw/|p2-data-evaluation-v1/|p2-core-labels-v1/check-only/|p2-development-v1/|p2-llm-v1/|p2-extraction-v1/|p2-core-labels-v2/|p2-development-v2/)
       - id: end-of-file-fixer
-        exclude: ^docs/reviews/(2026-(09-30-p1|10-02-p2)-(code|data)-acceptance\.md|2026-10-03-p2-(data-label-acceptance|core-data-preparation|core-gold-annotation|development-acceptance|llm-acceptance|extraction-repair)\.md|p1-full-closure-raw/|p2-data-evaluation-v1/|p2-core-labels-v1/check-only/|p2-development-v1/|p2-llm-v1/|p2-extraction-v1/)
+        exclude: ^docs/reviews/(2026-(09-30-p1|10-02-p2)-(code|data)-acceptance\.md|2026-10-03-p2-(data-label-acceptance|core-data-preparation|core-gold-annotation|development-acceptance|llm-acceptance|extraction-repair|core-label-revision)\.md|p1-full-closure-raw/|p2-data-evaluation-v1/|p2-core-labels-v1/check-only/|p2-development-v1/|p2-llm-v1/|p2-extraction-v1/|p2-core-labels-v2/|p2-development-v2/)
       - id: check-yaml
       - id: check-toml
       - id: check-json
@@ -31,7 +31,7 @@ repos:
         # 这条钩子在提交前拦住，成本远低于事后轮换密钥。
       - id: mixed-line-ending
         args: ["--fix=lf"]
-        exclude: ^docs/reviews/(2026-(09-30-p1|10-02-p2)-(code|data)-acceptance\.md|2026-10-03-p2-(data-label-acceptance|core-data-preparation|core-gold-annotation|development-acceptance|llm-acceptance|extraction-repair)\.md|p1-full-closure-raw/|p2-data-evaluation-v1/|p2-core-labels-v1/check-only/|p2-development-v1/|p2-llm-v1/|p2-extraction-v1/)
+        exclude: ^docs/reviews/(2026-(09-30-p1|10-02-p2)-(code|data)-acceptance\.md|2026-10-03-p2-(data-label-acceptance|core-data-preparation|core-gold-annotation|development-acceptance|llm-acceptance|extraction-repair|core-label-revision)\.md|p1-full-closure-raw/|p2-data-evaluation-v1/|p2-core-labels-v1/check-only/|p2-development-v1/|p2-llm-v1/|p2-extraction-v1/|p2-core-labels-v2/|p2-development-v2/)
 
   # ruff 两条刻意**不用**官方 ruff-pre-commit 仓库，而是在本地钩子里
   # `cd backend` 后跑与 `make lint` 逐字相同的命令。原因（2026-09-21 实测）：

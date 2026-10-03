@@ -1,6 +1,6 @@
 # P2 金标准格式 v1
 
-状态：格式实现完成；事实标签和核心集仍待人工确认。依据已采纳的 ADR-0027 与 ROADMAP Phase 2。
+状态：格式与核心事实标签已建立；修订2已获完整人工确认，完整业务验收仍待运行。依据已采纳的 ADR-0027 与 ROADMAP Phase 2。
 
 ## 数据文件
 
@@ -67,6 +67,13 @@ SEC/A 股各 10 份、至少每份 20 条，4 份未见保留报告。清单及�
 该包目前没有人工审批；445 条 SEC 官方原始行核对属于参考准备，781 条事实原格核对属于数据核对，
 均不是生产评测成绩。仅格式检查返回 `validated_only`、退出 2，保留集继续封存。
 
+当前验收使用 `backend/tests/fixtures/p2/p2-gold-v1-revision-2.json`，仅更正三一两条
+营业总收入的指标身份，保留旧包及全部金额、来源、集合和事实分母。
+[完整修订清单](../reviews/p2-core-labels-v2/human-review.md)已获用户确认，
+[审批](../reviews/p2-core-labels-v2/approval.json)绑定新包摘要；独立原格回读全部通过。
+修订证明、原生行验证及人工确认依据见[修订记录](../reviews/2026-10-03-p2-core-label-revision.md)。
+修订2仅检查格式时 readiness 为空，仍返回 `validated_only`，不能据此关闭 P2。
+
 ## 统一评测入口
 
 安装冻结的开发与 OCR 依赖，完成数据库迁移；按 manifest 归档原报告和参考缓存。这些原文在
@@ -80,8 +87,8 @@ backend/.venv/Scripts/python.exe scripts/p2_gold_eval.py
 # 只核对格式、冻结时间和输入 hash，不执行业务验收
 backend/.venv/Scripts/python.exe scripts/p2_gold_eval.py --check-only
 
-# 完整核心集准备并获人工确认后，使用相同入口
-backend/.venv/Scripts/python.exe scripts/p2_gold_eval.py --manifest backend/tests/fixtures/p2/p2-gold-v1.json --approval path/to/approval.json
+# 当前已获确认的完整核心集，使用相同入口
+backend/.venv/Scripts/python.exe scripts/p2_gold_eval.py --manifest backend/tests/fixtures/p2/p2-gold-v1-revision-2.json --approval docs/reviews/p2-core-labels-v2/approval.json
 ```
 
 Linux/macOS 使用 `backend/.venv/bin/python`。已有独立环境则使用该环境的解释器；不能用系统 Python

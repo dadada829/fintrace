@@ -1,0 +1,38 @@
+import json,sys,hashlib
+from pathlib import Path
+from decimal import Decimal
+import pymupdf
+root=Path(__file__).resolve().parents[3]
+sys.path.insert(0,str(root));sys.path.insert(0,str(root/'backend'))
+from scripts.p2_gold_contract import load_manifest
+from scripts.p2_validate_legacy_labels import cell_text,number,compact
+from scripts.p2_prepare_core_data import digest
+manifest,parent=load_manifest(root/'backend/tests/fixtures/p2/p2-gold-v1.json')
+doc=next(d for d in manifest.documents if d.document_id=='ashare-600031-2024')
+pdf_labels=json.loads((root/'docs/reviews/p2-core-labels-v1/pdf-labels.json').read_bytes())
+proofs=pdf_labels['original_proofs']
+cases=[]
+with pymupdf.open(root/doc.artifact.path) as pdf:
+    for fact in manifest.facts:
+        if fact.case_id not in {'ashare-600031-2024-total_revenue-2024','ashare-600031-2024-total_revenue-2023'}:continue
+        old=next(p for p in proofs if p['case_id']==fact.case_id)
+        print(json.dumps(old,ensure_ascii=False),flush=True)
+        source=fact.sources[0]
+        page=pdf[source.page-1]
+        words=page.get_text('words')
+        raw=cell_text(words,source.bbox)
+        assert number(raw)==Decimal(fact.value)
+        found=[]
+        for native in page.find_tables(strategy='lines').tables:
+            for row in native.rows:
+                if any(box is not None and all(abs(a-b)<0.01 for a,b in zip(box,source.bbox)) for box in row.cells):
+                    label_box=list(row.cells[0]); rect=pymupdf.Rect(label_box)
+                    label_words=[w for w in words if rect.contains(pymupdf.Point((w[0]+w[2])/2,(w[1]+w[3])/2))]
+                    label=''.join(w[4] for w in label_words)
+                    found.append({'bbox':label_box,'words':label_words,'text':label})
+        assert len(found)==1 and compact(found[0]['text'])=='营业总收入', found
+        cases.append({'case_id':fact.case_id,'from_metric_code':'total_revenue','to_metric_code':'total_operating_revenue','document_id':fact.document_id,'source_artifact_sha256':doc.artifact.sha256,'source':source.model_dump(),'original_raw_amount':raw,'original_label':found[0], 'original_label_proof':old})
+result={'schema_version':'p2-core-label-corrections-v2','parent_manifest_sha256':parent,'corrections':cases}
+out=root/'backend/var/p2-data/core-label-corrections-verified-v2.json'
+with out.open('x',encoding='utf-8',newline='\n') as target: target.write(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+print(json.dumps({'file':str(out),'sha256':digest(out),'corrections':len(cases)},ensure_ascii=False))

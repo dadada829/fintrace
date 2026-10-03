@@ -65,7 +65,7 @@ LABELS = {
     "手续费及佣金支出": "fee_commission_expense",
     "净手续费及佣金收入": "net_fee_commission_income",
     "营业收入合计": "total_revenue",
-    "营业总收入": "total_revenue",
+    "营业总收入": "total_operating_revenue",
 }
 
 
