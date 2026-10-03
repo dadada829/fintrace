@@ -184,6 +184,7 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
     # 最近的独立报表标题用于权威度，不依据正文引用推断审计状态。
     from app.ingest.html_authority import section_authority
     from app.ingest.statements import STATEMENT_TITLE as _STATEMENT
+    from app.ingest.statements import is_statement_title_line as _is_title_line
 
     table_index = 0
     by_ordinal = {table.ordinal: table for table in tables}
@@ -214,7 +215,7 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
             if (declared_authority := section_authority(text)) is not None:
                 current_authority = declared_authority
             match = _STATEMENT.search(text)
-            if match and len(text) < 140 and text.lower().strip(" .:") == match.group(0).lower():
+            if match and len(text) < 140 and _is_title_line(text, match.group(0)):
                 nearby_title = text
             elif text and len(text) > 200:
                 nearby_title = None

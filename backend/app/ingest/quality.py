@@ -69,6 +69,12 @@ ANCHORS: dict[StatementKind, tuple[tuple[str, ...], ...]] = {
         # 匹配不上），"net cash provided by operating" 同样 0 次。这一组是照着真实措辞
         # 补的 —— 词表只能从样本生长，凭印象写的词组会在真实文件上静默失效。
         ("net cash from operations", "net cash used in investing"),
+        # 耐克 FY2024 实测措辞：整张表现在标题块之前（HTML 无独立标题可挂），
+        # 三段小计都写 "Cash provided (used) by ..."。
+        ("cash provided (used) by operations", "cash provided (used) by investing activities"),
+        # 强生 FY2024 实测措辞：现金流量表在 HTML 里跨表拆分，末表只剩筹资段小计 +
+        # 汇率影响 + 现金净增加 + 期初/期末现金（无独立标题、无经营/投资段）。
+        ("net cash used by financing activities", "effect of exchange rate changes on cash"),
         ("经营活动产生的现金流量净额",),
         ("经营活动", "投资活动"),
         # 巨潮现金流量表首屏可能只含经营活动段，尚未出现投资活动段。
@@ -187,14 +193,27 @@ def compute_quality(table: TableData, *, anchor_hits: tuple[str, ...] = ()) -> E
     `""` 是源表为空，算入分母）—— 否则"合并格子多的表"会被人为压低比例，
     把好表误判成低质量。这正是第一版"列数 > 15 视为切碎"那条启发式犯的错：
     真实表格本身就有大量排版占位列，判据必须来自数据而不是直觉。
+
+    整列全空的列是**网格伪影**，不计入密度分母：2026-10-03 首次正式验收实测，
+    海尔智家 2024 年报合并资产负债表被 find_tables 切成 12 列，其中 4 列
+    105 行全空（拆分日期表头"2024/12/31"被当作独立 x 簇），numeric_ratio
+    从 0.44 稀释到 0.115 撞上 MIN_NUMERIC_RATIO，整表 38 条事实被质量门
+    拦在抽取之外。伪影列不是源表的空列，度量它等于度量切分工具；
+    网格本身不动（原格坐标是冻结金标准的引用键）。
     """
     n_cols = table.n_cols
     rectangular = all(len(row) == n_cols for row in table.grid)
+    content_columns = {
+        col
+        for row in table.grid
+        for col, cell in enumerate(row)
+        if cell is not None and not is_blank(cell)
+    }
     total = 0
     numeric = 0
     for row in table.grid:
-        for cell in row:
-            if cell is None:
+        for col, cell in enumerate(row):
+            if col not in content_columns or cell is None:
                 continue
             total += 1
             if not is_blank(cell) and parse_number(cell) is not None:

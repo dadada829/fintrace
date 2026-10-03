@@ -18,6 +18,9 @@ _CN_NOTE = re.compile(
     r"^[一二三四五六七八九十]+(?:、\d{1,3}|\(\d{1,3}\)|（\d{1,3}）)"
     r"(?:[,，][一二三四五六七八九十]+(?:、\d{1,3}|\(\d{1,3}\)|（\d{1,3}）))*$"
 )
+# 长城汽车 2024 年报实测形态："(六)1" / "（十七）11"——中文数字括注后跟条目号。
+# 曾因三种模式都不认它，整行被当"相邻列文字碎片"拒收（20 条 no_data 的直接原因）。
+_CN_NOTE_PARENTHESIZED = re.compile(r"^[（(][一二三四五六七八九十]+[）)]\s*\d{1,3}$")
 _PER_SHARE_UNIT = re.compile(r"[（(]\s*(?:人民币)?元\s*/\s*(?:股|每股)\s*[）)]$")
 
 
@@ -76,7 +79,9 @@ def pdf_row_error(
         ):
             # 例如“43 (”：括号被抽表边界带进附注格，但本行原页完整金额已单独证明。
             continue
-        if col < min(value_cols, default=table.n_cols) and _CN_NOTE.fullmatch(cell.strip()):
+        if col < min(value_cols, default=table.n_cols) and (
+            _CN_NOTE.fullmatch(cell.strip()) or _CN_NOTE_PARENTHESIZED.fullmatch(cell.strip())
+        ):
             continue
         if parse_number(cell) is None and cell.strip() not in normalize_label(raw_label):
             return "PDF 行含相邻列文字碎片"

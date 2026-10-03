@@ -15,18 +15,15 @@ from app.ingest.normalize import (
     normalize_text,
     parse_number,
 )
+from app.ingest.statements import STATEMENT_TITLE
 from app.observability.logging import get_logger
 
 _logger = get_logger("fintrace.ingest")
 
-STATEMENT_TITLE = re.compile(
-    r"(?:合并(?:及(?:母公司|公司))?|母公司|银行)"
-    r"(?:年初(?:到|至)(?:本)?报告期末)?"
-    r"(?:资产负债表|利润表|损益表|现金流量表)"
-    r"|(?:consolidated\s+)?(?:balance sheet|income statement|"
-    r"statement of financial position|statement of cash flows?)",
-    re.I,
-)
+# STATEMENT_TITLE 只有一份定义（app/ingest/statements.py），解析、分类与权威度
+# 共用。这里曾有一份副本，2026-10-03 首次正式验收实测到它已漂移：既漏裸"公司"
+# 前缀的"公司资产负债表"（长城年报 PDF 文本层丢了"母"字），又漏英文复数形态
+# "Consolidated Statements of Cash Flows"——母公司报表因此缝进合并表、并入错值。
 _DATE = re.compile(
     r"(?<!\d)(?:19|20)\d{2}(?!\d)\s*年?"
     r"(?:\s*\d{1,2}\s*[-至~～]\s*\d{1,2}\s*月"

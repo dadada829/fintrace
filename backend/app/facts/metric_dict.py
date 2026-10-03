@@ -75,7 +75,10 @@ _METRICS: tuple[MetricDef, ...] = (
         # 系列（合并行）不是纯现金 —— 逗号形态（msft/ko 实测）与不带逗号
         # 形态（baba 实测）都要挡住；纯现金行 `Cash and cash equivalents`
         # 不含这些短语，不受影响。
-        exclude=("cash, cash equivalents", "equivalents and"),
+        # 实测 2026-10-03：现金流量表结尾的 `beginning of period/year` 行装的是
+        # **上期期末**余额，期间列却写着本期（强生 FY2024 续表实测）——按本期
+        # 期间归属就是错值，还会和资产负债表真值撞同一身份。期初行不进事实。
+        exclude=("cash, cash equivalents", "equivalents and", "beginning of"),
     ),
     MetricDef(
         "short_term_investments",
@@ -481,7 +484,14 @@ _METRICS: tuple[MetricDef, ...] = (
         "Income tax expense",
         StatementKind.INCOME_STATEMENT,
         _DUR,
-        ("income tax expense", "income tax expenses", "provision for income taxes", "所得税费用"),
+        (
+            "income tax expense",
+            "income tax expenses",
+            "provision for income taxes",
+            # 强生 FY2024 实测措辞（行标签 "Provision for taxes on income (Note 8)"）。
+            "provision for taxes on income",
+            "所得税费用",
+        ),
         # 实测 2026-09-22：`Income before provision for income taxes`（税前利润）
         # 以 "provision for income taxes" 别名抢中所得税费用，两值相差 6 倍。
         exclude=("before",),
@@ -537,7 +547,14 @@ _METRICS: tuple[MetricDef, ...] = (
         "Basic earnings per share",
         StatementKind.INCOME_STATEMENT,
         _DUR,
-        ("basic earnings per share", "basic eps", "基本每股收益"),
+        (
+            "basic earnings per share",
+            "basic eps",
+            # 强生 FY2024 实测措辞（行标签 "Total net earnings per share - basic"，
+            # 持续/终止经营段另有两行不带 per share 的同缀行，不命中）。
+            "net earnings per share - basic",
+            "基本每股收益",
+        ),
     ),
     MetricDef(
         "diluted_eps",
@@ -545,7 +562,13 @@ _METRICS: tuple[MetricDef, ...] = (
         "Diluted earnings per share",
         StatementKind.INCOME_STATEMENT,
         _DUR,
-        ("diluted earnings per share", "diluted eps", "稀释每股收益"),
+        (
+            "diluted earnings per share",
+            "diluted eps",
+            # 强生 FY2024 实测措辞（同 basic：Total net earnings per share - diluted）。
+            "net earnings per share - diluted",
+            "稀释每股收益",
+        ),
     ),
     # ---------------- 现金流量表（duration） ----------------
     MetricDef(
@@ -558,6 +581,8 @@ _METRICS: tuple[MetricDef, ...] = (
             "net cash provided by operating activities",
             "net cash provided by (used in) operating activities",
             "net cash from operating activities",
+            # 耐克 FY2024 实测措辞："Cash provided (used) by operations"。
+            "cash provided (used) by operations",
             "经营活动产生的现金流量净额",
             "经营活动现金流量净额",
         ),
@@ -572,6 +597,8 @@ _METRICS: tuple[MetricDef, ...] = (
             "net cash used in investing activities",
             "net cash provided by (used in) investing activities",
             "net cash from investing activities",
+            # 耐克 FY2024 实测措辞："Cash provided (used) by investing activities"。
+            "cash provided (used) by investing activities",
             "投资活动产生的现金流量净额",
         ),
     ),
@@ -585,6 +612,10 @@ _METRICS: tuple[MetricDef, ...] = (
             "net cash used in financing activities",
             "net cash provided by (used in) financing activities",
             "net cash from financing activities",
+            # 强生 FY2024 实测措辞："Net cash used by financing activities"（by 不是 in）。
+            # 耐克 FY2024 实测措辞："Cash provided (used) by financing activities"。
+            "net cash used by financing activities",
+            "cash provided (used) by financing activities",
             "筹资活动产生的现金流量净额",
         ),
     ),
