@@ -60,6 +60,13 @@ gold manifest，也不包含人工审批。使用 `scripts/p2_prepare_core_data.
 [核心报告准备记录](../reviews/2026-10-03-p2-core-data-preparation.md)。保留集在后续首次生产评测前继续封存，
 事实标签只从原文独立建立；首次消费及之后的开发使用必须另行留痕，不能重新宣称未见。
 
+完整核心候审包已保存为 `backend/tests/fixtures/p2/p2-gold-v1.json`：20 份年报、781 个唯一事实，
+SEC/A 股各 10 份、至少每份 20 条，4 份未见保留报告。清单及输入 hash 见
+[完整人工候审清单](../reviews/p2-core-labels-v1/human-review.md)，独立原格回读、官方参考归档、
+真实标注失败与修复见[核心标签准备记录](../reviews/2026-10-03-p2-core-gold-annotation.md)。
+该包目前没有人工审批；445 条 SEC 官方原始行核对属于参考准备，781 条事实原格核对属于数据核对，
+均不是生产评测成绩。仅格式检查返回 `validated_only`、退出 2，保留集继续封存。
+
 ## 统一评测入口
 
 安装冻结的开发与 OCR 依赖，完成数据库迁移；按 manifest 归档原报告和参考缓存。这些原文在
@@ -74,7 +81,7 @@ backend/.venv/Scripts/python.exe scripts/p2_gold_eval.py
 backend/.venv/Scripts/python.exe scripts/p2_gold_eval.py --check-only
 
 # 完整核心集准备并获人工确认后，使用相同入口
-backend/.venv/Scripts/python.exe scripts/p2_gold_eval.py --manifest path/to/p2-gold-v1.json --approval path/to/approval.json
+backend/.venv/Scripts/python.exe scripts/p2_gold_eval.py --manifest backend/tests/fixtures/p2/p2-gold-v1.json --approval path/to/approval.json
 ```
 
 Linux/macOS 使用 `backend/.venv/bin/python`。已有独立环境则使用该环境的解释器；不能用系统 Python
