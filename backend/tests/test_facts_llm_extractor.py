@@ -62,7 +62,11 @@ def test_real_cell_is_value_anchor_and_invalid_coordinates_are_gaps():
 
 async def test_only_message_content_is_parsed_and_truncation_is_a_gap():
     def handle(request):
-        assert json.loads(request.content)["response_format"]["type"] == "json_schema"
+        body = json.loads(request.content)
+        assert body["response_format"]["type"] == "json_schema"
+        prompt = json.loads(body["messages"][1]["content"])
+        row = next(r for r in prompt["rows"] if r["row"] == 36)
+        assert {c["col"]: c["text"] for c in row["cells"]}[3] == "101,832"
         return httpx.Response(
             200,
             json={

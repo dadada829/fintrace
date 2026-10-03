@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 from typing import Any
+from urllib.parse import urlsplit
 
 from app.observability.logging import get_logger
 from app.observability.redaction import redact_text
@@ -23,7 +24,7 @@ _logger = get_logger("fintrace.llm")
 
 
 class LLMClient:
-    """OpenAI Compatible 客户端（P0：仅健康检查能力）。"""
+    """兼容 Chat Completions 的探活与有完整结束标记的结构化响应。"""
 
     def __init__(
         self,
@@ -71,6 +72,17 @@ class LLMClient:
         # 一次请求使用同一份模型快照。动态配置可能在等待连接池期间刷新；
         # 若后半段再读 self._model，主请求与 fallback 会落到两个不同模型上。
         model = self._model
+        options: dict[str, Any] = {}
+        if "qwen" in model.lower():
+            options["enable_thinking"] = False
+        elif urlsplit(self._base_url).hostname == "api.deepseek.com" and model in {
+            "deepseek-flash",
+            "deepseek-v4-pro",
+        }:
+            # 官方当前模型默认开启思考，max_tokens 也计入 reasoning_tokens。
+            # 真实现金流表曾耗尽 8192 token 而没有任何 JSON；两种响应模式都关闭思考。
+            # 参数仅限官方支持的主机和模型，不传给第三方兼容服务或未知别名。
+            options["thinking"] = {"type": "disabled"}
         client = await self._http.get()
         response = await client.post(
             f"{self._base_url}/chat/completions",
@@ -90,7 +102,7 @@ class LLMClient:
                     "json_schema": {"name": "fact_suggestions", "strict": True, "schema": schema},
                 },
                 "max_tokens": 8192,
-                **({"enable_thinking": False} if "qwen" in model.lower() else {}),
+                **options,
             },
         )
         if response.status_code in {400, 422}:
@@ -118,7 +130,7 @@ class LLMClient:
                         ],
                         "response_format": {"type": "json_object"},
                         "max_tokens": 8192,
-                        **({"enable_thinking": False} if "qwen" in model.lower() else {}),
+                        **options,
                     },
                 )
         response.raise_for_status()

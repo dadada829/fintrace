@@ -128,10 +128,18 @@ async def extract_table_llm(
                 for m in all_metrics()
                 if not m.is_computed and m.statement == table.statement_kind
             },
-            "grid": table.grid,
+            "rows": [
+                {
+                    "row": row,
+                    "cells": [{"col": col, "text": text} for col, text in enumerate(cells) if text],
+                }
+                for row, cells in enumerate(table.grid)
+            ],
             "header_rows": table.header_rows,
             "instruction": "输出 suggestions 数组；最多建议 20 个原表数值坐标。"
-            "优先净利润、营业收入和资产总计。",
+            "row 和 col 必须使用输入中显式标注的原始坐标，不得对非空行列重新编号。"
+            "每个坐标只能指向独立数值，不得指向标签、空格或币种符号。"
+            "优先净利润、营业收入、资产总计和经营/投资/融资现金流量净额。",
         },
         ensure_ascii=False,
     )
