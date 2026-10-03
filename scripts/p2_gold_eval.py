@@ -134,13 +134,21 @@ def score_case(gold: GoldFact, actual: list[dict]) -> dict:
     expected = gold.model_dump()
     same = [f for f in broad if all(f[k] == expected[k] for k in IDENTITY)]
     if not same:
-        if broad:
+        # 错绑判定必须扫描**全部**返回事实：原格被绑到任何其他身份都是严重错口径。
+        # 只扫 broad 会漏掉 period_end 本身错绑的事实——它不在 broad 里，
+        # 却正是"gold 原格存在、但回答了错误期间"的形态（2026-10-03 双向回归要求）。
+        misbound = [
+            f
+            for f in actual
+            if (source := f.get("source")) is not None and source_matches_gold(source, gold)
+        ]
+        if misbound:
             return {
                 **base,
                 "status": "mismatch",
                 "reason": "返回事实的完整口径不匹配",
                 "serious_errors": ["caliber_mismatch"],
-                "actual": broad[0]["value"],
+                "actual": misbound[0]["value"],
             }
         return {**base, "status": "no_data", "reason": "生产查询未返回相同指标/期间事实"}
     if len(same) != 1:
@@ -164,7 +172,20 @@ def score_case(gold: GoldFact, actual: list[dict]) -> dict:
             "serious_errors": severe,
         }
     source = fact["source"]
-    located = any(
+    located = source_matches_gold(source, gold)
+    if fact["source_errors"] or not located:
+        return {
+            **base,
+            "status": "mismatch",
+            "reason": "来源绑定/原格几何与 gold 不同",
+            "serious_errors": fact["source_errors"] or ["gold_source_mismatch"],
+        }
+    return {**base, "status": "match", "fact_id": fact["fact_id"], "source": source}
+
+
+def source_matches_gold(source: dict, gold: GoldFact) -> bool:
+    """全身份查询的其他合法口径不代表回答了 gold；原格错绑仍是严重错误。"""
+    return any(
         (source["table_ordinal"], source["row"], source["col"], source["page"])
         == (s.table_ordinal, s.row, s.col, s.page)
         and (
@@ -179,14 +200,6 @@ def score_case(gold: GoldFact, actual: list[dict]) -> dict:
         )
         for s in gold.sources
     )
-    if fact["source_errors"] or not located:
-        return {
-            **base,
-            "status": "mismatch",
-            "reason": "来源绑定/原格几何与 gold 不同",
-            "serious_errors": fact["source_errors"] or ["gold_source_mismatch"],
-        }
-    return {**base, "status": "match", "fact_id": fact["fact_id"], "source": source}
 
 
 async def counts(session: AsyncSession) -> dict[str, int]:

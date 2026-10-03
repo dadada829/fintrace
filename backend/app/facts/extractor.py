@@ -452,8 +452,6 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
     for row_idx, row in enumerate(table.grid):
         label = _row_label(row, table.label_column)
         rest = row[table.label_column + 1 :]
-        if not label:
-            continue
         if all(cell is None or is_blank(cell) for cell in rest):
             # 小节标签行（`Current assets:`）—— 不带数字，往后传
             if len(label) < 40 and not any(ch.isdigit() for ch in label):
@@ -497,7 +495,11 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
         metric, inline_bound = _inline_metric(
             table, row_idx, (cell[0][1] for cell in values.values()), metric
         )
-        if metric is None:
+        if (
+            metric is None
+            and label
+            and not any((row_idx, cell[0][1]) in table.cell_concepts for cell in values.values())
+        ):
             metric = match_metric(full_label)
             if metric is not None:
                 # 仅在裸标签无法匹配时保留继承上下文。MSFT PDF 的跨行标签曾让
@@ -673,7 +675,11 @@ def _prefer_own_total_rows(
         own_total = [
             candidate
             for candidate, raw_label in group
-            if metric is not None and _is_own_total_row(normalize_label(raw_label), metric)
+            if metric is not None
+            and (
+                _is_own_total_row(normalize_label(raw_label), metric)
+                or _is_blank_inline_total(candidate, raw_label, metric)
+            )
         ]
         if not own_total:
             kept.extend(candidate for candidate, _raw in group)
@@ -695,6 +701,14 @@ def _prefer_own_total_rows(
     for raw_label, row, reason in dropped_rows:
         gaps.append(ExtractionGap(raw_label, reason, table_ordinal, row))
     return kept
+
+
+def _is_blank_inline_total(candidate: FactCandidate, raw_label: str, metric: MetricDef) -> bool:
+    """无文字合计只能由原格唯一概念证明，不从上一节名称或组成项目推断。"""
+    from app.facts.xbrl import CONCEPT_MAP
+
+    codes = {code for code, names in CONCEPT_MAP.items() if candidate.source_concept in names}
+    return not raw_label and codes == {metric.code}
 
 
 def extract_facts(

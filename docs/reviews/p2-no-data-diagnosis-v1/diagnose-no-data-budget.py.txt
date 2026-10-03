@@ -1,0 +1,29 @@
+"""只回放已封存首次输出及当前评分规则；不调用生产解析，不读新保留报告。"""
+import json,sys,hashlib
+from pathlib import Path
+from collections import Counter,defaultdict
+from decimal import Decimal,ROUND_FLOOR,ROUND_CEILING
+root=Path(__file__).resolve().parents[3];sys.path.insert(0,str(root));sys.path.insert(0,str(root/'backend'))
+from scripts.p2_gold_contract import load_manifest,metrics
+from scripts.p2_gold_eval import score_case
+from scripts.p1_candidate_fingerprint import fingerprint
+manifest_path=root/'backend/tests/fixtures/p2/p2-gold-v1-revision-2.json'
+manifest=load_manifest(manifest_path)[0]
+frozen=root/'docs/reviews/p2-core-revision2-first-run/results'
+parts=sorted(frozen.glob('details.json.part-*'))
+raw=b''.join(p.read_bytes() for p in parts)
+assert hashlib.sha256(raw).hexdigest()=='587484293aadacc20838c455c79b99c69128d72d9172ab0c08e93fcb0e2373d6'
+details=json.loads(raw)
+actual=defaultdict(list)
+for fact in details['actual_facts']:actual[fact['document_id']].append(fact)
+original={r['case_id']:r for r in details['cases']}
+current=[score_case(g,actual[g.document_id]) for g in manifest.facts]
+changes=[{'case_id':r['case_id'],'before':original[r['case_id']]['status'],'after':r['status'],'before_reason':original[r['case_id']]['reason'],'after_reason':r['reason']} for r in current if r['status']!=original[r['case_id']]['status']]
+old_metrics=metrics([r['status'] for r in details['cases']]);new_metrics=metrics([r['status'] for r in current])
+def percentages(value):
+ return {key:format(Decimal(value[key][0])*100/Decimal(value[key][1]),'.6f') for key in ['returned_precision','coverage','end_to_end_exact']}
+count=len(manifest.facts);official_count=len(details['official_comparisons'])
+result={'boundary':'只回放旧消费报告的封存事实。未重新执行生产流程/官方比较/硬门，不是新候选验收成绩，不表示关闭P2。','inputs':{'manifest_sha256':hashlib.sha256(manifest_path.read_bytes()).hexdigest(),'first_details_sha256':hashlib.sha256(raw).hexdigest(),'current_evaluator_file_sha256':hashlib.sha256((root/'scripts/p2_gold_eval.py').read_bytes()).hexdigest(),'current_production_sha256':fingerprint()},'first_recorded_metrics':old_metrics,'first_recorded_percentages':percentages(old_metrics),'old_output_rescored_with_current_rules':new_metrics,'rescore_percentages':percentages(new_metrics),'rescore_status_changes':changes,'first_core_no_data_by_document':dict(Counter(r['document_id'] for r in details['cases'] if r['status']=='no_data')),'first_official_status_and_cause':dict(Counter(r['agreement']+'/'+r['classification'] for r in details['official_comparisons'])),'core_budget':{'denominator':count,'coverage_threshold':'0.96','minimum_returned':int((Decimal(count)*Decimal('.96')).to_integral_value(rounding=ROUND_CEILING)),'maximum_no_data':int((Decimal(count)*Decimal('.04')).to_integral_value(rounding=ROUND_FLOOR))},'official_budget':{'denominator':official_count,'threshold':'0.99','minimum_matches':int((Decimal(official_count)*Decimal('.99')).to_integral_value(rounding=ROUND_CEILING)),'maximum_nonmatches':int((Decimal(official_count)*Decimal('.01')).to_integral_value(rounding=ROUND_FLOOR))}}
+out=root/'backend/var/p2-data/no-data-diagnosis-v1';out.mkdir(exist_ok=False)
+(out/'diagnosis.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+print(json.dumps(result,ensure_ascii=False,indent=2))

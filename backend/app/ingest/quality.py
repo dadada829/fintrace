@@ -79,7 +79,7 @@ ANCHORS: dict[StatementKind, tuple[tuple[str, ...], ...]] = {
 # 表头/标题里出现这些词时，可以用来辅助定位单位与期间（识别逻辑在 normalize.py）
 _TITLE_HINTS: tuple[re.Pattern[str], ...] = (
     re.compile(r"consolidated balance sheet", re.I),
-    re.compile(r"consolidated statements? of (income|operations)", re.I),
+    re.compile(r"consolidated statements? of (income|operations|earnings)\b", re.I),
     re.compile(r"consolidated statements? of cash flows?", re.I),
     re.compile(r"合并资产负债表"),
     re.compile(r"合并(?:年初(?:到|至)(?:本)?报告期末)?(?:利润表|损益表)"),
@@ -151,6 +151,10 @@ def match_anchors(
                 StatementKind.BALANCE_SHEET,
             ),
             (r"(?i)(?:consolidated\s+)?income statement", StatementKind.INCOME_STATEMENT),
+            (
+                r"(?i)\b(?:consolidated\s+)?statements? of (?:income|operations|earnings)\b",
+                StatementKind.INCOME_STATEMENT,
+            ),
             (
                 r"(?i)(?:consolidated\s+)?statement of cash flows?",
                 StatementKind.CASH_FLOW,
