@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from io import TextIOWrapper
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 
 import pymupdf
 
@@ -186,7 +186,7 @@ def annotate(document: dict, root: Path = ROOT) -> tuple[list[dict], list[dict],
                         raise ValueError("原页双年度列不唯一或无法确认")
                     current, previous = min(pairs, key=lambda pair: pair[0][0])
                     numeric_left = current[0] - 20
-                    header_proof = [list(current), list(previous)]
+                    header_proof: list[list[Any] | str] = [list(current), list(previous)]
                     declaration_anchor[page_no] = numeric_left
                     declared_scale_unit[page_no] = (scale, unit)
                 else:

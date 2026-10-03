@@ -14,6 +14,7 @@ from app.facts.extractor import extract_table
 from app.facts.llm_extractor import SuggestionBatch, ground_suggestions
 from app.facts.models import Scope
 from app.ingest.models import StatementKind
+from app.ingest.parser import parse_html_filing
 from app.ingest.quality import classify_and_score, match_anchors
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -55,6 +56,34 @@ def test_original_earnings_statement_is_classified_and_missing_twelve_identities
         ), gold.case_id
     table.title = "Consolidated Statements of Comprehensive Income"
     assert match_anchors(table)[1] != (table.title,)
+
+
+def test_original_html_entry_attaches_title_before_statement_classification():
+    entry = json.loads((FIXTURES / "pg-html-entry.json").read_bytes())
+    for segment in entry["segments"]:
+        assert hashlib.sha256(segment["text"].encode()).hexdigest() == segment["sha256"]
+    parsed = parse_html_filing(
+        ("<html><body>" + "".join(s["text"] for s in entry["segments"]) + "</body></html>").encode()
+    )
+    assert len(parsed.tables) == 1
+    table = parsed.tables[0]
+    assert table.title == "Consolidated Statements of Earnings"
+    assert table.statement_kind is StatementKind.INCOME_STATEMENT
+    candidates = extract_table(table, scope=Scope.CONSOLIDATED).candidates
+    gold = [
+        f
+        for f in record("pg-2024")["facts"]
+        if f["sources"][0]["table_ordinal"] == entry["original_table_ordinal"]
+    ]
+    assert len(gold) == 12
+    for fact in gold:
+        expected = as_candidate(fact)
+        assert any(
+            c.identity == expected.identity
+            and c.value == Decimal(fact["value"])
+            and any(c.source_cell == (s["row"], s["col"]) for s in fact["sources"])
+            for c in candidates
+        ), fact["case_id"]
 
 
 def test_inventory_aggregate_uses_original_blank_label_concept_not_components():

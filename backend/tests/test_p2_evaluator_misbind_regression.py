@@ -1,13 +1,12 @@
 """评测器错绑判定的双向回归：合法母公司事实不替代缺失合并身份，原格错绑必严重。
 
-用例全部是**纯计分语义**（构造返回集，不跑生产抽取），因此不依赖任何在途
-生产修复，pre-commit 暂存态（stash 未暂存改动后）同样成立。
-封存依据：docs/reviews/2026-10-03-p2-no-data-diagnosis.md 的 rescore_status_changes——
-评测器曾把 12 条"合法母公司事实在场、合并身份缺失"的 case 误判为口径 mismatch。
+直接重放首跑封存的完整伊利查询输出，不重跑生产抽取或改写历史成绩。
+负例只改变事实身份，原格保持不变，不能用 no_data 掩盖原格错绑。
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -21,6 +20,7 @@ from scripts.p2_gold_contract import GoldFact  # noqa: E402
 from scripts.p2_gold_eval import score_case  # noqa: E402
 
 FIXTURES = ROOT / "backend/tests/fixtures/p2/first-core-regressions-v1"
+SEALED_QUERY = json.loads((FIXTURES / "yili-sealed-query.json").read_bytes())
 
 # 2026-10-03 诊断重分类的 12 条封存 case（6 个合并口径资产负债表科目 × 两年）。
 SEALED_RECLASSIFIED_CASES = (
@@ -44,40 +44,51 @@ def _yili_gold(case_id):
     return GoldFact.model_validate(next(f for f in data["facts"] if f["case_id"] == case_id))
 
 
-def _parent_answer(gold):
-    """同指标同期间的合法母公司事实：来源在母公司报表（table 153），与 gold 原格无关。
-
-    no_data 判定不比较数值，因此 value 沿用 gold 值不影响语义。
-    """
-    return {
-        **gold.model_dump(),
-        "scope": "parent",
-        "source": {"table_ordinal": 153, "row": 1, "col": 2, "page": 91, "bbox": None},
-        "source_errors": [],
-    }
+def test_query_fixture_is_the_complete_immutable_first_run_output():
+    evidence = SEALED_QUERY["evidence"]
+    payload = b"".join((ROOT / p["path"]).read_bytes() for p in evidence["parts"])
+    assert hashlib.sha256(payload).hexdigest() == evidence["details_sha256"]
+    original = json.loads(payload)
+    assert SEALED_QUERY["actual_facts"] == [
+        f for f in original["actual_facts"] if f["document_id"] == "ashare-600887-2024"
+    ]
+    assert set(SEALED_QUERY["case_ids"]) == set(SEALED_RECLASSIFIED_CASES)
 
 
 @pytest.mark.parametrize("case_id", SEALED_RECLASSIFIED_CASES)
 def test_sealed_parent_facts_do_not_answer_missing_consolidated_cases(case_id):
     gold = _yili_gold(case_id)
-    result = score_case(gold, [_parent_answer(gold)])
+    actual = SEALED_QUERY["actual_facts"]
+    parents = [
+        f
+        for f in actual
+        if f["scope"] == "parent"
+        and f["metric_code"] == gold.metric_code
+        and f["period_end"] == gold.period_end
+    ]
+    assert len(parents) == 1 and not parents[0]["source_errors"]
+    result = score_case(gold, actual)
     assert result["status"] == "no_data", case_id
     assert not result["serious_errors"], case_id
+    assert score_case(gold, [])["status"] == "no_data"
 
 
 @pytest.mark.parametrize(
     ("field", "wrong"),
     [
+        ("metric_code", "total_assets"),
         ("scope", "parent"),
         ("currency", "USD"),
+        ("unit", "千"),
+        ("scale", 1000),
+        ("period_start", "2023-01-01"),
         ("period_end", "flipped"),
         ("period_type", "duration"),
     ],
-    ids=("scope", "currency", "period_end", "period_type"),
 )
 @pytest.mark.parametrize("case_id", SEALED_RECLASSIFIED_CASES)
 def test_sealed_gold_cell_misbound_in_any_dimension_stays_severe(case_id, field, wrong):
-    """gold 原格被错绑成母公司/币种/期间/期间类型，任一维度都必须触发严重错口径。
+    """gold 原格的八维身份任一维度错绑，都必须触发严重错口径。
 
     period_end 错绑是双向回归补出的漏洞：该事实不落入 broad（同 metric + 同
     period_end），错绑判定若只扫 broad 会把它静默放行成 no_data。

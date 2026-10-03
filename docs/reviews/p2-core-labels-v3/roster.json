@@ -1,0 +1,706 @@
+{
+  "schema_version": "p2-core-roster-v1",
+  "dataset_id": "p2-gold-v1",
+  "status": "documents_frozen_labels_pending",
+  "frozen_at": "2026-10-03T11:30:55.813411+00:00",
+  "started_at": "2026-10-03T11:30:22.002839+00:00",
+  "selection": {
+    "path": "backend/tests/fixtures/p2/p2-core-selection-v3.json",
+    "sha256": "74857bcba472eeaba5c8a60c84eb91b44fb43a64acf3451bf15d17351dd51abc"
+  },
+  "git_head": "6281032de43d6bd09f0f3f9fdb64b99a99656002",
+  "production_sha256": "694b28413f0ee764bfe4d9f70388d345c603b09227b4dbb5258b4fa9acdf33b1",
+  "preparer_sha256": "488c3ec5acaf5476578ebe2561bbae48aa8f76315ed9a1ce7c6843673256eae3",
+  "documents": [
+    {
+      "document_id": "aapl-2025",
+      "entity_key": "320193",
+      "market": "SEC",
+      "industry": "消费电子",
+      "report_year": 2025,
+      "report_type": "annual",
+      "split": "development",
+      "previously_consumed": true,
+      "source_kind": "html_filing",
+      "artifact": {
+        "path": "backend/var/samples/html/aapl-10k.htm",
+        "sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm"
+      },
+      "references": []
+    },
+    {
+      "document_id": "msft-2025",
+      "entity_key": "789019",
+      "market": "SEC",
+      "industry": "软件",
+      "report_year": 2025,
+      "report_type": "annual",
+      "split": "development",
+      "previously_consumed": true,
+      "source_kind": "html_filing",
+      "artifact": {
+        "path": "backend/var/samples/html/msft-10k.htm",
+        "sha256": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm"
+      },
+      "references": [
+        {
+          "path": "backend/tests/fixtures/p2/789019-companyfacts.json",
+          "sha256": "dec3523e372eb528839eb772d7a5a4ff4142e8cfabe382e261d2242939ed967f",
+          "source_url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
+          "kind": "sec_companyfacts",
+          "statement": null,
+          "accession": "0000950170-25-100235"
+        }
+      ]
+    },
+    {
+      "document_id": "jpm-2025",
+      "entity_key": "19617",
+      "market": "SEC",
+      "industry": "银行",
+      "report_year": 2025,
+      "report_type": "annual",
+      "split": "development",
+      "previously_consumed": true,
+      "source_kind": "html_filing",
+      "artifact": {
+        "path": "backend/var/samples/html/jpm-10k.htm",
+        "sha256": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/jpm-20251231.htm"
+      },
+      "references": []
+    },
+    {
+      "document_id": "tsla-2024",
+      "entity_key": "1318605",
+      "market": "SEC",
+      "industry": "汽车",
+      "report_year": 2024,
+      "report_type": "annual",
+      "split": "development",
+      "previously_consumed": true,
+      "source_kind": "html_filing",
+      "artifact": {
+        "path": "backend/var/samples/html/tsla-10k.htm",
+        "sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm"
+      },
+      "references": []
+    },
+    {
+      "document_id": "amzn-2025",
+      "entity_key": "1018724",
+      "market": "SEC",
+      "industry": "零售",
+      "report_year": 2025,
+      "report_type": "annual",
+      "split": "development",
+      "previously_consumed": true,
+      "source_kind": "html_filing",
+      "artifact": {
+        "path": "backend/var/samples/html-new/amzn-10k.htm",
+        "sha256": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm"
+      },
+      "references": []
+    },
+    {
+      "document_id": "gs-2025",
+      "entity_key": "886982",
+      "market": "SEC",
+      "industry": "银行",
+      "report_year": 2025,
+      "report_type": "annual",
+      "split": "development",
+      "previously_consumed": true,
+      "source_kind": "html_filing",
+      "artifact": {
+        "path": "backend/var/samples/html-new/gs-10k.htm",
+        "sha256": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/886982/000088698226000091/gs-20251231.htm"
+      },
+      "references": []
+    },
+    {
+      "document_id": "meta-2024",
+      "entity_key": "1326801",
+      "market": "SEC",
+      "industry": "互联网",
+      "report_year": 2024,
+      "report_type": "annual",
+      "split": "development",
+      "previously_consumed": true,
+      "source_kind": "html_filing",
+      "artifact": {
+        "path": "backend/var/samples/p1-unseen/meta-2024.htm",
+        "sha256": "a03fad5e6660986b164d1209fc012fe3825d4bba0ee417a61fdddd1040730fff",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680125000017/meta-20241231.htm"
+      },
+      "references": []
+    },
+    {
+      "document_id": "wmt-2025",
+      "entity_key": "104169",
+      "market": "SEC",
+      "industry": "零售",
+      "report_year": 2025,
+      "report_type": "annual",
+      "split": "development",
+      "previously_consumed": true,
+      "source_kind": "html_filing",
+      "artifact": {
+        "path": "backend/var/samples/p1-unseen/wmt-2025.htm",
+        "sha256": "9a0aac48b456f1f2d9738950dfed6430b188ef69c4fade73bea4e3f891fcd893",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/104169/000010416925000021/wmt-20250131.htm"
+      },
+      "references": []
+    },
+    {
+      "document_id": "ashare-000001-2024",
+      "entity_key": "sz000001",
+      "market": "A_SHARE",
+      "industry": "银行",
+      "report_year": 2024,
+      "report_type": "annual",
+      "split": "development",
+      "previously_consumed": true,
+      "source_kind": "native_pdf",
+      "artifact": {
+        "path": "backend/var/samples/a-share/000001-annual.pdf",
+        "sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+        "source_url": "https://static.cninfo.com.cn/finalpage/2025-03-15/1222806505.PDF"
+      },
+      "references": [
+        {
+          "path": "backend/tests/fixtures/p2/sina-000001-资产负债表.json",
+          "sha256": "98e58918e9018ac9bf2a6b381cee88efe8065b69c06406af6e5c96f031354b26",
+          "source_url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vFD_FinanceSummary/stockid/000001/displaytype/4.phtml",
+          "kind": "sina",
+          "statement": "资产负债表",
+          "accession": null
+        },
+        {
+          "path": "backend/tests/fixtures/p2/sina-000001-利润表.json",
+          "sha256": "cb7220cbd640084ecad3e4cf734062ef542ac6a688e559e7f80604ebf1635bca",
+          "source_url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vFD_FinanceSummary/stockid/000001/displaytype/4.phtml",
+          "kind": "sina",
+          "statement": "利润表",
+          "accession": null
+        },
+        {
+          "path": "backend/tests/fixtures/p2/sina-000001-现金流量表.json",
+          "sha256": "703b011fb8a8ad26db920c3c4dbeb1d0f194bfa7ead145975d8cb6804926ade9",
+          "source_url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vFD_FinanceSummary/stockid/000001/displaytype/4.phtml",
+          "kind": "sina",
+          "statement": "现金流量表",
+          "accession": null
+        }
+      ]
+    },
+    {
+      "document_id": "ashare-600519-2024",
+      "entity_key": "sh600519",
+      "market": "A_SHARE",
+      "industry": "食品饮料",
+      "report_year": 2024,
+      "report_type": "annual",
+      "split": "development",
+      "previously_consumed": true,
+      "source_kind": "native_pdf",
+      "artifact": {
+        "path": "backend/var/samples/a-share/600519-annual.pdf",
+        "sha256": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+        "source_url": "https://static.cninfo.com.cn/finalpage/2025-04-03/1222993920.PDF"
+      },
+      "references": [
+        {
+          "path": "backend/tests/fixtures/p2/sina-600519-资产负债表.json",
+          "sha256": "e024ec03b7e5b3babcd64372b9bf56c55d72e43ca63319ca615d64283f44115a",
+          "source_url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vFD_FinanceSummary/stockid/600519/displaytype/4.phtml",
+          "kind": "sina",
+          "statement": "资产负债表",
+          "accession": null
+        },
+        {
+          "path": "backend/tests/fixtures/p2/sina-600519-利润表.json",
+          "sha256": "a6d0687e8583bb2602424df750a4f7f19fef3d513935fac36fdb29b4eeef5c47",
+          "source_url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vFD_FinanceSummary/stockid/600519/displaytype/4.phtml",
+          "kind": "sina",
+          "statement": "利润表",
+          "accession": null
+        },
+        {
+          "path": "backend/tests/fixtures/p2/sina-600519-现金流量表.json",
+          "sha256": "f0bcdf07a3dddc16aa2ddc67742eb701eeecf3187396f2b9f19c66c925e09b7e",
+          "source_url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vFD_FinanceSummary/stockid/600519/displaytype/4.phtml",
+          "kind": "sina",
+          "statement": "现金流量表",
+          "accession": null
+        }
+      ]
+    },
+    {
+      "document_id": "ashare-601318-2024",
+      "entity_key": "sh601318",
+      "market": "A_SHARE",
+      "industry": "保险",
+      "report_year": 2024,
+      "report_type": "annual",
+      "split": "development",
+      "previously_consumed": true,
+      "source_kind": "native_pdf",
+      "artifact": {
+        "path": "backend/var/samples/a-share/601318-annual.pdf",
+        "sha256": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+        "source_url": "https://static.cninfo.com.cn/finalpage/2025-03-20/1222847447.PDF"
+      },
+      "references": [
+        {
+          "path": "backend/tests/fixtures/p2/sina-601318-资产负债表.json",
+          "sha256": "4ed3c26cdd41bc1c19da035182708c744a3fb984b69decca737c8a1cc74ce73d",
+          "source_url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vFD_FinanceSummary/stockid/601318/displaytype/4.phtml",
+          "kind": "sina",
+          "statement": "资产负债表",
+          "accession": null
+        },
+        {
+          "path": "backend/tests/fixtures/p2/sina-601318-利润表.json",
+          "sha256": "63ebd6aa2677eb8bc5594ac5f7d6cda4629c7c21ee72fdbe01168872f62c8a8b",
+          "source_url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vFD_FinanceSummary/stockid/601318/displaytype/4.phtml",
+          "kind": "sina",
+          "statement": "利润表",
+          "accession": null
+        },
+        {
+          "path": "backend/tests/fixtures/p2/sina-601318-现金流量表.json",
+          "sha256": "ed50f552d88659ce02e64622ecfc84d02ef2bc937bf85875c5c3e9bea9466565",
+          "source_url": "https://vip.stock.finance.sina.com.cn/corp/go.php/vFD_FinanceSummary/stockid/601318/displaytype/4.phtml",
+          "kind": "sina",
+          "statement": "现金流量表",
+          "accession": null
+        }
+      ]
+    },
+    {
+      "document_id": "ashare-600036-2024",
+      "entity_key": "sh600036",
+      "market": "A_SHARE",
+      "industry": "银行",
+      "report_year": 2024,
+      "report_type": "annual",
+      "split": "development",
+      "previously_consumed": true,
+      "source_kind": "native_pdf",
+      "artifact": {
+        "path": "backend/var/samples/a-share/600036-annual.pdf",
+        "sha256": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+        "source_url": "https://static.cninfo.com.cn/finalpage/2025-03-26/1222895154.PDF"
+      },
+      "references": []
+    },
+    {
+      "document_id": "ashare-000333-2024",
+      "entity_key": "sz000333",
+      "market": "A_SHARE",
+      "industry": "家电",
+      "report_year": 2024,
+      "report_type": "annual",
+      "split": "development",
+      "previously_consumed": true,
+      "source_kind": "native_pdf",
+      "artifact": {
+        "path": "backend/var/samples/a-share/000333-annual.pdf",
+        "sha256": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+        "source_url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951181.PDF"
+      },
+      "references": []
+    },
+    {
+      "document_id": "ashare-002594-2024",
+      "entity_key": "sz002594",
+      "market": "A_SHARE",
+      "industry": "汽车",
+      "report_year": 2024,
+      "report_type": "annual",
+      "split": "development",
+      "previously_consumed": true,
+      "source_kind": "native_pdf",
+      "artifact": {
+        "path": "backend/var/samples/a-share/002594-annual.pdf",
+        "sha256": "e9c2d7fdd088e151ccb6c8ad3d95587b2b014b10f2c9731508d23ce07fde4de3",
+        "source_url": "https://static.cninfo.com.cn/finalpage/2025-03-25/1222881496.PDF"
+      },
+      "references": []
+    },
+    {
+      "document_id": "ashare-600276-2024",
+      "entity_key": "sh600276",
+      "market": "A_SHARE",
+      "industry": "医药",
+      "report_year": 2024,
+      "report_type": "annual",
+      "split": "development",
+      "previously_consumed": true,
+      "source_kind": "native_pdf",
+      "artifact": {
+        "path": "backend/var/samples/a-share/600276-annual.pdf",
+        "sha256": "7fad40fef23755f81ce5322f45483ea257ef026ebf1f7f5655c8d5998d7049fc",
+        "source_url": "https://static.cninfo.com.cn/finalpage/2025-03-31/1222961962.PDF"
+      },
+      "references": []
+    },
+    {
+      "document_id": "ashare-600031-2024",
+      "entity_key": "sh600031",
+      "market": "A_SHARE",
+      "industry": "工程机械",
+      "report_year": 2024,
+      "report_type": "annual",
+      "split": "development",
+      "previously_consumed": true,
+      "source_kind": "native_pdf",
+      "artifact": {
+        "path": "backend/var/samples/a-share/600031-annual.pdf",
+        "sha256": "09b21df2cef24fd85b4efa625579138241ae1de4fa7ad4f2c9fcef0c694a0d1a",
+        "source_url": "https://static.cninfo.com.cn/finalpage/2025-04-18/1223129214.PDF"
+      },
+      "references": []
+    },
+    {
+      "document_id": "jnj-2024",
+      "entity_key": "200406",
+      "market": "SEC",
+      "industry": "制药",
+      "report_year": 2024,
+      "report_type": "annual",
+      "split": "holdout",
+      "previously_consumed": false,
+      "source_kind": "html_filing",
+      "artifact": {
+        "path": "backend/var/p2-data/core-originals-v3-complete/jnj-2024.htm",
+        "sha256": "68919622ee55591b07dca4fc653f2d01b78d2b1f7b2b4c1449d0156ec560d373",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/200406/000020040625000038/jnj-20241229.htm"
+      },
+      "references": []
+    },
+    {
+      "document_id": "nke-2024",
+      "entity_key": "320187",
+      "market": "SEC",
+      "industry": "服饰",
+      "report_year": 2024,
+      "report_type": "annual",
+      "split": "holdout",
+      "previously_consumed": false,
+      "source_kind": "html_filing",
+      "artifact": {
+        "path": "backend/var/p2-data/core-originals-v3-complete/nke-2024.htm",
+        "sha256": "20eac0508f34a95b82ee61226f07014e428ab8349aec9ebf8813277f18ba4c0d",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/320187/000032018724000044/nke-20240531.htm"
+      },
+      "references": []
+    },
+    {
+      "document_id": "ashare-600690-2024",
+      "entity_key": "sh600690",
+      "market": "A_SHARE",
+      "industry": "家电",
+      "report_year": 2024,
+      "report_type": "annual",
+      "split": "holdout",
+      "previously_consumed": false,
+      "source_kind": "native_pdf",
+      "artifact": {
+        "path": "backend/var/p2-data/core-originals-v3-complete/ashare-600690-2024.pdf",
+        "sha256": "cb2830d04860a0c18a491b9998c0928d1b77e740f07824a34f7543d823f7b10b",
+        "source_url": "https://static.cninfo.com.cn/finalpage/2025-03-28/1222926246.PDF"
+      },
+      "references": []
+    },
+    {
+      "document_id": "ashare-601633-2024",
+      "entity_key": "sh601633",
+      "market": "A_SHARE",
+      "industry": "汽车",
+      "report_year": 2024,
+      "report_type": "annual",
+      "split": "holdout",
+      "previously_consumed": false,
+      "source_kind": "native_pdf",
+      "artifact": {
+        "path": "backend/var/p2-data/core-originals-v3-complete/ashare-601633-2024.pdf",
+        "sha256": "da4a2d594878268f77def8aee7e0e0ed1f9172a7fdd1414f0ff2f29d5df0f874",
+        "source_url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951898.PDF"
+      },
+      "references": []
+    }
+  ],
+  "provenance": {
+    "aapl-2025": {
+      "identity": {
+        "entity_key": "320193",
+        "report_end": "2025-09-27",
+        "report_end_display": "September 27, 2025",
+        "report_type": "10-K"
+      },
+      "company": "Apple",
+      "downloaded_at": null,
+      "bytes": 1520322,
+      "consumption_evidence": "docs/reviews/2026-09-28-p2-authority-period-evaluation.md"
+    },
+    "msft-2025": {
+      "identity": {
+        "entity_key": "789019",
+        "report_end": "2025-06-30",
+        "report_end_display": "June 30, 2025",
+        "report_type": "10-K"
+      },
+      "company": "Microsoft",
+      "downloaded_at": null,
+      "bytes": 8158181,
+      "consumption_evidence": "docs/reviews/2026-09-28-p2-authority-period-evaluation.md"
+    },
+    "jpm-2025": {
+      "identity": {
+        "entity_key": "19617",
+        "report_end": "2025-12-31",
+        "report_end_display": "December 31, 2025",
+        "report_type": "10-K"
+      },
+      "company": "JPMorgan Chase",
+      "downloaded_at": null,
+      "bytes": 12927439,
+      "consumption_evidence": "docs/reviews/2026-09-28-p2-authority-period-evaluation.md"
+    },
+    "tsla-2024": {
+      "identity": {
+        "entity_key": "1318605",
+        "report_end": "2024-12-31",
+        "report_end_display": "December 31, 2024",
+        "report_type": "10-K"
+      },
+      "company": "Tesla",
+      "downloaded_at": null,
+      "bytes": 2596573,
+      "consumption_evidence": "docs/reviews/2026-09-28-p2-authority-period-evaluation.md"
+    },
+    "amzn-2025": {
+      "identity": {
+        "entity_key": "1018724",
+        "report_end": "2025-12-31",
+        "report_end_display": "December 31, 2025",
+        "report_type": "10-K"
+      },
+      "company": "Amazon",
+      "downloaded_at": null,
+      "bytes": 1968456,
+      "consumption_evidence": "docs/reviews/2026-09-28-p2-authority-period-evaluation.md"
+    },
+    "gs-2025": {
+      "identity": {
+        "entity_key": "886982",
+        "report_end": "2025-12-31",
+        "report_end_display": "December 31, 2025",
+        "report_type": "10-K"
+      },
+      "company": "Goldman Sachs",
+      "downloaded_at": null,
+      "bytes": 9611279,
+      "consumption_evidence": "docs/reviews/2026-09-28-p2-authority-period-evaluation.md"
+    },
+    "meta-2024": {
+      "identity": {
+        "entity_key": "1326801",
+        "report_end": "2024-12-31",
+        "report_end_display": "December 31, 2024",
+        "report_type": "10-K"
+      },
+      "company": "Meta",
+      "downloaded_at": null,
+      "bytes": 2369878,
+      "consumption_evidence": "backend/tests/fixtures/p1/holdout-consumption-v1.json"
+    },
+    "wmt-2025": {
+      "identity": {
+        "entity_key": "104169",
+        "report_end": "2025-01-31",
+        "report_end_display": "January 31, 2025",
+        "report_type": "10-K"
+      },
+      "company": "Walmart",
+      "downloaded_at": null,
+      "bytes": 2335187,
+      "consumption_evidence": "backend/tests/fixtures/p1/holdout-consumption-v1.json"
+    },
+    "ashare-000001-2024": {
+      "identity": {
+        "entity_key": "000001",
+        "report_end": "2024-12-31",
+        "report_type": "annual",
+        "pages": 296,
+        "opening_excerpt": "平安银行股份有限公司\n2024 年年度报告\n重要提示\n1\n平安银行股份有限公司\n2024 年年度报告\n重要提示\n1、本行董事会、监事会及董事、监事、高级管理人员保证年度报告内容的真实、准确、完整，\n不存在虚假记载、误导性陈述或重大遗漏，并承担个别和连带的法律责任。\n2、本行董事长谢永林、行长冀光恒、副行长兼首席财务官项有志、会计机构负责人郁辰声明：\n保证本年度报告中财务报告的真实、准确、完整。\n3、本行第十二届董事会第三十六次会议审议了2024 年年度报告正文及摘要。本次董事会会议\n应出席董事13 人，实到董事13 人。会议一致同意本报告。\n4、安永华明会计师事务所（特殊普通合伙）根据国内审计准则对本行编制的2024 年度财务报\n告进行了审计，并出具了标准无保留意见的审计报告。\n5、本报告涉及未来计划等前瞻性陈述不构成本行对投资者的实质承诺，投资者及相关人士均应\n当对此保持足够的风险认识，并且应当理解计划、预测与承诺之间的差异。\n6、本行请投资者认真阅读本年度报告全文，并特别注意下列风险因素：本行经营中面临的风险\n主要有信用风险、市场风险、流动性风险、操作风险、国别风险、银行账簿利率风险、声誉风险、\n战略风险、合规风险、洗钱风险、法律风险和信息科技风险等，本行已经采取各种措施，有效管理\n和控制各类经营风险，具体详见“第三章3.6 风险管理”。\n7、本行经本次董事会审议通过的普通股利润分配预案为：拟以本行2024 年12 月31 日的总股\n本19,405,918,198 股为基数，2024 年全年以每10 股派发现金股利人民币6.08 元（含税），其中：2024\n年中期已按每10 股派发现金股利人民币2.46 元（含税）；2024 年末期拟以每10 股派发现金股利人\n民币3.62 元（含税），不送红股，不以公积金转增股本。\n目\n录\n2\n平安银行股份有限公司\n2024 年年度报告\n目\n录\n重要提示......................................................................................................................................................... 1\n目\n录............................................................................................................................................................. 2\n备查文件目录................................................................................................................................................. 3\n释\n义............................................................................................................................................................. 4\n行长致辞......................................................................................................................................................... 5\n第一章\n公司简介......................................................................................................................................... 8\n第二章\n会计数据和财务指标................................."
+      },
+      "company": "平安银行",
+      "downloaded_at": null,
+      "bytes": 1945169,
+      "consumption_evidence": "docs/reviews/2026-09-29-p2-code-continuation.md"
+    },
+    "ashare-600519-2024": {
+      "identity": {
+        "entity_key": "600519",
+        "report_end": "2024-12-31",
+        "report_type": "annual",
+        "pages": 143,
+        "opening_excerpt": "贵州茅台酒股份有限公司2024 年年度报告 \n1 / 143 \n \n公司代码：600519                                      公司简称：贵州茅台 \n \n \n \n \n \n \n \n \n贵州茅台酒股份有限公司 \n2024 年年度报告 \n \n \n \n \n \n \n \n贵州茅台酒股份有限公司2024 年年度报告 \n2 / 143 \n \n \n重要提示 \n一、 本公司董事会、监事会及董事、监事、高级管理人员保证年度报告内容的真实性、准确性、\n完整性，不存在虚假记载、误导性陈述或重大遗漏，并承担个别和连带的法律责任。 \n \n二、 公司全体董事出席董事会会议。 \n \n三、 天健会计师事务所(特殊普通合伙)为本公司出具了标准无保留意见的审计报告。 \n \n四、 公司负责人张德芹、主管会计工作负责人蒋焰及会计机构负责人（会计主管人员）蔡聪应声\n明：保证年度报告中财务报告的真实、准确、完整。 \n \n五、 董事会决议通过的本报告期利润分配预案或公积金转增股本预案 \n公司拟以实施权益分派股权登记日登记的总股本扣除回购专用账户中的股份为基数，实施\n2024年年度利润分配，向全体股东每10股派发现金红利276.24元（含税）。截至2025年3月31日，\n公司总股本1,256,197,800股，回购专用证券账户中股份数1,082,700股，总股本扣除回购专用证\n券账户中的股份数为1,255,115,100股，以此计算合计派发现金红利34,671,299,522.40元（含税\n）。在实施权益分派的股权登记日前公司总股本扣除回购专用证券账户内的股份数如发生变动的\n，将维持分配总额不变，相应调整每股分红比例。以上利润分配预案需提交公司股东大会审议通\n过后实施。 \n六、 前瞻性陈述的风险声明 \n√适用 □不适用  \n    本年度报告中所涉及的未来计划、发展战略等前瞻性陈述因存在不确定性，不构成本公司对\n投资者的实质承诺，敬请投资者注意投资风险。 \n \n七、 是否存在被控股股东及其他关联方非经营性占用资金情况 \n否 \n八、 是否存在违反规定决策程序对外提供担保的情况 \n否 \n九、 是否存在半数以上董事无法保证公司所披露年度报告的真实性、准确性和完整性 \n否 \n十、 重大风险提示 \n    本公司已在本年度报告中“公司关于公司未来发展的讨论与分析”章节阐述公司可能面对的\n风险，敬请投资者予以关注。 \n \n十一、 其他 \n□适用 √不适用  \n \n贵州茅台酒股份有限公司2024 年年度报告 \n3 / 143 \n \n目录 \n第一节 \n释义 ................................................................................................................... 4 \n第二节 \n公司简介和主要财务指标 ............................................................................... 4 \n第三节 \n管理层讨论与分析 ........................................................................................... 7 \n第四节 \n公司治理 ......................................................................................................... 22 \n第五节 \n环境与社会责任 ............................................................................................. 36 \n第六节 \n重要事项 ......................................................................................................... 40 \n第七节 \n股份变动及股东情况 ......................."
+      },
+      "company": "贵州茅台",
+      "downloaded_at": null,
+      "bytes": 3626217,
+      "consumption_evidence": "docs/reviews/2026-09-29-p2-code-continuation.md"
+    },
+    "ashare-601318-2024": {
+      "identity": {
+        "entity_key": "601318",
+        "report_end": "2024-12-31",
+        "report_type": "annual",
+        "pages": 346,
+        "opening_excerpt": "二零二四年年报\n目录\n关于我们\n经营情况讨论及分析\n公司管治\n财务报表\n其他信息\ni\nii\n1\n2\n3\n4\n8\n10\n13\n14\n95\n107\n110\n130\n144\n释义\n重要提示\n我们是谁\n公司使命\n时代机遇\n公司战略\n经营亮点\n董事长致辞\n荣誉与奖项\n财务摘要\n公司治理报告\n股本变动及股东情况\n董事、监事、高级管理人员和员工情况\n董事会报告和重要事项\n监事会报告\n16\n20\n26\n60\n70\n75\n88\n93\n综合金融\n医疗养老\n业绩综述\n内含价值分析\n流动性及资本资源\n风险管理\n可持续发展\n未来发展展望\n146\n151\n154\n156\n158\n160\n161\n162\n163\n164\n336\n审计报告\n合并资产负债表\n合并利润表\n合并股东权益变动表\n合并现金流量表\n公司资产负债表\n公司利润表\n公司股东权益变动表\n公司现金流量表\n财务报表附注\n附录：财务报表补充资料\n338\n339\n340\n平安大事记\n公司信息\n备查文件目录\n有关前瞻性陈述之提示声明\n除历史事实陈述外，本报告中包括了某些“前瞻性陈述”。所有本公司预计或期待未来可能发生的（包括但不限于）预测、目标、估计及经营计划都属于前瞻\n性陈述。某些字词，例如“潜在”、“估计”、“预期”、“预计”、“目的”、“有意”、“计划”、“相信”、“将”、“可能”、“应该”，以及这些字词的其他组合及类似措\n辞，均显示相关文字为前瞻性陈述。\n前瞻性陈述涉及一些通常或特别的已知和未知的风险与不明朗因素。读者务请注意这些因素，其大部分不受本公司控制，影响着公司的表现、运作及实际\n业绩。受上述因素的影响，本公司未来的实际结果可能会与这些前瞻性陈述出现重大差异。这些因素包括但不限于：汇率变动、市场份额、同业竞争、环\n境风险、法律、财政和监管变化、国际经济和金融市场条件及其他非本公司可控制的风险和因素。本报告中的前瞻性描述不构成本公司对投资者的实质性\n承诺，投资者及相关人士均应当对此保持足够的风险认识，并且应当理解计划、预测等前瞻性描述与承诺之间的差异。任何人需审慎考虑上述及其他因素，\n并不可完全依赖本公司的“前瞻性陈述”，且应注意投资风险。此外，本公司声明，本公司没有义务因新讯息、未来事件或其他原因而对本报告中的任何前\n瞻性陈述公开地进行更新或修改。本公司及其任何员工或联系人，并未就本公司的未来表现作出任何保证声明，及不为任何该等声明负上责任。\n目录\n释义\ni\n本报告中，除非文义另有所指，下列词语具有下述含义：\n平安、中国平安、公司、\n 本公司、集团、本集团、\n 平安集团\n指\n中国平安保险（集团）股份有限公司\n平安寿险\n指\n中国平安人寿保险股份有限公司，是本公司的子公司\n平安健康险\n指\n平安健康保险股份有限公司，是本公司的子公司\n平安养老险\n指\n平安养老保险股份有限公司，是本公司的子公司\n平安产险\n指\n中国平安财产保险股份有限公司，是本公司的子公司\n平安银行\n指\n平安银行股份有限公司，是本公司的子公司\n深发展\n指\n深圳发展银行股份有限公司，自2010年5月开始成为本公司的联营公司，于2011年 \n7月成为本公司的子公司，并于2012年7月27日更名为“平安银行股份有限公司”\n平安理财\n指\n平安理财有限责任公司，是平安银行的子公司\n平安信托\n指\n平安信托有限责任公司，是本公司的子公司\n平安证券\n指\n平安证券股份有限公司，是平安信托的子公司\n平安融资租赁\n指\n平安国际融资租赁有限公司，是本公司的子公司\n平安资产管理\n指\n平安资产管理有限责任公司，是本公司的子公司\n平安海外控股\n指\n中国平安保险海外（控股）有限公司，是本公司的子公司\n平安金融科技\n指\n深圳平安金融科技咨询有限公司，是本公司的子公司\n平安科技\n指\n平安科技（深圳）有限公司，是平安金融科技的子公司\n平安金服\n指\n深圳平安综合金融服务有限公司，是平安金融科技的子公司\n陆金所控股\n指\n陆金所控股有限公司，是平安金融科技的子公司\n平安健康\n指\n平安健康医疗科技有限公司，于报告期内为平安金融科技的联营公司\n金融壹账通\n指\n壹账通金融科技有限公司，是平安金融科技的联营公司\n汽车之家\n指\nAutohome Inc.，是本公司的子公司\n新方正集团\n指\n新方正控股发展有限责任公司，是平安寿险的子公司\n方正证券\n指\n方正证券股份有限公司，是新方正集团的子公司\n"
+      },
+      "company": "中国平安",
+      "downloaded_at": null,
+      "bytes": 11542073,
+      "consumption_evidence": "docs/reviews/2026-09-29-p2-code-continuation.md"
+    },
+    "ashare-600036-2024": {
+      "identity": {
+        "entity_key": "600036",
+        "report_end": "2024-12-31",
+        "report_type": "annual",
+        "pages": 362,
+        "opening_excerpt": "招商銀行股份有限公司\n股票代碼：600036\n招商银行股份有限公司\n2024年度报告（A股）\n1\n目录\n目录\n2 \n释义\n2 \n重大风险提示\n2 \n备查文件目录\n3 \n重要提示\n4 \n董事长致辞\n7 \n行长致辞\n10 \n第一章 公司简介\n13 \n第二章 会计数据和财务指标摘要\n18 \n第三章 管理层讨论与分析\n18 \n3.1 总体经营情况分析\n18 \n3.2 利润表分析\n25 \n3.3 资产负债表分析\n30 \n3.4 贷款质量分析\n37 \n3.5 资本充足情况分析\n40 \n3.6 分部经营业绩\n40 \n3.7 根据监管要求披露的其他财务信息\n41 \n3.8 发展战略实施情况\n44 \n3.9 经营中关注的重点问题\n50 \n3.10 业务运作\n64 \n3.11 风险管理\n69 \n3.12 前景展望与应对措施\n72 \n第四章 环境、社会与治理(ESG)\n82 \n第五章 公司治理\n112 \n第六章 重要事项\n119 \n第七章 股份变动及股东情况\n125 \n第八章 财务报告\n招商银行股份有限公司\n2024年度报告（A股）\n2\n释义\n释义 / 重大风险提示 / 备查文件目录\n重大风险提示\n本公司、本行、招行、招商银行：\n招商银行股份有限公司\n本集团：\n招商银行及其子公司\n中国证监会：\n中国证券监督管理委员会\n香港联交所：\n香港联合交易所有限公司\n香港上市规则：\n香港联交所证券上市规则\n招商永隆银行：\n招商永隆银行有限公司\n招商永隆集团：\n招商永隆银行及其子公司\n招银金租：\n招银金融租赁有限公司\n招银国际：\n招银国际金融控股有限公司\n招银理财：\n招银理财有限责任公司\n招商基金：\n招商基金管理有限公司\n招商信诺资管：\n招商信诺资产管理有限公司\n招银欧洲：\n招商银行（欧洲）有限公司\n招商信诺：\n招商信诺人寿保险有限公司\n招联消费：\n招联消费金融股份有限公司\n招银云创：\n招银云创信息技术有限公司\n本公司间接持有其100%股权\n招银网络科技：\n招银网络科技（深圳）有限公司\n本公司间接持有其100%股权\n安永华明会计师事务所：\n安永华明会计师事务所（特殊普通合伙）\n本公司已在本报告中详细描述存在的主要风险及采取的应对措施，详情请参阅第三章有关风险管理的内容。\n载有法定代表人、行长、财务负责人、财务机构负责人签名并盖章的财务报表。\n载有会计师事务所盖章、注册会计师签名并盖章的审计报告原件。\n报告期内公开披露过的所有本公司文件的正本及公告的原稿。\n在香港交易及结算所有限公司网站披露的年度报告。\n备查文件目录\n招商银行股份有限公司\n2024年度报告（A股）\n3\n重要提示\n重要提示\n1. \n本公司董事会、监事会及董事、监事和高级管理人员保证本报告内容的真实、准确、完整，不存在虚假记载、误\n导性陈述或重大遗漏，并承担个别和连带的法律责任。\n2. \n本公司第十二届董事会第四十八次会议于2025年3月25日在深圳蛇口培训中心召开。缪建民董事长主持了会\n议，会议应参会董事14名，实际参会董事14名。本公司8名监事列席了会议。会议的召开符合《中华人民共和国\n公司法》和《招商银行股份有限公司章程》等有关规定。\n3. \n本公司审计师安永华明会计师事务所和安永会计师事务所已分别对本公司按照中国会计准则和国际财务报告会计\n准则编制的2024年度财务报告进行了审计，并分别出具了标准无保留意见的审计报告。\n4. \n本报告除特别说明外，货币币种为人民币。\n5. \n本公司董事长缪建民，行长兼首席执行官王良，副行长、财务负责人和董事会秘书彭家文及财务机构负责人孙智\n华保证本报告中财务报告的真实、准确、完整。\n6. \n本公司董事会建议派发2024年度普通股现金股息，每股现金分红2.000元（含税）。该分配方案尚需2024年度股\n东大会审议批准后方可实施。2024年度，本公司不实施资本公积金转增股本。\n7. \n本报告包含若干对本集团财务状况、经营业绩及业务发展的展望性陈述。报告中使用诸如“将”“可能”“有\n望”“力争”“努力”“计划”“预计”“目标”及类似字眼以表达展望性陈述。这些陈述是基于现行计划、估计及预\n测而作出，虽然本集团相信这些展望性陈述中所反映的期望是合理的，但本集团不能保证这些期望被实现或将会\n证实为正确，故不构成本集团的实质承诺，投资者不应对其过分依赖并应注意投资风险。务请注意，这"
+      },
+      "company": "招商银行",
+      "downloaded_at": null,
+      "bytes": 6215121,
+      "consumption_evidence": "docs/reviews/2026-09-29-p2-code-continuation.md"
+    },
+    "ashare-000333-2024": {
+      "identity": {
+        "entity_key": "000333",
+        "report_end": "2024-12-31",
+        "report_type": "annual",
+        "pages": 295,
+        "opening_excerpt": "美的集团股份有限公司 \n2024 年度报告 \n \n \n \n2025 年03 月 \n- 1 - \n致股东 \n2024 年，世界在变局中前行，挑战接踵而至，面对复杂的内外部环境，美的以“全价\n值链运营提效，结构性增长升级”为经营重点，业绩再创历史新高，营业总收入实现\n4,091 亿元，其中ToB 业务收入实现1,045 亿元，归母净利润实现385 亿元，经营活动现金\n流达到605 亿元。2024 年，美的位列《财富》世界500 强第277 位，连续9 年跻身世界\n500 强企业行列，再度入选《财富》中国ESG 影响力榜、最受赞赏的中国公司榜单，连续\n两年荣膺《福布斯》全球最佳雇主。2024 年，美的也成功发行H 股并在香港联交所主板上\n市，A+H 双资本市场平台的构建将助力全球突破战略。 \n美的又登上了一座山峰，从本世纪初收入不到100 亿到超过4,000 亿，从单一产业到\nToC 和ToB 多产业，从中国顺德到研发、生产和销售的全球布局。回望四分之一世纪，再\n大的风暴，在长期看来不过是一次普通的呼吸。伟大的奇迹从来不是随便发生，是一代又\n一代美的人通过一次又一次自我颠覆、自我否定、自我革命和自我突破，用每一个平凡细\n微的日常成就了美的今天的“诗和远方”。致敬全体美的人，你们比想象中更勇敢；致敬\n全体股东，面对全球市场波动与产业周期的考验，你们的信任和支持是我们穿越周期、坚\n持长期价值创造最强大的底气。 \n所有的灿烂都会凋零，所有的繁花都不会永恒。身处全球经济增长乏力、地缘政治格\n局日趋复杂、技术革命与商业范式迭代、行业与市场内卷进一步加剧的超长周期中，没有\n哪个企业是安全的。上一个周期的宠儿，如果跟不上变化，就会在下一个周期消亡。翻越\n山峰的目的不是停在山顶，而是让我们看到山峰后面的无限可能。正如彼得·德鲁克所说，\n“动荡时代真正的风险不是动荡本身，而是沿用过去的逻辑应对今天的剧变”。面对惊涛\n拍岸的竞争压力，我们必须主动出击，对决内卷，撕裂固有认知茧房，敢于创新、探索和\n尝试，以刀刃向内的勇气推动系统性革新，才可能以美的自身变革创新的小周期来应对宏\n观环境的大周期。 \n2025 年，美的要坚定落实“以简化促增长，以自我颠覆直面挑战”的经营思路。我们\n简单，世界就简单；我们复杂，世界就是迷宫。我们要敢于做减法，寻找简单的答案，通\n过对业务结构、产品类别、工作模式、组织架构等进行简化，去掉不必要、不产生价值的\n经营活动，将资源投入到更重要的地方。自我颠覆就是要跳出既有优势，摆脱历史负担和\n- 2 - \n路径依赖，要敢于打破结构，破坏体制，减少结构性和体制性成本。商业史上历来转型成\n功突破逆境的企业，都是通过向死而生的改革之势，大刀阔斧自我颠覆，无一例外。常识\n不可动摇，我们要坚持强化产品力、提升效率、优化经营、降低成本、改善现金流，同时\n推动科技领先战略落地，直面挑战： \n坚持海外OBM 优先：全力突破海外市场，深海浅海都要去，持续拓展海外制造布局，\n提升海外制造效率和交付能力，加强OBM 产品研发和投入，完善全球各区域产品布局和\n产品竞争力，提升OBM 在海外收入中占比。 \n坚定DTC 模式深化：以用户为中心作为企业创新与变革的根本，坚定落实中国市场\nDTC 模式转型，通过线上模式重构线下，实现全渠道融合和全要素协同共享，构建敏捷型\n零售组织架构，积极推动流量获取和用户运营。 \n推动ToB 发展转型：新能源和工业技术要推动核心零部件和绿色能源领域的研发，机\n器人与自动化要降低结构性成本并加快推动中国市场机器人的业务发展，智能建筑科技要\n加快建立欧洲第二主场并发力系统方案、制热、电梯等业务，同时积极发展健康医疗、智\n慧物流等业务，提升ToB 业务收入占比。 \n时代巨轮滚滚向前，企业竞争的长河如同宇宙星空有起有落，美的是黯淡、迟暮还是\n生生不息，在于我们的选择。无论宏观环境如何变化，地缘政治如何动荡，中国经济如何\n转型，行业市场如何内卷，我们都要从风雨中再出发。世界很大，美的很小，没有比双腿\n更远的路，没有比心中希望更高的墙，没有到不了的远方。我们要保持斗志、敢想敢干、\n敢变敢拼，坚定全球突破，勇敢推开世界的门，去所有我们知道的地方生长，去全世界每\n一个角落寻找远方。 \n期待与全球股东共同书写美的新故事。 \n \n \n \n美的集团股份有限公司"
+      },
+      "company": "美的集团",
+      "downloaded_at": null,
+      "bytes": 6737887,
+      "consumption_evidence": "docs/reviews/2026-09-29-p2-code-continuation.md"
+    },
+    "ashare-002594-2024": {
+      "identity": {
+        "entity_key": "002594",
+        "report_end": "2024-12-31",
+        "report_type": "annual",
+        "pages": 290,
+        "opening_excerpt": "比亚迪股份有限公司2024 年年度报告全文 \n比亚迪股份有限公司 \n2024 年年度报告 \n \n \n2025 年3 月 \n \n \n \n比亚迪股份有限公司2024 年年度报告全文 \n2 \n \n \n \n董事长致辞 \n \n致尊敬的各位股东： \n \n本人欣然向股东呈报我们截至二零二四年十二月三十一日止年度的报告。 \n \n1. 行业分析及回顾 \n二零二四年，全球经济呈现缓慢复苏态势，但保护主义上升给国际贸易增添诸多不确定性。国内经济平稳增长，\n全年国内生产总值顺利实现同比增长5.0%，以新质生产力为代表的新经济蓬勃发展，但国内有效需求不足，新旧动\n能转换给各行各业的发展带来一定挑战。 \n年内，作为中国国民经济的战略性支柱产业，中国汽车产业发挥重要作用，韧性和活力彰显。全年中国汽车销\n量达到3,143.6 万辆，同比增长4.5%，连续十六年稳居全球第一。中国新能源汽车全年销量达到1,286.6 万辆，同比\n大幅增长35.5%，连续十年位居全球第一。新能源乘用车零售年渗透率高达47.6%，同比增加12 个百分点，下半年连\n续5 个月渗透率突破50%，电动化趋势势不可挡，新老交替格局加速演变。中国自主品牌亦借助新能源赛道的异军突\n起，在科技与智能的双赋能下，品牌份额持续扩大，中国品牌乘用车在国内市场的占有率达到65.2%，同比增长9.2\n个百分点。二零二四年中国汽车出口量升至585.9 万辆，同比增长达19.3%，成功蝉联全球汽车出口第一大国，其中，\n中国新能源汽车出口再创新高，达128.4 万辆，同比增长6.7%，为全球汽车产业的转型提供强大支撑。 \n \n2. 业务回顾 \n \n \n比亚迪股份有限公司2024 年年度报告全文 \n3 \n \n二零二四年是我们成立第三十周年，三十载风雨兼程，三十载砥砺前行。作为创新型科技企业，二零二四年我\n们的研发投入约为542 亿元，同比上升35.68%，累计研发投入超1,800 亿元。凭借“敢想、敢干、敢坚持”的工程师\n精神和超12 万名研发工程师的努力，比亚迪从电池、电子到新能源汽车，无一不成为行业的引领者，打破国外品牌\n统治地位，重塑全球市场新格局。 \n二零二四年是我们继续高速发展的一年。截至二零二四年十二月三十一日止年度，本集团营业额约人民币\n777,102 百万元，同比上升29.02%。其中汽车、汽车相关产品及其他产品业务的收入约人民币617,382 百万元，同比\n增长27.70%；手机部件、组装及其他产品业务的收入约人民币159,609 百万元，同比增长34.60%；两项业务占总收\n入的比例分别为79.45%和20.54%。母公司拥有人应占溢利约为人民币40,254 百万元，同比上升34.00%，每股盈利为\n人民币13.84 元。董事会建议派发末期股息每股人民币3.974 元（含税）。充盈的现金储备为我们每一次业务高速发\n展提供有力支持。截至二零二四年十二月三十一日，我们的现金储备约为154,937 百万元。 \n2.1. 汽车业务 \n二零二四年，我们的新能源汽车销量继续保持强劲增长，同比增长超40%，蝉联中国汽车市场车企销量冠军、中\n国汽车市场品牌销量冠军和全球新能源汽车市场销量冠军，十一月更成为全球首家达成第1,000 万辆新能源汽车下线\n里程碑的车企。 \n我们坚持“技术为王、创新为本”的发展理念，截至二零二四年十二月三十一日，我们平均每个工作日专利申\n请45 项、专利授权20 项，并于年内先后发布一系列重磅技术，引领行业发展趋势。年初，我们发布智能化全新战略\n“整车智能”，实现了电动化与智能化的高效融合，高阶智能驾驶辅助系统“天神之眼”亦于年内在全国范围内正式\n开通无图城市领航功能，稳居高阶智驾第一梯队。五月,我们亦推出“第五代DM 技术”，实现全球量产最高发动机热\n效率46.06%、全球最低百公里亏电油耗2.9L 和全球最长综合续航2,100 公里，开创油耗“2”时代。 \n我们通过多品牌策略促进高质量发展，逐步完善由“比亚迪”、“方程豹”、“腾势”及“仰望”所构建的多\n品牌梯度布局，年内各品牌携手并进，推动本集团销量屡破前高。 \n“比亚迪”品牌持续夯实、强化我们在大众化市场的领导地位，年内产品矩阵持续优化迭代并实现“电比油\n低”，同时依托“e 平台3.0 Evo”、“第五代DM 技术”开启全新产品周期，"
+      },
+      "company": "比亚迪",
+      "downloaded_at": null,
+      "bytes": 10092140,
+      "consumption_evidence": "docs/reviews/2026-09-29-p2-code-continuation.md"
+    },
+    "ashare-600276-2024": {
+      "identity": {
+        "entity_key": "600276",
+        "report_end": "2024-12-31",
+        "report_type": "annual",
+        "pages": 249,
+        "opening_excerpt": "江苏恒瑞医药股份有限公司2024 年年度报告 \n1 / 249 \n \n公司代码：600276                                           公司简称：恒瑞医药 \n \n \n \n \n \n \n \n \n江苏恒瑞医药股份有限公司 \n2024 年年度报告 \n \n \n \n \n \n \n \n \n江苏恒瑞医药股份有限公司2024 年年度报告 \n2 / 249 \n \n重要提示 \n一、 本公司董事会、监事会及董事、监事、高级管理人员保证年度报告内容的真实性、准确性、\n完整性，不存在虚假记载、误导性陈述或重大遗漏，并承担个别和连带的法律责任。 \n \n二、 公司全体董事出席董事会会议。 \n \n三、 安永华明会计师事务所（特殊普通合伙）为本公司出具了标准无保留意见的审计报告。 \n \n四、 公司负责人孙飘扬、主管会计工作负责人刘健俊及会计机构负责人（会计主管人员）武加刚\n声明：保证年度报告中财务报告的真实、准确、完整。 \n \n五、 董事会决议通过的本报告期利润分配预案或公积金转增股本预案 \n以分红派息登记日股本（扣除公司股份回购专用证券账户持有股数）为基数，向全体股东按\n每10股派发现金股利2.00元（含税），以上利润分配预案需提交2024年度股东会通过后实施。 \n \n六、 前瞻性陈述的风险声明 \n√适用 □不适用  \n本报告中所涉及的未来计划、发展战略等前瞻性描述不构成公司对投资者的实质承诺，投资\n者及相关人士均应当对此保持足够的风险认识，并且应当理解计划、预测与承诺之间的差异，敬\n请广大投资者注意投资风险。 \n \n七、 是否存在被控股股东及其他关联方非经营性占用资金情况 \n否 \n \n八、 是否存在违反规定决策程序对外提供担保的情况 \n否 \n \n九、 是否存在半数以上董事无法保证公司所披露年度报告的真实性、准确性和完整性 \n否 \n \n十、 重大风险提示 \n公司2024 年年度报告中已详细描述存在的研发创新、行业政策等风险，敬请查阅本报告第\n三节管理层讨论与分析。 \n \n十一、 其他 \n□适用 √不适用  \n \n \n \n江苏恒瑞医药股份有限公司2024 年年度报告 \n3 / 249 \n \n目录 \n第一节 \n释义 .................................................................................................................................... 4 \n第二节 \n公司简介和主要财务指标 ................................................................................................. 5 \n第三节 \n管理层讨论与分析............................................................................................................. 9 \n第四节 \n公司治理........................................................................................................................... 89 \n第五节 \n环境与社会责任............................................................................................................. 107 \n第六节 \n重要事项......................................................................................................................... 127 \n第七节 \n股份变动及股东情况................................................................................."
+      },
+      "company": "恒瑞医药",
+      "downloaded_at": null,
+      "bytes": 7710195,
+      "consumption_evidence": "docs/reviews/2026-09-29-p2-code-continuation.md"
+    },
+    "ashare-600031-2024": {
+      "identity": {
+        "entity_key": "600031",
+        "report_end": "2024-12-31",
+        "report_type": "annual",
+        "pages": 255,
+        "opening_excerpt": "三一重工股份有限公司2024 年年度报告 \n1 / 255 \n \n公司代码：600031                                           公司简称：三一重工 \n \n \n \n \n \n \n \n \n三一重工股份有限公司 \n2024 年年度报告 \n \n \n \n \n \n \n \n \n三一重工股份有限公司2024 年年度报告 \n2 / 255 \n \n \n重要提示 \n一、 本公司董事会、监事会及董事、监事、高级管理人员保证年度报告内容的真实性、准确性、\n完整性，不存在虚假记载、误导性陈述或重大遗漏，并承担个别和连带的法律责任。 \n \n二、 公司全体董事出席董事会会议。 \n \n三、 安永华明会计师事务所（特殊普通合伙）为本公司出具了标准无保留意见的审计报告。 \n \n四、 公司负责人向文波、主管会计工作负责人刘华及会计机构负责人（会计主管人员）蔡盛林声\n明：保证年度报告中财务报告的真实、准确、完整。 \n \n五、 董事会决议通过的本报告期利润分配预案或公积金转增股本预案 \n董事会同意以公告实施2024年年度利润分配的股权登记日当天的总股本，在扣除回购专用账\n户中的回购股份数后为基数，向股权登记日在册全体股东每10股派发3.60元现金红利（含税）。\n本利润分配预案尚须提交股东大会审议。 \n \n六、 前瞻性陈述的风险声明 \n√适用 □不适用  \n年度报告中所涉及的未来计划、发展战略等前瞻性描述不构成公司对投资者的实质承诺，敬 \n请投资者注意投资风险。 \n \n七、 是否存在被控股股东及其他关联方非经营性占用资金情况 \n否 \n \n八、 是否存在违反规定决策程序对外提供担保的情况 \n否 \n \n九、 是否存在半数以上董事无法保证公司所披露年度报告的真实性、准确性和完整性 \n否 \n \n十、 重大风险提示 \n公司已在本报告中详细描述存在的风险事项，敬请查阅第三节管理层讨论与分析中公司关于 \n公司未来发展的讨论与分析中可能面对的风险因素及对策部分的内容。 \n \n十一、 其他 \n□适用 √不适用  \n \n \n \n三一重工股份有限公司2024 年年度报告 \n3 / 255 \n \n目录 \n第一节 \n释义 .................................................................................................................................... 4 \n第二节 \n公司简介和主要财务指标 ................................................................................................. 4 \n第三节 \n管理层讨论与分析............................................................................................................. 8 \n第四节 \n公司治理........................................................................................................................... 31 \n第五节 \n环境与社会责任............................................................................................................... 48 \n第六节 \n重要事项........................................................................................................................... 62 \n第七节 \n股份变动及股东情况..........................................................................................."
+      },
+      "company": "三一重工",
+      "downloaded_at": null,
+      "bytes": 5378376,
+      "consumption_evidence": "docs/reviews/2026-09-29-p2-code-continuation.md"
+    },
+    "jnj-2024": {
+      "identity": {
+        "entity_key": "200406",
+        "report_end": "2024-12-29",
+        "report_end_display": "December 29, 2024",
+        "report_type": "10-K"
+      },
+      "company": "强生",
+      "downloaded_at": "2026-10-03T11:30:52.773455+00:00",
+      "bytes": 3662444,
+      "consumption_evidence": null
+    },
+    "nke-2024": {
+      "identity": {
+        "entity_key": "320187",
+        "report_end": "2024-05-31",
+        "report_end_display": "MAY 31, 2024",
+        "report_type": "10-K"
+      },
+      "company": "耐克",
+      "downloaded_at": "2026-10-03T11:30:53.765094+00:00",
+      "bytes": 2651221,
+      "consumption_evidence": null
+    },
+    "ashare-600690-2024": {
+      "identity": {
+        "entity_key": "600690",
+        "report_end": "2024-12-31",
+        "report_type": "annual",
+        "pages": 247,
+        "opening_excerpt": "海尔智家股份有限公司2024 年年度报告 \n1 / 247 \n \n公司代码：600690                                           公司简称：海尔智家 \n \n \n \n \n \n \n \n \n海尔智家股份有限公司 \n2024 年年度报告 \n \n \n \n \n \n \n \n \n海尔智家股份有限公司2024 年年度报告 \n2 / 247 \n \n \n重要提示 \n一、 本公司董事会、监事会及董事、监事、高级管理人员保证年度报告内容的真实性、准确性、\n完整性，不存在虚假记载、误导性陈述或重大遗漏，并承担个别和连带的法律责任。 \n \n二、 公司全体董事出席董事会会议。 \n \n三、 和信会计师事务所（特殊普通合伙）为本公司出具了标准无保留意见的审计报告。 \n \n四、 公司负责人李华刚、主管会计工作负责人宫伟及会计机构负责人（会计主管人员）应珂声明：\n保证年度报告中财务报告的真实、准确、完整。 \n五、 董事会决议通过的本报告期利润分配预案或公积金转增股本预案 \n经董事会审议的报告期利润分配预案为：以未来实施分配方案时股权登记日扣除回购专户上\n已回购股份后的总股本为基数，向全体股东按每10股派发现金股利人民币9.65元（含税），拟派\n发分红金额8,996,688,692.76元（含税），对应本年度公司现金分红占归属于母公司股东的净利润\n比例为48.01%。如在本报告披露之日起至实施权益分派股权登记日期间公司总股本发生变动的，\n公司拟维持分配总额不变，相应调整每股分配比例。 \n六、 前瞻性陈述的风险声明 \n√适用 □不适用  \n本报告中涉及的未来计划、发展战略等前瞻性描述不构成公司对投资者的实质承诺，敬请投\n资者注意投资风险。 \n七、 是否存在被控股股东及其他关联方非经营性占用资金情况 \n否 \n \n八、 是否存在违反规定决策程序对外提供担保的情况 \n否 \n \n九、 是否存在半数以上董事无法保证公司所披露年度报告的真实性、准确性和完整性 \n否 \n十、 重大风险提示 \n关于公司可能面临的风险因素内容，在本报告“管理层讨论与分析”中做了详述，请参阅相\n关内容。 \n \n十一、 其他 \n□适用 √不适用  \n海尔智家股份有限公司2024 年年度报告 \n3 / 247 \n \n  \n目录 \n拥抱变革 蓄力向上................................................................................................................................... 4 \n第一节 \n释义..................................................................................................................................... 8 \n第二节 \n公司简介和主要财务指标 ................................................................................................. 9 \n第三节 \n管理层讨论与分析 ........................................................................................................... 14 \n第四节 \n公司治理 ........................................................................................................................... 58 \n第五节 \n环境与社会责任 ............................................................................................................... 82 \n第六节 \n重要事项 .............................."
+      },
+      "company": "海尔智家",
+      "downloaded_at": "2026-10-03T11:30:54.535313+00:00",
+      "bytes": 5167345,
+      "consumption_evidence": null
+    },
+    "ashare-601633-2024": {
+      "identity": {
+        "entity_key": "601633",
+        "report_end": "2024-12-31",
+        "report_type": "annual",
+        "pages": 330,
+        "opening_excerpt": "长城汽车股份有限公司2024 年年度报告 \n1 / 393 \n \n \n \n \n公司代码：601633                                           公司简称：长城汽车 \n转债代码：113049                                           转债简称：长汽转债 \n \n \n \n \n \n \n \n \n \n \n长城汽车股份有限公司 \n2024 年年度报告 \n1/330 \n长城汽车股份有限公司2024 年年度报告 \n2 / 393 \n \n \n重要提示 \n一、 本公司董事会、监事会及董事、监事、高级管理人员保证年度报告内容的真实性、准确性、\n完整性，不存在虚假记载、误导性陈述或重大遗漏，并承担个别和连带的法律责任。 \n \n二、 公司全体董事出席董事会会议。 \n \n三、 德勤华永会计师事务所（特殊普通合伙）为本公司出具了标准无保留意见的审计报告。 \n \n四、 公司负责人魏建军、主管会计工作负责人李红栓及会计机构负责人（会计主管人员）王海萍\n声明：保证年度报告中财务报告的真实、准确、完整。 \n \n五、 董事会决议通过的本报告期利润分配预案或公积金转增股本预案 \n经德勤华永会计师事务所（特殊普通合伙）审计，公司2024年度归属于上市公司股东的净利润为\n人民币12,692,204,172.58元，截至2024年12月31日止，公司母公司报表中期末未分配利润为人民\n币43,272,339,677.50元。公司2024年度拟以实施利润分配股权登记日的总股本扣除公司回购专用\n证券账户中的股份为基数分配利润，拟向全体股东每股派发现金红利人民币0.45元（含税）。本\n次利润分配方案尚需本公司2024年年度股东大会审议。 \n \n六、 前瞻性陈述的风险声明 \n√适用 □不适用  \n本报告中所涉及的未来计划、发展战略等前瞻性描述不构成公司对投资者的实质承诺，敬请投资\n者注意投资风险。 \n \n七、 是否存在被控股股东及其他关联方非经营性占用资金情况 \n否 \n八、 是否存在违反规定决策程序对外提供担保的情况 \n否 \n九、 是否存在半数以上董事无法保证公司所披露年度报告的真实性、准确性和完整性 \n否 \n十、 重大风险提示 \n报告期内，公司不存在对生产经营产生实质性影响的重大风险。公司已在本报告第四节「管理层\n讨论与分析」中第六项「公司关于公司未来发展的讨论与分析」部分详细阐述公司在生产经营过\n程中可能面临的风险及应对措施。 \n \n十一、 其他 \n□适用 √不适用  \n \n2/330 \n长城汽车股份有限公司2024 年年度报告 \n3 / 393 \n \n目录 \n第一节 \n释义..................................................................................................................................... 4 \n第二节 \n公司简介和主要财务指标 ................................................................................................. 5 \n第三节 \n董事长致辞 ....................................................................................................................... 13 \n第四节 \n管理层讨论与分析 ........................................................................................................... 15 \n第五节 \n董事会报告 ....................................................................................................................... 42 \n第六节 \n监事会报告 ................."
+      },
+      "company": "长城汽车",
+      "downloaded_at": "2026-10-03T11:30:54.815374+00:00",
+      "bytes": 4587861,
+      "consumption_evidence": null
+    }
+  },
+  "errors": [],
+  "counts": {
+    "documents": 20,
+    "markets": {
+      "SEC": 10,
+      "A_SHARE": 10
+    },
+    "holdout": 4,
+    "industries": 13,
+    "report_years": [
+      2024,
+      2025
+    ]
+  }
+}

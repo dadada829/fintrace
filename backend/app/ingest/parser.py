@@ -201,7 +201,10 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
                 if current_authority == "mda":
                     context_table.source_authority = "mda"
                 elif nearby_title:
-                    context_table.title = context_table.title or nearby_title
+                    if context_table.title is None:
+                        context_table.title = nearby_title
+                        # 独立标题可能是唯一报表锚点；挂上标题后重新按分类补齐表头。
+                        _enrich_table(context_table)
                     context_table.source_authority = "statement"
             table_index += 1
             if context_table is not None:

@@ -27,7 +27,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 sys.path.insert(0, str(ROOT))
 
-from sqlalchemy import Select, func, select
+from sqlalchemy import Select, String, func, select
+from sqlalchemy import cast as sql_cast
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config.settings import EnvSettings
@@ -36,7 +37,13 @@ from app.db.models.facts import Entity, Fact, FactGap, MetricDict, XbrlFact
 from app.db.models.ingest import Block, Document, Page, Table, TableCell
 from app.db.session import dispose_engine, get_session_factory, init_engine
 from app.facts.a_share import normalize_sina_report
-from app.facts.models import FactCandidate, PeriodPrecision, PeriodType, Scope, UnitSource
+from app.facts.models import (
+    FactCandidate,
+    PeriodPrecision,
+    PeriodType,
+    Scope,
+    UnitSource,
+)
 from app.facts.pipeline import run_facts_pipeline
 from app.facts.query import query_facts
 from app.facts.validation import OfficialObservation, validate_candidate
@@ -150,7 +157,11 @@ def score_case(gold: GoldFact, actual: list[dict]) -> dict:
                 "serious_errors": ["caliber_mismatch"],
                 "actual": misbound[0]["value"],
             }
-        return {**base, "status": "no_data", "reason": "生产查询未返回相同指标/期间事实"}
+        return {
+            **base,
+            "status": "no_data",
+            "reason": "生产查询未返回相同指标/期间事实",
+        }
     if len(same) != 1:
         return {
             **base,
@@ -185,8 +196,14 @@ def score_case(gold: GoldFact, actual: list[dict]) -> dict:
 
 def source_matches_gold(source: dict, gold: GoldFact) -> bool:
     """全身份查询的其他合法口径不代表回答了 gold；原格错绑仍是严重错误。"""
+    coordinates = source.get("original_coordinates", source)
     return any(
-        (source["table_ordinal"], source["row"], source["col"], source["page"])
+        (
+            coordinates["table_ordinal"],
+            coordinates["row"],
+            coordinates["col"],
+            source["page"],
+        )
         == (s.table_ordinal, s.row, s.col, s.page)
         and (
             s.bbox is None
@@ -219,6 +236,9 @@ def source_query(document_id: uuid.UUID, cell_ids: Sequence[uuid.UUID]) -> Selec
             Chunk.chunk_id,
             Chunk.doc_id,
             Chunk.row_idx,
+            Table.source_pages["rows"][sql_cast(TableCell.row_idx, String)]["origin"].label(
+                "source_origin"
+            ),
         )
         .join(Table, Table.table_id == TableCell.table_id)
         .outerjoin(
@@ -235,7 +255,11 @@ def source_query(document_id: uuid.UUID, cell_ids: Sequence[uuid.UUID]) -> Selec
 
 
 async def read_actual(
-    session: AsyncSession, *, entity_id: uuid.UUID, document_id: uuid.UUID, document_hash: str
+    session: AsyncSession,
+    *,
+    entity_id: uuid.UUID,
+    document_id: uuid.UUID,
+    document_hash: str,
 ) -> list[dict]:
     views = await query_facts(session, entity_id=entity_id)
     if not views:
@@ -243,13 +267,14 @@ async def read_actual(
     rows = (
         await session.execute(
             source_query(
-                document_id, [v.source.cell_id for v in views if v.source.cell_id is not None]
+                document_id,
+                [v.source.cell_id for v in views if v.source.cell_id is not None],
             )
         )
     ).all()
     cells = {
-        cell.cell_id: (cell, ordinal, extractor, chunk_id, chunk_doc, chunk_row)
-        for cell, ordinal, extractor, chunk_id, chunk_doc, chunk_row in rows
+        cell.cell_id: (cell, ordinal, extractor, chunk_id, chunk_doc, chunk_row, origin)
+        for cell, ordinal, extractor, chunk_id, chunk_doc, chunk_row, origin in rows
     }
     result = []
     for view in views:
@@ -272,7 +297,7 @@ async def read_actual(
         if resolved is None:
             errors.append("unresolved_source_cell")
         else:
-            cell, ordinal, extractor, chunk_id, chunk_doc, chunk_row = resolved
+            cell, ordinal, extractor, chunk_id, chunk_doc, chunk_row, origin = resolved
             value = parse_number(cell.norm_text if cell.norm_text is not None else cell.raw_text)
             if value != view.value or cell.value_num != view.value:
                 errors.append("source_value_mismatch")
@@ -289,6 +314,19 @@ async def read_actual(
             ):
                 errors.append("unresolved_source_chunk")
             source.update(page=cell.page_no, bbox=cell.bbox)
+            if origin is not None:
+                columns = origin.get("columns", {}) if isinstance(origin, dict) else {}
+                original = {
+                    "table_ordinal": origin.get("table_ordinal")
+                    if isinstance(origin, dict)
+                    else None,
+                    "row": origin.get("row") if isinstance(origin, dict) else None,
+                    "col": columns.get(str(cell.col_idx)) if isinstance(columns, dict) else None,
+                }
+                if all(type(v) is int and v >= 0 for v in original.values()):
+                    source["original_coordinates"] = original
+                else:
+                    errors.append("invalid_source_origin")
             if extractor.value.startswith("pdf") and (cell.page_no is None or cell.bbox is None):
                 errors.append("missing_pdf_geometry")
         result.append(
@@ -352,7 +390,13 @@ async def evaluate(manifest: GoldManifest, result: dict) -> dict:
     init_engine(EnvSettings().database_url)
     cases, documents, all_actual, serious, official_rows = (
         result.setdefault(key, [])
-        for key in ("cases", "documents", "actual_facts", "serious_errors", "official_comparisons")
+        for key in (
+            "cases",
+            "documents",
+            "actual_facts",
+            "serious_errors",
+            "official_comparisons",
+        )
     )
     eligible_cases = result.setdefault("official_eligible_cases", [])
     try:
@@ -368,7 +412,10 @@ async def evaluate(manifest: GoldManifest, result: dict) -> dict:
                     if parsed.source_kind.value != doc.source_kind:
                         raise ValueError("生产来源类型与 gold 文档不一致")
                     stored = await store_document(
-                        session, data=data, result=parsed, filename=Path(doc.artifact.path).name
+                        session,
+                        data=data,
+                        result=parsed,
+                        filename=Path(doc.artifact.path).name,
                     )
                     entity = Entity(name="p2-eval-" + uuid.uuid4().hex, market=doc.market)
                     session.add(entity)
@@ -437,7 +484,9 @@ async def evaluate(manifest: GoldManifest, result: dict) -> dict:
                             ]
                             validation = (
                                 validate_candidate(
-                                    as_candidate(chosen[0]), official, entity_key=doc.entity_key
+                                    as_candidate(chosen[0]),
+                                    official,
+                                    entity_key=doc.entity_key,
                                 )
                                 if len(chosen) == 1
                                 else None
@@ -485,11 +534,18 @@ async def evaluate(manifest: GoldManifest, result: dict) -> dict:
                             "accounted_gap_rows": accounted,
                             "replay_delta": delta,
                             "replay": asdict(replay.commit),
-                            "warnings": [*parsed.warnings, *report.warnings, *diagnostics],
+                            "warnings": [
+                                *parsed.warnings,
+                                *report.warnings,
+                                *diagnostics,
+                            ],
                         }
                     )
                     all_actual.extend({**f, "document_id": doc.document_id} for f in actual)
-                    print(json.dumps(documents[-1], default=str, ensure_ascii=False), flush=True)
+                    print(
+                        json.dumps(documents[-1], default=str, ensure_ascii=False),
+                        flush=True,
+                    )
             finally:
                 await session.rollback()
                 after = await counts(session)
@@ -514,7 +570,12 @@ def gate(name: str, command: list[str]) -> dict:
             check=False,
         )
     except subprocess.TimeoutExpired as exc:
-        return {"name": name, "exit_code": 1, "stdout": str(exc.stdout), "stderr": "硬门超时"}
+        return {
+            "name": name,
+            "exit_code": 1,
+            "stdout": str(exc.stdout),
+            "stderr": "硬门超时",
+        }
     return {
         "name": name,
         "exit_code": result.returncode,
@@ -615,80 +676,77 @@ def write_outputs(out: Path, summary: dict, result: dict) -> None:
         writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(result.get("cases", []))
-    stamp = summary["environment"]["started_at"]
+    environment = summary["environment"]
     body = [
-        "# P2 统一评测实测记录",
+        "# P2 统一评测结果",
         "",
-        "## 运行记录",
+        f"状态：**{summary['status']}**。开始时间：{environment['started_at']}。",
+        f"代码版本：`{environment['git_head']}`；manifest：`{environment['manifest_sha256']}`。",
         "",
-        "| 日期 | 代码版本 | 策略或配置 | 一句话结论 |",
-        "|---|---|---|---|",
-        f"| {stamp} | `{summary['environment']['git_head']}` | "
-        f"manifest `{summary['environment']['manifest_sha256']}` | {summary['status']} |",
-        "",
-        "## 同次候选与完整汇总",
-        "",
-        "复跑命令：`" + summary["environment"]["command"] + "`",
-        "",
-        "```json",
-        json.dumps(summary, default=str, ensure_ascii=False, indent=2),
-        "```",
-        "",
-        "## 逐事实结果",
-        "",
-        "| case | 文档 | 状态 | gold | 实际 | 原因 |",
-        "|---|---|---|---|---|---|",
     ]
-    for row in result.get("cases", []):
-        body.append(
-            "| "
-            + " | ".join(
-                str(row.get(k, "")).replace("|", "\\|").replace("\n", " ")
-                for k in ("case_id", "document_id", "status", "expected", "actual", "reason")
-            )
-            + " |"
-        )
-    body.extend(
-        [
+    for name in ("production_sha256", "evaluator_sha256"):
+        if environment.get(name):
+            body.append(f"{name}：`{environment[name]}`。")
+    aggregate = summary.get("metrics")
+    if aggregate:
+        body += [
             "",
-            "## 真库提交、重放与回滚",
-            "",
-            "```json",
-            json.dumps(
-                {k: result.get(k) for k in ("documents", "rollback_counts")},
-                default=str,
-                ensure_ascii=False,
-                indent=2,
-            ),
-            "```",
-            "",
-            "## 原始硬门输出",
-            "",
+            "计数：" + "，".join(f"{k}={v}" for k, v in aggregate["counts"].items()) + "。",
         ]
-    )
-    for item in result.get("gates", []):
-        body.extend(
-            [
-                f"### {item['name']}（exit={item['exit_code']}）",
-                "",
-                "```text",
-                item["stdout"] + item["stderr"],
-                "```",
-                "",
-            ]
+        for key, label in (
+            ("returned_precision", "返回精确率"),
+            ("coverage", "覆盖率"),
+            ("end_to_end_exact", "全分母 exact"),
+        ):
+            numerator, denominator = aggregate[key]
+            body.append(f"{label}：{numerator}/{denominator}。")
+        for market, values in summary.get("slices", {}).get("market", {}).items():
+            numerator, denominator = values["end_to_end_exact"]
+            body.append(f"{market} exact：{numerator}/{denominator}。")
+    if "official_within_tolerance" in summary:
+        numerator, denominator = summary["official_within_tolerance"]
+        body.append(f"官方比对：{numerator}/{denominator}。")
+    if "serious_errors" in summary:
+        body.append(f"严重错误：{len(summary['serious_errors'])}。")
+    failed = [name for name, passed in summary.get("checks", {}).items() if not passed]
+    if failed:
+        body.append("未通过的门：" + "、".join(failed) + "。")
+    if summary.get("reason"):
+        body.append("失败原因：" + summary["reason"])
+    if summary.get("readiness"):
+        body.append("尚未满足：" + "；".join(summary["readiness"]) + "。")
+    gates = result.get("gates", [])
+    if gates:
+        passed = sum(g["exit_code"] == 0 for g in gates)
+        skipped = sum(
+            int(match)
+            for g in gates
+            for match in re.findall(r"\b(\d+) skipped\b", g["stdout"] + g["stderr"])
         )
+        body.append(f"运行硬门：成功退出 {passed}/{len(gates)}；跳过测试 {skipped}。")
+    body += [
+        "",
+        "完整数值与分组：[summary.json](summary.json)；"
+        "逐事实结果：[cases.csv](cases.csv)；"
+        "来源审计、重放、回滚和硬门原始输出：[details.json](details.json)。",
+        "此文仅保留最终结果；完整核心、真实审批和全部硬门同时通过才能关闭 P2。",
+    ]
     (out / "report.md").write_text("\n".join(body) + "\n", encoding="utf-8", newline="\n")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--manifest", type=Path, default=ROOT / "backend/tests/fixtures/p2/p2-pilot-v1.json"
+        "--manifest",
+        type=Path,
+        default=ROOT / "backend/tests/fixtures/p2/p2-pilot-v1.json",
     )
     parser.add_argument("--approval", type=Path)
     parser.add_argument("--out-dir", type=Path)
     parser.add_argument(
-        "--check-only", action="store_true", help="只验格式/hash；不能宣称业务通过，退出2"
+        "--check-only",
+        action="store_true",
+        help="只验格式/hash；不能宣称业务通过，退出2",
     )
     args = parser.parse_args()
     started = datetime.now(UTC).isoformat()

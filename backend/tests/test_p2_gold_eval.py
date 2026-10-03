@@ -169,7 +169,8 @@ def test_source_audit_does_not_repeat_whole_table_json_or_unrelated_cells():
     document_id, cell_id = uuid.uuid4(), uuid.uuid4()
     compiled = evaluator.source_query(document_id, [cell_id]).compile(dialect=postgresql.dialect())
     sql = str(compiled)
-    assert "source_pages" not in sql and "tables.grid" not in sql
+    assert "tables.source_pages," not in sql and "tables.grid" not in sql
+    assert "source_origin" in sql and "CAST(table_cells.row_idx AS VARCHAR)" in sql
     assert "table_cells.cell_id IN" in sql and "tables.doc_id =" in sql
     assert [cell_id] in compiled.params.values()
 
@@ -191,6 +192,27 @@ def test_summary_format_is_byte_frozen():
     assert (
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n"
     ).encode() == expected.read_bytes()
+
+
+def test_markdown_reports_final_counts_and_keeps_raw_evidence_in_json_csv(tmp_path):
+    manifest, digest = load_manifest(PILOT)
+    result = complete_result(manifest)
+    result["gates"][0]["stdout"] = "RAW_TEST_TRACE_SHOULD_REMAIN_IN_JSON"
+    summary = evaluator.summarize(manifest, result, manifest.readiness(approved=False))
+    summary["environment"] = {
+        "started_at": manifest.frozen_at,
+        "git_head": "report-format-test",
+        "manifest_sha256": digest,
+    }
+    evaluator.write_outputs(tmp_path, summary, result)
+    report = (tmp_path / "report.md").read_text(encoding="utf-8")
+    assert "覆盖率：76/76" in report and "返回精确率：76/76" in report
+    assert "试运行集不能关闭 P2" in report
+    assert "RAW_TEST_TRACE" not in report and manifest.facts[0].case_id not in report
+    assert "```json" not in report and "逐事实结果：[cases.csv]" in report
+    details = json.loads((tmp_path / "details.json").read_bytes())
+    assert details == result
+    assert manifest.facts[0].case_id in (tmp_path / "cases.csv").read_text(encoding="utf-8")
 
 
 def test_future_freeze_is_explicit_failure_with_saved_markdown(tmp_path, monkeypatch):
