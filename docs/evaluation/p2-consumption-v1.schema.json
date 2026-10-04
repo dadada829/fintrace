@@ -1,0 +1,199 @@
+{
+  "$defs": {
+    "Claim": {
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "minLength": 1,
+          "title": "Run Id",
+          "type": "string"
+        },
+        "started_at": {
+          "minLength": 1,
+          "title": "Started At",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "acceptance",
+            "regression"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "manifest_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Manifest Sha256",
+          "type": "string"
+        },
+        "manifest_content_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Manifest Content Sha256",
+          "type": "string"
+        },
+        "production_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Production Sha256",
+          "type": "string"
+        },
+        "evaluator_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Evaluator Sha256",
+          "type": "string"
+        },
+        "approval_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Approval Sha256"
+        },
+        "documents": {
+          "items": {
+            "$ref": "#/$defs/Report"
+          },
+          "minItems": 1,
+          "title": "Documents",
+          "type": "array"
+        },
+        "holdout_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Holdout Ids",
+          "type": "array"
+        },
+        "fresh_holdout_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Fresh Holdout Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "run_id",
+        "started_at",
+        "mode",
+        "manifest_sha256",
+        "manifest_content_sha256",
+        "production_sha256",
+        "evaluator_sha256",
+        "approval_sha256",
+        "documents",
+        "holdout_ids",
+        "fresh_holdout_ids"
+      ],
+      "title": "Claim",
+      "type": "object"
+    },
+    "Event": {
+      "additionalProperties": false,
+      "properties": {
+        "previous_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Previous Sha256",
+          "type": "string"
+        },
+        "claim": {
+          "$ref": "#/$defs/Claim"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "previous_sha256",
+        "claim",
+        "sha256"
+      ],
+      "title": "Event",
+      "type": "object"
+    },
+    "Report": {
+      "additionalProperties": false,
+      "properties": {
+        "document_id": {
+          "minLength": 1,
+          "title": "Document Id",
+          "type": "string"
+        },
+        "market": {
+          "enum": [
+            "SEC",
+            "A_SHARE"
+          ],
+          "title": "Market",
+          "type": "string"
+        },
+        "entity_key": {
+          "minLength": 1,
+          "title": "Entity Key",
+          "type": "string"
+        },
+        "report_year": {
+          "maximum": 2100,
+          "minimum": 1990,
+          "title": "Report Year",
+          "type": "integer"
+        },
+        "report_type": {
+          "const": "annual",
+          "title": "Report Type",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "document_id",
+        "market",
+        "entity_key",
+        "report_year",
+        "report_type",
+        "sha256"
+      ],
+      "title": "Report",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "p2-consumption-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "baseline_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Baseline Sha256",
+      "type": "string"
+    },
+    "events": {
+      "items": {
+        "$ref": "#/$defs/Event"
+      },
+      "title": "Events",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "baseline_sha256",
+    "events"
+  ],
+  "title": "Ledger",
+  "type": "object"
+}

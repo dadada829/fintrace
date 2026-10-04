@@ -1,0 +1,106 @@
+{
+  "$defs": {
+    "HistoricalReport": {
+      "additionalProperties": false,
+      "properties": {
+        "report": {
+          "$ref": "#/$defs/Report"
+        },
+        "first_consumed_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "First Consumed At"
+        },
+        "evidence": {
+          "minLength": 1,
+          "title": "Evidence",
+          "type": "string"
+        }
+      },
+      "required": [
+        "report",
+        "first_consumed_at",
+        "evidence"
+      ],
+      "title": "HistoricalReport",
+      "type": "object"
+    },
+    "Report": {
+      "additionalProperties": false,
+      "properties": {
+        "document_id": {
+          "minLength": 1,
+          "title": "Document Id",
+          "type": "string"
+        },
+        "market": {
+          "enum": [
+            "SEC",
+            "A_SHARE"
+          ],
+          "title": "Market",
+          "type": "string"
+        },
+        "entity_key": {
+          "minLength": 1,
+          "title": "Entity Key",
+          "type": "string"
+        },
+        "report_year": {
+          "maximum": 2100,
+          "minimum": 1990,
+          "title": "Report Year",
+          "type": "integer"
+        },
+        "report_type": {
+          "const": "annual",
+          "title": "Report Type",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "document_id",
+        "market",
+        "entity_key",
+        "report_year",
+        "report_type",
+        "sha256"
+      ],
+      "title": "Report",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "p2-consumption-baseline-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "reports": {
+      "items": {
+        "$ref": "#/$defs/HistoricalReport"
+      },
+      "minItems": 1,
+      "title": "Reports",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "reports"
+  ],
+  "title": "Baseline",
+  "type": "object"
+}

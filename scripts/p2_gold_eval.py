@@ -52,6 +52,7 @@ from app.ingest.normalize import parse_number
 from app.ingest.parser import parse_document
 from app.ingest.store import store_document
 from scripts.p1_candidate_fingerprint import fingerprint
+from scripts.p2_consumption import Claim, ConsumptionRegistry, freshness_reasons, sha
 from scripts.p2_gold_contract import (
     Approval,
     GoldDocument,
@@ -397,6 +398,22 @@ def official_eligible(gold: GoldFact, observations: list, entity_key: str) -> bo
 
 
 async def evaluate(manifest: GoldManifest, result: dict) -> dict:
+    registry = ConsumptionRegistry()
+    if "consumption" not in result:
+        if manifest.purpose == "core":
+            raise ValueError("核心评测须从统一入口先登记消费，禁止无记录解析")
+        # 开发探针同样登记消费；改成 pilot 不能把新报告偷偷消费后再当保留集。
+        result["consumption"] = registry.begin(
+            manifest,
+            mode="regression",
+            manifest_sha256=sha(manifest.model_dump()),
+            production_sha256=fingerprint(),
+            evaluator_sha256=evaluator_hash(),
+            approval_sha256=None,
+        ).model_dump()
+    registry.verify(
+        Claim.model_validate(result["consumption"]), manifest, fingerprint(), evaluator_hash()
+    )
     init_engine(EnvSettings().database_url)
     cases, documents, all_actual, serious, official_rows = (
         result.setdefault(key, [])
@@ -596,6 +613,21 @@ def gate(name: str, command: list[str]) -> dict:
 
 def summarize(manifest: GoldManifest, result: dict, readiness: list[str]) -> dict:
     readiness = list(readiness)
+    if manifest.purpose == "core":
+        if "consumption" not in result:
+            raise ValueError("缺少持久消费证明，不能宣称核心验收通过")
+        claim = Claim.model_validate(result["consumption"])
+        ConsumptionRegistry().verify(claim, manifest, fingerprint(), evaluator_hash())
+        if claim.mode != "acceptance":
+            readiness.append("已消费样本回归运行不能关闭 P2")
+        else:
+            readiness += freshness_reasons(
+                {
+                    "fresh": claim.fresh_holdout_ids,
+                    "consumed": sorted(set(claim.holdout_ids) - set(claim.fresh_holdout_ids)),
+                },
+                len(manifest.documents),
+            )
     expected = {g.case_id: g for g in manifest.facts}
     cases = result["cases"]
     if len(cases) != len(expected) or {r["case_id"] for r in cases} != set(expected):
@@ -697,6 +729,12 @@ def write_outputs(out: Path, summary: dict, result: dict) -> None:
     for name in ("production_sha256", "evaluator_sha256"):
         if environment.get(name):
             body.append(f"{name}：`{environment[name]}`。")
+    if environment.get("consumption"):
+        consumption = environment["consumption"]
+        body.append(
+            f"运行用途：{environment['options']['mode']}；实际未见保留报告："
+            f"{len(consumption['fresh'])}/{summary.get('documents', consumption['total'])}。"
+        )
     aggregate = summary.get("metrics")
     if aggregate:
         body += [
@@ -754,6 +792,12 @@ def main() -> int:
     parser.add_argument("--approval", type=Path)
     parser.add_argument("--out-dir", type=Path)
     parser.add_argument(
+        "--mode",
+        choices=("acceptance", "regression"),
+        default="acceptance",
+        help="acceptance 要求未见保留报告；regression 只作固定集回归，不能关闭 P2",
+    )
+    parser.add_argument(
         "--check-only",
         action="store_true",
         help="只验格式/hash；不能宣称业务通过，退出2",
@@ -764,7 +808,7 @@ def main() -> int:
         datetime.now(UTC).strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:8]
     )
     out.mkdir(parents=True, exist_ok=False)
-    environment = {
+    environment: dict[str, Any] = {
         "started_at": started,
         "command": shlex.join([sys.executable, *sys.argv]),
         "git_head": subprocess.check_output(
@@ -777,7 +821,7 @@ def main() -> int:
         "python": platform.python_version(),
         "platform": platform.platform(),
         "packages": {d.metadata["Name"]: d.version for d in importlib.metadata.distributions()},
-        "options": {"check_only": args.check_only, "llm_enabled": False},
+        "options": {"check_only": args.check_only, "llm_enabled": False, "mode": args.mode},
         "manifest_sha256": None,
         "approval_sha256": None,
     }
@@ -797,6 +841,13 @@ def main() -> int:
             environment["approval_sha256"] = hashlib.sha256(approval_bytes).hexdigest()
             approved = True
         readiness = manifest.readiness(approved=approved)
+        registry = ConsumptionRegistry()
+        state = registry.inspect(manifest)
+        environment["consumption"] = {**state, "total": len(manifest.documents)}
+        if manifest.purpose == "core":
+            readiness += freshness_reasons(state, len(manifest.documents))
+        if args.mode == "regression":
+            readiness.append("已消费样本回归运行不能关闭 P2")
         if args.check_only:
             summary = {
                 "status": "validated_only",
@@ -805,6 +856,22 @@ def main() -> int:
                 "facts": len(manifest.facts),
             }
         else:
+            claim = registry.begin(
+                manifest,
+                mode=args.mode,
+                manifest_sha256=digest,
+                production_sha256=environment["production_sha256"],
+                evaluator_sha256=environment["evaluator_sha256"],
+                approval_sha256=environment["approval_sha256"],
+            )
+            result["consumption"] = claim.model_dump()
+            environment["consumption"] = {
+                "declared": len(claim.holdout_ids),
+                "fresh": claim.fresh_holdout_ids,
+                "consumed": sorted(set(claim.holdout_ids) - set(claim.fresh_holdout_ids)),
+                "total": len(manifest.documents),
+                "run_id": claim.run_id,
+            }
             result = asyncio.run(evaluate(manifest, result))
             result["gates"] = [
                 gate(

@@ -76,6 +76,22 @@ SEC/A 股各 10 份、至少每份 20 条，4 份未见保留报告。清单及�
 
 ## 统一评测入口
 
+2026-10-04 F-02 修正：上述 v1/v2/v3 的保留集字段均为冻结时的历史声明。
+v3 的 4 份报告已经首次消费并参与修复；806/806 结果保留为固定集回归证据，
+不能继续证明未见泛化。当前 P2 退出门仍需新的未见报告及同一候选完整验收。
+
+入口固定读取 `p2-consumption-baseline-v1.json` 和 `p2-consumption-v1.json`，
+按主体、年度、报告类型和原文 SHA256 核查实际消费。已提交的登记只允许追加；
+缺失、损坏或锁占用时拒绝解析。没有可选的空历史路径或绕过未见门的参数。
+正式核心运行先验证全部前置条件，再原子登记所有原报告；登记独立于业务数据库，
+解析失败、事务回滚和中断不恢复未见资格。`--check-only` 只核查，不登记。
+直接调用评测函数的 pilot 探针也会登记；核心函数缺少登记证明时拒绝执行。
+
+`--mode acceptance` 是默认正式用途；保留报告已消费时在生产解析和数据库初始化前拒绝。
+`--mode regression` 可以重跑既有数据，但结果最多为 `incomplete`，不能关闭 P2。
+首次验收失败后用于调参的报告转为开发数据；下一次正式验收必须另冻未见报告。
+新金标准仍须独立标注并经人工审批，消费历史不能代替审批。
+
 安装冻结的开发与 OCR 依赖，完成数据库迁移；按 manifest 归档原报告和参考缓存。这些原文在
 `backend/var/`，未随 Git 分发。入口只读取已归档且 hash 一致的文件，不自动抓取或生成金标准。
 
@@ -87,8 +103,8 @@ backend/.venv/Scripts/python.exe scripts/p2_gold_eval.py
 # 只核对格式、冻结时间和输入 hash，不执行业务验收
 backend/.venv/Scripts/python.exe scripts/p2_gold_eval.py --check-only
 
-# 当前已获确认的完整核心集，使用相同入口
-backend/.venv/Scripts/python.exe scripts/p2_gold_eval.py --manifest backend/tests/fixtures/p2/p2-gold-v1-revision-2.json --approval docs/reviews/p2-core-labels-v2/approval.json
+# 已消费的 v3 完整核心集，只作固定集回归
+backend/.venv/Scripts/python.exe scripts/p2_gold_eval.py --manifest docs/reviews/p2-core-labels-v3/manifest.json --approval docs/reviews/p2-core-labels-v3/approval.json --mode regression
 ```
 
 Linux/macOS 使用 `backend/.venv/bin/python`。已有独立环境则使用该环境的解释器；不能用系统 Python
@@ -101,9 +117,9 @@ Linux/macOS 使用 `backend/.venv/bin/python`。已有独立环境则使用该�
 未执行、失败、超时或跳过的硬门不能通过。坐标接地探针使用独立原格建议，不调用线上 LLM；
 本次配置的事实流水线也不启用 LLM，输出中明确记录该范围。
 
-输出包含 `summary.json`、`details.json`、`cases.csv`、`report.md`。Markdown 保存代码/评测器/manifest/审批
-摘要、完整依赖版本、复跑命令、逐事实结果、真库提交重放账目及硬门原始输出；JSON 另保留全量返回事实
-与源格绑定、官方差异。摘要中分子和分母均为整数，金额为十进制字符串。格式由逐字 golden 回归固定。
+输出包含 `summary.json`、`details.json`、`cases.csv`、`report.md`。Markdown 只汇总最终精确指标、
+必要版本与用途边界；完整依赖、命令、消费证明、逐事实结果、来源审计、真库重放与硬门原始输出
+分别保存在 JSON/CSV。摘要中分子和分母均为整数，金额为十进制字符串。格式由逐字 golden 回归固定。
 
 | 退出码 | 状态 | 含义 |
 |---|---|---|
