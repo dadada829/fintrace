@@ -5,9 +5,10 @@ from __future__ import annotations
 import re
 
 from app.facts.models import FactCandidate
-from app.ingest.models import StatementKind, TableData
+from app.ingest.models import Extractor, StatementKind, TableData
 from app.ingest.normalize import parse_number
 from app.ingest.statements import STATEMENT_TITLE as _STATEMENT
+from app.ingest.statements import is_statement_title_line
 
 AUTHORITY_RANK = {"official": 4, "statement": 3, "note": 2, "mda": 1, "unknown": 0}
 FORMAT_RANK = {"xbrl": 3, "html_table": 2, "pdf_lines": 1, "pdf_text": 1, "unknown": 0}
@@ -28,14 +29,24 @@ _VIE_BREAKDOWN = re.compile(
 def table_authority(table: TableData) -> str:
     if table.source_authority != "unknown":
         return table.source_authority
-    header = " ".join(
-        [table.title or "", *[c for row in table.grid[: table.header_rows] for c in row if c]]
-    )
+    header_cells = [
+        table.title or "",
+        *[c for row in table.grid[: table.header_rows] for c in row if c],
+    ]
+    header = " ".join(header_cells)
     if _MANAGEMENT.search(header):
         return "mda"
     if _VIE_BREAKDOWN.search(header):
         return "note"
-    if _STATEMENT.search(header):
+    if _STATEMENT.search(header) and (
+        table.extractor is not Extractor.HTML_TABLE
+        or any(
+            (match := _STATEMENT.search(text)) and is_statement_title_line(text, match.group(0))
+            for text in header_cells
+        )
+    ):
+        # HTML 附注的“Balance Sheet classification”也含报表名；必须是独立标题。
+        # 已核对发行人前缀的标题由解析器设置 source_authority，上方已直接返回。
         return "statement"
     if _has_audited_statement_structure(table):
         return "statement"

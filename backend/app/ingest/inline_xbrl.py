@@ -3,8 +3,35 @@
 from __future__ import annotations
 
 import re
+from html.parser import HTMLParser
 
 from app.ingest.models import TableData
+from app.ingest.normalize import normalize_text
+
+
+class RegistrantCollector(HTMLParser):
+    """在 HTML 单遍解析中读取显式发行人名，不从报表标题反推发布方。"""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.names: set[str] = set()
+        self._parts: list[str] | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "ix:nonnumeric":
+            name = dict(attrs).get("name") or ""
+            self._parts = [] if name.casefold() == "dei:entityregistrantname" else None
+
+    def handle_data(self, data: str) -> None:
+        if self._parts is not None:
+            self._parts.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "ix:nonnumeric" and self._parts is not None:
+            name = normalize_text("".join(self._parts)).casefold()
+            if name:
+                self.names.add(name)
+            self._parts = None
 
 
 def annotate_inline_context(tables: list[TableData], html: str) -> None:

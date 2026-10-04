@@ -26,6 +26,7 @@ from __future__ import annotations
 from html.parser import HTMLParser
 
 from app.ingest.html_tables import TableCollector, tables_from
+from app.ingest.inline_xbrl import RegistrantCollector
 from app.ingest.layout import HtmlBlockCollector
 from app.ingest.models import BlockData, TableData
 
@@ -33,7 +34,7 @@ from app.ingest.models import BlockData, TableData
 class _FanOutParser(HTMLParser):
     """把解析事件转发给多个收集器；自己不做任何语义判断。
 
-    只转发三个回调：两个收集器只实现 `handle_starttag` / `handle_endtag` /
+    只转发三个回调：各收集器只实现 `handle_starttag` / `handle_endtag` /
     `handle_data`（已核对，都没有覆写 `close` / `handle_comment` / `handle_pi` /
     `unknown_decl`，也都不读 `getpos()` / `rawdata`）。少转发一个回调不会报错，
     只会让输出悄悄变少 —— 所以新增收集器时必须同时检查这里。
@@ -61,17 +62,23 @@ class _FanOutParser(HTMLParser):
             sink.close()
 
 
-def extract_tables_and_blocks(html: str) -> tuple[list[TableData], list[BlockData]]:
+def extract_tables_and_blocks(
+    html: str, *, registrant_names: set[str] | None = None
+) -> tuple[list[TableData], list[BlockData]]:
     """单遍解析：返回 `(tables, blocks)`，与分别调用两个抽取函数的结果**逐字段相同**。
 
     生产路径（`parse_html_filing`）用这个；只想测一边时仍可用
     `html_tables.extract_tables` / `layout.html_blocks`。
+    传入 registrant_names 时，同遍填入显式发行人名称；缺失或多名由调用方拒绝推断。
     """
     table_sink = TableCollector()
     block_sink = HtmlBlockCollector()
-    parser = _FanOutParser(table_sink, block_sink)
+    registrant_sink = RegistrantCollector()
+    parser = _FanOutParser(table_sink, block_sink, registrant_sink)
     parser.feed(html)
     parser.close()
+    if registrant_names is not None:
+        registrant_names.update(registrant_sink.names)
     return tables_from(table_sink), block_sink.blocks
 
 

@@ -2,6 +2,8 @@
 
 import re
 
+from app.ingest.normalize import normalize_text
+
 # 全项目唯一一份报表标题正则：解析（parse_html_filing 的附近标题、PDF 的
 # annotate_pdf_context）、报表分类（quality.match_anchors）与事实权威度
 # （facts.authority）共用。2026-10-03 首次正式验收实测：pdf_context 曾另存
@@ -22,20 +24,26 @@ STATEMENT_TITLE = re.compile(
 _PARENTHETICAL = re.compile(r"[（(][^（）()]*[）)]")
 
 
-def is_statement_title_line(text: str, core: str) -> bool:
+def is_statement_title_line(text: str, core: str, *, registrant_name: str | None = None) -> bool:
     """整行是否就是一条（可带装饰的）报表标题行。
 
     裸标题（`Consolidated Statements of Operations`）恒真。带装饰的标题按
     2026-10-03 首次正式验收实测放宽：强生 10-K 的标题形如
     `Johnson & Johnson and subsidiaries consolidated statements of earnings
     (Dollars and Shares in Millions Except Per Share Amounts) (Note 1)`
-    ——公司名前缀加括号注释。去掉括号装饰后剩余部分必须以标题短语**结尾**
-    （前缀只允许是发布方名）；正文里提及报表名（"see our consolidated
-    statements of earnings for details"）不以标题结尾，不当锚点。
+    ——公司名前缀加括号注释。前缀必须与原报告显式 EntityRegistrantName 相同，
+    可附带 and subsidiaries；没有唯一发行人元数据时只接受裸标题及括号装饰。
+    正文和附注提及报表名称，即使以名称结尾，也不能得到主表权威度。
     """
-    normalized = text.lower().strip(" .:")
-    core = core.lower().strip(" .:")
+    normalized = normalize_text(text).casefold().strip(" .:")
+    core = normalize_text(core).casefold().strip(" .:")
     if normalized == core:
         return True
     residual = _PARENTHETICAL.sub("", normalized).strip(" .:-—")
-    return residual == core or residual.endswith(" " + core)
+    if residual == core:
+        return True
+    if not registrant_name or not residual.endswith(" " + core):
+        return False
+    prefix = residual[: -len(core)].strip(" .:-")
+    registrant = normalize_text(registrant_name).casefold().strip(" .:-")
+    return prefix in {registrant, registrant + " and subsidiaries"}

@@ -45,7 +45,9 @@ class TestStatementTitleUnification:
 
     def test_decorated_title_line_is_a_title_line(self):
         core = "consolidated statements of earnings"
-        assert is_statement_title_line(JNJ_EARNINGS_TITLE, core)
+        assert is_statement_title_line(
+            JNJ_EARNINGS_TITLE, core, registrant_name="Johnson & Johnson"
+        )
         assert is_statement_title_line(
             "Consolidated Statements of Operations",
             core.replace("statements of earnings", "statements of operations"),
@@ -65,6 +67,8 @@ class TestStatementTitleUnification:
     def test_jnj_decorated_title_attaches_and_classifies_the_earnings_table(self):
         html = (
             "<html><body>"
+            '<ix:header><ix:nonNumeric name="dei:EntityRegistrantName">'
+            "Johnson &amp; Johnson</ix:nonNumeric></ix:header>"
             f"<p>{JNJ_EARNINGS_TITLE}</p>"
             "<table><tr><td>Sales to customers</td><td>88,821</td></tr>"
             "<tr><td>Cost of products sold</td><td>27,471</td></tr></table>"
@@ -113,8 +117,9 @@ class TestHoldoutMetricVocabulary:
         ],
     )
     def test_holdout_label_wordings_match(self, label: str, code: str):
-        assert match_metric(label) is not None
-        assert match_metric(label).code == code
+        metric = match_metric(label)
+        assert metric is not None
+        assert metric.code == code
 
     @pytest.mark.parametrize(
         "label",

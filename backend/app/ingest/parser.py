@@ -168,7 +168,9 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
     result = ParseResult(source_kind=SourceKind.HTML_FILING, extractor=Extractor.HTML_TABLE)
     # 解码降级必须留痕：页文本里出现 U+FFFD 时要能查到"是编码问题不是抽取问题"
     result.warnings.extend(decode_warnings)
-    raw_tables, blocks = extract_tables_and_blocks(html)
+    registrant_names: set[str] = set()
+    raw_tables, blocks = extract_tables_and_blocks(html, registrant_names=registrant_names)
+    registrant_name = next(iter(registrant_names)) if len(registrant_names) == 1 else None
     tables = [_enrich_table(table) for table in raw_tables]
     from app.ingest.inline_xbrl import annotate_inline_context
 
@@ -215,7 +217,11 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
             if (declared_authority := section_authority(text)) is not None:
                 current_authority = declared_authority
             match = _STATEMENT.search(text)
-            if match and len(text) < 140 and _is_title_line(text, match.group(0)):
+            if (
+                match
+                and len(text) < 140
+                and _is_title_line(text, match.group(0), registrant_name=registrant_name)
+            ):
                 nearby_title = text
             elif text and len(text) > 200:
                 nearby_title = None
