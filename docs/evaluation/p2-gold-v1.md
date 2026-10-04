@@ -92,6 +92,10 @@ v3 的 4 份报告已经首次消费并参与修复；806/806 结果保留为固
 首次验收失败后用于调参的报告转为开发数据；下一次正式验收必须另冻未见报告。
 新金标准仍须独立标注并经人工审批，消费历史不能代替审批。
 
+新候审包为 `docs/reviews/p2-core-labels-v4/manifest.json`：805 条事实，644 条旧开发标签原样沿用，
+161 条属于 4 份新未见报告；[候审说明](../reviews/p2-core-labels-v4/human-review.md)及 CSV 已备齐。
+独立原格回读 805/805、来源 865/865 一致；目前只缺人工审批，尚未运行生产验收。
+
 安装冻结的开发与 OCR 依赖，完成数据库迁移；按 manifest 归档原报告和参考缓存。这些原文在
 `backend/var/`，未随 Git 分发。入口只读取已归档且 hash 一致的文件，不自动抓取或生成金标准。
 
@@ -102,6 +106,9 @@ backend/.venv/Scripts/python.exe scripts/p2_gold_eval.py
 
 # 只核对格式、冻结时间和输入 hash，不执行业务验收
 backend/.venv/Scripts/python.exe scripts/p2_gold_eval.py --check-only
+
+# 新核心候审包：只核对格式与实际未见资格，审批前保持封存
+backend/.venv/Scripts/python.exe scripts/p2_gold_eval.py --manifest docs/reviews/p2-core-labels-v4/manifest.json --check-only
 
 # 已消费的 v3 完整核心集，只作固定集回归
 backend/.venv/Scripts/python.exe scripts/p2_gold_eval.py --manifest docs/reviews/p2-core-labels-v3/manifest.json --approval docs/reviews/p2-core-labels-v3/approval.json --mode regression

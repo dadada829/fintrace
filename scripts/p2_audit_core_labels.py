@@ -9,7 +9,7 @@ from collections import Counter
 from decimal import Decimal
 from io import TextIOWrapper
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 
 import pymupdf
 
@@ -26,7 +26,7 @@ from scripts.p2_validate_legacy_labels import cell_text, number
 def audit(manifest_path: Path) -> dict:
     manifest, manifest_sha256 = load_manifest(manifest_path)
     manifest.verify_artifacts(ROOT)
-    cases = []
+    cases: list[dict[str, Any]] = []
     for document in manifest.documents:
         facts = [f for f in manifest.facts if f.document_id == document.document_id]
         if document.source_kind == "html_filing":

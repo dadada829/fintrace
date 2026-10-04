@@ -17,7 +17,7 @@ P1 后的维护任务（不替代上面的退出门）：
 
 - [ ] 为受旧 rowspan/续表来源缺陷影响的历史 L1、切片与向量制定保留旧来源的重建流程；文件 hash 去重不会自动更新历史数据。本轮保留开发库既有 6 份文档，验收写入均隔离或回滚。
 
-> 当前阶段：**P2 退出门重新开放**（2026-10-04，F-02）：v3 的 4/4 保留报告已参与修复，现有 806/806 是固定集回归成绩，不能证明未见泛化。历史[关闭记录](docs/reviews/2026-10-04-p2-formal-acceptance-closure.md)原样保留；当前边界见[F-02 修复记录](docs/reviews/2026-10-04-p2-f02-consumption-fix.md)。新未见报告、独立金标准及同一候选完整正式验收通过后才能关闭 P2。
+> 当前阶段：**P2 退出门重新开放**（2026-10-04，F-02）：v3 的 4/4 保留报告已参与修复，现有 806/806 是固定集回归成绩，不能证明未见泛化。历史[关闭记录](docs/reviews/2026-10-04-p2-formal-acceptance-closure.md)原样保留；当前边界见[F-02 修复记录](docs/reviews/2026-10-04-p2-f02-consumption-fix.md)。[v4 新候审包](docs/reviews/2026-10-04-p2-f02-fresh-core.md)已备齐805条事实和4/20未见报告，尚待人工审批及同一候选完整正式验收。
 > P0 关闭时的质量门快照（2026-09-30）：双干净环境均 862 单测、68 真库集成测试通过；合并分支覆盖率 91%；Ruff、203 文件格式检查、152 源文件 mypy、隔离 schema 迁移往返与 `alembic check` 均通过，见 [P0 关闭记录](docs/reviews/2026-09-30-p0-closure.md)。P2 广覆盖业务数据仍引用前轮原始记录；本轮只重放缓存样本的 SEC/PDF 数据库来源回归，没有重新抓取或复测 Sina、上交所、港交所外部服务：三份 A 股年报源格金标准此前为 162 match、152 no_data、0 mismatch；20 份年报 Sina 辅助比对为 495 match、13 mismatch、1,115 no_data；六份 Q1/Q3 季报为 224 match、160 no_data、0 mismatch，`no_data` 均不计通过。前轮上交所 XBRL 有限交叉核验：茅台 2024 Q1/Q3 14/14 match；5 家沪市年报 49 个候选中 32 match、17 no_data，4 份 2024 年报接口无数据。港交所样本仍为 7 match、3 no_data。业务关闭项见[最新上交所 XBRL 来源复核](docs/reviews/2026-09-29-p2-continuation-code-review.md#十上交所-xbrl-官方来源有限交叉核验2026-09-29)、[季度补修验收复核](docs/reviews/2026-09-29-p2-continuation-code-review.md#九季度主表标题与-no_data-验收契约补修2026-09-29)、[本轮 P2 代码续做记录](docs/reviews/2026-09-29-p2-code-continuation.md)、[P2 总体验收记录](docs/reviews/2026-09-29-p2-total-acceptance.md)和[A 股 PDF 数据库回读记录](docs/reviews/2026-09-29-p2-a-share-pdf-database-e2e.md)。
 > 保留旧编号，方便代码注释和审查记录引用；已关闭项移到文末，不再混入待办。
 
