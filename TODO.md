@@ -17,7 +17,7 @@ P1 后的维护任务（不替代上面的退出门）：
 
 - [ ] 为受旧 rowspan/续表来源缺陷影响的历史 L1、切片与向量制定保留旧来源的重建流程；文件 hash 去重不会自动更新历史数据。本轮保留开发库既有 6 份文档，验收写入均隔离或回滚。
 
-> 当前阶段：**P2 退出门保持开放**（2026-10-04）：[v4首次未见正式验收](docs/reviews/2026-10-04-p2-core-v4-first-run.md)771 match、0 mismatch、34 no_data；覆盖率771/805和A股322/356未达标，全部缺失集中青岛啤酒。官方445/449及两项硬门通过。v3/v4保留报告均已消费，修复回归不能替代下一次新未见验收。历史[关闭记录](docs/reviews/2026-10-04-p2-formal-acceptance-closure.md)原样保留；消费防线见[F-02修复](docs/reviews/2026-10-04-p2-f02-consumption-fix.md)。
+> 当前阶段：**P2 退出门保持开放**（2026-10-04）：[v4首次未见正式验收](docs/reviews/2026-10-04-p2-core-v4-first-run.md)771 match、0 mismatch、34 no_data；覆盖率771/805和A股322/356未达标，官方445/449及两项硬门通过。[青岛啤酒修复回归](docs/reviews/2026-10-04-p2-v4-extraction-repair.md)已恢复34/34，缺失、数值不匹配、严重错误均为0；此成绩仅覆盖单报告，不与首跑拼成805/805。v3/v4保留报告均已消费，下一次正式退出仍需新未见报告。历史[关闭记录](docs/reviews/2026-10-04-p2-formal-acceptance-closure.md)原样保留；消费防线见[F-02修复](docs/reviews/2026-10-04-p2-f02-consumption-fix.md)。
 > P0 关闭时的质量门快照（2026-09-30）：双干净环境均 862 单测、68 真库集成测试通过；合并分支覆盖率 91%；Ruff、203 文件格式检查、152 源文件 mypy、隔离 schema 迁移往返与 `alembic check` 均通过，见 [P0 关闭记录](docs/reviews/2026-09-30-p0-closure.md)。P2 广覆盖业务数据仍引用前轮原始记录；本轮只重放缓存样本的 SEC/PDF 数据库来源回归，没有重新抓取或复测 Sina、上交所、港交所外部服务：三份 A 股年报源格金标准此前为 162 match、152 no_data、0 mismatch；20 份年报 Sina 辅助比对为 495 match、13 mismatch、1,115 no_data；六份 Q1/Q3 季报为 224 match、160 no_data、0 mismatch，`no_data` 均不计通过。前轮上交所 XBRL 有限交叉核验：茅台 2024 Q1/Q3 14/14 match；5 家沪市年报 49 个候选中 32 match、17 no_data，4 份 2024 年报接口无数据。港交所样本仍为 7 match、3 no_data。业务关闭项见[最新上交所 XBRL 来源复核](docs/reviews/2026-09-29-p2-continuation-code-review.md#十上交所-xbrl-官方来源有限交叉核验2026-09-29)、[季度补修验收复核](docs/reviews/2026-09-29-p2-continuation-code-review.md#九季度主表标题与-no_data-验收契约补修2026-09-29)、[本轮 P2 代码续做记录](docs/reviews/2026-09-29-p2-code-continuation.md)、[P2 总体验收记录](docs/reviews/2026-09-29-p2-total-acceptance.md)和[A 股 PDF 数据库回读记录](docs/reviews/2026-09-29-p2-a-share-pdf-database-e2e.md)。
 > 保留旧编号，方便代码注释和审查记录引用；已关闭项移到文末，不再混入待办。
 
@@ -107,7 +107,8 @@ P1 后的维护任务（不替代上面的退出门）：
 - [x] 独立准备完整核心事实候审包与官方参考缓存：20 份年报、781 条唯一事实、每份至少 20 条、4 份未见报告；781 条/863 个来源原格数值回读一致，445 条 SEC 官方原始行匹配。修复真实标注失败并冻结逐字格式；见[准备记录](docs/reviews/2026-10-03-p2-core-gold-annotation.md)与[人工候审清单](docs/reviews/p2-core-labels-v1/human-review.md)。
 - [x] 修订三一两条营业总收入指标身份，保留旧包与完整事实分母；用户已确认完整 `p2-gold-v1-revision-2.json`，审批绑定新摘要，见[修订与确认记录](docs/reviews/2026-10-03-p2-core-label-revision.md)。
 - [x] 完成修订2首次完整核心运行并记录4报告首次消费：749 match/14 mismatch/18 no_data；严重口径错误12，官方427/445；完整原结果封存。该运行failed/退出1，P2仍开放，见[首次核心记录](docs/reviews/2026-10-03-p2-full-closure.md)。
-- [ ] 修复实际失败后用新的未见报告完成同候选正式退出门。旧v3 806/806仅作回归；v4首跑771/805，青岛啤酒34条缺失待修复。v3/v4均已消费，不得重新称未见。
+- [x] 修复v4青岛啤酒34条缺失及PDF来源误拒：整份225页报告生产入库/查询回归34/34，全部159条返回事实来源审计错误0，两项硬门通过；见[修复结果](docs/reviews/2026-10-04-p2-v4-extraction-repair.md)。
+- [ ] 用新的未见报告完成同候选正式退出门。旧v3 806/806及v4青岛啤酒34/34仅作回归；v4首跑771/805原样保留，v3/v4均已消费，不得重新称未见。
 
 这些属于 P2 阶段任务，不能因基础查询可用就视为已完成：
 

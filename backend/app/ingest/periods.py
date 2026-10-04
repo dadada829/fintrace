@@ -230,7 +230,7 @@ def _quarter_report_column_periods(table: TableData) -> dict[int, ColumnPeriod]:
             ]
             if len(matches) != 1:
                 continue
-            target_col = _numeric_column_for_header(table, row_idx, header_col, numeric_columns)
+            target_col = numeric_column_for_header(table, row_idx, header_col, numeric_columns)
             if target_col is not None:
                 assignments[matches[0]].add(target_col)
 
@@ -255,12 +255,13 @@ def _quarter_report_column_periods(table: TableData) -> dict[int, ColumnPeriod]:
     }
 
 
-def _numeric_column_for_header(
+def numeric_column_for_header(
     table: TableData,
     row: int,
     header_col: int,
     numeric_columns: list[int],
 ) -> int | None:
+    """按原格几何或唯一邻列匹配表头与金额列；几何歧义时不回退猜列。"""
     header_bbox = table.cell_bboxes.get((row, header_col))
     if header_bbox is not None and table.numeric_column_edges:
         distances = sorted(

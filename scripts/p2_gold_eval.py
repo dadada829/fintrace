@@ -16,7 +16,7 @@ import subprocess
 import sys
 import uuid
 from collections.abc import Sequence
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
 from io import TextIOWrapper
@@ -90,6 +90,103 @@ MODELS = (
 REQUIRED_GATES = ("PDF真实人工网格两通道", "严格真库：来源/版本链/并发/冲突账目")
 
 
+@dataclass(frozen=True)
+class PDFWord:
+    bbox: tuple[float, float, float, float]
+    text: str
+
+
+@dataclass(frozen=True)
+class PDFSourceProof:
+    """从冻结 PDF 字节独立读取原页文字；不采用生产表格或 gold 值生成坐标。"""
+
+    document_id: str
+    document_sha256: str
+    words_by_page: dict[int, tuple[PDFWord, ...]]
+
+    @classmethod
+    def from_pdf(
+        cls, data: bytes, *, document_id: str, expected_sha256: str, pages: set[int]
+    ) -> PDFSourceProof:
+        import pymupdf
+
+        digest = hashlib.sha256(data).hexdigest()
+        if digest != expected_sha256:
+            raise ValueError("独立 PDF 来源核验的原文 hash 不匹配")
+        with pymupdf.open(stream=data, filetype="pdf") as pdf:
+            words = {
+                page: tuple(
+                    PDFWord(tuple(word[:4]), word[4]) for word in pdf[page - 1].get_text("words")
+                )
+                for page in sorted(pages)
+            }
+        return cls(document_id, digest, words)
+
+
+def _numeric_word_in_box(
+    words: tuple[PDFWord, ...], box: list | tuple | None
+) -> tuple[int, PDFWord] | None:
+    if box is None or len(box) != 4:
+        return None
+    bounds = tuple(Decimal(str(value)) for value in box)
+    if not all(value.is_finite() for value in bounds):
+        return None
+    x0, y0, x1, y1 = bounds
+    if x0 >= x1 or y0 >= y1:
+        return None
+    hits = []
+    for index, word in enumerate(words):
+        x, y = (
+            (Decimal(str(word.bbox[0])) + Decimal(str(word.bbox[2]))) / 2,
+            (Decimal(str(word.bbox[1])) + Decimal(str(word.bbox[3]))) / 2,
+        )
+        if not (x0 <= x <= x1 and y0 <= y <= y1):
+            continue
+        number = parse_number(word.text)
+        if number is not None and number.is_finite():
+            hits.append((index, word))
+    return hits[0] if len(hits) == 1 else None
+
+
+def pdf_source_equivalence(
+    source: dict, gold: GoldFact, proof: PDFSourceProof | None
+) -> dict | None:
+    """两套表格坐标必须各自唯一落到同一个原页数值单词；同金额/矩形相交不足为证。"""
+    if (
+        proof is None
+        or proof.document_id != gold.document_id
+        or source.get("document_sha256") != proof.document_sha256
+    ):
+        return None
+    page = source.get("page")
+    if not isinstance(page, int):
+        return None
+    words = proof.words_by_page.get(page, ())
+    actual_word = _numeric_word_in_box(words, source.get("bbox"))
+    if actual_word is None:
+        return None
+    for frozen in gold.sources:
+        if frozen.page != page:
+            continue
+        gold_word = _numeric_word_in_box(words, frozen.bbox)
+        if (
+            gold_word is not None
+            and actual_word[0] == gold_word[0]
+            and gold.value is not None
+            and parse_number(gold_word[1].text) == Decimal(gold.value)
+        ):
+            return {
+                "method": "same_unique_original_pdf_word",
+                "document_sha256": proof.document_sha256,
+                "page": page,
+                "word_index": actual_word[0],
+                "word_text": actual_word[1].text,
+                "word_bbox": actual_word[1].bbox,
+                "gold_source": frozen.model_dump(),
+            }
+    return None
+
+
 def evaluator_hash() -> str:
     paths = sorted([*(ROOT / "scripts").glob("*.py"), *(ROOT / "backend/tests").glob("*.py")])
     digest = hashlib.sha256()
@@ -120,7 +217,9 @@ def as_candidate(fact: dict, *, ordinal: int = 0, row: int = 0, col: int = 0) ->
     )
 
 
-def score_case(gold: GoldFact, actual: list[dict]) -> dict:
+def score_case(
+    gold: GoldFact, actual: list[dict], *, pdf_proof: PDFSourceProof | None = None
+) -> dict:
     base: dict[str, Any] = {
         "case_id": gold.case_id,
         "document_id": gold.document_id,
@@ -148,7 +247,8 @@ def score_case(gold: GoldFact, actual: list[dict]) -> dict:
         misbound = [
             f
             for f in actual
-            if (source := f.get("source")) is not None and source_matches_gold(source, gold)
+            if (source := f.get("source")) is not None
+            and source_matches_gold(source, gold, pdf_proof=pdf_proof)
         ]
         if misbound:
             return {
@@ -184,7 +284,9 @@ def score_case(gold: GoldFact, actual: list[dict]) -> dict:
             "serious_errors": severe,
         }
     source = fact["source"]
-    located = source_matches_gold(source, gold)
+    exact = source_matches_gold(source, gold)
+    equivalence = None if exact else pdf_source_equivalence(source, gold, pdf_proof)
+    located = exact or equivalence is not None
     if fact["source_errors"] or not located:
         return {
             **base,
@@ -192,10 +294,15 @@ def score_case(gold: GoldFact, actual: list[dict]) -> dict:
             "reason": "来源绑定/原格几何与 gold 不同",
             "serious_errors": fact["source_errors"] or ["gold_source_mismatch"],
         }
-    return {**base, "status": "match", "fact_id": fact["fact_id"], "source": source}
+    row = {**base, "status": "match", "fact_id": fact["fact_id"], "source": source}
+    if equivalence is not None:
+        row["source_equivalence"] = equivalence
+    return row
 
 
-def source_matches_gold(source: dict, gold: GoldFact) -> bool:
+def source_matches_gold(
+    source: dict, gold: GoldFact, *, pdf_proof: PDFSourceProof | None = None
+) -> bool:
     """全身份查询的其他合法口径不代表回答了 gold；原格错绑仍是严重错误。
 
     金标准的来源坐标有两套并行合法的约定：逻辑格（续表合并后的当前位置——v3 金标准
@@ -207,7 +314,7 @@ def source_matches_gold(source: dict, gold: GoldFact) -> bool:
     """
     original = source.get("original_coordinates")
     views = [source] if original is None else [source, {**source, **original}]
-    return any(
+    exact = any(
         (
             view["table_ordinal"],
             view["row"],
@@ -228,6 +335,7 @@ def source_matches_gold(source: dict, gold: GoldFact) -> bool:
         for view in views
         for s in gold.sources
     )
+    return exact or pdf_source_equivalence(source, gold, pdf_proof) is not None
 
 
 async def counts(session: AsyncSession) -> dict[str, int]:
@@ -433,6 +541,22 @@ async def evaluate(manifest: GoldManifest, result: dict) -> dict:
             try:
                 for doc in manifest.documents:
                     data = doc.artifact.read(ROOT)
+                    pdf_proof = (
+                        PDFSourceProof.from_pdf(
+                            data,
+                            document_id=doc.document_id,
+                            expected_sha256=doc.artifact.sha256,
+                            pages={
+                                source.page
+                                for fact in manifest.facts
+                                if fact.document_id == doc.document_id
+                                for source in fact.sources
+                                if source.page is not None
+                            },
+                        )
+                        if doc.source_kind == "native_pdf"
+                        else None
+                    )
                     parsed = parse_document(
                         data, filename=Path(doc.artifact.path).name, ocr_enabled=True
                     )
@@ -495,7 +619,7 @@ async def evaluate(manifest: GoldManifest, result: dict) -> dict:
                     if len(set(identities)) != len(identities):
                         serious.append(doc.document_id + ": duplicate_active_identity")
                     for gold in (g for g in manifest.facts if g.document_id == doc.document_id):
-                        row = score_case(gold, actual)
+                        row = score_case(gold, actual, pdf_proof=pdf_proof)
                         row.update(market=doc.market, split=doc.split)
                         serious.extend(
                             f"{gold.case_id}: {reason}" for reason in row["serious_errors"]

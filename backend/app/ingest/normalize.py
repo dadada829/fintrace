@@ -71,7 +71,7 @@ _UNIT_PATTERNS: tuple[tuple[re.Pattern[str], str, int], ...] = (
     (re.compile(r"\$m\b", re.I), "million", 1_000_000),
     (re.compile(r"\bmillions?\b", re.I), "million", 1_000_000),
     (re.compile(r"\bbillions?\b", re.I), "billion", 1_000_000_000),
-    (re.compile(r"(?<![千百亿萬万美])\b元\b|元整"), "元", 1),
+    (re.compile(r"(?<![千百亿萬万美])\b元\b|元整|(?<=人民币)元\b"), "元", 1),
 )
 
 # 单位**声明**的引导词：单位词前面必须紧跟这些词，整段才算"在声明单位"，

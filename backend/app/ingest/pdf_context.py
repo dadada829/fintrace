@@ -179,6 +179,7 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
         unit, scale = detect_unit_scale(text)
         if unit is not None:
             table.unit, table.scale = unit, scale
+            table.unit_source = "table"
     # Choose the nearest explicit currency line above the table. A report-wide
     # HKD declaration can share this heading area with a table-specific USD hint;
     # searching the concatenated text would choose by pattern priority instead

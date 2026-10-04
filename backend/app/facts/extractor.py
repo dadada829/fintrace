@@ -73,7 +73,12 @@ from app.facts.models import (
 from app.facts.pdf_guard import canonical_label, pdf_row_error, pdf_value_error
 from app.ingest.models import BlockData, BlockKind, Extractor, StatementKind, TableData
 from app.ingest.normalize import is_blank, parse_number
-from app.ingest.periods import PRECISION_EXACT, ColumnPeriod, detect_period_columns
+from app.ingest.periods import (
+    PRECISION_EXACT,
+    ColumnPeriod,
+    detect_period_columns,
+    numeric_column_for_header,
+)
 
 # TableData.unit_source 的字面量 → 领域枚举。只认这两个值，别的（含未来的新
 # 来源）返回 None 让 committer 走 gap，不猜。
@@ -382,14 +387,39 @@ def resolve_column_scopes(table: TableData, scope: Scope | None) -> dict[int, Sc
     if not re.search(r"合并及(?:母公司|公司)", table.title or ""):
         return dict.fromkeys(range(table.n_cols), scope)
     result: dict[int, Scope | None] = dict.fromkeys(range(table.n_cols))
-    for col in range(table.n_cols):
-        declarations = {
-            Scope.CONSOLIDATED if cell == "合并" else Scope.PARENT
-            for row in table.grid[: table.header_rows]
-            if col < len(row) and (cell := (row[col] or "").strip()) in {"合并", "母公司", "公司"}
-        }
-        if len(declarations) == 1:
-            result[col] = next(iter(declarations))
+    value_cols = sorted(detect_period_columns(table))
+    declarations: dict[int, set[Scope]] = {}
+    is_pdf = table.extractor in {Extractor.PDF_LINES, Extractor.PDF_TEXT}
+    # PDF_TEXT可能低估表头高度；只延伸顶部扫描，遇到首个金额数据行就停止。
+    scan_rows = max(table.header_rows, 8) if is_pdf else table.header_rows
+    for row_idx, row in enumerate(table.grid[:scan_rows]):
+        if (
+            is_pdf
+            and row_idx >= table.header_rows
+            and _row_label(row, table.label_column)
+            and any(col < len(row) and parse_number(row[col]) is not None for col in value_cols)
+        ):
+            break
+        for col, raw in enumerate(row):
+            cell = (raw or "").strip()
+            if cell not in {"合并", "母公司", "公司"}:
+                continue
+            target = col if col in value_cols else None
+            if (
+                target is None
+                and is_pdf
+                and (row_idx, col) in table.cell_bboxes
+                and table.numeric_column_edges
+            ):
+                # 与日期头共享原格几何映射；没有坐标或有歧义时保留缺口。
+                target = numeric_column_for_header(table, row_idx, col, value_cols)
+            if target is not None:
+                declarations.setdefault(target, set()).add(
+                    Scope.CONSOLIDATED if cell == "合并" else Scope.PARENT
+                )
+    for col, declared in declarations.items():
+        if len(declared) == 1:
+            result[col] = next(iter(declared))
     return result
 
 
