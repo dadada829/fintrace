@@ -1,0 +1,1316 @@
+diff --git a/backend/app/rag/evaluation.py b/backend/app/rag/evaluation.py
+index 055f99b..4bddbbe 100644
+--- a/backend/app/rag/evaluation.py
++++ b/backend/app/rag/evaluation.py
+@@ -45,7 +45,7 @@ import re
+ import uuid
+ from collections.abc import Iterable, Mapping, Sequence
+ from dataclasses import dataclass, field
+-from datetime import date
++from datetime import date, timedelta
+ from decimal import Decimal
+ from enum import StrEnum
+ 
+@@ -72,6 +72,7 @@ from app.rag.models import (
+     RouteChannel,
+     StructuredOutcome,
+ )
++from app.rag.query_analysis import shift_year
+ from app.rag.rerank_stage import RankingChain
+ from app.rag.rrf import NARRATIVE_VECTOR, TABLE_VECTOR
+ from app.rag.vector import SHORTFALL_ANN_SCAN
+@@ -813,15 +814,73 @@ def _cell_locator_str(cell: NumericCell) -> str:
+     return f"table#{locator.table_ordinal}@r{locator.row_idx}c{locator.col_idx}"
+ 
+ 
+-# 列头期间文字的两把尺子（F-10）：完整日期（2024年12月31日 / 2024-12-31 /
+-# 2024.12.31 / 区间"2024年1月1日至2024年3月31日"）与 4 位年份。只标年份的
+-# 列头无法证明子年度期间——不能拿全年值回答季度题。
++# 列头期间文字（F-10/R-01/R-02）：完整日期、英文日期、年月范围、季度/
++# 半年词与年度语义。只标年份的列头无法证明子年度期间；解析不出完整期间
++# 的列头不给数值资格——不拿全年值回答季度题，也不把认不出的日期降级成
++# 年份匹配（真实财年日期被当年末是错、拒绝正确非 12 月财年期末也是错）。
+ _HEADER_DATE_RE = re.compile(r"((?:19|20)\d{2})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})\s*日?")
++_HEADER_EN_DATE_RE = re.compile(
++    r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+"
++    r"(\d{1,2})(?:st|nd|rd|th)?\s*,?\s+((?:19|20)\d{2})\b",
++    re.IGNORECASE,
++)
++_HEADER_MONTH_RANGE_RE = re.compile(r"(?<!\d)(\d{1,2})\s*[-~—–～至到]\s*(\d{1,2})\s*月")
++_HEADER_QUARTER_RE = re.compile(r"第?\s*([一二三四1-4])\s*季度|\bq([1-4])\b", re.IGNORECASE)
++_HEADER_HALF_RE = re.compile(r"(上|下|前|后)\s*半年")
+ _HEADER_YEAR_RE = re.compile(r"(?:19|20)\d{2}")
++_HEADER_ANNUAL_RE = re.compile(r"年度|全年|年报|year\s*ended|fiscal\s*year|annual", re.IGNORECASE)
++# 形似日期但本模块不认识：日在前数字日期（25/01/2026）、有月份名却解析
++# 失败。遇到它们显式缺口，不退化为年份匹配（R-02）。
++_HEADER_UNPARSED_DATE_RE = re.compile(
++    r"(?<!\d)\d{1,2}\s*[-/.]\s*\d{1,2}\s*[-/.]\s*\d{2,4}(?!\d)"
++    r"|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b",
++    re.IGNORECASE,
++)
++_EN_MONTHS = {
++    "jan": 1,
++    "feb": 2,
++    "mar": 3,
++    "apr": 4,
++    "may": 5,
++    "jun": 6,
++    "jul": 7,
++    "aug": 8,
++    "sep": 9,
++    "oct": 10,
++    "nov": 11,
++    "dec": 12,
++}
++_CN_QUARTER = {"一": 1, "二": 2, "三": 3, "四": 4}
++_QUARTER_MONTHS = {1: (1, 3), 2: (4, 6), 3: (7, 9), 4: (10, 12)}
++
++
++def _last_day_of(year: int, month: int) -> int:
++    if month == 12:
++        return 31
++    return (date(year, month + 1, 1) - timedelta(days=1)).day
++
++
++def _header_text(header_path: Sequence[str]) -> str:
++    return " ".join(level for level in header_path if level)
++
++
++def _english_dates(text: str) -> tuple[date, ...]:
++    """英文月份名日期（"Jan 25, 2026" / "September 30, 2025"）。"""
++    dates: list[date] = []
++    for match in _HEADER_EN_DATE_RE.finditer(text):
++        month = _EN_MONTHS.get(match.group(1).lower())
++        if month is None:
++            continue
++        day, year = int(match.group(2)), int(match.group(3))
++        try:
++            dates.append(date(year, month, day))
++        except ValueError:
++            continue  # Feb 30 这类非法日期不是可验证的期间身份
++    return tuple(dates)
+ 
+ 
+ def _header_dates(header_path: Sequence[str]) -> tuple[date, ...]:
+-    """列头层级里的完整日期（按出现序；非法日期跳过，不猜对齐）。"""
++    """列头层级里的完整日期（年在先 + 英文，按出现序；非法日期跳过）。"""
+     dates: list[date] = []
+     for level in header_path:
+         for match in _HEADER_DATE_RE.finditer(level or ""):
+@@ -829,20 +888,81 @@ def _header_dates(header_path: Sequence[str]) -> tuple[date, ...]:
+             try:
+                 dates.append(date(year, month, day))
+             except ValueError:
+-                continue  # 2 月 30 日这类非法日期不是可验证的期间身份
++                continue
++    dates.extend(_english_dates(_header_text(header_path)))
+     return tuple(dates)
+ 
+ 
+ def _header_years(header_path: Sequence[str]) -> tuple[int, ...]:
+     years: list[int] = []
+-    for level in header_path:
+-        for match in _HEADER_YEAR_RE.finditer(level or ""):
+-            year = int(match.group(0))
+-            if year not in years:
+-                years.append(year)
++    for match in _HEADER_YEAR_RE.finditer(_header_text(header_path)):
++        year = int(match.group(0))
++        if year not in years:
++            years.append(year)
+     return tuple(years)
+ 
+ 
++def _month_span(year: int, first_month: int, last_month: int) -> tuple[date, date]:
++    return (
++        date(year, first_month, 1),
++        date(year, last_month, _last_day_of(year, last_month)),
++    )
++
++
++def _quarter_ordinal(text: str) -> int | None:
++    match = _HEADER_QUARTER_RE.search(text)
++    if match is None:
++        return None
++    token = match.group(1) or match.group(2)
++    return _CN_QUARTER.get(token) or (int(token) if token.isdigit() else None)
++
++
++def _header_period(header_path: Sequence[str]) -> tuple[date | None, date] | None:
++    """列头期间身份 `(start, end)`；解析不出返回 None（end 恒有值）。
++
++    覆盖（按确定性从强到弱）：年月范围（"2024年1-3月"）→ 季度词
++    （"第二季度 / Q2"）→ 半年词（"上半年 / 下半年"）→ 完整日期区间或单
++    日期（含英文 "Jan 25, 2026"）。单日期 + 年度语义（"截至2024年12月31日
++    止年度" / "Year Ended Jan 25, 2026"）起期按财年前一日推定；单日期
++    无年度语义时起点不可确认，返回 `(None, end)` 由调用方决定。
++
++    年度/季度/半年语义让"同一期末不同起点"的错配可判：全年列回答第四
++    季度或下半年会被起点核对拦下（R-01）。
++    """
++    text = _header_text(header_path)
++    if not text:
++        return None
++    year_match = _HEADER_YEAR_RE.search(text)
++    year = int(year_match.group(0)) if year_match else None
++
++    month_range = _HEADER_MONTH_RANGE_RE.search(text)
++    if month_range and year is not None:
++        first, last = int(month_range.group(1)), int(month_range.group(2))
++        if 1 <= first <= last <= 12:
++            return _month_span(year, first, last)
++    quarter = _quarter_ordinal(text)
++    if quarter is not None and year is not None:
++        first, last = _QUARTER_MONTHS[quarter]
++        return _month_span(year, first, last)
++    half = _HEADER_HALF_RE.search(text)
++    if half and year is not None:
++        first, last = (1, 6) if half.group(1) in ("上", "前") else (7, 12)
++        return _month_span(year, first, last)
++
++    dates = _header_dates(header_path)
++    if not dates:
++        return None
++    end = max(dates)
++    if len(dates) >= 2:
++        return min(dates), end
++    if _HEADER_ANNUAL_RE.search(text):
++        # 年度/财年语义：起期 = 上一个期末次日（12-31 止年度 → 当年 1-1；
++        # "Year Ended Jan 25, 2026" → 2025-01-26）。与 query_analysis.shift_year
++        # 同一把尺子，闰年 2-29 的后一日是 3-1。
++        return shift_year(end) + timedelta(days=1), end
++    return None, end
++
++
+ def _is_full_year_window(period: PeriodWindow) -> bool:
+     """请求窗是否整年（1月1日~12月31日；起点未约束时只要求期末为年末）。"""
+     end = period.period_end
+@@ -855,27 +975,41 @@ def _is_full_year_window(period: PeriodWindow) -> bool:
+ def _cell_matches_requested_period(
+     cell: NumericCell, period: PeriodWindow
+ ) -> tuple[bool, str | None]:
+-    """答案格的期间身份核对（F-10：全年值不得回答季度题）。
+-
+-    - 列头含**完整日期**：期末必须出现在列头日期里；列头同时编码起点
+-      （区间列头）且请求给了起点时，起点也必须在列头里；
+-    - 列头**只有年份**：请求必须是整年窗，否则无法证明子年度期间
+-      （返回缺口，保留引文不授予数值资格）。
++    """答案格的期间身份核对（F-10/R-01：全年值不得回答季度题）。
++
++    - 列头可解析出完整期间：**期末与起点都**必须与请求窗一致（起点未
++      约束的请求只核对期末）——年度列头（起期 1-1）回答第四季度/下半年
++      （起点 10-1/7-1）会被拦下；
++    - 列头只有年份：请求必须是整年窗；
++    - 列头有形似日期却解析不出的文本：显式缺口，**不按年份降级匹配**
++      （R-02：真实财年日期不是公历年末）。
+     """
+-    dates = _header_dates(cell.header_path)
+-    if dates:
+-        if period.period_end not in dates:
++    span = _header_period(cell.header_path)
++    if span is not None:
++        header_start, header_end = span
++        if period.period_end != header_end:
+             return False, (
+-                f"列头日期 {[d.isoformat() for d in dates]} 不含请求期末 "
+-                f"{period.period_end.isoformat()}"
++                f"列头期间止于 {header_end.isoformat()}，与请求期末 "
++                f"{period.period_end.isoformat()} 不一致"
++            )
++        if period.period_start is not None and period.period_start != header_start:
++            start_text = (
++                header_start.isoformat() if header_start is not None else "未标注（无法确认）"
+             )
+-        if period.period_start is not None and len(dates) > 1 and period.period_start not in dates:
+             return False, (
+-                f"列头区间 {[d.isoformat() for d in dates]} 与请求期间 "
++                f"列头期间 [{start_text}, {header_end.isoformat()}] 与请求期间 "
+                 f"[{period.period_start.isoformat()}, {period.period_end.isoformat()}] 不一致"
+             )
+         return True, None
++    text = _header_text(cell.header_path)
++    if _HEADER_UNPARSED_DATE_RE.search(text):
++        return False, (
++            "列头含无法解析的日期文本（既不是年在先也不是可识别英文日期）："
++            "不按年份降级匹配，期间身份无法确认"
++        )
+     years = _header_years(cell.header_path)
++    if not years:
++        return False, "列头没有期间信息（无年份/日期可核对）"
+     if period.period_end.year not in years:
+         return False, f"列头年份 {list(years)} 与请求年度 {period.period_end.year} 不一致"
+     if not _is_full_year_window(period):
+@@ -887,21 +1021,54 @@ def _cell_matches_requested_period(
+ 
+ 
+ def _table_identity_gap(hydrated: HydratedTable, parsed: ParsedQuery) -> str | None:
+-    """table 行证据的身份门（F-10：确定性可验的先验，不过不授予数值资格）。
++    """table 行证据的身份门（F-10/R-03：确定性可验的先验，不过不授予资格）。
++
++    对**已约束**的维度区分三态——匹配、不符、无法确认：
++
++    - **币种**：请求钉了币种而表级 currency 缺失 = 无法确认（不能证明
++      该金额属于请求币种）；两边都有但不符 = 不符；
++    - **指标**：请求指标可解析（metric_dict）而行标签解析不出 = 无法
++      确认（排名分数不能替代尚未证明的指标身份）；都解析出但不符 = 不符。
+ 
+-    验两项确定性可验的身份：**行标签指标**（metric_dict 行标签匹配）与
+-    **币种**（表级 currency）。主体 entity 与口径 scope 无法从表格行确定
+-    性导出（NOTES 记录的身份映射缺口）——不猜，相关的冲突检测保持既定
+-    边界。任一项不符 → 缺口（引文保留，无数值资格）。
++    无法确认与不符同样不授予数值资格：保留引文、给缺口、返回 insufficient。
++    主体 entity 与口径 scope 无法从表格行确定性导出（NOTES 记录的身份
++    映射缺口）——不猜，冲突检测保持既定边界；请求未约束的维度不设门。
+     """
+     constraints = parsed.constraints
+-    if constraints.currency and hydrated.currency and hydrated.currency != constraints.currency:
+-        return f"表级币种 {hydrated.currency} 与请求币种 {constraints.currency} 不一致"
++    if constraints.currency:
++        if hydrated.currency is None:
++            return (
++                f"表级 currency 缺失：无法确认数值属于请求币种 {constraints.currency}（不猜币种）"
++            )
++        if hydrated.currency != constraints.currency:
++            return f"表级币种 {hydrated.currency} 与请求币种 {constraints.currency} 不一致"
+     if constraints.metric_code:
+         metric = by_code(constraints.metric_code)
+-        label_metric = match_metric(hydrated.row_label or "") if hydrated.row_label else None
+-        if metric is not None and label_metric is not None and label_metric.code != metric.code:
+-            return f"行标签解析为指标 {label_metric.code}，与请求指标 {metric.code} 不一致"
++        if metric is not None:
++            label_metric = match_metric(hydrated.row_label or "") if hydrated.row_label else None
++            if label_metric is None:
++                return (
++                    f"行标签 {hydrated.row_label!r} 无法解析为已知指标："
++                    f"不能确认它属于请求指标 {metric.code}"
++                )
++            if label_metric.code != metric.code:
++                return f"行标签解析为指标 {label_metric.code}，与请求指标 {metric.code} 不一致"
++    return None
++
++
++def _numeric_caliber_gap(hydrated: HydratedTable) -> str | None:
++    """数值口径完整性（R-07：缺 unit/scale 不授予数值资格）。
++
++    源表 unit/scale 可空是正常数据形态；把它当"有数值"交付会得到无法
++    解释的单位，或让评价层为凑槽抛内部构造错误。缺口径 → 显式缺口、
++    保留引文、insufficient——不补猜 scale、不给空单位。
++    """
++    if hydrated.scale is None:
++        return "表级 scale 缺失：数值口径不完整（不补猜倍率）"
++    if hydrated.scale <= 0:
++        return f"表级 scale 非法（{hydrated.scale}）：数值口径不可信"
++    if hydrated.unit is None:
++        return "表级 unit 缺失：数值无单位可解释（不给空单位）"
+     return None
+ 
+ 
+@@ -943,16 +1110,28 @@ def _select_answer_cell(
+ 
+ 
+ def _table_item(hydrated: HydratedTable, parsed: ParsedQuery) -> tuple[EvidenceItem, str | None]:
+-    """table row → evidence item（身份门通过才可能绑定答案数值格）。"""
++    """table row → evidence item（身份门 + 口径门 + 期间核对都过才绑数值格）。"""
+     numeric_cell: NumericCell | None = None
+     gap: str | None = None
+     if hydrated.kind == "row":
+         gap = _table_identity_gap(hydrated, parsed)
+         if gap is None:
+             numeric_cell, gap = _select_answer_cell(hydrated.numeric_cells, parsed)
++        if numeric_cell is not None:
++            # R-07：先验数值口径再授予资格——缺 unit/scale 是可空源数据的
++            # 常态，不是"缺个单位也能交付"，更不是让 _slot_of 抛内部错误。
++            caliber_gap = _numeric_caliber_gap(hydrated)
++            if caliber_gap is not None:
++                numeric_cell, gap = None, caliber_gap
+     # 期间身份从**列头原文**建立（F-10：Table item 也要带可机读期间字段，
+     # 只带请求窗不能证明答案格本身属于该期间）。
+-    header_dates = _header_dates(numeric_cell.header_path) if numeric_cell is not None else ()
++    span = _header_period(numeric_cell.header_path) if numeric_cell is not None else None
++    if span is None and numeric_cell is not None:
++        years = _header_years(numeric_cell.header_path)
++        if len(years) == 1:
++            span = _month_span(years[0], 1, 12)
++    period_start = span[0] if span else None
++    period_end = span[1] if span else None
+     return (
+         EvidenceItem(
+             evidence_id=uuid.uuid4(),
+@@ -965,8 +1144,8 @@ def _table_item(hydrated: HydratedTable, parsed: ParsedQuery) -> tuple[EvidenceI
+             value_source_tier=ValueSourceTier.TABLE_CELL if numeric_cell is not None else None,
+             numeric_cell_locator=_cell_locator_str(numeric_cell) if numeric_cell else None,
+             table_kind=hydrated.kind,
+-            period_start=min(header_dates) if len(header_dates) > 1 else None,
+-            period_end=max(header_dates) if header_dates else None,
++            period_start=period_start,
++            period_end=period_end,
+             pre_rerank_rank=hydrated.pre_rerank_rank,
+             final_rank=hydrated.final_rank,
+             rrf_score=hydrated.rrf_score,
+diff --git a/backend/app/rag/fanout.py b/backend/app/rag/fanout.py
+index 285f8e6..9548171 100644
+--- a/backend/app/rag/fanout.py
++++ b/backend/app/rag/fanout.py
+@@ -5,11 +5,11 @@ AsyncSession** 的方式跑起来：
+ 
+ - 单路 SQL 故障被隔离在该路自己的事务里（独立会话），其余路照常
+   返回——可降级的单路错误不把整个检索拖死（§十三）；
+-- **词法两路与查询嵌入同批启动**（F-08）：先完整 `await embed(query)`
+-  再创建词法协程时，模型卡住会让健康的词法路从未运行，整条请求只得到
+-  504——独立通道故障隔离的承诺落空。现在 embedding 作为共享任务与词法
+-  并发起跑：失败/超出子预算只降级两路 vector，词法结果照常交付；
+-- 两路 Vector **共用一次查询嵌入**：查询向量只算一次，embedding
++- **四路在同一个并发汇合点创建与收集**（F-08/R-05）：词法两路不等
++  embedding，向量两路不等词法——模型调用与本地 SQL 互不阻塞。顺序
++  等待会把延迟从并发最大值变成两阶段累加：模型卡住时词法路从未运行
++  （F-08 原缺陷），慢词法则把健康的向量查询挡在启动线后（R-05）；
++- **两路 Vector 共用一次查询嵌入**：查询向量只算一次，embedding
+   失败 = 两路 vector 显式 degraded（`embedding_unavailable`），
+   lexical 两路不受影响；
+ - `SET LOCAL`（hnsw.ef_search / iterative_scan）随各自事务生效与
+@@ -28,7 +28,7 @@ import time
+ import uuid
+ from collections.abc import Awaitable, Callable, Collection, Mapping, Sequence
+ from dataclasses import dataclass, field
+-from typing import Literal
++from typing import Any, Literal
+ 
+ from sqlalchemy.ext.asyncio import async_sessionmaker
+ 
+@@ -269,6 +269,54 @@ async def _shared_embedding(
+         )
+ 
+ 
++async def _ready(run: ChannelRun) -> ChannelRun:
++    """把已判定结果的通道包成协程（统一进同一个 gather 汇合点）。"""
++    return run
++
++
++def _vector_channel_name(space: EvidenceSpace) -> str:
++    """证据空间对应的向量通道名（取 limit / 报错用）。"""
++    return NARRATIVE_VECTOR if space is EvidenceSpace.NARRATIVE else TABLE_VECTOR
++
++
++async def _run_vector_gated(
++    session_factory: async_sessionmaker,
++    *,
++    pending: asyncio.Future[tuple[list[float] | None, str | None]],
++    shared: dict[str, Any],
++    model: str,
++    allowed_doc_ids: frozenset[uuid.UUID],
++    space: EvidenceSpace,
++    limit: int,
++) -> ChannelRun:
++    """向量路：等共享 embedding 出向量后再查（R-05：只依赖 embedding）。
++
++    与词法两路在**同一个** gather 汇合点创建：模型调用与本地 SQL 互不
++    等待——先等两路 lexical 收工再创建向量查询会让健康的向量路排队，
++    延迟从并发最大值变成两阶段累加，慢 SQL 可耗尽请求预算。embedding
++    失败/超时 → 本路 failed（`embedding_unavailable`），词法两路不受影响。
++    """
++    vector, error = await pending
++    if vector is None:
++        channel = _vector_channel_name(space)
++        return ChannelRun(
++            channel=channel,
++            status="failed",
++            error=error or "未提供查询向量且无 embed 调用",
++            reason_code="embedding_unavailable",
++            requested=limit,
++        )
++    shared["shared"] = True
++    return await _run_vector(
++        session_factory,
++        query_vector=vector,
++        model=model,
++        allowed_doc_ids=allowed_doc_ids,
++        space=space,
++        limit=limit,
++    )
++
++
+ async def run_four_channels(
+     session_factory: async_sessionmaker,
+     *,
+@@ -280,12 +328,16 @@ async def run_four_channels(
+     embed: EmbedFn | None = None,
+     deadline_monotonic: float | None = None,
+ ) -> FanoutResult:
+-    """并发跑四路（每路独立会话）。embedding 失败只拖倒两路 vector。
++    """并发跑四路（每路独立会话，同一汇合点收集）。embedding 失败只拖倒 vector。
+ 
+     `deadline_monotonic`（`time.monotonic()` 口径，调用方按请求剩余预算
+     切分）约束共享 embedding 外调：到期只降级向量两路，词法结果与后续
+     hydration/序列化预算不受挤占（F-08）。词法两路不设子预算——它们是
+     本地 SQL，失败按单路故障隔离成状态。
++
++    四路在**同一个** `asyncio.gather` 汇合点创建与收集（R-05）：向量两路
++    只依赖共享 embedding，不等词法；词法也不等 embedding。外层被取消时
++    `finally` 保证嵌入任务与各路一起回收（资源释放）。
+     """
+     docs = frozenset(allowed_doc_ids)
+     if not docs:
+@@ -295,82 +347,87 @@ async def run_four_channels(
+         raise ValueError(f"limits 含未知通道 {unknown}：合法值 {list(ALL_CHANNELS)}")
+ 
+     vector = query_vector
++    model_ready = model is not None and bool(model.strip())
+     embedding_shared = vector is not None
+-    embedding_error: str | None = None
+-    # 词法两路与 embedding **同批启动**（F-08）：模型卡住不再阻塞健康
+-    # 词法路的创建；外层被取消时 finally 保证嵌入任务一起取消（资源释放）。
++    # 只在确实要跑向量路时发起嵌入（model 缺失 = 向量 skipped，不必调模型）
+     embed_task: asyncio.Future[tuple[list[float] | None, str | None]] | None = None
+-    if vector is None and embed is not None:
++    if vector is None and embed is not None and model_ready:
+         embed_task = asyncio.ensure_future(_shared_embedding(embed, query, deadline_monotonic))
++    shared: dict[str, Any] = {"shared": embedding_shared}
+ 
+-    runs: list[ChannelRun] = []
+-    try:
+-        # lexical 两路与 embedding 无关，立即并发跑起来
+-        lexical_runs = [
+-            _run_lexical(
++    tasks: list[Awaitable[ChannelRun]] = [
++        _run_lexical(
++            session_factory,
++            query=query,
++            allowed_doc_ids=docs,
++            space=EvidenceSpace.NARRATIVE,
++            limit=limits[NARRATIVE_LEXICAL],
++        ),
++        _run_lexical(
++            session_factory,
++            query=query,
++            allowed_doc_ids=docs,
++            space=EvidenceSpace.TABLE,
++            limit=limits[TABLE_LEXICAL],
++        ),
++    ]
++    if not model_ready:
++        tasks.extend(
++            _ready(
++                ChannelRun(
++                    channel=channel,
++                    status="skipped",
++                    reason_code="embedding_model_unspecified",
++                )
++            )
++            for channel in (NARRATIVE_VECTOR, TABLE_VECTOR)
++        )
++    elif vector is not None:
++        tasks.extend(
++            _run_vector(
+                 session_factory,
+-                query=query,
++                query_vector=vector,
++                model=model or "",
+                 allowed_doc_ids=docs,
+-                space=EvidenceSpace.NARRATIVE,
+-                limit=limits[NARRATIVE_LEXICAL],
+-            ),
+-            _run_lexical(
++                space=space,
++                limit=limits[_vector_channel_name(space)],
++            )
++            for space in (EvidenceSpace.NARRATIVE, EvidenceSpace.TABLE)
++        )
++    elif embed_task is not None:
++        tasks.extend(
++            _run_vector_gated(
+                 session_factory,
+-                query=query,
++                pending=embed_task,
++                shared=shared,
++                model=model or "",
+                 allowed_doc_ids=docs,
+-                space=EvidenceSpace.TABLE,
+-                limit=limits[TABLE_LEXICAL],
+-            ),
+-        ]
+-        runs.extend(await _gather(lexical_runs))
+-
+-        if embed_task is not None:
+-            vector, embedding_error = await embed_task
+-            embedding_shared = vector is not None
+-    finally:
+-        if embed_task is not None and not embed_task.done():
+-            embed_task.cancel()
+-
+-    if vector is None:
+-        reason = "embedding_unavailable"
+-        error = embedding_error or "未提供查询向量且无 embed 调用"
+-        for channel in (NARRATIVE_VECTOR, TABLE_VECTOR):
+-            runs.append(
+-                ChannelRun(channel=channel, status="failed", error=error, reason_code=reason)
++                space=space,
++                limit=limits[_vector_channel_name(space)],
+             )
+-        return FanoutResult(runs=tuple(runs), embedding_shared=False)
+-
+-    if model is None or not model.strip():
+-        for channel in (NARRATIVE_VECTOR, TABLE_VECTOR):
+-            runs.append(
++            for space in (EvidenceSpace.NARRATIVE, EvidenceSpace.TABLE)
++        )
++    else:
++        tasks.extend(
++            _ready(
+                 ChannelRun(
+                     channel=channel,
+-                    status="skipped",
+-                    reason_code="embedding_model_unspecified",
++                    status="failed",
++                    error="未提供查询向量且无 embed 调用",
++                    reason_code="embedding_unavailable",
+                 )
+             )
+-        return FanoutResult(runs=tuple(runs), embedding_shared=embedding_shared)
++            for channel in (NARRATIVE_VECTOR, TABLE_VECTOR)
++        )
+ 
+-    vector_runs = [
+-        _run_vector(
+-            session_factory,
+-            query_vector=vector,
+-            model=model,
+-            allowed_doc_ids=docs,
+-            space=EvidenceSpace.NARRATIVE,
+-            limit=limits[NARRATIVE_VECTOR],
+-        ),
+-        _run_vector(
+-            session_factory,
+-            query_vector=vector,
+-            model=model,
+-            allowed_doc_ids=docs,
+-            space=EvidenceSpace.TABLE,
+-            limit=limits[TABLE_VECTOR],
+-        ),
+-    ]
+-    runs.extend(await _gather(vector_runs))
+-    return FanoutResult(runs=tuple(runs), embedding_shared=embedding_shared)
++    runs: list[ChannelRun] = []
++    try:
++        # 四路同一汇合点：并发创建、并发收集（R-05）
++        runs.extend(await _gather(tasks))
++    finally:
++        if embed_task is not None and not embed_task.done():
++            embed_task.cancel()
++    return FanoutResult(runs=tuple(runs), embedding_shared=bool(shared["shared"]))
+ 
+ 
+ async def _gather(coros: Sequence[Awaitable[ChannelRun]]) -> list[ChannelRun]:
+diff --git a/backend/app/rag/query_analysis.py b/backend/app/rag/query_analysis.py
+index 6e597a3..7e5bb11 100644
+--- a/backend/app/rag/query_analysis.py
++++ b/backend/app/rag/query_analysis.py
+@@ -44,6 +44,11 @@ _SCOPE_CONSOLIDATED_RE = re.compile(r"合并|consolidated", re.IGNORECASE)
+ _SCOPE_PARENT_RE = re.compile(r"母公司|单体|parent(?!\s+company\b)")
+ _PERIOD_END_RE = re.compile(r"期末|截至|时点|end of")
+ _ANNUAL_DURATION_RE = re.compile(r"年度|全年|年报|报告期|annual|fiscal year", re.IGNORECASE)
++# 子年度文字（R-04）：“二季度/第一季度/Q2”与“上半年/下半年/H1”。只写
++# "季度"/"半年"不带序号/上下时不可确定，不在规则内（不猜）。
++_QUARTER_CN_RE = re.compile(r"第?\s*([一二三四1-4])\s*季度")
++_QUARTER_EN_RE = re.compile(r"\bq([1-4])\b", re.IGNORECASE)
++_HALF_CN_RE = re.compile(r"(上|下|前|后)半年")
+ _YOY_RE = re.compile(r"同比|yoy|较上年|比上年")
+ _QOQ_RE = re.compile(r"环比|qoq|较上季|比上季|后期相比")
+ _DELTA_RE = re.compile(r"增长了多少|增幅|增长额|增量|差值|差额|absolute change")
+@@ -139,8 +144,13 @@ def _last_day_of_month(year: int, month: int) -> int:
+     return (date(year, month + 1, 1) - timedelta(days=1)).day
+ 
+ 
+-def _shift_year(day: date) -> date:
+-    """整年平移；2 月 29 日在非闰年落到 2 月 28（不猜"对齐到哪一天"）。"""
++def shift_year(day: date) -> date:
++    """整年平移；2 月 29 日在非闰年落到 2 月 28（不猜"对齐到哪一天"）。
++
++    与 `structured._comparable` 及评价层列头年度推断共用（R-06）：解析器
++    按本规则推导同比基期，可比性就必须按同一把尺子核对——用两年的完整
++    日期相减判"闰日容忍"会把 2024-02-29→2023-02-28 的合法基期误判不可比。
++    """
+     try:
+         return day.replace(year=day.year - 1)
+     except ValueError:
+@@ -172,6 +182,27 @@ def _window_months(start: date, end: date) -> int:
+     return (end.year - start.year) * 12 + (end.month - start.month) + 1
+ 
+ 
++def yoy_base_dates(
++    *, period_type: PeriodType | str | None, period_start: date | None, period_end: date
++) -> tuple[date | None, date]:
++    """同比基期的 `(period_start, period_end)`（确定性推导）。
++
++    - **时点指标/缺起点的期间**：`(None, 上一年的同月日)`；
++    - **期间指标**：`(起点整年前移, 期末整年前移)`。
++
++    装载层（`_base_period`）与可比性核对（`structured._comparable`）共用
++    本函数：解析器推导的基期与可比性判断必须是同一规则，否则闰日对齐
++    （2024-02-29 → 2023-02-28）这类合法基期会被自己的比较逻辑拒绝
++    （R-06）。
++    """
++    point_in_time = period_type is PeriodType.POINT_IN_TIME or (
++        isinstance(period_type, str) and period_type == PeriodType.POINT_IN_TIME.value
++    )
++    if point_in_time or period_start is None:
++        return None, shift_year(period_end)
++    return shift_year(period_start), shift_year(period_end)
++
++
+ def sequential_base_dates(
+     *, period_type: PeriodType | str | None, period_start: date | None, period_end: date
+ ) -> tuple[date | None, date] | None:
+@@ -219,12 +250,59 @@ def _window_from_year(
+     )
+ 
+ 
++_QUARTER_MONTHS = {1: (1, 3), 2: (4, 6), 3: (7, 9), 4: (10, 12)}
++_CN_QUARTER = {"一": 1, "二": 2, "三": 3, "四": 4}
++
++
++def _sub_annual_window(
++    year: int, first_month: int, last_month: int, *, point_in_time: bool
++) -> PeriodWindow:
++    """季度/半年窗口（起月初一 ~ 止月末最后一天；时点口径只取期末）。"""
++    start = date(year, first_month, 1)
++    end = date(year, last_month, _last_day_of_month(year, last_month))
++    if point_in_time:
++        return PeriodWindow(PeriodType.POINT_IN_TIME, None, end, PeriodPrecision.EXACT)
++    return PeriodWindow(PeriodType.DURATION, start, end, PeriodPrecision.EXACT)
++
++
++def _sub_annual_from_text(
++    text: str, year: int, declared_type: PeriodType | None
++) -> PeriodWindow | None:
++    """从问句文字解析季度/半年窗口（R-04：子年度词不能被全年默认吞掉）。
++
++    问句只写"2024年二季度"时，按年份补全成全年会让季度/半年问题静默
++    变成年度问题（两期数据都精确时错误年度计算还会成功）。识别不出
++    序号/上下半年时返回 None，由调用方按全年处理——但"季度"两字不带
++    序号不猜。
++    """
++    point_in_time = (
++        _PERIOD_END_RE.search(text) is not None or declared_type is PeriodType.POINT_IN_TIME
++    )
++    cn_quarter = _QUARTER_CN_RE.search(text)
++    en_quarter = _QUARTER_EN_RE.search(text)
++    quarter: int | None = None
++    if cn_quarter:
++        token = cn_quarter.group(1)
++        quarter = _CN_QUARTER.get(token) or (int(token) if token.isdigit() else None)
++    elif en_quarter:
++        quarter = int(en_quarter.group(1))
++    if quarter is not None:
++        first_month, last_month = _QUARTER_MONTHS[quarter]
++        return _sub_annual_window(year, first_month, last_month, point_in_time=point_in_time)
++    half = _HALF_CN_RE.search(text)
++    if half:
++        first_month, last_month = (1, 6) if half.group(1) in ("上", "前") else (7, 12)
++        return _sub_annual_window(year, first_month, last_month, point_in_time=point_in_time)
++    return None
++
++
+ def _parse_period(text: str, metric_code: str | None) -> tuple[PeriodWindow | None, int | None]:
+-    """解析年份/日期/财年，返回（当前期间窗, 主年份）。
++    """解析年份/日期/财年/季度/半年，返回（当前期间窗, 主年份）。
+ 
+     精度约定：只写"2024年" → `PeriodPrecision.YEAR`（12-31 是按年份补
+     的，与 facts 的 period_precision 语义一致，P2 已知晓 FY 非 12 月
+-    底的公司会由此暴露歧义——这正是要的，不悄悄修正）。
++    底的公司会由此暴露歧义——这正是要的，不悄悄修正）；季度/半年按文字
++    完整确定，记 `PeriodPrecision.EXACT`（R-04）。
+     """
+     metric = by_code(metric_code) if metric_code else None
+     declared_type = metric.period_type if metric else None
+@@ -248,6 +326,9 @@ def _parse_period(text: str, metric_code: str | None) -> tuple[PeriodWindow | No
+     year_match = _YEAR_RE.search(text)
+     if year_match:
+         year = int(year_match.group(1))
++        sub_annual = _sub_annual_from_text(text, year, declared_type)
++        if sub_annual is not None:
++            return sub_annual, year
+         return _window_from_year(year, declared_type, PeriodPrecision.YEAR), year
+     return None, None
+ 
+@@ -259,24 +340,26 @@ def _base_period(window: PeriodWindow | None, kind: ComparisonKind) -> PeriodWin
+     None——这不是错误，是"基期约束歧义"：返回 None，由探针判
+     MISSING_PRIOR（§五：不猜基期）。
+ 
+-    同比与环比分别推导（F-05）：同比 = 整年平移的同月日窗口；环比 =
+-    紧邻的前一个等粒度窗口（`sequential_base_dates`）——两者共用
+-    `_shift_year` 会把Q2平移到上一年Q2，环比静默变同比。
++    同比与环比分别推导（F-05）：同比 = 整年平移的同月日窗口
++    （`yoy_base_dates`，闰日按 `shift_year` 规则对齐）；环比 = 紧邻的
++    前一个等粒度窗口（`sequential_base_dates`）——两者共用同一个平移
++    会把 Q2 平移到上一年 Q2，环比静默变同比。
++
++    两个基期推导函数同时是 `structured._comparable` 的核对尺子（R-06）：
++    推导与比较同一规则，解析器产出的基期不会被自己的比较逻辑拒绝。
+     """
+     if window is None:
+         return None
+     if kind is ComparisonKind.YOY:
+-        if window.period_type is PeriodType.POINT_IN_TIME or window.period_start is None:
+-            return PeriodWindow(
+-                period_type=PeriodType.POINT_IN_TIME,
+-                period_start=None,
+-                period_end=_shift_year(window.period_end),
+-                precision=window.precision,
+-            )
++        start, end = yoy_base_dates(
++            period_type=window.period_type,
++            period_start=window.period_start,
++            period_end=window.period_end,
++        )
+         return PeriodWindow(
+-            period_type=PeriodType.DURATION,
+-            period_start=_shift_year(window.period_start),
+-            period_end=_shift_year(window.period_end),
++            period_type=PeriodType.POINT_IN_TIME if start is None else PeriodType.DURATION,
++            period_start=start,
++            period_end=end,
+             precision=window.precision,
+         )
+     if kind is ComparisonKind.SEQUENTIAL:
+@@ -465,4 +548,6 @@ __all__ = [
+     "formula_input_codes",
+     "match_query_metrics",
+     "sequential_base_dates",
++    "shift_year",
++    "yoy_base_dates",
+ ]
+diff --git a/backend/app/rag/structured.py b/backend/app/rag/structured.py
+index df51994..77893dc 100644
+--- a/backend/app/rag/structured.py
++++ b/backend/app/rag/structured.py
+@@ -39,7 +39,11 @@ from app.rag.models import (
+     RouteChannel,
+     StructuredOutcome,
+ )
+-from app.rag.query_analysis import formula_input_codes, sequential_base_dates
++from app.rag.query_analysis import (
++    formula_input_codes,
++    sequential_base_dates,
++    yoy_base_dates,
++)
+ 
+ # roe/roa 的公式输入是**平均余额**，需要实体余额。与
+ # `facts/calculations.py::calculate_metric` 内部的 `average_codes` 是同一
+@@ -141,18 +145,16 @@ def _comparable(
+         if (prior.period_start, prior.period_end) != expected:
+             return ProbeReason.PERIOD_INCOMPARABLE
+         return None
+-    # 同比：起止月日相同（闰年容忍 ±1 天）。时点指标无 period_start，
+-    # 跳过起始对（None 对不是缺输入——上面的期间块已判过期间指标）。
+-    for day_one, day_other in (
+-        (current.period_start, prior.period_start),
+-        (current.period_end, prior.period_end),
+-    ):
+-        if day_one is None or day_other is None:
+-            continue
+-        if (day_one.month, day_one.day) != (day_other.month, day_other.day) and (
+-            abs((day_one - day_other).days) > 1
+-        ):
+-            return ProbeReason.PERIOD_INCOMPARABLE
++    # 同比：基期必须正是本期的整年前移窗（与装载层同一把尺子，R-06）。
++    # 不能用两年完整日期相减判"闰日容忍"——2024-02-29 的合法基期是
++    # 2023-02-28，完整日期相差 366 天，绝对天数判断必然误拒。
++    expected = yoy_base_dates(
++        period_type=current.fact.period_type,
++        period_start=current.period_start,
++        period_end=current.period_end,
++    )
++    if (prior.period_start, prior.period_end) != expected:
++        return ProbeReason.PERIOD_INCOMPARABLE
+     return None
+ 
+ 
+diff --git a/backend/tests/test_rag_evaluation.py b/backend/tests/test_rag_evaluation.py
+index 7be6fe3..f13eb73 100644
+--- a/backend/tests/test_rag_evaluation.py
++++ b/backend/tests/test_rag_evaluation.py
+@@ -24,6 +24,7 @@ from decimal import Decimal
+ import pytest
+ 
+ from app.api.schemas.retrieve import bundle_to_model
++from app.facts.models import Scope
+ from app.facts.query import FactSource, FactView
+ from app.rag.evaluation import (
+     BUNDLE_SCHEMA_VERSION,
+@@ -1507,6 +1508,181 @@ class TestTableIdentityGate:
+         assert bundle.answer_slots == ()
+         assert any("指标" in gap for gap in bundle.gaps)
+ 
++    # ---- R-01：同一期末不同起点（年末季度/下半年 vs 全年列） ----
++
++    def test_annual_header_rejects_q4_request(self, monkeypatch) -> None:
++        """年度列（起期 1-1）不得回答第四季度（起点 10-1，期末相同）。"""
++        _register_rerank_calibration(monkeypatch)
++        parsed = self._parsed_window(start=date(2024, 10, 1), end=date(2024, 12, 31))
++        bundle = evaluate(_table_fallback_input(_annual_header_row(), parsed))
++        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
++        assert bundle.answer_slots == ()
++        assert any("2024-01-01" in gap for gap in bundle.gaps)
++
++    def test_annual_header_rejects_h2_request(self, monkeypatch) -> None:
++        _register_rerank_calibration(monkeypatch)
++        parsed = self._parsed_window(start=date(2024, 7, 1), end=date(2024, 12, 31))
++        bundle = evaluate(_table_fallback_input(_annual_header_row(), parsed))
++        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
++        assert bundle.answer_slots == ()
++
++    def test_single_date_header_cannot_confirm_start(self, monkeypatch) -> None:
++        """列头只有一个日期且无年度语义：起点不可确认 → 不授予数值资格。"""
++        _register_rerank_calibration(monkeypatch)
++        row = _table_row_hydrated(year=2024)
++        changed = replace(row.numeric_cells[0], header_path=("2024年12月31日",))
++        row = replace(row, numeric_cells=(changed,))
++        parsed = self._parsed_window(start=date(2024, 10, 1), end=date(2024, 12, 31))
++        bundle = evaluate(_table_fallback_input(row, parsed))
++        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
++        assert bundle.answer_slots == ()
++        # 起点未约束的请求仍可按期末核对通过
++        end_only = self._parsed_window(start=None, end=date(2024, 12, 31))
++        ok_bundle = evaluate(_table_fallback_input(row, end_only))
++        assert ok_bundle.sufficiency is Sufficiency.SUFFICIENT
++
++    # ---- R-02：英文完整日期与不可解析日期 ----
++
++    def test_english_fiscal_date_not_downgraded_to_year(self, monkeypatch) -> None:
++        """ "Jan 25, 2026"是财年日期：不能按年份匹配当成 2026 年末。"""
++        _register_rerank_calibration(monkeypatch)
++        row = _table_row_hydrated(year=2024)
++        changed = replace(row.numeric_cells[0], header_path=("Year Ended", "Jan 25, 2026"))
++        row = replace(row, numeric_cells=(changed,))
++        calendar_end = analyze(
++            "营业收入是多少",
++            explicit=ExplicitConstraints(
++                allowed_doc_ids=[DOC],
++                entity_id=ENTITY,
++                metric_code="revenue",
++                period_start=date(2026, 1, 1),
++                period_end=date(2026, 12, 31),
++            ),
++        )
++        bundle = evaluate(_table_fallback_input(row, calendar_end))
++        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
++        assert bundle.answer_slots == ()
++        # 只约束正确财年期末时通过（年度语义推定起期，起点未约束不核对）
++        fiscal_end = analyze(
++            "营业收入是多少",
++            explicit=ExplicitConstraints(
++                allowed_doc_ids=[DOC],
++                entity_id=ENTITY,
++                metric_code="revenue",
++                period_end=date(2026, 1, 25),
++            ),
++        )
++        ok_bundle = evaluate(_table_fallback_input(row, fiscal_end))
++        assert ok_bundle.sufficiency is Sufficiency.SUFFICIENT
++
++    def test_unparsed_date_text_gives_gap_not_year_match(self, monkeypatch) -> None:
++        """日在前数字日期（25/01/2026）不认得：显式缺口，不按年份降级。"""
++        _register_rerank_calibration(monkeypatch)
++        row = _table_row_hydrated(year=2024)
++        changed = replace(row.numeric_cells[0], header_path=("25/01/2026",))
++        row = replace(row, numeric_cells=(changed,))
++        parsed = analyze(
++            "营业收入是多少",
++            explicit=ExplicitConstraints(
++                allowed_doc_ids=[DOC],
++                entity_id=ENTITY,
++                metric_code="revenue",
++                period_start=date(2026, 1, 1),
++                period_end=date(2026, 12, 31),
++            ),
++        )
++        bundle = evaluate(_table_fallback_input(row, parsed))
++        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
++        assert bundle.answer_slots == ()
++        assert any("无法解析" in gap for gap in bundle.gaps)
++
++    # ---- R-03：身份"无法确认"与"不符"同样不授予资格 ----
++
++    def test_unresolved_label_cannot_answer_known_metric(self, monkeypatch) -> None:
++        """请求指标已知、行标签解析不出 → 无法确认，不授予数值资格。"""
++        _register_rerank_calibration(monkeypatch)
++        row = replace(_table_row_hydrated(year=2024), row_label="员工培训支出")
++        parsed = analyze(
++            "2024年营业收入是多少",
++            explicit=ExplicitConstraints(
++                allowed_doc_ids=[DOC],
++                entity_id=ENTITY,
++                metric_code="total_revenue",
++                scope=Scope.CONSOLIDATED,
++                currency="CNY",
++                period_start=date(2024, 1, 1),
++                period_end=date(2024, 12, 31),
++            ),
++        )
++        bundle = evaluate(_table_fallback_input(row, parsed))
++        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
++        assert bundle.answer_slots == ()
++        assert any("无法解析为已知指标" in gap for gap in bundle.gaps)
++
++    def test_missing_table_currency_cannot_answer_cny_request(self, monkeypatch) -> None:
++        """请求钉了币种而表级 currency 缺失 → 无法确认，不授予数值资格。"""
++        _register_rerank_calibration(monkeypatch)
++        row = replace(_table_row_hydrated(year=2024), currency=None)
++        parsed = analyze(
++            "2024年营业收入是多少",
++            explicit=ExplicitConstraints(
++                allowed_doc_ids=[DOC],
++                entity_id=ENTITY,
++                metric_code="revenue",
++                currency="CNY",
++                period_start=date(2024, 1, 1),
++                period_end=date(2024, 12, 31),
++            ),
++        )
++        bundle = evaluate(_table_fallback_input(row, parsed))
++        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
++        assert bundle.answer_slots == ()
++        assert any("currency" in gap for gap in bundle.gaps)
++
++
++class TestNumericCaliberGate:
++    """R-07：缺 unit/scale 的行不授予数值资格（不空单位交付、不抛内部错）。"""
++
++    def test_missing_unit_is_insufficient_with_gap(self, monkeypatch) -> None:
++        _register_rerank_calibration(monkeypatch)
++        row = replace(_table_row_hydrated(year=2024), unit=None)
++        parsed = analyze(
++            "2024年营业收入是多少",
++            explicit=ExplicitConstraints(
++                allowed_doc_ids=[DOC],
++                entity_id=ENTITY,
++                metric_code="revenue",
++                period_start=date(2024, 1, 1),
++                period_end=date(2024, 12, 31),
++            ),
++        )
++        bundle = evaluate(_table_fallback_input(row, parsed))
++        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
++        assert bundle.answer_slots == ()
++        assert any("unit" in gap for gap in bundle.gaps)
++
++    def test_missing_scale_is_insufficient_without_internal_error(self, monkeypatch) -> None:
++        """缺 scale 曾让 _slot_of 抛"内部构造错误"；现在给缺口并保留引文。"""
++        _register_rerank_calibration(monkeypatch)
++        row = replace(_table_row_hydrated(year=2024), scale=None)
++        parsed = analyze(
++            "2024年营业收入是多少",
++            explicit=ExplicitConstraints(
++                allowed_doc_ids=[DOC],
++                entity_id=ENTITY,
++                metric_code="revenue",
++                period_start=date(2024, 1, 1),
++                period_end=date(2024, 12, 31),
++            ),
++        )
++        bundle = evaluate(_table_fallback_input(row, parsed))  # 不抛 ValueError
++        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
++        assert bundle.answer_slots == ()
++        assert any("scale" in gap for gap in bundle.gaps)
++        # 引文保留（citation 不丢）
++        table_items = [item for item in bundle.items if item.source_type is SourceType.TABLE]
++        assert table_items and table_items[0].source_fragments
++
+ 
+ class TestVectorShortfallDiagnostics:
+     """F-09：缺额诊断进 Bundle、相应健康状态不丢失。"""
+diff --git a/backend/tests/test_rag_fanout.py b/backend/tests/test_rag_fanout.py
+index eada31a..a29f302 100644
+--- a/backend/tests/test_rag_fanout.py
++++ b/backend/tests/test_rag_fanout.py
+@@ -415,3 +415,108 @@ class TestSafeChannelError:
+             error = by_channel[channel].error or ""
+             assert "review-fixture-synthetic-marker" not in error
+             assert "RuntimeError" in error
++
++
++class TestFourWayConcurrency:
++    """R-05：四路在同一个汇合点并发——词法不等 embedding，向量不等词法。
++
++    顺序等待会把延迟从并发最大值变成两阶段累加：慢词法可把健康的向量
++    查询挡在启动线后，请求预算耗尽时向量一路还没开始。
++    """
++
++    @pytest.mark.asyncio
++    @pytest.mark.parametrize("use_embedding", [True, False])
++    async def test_vector_starts_before_lexical_completes(
++        self, monkeypatch, use_embedding: bool
++    ) -> None:
++        lexical_ready = asyncio.Event()
++        embedding_ready = asyncio.Event()
++        release = asyncio.Event()
++        calls = {"lexical": 0, "vector": 0}
++
++        async def blocking_lexical(_session, _query, **kwargs):
++            calls["lexical"] += 1
++            if calls["lexical"] == 2:
++                lexical_ready.set()
++            await release.wait()  # 两路词法都挂起，等外面放行
++            return _lexical_result(kwargs["space"])
++
++        async def immediate_vector(_session, _vector, **kwargs):
++            calls["vector"] += 1
++            return _vector_result(kwargs["space"])
++
++        async def embed(_query):
++            embedding_ready.set()
++            return [0.0]
++
++        monkeypatch.setattr(fanout, "retrieve_lexical_channel", blocking_lexical)
++        monkeypatch.setattr(fanout, "retrieve_vector_channel", immediate_vector)
++        task = asyncio.create_task(
++            run_four_channels(
++                cast("async_sessionmaker", _CountingFactory()),
++                query="风险",
++                allowed_doc_ids={_DOC},
++                model="m",
++                query_vector=None if use_embedding else [0.0],
++                embed=embed if use_embedding else None,
++            )
++        )
++        try:
++            await asyncio.wait_for(lexical_ready.wait(), timeout=1)
++            if use_embedding:
++                await asyncio.wait_for(embedding_ready.wait(), timeout=1)
++            await asyncio.sleep(0.02)
++            before_release = dict(calls)
++        finally:
++            release.set()
++            result = await asyncio.wait_for(task, timeout=1)
++        # 词法两路仍被屏障挂起时，向量两路必须已经启动
++        assert before_release["lexical"] == 2
++        assert before_release["vector"] == 2
++        assert calls["vector"] == 2
++        assert len(result.runs) == 4
++        # 两种依赖方向下两路 vector 都共用同一向量（经 embed 或调用方预嵌入）
++        assert result.embedding_shared is True
++
++    @pytest.mark.asyncio
++    async def test_embedding_gate_releases_both_vector_channels(self, monkeypatch) -> None:
++        """向量两路只依赖共享 embedding：嵌入一到位两路同时开跑。"""
++        embedding_done = asyncio.Event()
++        release_lexical = asyncio.Event()
++        started = {"vector": 0}
++
++        async def gated_embed(_query):
++            await asyncio.sleep(0.01)
++            embedding_done.set()
++            return [0.0] * 1024
++
++        async def slow_lexical(_session, _query, **_kwargs):
++            await release_lexical.wait()
++            return _lexical_result(EvidenceSpace.NARRATIVE)
++
++        async def counted_vector(_session, _vector, **kwargs):
++            started["vector"] += 1
++            return _vector_result(kwargs["space"])
++
++        monkeypatch.setattr(fanout, "retrieve_lexical_channel", slow_lexical)
++        monkeypatch.setattr(fanout, "retrieve_vector_channel", counted_vector)
++        task = asyncio.create_task(
++            run_four_channels(
++                cast("async_sessionmaker", _CountingFactory()),
++                query="风险",
++                allowed_doc_ids={_DOC},
++                model="m",
++                query_vector=None,
++                embed=gated_embed,
++            )
++        )
++        try:
++            await asyncio.wait_for(embedding_done.wait(), timeout=1)
++            await asyncio.sleep(0.02)
++            before_release = started["vector"]
++        finally:
++            release_lexical.set()
++            result = await asyncio.wait_for(task, timeout=1)
++        assert before_release == 2  # 嵌入完成即两路齐发，不等词法
++        assert len(result.runs) == 4
++        assert {run.status for run in result.runs} == {"ok"}
+diff --git a/backend/tests/test_rag_query_analysis.py b/backend/tests/test_rag_query_analysis.py
+index c6bb201..7e75793 100644
+--- a/backend/tests/test_rag_query_analysis.py
++++ b/backend/tests/test_rag_query_analysis.py
+@@ -281,3 +281,53 @@ class TestComparisonOutputTarget:
+             parsed = analyze(text, explicit=_explicit())
+             assert parsed.comparison is not None
+             assert parsed.comparison.output == "rate", text
++
++
++class TestSubAnnualPeriodParsing:
++    """R-04：自然语言季度/半年必须解析成子年度窗，不能被全年默认吞掉。"""
++
++    def test_natural_quarter_two_window(self) -> None:
++        parsed = analyze("2024年二季度营业收入环比增长率是多少", explicit=_explicit())
++        period = parsed.constraints.period
++        assert period is not None
++        assert (period.period_start, period.period_end) == (date(2024, 4, 1), date(2024, 6, 30))
++        assert period.precision.value == "exact"
++        base = parsed.comparison.base_period if parsed.comparison else None
++        assert base is not None
++        # 环比基期 = 同年紧邻前一期（Q1），不是上一年 Q2
++        assert (base.period_start, base.period_end) == (date(2024, 1, 1), date(2024, 3, 31))
++
++    def test_natural_first_half_window_and_yoy_base(self) -> None:
++        parsed = analyze("2024年上半年营业收入同比增长率是多少", explicit=_explicit())
++        period = parsed.constraints.period
++        assert period is not None
++        assert (period.period_start, period.period_end) == (date(2024, 1, 1), date(2024, 6, 30))
++        base = parsed.comparison.base_period if parsed.comparison else None
++        assert base is not None
++        assert (base.period_start, base.period_end) == (date(2023, 1, 1), date(2023, 6, 30))
++
++    def test_quarter_ordinals_and_q_notation(self) -> None:
++        for text, expected in (
++            ("2024年第一季度是多少", (date(2024, 1, 1), date(2024, 3, 31))),
++            ("2024年4季度是多少", (date(2024, 10, 1), date(2024, 12, 31))),
++            ("Q3 2024 是多少", (date(2024, 7, 1), date(2024, 9, 30))),
++            ("2024年下半年是多少", (date(2024, 7, 1), date(2024, 12, 31))),
++        ):
++            parsed = analyze(text, explicit=_explicit())
++            period = parsed.constraints.period
++            assert period is not None, text
++            assert (period.period_start, period.period_end) == expected, text
++
++    def test_bare_quarter_word_without_ordinal_stays_annual(self) -> None:
++        """ "季度"不带序号/上下不可确定：不猜子年度，按全年（既有契约）。"""
++        parsed = analyze("2024年营业收入季度是多少", explicit=_explicit())
++        period = parsed.constraints.period
++        assert period is not None
++        assert (period.period_start, period.period_end) == (date(2024, 1, 1), date(2024, 12, 31))
++
++    def test_plain_year_still_annual(self) -> None:
++        parsed = analyze("2024年营业收入是多少", explicit=_explicit())
++        period = parsed.constraints.period
++        assert period is not None
++        assert (period.period_start, period.period_end) == (date(2024, 1, 1), date(2024, 12, 31))
++        assert period.precision.value == "year"
+diff --git a/backend/tests/test_rag_structured.py b/backend/tests/test_rag_structured.py
+index e1fbd6c..925d96e 100644
+--- a/backend/tests/test_rag_structured.py
++++ b/backend/tests/test_rag_structured.py
+@@ -685,3 +685,119 @@ class TestGrowthAmountOutput:
+         assert outcome.numeric is not None
+         assert outcome.numeric.value == Decimal("20")  # 金额，不是 0.25 比率
+         assert outcome.numeric.unit == "元"
++
++
++class TestSubAnnualNaturalLanguage:
++    """R-04：问句到事实筛选、计算的完整入口（不靠人工补齐的日期窗）。"""
++
++    FIXTURES = (
++        # (period_start, period_end, value)：全年 + 两个季度 + 两个半年
++        (date(2024, 1, 1), date(2024, 12, 31), Decimal("120")),
++        (date(2023, 1, 1), date(2023, 12, 31), Decimal("100")),
++        (date(2024, 4, 1), date(2024, 6, 30), Decimal("60")),
++        (date(2024, 1, 1), date(2024, 3, 31), Decimal("40")),
++        (date(2024, 1, 1), date(2024, 6, 30), Decimal("50")),
++        (date(2023, 1, 1), date(2023, 6, 30), Decimal("40")),
++    )
++
++    def _fixture_views(self) -> list[ScopedFactView]:
++        return [
++            _view(period_start=start, period_end=end, value=value)
++            for start, end, value in self.FIXTURES
++        ]
++
++    def _dimension_filtering_query(self, views: list[ScopedFactView]):
++        """范围查询替身：按文档/主体/指标/起止/类型/口径/币种逐维过滤。"""
++
++        async def scoped_query(_session, **kwargs):
++            selected = []
++            for fact in views:
++                if fact.doc_id not in kwargs["allowed_doc_ids"]:
++                    continue
++                if all(
++                    wanted is None or getattr(fact, key) == wanted
++                    for key, wanted in kwargs.items()
++                    if key != "allowed_doc_ids"
++                ):
++                    selected.append(fact)
++            return selected
++
++        return scoped_query
++
++    @pytest.mark.asyncio
++    async def test_natural_q2_sequential_uses_q1_base(self, monkeypatch) -> None:
++        monkeypatch.setattr(
++            structured_module,
++            "query_facts_scoped",
++            self._dimension_filtering_query(self._fixture_views()),
++        )
++        parsed = analyze(
++            "2024年二季度营业收入环比增长率是多少",
++            explicit=ExplicitConstraints(
++                allowed_doc_ids={_DOC},
++                entity_id=_ENTITY,
++                scope=Scope.CONSOLIDATED,
++                currency="CNY",
++            ),
++        )
++        outcome = await run_structured(session=None, parsed=parsed)  # type: ignore[arg-type]
++        assert outcome.reason is ProbeReason.CALCULATED
++        assert outcome.numeric is not None
++        # Q2 60 → Q1 40：正确环比 0.5；问句曾被全年默认吞掉算成 0.2
++        assert outcome.numeric.value == Decimal("0.5")
++
++    @pytest.mark.asyncio
++    async def test_natural_h1_yoy_uses_prior_h1(self, monkeypatch) -> None:
++        monkeypatch.setattr(
++            structured_module,
++            "query_facts_scoped",
++            self._dimension_filtering_query(self._fixture_views()),
++        )
++        parsed = analyze(
++            "2024年上半年营业收入同比增长率是多少",
++            explicit=ExplicitConstraints(
++                allowed_doc_ids={_DOC},
++                entity_id=_ENTITY,
++                scope=Scope.CONSOLIDATED,
++                currency="CNY",
++            ),
++        )
++        outcome = await run_structured(session=None, parsed=parsed)  # type: ignore[arg-type]
++        assert outcome.reason is ProbeReason.CALCULATED
++        assert outcome.numeric is not None
++        # H1-2024 50 → H1-2023 40：正确同比 0.25；全年默认会算成 0.2
++        assert outcome.numeric.value == Decimal("0.25")
++
++
++class TestLeapYearYoyComparability:
++    """R-06：闰日对齐的同比基期必须被自己的比较逻辑接受。"""
++
++    @pytest.mark.parametrize("point", [False, True])
++    def test_leap_february_yoy_is_comparable(self, point: bool) -> None:
++        metric_code = "total_assets" if point else "total_revenue"
++        period_type = PeriodType.POINT_IN_TIME if point else PeriodType.DURATION
++        current = _view(
++            metric_code=metric_code,
++            period_type=period_type,
++            period_start=None if point else date(2024, 2, 1),
++            period_end=date(2024, 2, 29),
++            value=Decimal("100"),
++        )
++        prior = _view(
++            metric_code=metric_code,
++            period_type=period_type,
++            period_start=None if point else date(2023, 2, 1),
++            period_end=date(2023, 2, 28),
++            value=Decimal("80"),
++        )
++        growth = compute_growth(current, prior, ComparisonKind.YOY)
++        assert growth.reason is None
++        assert growth.rate == Decimal("0.25")
++
++    def test_non_aligned_yoy_base_still_rejected(self) -> None:
++        current = _view(period_start=date(2024, 2, 1), period_end=date(2024, 2, 29))
++        other = _view(
++            period_start=date(2023, 6, 1), period_end=date(2023, 6, 30), value=Decimal("80")
++        )
++        growth = compute_growth(current, other, ComparisonKind.YOY)
++        assert growth.reason == ProbeReason.PERIOD_INCOMPARABLE.value

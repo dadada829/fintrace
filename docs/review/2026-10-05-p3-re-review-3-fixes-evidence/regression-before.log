@@ -1,0 +1,609 @@
+FFFFFFFFFFFFFFFFFFFFFFFF                                                 [100%]
+================================== FAILURES ===================================
+_ TestThirdReviewPeriods.test_rrr01_explicit_start_merges_rule_end_before_comparison _
+
+self = <tests.test_rag_query_analysis.TestThirdReviewPeriods object at 0x000001EB42737250>
+
+    def test_rrr01_explicit_start_merges_rule_end_before_comparison(self) -> None:
+        parsed = analyze("2024��Ӫҵ����ͬ���Ƕ���", explicit=_explicit(
+            period_start=date(2024, 4, 1)))
+        period = parsed.constraints.period
+        assert period is not None
+>       assert (period.period_start, period.period_end) == (date(2024, 4, 1), date(2024, 12, 31))
+E       assert (datetime.dat...2024, 12, 31)) == (datetime.dat...2024, 12, 31))
+E         
+E         At index 0 diff: datetime.date(2024, 1, 1) != datetime.date(2024, 4, 1)
+E         Use -v to get more diff
+
+backend\tests\test_rag_query_analysis.py:357: AssertionError
+_ TestThirdReviewPeriods.test_rrr01_start_without_resolvable_end_requires_clarification _
+
+self = <tests.test_rag_query_analysis.TestThirdReviewPeriods object at 0x000001EB42737390>
+
+    def test_rrr01_start_without_resolvable_end_requires_clarification(self) -> None:
+        parsed = analyze("Ӫҵ�����Ƕ���", explicit=_explicit(period_start=date(2024, 4, 1)))
+        assert parsed.constraints.period is None
+>       assert parsed.sources["period"].value == "ambiguous"
+E       AssertionError: assert 'missing' == 'ambiguous'
+E         
+E         - ambiguous
+E         + missing
+
+backend\tests\test_rag_query_analysis.py:365: AssertionError
+______ TestThirdReviewPeriods.test_rrr02_full_range_preserves_both_dates ______
+
+self = <tests.test_rag_query_analysis.TestThirdReviewPeriods object at 0x000001EB42691CD0>
+
+    def test_rrr02_full_range_preserves_both_dates(self) -> None:
+        parsed = analyze("2024��4��1����2024��6��30��Ӫҵ�����Ƕ���", explicit=_explicit())
+        period = parsed.constraints.period
+        assert period is not None
+>       assert (period.period_start, period.period_end) == (date(2024, 4, 1), date(2024, 6, 30))
+E       assert (datetime.dat...e(2024, 4, 1)) == (datetime.dat...(2024, 6, 30))
+E         
+E         At index 0 diff: datetime.date(2024, 1, 1) != datetime.date(2024, 4, 1)
+E         Use -v to get more diff
+
+backend\tests\test_rag_query_analysis.py:371: AssertionError
+_ TestThirdReviewPeriods.test_rrr02_invalid_dates_are_ambiguous[2024\u5e742\u670830\u65e5\u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11] _
+
+self = <tests.test_rag_query_analysis.TestThirdReviewPeriods object at 0x000001EB42692FD0>
+query = '2024��2��30��Ӫҵ�����Ƕ���'
+
+    @pytest.mark.parametrize("query", ["2024��2��30��Ӫҵ�����Ƕ���",
+        "2024-13-31 Ӫҵ�����Ƕ���", "2024��6��30����2024��4��1��Ӫҵ�����Ƕ���"])
+    def test_rrr02_invalid_dates_are_ambiguous(self, query: str) -> None:
+        parsed = analyze(query, explicit=_explicit())
+>       assert parsed.constraints.period is None
+E       AssertionError: assert PeriodWindow(period_type=<PeriodType.DURATION: 'duration'>, period_start=datetime.date(2024, 1, 1), period_end=datetime.date(2024, 2, 29), precision=<PeriodPrecision.EXACT: 'exact'>) is None
+E        +  where PeriodWindow(period_type=<PeriodType.DURATION: 'duration'>, period_start=datetime.date(2024, 1, 1), period_end=datetime.date(2024, 2, 29), precision=<PeriodPrecision.EXACT: 'exact'>) = QueryConstraints(allowed_doc_ids=frozenset({UUID('eccd12ae-88de-45d4-90f5-65ff26d40dc5')}), entity_id=None, entity_nam...me.date(2024, 1, 1), period_end=datetime.date(2024, 2, 29), precision=<PeriodPrecision.EXACT: 'exact'>), currency=None).period
+E        +    where QueryConstraints(allowed_doc_ids=frozenset({UUID('eccd12ae-88de-45d4-90f5-65ff26d40dc5')}), entity_id=None, entity_nam...me.date(2024, 1, 1), period_end=datetime.date(2024, 2, 29), precision=<PeriodPrecision.EXACT: 'exact'>), currency=None) = ParsedQuery(query='2024��2��30��Ӫҵ�����Ƕ���', intent=<Intent.FACT_QUERY: 'fact_query'>, constraints=QueryConstraints(allowed_...>, 'period': <ResolutionSource.RULE: 'rule'>, 'entity_id': <ResolutionSource.MISSING: 'missing'>}, llm_enrichment=None).constraints
+
+backend\tests\test_rag_query_analysis.py:377: AssertionError
+_ TestThirdReviewPeriods.test_rrr02_invalid_dates_are_ambiguous[2024-13-31 \u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11] _
+
+self = <tests.test_rag_query_analysis.TestThirdReviewPeriods object at 0x000001EB42785130>
+query = '2024-13-31 Ӫҵ�����Ƕ���'
+
+    @pytest.mark.parametrize("query", ["2024��2��30��Ӫҵ�����Ƕ���",
+        "2024-13-31 Ӫҵ�����Ƕ���", "2024��6��30����2024��4��1��Ӫҵ�����Ƕ���"])
+    def test_rrr02_invalid_dates_are_ambiguous(self, query: str) -> None:
+>       parsed = analyze(query, explicit=_explicit())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+backend\tests\test_rag_query_analysis.py:376: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+backend\app\rag\query_analysis.py:507: in analyze
+    period, _year = _parse_period(text, metric_code)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\app\rag\query_analysis.py:335: in _parse_period
+    end = date(year, month, min(day, _last_day_of_month(year, month)))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+year = 2024, month = 13
+
+    def _last_day_of_month(year: int, month: int) -> int:
+        if month == 12:
+            return 31
+>       return (date(year, month + 1, 1) - timedelta(days=1)).day
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: month must be in 1..12
+
+backend\app\rag\query_analysis.py:145: ValueError
+_ TestThirdReviewPeriods.test_rrr02_invalid_dates_are_ambiguous[2024\u5e746\u670830\u65e5\u81f32024\u5e744\u67081\u65e5\u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11] _
+
+self = <tests.test_rag_query_analysis.TestThirdReviewPeriods object at 0x000001EB42711F20>
+query = '2024��6��30����2024��4��1��Ӫҵ�����Ƕ���'
+
+    @pytest.mark.parametrize("query", ["2024��2��30��Ӫҵ�����Ƕ���",
+        "2024-13-31 Ӫҵ�����Ƕ���", "2024��6��30����2024��4��1��Ӫҵ�����Ƕ���"])
+    def test_rrr02_invalid_dates_are_ambiguous(self, query: str) -> None:
+        parsed = analyze(query, explicit=_explicit())
+>       assert parsed.constraints.period is None
+E       AssertionError: assert PeriodWindow(period_type=<PeriodType.DURATION: 'duration'>, period_start=datetime.date(2024, 1, 1), period_end=datetime.date(2024, 6, 30), precision=<PeriodPrecision.EXACT: 'exact'>) is None
+E        +  where PeriodWindow(period_type=<PeriodType.DURATION: 'duration'>, period_start=datetime.date(2024, 1, 1), period_end=datetime.date(2024, 6, 30), precision=<PeriodPrecision.EXACT: 'exact'>) = QueryConstraints(allowed_doc_ids=frozenset({UUID('eccd12ae-88de-45d4-90f5-65ff26d40dc5')}), entity_id=None, entity_nam...me.date(2024, 1, 1), period_end=datetime.date(2024, 6, 30), precision=<PeriodPrecision.EXACT: 'exact'>), currency=None).period
+E        +    where QueryConstraints(allowed_doc_ids=frozenset({UUID('eccd12ae-88de-45d4-90f5-65ff26d40dc5')}), entity_id=None, entity_nam...me.date(2024, 1, 1), period_end=datetime.date(2024, 6, 30), precision=<PeriodPrecision.EXACT: 'exact'>), currency=None) = ParsedQuery(query='2024��6��30����2024��4��1��Ӫҵ�����Ƕ���', intent=<Intent.FACT_QUERY: 'fact_query'>, constraints=QueryConstraint...>, 'period': <ResolutionSource.RULE: 'rule'>, 'entity_id': <ResolutionSource.MISSING: 'missing'>}, llm_enrichment=None).constraints
+
+backend\tests\test_rag_query_analysis.py:377: AssertionError
+_ TestThirdReviewPeriods.test_rrr03_cumulative_and_half_year_windows[2024\u5e74\u524d\u4e09\u5b63\u5ea6-start0-end0] _
+
+self = <tests.test_rag_query_analysis.TestThirdReviewPeriods object at 0x000001EB42712030>
+text = '2024��ǰ������', start = datetime.date(2024, 1, 1)
+end = datetime.date(2024, 9, 30)
+
+    @pytest.mark.parametrize("text, start, end", [
+        ("2024��ǰ������", date(2024, 1, 1), date(2024, 9, 30)),
+        ("2024��ǰ3������", date(2024, 1, 1), date(2024, 9, 30)),
+        ("2024H1", date(2024, 1, 1), date(2024, 6, 30)),
+        ("2024��H2", date(2024, 7, 1), date(2024, 12, 31)),
+    ])
+    def test_rrr03_cumulative_and_half_year_windows(self, text, start, end) -> None:
+        parsed = analyze(text + "Ӫҵ�����Ƕ���", explicit=_explicit())
+        period = parsed.constraints.period
+        assert period is not None
+>       assert (period.period_start, period.period_end) == (start, end)
+E       assert (datetime.dat...(2024, 9, 30)) == (datetime.dat...(2024, 9, 30))
+E         
+E         At index 0 diff: datetime.date(2024, 7, 1) != datetime.date(2024, 1, 1)
+E         Use -v to get more diff
+
+backend\tests\test_rag_query_analysis.py:390: AssertionError
+_ TestThirdReviewPeriods.test_rrr03_cumulative_and_half_year_windows[2024\u5e74\u524d3\u4e2a\u5b63\u5ea6-start1-end1] _
+
+self = <tests.test_rag_query_analysis.TestThirdReviewPeriods object at 0x000001EB42C34D50>
+text = '2024��ǰ3������', start = datetime.date(2024, 1, 1)
+end = datetime.date(2024, 9, 30)
+
+    @pytest.mark.parametrize("text, start, end", [
+        ("2024��ǰ������", date(2024, 1, 1), date(2024, 9, 30)),
+        ("2024��ǰ3������", date(2024, 1, 1), date(2024, 9, 30)),
+        ("2024H1", date(2024, 1, 1), date(2024, 6, 30)),
+        ("2024��H2", date(2024, 7, 1), date(2024, 12, 31)),
+    ])
+    def test_rrr03_cumulative_and_half_year_windows(self, text, start, end) -> None:
+        parsed = analyze(text + "Ӫҵ�����Ƕ���", explicit=_explicit())
+        period = parsed.constraints.period
+>       assert period is not None
+E       assert None is not None
+
+backend\tests\test_rag_query_analysis.py:389: AssertionError
+_ TestThirdReviewPeriods.test_rrr03_cumulative_and_half_year_windows[2024H1-start2-end2] _
+
+self = <tests.test_rag_query_analysis.TestThirdReviewPeriods object at 0x000001EB42C34E50>
+text = '2024H1', start = datetime.date(2024, 1, 1)
+end = datetime.date(2024, 6, 30)
+
+    @pytest.mark.parametrize("text, start, end", [
+        ("2024��ǰ������", date(2024, 1, 1), date(2024, 9, 30)),
+        ("2024��ǰ3������", date(2024, 1, 1), date(2024, 9, 30)),
+        ("2024H1", date(2024, 1, 1), date(2024, 6, 30)),
+        ("2024��H2", date(2024, 7, 1), date(2024, 12, 31)),
+    ])
+    def test_rrr03_cumulative_and_half_year_windows(self, text, start, end) -> None:
+        parsed = analyze(text + "Ӫҵ�����Ƕ���", explicit=_explicit())
+        period = parsed.constraints.period
+        assert period is not None
+>       assert (period.period_start, period.period_end) == (start, end)
+E       assert (datetime.dat...2024, 12, 31)) == (datetime.dat...(2024, 6, 30))
+E         
+E         At index 1 diff: datetime.date(2024, 12, 31) != datetime.date(2024, 6, 30)
+E         Use -v to get more diff
+
+backend\tests\test_rag_query_analysis.py:390: AssertionError
+_ TestThirdReviewPeriods.test_rrr03_cumulative_and_half_year_windows[2024\u5e74H2-start3-end3] _
+
+self = <tests.test_rag_query_analysis.TestThirdReviewPeriods object at 0x000001EB4272A8A0>
+text = '2024��H2', start = datetime.date(2024, 7, 1)
+end = datetime.date(2024, 12, 31)
+
+    @pytest.mark.parametrize("text, start, end", [
+        ("2024��ǰ������", date(2024, 1, 1), date(2024, 9, 30)),
+        ("2024��ǰ3������", date(2024, 1, 1), date(2024, 9, 30)),
+        ("2024H1", date(2024, 1, 1), date(2024, 6, 30)),
+        ("2024��H2", date(2024, 7, 1), date(2024, 12, 31)),
+    ])
+    def test_rrr03_cumulative_and_half_year_windows(self, text, start, end) -> None:
+        parsed = analyze(text + "Ӫҵ�����Ƕ���", explicit=_explicit())
+        period = parsed.constraints.period
+        assert period is not None
+>       assert (period.period_start, period.period_end) == (start, end)
+E       assert (datetime.dat...2024, 12, 31)) == (datetime.dat...2024, 12, 31))
+E         
+E         At index 0 diff: datetime.date(2024, 1, 1) != datetime.date(2024, 7, 1)
+E         Use -v to get more diff
+
+backend\tests\test_rag_query_analysis.py:390: AssertionError
+___ TestThirdReviewPeriods.test_rrr04_api_rejects_reversed_explicit_window ____
+
+self = <tests.test_rag_query_analysis.TestThirdReviewPeriods object at 0x000001EB4272A990>
+
+    def test_rrr04_api_rejects_reversed_explicit_window(self) -> None:
+        from app.api.routers.retrieve import _parse
+        from app.api.schemas.retrieve import RetrieveRequest
+        from app.errors import ValidationError
+    
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+backend\tests\test_rag_query_analysis.py:397: Failed
+_ test_rrr01_rrr03_loading_preserves_period[2024\u5e74\u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11-kwargs0-expected_window0-wrong_window0] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001EB430BA9E0>
+query = '2024��Ӫҵ�����Ƕ���', kwargs = {'period_start': datetime.date(2024, 4, 1)}
+expected_window = (datetime.date(2024, 4, 1), datetime.date(2024, 12, 31))
+wrong_window = (datetime.date(2024, 1, 1), datetime.date(2024, 12, 31))
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("query, kwargs, expected_window, wrong_window", [
+        ("2024��Ӫҵ�����Ƕ���", {"period_start": date(2024, 4, 1)},
+            (date(2024, 4, 1), date(2024, 12, 31)), (date(2024, 1, 1), date(2024, 12, 31))),
+        ("2024��4��1����2024��6��30��Ӫҵ�����Ƕ���", {},
+            (date(2024, 4, 1), date(2024, 6, 30)), (date(2024, 1, 1), date(2024, 4, 1))),
+        ("2024��ǰ������Ӫҵ�����Ƕ���", {},
+            (date(2024, 1, 1), date(2024, 9, 30)), (date(2024, 7, 1), date(2024, 9, 30))),
+        ("2024H1 Ӫҵ�����Ƕ���", {},
+            (date(2024, 1, 1), date(2024, 6, 30)), (date(2024, 1, 1), date(2024, 12, 31))),
+    ])
+    async def test_rrr01_rrr03_loading_preserves_period(monkeypatch, query, kwargs,
+        expected_window, wrong_window) -> None:
+        expected = _view(period_start=expected_window[0], period_end=expected_window[1], value=Decimal("180"))
+        wrong = _view(period_start=wrong_window[0], period_end=wrong_window[1], value=Decimal("70"))
+        monkeypatch.setattr(structured_module, "query_facts_scoped",
+            TestSubAnnualNaturalLanguage()._dimension_filtering_query([expected, wrong]))
+        parsed = analyze(query, explicit=ExplicitConstraints(allowed_doc_ids={_DOC}, entity_id=_ENTITY,
+            metric_code="total_revenue", **kwargs))
+        outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+>       assert outcome.numeric is not None and outcome.numeric.value == Decimal("180")
+E       AssertionError: assert (NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('bfc3eea6-b7d9-4573-8103-bcca6a5f52e8'), calc_formula=None, input_fact_ids=(), cell_locator=None) is not None and Decimal('70') == Decimal('180'))
+E        +  where NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('bfc3eea6-b7d9-4573-8103-bcca6a5f52e8'), calc_formula=None, input_fact_ids=(), cell_locator=None) = StructuredOutcome(channel=<RouteChannel.FACTS: 'facts'>, reason=<ProbeReason.UNIQUE_FACT: 'unique_fact'>, facts=(Scope...a6a5f52e8'), calc_formula=None, input_fact_ids=(), cell_locator=None), candidates=(), reason_detail='', input_facts=()).numeric
+E        +  and   Decimal('70') = NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('bfc3eea6-b7d9-4573-8103-bcca6a5f52e8'), calc_formula=None, input_fact_ids=(), cell_locator=None).value
+E        +    where NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('bfc3eea6-b7d9-4573-8103-bcca6a5f52e8'), calc_formula=None, input_fact_ids=(), cell_locator=None) = StructuredOutcome(channel=<RouteChannel.FACTS: 'facts'>, reason=<ProbeReason.UNIQUE_FACT: 'unique_fact'>, facts=(Scope...a6a5f52e8'), calc_formula=None, input_fact_ids=(), cell_locator=None), candidates=(), reason_detail='', input_facts=()).numeric
+E        +  and   Decimal('180') = Decimal('180')
+
+backend\tests\test_rag_structured.py:905: AssertionError
+_ test_rrr01_rrr03_loading_preserves_period[2024\u5e744\u67081\u65e5\u81f32024\u5e746\u670830\u65e5\u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11-kwargs1-expected_window1-wrong_window1] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001EB4288A570>
+query = '2024��4��1����2024��6��30��Ӫҵ�����Ƕ���', kwargs = {}
+expected_window = (datetime.date(2024, 4, 1), datetime.date(2024, 6, 30))
+wrong_window = (datetime.date(2024, 1, 1), datetime.date(2024, 4, 1))
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("query, kwargs, expected_window, wrong_window", [
+        ("2024��Ӫҵ�����Ƕ���", {"period_start": date(2024, 4, 1)},
+            (date(2024, 4, 1), date(2024, 12, 31)), (date(2024, 1, 1), date(2024, 12, 31))),
+        ("2024��4��1����2024��6��30��Ӫҵ�����Ƕ���", {},
+            (date(2024, 4, 1), date(2024, 6, 30)), (date(2024, 1, 1), date(2024, 4, 1))),
+        ("2024��ǰ������Ӫҵ�����Ƕ���", {},
+            (date(2024, 1, 1), date(2024, 9, 30)), (date(2024, 7, 1), date(2024, 9, 30))),
+        ("2024H1 Ӫҵ�����Ƕ���", {},
+            (date(2024, 1, 1), date(2024, 6, 30)), (date(2024, 1, 1), date(2024, 12, 31))),
+    ])
+    async def test_rrr01_rrr03_loading_preserves_period(monkeypatch, query, kwargs,
+        expected_window, wrong_window) -> None:
+        expected = _view(period_start=expected_window[0], period_end=expected_window[1], value=Decimal("180"))
+        wrong = _view(period_start=wrong_window[0], period_end=wrong_window[1], value=Decimal("70"))
+        monkeypatch.setattr(structured_module, "query_facts_scoped",
+            TestSubAnnualNaturalLanguage()._dimension_filtering_query([expected, wrong]))
+        parsed = analyze(query, explicit=ExplicitConstraints(allowed_doc_ids={_DOC}, entity_id=_ENTITY,
+            metric_code="total_revenue", **kwargs))
+        outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+>       assert outcome.numeric is not None and outcome.numeric.value == Decimal("180")
+E       AssertionError: assert (NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('4c3de43d-099b-46ce-a66b-66b7dc7a4629'), calc_formula=None, input_fact_ids=(), cell_locator=None) is not None and Decimal('70') == Decimal('180'))
+E        +  where NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('4c3de43d-099b-46ce-a66b-66b7dc7a4629'), calc_formula=None, input_fact_ids=(), cell_locator=None) = StructuredOutcome(channel=<RouteChannel.FACTS: 'facts'>, reason=<ProbeReason.UNIQUE_FACT: 'unique_fact'>, facts=(Scope...7dc7a4629'), calc_formula=None, input_fact_ids=(), cell_locator=None), candidates=(), reason_detail='', input_facts=()).numeric
+E        +  and   Decimal('70') = NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('4c3de43d-099b-46ce-a66b-66b7dc7a4629'), calc_formula=None, input_fact_ids=(), cell_locator=None).value
+E        +    where NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('4c3de43d-099b-46ce-a66b-66b7dc7a4629'), calc_formula=None, input_fact_ids=(), cell_locator=None) = StructuredOutcome(channel=<RouteChannel.FACTS: 'facts'>, reason=<ProbeReason.UNIQUE_FACT: 'unique_fact'>, facts=(Scope...7dc7a4629'), calc_formula=None, input_fact_ids=(), cell_locator=None), candidates=(), reason_detail='', input_facts=()).numeric
+E        +  and   Decimal('180') = Decimal('180')
+
+backend\tests\test_rag_structured.py:905: AssertionError
+_ test_rrr01_rrr03_loading_preserves_period[2024\u5e74\u524d\u4e09\u5b63\u5ea6\u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11-kwargs2-expected_window2-wrong_window2] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001EB4317F240>
+query = '2024��ǰ������Ӫҵ�����Ƕ���', kwargs = {}
+expected_window = (datetime.date(2024, 1, 1), datetime.date(2024, 9, 30))
+wrong_window = (datetime.date(2024, 7, 1), datetime.date(2024, 9, 30))
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("query, kwargs, expected_window, wrong_window", [
+        ("2024��Ӫҵ�����Ƕ���", {"period_start": date(2024, 4, 1)},
+            (date(2024, 4, 1), date(2024, 12, 31)), (date(2024, 1, 1), date(2024, 12, 31))),
+        ("2024��4��1����2024��6��30��Ӫҵ�����Ƕ���", {},
+            (date(2024, 4, 1), date(2024, 6, 30)), (date(2024, 1, 1), date(2024, 4, 1))),
+        ("2024��ǰ������Ӫҵ�����Ƕ���", {},
+            (date(2024, 1, 1), date(2024, 9, 30)), (date(2024, 7, 1), date(2024, 9, 30))),
+        ("2024H1 Ӫҵ�����Ƕ���", {},
+            (date(2024, 1, 1), date(2024, 6, 30)), (date(2024, 1, 1), date(2024, 12, 31))),
+    ])
+    async def test_rrr01_rrr03_loading_preserves_period(monkeypatch, query, kwargs,
+        expected_window, wrong_window) -> None:
+        expected = _view(period_start=expected_window[0], period_end=expected_window[1], value=Decimal("180"))
+        wrong = _view(period_start=wrong_window[0], period_end=wrong_window[1], value=Decimal("70"))
+        monkeypatch.setattr(structured_module, "query_facts_scoped",
+            TestSubAnnualNaturalLanguage()._dimension_filtering_query([expected, wrong]))
+        parsed = analyze(query, explicit=ExplicitConstraints(allowed_doc_ids={_DOC}, entity_id=_ENTITY,
+            metric_code="total_revenue", **kwargs))
+        outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+>       assert outcome.numeric is not None and outcome.numeric.value == Decimal("180")
+E       AssertionError: assert (NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('76ec4761-c44d-4036-b04e-2110d534a9a4'), calc_formula=None, input_fact_ids=(), cell_locator=None) is not None and Decimal('70') == Decimal('180'))
+E        +  where NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('76ec4761-c44d-4036-b04e-2110d534a9a4'), calc_formula=None, input_fact_ids=(), cell_locator=None) = StructuredOutcome(channel=<RouteChannel.FACTS: 'facts'>, reason=<ProbeReason.UNIQUE_FACT: 'unique_fact'>, facts=(Scope...0d534a9a4'), calc_formula=None, input_fact_ids=(), cell_locator=None), candidates=(), reason_detail='', input_facts=()).numeric
+E        +  and   Decimal('70') = NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('76ec4761-c44d-4036-b04e-2110d534a9a4'), calc_formula=None, input_fact_ids=(), cell_locator=None).value
+E        +    where NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('76ec4761-c44d-4036-b04e-2110d534a9a4'), calc_formula=None, input_fact_ids=(), cell_locator=None) = StructuredOutcome(channel=<RouteChannel.FACTS: 'facts'>, reason=<ProbeReason.UNIQUE_FACT: 'unique_fact'>, facts=(Scope...0d534a9a4'), calc_formula=None, input_fact_ids=(), cell_locator=None), candidates=(), reason_detail='', input_facts=()).numeric
+E        +  and   Decimal('180') = Decimal('180')
+
+backend\tests\test_rag_structured.py:905: AssertionError
+_ test_rrr01_rrr03_loading_preserves_period[2024H1 \u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11-kwargs3-expected_window3-wrong_window3] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001EB43224850>
+query = '2024H1 Ӫҵ�����Ƕ���', kwargs = {}
+expected_window = (datetime.date(2024, 1, 1), datetime.date(2024, 6, 30))
+wrong_window = (datetime.date(2024, 1, 1), datetime.date(2024, 12, 31))
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("query, kwargs, expected_window, wrong_window", [
+        ("2024��Ӫҵ�����Ƕ���", {"period_start": date(2024, 4, 1)},
+            (date(2024, 4, 1), date(2024, 12, 31)), (date(2024, 1, 1), date(2024, 12, 31))),
+        ("2024��4��1����2024��6��30��Ӫҵ�����Ƕ���", {},
+            (date(2024, 4, 1), date(2024, 6, 30)), (date(2024, 1, 1), date(2024, 4, 1))),
+        ("2024��ǰ������Ӫҵ�����Ƕ���", {},
+            (date(2024, 1, 1), date(2024, 9, 30)), (date(2024, 7, 1), date(2024, 9, 30))),
+        ("2024H1 Ӫҵ�����Ƕ���", {},
+            (date(2024, 1, 1), date(2024, 6, 30)), (date(2024, 1, 1), date(2024, 12, 31))),
+    ])
+    async def test_rrr01_rrr03_loading_preserves_period(monkeypatch, query, kwargs,
+        expected_window, wrong_window) -> None:
+        expected = _view(period_start=expected_window[0], period_end=expected_window[1], value=Decimal("180"))
+        wrong = _view(period_start=wrong_window[0], period_end=wrong_window[1], value=Decimal("70"))
+        monkeypatch.setattr(structured_module, "query_facts_scoped",
+            TestSubAnnualNaturalLanguage()._dimension_filtering_query([expected, wrong]))
+        parsed = analyze(query, explicit=ExplicitConstraints(allowed_doc_ids={_DOC}, entity_id=_ENTITY,
+            metric_code="total_revenue", **kwargs))
+        outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+>       assert outcome.numeric is not None and outcome.numeric.value == Decimal("180")
+E       AssertionError: assert (NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('39e8e939-d1af-48f5-a16e-9792d659ea5d'), calc_formula=None, input_fact_ids=(), cell_locator=None) is not None and Decimal('70') == Decimal('180'))
+E        +  where NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('39e8e939-d1af-48f5-a16e-9792d659ea5d'), calc_formula=None, input_fact_ids=(), cell_locator=None) = StructuredOutcome(channel=<RouteChannel.FACTS: 'facts'>, reason=<ProbeReason.UNIQUE_FACT: 'unique_fact'>, facts=(Scope...2d659ea5d'), calc_formula=None, input_fact_ids=(), cell_locator=None), candidates=(), reason_detail='', input_facts=()).numeric
+E        +  and   Decimal('70') = NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('39e8e939-d1af-48f5-a16e-9792d659ea5d'), calc_formula=None, input_fact_ids=(), cell_locator=None).value
+E        +    where NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('39e8e939-d1af-48f5-a16e-9792d659ea5d'), calc_formula=None, input_fact_ids=(), cell_locator=None) = StructuredOutcome(channel=<RouteChannel.FACTS: 'facts'>, reason=<ProbeReason.UNIQUE_FACT: 'unique_fact'>, facts=(Scope...2d659ea5d'), calc_formula=None, input_fact_ids=(), cell_locator=None), candidates=(), reason_detail='', input_facts=()).numeric
+E        +  and   Decimal('180') = Decimal('180')
+
+backend\tests\test_rag_structured.py:905: AssertionError
+______________ test_rrr02_invalid_query_never_loads_clamped_date ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001EB430AC140>
+
+    @pytest.mark.asyncio
+    async def test_rrr02_invalid_query_never_loads_clamped_date(monkeypatch) -> None:
+        async def forbidden(*args, **kwargs):
+            pytest.fail("�Ƿ����ڲ��ò�ѯ��д�����ʵ")
+        monkeypatch.setattr(structured_module, "query_facts_scoped", forbidden)
+        parsed = analyze("2024��2��30��Ӫҵ�����Ƕ���", explicit=ExplicitConstraints(
+            allowed_doc_ids={_DOC}, entity_id=_ENTITY))
+>       outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+backend\tests\test_rag_structured.py:915: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+backend\app\rag\structured.py:633: in run_structured
+    return await _run_fact(session, parsed, entity_id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\app\rag\structured.py:643: in _run_fact
+    facts = await query_facts_scoped(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (None,)
+kwargs = {'allowed_doc_ids': frozenset({UUID('17339d9d-9c35-490d-94c7-d1772f898b76')}), 'entity_id': UUID('de02416e-5ea8-4583-b152-4fe347b7647d'), 'metric_code': 'total_revenue', 'period_end': datetime.date(2024, 2, 29), ...}
+
+    async def forbidden(*args, **kwargs):
+>       pytest.fail("�Ƿ����ڲ��ò�ѯ��д�����ʵ")
+E       Failed: �Ƿ����ڲ��ò�ѯ��д�����ʵ
+
+backend\tests\test_rag_structured.py:911: Failed
+_________ test_rrr06_diagnostic_only_loads_requested_window_and_type __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001EB427E7A10>
+
+    @pytest.mark.asyncio
+    async def test_rrr06_diagnostic_only_loads_requested_window_and_type(monkeypatch) -> None:
+        annual = _view(value=Decimal("120"))
+        half = _view(period_start=date(2024, 7, 1), value=Decimal("50"))
+        wrong_type = _view(period_type=PeriodType.POINT_IN_TIME, period_start=None)
+        calls = []
+        query = TestSubAnnualNaturalLanguage()._dimension_filtering_query([annual, half, wrong_type])
+        async def recording(session, **kwargs):
+            calls.append(kwargs)
+            return await query(session, **kwargs)
+        monkeypatch.setattr(structured_module, "query_facts_scoped", recording)
+        parsed = analyze("2024���°���Ӫҵ���������Ƿ��쳣", explicit=ExplicitConstraints(
+            allowed_doc_ids={_DOC}, entity_id=_ENTITY))
+        outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+>       assert outcome.facts == (half,)
+E       AssertionError: assert (ScopedFactVi...aaaaaaaaaaa')) == (ScopedFactVi...aaaaaaaaaa'),)
+E         
+E         At index 0 diff: ScopedFactView(fact=FactView(fact_id=UUID('6bb7a4b2-2f67-4b0f-8975-a18bab87d264'), entity_id=UUID('de02416e-5ea8-4583-b152-4fe347b7647d'), metric_code='total_revenue', scope='consolidated', period_type=<PeriodType.DURATION: 'duration'>, period_end=datetime.date(2024, 12, 31), period_start=datetime.date(2024, 1, 1), unit='Ԫ', scale=1, currency='CNY', value=Decimal('120'), label='', extractor='rule', confidence=Decimal('1'), unit_source='table', period_precision='exact', xbrl_agreement='no_data', source=FactSource(table_ordinal=1, row=2, col=3, cell_id=UU...
+E         
+E         ...Full output truncated (3 lines hidden), use '-vv' to show
+
+backend\tests\test_rag_structured.py:934: AssertionError
+_ TestThirdReviewTablePeriods.test_rrr03_rrr04_wrong_windows_cannot_take_annual_slot[2024\u5e74\u524d\u4e09\u5b63\u5ea6-start0-end0] _
+
+self = <tests.test_rag_evaluation.TestThirdReviewTablePeriods object at 0x000001EB427B8CD0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001EB42F0AD50>
+header = '2024��ǰ������', start = datetime.date(2024, 7, 1)
+end = datetime.date(2024, 9, 30)
+
+    @pytest.mark.parametrize("header, start, end", [
+        ("2024��ǰ������", date(2024, 7, 1), date(2024, 9, 30)),
+        ("2024H1", date(2024, 1, 1), date(2024, 12, 31)),
+        ("2024��", date(2023, 1, 1), date(2024, 12, 31)),
+    ])
+    def test_rrr03_rrr04_wrong_windows_cannot_take_annual_slot(self,
+        monkeypatch, header, start, end) -> None:
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0], header_path=(header,)),))
+        parsed = TestTableIdentityGate()._parsed_window(start=start, end=end,
+            metric_code="total_revenue")
+        bundle = evaluate(_table_fallback_input(row, parsed))
+>       assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+E       AssertionError: assert <Sufficiency.SUFFICIENT: 'sufficient'> is <Sufficiency.INSUFFICIENT: 'insufficient'>
+E        +  where <Sufficiency.SUFFICIENT: 'sufficient'> = EvidenceBundle(schema_version='evidence-bundle-v1', bundle_id=UUID('bcd25aa7-b49d-42a1-96c1-97b08a809b84'), query='Ӫҵ��...fake-rerank:train/dev@2026-10-05', pre_rerank_ranks=(1,), final_ranks=(1,)), manifest_ref={}, evaluation_schema_ref={}).sufficiency
+E        +  and   <Sufficiency.INSUFFICIENT: 'insufficient'> = Sufficiency.INSUFFICIENT
+
+backend\tests\test_rag_evaluation.py:1835: AssertionError
+_ TestThirdReviewTablePeriods.test_rrr03_rrr04_wrong_windows_cannot_take_annual_slot[2024H1-start1-end1] _
+
+self = <tests.test_rag_evaluation.TestThirdReviewTablePeriods object at 0x000001EB427B8E10>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001EB42A21550>
+header = '2024H1', start = datetime.date(2024, 1, 1)
+end = datetime.date(2024, 12, 31)
+
+    @pytest.mark.parametrize("header, start, end", [
+        ("2024��ǰ������", date(2024, 7, 1), date(2024, 9, 30)),
+        ("2024H1", date(2024, 1, 1), date(2024, 12, 31)),
+        ("2024��", date(2023, 1, 1), date(2024, 12, 31)),
+    ])
+    def test_rrr03_rrr04_wrong_windows_cannot_take_annual_slot(self,
+        monkeypatch, header, start, end) -> None:
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0], header_path=(header,)),))
+        parsed = TestTableIdentityGate()._parsed_window(start=start, end=end,
+            metric_code="total_revenue")
+        bundle = evaluate(_table_fallback_input(row, parsed))
+>       assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+E       AssertionError: assert <Sufficiency.SUFFICIENT: 'sufficient'> is <Sufficiency.INSUFFICIENT: 'insufficient'>
+E        +  where <Sufficiency.SUFFICIENT: 'sufficient'> = EvidenceBundle(schema_version='evidence-bundle-v1', bundle_id=UUID('0c778fd5-e427-4e66-b5b7-fd7650332767'), query='Ӫҵ��...fake-rerank:train/dev@2026-10-05', pre_rerank_ranks=(1,), final_ranks=(1,)), manifest_ref={}, evaluation_schema_ref={}).sufficiency
+E        +  and   <Sufficiency.INSUFFICIENT: 'insufficient'> = Sufficiency.INSUFFICIENT
+
+backend\tests\test_rag_evaluation.py:1835: AssertionError
+_ TestThirdReviewTablePeriods.test_rrr03_rrr04_wrong_windows_cannot_take_annual_slot[2024\u5e74-start2-end2] _
+
+self = <tests.test_rag_evaluation.TestThirdReviewTablePeriods object at 0x000001EB42E23820>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001EB4291FCD0>
+header = '2024��', start = datetime.date(2023, 1, 1)
+end = datetime.date(2024, 12, 31)
+
+    @pytest.mark.parametrize("header, start, end", [
+        ("2024��ǰ������", date(2024, 7, 1), date(2024, 9, 30)),
+        ("2024H1", date(2024, 1, 1), date(2024, 12, 31)),
+        ("2024��", date(2023, 1, 1), date(2024, 12, 31)),
+    ])
+    def test_rrr03_rrr04_wrong_windows_cannot_take_annual_slot(self,
+        monkeypatch, header, start, end) -> None:
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0], header_path=(header,)),))
+        parsed = TestTableIdentityGate()._parsed_window(start=start, end=end,
+            metric_code="total_revenue")
+        bundle = evaluate(_table_fallback_input(row, parsed))
+>       assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+E       AssertionError: assert <Sufficiency.SUFFICIENT: 'sufficient'> is <Sufficiency.INSUFFICIENT: 'insufficient'>
+E        +  where <Sufficiency.SUFFICIENT: 'sufficient'> = EvidenceBundle(schema_version='evidence-bundle-v1', bundle_id=UUID('8344e784-7d40-4c43-b4d7-07738e78e984'), query='Ӫҵ��...fake-rerank:train/dev@2026-10-05', pre_rerank_ranks=(1,), final_ranks=(1,)), manifest_ref={}, evaluation_schema_ref={}).sufficiency
+E        +  and   <Sufficiency.INSUFFICIENT: 'insufficient'> = Sufficiency.INSUFFICIENT
+
+backend\tests\test_rag_evaluation.py:1835: AssertionError
+_ TestThirdReviewTablePeriods.test_rrr05_exact_fiscal_range_wins_over_quarter_inference[start0-end0] _
+
+self = <tests.test_rag_evaluation.TestThirdReviewTablePeriods object at 0x000001EB42E23950>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001EB4291EC50>
+start = datetime.date(2024, 1, 1), end = datetime.date(2024, 3, 31)
+
+    @pytest.mark.parametrize("start, end", [
+        (date(2024, 1, 1), date(2024, 3, 31)),
+        (date(2023, 10, 1), date(2023, 12, 31)),
+    ])
+    def test_rrr05_exact_fiscal_range_wins_over_quarter_inference(self, monkeypatch, start, end) -> None:
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0],
+            header_path=("FY2024 Q1", "2023��10��1����2023��12��31��")),))
+        parsed = TestTableIdentityGate()._parsed_window(start=start, end=end,
+            metric_code="total_revenue")
+        bundle = evaluate(_table_fallback_input(row, parsed))
+        expected_match = start.year == 2023
+>       assert bool(bundle.answer_slots) is expected_match
+E       AssertionError: assert True is False
+E        +  where True = bool((AnswerSlot(evidence_id=UUID('a4e62ca6-6680-4042-ad08-3d774a3c3848'), source_type=<SourceType.TABLE: 'table'>, value_s...tier=<ValueSourceTier.TABLE_CELL: 'table_cell'>, value=Decimal('100'), unit='million', scale=1000000, currency='CNY'),))
+E        +    where (AnswerSlot(evidence_id=UUID('a4e62ca6-6680-4042-ad08-3d774a3c3848'), source_type=<SourceType.TABLE: 'table'>, value_s...tier=<ValueSourceTier.TABLE_CELL: 'table_cell'>, value=Decimal('100'), unit='million', scale=1000000, currency='CNY'),) = EvidenceBundle(schema_version='evidence-bundle-v1', bundle_id=UUID('b42df89f-6393-4db7-ad0f-312525cacd3f'), query='Ӫҵ��...fake-rerank:train/dev@2026-10-05', pre_rerank_ranks=(1,), final_ranks=(1,)), manifest_ref={}, evaluation_schema_ref={}).answer_slots
+
+backend\tests\test_rag_evaluation.py:1851: AssertionError
+_ TestThirdReviewTablePeriods.test_rrr05_exact_fiscal_range_wins_over_quarter_inference[start1-end1] _
+
+self = <tests.test_rag_evaluation.TestThirdReviewTablePeriods object at 0x000001EB4288A0F0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001EB42A50EB0>
+start = datetime.date(2023, 10, 1), end = datetime.date(2023, 12, 31)
+
+    @pytest.mark.parametrize("start, end", [
+        (date(2024, 1, 1), date(2024, 3, 31)),
+        (date(2023, 10, 1), date(2023, 12, 31)),
+    ])
+    def test_rrr05_exact_fiscal_range_wins_over_quarter_inference(self, monkeypatch, start, end) -> None:
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0],
+            header_path=("FY2024 Q1", "2023��10��1����2023��12��31��")),))
+        parsed = TestTableIdentityGate()._parsed_window(start=start, end=end,
+            metric_code="total_revenue")
+        bundle = evaluate(_table_fallback_input(row, parsed))
+        expected_match = start.year == 2023
+>       assert bool(bundle.answer_slots) is expected_match
+E       AssertionError: assert False is True
+E        +  where False = bool(())
+E        +    where () = EvidenceBundle(schema_version='evidence-bundle-v1', bundle_id=UUID('0da36f9e-83af-4c9d-8890-cb23d70c6c6b'), query='Ӫҵ��...fake-rerank:train/dev@2026-10-05', pre_rerank_ranks=(1,), final_ranks=(1,)), manifest_ref={}, evaluation_schema_ref={}).answer_slots
+
+backend\tests\test_rag_evaluation.py:1851: AssertionError
+_ TestThirdReviewTablePeriods.test_rrr03_supported_cumulative_headers_keep_correct_window[2024\u5e74\u524d\u4e09\u5b63\u5ea6-end0] _
+
+self = <tests.test_rag_evaluation.TestThirdReviewTablePeriods object at 0x000001EB428489E0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001EB428C0AF0>
+header = '2024��ǰ������', end = datetime.date(2024, 9, 30)
+
+    @pytest.mark.parametrize("header, end", [
+        ("2024��ǰ������", date(2024, 9, 30)), ("2024H1", date(2024, 6, 30))])
+    def test_rrr03_supported_cumulative_headers_keep_correct_window(self, monkeypatch, header, end):
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0], header_path=(header,)),))
+        parsed = TestTableIdentityGate()._parsed_window(start=date(2024, 1, 1), end=end,
+            metric_code="total_revenue")
+        bundle = evaluate(_table_fallback_input(row, parsed))
+>       assert bundle.sufficiency is Sufficiency.SUFFICIENT
+E       AssertionError: assert <Sufficiency.INSUFFICIENT: 'insufficient'> is <Sufficiency.SUFFICIENT: 'sufficient'>
+E        +  where <Sufficiency.INSUFFICIENT: 'insufficient'> = EvidenceBundle(schema_version='evidence-bundle-v1', bundle_id=UUID('747393e9-c2e4-4676-bfce-9e385d3110e7'), query='Ӫҵ��...fake-rerank:train/dev@2026-10-05', pre_rerank_ranks=(1,), final_ranks=(1,)), manifest_ref={}, evaluation_schema_ref={}).sufficiency
+E        +  and   <Sufficiency.SUFFICIENT: 'sufficient'> = Sufficiency.SUFFICIENT
+
+backend\tests\test_rag_evaluation.py:1863: AssertionError
+_ TestThirdReviewTablePeriods.test_rrr03_supported_cumulative_headers_keep_correct_window[2024H1-end1] _
+
+self = <tests.test_rag_evaluation.TestThirdReviewTablePeriods object at 0x000001EB42848AF0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001EB429F6C30>
+header = '2024H1', end = datetime.date(2024, 6, 30)
+
+    @pytest.mark.parametrize("header, end", [
+        ("2024��ǰ������", date(2024, 9, 30)), ("2024H1", date(2024, 6, 30))])
+    def test_rrr03_supported_cumulative_headers_keep_correct_window(self, monkeypatch, header, end):
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0], header_path=(header,)),))
+        parsed = TestTableIdentityGate()._parsed_window(start=date(2024, 1, 1), end=end,
+            metric_code="total_revenue")
+        bundle = evaluate(_table_fallback_input(row, parsed))
+>       assert bundle.sufficiency is Sufficiency.SUFFICIENT
+E       AssertionError: assert <Sufficiency.INSUFFICIENT: 'insufficient'> is <Sufficiency.SUFFICIENT: 'sufficient'>
+E        +  where <Sufficiency.INSUFFICIENT: 'insufficient'> = EvidenceBundle(schema_version='evidence-bundle-v1', bundle_id=UUID('cc6af914-642c-4755-b021-d43c99610407'), query='Ӫҵ��...fake-rerank:train/dev@2026-10-05', pre_rerank_ranks=(1,), final_ranks=(1,)), manifest_ref={}, evaluation_schema_ref={}).sufficiency
+E        +  and   <Sufficiency.SUFFICIENT: 'sufficient'> = Sufficiency.SUFFICIENT
+
+backend\tests\test_rag_evaluation.py:1863: AssertionError
+============================== warnings summary ===============================
+backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED backend\tests\test_rag_query_analysis.py::TestThirdReviewPeriods::test_rrr01_explicit_start_merges_rule_end_before_comparison
+FAILED backend\tests\test_rag_query_analysis.py::TestThirdReviewPeriods::test_rrr01_start_without_resolvable_end_requires_clarification
+FAILED backend\tests\test_rag_query_analysis.py::TestThirdReviewPeriods::test_rrr02_full_range_preserves_both_dates
+FAILED backend\tests\test_rag_query_analysis.py::TestThirdReviewPeriods::test_rrr02_invalid_dates_are_ambiguous[2024\u5e742\u670830\u65e5\u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11]
+FAILED backend\tests\test_rag_query_analysis.py::TestThirdReviewPeriods::test_rrr02_invalid_dates_are_ambiguous[2024-13-31 \u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11]
+FAILED backend\tests\test_rag_query_analysis.py::TestThirdReviewPeriods::test_rrr02_invalid_dates_are_ambiguous[2024\u5e746\u670830\u65e5\u81f32024\u5e744\u67081\u65e5\u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11]
+FAILED backend\tests\test_rag_query_analysis.py::TestThirdReviewPeriods::test_rrr03_cumulative_and_half_year_windows[2024\u5e74\u524d\u4e09\u5b63\u5ea6-start0-end0]
+FAILED backend\tests\test_rag_query_analysis.py::TestThirdReviewPeriods::test_rrr03_cumulative_and_half_year_windows[2024\u5e74\u524d3\u4e2a\u5b63\u5ea6-start1-end1]
+FAILED backend\tests\test_rag_query_analysis.py::TestThirdReviewPeriods::test_rrr03_cumulative_and_half_year_windows[2024H1-start2-end2]
+FAILED backend\tests\test_rag_query_analysis.py::TestThirdReviewPeriods::test_rrr03_cumulative_and_half_year_windows[2024\u5e74H2-start3-end3]
+FAILED backend\tests\test_rag_query_analysis.py::TestThirdReviewPeriods::test_rrr04_api_rejects_reversed_explicit_window
+FAILED backend\tests\test_rag_structured.py::test_rrr01_rrr03_loading_preserves_period[2024\u5e74\u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11-kwargs0-expected_window0-wrong_window0]
+FAILED backend\tests\test_rag_structured.py::test_rrr01_rrr03_loading_preserves_period[2024\u5e744\u67081\u65e5\u81f32024\u5e746\u670830\u65e5\u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11-kwargs1-expected_window1-wrong_window1]
+FAILED backend\tests\test_rag_structured.py::test_rrr01_rrr03_loading_preserves_period[2024\u5e74\u524d\u4e09\u5b63\u5ea6\u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11-kwargs2-expected_window2-wrong_window2]
+FAILED backend\tests\test_rag_structured.py::test_rrr01_rrr03_loading_preserves_period[2024H1 \u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11-kwargs3-expected_window3-wrong_window3]
+FAILED backend\tests\test_rag_structured.py::test_rrr02_invalid_query_never_loads_clamped_date
+FAILED backend\tests\test_rag_structured.py::test_rrr06_diagnostic_only_loads_requested_window_and_type
+FAILED backend\tests\test_rag_evaluation.py::TestThirdReviewTablePeriods::test_rrr03_rrr04_wrong_windows_cannot_take_annual_slot[2024\u5e74\u524d\u4e09\u5b63\u5ea6-start0-end0]
+FAILED backend\tests\test_rag_evaluation.py::TestThirdReviewTablePeriods::test_rrr03_rrr04_wrong_windows_cannot_take_annual_slot[2024H1-start1-end1]
+FAILED backend\tests\test_rag_evaluation.py::TestThirdReviewTablePeriods::test_rrr03_rrr04_wrong_windows_cannot_take_annual_slot[2024\u5e74-start2-end2]
+FAILED backend\tests\test_rag_evaluation.py::TestThirdReviewTablePeriods::test_rrr05_exact_fiscal_range_wins_over_quarter_inference[start0-end0]
+FAILED backend\tests\test_rag_evaluation.py::TestThirdReviewTablePeriods::test_rrr05_exact_fiscal_range_wins_over_quarter_inference[start1-end1]
+FAILED backend\tests\test_rag_evaluation.py::TestThirdReviewTablePeriods::test_rrr03_supported_cumulative_headers_keep_correct_window[2024\u5e74\u524d\u4e09\u5b63\u5ea6-end0]
+FAILED backend\tests\test_rag_evaluation.py::TestThirdReviewTablePeriods::test_rrr03_supported_cumulative_headers_keep_correct_window[2024H1-end1]
+24 failed, 172 deselected, 1 warning in 1.15s

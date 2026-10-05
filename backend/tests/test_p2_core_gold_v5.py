@@ -13,12 +13,19 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from scripts.p2_build_core_v5 import annotate_pdf, original_label  # noqa: E402
 from scripts.p2_build_fresh_core import retained  # noqa: E402
-from scripts.p2_consumption import ConsumptionRegistry, Report  # noqa: E402
+from scripts.p2_consumption import ConsumptionRegistry, Ledger, Report  # noqa: E402
 from scripts.p2_gold_contract import Approval, load_manifest, timestamp  # noqa: E402
 
 REVIEW = ROOT / "docs/reviews/p2-core-labels-v5"
 PREVIOUS = ROOT / "docs/reviews/p2-core-labels-v4"
 NEW_IDS = {"intc-2024", "adbe-2024", "ashare-600660-2024", "ashare-600585-2024"}
+LEDGER_INPUT = "docs/evaluation/p2-consumption-v1.json"
+AUDIT_SNAPSHOTS = {
+    LEDGER_INPUT: REVIEW / "consumption-at-freeze.json",
+    # 保留审计绑定的原测试字节；维护本用例不应改写历史候选的代码指纹。
+    "backend/tests/test_p2_core_gold_v5.py": ROOT
+    / "docs/review/2026-10-05-p3-commit-validation-evidence/test_p2_core_gold_v5.py.snapshot",
+}
 
 
 @pytest.mark.parametrize(
@@ -97,7 +104,13 @@ def test_v5_snapshot_hashes_and_input_byte_bindings_are_complete():
         assert len(raw) == item["bytes"]
         assert hashlib.sha256(raw).hexdigest() == item["sha256"]
     for name, expected in read("audit.json")["provenance"]["inputs"].items():
-        assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == expected
+        # 审计绑定冻结输入；正式验收会追加消费事件，不能拿活跃日志冒充冻结快照。
+        path = AUDIT_SNAPSHOTS.get(name, ROOT / name)
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == expected
+    frozen = Ledger.model_validate_json((REVIEW / "consumption-at-freeze.json").read_bytes())
+    _, current = ConsumptionRegistry().read()
+    assert current.baseline_sha256 == frozen.baseline_sha256
+    assert current.events[: len(frozen.events)] == frozen.events
 
 
 def test_fuyao_continuations_keep_original_period_and_consolidated_row_region():

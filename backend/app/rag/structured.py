@@ -36,10 +36,15 @@ from app.rag.models import (
     ParsedQuery,
     PeriodWindow,
     ProbeReason,
+    ResolutionSource,
     RouteChannel,
     StructuredOutcome,
 )
-from app.rag.query_analysis import formula_input_codes, sequential_base_dates
+from app.rag.query_analysis import (
+    formula_input_codes,
+    sequential_base_dates,
+    yoy_base_dates,
+)
 
 # roe/roa 的公式输入是**平均余额**，需要实体余额。与
 # `facts/calculations.py::calculate_metric` 内部的 `average_codes` 是同一
@@ -141,18 +146,16 @@ def _comparable(
         if (prior.period_start, prior.period_end) != expected:
             return ProbeReason.PERIOD_INCOMPARABLE
         return None
-    # 同比：起止月日相同（闰年容忍 ±1 天）。时点指标无 period_start，
-    # 跳过起始对（None 对不是缺输入——上面的期间块已判过期间指标）。
-    for day_one, day_other in (
-        (current.period_start, prior.period_start),
-        (current.period_end, prior.period_end),
-    ):
-        if day_one is None or day_other is None:
-            continue
-        if (day_one.month, day_one.day) != (day_other.month, day_other.day) and (
-            abs((day_one - day_other).days) > 1
-        ):
-            return ProbeReason.PERIOD_INCOMPARABLE
+    # 同比：基期必须正是本期的整年前移窗（与装载层同一把尺子，R-06）。
+    # 不能用两年完整日期相减判"闰日容忍"——2024-02-29 的合法基期是
+    # 2023-02-28，完整日期相差 366 天，绝对天数判断必然误拒。
+    expected = yoy_base_dates(
+        period_type=current.fact.period_type,
+        period_start=current.period_start,
+        period_end=current.period_end,
+    )
+    if (prior.period_start, prior.period_end) != expected:
+        return ProbeReason.PERIOD_INCOMPARABLE
     return None
 
 
@@ -356,6 +359,12 @@ def decide_route(
     inputs = tuple(calc_inputs)
     if parsed.intent is Intent.TEXT_EVIDENCE:
         return StructuredOutcome(RouteChannel.TEXT_RETRIEVAL, ProbeReason.TEXT_EVIDENCE)
+    if parsed.sources.get("period") is ResolutionSource.AMBIGUOUS:
+        return StructuredOutcome(
+            RouteChannel.CLARIFY,
+            ProbeReason.AMBIGUOUS_IDENTITY,
+            reason_detail="期间无法确定，请补充有效起止日期或明确季度/半年信息",
+        )
     if parsed.intent is Intent.DIAGNOSTIC:
         return StructuredOutcome(
             RouteChannel.COMPOSITE,
@@ -590,7 +599,10 @@ async def run_structured(session: AsyncSession, parsed: ParsedQuery) -> Structur
     - entity 必须可唯一解析：名字查不到 id 就 CLARIFY，绝不退化成
       "不带 entity 查全库"（那正是跨实体污染）。
     """
-    if parsed.intent is Intent.TEXT_EVIDENCE:
+    if (
+        parsed.intent is Intent.TEXT_EVIDENCE
+        or parsed.sources.get("period") is ResolutionSource.AMBIGUOUS
+    ):
         return decide_route(parsed, ())
 
     entity_id = await _resolve_entity_id(parsed, session)
@@ -611,6 +623,12 @@ async def run_structured(session: AsyncSession, parsed: ParsedQuery) -> Structur
             entity_id=entity_id,
             metric_code=constraints.metric_code,
             period_end=constraints.period.period_end if constraints.period else None,
+            period_start=constraints.period.period_start if constraints.period else None,
+            period_type=(
+                constraints.period.period_type.value
+                if constraints.period and constraints.period.period_type
+                else None
+            ),
             scope=constraints.scope.value if constraints.scope is not None else None,
             currency=constraints.currency,
         )

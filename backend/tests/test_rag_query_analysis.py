@@ -281,3 +281,230 @@ class TestComparisonOutputTarget:
             parsed = analyze(text, explicit=_explicit())
             assert parsed.comparison is not None
             assert parsed.comparison.output == "rate", text
+
+
+class TestSubAnnualPeriodParsing:
+    """R-04：自然语言季度/半年必须解析成子年度窗，不能被全年默认吞掉。"""
+
+    def test_natural_quarter_two_window(self) -> None:
+        parsed = analyze("2024年二季度营业收入环比增长率是多少", explicit=_explicit())
+        period = parsed.constraints.period
+        assert period is not None
+        assert (period.period_start, period.period_end) == (date(2024, 4, 1), date(2024, 6, 30))
+        assert period.precision.value == "exact"
+        base = parsed.comparison.base_period if parsed.comparison else None
+        assert base is not None
+        # 环比基期 = 同年紧邻前一期（Q1），不是上一年 Q2
+        assert (base.period_start, base.period_end) == (date(2024, 1, 1), date(2024, 3, 31))
+
+    def test_natural_first_half_window_and_yoy_base(self) -> None:
+        parsed = analyze("2024年上半年营业收入同比增长率是多少", explicit=_explicit())
+        period = parsed.constraints.period
+        assert period is not None
+        assert (period.period_start, period.period_end) == (date(2024, 1, 1), date(2024, 6, 30))
+        base = parsed.comparison.base_period if parsed.comparison else None
+        assert base is not None
+        assert (base.period_start, base.period_end) == (date(2023, 1, 1), date(2023, 6, 30))
+
+    def test_quarter_ordinals_and_q_notation(self) -> None:
+        for text, expected in (
+            ("2024年第一季度是多少", (date(2024, 1, 1), date(2024, 3, 31))),
+            ("2024年4季度是多少", (date(2024, 10, 1), date(2024, 12, 31))),
+            ("Q3 2024 是多少", (date(2024, 7, 1), date(2024, 9, 30))),
+            ("2024年下半年是多少", (date(2024, 7, 1), date(2024, 12, 31))),
+        ):
+            parsed = analyze(text, explicit=_explicit())
+            period = parsed.constraints.period
+            assert period is not None, text
+            assert (period.period_start, period.period_end) == expected, text
+
+    def test_bare_quarter_word_requires_clarification(self) -> None:
+        parsed = analyze("2024年营业收入季度是多少", explicit=_explicit())
+        assert parsed.constraints.period is None
+        assert parsed.sources["period"].value == "ambiguous"
+
+    def test_plain_year_still_annual(self) -> None:
+        parsed = analyze("2024年营业收入是多少", explicit=_explicit())
+        period = parsed.constraints.period
+        assert period is not None
+        assert (period.period_start, period.period_end) == (date(2024, 1, 1), date(2024, 12, 31))
+        assert period.precision.value == "year"
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "2024年Q2营业收入环比增长率是多少",
+        "2024Q2 营业收入环比增长率是多少",
+        "FY2024 Q2 营业收入环比增长率是多少",
+    ],
+)
+def test_rr01_adjacent_quarter_notation(query: str) -> None:
+    parsed = analyze(query, explicit=_explicit())
+    assert parsed.constraints.period is not None
+    assert (parsed.constraints.period.period_start, parsed.constraints.period.period_end) == (
+        date(2024, 4, 1),
+        date(2024, 6, 30),
+    )
+
+
+class TestThirdReviewPeriods:
+    def test_rrr01_explicit_start_merges_rule_end_before_comparison(self) -> None:
+        parsed = analyze(
+            "2024年营业收入同比是多少", explicit=_explicit(period_start=date(2024, 4, 1))
+        )
+        period = parsed.constraints.period
+        assert period is not None
+        assert (period.period_start, period.period_end) == (date(2024, 4, 1), date(2024, 12, 31))
+        assert parsed.sources["period"].value == "explicit"
+        assert period.precision.value == "year"  # 期末仍由年份规则补全，保留推导精度
+        assert parsed.comparison is not None and parsed.comparison.base_period is not None
+        assert parsed.comparison.base_period.period_start == date(2023, 4, 1)
+
+    def test_rrr01_start_without_resolvable_end_requires_clarification(self) -> None:
+        parsed = analyze("营业收入是多少", explicit=_explicit(period_start=date(2024, 4, 1)))
+        assert parsed.constraints.period is None
+        assert parsed.sources["period"].value == "ambiguous"
+
+    def test_rrr02_full_range_preserves_both_dates(self) -> None:
+        parsed = analyze("2024年4月1日至2024年6月30日营业收入是多少", explicit=_explicit())
+        period = parsed.constraints.period
+        assert period is not None
+        assert (period.period_start, period.period_end) == (date(2024, 4, 1), date(2024, 6, 30))
+
+    @pytest.mark.parametrize(
+        "query",
+        [
+            "2024年2月30日营业收入是多少",
+            "2024-13-31 营业收入是多少",
+            "2024年6月30日至2024年4月1日营业收入是多少",
+        ],
+    )
+    def test_rrr02_invalid_dates_are_ambiguous(self, query: str) -> None:
+        parsed = analyze(query, explicit=_explicit())
+        assert parsed.constraints.period is None
+        assert parsed.sources["period"].value == "ambiguous"
+
+    @pytest.mark.parametrize(
+        "text, start, end",
+        [
+            ("2024年前三季度", date(2024, 1, 1), date(2024, 9, 30)),
+            ("2024年前3个季度", date(2024, 1, 1), date(2024, 9, 30)),
+            ("2024H1", date(2024, 1, 1), date(2024, 6, 30)),
+            ("2024年H2", date(2024, 7, 1), date(2024, 12, 31)),
+        ],
+    )
+    def test_rrr03_cumulative_and_half_year_windows(self, text, start, end) -> None:
+        parsed = analyze(text + "营业收入是多少", explicit=_explicit())
+        period = parsed.constraints.period
+        assert period is not None
+        assert (period.period_start, period.period_end) == (start, end)
+
+    def test_rrr04_api_rejects_reversed_explicit_window(self) -> None:
+        from app.api.routers.retrieve import _parse
+        from app.api.schemas.retrieve import RetrieveRequest
+        from app.errors import ValidationError
+
+        with pytest.raises(ValidationError):
+            _parse(
+                RetrieveRequest(
+                    query="营业收入是多少",
+                    allowed_doc_ids=[_DOC],
+                    period_start=date(2025, 1, 1),
+                    period_end=date(2024, 12, 31),
+                )
+            )
+
+
+class TestFourthReviewPeriods:
+    def test_r401_explicit_end_preserves_rule_start_and_comparison(self) -> None:
+        parsed = analyze(
+            "2024Q4 营业收入同比增长率是多少",
+            explicit=_explicit(period_end=date(2024, 12, 31)),
+        )
+        period = parsed.constraints.period
+        assert period is not None
+        assert (period.period_start, period.period_end) == (date(2024, 10, 1), date(2024, 12, 31))
+        assert period.period_type is PeriodType.DURATION
+        assert parsed.comparison is not None and parsed.comparison.base_period is not None
+        assert parsed.comparison.base_period.period_start == date(2023, 10, 1)
+
+    def test_r401_conflicting_partial_end_requires_clarification(self) -> None:
+        parsed = analyze("2024Q4 营业收入是多少", explicit=_explicit(period_end=date(2024, 9, 30)))
+        assert parsed.constraints.period is None
+        assert parsed.sources["period"].value == "ambiguous"
+
+    def test_r401_fiscal_end_does_not_guess_year_start(self) -> None:
+        parsed = analyze("FY2026 营业收入是多少", explicit=_explicit(period_end=date(2026, 1, 25)))
+        period = parsed.constraints.period
+        assert period is not None and period.period_start is None
+        assert period.period_end == date(2026, 1, 25)
+
+    def test_r401_explicit_endpoint_overrides_point_query_date(self) -> None:
+        parsed = analyze(
+            "2024年12月31日总资产是多少", explicit=_explicit(period_end=date(2025, 6, 30))
+        )
+        period = parsed.constraints.period
+        assert period is not None and period.period_type is PeriodType.POINT_IN_TIME
+        assert period.period_start is None and period.period_end == date(2025, 6, 30)
+
+    @pytest.mark.parametrize(
+        "label,start,end",
+        [
+            ("2024年1-3月", date(2024, 1, 1), date(2024, 3, 31)),
+            ("2024年4-6月", date(2024, 4, 1), date(2024, 6, 30)),
+            ("2024年1至3月", date(2024, 1, 1), date(2024, 3, 31)),
+            ("2024年1月至3月", date(2024, 1, 1), date(2024, 3, 31)),
+        ],
+    )
+    def test_r402_month_range_preserves_whole_window(self, label, start, end) -> None:
+        parsed = analyze(label + "营业收入是多少", explicit=_explicit())
+        period = parsed.constraints.period
+        assert period is not None
+        assert (period.period_start, period.period_end) == (start, end)
+        assert period.precision.value == "exact"
+
+    @pytest.mark.parametrize(
+        "label",
+        [
+            "2024年13-15月",
+            "2024年123-125月",
+            "2024年6至4月",
+            "2024年1-3月和4-6月",
+            "2024年1-3月第二季度",
+        ],
+    )
+    def test_r402_invalid_or_conflicting_month_ranges_are_ambiguous(self, label) -> None:
+        parsed = analyze(label + "营业收入是多少", explicit=_explicit())
+        assert parsed.constraints.period is None
+        assert parsed.sources["period"].value == "ambiguous"
+
+    @pytest.mark.parametrize(
+        "query", ["2024-12-311 营业收入是多少", "2024年1月123日营业收入是多少"]
+    )
+    def test_r402_date_token_cannot_be_partially_consumed(self, query) -> None:
+        parsed = analyze(query, explicit=_explicit())
+        assert parsed.constraints.period is None
+        assert parsed.sources["period"].value == "ambiguous"
+
+    @pytest.mark.parametrize(
+        "label,start,end",
+        [
+            ("截至2024年上半年", date(2024, 1, 1), date(2024, 6, 30)),
+            ("截至2024年12月31日止年度", date(2024, 1, 1), date(2024, 12, 31)),
+            ("截至2024年1至3月", date(2024, 1, 1), date(2024, 3, 31)),
+        ],
+    )
+    def test_r404_until_does_not_change_duration_metric(self, label, start, end) -> None:
+        parsed = analyze(label + "营业收入是多少", explicit=_explicit())
+        period = parsed.constraints.period
+        assert period is not None and period.period_type is PeriodType.DURATION
+        assert (period.period_start, period.period_end) == (start, end)
+
+    def test_r404_explicit_point_type_keeps_only_endpoint(self) -> None:
+        parsed = analyze(
+            "2024年上半年指标是多少", explicit=_explicit(period_type=PeriodType.POINT_IN_TIME)
+        )
+        period = parsed.constraints.period
+        assert period is not None and period.period_type is PeriodType.POINT_IN_TIME
+        assert period.period_start is None and period.period_end == date(2024, 6, 30)

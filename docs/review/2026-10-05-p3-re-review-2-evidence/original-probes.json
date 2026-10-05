@@ -1,0 +1,208 @@
+{
+  "date": "2026-10-05",
+  "results": [
+    {
+      "finding": "F-01",
+      "case": "fact_only_snapshot_on_real_source_cell",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "fixture": "真实库源格 + 构造查询视图（不是已提交事实验收）",
+      "doc_id": "0e9ba24c-84cb-40fc-b401-d6b5a1c0d96e",
+      "document_hash": "467f9ed57e599a1ef9d3bc5aecc5693fb8592457e30c92c9c85f09148cb49b38",
+      "source_cell_id": "203505b7-8567-42a9-a916-c4bdb04ae806",
+      "source_table_id": "49c3b047-c2b2-4a7d-b586-8c71342eac52",
+      "source_table_exists": true,
+      "loaded_cells": 1,
+      "loaded_tables": 1,
+      "hydrated": 1,
+      "drop_reason": null
+    },
+    {
+      "finding": "F-09",
+      "case": "vector_space_corpus_count_on_real_db",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "fixture": "真实开发库，只读模型覆盖计数；耗尽判断使用明确边界",
+      "model": "BAAI/bge-m3",
+      "requested_rows_in_space": 419,
+      "reported_in_scope_total": 419,
+      "returned_at_exhaustion": 419,
+      "actual_reason": "corpus_exhausted",
+      "expected_reason": "corpus_exhausted"
+    },
+    {
+      "finding": "F-02",
+      "case": "rrf_fallback_loses_hydration_candidates",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "rrf_candidates": 1,
+      "fallback_delivered_ids": 1,
+      "reranked_candidates": 0,
+      "hydration_requested": 1,
+      "hydrated": 1
+    },
+    {
+      "finding": "F-03",
+      "case": "direct_fact_drops_explicit_period_start",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "requested_period_start": "2024-07-01",
+      "returned_period_start": "2024-01-01",
+      "query_filters": [
+        "allowed_doc_ids",
+        "currency",
+        "entity_id",
+        "metric_code",
+        "period_end",
+        "period_start",
+        "period_type",
+        "scope"
+      ],
+      "route": "facts"
+    },
+    {
+      "finding": "F-03",
+      "case": "formula_uses_other_year",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "requested_period_end": "2023-12-31",
+      "actual_input_period_ends": [],
+      "value": null
+    },
+    {
+      "finding": "F-04",
+      "case": "growth_discards_conflicting_input",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "current_candidates": [
+        "100",
+        "200"
+      ],
+      "retained_fact_values": [
+        "100",
+        "200"
+      ],
+      "route": "clarify",
+      "reason": "conflicting_values",
+      "value": null
+    },
+    {
+      "finding": "F-04",
+      "case": "growth_accepts_imprecise_authority_mismatch",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "input_period_precision": "year",
+      "input_xbrl_agreement": "mismatch",
+      "rate": "None",
+      "rejection_reason": "period_incomparable"
+    },
+    {
+      "finding": "F-05",
+      "case": "qoq_uses_previous_year",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "current_window": [
+        "2024-04-01",
+        "2024-06-30"
+      ],
+      "actual_base": [
+        "2024-01-01",
+        "2024-03-31"
+      ],
+      "expected_base": [
+        "2024-01-01",
+        "2024-03-31"
+      ]
+    },
+    {
+      "finding": "F-06",
+      "case": "growth_amount_returns_ratio",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "expected_value": "20",
+      "expected_unit": "元",
+      "actual_value": "20",
+      "actual_unit": "元"
+    },
+    {
+      "finding": "F-06",
+      "case": "amount_slot_applies_scale_twice",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "expected_absolute_delta": "20000000",
+      "actual_slot_value": "20",
+      "actual_slot_scale": 1000000,
+      "actual_absolute_delta": "20000000"
+    },
+    {
+      "finding": "F-07",
+      "case": "rerank_ignores_inflight_subdeadline",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "budget_ms": 10,
+      "provider_delay_ms": 100,
+      "returned_after_deadline": true,
+      "degraded": true,
+      "reason": "rerank_timeout"
+    },
+    {
+      "finding": "F-08",
+      "case": "embedding_stall_prevents_lexical_start",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "timeout_ms": 50,
+      "events": [
+        "embedding_started",
+        "lexical_started",
+        "lexical_started"
+      ],
+      "lexical_started": true
+    },
+    {
+      "finding": "F-10",
+      "case": "table_annual_cell_answers_quarter_after_calibration",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "fixture": "现有表格夹具 + 显式季度边界 + 注入校准；不是金标准成绩",
+      "requested_period_end": "2024-03-31",
+      "source_header": [
+        "截至2024年12月31日止年度"
+      ],
+      "sufficiency": "insufficient",
+      "answer_slots": 0,
+      "returned_period_end": null
+    },
+    {
+      "finding": "F-09",
+      "case": "fanout_drops_vector_shortfall_diagnostics",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "original_shortfall_reason": "ann_scan_shortfall",
+      "channel_status": "ok",
+      "channel_reason_code": "ann_scan_shortfall"
+    },
+    {
+      "finding": "F-12",
+      "case": "raw_exception_reaches_success_http_body",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "fixture": "只注入虚构密码标记；未使用任何真实秘密",
+      "http_status": 200,
+      "envelope_code": "OK",
+      "error_contains_synthetic_secret": false,
+      "error_field": "RuntimeError（原始异常已入内部日志；分类见 reason_code=embedding_unavailable）"
+    },
+    {
+      "finding": "F-11",
+      "case": "anchor_migration_test_references_deleted_filename",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "referenced_path": "backend/migrations/versions/20261005_1200_p3_blocks_anchor.py",
+      "referenced_file_exists": true,
+      "actual_file_exists": true
+    }
+  ],
+  "completed": 16,
+  "reproduced": 0,
+  "uncompleted": 0
+}

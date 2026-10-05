@@ -38,12 +38,25 @@ from app.rag.models import (
 
 _YEAR_RE = re.compile(r"(?<![0-9])((?:19|20)\d{2})(?![0-9])")
 # 2024年12月31日 / 2024-12-31 / 2024.12.31
-_DATE_RE = re.compile(r"((?:19|20)\d{2})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})\s*日?")
+_DATE_RE = re.compile(
+    r"((?:19|20)\d{2})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})(?!\d)(?!\s*月)\s*日?"
+)
+_DATE_LIKE_RE = re.compile(r"(?:19|20)\d{2}\s*[-/.年]\s*\d+\s*[-/.月]\s*\d+(?!\d)(?!\s*月)\s*日?")
+MONTH_RANGE_RE = re.compile(r"(?<!\d)(\d+)\s*月?\s*[-~—–～至到]\s*(\d+)\s*月")
 _FY_RE = re.compile(r"(?<![0-9])(FY|fy)\s*((?:19|20)\d{2})")
 _SCOPE_CONSOLIDATED_RE = re.compile(r"合并|consolidated", re.IGNORECASE)
 _SCOPE_PARENT_RE = re.compile(r"母公司|单体|parent(?!\s+company\b)")
 _PERIOD_END_RE = re.compile(r"期末|截至|时点|end of")
 _ANNUAL_DURATION_RE = re.compile(r"年度|全年|年报|报告期|annual|fiscal year", re.IGNORECASE)
+# 子年度文字（R-04）：“二季度/第一季度/Q2”与“上半年/下半年/H1”。只写
+# "季度"/"半年"不带序号/上下时不可确定，不在规则内（不猜）。
+_QUARTER_CN_RE = re.compile(r"第?\s*([一二三四1-4])\s*季度")
+_QUARTER_EN_RE = re.compile(r"(?<![A-Za-z])q([1-4])(?![A-Za-z0-9])", re.IGNORECASE)
+_SUB_ANNUAL_RE = re.compile(r"季度|半年|(?<![A-Za-z])[qh]\d+", re.IGNORECASE)
+_HALF_CN_RE = re.compile(r"(上|下|前|后)\s*半年")
+_HALF_EN_RE = re.compile(r"(?<![A-Za-z])h([12])(?![A-Za-z0-9])", re.IGNORECASE)
+_CUMULATIVE_QUARTER_RE = re.compile(r"前\s*([一二三四1-4])\s*个?\s*季度")
+_DATE_RANGE_SEPARATOR_RE = re.compile(r"\s*(?:至|到|—|–|~|～|-)\s*")
 _YOY_RE = re.compile(r"同比|yoy|较上年|比上年")
 _QOQ_RE = re.compile(r"环比|qoq|较上季|比上季|后期相比")
 _DELTA_RE = re.compile(r"增长了多少|增幅|增长额|增量|差值|差额|absolute change")
@@ -139,8 +152,13 @@ def _last_day_of_month(year: int, month: int) -> int:
     return (date(year, month + 1, 1) - timedelta(days=1)).day
 
 
-def _shift_year(day: date) -> date:
-    """整年平移；2 月 29 日在非闰年落到 2 月 28（不猜"对齐到哪一天"）。"""
+def shift_year(day: date) -> date:
+    """整年平移；2 月 29 日在非闰年落到 2 月 28（不猜"对齐到哪一天"）。
+
+    与 `structured._comparable` 共用（R-06）：解析器
+    按本规则推导同比基期，可比性就必须按同一把尺子核对——用两年的完整
+    日期相减判"闰日容忍"会把 2024-02-29→2023-02-28 的合法基期误判不可比。
+    """
     try:
         return day.replace(year=day.year - 1)
     except ValueError:
@@ -170,6 +188,32 @@ def _window_months(start: date, end: date) -> int:
     Q3 92，闰年再变），闰年的年度窗也差一天（366 vs 365）。
     """
     return (end.year - start.year) * 12 + (end.month - start.month) + 1
+
+
+def yoy_base_dates(
+    *, period_type: PeriodType | str | None, period_start: date | None, period_end: date
+) -> tuple[date | None, date]:
+    """同比基期的 `(period_start, period_end)`（确定性推导）。
+
+    - **时点指标/缺起点的期间**：`(None, 上一年的同月日)`；
+    - **完整自然月期间**：起点整年前移、期末对齐到上一年同月月末；
+    - **其他期间指标**：`(起点整年前移, 期末整年前移)`。
+
+    装载层（`_base_period`）与可比性核对（`structured._comparable`）共用
+    本函数：解析器推导的基期与可比性判断必须是同一规则，否则闰日对齐
+    （2024-02-29 → 2023-02-28）这类合法基期会被自己的比较逻辑拒绝
+    （R-06）。
+    """
+    point_in_time = period_type is PeriodType.POINT_IN_TIME or (
+        isinstance(period_type, str) and period_type == PeriodType.POINT_IN_TIME.value
+    )
+    if point_in_time or period_start is None:
+        return None, shift_year(period_end)
+    if period_start.day == 1 and period_end.day == _last_day_of_month(
+        period_end.year, period_end.month
+    ):
+        return _shift_months(period_start, -12), _shift_months(period_end, -12)
+    return shift_year(period_start), shift_year(period_end)
 
 
 def sequential_base_dates(
@@ -219,35 +263,175 @@ def _window_from_year(
     )
 
 
-def _parse_period(text: str, metric_code: str | None) -> tuple[PeriodWindow | None, int | None]:
-    """解析年份/日期/财年，返回（当前期间窗, 主年份）。
+_QUARTER_MONTHS = {1: (1, 3), 2: (4, 6), 3: (7, 9), 4: (10, 12)}
+_CN_QUARTER = {"一": 1, "二": 2, "三": 3, "四": 4}
+
+
+def quarter_ordinal(text: str) -> int | None:
+    """共享问句与表头的季度识别；允许 Q2 紧邻年份或中文。"""
+    quarters = {int(match.group(1)) for match in _QUARTER_EN_RE.finditer(text)}
+    for match in _QUARTER_CN_RE.finditer(text):
+        token = match.group(1)
+        quarters.add(int(token) if token.isdigit() else _CN_QUARTER[token])
+    return next(iter(quarters)) if len(quarters) == 1 else None
+
+
+def has_sub_annual_period(text: str) -> bool:
+    """子年度语义即使缺少序号，也不能退化成年度。"""
+    return _SUB_ANNUAL_RE.search(text) is not None
+
+
+def has_month_range_period(text: str) -> bool:
+    """保留月份范围语义；非法/互斥月份也不能退化为全年。"""
+    return MONTH_RANGE_RE.search(text) is not None
+
+
+def month_range_months(text: str) -> tuple[int, int] | None:
+    """问句与表头共享月份范围，只有唯一合法范围才返回。"""
+    spans: set[tuple[int, int]] = set()
+    for match in MONTH_RANGE_RE.finditer(text):
+        first, last = (int(part) for part in match.groups())
+        if not 1 <= first <= last <= 12:
+            return None
+        spans.add((first, last))
+    return next(iter(spans)) if len(spans) == 1 else None
+
+
+def has_unparsed_full_date(text: str) -> bool:
+    """形似完整数字日期却未完整消费，不能跳过后用年份猜窗口。"""
+    return len(list(_DATE_LIKE_RE.finditer(text))) != len(list(_DATE_RE.finditer(text)))
+
+
+def sub_annual_months(text: str) -> tuple[int, int] | None:
+    """共享累计季度、独立季度与半年的月份窗；多种互斥身份不猜。"""
+    spans: set[tuple[int, int]] = set()
+    cumulative = list(_CUMULATIVE_QUARTER_RE.finditer(text))
+    for match in cumulative:
+        token = match.group(1)
+        quarter = int(token) if token.isdigit() else _CN_QUARTER[token]
+        spans.add((1, _QUARTER_MONTHS[quarter][1]))
+    for pattern in (_QUARTER_CN_RE, _QUARTER_EN_RE):
+        for match in pattern.finditer(text):
+            if any(one.start() <= match.start() < one.end() for one in cumulative):
+                continue
+            token = match.group(1)
+            quarter = int(token) if token.isdigit() else _CN_QUARTER[token]
+            spans.add(_QUARTER_MONTHS[quarter])
+    for match in _HALF_CN_RE.finditer(text):
+        spans.add((1, 6) if match.group(1) in ("上", "前") else (7, 12))
+    for match in _HALF_EN_RE.finditer(text):
+        spans.add((1, 6) if match.group(1) == "1" else (7, 12))
+    return next(iter(spans)) if len(spans) == 1 else None
+
+
+def _sub_annual_window(
+    year: int, first_month: int, last_month: int, *, point_in_time: bool
+) -> PeriodWindow:
+    """季度/半年窗口（起月初一 ~ 止月末最后一天；时点口径只取期末）。"""
+    start = date(year, first_month, 1)
+    end = date(year, last_month, _last_day_of_month(year, last_month))
+    if point_in_time:
+        return PeriodWindow(PeriodType.POINT_IN_TIME, None, end, PeriodPrecision.EXACT)
+    return PeriodWindow(PeriodType.DURATION, start, end, PeriodPrecision.EXACT)
+
+
+def _sub_annual_from_text(
+    text: str, year: int, declared_type: PeriodType | None
+) -> PeriodWindow | None:
+    """从问句文字解析季度/半年窗口（R-04：子年度词不能被全年默认吞掉）。
+
+    问句只写"2024年二季度"时，按年份补全成全年会让季度/半年问题静默
+    变成年度问题（两期数据都精确时错误年度计算还会成功）。识别不出
+    序号/上下半年时返回 None，由调用方标记歧义并要求澄清。
+    """
+    months = sub_annual_months(text)
+    if has_month_range_period(text):
+        explicit_months = month_range_months(text)
+        if explicit_months is None or (months is not None and months != explicit_months):
+            return None
+        if has_sub_annual_period(text) and months is None:
+            return None
+        months = explicit_months
+    if months is not None:
+        first_month, last_month = months
+        return _sub_annual_window(
+            year, first_month, last_month, point_in_time=_is_point_in_time(text, declared_type)
+        )
+    return None
+
+
+def _is_point_in_time(text: str, declared_type: PeriodType | None) -> bool:
+    """截止日措辞不覆盖已声明期间类型，也不吞掉明确的发生额期间。"""
+    if declared_type is not None:
+        return declared_type is PeriodType.POINT_IN_TIME
+    if _ANNUAL_DURATION_RE.search(text):
+        return False
+    if re.search(r"期末|时点|end of", text):
+        return True
+    if has_sub_annual_period(text) or has_month_range_period(text):
+        return False
+    return _PERIOD_END_RE.search(text) is not None
+
+
+def _parse_period(
+    text: str, metric_code: str | None, *, period_type: PeriodType | None = None
+) -> tuple[PeriodWindow | None, int | None]:
+    """解析年份/日期/财年/季度/半年，返回（当前期间窗, 主年份）。
 
     精度约定：只写"2024年" → `PeriodPrecision.YEAR`（12-31 是按年份补
     的，与 facts 的 period_precision 语义一致，P2 已知晓 FY 非 12 月
-    底的公司会由此暴露歧义——这正是要的，不悄悄修正）。
+    底的公司会由此暴露歧义——这正是要的，不悄悄修正）；季度/半年按文字
+    完整确定，记 `PeriodPrecision.EXACT`（R-04）。
     """
     metric = by_code(metric_code) if metric_code else None
-    declared_type = metric.period_type if metric else None
+    declared_type = period_type or (metric.period_type if metric else None)
+    # 精确日期先于年份/财年标签；非法日期不能被钳制成另一合法日期。
+    date_matches = list(_DATE_RE.finditer(text))
+    if has_unparsed_full_date(text):
+        return None, None  # 形似日期但未完整识别，不能跳过或消费日号前缀
+    if date_matches:
+        try:
+            dates = [date(*(int(part) for part in match.groups())) for match in date_matches]
+        except ValueError:
+            return None, None
+        if len(dates) == 2 and _DATE_RANGE_SEPARATOR_RE.fullmatch(
+            text[date_matches[0].end() : date_matches[1].start()]
+        ):
+            start, end = dates
+            if start > end or declared_type is PeriodType.POINT_IN_TIME:
+                return None, None
+            return PeriodWindow(PeriodType.DURATION, start, end, PeriodPrecision.EXACT), end.year
+        if len(dates) != 1:
+            return None, None  # 多日期但没有明确区间关系：不能擅自挑一个
+        end = dates[0]
+        if has_sub_annual_period(text) or has_month_range_period(text):
+            sub = _sub_annual_from_text(text, end.year, declared_type)
+            return (sub, end.year) if sub and sub.period_end == end else (None, None)
+        if _is_point_in_time(text, declared_type):
+            return PeriodWindow(
+                PeriodType.POINT_IN_TIME, None, end, PeriodPrecision.EXACT
+            ), end.year
+        return (
+            PeriodWindow(PeriodType.DURATION, date(end.year, 1, 1), end, PeriodPrecision.EXACT),
+            end.year,
+        )
     fy = _FY_RE.search(text)
+    year_match = _YEAR_RE.search(text)
+    if has_sub_annual_period(text) or has_month_range_period(text):
+        year = int(fy.group(2)) if fy else int(year_match.group(1)) if year_match else None
+        return (
+            _sub_annual_from_text(text, year, declared_type) if year is not None else None,
+            year,
+        )
     if fy:
         year = int(fy.group(2))
         return _window_from_year(year, declared_type, PeriodPrecision.YEAR), year
-    date_match = _DATE_RE.search(text)
-    if date_match:
-        year, month, day = (int(part) for part in date_match.groups())
-        end = date(year, month, min(day, _last_day_of_month(year, month)))
-        if _PERIOD_END_RE.search(text) or declared_type is PeriodType.POINT_IN_TIME:
-            return (
-                PeriodWindow(PeriodType.POINT_IN_TIME, None, end, PeriodPrecision.EXACT),
-                year,
-            )
-        return (
-            PeriodWindow(PeriodType.DURATION, date(year, 1, 1), end, PeriodPrecision.EXACT),
-            year,
-        )
     year_match = _YEAR_RE.search(text)
     if year_match:
         year = int(year_match.group(1))
+        sub_annual = _sub_annual_from_text(text, year, declared_type)
+        if sub_annual is not None:
+            return sub_annual, year
         return _window_from_year(year, declared_type, PeriodPrecision.YEAR), year
     return None, None
 
@@ -259,24 +443,26 @@ def _base_period(window: PeriodWindow | None, kind: ComparisonKind) -> PeriodWin
     None——这不是错误，是"基期约束歧义"：返回 None，由探针判
     MISSING_PRIOR（§五：不猜基期）。
 
-    同比与环比分别推导（F-05）：同比 = 整年平移的同月日窗口；环比 =
-    紧邻的前一个等粒度窗口（`sequential_base_dates`）——两者共用
-    `_shift_year` 会把Q2平移到上一年Q2，环比静默变同比。
+    同比与环比分别推导（F-05）：同比 = 整年平移的同月日窗口
+    （`yoy_base_dates`，闰日按 `shift_year` 规则对齐）；环比 = 紧邻的
+    前一个等粒度窗口（`sequential_base_dates`）——两者共用同一个平移
+    会把 Q2 平移到上一年 Q2，环比静默变同比。
+
+    两个基期推导函数同时是 `structured._comparable` 的核对尺子（R-06）：
+    推导与比较同一规则，解析器产出的基期不会被自己的比较逻辑拒绝。
     """
     if window is None:
         return None
     if kind is ComparisonKind.YOY:
-        if window.period_type is PeriodType.POINT_IN_TIME or window.period_start is None:
-            return PeriodWindow(
-                period_type=PeriodType.POINT_IN_TIME,
-                period_start=None,
-                period_end=_shift_year(window.period_end),
-                precision=window.precision,
-            )
+        start, end = yoy_base_dates(
+            period_type=window.period_type,
+            period_start=window.period_start,
+            period_end=window.period_end,
+        )
         return PeriodWindow(
-            period_type=PeriodType.DURATION,
-            period_start=_shift_year(window.period_start),
-            period_end=_shift_year(window.period_end),
+            period_type=PeriodType.POINT_IN_TIME if start is None else PeriodType.DURATION,
+            period_start=start,
+            period_end=end,
             precision=window.precision,
         )
     if kind is ComparisonKind.SEQUENTIAL:
@@ -392,23 +578,59 @@ def analyze(
         else ResolutionSource.MISSING
     )
 
+    rule_period, _year = _parse_period(text, metric_code, period_type=explicit.period_type)
     if explicit.period_end is not None:
         metric = by_code(metric_code) if metric_code else None
-        period: PeriodWindow | None = PeriodWindow(
-            period_type=explicit.period_type or (metric.period_type if metric else None),
-            period_start=explicit.period_start,
-            period_end=explicit.period_end,
-            precision=PeriodPrecision.EXACT,
+        period_type = explicit.period_type or (metric.period_type if metric else None)
+        start = explicit.period_start
+        conflict = False
+        if start is None and rule_period is not None:
+            if rule_period.period_end == explicit.period_end:
+                period_type = period_type or rule_period.period_type
+                start = rule_period.period_start
+            elif (
+                rule_period.precision is PeriodPrecision.EXACT
+                and rule_period.period_start is not None
+            ):
+                conflict = True  # 部分显式输入不能将明确季度/区间改成另一窗口
+        elif start is None and (
+            has_sub_annual_period(text)
+            or has_month_range_period(text)
+            or _DATE_RE.search(text)
+            or _DATE_LIKE_RE.search(text)
+        ):
+            conflict = True  # 显式期末不足以解决问句尚未确定的起止身份
+        if period_type is PeriodType.POINT_IN_TIME and explicit.period_start is None:
+            start = None
+        period: PeriodWindow | None = (
+            PeriodWindow(
+                period_type=period_type,
+                period_start=start,
+                period_end=explicit.period_end,
+                precision=PeriodPrecision.EXACT,
+            )
+            if not conflict
+            else None
         )
-        sources["period"] = ResolutionSource.EXPLICIT
+        sources["period"] = ResolutionSource.AMBIGUOUS if conflict else ResolutionSource.EXPLICIT
     else:
-        period, _year = _parse_period(text, metric_code)
+        period = rule_period
         sources["period"] = (
-            ResolutionSource.RULE if period is not None else ResolutionSource.MISSING
+            ResolutionSource.RULE
+            if period is not None
+            else ResolutionSource.AMBIGUOUS
+            if has_sub_annual_period(text)
+            or has_month_range_period(text)
+            or _DATE_RE.search(text)
+            or _DATE_LIKE_RE.search(text)
+            or explicit.period_start is not None
+            else ResolutionSource.MISSING
         )
-
-    comparison = _parse_comparison(text, period)
-    looks_numeric = bool(_NUMERIC_RE.search(text))
+        if explicit.period_start is not None and period is not None:
+            period = PeriodWindow(
+                period.period_type, explicit.period_start, period.period_end, period.precision
+            )
+            sources["period"] = ResolutionSource.EXPLICIT
 
     if explicit.period_type is not None and period is not None:
         period = PeriodWindow(
@@ -417,6 +639,10 @@ def analyze(
             period_end=period.period_end,
             precision=period.precision,
         )
+
+    # 比较基期必须由最终合并后的期间推导，不能沿用覆盖之前的规则窗口。
+    comparison = _parse_comparison(text, period)
+    looks_numeric = bool(_NUMERIC_RE.search(text))
 
     constraints = QueryConstraints(
         allowed_doc_ids=frozenset(explicit.allowed_doc_ids),
@@ -460,9 +686,18 @@ def formula_input_codes(code: str) -> tuple[str, ...]:
 
 
 __all__ = [
+    "MONTH_RANGE_RE",
     "ExplicitConstraints",
     "analyze",
     "formula_input_codes",
+    "has_month_range_period",
+    "has_sub_annual_period",
+    "has_unparsed_full_date",
     "match_query_metrics",
+    "month_range_months",
+    "quarter_ordinal",
     "sequential_base_dates",
+    "shift_year",
+    "sub_annual_months",
+    "yoy_base_dates",
 ]

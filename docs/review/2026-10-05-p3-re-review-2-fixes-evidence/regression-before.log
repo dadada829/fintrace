@@ -1,0 +1,532 @@
+FFFFFFFF.FFFFFFFFFFFF..                                                  [100%]
+================================== FAILURES ===================================
+__ TestSubAnnualPeriodParsing.test_bare_quarter_word_requires_clarification ___
+
+self = <tests.test_rag_query_analysis.TestSubAnnualPeriodParsing object at 0x000002455BB2ED70>
+
+    def test_bare_quarter_word_requires_clarification(self) -> None:
+        parsed = analyze("2024��Ӫҵ���뼾���Ƕ���", explicit=_explicit())
+>       assert parsed.constraints.period is None
+E       AssertionError: assert PeriodWindow(period_type=<PeriodType.DURATION: 'duration'>, period_start=datetime.date(2024, 1, 1), period_end=datetime.date(2024, 12, 31), precision=<PeriodPrecision.YEAR: 'year'>) is None
+E        +  where PeriodWindow(period_type=<PeriodType.DURATION: 'duration'>, period_start=datetime.date(2024, 1, 1), period_end=datetime.date(2024, 12, 31), precision=<PeriodPrecision.YEAR: 'year'>) = QueryConstraints(allowed_doc_ids=frozenset({UUID('65c32fd8-466d-431c-b408-711b5f09cdf3')}), entity_id=None, entity_nam...ime.date(2024, 1, 1), period_end=datetime.date(2024, 12, 31), precision=<PeriodPrecision.YEAR: 'year'>), currency=None).period
+E        +    where QueryConstraints(allowed_doc_ids=frozenset({UUID('65c32fd8-466d-431c-b408-711b5f09cdf3')}), entity_id=None, entity_nam...ime.date(2024, 1, 1), period_end=datetime.date(2024, 12, 31), precision=<PeriodPrecision.YEAR: 'year'>), currency=None) = ParsedQuery(query='2024��Ӫҵ���뼾���Ƕ���', intent=<Intent.FACT_QUERY: 'fact_query'>, constraints=QueryConstraints(allowed_doc...>, 'period': <ResolutionSource.RULE: 'rule'>, 'entity_id': <ResolutionSource.MISSING: 'missing'>}, llm_enrichment=None).constraints
+
+backend\tests\test_rag_query_analysis.py:323: AssertionError
+_ test_rr01_adjacent_quarter_notation[2024\u5e74Q2\u8425\u4e1a\u6536\u5165\u73af\u6bd4\u589e\u957f\u7387\u662f\u591a\u5c11] _
+
+query = '2024��Q2Ӫҵ���뻷���������Ƕ���'
+
+    @pytest.mark.parametrize("query", [
+        "2024��Q2Ӫҵ���뻷���������Ƕ���",
+        "2024Q2 Ӫҵ���뻷���������Ƕ���",
+        "FY2024 Q2 Ӫҵ���뻷���������Ƕ���",
+    ])
+    def test_rr01_adjacent_quarter_notation(query: str) -> None:
+        parsed = analyze(query, explicit=_explicit())
+        assert parsed.constraints.period is not None
+>       assert (parsed.constraints.period.period_start, parsed.constraints.period.period_end) == (
+            date(2024, 4, 1), date(2024, 6, 30)
+        )
+E       assert (datetime.dat...2024, 12, 31)) == (datetime.dat...(2024, 6, 30))
+E         
+E         At index 0 diff: datetime.date(2024, 1, 1) != datetime.date(2024, 4, 1)
+E         Use -v to get more diff
+
+backend\tests\test_rag_query_analysis.py:342: AssertionError
+_ test_rr01_adjacent_quarter_notation[2024Q2 \u8425\u4e1a\u6536\u5165\u73af\u6bd4\u589e\u957f\u7387\u662f\u591a\u5c11] _
+
+query = '2024Q2 Ӫҵ���뻷���������Ƕ���'
+
+    @pytest.mark.parametrize("query", [
+        "2024��Q2Ӫҵ���뻷���������Ƕ���",
+        "2024Q2 Ӫҵ���뻷���������Ƕ���",
+        "FY2024 Q2 Ӫҵ���뻷���������Ƕ���",
+    ])
+    def test_rr01_adjacent_quarter_notation(query: str) -> None:
+        parsed = analyze(query, explicit=_explicit())
+        assert parsed.constraints.period is not None
+>       assert (parsed.constraints.period.period_start, parsed.constraints.period.period_end) == (
+            date(2024, 4, 1), date(2024, 6, 30)
+        )
+E       assert (datetime.dat...2024, 12, 31)) == (datetime.dat...(2024, 6, 30))
+E         
+E         At index 0 diff: datetime.date(2024, 1, 1) != datetime.date(2024, 4, 1)
+E         Use -v to get more diff
+
+backend\tests\test_rag_query_analysis.py:342: AssertionError
+_ test_rr01_adjacent_quarter_notation[FY2024 Q2 \u8425\u4e1a\u6536\u5165\u73af\u6bd4\u589e\u957f\u7387\u662f\u591a\u5c11] _
+
+query = 'FY2024 Q2 Ӫҵ���뻷���������Ƕ���'
+
+    @pytest.mark.parametrize("query", [
+        "2024��Q2Ӫҵ���뻷���������Ƕ���",
+        "2024Q2 Ӫҵ���뻷���������Ƕ���",
+        "FY2024 Q2 Ӫҵ���뻷���������Ƕ���",
+    ])
+    def test_rr01_adjacent_quarter_notation(query: str) -> None:
+        parsed = analyze(query, explicit=_explicit())
+        assert parsed.constraints.period is not None
+>       assert (parsed.constraints.period.period_start, parsed.constraints.period.period_end) == (
+            date(2024, 4, 1), date(2024, 6, 30)
+        )
+E       assert (datetime.dat...2024, 12, 31)) == (datetime.dat...(2024, 6, 30))
+E         
+E         At index 0 diff: datetime.date(2024, 1, 1) != datetime.date(2024, 4, 1)
+E         Use -v to get more diff
+
+backend\tests\test_rag_query_analysis.py:342: AssertionError
+_ TestSecondReviewRegressions.test_rr01_rr03_invalid_annual_identity[2024Q1] __
+
+self = <tests.test_rag_evaluation.TestSecondReviewRegressions object at 0x000002455BC52210>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002455C5C1220>
+header = '2024Q1'
+
+    @pytest.mark.parametrize("header", ["2024Q1", "2024��2��30��", "2024-13-31",
+        "2024��Q1 2024��2��30��", "2024��12��31�� 2024��2��30��"])
+    def test_rr01_rr03_invalid_annual_identity(self, monkeypatch, header: str) -> None:
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0], header_path=(header,)),))
+        parsed = TestTableIdentityGate()._parsed_window(
+            start=date(2024, 1, 1), metric_code="total_revenue"
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))
+>       assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+E       AssertionError: assert <Sufficiency.SUFFICIENT: 'sufficient'> is <Sufficiency.INSUFFICIENT: 'insufficient'>
+E        +  where <Sufficiency.SUFFICIENT: 'sufficient'> = EvidenceBundle(schema_version='evidence-bundle-v1', bundle_id=UUID('1b24e9d7-e25a-4525-8664-8ac85af9dc79'), query='Ӫҵ��...fake-rerank:train/dev@2026-10-05', pre_rerank_ranks=(1,), final_ranks=(1,)), manifest_ref={}, evaluation_schema_ref={}).sufficiency
+E        +  and   <Sufficiency.INSUFFICIENT: 'insufficient'> = Sufficiency.INSUFFICIENT
+
+backend\tests\test_rag_evaluation.py:1766: AssertionError
+_ TestSecondReviewRegressions.test_rr01_rr03_invalid_annual_identity[2024\u5e742\u670830\u65e5] _
+
+self = <tests.test_rag_evaluation.TestSecondReviewRegressions object at 0x000002455BC52350>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002455C5C2190>
+header = '2024��2��30��'
+
+    @pytest.mark.parametrize("header", ["2024Q1", "2024��2��30��", "2024-13-31",
+        "2024��Q1 2024��2��30��", "2024��12��31�� 2024��2��30��"])
+    def test_rr01_rr03_invalid_annual_identity(self, monkeypatch, header: str) -> None:
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0], header_path=(header,)),))
+        parsed = TestTableIdentityGate()._parsed_window(
+            start=date(2024, 1, 1), metric_code="total_revenue"
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))
+>       assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+E       AssertionError: assert <Sufficiency.SUFFICIENT: 'sufficient'> is <Sufficiency.INSUFFICIENT: 'insufficient'>
+E        +  where <Sufficiency.SUFFICIENT: 'sufficient'> = EvidenceBundle(schema_version='evidence-bundle-v1', bundle_id=UUID('11a27cd0-90d0-4dce-8e42-8e43210527c7'), query='Ӫҵ��...fake-rerank:train/dev@2026-10-05', pre_rerank_ranks=(1,), final_ranks=(1,)), manifest_ref={}, evaluation_schema_ref={}).sufficiency
+E        +  and   <Sufficiency.INSUFFICIENT: 'insufficient'> = Sufficiency.INSUFFICIENT
+
+backend\tests\test_rag_evaluation.py:1766: AssertionError
+_ TestSecondReviewRegressions.test_rr01_rr03_invalid_annual_identity[2024-13-31] _
+
+self = <tests.test_rag_evaluation.TestSecondReviewRegressions object at 0x000002455C5FD6E0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002455BD2B890>
+header = '2024-13-31'
+
+    @pytest.mark.parametrize("header", ["2024Q1", "2024��2��30��", "2024-13-31",
+        "2024��Q1 2024��2��30��", "2024��12��31�� 2024��2��30��"])
+    def test_rr01_rr03_invalid_annual_identity(self, monkeypatch, header: str) -> None:
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0], header_path=(header,)),))
+        parsed = TestTableIdentityGate()._parsed_window(
+            start=date(2024, 1, 1), metric_code="total_revenue"
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))
+>       assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+E       AssertionError: assert <Sufficiency.SUFFICIENT: 'sufficient'> is <Sufficiency.INSUFFICIENT: 'insufficient'>
+E        +  where <Sufficiency.SUFFICIENT: 'sufficient'> = EvidenceBundle(schema_version='evidence-bundle-v1', bundle_id=UUID('0fd016b1-139a-43b2-a165-445dfe0434cc'), query='Ӫҵ��...fake-rerank:train/dev@2026-10-05', pre_rerank_ranks=(1,), final_ranks=(1,)), manifest_ref={}, evaluation_schema_ref={}).sufficiency
+E        +  and   <Sufficiency.INSUFFICIENT: 'insufficient'> = Sufficiency.INSUFFICIENT
+
+backend\tests\test_rag_evaluation.py:1766: AssertionError
+_ TestSecondReviewRegressions.test_rr01_rr03_invalid_annual_identity[2024\u5e74Q1 2024\u5e742\u670830\u65e5] _
+
+self = <tests.test_rag_evaluation.TestSecondReviewRegressions object at 0x000002455C5FD810>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002455C6245A0>
+header = '2024��Q1 2024��2��30��'
+
+    @pytest.mark.parametrize("header", ["2024Q1", "2024��2��30��", "2024-13-31",
+        "2024��Q1 2024��2��30��", "2024��12��31�� 2024��2��30��"])
+    def test_rr01_rr03_invalid_annual_identity(self, monkeypatch, header: str) -> None:
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0], header_path=(header,)),))
+        parsed = TestTableIdentityGate()._parsed_window(
+            start=date(2024, 1, 1), metric_code="total_revenue"
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))
+>       assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+E       AssertionError: assert <Sufficiency.SUFFICIENT: 'sufficient'> is <Sufficiency.INSUFFICIENT: 'insufficient'>
+E        +  where <Sufficiency.SUFFICIENT: 'sufficient'> = EvidenceBundle(schema_version='evidence-bundle-v1', bundle_id=UUID('20bea134-9964-48ef-ad90-7e19c835e645'), query='Ӫҵ��...fake-rerank:train/dev@2026-10-05', pre_rerank_ranks=(1,), final_ranks=(1,)), manifest_ref={}, evaluation_schema_ref={}).sufficiency
+E        +  and   <Sufficiency.INSUFFICIENT: 'insufficient'> = Sufficiency.INSUFFICIENT
+
+backend\tests\test_rag_evaluation.py:1766: AssertionError
+__ TestSecondReviewRegressions.test_rr02_week_based_fiscal_start_is_unknown ___
+
+self = <tests.test_rag_evaluation.TestSecondReviewRegressions object at 0x000002455BBAF8A0>
+
+    def test_rr02_week_based_fiscal_start_is_unknown(self) -> None:
+        from app.rag.evaluation import _cell_matches_requested_period, _header_period
+    
+        header = ("Year Ended", "Jan 25, 2026")
+>       assert _header_period(header) == (None, date(2026, 1, 25))
+E       assert (datetime.dat...(2026, 1, 25)) == (None, dateti...(2026, 1, 25))
+E         
+E         At index 0 diff: datetime.date(2025, 1, 26) != None
+E         Use -v to get more diff
+
+backend\tests\test_rag_evaluation.py:1774: AssertionError
+_ TestSecondReviewRegressions.test_rr04_invalid_caliber_retains_citation[metadata0] _
+
+self = <tests.test_rag_evaluation.TestSecondReviewRegressions object at 0x000002455BBAF9B0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002455C389650>
+metadata = {'unit': ''}
+
+    @pytest.mark.parametrize("metadata", [
+        {"unit": ""}, {"unit": "   "}, {"scale": Decimal("0")}, {"scale": Decimal("-1")}
+    ])
+    def test_rr04_invalid_caliber_retains_citation(self, monkeypatch, metadata) -> None:
+        _register_rerank_calibration(monkeypatch)
+        row = replace(_table_row_hydrated(), **metadata)
+        parsed = TestTableIdentityGate()._parsed_window(
+            start=date(2024, 1, 1), metric_code="total_revenue"
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))
+>       assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+E       AssertionError: assert <Sufficiency.SUFFICIENT: 'sufficient'> is <Sufficiency.INSUFFICIENT: 'insufficient'>
+E        +  where <Sufficiency.SUFFICIENT: 'sufficient'> = EvidenceBundle(schema_version='evidence-bundle-v1', bundle_id=UUID('49af8bc0-05cb-44bd-a90c-907d023a1e2a'), query='Ӫҵ��...fake-rerank:train/dev@2026-10-05', pre_rerank_ranks=(1,), final_ranks=(1,)), manifest_ref={}, evaluation_schema_ref={}).sufficiency
+E        +  and   <Sufficiency.INSUFFICIENT: 'insufficient'> = Sufficiency.INSUFFICIENT
+
+backend\tests\test_rag_evaluation.py:1796: AssertionError
+_ TestSecondReviewRegressions.test_rr04_invalid_caliber_retains_citation[metadata1] _
+
+self = <tests.test_rag_evaluation.TestSecondReviewRegressions object at 0x000002455C050150>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002455C38A150>
+metadata = {'unit': '   '}
+
+    @pytest.mark.parametrize("metadata", [
+        {"unit": ""}, {"unit": "   "}, {"scale": Decimal("0")}, {"scale": Decimal("-1")}
+    ])
+    def test_rr04_invalid_caliber_retains_citation(self, monkeypatch, metadata) -> None:
+        _register_rerank_calibration(monkeypatch)
+        row = replace(_table_row_hydrated(), **metadata)
+        parsed = TestTableIdentityGate()._parsed_window(
+            start=date(2024, 1, 1), metric_code="total_revenue"
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))
+>       assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+E       AssertionError: assert <Sufficiency.SUFFICIENT: 'sufficient'> is <Sufficiency.INSUFFICIENT: 'insufficient'>
+E        +  where <Sufficiency.SUFFICIENT: 'sufficient'> = EvidenceBundle(schema_version='evidence-bundle-v1', bundle_id=UUID('9946c37c-33d2-4aa8-bd7a-eeddd76ef17e'), query='Ӫҵ��...fake-rerank:train/dev@2026-10-05', pre_rerank_ranks=(1,), final_ranks=(1,)), manifest_ref={}, evaluation_schema_ref={}).sufficiency
+E        +  and   <Sufficiency.INSUFFICIENT: 'insufficient'> = Sufficiency.INSUFFICIENT
+
+backend\tests\test_rag_evaluation.py:1796: AssertionError
+_ TestSecondReviewRegressions.test_rr04_invalid_caliber_retains_citation[metadata2] _
+
+self = <tests.test_rag_evaluation.TestSecondReviewRegressions object at 0x000002455C052750>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002455C60EC60>
+metadata = {'scale': Decimal('0')}
+
+    @pytest.mark.parametrize("metadata", [
+        {"unit": ""}, {"unit": "   "}, {"scale": Decimal("0")}, {"scale": Decimal("-1")}
+    ])
+    def test_rr04_invalid_caliber_retains_citation(self, monkeypatch, metadata) -> None:
+        _register_rerank_calibration(monkeypatch)
+        row = replace(_table_row_hydrated(), **metadata)
+        parsed = TestTableIdentityGate()._parsed_window(
+            start=date(2024, 1, 1), metric_code="total_revenue"
+        )
+>       bundle = evaluate(_table_fallback_input(row, parsed))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+backend\tests\test_rag_evaluation.py:1795: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+backend\app\rag\evaluation.py:1232: in evaluate
+    retrieval_items, retrieval_gaps = _retrieval_items(ranking, parsed)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\app\rag\evaluation.py:1404: in _retrieval_items
+    item, gap = _table_item(hydrated, parsed)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\app\rag\evaluation.py:1136: in _table_item
+    EvidenceItem(
+<string>:31: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = EvidenceItem(evidence_id=UUID('05224d48-2dab-4f46-b675-8801b562436d'), source_type=<SourceType.TABLE: 'table'>, source...0.03, rerank_score=0.88, scoring_source='rerank', channel_ranks={}, channel_scores={}, xbrl_agreement=None, label=None)
+
+    def __post_init__(self) -> None:
+        if not self.source_fragments:
+            raise ValueError(
+                f"evidence {self.evidence_id}��{self.source_type.value}��û����ԴƬ�Σ�"
+                "���ɶ�λ��ԭ�ĵ�֤�ݲ�����Լ"
+            )
+        if self.value is not None and not self.value.is_finite():
+            raise ValueError("֤����ֵ��������")
+        if self.scale is not None and self.scale <= 0:
+>           raise ValueError("scale ����Ϊ��")
+E           ValueError: scale ����Ϊ��
+
+backend\app\rag\evaluation.py:275: ValueError
+_ TestSecondReviewRegressions.test_rr04_invalid_caliber_retains_citation[metadata3] _
+
+self = <tests.test_rag_evaluation.TestSecondReviewRegressions object at 0x000002455BBCBC50>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002455C3E4050>
+metadata = {'scale': Decimal('-1')}
+
+    @pytest.mark.parametrize("metadata", [
+        {"unit": ""}, {"unit": "   "}, {"scale": Decimal("0")}, {"scale": Decimal("-1")}
+    ])
+    def test_rr04_invalid_caliber_retains_citation(self, monkeypatch, metadata) -> None:
+        _register_rerank_calibration(monkeypatch)
+        row = replace(_table_row_hydrated(), **metadata)
+        parsed = TestTableIdentityGate()._parsed_window(
+            start=date(2024, 1, 1), metric_code="total_revenue"
+        )
+>       bundle = evaluate(_table_fallback_input(row, parsed))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+backend\tests\test_rag_evaluation.py:1795: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+backend\app\rag\evaluation.py:1232: in evaluate
+    retrieval_items, retrieval_gaps = _retrieval_items(ranking, parsed)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\app\rag\evaluation.py:1404: in _retrieval_items
+    item, gap = _table_item(hydrated, parsed)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\app\rag\evaluation.py:1136: in _table_item
+    EvidenceItem(
+<string>:31: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = EvidenceItem(evidence_id=UUID('1043acae-ae8a-4b34-b295-1ce57b491f8a'), source_type=<SourceType.TABLE: 'table'>, source...0.03, rerank_score=0.88, scoring_source='rerank', channel_ranks={}, channel_scores={}, xbrl_agreement=None, label=None)
+
+    def __post_init__(self) -> None:
+        if not self.source_fragments:
+            raise ValueError(
+                f"evidence {self.evidence_id}��{self.source_type.value}��û����ԴƬ�Σ�"
+                "���ɶ�λ��ԭ�ĵ�֤�ݲ�����Լ"
+            )
+        if self.value is not None and not self.value.is_finite():
+            raise ValueError("֤����ֵ��������")
+        if self.scale is not None and self.scale <= 0:
+>           raise ValueError("scale ����Ϊ��")
+E           ValueError: scale ����Ϊ��
+
+backend\app\rag\evaluation.py:275: ValueError
+_ TestSecondReviewRegressions.test_rr04_invalid_scale_with_identity_gap_does_not_crash _
+
+self = <tests.test_rag_evaluation.TestSecondReviewRegressions object at 0x000002455BBCBA70>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002455C40DC50>
+
+    def test_rr04_invalid_scale_with_identity_gap_does_not_crash(self, monkeypatch) -> None:
+        _register_rerank_calibration(monkeypatch)
+        row = replace(_table_row_hydrated(), scale=Decimal("-1"), currency="USD")
+        parsed = TestTableIdentityGate()._parsed_window(currency="CNY")
+>       bundle = evaluate(_table_fallback_input(row, parsed))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+backend\tests\test_rag_evaluation.py:1805: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+backend\app\rag\evaluation.py:1232: in evaluate
+    retrieval_items, retrieval_gaps = _retrieval_items(ranking, parsed)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\app\rag\evaluation.py:1404: in _retrieval_items
+    item, gap = _table_item(hydrated, parsed)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\app\rag\evaluation.py:1136: in _table_item
+    EvidenceItem(
+<string>:31: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = EvidenceItem(evidence_id=UUID('a3339cbb-f25d-4ee1-b285-63b973d46ce4'), source_type=<SourceType.TABLE: 'table'>, source...0.03, rerank_score=0.88, scoring_source='rerank', channel_ranks={}, channel_scores={}, xbrl_agreement=None, label=None)
+
+    def __post_init__(self) -> None:
+        if not self.source_fragments:
+            raise ValueError(
+                f"evidence {self.evidence_id}��{self.source_type.value}��û����ԴƬ�Σ�"
+                "���ɶ�λ��ԭ�ĵ�֤�ݲ�����Լ"
+            )
+        if self.value is not None and not self.value.is_finite():
+            raise ValueError("֤����ֵ��������")
+        if self.scale is not None and self.scale <= 0:
+>           raise ValueError("scale ����Ϊ��")
+E           ValueError: scale ����Ϊ��
+
+backend\app\rag\evaluation.py:275: ValueError
+_ test_rr01_quarter_loader_returns_quarter_rate[2024\u5e74Q2\u8425\u4e1a\u6536\u5165\u73af\u6bd4\u589e\u957f\u7387\u662f\u591a\u5c11] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002455C40EB30>
+query = '2024��Q2Ӫҵ���뻷���������Ƕ���'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("query", ["2024��Q2Ӫҵ���뻷���������Ƕ���",
+        "2024Q2 Ӫҵ���뻷���������Ƕ���", "FY2024 Q2 Ӫҵ���뻷���������Ƕ���"])
+    async def test_rr01_quarter_loader_returns_quarter_rate(monkeypatch, query: str) -> None:
+        fixture = TestSubAnnualNaturalLanguage()
+        monkeypatch.setattr(structured_module, "query_facts_scoped",
+            fixture._dimension_filtering_query(fixture._fixture_views()))
+        parsed = analyze(query, explicit=ExplicitConstraints(
+            allowed_doc_ids={_DOC}, entity_id=_ENTITY, scope=Scope.CONSOLIDATED, currency="CNY"))
+        outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+        assert outcome.numeric is not None
+>       assert outcome.numeric.value == Decimal("0.5")
+E       AssertionError: assert Decimal('0.2') == Decimal('0.5')
+E        +  where Decimal('0.2') = NumericSlot(value=Decimal('0.2'), unit='ratio', scale=1, currency=None, carrier=<NumericCarrier.DETERMINISTIC_CALC: 'd...ct_ids=(UUID('8e921a6f-19f0-494b-a37f-cbc7c65386a4'), UUID('8a477618-254e-4a5e-b57a-5b5bc7f5528e')), cell_locator=None).value
+E        +    where NumericSlot(value=Decimal('0.2'), unit='ratio', scale=1, currency=None, carrier=<NumericCarrier.DETERMINISTIC_CALC: 'd...ct_ids=(UUID('8e921a6f-19f0-494b-a37f-cbc7c65386a4'), UUID('8a477618-254e-4a5e-b57a-5b5bc7f5528e')), cell_locator=None) = StructuredOutcome(channel=<RouteChannel.CALCULATION: 'calculation'>, reason=<ProbeReason.CALCULATED: 'calculated'>, fa...c05857c3-82db-4a2b-810e-e36e43847a2d'), file_hash='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'))).numeric
+E        +  and   Decimal('0.5') = Decimal('0.5')
+
+backend\tests\test_rag_structured.py:817: AssertionError
+_ test_rr01_quarter_loader_returns_quarter_rate[2024Q2 \u8425\u4e1a\u6536\u5165\u73af\u6bd4\u589e\u957f\u7387\u662f\u591a\u5c11] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002455C39DA90>
+query = '2024Q2 Ӫҵ���뻷���������Ƕ���'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("query", ["2024��Q2Ӫҵ���뻷���������Ƕ���",
+        "2024Q2 Ӫҵ���뻷���������Ƕ���", "FY2024 Q2 Ӫҵ���뻷���������Ƕ���"])
+    async def test_rr01_quarter_loader_returns_quarter_rate(monkeypatch, query: str) -> None:
+        fixture = TestSubAnnualNaturalLanguage()
+        monkeypatch.setattr(structured_module, "query_facts_scoped",
+            fixture._dimension_filtering_query(fixture._fixture_views()))
+        parsed = analyze(query, explicit=ExplicitConstraints(
+            allowed_doc_ids={_DOC}, entity_id=_ENTITY, scope=Scope.CONSOLIDATED, currency="CNY"))
+        outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+        assert outcome.numeric is not None
+>       assert outcome.numeric.value == Decimal("0.5")
+E       AssertionError: assert Decimal('0.2') == Decimal('0.5')
+E        +  where Decimal('0.2') = NumericSlot(value=Decimal('0.2'), unit='ratio', scale=1, currency=None, carrier=<NumericCarrier.DETERMINISTIC_CALC: 'd...ct_ids=(UUID('4056aa1a-d505-4123-8b65-130d6559d56c'), UUID('e814aeb6-d136-411b-904b-7c8af96a38b7')), cell_locator=None).value
+E        +    where NumericSlot(value=Decimal('0.2'), unit='ratio', scale=1, currency=None, carrier=<NumericCarrier.DETERMINISTIC_CALC: 'd...ct_ids=(UUID('4056aa1a-d505-4123-8b65-130d6559d56c'), UUID('e814aeb6-d136-411b-904b-7c8af96a38b7')), cell_locator=None) = StructuredOutcome(channel=<RouteChannel.CALCULATION: 'calculation'>, reason=<ProbeReason.CALCULATED: 'calculated'>, fa...c05857c3-82db-4a2b-810e-e36e43847a2d'), file_hash='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'))).numeric
+E        +  and   Decimal('0.5') = Decimal('0.5')
+
+backend\tests\test_rag_structured.py:817: AssertionError
+_ test_rr01_quarter_loader_returns_quarter_rate[FY2024 Q2 \u8425\u4e1a\u6536\u5165\u73af\u6bd4\u589e\u957f\u7387\u662f\u591a\u5c11] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002455C361860>
+query = 'FY2024 Q2 Ӫҵ���뻷���������Ƕ���'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("query", ["2024��Q2Ӫҵ���뻷���������Ƕ���",
+        "2024Q2 Ӫҵ���뻷���������Ƕ���", "FY2024 Q2 Ӫҵ���뻷���������Ƕ���"])
+    async def test_rr01_quarter_loader_returns_quarter_rate(monkeypatch, query: str) -> None:
+        fixture = TestSubAnnualNaturalLanguage()
+        monkeypatch.setattr(structured_module, "query_facts_scoped",
+            fixture._dimension_filtering_query(fixture._fixture_views()))
+        parsed = analyze(query, explicit=ExplicitConstraints(
+            allowed_doc_ids={_DOC}, entity_id=_ENTITY, scope=Scope.CONSOLIDATED, currency="CNY"))
+        outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+        assert outcome.numeric is not None
+>       assert outcome.numeric.value == Decimal("0.5")
+E       AssertionError: assert Decimal('0.2') == Decimal('0.5')
+E        +  where Decimal('0.2') = NumericSlot(value=Decimal('0.2'), unit='ratio', scale=1, currency=None, carrier=<NumericCarrier.DETERMINISTIC_CALC: 'd...ct_ids=(UUID('ae8677eb-7190-483d-9354-480e16e45a23'), UUID('7f9e6752-7702-4cb3-8dfb-b6e8b983c790')), cell_locator=None).value
+E        +    where NumericSlot(value=Decimal('0.2'), unit='ratio', scale=1, currency=None, carrier=<NumericCarrier.DETERMINISTIC_CALC: 'd...ct_ids=(UUID('ae8677eb-7190-483d-9354-480e16e45a23'), UUID('7f9e6752-7702-4cb3-8dfb-b6e8b983c790')), cell_locator=None) = StructuredOutcome(channel=<RouteChannel.CALCULATION: 'calculation'>, reason=<ProbeReason.CALCULATED: 'calculated'>, fa...c05857c3-82db-4a2b-810e-e36e43847a2d'), file_hash='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'))).numeric
+E        +  and   Decimal('0.5') = Decimal('0.5')
+
+backend\tests\test_rag_structured.py:817: AssertionError
+_ test_rr01_ambiguous_period_never_queries_facts[2024\u5e74\u8425\u4e1a\u6536\u5165\u5b63\u5ea6\u662f\u591a\u5c11] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002455C3E39D0>
+query = '2024��Ӫҵ���뼾���Ƕ���'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("query", ["2024��Ӫҵ���뼾���Ƕ���", "2024��Ӫҵ������������Ƿ��쳣"])
+    async def test_rr01_ambiguous_period_never_queries_facts(monkeypatch, query: str) -> None:
+        async def forbidden(*args, **kwargs):
+            pytest.fail("ģ���ڼ䲻�ò�ѯ��ʵ")
+        monkeypatch.setattr(structured_module, "query_facts_scoped", forbidden)
+        parsed = analyze(query, explicit=ExplicitConstraints(allowed_doc_ids={_DOC}, entity_id=_ENTITY))
+>       outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+backend\tests\test_rag_structured.py:827: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+backend\app\rag\structured.py:623: in run_structured
+    return await _run_fact(session, parsed, entity_id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\app\rag\structured.py:633: in _run_fact
+    facts = await query_facts_scoped(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (None,)
+kwargs = {'allowed_doc_ids': frozenset({UUID('c05857c3-82db-4a2b-810e-e36e43847a2d')}), 'entity_id': UUID('c96c8385-5d34-4455-8043-8a5dd6a0e1ba'), 'metric_code': 'total_revenue', 'period_end': datetime.date(2024, 12, 31), ...}
+
+    async def forbidden(*args, **kwargs):
+>       pytest.fail("ģ���ڼ䲻�ò�ѯ��ʵ")
+E       Failed: ģ���ڼ䲻�ò�ѯ��ʵ
+
+backend\tests\test_rag_structured.py:824: Failed
+_ test_rr01_ambiguous_period_never_queries_facts[2024\u5e74\u8425\u4e1a\u6536\u5165\u534a\u5e74\u8d8b\u52bf\u662f\u5426\u5f02\u5e38] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002455C5DA960>
+query = '2024��Ӫҵ������������Ƿ��쳣'
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("query", ["2024��Ӫҵ���뼾���Ƕ���", "2024��Ӫҵ������������Ƿ��쳣"])
+    async def test_rr01_ambiguous_period_never_queries_facts(monkeypatch, query: str) -> None:
+        async def forbidden(*args, **kwargs):
+            pytest.fail("ģ���ڼ䲻�ò�ѯ��ʵ")
+        monkeypatch.setattr(structured_module, "query_facts_scoped", forbidden)
+        parsed = analyze(query, explicit=ExplicitConstraints(allowed_doc_ids={_DOC}, entity_id=_ENTITY))
+>       outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+backend\tests\test_rag_structured.py:827: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+backend\app\rag\structured.py:610: in run_structured
+    facts = await query_facts_scoped(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (None,)
+kwargs = {'allowed_doc_ids': frozenset({UUID('c05857c3-82db-4a2b-810e-e36e43847a2d')}), 'entity_id': UUID('c96c8385-5d34-4455-8043-8a5dd6a0e1ba'), 'metric_code': 'total_revenue', 'period_end': datetime.date(2024, 12, 31), ...}
+
+    async def forbidden(*args, **kwargs):
+>       pytest.fail("ģ���ڼ䲻�ò�ѯ��ʵ")
+E       Failed: ģ���ڼ䲻�ò�ѯ��ʵ
+
+backend\tests\test_rag_structured.py:824: Failed
+____________________ test_rr05_inverse_leap_month_loading _____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002455C3CC5D0>
+
+    @pytest.mark.asyncio
+    async def test_rr05_inverse_leap_month_loading(monkeypatch) -> None:
+        current = _view(period_start=date(2025, 2, 1), period_end=date(2025, 2, 28), value=Decimal("100"))
+        prior = _view(period_start=date(2024, 2, 1), period_end=date(2024, 2, 29), value=Decimal("80"))
+>       assert compute_growth(current, prior, ComparisonKind.YOY).rate == Decimal("0.25")
+E       AssertionError: assert None == Decimal('0.25')
+E        +  where None = GrowthResult(kind=<ComparisonKind.YOY: 'yoy'>, delta=None, rate=None, formula='delta/rate', input_fact_ids=(UUID('dc48...a-b2a3-3dbb825f81b8'), UUID('d249b349-797a-44d1-9819-9506499606f3')), reason='period_incomparable', delta_in_unit=None).rate
+E        +    where GrowthResult(kind=<ComparisonKind.YOY: 'yoy'>, delta=None, rate=None, formula='delta/rate', input_fact_ids=(UUID('dc48...a-b2a3-3dbb825f81b8'), UUID('d249b349-797a-44d1-9819-9506499606f3')), reason='period_incomparable', delta_in_unit=None) = compute_growth(ScopedFactView(fact=FactView(fact_id=UUID('dc48ef22-68f7-420a-b2a3-3dbb825f81b8'), entity_id=UUID('c96c8385-5d34-4455-...('c05857c3-82db-4a2b-810e-e36e43847a2d'), file_hash='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'), ScopedFactView(fact=FactView(fact_id=UUID('d249b349-797a-44d1-9819-9506499606f3'), entity_id=UUID('c96c8385-5d34-4455-...('c05857c3-82db-4a2b-810e-e36e43847a2d'), file_hash='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'), <ComparisonKind.YOY: 'yoy'>)
+E        +      where <ComparisonKind.YOY: 'yoy'> = ComparisonKind.YOY
+E        +  and   Decimal('0.25') = Decimal('0.25')
+
+backend\tests\test_rag_structured.py:836: AssertionError
+============================== warnings summary ===============================
+backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED backend\tests\test_rag_query_analysis.py::TestSubAnnualPeriodParsing::test_bare_quarter_word_requires_clarification
+FAILED backend\tests\test_rag_query_analysis.py::test_rr01_adjacent_quarter_notation[2024\u5e74Q2\u8425\u4e1a\u6536\u5165\u73af\u6bd4\u589e\u957f\u7387\u662f\u591a\u5c11]
+FAILED backend\tests\test_rag_query_analysis.py::test_rr01_adjacent_quarter_notation[2024Q2 \u8425\u4e1a\u6536\u5165\u73af\u6bd4\u589e\u957f\u7387\u662f\u591a\u5c11]
+FAILED backend\tests\test_rag_query_analysis.py::test_rr01_adjacent_quarter_notation[FY2024 Q2 \u8425\u4e1a\u6536\u5165\u73af\u6bd4\u589e\u957f\u7387\u662f\u591a\u5c11]
+FAILED backend\tests\test_rag_evaluation.py::TestSecondReviewRegressions::test_rr01_rr03_invalid_annual_identity[2024Q1]
+FAILED backend\tests\test_rag_evaluation.py::TestSecondReviewRegressions::test_rr01_rr03_invalid_annual_identity[2024\u5e742\u670830\u65e5]
+FAILED backend\tests\test_rag_evaluation.py::TestSecondReviewRegressions::test_rr01_rr03_invalid_annual_identity[2024-13-31]
+FAILED backend\tests\test_rag_evaluation.py::TestSecondReviewRegressions::test_rr01_rr03_invalid_annual_identity[2024\u5e74Q1 2024\u5e742\u670830\u65e5]
+FAILED backend\tests\test_rag_evaluation.py::TestSecondReviewRegressions::test_rr02_week_based_fiscal_start_is_unknown
+FAILED backend\tests\test_rag_evaluation.py::TestSecondReviewRegressions::test_rr04_invalid_caliber_retains_citation[metadata0]
+FAILED backend\tests\test_rag_evaluation.py::TestSecondReviewRegressions::test_rr04_invalid_caliber_retains_citation[metadata1]
+FAILED backend\tests\test_rag_evaluation.py::TestSecondReviewRegressions::test_rr04_invalid_caliber_retains_citation[metadata2]
+FAILED backend\tests\test_rag_evaluation.py::TestSecondReviewRegressions::test_rr04_invalid_caliber_retains_citation[metadata3]
+FAILED backend\tests\test_rag_evaluation.py::TestSecondReviewRegressions::test_rr04_invalid_scale_with_identity_gap_does_not_crash
+FAILED backend\tests\test_rag_structured.py::test_rr01_quarter_loader_returns_quarter_rate[2024\u5e74Q2\u8425\u4e1a\u6536\u5165\u73af\u6bd4\u589e\u957f\u7387\u662f\u591a\u5c11]
+FAILED backend\tests\test_rag_structured.py::test_rr01_quarter_loader_returns_quarter_rate[2024Q2 \u8425\u4e1a\u6536\u5165\u73af\u6bd4\u589e\u957f\u7387\u662f\u591a\u5c11]
+FAILED backend\tests\test_rag_structured.py::test_rr01_quarter_loader_returns_quarter_rate[FY2024 Q2 \u8425\u4e1a\u6536\u5165\u73af\u6bd4\u589e\u957f\u7387\u662f\u591a\u5c11]
+FAILED backend\tests\test_rag_structured.py::test_rr01_ambiguous_period_never_queries_facts[2024\u5e74\u8425\u4e1a\u6536\u5165\u5b63\u5ea6\u662f\u591a\u5c11]
+FAILED backend\tests\test_rag_structured.py::test_rr01_ambiguous_period_never_queries_facts[2024\u5e74\u8425\u4e1a\u6536\u5165\u534a\u5e74\u8d8b\u52bf\u662f\u5426\u5f02\u5e38]
+FAILED backend\tests\test_rag_structured.py::test_rr05_inverse_leap_month_loading

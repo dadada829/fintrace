@@ -103,6 +103,10 @@ class PeriodWindow:
     period_end: date
     precision: PeriodPrecision
 
+    def __post_init__(self) -> None:
+        if self.period_start is not None and self.period_start > self.period_end:
+            raise ValueError("期间起点不能晚于期末")
+
 
 @dataclass(frozen=True)
 class Comparison:

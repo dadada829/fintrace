@@ -45,9 +45,10 @@ import re
 import uuid
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from enum import StrEnum
+from itertools import pairwise
 
 from app.facts.metric_dict import by_code, match_metric
 from app.rag.facts_scope import ScopedFactView
@@ -69,8 +70,17 @@ from app.rag.models import (
     ParsedQuery,
     PeriodWindow,
     ProbeReason,
+    ResolutionSource,
     RouteChannel,
     StructuredOutcome,
+)
+from app.rag.query_analysis import (
+    MONTH_RANGE_RE,
+    has_month_range_period,
+    has_sub_annual_period,
+    has_unparsed_full_date,
+    month_range_months,
+    sub_annual_months,
 )
 from app.rag.rerank_stage import RankingChain
 from app.rag.rrf import NARRATIVE_VECTOR, TABLE_VECTOR
@@ -813,34 +823,182 @@ def _cell_locator_str(cell: NumericCell) -> str:
     return f"table#{locator.table_ordinal}@r{locator.row_idx}c{locator.col_idx}"
 
 
-# 列头期间文字的两把尺子（F-10）：完整日期（2024年12月31日 / 2024-12-31 /
-# 2024.12.31 / 区间"2024年1月1日至2024年3月31日"）与 4 位年份。只标年份的
-# 列头无法证明子年度期间——不能拿全年值回答季度题。
-_HEADER_DATE_RE = re.compile(r"((?:19|20)\d{2})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})\s*日?")
+# 列头期间文字（F-10/R-01/R-02）：完整日期、英文日期、年月范围、季度/
+# 半年词与年度语义。只标年份的列头无法证明子年度期间；解析不出完整期间
+# 的列头不给数值资格——不拿全年值回答季度题，也不把认不出的日期降级成
+# 年份匹配（真实财年日期被当年末是错、拒绝正确非 12 月财年期末也是错）。
+_HEADER_DATE_RE = re.compile(
+    r"((?:19|20)\d{2})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})(?!\d)(?!\s*月)\s*日?"
+)
+_HEADER_EN_DATE_RE = re.compile(
+    r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+"
+    r"(\d{1,2})(?:st|nd|rd|th)?\s*,?\s+((?:19|20)\d{2})\b",
+    re.IGNORECASE,
+)
+_HEADER_MONTH_RANGE_RE = MONTH_RANGE_RE  # 保留历史探针入口，实际识别与问句同源
+_HEADER_RANGE_SEPARATOR_RE = re.compile(r"\s*(?:至|到|—|–|~|～|-|to|through)\s*", re.IGNORECASE)
+_HEADER_START_LABEL_RE = re.compile(
+    r"(?:起始(?:日期)?|开始(?:日期)?|期初|start(?:\s*date)?)\s*[:：]?\s*$", re.IGNORECASE
+)
+_HEADER_END_LABEL_RE = re.compile(
+    r"\s*(?:结束(?:日期)?|截止(?:日期)?|期末|end(?:\s*date)?)\s*[:：]?\s*", re.IGNORECASE
+)
 _HEADER_YEAR_RE = re.compile(r"(?:19|20)\d{2}")
+_HEADER_CALENDAR_ANNUAL_RE = re.compile(r"年度|全年|年报|calendar\s*year", re.IGNORECASE)
+_HEADER_FY_RE = re.compile(r"(?<![A-Za-z])(?:fy|fiscal\s*year)\s*(?:19|20)\d{2}", re.IGNORECASE)
+# 形似日期但本模块不认识：日在前数字日期（25/01/2026）、有月份名却解析
+# 失败。遇到它们显式缺口，不退化为年份匹配（R-02）。
+_HEADER_UNPARSED_DATE_RE = re.compile(
+    r"(?<!\d)\d{1,2}\s*[-/.]\s*\d{1,2}\s*[-/.]\s*\d{2,4}(?!\d)"
+    r"|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b",
+    re.IGNORECASE,
+)
+_EN_MONTHS = {
+    "jan": 1,
+    "feb": 2,
+    "mar": 3,
+    "apr": 4,
+    "may": 5,
+    "jun": 6,
+    "jul": 7,
+    "aug": 8,
+    "sep": 9,
+    "oct": 10,
+    "nov": 11,
+    "dec": 12,
+}
+
+
+def _last_day_of(year: int, month: int) -> int:
+    if month == 12:
+        return 31
+    return (date(year, month + 1, 1) - timedelta(days=1)).day
+
+
+def _header_text(header_path: Sequence[str]) -> str:
+    return " ".join(level for level in header_path if level)
+
+
+def _header_date_tokens(
+    header_path: Sequence[str],
+) -> tuple[tuple[tuple[date, int, int], ...], bool]:
+    """保留日期原始位置、顺序和非法状态，关系验证不能用 min/max 猜。"""
+    text = _header_text(header_path)
+    tokens: list[tuple[date, int, int]] = []
+    invalid = has_unparsed_full_date(text)
+    for match in _HEADER_DATE_RE.finditer(text):
+        year, month, day = (int(part) for part in match.groups())
+        try:
+            tokens.append((date(year, month, day), match.start(), match.end()))
+        except ValueError:
+            invalid = True
+    for match in _HEADER_EN_DATE_RE.finditer(text):
+        month = _EN_MONTHS[match.group(1).lower()]
+        try:
+            tokens.append(
+                (date(int(match.group(3)), month, int(match.group(2))), match.start(), match.end())
+            )
+        except ValueError:
+            invalid = True
+    return tuple(sorted(tokens, key=lambda token: token[1])), invalid
+
+
+def _header_date_status(header_path: Sequence[str]) -> tuple[tuple[date, ...], bool]:
+    """兼容日期读取；身份判断同时保留非法日期状态。"""
+    tokens, invalid = _header_date_tokens(header_path)
+    return tuple(token[0] for token in tokens), invalid
 
 
 def _header_dates(header_path: Sequence[str]) -> tuple[date, ...]:
-    """列头层级里的完整日期（按出现序；非法日期跳过，不猜对齐）。"""
-    dates: list[date] = []
-    for level in header_path:
-        for match in _HEADER_DATE_RE.finditer(level or ""):
-            year, month, day = (int(part) for part in match.groups())
-            try:
-                dates.append(date(year, month, day))
-            except ValueError:
-                continue  # 2 月 30 日这类非法日期不是可验证的期间身份
-    return tuple(dates)
+    """兼容日期读取入口；数值资格判断同时检查非法日期状态。"""
+    return _header_date_status(header_path)[0]
 
 
 def _header_years(header_path: Sequence[str]) -> tuple[int, ...]:
     years: list[int] = []
-    for level in header_path:
-        for match in _HEADER_YEAR_RE.finditer(level or ""):
-            year = int(match.group(0))
-            if year not in years:
-                years.append(year)
+    for match in _HEADER_YEAR_RE.finditer(_header_text(header_path)):
+        year = int(match.group(0))
+        if year not in years:
+            years.append(year)
     return tuple(years)
+
+
+def _month_span(year: int, first_month: int, last_month: int) -> tuple[date, date]:
+    return (
+        date(year, first_month, 1),
+        date(year, last_month, _last_day_of(year, last_month)),
+    )
+
+
+def _header_period(header_path: Sequence[str]) -> tuple[date | None, date] | None:
+    """列头期间身份 `(start, end)`；解析不出返回 None（end 恒有值）。
+
+    完整日期区间优先于年份/财年及季度标签；没有明确区间时识别年月范围、
+    累计季度、独立季度和半年。单日期不能证明 52/53 周财年起点；
+    仅明确的公历年末年度列可确认 1 月 1 日，其他单日期返回 `(None, end)`。
+
+    年度/季度/半年语义让"同一期末不同起点"的错配可判：全年列回答第四
+    季度或下半年会被起点核对拦下（R-01）。
+    """
+    text = _header_text(header_path)
+    if not text:
+        return None
+    tokens, invalid = _header_date_tokens(header_path)
+    if invalid:
+        return None
+    dates = tuple(dict.fromkeys(token[0] for token in tokens))
+    year_match = _HEADER_YEAR_RE.search(text)
+    year = int(year_match.group(0)) if year_match else None
+
+    label_span: tuple[date, date] | None = None
+    if has_month_range_period(text):
+        months = month_range_months(text)
+        if year is None or months is None:
+            return None
+        label_span = _month_span(year, *months)
+    if has_sub_annual_period(text):
+        months = sub_annual_months(text)
+        if months is None or year is None:
+            return None
+        span = _month_span(year, *months)
+        if label_span is not None and label_span != span:
+            return None
+        label_span = span
+
+    if len(dates) >= 2:
+        if len(dates) != 2:
+            return None
+        pairs: set[tuple[date, date]] = set()
+        for first_token, last_token in pairwise(tokens):
+            start, start_pos, start_end = first_token
+            end, end_pos, _end_end = last_token
+            if start == end:
+                continue  # 重复日期不添加新端点
+            between = text[start_end:end_pos]
+            if _HEADER_RANGE_SEPARATOR_RE.fullmatch(between) or (
+                _HEADER_START_LABEL_RE.search(text[:start_pos])
+                and _HEADER_END_LABEL_RE.fullmatch(between)
+            ):
+                pairs.add((start, end))
+        if len(pairs) != 1:
+            return None
+        exact_span = next(iter(pairs))
+        if exact_span[0] > exact_span[1]:
+            return None
+        # FY 季号的公历偏移不可推定，使用已明确的实际起止；公历标签若与
+        # 完整日期互斥，则不能选一个身份覆盖另一个。
+        if label_span is not None and label_span != exact_span and not _HEADER_FY_RE.search(text):
+            return None
+        return exact_span
+    if label_span is not None:
+        return label_span if not dates or dates[0] == label_span[1] else None
+
+    if not dates:
+        return None
+    end = max(dates)
+    if _HEADER_CALENDAR_ANNUAL_RE.search(text) and (end.month, end.day) == (12, 31):
+        return date(end.year, 1, 1), end
+    return None, end
 
 
 def _is_full_year_window(period: PeriodWindow) -> bool:
@@ -849,33 +1007,55 @@ def _is_full_year_window(period: PeriodWindow) -> bool:
     if (end.month, end.day) != (12, 31):
         return False
     start = period.period_start
-    return start is None or (start.month, start.day) == (1, 1)
+    return start is None or start == date(end.year, 1, 1)
 
 
 def _cell_matches_requested_period(
     cell: NumericCell, period: PeriodWindow
 ) -> tuple[bool, str | None]:
-    """答案格的期间身份核对（F-10：全年值不得回答季度题）。
+    """答案格的期间身份核对（F-10/R-01：全年值不得回答季度题）。
 
-    - 列头含**完整日期**：期末必须出现在列头日期里；列头同时编码起点
-      （区间列头）且请求给了起点时，起点也必须在列头里；
-    - 列头**只有年份**：请求必须是整年窗，否则无法证明子年度期间
-      （返回缺口，保留引文不授予数值资格）。
+    - 列头可解析出完整期间：**期末与起点都**必须与请求窗一致（起点未
+      约束的请求只核对期末）——年度列头（起期 1-1）回答第四季度/下半年
+      （起点 10-1/7-1）会被拦下；
+    - 列头只有年份：请求必须是整年窗；
+    - 列头有形似日期却解析不出的文本：显式缺口，**不按年份降级匹配**
+      （R-02：真实财年日期不是公历年末）。
     """
-    dates = _header_dates(cell.header_path)
-    if dates:
-        if period.period_end not in dates:
+    if _header_date_status(cell.header_path)[1]:
+        return False, "列头含非法完整日期，期间身份无法确认（不按年份降级匹配）"
+    span = _header_period(cell.header_path)
+    if span is not None:
+        header_start, header_end = span
+        if period.period_end != header_end:
             return False, (
-                f"列头日期 {[d.isoformat() for d in dates]} 不含请求期末 "
-                f"{period.period_end.isoformat()}"
+                f"列头期间止于 {header_end.isoformat()}，与请求期末 "
+                f"{period.period_end.isoformat()} 不一致"
             )
-        if period.period_start is not None and len(dates) > 1 and period.period_start not in dates:
+        if period.period_start is not None and period.period_start != header_start:
+            start_text = (
+                header_start.isoformat() if header_start is not None else "未标注（无法确认）"
+            )
             return False, (
-                f"列头区间 {[d.isoformat() for d in dates]} 与请求期间 "
+                f"列头期间 [{start_text}, {header_end.isoformat()}] 与请求期间 "
                 f"[{period.period_start.isoformat()}, {period.period_end.isoformat()}] 不一致"
             )
         return True, None
+    text = _header_text(cell.header_path)
+    if _header_dates(cell.header_path):
+        return False, "列头完整日期与期间标签无法建立一致窗口，期间身份无法确认"
+    if has_month_range_period(text):
+        return False, "列头月份区间无法确定（不按年份降级匹配）"
+    if has_sub_annual_period(text):
+        return False, "列头子年度期间无法确定（不按年份降级匹配）"
+    if _HEADER_UNPARSED_DATE_RE.search(text):
+        return False, (
+            "列头含无法解析的日期文本（既不是年在先也不是可识别英文日期）："
+            "不按年份降级匹配，期间身份无法确认"
+        )
     years = _header_years(cell.header_path)
+    if not years:
+        return False, "列头没有期间信息（无年份/日期可核对）"
     if period.period_end.year not in years:
         return False, f"列头年份 {list(years)} 与请求年度 {period.period_end.year} 不一致"
     if not _is_full_year_window(period):
@@ -887,21 +1067,54 @@ def _cell_matches_requested_period(
 
 
 def _table_identity_gap(hydrated: HydratedTable, parsed: ParsedQuery) -> str | None:
-    """table 行证据的身份门（F-10：确定性可验的先验，不过不授予数值资格）。
+    """table 行证据的身份门（F-10/R-03：确定性可验的先验，不过不授予资格）。
 
-    验两项确定性可验的身份：**行标签指标**（metric_dict 行标签匹配）与
-    **币种**（表级 currency）。主体 entity 与口径 scope 无法从表格行确定
-    性导出（NOTES 记录的身份映射缺口）——不猜，相关的冲突检测保持既定
-    边界。任一项不符 → 缺口（引文保留，无数值资格）。
+    对**已约束**的维度区分三态——匹配、不符、无法确认：
+
+    - **币种**：请求钉了币种而表级 currency 缺失 = 无法确认（不能证明
+      该金额属于请求币种）；两边都有但不符 = 不符；
+    - **指标**：请求指标可解析（metric_dict）而行标签解析不出 = 无法
+      确认（排名分数不能替代尚未证明的指标身份）；都解析出但不符 = 不符。
+
+    无法确认与不符同样不授予数值资格：保留引文、给缺口、返回 insufficient。
+    主体 entity 与口径 scope 无法从表格行确定性导出（NOTES 记录的身份
+    映射缺口）——不猜，冲突检测保持既定边界；请求未约束的维度不设门。
     """
     constraints = parsed.constraints
-    if constraints.currency and hydrated.currency and hydrated.currency != constraints.currency:
-        return f"表级币种 {hydrated.currency} 与请求币种 {constraints.currency} 不一致"
+    if constraints.currency:
+        if hydrated.currency is None:
+            return (
+                f"表级 currency 缺失：无法确认数值属于请求币种 {constraints.currency}（不猜币种）"
+            )
+        if hydrated.currency != constraints.currency:
+            return f"表级币种 {hydrated.currency} 与请求币种 {constraints.currency} 不一致"
     if constraints.metric_code:
         metric = by_code(constraints.metric_code)
-        label_metric = match_metric(hydrated.row_label or "") if hydrated.row_label else None
-        if metric is not None and label_metric is not None and label_metric.code != metric.code:
-            return f"行标签解析为指标 {label_metric.code}，与请求指标 {metric.code} 不一致"
+        if metric is not None:
+            label_metric = match_metric(hydrated.row_label or "") if hydrated.row_label else None
+            if label_metric is None:
+                return (
+                    f"行标签 {hydrated.row_label!r} 无法解析为已知指标："
+                    f"不能确认它属于请求指标 {metric.code}"
+                )
+            if label_metric.code != metric.code:
+                return f"行标签解析为指标 {label_metric.code}，与请求指标 {metric.code} 不一致"
+    return None
+
+
+def _numeric_caliber_gap(hydrated: HydratedTable) -> str | None:
+    """数值口径完整性（R-07：缺 unit/scale 不授予数值资格）。
+
+    源表 unit/scale 可空是正常数据形态；把它当"有数值"交付会得到无法
+    解释的单位，或让评价层为凑槽抛内部构造错误。缺口径 → 显式缺口、
+    保留引文、insufficient——不补猜 scale、不给空单位。
+    """
+    if hydrated.scale is None:
+        return "表级 scale 缺失：数值口径不完整（不补猜倍率）"
+    if hydrated.scale <= 0:
+        return f"表级 scale 非法（{hydrated.scale}）：数值口径不可信"
+    if hydrated.unit is None or not hydrated.unit.strip():
+        return "表级 unit 缺失：数值无单位可解释（不给空单位）"
     return None
 
 
@@ -915,6 +1128,8 @@ def _select_answer_cell(
     一格 → 答案格；零格 → 缺口（附未匹配原因）；多格 →
     `numeric_cell_ambiguous`——不擅自替调用方选期间。
     """
+    if parsed.sources.get("period") is ResolutionSource.AMBIGUOUS:
+        return None, "请求期间无法确定，请先澄清"
     valued = [cell for cell in numeric_cells if cell.value is not None]
     if not valued:
         return None, "table row 无数值可读格（value_num 为空）"
@@ -943,30 +1158,42 @@ def _select_answer_cell(
 
 
 def _table_item(hydrated: HydratedTable, parsed: ParsedQuery) -> tuple[EvidenceItem, str | None]:
-    """table row → evidence item（身份门通过才可能绑定答案数值格）。"""
+    """table row → evidence item（身份门 + 口径门 + 期间核对都过才绑数值格）。"""
     numeric_cell: NumericCell | None = None
     gap: str | None = None
     if hydrated.kind == "row":
         gap = _table_identity_gap(hydrated, parsed)
         if gap is None:
             numeric_cell, gap = _select_answer_cell(hydrated.numeric_cells, parsed)
+        if numeric_cell is not None:
+            # R-07：先验数值口径再授予资格——缺 unit/scale 是可空源数据的
+            # 常态，不是"缺个单位也能交付"，更不是让 _slot_of 抛内部错误。
+            caliber_gap = _numeric_caliber_gap(hydrated)
+            if caliber_gap is not None:
+                numeric_cell, gap = None, caliber_gap
     # 期间身份从**列头原文**建立（F-10：Table item 也要带可机读期间字段，
     # 只带请求窗不能证明答案格本身属于该期间）。
-    header_dates = _header_dates(numeric_cell.header_path) if numeric_cell is not None else ()
+    span = _header_period(numeric_cell.header_path) if numeric_cell is not None else None
+    if span is None and numeric_cell is not None:
+        years = _header_years(numeric_cell.header_path)
+        if len(years) == 1:
+            span = _month_span(years[0], 1, 12)
+    period_start = span[0] if span else None
+    period_end = span[1] if span else None
     return (
         EvidenceItem(
             evidence_id=uuid.uuid4(),
             source_type=SourceType.TABLE,
             source_fragments=(hydrated.fragment,),
             value=numeric_cell.value if numeric_cell is not None else None,
-            unit=hydrated.unit,
-            scale=hydrated.scale,
+            unit=hydrated.unit if hydrated.unit and hydrated.unit.strip() else None,
+            scale=hydrated.scale if hydrated.scale is not None and hydrated.scale > 0 else None,
             currency=hydrated.currency,
             value_source_tier=ValueSourceTier.TABLE_CELL if numeric_cell is not None else None,
             numeric_cell_locator=_cell_locator_str(numeric_cell) if numeric_cell else None,
             table_kind=hydrated.kind,
-            period_start=min(header_dates) if len(header_dates) > 1 else None,
-            period_end=max(header_dates) if header_dates else None,
+            period_start=period_start,
+            period_end=period_end,
             pre_rerank_rank=hydrated.pre_rerank_rank,
             final_rank=hydrated.final_rank,
             rrf_score=hydrated.rrf_score,

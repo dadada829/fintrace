@@ -1,0 +1,350 @@
+{
+  "results": [
+    {
+      "finding": "RRR-01",
+      "case": "explicit_start_is_ignored",
+      "probe_completed": true,
+      "defect_reproduced": true,
+      "query": "2024年营业收入是多少",
+      "explicit": {
+        "period_start": "2024-04-01"
+      },
+      "request_schema_accepted": true,
+      "expected_period": [
+        "2024-04-01",
+        "2024-12-31"
+      ],
+      "parsed": {
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "type": "duration",
+        "precision": "year"
+      },
+      "expected_value": "180",
+      "actual_value": "70",
+      "reason": "unique_fact",
+      "calls": [
+        {
+          "allowed_doc_ids": "frozenset({UUID('a6f70246-3da9-4d60-8903-4042d06f50e3')})",
+          "entity_id": "a79c6e37-a363-4119-a68e-ba1c42e416eb",
+          "metric_code": "total_revenue",
+          "period_end": "2024-12-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        }
+      ],
+      "fixture": "合法期间事实夹具 + 逐维过滤查询替身；并非真实 committed facts 成绩"
+    },
+    {
+      "finding": "RRR-02",
+      "case": "explicit_range_text_reads_first_date",
+      "probe_completed": true,
+      "defect_reproduced": true,
+      "query": "2024年4月1日至2024年6月30日营业收入是多少",
+      "explicit": {},
+      "request_schema_accepted": true,
+      "expected_period": [
+        "2024-04-01",
+        "2024-06-30"
+      ],
+      "parsed": {
+        "start": "2024-01-01",
+        "end": "2024-04-01",
+        "type": "duration",
+        "precision": "exact"
+      },
+      "expected_value": "180",
+      "actual_value": "70",
+      "reason": "unique_fact",
+      "calls": [
+        {
+          "allowed_doc_ids": "frozenset({UUID('a6f70246-3da9-4d60-8903-4042d06f50e3')})",
+          "entity_id": "a79c6e37-a363-4119-a68e-ba1c42e416eb",
+          "metric_code": "total_revenue",
+          "period_end": "2024-04-01",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        }
+      ],
+      "fixture": "合法期间事实夹具 + 逐维过滤查询替身；并非真实 committed facts 成绩"
+    },
+    {
+      "finding": "RRR-02",
+      "case": "invalid_day_is_clamped",
+      "probe_completed": true,
+      "defect_reproduced": true,
+      "query": "2024年2月30日营业收入是多少",
+      "explicit": {},
+      "request_schema_accepted": true,
+      "expected_period": null,
+      "parsed": {
+        "start": "2024-01-01",
+        "end": "2024-02-29",
+        "type": "duration",
+        "precision": "exact"
+      },
+      "expected_value": "应拒绝非法日期或澄清，不应改写为合法日期",
+      "actual_value": "70",
+      "reason": "unique_fact",
+      "calls": [
+        {
+          "allowed_doc_ids": "frozenset({UUID('a6f70246-3da9-4d60-8903-4042d06f50e3')})",
+          "entity_id": "a79c6e37-a363-4119-a68e-ba1c42e416eb",
+          "metric_code": "total_revenue",
+          "period_end": "2024-02-29",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        }
+      ],
+      "fixture": "合法期间事实夹具 + 逐维过滤查询替身；并非真实 committed facts 成绩"
+    },
+    {
+      "finding": "RRR-03",
+      "case": "first_three_quarters_become_third_only",
+      "probe_completed": true,
+      "defect_reproduced": true,
+      "query": "2024年前三季度营业收入是多少",
+      "explicit": {},
+      "request_schema_accepted": true,
+      "expected_period": [
+        "2024-01-01",
+        "2024-09-30"
+      ],
+      "parsed": {
+        "start": "2024-07-01",
+        "end": "2024-09-30",
+        "type": "duration",
+        "precision": "exact"
+      },
+      "expected_value": "180",
+      "actual_value": "70",
+      "reason": "unique_fact",
+      "calls": [
+        {
+          "allowed_doc_ids": "frozenset({UUID('a6f70246-3da9-4d60-8903-4042d06f50e3')})",
+          "entity_id": "a79c6e37-a363-4119-a68e-ba1c42e416eb",
+          "metric_code": "total_revenue",
+          "period_end": "2024-09-30",
+          "period_start": "2024-07-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        }
+      ],
+      "fixture": "合法期间事实夹具 + 逐维过滤查询替身；并非真实 committed facts 成绩"
+    },
+    {
+      "finding": "RRR-03",
+      "case": "h1_becomes_annual",
+      "probe_completed": true,
+      "defect_reproduced": true,
+      "query": "2024H1 营业收入是多少",
+      "explicit": {},
+      "request_schema_accepted": true,
+      "expected_period": [
+        "2024-01-01",
+        "2024-06-30"
+      ],
+      "parsed": {
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "type": "duration",
+        "precision": "year"
+      },
+      "expected_value": "180",
+      "actual_value": "70",
+      "reason": "unique_fact",
+      "calls": [
+        {
+          "allowed_doc_ids": "frozenset({UUID('a6f70246-3da9-4d60-8903-4042d06f50e3')})",
+          "entity_id": "a79c6e37-a363-4119-a68e-ba1c42e416eb",
+          "metric_code": "total_revenue",
+          "period_end": "2024-12-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        }
+      ],
+      "fixture": "合法期间事实夹具 + 逐维过滤查询替身；并非真实 committed facts 成绩"
+    },
+    {
+      "finding": "RRR-06",
+      "case": "diagnostic_loads_annual_outside_half_window",
+      "probe_completed": true,
+      "defect_reproduced": true,
+      "query": "2024年下半年营业收入趋势是否异常",
+      "requested": {
+        "start": "2024-07-01",
+        "end": "2024-12-31",
+        "type": "duration",
+        "precision": "exact"
+      },
+      "calls": [
+        {
+          "allowed_doc_ids": "frozenset({UUID('a6f70246-3da9-4d60-8903-4042d06f50e3')})",
+          "entity_id": "a79c6e37-a363-4119-a68e-ba1c42e416eb",
+          "metric_code": "total_revenue",
+          "period_end": "2024-12-31",
+          "scope": "consolidated",
+          "currency": "CNY"
+        }
+      ],
+      "loaded": [
+        {
+          "value": "120",
+          "start": "2024-01-01",
+          "end": "2024-12-31"
+        },
+        {
+          "value": "50",
+          "start": "2024-07-01",
+          "end": "2024-12-31"
+        }
+      ],
+      "fixture": "发生额全年/下半年夹具；辅助事实，不是答案槽"
+    },
+    {
+      "finding": "RRR-03",
+      "case": "cumulative_quarters_header_becomes_standalone",
+      "probe_completed": true,
+      "defect_reproduced": true,
+      "source_header": [
+        "2024年前三季度"
+      ],
+      "requested_start": "2024-07-01",
+      "requested_end": "2024-09-30",
+      "derived": [
+        "2024-07-01",
+        "2024-09-30"
+      ],
+      "sufficiency": "sufficient",
+      "answer_slots": 1,
+      "gaps": [],
+      "fixture": "现有表格夹具 + 固定测试校准；非业务评分校准"
+    },
+    {
+      "finding": "RRR-03",
+      "case": "h1_header_answers_annual",
+      "probe_completed": true,
+      "defect_reproduced": true,
+      "source_header": [
+        "2024H1"
+      ],
+      "requested_start": "2024-01-01",
+      "requested_end": "2024-12-31",
+      "derived": null,
+      "sufficiency": "sufficient",
+      "answer_slots": 1,
+      "gaps": [],
+      "fixture": "现有表格夹具 + 固定测试校准；非业务评分校准"
+    },
+    {
+      "finding": "RRR-04",
+      "case": "year_only_accepts_multi_year",
+      "probe_completed": true,
+      "defect_reproduced": true,
+      "source_header": [
+        "2024年"
+      ],
+      "requested_start": "2023-01-01",
+      "requested_end": "2024-12-31",
+      "derived": null,
+      "sufficiency": "sufficient",
+      "answer_slots": 1,
+      "gaps": [],
+      "fixture": "现有表格夹具 + 固定测试校准；非业务评分校准"
+    },
+    {
+      "finding": "RRR-04",
+      "case": "year_only_accepts_reversed_window",
+      "probe_completed": true,
+      "defect_reproduced": true,
+      "source_header": [
+        "2024年"
+      ],
+      "requested_start": "2025-01-01",
+      "requested_end": "2024-12-31",
+      "derived": null,
+      "sufficiency": "sufficient",
+      "answer_slots": 1,
+      "gaps": [],
+      "fixture": "现有表格夹具 + 固定测试校准；非业务评分校准"
+    },
+    {
+      "finding": "RRR-05",
+      "case": "quarter_overrides_conflicting_exact_dates",
+      "probe_completed": true,
+      "defect_reproduced": true,
+      "source_header": [
+        "FY2024 Q1",
+        "2023年10月1日至2023年12月31日"
+      ],
+      "requested_start": "2024-01-01",
+      "requested_end": "2024-03-31",
+      "derived": [
+        "2024-01-01",
+        "2024-03-31"
+      ],
+      "sufficiency": "sufficient",
+      "answer_slots": 1,
+      "gaps": [],
+      "fixture": "现有表格夹具 + 固定测试校准；非业务评分校准"
+    },
+    {
+      "finding": "RRR-04",
+      "case": "real_annual_header_accepts_two_year_window",
+      "probe_completed": true,
+      "defect_reproduced": true,
+      "source": {
+        "doc_id": "640a5ac1-ebbb-48e0-a42c-c01a7f1170bf",
+        "file_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+        "ordinal": 440,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "cell_id": "2d673b3c-12be-4016-a49a-fb9e49e12d0d",
+        "row_idx": 6,
+        "col_idx": 6,
+        "value_num": "100.0000000000",
+        "header_path": [
+          "2025"
+        ],
+        "is_header": false,
+        "row_label": "Total net revenues"
+      },
+      "requested": {
+        "start": "2024-01-01",
+        "end": "2025-12-31",
+        "type": "duration",
+        "precision": "exact"
+      },
+      "gap": null,
+      "fixture": "真实源格仅检验期间选格；不补猜 source 元数据，不代表线上作答"
+    }
+  ],
+  "controls": [
+    {
+      "case": "control_explicit_both_period_bounds",
+      "passed": true
+    },
+    {
+      "case": "control_calendar_annual",
+      "passed": true
+    },
+    {
+      "case": "control_exact_quarter_range",
+      "passed": true
+    }
+  ],
+  "completed": 12,
+  "reproduced": 12,
+  "uncompleted": 0,
+  "controls_passed": 3
+}

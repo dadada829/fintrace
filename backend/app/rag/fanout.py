@@ -5,11 +5,11 @@ AsyncSession** 的方式跑起来：
 
 - 单路 SQL 故障被隔离在该路自己的事务里（独立会话），其余路照常
   返回——可降级的单路错误不把整个检索拖死（§十三）；
-- **词法两路与查询嵌入同批启动**（F-08）：先完整 `await embed(query)`
-  再创建词法协程时，模型卡住会让健康的词法路从未运行，整条请求只得到
-  504——独立通道故障隔离的承诺落空。现在 embedding 作为共享任务与词法
-  并发起跑：失败/超出子预算只降级两路 vector，词法结果照常交付；
-- 两路 Vector **共用一次查询嵌入**：查询向量只算一次，embedding
+- **四路在同一个并发汇合点创建与收集**（F-08/R-05）：词法两路不等
+  embedding，向量两路不等词法——模型调用与本地 SQL 互不阻塞。顺序
+  等待会把延迟从并发最大值变成两阶段累加：模型卡住时词法路从未运行
+  （F-08 原缺陷），慢词法则把健康的向量查询挡在启动线后（R-05）；
+- **两路 Vector 共用一次查询嵌入**：查询向量只算一次，embedding
   失败 = 两路 vector 显式 degraded（`embedding_unavailable`），
   lexical 两路不受影响；
 - `SET LOCAL`（hnsw.ef_search / iterative_scan）随各自事务生效与
@@ -28,7 +28,7 @@ import time
 import uuid
 from collections.abc import Awaitable, Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import Any, Literal
 
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
@@ -269,6 +269,54 @@ async def _shared_embedding(
         )
 
 
+async def _ready(run: ChannelRun) -> ChannelRun:
+    """把已判定结果的通道包成协程（统一进同一个 gather 汇合点）。"""
+    return run
+
+
+def _vector_channel_name(space: EvidenceSpace) -> str:
+    """证据空间对应的向量通道名（取 limit / 报错用）。"""
+    return NARRATIVE_VECTOR if space is EvidenceSpace.NARRATIVE else TABLE_VECTOR
+
+
+async def _run_vector_gated(
+    session_factory: async_sessionmaker,
+    *,
+    pending: asyncio.Future[tuple[list[float] | None, str | None]],
+    shared: dict[str, Any],
+    model: str,
+    allowed_doc_ids: frozenset[uuid.UUID],
+    space: EvidenceSpace,
+    limit: int,
+) -> ChannelRun:
+    """向量路：等共享 embedding 出向量后再查（R-05：只依赖 embedding）。
+
+    与词法两路在**同一个** gather 汇合点创建：模型调用与本地 SQL 互不
+    等待——先等两路 lexical 收工再创建向量查询会让健康的向量路排队，
+    延迟从并发最大值变成两阶段累加，慢 SQL 可耗尽请求预算。embedding
+    失败/超时 → 本路 failed（`embedding_unavailable`），词法两路不受影响。
+    """
+    vector, error = await pending
+    if vector is None:
+        channel = _vector_channel_name(space)
+        return ChannelRun(
+            channel=channel,
+            status="failed",
+            error=error or "未提供查询向量且无 embed 调用",
+            reason_code="embedding_unavailable",
+            requested=limit,
+        )
+    shared["shared"] = True
+    return await _run_vector(
+        session_factory,
+        query_vector=vector,
+        model=model,
+        allowed_doc_ids=allowed_doc_ids,
+        space=space,
+        limit=limit,
+    )
+
+
 async def run_four_channels(
     session_factory: async_sessionmaker,
     *,
@@ -280,12 +328,16 @@ async def run_four_channels(
     embed: EmbedFn | None = None,
     deadline_monotonic: float | None = None,
 ) -> FanoutResult:
-    """并发跑四路（每路独立会话）。embedding 失败只拖倒两路 vector。
+    """并发跑四路（每路独立会话，同一汇合点收集）。embedding 失败只拖倒 vector。
 
     `deadline_monotonic`（`time.monotonic()` 口径，调用方按请求剩余预算
     切分）约束共享 embedding 外调：到期只降级向量两路，词法结果与后续
     hydration/序列化预算不受挤占（F-08）。词法两路不设子预算——它们是
     本地 SQL，失败按单路故障隔离成状态。
+
+    四路在**同一个** `asyncio.gather` 汇合点创建与收集（R-05）：向量两路
+    只依赖共享 embedding，不等词法；词法也不等 embedding。外层被取消时
+    `finally` 保证嵌入任务与各路一起回收（资源释放）。
     """
     docs = frozenset(allowed_doc_ids)
     if not docs:
@@ -295,82 +347,87 @@ async def run_four_channels(
         raise ValueError(f"limits 含未知通道 {unknown}：合法值 {list(ALL_CHANNELS)}")
 
     vector = query_vector
+    model_ready = model is not None and bool(model.strip())
     embedding_shared = vector is not None
-    embedding_error: str | None = None
-    # 词法两路与 embedding **同批启动**（F-08）：模型卡住不再阻塞健康
-    # 词法路的创建；外层被取消时 finally 保证嵌入任务一起取消（资源释放）。
+    # 只在确实要跑向量路时发起嵌入（model 缺失 = 向量 skipped，不必调模型）
     embed_task: asyncio.Future[tuple[list[float] | None, str | None]] | None = None
-    if vector is None and embed is not None:
+    if vector is None and embed is not None and model_ready:
         embed_task = asyncio.ensure_future(_shared_embedding(embed, query, deadline_monotonic))
+    shared: dict[str, Any] = {"shared": embedding_shared}
 
-    runs: list[ChannelRun] = []
-    try:
-        # lexical 两路与 embedding 无关，立即并发跑起来
-        lexical_runs = [
-            _run_lexical(
-                session_factory,
-                query=query,
-                allowed_doc_ids=docs,
-                space=EvidenceSpace.NARRATIVE,
-                limit=limits[NARRATIVE_LEXICAL],
-            ),
-            _run_lexical(
-                session_factory,
-                query=query,
-                allowed_doc_ids=docs,
-                space=EvidenceSpace.TABLE,
-                limit=limits[TABLE_LEXICAL],
-            ),
-        ]
-        runs.extend(await _gather(lexical_runs))
-
-        if embed_task is not None:
-            vector, embedding_error = await embed_task
-            embedding_shared = vector is not None
-    finally:
-        if embed_task is not None and not embed_task.done():
-            embed_task.cancel()
-
-    if vector is None:
-        reason = "embedding_unavailable"
-        error = embedding_error or "未提供查询向量且无 embed 调用"
-        for channel in (NARRATIVE_VECTOR, TABLE_VECTOR):
-            runs.append(
-                ChannelRun(channel=channel, status="failed", error=error, reason_code=reason)
-            )
-        return FanoutResult(runs=tuple(runs), embedding_shared=False)
-
-    if model is None or not model.strip():
-        for channel in (NARRATIVE_VECTOR, TABLE_VECTOR):
-            runs.append(
+    tasks: list[Awaitable[ChannelRun]] = [
+        _run_lexical(
+            session_factory,
+            query=query,
+            allowed_doc_ids=docs,
+            space=EvidenceSpace.NARRATIVE,
+            limit=limits[NARRATIVE_LEXICAL],
+        ),
+        _run_lexical(
+            session_factory,
+            query=query,
+            allowed_doc_ids=docs,
+            space=EvidenceSpace.TABLE,
+            limit=limits[TABLE_LEXICAL],
+        ),
+    ]
+    if not model_ready:
+        tasks.extend(
+            _ready(
                 ChannelRun(
                     channel=channel,
                     status="skipped",
                     reason_code="embedding_model_unspecified",
                 )
             )
-        return FanoutResult(runs=tuple(runs), embedding_shared=embedding_shared)
+            for channel in (NARRATIVE_VECTOR, TABLE_VECTOR)
+        )
+    elif vector is not None:
+        tasks.extend(
+            _run_vector(
+                session_factory,
+                query_vector=vector,
+                model=model or "",
+                allowed_doc_ids=docs,
+                space=space,
+                limit=limits[_vector_channel_name(space)],
+            )
+            for space in (EvidenceSpace.NARRATIVE, EvidenceSpace.TABLE)
+        )
+    elif embed_task is not None:
+        tasks.extend(
+            _run_vector_gated(
+                session_factory,
+                pending=embed_task,
+                shared=shared,
+                model=model or "",
+                allowed_doc_ids=docs,
+                space=space,
+                limit=limits[_vector_channel_name(space)],
+            )
+            for space in (EvidenceSpace.NARRATIVE, EvidenceSpace.TABLE)
+        )
+    else:
+        tasks.extend(
+            _ready(
+                ChannelRun(
+                    channel=channel,
+                    status="failed",
+                    error="未提供查询向量且无 embed 调用",
+                    reason_code="embedding_unavailable",
+                )
+            )
+            for channel in (NARRATIVE_VECTOR, TABLE_VECTOR)
+        )
 
-    vector_runs = [
-        _run_vector(
-            session_factory,
-            query_vector=vector,
-            model=model,
-            allowed_doc_ids=docs,
-            space=EvidenceSpace.NARRATIVE,
-            limit=limits[NARRATIVE_VECTOR],
-        ),
-        _run_vector(
-            session_factory,
-            query_vector=vector,
-            model=model,
-            allowed_doc_ids=docs,
-            space=EvidenceSpace.TABLE,
-            limit=limits[TABLE_VECTOR],
-        ),
-    ]
-    runs.extend(await _gather(vector_runs))
-    return FanoutResult(runs=tuple(runs), embedding_shared=embedding_shared)
+    runs: list[ChannelRun] = []
+    try:
+        # 四路同一汇合点：并发创建、并发收集（R-05）
+        runs.extend(await _gather(tasks))
+    finally:
+        if embed_task is not None and not embed_task.done():
+            embed_task.cancel()
+    return FanoutResult(runs=tuple(runs), embedding_shared=bool(shared["shared"]))
 
 
 async def _gather(coros: Sequence[Awaitable[ChannelRun]]) -> list[ChannelRun]:

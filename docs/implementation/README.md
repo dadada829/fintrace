@@ -19,6 +19,7 @@
 | [P3 步骤 8 Evidence Evaluation](./2026-10-05-p3-evaluation-step.md) | 进行中 | `rag/evaluation.py` + `POST /retrieve`：EvidenceBundle（带类型证据/多 locator/数值槽三种合法配对）、四态充分性 × 三态健康 12 格组合表、按实际评分路径的校准门（默认未校准）、ADR-0002/0006 信封与失败出口；56 + 13 单测通过 |
 | [P3 FTS 确定性镜像构建](./2026-10-05-p3-fts-image-build.md) | 进行中 | `infra/postgres/` 三源构建（pg_jieba/cppjieba/limonp，commit 钉死+sha256）+ `fintrace/pg16-fts:20261005` 已推 ACR 个人版（registry digest 已登记）、compose 已切 digest、init 已补 pg_jieba |
 | [P3 工作交接（2026-10-05）](./2026-10-05-p3-handoff.md) | 当前状态 | 开新会话的交接：步骤 1~7 完成、FTS 环境供给闭环、六门验证全过、56 文件未提交；下一步步骤 8 + 200 条 gold 标注线；含踩坑清单与环境访问事实 |
+| [P3 词法排序 A/B 评测计划](./2026-10-05-p3-lexical-ab-plan.md) | 审查修订（待 Phase A 契约冻结） | 12 项计划问题已优化：文档家族先分、实际四路预算 40/30/40/30、统一引用/来源覆盖、BM25 表示与统计范围、逐条 fingerprint、一次 baseline+winner 验收；原协议须归档，新门槛待冻结，词法实验完成与 P3 Acceptance 分开；[审查记录](../review/2026-10-05-p3-lexical-ab-plan-review.md) |
 
 本轮设计：[ADR-0022](../adr/0022-p2-pdf-continuation-and-period-coordinates.md)、
 [ADR-0023](../adr/0023-p2-authority-history-and-calculation.md)、

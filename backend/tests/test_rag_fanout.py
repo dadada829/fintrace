@@ -415,3 +415,108 @@ class TestSafeChannelError:
             error = by_channel[channel].error or ""
             assert "review-fixture-synthetic-marker" not in error
             assert "RuntimeError" in error
+
+
+class TestFourWayConcurrency:
+    """R-05：四路在同一个汇合点并发——词法不等 embedding，向量不等词法。
+
+    顺序等待会把延迟从并发最大值变成两阶段累加：慢词法可把健康的向量
+    查询挡在启动线后，请求预算耗尽时向量一路还没开始。
+    """
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("use_embedding", [True, False])
+    async def test_vector_starts_before_lexical_completes(
+        self, monkeypatch, use_embedding: bool
+    ) -> None:
+        lexical_ready = asyncio.Event()
+        embedding_ready = asyncio.Event()
+        release = asyncio.Event()
+        calls = {"lexical": 0, "vector": 0}
+
+        async def blocking_lexical(_session, _query, **kwargs):
+            calls["lexical"] += 1
+            if calls["lexical"] == 2:
+                lexical_ready.set()
+            await release.wait()  # 两路词法都挂起，等外面放行
+            return _lexical_result(kwargs["space"])
+
+        async def immediate_vector(_session, _vector, **kwargs):
+            calls["vector"] += 1
+            return _vector_result(kwargs["space"])
+
+        async def embed(_query):
+            embedding_ready.set()
+            return [0.0]
+
+        monkeypatch.setattr(fanout, "retrieve_lexical_channel", blocking_lexical)
+        monkeypatch.setattr(fanout, "retrieve_vector_channel", immediate_vector)
+        task = asyncio.create_task(
+            run_four_channels(
+                cast("async_sessionmaker", _CountingFactory()),
+                query="风险",
+                allowed_doc_ids={_DOC},
+                model="m",
+                query_vector=None if use_embedding else [0.0],
+                embed=embed if use_embedding else None,
+            )
+        )
+        try:
+            await asyncio.wait_for(lexical_ready.wait(), timeout=1)
+            if use_embedding:
+                await asyncio.wait_for(embedding_ready.wait(), timeout=1)
+            await asyncio.sleep(0.02)
+            before_release = dict(calls)
+        finally:
+            release.set()
+            result = await asyncio.wait_for(task, timeout=1)
+        # 词法两路仍被屏障挂起时，向量两路必须已经启动
+        assert before_release["lexical"] == 2
+        assert before_release["vector"] == 2
+        assert calls["vector"] == 2
+        assert len(result.runs) == 4
+        # 两种依赖方向下两路 vector 都共用同一向量（经 embed 或调用方预嵌入）
+        assert result.embedding_shared is True
+
+    @pytest.mark.asyncio
+    async def test_embedding_gate_releases_both_vector_channels(self, monkeypatch) -> None:
+        """向量两路只依赖共享 embedding：嵌入一到位两路同时开跑。"""
+        embedding_done = asyncio.Event()
+        release_lexical = asyncio.Event()
+        started = {"vector": 0}
+
+        async def gated_embed(_query):
+            await asyncio.sleep(0.01)
+            embedding_done.set()
+            return [0.0] * 1024
+
+        async def slow_lexical(_session, _query, **_kwargs):
+            await release_lexical.wait()
+            return _lexical_result(EvidenceSpace.NARRATIVE)
+
+        async def counted_vector(_session, _vector, **kwargs):
+            started["vector"] += 1
+            return _vector_result(kwargs["space"])
+
+        monkeypatch.setattr(fanout, "retrieve_lexical_channel", slow_lexical)
+        monkeypatch.setattr(fanout, "retrieve_vector_channel", counted_vector)
+        task = asyncio.create_task(
+            run_four_channels(
+                cast("async_sessionmaker", _CountingFactory()),
+                query="风险",
+                allowed_doc_ids={_DOC},
+                model="m",
+                query_vector=None,
+                embed=gated_embed,
+            )
+        )
+        try:
+            await asyncio.wait_for(embedding_done.wait(), timeout=1)
+            await asyncio.sleep(0.02)
+            before_release = started["vector"]
+        finally:
+            release_lexical.set()
+            result = await asyncio.wait_for(task, timeout=1)
+        assert before_release == 2  # 嵌入完成即两路齐发，不等词法
+        assert len(result.runs) == 4
+        assert {run.status for run in result.runs} == {"ok"}

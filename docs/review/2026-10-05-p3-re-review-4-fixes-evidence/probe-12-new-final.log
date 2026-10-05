@@ -1,0 +1,579 @@
+{
+  "results": [
+    {
+      "finding": "R4-01",
+      "case": "explicit_end_loads_annual_for_q4",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "expected": "仅有全年事实时不能回答 Q4，应保留 10 月 1 日起点并报告季度缺席",
+      "query": "2024Q4 营业收入是多少",
+      "explicit": {
+        "period_end": "2024-12-31"
+      },
+      "parsed_period": {
+        "start": "2024-10-01",
+        "end": "2024-12-31",
+        "type": "duration",
+        "precision": "exact"
+      },
+      "channel": "table_fallback",
+      "reason": "fact_absent",
+      "value": null,
+      "query_calls": [
+        {
+          "allowed_doc_ids": "frozenset({UUID('f08f34dc-7689-41a6-869f-b0ce41735d69')})",
+          "entity_id": "2e2d57dc-8b47-4bba-bb6a-3585ea974d77",
+          "metric_code": "total_revenue",
+          "period_end": "2024-12-31",
+          "period_start": "2024-10-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        }
+      ],
+      "fixture": "既有事实夹具，实际 API 解析入口和装载层，查询逐维过滤；非线上 committed facts"
+    },
+    {
+      "finding": "R4-02",
+      "case": "hyphen_month_range_becomes_january_third",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "expected": "匹配所述月份范围；不支持时澄清，不能读日号或全年值",
+      "query": "2024年1-3月营业收入是多少",
+      "explicit": {},
+      "parsed_period": {
+        "start": "2024-01-01",
+        "end": "2024-03-31",
+        "type": "duration",
+        "precision": "exact"
+      },
+      "channel": "facts",
+      "reason": "unique_fact",
+      "value": "40",
+      "query_calls": [
+        {
+          "allowed_doc_ids": "frozenset({UUID('f08f34dc-7689-41a6-869f-b0ce41735d69')})",
+          "entity_id": "2e2d57dc-8b47-4bba-bb6a-3585ea974d77",
+          "metric_code": "total_revenue",
+          "period_end": "2024-03-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        }
+      ],
+      "fixture": "既有事实夹具，实际 API 解析入口和装载层，查询逐维过滤；非线上 committed facts"
+    },
+    {
+      "finding": "R4-02",
+      "case": "hyphen_month_range_becomes_april_sixth",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "expected": "匹配所述月份范围；不支持时澄清，不能读日号或全年值",
+      "query": "2024年4-6月营业收入是多少",
+      "explicit": {},
+      "parsed_period": {
+        "start": "2024-04-01",
+        "end": "2024-06-30",
+        "type": "duration",
+        "precision": "exact"
+      },
+      "channel": "table_fallback",
+      "reason": "fact_absent",
+      "value": null,
+      "query_calls": [
+        {
+          "allowed_doc_ids": "frozenset({UUID('f08f34dc-7689-41a6-869f-b0ce41735d69')})",
+          "entity_id": "2e2d57dc-8b47-4bba-bb6a-3585ea974d77",
+          "metric_code": "total_revenue",
+          "period_end": "2024-06-30",
+          "period_start": "2024-04-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        }
+      ],
+      "fixture": "既有事实夹具，实际 API 解析入口和装载层，查询逐维过滤；非线上 committed facts"
+    },
+    {
+      "finding": "R4-02",
+      "case": "chinese_month_range_becomes_annual",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "expected": "匹配所述月份范围；不支持时澄清，不能读日号或全年值",
+      "query": "2024年1至3月营业收入是多少",
+      "explicit": {},
+      "parsed_period": {
+        "start": "2024-01-01",
+        "end": "2024-03-31",
+        "type": "duration",
+        "precision": "exact"
+      },
+      "channel": "facts",
+      "reason": "unique_fact",
+      "value": "40",
+      "query_calls": [
+        {
+          "allowed_doc_ids": "frozenset({UUID('f08f34dc-7689-41a6-869f-b0ce41735d69')})",
+          "entity_id": "2e2d57dc-8b47-4bba-bb6a-3585ea974d77",
+          "metric_code": "total_revenue",
+          "period_end": "2024-03-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        }
+      ],
+      "fixture": "既有事实夹具，实际 API 解析入口和装载层，查询逐维过滤；非线上 committed facts"
+    },
+    {
+      "finding": "R4-04",
+      "case": "until_half_year_hides_valid_duration_fact",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "expected_value": "180",
+      "expected_type": "duration",
+      "query": "截至2024年上半年营业收入是多少",
+      "explicit": {},
+      "parsed_period": {
+        "start": "2024-01-01",
+        "end": "2024-06-30",
+        "type": "duration",
+        "precision": "exact"
+      },
+      "channel": "facts",
+      "reason": "unique_fact",
+      "value": "180",
+      "query_calls": [
+        {
+          "allowed_doc_ids": "frozenset({UUID('f08f34dc-7689-41a6-869f-b0ce41735d69')})",
+          "entity_id": "2e2d57dc-8b47-4bba-bb6a-3585ea974d77",
+          "metric_code": "total_revenue",
+          "period_end": "2024-06-30",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        }
+      ],
+      "fixture": "既有事实夹具，实际 API 解析入口和装载层，查询逐维过滤；非线上 committed facts"
+    },
+    {
+      "finding": "R4-01",
+      "case": "explicit_end_gives_annual_table_a_q4_slot",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "query": "2024Q4 营业收入是多少",
+      "source_header": [
+        "2024年"
+      ],
+      "parsed_period": {
+        "start": "2024-10-01",
+        "end": "2024-12-31",
+        "type": "duration",
+        "precision": "exact"
+      },
+      "derived_header_period": null,
+      "sufficiency": "insufficient",
+      "answer_slots": 0,
+      "value": null,
+      "gaps": [
+        "table row 00000000-0000-0000-0000-0000000000c1: table row 没有期间 2024-12-31 的数值格（列头仅标年份（2024），无法确认请求的子年度期间（不拿全年值回答期间题））"
+      ],
+      "fixture": "既有表格夹具，替换列头；固定测试校准，非生产业务验收"
+    },
+    {
+      "finding": "R4-03",
+      "case": "reversed_header_dates_are_sorted_into_annual",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "expected": "无合法起止关系时不授予数值资格",
+      "query": "营业收入是多少",
+      "source_header": [
+        "2024年12月31日至2024年1月1日"
+      ],
+      "parsed_period": {
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "type": "duration",
+        "precision": "exact"
+      },
+      "derived_header_period": null,
+      "sufficiency": "insufficient",
+      "answer_slots": 0,
+      "value": null,
+      "gaps": [
+        "table row 00000000-0000-0000-0000-0000000000c1: table row 没有期间 2024-12-31 的数值格（列头完整日期与期间标签无法建立一致窗口，期间身份无法确认）"
+      ],
+      "fixture": "既有表格夹具，替换列头；固定测试校准，非生产业务验收"
+    },
+    {
+      "finding": "R4-03",
+      "case": "disjunction_header_dates_become_interval",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "expected": "无合法起止关系时不授予数值资格",
+      "query": "营业收入是多少",
+      "source_header": [
+        "2024年1月1日或2024年12月31日"
+      ],
+      "parsed_period": {
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "type": "duration",
+        "precision": "exact"
+      },
+      "derived_header_period": null,
+      "sufficiency": "insufficient",
+      "answer_slots": 0,
+      "value": null,
+      "gaps": [
+        "table row 00000000-0000-0000-0000-0000000000c1: table row 没有期间 2024-12-31 的数值格（列头完整日期与期间标签无法建立一致窗口，期间身份无法确认）"
+      ],
+      "fixture": "既有表格夹具，替换列头；固定测试校准，非生产业务验收"
+    },
+    {
+      "finding": "R4-03",
+      "case": "three_independent_dates_become_outer_interval",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "expected": "无合法起止关系时不授予数值资格",
+      "query": "营业收入是多少",
+      "source_header": [
+        "2024年2月1日、2024年6月30日和2024年12月31日"
+      ],
+      "parsed_period": {
+        "start": "2024-02-01",
+        "end": "2024-12-31",
+        "type": "duration",
+        "precision": "exact"
+      },
+      "derived_header_period": null,
+      "sufficiency": "insufficient",
+      "answer_slots": 0,
+      "value": null,
+      "gaps": [
+        "table row 00000000-0000-0000-0000-0000000000c1: table row 没有期间 2024-12-31 的数值格（列头完整日期与期间标签无法建立一致窗口，期间身份无法确认）"
+      ],
+      "fixture": "既有表格夹具，替换列头；固定测试校准，非生产业务验收"
+    },
+    {
+      "finding": "R4-04",
+      "case": "until_annual_question_accepts_q4_table",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "expected": "年度/半年发生额不能用单季度值",
+      "query": "截至2024年12月31日止年度营业收入是多少",
+      "source_header": [
+        "2024年第四季度"
+      ],
+      "parsed_period": {
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "type": "duration",
+        "precision": "exact"
+      },
+      "derived_header_period": [
+        "2024-10-01",
+        "2024-12-31"
+      ],
+      "sufficiency": "insufficient",
+      "answer_slots": 0,
+      "value": null,
+      "gaps": [
+        "table row 00000000-0000-0000-0000-0000000000c1: table row 没有期间 2024-12-31 的数值格（列头期间 [2024-10-01, 2024-12-31] 与请求期间 [2024-01-01, 2024-12-31] 不一致）"
+      ],
+      "fixture": "既有表格夹具，替换列头；固定测试校准，非生产业务验收"
+    },
+    {
+      "finding": "R4-04",
+      "case": "until_half_question_accepts_q2_table",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "expected": "年度/半年发生额不能用单季度值",
+      "query": "截至2024年上半年营业收入是多少",
+      "source_header": [
+        "2024年第二季度"
+      ],
+      "parsed_period": {
+        "start": "2024-01-01",
+        "end": "2024-06-30",
+        "type": "duration",
+        "precision": "exact"
+      },
+      "derived_header_period": [
+        "2024-04-01",
+        "2024-06-30"
+      ],
+      "sufficiency": "insufficient",
+      "answer_slots": 0,
+      "value": null,
+      "gaps": [
+        "table row 00000000-0000-0000-0000-0000000000c1: table row 没有期间 2024-06-30 的数值格（列头期间 [2024-04-01, 2024-06-30] 与请求期间 [2024-01-01, 2024-06-30] 不一致）"
+      ],
+      "fixture": "既有表格夹具，替换列头；固定测试校准，非生产业务验收"
+    },
+    {
+      "finding": "R4-01",
+      "case": "real_annual_revenue_cell_passes_q4_period_gate",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "source": {
+        "doc_id": "640a5ac1-ebbb-48e0-a42c-c01a7f1170bf",
+        "file_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+        "ordinal": 440,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "cell_id": "2d673b3c-12be-4016-a49a-fb9e49e12d0d",
+        "row_idx": 6,
+        "col_idx": 6,
+        "value_num": "100.0000000000",
+        "header_path": [
+          "2025"
+        ],
+        "is_header": false,
+        "row_label": "Total net revenues"
+      },
+      "query": "2025Q4 营业收入是多少",
+      "parsed_period": {
+        "start": "2025-10-01",
+        "end": "2025-12-31",
+        "type": "duration",
+        "precision": "exact"
+      },
+      "expected_start": "2025-10-01",
+      "selected": false,
+      "gap": "列头仅标年份（2025），无法确认请求的子年度期间（不拿全年值回答期间题）",
+      "fixture": "真实源格仅检查期间门；未补猜主体/口径或调用完整在线 API"
+    }
+  ],
+  "controls": [
+    {
+      "case": "control_rule_q4",
+      "passed": true,
+      "query": "2024Q4 营业收入是多少",
+      "explicit": {},
+      "parsed_period": {
+        "start": "2024-10-01",
+        "end": "2024-12-31",
+        "type": "duration",
+        "precision": "exact"
+      },
+      "channel": "facts",
+      "reason": "unique_fact",
+      "value": "30",
+      "query_calls": [
+        {
+          "allowed_doc_ids": "frozenset({UUID('f08f34dc-7689-41a6-869f-b0ce41735d69')})",
+          "entity_id": "2e2d57dc-8b47-4bba-bb6a-3585ea974d77",
+          "metric_code": "total_revenue",
+          "period_end": "2024-12-31",
+          "period_start": "2024-10-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        }
+      ],
+      "fixture": "既有事实夹具，实际 API 解析入口和装载层，查询逐维过滤；非线上 committed facts"
+    },
+    {
+      "case": "control_explicit_full_q4",
+      "passed": true,
+      "query": "2024Q4 营业收入是多少",
+      "explicit": {
+        "period_start": "2024-10-01",
+        "period_end": "2024-12-31"
+      },
+      "parsed_period": {
+        "start": "2024-10-01",
+        "end": "2024-12-31",
+        "type": "duration",
+        "precision": "exact"
+      },
+      "channel": "facts",
+      "reason": "unique_fact",
+      "value": "30",
+      "query_calls": [
+        {
+          "allowed_doc_ids": "frozenset({UUID('f08f34dc-7689-41a6-869f-b0ce41735d69')})",
+          "entity_id": "2e2d57dc-8b47-4bba-bb6a-3585ea974d77",
+          "metric_code": "total_revenue",
+          "period_end": "2024-12-31",
+          "period_start": "2024-10-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        }
+      ],
+      "fixture": "既有事实夹具，实际 API 解析入口和装载层，查询逐维过滤；非线上 committed facts"
+    },
+    {
+      "case": "control_quarter_question",
+      "passed": true,
+      "query": "2024年第一季度营业收入是多少",
+      "explicit": {},
+      "parsed_period": {
+        "start": "2024-01-01",
+        "end": "2024-03-31",
+        "type": "duration",
+        "precision": "exact"
+      },
+      "channel": "facts",
+      "reason": "unique_fact",
+      "value": "40",
+      "query_calls": [
+        {
+          "allowed_doc_ids": "frozenset({UUID('f08f34dc-7689-41a6-869f-b0ce41735d69')})",
+          "entity_id": "2e2d57dc-8b47-4bba-bb6a-3585ea974d77",
+          "metric_code": "total_revenue",
+          "period_end": "2024-03-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        }
+      ],
+      "fixture": "既有事实夹具，实际 API 解析入口和装载层，查询逐维过滤；非线上 committed facts"
+    },
+    {
+      "case": "control_duration_half",
+      "passed": true,
+      "query": "2024年上半年营业收入是多少",
+      "explicit": {},
+      "parsed_period": {
+        "start": "2024-01-01",
+        "end": "2024-06-30",
+        "type": "duration",
+        "precision": "exact"
+      },
+      "channel": "facts",
+      "reason": "unique_fact",
+      "value": "180",
+      "query_calls": [
+        {
+          "allowed_doc_ids": "frozenset({UUID('f08f34dc-7689-41a6-869f-b0ce41735d69')})",
+          "entity_id": "2e2d57dc-8b47-4bba-bb6a-3585ea974d77",
+          "metric_code": "total_revenue",
+          "period_end": "2024-06-30",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        }
+      ],
+      "fixture": "既有事实夹具，实际 API 解析入口和装载层，查询逐维过滤；非线上 committed facts"
+    },
+    {
+      "case": "control_point_assets",
+      "passed": true,
+      "query": "截至2024年上半年总资产是多少",
+      "explicit": {
+        "metric_code": "total_assets"
+      },
+      "parsed_period": {
+        "start": null,
+        "end": "2024-06-30",
+        "type": "point_in_time",
+        "precision": "exact"
+      },
+      "channel": "facts",
+      "reason": "unique_fact",
+      "value": "300",
+      "query_calls": [
+        {
+          "allowed_doc_ids": "frozenset({UUID('f08f34dc-7689-41a6-869f-b0ce41735d69')})",
+          "entity_id": "2e2d57dc-8b47-4bba-bb6a-3585ea974d77",
+          "metric_code": "total_assets",
+          "period_end": "2024-06-30",
+          "period_start": "None",
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "CNY"
+        }
+      ],
+      "fixture": "既有事实夹具，实际 API 解析入口和装载层，查询逐维过滤；非线上 committed facts"
+    },
+    {
+      "case": "control_ordered_exact_header_range",
+      "passed": true,
+      "query": "营业收入是多少",
+      "source_header": [
+        "2024年1月1日至2024年12月31日"
+      ],
+      "parsed_period": {
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "type": "duration",
+        "precision": "exact"
+      },
+      "derived_header_period": [
+        "2024-01-01",
+        "2024-12-31"
+      ],
+      "sufficiency": "sufficient",
+      "answer_slots": 1,
+      "value": "100",
+      "gaps": [],
+      "fixture": "既有表格夹具，替换列头；固定测试校准，非生产业务验收"
+    },
+    {
+      "case": "control_actual_fiscal_range",
+      "passed": true,
+      "query": "营业收入是多少",
+      "source_header": [
+        "FY2024 Q1",
+        "2023年10月1日至2023年12月31日"
+      ],
+      "parsed_period": {
+        "start": "2023-10-01",
+        "end": "2023-12-31",
+        "type": "duration",
+        "precision": "exact"
+      },
+      "derived_header_period": [
+        "2023-10-01",
+        "2023-12-31"
+      ],
+      "sufficiency": "sufficient",
+      "answer_slots": 1,
+      "value": "100",
+      "gaps": [],
+      "fixture": "既有表格夹具，替换列头；固定测试校准，非生产业务验收"
+    },
+    {
+      "case": "control_annual_question_rejects_q4",
+      "passed": true,
+      "query": "2024年全年营业收入是多少",
+      "source_header": [
+        "2024年第四季度"
+      ],
+      "parsed_period": {
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "type": "duration",
+        "precision": "year"
+      },
+      "derived_header_period": [
+        "2024-10-01",
+        "2024-12-31"
+      ],
+      "sufficiency": "insufficient",
+      "answer_slots": 0,
+      "value": null,
+      "gaps": [
+        "table row 00000000-0000-0000-0000-0000000000c1: table row 没有期间 2024-12-31 的数值格（列头期间 [2024-10-01, 2024-12-31] 与请求期间 [2024-01-01, 2024-12-31] 不一致）"
+      ],
+      "fixture": "既有表格夹具，替换列头；固定测试校准，非生产业务验收"
+    }
+  ],
+  "source_counts": {
+    "numeric_cells": 17502,
+    "multi_date_cells": 0,
+    "month_range_cells": 0
+  },
+  "completed": 12,
+  "reproduced": 0,
+  "uncompleted": 0,
+  "controls_passed": 8
+}

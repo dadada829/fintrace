@@ -1,0 +1,275 @@
+{
+  "head": "651b7ce93ce29bca1fd6505da476052fa5f992fe",
+  "results": [
+    {
+      "finding": "R-01",
+      "case": "annual_answers_q4",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "fixture": "现有表格夹具 + 同一期末不同起点 + 注入校准（非业务验收）",
+      "requested_start": "2024-10-01",
+      "requested_end": "2024-12-31",
+      "header": [
+        "截至2024年12月31日止年度"
+      ],
+      "sufficiency": "insufficient",
+      "slots": 0,
+      "source_period_start": null
+    },
+    {
+      "finding": "R-01",
+      "case": "annual_answers_h2",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "fixture": "现有表格夹具 + 同一期末不同起点 + 注入校准（非业务验收）",
+      "requested_start": "2024-07-01",
+      "requested_end": "2024-12-31",
+      "header": [
+        "截至2024年12月31日止年度"
+      ],
+      "sufficiency": "insufficient",
+      "slots": 0,
+      "source_period_start": null
+    },
+    {
+      "finding": "R-03",
+      "case": "unresolved_label_answers_known_metric",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "fixture": "现有表格夹具，分别注入未识别指标或缺币种；注入校准",
+      "requested_metric": "total_revenue",
+      "row_label": "员工培训支出",
+      "resolved_metric": null,
+      "requested_currency": "CNY",
+      "source_currency": "CNY",
+      "sufficiency": "insufficient",
+      "slots": 0
+    },
+    {
+      "finding": "R-03",
+      "case": "unknown_currency_answers_cny",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "fixture": "现有表格夹具，分别注入未识别指标或缺币种；注入校准",
+      "requested_metric": "total_revenue",
+      "row_label": "营业收入",
+      "resolved_metric": "total_revenue",
+      "requested_currency": "CNY",
+      "source_currency": null,
+      "sufficiency": "insufficient",
+      "slots": 0
+    },
+    {
+      "finding": "R-07",
+      "case": "missing_unit_becomes_empty_unit_answer",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "fixture": "现有表格夹具去掉单位，保留已知 scale；注入校准",
+      "source_unit": null,
+      "sufficiency": "insufficient",
+      "slots": 0,
+      "answer_unit": null
+    },
+    {
+      "finding": "R-02",
+      "case": "english_date_downgraded_to_year",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "fixture": "真实库源格的期间选择门；源表 unit/scale 缺失，不声称真实 Bundle 已产出答案",
+      "doc_id": "0e9ba24c-84cb-40fc-b401-d6b5a1c0d96e",
+      "file_hash": "467f9ed57e599a1ef9d3bc5aecc5693fb8592457e30c92c9c85f09148cb49b38",
+      "source_cell_id": "12c5f740-5afb-4f7c-9a4e-72fbd70e2d77",
+      "source_table_ordinal": 9,
+      "source_row": 5,
+      "source_col": 4,
+      "source_value": "215938.0000000000",
+      "source_unit": null,
+      "source_scale": null,
+      "header": [
+        "Year Ended",
+        "Jan 25, 2026"
+      ],
+      "requested_start": "2026-01-01",
+      "requested_end": "2026-12-31",
+      "expected_selected": false,
+      "actual_selected": false,
+      "gap": "table row 没有期间 2026-12-31 的数值格（列头期间止于 2026-01-25，与请求期末 2026-12-31 不一致）"
+    },
+    {
+      "finding": "R-02",
+      "case": "english_exact_end_rejected",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "fixture": "真实库源格的期间选择门；源表 unit/scale 缺失，不声称真实 Bundle 已产出答案",
+      "doc_id": "0e9ba24c-84cb-40fc-b401-d6b5a1c0d96e",
+      "file_hash": "467f9ed57e599a1ef9d3bc5aecc5693fb8592457e30c92c9c85f09148cb49b38",
+      "source_cell_id": "12c5f740-5afb-4f7c-9a4e-72fbd70e2d77",
+      "source_table_ordinal": 9,
+      "source_row": 5,
+      "source_col": 4,
+      "source_value": "215938.0000000000",
+      "source_unit": null,
+      "source_scale": null,
+      "header": [
+        "Year Ended",
+        "Jan 25, 2026"
+      ],
+      "requested_start": null,
+      "requested_end": "2026-01-25",
+      "expected_selected": true,
+      "actual_selected": true,
+      "gap": null
+    },
+    {
+      "finding": "R-07",
+      "case": "real_missing_scale_raises_in_answer_slot",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "sufficiency": "insufficient"
+    },
+    {
+      "finding": "R-04",
+      "case": "natural_q2_becomes_annual",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "fixture": "现有 ScopedFactView 夹具，范围查询替身逐维过滤；非真实 committed facts 验收",
+      "query": "2024年二季度营业收入环比增长率是多少",
+      "parsed_period": "PeriodWindow(period_type=<PeriodType.DURATION: 'duration'>, period_start=datetime.date(2024, 4, 1), period_end=datetime.date(2024, 6, 30), precision=<PeriodPrecision.EXACT: 'exact'>)",
+      "parsed_base": "PeriodWindow(period_type=<PeriodType.DURATION: 'duration'>, period_start=datetime.date(2024, 1, 1), period_end=datetime.date(2024, 3, 31), precision=<PeriodPrecision.EXACT: 'exact'>)",
+      "expected_rate": "0.5",
+      "actual_rate": "0.5",
+      "outcome_reason": "calculated",
+      "query_calls": [
+        {
+          "allowed_doc_ids": "frozenset({UUID('4723bb27-c9f3-45bd-9753-3009d4f257d6')})",
+          "entity_id": "07f56e2d-3b11-44f0-8e56-d9dff7f4f5f0",
+          "metric_code": "total_revenue",
+          "period_end": "2024-06-30",
+          "period_start": "2024-04-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        },
+        {
+          "allowed_doc_ids": "frozenset({UUID('4723bb27-c9f3-45bd-9753-3009d4f257d6')})",
+          "entity_id": "07f56e2d-3b11-44f0-8e56-d9dff7f4f5f0",
+          "metric_code": "total_revenue",
+          "period_end": "2024-03-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        }
+      ]
+    },
+    {
+      "finding": "R-04",
+      "case": "natural_h1_becomes_annual",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "fixture": "现有 ScopedFactView 夹具，范围查询替身逐维过滤；非真实 committed facts 验收",
+      "query": "2024年上半年营业收入同比增长率是多少",
+      "parsed_period": "PeriodWindow(period_type=<PeriodType.DURATION: 'duration'>, period_start=datetime.date(2024, 1, 1), period_end=datetime.date(2024, 6, 30), precision=<PeriodPrecision.EXACT: 'exact'>)",
+      "parsed_base": "PeriodWindow(period_type=<PeriodType.DURATION: 'duration'>, period_start=datetime.date(2023, 1, 1), period_end=datetime.date(2023, 6, 30), precision=<PeriodPrecision.EXACT: 'exact'>)",
+      "expected_rate": "0.25",
+      "actual_rate": "0.25",
+      "outcome_reason": "calculated",
+      "query_calls": [
+        {
+          "allowed_doc_ids": "frozenset({UUID('4723bb27-c9f3-45bd-9753-3009d4f257d6')})",
+          "entity_id": "07f56e2d-3b11-44f0-8e56-d9dff7f4f5f0",
+          "metric_code": "total_revenue",
+          "period_end": "2024-06-30",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        },
+        {
+          "allowed_doc_ids": "frozenset({UUID('4723bb27-c9f3-45bd-9753-3009d4f257d6')})",
+          "entity_id": "07f56e2d-3b11-44f0-8e56-d9dff7f4f5f0",
+          "metric_code": "total_revenue",
+          "period_end": "2023-06-30",
+          "period_start": "2023-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        }
+      ]
+    },
+    {
+      "finding": "R-05",
+      "case": "vector_waits_lexical_with_embed",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "fixture": "事件屏障阻塞词法；嵌入/向量立即成功，不调用模型/数据库",
+      "before_lexical_release": {
+        "lexical": 2,
+        "vector": 2
+      },
+      "after_lexical_release": {
+        "lexical": 2,
+        "vector": 2
+      },
+      "completed_channels": 4,
+      "expected_vectors_before_release": 2
+    },
+    {
+      "finding": "R-05",
+      "case": "vector_waits_lexical_with_vector",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "fixture": "事件屏障阻塞词法；嵌入/向量立即成功，不调用模型/数据库",
+      "before_lexical_release": {
+        "lexical": 2,
+        "vector": 2
+      },
+      "after_lexical_release": {
+        "lexical": 2,
+        "vector": 2
+      },
+      "completed_channels": 4,
+      "expected_vectors_before_release": 2
+    },
+    {
+      "finding": "R-06",
+      "case": "leap_february_duration_yoy_rejected",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "fixture": "现有事实夹具，合法精确期间/来源/币种；非业务 gold",
+      "derived_base": "PeriodWindow(period_type=<PeriodType.DURATION: 'duration'>, period_start=datetime.date(2023, 2, 1), period_end=datetime.date(2023, 2, 28), precision=<PeriodPrecision.EXACT: 'exact'>)",
+      "current_end": "2024-02-29",
+      "prior_end": "2023-02-28",
+      "expected_rate": "0.25",
+      "actual_rate": "0.25",
+      "reason": null
+    },
+    {
+      "finding": "R-06",
+      "case": "leap_day_point_yoy_rejected",
+      "probe_completed": true,
+      "defect_reproduced": false,
+      "fixture": "现有事实夹具，合法精确期间/来源/币种；非业务 gold",
+      "derived_base": "PeriodWindow(period_type=<PeriodType.POINT_IN_TIME: 'point_in_time'>, period_start=None, period_end=datetime.date(2023, 2, 28), precision=<PeriodPrecision.EXACT: 'exact'>)",
+      "current_end": "2024-02-29",
+      "prior_end": "2023-02-28",
+      "expected_rate": "0.25",
+      "actual_rate": "0.25",
+      "reason": null
+    }
+  ],
+  "controls": [
+    {
+      "case": "annual_matches_full_year",
+      "passed": true
+    },
+    {
+      "case": "explicit_interval_matches_q4",
+      "passed": true
+    }
+  ],
+  "completed": 14,
+  "reproduced": 0,
+  "uncompleted": 0,
+  "controls_passed": 2
+}

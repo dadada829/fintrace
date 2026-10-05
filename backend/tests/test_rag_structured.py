@@ -685,3 +685,362 @@ class TestGrowthAmountOutput:
         assert outcome.numeric is not None
         assert outcome.numeric.value == Decimal("20")  # 金额，不是 0.25 比率
         assert outcome.numeric.unit == "元"
+
+
+class TestSubAnnualNaturalLanguage:
+    """R-04：问句到事实筛选、计算的完整入口（不靠人工补齐的日期窗）。"""
+
+    FIXTURES = (
+        # (period_start, period_end, value)：全年 + 两个季度 + 两个半年
+        (date(2024, 1, 1), date(2024, 12, 31), Decimal("120")),
+        (date(2023, 1, 1), date(2023, 12, 31), Decimal("100")),
+        (date(2024, 4, 1), date(2024, 6, 30), Decimal("60")),
+        (date(2024, 1, 1), date(2024, 3, 31), Decimal("40")),
+        (date(2024, 1, 1), date(2024, 6, 30), Decimal("50")),
+        (date(2023, 1, 1), date(2023, 6, 30), Decimal("40")),
+    )
+
+    def _fixture_views(self) -> list[ScopedFactView]:
+        return [
+            _view(period_start=start, period_end=end, value=value)
+            for start, end, value in self.FIXTURES
+        ]
+
+    def _dimension_filtering_query(self, views: list[ScopedFactView]):
+        """范围查询替身：按文档/主体/指标/起止/类型/口径/币种逐维过滤。"""
+
+        async def scoped_query(_session, **kwargs):
+            selected = []
+            for fact in views:
+                if fact.doc_id not in kwargs["allowed_doc_ids"]:
+                    continue
+                if all(
+                    wanted is None or getattr(fact, key) == wanted
+                    for key, wanted in kwargs.items()
+                    if key != "allowed_doc_ids"
+                ):
+                    selected.append(fact)
+            return selected
+
+        return scoped_query
+
+    @pytest.mark.asyncio
+    async def test_natural_q2_sequential_uses_q1_base(self, monkeypatch) -> None:
+        monkeypatch.setattr(
+            structured_module,
+            "query_facts_scoped",
+            self._dimension_filtering_query(self._fixture_views()),
+        )
+        parsed = analyze(
+            "2024年二季度营业收入环比增长率是多少",
+            explicit=ExplicitConstraints(
+                allowed_doc_ids={_DOC},
+                entity_id=_ENTITY,
+                scope=Scope.CONSOLIDATED,
+                currency="CNY",
+            ),
+        )
+        outcome = await run_structured(session=None, parsed=parsed)  # type: ignore[arg-type]
+        assert outcome.reason is ProbeReason.CALCULATED
+        assert outcome.numeric is not None
+        # Q2 60 → Q1 40：正确环比 0.5；问句曾被全年默认吞掉算成 0.2
+        assert outcome.numeric.value == Decimal("0.5")
+
+    @pytest.mark.asyncio
+    async def test_natural_h1_yoy_uses_prior_h1(self, monkeypatch) -> None:
+        monkeypatch.setattr(
+            structured_module,
+            "query_facts_scoped",
+            self._dimension_filtering_query(self._fixture_views()),
+        )
+        parsed = analyze(
+            "2024年上半年营业收入同比增长率是多少",
+            explicit=ExplicitConstraints(
+                allowed_doc_ids={_DOC},
+                entity_id=_ENTITY,
+                scope=Scope.CONSOLIDATED,
+                currency="CNY",
+            ),
+        )
+        outcome = await run_structured(session=None, parsed=parsed)  # type: ignore[arg-type]
+        assert outcome.reason is ProbeReason.CALCULATED
+        assert outcome.numeric is not None
+        # H1-2024 50 → H1-2023 40：正确同比 0.25；全年默认会算成 0.2
+        assert outcome.numeric.value == Decimal("0.25")
+
+
+class TestLeapYearYoyComparability:
+    """R-06：闰日对齐的同比基期必须被自己的比较逻辑接受。"""
+
+    @pytest.mark.parametrize("point", [False, True])
+    def test_leap_february_yoy_is_comparable(self, point: bool) -> None:
+        metric_code = "total_assets" if point else "total_revenue"
+        period_type = PeriodType.POINT_IN_TIME if point else PeriodType.DURATION
+        current = _view(
+            metric_code=metric_code,
+            period_type=period_type,
+            period_start=None if point else date(2024, 2, 1),
+            period_end=date(2024, 2, 29),
+            value=Decimal("100"),
+        )
+        prior = _view(
+            metric_code=metric_code,
+            period_type=period_type,
+            period_start=None if point else date(2023, 2, 1),
+            period_end=date(2023, 2, 28),
+            value=Decimal("80"),
+        )
+        growth = compute_growth(current, prior, ComparisonKind.YOY)
+        assert growth.reason is None
+        assert growth.rate == Decimal("0.25")
+
+    def test_non_aligned_yoy_base_still_rejected(self) -> None:
+        current = _view(period_start=date(2024, 2, 1), period_end=date(2024, 2, 29))
+        other = _view(
+            period_start=date(2023, 6, 1), period_end=date(2023, 6, 30), value=Decimal("80")
+        )
+        growth = compute_growth(current, other, ComparisonKind.YOY)
+        assert growth.reason == ProbeReason.PERIOD_INCOMPARABLE.value
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "query",
+    [
+        "2024年Q2营业收入环比增长率是多少",
+        "2024Q2 营业收入环比增长率是多少",
+        "FY2024 Q2 营业收入环比增长率是多少",
+    ],
+)
+async def test_rr01_quarter_loader_returns_quarter_rate(monkeypatch, query: str) -> None:
+    fixture = TestSubAnnualNaturalLanguage()
+    monkeypatch.setattr(
+        structured_module,
+        "query_facts_scoped",
+        fixture._dimension_filtering_query(fixture._fixture_views()),
+    )
+    parsed = analyze(
+        query,
+        explicit=ExplicitConstraints(
+            allowed_doc_ids={_DOC}, entity_id=_ENTITY, scope=Scope.CONSOLIDATED, currency="CNY"
+        ),
+    )
+    outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+    assert outcome.numeric is not None
+    assert outcome.numeric.value == Decimal("0.5")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("query", ["2024年营业收入季度是多少", "2024年营业收入半年趋势是否异常"])
+async def test_rr01_ambiguous_period_never_queries_facts(monkeypatch, query: str) -> None:
+    async def forbidden(*args, **kwargs):
+        pytest.fail("模糊期间不得查询事实")
+
+    monkeypatch.setattr(structured_module, "query_facts_scoped", forbidden)
+    parsed = analyze(query, explicit=ExplicitConstraints(allowed_doc_ids={_DOC}, entity_id=_ENTITY))
+    outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+    assert outcome.channel is RouteChannel.CLARIFY
+    assert outcome.reason is ProbeReason.AMBIGUOUS_IDENTITY
+
+
+@pytest.mark.asyncio
+async def test_rr05_inverse_leap_month_loading(monkeypatch) -> None:
+    current = _view(
+        period_start=date(2025, 2, 1), period_end=date(2025, 2, 28), value=Decimal("100")
+    )
+    prior = _view(period_start=date(2024, 2, 1), period_end=date(2024, 2, 29), value=Decimal("80"))
+    assert compute_growth(current, prior, ComparisonKind.YOY).rate == Decimal("0.25")
+    monkeypatch.setattr(
+        structured_module,
+        "query_facts_scoped",
+        TestSubAnnualNaturalLanguage()._dimension_filtering_query([current, prior]),
+    )
+    parsed = analyze(
+        "同比增长率是多少",
+        explicit=ExplicitConstraints(
+            allowed_doc_ids={_DOC},
+            entity_id=_ENTITY,
+            metric_code=current.metric_code,
+            period_type=PeriodType.DURATION,
+            period_start=current.period_start,
+            period_end=current.period_end,
+        ),
+    )
+    outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+    assert outcome.numeric is not None
+    assert outcome.numeric.value == Decimal("0.25")
+
+
+@pytest.mark.parametrize("start, point", [(None, True), (date(2025, 2, 2), False)])
+def test_rr05_anniversary_semantics_preserved(start, point: bool) -> None:
+    from app.rag.query_analysis import yoy_base_dates
+
+    assert yoy_base_dates(
+        period_type=PeriodType.POINT_IN_TIME if point else PeriodType.DURATION,
+        period_start=start,
+        period_end=date(2025, 2, 28),
+    ) == (None if start is None else date(2024, 2, 2), date(2024, 2, 28))
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "query, kwargs, expected_window, wrong_window",
+    [
+        (
+            "2024年营业收入是多少",
+            {"period_start": date(2024, 4, 1)},
+            (date(2024, 4, 1), date(2024, 12, 31)),
+            (date(2024, 1, 1), date(2024, 12, 31)),
+        ),
+        (
+            "2024年4月1日至2024年6月30日营业收入是多少",
+            {},
+            (date(2024, 4, 1), date(2024, 6, 30)),
+            (date(2024, 1, 1), date(2024, 4, 1)),
+        ),
+        (
+            "2024年前三季度营业收入是多少",
+            {},
+            (date(2024, 1, 1), date(2024, 9, 30)),
+            (date(2024, 7, 1), date(2024, 9, 30)),
+        ),
+        (
+            "2024H1 营业收入是多少",
+            {},
+            (date(2024, 1, 1), date(2024, 6, 30)),
+            (date(2024, 1, 1), date(2024, 12, 31)),
+        ),
+    ],
+)
+async def test_rrr01_rrr03_loading_preserves_period(
+    monkeypatch, query, kwargs, expected_window, wrong_window
+) -> None:
+    expected = _view(
+        period_start=expected_window[0], period_end=expected_window[1], value=Decimal("180")
+    )
+    wrong = _view(period_start=wrong_window[0], period_end=wrong_window[1], value=Decimal("70"))
+    monkeypatch.setattr(
+        structured_module,
+        "query_facts_scoped",
+        TestSubAnnualNaturalLanguage()._dimension_filtering_query([expected, wrong]),
+    )
+    parsed = analyze(
+        query,
+        explicit=ExplicitConstraints(
+            allowed_doc_ids={_DOC}, entity_id=_ENTITY, metric_code="total_revenue", **kwargs
+        ),
+    )
+    outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+    assert outcome.numeric is not None and outcome.numeric.value == Decimal("180")
+
+
+@pytest.mark.asyncio
+async def test_rrr02_invalid_query_never_loads_clamped_date(monkeypatch) -> None:
+    async def forbidden(*args, **kwargs):
+        pytest.fail("非法日期不得查询改写后的事实")
+
+    monkeypatch.setattr(structured_module, "query_facts_scoped", forbidden)
+    parsed = analyze(
+        "2024年2月30日营业收入是多少",
+        explicit=ExplicitConstraints(allowed_doc_ids={_DOC}, entity_id=_ENTITY),
+    )
+    outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+    assert outcome.channel is RouteChannel.CLARIFY
+    assert outcome.numeric is None
+
+
+@pytest.mark.asyncio
+async def test_rrr06_diagnostic_only_loads_requested_window_and_type(monkeypatch) -> None:
+    annual = _view(value=Decimal("120"))
+    half = _view(period_start=date(2024, 7, 1), value=Decimal("50"))
+    wrong_type = _view(period_type=PeriodType.POINT_IN_TIME, period_start=None)
+    calls = []
+    query = TestSubAnnualNaturalLanguage()._dimension_filtering_query([annual, half, wrong_type])
+
+    async def recording(session, **kwargs):
+        calls.append(kwargs)
+        return await query(session, **kwargs)
+
+    monkeypatch.setattr(structured_module, "query_facts_scoped", recording)
+    parsed = analyze(
+        "2024年下半年营业收入趋势是否异常",
+        explicit=ExplicitConstraints(allowed_doc_ids={_DOC}, entity_id=_ENTITY),
+    )
+    outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+    assert outcome.facts == (half,)
+    assert calls[0]["period_start"] == date(2024, 7, 1)
+    assert calls[0]["period_type"] == "duration"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "query,kwargs,start,end,wrong_start,wrong_end",
+    [
+        (
+            "2024Q4 营业收入是多少",
+            {"period_end": date(2024, 12, 31)},
+            date(2024, 10, 1),
+            date(2024, 12, 31),
+            date(2024, 1, 1),
+            date(2024, 12, 31),
+        ),
+        (
+            "2024年1-3月营业收入是多少",
+            {},
+            date(2024, 1, 1),
+            date(2024, 3, 31),
+            date(2024, 1, 1),
+            date(2024, 1, 3),
+        ),
+        (
+            "2024年1至3月营业收入是多少",
+            {},
+            date(2024, 1, 1),
+            date(2024, 3, 31),
+            date(2024, 1, 1),
+            date(2024, 12, 31),
+        ),
+        (
+            "截至2024年上半年营业收入是多少",
+            {},
+            date(2024, 1, 1),
+            date(2024, 6, 30),
+            date(2024, 1, 1),
+            date(2024, 12, 31),
+        ),
+    ],
+)
+async def test_r401_r402_r404_loading_keeps_requested_duration(
+    monkeypatch, query, kwargs, start, end, wrong_start, wrong_end
+) -> None:
+    expected = _view(period_start=start, period_end=end, value=Decimal("180"))
+    wrong = _view(period_start=wrong_start, period_end=wrong_end, value=Decimal("70"))
+    monkeypatch.setattr(
+        structured_module,
+        "query_facts_scoped",
+        TestSubAnnualNaturalLanguage()._dimension_filtering_query([expected, wrong]),
+    )
+    parsed = analyze(
+        query,
+        explicit=ExplicitConstraints(allowed_doc_ids={_DOC}, entity_id=_ENTITY, **kwargs),
+    )
+    outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+    assert outcome.numeric is not None and outcome.numeric.value == Decimal("180")
+    assert outcome.facts == (expected,)
+
+
+@pytest.mark.asyncio
+async def test_r401_partial_end_does_not_answer_missing_quarter_with_annual(monkeypatch) -> None:
+    monkeypatch.setattr(
+        structured_module,
+        "query_facts_scoped",
+        TestSubAnnualNaturalLanguage()._dimension_filtering_query([_view(value=Decimal("120"))]),
+    )
+    parsed = analyze(
+        "2024Q4 营业收入是多少",
+        explicit=ExplicitConstraints(
+            allowed_doc_ids={_DOC}, entity_id=_ENTITY, period_end=date(2024, 12, 31)
+        ),
+    )
+    outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+    assert outcome.reason is ProbeReason.FACT_ABSENT and outcome.numeric is None

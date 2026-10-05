@@ -1,0 +1,715 @@
+FF.FFFF.FF.FFFFFFFFFFFFFFFFF...                                          [100%]
+================================== FAILURES ===================================
+_ TestFourthReviewPeriods.test_r401_explicit_end_preserves_rule_start_and_comparison _
+
+self = <tests.test_rag_query_analysis.TestFourthReviewPeriods object at 0x0000026DC75FB250>
+
+    def test_r401_explicit_end_preserves_rule_start_and_comparison(self) -> None:
+        parsed = analyze(
+            "2024Q4 Ӫҵ����ͬ���������Ƕ���",
+            explicit=_explicit(period_end=date(2024, 12, 31)),
+        )
+        period = parsed.constraints.period
+        assert period is not None
+>       assert (period.period_start, period.period_end) == (date(2024, 10, 1), date(2024, 12, 31))
+E       assert (None, dateti...2024, 12, 31)) == (datetime.dat...2024, 12, 31))
+E         
+E         At index 0 diff: None != datetime.date(2024, 10, 1)
+E         Use -v to get more diff
+
+backend\tests\test_rag_query_analysis.py:427: AssertionError
+_ TestFourthReviewPeriods.test_r401_conflicting_partial_end_requires_clarification _
+
+self = <tests.test_rag_query_analysis.TestFourthReviewPeriods object at 0x0000026DC75FB890>
+
+    def test_r401_conflicting_partial_end_requires_clarification(self) -> None:
+        parsed = analyze("2024Q4 Ӫҵ�����Ƕ���", explicit=_explicit(period_end=date(2024, 9, 30)))
+>       assert parsed.constraints.period is None
+E       AssertionError: assert PeriodWindow(period_type=<PeriodType.DURATION: 'duration'>, period_start=None, period_end=datetime.date(2024, 9, 30), precision=<PeriodPrecision.EXACT: 'exact'>) is None
+E        +  where PeriodWindow(period_type=<PeriodType.DURATION: 'duration'>, period_start=None, period_end=datetime.date(2024, 9, 30), precision=<PeriodPrecision.EXACT: 'exact'>) = QueryConstraints(allowed_doc_ids=frozenset({UUID('7ad6c15f-2168-4312-b0ec-88115786fe65')}), entity_id=None, entity_nam..., period_start=None, period_end=datetime.date(2024, 9, 30), precision=<PeriodPrecision.EXACT: 'exact'>), currency=None).period
+E        +    where QueryConstraints(allowed_doc_ids=frozenset({UUID('7ad6c15f-2168-4312-b0ec-88115786fe65')}), entity_id=None, entity_nam..., period_start=None, period_end=datetime.date(2024, 9, 30), precision=<PeriodPrecision.EXACT: 'exact'>), currency=None) = ParsedQuery(query='2024Q4 Ӫҵ�����Ƕ���', intent=<Intent.FACT_QUERY: 'fact_query'>, constraints=QueryConstraints(allowed_doc...od': <ResolutionSource.EXPLICIT: 'explicit'>, 'entity_id': <ResolutionSource.MISSING: 'missing'>}, llm_enrichment=None).constraints
+
+backend\tests\test_rag_query_analysis.py:434: AssertionError
+_ TestFourthReviewPeriods.test_r402_month_range_preserves_whole_window[2024\u5e741-3\u6708-start0-end0] _
+
+self = <tests.test_rag_query_analysis.TestFourthReviewPeriods object at 0x0000026DC7553360>
+label = '2024��1-3��', start = datetime.date(2024, 1, 1)
+end = datetime.date(2024, 3, 31)
+
+    @pytest.mark.parametrize(
+        "label,start,end",
+        [
+            ("2024��1-3��", date(2024, 1, 1), date(2024, 3, 31)),
+            ("2024��4-6��", date(2024, 4, 1), date(2024, 6, 30)),
+            ("2024��1��3��", date(2024, 1, 1), date(2024, 3, 31)),
+            ("2024��1����3��", date(2024, 1, 1), date(2024, 3, 31)),
+        ],
+    )
+    def test_r402_month_range_preserves_whole_window(self, label, start, end) -> None:
+        parsed = analyze(label + "Ӫҵ�����Ƕ���", explicit=_explicit())
+        period = parsed.constraints.period
+        assert period is not None
+>       assert (period.period_start, period.period_end) == (start, end)
+E       assert (datetime.dat...e(2024, 1, 3)) == (datetime.dat...(2024, 3, 31))
+E         
+E         At index 1 diff: datetime.date(2024, 1, 3) != datetime.date(2024, 3, 31)
+E         Use -v to get more diff
+
+backend\tests\test_rag_query_analysis.py:456: AssertionError
+_ TestFourthReviewPeriods.test_r402_month_range_preserves_whole_window[2024\u5e744-6\u6708-start1-end1] _
+
+self = <tests.test_rag_query_analysis.TestFourthReviewPeriods object at 0x0000026DC75F15B0>
+label = '2024��4-6��', start = datetime.date(2024, 4, 1)
+end = datetime.date(2024, 6, 30)
+
+    @pytest.mark.parametrize(
+        "label,start,end",
+        [
+            ("2024��1-3��", date(2024, 1, 1), date(2024, 3, 31)),
+            ("2024��4-6��", date(2024, 4, 1), date(2024, 6, 30)),
+            ("2024��1��3��", date(2024, 1, 1), date(2024, 3, 31)),
+            ("2024��1����3��", date(2024, 1, 1), date(2024, 3, 31)),
+        ],
+    )
+    def test_r402_month_range_preserves_whole_window(self, label, start, end) -> None:
+        parsed = analyze(label + "Ӫҵ�����Ƕ���", explicit=_explicit())
+        period = parsed.constraints.period
+        assert period is not None
+>       assert (period.period_start, period.period_end) == (start, end)
+E       assert (datetime.dat...e(2024, 4, 6)) == (datetime.dat...(2024, 6, 30))
+E         
+E         At index 0 diff: datetime.date(2024, 1, 1) != datetime.date(2024, 4, 1)
+E         Use -v to get more diff
+
+backend\tests\test_rag_query_analysis.py:456: AssertionError
+_ TestFourthReviewPeriods.test_r402_month_range_preserves_whole_window[2024\u5e741\u81f33\u6708-start2-end2] _
+
+self = <tests.test_rag_query_analysis.TestFourthReviewPeriods object at 0x0000026DC7592690>
+label = '2024��1��3��', start = datetime.date(2024, 1, 1)
+end = datetime.date(2024, 3, 31)
+
+    @pytest.mark.parametrize(
+        "label,start,end",
+        [
+            ("2024��1-3��", date(2024, 1, 1), date(2024, 3, 31)),
+            ("2024��4-6��", date(2024, 4, 1), date(2024, 6, 30)),
+            ("2024��1��3��", date(2024, 1, 1), date(2024, 3, 31)),
+            ("2024��1����3��", date(2024, 1, 1), date(2024, 3, 31)),
+        ],
+    )
+    def test_r402_month_range_preserves_whole_window(self, label, start, end) -> None:
+        parsed = analyze(label + "Ӫҵ�����Ƕ���", explicit=_explicit())
+        period = parsed.constraints.period
+        assert period is not None
+>       assert (period.period_start, period.period_end) == (start, end)
+E       assert (datetime.dat...2024, 12, 31)) == (datetime.dat...(2024, 3, 31))
+E         
+E         At index 1 diff: datetime.date(2024, 12, 31) != datetime.date(2024, 3, 31)
+E         Use -v to get more diff
+
+backend\tests\test_rag_query_analysis.py:456: AssertionError
+_ TestFourthReviewPeriods.test_r402_month_range_preserves_whole_window[2024\u5e741\u6708\u81f33\u6708-start3-end3] _
+
+self = <tests.test_rag_query_analysis.TestFourthReviewPeriods object at 0x0000026DC75927A0>
+label = '2024��1����3��', start = datetime.date(2024, 1, 1)
+end = datetime.date(2024, 3, 31)
+
+    @pytest.mark.parametrize(
+        "label,start,end",
+        [
+            ("2024��1-3��", date(2024, 1, 1), date(2024, 3, 31)),
+            ("2024��4-6��", date(2024, 4, 1), date(2024, 6, 30)),
+            ("2024��1��3��", date(2024, 1, 1), date(2024, 3, 31)),
+            ("2024��1����3��", date(2024, 1, 1), date(2024, 3, 31)),
+        ],
+    )
+    def test_r402_month_range_preserves_whole_window(self, label, start, end) -> None:
+        parsed = analyze(label + "Ӫҵ�����Ƕ���", explicit=_explicit())
+        period = parsed.constraints.period
+        assert period is not None
+>       assert (period.period_start, period.period_end) == (start, end)
+E       assert (datetime.dat...2024, 12, 31)) == (datetime.dat...(2024, 3, 31))
+E         
+E         At index 1 diff: datetime.date(2024, 12, 31) != datetime.date(2024, 3, 31)
+E         Use -v to get more diff
+
+backend\tests\test_rag_query_analysis.py:456: AssertionError
+_ TestFourthReviewPeriods.test_r402_invalid_or_conflicting_month_ranges_are_ambiguous[2024\u5e746\u81f34\u6708] _
+
+self = <tests.test_rag_query_analysis.TestFourthReviewPeriods object at 0x0000026DC7BFD250>
+label = '2024��6��4��'
+
+    @pytest.mark.parametrize(
+        "label",
+        ["2024��13-15��", "2024��6��4��", "2024��1-3�º�4-6��", "2024��1-3�µڶ�����"],
+    )
+    def test_r402_invalid_or_conflicting_month_ranges_are_ambiguous(self, label) -> None:
+        parsed = analyze(label + "Ӫҵ�����Ƕ���", explicit=_explicit())
+>       assert parsed.constraints.period is None
+E       AssertionError: assert PeriodWindow(period_type=<PeriodType.DURATION: 'duration'>, period_start=datetime.date(2024, 1, 1), period_end=datetime.date(2024, 12, 31), precision=<PeriodPrecision.YEAR: 'year'>) is None
+E        +  where PeriodWindow(period_type=<PeriodType.DURATION: 'duration'>, period_start=datetime.date(2024, 1, 1), period_end=datetime.date(2024, 12, 31), precision=<PeriodPrecision.YEAR: 'year'>) = QueryConstraints(allowed_doc_ids=frozenset({UUID('7ad6c15f-2168-4312-b0ec-88115786fe65')}), entity_id=None, entity_nam...ime.date(2024, 1, 1), period_end=datetime.date(2024, 12, 31), precision=<PeriodPrecision.YEAR: 'year'>), currency=None).period
+E        +    where QueryConstraints(allowed_doc_ids=frozenset({UUID('7ad6c15f-2168-4312-b0ec-88115786fe65')}), entity_id=None, entity_nam...ime.date(2024, 1, 1), period_end=datetime.date(2024, 12, 31), precision=<PeriodPrecision.YEAR: 'year'>), currency=None) = ParsedQuery(query='2024��6��4��Ӫҵ�����Ƕ���', intent=<Intent.FACT_QUERY: 'fact_query'>, constraints=QueryConstraints(allowed_d...>, 'period': <ResolutionSource.RULE: 'rule'>, 'entity_id': <ResolutionSource.MISSING: 'missing'>}, llm_enrichment=None).constraints
+
+backend\tests\test_rag_query_analysis.py:465: AssertionError
+_ TestFourthReviewPeriods.test_r402_invalid_or_conflicting_month_ranges_are_ambiguous[2024\u5e741-3\u6708\u548c4-6\u6708] _
+
+self = <tests.test_rag_query_analysis.TestFourthReviewPeriods object at 0x0000026DC75EAE40>
+label = '2024��1-3�º�4-6��'
+
+    @pytest.mark.parametrize(
+        "label",
+        ["2024��13-15��", "2024��6��4��", "2024��1-3�º�4-6��", "2024��1-3�µڶ�����"],
+    )
+    def test_r402_invalid_or_conflicting_month_ranges_are_ambiguous(self, label) -> None:
+        parsed = analyze(label + "Ӫҵ�����Ƕ���", explicit=_explicit())
+>       assert parsed.constraints.period is None
+E       AssertionError: assert PeriodWindow(period_type=<PeriodType.DURATION: 'duration'>, period_start=datetime.date(2024, 1, 1), period_end=datetime.date(2024, 1, 3), precision=<PeriodPrecision.EXACT: 'exact'>) is None
+E        +  where PeriodWindow(period_type=<PeriodType.DURATION: 'duration'>, period_start=datetime.date(2024, 1, 1), period_end=datetime.date(2024, 1, 3), precision=<PeriodPrecision.EXACT: 'exact'>) = QueryConstraints(allowed_doc_ids=frozenset({UUID('7ad6c15f-2168-4312-b0ec-88115786fe65')}), entity_id=None, entity_nam...ime.date(2024, 1, 1), period_end=datetime.date(2024, 1, 3), precision=<PeriodPrecision.EXACT: 'exact'>), currency=None).period
+E        +    where QueryConstraints(allowed_doc_ids=frozenset({UUID('7ad6c15f-2168-4312-b0ec-88115786fe65')}), entity_id=None, entity_nam...ime.date(2024, 1, 1), period_end=datetime.date(2024, 1, 3), precision=<PeriodPrecision.EXACT: 'exact'>), currency=None) = ParsedQuery(query='2024��1-3�º�4-6��Ӫҵ�����Ƕ���', intent=<Intent.FACT_QUERY: 'fact_query'>, constraints=QueryConstraints(allo...>, 'period': <ResolutionSource.RULE: 'rule'>, 'entity_id': <ResolutionSource.MISSING: 'missing'>}, llm_enrichment=None).constraints
+
+backend\tests\test_rag_query_analysis.py:465: AssertionError
+_ TestFourthReviewPeriods.test_r402_date_token_cannot_be_partially_consumed[2024-12-311 \u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11] _
+
+self = <tests.test_rag_query_analysis.TestFourthReviewPeriods object at 0x0000026DC7684050>
+query = '2024-12-311 Ӫҵ�����Ƕ���'
+
+    @pytest.mark.parametrize("query", ["2024-12-311 Ӫҵ�����Ƕ���", "2024��1��123��Ӫҵ�����Ƕ���"])
+    def test_r402_date_token_cannot_be_partially_consumed(self, query) -> None:
+        parsed = analyze(query, explicit=_explicit())
+>       assert parsed.constraints.period is None
+E       AssertionError: assert PeriodWindow(period_type=<PeriodType.DURATION: 'duration'>, period_start=datetime.date(2024, 1, 1), period_end=datetime.date(2024, 12, 31), precision=<PeriodPrecision.EXACT: 'exact'>) is None
+E        +  where PeriodWindow(period_type=<PeriodType.DURATION: 'duration'>, period_start=datetime.date(2024, 1, 1), period_end=datetime.date(2024, 12, 31), precision=<PeriodPrecision.EXACT: 'exact'>) = QueryConstraints(allowed_doc_ids=frozenset({UUID('7ad6c15f-2168-4312-b0ec-88115786fe65')}), entity_id=None, entity_nam...e.date(2024, 1, 1), period_end=datetime.date(2024, 12, 31), precision=<PeriodPrecision.EXACT: 'exact'>), currency=None).period
+E        +    where QueryConstraints(allowed_doc_ids=frozenset({UUID('7ad6c15f-2168-4312-b0ec-88115786fe65')}), entity_id=None, entity_nam...e.date(2024, 1, 1), period_end=datetime.date(2024, 12, 31), precision=<PeriodPrecision.EXACT: 'exact'>), currency=None) = ParsedQuery(query='2024-12-311 Ӫҵ�����Ƕ���', intent=<Intent.FACT_QUERY: 'fact_query'>, constraints=QueryConstraints(allowe...>, 'period': <ResolutionSource.RULE: 'rule'>, 'entity_id': <ResolutionSource.MISSING: 'missing'>}, llm_enrichment=None).constraints
+
+backend\tests\test_rag_query_analysis.py:471: AssertionError
+_ TestFourthReviewPeriods.test_r402_date_token_cannot_be_partially_consumed[2024\u5e741\u6708123\u65e5\u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11] _
+
+self = <tests.test_rag_query_analysis.TestFourthReviewPeriods object at 0x0000026DC7684830>
+query = '2024��1��123��Ӫҵ�����Ƕ���'
+
+    @pytest.mark.parametrize("query", ["2024-12-311 Ӫҵ�����Ƕ���", "2024��1��123��Ӫҵ�����Ƕ���"])
+    def test_r402_date_token_cannot_be_partially_consumed(self, query) -> None:
+        parsed = analyze(query, explicit=_explicit())
+>       assert parsed.constraints.period is None
+E       AssertionError: assert PeriodWindow(period_type=<PeriodType.DURATION: 'duration'>, period_start=datetime.date(2024, 1, 1), period_end=datetime.date(2024, 1, 12), precision=<PeriodPrecision.EXACT: 'exact'>) is None
+E        +  where PeriodWindow(period_type=<PeriodType.DURATION: 'duration'>, period_start=datetime.date(2024, 1, 1), period_end=datetime.date(2024, 1, 12), precision=<PeriodPrecision.EXACT: 'exact'>) = QueryConstraints(allowed_doc_ids=frozenset({UUID('7ad6c15f-2168-4312-b0ec-88115786fe65')}), entity_id=None, entity_nam...me.date(2024, 1, 1), period_end=datetime.date(2024, 1, 12), precision=<PeriodPrecision.EXACT: 'exact'>), currency=None).period
+E        +    where QueryConstraints(allowed_doc_ids=frozenset({UUID('7ad6c15f-2168-4312-b0ec-88115786fe65')}), entity_id=None, entity_nam...me.date(2024, 1, 1), period_end=datetime.date(2024, 1, 12), precision=<PeriodPrecision.EXACT: 'exact'>), currency=None) = ParsedQuery(query='2024��1��123��Ӫҵ�����Ƕ���', intent=<Intent.FACT_QUERY: 'fact_query'>, constraints=QueryConstraints(allowed...>, 'period': <ResolutionSource.RULE: 'rule'>, 'entity_id': <ResolutionSource.MISSING: 'missing'>}, llm_enrichment=None).constraints
+
+backend\tests\test_rag_query_analysis.py:471: AssertionError
+_ TestFourthReviewPeriods.test_r404_until_does_not_change_duration_metric[\u622a\u81f32024\u5e74\u4e0a\u534a\u5e74-start0-end0] _
+
+self = <tests.test_rag_query_analysis.TestFourthReviewPeriods object at 0x0000026DC7BB0C80>
+label = '����2024���ϰ���', start = datetime.date(2024, 1, 1)
+end = datetime.date(2024, 6, 30)
+
+    @pytest.mark.parametrize(
+        "label,start,end",
+        [
+            ("����2024���ϰ���", date(2024, 1, 1), date(2024, 6, 30)),
+            ("����2024��12��31��ֹ���", date(2024, 1, 1), date(2024, 12, 31)),
+            ("����2024��1��3��", date(2024, 1, 1), date(2024, 3, 31)),
+        ],
+    )
+    def test_r404_until_does_not_change_duration_metric(self, label, start, end) -> None:
+        parsed = analyze(label + "Ӫҵ�����Ƕ���", explicit=_explicit())
+        period = parsed.constraints.period
+>       assert period is not None and period.period_type is PeriodType.DURATION
+E       AssertionError: assert (PeriodWindow(period_type=<PeriodType.POINT_IN_TIME: 'point_in_time'>, period_start=None, period_end=datetime.date(2024, 6, 30), precision=<PeriodPrecision.EXACT: 'exact'>) is not None and <PeriodType.POINT_IN_TIME: 'point_in_time'> is <PeriodType.DURATION: 'duration'>)
+E        +  where <PeriodType.POINT_IN_TIME: 'point_in_time'> = PeriodWindow(period_type=<PeriodType.POINT_IN_TIME: 'point_in_time'>, period_start=None, period_end=datetime.date(2024, 6, 30), precision=<PeriodPrecision.EXACT: 'exact'>).period_type
+E        +  and   <PeriodType.DURATION: 'duration'> = PeriodType.DURATION
+
+backend\tests\test_rag_query_analysis.py:485: AssertionError
+_ TestFourthReviewPeriods.test_r404_until_does_not_change_duration_metric[\u622a\u81f32024\u5e7412\u670831\u65e5\u6b62\u5e74\u5ea6-start1-end1] _
+
+self = <tests.test_rag_query_analysis.TestFourthReviewPeriods object at 0x0000026DC79A5850>
+label = '����2024��12��31��ֹ���', start = datetime.date(2024, 1, 1)
+end = datetime.date(2024, 12, 31)
+
+    @pytest.mark.parametrize(
+        "label,start,end",
+        [
+            ("����2024���ϰ���", date(2024, 1, 1), date(2024, 6, 30)),
+            ("����2024��12��31��ֹ���", date(2024, 1, 1), date(2024, 12, 31)),
+            ("����2024��1��3��", date(2024, 1, 1), date(2024, 3, 31)),
+        ],
+    )
+    def test_r404_until_does_not_change_duration_metric(self, label, start, end) -> None:
+        parsed = analyze(label + "Ӫҵ�����Ƕ���", explicit=_explicit())
+        period = parsed.constraints.period
+>       assert period is not None and period.period_type is PeriodType.DURATION
+E       AssertionError: assert (PeriodWindow(period_type=<PeriodType.POINT_IN_TIME: 'point_in_time'>, period_start=None, period_end=datetime.date(2024, 12, 31), precision=<PeriodPrecision.EXACT: 'exact'>) is not None and <PeriodType.POINT_IN_TIME: 'point_in_time'> is <PeriodType.DURATION: 'duration'>)
+E        +  where <PeriodType.POINT_IN_TIME: 'point_in_time'> = PeriodWindow(period_type=<PeriodType.POINT_IN_TIME: 'point_in_time'>, period_start=None, period_end=datetime.date(2024, 12, 31), precision=<PeriodPrecision.EXACT: 'exact'>).period_type
+E        +  and   <PeriodType.DURATION: 'duration'> = PeriodType.DURATION
+
+backend\tests\test_rag_query_analysis.py:485: AssertionError
+_ TestFourthReviewPeriods.test_r404_until_does_not_change_duration_metric[\u622a\u81f32024\u5e741\u81f33\u6708-start2-end2] _
+
+self = <tests.test_rag_query_analysis.TestFourthReviewPeriods object at 0x0000026DC79A5910>
+label = '����2024��1��3��', start = datetime.date(2024, 1, 1)
+end = datetime.date(2024, 3, 31)
+
+    @pytest.mark.parametrize(
+        "label,start,end",
+        [
+            ("����2024���ϰ���", date(2024, 1, 1), date(2024, 6, 30)),
+            ("����2024��12��31��ֹ���", date(2024, 1, 1), date(2024, 12, 31)),
+            ("����2024��1��3��", date(2024, 1, 1), date(2024, 3, 31)),
+        ],
+    )
+    def test_r404_until_does_not_change_duration_metric(self, label, start, end) -> None:
+        parsed = analyze(label + "Ӫҵ�����Ƕ���", explicit=_explicit())
+        period = parsed.constraints.period
+        assert period is not None and period.period_type is PeriodType.DURATION
+>       assert (period.period_start, period.period_end) == (start, end)
+E       assert (datetime.dat...2024, 12, 31)) == (datetime.dat...(2024, 3, 31))
+E         
+E         At index 1 diff: datetime.date(2024, 12, 31) != datetime.date(2024, 3, 31)
+E         Use -v to get more diff
+
+backend\tests\test_rag_query_analysis.py:486: AssertionError
+__ TestFourthReviewPeriods.test_r404_explicit_point_type_keeps_only_endpoint __
+
+self = <tests.test_rag_query_analysis.TestFourthReviewPeriods object at 0x0000026DC7C0CF70>
+
+    def test_r404_explicit_point_type_keeps_only_endpoint(self) -> None:
+        parsed = analyze(
+            "2024���ϰ���ָ���Ƕ���", explicit=_explicit(period_type=PeriodType.POINT_IN_TIME)
+        )
+        period = parsed.constraints.period
+        assert period is not None and period.period_type is PeriodType.POINT_IN_TIME
+>       assert period.period_start is None and period.period_end == date(2024, 6, 30)
+E       AssertionError: assert (datetime.date(2024, 1, 1) is None)
+E        +  where datetime.date(2024, 1, 1) = PeriodWindow(period_type=<PeriodType.POINT_IN_TIME: 'point_in_time'>, period_start=datetime.date(2024, 1, 1), period_end=datetime.date(2024, 6, 30), precision=<PeriodPrecision.EXACT: 'exact'>).period_start
+
+backend\tests\test_rag_query_analysis.py:494: AssertionError
+_ test_r401_r402_r404_loading_keeps_requested_duration[2024Q4 \u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11-kwargs0-start0-end0-wrong_start0-wrong_end0] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026DC7CE4B00>
+query = '2024Q4 Ӫҵ�����Ƕ���', kwargs = {'period_end': datetime.date(2024, 12, 31)}
+start = datetime.date(2024, 10, 1), end = datetime.date(2024, 12, 31)
+wrong_start = datetime.date(2024, 1, 1), wrong_end = datetime.date(2024, 12, 31)
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "query,kwargs,start,end,wrong_start,wrong_end",
+        [
+            (
+                "2024Q4 Ӫҵ�����Ƕ���",
+                {"period_end": date(2024, 12, 31)},
+                date(2024, 10, 1), date(2024, 12, 31), date(2024, 1, 1), date(2024, 12, 31),
+            ),
+            (
+                "2024��1-3��Ӫҵ�����Ƕ���", {},
+                date(2024, 1, 1), date(2024, 3, 31), date(2024, 1, 1), date(2024, 1, 3),
+            ),
+            (
+                "2024��1��3��Ӫҵ�����Ƕ���", {},
+                date(2024, 1, 1), date(2024, 3, 31), date(2024, 1, 1), date(2024, 12, 31),
+            ),
+            (
+                "����2024���ϰ���Ӫҵ�����Ƕ���", {},
+                date(2024, 1, 1), date(2024, 6, 30), date(2024, 1, 1), date(2024, 12, 31),
+            ),
+        ],
+    )
+    async def test_r401_r402_r404_loading_keeps_requested_duration(
+        monkeypatch, query, kwargs, start, end, wrong_start, wrong_end
+    ) -> None:
+        expected = _view(period_start=start, period_end=end, value=Decimal("180"))
+        wrong = _view(period_start=wrong_start, period_end=wrong_end, value=Decimal("70"))
+        monkeypatch.setattr(
+            structured_module, "query_facts_scoped",
+            TestSubAnnualNaturalLanguage()._dimension_filtering_query([expected, wrong]),
+        )
+        parsed = analyze(
+            query,
+            explicit=ExplicitConstraints(allowed_doc_ids={_DOC}, entity_id=_ENTITY, **kwargs),
+        )
+        outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+>       assert outcome.numeric is not None and outcome.numeric.value == Decimal("180")
+E       AssertionError: assert (None is not None)
+E        +  where None = StructuredOutcome(channel=<RouteChannel.CLARIFY: 'clarify'>, reason=<ProbeReason.AMBIGUOUS_IDENTITY: 'ambiguous_identi...2024-12-31 value=70 unit=Ԫ/1 currency=CNY doc=aaaaaaaaaaaa'), reason_detail='����Ϸ���ʵ���ھ����ݲ��������������Բ�Ĭ�Ͽھ�', input_facts=()).numeric
+
+backend\tests\test_rag_structured.py:1012: AssertionError
+_ test_r401_r402_r404_loading_keeps_requested_duration[2024\u5e741-3\u6708\u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11-kwargs1-start1-end1-wrong_start1-wrong_end1] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026DC7C96C30>
+query = '2024��1-3��Ӫҵ�����Ƕ���', kwargs = {}, start = datetime.date(2024, 1, 1)
+end = datetime.date(2024, 3, 31), wrong_start = datetime.date(2024, 1, 1)
+wrong_end = datetime.date(2024, 1, 3)
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "query,kwargs,start,end,wrong_start,wrong_end",
+        [
+            (
+                "2024Q4 Ӫҵ�����Ƕ���",
+                {"period_end": date(2024, 12, 31)},
+                date(2024, 10, 1), date(2024, 12, 31), date(2024, 1, 1), date(2024, 12, 31),
+            ),
+            (
+                "2024��1-3��Ӫҵ�����Ƕ���", {},
+                date(2024, 1, 1), date(2024, 3, 31), date(2024, 1, 1), date(2024, 1, 3),
+            ),
+            (
+                "2024��1��3��Ӫҵ�����Ƕ���", {},
+                date(2024, 1, 1), date(2024, 3, 31), date(2024, 1, 1), date(2024, 12, 31),
+            ),
+            (
+                "����2024���ϰ���Ӫҵ�����Ƕ���", {},
+                date(2024, 1, 1), date(2024, 6, 30), date(2024, 1, 1), date(2024, 12, 31),
+            ),
+        ],
+    )
+    async def test_r401_r402_r404_loading_keeps_requested_duration(
+        monkeypatch, query, kwargs, start, end, wrong_start, wrong_end
+    ) -> None:
+        expected = _view(period_start=start, period_end=end, value=Decimal("180"))
+        wrong = _view(period_start=wrong_start, period_end=wrong_end, value=Decimal("70"))
+        monkeypatch.setattr(
+            structured_module, "query_facts_scoped",
+            TestSubAnnualNaturalLanguage()._dimension_filtering_query([expected, wrong]),
+        )
+        parsed = analyze(
+            query,
+            explicit=ExplicitConstraints(allowed_doc_ids={_DOC}, entity_id=_ENTITY, **kwargs),
+        )
+        outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+>       assert outcome.numeric is not None and outcome.numeric.value == Decimal("180")
+E       AssertionError: assert (NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('3575c063-820b-4809-9086-601ff8557714'), calc_formula=None, input_fact_ids=(), cell_locator=None) is not None and Decimal('70') == Decimal('180'))
+E        +  where NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('3575c063-820b-4809-9086-601ff8557714'), calc_formula=None, input_fact_ids=(), cell_locator=None) = StructuredOutcome(channel=<RouteChannel.FACTS: 'facts'>, reason=<ProbeReason.UNIQUE_FACT: 'unique_fact'>, facts=(Scope...ff8557714'), calc_formula=None, input_fact_ids=(), cell_locator=None), candidates=(), reason_detail='', input_facts=()).numeric
+E        +  and   Decimal('70') = NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('3575c063-820b-4809-9086-601ff8557714'), calc_formula=None, input_fact_ids=(), cell_locator=None).value
+E        +    where NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('3575c063-820b-4809-9086-601ff8557714'), calc_formula=None, input_fact_ids=(), cell_locator=None) = StructuredOutcome(channel=<RouteChannel.FACTS: 'facts'>, reason=<ProbeReason.UNIQUE_FACT: 'unique_fact'>, facts=(Scope...ff8557714'), calc_formula=None, input_fact_ids=(), cell_locator=None), candidates=(), reason_detail='', input_facts=()).numeric
+E        +  and   Decimal('180') = Decimal('180')
+
+backend\tests\test_rag_structured.py:1012: AssertionError
+_ test_r401_r402_r404_loading_keeps_requested_duration[2024\u5e741\u81f33\u6708\u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11-kwargs2-start2-end2-wrong_start2-wrong_end2] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026DC7D5C7C0>
+query = '2024��1��3��Ӫҵ�����Ƕ���', kwargs = {}, start = datetime.date(2024, 1, 1)
+end = datetime.date(2024, 3, 31), wrong_start = datetime.date(2024, 1, 1)
+wrong_end = datetime.date(2024, 12, 31)
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "query,kwargs,start,end,wrong_start,wrong_end",
+        [
+            (
+                "2024Q4 Ӫҵ�����Ƕ���",
+                {"period_end": date(2024, 12, 31)},
+                date(2024, 10, 1), date(2024, 12, 31), date(2024, 1, 1), date(2024, 12, 31),
+            ),
+            (
+                "2024��1-3��Ӫҵ�����Ƕ���", {},
+                date(2024, 1, 1), date(2024, 3, 31), date(2024, 1, 1), date(2024, 1, 3),
+            ),
+            (
+                "2024��1��3��Ӫҵ�����Ƕ���", {},
+                date(2024, 1, 1), date(2024, 3, 31), date(2024, 1, 1), date(2024, 12, 31),
+            ),
+            (
+                "����2024���ϰ���Ӫҵ�����Ƕ���", {},
+                date(2024, 1, 1), date(2024, 6, 30), date(2024, 1, 1), date(2024, 12, 31),
+            ),
+        ],
+    )
+    async def test_r401_r402_r404_loading_keeps_requested_duration(
+        monkeypatch, query, kwargs, start, end, wrong_start, wrong_end
+    ) -> None:
+        expected = _view(period_start=start, period_end=end, value=Decimal("180"))
+        wrong = _view(period_start=wrong_start, period_end=wrong_end, value=Decimal("70"))
+        monkeypatch.setattr(
+            structured_module, "query_facts_scoped",
+            TestSubAnnualNaturalLanguage()._dimension_filtering_query([expected, wrong]),
+        )
+        parsed = analyze(
+            query,
+            explicit=ExplicitConstraints(allowed_doc_ids={_DOC}, entity_id=_ENTITY, **kwargs),
+        )
+        outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+>       assert outcome.numeric is not None and outcome.numeric.value == Decimal("180")
+E       AssertionError: assert (NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('a79d8fd1-0391-4244-a010-5aa2091fc116'), calc_formula=None, input_fact_ids=(), cell_locator=None) is not None and Decimal('70') == Decimal('180'))
+E        +  where NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('a79d8fd1-0391-4244-a010-5aa2091fc116'), calc_formula=None, input_fact_ids=(), cell_locator=None) = StructuredOutcome(channel=<RouteChannel.FACTS: 'facts'>, reason=<ProbeReason.UNIQUE_FACT: 'unique_fact'>, facts=(Scope...2091fc116'), calc_formula=None, input_fact_ids=(), cell_locator=None), candidates=(), reason_detail='', input_facts=()).numeric
+E        +  and   Decimal('70') = NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('a79d8fd1-0391-4244-a010-5aa2091fc116'), calc_formula=None, input_fact_ids=(), cell_locator=None).value
+E        +    where NumericSlot(value=Decimal('70'), unit='Ԫ', scale=1, currency='CNY', carrier=<NumericCarrier.COMMITTED_FACT: 'committed...aaaaaa', fact_id=UUID('a79d8fd1-0391-4244-a010-5aa2091fc116'), calc_formula=None, input_fact_ids=(), cell_locator=None) = StructuredOutcome(channel=<RouteChannel.FACTS: 'facts'>, reason=<ProbeReason.UNIQUE_FACT: 'unique_fact'>, facts=(Scope...2091fc116'), calc_formula=None, input_fact_ids=(), cell_locator=None), candidates=(), reason_detail='', input_facts=()).numeric
+E        +  and   Decimal('180') = Decimal('180')
+
+backend\tests\test_rag_structured.py:1012: AssertionError
+_ test_r401_r402_r404_loading_keeps_requested_duration[\u622a\u81f32024\u5e74\u4e0a\u534a\u5e74\u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11-kwargs3-start3-end3-wrong_start3-wrong_end3] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026DC7C7D250>
+query = '����2024���ϰ���Ӫҵ�����Ƕ���', kwargs = {}, start = datetime.date(2024, 1, 1)
+end = datetime.date(2024, 6, 30), wrong_start = datetime.date(2024, 1, 1)
+wrong_end = datetime.date(2024, 12, 31)
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "query,kwargs,start,end,wrong_start,wrong_end",
+        [
+            (
+                "2024Q4 Ӫҵ�����Ƕ���",
+                {"period_end": date(2024, 12, 31)},
+                date(2024, 10, 1), date(2024, 12, 31), date(2024, 1, 1), date(2024, 12, 31),
+            ),
+            (
+                "2024��1-3��Ӫҵ�����Ƕ���", {},
+                date(2024, 1, 1), date(2024, 3, 31), date(2024, 1, 1), date(2024, 1, 3),
+            ),
+            (
+                "2024��1��3��Ӫҵ�����Ƕ���", {},
+                date(2024, 1, 1), date(2024, 3, 31), date(2024, 1, 1), date(2024, 12, 31),
+            ),
+            (
+                "����2024���ϰ���Ӫҵ�����Ƕ���", {},
+                date(2024, 1, 1), date(2024, 6, 30), date(2024, 1, 1), date(2024, 12, 31),
+            ),
+        ],
+    )
+    async def test_r401_r402_r404_loading_keeps_requested_duration(
+        monkeypatch, query, kwargs, start, end, wrong_start, wrong_end
+    ) -> None:
+        expected = _view(period_start=start, period_end=end, value=Decimal("180"))
+        wrong = _view(period_start=wrong_start, period_end=wrong_end, value=Decimal("70"))
+        monkeypatch.setattr(
+            structured_module, "query_facts_scoped",
+            TestSubAnnualNaturalLanguage()._dimension_filtering_query([expected, wrong]),
+        )
+        parsed = analyze(
+            query,
+            explicit=ExplicitConstraints(allowed_doc_ids={_DOC}, entity_id=_ENTITY, **kwargs),
+        )
+        outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+>       assert outcome.numeric is not None and outcome.numeric.value == Decimal("180")
+E       AssertionError: assert (None is not None)
+E        +  where None = StructuredOutcome(channel=<RouteChannel.TABLE_FALLBACK: 'table_fallback'>, reason=<ProbeReason.FACT_ABSENT: 'fact_absent'>, facts=(), calc=None, numeric=None, candidates=(), reason_detail='�����ĵ���Χ���޸���ʵ�����跶Χ�ⱨ�����ʵ�ƹ���Χ��', input_facts=()).numeric
+
+backend\tests\test_rag_structured.py:1012: AssertionError
+______ test_r401_partial_end_does_not_answer_missing_quarter_with_annual ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026DC7D46120>
+
+    @pytest.mark.asyncio
+    async def test_r401_partial_end_does_not_answer_missing_quarter_with_annual(monkeypatch) -> None:
+        monkeypatch.setattr(
+            structured_module, "query_facts_scoped",
+            TestSubAnnualNaturalLanguage()._dimension_filtering_query([_view(value=Decimal("120"))]),
+        )
+        parsed = analyze(
+            "2024Q4 Ӫҵ�����Ƕ���",
+            explicit=ExplicitConstraints(
+                allowed_doc_ids={_DOC}, entity_id=_ENTITY, period_end=date(2024, 12, 31)
+            ),
+        )
+        outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
+>       assert outcome.reason is ProbeReason.FACT_ABSENT and outcome.numeric is None
+E       AssertionError: assert (<ProbeReason.UNIQUE_FACT: 'unique_fact'> is <ProbeReason.FACT_ABSENT: 'fact_absent'>)
+E        +  where <ProbeReason.UNIQUE_FACT: 'unique_fact'> = StructuredOutcome(channel=<RouteChannel.FACTS: 'facts'>, reason=<ProbeReason.UNIQUE_FACT: 'unique_fact'>, facts=(Scope...4b5a3f0c0'), calc_formula=None, input_fact_ids=(), cell_locator=None), candidates=(), reason_detail='', input_facts=()).reason
+E        +  and   <ProbeReason.FACT_ABSENT: 'fact_absent'> = ProbeReason.FACT_ABSENT
+
+backend\tests\test_rag_structured.py:1029: AssertionError
+_ TestFourthReviewTablePeriods.test_r401_r404_wrong_duration_table_has_no_answer_slot[2024Q4 \u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11-kwargs0-header0] _
+
+self = <tests.test_rag_evaluation.TestFourthReviewTablePeriods object at 0x0000026DC7C9D310>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026DC7D57230>
+query = '2024Q4 Ӫҵ�����Ƕ���', kwargs = {'period_end': datetime.date(2024, 12, 31)}
+header = ('2024��',)
+
+    @pytest.mark.parametrize(
+        "query,kwargs,header",
+        [
+            ("2024Q4 Ӫҵ�����Ƕ���", {"period_end": date(2024, 12, 31)}, ("2024��",)),
+            ("����2024��12��31��ֹ���Ӫҵ�����Ƕ���", {}, ("2024����ļ���",)),
+            ("����2024���ϰ���Ӫҵ�����Ƕ���", {}, ("2024��ڶ�����",)),
+        ],
+    )
+    def test_r401_r404_wrong_duration_table_has_no_answer_slot(self, monkeypatch, query, kwargs, header):
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0], header_path=header),))
+        parsed = analyze(
+            query,
+            explicit=ExplicitConstraints(
+                allowed_doc_ids={DOC}, entity_id=ENTITY, metric_code="total_revenue", **kwargs
+            ),
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))
+>       assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+E       AssertionError: assert <Sufficiency.SUFFICIENT: 'sufficient'> is <Sufficiency.INSUFFICIENT: 'insufficient'>
+E        +  where <Sufficiency.SUFFICIENT: 'sufficient'> = EvidenceBundle(schema_version='evidence-bundle-v1', bundle_id=UUID('9eec7bf9-9028-4c4e-b21f-cd138c46b5e6'), query='202...fake-rerank:train/dev@2026-10-05', pre_rerank_ranks=(1,), final_ranks=(1,)), manifest_ref={}, evaluation_schema_ref={}).sufficiency
+E        +  and   <Sufficiency.INSUFFICIENT: 'insufficient'> = Sufficiency.INSUFFICIENT
+
+backend\tests\test_rag_evaluation.py:1940: AssertionError
+_ TestFourthReviewTablePeriods.test_r401_r404_wrong_duration_table_has_no_answer_slot[\u622a\u81f32024\u5e7412\u670831\u65e5\u6b62\u5e74\u5ea6\u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11-kwargs1-header1] _
+
+self = <tests.test_rag_evaluation.TestFourthReviewTablePeriods object at 0x0000026DC7C9D450>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026DC775F790>
+query = '����2024��12��31��ֹ���Ӫҵ�����Ƕ���', kwargs = {}, header = ('2024����ļ���',)
+
+    @pytest.mark.parametrize(
+        "query,kwargs,header",
+        [
+            ("2024Q4 Ӫҵ�����Ƕ���", {"period_end": date(2024, 12, 31)}, ("2024��",)),
+            ("����2024��12��31��ֹ���Ӫҵ�����Ƕ���", {}, ("2024����ļ���",)),
+            ("����2024���ϰ���Ӫҵ�����Ƕ���", {}, ("2024��ڶ�����",)),
+        ],
+    )
+    def test_r401_r404_wrong_duration_table_has_no_answer_slot(self, monkeypatch, query, kwargs, header):
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0], header_path=header),))
+        parsed = analyze(
+            query,
+            explicit=ExplicitConstraints(
+                allowed_doc_ids={DOC}, entity_id=ENTITY, metric_code="total_revenue", **kwargs
+            ),
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))
+>       assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+E       AssertionError: assert <Sufficiency.SUFFICIENT: 'sufficient'> is <Sufficiency.INSUFFICIENT: 'insufficient'>
+E        +  where <Sufficiency.SUFFICIENT: 'sufficient'> = EvidenceBundle(schema_version='evidence-bundle-v1', bundle_id=UUID('c639e20b-9728-45f8-aaf4-eaaaa649e10b'), query='����2...fake-rerank:train/dev@2026-10-05', pre_rerank_ranks=(1,), final_ranks=(1,)), manifest_ref={}, evaluation_schema_ref={}).sufficiency
+E        +  and   <Sufficiency.INSUFFICIENT: 'insufficient'> = Sufficiency.INSUFFICIENT
+
+backend\tests\test_rag_evaluation.py:1940: AssertionError
+_ TestFourthReviewTablePeriods.test_r401_r404_wrong_duration_table_has_no_answer_slot[\u622a\u81f32024\u5e74\u4e0a\u534a\u5e74\u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11-kwargs2-header2] _
+
+self = <tests.test_rag_evaluation.TestFourthReviewTablePeriods object at 0x0000026DC7D33CE0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026DC7CDD490>
+query = '����2024���ϰ���Ӫҵ�����Ƕ���', kwargs = {}, header = ('2024��ڶ�����',)
+
+    @pytest.mark.parametrize(
+        "query,kwargs,header",
+        [
+            ("2024Q4 Ӫҵ�����Ƕ���", {"period_end": date(2024, 12, 31)}, ("2024��",)),
+            ("����2024��12��31��ֹ���Ӫҵ�����Ƕ���", {}, ("2024����ļ���",)),
+            ("����2024���ϰ���Ӫҵ�����Ƕ���", {}, ("2024��ڶ�����",)),
+        ],
+    )
+    def test_r401_r404_wrong_duration_table_has_no_answer_slot(self, monkeypatch, query, kwargs, header):
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0], header_path=header),))
+        parsed = analyze(
+            query,
+            explicit=ExplicitConstraints(
+                allowed_doc_ids={DOC}, entity_id=ENTITY, metric_code="total_revenue", **kwargs
+            ),
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))
+>       assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+E       AssertionError: assert <Sufficiency.SUFFICIENT: 'sufficient'> is <Sufficiency.INSUFFICIENT: 'insufficient'>
+E        +  where <Sufficiency.SUFFICIENT: 'sufficient'> = EvidenceBundle(schema_version='evidence-bundle-v1', bundle_id=UUID('f5c78aca-45da-4e4b-935b-cb1f4f405f19'), query='����2...fake-rerank:train/dev@2026-10-05', pre_rerank_ranks=(1,), final_ranks=(1,)), manifest_ref={}, evaluation_schema_ref={}).sufficiency
+E        +  and   <Sufficiency.INSUFFICIENT: 'insufficient'> = Sufficiency.INSUFFICIENT
+
+backend\tests\test_rag_evaluation.py:1940: AssertionError
+_ TestFourthReviewTablePeriods.test_r403_unproven_date_relationship_has_no_answer_slot[header0-start0] _
+
+self = <tests.test_rag_evaluation.TestFourthReviewTablePeriods object at 0x0000026DC7D33E10>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026DC7CDC290>
+header = ('2024��12��31����2024��1��1��',), start = datetime.date(2024, 1, 1)
+
+    @pytest.mark.parametrize(
+        "header,start",
+        [
+            (("2024��12��31����2024��1��1��",), date(2024, 1, 1)),
+            (("2024��1��1�ջ�2024��12��31��",), date(2024, 1, 1)),
+            (("2024��2��1�ա�2024��6��30�պ�2024��12��31��",), date(2024, 2, 1)),
+        ],
+    )
+    def test_r403_unproven_date_relationship_has_no_answer_slot(self, monkeypatch, header, start):
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0], header_path=header),))
+        parsed = TestTableIdentityGate()._parsed_window(start=start, metric_code="total_revenue")
+        bundle = evaluate(_table_fallback_input(row, parsed))
+>       assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+E       AssertionError: assert <Sufficiency.SUFFICIENT: 'sufficient'> is <Sufficiency.INSUFFICIENT: 'insufficient'>
+E        +  where <Sufficiency.SUFFICIENT: 'sufficient'> = EvidenceBundle(schema_version='evidence-bundle-v1', bundle_id=UUID('59c526d8-1d10-41ed-ac44-0b8232fe52fc'), query='Ӫҵ��...fake-rerank:train/dev@2026-10-05', pre_rerank_ranks=(1,), final_ranks=(1,)), manifest_ref={}, evaluation_schema_ref={}).sufficiency
+E        +  and   <Sufficiency.INSUFFICIENT: 'insufficient'> = Sufficiency.INSUFFICIENT
+
+backend\tests\test_rag_evaluation.py:1957: AssertionError
+_ TestFourthReviewTablePeriods.test_r403_unproven_date_relationship_has_no_answer_slot[header1-start1] _
+
+self = <tests.test_rag_evaluation.TestFourthReviewTablePeriods object at 0x0000026DC771AE70>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026DC7C67A10>
+header = ('2024��1��1�ջ�2024��12��31��',), start = datetime.date(2024, 1, 1)
+
+    @pytest.mark.parametrize(
+        "header,start",
+        [
+            (("2024��12��31����2024��1��1��",), date(2024, 1, 1)),
+            (("2024��1��1�ջ�2024��12��31��",), date(2024, 1, 1)),
+            (("2024��2��1�ա�2024��6��30�պ�2024��12��31��",), date(2024, 2, 1)),
+        ],
+    )
+    def test_r403_unproven_date_relationship_has_no_answer_slot(self, monkeypatch, header, start):
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0], header_path=header),))
+        parsed = TestTableIdentityGate()._parsed_window(start=start, metric_code="total_revenue")
+        bundle = evaluate(_table_fallback_input(row, parsed))
+>       assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+E       AssertionError: assert <Sufficiency.SUFFICIENT: 'sufficient'> is <Sufficiency.INSUFFICIENT: 'insufficient'>
+E        +  where <Sufficiency.SUFFICIENT: 'sufficient'> = EvidenceBundle(schema_version='evidence-bundle-v1', bundle_id=UUID('8003bf00-cb48-45fa-9476-8f6bd90ed600'), query='Ӫҵ��...fake-rerank:train/dev@2026-10-05', pre_rerank_ranks=(1,), final_ranks=(1,)), manifest_ref={}, evaluation_schema_ref={}).sufficiency
+E        +  and   <Sufficiency.INSUFFICIENT: 'insufficient'> = Sufficiency.INSUFFICIENT
+
+backend\tests\test_rag_evaluation.py:1957: AssertionError
+_ TestFourthReviewTablePeriods.test_r403_unproven_date_relationship_has_no_answer_slot[header2-start2] _
+
+self = <tests.test_rag_evaluation.TestFourthReviewTablePeriods object at 0x0000026DC8189480>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026DC7C67E30>
+header = ('2024��2��1�ա�2024��6��30�պ�2024��12��31��',)
+start = datetime.date(2024, 2, 1)
+
+    @pytest.mark.parametrize(
+        "header,start",
+        [
+            (("2024��12��31����2024��1��1��",), date(2024, 1, 1)),
+            (("2024��1��1�ջ�2024��12��31��",), date(2024, 1, 1)),
+            (("2024��2��1�ա�2024��6��30�պ�2024��12��31��",), date(2024, 2, 1)),
+        ],
+    )
+    def test_r403_unproven_date_relationship_has_no_answer_slot(self, monkeypatch, header, start):
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0], header_path=header),))
+        parsed = TestTableIdentityGate()._parsed_window(start=start, metric_code="total_revenue")
+        bundle = evaluate(_table_fallback_input(row, parsed))
+>       assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+E       AssertionError: assert <Sufficiency.SUFFICIENT: 'sufficient'> is <Sufficiency.INSUFFICIENT: 'insufficient'>
+E        +  where <Sufficiency.SUFFICIENT: 'sufficient'> = EvidenceBundle(schema_version='evidence-bundle-v1', bundle_id=UUID('bc3b2c6a-92d7-4093-bfee-8cfba31dc226'), query='Ӫҵ��...fake-rerank:train/dev@2026-10-05', pre_rerank_ranks=(1,), final_ranks=(1,)), manifest_ref={}, evaluation_schema_ref={}).sufficiency
+E        +  and   <Sufficiency.INSUFFICIENT: 'insufficient'> = Sufficiency.INSUFFICIENT
+
+backend\tests\test_rag_evaluation.py:1957: AssertionError
+============================== warnings summary ===============================
+backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED backend\tests\test_rag_query_analysis.py::TestFourthReviewPeriods::test_r401_explicit_end_preserves_rule_start_and_comparison
+FAILED backend\tests\test_rag_query_analysis.py::TestFourthReviewPeriods::test_r401_conflicting_partial_end_requires_clarification
+FAILED backend\tests\test_rag_query_analysis.py::TestFourthReviewPeriods::test_r402_month_range_preserves_whole_window[2024\u5e741-3\u6708-start0-end0]
+FAILED backend\tests\test_rag_query_analysis.py::TestFourthReviewPeriods::test_r402_month_range_preserves_whole_window[2024\u5e744-6\u6708-start1-end1]
+FAILED backend\tests\test_rag_query_analysis.py::TestFourthReviewPeriods::test_r402_month_range_preserves_whole_window[2024\u5e741\u81f33\u6708-start2-end2]
+FAILED backend\tests\test_rag_query_analysis.py::TestFourthReviewPeriods::test_r402_month_range_preserves_whole_window[2024\u5e741\u6708\u81f33\u6708-start3-end3]
+FAILED backend\tests\test_rag_query_analysis.py::TestFourthReviewPeriods::test_r402_invalid_or_conflicting_month_ranges_are_ambiguous[2024\u5e746\u81f34\u6708]
+FAILED backend\tests\test_rag_query_analysis.py::TestFourthReviewPeriods::test_r402_invalid_or_conflicting_month_ranges_are_ambiguous[2024\u5e741-3\u6708\u548c4-6\u6708]
+FAILED backend\tests\test_rag_query_analysis.py::TestFourthReviewPeriods::test_r402_date_token_cannot_be_partially_consumed[2024-12-311 \u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11]
+FAILED backend\tests\test_rag_query_analysis.py::TestFourthReviewPeriods::test_r402_date_token_cannot_be_partially_consumed[2024\u5e741\u6708123\u65e5\u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11]
+FAILED backend\tests\test_rag_query_analysis.py::TestFourthReviewPeriods::test_r404_until_does_not_change_duration_metric[\u622a\u81f32024\u5e74\u4e0a\u534a\u5e74-start0-end0]
+FAILED backend\tests\test_rag_query_analysis.py::TestFourthReviewPeriods::test_r404_until_does_not_change_duration_metric[\u622a\u81f32024\u5e7412\u670831\u65e5\u6b62\u5e74\u5ea6-start1-end1]
+FAILED backend\tests\test_rag_query_analysis.py::TestFourthReviewPeriods::test_r404_until_does_not_change_duration_metric[\u622a\u81f32024\u5e741\u81f33\u6708-start2-end2]
+FAILED backend\tests\test_rag_query_analysis.py::TestFourthReviewPeriods::test_r404_explicit_point_type_keeps_only_endpoint
+FAILED backend\tests\test_rag_structured.py::test_r401_r402_r404_loading_keeps_requested_duration[2024Q4 \u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11-kwargs0-start0-end0-wrong_start0-wrong_end0]
+FAILED backend\tests\test_rag_structured.py::test_r401_r402_r404_loading_keeps_requested_duration[2024\u5e741-3\u6708\u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11-kwargs1-start1-end1-wrong_start1-wrong_end1]
+FAILED backend\tests\test_rag_structured.py::test_r401_r402_r404_loading_keeps_requested_duration[2024\u5e741\u81f33\u6708\u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11-kwargs2-start2-end2-wrong_start2-wrong_end2]
+FAILED backend\tests\test_rag_structured.py::test_r401_r402_r404_loading_keeps_requested_duration[\u622a\u81f32024\u5e74\u4e0a\u534a\u5e74\u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11-kwargs3-start3-end3-wrong_start3-wrong_end3]
+FAILED backend\tests\test_rag_structured.py::test_r401_partial_end_does_not_answer_missing_quarter_with_annual
+FAILED backend\tests\test_rag_evaluation.py::TestFourthReviewTablePeriods::test_r401_r404_wrong_duration_table_has_no_answer_slot[2024Q4 \u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11-kwargs0-header0]
+FAILED backend\tests\test_rag_evaluation.py::TestFourthReviewTablePeriods::test_r401_r404_wrong_duration_table_has_no_answer_slot[\u622a\u81f32024\u5e7412\u670831\u65e5\u6b62\u5e74\u5ea6\u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11-kwargs1-header1]
+FAILED backend\tests\test_rag_evaluation.py::TestFourthReviewTablePeriods::test_r401_r404_wrong_duration_table_has_no_answer_slot[\u622a\u81f32024\u5e74\u4e0a\u534a\u5e74\u8425\u4e1a\u6536\u5165\u662f\u591a\u5c11-kwargs2-header2]
+FAILED backend\tests\test_rag_evaluation.py::TestFourthReviewTablePeriods::test_r403_unproven_date_relationship_has_no_answer_slot[header0-start0]
+FAILED backend\tests\test_rag_evaluation.py::TestFourthReviewTablePeriods::test_r403_unproven_date_relationship_has_no_answer_slot[header1-start1]
+FAILED backend\tests\test_rag_evaluation.py::TestFourthReviewTablePeriods::test_r403_unproven_date_relationship_has_no_answer_slot[header2-start2]
+25 failed, 6 passed, 200 deselected, 1 warning in 2.08s

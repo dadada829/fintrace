@@ -24,6 +24,7 @@ from decimal import Decimal
 import pytest
 
 from app.api.schemas.retrieve import bundle_to_model
+from app.facts.models import Scope
 from app.facts.query import FactSource, FactView
 from app.rag.evaluation import (
     BUNDLE_SCHEMA_VERSION,
@@ -1507,6 +1508,181 @@ class TestTableIdentityGate:
         assert bundle.answer_slots == ()
         assert any("指标" in gap for gap in bundle.gaps)
 
+    # ---- R-01：同一期末不同起点（年末季度/下半年 vs 全年列） ----
+
+    def test_annual_header_rejects_q4_request(self, monkeypatch) -> None:
+        """年度列（起期 1-1）不得回答第四季度（起点 10-1，期末相同）。"""
+        _register_rerank_calibration(monkeypatch)
+        parsed = self._parsed_window(start=date(2024, 10, 1), end=date(2024, 12, 31))
+        bundle = evaluate(_table_fallback_input(_annual_header_row(), parsed))
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert bundle.answer_slots == ()
+        assert any("2024-01-01" in gap for gap in bundle.gaps)
+
+    def test_annual_header_rejects_h2_request(self, monkeypatch) -> None:
+        _register_rerank_calibration(monkeypatch)
+        parsed = self._parsed_window(start=date(2024, 7, 1), end=date(2024, 12, 31))
+        bundle = evaluate(_table_fallback_input(_annual_header_row(), parsed))
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert bundle.answer_slots == ()
+
+    def test_single_date_header_cannot_confirm_start(self, monkeypatch) -> None:
+        """列头只有一个日期且无年度语义：起点不可确认 → 不授予数值资格。"""
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated(year=2024)
+        changed = replace(row.numeric_cells[0], header_path=("2024年12月31日",))
+        row = replace(row, numeric_cells=(changed,))
+        parsed = self._parsed_window(start=date(2024, 10, 1), end=date(2024, 12, 31))
+        bundle = evaluate(_table_fallback_input(row, parsed))
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert bundle.answer_slots == ()
+        # 起点未约束的请求仍可按期末核对通过
+        end_only = self._parsed_window(start=None, end=date(2024, 12, 31))
+        ok_bundle = evaluate(_table_fallback_input(row, end_only))
+        assert ok_bundle.sufficiency is Sufficiency.SUFFICIENT
+
+    # ---- R-02：英文完整日期与不可解析日期 ----
+
+    def test_english_fiscal_date_not_downgraded_to_year(self, monkeypatch) -> None:
+        """ "Jan 25, 2026"是财年日期：不能按年份匹配当成 2026 年末。"""
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated(year=2024)
+        changed = replace(row.numeric_cells[0], header_path=("Year Ended", "Jan 25, 2026"))
+        row = replace(row, numeric_cells=(changed,))
+        calendar_end = analyze(
+            "营业收入是多少",
+            explicit=ExplicitConstraints(
+                allowed_doc_ids=[DOC],
+                entity_id=ENTITY,
+                metric_code="revenue",
+                period_start=date(2026, 1, 1),
+                period_end=date(2026, 12, 31),
+            ),
+        )
+        bundle = evaluate(_table_fallback_input(row, calendar_end))
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert bundle.answer_slots == ()
+        # 只约束正确财年期末时通过（年度语义推定起期，起点未约束不核对）
+        fiscal_end = analyze(
+            "营业收入是多少",
+            explicit=ExplicitConstraints(
+                allowed_doc_ids=[DOC],
+                entity_id=ENTITY,
+                metric_code="revenue",
+                period_end=date(2026, 1, 25),
+            ),
+        )
+        ok_bundle = evaluate(_table_fallback_input(row, fiscal_end))
+        assert ok_bundle.sufficiency is Sufficiency.SUFFICIENT
+
+    def test_unparsed_date_text_gives_gap_not_year_match(self, monkeypatch) -> None:
+        """日在前数字日期（25/01/2026）不认得：显式缺口，不按年份降级。"""
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated(year=2024)
+        changed = replace(row.numeric_cells[0], header_path=("25/01/2026",))
+        row = replace(row, numeric_cells=(changed,))
+        parsed = analyze(
+            "营业收入是多少",
+            explicit=ExplicitConstraints(
+                allowed_doc_ids=[DOC],
+                entity_id=ENTITY,
+                metric_code="revenue",
+                period_start=date(2026, 1, 1),
+                period_end=date(2026, 12, 31),
+            ),
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert bundle.answer_slots == ()
+        assert any("无法解析" in gap for gap in bundle.gaps)
+
+    # ---- R-03：身份"无法确认"与"不符"同样不授予资格 ----
+
+    def test_unresolved_label_cannot_answer_known_metric(self, monkeypatch) -> None:
+        """请求指标已知、行标签解析不出 → 无法确认，不授予数值资格。"""
+        _register_rerank_calibration(monkeypatch)
+        row = replace(_table_row_hydrated(year=2024), row_label="员工培训支出")
+        parsed = analyze(
+            "2024年营业收入是多少",
+            explicit=ExplicitConstraints(
+                allowed_doc_ids=[DOC],
+                entity_id=ENTITY,
+                metric_code="total_revenue",
+                scope=Scope.CONSOLIDATED,
+                currency="CNY",
+                period_start=date(2024, 1, 1),
+                period_end=date(2024, 12, 31),
+            ),
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert bundle.answer_slots == ()
+        assert any("无法解析为已知指标" in gap for gap in bundle.gaps)
+
+    def test_missing_table_currency_cannot_answer_cny_request(self, monkeypatch) -> None:
+        """请求钉了币种而表级 currency 缺失 → 无法确认，不授予数值资格。"""
+        _register_rerank_calibration(monkeypatch)
+        row = replace(_table_row_hydrated(year=2024), currency=None)
+        parsed = analyze(
+            "2024年营业收入是多少",
+            explicit=ExplicitConstraints(
+                allowed_doc_ids=[DOC],
+                entity_id=ENTITY,
+                metric_code="revenue",
+                currency="CNY",
+                period_start=date(2024, 1, 1),
+                period_end=date(2024, 12, 31),
+            ),
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert bundle.answer_slots == ()
+        assert any("currency" in gap for gap in bundle.gaps)
+
+
+class TestNumericCaliberGate:
+    """R-07：缺 unit/scale 的行不授予数值资格（不空单位交付、不抛内部错）。"""
+
+    def test_missing_unit_is_insufficient_with_gap(self, monkeypatch) -> None:
+        _register_rerank_calibration(monkeypatch)
+        row = replace(_table_row_hydrated(year=2024), unit=None)
+        parsed = analyze(
+            "2024年营业收入是多少",
+            explicit=ExplicitConstraints(
+                allowed_doc_ids=[DOC],
+                entity_id=ENTITY,
+                metric_code="revenue",
+                period_start=date(2024, 1, 1),
+                period_end=date(2024, 12, 31),
+            ),
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert bundle.answer_slots == ()
+        assert any("unit" in gap for gap in bundle.gaps)
+
+    def test_missing_scale_is_insufficient_without_internal_error(self, monkeypatch) -> None:
+        """缺 scale 曾让 _slot_of 抛"内部构造错误"；现在给缺口并保留引文。"""
+        _register_rerank_calibration(monkeypatch)
+        row = replace(_table_row_hydrated(year=2024), scale=None)
+        parsed = analyze(
+            "2024年营业收入是多少",
+            explicit=ExplicitConstraints(
+                allowed_doc_ids=[DOC],
+                entity_id=ENTITY,
+                metric_code="revenue",
+                period_start=date(2024, 1, 1),
+                period_end=date(2024, 12, 31),
+            ),
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))  # 不抛 ValueError
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert bundle.answer_slots == ()
+        assert any("scale" in gap for gap in bundle.gaps)
+        # 引文保留（citation 不丢）
+        table_items = [item for item in bundle.items if item.source_type is SourceType.TABLE]
+        assert table_items and table_items[0].source_fragments
+
 
 class TestVectorShortfallDiagnostics:
     """F-09：缺额诊断进 Bundle、相应健康状态不丢失。"""
@@ -1574,3 +1750,230 @@ class TestCalcInputAuthority:
         assert bundle.sufficiency is Sufficiency.CONFLICTING
         assert "authority_check_mismatch" in bundle.reason_codes
         assert bundle.answer_slots == ()
+
+
+class TestSecondReviewRegressions:
+    @pytest.mark.parametrize(
+        "header",
+        [
+            "2024Q1",
+            "2024年2月30日",
+            "2024-13-31",
+            "2024年Q1 2024年2月30日",
+            "2024年12月31日 2024年2月30日",
+        ],
+    )
+    def test_rr01_rr03_invalid_annual_identity(self, monkeypatch, header: str) -> None:
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0], header_path=(header,)),))
+        parsed = TestTableIdentityGate()._parsed_window(
+            start=date(2024, 1, 1), metric_code="total_revenue"
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert not bundle.answer_slots
+        assert bundle.gaps
+
+    def test_rr02_week_based_fiscal_start_is_unknown(self) -> None:
+        from app.rag.evaluation import _cell_matches_requested_period, _header_period
+
+        header = ("Year Ended", "Jan 25, 2026")
+        assert _header_period(header) == (None, date(2026, 1, 25))
+        cell = replace(_table_row_hydrated().numeric_cells[0], header_path=header)
+        for start in (date(2025, 1, 26), date(2025, 1, 27)):
+            period = (
+                TestTableIdentityGate()
+                ._parsed_window(start=start, end=date(2026, 1, 25))
+                .constraints.period
+            )
+            assert period is not None
+            assert not _cell_matches_requested_period(cell, period)[0]
+        period = TestTableIdentityGate()._parsed_window(end=date(2026, 1, 25)).constraints.period
+        assert period is not None
+        assert _cell_matches_requested_period(cell, period)[0]
+
+    @pytest.mark.parametrize(
+        "metadata",
+        [{"unit": ""}, {"unit": "   "}, {"scale": 0}, {"scale": -1}],
+    )
+    def test_rr04_invalid_caliber_retains_citation(self, monkeypatch, metadata) -> None:
+        _register_rerank_calibration(monkeypatch)
+        row = replace(_table_row_hydrated(), **metadata)
+        parsed = TestTableIdentityGate()._parsed_window(
+            start=date(2024, 1, 1), metric_code="total_revenue"
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert not bundle.answer_slots
+        assert any(next(iter(metadata)) in gap for gap in bundle.gaps)
+        assert bundle.items[0].source_fragments
+
+    def test_rr04_invalid_scale_with_identity_gap_does_not_crash(self, monkeypatch) -> None:
+        _register_rerank_calibration(monkeypatch)
+        row = replace(_table_row_hydrated(), scale=-1, currency="USD")
+        parsed = TestTableIdentityGate()._parsed_window(currency="CNY")
+        bundle = evaluate(_table_fallback_input(row, parsed))
+        assert not bundle.answer_slots
+        assert bundle.items[0].scale is None
+
+
+class TestThirdReviewTablePeriods:
+    @pytest.mark.parametrize("header", [("2024年1-3月",), ("2024年1-3月", "2024年3月31日")])
+    def test_rrr05_month_range_is_not_a_full_date(self, monkeypatch, header):
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0], header_path=header),))
+        parsed = TestTableIdentityGate()._parsed_window(
+            start=date(2024, 1, 1), end=date(2024, 3, 31), metric_code="total_revenue"
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))
+        assert bundle.sufficiency is Sufficiency.SUFFICIENT
+        assert bundle.items[0].period_start == date(2024, 1, 1)
+
+    @pytest.mark.parametrize("quarter, expected", [("Q1", False), ("Q2", True)])
+    def test_rrr05_calendar_labels_must_agree_with_exact_dates(
+        self, monkeypatch, quarter, expected
+    ):
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(
+            row,
+            numeric_cells=(
+                replace(
+                    row.numeric_cells[0],
+                    header_path=(f"2024{quarter}", "2024年4月1日至2024年6月30日"),
+                ),
+            ),
+        )
+        parsed = TestTableIdentityGate()._parsed_window(
+            start=date(2024, 4, 1), end=date(2024, 6, 30), metric_code="total_revenue"
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))
+        assert bool(bundle.answer_slots) is expected
+
+    @pytest.mark.parametrize(
+        "header, start, end",
+        [
+            ("2024年前三季度", date(2024, 7, 1), date(2024, 9, 30)),
+            ("2024H1", date(2024, 1, 1), date(2024, 12, 31)),
+            ("2024年", date(2023, 1, 1), date(2024, 12, 31)),
+        ],
+    )
+    def test_rrr03_rrr04_wrong_windows_cannot_take_annual_slot(
+        self, monkeypatch, header, start, end
+    ) -> None:
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0], header_path=(header,)),))
+        parsed = TestTableIdentityGate()._parsed_window(
+            start=start, end=end, metric_code="total_revenue"
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert not bundle.answer_slots
+
+    @pytest.mark.parametrize(
+        "start, end",
+        [
+            (date(2024, 1, 1), date(2024, 3, 31)),
+            (date(2023, 10, 1), date(2023, 12, 31)),
+        ],
+    )
+    def test_rrr05_exact_fiscal_range_wins_over_quarter_inference(
+        self, monkeypatch, start, end
+    ) -> None:
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(
+            row,
+            numeric_cells=(
+                replace(
+                    row.numeric_cells[0], header_path=("FY2024 Q1", "2023年10月1日至2023年12月31日")
+                ),
+            ),
+        )
+        parsed = TestTableIdentityGate()._parsed_window(
+            start=start, end=end, metric_code="total_revenue"
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))
+        expected_match = start.year == 2023
+        assert bool(bundle.answer_slots) is expected_match
+        assert (bundle.sufficiency is Sufficiency.SUFFICIENT) is expected_match
+
+    @pytest.mark.parametrize(
+        "header, end", [("2024年前三季度", date(2024, 9, 30)), ("2024H1", date(2024, 6, 30))]
+    )
+    def test_rrr03_supported_cumulative_headers_keep_correct_window(self, monkeypatch, header, end):
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0], header_path=(header,)),))
+        parsed = TestTableIdentityGate()._parsed_window(
+            start=date(2024, 1, 1), end=end, metric_code="total_revenue"
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))
+        assert bundle.sufficiency is Sufficiency.SUFFICIENT
+        assert bundle.items[0].period_start == date(2024, 1, 1)
+
+
+class TestFourthReviewTablePeriods:
+    @pytest.mark.parametrize(
+        "query,kwargs,header",
+        [
+            ("2024Q4 营业收入是多少", {"period_end": date(2024, 12, 31)}, ("2024年",)),
+            ("截至2024年12月31日止年度营业收入是多少", {}, ("2024年第四季度",)),
+            ("截至2024年上半年营业收入是多少", {}, ("2024年第二季度",)),
+        ],
+    )
+    def test_r401_r404_wrong_duration_table_has_no_answer_slot(
+        self, monkeypatch, query, kwargs, header
+    ):
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0], header_path=header),))
+        parsed = analyze(
+            query,
+            explicit=ExplicitConstraints(
+                allowed_doc_ids={DOC}, entity_id=ENTITY, metric_code="total_revenue", **kwargs
+            ),
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert not bundle.answer_slots
+
+    @pytest.mark.parametrize(
+        "header,start",
+        [
+            (("2024年12月31日至2024年1月1日",), date(2024, 1, 1)),
+            (("2024年1月1日或2024年12月31日",), date(2024, 1, 1)),
+            (("2024年2月1日、2024年6月30日和2024年12月31日",), date(2024, 2, 1)),
+        ],
+    )
+    def test_r403_unproven_date_relationship_has_no_answer_slot(self, monkeypatch, header, start):
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0], header_path=header),))
+        parsed = TestTableIdentityGate()._parsed_window(start=start, metric_code="total_revenue")
+        bundle = evaluate(_table_fallback_input(row, parsed))
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert not bundle.answer_slots and bundle.gaps
+
+    @pytest.mark.parametrize(
+        "header",
+        [
+            ("2024年1月1日至2024年12月31日",),
+            ("from January 1, 2024 through December 31, 2024",),
+            ("2024年1月1日至2024年12月31日", "2024年12月31日"),
+            ("开始日期：2024年1月1日", "结束日期：2024年12月31日"),
+        ],
+    )
+    def test_r403_proven_header_range_retains_answer_slot(self, monkeypatch, header):
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated()
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0], header_path=header),))
+        parsed = TestTableIdentityGate()._parsed_window(
+            start=date(2024, 1, 1), metric_code="total_revenue"
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))
+        assert bundle.sufficiency is Sufficiency.SUFFICIENT
+        assert len(bundle.answer_slots) == 1
