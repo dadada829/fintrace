@@ -13,7 +13,7 @@
 | P0 | 已验收关闭 | 同一候选冻结安装；双干净 Python 3.11 环境完整质量门、迁移往返、HTTP 启停及安全基线通过 | 持续维护依赖锁与硬门；[关闭证据](./docs/reviews/2026-09-30-p0-closure.md) |
 | P1 | 已验收关闭 | 冻结集、HTTP/OCR、持久进度、恢复、全源格、幂等、三轮性能与人工 PDF 质量门均通过同源验收，见[关闭记录](./docs/reviews/2026-09-30-p1-full-closure.md) | 维护固定集与性能基线；进入 P2 验收 |
 | P2 | 年度主表核心已正式验收关闭 | [v5首次正式验收](./docs/reviews/2026-10-04-p2-core-v5-first-run.md)：810/810，SEC446/446、A股364/364，官方442/446；严重错误0，硬门2/2；passed/退出0 | P3可按路线图继续；季度/港股/附注扩展门独立跟踪 |
-| P3 | 部分实现 | embedding、pgvector/HNSW、rerank 客户端及探针已存在 | BM25、RRF、结构化路由和检索评测集 |
+| P3 | 部分实现 | embedding、pgvector/HNSW、rerank 客户端及探针已存在；[实施方案 v1.3](./docs/implementation/2026-10-04-p3-retrieval-plan.md) 已采纳，ADR-0029（EvidenceBundle 契约）/ ADR-0030（FTS 全局环境策略）已拍板，Structured 路径首轮代码已落地（`app/rag/`，55 单测通过） | 按实施方案步骤 3 起：FTS 迁移与 Lexical baseline（ADR-0030 方案 A 镜像供给先行）、RRF、检索评测集 |
 | P4～P8 | 规划 | 尚无 workflow/MCP/前端生产模块 | 按本路线图的新顺序实施 |
 
 当前实现与目标架构的边界见 [ARCHITECTURE.md](./ARCHITECTURE.md)；本次调整见
@@ -54,7 +54,7 @@
 | **B** | 财务规则库（勾稽 + 异动） | 资产=负债+权益、收入与现金流背离、毛利率偏离同业 | 中 | P5 |
 | **B** | XBRL 交叉校验 | 用 SEC 官方数据当 ground truth 校验 PDF 抽取结果 | 低 | P2 |
 | **B** | 假设生命周期 open→confirmed/rejected | 异常不是"发现"就完了，必须被证据验证或证伪 | 低 | P5 |
-| **C** | 混合检索 BM25 + 向量 + RRF + 重排 | 召回质量 | 高 | P3 |
+| **C** | 混合检索 Lexical（pg_jieba）+ 向量 + RRF + 重排 | 召回质量 | 高 | P3 |
 | **C** | 多跳 agentic 检索 | 复杂 query 的证据补全 | 高 | P3 |
 | **C** | 上下文压缩治理 / Prompt 版本化 | 长上下文与提示词管理 | 高 | P7 |
 | **D** | FastAPI / SSE / Docker / 日志 / 前端 | 能不能跑起来 | 极高 | P0 + P7 |
@@ -92,8 +92,8 @@
 | 表格结构 | **结构化申报源优先**（HTML 表格解析），PDF `find_tables` 回退 | — | 实测：年报三大表**没有线框**，`find_tables(strategy="lines")` 把行背景斑马纹当分隔线，三大表命中 0/5；结构化源 14~15/15。见 [ADR-0014](./docs/adr/0014-structured-table-extraction-first.md) |
 | OCR | RapidOCR / PaddleOCR | — | 仅扫描件走此路（PyMuPDF 可渲染页面图供 OCR） |
 | Embedding | BGE-M3 | 1024 维 | 中文强、多粒度；备选 bge-large-zh-v1.5 |
-| Rerank | **Qwen/Qwen3-Reranker-8B**（备选 4B） | — | 候选 ≤100 → top-8 |
-| 中文分词 | `pg_jieba`（PG 扩展） | 1.1.1 | **已在目标服务器验证可用**（见下方实测记录），优先使用；应用层 jieba 作为回退方案 |
+| Rerank | **Qwen/Qwen3-Reranker-8B**（备选 4B） | — | 四路去重 → RRF Top-100 → 同次 top-10 → top-8 |
+| 中文分词 | `pg_jieba`（PG 扩展） | 1.1.1 | **已在目标服务器验证可用**（见下方实测记录）；[ADR-0030](./docs/adr/0030-p3-fts-environment-and-persistence.md)（已采纳）定为全项目必需能力，环境用统一镜像供给，**不再保留按环境回退** |
 | LLM | OpenAI Compatible | — | 统一调用层 + Pydantic 强校验结构化输出 |
 | 迁移 | Alembic | — | 所有 schema 变更走迁移 |
 | 测试 | pytest + pytest-asyncio | — | 假 LLM（FakeLLM）跑图，保证测试快且可重复 |
@@ -200,7 +200,7 @@ P0 只有在上表同一候选版本全部通过时才算完成。测试数量�
 
 | 风险 | 对策 |
 |---|---|
-| 中文分词 PG 扩展安装麻烦 | **原计划**：应用层 jieba 分词后写入 `tsvector`，不依赖 PG 扩展。**2026-09-17 实测后变更**：目标服务器已装 `pg_jieba 1.1.1`，直接用它（见下方实测记录）。应用层 jieba 保留为回退方案 |
+| 中文分词 PG 扩展安装麻烦 | **原计划**：应用层 jieba 分词后写入 `tsvector`，不依赖 PG 扩展。**2026-09-17 实测后变更**：目标服务器已装 `pg_jieba 1.1.1`，直接用它（见下方实测记录）。**2026-10-04 [ADR-0030](./docs/adr/0030-p3-fts-environment-and-persistence.md) 拍板后定稿**：全项目统一带 pg_jieba 的 PG 16 确定性镜像，扩展列为必需能力，环境问题通过镜像供给解决，不按环境回退 |
 | 一上来就想把配置中心做全 | 只做"静态 + 动态"两层的 MVP，热重载推到 P7 |
 
 #### 借鉴来源
@@ -253,7 +253,7 @@ Luna-AI 把可观测性放在 Phase 4 而非最后（`backend/docs` 的日志与
 - [x] `text_chunk` 与 `table_row_chunk` 两种确定性切片已实现并落库
 - [ ] `table_summary_chunk`：LLM 生成的表级摘要（仅在评测证明增益后作为补充通道）
 - [x] 向量化原语：BGE-M3 批量 embedding → `chunk_embeddings` + HNSW 索引
-- [ ] 全文索引（P3 检索阶段实施，不属于当前 P1 退出门）：**优先 `pg_jieba`**（目标服务器已装 1.1.1）→ `tsvector` 列 + GIN 索引；若换到未装该扩展的环境，回退为应用层 jieba 分词后写入 `tsvector`
+- [ ] 全文索引（P3 检索阶段实施，不属于当前 P1 退出门）：由 [ADR-0030](./docs/adr/0030-p3-fts-environment-and-persistence.md)（已采纳）定死——**全项目统一带 `pg_jieba` 的 PostgreSQL 16 确定性镜像 + stored generated `tsvector` 列 + GIN 索引**；不按环境切换应用层回退（同 revision 不允许两套 schema），环境供给通过镜像解决，缺扩展即阻断发布/CI
 - [x] 幂等与版本：`file_hash` 去重；更正公告等保留 `version` + `supersedes_id`
 - [x] 摄取进度事件：持久 SSE 推送（页 / 表 / 切片 / embedding），支持断线重放与进程中断续跑
 
@@ -426,26 +426,26 @@ P2 使用冻结的 `p2-gold-v1`：20 份年度报告（SEC 10 份、A 股 10 份
 
 #### 任务清单
 
-- [ ] BM25 通道：查询分词 → `tsvector` 查询 → 排名
+- [ ] Lexical 通道（pg_jieba + `tsvector` + GIN + PG ranking；不是严格 BM25，见 [ADR-0030](./docs/adr/0030-p3-fts-environment-and-persistence.md) 方案 A：全项目统一带 pg_jieba 的 PG 16 镜像与 generated column，禁止按环境回退）：查询分词 → `tsvector` 查询 → 排名
 - [x] 向量原语：BGE-M3 客户端、批量校验、pgvector HNSW（cosine）、候选缺额告警
 - [ ] 向量检索应用服务：查询分析、文档/模型作用域、EvidenceBundle 组装
 - [ ] 融合：**RRF**（`score = Σ 1/(60 + rank_i)`），权重可配置
 - [x] 重排原语：`Qwen/Qwen3-Reranker-8B` 客户端（备选 4B）、候选与响应契约校验
-- [ ] 重排接入检索服务：候选 ≤100 → top-8，失败时显式降级到融合排序
+- [ ] 重排接入检索服务：四路去重 → RRF 全量评分 → **RRF Top-100**（first-stage ranking）→ 同次 top-10 → top-8 交付，失败时显式降级到融合排序（[ADR-0029](./docs/adr/0029-p3-evidence-bundle-contract.md)）
 - [ ] **表格行级检索独立通道**：`table_row_chunk` 单独检索（数值/表格类问题命中率显著更高）
-- [ ] **结构化通道优先**：`query_analysis` 先做确定性路由，能走 SQL 的绝不走向量检索
-- [ ] `query_analysis` 节点：
+- [x] **结构化通道优先**：`query_analysis` 先做确定性路由，能走 SQL 的绝不走向量检索（首轮已落地：`app/rag/query_analysis.py` + 按 `allowed_doc_ids` 过滤的 Facts SQL；四态路由与数值载体不变量测试通过）
+- [x] `query_analysis` 节点（确定性部分）：
   - 意图分类：事实查询 / 文本证据 / 计算 / 对比
   - 要素抽取：指标、期间、口径、对比对象
 - [ ] **条件性增强：多跳 agentic 检索**（只有单跳错误分析证明需要且消融有 ≥5pp 增益时保留）：
   - `evidence_evaluate` 判定充分性（覆盖度 / 置信度 / 冲突）
   - 不足 → `query_rewrite` 拆解重查 → 回到检索
   - 受 `RetrievalBudget` 硬约束：**轮次 ≤ 3，工具调用 ≤ N**
-- [ ] `EvidenceBundle` 结构：每条证据带 `chunk_id / page_no / bbox / table_id / cell_ref / quote_text / score / source_type`
+- [ ] `EvidenceBundle` 结构（[ADR-0029](./docs/adr/0029-p3-evidence-bundle-contract.md) 已采纳契约）：带类型 item（fact/calc/table/narrative）+ 多 source fragment/locator + Decimal 答案数值槽（仅 committed_fact / deterministic_calc / table_cell 三种载体）+ 四态 sufficiency × 三态 retrieval_health 双轴 + `manifest_ref`/`evaluation_schema_ref`
 - [ ] 编码与乱码防护（借鉴 luna 的 unicode_guard 思路，自实现）
 - [ ] 检索评测：人工标注 200 条 query-证据对，计算 Recall@5 / Recall@10 / MRR / nDCG
 
-**实施顺序**：先完成 SQL/结构化优先 + BM25/向量/RRF 的单跳基线，并冻结一版 200 条评测集；
+**实施顺序**：先完成 SQL/结构化优先 + Lexical（pg_jieba）/向量/RRF 的单跳基线，并冻结一版 200 条评测集；
 只有当错误分析证明主要缺口来自跨段证据、且单跳 Recall@10 达到基线门槛后，才实现多跳改写。
 多跳不再是 P3 默认前置项，避免在没有基线时用复杂编排掩盖召回问题。
 
@@ -470,7 +470,7 @@ P3 使用 `p3-retrieval-v1` 的 200 条查询：60 条可由 facts/确定性计�
 +
 #### 简历可写点
 
-"结构化优先的混合检索（BM25 + 向量 + RRF + 重排）：在 200 条冻结评测上报告路由准确率、Recall@10、MRR 与表格 Recall@5；多跳仅在相对单跳有实测增益时启用。"
+"结构化优先的混合检索（Lexical（pg_jieba）+ 向量 + RRF + 重排）：在 200 条冻结评测上报告路由准确率、Recall@10、MRR 与表格 Recall@5；多跳仅在相对单跳有实测增益时启用。"
 
 #### 风险与对策
 

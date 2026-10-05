@@ -233,7 +233,7 @@ backend/app/
 
 | 阶段 | 尚未存在的主要模块/入口 |
 |---|---|
-| P3 | `rag/`：结构化路由、BM25、向量服务、RRF、重排接线、EvidenceBundle；多跳为条件性增强 |
+| P3 | `rag/`：结构化路由、Lexical（pg_jieba + tsvector + GIN + PG ranking，非严格 BM25）、向量服务、RRF、重排接线、EvidenceBundle；多跳为条件性增强 |
 | P4 | `workflow/`：runs/run_steps/run_events、线性执行器、Plan/Cursor、预算账本与恢复接口 |
 | P5 | `grounding/`、`rules/` 与尽调报告生成服务 |
 | P6 | `mcp/` 工具网关、`gating/` 审批与治理表 |
@@ -735,7 +735,7 @@ flowchart TD
 
     subgraph fanout["并行检索 fan-out"]
         direction LR
-        text_r["text_retrieve<br/>BM25 + pgvector → RRF"]
+        text_r["text_retrieve<br/>Lexical(pg_jieba) + pgvector → RRF"]
         table_r["table_row_retrieve<br/>表格行级独立通道"]
     end
 
@@ -787,31 +787,56 @@ else:
 
 不是"轮次到了就停"，而是每轮必须满足**进展要求**：新增证据必须在 top-k 中出现至少一条此前未召回的证据。无新增即提前终止（省钱且避免无意义循环）。
 
-**④ `EvidenceBundle` 结构**
+**④ `EvidenceBundle` 结构**（完整契约见 [ADR-0029](./docs/adr/0029-p3-evidence-bundle-contract.md)，已采纳；以下为概览）
 
 ```python
-class EvidenceItem(BaseModel):
-    source_type: Literal["chunk", "fact", "peer_stat", "rule", "calc"]
-    source_ref: str                  # chunk_id / fact_id
-    quote_text: str                  # 引文原文
+class SourceFragment(BaseModel):
+    """一个原文来源片段。一条证据可有多 fragment / 多 locator（行片跨多期
+    数值格、跨页表、跨块正文）；原文 quote 不得由 section prefix / row_qi
+    模板或模型改写伪装。"""
     doc_id: UUID
-    page_no: int
-    bbox: list[float]                # 原文坐标
-    table_id: UUID | None
-    cell_ref: tuple[int, int] | None # (row, col)
-    score: float
-    rrf_score: float | None
-    rerank_score: float | None
+    document_hash: str
+    source_version: str              # 解析/切片版本（切片重建后可追溯）
+    parser_version: str
+    locator_version: str
+    quote_normalization_version: str
+    quote: str
+    locators: list[SourceLocator]    # page+bbox / table+row+col / block span / HTML DOM 锚点
+
+class EvidenceItem(BaseModel):
+    """带类型证据联合，判别字段 source_type。"""
+    evidence_id: UUID
+    source_type: Literal["fact", "calc", "table", "narrative"]
+    source_fragments: list[SourceFragment]
+    # fact：identity + Decimal 字符串 + unit/scale/currency + 真实源格定位
+    # calc：公式/算子版本 + input_fact_ids + 全部输入 locator + 输出单位
+    # table：行标签/期间列头/源格口径 + numeric_cell_locator（数值答案的唯一入口）
+    # narrative：只作文本证据，无答案数值槽（正文数字不得充当答案数值）
+    value_source_tier: Literal["committed_fact", "deterministic_calc", "table_cell"] | None
+    scores: ChannelScores            # 各通道 score/rank + rrf + rerank + scoring_source
 
 class EvidenceBundle(BaseModel):
     query: str
-    constraints: QueryConstraints    # metric / period / scope（口径约束）
+    intent: Intent                   # 确定性控制面判定；解释/诊断保留组合意图
+    constraints: QueryConstraints    # allowed_doc_ids / entity / metric / scope /
+                                     # period_type / period_start-end / currency + 解析来源
+    requirements: list[SubRequirement]
     items: list[EvidenceItem]
-    sufficiency: Literal["sufficient", "insufficient", "conflicting"]
-    coverage: float                  # 覆盖度
-    hops: int                        # 实际跳数
-    budget_left: int
+    answer_slots: list[AnswerSlotRef]   # 只接受 fact/calc/table-cell 三种数值载体
+    sufficiency: Literal["sufficient", "insufficient", "conflicting", "ambiguous"]
+    retrieval_health: Literal["normal", "degraded", "failed"]   # 与 sufficiency 正交
+    reason_codes: list[str]          # 检索/缺口诊断词汇（不复用 HTTP ErrorCode）
+    gaps: list[Gap]
+    warnings: list[Warning]
+    channel_diagnostics: ChannelDiagnostics   # 每路 requested/returned/评分来源/剔除
+    ranking: RankingRef              # RRF Top-100 / 同次 Top-10 / 交付 Top-8
+    manifest_ref: str
+    evaluation_schema_ref: str
 ```
+
+同次排名关系：四路 → 去重 → RRF 全量评分 → **Top-100**（first-stage ranking）→
+同一次 Rerank **Top-10**（评测口径）→ hydration 校验后最多 **Top-8** 概率证据交付；
+Facts/Calc 及必要输入依赖不占概率 Top-8 预算。
 
 ### 7.3 与 Luna-AI 的差异
 
@@ -1366,7 +1391,7 @@ flowchart LR
 - P1 的**结构化申报源表格路线**（放弃原生 PDF 与扫描件的高质量还原，
   它们降为 best-effort；见 [ADR-0014](./docs/adr/0014-structured-table-extraction-first.md)）
 - **P2 完整**（口径模型 + Grounding 雏形）— **不可裁**
-- P3 的 BM25 + 向量 + RRF（放弃多跳与 rerank 调优）
+- P3 的 Lexical + 向量 + RRF（放弃多跳与 rerank 调优）
 - **P4 的 Plan/Cursor + PostgreSQL 持久恢复**（放弃并行步骤）
 - P5 的 3 个 State（S1 定位 / S2 抽数 / S8 报告）+ 5 条规则
 - P6 的 L0/L1 + 一个 L2 审批流

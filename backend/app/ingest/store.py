@@ -252,6 +252,7 @@ def build_block_rows(blocks: list[BlockData], *, doc_id: uuid.UUID) -> list[dict
                 "bbox": block.bbox.as_list() if block.bbox else None,
                 "order_index": order_index,
                 "source_table_ordinal": block.source_table_ordinal,
+                "source_anchor": block.source_anchor,
                 "parent_block_id": parent_id,
                 "text": block.text or None,
             }

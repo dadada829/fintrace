@@ -8,9 +8,24 @@
 | [P2 第一批基线](./2026-09-28-p2-priority-implementation.md) | 历史快照 | P2 首轮代码与质量门基线；后续真实样本复核见本轮验证记录 |
 | [P2 后续实现](./2026-09-28-p2-completion.md) | 进行中 | 能力交付范围、小阶段结果与尚未关闭的总验收项 |
 | [A 股生产探针与金标准](./2026-09-28-p2-a-share-priority.md) | 部分完成 | 三家公司全文解析；150 条 2023/2024 source-cell 金标准匹配，字典全覆盖和港股待补 |
+| [P3 实施方案 v1.3](./2026-10-04-p3-retrieval-plan.md) | 已采纳（P3 baseline） | 结构化优先证据检索层完整设计；三轮评审（G/R/F 系）与 2026-10-04 两轮复审修订后定稿 |
+| [P3 Structured 路径首轮落地](./2026-10-04-p3-structured-path.md) | 进行中 | `app/rag/` 确定性解析 + 文档范围 Facts 查询 + Decimal 跨期计算 + §五 路由矩阵；55 单测与质量门通过 |
+| [P3-1 FTS 步骤](./2026-10-04-p3-fts-step.md) | 进行中 | 环境指纹探针 + 带 pg_jieba 的 PG16 镜像构建定义 + 唯一 FTS 迁移（generated column + GIN）+ ORM 映射；隔离 schema 集成测试通过 |
+| [P3 步骤 4 Vector 接线](./2026-10-05-p3-vector-step.md) | 进行中 | `nearest_chunks` 加性扩展（doc_ids/chunk_types）+ `rag/vector.py` 通道：证据空间过滤、模型契约显式失败、严格序、缺额三分；开发库只读集成测试 4 通过 |
+| [P3 步骤 5 Lexical+RRF+fan-out](./2026-10-05-p3-rrf-step.md) | 进行中 | Lexical 查询路径（参数化 tsquery、双分支 AND）+ RRF 融合（每路 rank 保留、Top-100 first-stage）+ 四路独立会话执行器（故障隔离、共享嵌入）；隔离 schema 全链路集成测试通过 |
+| [P3 步骤 6 Reranker 接入](./2026-10-05-p3-rerank-step.md) | 进行中 | `rag/rerank_stage.py`：同次 Top-10/Top-8 三层排名链、缺条校验降级（F-09）、失败原因码分类、请求预算跳过；12 单测通过 |
+| [P3 步骤 7 前置：HTML 源锚点](./2026-10-05-p3-html-anchor-landing.md) | 进行中 | `blocks.source_anchor` 唯一迁移 + 生产收集器输出可重放锚点（完整元素链+链内序号）；11 份真实样本回归通过 |
+| [P3 步骤 7 Hydration 本体](./2026-10-05-p3-hydration-step.md) | 进行中 | `rag/hydration.py`：批量装载（每类来源一轮查询）+ 四类来源回原文（quote 保真、多 locator、scope/hash 复核、六类受控失败、沿同次排名补足）；36 单测 + 隔离 schema 集成测试通过 |
+| [P3 步骤 8 Evidence Evaluation](./2026-10-05-p3-evaluation-step.md) | 进行中 | `rag/evaluation.py` + `POST /retrieve`：EvidenceBundle（带类型证据/多 locator/数值槽三种合法配对）、四态充分性 × 三态健康 12 格组合表、按实际评分路径的校准门（默认未校准）、ADR-0002/0006 信封与失败出口；56 + 13 单测通过 |
+| [P3 FTS 确定性镜像构建](./2026-10-05-p3-fts-image-build.md) | 进行中 | `infra/postgres/` 三源构建（pg_jieba/cppjieba/limonp，commit 钉死+sha256）+ `fintrace/pg16-fts:20261005` 已推 ACR 个人版（registry digest 已登记）、compose 已切 digest、init 已补 pg_jieba |
+| [P3 工作交接（2026-10-05）](./2026-10-05-p3-handoff.md) | 当前状态 | 开新会话的交接：步骤 1~7 完成、FTS 环境供给闭环、六门验证全过、56 文件未提交；下一步步骤 8 + 200 条 gold 标注线；含踩坑清单与环境访问事实 |
 
 本轮设计：[ADR-0022](../adr/0022-p2-pdf-continuation-and-period-coordinates.md)、
 [ADR-0023](../adr/0023-p2-authority-history-and-calculation.md)、
 [ADR-0024](../adr/0024-p2-external-validation-and-llm-channel.md)。
+
+P3 设计：[ADR-0029](../adr/0029-p3-evidence-bundle-contract.md)（EvidenceBundle 契约）、
+[ADR-0030](../adr/0030-p3-fts-environment-and-persistence.md)（FTS 全局环境策略），
+均于 2026-10-04 拍板采纳。
 
 有具体数据的复测结果：[P2 验证结果](../reviews/2026-09-28-p2-validation-results.md)。

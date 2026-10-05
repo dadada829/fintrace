@@ -54,6 +54,10 @@ _BOLD_TITLE_MAX_CHARS = 100
 
 _BOUNDARY_TAGS = frozenset({"div", "li", "blockquote", "section", "article"})
 
+# 无结束标签的元素（源锚点栈不成对维护它们；HTMLParser 对自闭合写法
+# <br/> 会合成 start+end 两次调用，进这里即被跳过）
+_VOID_TAGS = frozenset({"br", "img", "hr", "meta", "link", "input", "source"})
+
 
 # ---------------------------------------------------------------------------
 # HTML 路径
@@ -65,6 +69,13 @@ class HtmlBlockCollector(HTMLParser):
 
     公开（而不是 `_` 私有）是为了 `app/ingest/html_pass.py` 的单遍扫描驱动器
     能把同一个事件流同时喂给它与表格收集器（2026-09-21 优化审查 O-01）。
+
+    `source_anchor`（2026-10-05，ADR-0029 §3 / F-05）：每个块的**可重放
+    源锚点** = 完整元素链 + 链内发射序号（`html[1]>body[1]>div[2]>p[7]#3`）。
+    可重放性与文档内唯一性由 11 份真实 SEC 样本实测（见
+    docs/reviews/2026-10-05-p3-html-anchor-probe.md）；`order_index` 会随
+    layout 重构漂移，锚点不会——HTML narrative 的 gold 定位符以它运行时侧
+    的身份（PDF 块恒为 NULL：定位走 page+bbox+引文哈希）。
     """
 
     def __init__(self) -> None:
@@ -76,6 +87,29 @@ class HtmlBlockCollector(HTMLParser):
         self._table_depth = 0
         self._table_ordinal = 0
         self._suppress = 0  # script/style 内容整体抑制
+        # 源锚点状态：元素栈（tag + 同级序号）、每层子元素计数、链内发射计数
+        self._path: list[tuple[str, int]] = []
+        self._child_counts: list[dict[str, int]] = [{}]
+        self._chain_emits: dict[str, int] = {}
+
+    def _next_anchor(self) -> str:
+        """当前开链的可重放锚点（完整链 + 链内发射序号）。
+
+        完整链不能截断：深层嵌套下不同祖先的尾层相同（实测 baba 截断到
+        末 6 层时 1393/1839 唯一）。链内序号消歧同链多块（img 的 FIGURE
+        与随后文本同链）。
+        """
+        chain = ">".join(f"{tag}[{ordinal}]" for tag, ordinal in self._path)
+        emission = self._chain_emits.get(chain, 0) + 1
+        self._chain_emits[chain] = emission
+        return f"{chain}#{emission}"
+
+    def _pop_to_tag(self, tag: str) -> None:
+        for index in range(len(self._path) - 1, -1, -1):
+            if self._path[index][0] == tag:
+                del self._path[index:]
+                del self._child_counts[index + 1 :]
+                return
 
     def _emit(self, kind: BlockKind, *, text: str = "", level: int | None = None) -> None:
         self.blocks.append(
@@ -84,6 +118,7 @@ class HtmlBlockCollector(HTMLParser):
                 order_index=len(self.blocks),
                 text=text,
                 heading_level=level,
+                source_anchor=self._next_anchor(),
             )
         )
 
@@ -98,6 +133,15 @@ class HtmlBlockCollector(HTMLParser):
             self._emit(BlockKind.PARA, text=text)
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        # 元素栈维护先于生产逻辑：被 flush 的文本归属**当前**开链（DOM 语义）。
+        # 全部非 void 标签都入栈（含被抑制/表格内的），成对 endtag 保证平衡；
+        # 畸形源的未闭合标签由 _pop_to_tag 就近截断，仍确定性。
+        if tag not in _VOID_TAGS:
+            counts = self._child_counts[-1]
+            ordinal = counts.get(tag, 0) + 1
+            counts[tag] = ordinal
+            self._path.append((tag, ordinal))
+            self._child_counts.append({})
         if tag in ("script", "style"):
             self._suppress += 1
             return
@@ -140,26 +184,30 @@ class HtmlBlockCollector(HTMLParser):
             self._emit(BlockKind.FIGURE)
 
     def handle_endtag(self, tag: str) -> None:
-        if tag in ("script", "style", "ix:header", "ix:hidden"):
+        # 生产逻辑先跑、栈后出：被 flush/emit 的块必须归属**当前开链**
+        # （顺序反了会丢元素——实测 </p> 的文本块锚到 div 上）。
+        # 栈维护无条件：starttag 无条件下推，endtag 必须无条件出栈，
+        # 否则抑制区/表格内的标签只进不出，链随即失衡（探针实测教训）。
+        closing = tag in ("script", "style", "ix:header", "ix:hidden")
+        if closing:
             self._suppress = max(0, self._suppress - 1)
-            return
-        if self._suppress:
-            return
-        if tag == "table":
-            self._table_depth = max(0, self._table_depth - 1)
-            self._mode = None
-            return
-        if self._table_depth:
-            return
-        if tag in ("h1", "h2", "h3", "h4", "h5", "h6") and self._mode == "title":
-            self._flush()
-            self._mode = None
-            self._level = None
-        elif tag == "p" and self._mode == "para":
-            self._flush()
-            self._mode = None
-        elif tag in _BOUNDARY_TAGS:
-            self._flush()
+        elif not self._suppress:
+            if tag == "table":
+                self._table_depth = max(0, self._table_depth - 1)
+                self._mode = None
+            elif self._table_depth:
+                pass
+            elif tag in ("h1", "h2", "h3", "h4", "h5", "h6") and self._mode == "title":
+                self._flush()
+                self._mode = None
+                self._level = None
+            elif tag == "p" and self._mode == "para":
+                self._flush()
+                self._mode = None
+            elif tag in _BOUNDARY_TAGS:
+                self._flush()
+        if tag not in _VOID_TAGS:
+            self._pop_to_tag(tag)
 
     def handle_data(self, data: str) -> None:
         if self._suppress or self._table_depth:

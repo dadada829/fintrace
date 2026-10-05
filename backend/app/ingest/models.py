@@ -365,6 +365,10 @@ class BlockData:
 
     `heading_level`：标题块的层级（h1~h6 → 1~6；PDF 标题恒为 1），
     非标题块为 None——`parent_block_id` 的标题树由它在落库时推导。
+
+    `source_anchor`：HTML 路径的可重放源锚点（完整元素链 + 链内发射序号，
+    2026-10-05，ADR-0029 §3）；PDF 路径恒为 None（定位走 page+bbox+引文
+    哈希）。`order_index` 会随 layout 重构漂移，锚点不会。
     """
 
     block_type: BlockKind
@@ -374,6 +378,7 @@ class BlockData:
     page_no: int | None = None
     heading_level: int | None = None
     source_table_ordinal: int | None = None
+    source_anchor: str | None = None
 
 
 @dataclass

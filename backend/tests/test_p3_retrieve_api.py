@@ -1,0 +1,489 @@
+"""`POST /retrieve` 端点测试（P3 步骤 8 / ADR-0002 信封 + ADR-0029 §6 出口）。
+
+策略：编排层的每段 DB/外调依赖（探针、四路、rerank、hydration）用假件替身，
+**真实的**只有：参数校验、`_guard_channel_failures` 失败映射、`evaluate`
+判定、信封与 12 格出口。这样测的是端点自己的编排逻辑，而不是把 DB 桩
+铺满整个调用链。
+
+覆盖：422 参数/范围错误、200 事实题/未校准文本题/歧义、502 embedding
+契约不兼容、503 全通道不可用、成功信封字段。
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import date
+from decimal import Decimal
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.api.routers import retrieve as retrieve_router
+from app.facts.query import FactSource, FactView
+from app.rag.facts_scope import ScopedFactView
+from app.rag.fanout import ChannelRun, FanoutResult
+from app.rag.hydration import (
+    HydratedFact,
+    HydratedNarrative,
+    RankingHydration,
+    SourceFragment,
+    SourceLocator,
+    StructuredHydration,
+)
+from app.rag.models import (
+    NumericCarrier,
+    NumericSlot,
+    ProbeReason,
+    RouteChannel,
+    StructuredOutcome,
+)
+from app.rag.rerank_stage import build_ranking_chain
+from app.rag.rrf import RankedCandidate
+from tests.conftest import build_app, make_registry
+
+DOC = uuid.UUID(int=0xD0C)
+FACT_A = uuid.UUID(int=0xF1)
+CHUNK_1 = uuid.UUID(int=0xC1)
+HASH = "a" * 64
+
+URL = "/api/v1/retrieve"
+
+
+# ---------------------------------------------------------------------------
+# 假件
+# ---------------------------------------------------------------------------
+
+
+def _fact_view() -> FactView:
+    return FactView(
+        fact_id=FACT_A,
+        entity_id=uuid.UUID(int=0xE1),
+        metric_code="revenue",
+        scope="consolidated",
+        period_type="duration",
+        period_end=date(2024, 12, 31),
+        period_start=date(2024, 1, 1),
+        unit="million",
+        scale=1000000,
+        currency="CNY",
+        value=Decimal("416161"),
+        label="营业收入",
+        extractor="html_table",
+        confidence=Decimal("0.99"),
+        unit_source="table",
+        period_precision="exact",
+        xbrl_agreement="no_data",
+        source=FactSource(table_ordinal=1, row=3, col=1, cell_id=uuid.UUID(int=0xA), chunk_id=None),
+        chosen_reason=None,
+        source_authority="audited",
+        source_format="html",
+    )
+
+
+def _fragment(parser_version: str = "test-parser-v1") -> SourceFragment:
+    return SourceFragment(
+        doc_id=DOC,
+        document_hash=HASH,
+        source_version=1,
+        parser_version=parser_version,
+        locator_version="locator-v1",
+        quote_normalization_version="quote-norm-v1",
+        quote="营业收入 416,161 百万元",
+        quote_normalized="营业收入 416,161 百万元",
+        quote_hash="0" * 64,
+        locators=(
+            SourceLocator(
+                page_no=3, bbox=[1.0, 2.0, 3.0, 4.0], table_ordinal=1, row_idx=3, col_idx=1
+            ),
+        ),
+    )
+
+
+class _FakeSession:
+    async def execute(self, _stmt):
+        raise AssertionError("端点测试不应触达真实会话（依赖已替身）")
+
+
+class _FakeSessionFactory:
+    def __call__(self):
+        class _Ctx:
+            async def __aenter__(self):
+                return _FakeSession()
+
+            async def __aexit__(self, *_exc):
+                return False
+
+        return _Ctx()
+
+
+def _fake_deps():
+    return retrieve_router.RetrievalDeps(
+        session_factory=_FakeSessionFactory(),
+        rerank=None,
+        embedding=None,
+    )
+
+
+def _fact_outcome() -> StructuredOutcome:
+    fact = ScopedFactView(fact=_fact_view(), doc_id=DOC, file_hash=HASH)
+    return StructuredOutcome(
+        channel=RouteChannel.FACTS,
+        reason=ProbeReason.UNIQUE_FACT,
+        facts=(fact,),
+        numeric=NumericSlot(
+            value=Decimal("416161"),
+            unit="million",
+            scale=1000000,
+            currency="CNY",
+            carrier=NumericCarrier.COMMITTED_FACT,
+            doc_id=DOC,
+            file_hash=HASH,
+            fact_id=FACT_A,
+        ),
+    )
+
+
+def _text_outcome() -> StructuredOutcome:
+    return StructuredOutcome(RouteChannel.TEXT_RETRIEVAL, ProbeReason.TEXT_EVIDENCE)
+
+
+def _narrative() -> HydratedNarrative:
+    return HydratedNarrative(
+        chunk_id=CHUNK_1,
+        text="section: 风险提示",
+        fragment=_fragment(),
+        pre_rerank_rank=1,
+        final_rank=1,
+        rrf_score=0.03,
+        rerank_score=0.91,
+        scoring_source="rerank",
+    )
+
+
+def _ok_fanout() -> FanoutResult:
+    candidate = RankedCandidate(chunk_id=CHUNK_1, text="t", score=0.4, channel="narrative_lexical")
+    runs = (
+        ChannelRun(channel="narrative_lexical", status="ok", candidates=(candidate,), requested=40),
+        ChannelRun(channel="table_lexical", status="ok", candidates=(), requested=30),
+        ChannelRun(channel="narrative_vector", status="ok", candidates=(), requested=40),
+        ChannelRun(channel="table_vector", status="ok", candidates=(), requested=30),
+    )
+    return FanoutResult(runs=runs, embedding_shared=False)
+
+
+def _failed_fanout(reason: str = "lexical_unavailable") -> FanoutResult:
+    runs = tuple(
+        ChannelRun(
+            channel=channel,
+            status="failed",
+            error="boom",
+            reason_code=reason,
+            requested=40,
+        )
+        for channel in ("narrative_lexical", "table_lexical", "narrative_vector", "table_vector")
+    )
+    return FanoutResult(runs=runs, embedding_shared=False)
+
+
+def _install_stubs(monkeypatch, *, outcome, fanout=None, ranking=None, structured=None):
+    """替身编排层（保留真实的 guard / evaluate / 信封逻辑）。"""
+    monkeypatch.setattr(retrieve_router, "_deps", lambda _request: _fake_deps())
+
+    async def _missing(_session, _allowed):
+        return ()
+
+    monkeypatch.setattr(retrieve_router, "_missing_documents", _missing)
+
+    async def _probe(_factory, _parsed):
+        return outcome
+
+    monkeypatch.setattr(retrieve_router, "_run_structured_probe", _probe)
+
+    if fanout is None:
+        fanout = _ok_fanout()
+
+    async def _run_channels(
+        _factory,
+        *,
+        query,
+        query_vector,
+        model,
+        allowed_doc_ids,
+        limits,
+        embed,
+        deadline_monotonic=None,
+    ):
+        del query, query_vector, model, allowed_doc_ids, limits, embed, deadline_monotonic
+        return fanout
+
+    monkeypatch.setattr(retrieve_router, "run_four_channels", _run_channels)
+
+    async def _rerank(_deps, rrf, query, *, deadline):
+        return _rerank_result(rrf, query)
+
+    monkeypatch.setattr(retrieve_router, "_run_rerank", _rerank)
+
+    async def _hydrate_ranking(_deps, _parsed, _chain, parser_version):
+        # 编排层已把真实 chain 传进来；这里只替身 hydration 产物
+        return (
+            ranking
+            if ranking is not None
+            else RankingHydration(items=(_narrative(),), dropped=(), requested=1, refilled=False)
+        )
+
+    monkeypatch.setattr(retrieve_router, "_hydrate_ranking", _hydrate_ranking)
+
+    async def _hydrate_structured(_deps, _parsed, _outcome, *, parser_version):
+        if structured is not None:
+            return structured
+        # 默认桩：fragment 带上真实解析版本（验证 manifest 透传）
+        fact = ScopedFactView(fact=_fact_view(), doc_id=DOC, file_hash=HASH)
+        return StructuredHydration(
+            items=(HydratedFact(fact=fact, fragment=_fragment(parser_version)),),
+            dropped=(),
+            requested=1,
+        )
+
+    monkeypatch.setattr(retrieve_router, "_hydrate_structured", _hydrate_structured)
+
+
+def _rerank_result(rrf, query):
+    from app.rag.rerank_stage import RerankStageResult
+
+    if not rrf.candidates:
+        # 空候选：与真实 run_rerank_stage 一致——不 rerank，RRF-only 链
+        chain = build_ranking_chain(rrf, query=query, rerank_items=None)
+        return RerankStageResult(
+            chain=chain, skipped=True, requested_top_n=0, returned=0, error=None
+        )
+    chain = build_ranking_chain(rrf, query=query, rerank_items=[(0, 0.91)], model="fake-rerank")
+    return RerankStageResult(chain=chain, skipped=False, requested_top_n=1, returned=1, error=None)
+
+
+@pytest.fixture()
+def client(tmp_path):
+    app = build_app(tmp_path, registry=make_registry())
+    return TestClient(app)
+
+
+def _body(**overrides: object) -> dict[str, object]:
+    base: dict[str, object] = {
+        "query": "青岛啤酒2024年营业收入是多少",
+        "allowed_doc_ids": [str(DOC)],
+    }
+    base.update(overrides)
+    return base
+
+
+# ---------------------------------------------------------------------------
+# 参数与范围错误（422）
+# ---------------------------------------------------------------------------
+
+
+class TestParameterErrors:
+    def test_missing_allowed_doc_ids_is_422(self, client):
+        response = client.post(URL, json={"query": "营业收入是多少"})
+        assert response.status_code == 422
+        payload = response.json()
+        assert payload["code"] == "SYS_1001"
+        assert payload["data"] is None
+        assert payload["trace_id"]
+
+    def test_empty_allowed_doc_ids_is_422(self, client):
+        response = client.post(URL, json=_body(allowed_doc_ids=[]))
+        assert response.status_code == 422
+        assert response.json()["code"] == "SYS_1001"
+
+    def test_missing_query_is_422(self, client):
+        response = client.post(URL, json={"allowed_doc_ids": [str(DOC)]})
+        assert response.status_code == 422
+        assert response.json()["code"] == "SYS_1001"
+
+    def test_nonexistent_documents_are_422(self, client, monkeypatch):
+        _install_stubs(monkeypatch, outcome=_fact_outcome())
+
+        async def _missing(_session, allowed):
+            return tuple(sorted(set(allowed), key=str))
+
+        monkeypatch.setattr(retrieve_router, "_missing_documents", _missing)
+        response = client.post(URL, json=_body())
+        assert response.status_code == 422
+        payload = response.json()
+        assert payload["code"] == "SYS_1001"
+        assert payload["details"]["missing_doc_ids"] == [str(DOC)]
+
+
+# ---------------------------------------------------------------------------
+# 合法 200 结果
+# ---------------------------------------------------------------------------
+
+
+class TestSuccessResponses:
+    def test_fact_query_bundle(self, client, monkeypatch):
+        _install_stubs(monkeypatch, outcome=_fact_outcome())
+        response = client.post(URL, json=_body())
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["code"] == "OK"
+        assert payload["message"] == "success"
+        bundle = payload["data"]
+        assert bundle["schema_version"] == "evidence-bundle-v1"
+        assert bundle["route"] == "facts"
+        assert bundle["sufficiency"] == "sufficient"
+        assert bundle["retrieval_health"] == "normal"
+        assert bundle["reason_codes"] == []
+        assert len(bundle["answer_slots"]) == 1
+        slot = bundle["answer_slots"][0]
+        assert (slot["source_type"], slot["value_source_tier"]) == ("fact", "committed_fact")
+        assert slot["value"] == "416161"
+        assert slot["currency"] == "CNY"
+        assert bundle["channel_diagnostics"] == []  # 直接事实题不调概率通道
+        assert bundle["ranking"] is None
+        # manifest：parser_version 未显式传入 → 按应用版本绑定 + warning
+        assert bundle["manifest_ref"]["parser_version_binding"] == "app-version"
+        assert any("parser_version" in w for w in bundle["warnings"])
+
+    def test_explicit_parser_version_in_manifest(self, client, monkeypatch):
+        _install_stubs(monkeypatch, outcome=_fact_outcome())
+        response = client.post(
+            URL,
+            json=_body(
+                manifest={"parser_version": "p1-layout-v3", "evaluation_schema_id": "eval-v1"}
+            ),
+        )
+        assert response.status_code == 200
+        bundle = response.json()["data"]
+        assert bundle["manifest_ref"]["parser_version_binding"] == "explicit"
+        assert bundle["manifest_ref"]["parser_version"] == "p1-layout-v3"
+        assert bundle["warnings"] == []
+        assert bundle["evaluation_schema_ref"]["schema_id"] == "eval-v1"
+        item = bundle["items"][0]
+        assert item["source_fragments"][0]["parser_version"] == "p1-layout-v3"
+
+    def test_text_query_uncalibrated_is_insufficient(self, client, monkeypatch):
+        _install_stubs(monkeypatch, outcome=_text_outcome())
+        response = client.post(URL, json=_body(query="公司治理结构有什么风险"))
+        assert response.status_code == 200
+        bundle = response.json()["data"]
+        assert bundle["route"] == "text_retrieval"
+        assert bundle["sufficiency"] == "insufficient"
+        assert bundle["reason_codes"] == ["score_uncalibrated"]
+        assert bundle["retrieval_health"] == "normal"
+        assert bundle["items"][0]["source_type"] == "narrative"
+
+    def test_text_query_calibrated_is_sufficient(self, client, monkeypatch):
+        from app.rag import evaluation as ev
+
+        registry = ev.CalibrationRegistry()
+        registry.register(
+            ev.ScoreCalibration(
+                scoring_path="rerank",
+                min_relevant_score=0.5,
+                model="fake-rerank",
+                config_ref={"rrf_k": 60, "deliver_top_n": 8},
+                trained_on="train/dev@2026-10-05",
+            )
+        )
+        monkeypatch.setattr(ev, "DEFAULT_CALIBRATIONS", registry)
+        _install_stubs(monkeypatch, outcome=_text_outcome())
+        response = client.post(URL, json=_body(query="公司治理结构有什么风险"))
+        assert response.status_code == 200
+        bundle = response.json()["data"]
+        assert bundle["sufficiency"] == "sufficient"
+        assert bundle["ranking"]["calibration_ref"] is not None
+        assert bundle["ranking"]["scoring_path"] == "rerank"
+
+    def test_ambiguous_returns_candidates_without_answer_slot(self, client, monkeypatch):
+        outcome = StructuredOutcome(
+            channel=RouteChannel.CLARIFY,
+            reason=ProbeReason.AMBIGUOUS_IDENTITY,
+            candidates=("scope=parent value=1", "scope=consolidated value=2"),
+            reason_detail="多个合法事实（口径身份不完整），不擅自补默认口径",
+        )
+        _install_stubs(monkeypatch, outcome=outcome)
+        response = client.post(URL, json=_body())
+        assert response.status_code == 200
+        bundle = response.json()["data"]
+        assert bundle["sufficiency"] == "ambiguous"
+        assert bundle["answer_slots"] == []
+        assert "identity_ambiguous" in bundle["reason_codes"]
+
+
+# ---------------------------------------------------------------------------
+# 失败出口（502 / 503）
+# ---------------------------------------------------------------------------
+
+
+class TestFailureResponses:
+    def test_embedding_model_mismatch_is_502_not_retryable(self, client, monkeypatch):
+        fanout = FanoutResult(
+            runs=(
+                ChannelRun(channel="narrative_lexical", status="ok", candidates=(), requested=40),
+                ChannelRun(
+                    channel="narrative_vector",
+                    status="failed",
+                    error="缺模型 bge-m3 的向量",
+                    reason_code="embedding_model_mismatch",
+                    requested=40,
+                ),
+                ChannelRun(channel="table_lexical", status="ok", candidates=(), requested=30),
+                ChannelRun(
+                    channel="table_vector",
+                    status="failed",
+                    error="缺模型 bge-m3 的向量",
+                    reason_code="embedding_model_mismatch",
+                    requested=30,
+                ),
+            ),
+            embedding_shared=False,
+        )
+        _install_stubs(monkeypatch, outcome=_text_outcome(), fanout=fanout)
+        response = client.post(URL, json=_body(query="风险提示"))
+        assert response.status_code == 502
+        payload = response.json()
+        assert payload["code"] == "INF_2008"
+        assert payload["data"] is None
+        assert len(payload["details"]["channels"]) == 2
+
+    def test_all_channels_failed_is_503_db(self, client, monkeypatch):
+        _install_stubs(monkeypatch, outcome=_text_outcome(), fanout=_failed_fanout())
+        response = client.post(URL, json=_body(query="风险提示"))
+        assert response.status_code == 503
+        payload = response.json()
+        assert payload["code"] == "INF_2001"  # 含词法失败 → 数据库不可用
+        assert payload["data"] is None
+
+    def test_vector_failure_with_ok_lexical_is_degraded_200(self, client, monkeypatch):
+        fanout = FanoutResult(
+            runs=(
+                ChannelRun(channel="narrative_lexical", status="ok", candidates=(), requested=40),
+                ChannelRun(channel="table_lexical", status="ok", candidates=(), requested=30),
+                ChannelRun(
+                    channel="narrative_vector",
+                    status="failed",
+                    error="embedding down",
+                    reason_code="embedding_unavailable",
+                    requested=40,
+                ),
+                ChannelRun(
+                    channel="table_vector",
+                    status="failed",
+                    error="embedding down",
+                    reason_code="embedding_unavailable",
+                    requested=30,
+                ),
+            ),
+            embedding_shared=False,
+        )
+        _install_stubs(monkeypatch, outcome=_text_outcome(), fanout=fanout)
+        response = client.post(URL, json=_body(query="风险提示"))
+        assert response.status_code == 200
+        bundle = response.json()["data"]
+        assert bundle["retrieval_health"] == "degraded"
+        assert bundle["sufficiency"] == "insufficient"
+
+
+def test_request_model_rejects_bad_scope(client, monkeypatch):
+    _install_stubs(monkeypatch, outcome=_fact_outcome())
+    response = client.post(URL, json=_body(scope="segment"))
+    assert response.status_code == 422

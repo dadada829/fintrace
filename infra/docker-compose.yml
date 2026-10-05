@@ -1,8 +1,12 @@
 services:
   postgres:
-    # 用 pgvector 官方镜像而不是 postgres:16 + 自行编译扩展：
-    # 扩展版本与 PG 版本由镜像保证匹配，省掉一整类"编译失败/版本不兼容"的坑。
-    image: pgvector/pgvector:pg16
+    # ADR-0030 方案 A：全项目（dev/test/CI/验收）用**同一个锁定镜像**——
+    # pgvector 基础 + pg_jieba，由 infra/postgres/ 构建、指纹登记在
+    # infra/postgres/versions.env。digest 钉死：任何环境拉到的是同一交付
+    # 内容；缺 pg_jieba 的环境不允许回退到无扩展镜像（同 revision 不允许
+    # 两套 schema）。镜像更新 = infra/postgres 重新构建 + 指纹登记 + 本处
+    # 一起改，不是换个 tag。
+    image: crpi-i56p0n8zj6pcavvi.cn-shanghai.personal.cr.aliyuncs.com/fintrace/fintrace-pg16-fts@sha256:832b8a6abf54644b6dec3712d048d849457650bf5370608906d7b5aa8857bf5d
     container_name: fintrace-postgres
     environment:
       POSTGRES_USER: fintrace

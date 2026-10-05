@@ -177,10 +177,18 @@ class Block(Base):
         comment="标题树的父子关系（切片用）",
     )
     text: Mapped[str | None] = mapped_column(Text, nullable=True, comment="归一化后的文本")
+    source_anchor: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+        comment=(
+            "HTML 可重放源锚点（完整元素链+链内发射序号，2026-10-05 ADR-0029 §3）；"
+            "PDF 块为 NULL（定位走 page+bbox+引文哈希）；存量 HTML 块未回填（无原始 HTML）"
+        ),
+    )
 
     __table_args__ = (
         Index("uq_blocks_doc_order", "doc_id", "order_index", unique=True),
-        Index("ix_blocks_doc_id_page_no_order_index", "doc_id", "page_no", "order_index"),
+        Index("ix_blocks_doc_id_page_no_order_index", "doc_id", "order_index"),
     )
 
 

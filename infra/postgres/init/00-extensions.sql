@@ -11,6 +11,10 @@
 
 CREATE EXTENSION IF NOT EXISTS vector;    -- 向量检索（P3）
 CREATE EXTENSION IF NOT EXISTS pg_trgm;   -- 三元组模糊匹配（指标别名/正文降级召回）
+-- 中文分词（P3 Lexical 通道）。扩展二进制由锁定镜像提供
+-- （infra/postgres，ADR-0030 方案 A）；jiebacfg 配置对象与
+-- ft_norm_numbers_v1 函数由 FTS 迁移创建，不在这里重复。
+CREATE EXTENSION IF NOT EXISTS pg_jieba;
 
 -- 开发便利函数：一眼看到当前库的扩展与关键对象是否就绪
 CREATE OR REPLACE FUNCTION fintrace_selfcheck()

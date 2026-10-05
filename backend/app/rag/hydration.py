@@ -1,0 +1,1246 @@
+"""P3 Evidence Hydration（v1.3 方案 §十四 / ADR-0029 §3 / F-01 / F-05）。
+
+检索排名链上的 chunk ID 与结构化探针的 fact 都还不是"证据"——FinTrace 的
+证据必须能定位回原文。本模块把四类候选统一解析为**带原文引文与多定位符的
+hydrated evidence**，并在这里做范围与保真的最后一道复核：
+
+```text
+Narrative chunk: chunk → min/max_block_order → blocks → page / bbox / HTML 源锚点
+Table row chunk: chunk → table_id + row_idx → table_cells → 行标签 / 数值格 / bbox / 页码
+Table intro:     chunk → table_id → 表头格（期间列头原文）
+Fact / Calc 输入: fact → source_cell → table_cells → 表/行/列坐标 + 文档 hash
+```
+
+三条硬纪律（红线，全部有测试兜底）：
+
+1. **quote 只能来自原 block/cell**。检索侧的 section prefix（`H1 / H2：`）
+   与 row_qi 模板（`常见问法：…是多少？`）不得伪装成原文引文——quote 由
+   块/格文本重新组装，并对 chunk 文本做后缀/包含校验，漂移即失败；
+2. **source scope 复核**：item 的 doc 必须属于 `allowed_doc_ids`；fact 的
+   文档 hash 必须与探针读到的一致（F-01 跨文档污染硬门的最后一环）；
+3. **失败受控、不静默**：定位符缺失 / hash 不符 / 源已删除 / 范围违规 /
+   引文与来源不一致 / 重复引文无法消歧 → `hydration_failed` + 明确缺口。
+   失败 item 不进数值槽与最终交付；补足只沿同次保留的 Top-10 排名向后取
+   （ADR-0029 §4），不额外检索"补好成绩"。
+
+批量装载：一次请求所需的 chunks / blocks / cells / tables / documents 各
+**一轮查询**（`load_hydration_snapshot`），纯函数层在快照上判定——测试
+不连库即可覆盖全部分支。
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+import uuid
+from collections.abc import Collection, Mapping, Sequence
+from dataclasses import dataclass, field
+from decimal import Decimal
+from enum import StrEnum
+from typing import Any, Generic, TypeVar
+
+from sqlalchemy import and_, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db.models.chunks import Chunk
+from app.db.models.ingest import Block, Document, Table, TableCell
+from app.ingest.normalize import normalize_text
+from app.rag.facts_scope import ScopedFactView
+from app.rag.rerank_stage import DELIVER_TOP_N, RankedItem, RankingChain
+
+# 引文归一化与定位符规则版本（F-05：gold 与运行时绑定同一版本）。规则变化
+# = 新版本号 + golden；改行为不改版本号会让旧快照的引文哈希静默漂移。
+QUOTE_NORMALIZATION_VERSION = "quote-norm-v1"
+LOCATOR_VERSION = "locator-v1"
+
+# ADR-0029 §6 的 reason_codes 词汇：hydration 阶段的缺口统一记这一个码，
+# 具体缺口在 drops / gaps 里逐条展开。
+HYDRATION_FAILED_REASON = "hydration_failed"
+
+# 期间列的判据：含 4 位年份（与 chunking/tables.py 的 ADR-0017 层级启发式
+# 同一把尺子；刻意各留一份——hydration 只借它选展示上下文，不参与切片契约，
+# 跨模块 import 私有符号反而会把切片契约绑到读侧）。
+_YEAR_RE = re.compile(r"(?:19|20)\d{2}")
+
+T = TypeVar("T")
+
+
+class HydrationFailure(StrEnum):
+    """hydration 受控失败的原因码（ADR-0029 §3 的四类 + 范围/保真两类）。"""
+
+    LOCATOR_MISSING = "locator_missing"  # 定位符缺失（跨度/table_id/cell_id 为空）
+    HASH_MISMATCH = "hash_mismatch"  # 文档 hash 与探针读到的不一致
+    SOURCE_DELETED = "source_deleted"  # 源行（块/格/表/文档）已不存在
+    SCOPE_VIOLATION = "scope_violation"  # 来源文档不属于允许集合
+    QUOTE_MISMATCH = "quote_mismatch"  # 引文无法从原块/格组装（chunk 与源漂移）
+    DUPLICATE_QUOTE_AMBIGUOUS = "duplicate_quote_ambiguous"  # 重复引文无稳定锚点可消歧
+
+
+@dataclass(frozen=True, slots=True)
+class HydrationContext:
+    """hydration 的版本绑定与允许文档集（F-01/F-05 的复核输入）。
+
+    `parser_version` 由调用方（摄取/评测管线）钉死：`documents` 表不存
+    解析器版本，快照身份由 manifest 绑定（方案 §二十一）。**不允许留空**——
+    拼一个假版本比没有版本更危险，`__post_init__` 直接拒绝。
+    """
+
+    allowed_doc_ids: frozenset[uuid.UUID]
+    parser_version: str
+    quote_normalization_version: str = QUOTE_NORMALIZATION_VERSION
+    locator_version: str = LOCATOR_VERSION
+
+    def __post_init__(self) -> None:
+        if not self.allowed_doc_ids:
+            raise ValueError("allowed_doc_ids 为空：空集合不是全库（方案 F-01）")
+        if not self.parser_version.strip():
+            raise ValueError("parser_version 不能为空：未钉解析版本的身份不可复核（F-05）")
+
+
+@dataclass(frozen=True, slots=True)
+class SourceLocator:
+    """一处原文坐标（ADR-0029 §3 多 locator 的单项）。
+
+    三类来源按可用字段取值，各自保真、不互相编造：
+
+    - PDF 正文/表格格：`page_no` + `bbox`；
+    - HTML 源：`source_anchor`（完整元素链 + 链内发射序号），`page_no` /
+      `bbox` 保持 NULL——**不编页码**；
+    - 表格格：`table_ordinal` + `row_idx` + `col_idx`（跨重建稳定寻址）。
+
+    `block_order` 只是 hydration 辅助（运行期块号，随 layout 重构漂移），
+    不作为跨重建身份（§十八）。
+    """
+
+    page_no: int | None = None
+    bbox: list[float] | None = None
+    table_ordinal: int | None = None
+    row_idx: int | None = None
+    col_idx: int | None = None
+    block_order: int | None = None
+    source_anchor: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class SourceFragment:
+    """一个来源片段：原文 quote + 版本绑定 + 多 locator（ADR-0029 §2）。
+
+    `quote` 保留**未归一化原文**供审计；`quote_normalized` 与 `quote_hash`
+    是覆盖判定函数的输入（§十八：hash 不能代替原文复核，两者都给）。
+    """
+
+    doc_id: uuid.UUID
+    document_hash: str
+    source_version: int
+    parser_version: str
+    locator_version: str
+    quote_normalization_version: str
+    quote: str
+    quote_normalized: str
+    quote_hash: str
+    locators: tuple[SourceLocator, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class NumericCell:
+    """table 行证据引用的一个数值源格（ADR-0029 §2 table 数值槽的地基）。
+
+    带完整口径（表级 unit/scale/currency 在 `HydratedTable` 上）与确切
+    cell 定位符——**不给具体 cell 坐标的数值不成为合法 table_cell 载体**
+    （§五 数值载体不变量）。
+    """
+
+    cell_id: uuid.UUID
+    row_idx: int
+    col_idx: int
+    value: Decimal | None
+    raw_text: str | None
+    header_path: tuple[str, ...]
+    locator: SourceLocator
+
+
+@dataclass(frozen=True, slots=True)
+class HydratedNarrative:
+    """narrative 证据（chunk → blocks 回原文，多 locator = 各覆盖块）。"""
+
+    chunk_id: uuid.UUID
+    text: str  # 检索文本（含 section prefix；**不得当引文**，仅溯源对照）
+    fragment: SourceFragment
+    pre_rerank_rank: int
+    final_rank: int
+    rrf_score: float
+    rerank_score: float | None
+    scoring_source: str
+    channel_ranks: Mapping[str, int] = field(default_factory=dict)
+    channel_scores: Mapping[str, float] = field(default_factory=dict)
+
+
+@dataclass(frozen=True, slots=True)
+class HydratedTable:
+    """table 证据（row 片或 intro 片回原文）。
+
+    row 片带行标签、期间列头与**所引用数值 cell 的定位符**（§十四）；
+    intro 片没有答案数值槽（ADR-0029 §2），只作表概况上下文。
+    `source_row_pages/bboxes/origin` 是 `tables.source_pages` 的原始坐标，
+    跨页表按它还原（cell 级 page_no 是第一落页，不等于全部原始页）。
+    """
+
+    kind: str  # "row" | "intro"
+    chunk_id: uuid.UUID
+    text: str  # 检索文本（row_qi 模板；**不得当引文**，仅溯源对照）
+    fragment: SourceFragment
+    table_ordinal: int
+    table_anchor: str | None  # HTML 表的源锚点（TABLE 块）；PDF 为 None
+    row_label: str | None
+    numeric_cells: tuple[NumericCell, ...]
+    period_headers: tuple[str, ...]
+    unit: str | None
+    scale: int | None
+    currency: str | None
+    source_row_pages: tuple[int, ...]
+    source_row_bboxes: tuple[list[float] | None, ...]
+    source_row_origin: Mapping[str, object] | None
+    pre_rerank_rank: int
+    final_rank: int
+    rrf_score: float
+    rerank_score: float | None
+    scoring_source: str
+    channel_ranks: Mapping[str, int] = field(default_factory=dict)
+    channel_scores: Mapping[str, float] = field(default_factory=dict)
+
+
+@dataclass(frozen=True, slots=True)
+class HydratedFact:
+    """committed fact 回原文（fact → source_cell → table_cells）。
+
+    Calc 的每个输入 fact 各自水合：Calc 可涉及多个文档，不能用一个虚构的
+    单来源覆盖全部输入（ADR-0029 §2）。
+    """
+
+    fact: ScopedFactView
+    fragment: SourceFragment
+
+
+@dataclass(frozen=True, slots=True)
+class HydrationDrop:
+    """一条被剔除的候选：原因码 + 缺口（失败不得静默）。"""
+
+    key: str  # chunk_id / fact_id（字符串化，便于日志与 JSON）
+    source_type: str  # "narrative" | "table" | "fact" | "unknown"
+    failure: HydrationFailure
+    detail: str
+
+
+@dataclass(frozen=True, slots=True)
+class RankingHydration:
+    """排名链 hydration 的交付结果。
+
+    `items` 是沿同次 Top-10 排名、经 hydration 仍有效的前 `deliver_n`
+    条——剔除失败条目后只向后沿原排名补足，保持原始名次；不足则不填充
+    （候选不足不造证据，§十）。
+    """
+
+    items: tuple[HydratedNarrative | HydratedTable, ...]
+    dropped: tuple[HydrationDrop, ...]
+    requested: int  # 送入 hydration 的条目数（reranked 数）
+    refilled: bool  # 是否有条目来自原 delivered 集之外（因剔除而补足）
+
+
+@dataclass(frozen=True, slots=True)
+class StructuredHydration:
+    """结构化侧 hydration（Facts / Calc 全部输入）。"""
+
+    items: tuple[HydratedFact, ...]
+    dropped: tuple[HydrationDrop, ...]
+    requested: int
+
+
+# ---------------------------------------------------------------------------
+# 批量装载的行快照（与 ORM 解耦：纯函数层只看这些，测试直接构造）
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class LoadedChunk:
+    chunk_id: uuid.UUID
+    doc_id: uuid.UUID
+    table_id: uuid.UUID | None
+    chunk_type: str  # "row" | "intro" | "text"
+    text: str
+    row_idx: int | None
+    min_block_order: int | None
+    max_block_order: int | None
+
+
+@dataclass(frozen=True, slots=True)
+class LoadedBlock:
+    doc_id: uuid.UUID
+    order_index: int
+    block_type: str
+    text: str | None
+    page_no: int | None
+    bbox: list[float] | None
+    source_anchor: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class LoadedCell:
+    cell_id: uuid.UUID
+    table_id: uuid.UUID
+    row_idx: int
+    col_idx: int
+    raw_text: str | None
+    norm_text: str | None
+    value_num: Decimal | None
+    header_path: tuple[str, ...]
+    bbox: list[float] | None
+    page_no: int | None
+    is_header: bool
+
+
+@dataclass(frozen=True, slots=True)
+class LoadedTable:
+    table_id: uuid.UUID
+    doc_id: uuid.UUID
+    ordinal: int
+    title: str | None
+    unit: str | None
+    scale: int | None
+    currency: str | None
+    page_no: int | None
+    source_pages: Mapping[str, object] | None
+
+
+@dataclass(frozen=True, slots=True)
+class LoadedDocument:
+    doc_id: uuid.UUID
+    file_hash: str
+    version: int
+
+
+@dataclass(frozen=True, slots=True)
+class HydrationSnapshot:
+    """一次 hydration 所需的全部行快照（由 `load_hydration_snapshot` 装）。"""
+
+    chunks: Mapping[uuid.UUID, LoadedChunk]
+    blocks: tuple[LoadedBlock, ...]
+    cells: tuple[LoadedCell, ...]
+    tables: Mapping[uuid.UUID, LoadedTable]
+    documents: Mapping[uuid.UUID, LoadedDocument]
+    # (doc_id, table ordinal) → HTML 源锚点（TABLE 块）；PDF 表不在此列
+    table_anchors: Mapping[tuple[uuid.UUID, int], str]
+
+    def cell_by_id(self, cell_id: uuid.UUID) -> LoadedCell | None:
+        for cell in self.cells:
+            if cell.cell_id == cell_id:
+                return cell
+        return None
+
+    def row_cells(self, table_id: uuid.UUID, row_idx: int) -> list[LoadedCell]:
+        return sorted(
+            (cell for cell in self.cells if cell.table_id == table_id and cell.row_idx == row_idx),
+            key=lambda cell: cell.col_idx,
+        )
+
+    def header_cells(self, table_id: uuid.UUID) -> list[LoadedCell]:
+        """表头格（intro 片的原文来源），按 (行, 列) 排序。
+
+        判据是装载时就带出来的 `is_header`（`table_cells.is_header`，
+        写入语义 = `row_idx < header_rows`），不在这里用文本猜。
+        """
+        return sorted(
+            (cell for cell in self.cells if cell.table_id == table_id and cell.is_header),
+            key=lambda cell: (cell.row_idx, cell.col_idx),
+        )
+
+
+# ---------------------------------------------------------------------------
+# 纯函数层
+# ---------------------------------------------------------------------------
+
+
+def normalize_quote(text: str) -> str:
+    """引文归一化（版本 `quote-norm-v1`，方案 §十八）。
+
+    只做**显式定义的等价替换**：弯引号/破折号/各类窄空格 → ASCII、连续
+    空白折叠、首尾去空白。**不**做大小写变换，**不**删标点——负号、小数
+    点、百分号、括号与关键比较符承载财务含义，归一化不得抹掉它们。
+
+    复用 `ingest/normalize.normalize_text` 的显式字符映射表（一张表就是
+    一份"这些字符在财报里等价"的声明）；等价表若扩充，必须连带 bump
+    `QUOTE_NORMALIZATION_VERSION` 并更新 golden——本模块的 golden 测试
+    钉的就是这条边界。
+    """
+    return normalize_text(text)
+
+
+def quote_hash(quote_normalized: str) -> str:
+    """归一化引文的 sha256（十六进制）。gold 与运行时用同一把尺子。"""
+    return hashlib.sha256(quote_normalized.encode("utf-8")).hexdigest()
+
+
+@dataclass(frozen=True, slots=True)
+class HydrationResult(Generic[T]):
+    """一次 hydration 的结果：成功带 item，失败带原因码与缺口。
+
+    不用异常承载**预期内**失败：源被删、定位符缺失是数据状态，要走受控
+    降级路径并逐条留痕，不是程序错误。
+    """
+
+    item: T | None = None
+    failure: HydrationFailure | None = None
+    detail: str = ""
+
+    @property
+    def ok(self) -> bool:
+        return self.item is not None
+
+
+def _ok(item: T) -> HydrationResult[T]:
+    return HydrationResult(item=item)
+
+
+def _fail(reason: HydrationFailure, detail: str) -> HydrationResult[T]:
+    return HydrationResult(failure=reason, detail=detail)
+
+
+def _fragment(
+    document: LoadedDocument,
+    context: HydrationContext,
+    *,
+    quote: str,
+    locators: tuple[SourceLocator, ...],
+) -> SourceFragment:
+    normalized = normalize_quote(quote)
+    return SourceFragment(
+        doc_id=document.doc_id,
+        document_hash=document.file_hash,
+        source_version=document.version,
+        parser_version=context.parser_version,
+        locator_version=context.locator_version,
+        quote_normalization_version=context.quote_normalization_version,
+        quote=quote,
+        quote_normalized=normalized,
+        quote_hash=quote_hash(normalized),
+        locators=locators,
+    )
+
+
+def _stable_anchor(block: LoadedBlock) -> bool:
+    """块是否带**跨重建稳定**的位置锚点（PDF 页码 / HTML 源锚点）。
+
+    只有运行期 `order_index` 不够：layout 重构后它就会漂移，重复引文
+    将无法确定出处（ADR-0029 §3）。
+    """
+    return block.page_no is not None or bool((block.source_anchor or "").strip())
+
+
+def _duplicate_quote_gap(blocks: Sequence[LoadedBlock]) -> str | None:
+    """重复引文消歧检查（§十四 / ADR-0029 §3）。
+
+    同一引文在块跨度内多处出现时，**每一处**都必须带稳定锚点才能确定
+    出处；缺一处的返回缺口描述（不能任选第一处）。可消歧返回 None。
+    """
+    first_seen: dict[str, LoadedBlock] = {}
+    for block in blocks:
+        key = normalize_quote(block.text or "")
+        if not key:
+            continue
+        previous = first_seen.get(key)
+        if previous is None:
+            first_seen[key] = block
+            continue
+        if not (_stable_anchor(previous) and _stable_anchor(block)):
+            return (
+                f"引文 {key[:40]!r} 在块跨度内重复（block_order="
+                f"{previous.order_index}/{block.order_index}）且缺稳定锚点"
+            )
+    return None
+
+
+def _para_blocks(
+    snapshot: HydrationSnapshot, doc_id: uuid.UUID, low: int, high: int
+) -> list[LoadedBlock]:
+    """块跨度内的 para 块（按阅读序）。
+
+    只取 para：text 片的正文来自 PARA 块（`chunking/text.py` 规则 1），
+    title 是边界与上下文、table/figure/header/footer 各有归属，都不进
+    text 片的正文。
+    """
+    return sorted(
+        (
+            block
+            for block in snapshot.blocks
+            if block.doc_id == doc_id
+            and block.block_type == "para"
+            and (block.text or "").strip()
+            and low <= block.order_index <= high
+        ),
+        key=lambda block: block.order_index,
+    )
+
+
+def hydrate_narrative_chunk(
+    chunk: LoadedChunk,
+    ranked: RankedItem,
+    snapshot: HydrationSnapshot,
+    context: HydrationContext,
+) -> HydrationResult[HydratedNarrative]:
+    """narrative 片回原文：quote 由块文本重组，多 locator 逐块给坐标。"""
+    if chunk.doc_id not in context.allowed_doc_ids:
+        return _fail(
+            HydrationFailure.SCOPE_VIOLATION,
+            f"chunk {chunk.chunk_id} 属于文档 {chunk.doc_id}，不在允许范围",
+        )
+    document = snapshot.documents.get(chunk.doc_id)
+    if document is None:
+        return _fail(HydrationFailure.SOURCE_DELETED, f"documents 行缺失：{chunk.doc_id}")
+    if chunk.min_block_order is None or chunk.max_block_order is None:
+        return _fail(
+            HydrationFailure.LOCATOR_MISSING,
+            "text 片缺 block 跨度（min/max_block_order 为空），无法回原文",
+        )
+    blocks = _para_blocks(snapshot, chunk.doc_id, chunk.min_block_order, chunk.max_block_order)
+    if not blocks:
+        return _fail(
+            HydrationFailure.SOURCE_DELETED,
+            f"块跨度 [{chunk.min_block_order}, {chunk.max_block_order}] 内没有 para 块",
+        )
+    gap = _duplicate_quote_gap(blocks)
+    if gap is not None:
+        return _fail(HydrationFailure.DUPLICATE_QUOTE_AMBIGUOUS, gap)
+    # 保真校验：块文本拼接必须是检索文本的**后缀**——text 片 = section
+    # prefix + 块拼接，prefix 不进口径。不等 = chunk 与 blocks 漂移
+    # （重建/改版未同步），宁失败不把模板文本当引文交付。
+    joined = " ".join(block.text or "" for block in blocks).strip()
+    normalized_joined = normalize_quote(joined)
+    normalized_chunk = normalize_quote(chunk.text)
+    if not normalized_joined or not normalized_chunk.endswith(normalized_joined):
+        return _fail(
+            HydrationFailure.QUOTE_MISMATCH,
+            f"块文本无法复现检索文本后缀（chunk={chunk.chunk_id}）：块引用与 chunk 不同步",
+        )
+    fragment = _fragment(
+        document,
+        context,
+        quote=joined,
+        locators=tuple(
+            SourceLocator(
+                page_no=block.page_no,
+                bbox=block.bbox,
+                block_order=block.order_index,
+                source_anchor=block.source_anchor,
+            )
+            for block in blocks
+        ),
+    )
+    return _ok(
+        HydratedNarrative(
+            chunk_id=chunk.chunk_id,
+            text=chunk.text,
+            fragment=fragment,
+            pre_rerank_rank=ranked.pre_rerank_rank,
+            final_rank=ranked.final_rank,
+            rrf_score=ranked.rrf_score,
+            rerank_score=ranked.rerank_score,
+            scoring_source=ranked.scoring_source,
+            channel_ranks=dict(ranked.channel_ranks),
+            channel_scores=dict(ranked.channel_scores),
+        )
+    )
+
+
+def _period_headers(cells: Sequence[LoadedCell]) -> tuple[str, ...]:
+    """数值格的期间列头（含年份的 header_path 层级，去重保序）。
+
+    给"这一列是哪一期"的上文；§十四 要求 table 行证据带期间列头。
+    """
+    headers: list[str] = []
+    for cell in cells:
+        for level in cell.header_path:
+            if _YEAR_RE.search(level) and level not in headers:
+                headers.append(level)
+    return tuple(headers)
+
+
+def _num_list(value: object) -> list[float] | None:
+    """JSONB 里的 bbox → `[float]`；不是数字列表返回 None（不猜）。"""
+    if not isinstance(value, list):
+        return None
+    numbers: list[float] = []
+    for item in value:
+        if isinstance(item, bool) or not isinstance(item, (int, float)):
+            return None
+        numbers.append(float(item))
+    return numbers
+
+
+def _row_source_mapping(
+    table: LoadedTable, row_idx: int
+) -> tuple[tuple[int, ...], tuple[list[float] | None, ...], Mapping[str, object] | None]:
+    """`tables.source_pages` 里该逻辑行的原始坐标（跨页还原，§十四）。
+
+    结构：`{"rows": {"<row_idx>": {"pages": [...], "bboxes": [...],
+    "origin": {...}}}}`（`ingest/store.py::_source_pages`）。解析 defensive：
+    字段缺失/类型不符时返回空，不猜。
+    """
+    payload = table.source_pages
+    if not isinstance(payload, Mapping):
+        return (), (), None
+    rows = payload.get("rows")
+    if not isinstance(rows, Mapping):
+        return (), (), None
+    entry = rows.get(str(row_idx))
+    if not isinstance(entry, Mapping):
+        return (), (), None
+    raw_pages = entry.get("pages", [])
+    pages = tuple(p for p in raw_pages if isinstance(p, int)) if isinstance(raw_pages, list) else ()
+    raw_bboxes = entry.get("bboxes", [])
+    bboxes: tuple[list[float] | None, ...] = (
+        tuple(_num_list(bbox) for bbox in raw_bboxes) if isinstance(raw_bboxes, list) else ()
+    )
+    origin = entry.get("origin")
+    return pages, bboxes, origin if isinstance(origin, Mapping) else None
+
+
+def _cell_locator(cell: LoadedCell, table: LoadedTable) -> SourceLocator:
+    """表格格定位符：页码/bbox + 表序号 + 原始行列（跨重建稳定）。"""
+    return SourceLocator(
+        page_no=cell.page_no if cell.page_no is not None else table.page_no,
+        bbox=cell.bbox,
+        table_ordinal=table.ordinal,
+        row_idx=cell.row_idx,
+        col_idx=cell.col_idx,
+    )
+
+
+def _row_chunk_quote(cells: Sequence[LoadedCell]) -> str:
+    """行原文引文：行内非空格子的原文按列序拼接。
+
+    用 `raw_text`（保真）而不是 `norm_text`，更不是 row_qi 模板。
+    """
+    return " | ".join(
+        (cell.raw_text or cell.norm_text or "").strip()
+        for cell in cells
+        if (cell.norm_text or "").strip()
+    )
+
+
+def _hydrate_table_row(
+    chunk: LoadedChunk,
+    ranked: RankedItem,
+    document: LoadedDocument,
+    table: LoadedTable,
+    table_anchor: str | None,
+    snapshot: HydrationSnapshot,
+    context: HydrationContext,
+) -> HydrationResult[HydratedTable]:
+    if chunk.row_idx is None:
+        return _fail(HydrationFailure.LOCATOR_MISSING, "row 片缺 row_idx，无法定位源行")
+    cells = snapshot.row_cells(table.table_id, chunk.row_idx)
+    if not cells:
+        return _fail(
+            HydrationFailure.SOURCE_DELETED,
+            f"表 {table.ordinal} 第 {chunk.row_idx} 行的单元格缺失（源可能已删）",
+        )
+    label_cell = next((cell for cell in cells if (cell.norm_text or "").strip()), None)
+    if label_cell is None:
+        return _fail(
+            HydrationFailure.QUOTE_MISMATCH,
+            f"表 {table.ordinal} 第 {chunk.row_idx} 行没有可作引文的标签格",
+        )
+    # 保真校验：行标签必须原样出现在检索文本里（row_qi 模板含 {label}）。
+    # 不在 = chunk 与 cells 漂移（表被重建而行片没同步），不交付。
+    normalized_label = normalize_quote(label_cell.norm_text or "")
+    if normalized_label not in normalize_quote(chunk.text):
+        return _fail(
+            HydrationFailure.QUOTE_MISMATCH,
+            f"行标签 {normalized_label[:40]!r} 未出现在检索文本中（chunk 与 cells 不同步）",
+        )
+    quote = _row_chunk_quote(cells)
+    if not quote.strip():
+        return _fail(HydrationFailure.QUOTE_MISMATCH, "行原文为空，无法组装引文")
+    numeric_cells = tuple(
+        NumericCell(
+            cell_id=cell.cell_id,
+            row_idx=cell.row_idx,
+            col_idx=cell.col_idx,
+            value=cell.value_num,
+            raw_text=cell.raw_text,
+            header_path=cell.header_path,
+            locator=_cell_locator(cell, table),
+        )
+        for cell in cells
+        if cell.value_num is not None
+    )
+    pages, bboxes, origin = _row_source_mapping(table, chunk.row_idx)
+    fragment = _fragment(
+        document,
+        context,
+        quote=quote,
+        locators=tuple(
+            _cell_locator(cell, table) for cell in cells if (cell.norm_text or "").strip()
+        ),
+    )
+    return _ok(
+        HydratedTable(
+            kind="row",
+            chunk_id=chunk.chunk_id,
+            text=chunk.text,
+            fragment=fragment,
+            table_ordinal=table.ordinal,
+            table_anchor=table_anchor,
+            row_label=label_cell.norm_text,
+            numeric_cells=numeric_cells,
+            period_headers=_period_headers([c for c in cells if c.value_num is not None]),
+            unit=table.unit,
+            scale=table.scale,
+            currency=table.currency,
+            source_row_pages=pages,
+            source_row_bboxes=bboxes,
+            source_row_origin=origin,
+            pre_rerank_rank=ranked.pre_rerank_rank,
+            final_rank=ranked.final_rank,
+            rrf_score=ranked.rrf_score,
+            rerank_score=ranked.rerank_score,
+            scoring_source=ranked.scoring_source,
+            channel_ranks=dict(ranked.channel_ranks),
+            channel_scores=dict(ranked.channel_scores),
+        )
+    )
+
+
+def _hydrate_table_intro(
+    chunk: LoadedChunk,
+    ranked: RankedItem,
+    document: LoadedDocument,
+    table: LoadedTable,
+    table_anchor: str | None,
+    snapshot: HydrationSnapshot,
+    context: HydrationContext,
+) -> HydrationResult[HydratedTable]:
+    header_cells = snapshot.header_cells(table.table_id)
+    texts = [
+        (cell.raw_text or cell.norm_text or "").strip()
+        for cell in header_cells
+        if (cell.norm_text or "").strip()
+    ]
+    if not texts:
+        return _fail(
+            HydrationFailure.QUOTE_MISMATCH,
+            f"表 {table.ordinal} 没有表头格：intro 片的期间上下文无原文可引",
+        )
+    fragment = _fragment(
+        document,
+        context,
+        quote=" | ".join(texts),
+        locators=tuple(_cell_locator(cell, table) for cell in header_cells),
+    )
+    return _ok(
+        HydratedTable(
+            kind="intro",
+            chunk_id=chunk.chunk_id,
+            text=chunk.text,
+            fragment=fragment,
+            table_ordinal=table.ordinal,
+            table_anchor=table_anchor,
+            row_label=table.title,
+            # intro 片没有答案数值槽（ADR-0029 §2）
+            numeric_cells=(),
+            period_headers=_period_headers(header_cells),
+            unit=table.unit,
+            scale=table.scale,
+            currency=table.currency,
+            source_row_pages=(),
+            source_row_bboxes=(),
+            source_row_origin=None,
+            pre_rerank_rank=ranked.pre_rerank_rank,
+            final_rank=ranked.final_rank,
+            rrf_score=ranked.rrf_score,
+            rerank_score=ranked.rerank_score,
+            scoring_source=ranked.scoring_source,
+            channel_ranks=dict(ranked.channel_ranks),
+            channel_scores=dict(ranked.channel_scores),
+        )
+    )
+
+
+def hydrate_table_chunk(
+    chunk: LoadedChunk,
+    ranked: RankedItem,
+    snapshot: HydrationSnapshot,
+    context: HydrationContext,
+) -> HydrationResult[HydratedTable]:
+    """table 片（row/intro）回原文：行标签、期间列头、数值格定位符。"""
+    if chunk.doc_id not in context.allowed_doc_ids:
+        return _fail(
+            HydrationFailure.SCOPE_VIOLATION,
+            f"chunk {chunk.chunk_id} 属于文档 {chunk.doc_id}，不在允许范围",
+        )
+    document = snapshot.documents.get(chunk.doc_id)
+    if document is None:
+        return _fail(HydrationFailure.SOURCE_DELETED, f"documents 行缺失：{chunk.doc_id}")
+    if chunk.table_id is None:
+        return _fail(HydrationFailure.LOCATOR_MISSING, "表格片缺 table_id，无法定位源表")
+    table = snapshot.tables.get(chunk.table_id)
+    if table is None:
+        return _fail(HydrationFailure.SOURCE_DELETED, f"tables 行缺失：{chunk.table_id}")
+    if table.doc_id != chunk.doc_id:
+        return _fail(
+            HydrationFailure.SCOPE_VIOLATION,
+            f"chunk 与 table 分属不同文档（chunk doc={chunk.doc_id}, table doc={table.doc_id}）",
+        )
+    table_anchor = snapshot.table_anchors.get((chunk.doc_id, table.ordinal))
+    if chunk.chunk_type == "row":
+        return _hydrate_table_row(chunk, ranked, document, table, table_anchor, snapshot, context)
+    if chunk.chunk_type == "intro":
+        return _hydrate_table_intro(chunk, ranked, document, table, table_anchor, snapshot, context)
+    return _fail(
+        HydrationFailure.LOCATOR_MISSING,
+        f"表格片类型 {chunk.chunk_type!r} 不在 row/intro（text 片走 narrative 路径）",
+    )
+
+
+def hydrate_fact(
+    fact: ScopedFactView, snapshot: HydrationSnapshot, context: HydrationContext
+) -> HydrationResult[HydratedFact]:
+    """committed fact 回原文：source_cell → table_cells 坐标 + hash 复核。
+
+    复核顺序有意为之：**先范围、再 hash、后定位**。范围与 hash 是硬门
+    （F-01），定位失败只是这条 fact 不可交付，不影响其他 fact。
+    """
+    if fact.doc_id not in context.allowed_doc_ids:
+        return _fail(
+            HydrationFailure.SCOPE_VIOLATION,
+            f"fact {fact.fact_id} 的来源文档 {fact.doc_id} 不在允许范围",
+        )
+    document = snapshot.documents.get(fact.doc_id)
+    if document is None:
+        return _fail(HydrationFailure.SOURCE_DELETED, f"documents 行缺失：{fact.doc_id}")
+    if document.file_hash != fact.file_hash:
+        return _fail(
+            HydrationFailure.HASH_MISMATCH,
+            f"文档 hash 不符：探针读到 {fact.file_hash[:12]}…，现值 "
+            f"{document.file_hash[:12]}…（文档在请求内被替换？）",
+        )
+    source = fact.fact.source
+    if source.cell_id is None:
+        return _fail(
+            HydrationFailure.LOCATOR_MISSING,
+            f"fact {fact.fact_id} 无 source_cell_id（未回填的旧行无法定位回原文）",
+        )
+    cell = snapshot.cell_by_id(source.cell_id)
+    if cell is None:
+        return _fail(HydrationFailure.SOURCE_DELETED, f"源格 {source.cell_id} 已不存在")
+    table = snapshot.tables.get(cell.table_id)
+    if table is None:
+        return _fail(HydrationFailure.SOURCE_DELETED, f"源格所属表 {cell.table_id} 已不存在")
+    if table.doc_id != fact.doc_id:
+        return _fail(
+            HydrationFailure.SCOPE_VIOLATION,
+            f"fact {fact.fact_id} 的来源格属于文档 {table.doc_id}，与事实文档 {fact.doc_id} 不一致",
+        )
+    if cell.row_idx != source.row or cell.col_idx != source.col:
+        return _fail(
+            HydrationFailure.QUOTE_MISMATCH,
+            f"源格坐标不一致：cell=({cell.row_idx},{cell.col_idx}) vs "
+            f"fact=({source.row},{source.col})——引文将与事实不是同一格",
+        )
+    if table.ordinal != source.table_ordinal:
+        return _fail(
+            HydrationFailure.QUOTE_MISMATCH,
+            f"源表序号不一致：table={table.ordinal} vs fact={source.table_ordinal}",
+        )
+    quote = (cell.raw_text or cell.norm_text or "").strip()
+    if not quote:
+        return _fail(HydrationFailure.QUOTE_MISMATCH, f"源格 {cell.cell_id} 无原文可引")
+    fragment = _fragment(
+        document,
+        context,
+        quote=quote,
+        locators=(_cell_locator(cell, table),),
+    )
+    return _ok(HydratedFact(fact=fact, fragment=fragment))
+
+
+def _as_uuid(value: object) -> uuid.UUID | None:
+    return value if isinstance(value, uuid.UUID) else None
+
+
+def _drop_for(key: uuid.UUID, source_type: str, result: HydrationResult[Any]) -> HydrationDrop:
+    """失败结果 → drop 记录。item 与 failure 同时缺失 = 内部构造错误，
+    显式炸掉而不是吞掉（红线：静默失效）。"""
+    if result.failure is None:
+        raise ValueError(f"hydration 结果既无 item 也无 failure（key={key}）：内部构造错误")
+    return HydrationDrop(
+        key=str(key),
+        source_type=source_type,
+        failure=result.failure,
+        detail=result.detail,
+    )
+
+
+def hydrate_ranking_chain(
+    snapshot: HydrationSnapshot,
+    chain: RankingChain,
+    context: HydrationContext,
+    *,
+    deliver_n: int = DELIVER_TOP_N,
+) -> RankingHydration:
+    """排名链 hydration：逐条回原文，沿同次 Top-10 排名补足交付。
+
+    对**全部** `chain.effective_top` 条目（≤10：rerank 同次 Top-10，或
+    降级时的原 RRF 前十——F-02 降级链不回退就丢证据）做 hydration 并
+    记录每条成败——评测要看到完整 Top-10 的水合状态，不能只存成功的。
+    交付取水合有效的前 `deliver_n` 条；失败条目剔除并沿原排名向后补足，
+    保持原始名次；补不足不填充（§十）。
+    """
+    if deliver_n < 1:
+        raise ValueError("deliver_n 必须为正整数")
+    items: list[HydratedNarrative | HydratedTable] = []
+    dropped: list[HydrationDrop] = []
+    delivered_set = set(chain.delivered_ids)
+    effective = chain.effective_top
+    for ranked in effective:
+        chunk_id = _as_uuid(ranked.chunk_id)
+        chunk = snapshot.chunks.get(chunk_id) if chunk_id is not None else None
+        if chunk is None:
+            dropped.append(
+                HydrationDrop(
+                    key=str(ranked.chunk_id),
+                    source_type="unknown",
+                    failure=HydrationFailure.SOURCE_DELETED,
+                    detail="chunks 行缺失（切片已删或快照未装载该候选）",
+                )
+            )
+            continue
+        if chunk.chunk_type == "text":
+            result: HydrationResult[Any] = hydrate_narrative_chunk(chunk, ranked, snapshot, context)
+            source_type = "narrative"
+        else:
+            result = hydrate_table_chunk(chunk, ranked, snapshot, context)
+            source_type = "table"
+        item = result.item
+        if item is None:
+            dropped.append(_drop_for(chunk.chunk_id, source_type, result))
+            continue
+        if len(items) < deliver_n:
+            items.append(item)
+    refilled = any(item.chunk_id not in delivered_set for item in items)
+    return RankingHydration(
+        items=tuple(items),
+        dropped=tuple(dropped),
+        requested=len(effective),
+        refilled=refilled,
+    )
+
+
+def hydrate_structured_facts(
+    snapshot: HydrationSnapshot,
+    facts: Sequence[ScopedFactView],
+    context: HydrationContext,
+) -> StructuredHydration:
+    """Facts / Calc 全部输入的 hydration（逐条独立成败，不静默）。"""
+    items: list[HydratedFact] = []
+    dropped: list[HydrationDrop] = []
+    for fact in facts:
+        result = hydrate_fact(fact, snapshot, context)
+        item = result.item
+        if item is None:
+            dropped.append(_drop_for(fact.fact_id, "fact", result))
+            continue
+        items.append(item)
+    return StructuredHydration(items=tuple(items), dropped=tuple(dropped), requested=len(facts))
+
+
+# ---------------------------------------------------------------------------
+# 批量装载（DB 层）：每类来源一轮查询
+# ---------------------------------------------------------------------------
+
+
+def _loaded_chunk(row: Any) -> LoadedChunk:
+    return LoadedChunk(
+        chunk_id=row.chunk_id,
+        doc_id=row.doc_id,
+        table_id=row.table_id,
+        chunk_type=str(row.chunk_type),
+        text=row.text,
+        row_idx=row.row_idx,
+        min_block_order=row.min_block_order,
+        max_block_order=row.max_block_order,
+    )
+
+
+async def load_hydration_snapshot(
+    session: AsyncSession,
+    *,
+    chunk_ids: Collection[uuid.UUID],
+    fact_cell_ids: Collection[uuid.UUID] = (),
+    doc_ids: Collection[uuid.UUID] = (),
+) -> HydrationSnapshot:
+    """一次请求的 hydration 批量装载（chunks/cells/tables/blocks/documents）。
+
+    `chunk_ids` 要覆盖**全部**待 hydration 的排名链候选——传
+    `chain.effective_top` 的全部 `chunk_id` 最省心（补足来源也在里面）；
+    `fact_cell_ids` 是 Facts/Calc 输入的 `source_cell_id`；`doc_ids` 是
+    允许文档集（块查询按它圈定范围，避免把范围外文档的块也装进来）。
+
+    装载顺序（F-01）：chunks → **cells** → tables → documents → blocks。
+    cells 必须先于 tables：`fact_cell_ids` 的所属 `table_id` 只有装完
+    源格才知道——只从 chunk 推 `table_ids` 时，纯事实/计算请求
+    （`chunk_ids=()`）会一张表都装不到，`hydrate_fact` 把合法来源误判成
+    `source_deleted`。
+
+    装载失败不在这里兜底成空快照：DB 错误应该让调用方看到异常
+    （静默返回"没有源"会把故障伪装成证据缺失）。
+    """
+    chunk_rows: list[LoadedChunk] = []
+    if chunk_ids:
+        result = await session.execute(
+            select(
+                Chunk.chunk_id,
+                Chunk.doc_id,
+                Chunk.table_id,
+                Chunk.chunk_type,
+                Chunk.text,
+                Chunk.row_idx,
+                Chunk.min_block_order,
+                Chunk.max_block_order,
+            ).where(Chunk.chunk_id.in_(list(chunk_ids)))
+        )
+        chunk_rows = [_loaded_chunk(row) for row in result.all()]
+
+    # cells：row 片要该 table+row_idx 的全部格（行内 row_idx 会跨表碰撞，
+    # SQL 先按集合圈定、装载后按 (table_id, row_idx) 精确配对）；intro 片
+    # 要表头格；facts 要 source_cell_id 指定的格。三路一轮 or_ 查完。
+    row_pairs = {
+        (chunk.table_id, chunk.row_idx)
+        for chunk in chunk_rows
+        if chunk.chunk_type == "row" and chunk.table_id is not None and chunk.row_idx is not None
+    }
+    intro_table_ids = {
+        chunk.table_id
+        for chunk in chunk_rows
+        if chunk.chunk_type == "intro" and chunk.table_id is not None
+    }
+    fact_cells = set(fact_cell_ids)
+    clauses = []
+    if row_pairs:
+        clauses.append(
+            and_(
+                TableCell.table_id.in_([table_id for table_id, _ in row_pairs]),
+                TableCell.row_idx.in_([row_idx for _, row_idx in row_pairs]),
+            )
+        )
+    if intro_table_ids:
+        clauses.append(
+            and_(
+                TableCell.table_id.in_(list(intro_table_ids)),
+                TableCell.is_header.is_(True),
+            )
+        )
+    if fact_cells:
+        clauses.append(TableCell.cell_id.in_(list(fact_cells)))
+    cells: list[LoadedCell] = []
+    if clauses:
+        cell_rows = (
+            await session.execute(
+                select(
+                    TableCell.cell_id,
+                    TableCell.table_id,
+                    TableCell.row_idx,
+                    TableCell.col_idx,
+                    TableCell.raw_text,
+                    TableCell.norm_text,
+                    TableCell.value_num,
+                    TableCell.header_path,
+                    TableCell.bbox,
+                    TableCell.page_no,
+                    TableCell.is_header,
+                ).where(or_(*clauses))
+            )
+        ).all()
+        cells = [
+            LoadedCell(
+                cell_id=row.cell_id,
+                table_id=row.table_id,
+                row_idx=row.row_idx,
+                col_idx=row.col_idx,
+                raw_text=row.raw_text,
+                norm_text=row.norm_text,
+                value_num=row.value_num,
+                header_path=tuple(row.header_path or ()),
+                bbox=row.bbox,
+                page_no=row.page_no,
+                is_header=bool(row.is_header),
+            )
+            for row in cell_rows
+            if (
+                row.cell_id in fact_cells
+                or (row.table_id, row.row_idx) in row_pairs
+                or (row.is_header and row.table_id in intro_table_ids)
+            )
+        ]
+
+    # tables：chunk 直属的表 ∪ fact 源格所属表（F-01：纯事实/计算请求没有
+    # chunk，所属表只能从源格回推）。facts 的表同时决定 TABLE 块查询范围，
+    # HTML 表的源锚点随该轮一起装上。
+    table_ids = {chunk.table_id for chunk in chunk_rows if chunk.table_id is not None}
+    table_ids |= {cell.table_id for cell in cells if cell.cell_id in fact_cells}
+    tables: dict[uuid.UUID, LoadedTable] = {}
+    if table_ids:
+        table_rows = (
+            await session.execute(
+                select(
+                    Table.table_id,
+                    Table.doc_id,
+                    Table.ordinal,
+                    Table.title,
+                    Table.unit,
+                    Table.scale,
+                    Table.currency,
+                    Table.page_no,
+                    Table.source_pages,
+                ).where(Table.table_id.in_(list(table_ids)))
+            )
+        ).all()
+        tables = {
+            row.table_id: LoadedTable(
+                table_id=row.table_id,
+                doc_id=row.doc_id,
+                ordinal=row.ordinal,
+                title=row.title,
+                unit=row.unit,
+                scale=row.scale,
+                currency=row.currency,
+                page_no=row.page_no,
+                source_pages=row.source_pages,
+            )
+            for row in table_rows
+        }
+
+    docs: set[uuid.UUID] = set(doc_ids)
+    docs.update(chunk.doc_id for chunk in chunk_rows)
+    documents: dict[uuid.UUID, LoadedDocument] = {}
+    if docs:
+        doc_rows = (
+            await session.execute(
+                select(Document.doc_id, Document.file_hash, Document.version).where(
+                    Document.doc_id.in_(list(docs))
+                )
+            )
+        ).all()
+        documents = {
+            row.doc_id: LoadedDocument(
+                doc_id=row.doc_id, file_hash=row.file_hash, version=row.version
+            )
+            for row in doc_rows
+        }
+
+    # blocks：narrative 片按块跨度查（每 doc 一个跨度子句）；HTML 表的
+    # TABLE 块给 table_anchor（source_table_ordinal → 源锚点）。
+    spans: dict[uuid.UUID, tuple[int, int]] = {}
+    for chunk in chunk_rows:
+        if (
+            chunk.chunk_type == "text"
+            and chunk.min_block_order is not None
+            and chunk.max_block_order is not None
+        ):
+            low, high = spans.get(chunk.doc_id, (chunk.min_block_order, chunk.max_block_order))
+            spans[chunk.doc_id] = (
+                min(low, chunk.min_block_order),
+                max(high, chunk.max_block_order),
+            )
+    block_clauses = [
+        and_(Block.doc_id == doc_id, Block.order_index >= low, Block.order_index <= high)
+        for doc_id, (low, high) in spans.items()
+    ]
+    # TABLE 块锚点只服务 chunk 侧 table 片（row/intro 的 table_anchor）；
+    # fact 源格所属表（F-01 补装）不消费锚点，收窄查询范围——纯事实/
+    # 计算请求因此不必读 blocks 表。
+    anchor_table_ids = {chunk.table_id for chunk in chunk_rows if chunk.table_id is not None}
+    anchor_tables = [table for table_id, table in tables.items() if table_id in anchor_table_ids]
+    table_doc_ids = {table.doc_id for table in anchor_tables}
+    table_ordinals = {table.ordinal for table in anchor_tables}
+    if table_doc_ids and table_ordinals:
+        block_clauses.append(
+            and_(
+                Block.doc_id.in_(list(table_doc_ids)),
+                Block.block_type == "table",
+                Block.source_table_ordinal.in_(list(table_ordinals)),
+            )
+        )
+    blocks: list[LoadedBlock] = []
+    table_anchors: dict[tuple[uuid.UUID, int], str] = {}
+    if block_clauses:
+        block_rows = (
+            await session.execute(
+                select(
+                    Block.doc_id,
+                    Block.order_index,
+                    Block.block_type,
+                    Block.text,
+                    Block.page_no,
+                    Block.bbox,
+                    Block.source_anchor,
+                    Block.source_table_ordinal,
+                ).where(or_(*block_clauses))
+            )
+        ).all()
+        for row in block_rows:
+            blocks.append(
+                LoadedBlock(
+                    doc_id=row.doc_id,
+                    order_index=row.order_index,
+                    block_type=str(row.block_type),
+                    text=row.text,
+                    page_no=row.page_no,
+                    bbox=row.bbox,
+                    source_anchor=row.source_anchor,
+                )
+            )
+            ordinal = row.source_table_ordinal
+            anchor = row.source_anchor
+            if ordinal is not None and anchor:
+                table_anchors[(row.doc_id, ordinal)] = anchor
+    return HydrationSnapshot(
+        chunks={chunk.chunk_id: chunk for chunk in chunk_rows},
+        blocks=tuple(blocks),
+        cells=tuple(cells),
+        tables=tables,
+        documents=documents,
+        table_anchors=table_anchors,
+    )
+
+
+__all__ = [
+    "HYDRATION_FAILED_REASON",
+    "LOCATOR_VERSION",
+    "QUOTE_NORMALIZATION_VERSION",
+    "HydratedFact",
+    "HydratedNarrative",
+    "HydratedTable",
+    "HydrationContext",
+    "HydrationDrop",
+    "HydrationFailure",
+    "HydrationResult",
+    "HydrationSnapshot",
+    "LoadedBlock",
+    "LoadedCell",
+    "LoadedChunk",
+    "LoadedDocument",
+    "LoadedTable",
+    "NumericCell",
+    "RankingHydration",
+    "SourceFragment",
+    "SourceLocator",
+    "StructuredHydration",
+    "hydrate_fact",
+    "hydrate_narrative_chunk",
+    "hydrate_ranking_chain",
+    "hydrate_structured_facts",
+    "hydrate_table_chunk",
+    "load_hydration_snapshot",
+    "normalize_quote",
+    "quote_hash",
+]

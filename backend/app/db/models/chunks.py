@@ -16,6 +16,9 @@
   跨度（供 small-to-big 与相邻块扩展）；row/intro 片为 NULL
 - `block_id`：单值版面块引用（text 片预留）。text 片跨多块，单值表达不了
   范围 —— v1 不写本列，块跨度见上一条；**检索侧不得依赖本列**（恒 NULL）
+- `content_tsv`：P3-1 全文检索派生词项列（ADR-0030 generated column，
+  pg_jieba + 数字归一化函数）。应用侧只写 `text`；直接写本列被数据库拒绝。
+  与迁移 `20261004_1500_p3_chunk_fts` 的生成表达式逐字一致（golden 钉死）
 
 唯一约束 `(table_id, chunk_type, row_idx)`：同一张表的同一行只有一个 row 片；
 intro 片 `row_idx` 为 NULL（PG 唯一约束对 NULL 不去重，天然允许多表头片形态）。
@@ -27,8 +30,8 @@ import uuid
 from datetime import datetime
 
 import sqlalchemy as sa
-from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, Text, func
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import Boolean, Computed, DateTime, ForeignKey, Index, Integer, Text, func
+from sqlalchemy.dialects.postgresql import TSVECTOR, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.chunking.tables import ChunkType
@@ -74,6 +77,22 @@ class Chunk(Base):
         nullable=False,
         comment="切片正文（ADR-0017 模板，golden 测试钉死）",
     )
+    content_tsv: Mapped[str] = mapped_column(
+        TSVECTOR,
+        Computed(
+            "to_tsvector('public.jiebacfg'::regconfig, text) "
+            "|| to_tsvector('pg_catalog.simple'::regconfig, fts.ft_norm_numbers_v1(text))",
+            persisted=True,
+        ),
+        # 库里实测可空（attnotnull=f）：PG 不强制生成列 NOT NULL。text 本身
+        # NOT NULL 保证表达式结果非空，但 schema 层对齐迁移的真实形态——
+        # 不写模型没有的约束（alembic check 零漂移）。
+        nullable=True,
+        comment=(
+            "P3-1 派生词项列（ADR-0030 generated column）：由数据库从 text 生成，"
+            "应用只写 text；直接写入被数据库拒绝。表达式与迁移逐字一致（golden 钉死）"
+        ),
+    )
     row_idx: Mapped[int | None] = mapped_column(
         Integer,
         nullable=True,
@@ -109,6 +128,9 @@ class Chunk(Base):
         sa.UniqueConstraint(
             "table_id", "chunk_type", "row_idx", name="uq_chunks_table_id_chunk_type_row_idx"
         ),
+        # Lexical 通道的 GIN 列索引（ADR-0030 §2；与迁移 ix_chunks_content_tsv
+        # 同一索引——模型必须登记，否则 alembic check 报"库里有多余索引"）
+        Index("ix_chunks_content_tsv", "content_tsv", postgresql_using="gin"),
         Index("ix_chunks_doc_id", "doc_id"),
         Index("ix_chunks_table_id", "table_id"),
         # select_pending_chunks 的排序键 + keyset 游标（2026-09-21 R-16）：

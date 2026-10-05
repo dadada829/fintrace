@@ -38,7 +38,7 @@ from app import __version__
 from app.api.middleware.errors import register_exception_handlers
 from app.api.middleware.timeout import RequestTimeoutMiddleware
 from app.api.middleware.trace import TraceIdMiddleware
-from app.api.routers import documents, health, meta
+from app.api.routers import documents, health, meta, retrieve
 from app.cache.redis import RedisClient, get_redis_or_none, init_redis, reset_redis
 from app.config.manager import (
     ConfigManager,
@@ -402,6 +402,7 @@ def _register_routes(app: FastAPI, manager: ConfigManager) -> None:
     app.include_router(health.router)
     app.include_router(meta.router, prefix=prefix)
     app.include_router(documents.router, prefix=prefix)
+    app.include_router(retrieve.router, prefix=prefix)
 
 
 def get_app_config() -> ConfigManager:

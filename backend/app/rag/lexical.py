@@ -1,0 +1,201 @@
+"""P3 Lexical 通道（v1.3 方案 §八查询侧 / ADR-0030 §3）。
+
+与 FTS 迁移是同一套派生规则的另一半：正文词项（`public.jiebacfg`）与
+数字词项（`fts.ft_norm_numbers_v1` + `pg_catalog.simple`）都从与**写入端
+同一个数据库函数**构造——单一权威入口（ADR-0030 §4）。
+
+规则冻结状态（ADR-0030 §3）：
+
+- tsquery 参数化构造：本模块只拼自己的 SQL 骨架，用户输入永远经
+  `:query` 绑定，不进查询语法；
+- 正文词项与数字词项的 **AND 组合**是第一版查询规则，由
+  `LEXICAL_RULE_VERSION` 钉版本；OR 组合/权重在 train/dev baseline 上
+  验证后随新规则版本冻结，改规则 = 新版本号 + golden；
+- 两支均空（纯标点/空白/无词项字符）→ **不触库、不构造全库匹配**，
+  直接返回空结果；
+- 缺额无 ANN 概念：实返少于请求只可能是语料耗尽，记
+  `lexical_corpus_exhausted`；列/函数缺失（如迁移未应用）由数据库显式
+  报错——不静默降级为空结果。
+"""
+
+from __future__ import annotations
+
+import re
+import uuid
+from collections.abc import Collection
+from dataclasses import dataclass
+from typing import Literal
+
+from sqlalchemy import Select, select, text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db.models.chunks import Chunk
+from app.rag.vector import EvidenceSpace
+
+# 查询规则版本（ADR-0030 §3/§4）：函数/词典/组合策略变化 = 新版本 + golden。
+LEXICAL_RULE_VERSION = "v1"
+JIEBA_CONFIG = "public.jiebacfg"
+SIMPLE_CONFIG = "pg_catalog.simple"
+NORM_FUNCTION = "fts.ft_norm_numbers_v1"
+
+NARRATIVE_LEXICAL = "narrative_lexical"
+TABLE_LEXICAL = "table_lexical"
+
+_HAS_TEXT_RE = re.compile(r"[A-Za-z\u4e00-\u9fff]")  # 正文词项：字母/汉字（纯数字不算）
+_HAS_DIGIT_RE = re.compile(r"[0-9]")
+
+
+@dataclass(frozen=True, slots=True)
+class LexicalCandidate:
+    """一路词法召回的候选（带通道归属，供 RRF 保存每路 rank）。"""
+
+    chunk_id: uuid.UUID
+    text: str
+    score: float
+    channel: str
+
+
+@dataclass(frozen=True, slots=True)
+class LexicalChannelResult:
+    """一路词法通道的完整产出（含诊断）。"""
+
+    channel: str
+    space: EvidenceSpace
+    candidates: tuple[LexicalCandidate, ...]
+    requested: int
+    returned: int
+    rule_version: str
+    scoring_source: Literal["lexical_ts_rank"]
+    jieba_branch: bool
+    numeric_branch: bool
+    shortfall_reason: str | None
+
+
+def channel_name(space: EvidenceSpace) -> str:
+    return NARRATIVE_LEXICAL if space is EvidenceSpace.NARRATIVE else TABLE_LEXICAL
+
+
+def build_tsquery(query: str) -> tuple[bool, bool, str | None]:
+    """正文/数字分支的非空标记与组合 tsquery SQL 骨架。
+
+    返回 `(jieba 分支非空, 数字分支非空, 组合 SQL)`；两支均空时第三个
+    值为 None（调用方不得触库）。查询**值**不在骨架里——它在 SQL 中以
+    `:query` 绑定（plainto_tsquery 的两个分支各引用一次）。
+    """
+    if not query or not query.strip():
+        return False, False, None
+    has_text = bool(_HAS_TEXT_RE.search(query))
+    has_digit = bool(_HAS_DIGIT_RE.search(query))
+    if not has_text and not has_digit:
+        return False, False, None
+    parts: list[str] = []
+    if has_text:
+        parts.append(f"plainto_tsquery('{JIEBA_CONFIG}'::regconfig, :query)")
+    if has_digit:
+        parts.append(f"plainto_tsquery('{SIMPLE_CONFIG}'::regconfig, {NORM_FUNCTION}(:query))")
+    # 整体括号不能省：PG 里 `@@` 优先级低于 `&&`，不包会让
+    # `content_tsv @@ b1` 先算成 boolean 再 && b2（operator does not exist）。
+    if len(parts) == 1:
+        return has_text, has_digit, f"({parts[0]})"
+    combined = " && ".join(f"({part})" for part in parts)
+    return has_text, has_digit, f"({combined})"
+
+
+def build_lexical_stmt(
+    *,
+    allowed_doc_ids: Collection[uuid.UUID],
+    space: EvidenceSpace,
+    limit: int,
+    tsq: str,
+) -> Select:
+    """词法查询语句（纯函数：拆出来为了能编译断言，见 tests/test_rag_lexical.py）。
+
+    `tsq` 是 `build_tsquery` 的组合骨架（只含本模块常量与 `:query`
+    绑定点）；语句经 `session.execute(stmt, {"query": ...})` 执行。
+    """
+    if not allowed_doc_ids:
+        raise ValueError("allowed_doc_ids 为空：空集合不是全库（方案 F-01）")
+    if not space.chunk_types:
+        raise ValueError("证据空间为空：空集合不过滤任何空间")
+    # text() 片段里的 :query 会被 SQLAlchemy 解析成绑定参数（literal_column
+    # 不会——它按字面量渲染，绑定点会漏成裸 :query 造成 SQL 语法错误）。
+    # score 用输出别名，ORDER BY 引用别名（PG 允许）。
+    score_sql = f"ts_rank(chunks.content_tsv, {tsq}) AS score"
+    return (
+        select(Chunk.chunk_id, Chunk.text, text(score_sql))
+        .where(
+            Chunk.doc_id.in_(list(allowed_doc_ids)),
+            Chunk.chunk_type.in_(list(space.chunk_types)),
+            text(f"chunks.content_tsv @@ {tsq}"),
+        )
+        .order_by(text("score DESC"), Chunk.chunk_id.asc())
+        .limit(limit)
+    )
+
+
+async def retrieve_lexical_channel(
+    session: AsyncSession,
+    query: str,
+    *,
+    allowed_doc_ids: Collection[uuid.UUID],
+    space: EvidenceSpace,
+    limit: int = 40,
+) -> LexicalChannelResult:
+    """一路词法召回（Narrative 或 Table 空间）。"""
+    if type(limit) is not int or limit < 1:
+        raise ValueError("limit 必须是正整数")
+    has_jieba, has_numeric, tsq = build_tsquery(query)
+    if tsq is None:
+        return LexicalChannelResult(
+            channel=channel_name(space),
+            space=space,
+            candidates=(),
+            requested=limit,
+            returned=0,
+            rule_version=LEXICAL_RULE_VERSION,
+            scoring_source="lexical_ts_rank",
+            jieba_branch=False,
+            numeric_branch=False,
+            shortfall_reason=None,
+        )
+    stmt = build_lexical_stmt(
+        allowed_doc_ids=frozenset(allowed_doc_ids), space=space, limit=limit, tsq=tsq
+    )
+    rows = (await session.execute(stmt, {"query": query})).all()
+    candidates = tuple(
+        LexicalCandidate(
+            chunk_id=row.chunk_id,
+            text=row.text,
+            score=float(row.score),
+            channel=channel_name(space),
+        )
+        for row in rows
+    )
+    return LexicalChannelResult(
+        channel=channel_name(space),
+        space=space,
+        candidates=candidates,
+        requested=limit,
+        returned=len(candidates),
+        rule_version=LEXICAL_RULE_VERSION,
+        scoring_source="lexical_ts_rank",
+        jieba_branch=has_jieba,
+        numeric_branch=has_numeric,
+        shortfall_reason="lexical_corpus_exhausted" if len(candidates) < limit else None,
+    )
+
+
+__all__ = [
+    "JIEBA_CONFIG",
+    "LEXICAL_RULE_VERSION",
+    "NARRATIVE_LEXICAL",
+    "NORM_FUNCTION",
+    "SIMPLE_CONFIG",
+    "TABLE_LEXICAL",
+    "LexicalCandidate",
+    "LexicalChannelResult",
+    "build_lexical_stmt",
+    "build_tsquery",
+    "channel_name",
+    "retrieve_lexical_channel",
+]

@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import math
 import uuid
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Literal, cast
@@ -52,6 +52,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.chunking.tables import ChunkType
 from app.db.models.chunk_embeddings import ChunkEmbedding
 from app.db.models.chunks import Chunk
 from app.embed.constants import EMBEDDING_DIM
@@ -301,6 +302,8 @@ async def nearest_chunks(
     limit: int = 8,
     model: str | None = None,
     doc_id: uuid.UUID | None = None,
+    doc_ids: Collection[uuid.UUID] | None = None,
+    chunk_types: Collection[str] | None = None,
     ef_search: int | None = None,
     iterative_scan: Literal["off", "relaxed_order", "strict_order"] = "relaxed_order",
 ) -> list[ChunkNeighbour]:
@@ -313,6 +316,11 @@ async def nearest_chunks(
     `doc_id` 把候选圈定到一份文档：库里有多份申报时，"全局最近邻"会把别家
     公司财报里的相似段落顶到前面，症状是"检索有结果、内容却是另一家公司的"
     —— 静默错。与 `model` 一样是后过滤（见模块 docstring 的距离算子说明）。
+
+    `doc_ids` / `chunk_types`（P3 接线，F-01/F-08）：允许**文档集**与**证据
+    空间**（chunk_type 白名单）的后过滤。空集合一律拒绝——空集合不是"全库"
+    （同 `QueryConstraints` 纪律）。多文档 + 多空间叠加后过滤选择性更高，
+    缺额概率随之上升，告警字段随之带上这两个维度。
 
     `ef_search` 与 `iterative_scan` 合起来是**候选集契约**，不是性能旋钮。
     执行计划是"HNSW 索引扫描（全局距离序）→ 后过滤 doc_id/model → LIMIT"，
@@ -358,6 +366,19 @@ async def nearest_chunks(
             f"iterative_scan 只能是 {ITERATIVE_SCAN_MODES} 之一，收到 {iterative_scan!r}："
             "该值会拼进 SET 语句，白名单外的一律拒绝"
         )
+    # doc_ids / chunk_types（P3 接线，F-01/F-08）：与 doc_id/model 同为**后过滤**，
+    # 空集合不是"全库"而是调用方参数错误（QueryConstraints 同一条纪律）。
+    if doc_ids is not None and not doc_ids:
+        raise ValueError("doc_ids 为空：空集合不是全库，请显式给出允许文档集")
+    if chunk_types is not None and not chunk_types:
+        raise ValueError("chunk_types 为空：空集合不过滤任何空间，请显式给出证据空间")
+    if chunk_types is not None:
+        allowed_types = {member.value for member in ChunkType}
+        unknown = sorted(set(chunk_types) - allowed_types)
+        if unknown:
+            raise ValueError(
+                f"chunk_types 含未知切片类型 {unknown}：合法值 {sorted(allowed_types)}"
+            )
     query_vector = _validated_vector(vector, label="查询向量")
     distance = ChunkEmbedding.embedding.cosine_distance(query_vector).label("distance")
     stmt = (
@@ -370,6 +391,10 @@ async def nearest_chunks(
         stmt = stmt.where(ChunkEmbedding.model == model)
     if doc_id is not None:
         stmt = stmt.where(Chunk.doc_id == doc_id)
+    if doc_ids is not None:
+        stmt = stmt.where(Chunk.doc_id.in_(list(doc_ids)))
+    if chunk_types is not None:
+        stmt = stmt.where(Chunk.chunk_type.in_(list(chunk_types)))
 
     effective_ef_search = ef_search if ef_search is not None else max(2 * limit, 100)
     # PG 的 hnsw.ef_search 合法范围是 1..1000（超界是 InvalidParameterValueError，
@@ -403,6 +428,8 @@ async def nearest_chunks(
                 "ef_search": effective_ef_search,
                 "iterative_scan": iterative_scan,
                 "doc_id": str(doc_id) if doc_id is not None else None,
+                "doc_ids": len(doc_ids) if doc_ids is not None else None,
+                "chunk_types": sorted(chunk_types) if chunk_types is not None else None,
                 "model": model,
             },
         )

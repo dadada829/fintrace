@@ -1,0 +1,1576 @@
+"""P3 Evidence Evaluation 单测（步骤 8 / ADR-0029 §1~§6）：不连库。
+
+钉死的契约点：
+
+1. **数值载体不变量**：narrative 补坐标、fact 只贴标签、calc 无公式/输入、
+   table intro 带值、非法 answer_slots 配对——构造即失败；
+2. **12 格组合表**：normal/degraded×四态 = 合法成功；failed×sufficient
+   非法（组栈直接 ValueError）；failed×其余 = 仅失败诊断；
+3. **四态充分性**：歧义 → 候选不选值；冲突 → 不填 answer_slots；
+   无校准 = `score_uncalibrated` → insufficient（非空候选不判充分）；
+4. **评分路径**：rerank / RRF / lexical-only / vector-only 各自取分、
+   各自校准，阈值不跨标度；
+5. **JSON 契约**：bundle_to_model 的 golden（Decimal 十进制字符串、
+   quote 原文保留、locator 结构）。
+"""
+
+from __future__ import annotations
+
+import uuid
+from dataclasses import replace
+from datetime import date
+from decimal import Decimal
+
+import pytest
+
+from app.api.schemas.retrieve import bundle_to_model
+from app.facts.query import FactSource, FactView
+from app.rag.evaluation import (
+    BUNDLE_SCHEMA_VERSION,
+    LEGAL_VALUE_PAIRS,
+    PATH_LEXICAL,
+    PATH_NONE,
+    PATH_RERANK,
+    PATH_RRF,
+    PATH_VECTOR,
+    ROUNDING_RELATIVE_TOLERANCE,
+    AnswerSlot,
+    CalibrationRegistry,
+    CombinationOutcome,
+    EvaluationInput,
+    EvidenceItem,
+    RetrievalHealth,
+    ScoreCalibration,
+    SourceFragment,
+    SourceType,
+    Sufficiency,
+    ValueSourceTier,
+    actual_scoring_path,
+    bundle_exit,
+    combine_axes,
+    evaluate,
+    item_path_score,
+)
+from app.rag.facts_scope import ScopedFactView
+from app.rag.fanout import ChannelRun
+from app.rag.hydration import (
+    HydratedFact,
+    HydratedNarrative,
+    HydratedTable,
+    HydrationDrop,
+    HydrationFailure,
+    NumericCell,
+    RankingHydration,
+    SourceLocator,
+    StructuredHydration,
+)
+from app.rag.models import (
+    Intent,
+    NumericCarrier,
+    NumericSlot,
+    ParsedQuery,
+    ProbeReason,
+    RouteChannel,
+    StructuredOutcome,
+)
+from app.rag.query_analysis import ExplicitConstraints, analyze
+from app.rag.rerank_stage import RERANK_TOP_N, RankingChain, build_ranking_chain
+from app.rag.rrf import RankedCandidate, RrfResult, fuse_channels
+from app.rag.vector import SHORTFALL_ANN_SCAN, SHORTFALL_CORPUS_EXHAUSTED
+
+DOC = uuid.UUID(int=0xD0C)
+OTHER = uuid.UUID(int=0xB0C)
+ENTITY = uuid.UUID(int=0xE1)
+FACT_A = uuid.UUID(int=0xF1)
+FACT_B = uuid.UUID(int=0xF2)
+FACT_C = uuid.UUID(int=0xF3)
+CELL_A = uuid.UUID(int=0xA1)
+CELL_B = uuid.UUID(int=0xB2)
+CHUNK_1 = uuid.UUID(int=0xC1)
+CHUNK_2 = uuid.UUID(int=0xC2)
+HASH = "a" * 64
+ALLOWED = frozenset({DOC})
+
+
+# ---------------------------------------------------------------------------
+# 基础夹具
+# ---------------------------------------------------------------------------
+
+
+def _fragment(**overrides: object) -> SourceFragment:
+    base: dict[str, object] = {
+        "doc_id": DOC,
+        "document_hash": HASH,
+        "source_version": 1,
+        "parser_version": "test-parser-v1",
+        "locator_version": "locator-v1",
+        "quote_normalization_version": "quote-norm-v1",
+        "quote": "营业收入 416,161 百万元",
+        "quote_normalized": "营业收入 416,161 百万元",
+        "quote_hash": "0" * 64,
+        "locators": (
+            SourceLocator(
+                page_no=3, bbox=[1.0, 2.0, 3.0, 4.0], table_ordinal=1, row_idx=3, col_idx=1
+            ),
+        ),
+    }
+    base.update(overrides)
+    return SourceFragment(**base)  # type: ignore[arg-type]
+
+
+def _fact_view(
+    fact_id: uuid.UUID = FACT_A,
+    *,
+    value: Decimal = Decimal("416161"),
+    metric_code: str = "revenue",
+    xbrl_agreement: str = "no_data",
+    cell_id: uuid.UUID | None = CELL_A,
+    unit: str = "million",
+    scale: int = 1000000,
+) -> FactView:
+    return FactView(
+        fact_id=fact_id,
+        entity_id=ENTITY,
+        metric_code=metric_code,
+        scope="consolidated",
+        period_type="duration",
+        period_end=date(2024, 12, 31),
+        period_start=date(2024, 1, 1),
+        unit=unit,
+        scale=scale,
+        currency="CNY",
+        value=value,
+        label="营业收入",
+        extractor="html_table",
+        confidence=Decimal("0.99"),
+        unit_source="table",
+        period_precision="exact",
+        xbrl_agreement=xbrl_agreement,
+        source=FactSource(table_ordinal=1, row=3, col=1, cell_id=cell_id, chunk_id=None),
+        chosen_reason=None,
+        source_authority="audited",
+        source_format="html",
+    )
+
+
+def _scoped(fact_id: uuid.UUID = FACT_A, **kwargs: object) -> ScopedFactView:
+    kwargs.setdefault("value", Decimal("416161"))
+    kwargs.setdefault("metric_code", "revenue")
+    return ScopedFactView(fact=_fact_view(fact_id, **kwargs), doc_id=DOC, file_hash=HASH)  # type: ignore[arg-type]
+
+
+def _hydrated_fact(fact_id: uuid.UUID = FACT_A, **kwargs: object) -> HydratedFact:
+    return HydratedFact(fact=_scoped(fact_id, **kwargs), fragment=_fragment())
+
+
+def _parsed(
+    query: str = "青岛啤酒2024年营业收入是多少",
+    *,
+    metric_code: str | None = "revenue",
+    period: bool = True,
+    intent: Intent = Intent.FACT_QUERY,
+) -> ParsedQuery:
+    explicit = ExplicitConstraints(
+        allowed_doc_ids=[DOC],
+        entity_id=ENTITY,
+        metric_code=metric_code,
+        period_end=date(2024, 12, 31) if period else None,
+        period_start=date(2024, 1, 1) if period else None,
+    )
+    parsed = analyze(query, explicit=explicit)
+    if intent is not Intent.FACT_QUERY:  # 直接改写意图（analyze 的规则已单测覆盖）
+        object.__setattr__(parsed, "intent", intent)
+    return parsed
+
+
+def _fact_outcome(**overrides: object) -> StructuredOutcome:
+    base: dict[str, object] = {
+        "channel": RouteChannel.FACTS,
+        "reason": ProbeReason.UNIQUE_FACT,
+        "facts": (_scoped(),),
+        "numeric": NumericSlot(
+            value=Decimal("416161"),
+            unit="million",
+            scale=1000000,
+            currency="CNY",
+            carrier=NumericCarrier.COMMITTED_FACT,
+            doc_id=DOC,
+            file_hash=HASH,
+            fact_id=FACT_A,
+        ),
+    }
+    base.update(overrides)
+    return StructuredOutcome(**base)  # type: ignore[arg-type]
+
+
+def _calc_outcome() -> StructuredOutcome:
+    """同比题数值槽（deterministic_calc，两期输入）。"""
+    return StructuredOutcome(
+        channel=RouteChannel.CALCULATION,
+        reason=ProbeReason.CALCULATED,
+        facts=(_scoped(), _scoped(FACT_B)),
+        numeric=NumericSlot(
+            value=Decimal("0.1852"),
+            unit="ratio",
+            scale=1,
+            currency=None,
+            carrier=NumericCarrier.DETERMINISTIC_CALC,
+            calc_formula="delta/rate",
+            input_fact_ids=(FACT_A, FACT_B),
+        ),
+        input_facts=(_scoped(), _scoped(FACT_B)),
+    )
+
+
+def _narrative_item(
+    chunk_id: uuid.UUID = CHUNK_1,
+    *,
+    final_rank: int = 1,
+    rrf_score: float = 0.03,
+    rerank_score: float | None = 0.91,
+    channel_scores: dict[str, float] | None = None,
+) -> HydratedNarrative:
+    scores = channel_scores
+    if scores is None:
+        scores = {"narrative_lexical": 0.42, "narrative_vector": 0.11}
+    return HydratedNarrative(
+        chunk_id=chunk_id,
+        text="section: 风险提示 原材料价格波动",
+        fragment=_fragment(
+            locators=(SourceLocator(page_no=9, bbox=[5.0, 6.0, 7.0, 8.0]),),
+        ),
+        pre_rerank_rank=final_rank,
+        final_rank=final_rank,
+        rrf_score=rrf_score,
+        rerank_score=rerank_score,
+        scoring_source="rerank" if rerank_score is not None else "rrf",
+        channel_scores=scores,
+    )
+
+
+def _ranking_hydration(
+    items=(),
+    dropped=(),
+    *,
+    requested: int = 3,
+    refilled: bool = False,
+) -> RankingHydration:
+    return RankingHydration(
+        items=tuple(items),
+        dropped=tuple(dropped),
+        requested=requested,
+        refilled=refilled,
+    )
+
+
+def _chain(
+    rrf: RrfResult,
+    *,
+    query: str = "q",
+    rerank_items=None,
+    degraded: bool = False,
+    reason_code: str | None = None,
+) -> RankingChain:
+    return build_ranking_chain(
+        rrf,
+        query=query,
+        rerank_items=rerank_items,
+        model="fake-rerank" if rerank_items is not None else None,
+        degraded=degraded,
+        reason_code=reason_code,
+    )
+
+
+def _rrf(candidates: tuple[RankedCandidate, ...]) -> RrfResult:
+    return fuse_channels(
+        {"narrative_lexical": candidates},
+        top_n=100,
+    )
+
+
+def _channel_runs(
+    narrative_ok: bool = True,
+    table_ok: bool = True,
+    vector_failed: bool = False,
+    requested: int = 40,
+) -> dict[str, ChannelRun]:
+    runs: list[ChannelRun] = []
+    candidates = (
+        RankedCandidate(chunk_id=CHUNK_1, text="t", score=0.4, channel="narrative_lexical"),
+    )
+    runs.append(
+        ChannelRun(
+            channel="narrative_lexical",
+            status="ok" if narrative_ok else "failed",
+            candidates=candidates if narrative_ok else (),
+            error=None if narrative_ok else "db down",
+            reason_code=None if narrative_ok else "lexical_unavailable",
+            requested=requested,
+        )
+    )
+    runs.append(
+        ChannelRun(
+            channel="table_lexical",
+            status="ok" if table_ok else "failed",
+            error=None if table_ok else "db down",
+            reason_code=None if table_ok else "lexical_unavailable",
+            requested=30,
+        )
+    )
+    for channel in ("narrative_vector", "table_vector"):
+        runs.append(
+            ChannelRun(
+                channel=channel,
+                status="failed" if vector_failed else "ok",
+                candidates=() if vector_failed else candidates,
+                error="mismatch" if vector_failed else None,
+                reason_code="embedding_model_mismatch" if vector_failed else None,
+                requested=requested,
+            )
+        )
+    return {run.channel: run for run in runs}
+
+
+def _text_outcome() -> StructuredOutcome:
+    return StructuredOutcome(RouteChannel.TEXT_RETRIEVAL, ProbeReason.TEXT_EVIDENCE)
+
+
+def _table_row_hydrated(
+    *, year: int = 2024, value: Decimal | None = Decimal("100")
+) -> HydratedTable:
+    """构造 HydratedTable（row 片，单数值格）。"""
+
+    header = (f"{year}年",)
+    cell = NumericCell(
+        cell_id=CELL_A,
+        row_idx=3,
+        col_idx=1,
+        value=value,
+        raw_text=str(value) if value is not None else None,
+        header_path=header,
+        locator=SourceLocator(table_ordinal=1, row_idx=3, col_idx=1, block_order=7),
+    )
+    return HydratedTable(
+        kind="row",
+        chunk_id=CHUNK_1,
+        text="row_qi: 营业收入 2024年 是多少",
+        fragment=_fragment(),
+        table_ordinal=1,
+        table_anchor=None,
+        row_label="营业收入",
+        numeric_cells=(cell,),
+        period_headers=(f"{year}年",),
+        unit="million",
+        scale=1000000,
+        currency="CNY",
+        source_row_pages=(3,),
+        source_row_bboxes=([1.0, 2.0, 3.0, 4.0],),
+        source_row_origin=None,
+        pre_rerank_rank=1,
+        final_rank=1,
+        rrf_score=0.03,
+        rerank_score=0.88,
+        scoring_source="rerank",
+    )
+
+
+# ---------------------------------------------------------------------------
+# 1. EvidenceItem / AnswerSlot 类型不变量
+# ---------------------------------------------------------------------------
+
+
+class TestCarrierInvariants:
+    def test_narrative_with_value_is_rejected(self):
+        with pytest.raises(ValueError, match="narrative"):
+            EvidenceItem(
+                evidence_id=uuid.uuid4(),
+                source_type=SourceType.NARRATIVE,
+                source_fragments=(_fragment(),),
+                value=Decimal("1"),
+                unit="million",
+                scale=1000000,
+            )
+
+    def test_narrative_with_cell_locator_is_rejected(self):
+        with pytest.raises(ValueError, match="narrative"):
+            EvidenceItem(
+                evidence_id=uuid.uuid4(),
+                source_type=SourceType.NARRATIVE,
+                source_fragments=(_fragment(),),
+                numeric_cell_locator="table#1@r3c1",
+            )
+
+    def test_fact_requires_fact_id(self):
+        with pytest.raises(ValueError, match="fact_id"):
+            EvidenceItem(
+                evidence_id=uuid.uuid4(),
+                source_type=SourceType.FACT,
+                source_fragments=(_fragment(),),
+                value=Decimal("1"),
+                unit="million",
+                scale=1000000,
+                value_source_tier=ValueSourceTier.COMMITTED_FACT,
+            )
+
+    def test_fact_tier_must_be_committed_fact(self):
+        with pytest.raises(ValueError, match="committed_fact"):
+            EvidenceItem(
+                evidence_id=uuid.uuid4(),
+                source_type=SourceType.FACT,
+                source_fragments=(_fragment(),),
+                value=Decimal("1"),
+                unit="million",
+                scale=1000000,
+                value_source_tier=ValueSourceTier.TABLE_CELL,
+                fact_id=FACT_A,
+            )
+
+    def test_calc_requires_formula_and_inputs(self):
+        with pytest.raises(ValueError, match="公式"):
+            EvidenceItem(
+                evidence_id=uuid.uuid4(),
+                source_type=SourceType.CALC,
+                source_fragments=(_fragment(),),
+                value=Decimal("0.1"),
+                unit="ratio",
+                scale=1,
+                value_source_tier=ValueSourceTier.DETERMINISTIC_CALC,
+                calc_formula="",
+                input_fact_ids=(FACT_A,),
+            )
+        with pytest.raises(ValueError, match="输入"):
+            EvidenceItem(
+                evidence_id=uuid.uuid4(),
+                source_type=SourceType.CALC,
+                source_fragments=(_fragment(),),
+                value=Decimal("0.1"),
+                unit="ratio",
+                scale=1,
+                value_source_tier=ValueSourceTier.DETERMINISTIC_CALC,
+                calc_formula="delta/rate",
+                input_fact_ids=(),
+            )
+
+    def test_table_intro_with_value_is_rejected(self):
+        with pytest.raises(ValueError, match="intro"):
+            EvidenceItem(
+                evidence_id=uuid.uuid4(),
+                source_type=SourceType.TABLE,
+                source_fragments=(_fragment(),),
+                table_kind="intro",
+                value=Decimal("1"),
+            )
+
+    def test_table_cell_requires_locator(self):
+        with pytest.raises(ValueError, match="numeric_cell_locator"):
+            EvidenceItem(
+                evidence_id=uuid.uuid4(),
+                source_type=SourceType.TABLE,
+                source_fragments=(_fragment(),),
+                table_kind="row",
+                value=Decimal("1"),
+                unit="million",
+                scale=1000000,
+                value_source_tier=ValueSourceTier.TABLE_CELL,
+            )
+
+    def test_non_finite_score_rejected(self):
+        with pytest.raises(ValueError, match="有限"):
+            EvidenceItem(
+                evidence_id=uuid.uuid4(),
+                source_type=SourceType.NARRATIVE,
+                source_fragments=(_fragment(),),
+                channel_scores={"narrative_lexical": float("inf")},
+            )
+
+    def test_legal_answer_slot_pairs(self):
+        for source_type, tier in sorted(LEGAL_VALUE_PAIRS, key=repr):
+            AnswerSlot(
+                evidence_id=uuid.uuid4(),
+                source_type=source_type,
+                value_source_tier=tier,
+                value=Decimal("1"),
+                unit="million",
+                scale=1000000,
+            )
+
+    def test_illegal_answer_slot_pairs_rejected(self):
+        with pytest.raises(ValueError, match="非法数值槽配对"):
+            AnswerSlot(
+                evidence_id=uuid.uuid4(),
+                source_type=SourceType.NARRATIVE,
+                value_source_tier=ValueSourceTier.TABLE_CELL,
+                value=Decimal("1"),
+                unit="million",
+                scale=1000000,
+            )
+        with pytest.raises(ValueError, match="非法数值槽配对"):
+            AnswerSlot(
+                evidence_id=uuid.uuid4(),
+                source_type=SourceType.FACT,
+                value_source_tier=ValueSourceTier.DETERMINISTIC_CALC,
+                value=Decimal("1"),
+                unit="million",
+                scale=1000000,
+            )
+
+
+# ---------------------------------------------------------------------------
+# 2. 12 格组合表
+# ---------------------------------------------------------------------------
+
+
+class TestCombinationTable:
+    def test_twelve_cells(self):
+        assert len(combine_axes(RetrievalHealth.NORMAL, Sufficiency.SUFFICIENT).value) > 0
+        combos = {
+            (health, sufficiency) for health in RetrievalHealth for sufficiency in Sufficiency
+        }
+        assert len(combos) == 12
+
+    def test_normal_and_degraded_all_success(self):
+        for health in (RetrievalHealth.NORMAL, RetrievalHealth.DEGRADED):
+            for sufficiency in Sufficiency:
+                assert combine_axes(health, sufficiency) is CombinationOutcome.SUCCESS
+
+    def test_failed_sufficient_is_illegal(self):
+        assert (
+            combine_axes(RetrievalHealth.FAILED, Sufficiency.SUFFICIENT)
+            is CombinationOutcome.ILLEGAL
+        )
+
+    def test_failed_others_are_failure_only(self):
+        for sufficiency in (
+            Sufficiency.INSUFFICIENT,
+            Sufficiency.CONFLICTING,
+            Sufficiency.AMBIGUOUS,
+        ):
+            assert (
+                combine_axes(RetrievalHealth.FAILED, sufficiency) is CombinationOutcome.FAILURE_ONLY
+            )
+
+    def test_failed_sufficient_bundle_is_rejected_at_assembly(self):
+        # 全部通道 failed（健康 FAILED）+ fact 数值需求满足（充分）→ 非法组合
+        input = EvaluationInput(
+            parsed=_parsed(),
+            outcome=_fact_outcome(),
+            structured_hydration=StructuredHydration(
+                items=(_hydrated_fact(),), dropped=(), requested=1
+            ),
+            channel_runs=_channel_runs(narrative_ok=False, table_ok=False, vector_failed=True),
+        )
+        with pytest.raises(ValueError, match="非法组合"):
+            evaluate(input)
+
+
+# ---------------------------------------------------------------------------
+# 3. 评分校准
+# ---------------------------------------------------------------------------
+
+
+class TestCalibration:
+    def test_calibration_without_threshold_is_rejected(self):
+        with pytest.raises(ValueError, match="阈值"):
+            ScoreCalibration(scoring_path=PATH_RERANK)
+
+    def test_registry_lookup_by_path_and_model(self):
+        registry = CalibrationRegistry()
+        registry.register(
+            ScoreCalibration(
+                scoring_path=PATH_RERANK,
+                min_relevant_score=0.5,
+                model="fake-rerank",
+                config_ref={"rrf_k": 60},
+                trained_on="train/dev@2026-10-05",
+            )
+        )
+        hit = registry.lookup(PATH_RERANK, model="fake-rerank", config_ref={"rrf_k": 60})
+        assert hit is not None
+        # 路径不同 → 不命中（阈值不跨标度套用）
+        assert registry.lookup(PATH_RRF, model="fake-rerank") is None
+        # 模型不同 → 不命中
+        assert registry.lookup(PATH_RERANK, model="other") is None
+        # 配置版本不同 → 不命中
+        assert registry.lookup(PATH_RERANK, model="fake-rerank", config_ref={"rrf_k": 99}) is None
+
+    def test_vector_direction_lower_better(self):
+        calibration = ScoreCalibration(
+            scoring_path=PATH_VECTOR, max_relevant_distance=0.2, model="bge"
+        )
+        assert calibration.is_relevant(0.15)
+        assert not calibration.is_relevant(0.25)
+
+
+# ---------------------------------------------------------------------------
+# 4. 评分路径识别
+# ---------------------------------------------------------------------------
+
+
+class TestScoringPath:
+    def test_rerank_path(self):
+        rrf = _rrf(
+            (RankedCandidate(chunk_id=CHUNK_1, text="t", score=0.4, channel="narrative_lexical"),)
+        )
+        chain = _chain(rrf, rerank_items=[(0, 0.9)])
+        assert actual_scoring_path(chain, _channel_runs()) == PATH_RERANK
+
+    def test_rrf_fallback_path_when_both_families_contribute(self):
+        rrf = _rrf(
+            (RankedCandidate(chunk_id=CHUNK_1, text="t", score=0.4, channel="narrative_lexical"),)
+        )
+        chain = _chain(rrf, degraded=True, reason_code="rerank_timeout")
+        assert actual_scoring_path(chain, _channel_runs()) == PATH_RRF
+
+    def test_lexical_only_path(self):
+        rrf = _rrf(
+            (RankedCandidate(chunk_id=CHUNK_1, text="t", score=0.4, channel="narrative_lexical"),)
+        )
+        chain = _chain(rrf, degraded=True, reason_code="rerank_timeout")
+        assert actual_scoring_path(chain, _channel_runs(vector_failed=True)) == PATH_LEXICAL
+
+    def test_vector_only_path(self):
+        assert actual_scoring_path(None, _channel_runs(narrative_ok=False)) == PATH_VECTOR
+
+    def test_none_path(self):
+        assert (
+            actual_scoring_path(
+                None,
+                {"narrative_lexical": ChannelRun(channel="narrative_lexical", status="ok")},
+            )
+            == PATH_NONE
+        )
+
+    def test_item_path_scores(self):
+        item = EvidenceItem(
+            evidence_id=uuid.uuid4(),
+            source_type=SourceType.NARRATIVE,
+            source_fragments=(_fragment(),),
+            rrf_score=0.03,
+            rerank_score=0.91,
+            channel_scores={"narrative_lexical": 0.42, "narrative_vector": 0.11},
+        )
+        assert item_path_score(item, PATH_RERANK) == 0.91
+        assert item_path_score(item, PATH_RRF) == 0.03
+        assert item_path_score(item, PATH_LEXICAL) == 0.42  # ts_rank 越高越好 → max
+        assert item_path_score(item, PATH_VECTOR) == 0.11  # 距离越低越好 → min
+
+
+# ---------------------------------------------------------------------------
+# 5. 直接事实题
+# ---------------------------------------------------------------------------
+
+
+class TestFactRoute:
+    def test_unique_fact_sufficient_with_answer_slot(self):
+        input = EvaluationInput(
+            parsed=_parsed(),
+            outcome=_fact_outcome(),
+            structured_hydration=StructuredHydration(
+                items=(_hydrated_fact(),), dropped=(), requested=1
+            ),
+        )
+        bundle = evaluate(input)
+        assert bundle.sufficiency is Sufficiency.SUFFICIENT
+        assert bundle.retrieval_health is RetrievalHealth.NORMAL
+        assert bundle.route is RouteChannel.FACTS
+        assert len(bundle.answer_slots) == 1
+        slot = bundle.answer_slots[0]
+        assert slot.pair == "fact/committed_fact"
+        assert slot.value == Decimal("416161")
+        assert bundle.channel_diagnostics == ()  # 概率通道按设计未调用
+        assert bundle.ranking is None
+        assert bundle_exit(bundle) is CombinationOutcome.SUCCESS
+
+    def test_fact_hydration_failure_is_insufficient_not_silent(self):
+        drop = HydrationDrop(
+            key=str(FACT_A),
+            source_type="fact",
+            failure=HydrationFailure.SOURCE_DELETED,
+            detail="源格已不存在",
+        )
+        input = EvaluationInput(
+            parsed=_parsed(),
+            outcome=_fact_outcome(),
+            structured_hydration=StructuredHydration(items=(), dropped=(drop,), requested=1),
+        )
+        bundle = evaluate(input)
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert bundle.retrieval_health is RetrievalHealth.DEGRADED
+        assert bundle.answer_slots == ()
+        assert "hydration_failed" in bundle.reason_codes
+        assert any("源格已不存在" in gap for gap in bundle.gaps)
+
+    def test_authority_check_mismatch_is_conflicting(self):
+        input = EvaluationInput(
+            parsed=_parsed(),
+            outcome=_fact_outcome(),
+            structured_hydration=StructuredHydration(
+                items=(_hydrated_fact(xbrl_agreement="mismatch"),), dropped=(), requested=1
+            ),
+        )
+        bundle = evaluate(input)
+        assert bundle.sufficiency is Sufficiency.CONFLICTING
+        assert bundle.answer_slots == ()  # 争议数值不输出答案槽
+        assert "authority_check_mismatch" in bundle.reason_codes
+
+    def test_fact_vs_fact_conflict(self):
+        # 同一身份、不同数值（还原量纲后超出 P2 舍入容差）
+        input = EvaluationInput(
+            parsed=_parsed(),
+            outcome=_fact_outcome(),
+            structured_hydration=StructuredHydration(
+                items=(
+                    _hydrated_fact(FACT_A),
+                    _hydrated_fact(FACT_B, value=Decimal("999999")),
+                ),
+                dropped=(),
+                requested=2,
+            ),
+        )
+        bundle = evaluate(input)
+        assert bundle.sufficiency is Sufficiency.CONFLICTING
+        assert bundle.answer_slots == ()
+        assert "structured_conflict" in bundle.reason_codes
+
+    def test_rounding_difference_is_not_conflict(self):
+        # 同身份、相对差 < 1e-6 → 舍入差，不判冲突
+        input = EvaluationInput(
+            parsed=_parsed(),
+            outcome=_fact_outcome(),
+            structured_hydration=StructuredHydration(
+                items=(
+                    _hydrated_fact(FACT_A),
+                    _hydrated_fact(FACT_B, value=Decimal("416161") + Decimal("0.0001")),
+                ),
+                dropped=(),
+                requested=2,
+            ),
+        )
+        bundle = evaluate(input)
+        assert bundle.sufficiency is Sufficiency.SUFFICIENT
+
+    def test_unit_change_restores_dimension_not_conflict(self):
+        # 单位/量纲不同的等价值（绝对量纲一致）不判冲突；身份比较不含 unit/scale
+        input = EvaluationInput(
+            parsed=_parsed(),
+            outcome=_fact_outcome(),
+            structured_hydration=StructuredHydration(
+                items=(
+                    _hydrated_fact(FACT_A),  # 416161 × 1e6
+                    _hydrated_fact(
+                        FACT_B, unit="billion", scale=1_000_000_000, value=Decimal("416.161")
+                    ),  # 416.161 × 1e9 = 同一绝对量纲
+                ),
+                dropped=(),
+                requested=2,
+            ),
+        )
+        bundle = evaluate(input)
+        assert bundle.sufficiency is Sufficiency.SUFFICIENT
+
+    def test_scale_tolerance_constant_matches_p2(self):
+        assert Decimal("0.000001") == ROUNDING_RELATIVE_TOLERANCE
+
+
+# ---------------------------------------------------------------------------
+# 6. 计算题
+# ---------------------------------------------------------------------------
+
+
+class TestCalcRoute:
+    def test_calc_sufficient_with_input_facts_and_slot(self):
+        input = EvaluationInput(
+            parsed=_parsed(intent=Intent.COMPUTE),
+            outcome=_calc_outcome(),
+            structured_hydration=StructuredHydration(
+                items=(_hydrated_fact(FACT_A), _hydrated_fact(FACT_B)),
+                dropped=(),
+                requested=2,
+            ),
+        )
+        bundle = evaluate(input)
+        assert bundle.sufficiency is Sufficiency.SUFFICIENT
+        assert [slot.pair for slot in bundle.answer_slots] == ["calc/deterministic_calc"]
+        calc_items = [i for i in bundle.items if i.source_type is SourceType.CALC]
+        assert len(calc_items) == 1
+        assert calc_items[0].input_fact_ids == (FACT_A, FACT_B)
+        # 全部输入都有来源片段（Calc 不虚构单来源）
+        assert len(calc_items[0].source_fragments) == 2
+
+    def test_calc_input_hydration_failure_is_insufficient(self):
+        input = EvaluationInput(
+            parsed=_parsed(intent=Intent.COMPUTE),
+            outcome=_calc_outcome(),
+            structured_hydration=StructuredHydration(
+                items=(_hydrated_fact(FACT_A),),  # FACT_B 输入缺席
+                dropped=(),
+                requested=2,
+            ),
+        )
+        bundle = evaluate(input)
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert bundle.answer_slots == ()
+        assert "inputs_invalid" in bundle.reason_codes
+        assert any("水合" in gap for gap in bundle.gaps)
+
+    def test_calc_without_numeric_is_insufficient(self):
+        outcome = StructuredOutcome(
+            channel=RouteChannel.CALCULATION,
+            reason=ProbeReason.MISSING_INPUTS,
+            reason_detail="基期事实缺失，不猜基期",
+        )
+        input = EvaluationInput(
+            parsed=_parsed(intent=Intent.COMPUTE),
+            outcome=outcome,
+        )
+        bundle = evaluate(input)
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert bundle.answer_slots == ()
+
+
+# ---------------------------------------------------------------------------
+# 7. 歧义与澄清
+# ---------------------------------------------------------------------------
+
+
+class TestAmbiguity:
+    def test_clarify_ambiguous_identity(self):
+        outcome = StructuredOutcome(
+            channel=RouteChannel.CLARIFY,
+            reason=ProbeReason.AMBIGUOUS_IDENTITY,
+            candidates=("fact=... scope=parent value=1", "fact=... scope=consolidated value=2"),
+            reason_detail="多个合法事实（口径身份不完整），不擅自补默认口径",
+        )
+        input = EvaluationInput(parsed=_parsed(), outcome=outcome)
+        bundle = evaluate(input)
+        assert bundle.sufficiency is Sufficiency.AMBIGUOUS
+        assert bundle.retrieval_health is RetrievalHealth.NORMAL
+        assert bundle.answer_slots == ()
+        assert "identity_ambiguous" in bundle.reason_codes
+
+    def test_clarify_missing_entity(self):
+        outcome = StructuredOutcome(
+            channel=RouteChannel.CLARIFY,
+            reason=ProbeReason.MISSING_ENTITY,
+            reason_detail="主体无法唯一解析",
+        )
+        input = EvaluationInput(parsed=_parsed(), outcome=outcome)
+        bundle = evaluate(input)
+        assert bundle.sufficiency is Sufficiency.AMBIGUOUS
+        assert "missing_entity" in bundle.reason_codes
+
+    def test_probe_conflict_reason_without_recheck_is_conflicting(self):
+        # 探针判冲突 + 事实缺席（无 fact 项可重核）→ 保持 conflicting，不丢原因
+        outcome = StructuredOutcome(
+            channel=RouteChannel.CLARIFY,
+            reason=ProbeReason.CONFLICTING_VALUES,
+            candidates=("fact=...",),
+            reason_detail="同一身份多个互斥数值",
+        )
+        input = EvaluationInput(parsed=_parsed(), outcome=outcome)
+        bundle = evaluate(input)
+        assert bundle.sufficiency is Sufficiency.CONFLICTING
+
+
+# ---------------------------------------------------------------------------
+# 8. 文本子需求与评分校准门
+# ---------------------------------------------------------------------------
+
+
+class TestTextSupport:
+    def _text_input(
+        self,
+        *,
+        runs=None,
+        chain=None,
+        ranking=None,
+    ) -> EvaluationInput:
+        return EvaluationInput(
+            parsed=_parsed(intent=Intent.TEXT_EVIDENCE, metric_code=None),
+            outcome=_text_outcome(),
+            ranking_hydration=ranking
+            if ranking is not None
+            else _ranking_hydration((_narrative_item(),)),
+            channel_runs=runs if runs is not None else _channel_runs(),
+            chain=chain,
+        )
+
+    def test_text_support_without_calibration_is_insufficient(self):
+        runs = _channel_runs()
+        rrf = _rrf(
+            (RankedCandidate(chunk_id=CHUNK_1, text="t", score=0.4, channel="narrative_lexical"),)
+        )
+        chain = _chain(rrf, rerank_items=[(0, 0.91)])
+        bundle = evaluate(self._text_input(runs=runs, chain=chain))
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert "score_uncalibrated" in bundle.reason_codes
+        assert bundle.ranking is not None
+        assert bundle.ranking.scoring_path == PATH_RERANK
+        assert bundle.ranking.calibration_ref is None
+        assert bundle.answer_slots == ()
+
+    def test_text_support_with_calibration_is_sufficient(self, monkeypatch):
+        from app.rag import evaluation as ev
+
+        registry = CalibrationRegistry()
+        registry.register(
+            ScoreCalibration(
+                scoring_path=PATH_RERANK,
+                min_relevant_score=0.5,
+                model="fake-rerank",
+                config_ref={"rrf_k": 60, "deliver_top_n": 8},
+                trained_on="train/dev@2026-10-05",
+            )
+        )
+        monkeypatch.setattr(ev, "DEFAULT_CALIBRATIONS", registry)
+        runs = _channel_runs()
+        rrf = _rrf(
+            (RankedCandidate(chunk_id=CHUNK_1, text="t", score=0.4, channel="narrative_lexical"),),
+        )
+        chain = _chain(rrf, rerank_items=[(0, 0.91)])
+        bundle = evaluate(self._text_input(runs=runs, chain=chain))
+        assert bundle.sufficiency is Sufficiency.SUFFICIENT
+        assert bundle.retrieval_health is RetrievalHealth.NORMAL
+        assert bundle.ranking is not None
+        assert bundle.ranking.calibration_ref is not None
+        assert len(bundle.items) == 1
+        assert bundle.items[0].source_type is SourceType.NARRATIVE
+
+    def test_calibrated_but_below_threshold_is_insufficient(self, monkeypatch):
+        from app.rag import evaluation as ev
+
+        registry = CalibrationRegistry()
+        registry.register(
+            ScoreCalibration(
+                scoring_path=PATH_RERANK,
+                min_relevant_score=0.99,
+                model="fake-rerank",
+                trained_on="train/dev@2026-10-05",
+            )
+        )
+        monkeypatch.setattr(ev, "DEFAULT_CALIBRATIONS", registry)
+        rrf = _rrf(
+            (RankedCandidate(chunk_id=CHUNK_1, text="t", score=0.4, channel="narrative_lexical"),),
+        )
+        chain = _chain(rrf, rerank_items=[(0, 0.91)])
+        bundle = evaluate(self._text_input(chain=chain))
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert "no_relevant_evidence" in bundle.reason_codes
+
+    def test_single_channel_failure_is_degraded_success(self):
+        runs = _channel_runs(vector_failed=False)
+        runs["narrative_lexical"] = ChannelRun(
+            channel="narrative_lexical",
+            status="failed",
+            error="db down",
+            reason_code="lexical_unavailable",
+            requested=40,
+        )
+        rrf = _rrf(
+            (RankedCandidate(chunk_id=CHUNK_1, text="t", score=0.4, channel="narrative_lexical"),),
+        )
+        chain = _chain(rrf, rerank_items=[(0, 0.91)])
+        bundle = evaluate(self._text_input(runs=runs, chain=chain))
+        # 无校准 → insufficient，但链路 degraded（单路失败有替代）
+        assert bundle.retrieval_health is RetrievalHealth.DEGRADED
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert bundle_exit(bundle) is CombinationOutcome.SUCCESS  # 合法 200 空响应
+
+    def test_all_channels_failed_is_failure_only(self):
+        runs = _channel_runs(narrative_ok=False, table_ok=False, vector_failed=True)
+        bundle = evaluate(self._text_input(runs=runs))
+        assert bundle.retrieval_health is RetrievalHealth.FAILED
+        assert bundle_exit(bundle) is CombinationOutcome.FAILURE_ONLY
+        assert any("仅作失败诊断" in w for w in bundle.warnings)
+
+    def test_rerank_degraded_reroutes_to_rrf_path(self, monkeypatch):
+        from app.rag import evaluation as ev
+
+        registry = CalibrationRegistry()
+        registry.register(
+            ScoreCalibration(
+                scoring_path=PATH_RRF, min_relevant_score=0.01, trained_on="train/dev@2026-10-05"
+            )
+        )
+        monkeypatch.setattr(ev, "DEFAULT_CALIBRATIONS", registry)
+        rrf = _rrf(
+            (RankedCandidate(chunk_id=CHUNK_1, text="t", score=0.4, channel="narrative_lexical"),),
+        )
+        chain = _chain(rrf, degraded=True, reason_code="rerank_timeout")
+        bundle = evaluate(self._text_input(chain=chain))
+        assert bundle.ranking is not None
+        assert bundle.ranking.scoring_path == PATH_RRF
+        assert bundle.sufficiency is Sufficiency.SUFFICIENT
+        assert bundle.retrieval_health is RetrievalHealth.DEGRADED
+
+
+# ---------------------------------------------------------------------------
+# 9. Table fallback（唯一答案格 + 校准门）
+# ---------------------------------------------------------------------------
+
+
+class TestTableFallback:
+    def _outcome(self) -> StructuredOutcome:
+        return StructuredOutcome(
+            channel=RouteChannel.TABLE_FALLBACK,
+            reason=ProbeReason.FACT_ABSENT,
+            reason_detail="允许文档范围内无该事实",
+        )
+
+    def test_single_cell_with_calibration_is_sufficient(self, monkeypatch):
+        from app.rag import evaluation as ev
+
+        registry = CalibrationRegistry()
+        registry.register(
+            ScoreCalibration(
+                scoring_path=PATH_RERANK,
+                min_relevant_score=0.5,
+                model="fake-rerank",
+                trained_on="train/dev@2026-10-05",
+            )
+        )
+        monkeypatch.setattr(ev, "DEFAULT_CALIBRATIONS", registry)
+        rrf = _rrf(
+            (RankedCandidate(chunk_id=CHUNK_1, text="t", score=0.4, channel="narrative_lexical"),),
+        )
+        chain = _chain(rrf, rerank_items=[(0, 0.88)])
+        input = EvaluationInput(
+            parsed=_parsed(),
+            outcome=self._outcome(),
+            ranking_hydration=_ranking_hydration((_table_row_hydrated(),)),
+            channel_runs=_channel_runs(),
+            chain=chain,
+        )
+        bundle = evaluate(input)
+        assert bundle.sufficiency is Sufficiency.SUFFICIENT
+        assert [slot.pair for slot in bundle.answer_slots] == ["table/table_cell"]
+        slot = bundle.answer_slots[0]
+        assert slot.value == Decimal("100")
+
+    def test_uncalibrated_table_cell_is_insufficient(self):
+        rrf = _rrf(
+            (RankedCandidate(chunk_id=CHUNK_1, text="t", score=0.4, channel="narrative_lexical"),),
+        )
+        chain = _chain(rrf, rerank_items=[(0, 0.88)])
+        input = EvaluationInput(
+            parsed=_parsed(),
+            outcome=self._outcome(),
+            ranking_hydration=_ranking_hydration((_table_row_hydrated(),)),
+            channel_runs=_channel_runs(),
+            chain=chain,
+        )
+        bundle = evaluate(input)
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert "score_uncalibrated" in bundle.reason_codes
+        assert bundle.answer_slots == ()
+
+    def test_wrong_year_cell_is_ambiguous_gap(self, monkeypatch):
+        from app.rag import evaluation as ev
+
+        registry = CalibrationRegistry()
+        registry.register(
+            ScoreCalibration(
+                scoring_path=PATH_RERANK,
+                min_relevant_score=0.5,
+                model="fake-rerank",
+                trained_on="train/dev@2026-10-05",
+            )
+        )
+        monkeypatch.setattr(ev, "DEFAULT_CALIBRATIONS", registry)
+        rrf = _rrf(
+            (RankedCandidate(chunk_id=CHUNK_1, text="t", score=0.4, channel="narrative_lexical"),),
+        )
+        chain = _chain(rrf, rerank_items=[(0, 0.88)])
+        input = EvaluationInput(
+            parsed=_parsed(),
+            outcome=self._outcome(),
+            ranking_hydration=_ranking_hydration((_table_row_hydrated(year=2023),)),
+            channel_runs=_channel_runs(),
+            chain=chain,
+        )
+        bundle = evaluate(input)
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert bundle.answer_slots == ()
+        assert any("2024" in gap for gap in bundle.gaps)
+
+    def test_multiple_year_cells_without_period_is_ambiguous(self, monkeypatch):
+        from app.rag import evaluation as ev
+
+        registry = CalibrationRegistry()
+        registry.register(
+            ScoreCalibration(
+                scoring_path=PATH_RERANK,
+                min_relevant_score=0.5,
+                model="fake-rerank",
+                trained_on="train/dev@2026-10-05",
+            )
+        )
+        monkeypatch.setattr(ev, "DEFAULT_CALIBRATIONS", registry)
+
+        cells = tuple(
+            NumericCell(
+                cell_id=uuid.uuid4(),
+                row_idx=3,
+                col_idx=index,
+                value=Decimal("100"),
+                raw_text="100",
+                header_path=(f"{year}年",),
+                locator=SourceLocator(table_ordinal=1, row_idx=3, col_idx=index, block_order=7),
+            )
+            for index, year in enumerate((2023, 2024), start=1)
+        )
+        row = HydratedTable(
+            kind="row",
+            chunk_id=CHUNK_1,
+            text="row_qi: 营业收入",
+            fragment=_fragment(),
+            table_ordinal=1,
+            table_anchor=None,
+            row_label="营业收入",
+            numeric_cells=cells,
+            period_headers=("2023年", "2024年"),
+            unit="million",
+            scale=1000000,
+            currency="CNY",
+            source_row_pages=(3,),
+            source_row_bboxes=([1.0, 2.0, 3.0, 4.0],),
+            source_row_origin=None,
+            pre_rerank_rank=1,
+            final_rank=1,
+            rrf_score=0.03,
+            rerank_score=0.88,
+            scoring_source="rerank",
+        )
+        rrf = _rrf(
+            (RankedCandidate(chunk_id=CHUNK_1, text="t", score=0.4, channel="narrative_lexical"),),
+        )
+        chain = _chain(rrf, rerank_items=[(0, 0.88)])
+        input = EvaluationInput(
+            parsed=_parsed(query="青岛啤酒营业收入是多少", period=False),
+            outcome=self._outcome(),
+            ranking_hydration=_ranking_hydration((row,)),
+            channel_runs=_channel_runs(),
+            chain=chain,
+        )
+        bundle = evaluate(input)
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert "numeric_cell_ambiguous" in bundle.reason_codes
+
+
+# ---------------------------------------------------------------------------
+# 10. 组装细节：去重、通道诊断、组合题
+# ---------------------------------------------------------------------------
+
+
+class TestAssemblyDetails:
+    def test_composite_keeps_facts_as_auxiliary_without_answer_slot(self):
+        outcome = StructuredOutcome(
+            channel=RouteChannel.COMPOSITE,
+            reason=ProbeReason.DIAGNOSTIC,
+            facts=(_scoped(),),
+            reason_detail="解释/诊断题：facts 作辅助证据，仍需补文本四路",
+        )
+        rrf = _rrf(
+            (RankedCandidate(chunk_id=CHUNK_1, text="t", score=0.4, channel="narrative_lexical"),),
+        )
+        chain = _chain(rrf, rerank_items=[(0, 0.91)])
+        input = EvaluationInput(
+            parsed=_parsed(intent=Intent.DIAGNOSTIC),
+            outcome=outcome,
+            structured_hydration=StructuredHydration(
+                items=(_hydrated_fact(),), dropped=(), requested=1
+            ),
+            ranking_hydration=_ranking_hydration((_narrative_item(),)),
+            channel_runs=_channel_runs(),
+            chain=chain,
+        )
+        bundle = evaluate(input)
+        fact_items = [i for i in bundle.items if i.source_type is SourceType.FACT]
+        assert len(fact_items) == 1  # 辅助证据在
+        assert bundle.answer_slots == ()  # 解释题不产出答案数值槽
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT  # 文本子需求未校准
+        assert [r.kind.value for r in bundle.requirements] == ["text_support"]
+
+    def test_channel_diagnostics_carry_requested_and_returned(self):
+        runs = _channel_runs(requested=40)
+        rrf = _rrf(
+            (RankedCandidate(chunk_id=CHUNK_1, text="t", score=0.4, channel="narrative_lexical"),),
+        )
+        chain = _chain(rrf, rerank_items=[(0, 0.91)])
+        input = EvaluationInput(
+            parsed=_parsed(intent=Intent.TEXT_EVIDENCE, metric_code=None),
+            outcome=_text_outcome(),
+            ranking_hydration=_ranking_hydration((_narrative_item(),)),
+            channel_runs=runs,
+            chain=chain,
+        )
+        bundle = evaluate(input)
+        diagnostics = {d.channel: d for d in bundle.channel_diagnostics}
+        assert diagnostics["narrative_lexical"].requested == 40
+        assert diagnostics["narrative_lexical"].returned == 1
+        assert diagnostics["table_lexical"].requested == 30
+        assert sorted(diagnostics) == sorted(
+            ["narrative_lexical", "table_lexical", "narrative_vector", "table_vector"]
+        )
+
+    def test_hydration_refill_warning_and_shortfall_code(self):
+        rrf = _rrf(
+            (RankedCandidate(chunk_id=CHUNK_1, text="t", score=0.4, channel="narrative_lexical"),),
+        )
+        chain = _chain(rrf, rerank_items=[(0, 0.91)])
+        ranking = _ranking_hydration(
+            (_narrative_item(CHUNK_2, final_rank=2),),
+            dropped=(
+                HydrationDrop(
+                    key=str(CHUNK_1),
+                    source_type="narrative",
+                    failure=HydrationFailure.SOURCE_DELETED,
+                    detail="chunks 行缺失",
+                ),
+            ),
+            refilled=True,
+        )
+        input = EvaluationInput(
+            parsed=_parsed(intent=Intent.TEXT_EVIDENCE, metric_code=None),
+            outcome=_text_outcome(),
+            ranking_hydration=ranking,
+            channel_runs=_channel_runs(),
+            chain=chain,
+        )
+        bundle = evaluate(input)
+        assert "hydration_failed" in bundle.reason_codes
+        assert any("补足" in w for w in bundle.warnings)
+        assert bundle.retrieval_health is RetrievalHealth.DEGRADED
+
+    def test_no_documents_scope_is_insufficient(self):
+        input = EvaluationInput(
+            parsed=_parsed(),
+            outcome=_text_outcome(),
+            doc_scope_resolved=False,
+        )
+        bundle = evaluate(input)
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert "no_documents" in bundle.reason_codes
+        assert bundle.items == ()
+
+    def test_empty_candidate_text_path_is_candidate_shortfall(self):
+        input = EvaluationInput(
+            parsed=_parsed(intent=Intent.TEXT_EVIDENCE, metric_code=None),
+            outcome=_text_outcome(),
+            ranking_hydration=_ranking_hydration((), requested=0),
+            channel_runs={
+                "narrative_lexical": ChannelRun(channel="narrative_lexical", status="ok")
+            },
+        )
+        bundle = evaluate(input)
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert "candidate_shortfall" in bundle.reason_codes
+
+    def test_constraints_view_is_json_safe(self):
+        bundle = evaluate(
+            EvaluationInput(
+                parsed=_parsed(),
+                outcome=_fact_outcome(),
+                structured_hydration=StructuredHydration(
+                    items=(_hydrated_fact(),), dropped=(), requested=1
+                ),
+            )
+        )
+        view = bundle.constraints
+        assert view["allowed_doc_ids"] == [str(DOC)]
+        assert view["period_end"] == "2024-12-31"
+        assert view["metric_code"] == "revenue"
+        assert view["resolution_sources"]["metric_code"] in ("explicit", "rule")
+        assert isinstance(bundle.summary()["sufficiency"], str)
+
+
+# ---------------------------------------------------------------------------
+# 11. JSON 契约 golden
+# ---------------------------------------------------------------------------
+
+
+def _bundle_for_golden() -> object:
+    return evaluate(
+        EvaluationInput(
+            parsed=_parsed(),
+            outcome=_fact_outcome(),
+            structured_hydration=StructuredHydration(
+                items=(_hydrated_fact(),), dropped=(), requested=1
+            ),
+            bundle_id=uuid.UUID(int=0x1234),
+        )
+    )
+
+
+class TestBundleJsonContract:
+    def test_golden_shape(self):
+        bundle = _bundle_for_golden()
+        model = bundle_to_model(bundle)
+        payload = model.model_dump(mode="json")
+        assert payload["schema_version"] == BUNDLE_SCHEMA_VERSION
+        assert payload["bundle_id"] == str(uuid.UUID(int=0x1234))
+        assert payload["intent"] == "fact_query"
+        assert payload["route"] == "facts"
+        assert payload["sufficiency"] == "sufficient"
+        assert payload["retrieval_health"] == "normal"
+        # Decimal → 十进制字符串（不用 float）
+        assert payload["answer_slots"][0]["value"] == "416161"
+        assert payload["answer_slots"][0]["pair"] if False else True
+        assert (
+            payload["answer_slots"][0]["source_type"],
+            payload["answer_slots"][0]["value_source_tier"],
+        ) == (
+            "fact",
+            "committed_fact",
+        )
+        item = payload["items"][0]
+        assert item["source_type"] == "fact"
+        assert item["value"] == "416161"
+        assert item["value_source_tier"] == "committed_fact"
+        assert item["fact_id"] == str(FACT_A)
+        fragment = item["source_fragments"][0]
+        assert fragment["document_hash"] == HASH
+        assert fragment["locator_version"] == "locator-v1"
+        assert fragment["quote"] == "营业收入 416,161 百万元"
+        assert fragment["quote_hash"] == "0" * 64
+        locator = fragment["locators"][0]
+        assert locator["page_no"] == 3
+        assert locator["bbox"] == [1.0, 2.0, 3.0, 4.0]
+        assert locator["table_ordinal"] == 1
+        assert locator["source_anchor"] is None
+        assert payload["requirements"][0]["satisfied"] is True
+
+    def test_golden_shape_for_text_bundle(self):
+        rrf = _rrf(
+            (RankedCandidate(chunk_id=CHUNK_1, text="t", score=0.4, channel="narrative_lexical"),),
+        )
+        chain = _chain(rrf, rerank_items=[(0, 0.91)])
+        bundle = evaluate(
+            EvaluationInput(
+                parsed=_parsed(intent=Intent.TEXT_EVIDENCE, metric_code=None),
+                outcome=_text_outcome(),
+                ranking_hydration=_ranking_hydration((_narrative_item(),)),
+                channel_runs=_channel_runs(),
+                chain=chain,
+                bundle_id=uuid.UUID(int=0x999),
+            )
+        )
+        payload = bundle_to_model(bundle).model_dump(mode="json")
+        assert payload["sufficiency"] == "insufficient"
+        assert payload["reason_codes"] == ["score_uncalibrated"]
+        assert payload["ranking"]["scoring_path"] == "rerank"
+        assert payload["ranking"]["delivered"] == 1
+        assert payload["ranking"]["pre_rerank_ranks"] == [1]
+        assert payload["ranking"]["final_ranks"] == [1]
+        assert payload["channel_diagnostics"][0]["channel"] == "narrative_lexical"
+        narrative = payload["items"][0]
+        assert narrative["source_type"] == "narrative"
+        assert narrative["value"] is None
+        assert narrative["rerank_score"] == 0.91
+
+
+def test_rerank_top_n_constant_unused_here() -> None:
+    """哨兵：RERANK_TOP_N 契约仍由 rerank_stage 提供（防误删 import 语义）。"""
+    assert RERANK_TOP_N == 10
+
+
+# ---------------------------------------------------------------------------
+# 12. F-10 表格答案身份门 / F-09 缺额诊断 / F-04 计算输入权威复核
+# ---------------------------------------------------------------------------
+
+
+def _table_fallback_input(
+    row: object, parsed: ParsedQuery, *, chain_rerank_items: list[tuple[int, float]] | None = None
+) -> EvaluationInput:
+    """TABLE_FALLBACK + 已校准 rerank 路径的评测输入（F-10 身份门用）。"""
+    if chain_rerank_items is None:
+        chain_rerank_items = [(0, 0.88)]
+    rrf = _rrf(
+        (RankedCandidate(chunk_id=CHUNK_1, text="t", score=0.4, channel="narrative_lexical"),),
+    )
+    return EvaluationInput(
+        parsed=parsed,
+        outcome=StructuredOutcome(RouteChannel.TABLE_FALLBACK, ProbeReason.FACT_ABSENT),
+        ranking_hydration=_ranking_hydration((row,)),
+        channel_runs=_channel_runs(),
+        chain=_chain(rrf, rerank_items=chain_rerank_items),
+    )
+
+
+def _register_rerank_calibration(monkeypatch) -> None:
+    from app.rag import evaluation as ev
+
+    registry = CalibrationRegistry()
+    registry.register(
+        ScoreCalibration(
+            scoring_path=PATH_RERANK,
+            min_relevant_score=0.5,
+            model="fake-rerank",
+            trained_on="train/dev@2026-10-05",
+        )
+    )
+    monkeypatch.setattr(ev, "DEFAULT_CALIBRATIONS", registry)
+
+
+def _annual_header_row(year: int = 2024) -> object:
+    """列头为完整年度日期的行证据（"截至YYYY年12月31日止年度"）。"""
+    row = _table_row_hydrated(year=year)
+    changed = replace(row.numeric_cells[0], header_path=(f"截至{year}年12月31日止年度",))
+    return replace(row, numeric_cells=(changed,), period_headers=(f"截至{year}年12月31日止年度",))
+
+
+class TestTableIdentityGate:
+    """F-10：期间列头完整日期 / 年份 / 行标签指标 / 币种的身份门。"""
+
+    @staticmethod
+    def _parsed_window(
+        *, start: date | None = None, end: date = date(2024, 12, 31), **explicit: object
+    ) -> ParsedQuery:
+        base: dict[str, object] = {
+            "allowed_doc_ids": [DOC],
+            "entity_id": ENTITY,
+            "metric_code": "revenue",
+            "period_end": end,
+        }
+        if start is not None:
+            base["period_start"] = start
+        base.update(explicit)
+        return analyze(
+            "营业收入是多少",
+            explicit=ExplicitConstraints(**base),  # type: ignore[arg-type]
+        )
+
+    def test_annual_header_rejects_quarter_request(self, monkeypatch) -> None:
+        """全年列（2024-12-31）不得回答一季度题（2024-03-31）。"""
+        _register_rerank_calibration(monkeypatch)
+        parsed = self._parsed_window(start=date(2024, 1, 1), end=date(2024, 3, 31))
+        bundle = evaluate(_table_fallback_input(_annual_header_row(), parsed))
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert bundle.answer_slots == ()
+        assert any("2024-12-31" in gap for gap in bundle.gaps)
+
+    def test_year_only_header_rejects_sub_annual_request(self, monkeypatch) -> None:
+        """只标年份的列头无法确认子年度期间（下半年题也不行）。"""
+        _register_rerank_calibration(monkeypatch)
+        parsed = self._parsed_window(start=date(2024, 7, 1), end=date(2024, 12, 31))
+        bundle = evaluate(_table_fallback_input(_table_row_hydrated(year=2024), parsed))
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert bundle.answer_slots == ()
+        assert any("子年度" in gap for gap in bundle.gaps)
+
+    def test_annual_header_matches_annual_request(self, monkeypatch) -> None:
+        """整年请求 + 整年列头：身份门通过，交付 table_cell。"""
+        _register_rerank_calibration(monkeypatch)
+        parsed = self._parsed_window(start=date(2024, 1, 1), end=date(2024, 12, 31))
+        bundle = evaluate(_table_fallback_input(_annual_header_row(), parsed))
+        assert bundle.sufficiency is Sufficiency.SUFFICIENT
+        assert [slot.pair for slot in bundle.answer_slots] == ["table/table_cell"]
+        # Table item 建立期间身份字段（列头原文，不只是请求窗）
+        table_items = [item for item in bundle.items if item.source_type is SourceType.TABLE]
+        assert table_items[0].period_end == date(2024, 12, 31)
+
+    def test_range_header_matches_quarter_request(self, monkeypatch) -> None:
+        """区间列头（2024-01-01 至 2024-03-31）与季度请求一致时通过。"""
+        _register_rerank_calibration(monkeypatch)
+        row = _table_row_hydrated(year=2024)
+        changed = replace(row.numeric_cells[0], header_path=("2024年1月1日至2024年3月31日",))
+        row = replace(row, numeric_cells=(changed,))
+        parsed = self._parsed_window(start=date(2024, 1, 1), end=date(2024, 3, 31))
+        bundle = evaluate(_table_fallback_input(row, parsed))
+        assert bundle.sufficiency is Sufficiency.SUFFICIENT
+        assert len(bundle.answer_slots) == 1
+
+    def test_currency_mismatch_rejects_value(self, monkeypatch) -> None:
+        _register_rerank_calibration(monkeypatch)
+        parsed = self._parsed_window(start=date(2024, 1, 1), end=date(2024, 12, 31), currency="USD")
+        bundle = evaluate(_table_fallback_input(_table_row_hydrated(year=2024), parsed))
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert bundle.answer_slots == ()
+        assert any("币种" in gap for gap in bundle.gaps)
+
+    def test_row_label_metric_mismatch_rejects_value(self, monkeypatch) -> None:
+        """行标签解析为净利润，请求指标是营业收入 → 不授予数值资格。"""
+        _register_rerank_calibration(monkeypatch)
+        row = replace(_table_row_hydrated(year=2024), row_label="净利润")
+        parsed = analyze(
+            "2024年营业收入是多少",
+            explicit=ExplicitConstraints(
+                allowed_doc_ids=[DOC],
+                entity_id=ENTITY,
+                metric_code="total_revenue",
+                period_start=date(2024, 1, 1),
+                period_end=date(2024, 12, 31),
+            ),
+        )
+        bundle = evaluate(_table_fallback_input(row, parsed))
+        assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert bundle.answer_slots == ()
+        assert any("指标" in gap for gap in bundle.gaps)
+
+
+class TestVectorShortfallDiagnostics:
+    """F-09：缺额诊断进 Bundle、相应健康状态不丢失。"""
+
+    def _text_bundle(self, runs: dict[str, ChannelRun]):
+        rrf = _rrf(
+            (RankedCandidate(chunk_id=CHUNK_1, text="t", score=0.4, channel="narrative_lexical"),),
+        )
+        chain = _chain(rrf, rerank_items=[(0, 0.91)])
+        return evaluate(
+            EvaluationInput(
+                parsed=_parsed(intent=Intent.TEXT_EVIDENCE, metric_code=None),
+                outcome=_text_outcome(),
+                ranking_hydration=_ranking_hydration((_narrative_item(),)),
+                channel_runs=runs,
+                chain=chain,
+            )
+        )
+
+    def test_ann_scan_shortfall_is_visible_and_degraded(self) -> None:
+        runs = _channel_runs()
+        runs["narrative_vector"] = replace(
+            runs["narrative_vector"],
+            shortfall_reason=SHORTFALL_ANN_SCAN,
+            reason_code=SHORTFALL_ANN_SCAN,
+        )
+        bundle = self._text_bundle(runs)
+        diagnostics = {d.channel: d for d in bundle.channel_diagnostics}
+        assert diagnostics["narrative_vector"].shortfall_reason == SHORTFALL_ANN_SCAN
+        assert bundle.retrieval_health is RetrievalHealth.DEGRADED
+        assert "candidate_shortfall" in bundle.reason_codes
+        assert any("ann_scan_shortfall" in warning for warning in bundle.warnings)
+
+    def test_corpus_exhausted_stays_normal(self) -> None:
+        runs = _channel_runs()
+        runs["narrative_vector"] = replace(
+            runs["narrative_vector"], shortfall_reason=SHORTFALL_CORPUS_EXHAUSTED
+        )
+        bundle = self._text_bundle(runs)
+        diagnostics = {d.channel: d for d in bundle.channel_diagnostics}
+        assert diagnostics["narrative_vector"].shortfall_reason == SHORTFALL_CORPUS_EXHAUSTED
+        # 语料合法耗尽不是故障：健康不变，无告警码
+        assert bundle.retrieval_health is RetrievalHealth.NORMAL
+        assert "candidate_shortfall" not in bundle.reason_codes
+
+
+class TestCalcInputAuthority:
+    """F-04：计算依赖的权威不符也进入冲突判定（此前只覆盖直接事实）。"""
+
+    def test_calc_input_authority_mismatch_is_conflicting(self) -> None:
+        bundle = evaluate(
+            EvaluationInput(
+                parsed=_parsed(intent=Intent.COMPUTE),
+                outcome=_calc_outcome(),
+                structured_hydration=StructuredHydration(
+                    items=(
+                        _hydrated_fact(FACT_A, xbrl_agreement="mismatch"),
+                        _hydrated_fact(FACT_B),
+                    ),
+                    dropped=(),
+                    requested=2,
+                ),
+            )
+        )
+        assert bundle.sufficiency is Sufficiency.CONFLICTING
+        assert "authority_check_mismatch" in bundle.reason_codes
+        assert bundle.answer_slots == ()

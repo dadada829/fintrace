@@ -47,6 +47,8 @@
 | [0026](./0026-durable-workflow-semantics.md) | PostgreSQL 作为工作流恢复真相；Redis 只做可丢通知 | 已采纳（P4 实现约束） | P4/P6/P7 |
 | [0027](./0027-stage-acceptance-evidence-contract.md) | 阶段验收采用版本化评测集、固定分母、holdout 与零容忍硬门 | 已采纳 | P0～P8 |
 | [0028](./0028-uv-lockfile-reproducibility.md) | 用 `uv.lock` 固定 Python 依赖，离线锁门后 frozen sync | 已实施，双干净环境验收通过 | P0/P8 |
+| [0029](./0029-p3-evidence-bundle-contract.md) | P3 带类型、可追溯与双状态轴的 EvidenceBundle 契约 | 已采纳（2026-10-04 拍板） | P3（P4/P5/P7 消费） |
+| [0030](./0030-p3-fts-environment-and-persistence.md) | FTS 全局环境策略与唯一派生持久化模型（全项目方案 A） | 已采纳（2026-10-04 拍板） | P3-1 |
 
 > 编号说明：本目录（`docs/adr/`）是**详细决策记录**；[ARCHITECTURE.md §15](../../ARCHITECTURE.md) 是**架构级决策总览表**，
 > 两者编号独立（例如本目录 ADR-0008 对应总览表的 ADR-07，文中已互相指认）。

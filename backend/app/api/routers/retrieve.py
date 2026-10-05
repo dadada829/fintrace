@@ -1,0 +1,473 @@
+"""`POST /retrieve`：P3 证据检索端点（步骤 8，ADR-0029 §1~§6）。
+
+编排顺序（结构化优先，方案 §二十二）：
+
+```text
+参数校验（allowed_doc_ids 必填非空）
+   │  显式文档必须解析到真实 documents 行（否则参数错误，不放宽范围）
+   ▼
+Query Analysis（确定性规则；LLM 不参与路由）
+   ▼
+结构化探针 run_structured（FACT_QUERY / COMPUTE / DIAGNOSTIC）
+   │
+   ├─ FACTS / CALCULATION ──▶ 只水合 Facts/Calc 输入（概率通道按设计不调用）
+   │
+   └─ TABLE_FALLBACK / TEXT_RETRIEVAL / COMPOSITE ──▶ 四路 fan-out
+              │                                   （每路独立会话，单路故障隔离）
+              ▼
+          RRF Top-100 → 同次 Rerank Top-10（子预算；不可用降级）
+              ▼
+          Hydration（批量装载 + 回原文 + scope/hash 复核）
+              ▼
+          evaluate()：requirements → 四态充分性 × 三态健康 → EvidenceBundle
+              ▼
+          12 格出口：SUCCESS → HTTP 200 / OK；FAILURE_ONLY → 受控失败信封
+```
+
+失败出口（ADR-0029 §6）：参数/范围错误 → `SYS_1001` / 422；embedding 模型
+契约不兼容 → `EMBEDDING_ERROR` / 502（不可重试，不靠词法回退伪装兼容）；
+全部必需通道不可用 → `DB_UNAVAILABLE` / 503（含词法失败）或
+`EMBEDDING_UNAVAILABLE` / 503（仅向量失败）。`insufficient / conflicting /
+ambiguous` 都是合法 200 结果。
+"""
+
+from __future__ import annotations
+
+import time
+import uuid
+from collections.abc import Collection
+from dataclasses import dataclass
+from typing import Any
+
+from fastapi import Request
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from app import __version__
+from app.api.envelope import make_router
+from app.api.schemas.retrieve import (
+    EvidenceBundleModel,
+    RetrieveRequest,
+    bundle_to_model,
+)
+from app.db.models.ingest import Document
+from app.errors import (
+    DatabaseUnavailableError,
+    EmbeddingError,
+    EmbeddingUnavailableError,
+    ValidationError,
+)
+from app.observability.logging import get_logger
+from app.rag.evaluation import (
+    CombinationOutcome,
+    EvaluationInput,
+    EvidenceBundle,
+    bundle_exit,
+    evaluate,
+)
+from app.rag.fanout import DEFAULT_LIMITS, FanoutResult, run_four_channels
+from app.rag.hydration import (
+    HydrationContext,
+    RankingHydration,
+    StructuredHydration,
+    hydrate_ranking_chain,
+    hydrate_structured_facts,
+    load_hydration_snapshot,
+)
+from app.rag.lexical import NARRATIVE_LEXICAL, TABLE_LEXICAL
+from app.rag.models import (
+    ParsedQuery,
+    RouteChannel,
+    StructuredOutcome,
+)
+from app.rag.query_analysis import ExplicitConstraints, analyze
+from app.rag.rerank_stage import (
+    RankingChain,
+    RerankStageResult,
+    build_ranking_chain,
+    run_rerank_stage,
+)
+from app.rag.rrf import RrfResult, fuse_channels
+from app.rag.structured import run_structured
+
+router = make_router(tags=["retrieve"])
+_logger = get_logger("fintrace.retrieve")
+
+#: rerank 子预算占请求总预算的比例（ADR-0013：预留 hydration/序列化时间，
+#: 预算不足时跳过可选模型并显式降级，不等总超时才失去全部已有证据）。
+RERANK_BUDGET_FRACTION = 0.5
+
+#: 查询 embedding 子预算占请求总预算的比例（F-08：模型卡住不淹没词法路
+#: 与回查预算——到期只降级向量两路，词法结果照常交付）。
+EMBEDDING_BUDGET_FRACTION = 0.5
+
+#: 探针结果 → 是否需要四路概率检索（其余路由只走确定性证据）。
+_RETRIEVAL_ROUTES = frozenset(
+    {
+        RouteChannel.TABLE_FALLBACK,
+        RouteChannel.TEXT_RETRIEVAL,
+        RouteChannel.COMPOSITE,
+    }
+)
+
+
+@dataclass(frozen=True, slots=True)
+class RetrievalDeps:
+    """端点依赖（从 app.state 取；测试可整体注入假件）。"""
+
+    session_factory: async_sessionmaker[AsyncSession]
+    rerank: Any | None  # app.rerank.client.RerankClient（duck-typed）
+    embedding: Any | None  # app.embed.client.EmbeddingClient（duck-typed）
+
+
+def _deps(request: Request) -> RetrievalDeps:
+    resources = getattr(request.app.state, "resources", None)
+    engine = getattr(resources, "engine", None) if resources is not None else None
+    if engine is None:
+        raise ValidationError("检索数据库尚未就绪", http_status=503)
+    return RetrievalDeps(
+        session_factory=async_sessionmaker(engine, expire_on_commit=False, autoflush=False),
+        rerank=getattr(resources, "rerank", None),
+        embedding=getattr(resources, "embedding", None),
+    )
+
+
+def _request_budget_s(request: Request) -> float:
+    """请求总预算（与超时中间件同一配置口径，ADR-0013）。"""
+    manager = getattr(request.app.state, "config", None)
+    http = getattr(getattr(manager, "file", None), "http", None)
+    return float(getattr(http, "request_timeout_s", 30.0))
+
+
+def _parse(body: RetrieveRequest) -> ParsedQuery:
+    """请求 → ParsedQuery（确定性规则；显式约束压过规则解析）。
+
+    `allowed_doc_ids` 空集合/缺失由 pydantic（min_length=1）先行拦截；
+    `QueryConstraints.__post_init__` 的第二道拒绝转成参数错误信封。
+    """
+    explicit = ExplicitConstraints(
+        allowed_doc_ids=body.allowed_doc_ids,
+        entity_id=body.entity_id,
+        entity_name=body.entity_name,
+        scope=body.scope,
+        metric_code=body.metric_code,
+        period_end=body.period_end,
+        period_start=body.period_start,
+        period_type=body.period_type,
+        currency=body.currency,
+    )
+    try:
+        return analyze(body.query, explicit=explicit)
+    except ValueError as exc:
+        raise ValidationError(f"检索约束解析失败：{exc}") from exc
+
+
+async def _missing_documents(
+    session: AsyncSession, allowed: Collection[uuid.UUID]
+) -> tuple[uuid.UUID, ...]:
+    """允许文档集中解析不到真实 documents 行的部分（参数错误，不放宽范围）。"""
+    rows = (
+        await session.execute(select(Document.doc_id).where(Document.doc_id.in_(list(allowed))))
+    ).scalars()
+    found = set(rows)
+    return tuple(sorted(set(allowed) - found, key=str))
+
+
+async def _run_structured_probe(
+    session_factory: async_sessionmaker[AsyncSession], parsed: ParsedQuery
+) -> StructuredOutcome:
+    async with session_factory() as session:
+        return await run_structured(session, parsed)
+
+
+@dataclass(frozen=True, slots=True)
+class _RetrievalOutcome:
+    """概率检索链路的产物（None 成员 = 该次请求未启用概率通道）。"""
+
+    fanout: FanoutResult | None = None
+    rrf: RrfResult | None = None
+    rerank: RerankStageResult | None = None
+    ranking_hydration: RankingHydration | None = None
+
+
+async def _run_retrieval_chain(
+    deps: RetrievalDeps,
+    parsed: ParsedQuery,
+    *,
+    deadline: float,
+    parser_version: str,
+) -> _RetrievalOutcome:
+    """四路 fan-out → RRF → 同次 Rerank → Hydration（ADR-0029 §4）。"""
+    query = parsed.query
+    allowed = parsed.constraints.allowed_doc_ids
+    embed_fn = None
+    model: str | None = None
+    embedding = deps.embedding
+    if embedding is not None and getattr(embedding, "configured", False):
+        embed_fn = embedding.embed_query
+        model = str(embedding.model)
+
+    # embedding 子预算（F-08）：与 rerank 同一切分口径，约束共享查询嵌入，
+    # 到期只降级向量两路——健康的词法路必须已经在跑。
+    now = time.monotonic()
+    embed_deadline = now + max(deadline - now, 0.0) * EMBEDDING_BUDGET_FRACTION
+
+    fanout = await run_four_channels(
+        deps.session_factory,
+        query=query,
+        query_vector=None,
+        model=model,
+        allowed_doc_ids=allowed,
+        limits=DEFAULT_LIMITS,
+        embed=embed_fn,
+        deadline_monotonic=embed_deadline,
+    )
+    _guard_channel_failures(fanout)
+
+    rrf = fuse_channels(fanout.ok_channels())
+    rerank = await _run_rerank(deps, rrf, query, deadline=deadline)
+    chain: RankingChain = rerank.chain
+
+    ranking_hydration = await _hydrate_ranking(deps, parsed, chain, parser_version)
+    return _RetrievalOutcome(
+        fanout=fanout, rrf=rrf, rerank=rerank, ranking_hydration=ranking_hydration
+    )
+
+
+def _guard_channel_failures(fanout: FanoutResult) -> None:
+    """通道级受控失败（ADR-0029 §6）：两种必须显式失败的形态。
+
+    1. embedding 模型/维度与索引契约不兼容 → 502 不可重试**且不靠词法
+       回退伪装兼容**（哪怕其余路有合法证据）；
+    2. 实际跑了的通道全部失败（无合法替代）→ 503：含词法失败按 DB
+       不可用，仅向量失败按 embedding 不可用。
+    """
+    mismatch = [
+        run
+        for run in fanout.runs
+        if run.status == "failed" and run.reason_code == "embedding_model_mismatch"
+    ]
+    if mismatch:
+        raise EmbeddingError(
+            "embedding 模型与所绑定索引契约不兼容（缺模型/维度不符）："
+            "不回退到其他模型或词法通道伪装兼容",
+            details={
+                "channels": [{"channel": run.channel, "error": run.error} for run in mismatch]
+            },
+        )
+    ran = [run for run in fanout.runs if run.status != "skipped"]
+    if ran and all(run.status == "failed" for run in ran):
+        details = {
+            "channels": [
+                {"channel": run.channel, "reason_code": run.reason_code, "error": run.error}
+                for run in ran
+            ]
+        }
+        if any(run.channel in (NARRATIVE_LEXICAL, TABLE_LEXICAL) for run in ran):
+            raise DatabaseUnavailableError("全部检索通道不可用（含词法通道）", details=details)
+        raise EmbeddingUnavailableError("向量检索通道不可用且无合法替代", details=details)
+
+
+async def _run_rerank(
+    deps: RetrievalDeps, rrf: RrfResult, query: str, *, deadline: float
+) -> RerankStageResult:
+    """同次 Rerank Top-10（ADR-0029 §4）。
+
+    未配置 rerank = 覆盖缺口：按 RRF 序受控降级并显式标记
+    （`rerank_unconfigured`），不静默。
+    """
+    client = deps.rerank
+    if client is None or not getattr(client, "configured", False):
+        chain = build_ranking_chain(
+            rrf,
+            query=query,
+            rerank_items=None,
+            model=None,
+            degraded=True,
+            reason_code="rerank_unconfigured",
+        )
+        return RerankStageResult(
+            chain=chain,
+            skipped=True,
+            requested_top_n=0,
+            returned=0,
+            error="rerank 未配置：按 RRF 序受控降级（覆盖率缺口，非静默）",
+        )
+    remaining = deadline - time.monotonic()
+    sub_deadline = time.monotonic() + max(remaining, 0.0) * RERANK_BUDGET_FRACTION
+    return await run_rerank_stage(client, rrf, query, deadline_monotonic=sub_deadline)
+
+
+def _chunk_ids(chain: RankingChain) -> tuple[uuid.UUID, ...]:
+    """最终候选（effective_top）的 chunk_id（运行时校验 UUID，不把类型断言当事实）。
+
+    降级链的 `reranked` 为空而 `delivered` 仍有原 RRF 候选（F-02）：
+    装载必须覆盖 effective_top 全部条目（含补足来源），只遍历 reranked
+    会把降级路径的已有证据整体丢出 hydration。
+    """
+    ids: list[uuid.UUID] = []
+    for item in chain.effective_top:
+        chunk_id = item.chunk_id
+        if not isinstance(chunk_id, uuid.UUID):
+            raise ValidationError(
+                f"排名链候选 {chunk_id!r} 不是 UUID：hydration 需要 chunk 主键定位"
+            )
+        ids.append(chunk_id)
+    return tuple(ids)
+
+
+async def _hydrate_ranking(
+    deps: RetrievalDeps,
+    parsed: ParsedQuery,
+    chain: RankingChain,
+    parser_version: str,
+) -> RankingHydration:
+    """排名链 hydration（补足来源 = effective_top 全部候选的 chunk_id）。"""
+    async with deps.session_factory() as session:
+        snapshot = await load_hydration_snapshot(
+            session,
+            chunk_ids=_chunk_ids(chain),
+            doc_ids=parsed.constraints.allowed_doc_ids,
+        )
+        context = HydrationContext(
+            allowed_doc_ids=parsed.constraints.allowed_doc_ids,
+            parser_version=parser_version,
+        )
+        return hydrate_ranking_chain(snapshot, chain, context)
+
+
+async def _hydrate_structured(
+    deps: RetrievalDeps,
+    parsed: ParsedQuery,
+    outcome: StructuredOutcome,
+    *,
+    parser_version: str,
+) -> StructuredHydration | None:
+    """Facts / Calc 全部输入的 hydration（确定性输入不进 Top-8 预算）。"""
+    facts = tuple(outcome.input_facts) or tuple(outcome.facts)
+    if not facts:
+        return None
+    cell_ids = {fact.fact.source.cell_id for fact in facts if fact.fact.source.cell_id is not None}
+    async with deps.session_factory() as session:
+        snapshot = await load_hydration_snapshot(
+            session,
+            chunk_ids=(),
+            fact_cell_ids=cell_ids,
+            doc_ids=parsed.constraints.allowed_doc_ids,
+        )
+        context = HydrationContext(
+            allowed_doc_ids=parsed.constraints.allowed_doc_ids,
+            parser_version=parser_version,
+        )
+        return hydrate_structured_facts(snapshot, facts, context)
+
+
+def _resolve_parser_version(body: RetrieveRequest) -> tuple[str, bool, list[str]]:
+    """hydration 解析版本 + 是否显式钉死 + 未显式时的告警。
+
+    `documents` 表不存解析器版本（F-05）：调用方应经 manifest 显式传入；
+    省略时按**应用版本**绑定（保守方向：解析器变更若未 bump 应用版本，
+    身份会漂移，但漂移方向是多判不同、不少判相同）并留 warning，不是
+    静默猜测。
+    """
+    manifest = body.manifest
+    if manifest is not None and manifest.parser_version:
+        return manifest.parser_version, True, []
+    return (
+        __version__,
+        False,
+        [
+            "parser_version 未由调用方显式钉死：按应用版本绑定"
+            f"（app {__version__}）；P1 解析器版本字段落地后应经 manifest 传入"
+        ],
+    )
+
+
+async def run_evidence_retrieval(
+    deps: RetrievalDeps,
+    *,
+    body: RetrieveRequest,
+    deadline: float,
+) -> EvidenceBundle:
+    """全链编排（与 HTTP 层解耦；测试直接喂假 deps 与假时钟）。"""
+    parsed = _parse(body)
+    async with deps.session_factory() as session:
+        missing = await _missing_documents(session, parsed.constraints.allowed_doc_ids)
+    if missing:
+        raise ValidationError(
+            "allowed_doc_ids 含不存在的文档：显式文档集必须解析到真实文档（不放宽范围）",
+            details={"missing_doc_ids": [str(one) for one in missing]},
+        )
+
+    parser_version, pinned, version_warnings = _resolve_parser_version(body)
+    outcome = await _run_structured_probe(deps.session_factory, parsed)
+
+    retrieval = _RetrievalOutcome()
+    if outcome.channel in _RETRIEVAL_ROUTES:
+        retrieval = await _run_retrieval_chain(
+            deps, parsed, deadline=deadline, parser_version=parser_version
+        )
+
+    structured_hydration = await _hydrate_structured(
+        deps, parsed, outcome, parser_version=parser_version
+    )
+
+    manifest_ref: dict[str, object] = {
+        "parser_version": parser_version,
+        "parser_version_binding": "explicit" if pinned else "app-version",
+        "app_version": __version__,
+    }
+    manifest = body.manifest
+    schema_id = (
+        manifest.evaluation_schema_id if manifest and manifest.evaluation_schema_id else None
+    )
+    evaluation_schema_ref: dict[str, object] = {
+        "schema_id": schema_id or "p3-evaluation-schema",
+        "frozen": bool(manifest.evaluation_schema_frozen) if manifest else False,
+        "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）",
+    }
+
+    chain = retrieval.rerank.chain if retrieval.rerank is not None else None
+    rerank_result = retrieval.rerank
+    channel_runs = retrieval.fanout.by_channel() if retrieval.fanout is not None else {}
+    return evaluate(
+        EvaluationInput(
+            parsed=parsed,
+            outcome=outcome,
+            ranking_hydration=retrieval.ranking_hydration,
+            structured_hydration=structured_hydration,
+            chain=chain,
+            channel_runs=channel_runs,
+            rrf_total=retrieval.rrf.total_before_truncation if retrieval.rrf else 0,
+            rrf_truncated=retrieval.rrf.truncated if retrieval.rrf else 0,
+            rerank_requested=rerank_result.requested_top_n if rerank_result else 0,
+            rerank_returned=rerank_result.returned if rerank_result else 0,
+            doc_scope_resolved=True,
+            manifest_ref=manifest_ref,
+            evaluation_schema_ref=evaluation_schema_ref,
+            input_warnings=tuple(version_warnings),
+        )
+    )
+
+
+@router.post("/retrieve", summary="P3 证据检索：结构化优先 + 四路混合")
+async def retrieve(request: Request, body: RetrieveRequest) -> EvidenceBundleModel:
+    """检索证据包（ADR-0002 信封；充分性四态与健康三态见 data 字段）。
+
+    `insufficient / conflicting / ambiguous` 都是合法 200 结果；全链路
+    失败走统一错误信封（本模块 `_guard_channel_failures` 与 12 格出口）。
+    """
+    deps = _deps(request)
+    deadline = time.monotonic() + _request_budget_s(request)
+    bundle = await run_evidence_retrieval(deps, body=body, deadline=deadline)
+    exit_code = bundle_exit(bundle)
+    if exit_code is not CombinationOutcome.SUCCESS:
+        # failed×非 sufficient = 仅失败诊断：不交付成功 Bundle。
+        # （通道级失败已在 _guard_channel_failures 先行精确映射；这里是
+        # 纵深防御，绝不把失败诊断包成 200。）
+        raise DatabaseUnavailableError(
+            "检索链路失败且无合法替代（不交付成功 Bundle）",
+            details={"bundle": bundle.summary(), "gaps": list(bundle.gaps)},
+        )
+    _logger.info("retrieve_bundle", extra=bundle.summary())
+    return bundle_to_model(bundle)
