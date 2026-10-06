@@ -1,0 +1,397 @@
+{
+  "$defs": {
+    "Calibration": {
+      "additionalProperties": false,
+      "properties": {
+        "paths": {
+          "items": {
+            "enum": [
+              "rerank",
+              "rrf",
+              "lexical",
+              "vector"
+            ],
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "title": "Paths",
+          "type": "array"
+        },
+        "fit_split": {
+          "const": "train",
+          "title": "Fit Split",
+          "type": "string"
+        },
+        "validate_split": {
+          "const": "dev",
+          "title": "Validate Split",
+          "type": "string"
+        },
+        "fit_method": {
+          "const": "per_path_empirical_threshold_grid",
+          "title": "Fit Method",
+          "type": "string"
+        },
+        "sufficiency_label_contract": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Sufficiency Label Contract",
+          "type": "string"
+        },
+        "optimization_target": {
+          "additionalProperties": true,
+          "title": "Optimization Target",
+          "type": "object"
+        },
+        "threshold_selection_and_ties": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Threshold Selection And Ties",
+          "type": "string"
+        },
+        "min_positive_negative_per_path": {
+          "additionalProperties": true,
+          "title": "Min Positive Negative Per Path",
+          "type": "object"
+        },
+        "dev_pass_thresholds": {
+          "additionalProperties": true,
+          "title": "Dev Pass Thresholds",
+          "type": "object"
+        },
+        "data_and_artifact_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Data And Artifact Sha256"
+        },
+        "no_valid_calibration": {
+          "const": "insufficient_score_uncalibrated",
+          "title": "No Valid Calibration",
+          "type": "string"
+        }
+      },
+      "required": [
+        "paths",
+        "fit_split",
+        "validate_split",
+        "fit_method",
+        "sufficiency_label_contract",
+        "optimization_target",
+        "threshold_selection_and_ties",
+        "min_positive_negative_per_path",
+        "dev_pass_thresholds",
+        "data_and_artifact_sha256",
+        "no_valid_calibration"
+      ],
+      "title": "Calibration",
+      "type": "object"
+    },
+    "Performance": {
+      "additionalProperties": false,
+      "properties": {
+        "rounds": {
+          "const": 3,
+          "title": "Rounds",
+          "type": "integer"
+        },
+        "judge": {
+          "const": "each_round_all_gates_pass",
+          "title": "Judge",
+          "type": "string"
+        },
+        "lexical_p95_abs_max_ms": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Lexical P95 Abs Max Ms"
+        },
+        "whole_retrieval_p95_abs_max_ms": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Whole Retrieval P95 Abs Max Ms"
+        },
+        "load_profile": {
+          "additionalProperties": true,
+          "title": "Load Profile",
+          "type": "object"
+        },
+        "p95_algorithm": {
+          "const": "nearest_rank_ceil_0.95n",
+          "title": "P95 Algorithm",
+          "type": "string"
+        },
+        "effective_config_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Effective Config Sha256"
+        },
+        "include_failed_timeout_degraded": {
+          "const": true,
+          "title": "Include Failed Timeout Degraded",
+          "type": "boolean"
+        },
+        "fault_injection": {
+          "const": "separate_frozen_suite_no_posthoc_exemptions",
+          "title": "Fault Injection",
+          "type": "string"
+        },
+        "budget_selection": {
+          "additionalProperties": true,
+          "title": "Budget Selection",
+          "type": "object"
+        },
+        "pilot_measurement_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pilot Measurement Sha256"
+        }
+      },
+      "required": [
+        "rounds",
+        "judge",
+        "lexical_p95_abs_max_ms",
+        "whole_retrieval_p95_abs_max_ms",
+        "load_profile",
+        "p95_algorithm",
+        "effective_config_sha256",
+        "include_failed_timeout_degraded",
+        "fault_injection",
+        "budget_selection",
+        "pilot_measurement_sha256"
+      ],
+      "title": "Performance",
+      "type": "object"
+    },
+    "Statistics": {
+      "additionalProperties": false,
+      "properties": {
+        "group_unit": {
+          "const": "document_query_family_connected_component",
+          "title": "Group Unit",
+          "type": "string"
+        },
+        "ci_level": {
+          "maximum": 0.95,
+          "minimum": 0.95,
+          "title": "Ci Level",
+          "type": "number"
+        },
+        "resampling_method": {
+          "const": "paired_cluster_percentile_bootstrap",
+          "title": "Resampling Method",
+          "type": "string"
+        },
+        "resamples": {
+          "minimum": 1000,
+          "title": "Resamples",
+          "type": "integer"
+        },
+        "seed": {
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "binary_test": {
+          "const": "exact_mcnemar",
+          "title": "Binary Test",
+          "type": "string"
+        },
+        "dependent_queries": {
+          "const": "mcnemar_descriptive_only_group_ci_required",
+          "title": "Dependent Queries",
+          "type": "string"
+        },
+        "small_group_policy": {
+          "additionalProperties": true,
+          "title": "Small Group Policy",
+          "type": "object"
+        }
+      },
+      "required": [
+        "group_unit",
+        "ci_level",
+        "resampling_method",
+        "resamples",
+        "seed",
+        "binary_test",
+        "dependent_queries",
+        "small_group_policy"
+      ],
+      "title": "Statistics",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "protocol": {
+      "const": "lexical-ab-gates-v1",
+      "title": "Protocol",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "draft-pending-adoption",
+        "adopted-frozen"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "draft_version": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Draft Version",
+      "type": "string"
+    },
+    "date": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Date",
+      "type": "string"
+    },
+    "adoption": {
+      "additionalProperties": true,
+      "title": "Adoption",
+      "type": "object"
+    },
+    "gold": {
+      "additionalProperties": true,
+      "title": "Gold",
+      "type": "object"
+    },
+    "budgets": {
+      "additionalProperties": true,
+      "title": "Budgets",
+      "type": "object"
+    },
+    "ceiling": {
+      "additionalProperties": true,
+      "title": "Ceiling",
+      "type": "object"
+    },
+    "dev_winner": {
+      "additionalProperties": true,
+      "title": "Dev Winner",
+      "type": "object"
+    },
+    "acceptance": {
+      "additionalProperties": true,
+      "title": "Acceptance",
+      "type": "object"
+    },
+    "holdout_independent": {
+      "additionalProperties": true,
+      "title": "Holdout Independent",
+      "type": "object"
+    },
+    "bm25": {
+      "additionalProperties": true,
+      "title": "Bm25",
+      "type": "object"
+    },
+    "consumption": {
+      "additionalProperties": true,
+      "title": "Consumption",
+      "type": "object"
+    },
+    "coverage": {
+      "additionalProperties": true,
+      "title": "Coverage",
+      "type": "object"
+    },
+    "denominators": {
+      "additionalProperties": true,
+      "title": "Denominators",
+      "type": "object"
+    },
+    "metrics": {
+      "additionalProperties": true,
+      "title": "Metrics",
+      "type": "object"
+    },
+    "performance": {
+      "$ref": "#/$defs/Performance"
+    },
+    "statistics": {
+      "$ref": "#/$defs/Statistics"
+    },
+    "calibration": {
+      "$ref": "#/$defs/Calibration"
+    },
+    "producer_compatibility": {
+      "additionalProperties": true,
+      "title": "Producer Compatibility",
+      "type": "object"
+    },
+    "bindings": {
+      "additionalProperties": true,
+      "title": "Bindings",
+      "type": "object"
+    },
+    "invalidation": {
+      "additionalProperties": true,
+      "title": "Invalidation",
+      "type": "object"
+    }
+  },
+  "required": [
+    "protocol",
+    "status",
+    "draft_version",
+    "date",
+    "adoption",
+    "gold",
+    "budgets",
+    "ceiling",
+    "dev_winner",
+    "acceptance",
+    "holdout_independent",
+    "bm25",
+    "consumption",
+    "coverage",
+    "denominators",
+    "metrics",
+    "performance",
+    "statistics",
+    "calibration",
+    "producer_compatibility",
+    "bindings",
+    "invalidation"
+  ],
+  "title": "ProtocolGates",
+  "type": "object"
+}

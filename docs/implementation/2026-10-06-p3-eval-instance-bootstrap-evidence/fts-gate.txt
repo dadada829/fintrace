@@ -1,0 +1,17 @@
+[PASS] stored_generated: attgenerated=b's' attnotnull=False
+[PASS] generated_expression: to_tsvector('jiebacfg'::regconfig, text) || to_tsvector('simple'::regconfig, fts.ft_norm_numbers_v1(text))
+[PASS] norm_function_immutable: provolatile=b'i'
+[PASS] norm_function_hash: md5(prosrc)=f14b69a65a71f487d33877dbeeaf94bf
+[PASS] gin_index: CREATE INDEX ix_chunks_content_tsv ON public.chunks USING gin (content_tsv)
+[PASS] extensions: pg_jieba 1.1.1; pg_trgm 1.6; plpgsql 1.0; vector 0.8.7
+[PASS] jiebacfg_in_public: nspname=public
+[PASS] blocks_index_converged: CREATE INDEX ix_blocks_doc_id_page_no_order_index ON public.blocks USING btree (doc_id, order_index)
+[PASS] golden[营业收入 416,161 百万元…]: tokens ok: ' ':3,7 '161':6 '416':4 '416161':9 '收入':2 '百万元':8 '营业':1
+[PASS] golden[Total revenue 2024…]: tokens ok: ' ':2,4 '2024':5,6 'revenue':3 'total':1
+[PASS] golden[毛利率下降 1,234,567.89…]: tokens ok: ' ':3,9 '1234567':11 '234':6 '567.89':8 '89':12 '下降':2 '元':10 '毛利率':1
+[PASS] orm_insert_excludes_tsv: INSERT 语句不含 content_tsv
+[PASS] orm_write_auto_derives: tsv=' ':3,6 '161':9 '416':7 '416161':10 '写入':1 '前':2 '收入':5 '营业'
+[PASS] direct_write_rejected: 直接写 content_tsv 被数据库拒绝
+[PASS] update_resyncs_tsv: tsv=' ':3,9,13 '2345':15 '345.67':12 '67':16 '万元':14 '净利润':8 '归属
+
+== gate probe: 15/15 passed ==

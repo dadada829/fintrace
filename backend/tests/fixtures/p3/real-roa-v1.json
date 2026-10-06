@@ -1,0 +1,144 @@
+{
+  "slot_id": "roa",
+  "carrier": "deterministic_calc",
+  "value": "0.007838409155870538391350910404",
+  "unit": "ratio",
+  "scale": 1,
+  "currency": null,
+  "fact": null,
+  "calculation": {
+    "formula_version": "metric-roa-v1",
+    "formula": "net_income / ((opening_total_assets + ending_total_assets) / 2)",
+    "inputs": [
+      {
+        "identity": {
+          "document_id": "ashare-000001-2024",
+          "entity_key": "sz000001",
+          "metric_code": "net_income",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "百万",
+          "scale": 1000000,
+          "currency": "CNY",
+          "authority": "statement"
+        },
+        "value": "44508",
+        "sources": [
+          {
+            "document_id": "ashare-000001-2024",
+            "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+            "locator": {
+              "kind": "table_cell",
+              "source_anchor": null,
+              "page": 126,
+              "bbox": [
+                386.3999938964844,
+                659.5452270507812,
+                484.20001220703125,
+                670.2090454101562
+              ],
+              "table_ordinal": 268,
+              "row": 41,
+              "col": 2
+            },
+            "quote": "44,508",
+            "quote_sha256": "e0cc72c67a39564d85b9820c53d89bf61f0baefa7505249eedd85c86d72e0987",
+            "normalization_version": "quote-norm-v1",
+            "row_label": "六、净利润",
+            "period_header": "2024年度"
+          }
+        ]
+      },
+      {
+        "identity": {
+          "document_id": "ashare-000001-2024",
+          "entity_key": "sz000001",
+          "metric_code": "total_assets",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2023-12-31",
+          "unit": "百万",
+          "scale": 1000000,
+          "currency": "CNY",
+          "authority": "statement"
+        },
+        "value": "5587116",
+        "sources": [
+          {
+            "document_id": "ashare-000001-2024",
+            "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+            "locator": {
+              "kind": "table_cell",
+              "source_anchor": null,
+              "page": 122,
+              "bbox": [
+                482.2799987792969,
+                477.9800109863281,
+                526.6905517578125,
+                488.1742248535156
+              ],
+              "table_ordinal": 264,
+              "row": 25,
+              "col": 3
+            },
+            "quote": "5,587,116",
+            "quote_sha256": "088954e75b30c57eb9340ba515f60cab180de9fbcca8b5a1813ed2bcc745d387",
+            "normalization_version": "quote-norm-v1",
+            "row_label": "资产总计",
+            "period_header": "2023年12月31日"
+          }
+        ]
+      },
+      {
+        "identity": {
+          "document_id": "ashare-000001-2024",
+          "entity_key": "sz000001",
+          "metric_code": "total_assets",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2024-12-31",
+          "unit": "百万",
+          "scale": 1000000,
+          "currency": "CNY",
+          "authority": "statement"
+        },
+        "value": "5769270",
+        "sources": [
+          {
+            "document_id": "ashare-000001-2024",
+            "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+            "locator": {
+              "kind": "table_cell",
+              "source_anchor": null,
+              "page": 122,
+              "bbox": [
+                384.4800109863281,
+                477.9800109863281,
+                482.2799987792969,
+                488.1742248535156
+              ],
+              "table_ordinal": 264,
+              "row": 25,
+              "col": 2
+            },
+            "quote": "5,769,270",
+            "quote_sha256": "04e1e71fc15cb56f2d83187c1084a1f33f13c68bb67fe6aaf93369585774d110",
+            "normalization_version": "quote-norm-v1",
+            "row_label": "资产总计",
+            "period_header": "2024年12月31日"
+          }
+        ]
+      }
+    ],
+    "input_roles": [
+      "net_income",
+      "opening_total_assets",
+      "ending_total_assets"
+    ]
+  },
+  "cell_source": null
+}

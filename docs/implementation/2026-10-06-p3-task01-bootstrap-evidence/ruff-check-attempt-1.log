@@ -1,0 +1,36 @@
+E501 Line too long (107 > 100)
+ --> C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p3_eval_instance_gate.py:7:101
+  |
+5 | 那是共享开发库的目标，回落即误伤）：
+6 |
+7 |     FINTRACE_GATE_DATABASE_URL=postgresql+asyncpg://fintrace_eval:***@192.168.100.128:15432/fintrace_eval \
+  |                                                                                                     ^^^^^^^
+8 |         backend/.venv/Scripts/python.exe scripts/p3_eval_instance_gate.py \
+9 |         --expect-revision 20261005_1200_p3_blocks_anchor
+  |
+
+S608 Possible SQL injection vector through string-based query construction
+   --> C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p3_eval_instance_gate.py:120:48
+    |
+118 |             for table in ("documents", "chunks", "chunk_embeddings"):
+119 |                 cnt = (
+120 |                     await session.execute(text(f"SELECT count(*) FROM {table}"))
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+121 |                 ).scalar_one()
+122 |                 ok = cnt == 0
+    |
+
+E501 Line too long (101 > 100)
+   --> C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p3_eval_instance_gate.py:165:101
+    |
+163 |                         "SELECT format_type(a.atttypid, a.atttypmod), a.attnotnull "
+164 |                         "FROM pg_attribute a "
+165 |                         "WHERE a.attrelid = 'chunk_embeddings'::regclass AND a.attname = 'embedding'"
+    |                                                                                                     ^
+166 |                     )
+167 |                 )
+    |
+
+Found 3 errors.
+
+--- stderr ---

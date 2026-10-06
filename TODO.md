@@ -1,6 +1,6 @@
 # FinTrace —— TODO
 
-> 更新日期：2026-10-04。按当前主干提交、生产代码和本日验证记录核对。
+> 更新日期：2026-10-05。按当前主干提交（至 `8886601`）、生产代码和本日验证记录核对。
 > P0 工程底座已关闭：依赖锁、离线锁门、双干净 Python 3.11 完整质量门、真实迁移往返与 HTTP 启停均通过；同源候选 `66c2a08`，详见 [P0 关闭记录](docs/reviews/2026-09-30-p0-closure.md)。这是 Phase 0 的关闭，不表示历史审查中 P2/P3 的 P0 优先级业务风险已关闭。
 
 > P1 已整体验收关闭，F-P1-01～10 已修复并有回归证据。最终 C-v6 为 896 单元、78 真库集成通过，合并分支覆盖率 91%；冻结集主表 30/30、已分类表头 88/90、C 类表头 811/820；完整 PDF 开启 OCR 后的 159,018 格、9,691 个 chunk 来源与幂等通过。固定环境三轮性能基线已完成；用户已确认 40 表标签，复验碎裂召回 20/20、健康误拒 0/20，退出 0，见 [整体关闭记录](docs/reviews/2026-09-30-p1-full-closure.md)。上一轮四项修复保留在[代码验收](docs/reviews/2026-09-30-p1-code-acceptance.md)。
@@ -124,7 +124,7 @@ P1 后的维护任务（不替代上面的退出门）：
 - [x] SEC XBRL 适配、事实落库与差异分类已接入；新增 SSE XBRL validation-only 适配器用于有限 A 股官方交叉核验，但不提供完整年报/主体范围覆盖，也不会为 PDF 候选补币种。
 - [x] 确定性勾稽关系校验与计算指标执行已实现并纳入流水线；广覆盖金标准仍待补充。
 - [x] 核对字典数量门槛：`all_metrics()` 定义 83 项（ROADMAP 要求至少 80）；生产流水线会幂等播种字典。
-- [ ] 同一候选正式通过 `p2-gold-v1` 三指标和市场切片门。v4完整固定集回归805/805，SEC449/449、A股356/356，严重错误0、官方445/449与硬门通过；业务门已达标，正式退出仅待新未见报告验收，见[完整回归](docs/reviews/2026-10-04-p2-v4-full-regression.md)。[首跑失败](docs/reviews/2026-10-04-p2-core-v4-first-run.md)、Sina辅助比对及旧关闭数字保留为历史快照。
+- [x] 同一候选正式通过 `p2-gold-v1` 三指标和市场切片门（[v5 首次正式验收](docs/reviews/2026-10-04-p2-core-v5-first-run.md)，2026-10-04）：810/810，SEC 446/446、A股 364/364，官方 442/446；严重错误 0、硬门 2/2、passed/退出 0。v4 完整固定集回归 805/805、[首跑失败](docs/reviews/2026-10-04-p2-core-v4-first-run.md)、Sina辅助比对及旧关闭数字保留为历史快照。2026-10-05 修正 v5 回归的消费日志哈希绑定：正式验收合法追加第 5 个消费事件，旧测试整文件字节比较误报；回归改为冻结前缀 + 摘要链校验，两个 hash 原值与 Gold/audit/正式验收结果均未动，见[提交验证](docs/review/2026-10-05-p3-commit-validation.md)。
 - [x] 平安银行 2024 Q1/Q3 样本已验证季度期间边界与 EPS 拆行标签；贵州茅台期间精度和宁德时代零候选问题已在 [季度补修复验](docs/reviews/2026-09-29-p2-continuation-code-review.md#九季度主表标题与-no_data-验收契约补修2026-09-29)关闭。[ ] 季度数据的独立金标准、缺失参考与未披露币种，以及附注表覆盖仍待验收；不能把技术修复等同于业务通过。
 - [x] 复核年粒度的限制：BABA PDF 只抽到 YEAR 的两项事实被 `validate_candidate` 判为 `NO_DATA`；补出的 12-31 未当成精确财年日期。
 
@@ -132,28 +132,32 @@ P1 后的维护任务（不替代上面的退出门）：
 
 ## P3：完整混合检索
 
+**准备进展（2026-10-06）**：[Task 0/1 交付](docs/implementation/2026-10-06-p3-task01-bootstrap.md)已完成协议提议、Gold schema/validator 与 38 项回归、公开生产 pilot、Train/Dev 运行角色及新来源元数据；负责人使用自己的 VM 承担 Holdout，启动包已准备未部署。正式协议采纳、200 条标注/生产 binding 与私有隔离仍未闭合。下一项为 Task 2 evidence-match 与 golden，随后 Task 3 quote 契约及 split/manifest/guard/ceiling。
+
 ### P3-1 `chunk_fts` 全文索引
 
-**状态：开发库 `pg_jieba` 最小探针已完成；索引迁移、存量回填和读写路径未实现。**
+**状态（2026-10-05）：已完成并提交（`651b7ce`）。** ADR-0030 方案 A 落地：唯一 FTS 迁移（stored generated `tsvector` + GIN）、数字归一化函数、写入/查询路径接入。
 
-- [ ] 确定全文索引生成与数字 token 归一化方案。
-- [ ] 迁移建立 `tsvector` / GIN 索引，回填存量 chunks，接入写入与查询路径。
-- [ ] 验证中英文科目、千分位数字和日期分词；精确数值查询与 P2 事实层分工。
+- [x] 全文索引生成与数字 token 归一化方案：正文走 `public.jiebacfg`、数字走 `fts.ft_norm_numbers_v1`，查询侧双分支 `plainto_tsquery` AND 组合，`LEXICAL_RULE_VERSION` 钉版本（改规则 = 新版本 + golden）。
+- [x] 迁移建立 `tsvector` / GIN 索引并接入写入与查询路径（`chunks.content_tsv`；`app/rag/lexical.py`）。
+- [x] 验证：FTS 迁移六门全过（干净库 15/15、存量库 11,586 行真实副本 11/11、`alembic check` 零漂移、downgrade→re-upgrade、缺扩展阻断等）；中英文科目/千分位/日期分词由 golden 钉死；精确数值查询与 P2 事实层的分工由结构化探针优先路由承接。
 
-依据：[分词探针](docs/reviews/2026-09-22-p3-jieba-probe.md)。
+依据：[迁移六门验证](docs/reviews/2026-10-05-p3-fts-migration-gates.md)、[ADR-0030](docs/adr/0030-p3-fts-environment-and-persistence.md)。
 
 ### 5. 本地 / CI 的中文分词环境
 
-目标实例已装 `pg_jieba`，本地镜像与 CI 的复现问题仍在。随 P3-1 确定带扩展镜像或应用层分词回退，并验证两种环境的实际行为。
+**已闭环（2026-10-05）**：带 `pg_jieba` 的 PG16 确定性镜像三源构建（源 commit + sha256 钉死），`fintrace/pg16-fts:20261005` 已推 ACR，compose 切 digest。依据：[镜像构建记录](docs/implementation/2026-10-05-p3-fts-image-build.md)。
 
 ### P3-2 `app/rag/` 完整管线
 
-- [ ] 全文检索通道与向量通道融合（RRF）。
-- [ ] `query_analysis` 确定性路由：能按口径查事实的请求优先走 SQL。
-- [ ] 表格行级独立检索通道、重排接入与 `EvidenceBundle`。
-- [ ] 按路线图构建检索评测集并验证完整管线。
+**状态（2026-10-05）：工程线步骤 1~8 全部交付（`651b7ce`），四轮复审 22 项缺陷修复（`8886601`）；P3 单测 373、集成 10 通过（[提交验证](docs/review/2026-10-05-p3-commit-validation.md)）。业务验收未开始。**
 
-向量查询和重排客户端已具备，不等于完整检索已经交付。依据：[ROADMAP P3](ROADMAP.md)。
+- [x] 全文检索通道与向量通道融合（RRF：每路 rank 保留、Top-100 first-stage、四路独立会话执行与故障隔离）。
+- [x] `query_analysis` 确定性路由：结构化探针优先，能按口径查事实的请求直连 Facts/计算。
+- [x] 表格行级独立检索通道、rerank 接入（同次 Top-10/Top-8 三层排名链）与 `EvidenceBundle` + `POST /retrieve`（四态充分性 × 三态健康 12 格、按实际评分路径的校准门，默认 `score_uncalibrated`）。
+- [ ] 按路线图构建检索评测集并验证完整管线——**唯一剩余项，验收关键路径**。依据[词法 A/B 评测计划](docs/implementation/2026-10-05-p3-lexical-ab-plan.md)（审查修订稿）：先准备带迁移的冻结评测库（共享开发库未迁移，按 ADR-0030 纪律禁止手动 upgrade）→ Phase A 契约（gold schema / evidence-match / quote-normalization / split / fingerprint guard / candidate ceiling）→ 200 条 Evidence Gold 标注 → ceiling gate → ts_rank vs BM25 配对 A/B（只换排序，分词/归一化/`@@` 过滤不变）→ 校准 → sealed holdout 一次揭榜。
+
+依据：[ROADMAP P3](ROADMAP.md)、[P3 工作交接](docs/implementation/2026-10-05-p3-handoff.md)。
 
 ### 5.9 rerank 的生命周期与健康检查接线
 
@@ -242,7 +246,7 @@ pending 状态与父表顺序；回归测试覆盖宿主行和多层嵌套。
 | P2-2 事实查询 | 已实现；新事实关联 row chunk，历史回填待核实 | [查询记录](docs/reviews/2026-09-22-p2-2-query-facts.md)、[关联修复](docs/reviews/2026-09-24-f04-source-chunk-link-fix.md) |
 | P2-3 同值重复分账 | 已实现 | [去重记录](docs/reviews/2026-09-22-p2-3-duplicate-accounting.md) |
 | P2-5 中文日期解析 | 该子项已修，A 股完整抽取仍待验收 | [中文期间修复](docs/reviews/2026-09-24-f05-chinese-period-fix.md) |
-| P3 前置分词探针 | 已完成，全文索引尚未实现 | [探针记录](docs/reviews/2026-09-22-p3-jieba-probe.md) |
+| P3 前置分词探针 | 已完成；全文索引已于 2026-10-05 随 P3 工程线交付 | [探针记录](docs/reviews/2026-09-22-p3-jieba-probe.md) |
 | 版面块落库、文本切片向量化 | 已实现，旧代码注释待同步 | `backend/app/ingest/store.py`、`backend/app/embed/store.py` |
 
 ---

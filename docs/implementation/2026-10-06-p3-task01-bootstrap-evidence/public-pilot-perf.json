@@ -1,0 +1,332 @@
+{
+  "status": "public_pilot_measured",
+  "visibility": "public_train_dev",
+  "formal_acceptance": false,
+  "pilot_database": "fintrace_p3_public_pilot",
+  "gold_sha256": "027d61bae1f80d21e6e20812eba8cfd0dee860be79423d239a4c6f2ead10671d",
+  "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+  "documents": 1,
+  "chunks": 664,
+  "production_facts_written": 0,
+  "embedding_tokens": 0,
+  "pilot_load": {
+    "warmup_requests": 10,
+    "requests_per_round": 10,
+    "concurrency": 1,
+    "lexical_and_full_chain_both_warmed": true,
+    "formal_minimum_100_not_run": true
+  },
+  "effective_config": {
+    "embedding": {
+      "model": "BAAI/bge-m3",
+      "base_url": "https://api.siliconflow.cn/v1",
+      "timeout_s": 60.0,
+      "dim": 1024
+    },
+    "rerank": {
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "base_url": "https://api.siliconflow.cn/v1",
+      "timeout_s": 60.0
+    },
+    "request_timeout_s": 300.0
+  },
+  "effective_config_sha256": "7b3b5164aa65102b89663061f56e3cc4a9619f36d71576b1633cbb71f4676c8f",
+  "rounds": [
+    {
+      "round": 1,
+      "requests": 10,
+      "failed": 0,
+      "degraded": 0,
+      "lexical_p95_ms": 21.3744,
+      "whole_retrieval_p95_ms": 8020.4409
+    },
+    {
+      "round": 2,
+      "requests": 10,
+      "failed": 0,
+      "degraded": 0,
+      "lexical_p95_ms": 32.5702,
+      "whole_retrieval_p95_ms": 8615.8738
+    },
+    {
+      "round": 3,
+      "requests": 10,
+      "failed": 0,
+      "degraded": 0,
+      "lexical_p95_ms": 15.883,
+      "whole_retrieval_p95_ms": 1783.6492
+    }
+  ],
+  "measurements": [
+    {
+      "round": 1,
+      "gold_id": "public-aapl-operating-income",
+      "lexical_ms": 9.2582,
+      "whole_retrieval_ms": 75.3128,
+      "health": "normal",
+      "route": "facts",
+      "error_type": null
+    },
+    {
+      "round": 1,
+      "gold_id": "public-aapl-operating-income-delta",
+      "lexical_ms": 21.3744,
+      "whole_retrieval_ms": 47.5997,
+      "health": "normal",
+      "route": "calculation",
+      "error_type": null
+    },
+    {
+      "round": 1,
+      "gold_id": "public-aapl-table",
+      "lexical_ms": 17.1741,
+      "whole_retrieval_ms": 66.7779,
+      "health": "normal",
+      "route": "facts",
+      "error_type": null
+    },
+    {
+      "round": 1,
+      "gold_id": "public-aapl-narrative",
+      "lexical_ms": 18.8797,
+      "whole_retrieval_ms": 2050.8865,
+      "health": "normal",
+      "route": "text_retrieval",
+      "error_type": null
+    },
+    {
+      "round": 1,
+      "gold_id": "public-aapl-diagnostic",
+      "lexical_ms": 20.0317,
+      "whole_retrieval_ms": 7928.7873,
+      "health": "normal",
+      "route": "composite",
+      "error_type": null
+    },
+    {
+      "round": 1,
+      "gold_id": "public-aapl-operating-income",
+      "lexical_ms": 15.1714,
+      "whole_retrieval_ms": 52.1654,
+      "health": "normal",
+      "route": "facts",
+      "error_type": null
+    },
+    {
+      "round": 1,
+      "gold_id": "public-aapl-operating-income-delta",
+      "lexical_ms": 14.8871,
+      "whole_retrieval_ms": 47.1716,
+      "health": "normal",
+      "route": "calculation",
+      "error_type": null
+    },
+    {
+      "round": 1,
+      "gold_id": "public-aapl-table",
+      "lexical_ms": 11.447,
+      "whole_retrieval_ms": 36.2999,
+      "health": "normal",
+      "route": "facts",
+      "error_type": null
+    },
+    {
+      "round": 1,
+      "gold_id": "public-aapl-narrative",
+      "lexical_ms": 20.0753,
+      "whole_retrieval_ms": 8020.4409,
+      "health": "normal",
+      "route": "text_retrieval",
+      "error_type": null
+    },
+    {
+      "round": 1,
+      "gold_id": "public-aapl-diagnostic",
+      "lexical_ms": 5.8475,
+      "whole_retrieval_ms": 2142.6869,
+      "health": "normal",
+      "route": "composite",
+      "error_type": null
+    },
+    {
+      "round": 2,
+      "gold_id": "public-aapl-operating-income",
+      "lexical_ms": 10.4164,
+      "whole_retrieval_ms": 11.6797,
+      "health": "normal",
+      "route": "facts",
+      "error_type": null
+    },
+    {
+      "round": 2,
+      "gold_id": "public-aapl-operating-income-delta",
+      "lexical_ms": 3.4866,
+      "whole_retrieval_ms": 11.5984,
+      "health": "normal",
+      "route": "calculation",
+      "error_type": null
+    },
+    {
+      "round": 2,
+      "gold_id": "public-aapl-table",
+      "lexical_ms": 6.4294,
+      "whole_retrieval_ms": 12.2276,
+      "health": "normal",
+      "route": "facts",
+      "error_type": null
+    },
+    {
+      "round": 2,
+      "gold_id": "public-aapl-narrative",
+      "lexical_ms": 3.3183,
+      "whole_retrieval_ms": 2041.82,
+      "health": "normal",
+      "route": "text_retrieval",
+      "error_type": null
+    },
+    {
+      "round": 2,
+      "gold_id": "public-aapl-diagnostic",
+      "lexical_ms": 10.863,
+      "whole_retrieval_ms": 2196.8788,
+      "health": "normal",
+      "route": "composite",
+      "error_type": null
+    },
+    {
+      "round": 2,
+      "gold_id": "public-aapl-operating-income",
+      "lexical_ms": 12.0243,
+      "whole_retrieval_ms": 52.5868,
+      "health": "normal",
+      "route": "facts",
+      "error_type": null
+    },
+    {
+      "round": 2,
+      "gold_id": "public-aapl-operating-income-delta",
+      "lexical_ms": 14.9877,
+      "whole_retrieval_ms": 48.5961,
+      "health": "normal",
+      "route": "calculation",
+      "error_type": null
+    },
+    {
+      "round": 2,
+      "gold_id": "public-aapl-table",
+      "lexical_ms": 16.8959,
+      "whole_retrieval_ms": 44.6129,
+      "health": "normal",
+      "route": "facts",
+      "error_type": null
+    },
+    {
+      "round": 2,
+      "gold_id": "public-aapl-narrative",
+      "lexical_ms": 11.6662,
+      "whole_retrieval_ms": 8615.8738,
+      "health": "normal",
+      "route": "text_retrieval",
+      "error_type": null
+    },
+    {
+      "round": 2,
+      "gold_id": "public-aapl-diagnostic",
+      "lexical_ms": 32.5702,
+      "whole_retrieval_ms": 1627.9055,
+      "health": "normal",
+      "route": "composite",
+      "error_type": null
+    },
+    {
+      "round": 3,
+      "gold_id": "public-aapl-operating-income",
+      "lexical_ms": 14.5399,
+      "whole_retrieval_ms": 40.069,
+      "health": "normal",
+      "route": "facts",
+      "error_type": null
+    },
+    {
+      "round": 3,
+      "gold_id": "public-aapl-operating-income-delta",
+      "lexical_ms": 9.9739,
+      "whole_retrieval_ms": 63.9537,
+      "health": "normal",
+      "route": "calculation",
+      "error_type": null
+    },
+    {
+      "round": 3,
+      "gold_id": "public-aapl-table",
+      "lexical_ms": 10.7678,
+      "whole_retrieval_ms": 46.0454,
+      "health": "normal",
+      "route": "facts",
+      "error_type": null
+    },
+    {
+      "round": 3,
+      "gold_id": "public-aapl-narrative",
+      "lexical_ms": 12.2202,
+      "whole_retrieval_ms": 1783.6492,
+      "health": "normal",
+      "route": "text_retrieval",
+      "error_type": null
+    },
+    {
+      "round": 3,
+      "gold_id": "public-aapl-diagnostic",
+      "lexical_ms": 8.3613,
+      "whole_retrieval_ms": 1509.1405,
+      "health": "normal",
+      "route": "composite",
+      "error_type": null
+    },
+    {
+      "round": 3,
+      "gold_id": "public-aapl-operating-income",
+      "lexical_ms": 8.2987,
+      "whole_retrieval_ms": 26.0151,
+      "health": "normal",
+      "route": "facts",
+      "error_type": null
+    },
+    {
+      "round": 3,
+      "gold_id": "public-aapl-operating-income-delta",
+      "lexical_ms": 12.2251,
+      "whole_retrieval_ms": 32.2147,
+      "health": "normal",
+      "route": "calculation",
+      "error_type": null
+    },
+    {
+      "round": 3,
+      "gold_id": "public-aapl-table",
+      "lexical_ms": 12.5537,
+      "whole_retrieval_ms": 26.1982,
+      "health": "normal",
+      "route": "facts",
+      "error_type": null
+    },
+    {
+      "round": 3,
+      "gold_id": "public-aapl-narrative",
+      "lexical_ms": 9.1843,
+      "whole_retrieval_ms": 1607.8403,
+      "health": "normal",
+      "route": "text_retrieval",
+      "error_type": null
+    },
+    {
+      "round": 3,
+      "gold_id": "public-aapl-diagnostic",
+      "lexical_ms": 15.883,
+      "whole_retrieval_ms": 1475.2724,
+      "health": "normal",
+      "route": "composite",
+      "error_type": null
+    }
+  ]
+}

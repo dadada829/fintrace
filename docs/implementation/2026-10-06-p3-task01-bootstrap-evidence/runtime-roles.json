@@ -1,0 +1,45 @@
+{
+  "status": "runtime_roles_ready",
+  "roles": [
+    {
+      "role": "fintrace_eval_ingest",
+      "identity": [
+        "fintrace_eval_ingest",
+        "fintrace_eval",
+        "off",
+        false,
+        false,
+        false
+      ],
+      "privileges": {
+        "documents_select": true,
+        "documents_insert": true,
+        "migration_update": false,
+        "schema_create": false
+      }
+    },
+    {
+      "role": "fintrace_eval_readonly",
+      "identity": [
+        "fintrace_eval_readonly",
+        "fintrace_eval",
+        "on",
+        false,
+        false,
+        false
+      ],
+      "privileges": {
+        "documents_select": true,
+        "documents_insert": false,
+        "migration_update": false,
+        "schema_create": false
+      },
+      "write_denied_with_readonly_disabled": true
+    }
+  ],
+  "credentials": "backend/var/p3-eval/runtime.env (git ignored)",
+  "holdout_owner": "project_owner",
+  "holdout_host": "192.168.100.128",
+  "holdout_isolation_complete": false,
+  "holdout_boundary": "separate_owner_only_container_and_volume;not_same_database_superuser"
+}

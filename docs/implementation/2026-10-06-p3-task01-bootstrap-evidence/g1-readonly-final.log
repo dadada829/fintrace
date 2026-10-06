@@ -1,0 +1,14 @@
+[PASS] identity_allowlist: target=('192.168.100.128', 15432, 'fintrace_eval') allowlist=[('192.168.100.128', 15432, 'fintrace_eval')]
+[PASS] alembic_revision: version_num=['20261005_1200_p3_blocks_anchor'] expect=20261005_1200_p3_blocks_anchor
+[PASS] empty_documents: rows=0（G1 空库门要求 0）
+[PASS] empty_chunks: rows=0（G1 空库门要求 0）
+[PASS] empty_chunk_embeddings: rows=0（G1 空库门要求 0）
+[PASS] blocks_source_anchor_column: attname=source_anchor
+[PASS] blocks_source_anchor_comment: comment='<逐字一致>'
+[PASS] embedding_vector_1024: format_type=vector(1024) not_null=True
+[PASS] embedding_hnsw_index: CREATE INDEX ix_chunk_embeddings_embedding_hnsw ON public.chunk_embeddings USING hnsw (embedding vector_cosine_ops) WITH (m='16', ef_construction='64')
+[PASS] norm_function_immutable: provolatile=b'i'
+
+== eval instance gate: 10/10 passed ==
+
+--- stderr ---

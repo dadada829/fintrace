@@ -1,0 +1,58 @@
+# ADR 索引
+
+架构决策记录（Architecture Decision Record）。每条 ADR 回答四个问题：
+**背景 / 决策 / 备选方案 / 代价**。
+
+写 ADR 的目的不是留档，而是**让"为什么"不随作者记忆蒸发**。
+半年后回头看，或者面试时被追问，靠的就是这些记录，而不是重读一遍代码猜意图。
+
+## 什么情况需要写 ADR
+
+- 引入了新的外部依赖或技术选型
+- 定下了一条别人可能想违反的约定（例如"所有路由必须走信封"）
+- 做了一个有明确代价的取舍（例如"接受 AGPL"）
+- 拒绝了一个看起来更主流的方案（拒绝的理由同样需要记录）
+
+**不需要写**：局部重构、命名调整、纯 bug 修复。
+
+## 索引
+
+| 编号 | 决策 | 状态 | 关联阶段 |
+|---|---|---|---|
+| [0001](./0001-record-architecture-decisions.md) | 用 ADR 记录架构决策 | 已采纳 | P0 |
+| [0002](./0002-unified-response-envelope.md) | 统一响应信封 + 自动信封化路由 | 已采纳 | P0 |
+| [0003](./0003-trace-id-via-contextvar.md) | TraceID 用 contextvar + 纯 ASGI 中间件 | 已采纳 | P0 |
+| [0004](./0004-three-layer-configuration.md) | 三层配置 + 动态覆盖白名单 | 已采纳 | P0 |
+| [0005](./0005-liveness-vs-readiness.md) | liveness 与 readiness 语义分离 | 已采纳 | P0 |
+| [0006](./0006-segmented-error-codes.md) | 分段错误码 + 启动期三表自检 | 已采纳 | P0 |
+| [0007](./0007-degrade-instead-of-fail.md) | 依赖不可用时降级而非失败 | 已采纳 | P0 |
+| [0008](./0008-pdf-parsing-pymupdf.md) | PDF 解析选 PyMuPDF（接受 AGPL） | 已采纳 | P1 |
+| [0009](./0009-pgvector-over-qdrant.md) | 用 pgvector 而非独立向量库 | 已采纳 | P3 |
+| [0010](./0010-dynamic-dag-plan-cursor.md) | 动态 DAG = 固定图 + Plan + Cursor | 已采纳 | P4 |
+| [0011](./0011-deterministic-core-llm-shell.md) | 确定性内核 + LLM 外壳 | 已采纳 | P2/P5 |
+| [0012](./0012-entity-tables-by-phase.md) | 实体表按阶段分期建立 | 已采纳 | P1~P6 |
+| [0013](./0013-request-timeout-middleware.md) | 请求级超时用纯 ASGI 中间件落地（不摘白名单） | 已采纳 | P0 收尾（P4/P7 受益） |
+| [0014](./0014-structured-table-extraction-first.md) | 表格抽取以结构化数据源为主路径，PDF 识别降为回退 | 已采纳（修正 ADR-0008 的部分前提） | P1 |
+| [0015](./0015-ingest-job-state-table.md) | 摄取任务状态独立成表（`ingest_jobs`），与 L1 分离 | 已采纳（补 ADR-0012 的实体表清单） | P1 |
+| [0016](./0016-other-table-header-path.md) | `other` 表表头探测：强路径不动，弱路径加目录/封面/深度三道否决器 | 已采纳（五轮实测调参后实现，两批 10 份样本多数值列覆盖 879/907（97%），三大表 100/102） | P1（chunker 前） |
+| [0017](./0017-table-row-chunk-format.md) | `table_row_chunk` 文本模板：一行一片、年份启发式分层（row_qi 配方）、值用 `value_num` | 已采纳（三策略检索实测后采纳：row 胜出，summary 被数据否决，cell 记为备选通道） | P1（chunker） |
+| [0018](./0018-layout-blocks.md) | 版面块切分：HTML 标签语义 / PDF 区域几何双路径启发式 | 已采纳（blocks 随文档落库，标题树覆盖有限为已知代价） | P1（text_chunk 前） |
+| [0019](./0019-embedding-via-cloud-api.md) | 向量化走云端 OpenAI 兼容 API（BGE-M3）+ `chunk_embeddings` 表（HNSW/cosine） | 已采纳（实测：密钥/维度/语义区分度/落库往返/HNSW 计划均通过，见 ADR 实测记录） | P3（向量通道） |
+| [0020](./0020-rerank-via-cloud-api.md) | P3 重排走云端 `/rerank`（Qwen3-Reranker-8B）+ `nearest_chunks` 的 HNSW 候选集契约（ef_search + iterative_scan + 缺额告警） | 已采纳（四模型两真实案例 A/B：8B 两案第一、4B 备选、bge-reranker 与 0.6B 淘汰；候选集缺额实测 LIMIT 100 实返 35。2026-09-21 修订：加 `hnsw.iterative_scan` 机制保证，同查询 38/50 → 50/50） | P3（检索-重排） |
+| [0021](./0021-facts-layer-schema.md) | 事实层口径模型、表结构与 Facts Committer 唯一落盘入口 | 提议；实现及后续修订见 0023 / 0024 | P2 |
+| [0022](./0022-p2-pdf-continuation-and-period-coordinates.md) | PDF 期间映射用金额文字坐标；续表保守合并并保留原行来源 | 已采纳；阶段验收进行中 | P2 |
+| [0023](./0023-p2-authority-history-and-calculation.md) | 跨表权威度、版本链替换、历史 row chunk 回填与 Decimal 计算 | 已采纳；阶段验收进行中 | P2 |
+| [0024](./0024-p2-external-validation-and-llm-channel.md) | SEC / A 股独立校验、期间身份与 LLM 坐标建议通道 | 已采纳；阶段验收进行中 | P2 |
+| [0025](./0025-review-boundaries-and-source-contract.md) | 解析边界、来源契约与 app 资源归属 | 已采纳 | P0～P2 |
+| [0026](./0026-durable-workflow-semantics.md) | PostgreSQL 作为工作流恢复真相；Redis 只做可丢通知 | 已采纳（P4 实现约束） | P4/P6/P7 |
+| [0027](./0027-stage-acceptance-evidence-contract.md) | 阶段验收采用版本化评测集、固定分母、holdout 与零容忍硬门 | 已采纳 | P0～P8 |
+| [0028](./0028-uv-lockfile-reproducibility.md) | 用 `uv.lock` 固定 Python 依赖，离线锁门后 frozen sync | 已实施，双干净环境验收通过 | P0/P8 |
+| [0029](./0029-p3-evidence-bundle-contract.md) | P3 带类型、可追溯与双状态轴的 EvidenceBundle 契约 | 已采纳（2026-10-04 拍板） | P3（P4/P5/P7 消费） |
+| [0030](./0030-p3-fts-environment-and-persistence.md) | FTS 全局环境策略与唯一派生持久化模型（全项目方案 A） | 已采纳（2026-10-04 拍板） | P3-1 |
+| [0031](./0031-p3-eval-corpus-and-freeze-strategy.md) | P3 评测语料与冻结策略：独立实例、30 份规模目标、流水线 Facts；旧四份已消费，未见 Holdout 与新 Structured 真值补充方案待冻结 | 原决策已采纳；审查修订，D2/D3 补充待采纳/冻结 | P3 业务验收 |
+
+> 编号说明：本目录（`docs/adr/`）是**详细决策记录**；[ARCHITECTURE.md §15](../../ARCHITECTURE.md) 是**架构级决策总览表**，
+> 两者编号独立（例如本目录 ADR-0008 对应总览表的 ADR-07，文中已互相指认）。
+>
+> 0010 / 0011 是项目的核心技术主张，详细设计见 [ARCHITECTURE.md](../../ARCHITECTURE.md) 与
+> [ROADMAP.md](../../ROADMAP.md)。在对应阶段开工前会补全实现细节与实测数据。

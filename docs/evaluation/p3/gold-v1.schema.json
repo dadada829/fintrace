@@ -1,0 +1,973 @@
+{
+  "$defs": {
+    "AnswerSlot": {
+      "additionalProperties": false,
+      "properties": {
+        "slot_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Slot Id",
+          "type": "string"
+        },
+        "carrier": {
+          "enum": [
+            "committed_fact",
+            "deterministic_calc",
+            "table_cell"
+          ],
+          "title": "Carrier",
+          "type": "string"
+        },
+        "value": {
+          "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+          "title": "Value",
+          "type": "string"
+        },
+        "unit": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Unit",
+          "type": "string"
+        },
+        "scale": {
+          "exclusiveMinimum": 0,
+          "title": "Scale",
+          "type": "integer"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z]{3}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Currency"
+        },
+        "fact": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FactTruth"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "calculation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Calculation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cell_source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "slot_id",
+        "carrier",
+        "value",
+        "unit",
+        "scale",
+        "currency",
+        "fact",
+        "calculation",
+        "cell_source"
+      ],
+      "title": "AnswerSlot",
+      "type": "object"
+    },
+    "Binding": {
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "unbound",
+            "bound"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "corpus_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Corpus Sha256"
+        },
+        "current_chunk_ids": {
+          "items": {
+            "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "title": "Current Chunk Ids",
+          "type": "array"
+        },
+        "current_fact_ids": {
+          "items": {
+            "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "title": "Current Fact Ids",
+          "type": "array"
+        },
+        "current_cell_ids": {
+          "items": {
+            "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "title": "Current Cell Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "state",
+        "corpus_sha256",
+        "current_chunk_ids",
+        "current_fact_ids",
+        "current_cell_ids"
+      ],
+      "title": "Binding",
+      "type": "object"
+    },
+    "Calculation": {
+      "additionalProperties": false,
+      "properties": {
+        "formula_version": {
+          "enum": [
+            "absolute-delta-v1",
+            "growth-rate-v1",
+            "share-v1",
+            "metric-debt_to_assets-v1",
+            "metric-gross_margin-v1",
+            "metric-operating_margin-v1",
+            "metric-net_margin-v1",
+            "metric-roe-v1",
+            "metric-roa-v1",
+            "metric-current_ratio-v1",
+            "metric-debt_to_equity-v1"
+          ],
+          "title": "Formula Version",
+          "type": "string"
+        },
+        "formula": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Formula",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/FactTruth"
+          },
+          "maxItems": 3,
+          "minItems": 2,
+          "title": "Inputs",
+          "type": "array"
+        },
+        "input_roles": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 2,
+          "title": "Input Roles",
+          "type": "array"
+        }
+      },
+      "required": [
+        "formula_version",
+        "formula",
+        "inputs",
+        "input_roles"
+      ],
+      "title": "Calculation",
+      "type": "object"
+    },
+    "Case": {
+      "additionalProperties": false,
+      "properties": {
+        "gold_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Gold Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "structured",
+            "table_single_hop",
+            "narrative_single_hop",
+            "diagnostic"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "annotation_stage": {
+          "enum": [
+            "retrieval_ready",
+            "acceptance_ready"
+          ],
+          "title": "Annotation Stage",
+          "type": "string"
+        },
+        "query": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Query",
+          "type": "string"
+        },
+        "query_family": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Query Family",
+          "type": "string"
+        },
+        "split": {
+          "enum": [
+            "train",
+            "dev",
+            "holdout"
+          ],
+          "title": "Split",
+          "type": "string"
+        },
+        "document_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Document Ids",
+          "type": "array"
+        },
+        "allowed_document_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Allowed Document Ids",
+          "type": "array"
+        },
+        "intent": {
+          "enum": [
+            "fact_query",
+            "compute",
+            "text_evidence",
+            "diagnostic"
+          ],
+          "title": "Intent",
+          "type": "string"
+        },
+        "route": {
+          "enum": [
+            "facts",
+            "calculation",
+            "composite",
+            "table_fallback",
+            "text_retrieval",
+            "clarify"
+          ],
+          "title": "Route",
+          "type": "string"
+        },
+        "requirements": {
+          "items": {
+            "enum": [
+              "numeric",
+              "text",
+              "table",
+              "calc_inputs"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Requirements",
+          "type": "array"
+        },
+        "evidence_groups": {
+          "items": {
+            "$ref": "#/$defs/EvidenceGroup"
+          },
+          "minItems": 1,
+          "title": "Evidence Groups",
+          "type": "array"
+        },
+        "financial_identities": {
+          "items": {
+            "$ref": "#/$defs/FinancialIdentity"
+          },
+          "title": "Financial Identities",
+          "type": "array"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "expected_sufficiency": {
+          "anyOf": [
+            {
+              "enum": [
+                "sufficient",
+                "insufficient",
+                "ambiguous",
+                "conflicting"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Expected Sufficiency"
+        },
+        "answer_slots": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/AnswerSlot"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Answer Slots"
+        },
+        "annotation_origin": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Annotation Origin",
+          "type": "string"
+        }
+      },
+      "required": [
+        "gold_id",
+        "kind",
+        "annotation_stage",
+        "query",
+        "query_family",
+        "split",
+        "document_ids",
+        "allowed_document_ids",
+        "intent",
+        "route",
+        "requirements",
+        "evidence_groups",
+        "financial_identities",
+        "binding",
+        "expected_sufficiency",
+        "answer_slots",
+        "annotation_origin"
+      ],
+      "title": "Case",
+      "type": "object"
+    },
+    "Document": {
+      "additionalProperties": false,
+      "properties": {
+        "document_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Document Id",
+          "type": "string"
+        },
+        "entity_key": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Entity Key",
+          "type": "string"
+        },
+        "market": {
+          "enum": [
+            "SEC",
+            "A_SHARE"
+          ],
+          "title": "Market",
+          "type": "string"
+        },
+        "language": {
+          "enum": [
+            "en",
+            "zh"
+          ],
+          "title": "Language",
+          "type": "string"
+        },
+        "source_kind": {
+          "enum": [
+            "html_filing",
+            "native_pdf"
+          ],
+          "title": "Source Kind",
+          "type": "string"
+        },
+        "source_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Sha256",
+          "type": "string"
+        },
+        "source_url": {
+          "pattern": "^https://\\S+$",
+          "title": "Source Url",
+          "type": "string"
+        },
+        "family_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Family Id",
+          "type": "string"
+        },
+        "split": {
+          "enum": [
+            "train",
+            "dev",
+            "holdout"
+          ],
+          "title": "Split",
+          "type": "string"
+        },
+        "exposure": {
+          "enum": [
+            "seen",
+            "unseen"
+          ],
+          "title": "Exposure",
+          "type": "string"
+        }
+      },
+      "required": [
+        "document_id",
+        "entity_key",
+        "market",
+        "language",
+        "source_kind",
+        "source_sha256",
+        "source_url",
+        "family_id",
+        "split",
+        "exposure"
+      ],
+      "title": "Document",
+      "type": "object"
+    },
+    "EvidenceGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "group_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Group Id",
+          "type": "string"
+        },
+        "space": {
+          "enum": [
+            "narrative",
+            "table",
+            "fact",
+            "calc"
+          ],
+          "title": "Space",
+          "type": "string"
+        },
+        "alternatives": {
+          "items": {
+            "$ref": "#/$defs/Source"
+          },
+          "minItems": 1,
+          "title": "Alternatives",
+          "type": "array"
+        }
+      },
+      "required": [
+        "group_id",
+        "space",
+        "alternatives"
+      ],
+      "title": "EvidenceGroup",
+      "type": "object"
+    },
+    "FactTruth": {
+      "additionalProperties": false,
+      "properties": {
+        "identity": {
+          "$ref": "#/$defs/FinancialIdentity"
+        },
+        "value": {
+          "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+          "title": "Value",
+          "type": "string"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/Source"
+          },
+          "minItems": 1,
+          "title": "Sources",
+          "type": "array"
+        }
+      },
+      "required": [
+        "identity",
+        "value",
+        "sources"
+      ],
+      "title": "FactTruth",
+      "type": "object"
+    },
+    "FinancialIdentity": {
+      "additionalProperties": false,
+      "properties": {
+        "document_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Document Id",
+          "type": "string"
+        },
+        "entity_key": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Entity Key",
+          "type": "string"
+        },
+        "metric_code": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Metric Code",
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "consolidated",
+            "parent"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "period_type": {
+          "enum": [
+            "point_in_time",
+            "duration",
+            "average"
+          ],
+          "title": "Period Type",
+          "type": "string"
+        },
+        "period_start": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Period Start"
+        },
+        "period_end": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Period End",
+          "type": "string"
+        },
+        "unit": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Unit",
+          "type": "string"
+        },
+        "scale": {
+          "exclusiveMinimum": 0,
+          "title": "Scale",
+          "type": "integer"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z]{3}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Currency"
+        },
+        "authority": {
+          "enum": [
+            "official",
+            "statement",
+            "note",
+            "mda"
+          ],
+          "title": "Authority",
+          "type": "string"
+        }
+      },
+      "required": [
+        "document_id",
+        "entity_key",
+        "metric_code",
+        "scope",
+        "period_type",
+        "period_start",
+        "period_end",
+        "unit",
+        "scale",
+        "currency",
+        "authority"
+      ],
+      "title": "FinancialIdentity",
+      "type": "object"
+    },
+    "Locator": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "html_anchor",
+            "pdf_region",
+            "table_cell"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "source_anchor": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source Anchor"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Page"
+        },
+        "bbox": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 4,
+              "minItems": 4,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Bbox"
+        },
+        "table_ordinal": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Table Ordinal"
+        },
+        "row": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Row"
+        },
+        "col": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Col"
+        }
+      },
+      "required": [
+        "kind",
+        "source_anchor",
+        "page",
+        "bbox",
+        "table_ordinal",
+        "row",
+        "col"
+      ],
+      "title": "Locator",
+      "type": "object"
+    },
+    "NegativeControl": {
+      "additionalProperties": false,
+      "properties": {
+        "control_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Control Id",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "ambiguous",
+            "no_evidence",
+            "missing_fact",
+            "unknown_metric",
+            "zero_denominator",
+            "unknown_unit",
+            "incomparable_period"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "query": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Query",
+          "type": "string"
+        },
+        "query_family": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Query Family",
+          "type": "string"
+        },
+        "split": {
+          "enum": [
+            "train",
+            "dev",
+            "holdout"
+          ],
+          "title": "Split",
+          "type": "string"
+        },
+        "document_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Document Ids",
+          "type": "array"
+        },
+        "expected_sufficiency": {
+          "enum": [
+            "insufficient",
+            "ambiguous",
+            "conflicting"
+          ],
+          "title": "Expected Sufficiency",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Reason",
+          "type": "string"
+        },
+        "annotation_origin": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Annotation Origin",
+          "type": "string"
+        }
+      },
+      "required": [
+        "control_id",
+        "category",
+        "query",
+        "query_family",
+        "split",
+        "document_ids",
+        "expected_sufficiency",
+        "reason",
+        "annotation_origin"
+      ],
+      "title": "NegativeControl",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "document_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Document Id",
+          "type": "string"
+        },
+        "source_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Sha256",
+          "type": "string"
+        },
+        "locator": {
+          "$ref": "#/$defs/Locator"
+        },
+        "quote": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Quote",
+          "type": "string"
+        },
+        "quote_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Quote Sha256",
+          "type": "string"
+        },
+        "normalization_version": {
+          "const": "quote-norm-v1",
+          "title": "Normalization Version",
+          "type": "string"
+        },
+        "row_label": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Row Label"
+        },
+        "period_header": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Period Header"
+        }
+      },
+      "required": [
+        "document_id",
+        "source_sha256",
+        "locator",
+        "quote",
+        "quote_sha256",
+        "normalization_version",
+        "row_label",
+        "period_header"
+      ],
+      "title": "Source",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "p3-gold-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "dataset_id": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Dataset Id",
+      "type": "string"
+    },
+    "purpose": {
+      "enum": [
+        "pilot",
+        "formal"
+      ],
+      "title": "Purpose",
+      "type": "string"
+    },
+    "quote_normalization_version": {
+      "const": "quote-norm-v1",
+      "title": "Quote Normalization Version",
+      "type": "string"
+    },
+    "documents": {
+      "items": {
+        "$ref": "#/$defs/Document"
+      },
+      "minItems": 1,
+      "title": "Documents",
+      "type": "array"
+    },
+    "cases": {
+      "items": {
+        "$ref": "#/$defs/Case"
+      },
+      "minItems": 1,
+      "title": "Cases",
+      "type": "array"
+    },
+    "negative_controls": {
+      "items": {
+        "$ref": "#/$defs/NegativeControl"
+      },
+      "title": "Negative Controls",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "dataset_id",
+    "purpose",
+    "quote_normalization_version",
+    "documents",
+    "cases",
+    "negative_controls"
+  ],
+  "title": "GoldManifest",
+  "type": "object"
+}

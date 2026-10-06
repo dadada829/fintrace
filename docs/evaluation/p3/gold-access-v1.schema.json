@@ -1,0 +1,39 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "p3-gold-access-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "artifact_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Artifact Sha256",
+      "type": "string"
+    },
+    "visibility": {
+      "enum": [
+        "public_train_dev",
+        "sealed_holdout"
+      ],
+      "title": "Visibility",
+      "type": "string"
+    },
+    "prepared_by": {
+      "enum": [
+        "engineer",
+        "project_owner"
+      ],
+      "title": "Prepared By",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "artifact_sha256",
+    "visibility",
+    "prepared_by"
+  ],
+  "title": "AccessManifest",
+  "type": "object"
+}

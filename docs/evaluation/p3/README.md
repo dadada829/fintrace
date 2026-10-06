@@ -1,0 +1,78 @@
+# P3 评测准备产物
+
+当前为 Task 0/1 与来源/角色准备，正式 P3 验收尚未启动。
+[实施结果](../../implementation/2026-10-06-p3-task01-bootstrap.md)、
+[协议草案](./lexical-ab-protocol-v2.md)、[策略提议 ADR](../../adr/0032-p3-eval-policy-proposal.md)。
+
+## 公开工具
+
+在项目根目录使用 `backend/.venv/Scripts/python.exe`（下列简称 `python`）：
+
+```powershell
+python scripts/p3_validate_gold.py backend/tests/fixtures/p3/public-gold-v1.json --access-manifest backend/tests/fixtures/p3/public-gold-v1.access.json
+python scripts/p3_protocol_contract.py docs/evaluation/p3/lexical-ab-gates-v1.json
+python scripts/p3_prepare_protocol.py --pilot-result docs/implementation/2026-10-06-p3-task01-bootstrap-evidence/public-pilot-perf.json
+```
+
+第一条返回 0 表示 5 条真实公开样例的标注契约合法；不是正式验收通过。
+第二条按当前草案返回 **2（Protocol Incomplete）**，四项未满足均为采纳/采纳 hash。
+第三条重建草案并保留 pending，不改变消费记录。省略 pilot 参数会生成缺性能预算的草案，
+不得用它覆盖当前有测量绑定的版本再启动评测。
+`--formal --require-bindings` 校验公开样例应返回 2；200 条题集及 live binding 未完成。
+
+Gold schema 为 [gold-v1.schema.json](./gold-v1.schema.json)，
+访问 sidecar schema 为 [gold-access-v1.schema.json](./gold-access-v1.schema.json)。
+侧写文件绑定 Gold 原始字节 SHA256；engineer 身份在读文件前拒绝 sealed_holdout。
+这项软件预检须与实际 VM 文件权限一起使用，不代替 OS/DB 隔离。
+UUID/hash 的离线声明不等于真实 corpus 绑定，后续 Task 5/6 必须查实库。
+
+## 来源清单
+
+[source-roster-draft-v1.json](./source-roster-draft-v1.json)包含 20 份已见旧 P2 和
+10 份新来源候选，9 份已用官方接口核验报告元数据，1 份待核实。
+6 份 proposed Holdout 均待负责人审计，**合格未见数量当前为 0**。
+NVIDIA/Oracle 已因先前工程阅读/搜索摘要登记 seen，只进 Train。
+工程侧没有下载这 10 份新报告正文；负责人在 VM 上核验许可、暴露史、家族、
+私有下载 hash 及独立 Structured/Calc 真值后，才能冻结实际 split。
+
+## 你的 VM：私有空库启动
+
+负责人由你担任，VM 为 `192.168.100.128`。当前只有 Bash 语法及包完整性检查通过；
+本会话 SSH 密钥登录返回 Permission denied，**下面步骤尚未在 VM 执行**。
+
+把本目录这四个文件完整复制到 VM 的同一个、仅你可访问的目录：
+
+- `owner-holdout-bootstrap.sh`
+- `owner-migrations-src.tar.gz`
+- `owner-migrations-requirements.txt`
+- `owner-package.sha256`
+
+在 VM 本地 root shell 执行：
+
+```bash
+sha256sum -c owner-package.sha256
+bash owner-holdout-bootstrap.sh
+```
+
+需要 Docker、openssl、sha256sum、tar 和镜像/依赖仓库网络。
+启动独立容器 `fintrace-p3-holdout-postgres`、卷 `fintrace_p3_holdout_pgdata`、
+数据库 `fintrace_p3_holdout`，host 端口只绑定 `127.0.0.1:15433`。
+镜像按项目 registry digest 锁定，在线迁移至 `20261005_1200_p3_blocks_anchor`；
+部署包只包含生产代码/迁移和固定版本依赖，不带样本、Gold 或凭证。
+已有容器、卷或凭证时停止，不能覆盖/重置旧消费历史。
+
+凭证仅留 `/root/fintrace-p3-holdout`，目录 700、env 600。
+`owner.env`/`runner.env`/正文/Gold/逐题输出不发送给工程调参侧；
+只返回部署 revision、匿名计数、权限检查和元数据封存收据。
+同一 VM 的工程账号若有 root/Docker 管理权限，仍可越界访问，负责人必须核实访问边界；
+私有环境隔离成立后再准备数据，后续 runner/消费日志还需独立实现。
+
+该脚本只建私有空库，不下载/摄入 Holdout，不创建候选消费事件。
+若中途失败，保留已建对象与私有日志，核验实际状态后修复；不可删除卷重跑来恢复资格。
+
+## 后续顺序
+
+Task 2 来源匹配与 golden → Task 3 quote 契约 → Task 4 split/seal →
+Task 5 corpus manifest → Task 6 live guard → Task 7 ceiling。
+随后正式 200 条标注/数据冻结、Train 拟合、Dev 配对、校准和一次 sealed 验收。
+当前没有 BM25 晋升、正式校准或 Holdout 成绩。

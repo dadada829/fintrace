@@ -1,0 +1,229 @@
+{
+  "head": "8886601f5c7b7add7d0ed11f014b8dfd2944859f",
+  "static_config": {
+    "request_timeout_s": 300.0,
+    "model_timeouts_s": {
+      "embedding": 60.0,
+      "rerank": 60.0,
+      "llm": 60.0
+    },
+    "health_timeouts_s": {
+      "database": 3.0,
+      "redis": 2.0,
+      "llm": 5.0,
+      "embedding": 5.0,
+      "rerank": 5.0,
+      "disk": 1.0
+    },
+    "sha256": "d06e3b938ffb019095dfaa849731151a9cd0f55d1e33ff3e333e6854cd85c659"
+  },
+  "gates": {
+    "protocol": "lexical-ab-gates-v1",
+    "status": "draft-pending-adoption",
+    "date": "2026-10-06",
+    "gold": {
+      "total": 200,
+      "types": {
+        "structured": 60,
+        "table_single_hop": 50,
+        "narrative_single_hop": 50,
+        "diagnostic": 40
+      },
+      "split_quota_target": {
+        "train": 100,
+        "dev": 60,
+        "holdout": 40
+      },
+      "holdout_doc_ratio_min": 0.2
+    },
+    "budgets": {
+      "narrative_lexical": 40,
+      "table_lexical": 30,
+      "narrative_vector": 40,
+      "table_vector": 30,
+      "rrf": {
+        "k": 60,
+        "top": 100
+      },
+      "rerank_top": 10,
+      "deliver_top": 8,
+      "effective_top_max": 10,
+      "request_deadline_s": 300
+    },
+    "ceiling": {
+      "recall_min": 0.95,
+      "complete_min": 0.95,
+      "spaces": [
+        "narrative",
+        "table"
+      ],
+      "denominator": "registered_split_denominators"
+    },
+    "dev_winner": {
+      "min_net_win_lexical": 3,
+      "min_net_win_primary": 1,
+      "final_complete_net_win_min": 0,
+      "recall8_not_worse": true,
+      "slice_complete_net_drop_max": 1,
+      "p95_ratio_max": 1.2,
+      "performance_rounds": 3,
+      "degraded_ratio_max": 0.1,
+      "failed_max": 0,
+      "hydrate_severe_errors": 0
+    },
+    "acceptance": {
+      "structured_routing_min": 0.98,
+      "llm_off_invariant": true,
+      "numeric_structured_violation": 0,
+      "numeric_carrier_invariant": 1.0,
+      "single_hop_recall_at_10_min": 0.9,
+      "single_hop_mrr_at_10_min": 0.7,
+      "table_recall_at_5_min": 0.85,
+      "slice_recall_at_10_min": 0.85,
+      "scope_contamination": 0,
+      "severe_source_numeric_errors": 0,
+      "embedding_model_mismatch": "explicit_failure",
+      "multi_hop_if_implemented": {
+        "recall_at_10_gain_pp_min": 5,
+        "hops_max": 3,
+        "termination_rate": 1.0,
+        "budget_overshoot": 0
+      },
+      "p2_binding": "formal_closed_snapshot"
+    },
+    "holdout_independent": {
+      "binary_int_gate": "ceil",
+      "judge_unrounded_decimal": true,
+      "report_decimals": 4,
+      "ci_by_family_bootstrap": true,
+      "paired_no_regression": true
+    },
+    "bm25": {
+      "representation": "stored_fts",
+      "stats_reference": "train_dev_only",
+      "inductive": true,
+      "oov_df": 0,
+      "train_grid": {
+        "narrative": {
+          "k1": [
+            0.8,
+            1.2,
+            1.6,
+            2.0
+          ],
+          "b": [
+            0.4,
+            0.6,
+            0.75,
+            0.9
+          ]
+        },
+        "table": {
+          "k1": [
+            0.6,
+            1.0,
+            1.4
+          ],
+          "b": [
+            0,
+            0.25,
+            0.5
+          ]
+        }
+      }
+    },
+    "consumption": {
+      "metadata_preflight": "not_consumed",
+      "first_access": "irreversible_event",
+      "on_failure": "remains_consumed",
+      "separate_logs": [
+        "preparatory_download_annotation",
+        "formal_candidate"
+      ]
+    },
+    "invalidation": {
+      "guard_drift": "evaluation_invalid",
+      "holdout_mislabel_after_unseal": "evaluation_invalid_keep_consumption"
+    }
+  },
+  "p2_commit_claimed_in_original_draft": "695b5c347cfb16450f08aa4fba03168e49fe19d7 docs(p2): 正式验收通过并关闭 P2——v3 金标准 806 事实全 match",
+  "p2_v5_formal_commit": "66537ededf29a355149aebde4814a1cb914b8389 test(p2): 完成 v5 首次正式验收并关闭年度主表核心",
+  "p2_integrity": {
+    "p2_core_closed": true,
+    "status": "passed",
+    "exit_code": 0,
+    "facts": 810
+  },
+  "historical_gate_counts": {
+    "eval-instance-gate.txt": 10,
+    "fts-gate.txt": 15
+  },
+  "blocks_index_proved_by": [
+    "fts-gate.txt"
+  ],
+  "p3_scripts_count": 12,
+  "formal_protocol_exists": false,
+  "formal_gates_exists": false,
+  "holdout_min_at_30": 6,
+  "holdout_min_at_31": 7,
+  "explicit_targets_same_allowlisted_instance": true,
+  "database": {
+    "transaction_read_only": "on",
+    "identity": {
+      "database": "fintrace_eval",
+      "role": "fintrace_eval",
+      "version": "PostgreSQL 16.15 (Debian 16.15-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit"
+    },
+    "revision": [
+      "20261005_1200_p3_blocks_anchor"
+    ],
+    "rows": {
+      "documents": 0,
+      "blocks": 0,
+      "chunks": 0,
+      "facts": 0,
+      "chunk_embeddings": 0
+    },
+    "roles": [
+      {
+        "rolname": "fintrace_eval",
+        "rolsuper": true,
+        "rolcanlogin": true
+      }
+    ],
+    "indexes": [
+      {
+        "indexname": "ix_blocks_doc_id_page_no_order_index",
+        "indexdef": "CREATE INDEX ix_blocks_doc_id_page_no_order_index ON public.blocks USING btree (doc_id, order_index)"
+      },
+      {
+        "indexname": "ix_chunk_embeddings_embedding_hnsw",
+        "indexdef": "CREATE INDEX ix_chunk_embeddings_embedding_hnsw ON public.chunk_embeddings USING hnsw (embedding vector_cosine_ops) WITH (m='16', ef_construction='64')"
+      },
+      {
+        "indexname": "ix_chunks_content_tsv",
+        "indexdef": "CREATE INDEX ix_chunks_content_tsv ON public.chunks USING gin (content_tsv)"
+      }
+    ],
+    "p3_columns": [
+      {
+        "relname": "blocks",
+        "attname": "source_anchor",
+        "type": "text",
+        "generated": ""
+      },
+      {
+        "relname": "chunk_embeddings",
+        "attname": "embedding",
+        "type": "vector(1024)",
+        "generated": ""
+      },
+      {
+        "relname": "chunks",
+        "attname": "content_tsv",
+        "type": "tsvector",
+        "generated": "s"
+      }
+    ]
+  }
+}

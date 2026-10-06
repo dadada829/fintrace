@@ -4,7 +4,7 @@
 
 **不要把它定位成"RAG 项目"。** 它真正的差异化在于"高可靠"三个字：确定性内核负责数字与规则，LLM 负责解释与归因，状态机负责可恢复的长程执行。RAG 只是其中一块拼图（见 §1 能力价值矩阵）。
 
-## 当前实施状态（2026-10-04）
+## 当前实施状态（2026-10-06）
 
 路线图中的任务清单包含历史规划，勾选项只表示代码存在，阶段完成仍以退出标准和实测记录为准。
 
@@ -12,8 +12,8 @@
 |---|---|---|---|
 | P0 | 已验收关闭 | 同一候选冻结安装；双干净 Python 3.11 环境完整质量门、迁移往返、HTTP 启停及安全基线通过 | 持续维护依赖锁与硬门；[关闭证据](./docs/reviews/2026-09-30-p0-closure.md) |
 | P1 | 已验收关闭 | 冻结集、HTTP/OCR、持久进度、恢复、全源格、幂等、三轮性能与人工 PDF 质量门均通过同源验收，见[关闭记录](./docs/reviews/2026-09-30-p1-full-closure.md) | 维护固定集与性能基线；进入 P2 验收 |
-| P2 | 年度主表核心已正式验收关闭 | [v5首次正式验收](./docs/reviews/2026-10-04-p2-core-v5-first-run.md)：810/810，SEC446/446、A股364/364，官方442/446；严重错误0，硬门2/2；passed/退出0 | P3可按路线图继续；季度/港股/附注扩展门独立跟踪 |
-| P3 | 部分实现 | embedding、pgvector/HNSW、rerank 客户端及探针已存在；[实施方案 v1.3](./docs/implementation/2026-10-04-p3-retrieval-plan.md) 已采纳，ADR-0029（EvidenceBundle 契约）/ ADR-0030（FTS 全局环境策略）已拍板，Structured 路径首轮代码已落地（`app/rag/`，55 单测通过） | 按实施方案步骤 3 起：FTS 迁移与 Lexical baseline（ADR-0030 方案 A 镜像供给先行）、RRF、检索评测集 |
+| P2 | 年度主表核心已正式验收关闭 | [v5首次正式验收](./docs/reviews/2026-10-04-p2-core-v5-first-run.md)：810/810，SEC446/446、A股364/364，官方442/446；严重错误0，硬门2/2；passed/退出0 | 词法评测线启动（P3 业务验收）；季度/港股/附注扩展门独立跟踪 |
+| P3 | 工程线完成并通过四轮复审；业务验收未开始 | [实施方案 v1.3](./docs/implementation/2026-10-04-p3-retrieval-plan.md) 步骤 1~8 全部落地并提交（`651b7ce`、`8886601`）：FTS 确定性镜像与迁移六门验证、Structured 路径、四路混合检索（Lexical/Vector/RRF/Rerank）、Hydration、EvidenceBundle 与 `POST /retrieve`；四轮复审 22 项缺陷修复，P3 单测 373、集成 10 通过（[提交验证](./docs/review/2026-10-05-p3-commit-validation.md)）；[词法 A/B 评测计划](./docs/implementation/2026-10-05-p3-lexical-ab-plan.md)已入库。[Task 0/1 与公开准备](./docs/implementation/2026-10-06-p3-task01-bootstrap.md)已交付：协议提议/Gold 校验/真实公开 pilot、Train/Dev 角色、20 已见+10 新来源候选；正式评测主库仍为空，协议待采纳、合格未见 0、私有启动包未部署，200 条标注/校准/密封验收未完成；共享开发库未迁移 | 准备冻结评测库 → Phase A 契约（gold schema / evidence-match / split / fingerprint guard / candidate ceiling）→ 200 条 Gold 标注 → ceiling gate → ts_rank vs BM25 配对 A/B → 校准与 sealed holdout 验收 |
 | P4～P8 | 规划 | 尚无 workflow/MCP/前端生产模块 | 按本路线图的新顺序实施 |
 
 当前实现与目标架构的边界见 [ARCHITECTURE.md](./ARCHITECTURE.md)；本次调整见
@@ -253,7 +253,7 @@ Luna-AI 把可观测性放在 Phase 4 而非最后（`backend/docs` 的日志与
 - [x] `text_chunk` 与 `table_row_chunk` 两种确定性切片已实现并落库
 - [ ] `table_summary_chunk`：LLM 生成的表级摘要（仅在评测证明增益后作为补充通道）
 - [x] 向量化原语：BGE-M3 批量 embedding → `chunk_embeddings` + HNSW 索引
-- [ ] 全文索引（P3 检索阶段实施，不属于当前 P1 退出门）：由 [ADR-0030](./docs/adr/0030-p3-fts-environment-and-persistence.md)（已采纳）定死——**全项目统一带 `pg_jieba` 的 PostgreSQL 16 确定性镜像 + stored generated `tsvector` 列 + GIN 索引**；不按环境切换应用层回退（同 revision 不允许两套 schema），环境供给通过镜像解决，缺扩展即阻断发布/CI
+- [x] 全文索引（P3 检索阶段实施，不属于当前 P1 退出门）：由 [ADR-0030](./docs/adr/0030-p3-fts-environment-and-persistence.md)（已采纳）定死——**全项目统一带 `pg_jieba` 的 PostgreSQL 16 确定性镜像 + stored generated `tsvector` 列 + GIN 索引**；不按环境切换应用层回退（同 revision 不允许两套 schema），环境供给通过镜像解决，缺扩展即阻断发布/CI。已于 2026-10-05 随 P3 工程线交付，六门验证全过（[迁移门记录](./docs/reviews/2026-10-05-p3-fts-migration-gates.md)）
 - [x] 幂等与版本：`file_hash` 去重；更正公告等保留 `version` + `supersedes_id`
 - [x] 摄取进度事件：持久 SSE 推送（页 / 表 / 切片 / embedding），支持断线重放与进程中断续跑
 

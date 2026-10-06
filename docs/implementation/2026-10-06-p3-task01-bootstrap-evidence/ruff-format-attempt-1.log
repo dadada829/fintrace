@@ -1,0 +1,42 @@
+unformatted: File would be reformatted
+   --> C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p3_eval_instance_gate.py:44:53
+    |
+43  | # 变更实例/端口/库名必须同步修改此处并升版执行记录。
+    - EVAL_ALLOWLIST: tuple[tuple[str, int, str], ...] = (
+    -     ("192.168.100.128", 15432, "fintrace_eval"),
+    - )
+44  + EVAL_ALLOWLIST: tuple[tuple[str, int, str], ...] = (("192.168.100.128", 15432, "fintrace_eval"),)
+45  | # 开发目标黑名单：命中即拒绝（双保险，allowlist 已足够，防御显式化）。
+--------------------------------------------------------------------------------
+82  |     parser = argparse.ArgumentParser(description=__doc__)
+    -     parser.add_argument(
+    -         "--expect-revision", required=True, help="登记的 Alembic revision"
+    -     )
+83  +     parser.add_argument("--expect-revision", required=True, help="登记的 Alembic revision")
+84  |     args = parser.parse_args()
+--------------------------------------------------------------------------------
+114 |             for table in ("documents", "chunks", "chunk_embeddings"):
+    -                 cnt = (
+    -                     await session.execute(text(f"SELECT count(*) FROM {table}"))
+    -                 ).scalar_one()
+115 +                 cnt = (await session.execute(text(f"SELECT count(*) FROM {table}"))).scalar_one()
+116 |                 ok = cnt == 0
+--------------------------------------------------------------------------------
+129 |             ).scalar_one_or_none()
+    -             _record(
+    -                 "blocks_source_anchor_column", col == "source_anchor", f"attname={col}"
+    -             )
+130 +             _record("blocks_source_anchor_column", col == "source_anchor", f"attname={col}")
+131 |             failures += 0 if col == "source_anchor" else 1
+--------------------------------------------------------------------------------
+202 |
+    -     print(
+    -         f"\n== eval instance gate: {len(RESULTS) - failures}/{len(RESULTS)} passed =="
+    -     )
+203 +     print(f"\n== eval instance gate: {len(RESULTS) - failures}/{len(RESULTS)} passed ==")
+204 |     return 1 if failures else 0
+    |
+
+1 file would be reformatted, 330 files already formatted
+
+--- stderr ---
