@@ -144,7 +144,8 @@ P1 后的维护任务（不替代上面的退出门）：
 - [x] [负责人复核及指南 v1 冻结](docs/implementation/2026-10-09-p3-guideline-freeze.md)：实际“通过”结论绑定同一 50 题包，reviewed 收据及指南摘要核验通过，原草案保留。
 - [x] [六份私有源及资格元数据](docs/implementation/2026-10-09-p3-six-holdout-inventory.md)：6/6 来源摘要、18/18 普通角色拒绝、实际家族复核、六份完整声明收据；新版本保留原家族切分，不代表正式隔离。
 - [x] [公开 Train/Dev 160 题工程准备](docs/implementation/2026-10-09-p3-public-train-dev.md)：100/60 固定类型配额、20 份已见消费链、203/203 来源组与 131 个财务输入核验，原 50 题保持；无私有正文读取或正式运行。
-- [ ] 新增 110 题及跨页规则独立复核、公开负例、负责人环境 40 条 Holdout 与负例标注、实际 corpus binding 和正式密封。
+- [x] [公开题集新增标注复核与跨页补充冻结](docs/implementation/2026-10-09-p3-public-annotation-freeze.md)：实际“通过”结论绑定新增 110 题及补充条款，原 50 题审批保持；公开 160 题复核完成。
+- [ ] 公开负例、负责人环境 40 条 Holdout 与负例标注、实际 corpus binding 和正式密封。
 - [ ] 按冻结指南补齐 200 条正式题集和负例、其余来源摘要、协议采纳及正式隔离，完成正式 split/seal。
 
 ### P3-1 `chunk_fts` 全文索引
