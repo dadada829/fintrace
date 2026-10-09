@@ -20,6 +20,8 @@ Train/Dev 的部署与实库结果沿用原交付记录。私有空库与 VM 内
 
 [公开 Train/Dev 160 题草案快照](./public-train-dev-160-draft-v1/guide.md)为 Train 100 / Dev 60，原 50 题保持不变；203/203 必需来源组和 131 个批准财务输入核验通过。[新增 110 题及跨页规则已复核冻结](../../implementation/2026-10-09-p3-public-annotation-freeze.md)，采用[独立复核收据](./public-train-dev-160-reviewed-v1/annotation-review-receipt.json)与[跨页补充](./public-train-dev-160-reviewed-v1/annotation-guide-continuation-v1.md)。原草案 pending 状态保留；运行 binding、Holdout 与负例继续开放。
 
+[42 个公开负例请求草案](./remaining-annotation-plan-v1/public-review.md)与[私有 40 正例/21 负例分配](./remaining-annotation-plan-v1/owner-runbook.md)已准备。它们是待复核请求及元数据安排，正式已验证负例为 0、私有已标注题目为 0；不能把分配数量当作正式 Gold，见[本阶段结果](../../implementation/2026-10-09-p3-remaining-annotation.md)。
+
 ## 公开工具
 
 在项目根目录使用 `backend/.venv/Scripts/python.exe`（下列简称 `python`）：

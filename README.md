@@ -24,6 +24,7 @@ P3 已提供结构化优先、四路混合检索、融合、重排、原文回�
 [50 题标注指南试点](./docs/implementation/2026-10-09-p3-guideline-pilot-50.md)的 65/65 来源组核验通过；负责人已复核通过，[指南 v1 与收据已冻结](./docs/implementation/2026-10-09-p3-guideline-freeze.md)。
 [六份私有报告及资格元数据](./docs/implementation/2026-10-09-p3-six-holdout-inventory.md)已核验：来源摘要 6/6 一致，负责人家族复核通过，资格声明 6/6，原切分保留。
 [公开 Train/Dev 160 题](./docs/implementation/2026-10-09-p3-public-train-dev.md)已完成 203/203 来源组核验；[新增 110 题及跨页补充已独立复核并冻结](./docs/implementation/2026-10-09-p3-public-annotation-freeze.md)，运行 binding 仍开放。
+[剩余标注准备](./docs/implementation/2026-10-09-p3-remaining-annotation.md)已交付 42 个公开负例草案和 40 正例/21 负例的私有分配；实际负例核验及私有标注继续开放。
 正式密封仍待完整隔离、正式标注、其余来源与协议采纳。随后完成 manifest/实库 guard/ceiling、数据冻结，再开展对照评测、校准和密封验收。
 HTTP 上传目前完成解析、切片及可选向量化；Facts 流水线尚未接入上传任务，文本证据路径默认未校准。
 完整尽调编排和报告生成仍属于 P4/P5 后续工作，具体退出门见 [路线图](./ROADMAP.md)。

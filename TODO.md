@@ -146,6 +146,7 @@ P1 后的维护任务（不替代上面的退出门）：
 - [x] [公开 Train/Dev 160 题工程准备](docs/implementation/2026-10-09-p3-public-train-dev.md)：100/60 固定类型配额、20 份已见消费链、203/203 来源组与 131 个财务输入核验，原 50 题保持；无私有正文读取或正式运行。
 - [x] [公开题集新增标注复核与跨页补充冻结](docs/implementation/2026-10-09-p3-public-annotation-freeze.md)：实际“通过”结论绑定新增 110 题及补充条款，原 50 题审批保持；公开 160 题复核完成。
 - [ ] 公开负例、负责人环境 40 条 Holdout 与负例标注、实际 corpus binding 和正式密封。
+- [x] [剩余负例/私有标注准备](docs/implementation/2026-10-09-p3-remaining-annotation.md)：42 个公开负例请求草案、40 正例/21 负例的负责人分配和匿名收据模板；准备不计已标注，实际 corpus 前提及私有 Gold 待完成。
 - [ ] 按冻结指南补齐 200 条正式题集和负例、其余来源摘要、协议采纳及正式隔离，完成正式 split/seal。
 
 ### P3-1 `chunk_fts` 全文索引

@@ -41,9 +41,11 @@ def test_real_public_160_preserves_reviewed_50_and_actual_document_split(data):
     assert len(gold.cases[50:]) == 110
     assert gold.documents == catalog.documents == docs
     assert len(docs) == 20
-    assert not {d.document_id for d in docs} & {
-        d.document_id for d in plan.roster.documents if d.exposure == "unseen"
+    private_documents = {
+        d.document_id for d in plan.roster.documents if d.exposure == "owner_certified_unseen"
     }
+    assert len(private_documents) == 6
+    assert not {d.document_id for d in docs} & private_documents
     assert len(p2["facts"]) == 810 and ledger.events
     assert draft["registry_audit"]["query_family_intersections"]["train/dev"] == []
 
