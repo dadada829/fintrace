@@ -16,7 +16,8 @@ P2 的 PDF 结构防线、续表、口径事实查询、权威度版本链、独
 季度、港股、附注及更广覆盖的官方来源核验仍是独立扩展任务，见 [TODO](./TODO.md)。
 P3 已提供结构化优先、四路混合检索、融合、重排、原文回查及 `POST /api/v1/retrieve`；
 [Task 0/1 准备交付](./docs/implementation/2026-10-06-p3-task01-bootstrap.md)和 [F-01 预检修复](./docs/implementation/2026-10-09-p3-f01-protocol-fix.md)已有记录。
-当前优先完成证据匹配、引用契约、正式题集与数据冻结，再开展对照评测、校准和密封验收。
+[Task 2 证据匹配](./docs/implementation/2026-10-09-p3-task2-evidence-match.md)已完成公开来源重放与回归；
+当前优先完成 Task 3 引用契约、正式题集与数据冻结，再开展对照评测、校准和密封验收。
 HTTP 上传目前完成解析、切片及可选向量化；Facts 流水线尚未接入上传任务，文本证据路径默认未校准。
 完整尽调编排和报告生成仍属于 P4/P5 后续工作，具体退出门见 [路线图](./ROADMAP.md)。
 

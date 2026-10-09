@@ -1,6 +1,7 @@
 # P3 评测准备产物
 
-当前为 Task 0/1 与来源/角色准备，正式 P3 验收尚未启动。
+当前 Task 0/1 工具与来源/角色准备已交付，Task 2 统一证据覆盖契约及真实来源 golden
+已完成；正式 P3 验收尚未启动。
 [实施结果](../../implementation/2026-10-06-p3-task01-bootstrap.md)、
 [协议草案](./lexical-ab-protocol-v2.md)、[策略提议 ADR](../../adr/0032-p3-eval-policy-proposal.md)。
 
@@ -16,6 +17,7 @@
 python scripts/p3_validate_gold.py backend/tests/fixtures/p3/public-gold-v1.json --access-manifest backend/tests/fixtures/p3/public-gold-v1.access.json
 python scripts/p3_protocol_contract.py docs/evaluation/p3/lexical-ab-gates-v1.json
 python scripts/p3_prepare_protocol.py --pilot-result docs/implementation/2026-10-06-p3-task01-bootstrap-evidence/public-pilot-perf.json
+python scripts/p3_match_evidence.py backend/tests/fixtures/p3/public-gold-v2.json --access-manifest backend/tests/fixtures/p3/public-gold-v2.access.json --catalog backend/tests/fixtures/p3/match-source-v1.json --candidates backend/tests/fixtures/p3/match-candidates-v1.json
 ```
 
 第一条返回 0 表示 5 条真实公开样例的标注契约合法；不是正式验收通过。
@@ -29,6 +31,11 @@ Gold schema 为 [gold-v1.schema.json](./gold-v1.schema.json)，
 侧写文件绑定 Gold 原始字节 SHA256；engineer 身份在读文件前拒绝 sealed_holdout。
 这项软件预检须与实际 VM 文件权限一起使用，不代替 OS/DB 隔离。
 UUID/hash 的离线声明不等于真实 corpus 绑定，后续 Task 5/6 必须查实库。
+
+第四条重放 Task 2 公开已见样例，7/7 题、11/11 必需组覆盖；不代表正式验收。
+[证据覆盖契约](./evidence-match-v1.md)统一子引文、原格与上下文、Fact 身份和 Calc
+全部输入判定；[实现与回归记录](../../implementation/2026-10-09-p3-task2-evidence-match.md)
+保留真实来源重放与错标 v1→v2 修订。原 v1 字节保持不变。
 
 ## 来源清单
 
@@ -77,7 +84,7 @@ bash owner-holdout-bootstrap.sh
 
 ## 后续顺序
 
-Task 2 来源匹配与 golden → Task 3 quote 契约 → Task 4 split/seal →
+Task 2 来源匹配与 golden 已完成；下一项为 Task 3 quote 契约 → Task 4 split/seal →
 Task 5 corpus manifest → Task 6 live guard → Task 7 ceiling。
 随后正式 200 条标注/数据冻结、Train 拟合、Dev 配对、校准和一次 sealed 验收。
 当前没有 BM25 晋升、正式校准或 Holdout 成绩。

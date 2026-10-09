@@ -1,0 +1,578 @@
+{
+  "$defs": {
+    "AnswerSlot": {
+      "additionalProperties": false,
+      "properties": {
+        "slot_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Slot Id",
+          "type": "string"
+        },
+        "carrier": {
+          "enum": [
+            "committed_fact",
+            "deterministic_calc",
+            "table_cell"
+          ],
+          "title": "Carrier",
+          "type": "string"
+        },
+        "value": {
+          "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+          "title": "Value",
+          "type": "string"
+        },
+        "unit": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Unit",
+          "type": "string"
+        },
+        "scale": {
+          "exclusiveMinimum": 0,
+          "title": "Scale",
+          "type": "integer"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z]{3}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Currency"
+        },
+        "fact": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FactTruth"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "calculation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Calculation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cell_source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "slot_id",
+        "carrier",
+        "value",
+        "unit",
+        "scale",
+        "currency",
+        "fact",
+        "calculation",
+        "cell_source"
+      ],
+      "title": "AnswerSlot",
+      "type": "object"
+    },
+    "Calculation": {
+      "additionalProperties": false,
+      "properties": {
+        "formula_version": {
+          "enum": [
+            "absolute-delta-v1",
+            "growth-rate-v1",
+            "share-v1",
+            "metric-debt_to_assets-v1",
+            "metric-gross_margin-v1",
+            "metric-operating_margin-v1",
+            "metric-net_margin-v1",
+            "metric-roe-v1",
+            "metric-roa-v1",
+            "metric-current_ratio-v1",
+            "metric-debt_to_equity-v1"
+          ],
+          "title": "Formula Version",
+          "type": "string"
+        },
+        "formula": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Formula",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/FactTruth"
+          },
+          "maxItems": 3,
+          "minItems": 2,
+          "title": "Inputs",
+          "type": "array"
+        },
+        "input_roles": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 2,
+          "title": "Input Roles",
+          "type": "array"
+        }
+      },
+      "required": [
+        "formula_version",
+        "formula",
+        "inputs",
+        "input_roles"
+      ],
+      "title": "Calculation",
+      "type": "object"
+    },
+    "FactTruth": {
+      "additionalProperties": false,
+      "properties": {
+        "identity": {
+          "$ref": "#/$defs/FinancialIdentity"
+        },
+        "value": {
+          "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+          "title": "Value",
+          "type": "string"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/Source"
+          },
+          "minItems": 1,
+          "title": "Sources",
+          "type": "array"
+        }
+      },
+      "required": [
+        "identity",
+        "value",
+        "sources"
+      ],
+      "title": "FactTruth",
+      "type": "object"
+    },
+    "FinancialIdentity": {
+      "additionalProperties": false,
+      "properties": {
+        "document_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Document Id",
+          "type": "string"
+        },
+        "entity_key": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Entity Key",
+          "type": "string"
+        },
+        "metric_code": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Metric Code",
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "consolidated",
+            "parent"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "period_type": {
+          "enum": [
+            "point_in_time",
+            "duration",
+            "average"
+          ],
+          "title": "Period Type",
+          "type": "string"
+        },
+        "period_start": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Period Start"
+        },
+        "period_end": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Period End",
+          "type": "string"
+        },
+        "unit": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Unit",
+          "type": "string"
+        },
+        "scale": {
+          "exclusiveMinimum": 0,
+          "title": "Scale",
+          "type": "integer"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z]{3}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Currency"
+        },
+        "authority": {
+          "enum": [
+            "official",
+            "statement",
+            "note",
+            "mda"
+          ],
+          "title": "Authority",
+          "type": "string"
+        }
+      },
+      "required": [
+        "document_id",
+        "entity_key",
+        "metric_code",
+        "scope",
+        "period_type",
+        "period_start",
+        "period_end",
+        "unit",
+        "scale",
+        "currency",
+        "authority"
+      ],
+      "title": "FinancialIdentity",
+      "type": "object"
+    },
+    "Locator": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "html_anchor",
+            "pdf_region",
+            "table_cell"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "source_anchor": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source Anchor"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Page"
+        },
+        "bbox": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 4,
+              "minItems": 4,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Bbox"
+        },
+        "table_ordinal": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Table Ordinal"
+        },
+        "row": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Row"
+        },
+        "col": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Col"
+        }
+      },
+      "required": [
+        "kind",
+        "source_anchor",
+        "page",
+        "bbox",
+        "table_ordinal",
+        "row",
+        "col"
+      ],
+      "title": "Locator",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "document_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Document Id",
+          "type": "string"
+        },
+        "source_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Sha256",
+          "type": "string"
+        },
+        "locator": {
+          "$ref": "#/$defs/Locator"
+        },
+        "quote": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Quote",
+          "type": "string"
+        },
+        "quote_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Quote Sha256",
+          "type": "string"
+        },
+        "normalization_version": {
+          "const": "quote-norm-v1",
+          "title": "Normalization Version",
+          "type": "string"
+        },
+        "row_label": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Row Label"
+        },
+        "period_header": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Period Header"
+        }
+      },
+      "required": [
+        "document_id",
+        "source_sha256",
+        "locator",
+        "quote",
+        "quote_sha256",
+        "normalization_version",
+        "row_label",
+        "period_header"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "SourceReference": {
+      "additionalProperties": false,
+      "properties": {
+        "unit_key": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Unit Key",
+          "type": "string"
+        },
+        "quote": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "unit_key",
+        "quote"
+      ],
+      "title": "SourceReference",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "candidate_id": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Candidate Id",
+      "type": "string"
+    },
+    "catalog_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Catalog Sha256",
+      "type": "string"
+    },
+    "parser_version": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Parser Version",
+      "type": "string"
+    },
+    "locator_version": {
+      "const": "locator-v1",
+      "title": "Locator Version",
+      "type": "string"
+    },
+    "normalization_version": {
+      "const": "quote-norm-v1",
+      "title": "Normalization Version",
+      "type": "string"
+    },
+    "space": {
+      "enum": [
+        "narrative",
+        "table",
+        "fact",
+        "calc"
+      ],
+      "title": "Space",
+      "type": "string"
+    },
+    "table_kind": {
+      "anyOf": [
+        {
+          "enum": [
+            "row",
+            "intro"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Table Kind"
+    },
+    "references": {
+      "items": {
+        "$ref": "#/$defs/SourceReference"
+      },
+      "minItems": 1,
+      "title": "References",
+      "type": "array"
+    },
+    "fact": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FactTruth"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "calculation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AnswerSlot"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "candidate_id",
+    "catalog_sha256",
+    "parser_version",
+    "locator_version",
+    "normalization_version",
+    "space",
+    "table_kind",
+    "references",
+    "fact",
+    "calculation"
+  ],
+  "title": "MatchCandidate",
+  "type": "object"
+}

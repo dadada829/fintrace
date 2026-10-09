@@ -240,7 +240,7 @@ backend/app/
 
 | 阶段 | 尚待交付的主要模块/工具 |
 |---|---|
-| P3 | `rag/` 单跳工程已交付；剩余为 evidence-match/quote/split/manifest/guard/ceiling 评测契约与工具、正式题集、对照评测和校准；多跳为条件性增强 |
+| P3 | `rag/` 单跳工程与 [Task 2 evidence-match](./docs/evaluation/p3/evidence-match-v1.md) 已交付；剩余为 quote/split/manifest/guard/ceiling 评测契约与工具、正式题集、对照评测和校准；多跳为条件性增强 |
 | P4 | `workflow/`：runs/run_steps/run_events、线性执行器、Plan/Cursor、预算账本与恢复接口 |
 | P5 | `grounding/`、`rules/` 与尽调报告生成服务 |
 | P6 | `mcp/` 工具网关、`gating/` 审批与治理表 |

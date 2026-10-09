@@ -1,0 +1,363 @@
+{
+  "$defs": {
+    "Document": {
+      "additionalProperties": false,
+      "properties": {
+        "document_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Document Id",
+          "type": "string"
+        },
+        "entity_key": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Entity Key",
+          "type": "string"
+        },
+        "market": {
+          "enum": [
+            "SEC",
+            "A_SHARE"
+          ],
+          "title": "Market",
+          "type": "string"
+        },
+        "language": {
+          "enum": [
+            "en",
+            "zh"
+          ],
+          "title": "Language",
+          "type": "string"
+        },
+        "source_kind": {
+          "enum": [
+            "html_filing",
+            "native_pdf"
+          ],
+          "title": "Source Kind",
+          "type": "string"
+        },
+        "source_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Sha256",
+          "type": "string"
+        },
+        "source_url": {
+          "pattern": "^https://\\S+$",
+          "title": "Source Url",
+          "type": "string"
+        },
+        "family_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Family Id",
+          "type": "string"
+        },
+        "split": {
+          "enum": [
+            "train",
+            "dev",
+            "holdout"
+          ],
+          "title": "Split",
+          "type": "string"
+        },
+        "exposure": {
+          "enum": [
+            "seen",
+            "unseen"
+          ],
+          "title": "Exposure",
+          "type": "string"
+        }
+      },
+      "required": [
+        "document_id",
+        "entity_key",
+        "market",
+        "language",
+        "source_kind",
+        "source_sha256",
+        "source_url",
+        "family_id",
+        "split",
+        "exposure"
+      ],
+      "title": "Document",
+      "type": "object"
+    },
+    "Locator": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "html_anchor",
+            "pdf_region",
+            "table_cell"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "source_anchor": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source Anchor"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Page"
+        },
+        "bbox": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 4,
+              "minItems": 4,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Bbox"
+        },
+        "table_ordinal": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Table Ordinal"
+        },
+        "row": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Row"
+        },
+        "col": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Col"
+        }
+      },
+      "required": [
+        "kind",
+        "source_anchor",
+        "page",
+        "bbox",
+        "table_ordinal",
+        "row",
+        "col"
+      ],
+      "title": "Locator",
+      "type": "object"
+    },
+    "SourceContext": {
+      "additionalProperties": false,
+      "description": "PDF 原格到原页字形的显式映射，片段本身的 quote 不被改写。",
+      "properties": {
+        "cell_key": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Cell Key",
+          "type": "string"
+        },
+        "row_label_keys": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Row Label Keys",
+          "type": "array"
+        },
+        "period_header_keys": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Period Header Keys",
+          "type": "array"
+        },
+        "row_label_joiner": {
+          "enum": [
+            "",
+            " "
+          ],
+          "title": "Row Label Joiner",
+          "type": "string"
+        },
+        "period_header_joiner": {
+          "enum": [
+            "",
+            " "
+          ],
+          "title": "Period Header Joiner",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cell_key",
+        "row_label_keys",
+        "period_header_keys",
+        "row_label_joiner",
+        "period_header_joiner"
+      ],
+      "title": "SourceContext",
+      "type": "object"
+    },
+    "SourceUnit": {
+      "additionalProperties": false,
+      "description": "从原文重放的原子块/原格；上下文同样保留真实定位，不从 row_qi 取引文。",
+      "properties": {
+        "document_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Document Id",
+          "type": "string"
+        },
+        "source_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Sha256",
+          "type": "string"
+        },
+        "locator": {
+          "$ref": "#/$defs/Locator"
+        },
+        "quote": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Quote",
+          "type": "string"
+        },
+        "quote_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Quote Sha256",
+          "type": "string"
+        },
+        "is_header": {
+          "title": "Is Header",
+          "type": "boolean"
+        },
+        "row_span": {
+          "minimum": 1,
+          "title": "Row Span",
+          "type": "integer"
+        },
+        "col_span": {
+          "minimum": 1,
+          "title": "Col Span",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "document_id",
+        "source_sha256",
+        "locator",
+        "quote",
+        "quote_sha256",
+        "is_header",
+        "row_span",
+        "col_span"
+      ],
+      "title": "SourceUnit",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "独立来源目录。此离线记录不代替 Task 5/6 的实库 fingerprint guard。",
+  "properties": {
+    "schema_version": {
+      "const": "p3-match-source-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "parser_version": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Parser Version",
+      "type": "string"
+    },
+    "locator_version": {
+      "const": "locator-v1",
+      "title": "Locator Version",
+      "type": "string"
+    },
+    "normalization_version": {
+      "const": "quote-norm-v1",
+      "title": "Normalization Version",
+      "type": "string"
+    },
+    "documents": {
+      "items": {
+        "$ref": "#/$defs/Document"
+      },
+      "minItems": 1,
+      "title": "Documents",
+      "type": "array"
+    },
+    "units": {
+      "items": {
+        "$ref": "#/$defs/SourceUnit"
+      },
+      "minItems": 1,
+      "title": "Units",
+      "type": "array"
+    },
+    "contexts": {
+      "items": {
+        "$ref": "#/$defs/SourceContext"
+      },
+      "title": "Contexts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "parser_version",
+    "locator_version",
+    "normalization_version",
+    "documents",
+    "units"
+  ],
+  "title": "SourceCatalog",
+  "type": "object"
+}

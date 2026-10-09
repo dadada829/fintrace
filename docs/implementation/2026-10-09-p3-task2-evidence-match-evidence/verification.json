@@ -1,0 +1,151 @@
+{
+  "source-replay": {
+    "command": [
+      "backend\\.venv\\Scripts\\python.exe",
+      "scripts/p3_build_match_golden.py"
+    ],
+    "cwd": ".",
+    "exit_code": 0
+  },
+  "offline-match": {
+    "command": [
+      "backend\\.venv\\Scripts\\python.exe",
+      "scripts/p3_match_evidence.py",
+      "backend/tests/fixtures/p3/public-gold-v2.json",
+      "--access-manifest",
+      "backend/tests/fixtures/p3/public-gold-v2.access.json",
+      "--catalog",
+      "backend/tests/fixtures/p3/match-source-v1.json",
+      "--candidates",
+      "backend/tests/fixtures/p3/match-candidates-v1.json",
+      "--output",
+      "docs\\implementation\\2026-10-09-p3-task2-evidence-match-evidence\\offline-match.json"
+    ],
+    "cwd": ".",
+    "exit_code": 0
+  },
+  "targeted": {
+    "command": [
+      "backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "tests/test_p3_evidence_match.py",
+      "tests/test_p3_gold_contract.py",
+      "tests/test_p3_protocol_contract.py",
+      "-o",
+      "addopts=",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "--tb=short",
+      "--junitxml=C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\implementation\\2026-10-09-p3-task2-evidence-match-evidence\\targeted.xml"
+    ],
+    "cwd": "backend",
+    "exit_code": 0,
+    "tests": 164,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 0
+  },
+  "unit": {
+    "command": [
+      "backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "-m",
+      "not integration",
+      "-p",
+      "no:cacheprovider",
+      "--junitxml=C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\implementation\\2026-10-09-p3-task2-evidence-match-evidence\\unit.xml"
+    ],
+    "cwd": "backend",
+    "exit_code": 0,
+    "tests": 2162,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 105
+  },
+  "lint": {
+    "command": [
+      "backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "app",
+      "tests",
+      "migrations",
+      "../scripts"
+    ],
+    "cwd": "backend",
+    "exit_code": 0
+  },
+  "format": {
+    "command": [
+      "backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "app",
+      "tests",
+      "migrations",
+      "../scripts"
+    ],
+    "cwd": "backend",
+    "exit_code": 0
+  },
+  "mypy": {
+    "command": [
+      "backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "mypy",
+      "app",
+      "tests"
+    ],
+    "cwd": "backend",
+    "exit_code": 0
+  },
+  "lock": {
+    "command": [
+      "backend\\.venv\\Scripts\\python.exe",
+      "scripts/precommit_backend.py",
+      "lock"
+    ],
+    "cwd": ".",
+    "exit_code": 0
+  },
+  "protected": {
+    "files": 650,
+    "changed": []
+  },
+  "code_sha256": {
+    "scripts/p3_evidence_match.py": "1ca8ee64f178dc5fb3ac488d6755aa3ed0c10c1d0d867cbac42d5df7104160a5",
+    "scripts/p3_build_match_golden.py": "797a2a6f9f6c72627b1321bc410efb7e41292628427313b02af0afcc41105b76",
+    "scripts/p3_match_evidence.py": "28493fd314847bd93c2844f2ee12a62e5a44e57f42e46c6b1c52143aff299745",
+    "backend/tests/test_p3_evidence_match.py": "8cd84c7b68dd957e430a23c7e7953c2df5c0b0a748fd702d4473d6b9c6838b66"
+  },
+  "formal_acceptance": false,
+  "corpus_binding_verified": false,
+  "passed": true,
+  "collection": {
+    "command": [
+      "backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "--collect-only",
+      "-o",
+      "addopts=",
+      "-q",
+      "-m",
+      "not integration",
+      "-p",
+      "no:cacheprovider"
+    ],
+    "cwd": "backend",
+    "exit_code": 0,
+    "deselected": 105
+  }
+}

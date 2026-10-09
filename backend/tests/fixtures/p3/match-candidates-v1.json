@@ -1,0 +1,692 @@
+{
+  "public-aapl-operating-income": [
+    {
+      "candidate_id": "apple-fact",
+      "catalog_sha256": "75c8eaf85be5e7e762b81c46ff726d1e6e369c550a6ad5bccfab3f21ca571b26",
+      "parser_version": "0.1.0",
+      "locator_version": "locator-v1",
+      "normalization_version": "quote-norm-v1",
+      "space": "fact",
+      "table_kind": null,
+      "references": [
+        {
+          "unit_key": "6d1c662d6978a812bb5c1954fe3f9f09d799a746b94f8ec00646b92c5a9a7599",
+          "quote": "Years ended"
+        },
+        {
+          "unit_key": "ab80b32b2e9b14cd98f961e8e0a61665edca43928b2ace8bd985436685e4bae7",
+          "quote": "September 27, 2025"
+        },
+        {
+          "unit_key": "6209f0cb0ce3c2362e9f7c41a72cbdecacfc21b31becd49ce46b7253294068ba",
+          "quote": "September 28, 2024"
+        },
+        {
+          "unit_key": "42155f5efa4832e5115d2f133d71eb3c609d47660c3db73453d252fb28729708",
+          "quote": "September 30, 2023"
+        },
+        {
+          "unit_key": "7f4867cf65e175d863a0d0a2b4da7f67ee8ce9015fc2e5ea6c8a4c2ca6a4f40c",
+          "quote": "Net sales:"
+        },
+        {
+          "unit_key": "6e0dbeb76cc89f404f3b024c2914732cbfab13c904982349aeb4e1e54301a94a",
+          "quote": "Operating income"
+        },
+        {
+          "unit_key": "329deba6296175b15462b38716a2765aa4780ef669b687750849dbf7e908ee83",
+          "quote": "133,050 "
+        },
+        {
+          "unit_key": "88ef9096a2a423f476bf3af088b82fc67b26973a82a46fb6735ee42a2b76cc0e",
+          "quote": "123,216 "
+        },
+        {
+          "unit_key": "ab5a99de5e57dea1307094531b9dc1f37f26c9fa32756f8072f21e912cac47ee",
+          "quote": "114,301 "
+        }
+      ],
+      "fact": {
+        "identity": {
+          "document_id": "aapl-2025",
+          "entity_key": "320193",
+          "metric_code": "operating_income",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2024-09-29",
+          "period_end": "2025-09-27",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        },
+        "value": "133050",
+        "sources": [
+          {
+            "document_id": "aapl-2025",
+            "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+            "locator": {
+              "kind": "table_cell",
+              "source_anchor": null,
+              "page": null,
+              "bbox": null,
+              "table_ordinal": 22,
+              "row": 19,
+              "col": 3
+            },
+            "quote": "133,050 ",
+            "quote_sha256": "278d3ea717834e834b64eb858800429863d352156596e44a4631da8bab30887e",
+            "normalization_version": "quote-norm-v1",
+            "row_label": "Operating income",
+            "period_header": "September 27, 2025"
+          }
+        ]
+      },
+      "calculation": null
+    }
+  ],
+  "public-aapl-operating-income-delta": [
+    {
+      "candidate_id": "apple-delta",
+      "catalog_sha256": "75c8eaf85be5e7e762b81c46ff726d1e6e369c550a6ad5bccfab3f21ca571b26",
+      "parser_version": "0.1.0",
+      "locator_version": "locator-v1",
+      "normalization_version": "quote-norm-v1",
+      "space": "calc",
+      "table_kind": null,
+      "references": [
+        {
+          "unit_key": "6d1c662d6978a812bb5c1954fe3f9f09d799a746b94f8ec00646b92c5a9a7599",
+          "quote": "Years ended"
+        },
+        {
+          "unit_key": "ab80b32b2e9b14cd98f961e8e0a61665edca43928b2ace8bd985436685e4bae7",
+          "quote": "September 27, 2025"
+        },
+        {
+          "unit_key": "6209f0cb0ce3c2362e9f7c41a72cbdecacfc21b31becd49ce46b7253294068ba",
+          "quote": "September 28, 2024"
+        },
+        {
+          "unit_key": "42155f5efa4832e5115d2f133d71eb3c609d47660c3db73453d252fb28729708",
+          "quote": "September 30, 2023"
+        },
+        {
+          "unit_key": "7f4867cf65e175d863a0d0a2b4da7f67ee8ce9015fc2e5ea6c8a4c2ca6a4f40c",
+          "quote": "Net sales:"
+        },
+        {
+          "unit_key": "6e0dbeb76cc89f404f3b024c2914732cbfab13c904982349aeb4e1e54301a94a",
+          "quote": "Operating income"
+        },
+        {
+          "unit_key": "329deba6296175b15462b38716a2765aa4780ef669b687750849dbf7e908ee83",
+          "quote": "133,050 "
+        },
+        {
+          "unit_key": "88ef9096a2a423f476bf3af088b82fc67b26973a82a46fb6735ee42a2b76cc0e",
+          "quote": "123,216 "
+        },
+        {
+          "unit_key": "ab5a99de5e57dea1307094531b9dc1f37f26c9fa32756f8072f21e912cac47ee",
+          "quote": "114,301 "
+        }
+      ],
+      "fact": null,
+      "calculation": {
+        "slot_id": "delta",
+        "carrier": "deterministic_calc",
+        "value": "9834",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "fact": null,
+        "calculation": {
+          "formula_version": "absolute-delta-v1",
+          "formula": "current - base",
+          "inputs": [
+            {
+              "identity": {
+                "document_id": "aapl-2025",
+                "entity_key": "320193",
+                "metric_code": "operating_income",
+                "scope": "consolidated",
+                "period_type": "duration",
+                "period_start": "2024-09-29",
+                "period_end": "2025-09-27",
+                "unit": "million",
+                "scale": 1000000,
+                "currency": "USD",
+                "authority": "statement"
+              },
+              "value": "133050",
+              "sources": [
+                {
+                  "document_id": "aapl-2025",
+                  "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+                  "locator": {
+                    "kind": "table_cell",
+                    "source_anchor": null,
+                    "page": null,
+                    "bbox": null,
+                    "table_ordinal": 22,
+                    "row": 19,
+                    "col": 3
+                  },
+                  "quote": "133,050 ",
+                  "quote_sha256": "278d3ea717834e834b64eb858800429863d352156596e44a4631da8bab30887e",
+                  "normalization_version": "quote-norm-v1",
+                  "row_label": "Operating income",
+                  "period_header": "September 27, 2025"
+                }
+              ]
+            },
+            {
+              "identity": {
+                "document_id": "aapl-2025",
+                "entity_key": "320193",
+                "metric_code": "operating_income",
+                "scope": "consolidated",
+                "period_type": "duration",
+                "period_start": "2023-10-01",
+                "period_end": "2024-09-28",
+                "unit": "million",
+                "scale": 1000000,
+                "currency": "USD",
+                "authority": "statement"
+              },
+              "value": "123216",
+              "sources": [
+                {
+                  "document_id": "aapl-2025",
+                  "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+                  "locator": {
+                    "kind": "table_cell",
+                    "source_anchor": null,
+                    "page": null,
+                    "bbox": null,
+                    "table_ordinal": 22,
+                    "row": 19,
+                    "col": 9
+                  },
+                  "quote": "123,216 ",
+                  "quote_sha256": "d702f89f7d1d0b05785fda2836cac3680cd4ddb664bab0baf7c0bb0f27315f65",
+                  "normalization_version": "quote-norm-v1",
+                  "row_label": "Operating income",
+                  "period_header": "September 28, 2024"
+                }
+              ]
+            }
+          ],
+          "input_roles": [
+            "current",
+            "base"
+          ]
+        },
+        "cell_source": null
+      }
+    }
+  ],
+  "public-aapl-table": [
+    {
+      "candidate_id": "apple-row",
+      "catalog_sha256": "75c8eaf85be5e7e762b81c46ff726d1e6e369c550a6ad5bccfab3f21ca571b26",
+      "parser_version": "0.1.0",
+      "locator_version": "locator-v1",
+      "normalization_version": "quote-norm-v1",
+      "space": "table",
+      "table_kind": "row",
+      "references": [
+        {
+          "unit_key": "6d1c662d6978a812bb5c1954fe3f9f09d799a746b94f8ec00646b92c5a9a7599",
+          "quote": "Years ended"
+        },
+        {
+          "unit_key": "ab80b32b2e9b14cd98f961e8e0a61665edca43928b2ace8bd985436685e4bae7",
+          "quote": "September 27, 2025"
+        },
+        {
+          "unit_key": "6209f0cb0ce3c2362e9f7c41a72cbdecacfc21b31becd49ce46b7253294068ba",
+          "quote": "September 28, 2024"
+        },
+        {
+          "unit_key": "42155f5efa4832e5115d2f133d71eb3c609d47660c3db73453d252fb28729708",
+          "quote": "September 30, 2023"
+        },
+        {
+          "unit_key": "7f4867cf65e175d863a0d0a2b4da7f67ee8ce9015fc2e5ea6c8a4c2ca6a4f40c",
+          "quote": "Net sales:"
+        },
+        {
+          "unit_key": "6e0dbeb76cc89f404f3b024c2914732cbfab13c904982349aeb4e1e54301a94a",
+          "quote": "Operating income"
+        },
+        {
+          "unit_key": "329deba6296175b15462b38716a2765aa4780ef669b687750849dbf7e908ee83",
+          "quote": "133,050 "
+        },
+        {
+          "unit_key": "88ef9096a2a423f476bf3af088b82fc67b26973a82a46fb6735ee42a2b76cc0e",
+          "quote": "123,216 "
+        },
+        {
+          "unit_key": "ab5a99de5e57dea1307094531b9dc1f37f26c9fa32756f8072f21e912cac47ee",
+          "quote": "114,301 "
+        }
+      ],
+      "fact": null,
+      "calculation": null
+    }
+  ],
+  "public-aapl-narrative": [
+    {
+      "candidate_id": "apple-paragraph",
+      "catalog_sha256": "75c8eaf85be5e7e762b81c46ff726d1e6e369c550a6ad5bccfab3f21ca571b26",
+      "parser_version": "0.1.0",
+      "locator_version": "locator-v1",
+      "normalization_version": "quote-norm-v1",
+      "space": "narrative",
+      "table_kind": null,
+      "references": [
+        {
+          "unit_key": "327ae41a0d95193014952b76dac6eb994b63e23f61cea05f21aec70af744476d",
+          "quote": "The markets for the Company's products and services are highly competitive and are characterized by aggressive price competition, downward pressure on gross margins, continual improvement in product performance, and price sensitivity on the part of consumers and businesses. The markets in which the Company competes are further defined by frequent introduction of new products and services, short product life cycles, evolving industry standards, and rapid adoption of technological advancements by competitors. Many of the Company's competitors seek to compete primarily through aggressive pricing and very low cost structures, and by imitating the Company's products and infringing on its intellectual property."
+        }
+      ],
+      "fact": null,
+      "calculation": null
+    }
+  ],
+  "public-aapl-diagnostic": [
+    {
+      "candidate_id": "apple-fact",
+      "catalog_sha256": "75c8eaf85be5e7e762b81c46ff726d1e6e369c550a6ad5bccfab3f21ca571b26",
+      "parser_version": "0.1.0",
+      "locator_version": "locator-v1",
+      "normalization_version": "quote-norm-v1",
+      "space": "fact",
+      "table_kind": null,
+      "references": [
+        {
+          "unit_key": "6d1c662d6978a812bb5c1954fe3f9f09d799a746b94f8ec00646b92c5a9a7599",
+          "quote": "Years ended"
+        },
+        {
+          "unit_key": "ab80b32b2e9b14cd98f961e8e0a61665edca43928b2ace8bd985436685e4bae7",
+          "quote": "September 27, 2025"
+        },
+        {
+          "unit_key": "6209f0cb0ce3c2362e9f7c41a72cbdecacfc21b31becd49ce46b7253294068ba",
+          "quote": "September 28, 2024"
+        },
+        {
+          "unit_key": "42155f5efa4832e5115d2f133d71eb3c609d47660c3db73453d252fb28729708",
+          "quote": "September 30, 2023"
+        },
+        {
+          "unit_key": "7f4867cf65e175d863a0d0a2b4da7f67ee8ce9015fc2e5ea6c8a4c2ca6a4f40c",
+          "quote": "Net sales:"
+        },
+        {
+          "unit_key": "6e0dbeb76cc89f404f3b024c2914732cbfab13c904982349aeb4e1e54301a94a",
+          "quote": "Operating income"
+        },
+        {
+          "unit_key": "329deba6296175b15462b38716a2765aa4780ef669b687750849dbf7e908ee83",
+          "quote": "133,050 "
+        },
+        {
+          "unit_key": "88ef9096a2a423f476bf3af088b82fc67b26973a82a46fb6735ee42a2b76cc0e",
+          "quote": "123,216 "
+        },
+        {
+          "unit_key": "ab5a99de5e57dea1307094531b9dc1f37f26c9fa32756f8072f21e912cac47ee",
+          "quote": "114,301 "
+        }
+      ],
+      "fact": {
+        "identity": {
+          "document_id": "aapl-2025",
+          "entity_key": "320193",
+          "metric_code": "operating_income",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2024-09-29",
+          "period_end": "2025-09-27",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        },
+        "value": "133050",
+        "sources": [
+          {
+            "document_id": "aapl-2025",
+            "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+            "locator": {
+              "kind": "table_cell",
+              "source_anchor": null,
+              "page": null,
+              "bbox": null,
+              "table_ordinal": 22,
+              "row": 19,
+              "col": 3
+            },
+            "quote": "133,050 ",
+            "quote_sha256": "278d3ea717834e834b64eb858800429863d352156596e44a4631da8bab30887e",
+            "normalization_version": "quote-norm-v1",
+            "row_label": "Operating income",
+            "period_header": "September 27, 2025"
+          }
+        ]
+      },
+      "calculation": null
+    },
+    {
+      "candidate_id": "apple-paragraph",
+      "catalog_sha256": "75c8eaf85be5e7e762b81c46ff726d1e6e369c550a6ad5bccfab3f21ca571b26",
+      "parser_version": "0.1.0",
+      "locator_version": "locator-v1",
+      "normalization_version": "quote-norm-v1",
+      "space": "narrative",
+      "table_kind": null,
+      "references": [
+        {
+          "unit_key": "327ae41a0d95193014952b76dac6eb994b63e23f61cea05f21aec70af744476d",
+          "quote": "The markets for the Company's products and services are highly competitive and are characterized by aggressive price competition, downward pressure on gross margins, continual improvement in product performance, and price sensitivity on the part of consumers and businesses. The markets in which the Company competes are further defined by frequent introduction of new products and services, short product life cycles, evolving industry standards, and rapid adoption of technological advancements by competitors. Many of the Company's competitors seek to compete primarily through aggressive pricing and very low cost structures, and by imitating the Company's products and infringing on its intellectual property."
+        }
+      ],
+      "fact": null,
+      "calculation": null
+    }
+  ],
+  "public-pingan-roa": [
+    {
+      "candidate_id": "pingan-roa",
+      "catalog_sha256": "75c8eaf85be5e7e762b81c46ff726d1e6e369c550a6ad5bccfab3f21ca571b26",
+      "parser_version": "0.1.0",
+      "locator_version": "locator-v1",
+      "normalization_version": "quote-norm-v1",
+      "space": "calc",
+      "table_kind": null,
+      "references": [
+        {
+          "unit_key": "73452a3767ae6c738cd0631c63bf1acec8c59c0700551297d61119fbbac1501b",
+          "quote": "附注四 2024年"
+        },
+        {
+          "unit_key": "f1f0fdc1b5d42914fbc70d5371defd04b37dae545ecd8be078fb37133907d1bb",
+          "quote": "12月31日 2023年"
+        },
+        {
+          "unit_key": "71babfad08771244832536fb18ec5abb672cb201474b443dea53481d4df8cb57",
+          "quote": "12月31日"
+        },
+        {
+          "unit_key": "4640918f4c14660d8e6ba92a1d9b127408bd0a651567d60dba39c22501d71854",
+          "quote": "资产总计"
+        },
+        {
+          "unit_key": "7cdde34cae543dc8bec10e21cef9381bc1c8e6dc2f44dc95c29465a6c7fb310a",
+          "quote": "5,769,270"
+        },
+        {
+          "unit_key": "e33c5e38c6020d44e05ad2818098a898566f8b3dc3973e723d5021fece74b0da",
+          "quote": "5,587,116"
+        },
+        {
+          "unit_key": "f0af9e9afd113aebef65f916bc4c9e36a6e0d177d2d8fe638397dd6c45970615",
+          "quote": "附注四"
+        },
+        {
+          "unit_key": "0d61a5864bd70f78a6bc70bea3a41c0adaeb34dd0f6632d4babc9c432fd309d5",
+          "quote": "2024年度"
+        },
+        {
+          "unit_key": "8037298a17308e62b7d706a7e0f12a900b4e56357fe1d718c81d0ed9a591dda6",
+          "quote": "2023年度"
+        },
+        {
+          "unit_key": "382b2f9ca9f489ad8a70f7ed042b436d160577532ecf52cc9115da617c19c062",
+          "quote": "净利润"
+        },
+        {
+          "unit_key": "c8aa01ae4ab451c95a8a4bce9f445cf7ee2003b0dd00fa9135b70fb5c7eff641",
+          "quote": "44,508"
+        },
+        {
+          "unit_key": "9f58f30e3abab30a18817a05957bb1f7c3b24dc455f6c6def33a3338204ffe5d",
+          "quote": "46,455"
+        },
+        {
+          "unit_key": "c2c71c1cd2a3c2927253535e8710bac02a5332802e9de15916610361e8aea05a",
+          "quote": "资产总计"
+        },
+        {
+          "unit_key": "97c0886c3fa80b8ec01db7027bbf2ccb1ca9525ac3be197166e4a9546ee425c6",
+          "quote": "2024"
+        },
+        {
+          "unit_key": "4d66c593308f1d6552e04e7f3fa2ce5e6358eaada3cdcc21b3c8c57209f597d5",
+          "quote": "年"
+        },
+        {
+          "unit_key": "1bcc6e709527a9a979c387cf9279bf392ff01ebc17775fe301be45bbcdea6c52",
+          "quote": "12"
+        },
+        {
+          "unit_key": "1854e30b5743a9efd6f36100245e0a94e5fb7b8a31f65d3d9bb574f0255de4c2",
+          "quote": "月"
+        },
+        {
+          "unit_key": "93defacaeb0149fe8d6434c1bbddd79e241d9ccb31b4d35dd515a43dbfc505a1",
+          "quote": "31"
+        },
+        {
+          "unit_key": "e3a9121c04dc6c6d5eee6f9300ed7d62f4aa21a760b9858e0dca4779fa678e33",
+          "quote": "日"
+        },
+        {
+          "unit_key": "f3a599c06f8e043cbadf886109eb7d12089b734a7b05d6d914c2681addf96135",
+          "quote": "2023"
+        },
+        {
+          "unit_key": "93be9eecde123bbd370d6cf5d7a16eac2022380a6e09b3fa5d3fa3c2295b15d4",
+          "quote": "年"
+        },
+        {
+          "unit_key": "42785191b8c607bd1dbb15af4649ea8b9d29627036697a2953033b40a40234ce",
+          "quote": "12"
+        },
+        {
+          "unit_key": "7e8ad4eb3c0b769ae3d8cc021ff3aa289ff1a817fa2fcfe1f1cee07baa5ec437",
+          "quote": "月"
+        },
+        {
+          "unit_key": "4801f6226cfeb252625dd431a13a432763d5646ce5cec9757cf52767b81948c9",
+          "quote": "31"
+        },
+        {
+          "unit_key": "f42882e059eaf910028863d0b857332deabedfc1239f289b634bc396b4d8647f",
+          "quote": "日"
+        },
+        {
+          "unit_key": "b9652e449596088fd1e8348e6e866e613813c606d9e659c0a156257155b65731",
+          "quote": "六、净利润"
+        },
+        {
+          "unit_key": "6873b8af7f1001fbf68a7a9e2cec08093e4cb6857ff37053dae2e1ba22d0348a",
+          "quote": "2024"
+        },
+        {
+          "unit_key": "fc16f27e79cfac13f21d48bd64148c119b6867b125708a15ac19ef428145768a",
+          "quote": "年度"
+        }
+      ],
+      "fact": null,
+      "calculation": {
+        "slot_id": "roa",
+        "carrier": "deterministic_calc",
+        "value": "0.007838409155870538391350910404",
+        "unit": "ratio",
+        "scale": 1,
+        "currency": null,
+        "fact": null,
+        "calculation": {
+          "formula_version": "metric-roa-v1",
+          "formula": "net_income / ((opening_total_assets + ending_total_assets) / 2)",
+          "inputs": [
+            {
+              "identity": {
+                "document_id": "ashare-000001-2024",
+                "entity_key": "sz000001",
+                "metric_code": "net_income",
+                "scope": "consolidated",
+                "period_type": "duration",
+                "period_start": "2024-01-01",
+                "period_end": "2024-12-31",
+                "unit": "百万",
+                "scale": 1000000,
+                "currency": "CNY",
+                "authority": "statement"
+              },
+              "value": "44508",
+              "sources": [
+                {
+                  "document_id": "ashare-000001-2024",
+                  "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+                  "locator": {
+                    "kind": "table_cell",
+                    "source_anchor": null,
+                    "page": 126,
+                    "bbox": [
+                      386.3999938964844,
+                      659.5452270507812,
+                      484.20001220703125,
+                      670.2090454101562
+                    ],
+                    "table_ordinal": 268,
+                    "row": 41,
+                    "col": 2
+                  },
+                  "quote": "44,508",
+                  "quote_sha256": "e0cc72c67a39564d85b9820c53d89bf61f0baefa7505249eedd85c86d72e0987",
+                  "normalization_version": "quote-norm-v1",
+                  "row_label": "六、净利润",
+                  "period_header": "2024年度"
+                }
+              ]
+            },
+            {
+              "identity": {
+                "document_id": "ashare-000001-2024",
+                "entity_key": "sz000001",
+                "metric_code": "total_assets",
+                "scope": "consolidated",
+                "period_type": "point_in_time",
+                "period_start": null,
+                "period_end": "2023-12-31",
+                "unit": "百万",
+                "scale": 1000000,
+                "currency": "CNY",
+                "authority": "statement"
+              },
+              "value": "5587116",
+              "sources": [
+                {
+                  "document_id": "ashare-000001-2024",
+                  "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+                  "locator": {
+                    "kind": "table_cell",
+                    "source_anchor": null,
+                    "page": 122,
+                    "bbox": [
+                      482.2799987792969,
+                      477.9800109863281,
+                      526.6905517578125,
+                      488.1742248535156
+                    ],
+                    "table_ordinal": 264,
+                    "row": 25,
+                    "col": 3
+                  },
+                  "quote": "5,587,116",
+                  "quote_sha256": "088954e75b30c57eb9340ba515f60cab180de9fbcca8b5a1813ed2bcc745d387",
+                  "normalization_version": "quote-norm-v1",
+                  "row_label": "资产总计",
+                  "period_header": "2023年12月31日"
+                }
+              ]
+            },
+            {
+              "identity": {
+                "document_id": "ashare-000001-2024",
+                "entity_key": "sz000001",
+                "metric_code": "total_assets",
+                "scope": "consolidated",
+                "period_type": "point_in_time",
+                "period_start": null,
+                "period_end": "2024-12-31",
+                "unit": "百万",
+                "scale": 1000000,
+                "currency": "CNY",
+                "authority": "statement"
+              },
+              "value": "5769270",
+              "sources": [
+                {
+                  "document_id": "ashare-000001-2024",
+                  "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+                  "locator": {
+                    "kind": "table_cell",
+                    "source_anchor": null,
+                    "page": 122,
+                    "bbox": [
+                      384.4800109863281,
+                      477.9800109863281,
+                      482.2799987792969,
+                      488.1742248535156
+                    ],
+                    "table_ordinal": 264,
+                    "row": 25,
+                    "col": 2
+                  },
+                  "quote": "5,769,270",
+                  "quote_sha256": "04e1e71fc15cb56f2d83187c1084a1f33f13c68bb67fe6aaf93369585774d110",
+                  "normalization_version": "quote-norm-v1",
+                  "row_label": "资产总计",
+                  "period_header": "2024年12月31日"
+                }
+              ]
+            }
+          ],
+          "input_roles": [
+            "net_income",
+            "opening_total_assets",
+            "ending_total_assets"
+          ]
+        },
+        "cell_source": null
+      }
+    }
+  ],
+  "public-pingan-narrative": [
+    {
+      "candidate_id": "pingan-paragraph",
+      "catalog_sha256": "75c8eaf85be5e7e762b81c46ff726d1e6e369c550a6ad5bccfab3f21ca571b26",
+      "parser_version": "0.1.0",
+      "locator_version": "locator-v1",
+      "normalization_version": "quote-norm-v1",
+      "space": "narrative",
+      "table_kind": null,
+      "references": [
+        {
+          "unit_key": "db98ff06a7e35b47bef49e677fb283bc1a6f6b89e5a01437bc23d02b4aac6458",
+          "quote": "本 19,405,918,198 股为基数， 2024 年全年以每 10 股派发现金股利人民币 6.08 元（含税），其中： 2024"
+        }
+      ],
+      "fact": null,
+      "calculation": null
+    }
+  ]
+}
