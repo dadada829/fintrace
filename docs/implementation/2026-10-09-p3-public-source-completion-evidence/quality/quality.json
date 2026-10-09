@@ -1,0 +1,94 @@
+{
+  "checks": [
+    {
+      "check": "ruff",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "app",
+        "tests",
+        "migrations",
+        "../scripts"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "format",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "app",
+        "tests",
+        "migrations",
+        "../scripts"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "mypy",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "app",
+        "tests"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "lock",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\scripts\\precommit_backend.py",
+        "lock"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "unit",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "--junitxml=C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\implementation\\2026-10-09-p3-public-source-completion-evidence\\quality\\unit.xml"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "source-audit",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\scripts\\p3_validate_public_train_dev.py",
+        "--packet-dir",
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\evaluation\\p3\\public-train-dev-160-draft-v1",
+        "--output",
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\implementation\\2026-10-09-p3-public-source-completion-evidence\\quality\\source-audit.json"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    }
+  ],
+  "unit": {
+    "tests": 2408,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "code_sha256": {
+    "scripts/p3_complete_public_sources.py": "658f7d2106e891df4a5bf824bf43e935477d8a9a0479ac583c6b14b19d59c874",
+    "backend/tests/test_p3_public_source_completion.py": "2dbdf5a41bc2fef95a8365ae11628e30b6bb59a2c8e641c7bb310d0b148b56e6"
+  },
+  "passed": true
+}

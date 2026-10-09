@@ -22,6 +22,8 @@ Train/Dev 的部署与实库结果沿用原交付记录。私有空库与 VM 内
 
 [42 个公开负例请求草案](./remaining-annotation-plan-v1/public-review.md)与[私有 40 正例/21 负例分配](./remaining-annotation-plan-v1/owner-runbook.md)已准备。它们是待复核请求及元数据安排，正式已验证负例为 0、私有已标注题目为 0；不能把分配数量当作正式 Gold，见[本阶段结果](../../implementation/2026-10-09-p3-remaining-annotation.md)。
 
+当前[来源补齐版 document-split-v3](./public-source-completion-v1/document-split-v3.json)已绑定 30/30 来源摘要，新增四份公开原件的主体/年度核验通过；原 14/10/6 分配、私有资格及公开 160 题保持不变。正式审计仍拒绝未完成私有题目/负例/协议/隔离的输入，见[结果记录](../../implementation/2026-10-09-p3-public-source-completion.md)。
+
 ## 公开工具
 
 在项目根目录使用 `backend/.venv/Scripts/python.exe`（下列简称 `python`）：
