@@ -13,6 +13,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from scripts.p3_evidence_match import MatchCandidate, SourceCatalog, evaluate_groups
 from scripts.p3_gold_contract import load_gold, read_json
+from scripts.p3_quote_contract import load_frozen_contract
 
 
 def main() -> int:
@@ -30,6 +31,7 @@ def main() -> int:
     try:
         # 必须先于来源目录/候选读取，不能从旁路材料泄露 sealed Gold。
         gold, digest = load_gold(args.gold, args.access_manifest, operator=args.operator)
+        quote_contract = load_frozen_contract()
         catalog = SourceCatalog.model_validate(read_json(args.catalog.read_bytes()))
         candidates = TypeAdapter(dict[str, list[MatchCandidate]]).validate_python(
             read_json(args.candidates.read_bytes()), strict=True
@@ -41,6 +43,7 @@ def main() -> int:
             "status": "offline_match_completed",
             "gold_sha256": digest,
             "catalog_sha256": catalog.fingerprint,
+            "quote_contract_sha256": quote_contract["contract_sha256"],
             "cases": len(rows),
             "matched_groups": sum(row["numerator"] for row in rows),
             "required_groups": sum(row["denominator"] for row in rows),

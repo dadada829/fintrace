@@ -1,0 +1,92 @@
+{
+  "$defs": {
+    "QuoteExample": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "real_source",
+            "boundary_variant"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "source_unit_key": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source Unit Key"
+        },
+        "raw_quote": {
+          "title": "Raw Quote",
+          "type": "string"
+        },
+        "normalized_quote": {
+          "title": "Normalized Quote",
+          "type": "string"
+        },
+        "quote_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Quote Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "case_id",
+        "origin",
+        "source_unit_key",
+        "raw_quote",
+        "normalized_quote",
+        "quote_sha256"
+      ],
+      "title": "QuoteExample",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "p3-quote-golden-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "normalization_version": {
+      "const": "quote-norm-v1",
+      "title": "Normalization Version",
+      "type": "string"
+    },
+    "source_catalog_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Source Catalog Sha256",
+      "type": "string"
+    },
+    "cases": {
+      "items": {
+        "$ref": "#/$defs/QuoteExample"
+      },
+      "minItems": 1,
+      "title": "Cases",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "normalization_version",
+    "source_catalog_sha256",
+    "cases"
+  ],
+  "title": "QuoteGolden",
+  "type": "object"
+}

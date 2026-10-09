@@ -1,0 +1,152 @@
+{
+  "quote-contract": {
+    "command": [
+      "backend\\.venv\\Scripts\\python.exe",
+      "scripts/p3_quote_contract.py"
+    ],
+    "cwd": ".",
+    "exit_code": 0
+  },
+  "offline-match": {
+    "command": [
+      "backend\\.venv\\Scripts\\python.exe",
+      "scripts/p3_match_evidence.py",
+      "backend/tests/fixtures/p3/public-gold-v2.json",
+      "--access-manifest",
+      "backend/tests/fixtures/p3/public-gold-v2.access.json",
+      "--catalog",
+      "backend/tests/fixtures/p3/match-source-v1.json",
+      "--candidates",
+      "backend/tests/fixtures/p3/match-candidates-v1.json",
+      "--output",
+      "docs\\implementation\\2026-10-09-p3-task3-quote-contract-evidence\\offline-match.json"
+    ],
+    "cwd": ".",
+    "exit_code": 0
+  },
+  "targeted": {
+    "command": [
+      "backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "tests/test_p3_evidence_match.py",
+      "tests/test_p3_quote_contract.py",
+      "tests/test_p3_gold_contract.py",
+      "tests/test_p3_protocol_contract.py",
+      "-o",
+      "addopts=",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "--tb=short",
+      "--junitxml=C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\implementation\\2026-10-09-p3-task3-quote-contract-evidence\\targeted.xml"
+    ],
+    "cwd": "backend",
+    "exit_code": 0,
+    "tests": 285,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": null
+  },
+  "unit": {
+    "command": [
+      "backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "-m",
+      "not integration",
+      "-p",
+      "no:cacheprovider",
+      "--junitxml=C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\implementation\\2026-10-09-p3-task3-quote-contract-evidence\\unit.xml"
+    ],
+    "cwd": "backend",
+    "exit_code": 0,
+    "tests": 2283,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 105
+  },
+  "collection": {
+    "command": [
+      "backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "--collect-only",
+      "-o",
+      "addopts=",
+      "-q",
+      "-m",
+      "not integration",
+      "-p",
+      "no:cacheprovider"
+    ],
+    "cwd": "backend",
+    "exit_code": 0,
+    "deselected": 105
+  },
+  "lint": {
+    "command": [
+      "backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "app",
+      "tests",
+      "migrations",
+      "../scripts"
+    ],
+    "cwd": "backend",
+    "exit_code": 0
+  },
+  "format": {
+    "command": [
+      "backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "app",
+      "tests",
+      "migrations",
+      "../scripts"
+    ],
+    "cwd": "backend",
+    "exit_code": 0
+  },
+  "mypy": {
+    "command": [
+      "backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "mypy",
+      "app",
+      "tests"
+    ],
+    "cwd": "backend",
+    "exit_code": 0
+  },
+  "lock": {
+    "command": [
+      "backend\\.venv\\Scripts\\python.exe",
+      "scripts/precommit_backend.py",
+      "lock"
+    ],
+    "cwd": ".",
+    "exit_code": 0
+  },
+  "protected": {
+    "files": 678,
+    "changed": []
+  },
+  "code_sha256": {
+    "scripts/p3_quote_contract.py": "3e709c57580ae9ba298d877c547906d10d07d49b88fe265b8b3233bc083ae0b0",
+    "scripts/p3_build_quote_golden.py": "3fabebfd3f0403c90fcfa56f419886fed95d0c4f3a4c2d04d52efb69830d59ca",
+    "scripts/p3_match_evidence.py": "328dde036e2bacb5719b7e34cc643d19d74d02b32e1ebcd9edd7b5bec02b0267",
+    "backend/tests/test_p3_quote_contract.py": "c9972223e045ce3fc5856f787d02f3f66d5591db995ec479dff4bfc478b88b36"
+  },
+  "formal_acceptance": false,
+  "corpus_binding_verified": false,
+  "passed": true
+}

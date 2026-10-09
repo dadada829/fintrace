@@ -1,0 +1,146 @@
+{
+  "$defs": {
+    "QuoteRules": {
+      "additionalProperties": false,
+      "properties": {
+        "normalization_version": {
+          "const": "quote-norm-v1",
+          "title": "Normalization Version",
+          "type": "string"
+        },
+        "operation_order": {
+          "const": "explicit-map_then-unicode-whitespace_then-strip",
+          "title": "Operation Order",
+          "type": "string"
+        },
+        "character_map": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Character Map",
+          "type": "object"
+        },
+        "punctuation_pattern": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Punctuation Pattern",
+          "type": "string"
+        },
+        "punctuation_flags": {
+          "title": "Punctuation Flags",
+          "type": "integer"
+        },
+        "whitespace_pattern": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Whitespace Pattern",
+          "type": "string"
+        },
+        "whitespace_flags": {
+          "title": "Whitespace Flags",
+          "type": "integer"
+        },
+        "whitespace_codepoints": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Whitespace Codepoints",
+          "type": "array"
+        },
+        "collapse_to": {
+          "const": " ",
+          "title": "Collapse To",
+          "type": "string"
+        },
+        "unicode_normalization": {
+          "const": "none",
+          "title": "Unicode Normalization",
+          "type": "string"
+        },
+        "lowercase": {
+          "const": false,
+          "title": "Lowercase",
+          "type": "boolean"
+        },
+        "remove_punctuation": {
+          "const": false,
+          "title": "Remove Punctuation",
+          "type": "boolean"
+        },
+        "encoding": {
+          "const": "utf-8",
+          "title": "Encoding",
+          "type": "string"
+        },
+        "hash_algorithm": {
+          "const": "sha256-lowercase-hex",
+          "title": "Hash Algorithm",
+          "type": "string"
+        },
+        "function_sha256": {
+          "patternProperties": {
+            "\\S": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "title": "Function Sha256",
+          "type": "object"
+        }
+      },
+      "required": [
+        "normalization_version",
+        "operation_order",
+        "character_map",
+        "punctuation_pattern",
+        "punctuation_flags",
+        "whitespace_pattern",
+        "whitespace_flags",
+        "whitespace_codepoints",
+        "collapse_to",
+        "unicode_normalization",
+        "lowercase",
+        "remove_punctuation",
+        "encoding",
+        "hash_algorithm",
+        "function_sha256"
+      ],
+      "title": "QuoteRules",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "p3-quote-contract-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "rules": {
+      "$ref": "#/$defs/QuoteRules"
+    },
+    "rules_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Rules Sha256",
+      "type": "string"
+    },
+    "golden_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Golden Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "rules",
+    "rules_sha256",
+    "golden_sha256"
+  ],
+  "title": "QuoteContract",
+  "type": "object"
+}

@@ -1,7 +1,7 @@
 # FinTrace —— TODO
 
 > 更新日期：2026-10-09。按 HEAD `3bf4d49`、当前工作树代码及封存验收记录核对；本次仅同步文档，未重跑历史业务成绩。
-> 当前优先：**P3 正式评测基建**。P0/P1 和 P2 年度主表核心已验收关闭；P3 工程管线已实现，正式协议采纳、题集/数据冻结、校准及密封验收仍开放。Task 2 证据匹配已完成，下一项为 Task 3 引用契约；[F-01 预检缺口已修复](docs/implementation/2026-10-09-p3-f01-protocol-fix.md)。
+> 当前优先：**P3 正式评测基建**。P0/P1 和 P2 年度主表核心已验收关闭；P3 工程管线已实现，正式协议采纳、题集/数据冻结、校准及密封验收仍开放。Task 2 证据匹配与 Task 3 引用契约已完成，下一项为 Task 4 split/seal；[F-01 预检缺口已修复](docs/implementation/2026-10-09-p3-f01-protocol-fix.md)。
 > P0 工程底座已关闭：依赖锁、离线锁门、双干净 Python 3.11 完整质量门、真实迁移往返与 HTTP 启停均通过；同源候选 `66c2a08`，详见 [P0 关闭记录](docs/reviews/2026-09-30-p0-closure.md)。这是 Phase 0 的关闭，不表示历史审查中 P2/P3 的 P0 优先级业务风险已关闭。
 
 > P1 已整体验收关闭，F-P1-01～10 已修复并有回归证据。最终 C-v6 为 896 单元、78 真库集成通过，合并分支覆盖率 91%；冻结集主表 30/30、已分类表头 88/90、C 类表头 811/820；完整 PDF 开启 OCR 后的 159,018 格、9,691 个 chunk 来源与幂等通过。固定环境三轮性能基线已完成；用户已确认 40 表标签，复验碎裂召回 20/20、健康误拒 0/20，退出 0，见 [整体关闭记录](docs/reviews/2026-09-30-p1-full-closure.md)。上一轮四项修复保留在[代码验收](docs/reviews/2026-09-30-p1-code-acceptance.md)。
@@ -136,7 +136,7 @@ P1 后的维护任务（不替代上面的退出门）：
 
 ## P3：完整混合检索
 
-**准备进展（2026-10-09 文档核对）**：[Task 0/1 交付](docs/implementation/2026-10-06-p3-task01-bootstrap.md)已完成协议提议、Gold schema/validator、公开生产 pilot、Train/Dev 运行角色及来源元数据；[F-01](docs/implementation/2026-10-09-p3-f01-protocol-fix.md)已修复。正式协议采纳、200 条标注/生产 binding 与私有隔离仍未闭合。负责人未见声明已填入候选清单，但合格未见仍为 0；环境部署和实库库存本轮未在线核验。[Task 2 evidence-match 与 golden](docs/implementation/2026-10-09-p3-task2-evidence-match.md)已完成；下一项为 Task 3 quote 契约及 split/manifest/guard/ceiling。
+**准备进展（2026-10-09 文档核对）**：[Task 0/1 交付](docs/implementation/2026-10-06-p3-task01-bootstrap.md)已完成协议提议、Gold schema/validator、公开生产 pilot、Train/Dev 运行角色及来源元数据；[F-01](docs/implementation/2026-10-09-p3-f01-protocol-fix.md)已修复。正式协议采纳、200 条标注/生产 binding 与私有隔离仍未闭合。负责人未见声明已填入候选清单，但合格未见仍为 0；环境部署和实库库存本轮未在线核验。[Task 2 evidence-match 与 golden](docs/implementation/2026-10-09-p3-task2-evidence-match.md)与[Task 3 quote 契约](docs/implementation/2026-10-09-p3-task3-quote-contract.md)已完成；下一项为 Task 4 split/seal，随后 manifest/guard/ceiling。
 
 ### P3-1 `chunk_fts` 全文索引
 
