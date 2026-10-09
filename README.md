@@ -19,7 +19,7 @@ P3 已提供结构化优先、四路混合检索、融合、重排、原文回�
 [Task 2 证据匹配](./docs/implementation/2026-10-09-p3-task2-evidence-match.md)已完成公开来源重放与回归；
 [Task 3 引用契约](./docs/implementation/2026-10-09-p3-task3-quote-contract.md)已冻结现有规范、代码摘要与固定样例。
 [Task 4 切分与密封工具](./docs/implementation/2026-10-09-p3-task4-split-seal.md)已交付公开重放与持久化账本；
-[VM 内工程访问修复](./docs/implementation/2026-10-09-p3-vm-access-isolation.md)已验证普通工程账号、root SSH 拒绝及 Docker/私有目录边界；宿主机仍由工程与负责人共用。
+[VM 内工程访问修复](./docs/implementation/2026-10-09-p3-vm-access-isolation.md)保留此前拒绝路径快照；随后已按用户要求[恢复 root SSH](./docs/implementation/2026-10-09-p3-root-ssh-restore.md)，当前工程管理员隔离不成立；宿主机仍由工程与负责人共用。
 [Task 4 负责人运行环境部署包](./docs/implementation/2026-10-09-p3-task4-owner-runtime.md)已上传 VM，待 root 控制台安装及真实 runner/scorer 权限验收。
 正式密封仍待未见资格、完整隔离、正式标注和协议采纳。随后完成 manifest/实库 guard/ceiling、数据冻结，再开展对照评测、校准和密封验收。
 HTTP 上传目前完成解析、切片及可选向量化；Facts 流水线尚未接入上传任务，文本证据路径默认未校准。

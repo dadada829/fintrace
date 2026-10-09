@@ -69,7 +69,7 @@ NVIDIA/Oracle 已因先前工程阅读/搜索摘要登记 seen，只进 Train。
 负责人由你担任，VM 为 `192.168.100.128`，实际系统为 CentOS 7.6.1810。
 私有容器已部署并健康，迁移 revision 为 `20261005_1200_p3_blocks_anchor`，
 documents/chunks/facts/embeddings 均为空。普通工程账号为 `fintrace-engineer`；
-工程密钥已从 root 撤销，root SSH 已禁用，你通过 VMware 控制台登录 root 的入口保留。
+此前撤销工程 root 密钥并禁用 root SSH；现已按用户要求[恢复原 root SSH 登录](../../implementation/2026-10-09-p3-root-ssh-restore.md)，原密钥已恢复，root 密码认证已开启，密码未修改。
 以下启动步骤适用于首次部署；当前容器和卷已存在，脚本会拒绝覆盖。
 
 工程登录：
@@ -102,11 +102,11 @@ bash owner-holdout-bootstrap.sh
 凭证仅留 `/root/fintrace-p3-holdout`，目录 700、env 600。
 `owner.env`/`runner.env`/正文/Gold/逐题输出不发送给工程调参侧；
 只返回部署 revision、匿名计数、权限检查和元数据封存收据。
-VM 内实测工程账号无 sudo 权限，无法读取私有目录、凭证或数据卷，Docker 与 SSH
-端口转发均被拒绝；有效服务配置与新连接拒绝收据见上述修复记录。
+普通 `fintrace-engineer` 账号仍保留独立限制；但相同工程密钥现可登录 root，
+当前 VM 内工程管理员隔离不成立。历史拒绝收据保留，不能再作为当前隔离通过证明。
 当前 Windows 工程进程仍可取得 VM 配置文件的写权限，用户选择本轮仅修复 VM 内权限；
 宿主机隔离尚未完成，后续独立 runner/scorer 与正式消费部署也仍待完成。
-因此仍保持 `host_isolation_verified=false`、`task4_formal_ready=false`。
+因此保持 `vm_engineering_isolation_verified=false`、`host_isolation_verified=false`、`task4_formal_ready=false`。
 
 该脚本只建私有空库，不下载/摄入 Holdout，不创建候选消费事件。
 若中途失败，保留已建对象与私有日志，核验实际状态后修复；不可删除卷重跑来恢复资格。

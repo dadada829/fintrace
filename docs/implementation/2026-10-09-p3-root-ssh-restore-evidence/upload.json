@@ -1,0 +1,19 @@
+{
+  "command": [
+    "ssh",
+    "-i",
+    "C:\\Users\\wyh30\\.ssh\\fintrace_vm",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=10",
+    "fintrace-engineer@192.168.100.128",
+    "sha256sum /home/fintrace-engineer/root-ssh-restore-7f78cf6b1371/package.tar.gz; mkdir -m 700 /home/fintrace-engineer/root-ssh-restore-7f78cf6b1371/syntax; tar -xzf /home/fintrace-engineer/root-ssh-restore-7f78cf6b1371/package.tar.gz -C /home/fintrace-engineer/root-ssh-restore-7f78cf6b1371/syntax; python -m py_compile /home/fintrace-engineer/root-ssh-restore-7f78cf6b1371/syntax/scripts/p3_root_ssh_restore.py /home/fintrace-engineer/root-ssh-restore-7f78cf6b1371/syntax/scripts/p3_vm_access_remote.py"
+  ],
+  "exit": 0,
+  "stdout": "7f78cf6b137129cfbd6bc6bdca8339f240c216cc62b3a3015d47672f1ac3cde7  /home/fintrace-engineer/root-ssh-restore-7f78cf6b1371/package.tar.gz\n",
+  "stderr": "tar: files.sha256\uff1a\u4e0d\u53ef\u4fe1\u7684\u65e7\u65f6\u95f4\u6233 1970-01-01 08:00:00\ntar: scripts/p3_root_ssh_restore.py\uff1a\u4e0d\u53ef\u4fe1\u7684\u65e7\u65f6\u95f4\u6233 1970-01-01 08:00:00\ntar: scripts/p3_vm_access_remote.py\uff1a\u4e0d\u53ef\u4fe1\u7684\u65e7\u65f6\u95f4\u6233 1970-01-01 08:00:00\n",
+  "sha256_matches": true,
+  "python27_compile_passed": true,
+  "remote_dir": "/home/fintrace-engineer/root-ssh-restore-7f78cf6b1371"
+}

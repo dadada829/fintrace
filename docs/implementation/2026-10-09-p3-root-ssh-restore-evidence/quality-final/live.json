@@ -1,0 +1,61 @@
+{
+  "command": [
+    "ssh",
+    "-i",
+    "C:\\Users\\wyh30\\.ssh\\fintrace_vm",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "IdentitiesOnly=yes",
+    "-o",
+    "ControlMaster=no",
+    "-o",
+    "ControlPath=none",
+    "-o",
+    "ConnectTimeout=10",
+    "root@192.168.100.128",
+    "python -"
+  ],
+  "exit": 0,
+  "stderr": "",
+  "receipt": {
+    "engineering_root_key_restored": true,
+    "config_sha256": "965e388cbef56cdc97e03db7193d5d25a5fcf738549c01a5f1810da0f3327309",
+    "password_changed": false,
+    "uid": 0,
+    "host_isolation_verified": false,
+    "fintrace-engineer_effective": {
+      "pubkeyauthentication": "yes",
+      "allowagentforwarding": "no",
+      "passwordauthentication": "no",
+      "permitrootlogin": "yes",
+      "x11forwarding": "no",
+      "permittunnel": "no",
+      "allowtcpforwarding": "no"
+    },
+    "root_policy": {
+      "allowagentforwarding": "yes",
+      "passwordauthentication": "yes",
+      "permitrootlogin": "yes",
+      "x11forwarding": "yes",
+      "permittunnel": "no",
+      "challengeresponseauthentication": "no",
+      "allowtcpforwarding": "yes"
+    },
+    "task4_formal_ready": false,
+    "keys_digest_matches": true,
+    "vm_engineering_isolation_verified": false,
+    "root_effective": {
+      "pubkeyauthentication": "yes",
+      "allowagentforwarding": "yes",
+      "passwordauthentication": "yes",
+      "permitrootlogin": "yes",
+      "x11forwarding": "yes",
+      "permittunnel": "no",
+      "allowtcpforwarding": "yes"
+    },
+    "keys_sha256": "6d953b6bf5708a1f954facbdcaf5aba15e07e43cf84f0400d410e271e21c00d4",
+    "config_digest_matches": true,
+    "purpose": "user_requested_root_ssh_restore"
+  }
+}
