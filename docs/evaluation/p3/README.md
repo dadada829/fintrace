@@ -18,6 +18,8 @@ Train/Dev 的部署与实库结果沿用原交付记录。私有空库与 VM 内
 负责人已明确复核通过；当前采用 [冻结指南 v1](./annotation-guide-v1.md)及 [reviewed 收据](./guideline-pilot-50-reviewed-v1/guideline-receipt.json)，[冻结结果](../../implementation/2026-10-09-p3-guideline-freeze.md)已归档。
 原 [逐题复核册](./guideline-pilot-50-draft-v1/review.md)及草案 pending 快照保留；[六份来源及资格元数据](../../implementation/2026-10-09-p3-six-holdout-inventory.md)已实测和绑定负责人家族确认，后续为正式 200 题、其余来源、协议采纳及隔离，正式封存仍未齐。
 
+[公开 Train/Dev 160 题草案](./public-train-dev-160-draft-v1/guide.md)为 Train 100 / Dev 60，原 50 题保持不变；203/203 必需来源组和 131 个批准财务输入核验通过。新增 110 题及跨页原表规则待独立复核；此包仍 unbound，不含 Holdout Gold 或负例，不代表正式验收，见[结果记录](../../implementation/2026-10-09-p3-public-train-dev.md)。
+
 ## 公开工具
 
 在项目根目录使用 `backend/.venv/Scripts/python.exe`（下列简称 `python`）：
