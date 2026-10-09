@@ -7,6 +7,7 @@
 
 | 文档 | 阶段（记录时） | 内容 |
 |---|---|---|
+| [P3 VM 内工程访问隔离修复](./2026-10-09-p3-vm-access-isolation.md) | VM 内边界修复通过；宿主机隔离未关闭 | CentOS 普通工程账号、撤销工程 root 密钥、禁用 root SSH，实测 sudo/Docker/私有路径/转发拒绝；保留控制台与 root-only 回退备份 |
 | [P3 Task 4 家族切分/密封访问](./2026-10-09-p3-task4-split-seal.md) | 工具/公开验证完成；正式密封未齐 | 30 份元数据 14/10/6 草案、近重复/切片固定分母、私有入口与共用持久化账本；合格未见 0/6，正式题集/协议/私有隔离尚待完成 |
 | [P3 Task 3 引用规范冻结](./2026-10-09-p3-task3-quote-contract.md) | 契约/漂移防线已完成 | 现有 quote-norm-v1 的实现 hash、字符/空白规则和 101 条固定样例；原文保留、同版本漂移拒绝、匹配入口强制校验；下一项 Task 4 split/seal |
 | [P3 Task 2 证据覆盖](./2026-10-09-p3-task2-evidence-match.md) | 契约/离线重放已完成 | 四类统一覆盖函数、严格来源证明与固定分母；公开 HTML/PDF golden、错标版本修订及拒绝路径回归；正式验收仍待后续准备 |
@@ -41,6 +42,7 @@ P3 设计：[ADR-0029](../adr/0029-p3-evidence-bundle-contract.md)（EvidenceBun
 [ADR-0030](../adr/0030-p3-fts-environment-and-persistence.md)（FTS 全局环境策略），
 均于 2026-10-04 拍板采纳；[ADR-0031](../adr/0031-p3-eval-corpus-and-freeze-strategy.md)
 （评测语料选型与冻结策略）原决策于 2026-10-06 用户授权代拍板采纳；D2/D3 八项
-补充方案已按拍板清单采纳，实际名单及 Task 0 当前协议未冻结；Train/Dev 角色与 Gold 校验工具已交付，负责人 VM 私有启动包待执行。
+补充方案已按拍板清单采纳，实际名单及 Task 0 当前协议未冻结；Train/Dev 角色与 Gold 校验工具已交付。
+负责人 VM 私有空库已部署，VM 内工程 root/Docker 旁路已实测修复；宿主机隔离及正式私有角色/消费部署仍未关闭。
 
 有具体数据的复测结果：[P2 验证结果](../reviews/2026-09-28-p2-validation-results.md)。

@@ -1,0 +1,59 @@
+{
+  "stage": "prepare",
+  "prepared": {
+    "config_before_sha256": "86eb7bfb84dfe487161ac349fbea02a9c2c80de4e7bb9ca4148568924723a4b5",
+    "config_candidate_sha256": "f8d85c878962e01cdd1c4e31643911ddf2ffe7d75ef184d32d660c5d93cb3777",
+    "identity": {
+      "gid": 1001,
+      "groups": [
+        "fintrace-engineer"
+      ],
+      "uid": 1000,
+      "user": "fintrace-engineer"
+    },
+    "key_type": "ssh-ed25519",
+    "keys_after_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "keys_before_sha256": "6d953b6bf5708a1f954facbdcaf5aba15e07e43cf84f0400d410e271e21c00d4",
+    "private_before": {
+      "container": "\"healthy\" {\"5432/tcp\":[{\"HostIp\":\"127.0.0.1\",\"HostPort\":\"15433\"}]} [{\"Type\":\"volume\",\"Name\":\"fintrace_p3_holdout_pgdata\",\"Source\":\"/var/lib/docker/volumes/fintrace_p3_holdout_pgdata/_data\",\"Destination\":\"/var/lib/postgresql/data\",\"Driver\":\"local\",\"Mode\":\"z\",\"RW\":true,\"Propagation\":\"\"}]",
+      "database": {
+        "chunks": 0,
+        "documents": 0,
+        "embeddings": 0,
+        "facts": 0,
+        "revision": "20261005_1200_p3_blocks_anchor"
+      },
+      "permissions": {
+        "/root/fintrace-p3-holdout": {
+          "gid": 0,
+          "mode": "0700",
+          "uid": 0
+        },
+        "/root/fintrace-p3-holdout/owner.env": {
+          "gid": 0,
+          "mode": "0600",
+          "uid": 0
+        },
+        "/root/fintrace-p3-holdout/runner.env": {
+          "gid": 0,
+          "mode": "0600",
+          "uid": 0
+        }
+      }
+    },
+    "root_key_occurrences": 1,
+    "root_policy_before": {
+      "allowagentforwarding": "yes",
+      "allowtcpforwarding": "yes",
+      "challengeresponseauthentication": "no",
+      "passwordauthentication": "yes",
+      "permitrootlogin": "yes",
+      "permittunnel": "no",
+      "x11forwarding": "yes"
+    },
+    "stage": "prepared_not_revoked"
+  },
+  "passed": true,
+  "host_isolation_verified": false,
+  "task4_formal_ready": false
+}

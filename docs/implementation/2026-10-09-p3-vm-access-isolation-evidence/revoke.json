@@ -1,0 +1,140 @@
+{
+  "stage": "revoke",
+  "before_revoke_engineer_probe": {
+    "denial_checks_passed": true,
+    "docker": {
+      "exit": 1,
+      "stderr": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.45/version\": dial unix /var/run/docker.sock: connect: permission denied",
+      "stdout": ""
+    },
+    "identity": {
+      "gid": 1001,
+      "groups": [
+        "fintrace-engineer"
+      ],
+      "uid": 1000,
+      "user": "fintrace-engineer"
+    },
+    "path_readable": {
+      "/root/fintrace-p3-holdout": false,
+      "/root/fintrace-p3-holdout/owner.env": false,
+      "/root/fintrace-p3-holdout/runner.env": false,
+      "/root/fintrace-vm-access-20261009-v2": false,
+      "/var/lib/docker/volumes/fintrace_p3_holdout_pgdata/_data": false,
+      "/var/run/docker.sock": false
+    },
+    "sudo": {
+      "exit": 1,
+      "stderr": "sudo: a password is required",
+      "stdout": ""
+    },
+    "sudo_with_tty": {
+      "exit": 1,
+      "stdout": "sudo: 需要密码",
+      "stderr": "Connection to 192.168.100.128 closed."
+    }
+  },
+  "revoked": {
+    "config_after_sha256": "f8d85c878962e01cdd1c4e31643911ddf2ffe7d75ef184d32d660c5d93cb3777",
+    "engineer_policy": {
+      "allowagentforwarding": "no",
+      "allowtcpforwarding": "no",
+      "challengeresponseauthentication": "no",
+      "passwordauthentication": "no",
+      "permitrootlogin": "no",
+      "permittunnel": "no",
+      "x11forwarding": "no"
+    },
+    "engineer_sudo_policy": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": "User fintrace-engineer is not allowed to run sudo on 192."
+    },
+    "host_isolation_verified": false,
+    "keys_after_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "other_root_ssh_sessions": 0,
+    "owner_recovery": "existing_vm_console_root",
+    "private_after": {
+      "container": "\"healthy\" {\"5432/tcp\":[{\"HostIp\":\"127.0.0.1\",\"HostPort\":\"15433\"}]} [{\"Type\":\"volume\",\"Name\":\"fintrace_p3_holdout_pgdata\",\"Source\":\"/var/lib/docker/volumes/fintrace_p3_holdout_pgdata/_data\",\"Destination\":\"/var/lib/postgresql/data\",\"Driver\":\"local\",\"Mode\":\"z\",\"RW\":true,\"Propagation\":\"\"}]",
+      "database": {
+        "chunks": 0,
+        "documents": 0,
+        "embeddings": 0,
+        "facts": 0,
+        "revision": "20261005_1200_p3_blocks_anchor"
+      },
+      "permissions": {
+        "/root/fintrace-p3-holdout": {
+          "gid": 0,
+          "mode": "0700",
+          "uid": 0
+        },
+        "/root/fintrace-p3-holdout/owner.env": {
+          "gid": 0,
+          "mode": "0600",
+          "uid": 0
+        },
+        "/root/fintrace-p3-holdout/runner.env": {
+          "gid": 0,
+          "mode": "0600",
+          "uid": 0
+        }
+      }
+    },
+    "root_key_removed": 1,
+    "root_policy": {
+      "allowagentforwarding": "yes",
+      "allowtcpforwarding": "yes",
+      "challengeresponseauthentication": "no",
+      "passwordauthentication": "yes",
+      "permitrootlogin": "no",
+      "permittunnel": "no",
+      "x11forwarding": "yes"
+    },
+    "sshd_syntax_exit": 0,
+    "stage": "root_ssh_revoked",
+    "task4_formal_ready": false
+  },
+  "after_revoke_engineer_probe": {
+    "denial_checks_passed": true,
+    "docker": {
+      "exit": 1,
+      "stderr": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.45/version\": dial unix /var/run/docker.sock: connect: permission denied",
+      "stdout": ""
+    },
+    "identity": {
+      "gid": 1001,
+      "groups": [
+        "fintrace-engineer"
+      ],
+      "uid": 1000,
+      "user": "fintrace-engineer"
+    },
+    "path_readable": {
+      "/root/fintrace-p3-holdout": false,
+      "/root/fintrace-p3-holdout/owner.env": false,
+      "/root/fintrace-p3-holdout/runner.env": false,
+      "/root/fintrace-vm-access-20261009-v2": false,
+      "/var/lib/docker/volumes/fintrace_p3_holdout_pgdata/_data": false,
+      "/var/run/docker.sock": false
+    },
+    "sudo": {
+      "exit": 1,
+      "stderr": "sudo: a password is required",
+      "stdout": ""
+    },
+    "sudo_with_tty": {
+      "exit": 1,
+      "stdout": "sudo: 需要密码",
+      "stderr": "Connection to 192.168.100.128 closed."
+    }
+  },
+  "root_login": {
+    "exit": 255,
+    "stderr": "root@192.168.100.128: Permission denied (publickey,gssapi-keyex,gssapi-with-mic,password).",
+    "authentication_denied": true
+  },
+  "passed": true,
+  "host_isolation_verified": false,
+  "task4_formal_ready": false
+}

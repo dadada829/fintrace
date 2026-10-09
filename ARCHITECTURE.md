@@ -240,7 +240,7 @@ backend/app/
 
 | 阶段 | 尚待交付的主要模块/工具 |
 |---|---|
-| P3 | `rag/` 单跳工程、[Task 2 evidence-match](./docs/evaluation/p3/evidence-match-v1.md)、[Task 3 quote-norm-v1](./docs/evaluation/p3/quote-normalization-v1.md) 与 [Task 4 split/seal 工具](./docs/evaluation/p3/split-v1.md) 已交付；正式切分/私有密封仍待资格与完整题集，manifest/guard/ceiling、对照评测和校准待完成；多跳为条件性增强 |
+| P3 | `rag/` 单跳工程、[Task 2 evidence-match](./docs/evaluation/p3/evidence-match-v1.md)、[Task 3 quote-norm-v1](./docs/evaluation/p3/quote-normalization-v1.md) 与 [Task 4 split/seal 工具](./docs/evaluation/p3/split-v1.md) 已交付；[VM 内工程访问](./docs/implementation/2026-10-09-p3-vm-access-isolation.md)已修复，宿主机隔离及正式角色/消费部署仍开放；正式切分/私有密封仍待资格与完整题集，manifest/guard/ceiling、对照评测和校准待完成；多跳为条件性增强 |
 | P4 | `workflow/`：runs/run_steps/run_events、线性执行器、Plan/Cursor、预算账本与恢复接口 |
 | P5 | `grounding/`、`rules/` 与尽调报告生成服务 |
 | P6 | `mcp/` 工具网关、`gating/` 审批与治理表 |

@@ -9,7 +9,9 @@ Task 4 已实现家族切分、私有入口与持久化账本，公开验证通�
 
 2026-10-09 核对：[F-01 协议预检已修复](../../implementation/2026-10-09-p3-f01-protocol-fix.md)，
 必需字段、验收门和摘要使用严格契约；现有协议仍待采纳/绑定，工具修复不关闭正式验收。
-以下部署与实库结果引用原交付记录，本次文档同步未在线复核。
+Train/Dev 的部署与实库结果沿用原交付记录。私有空库与 VM 内工程访问已在
+[2026-10-09 修复记录](../../implementation/2026-10-09-p3-vm-access-isolation.md)中在线核验，
+该结果不替代正式语料、独立 runner/scorer、消费账本或宿主机隔离证明。
 
 ## 公开工具
 
@@ -62,8 +64,17 @@ NVIDIA/Oracle 已因先前工程阅读/搜索摘要登记 seen，只进 Train。
 
 ## 你的 VM：私有空库启动
 
-负责人由你担任，VM 为 `192.168.100.128`。当前只有 Bash 语法及包完整性检查通过；
-本会话 SSH 密钥登录返回 Permission denied，**下面步骤尚未在 VM 执行**。
+负责人由你担任，VM 为 `192.168.100.128`，实际系统为 CentOS 7.6.1810。
+私有容器已部署并健康，迁移 revision 为 `20261005_1200_p3_blocks_anchor`，
+documents/chunks/facts/embeddings 均为空。普通工程账号为 `fintrace-engineer`；
+工程密钥已从 root 撤销，root SSH 已禁用，你通过 VMware 控制台登录 root 的入口保留。
+以下启动步骤适用于首次部署；当前容器和卷已存在，脚本会拒绝覆盖。
+
+工程登录：
+
+```powershell
+ssh -i ~/.ssh/fintrace_vm fintrace-engineer@192.168.100.128
+```
 
 把本目录这四个文件完整复制到 VM 的同一个、仅你可访问的目录：
 
@@ -89,8 +100,11 @@ bash owner-holdout-bootstrap.sh
 凭证仅留 `/root/fintrace-p3-holdout`，目录 700、env 600。
 `owner.env`/`runner.env`/正文/Gold/逐题输出不发送给工程调参侧；
 只返回部署 revision、匿名计数、权限检查和元数据封存收据。
-同一 VM 的工程账号若有 root/Docker 管理权限，仍可越界访问，负责人必须核实访问边界；
-私有环境隔离成立后再准备数据，后续 runner/消费日志还需独立实现。
+VM 内实测工程账号无 sudo 权限，无法读取私有目录、凭证或数据卷，Docker 与 SSH
+端口转发均被拒绝；有效服务配置与新连接拒绝收据见上述修复记录。
+当前 Windows 工程进程仍可取得 VM 配置文件的写权限，用户选择本轮仅修复 VM 内权限；
+宿主机隔离尚未完成，后续独立 runner/scorer 与正式消费部署也仍待完成。
+因此仍保持 `host_isolation_verified=false`、`task4_formal_ready=false`。
 
 该脚本只建私有空库，不下载/摄入 Holdout，不创建候选消费事件。
 若中途失败，保留已建对象与私有日志，核验实际状态后修复；不可删除卷重跑来恢复资格。

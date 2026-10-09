@@ -1,0 +1,128 @@
+{
+  "live": {
+    "command": [
+      "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+      "-X",
+      "utf8",
+      "scripts/p3_vm_access.py",
+      "verify",
+      "--output",
+      "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\implementation\\2026-10-09-p3-vm-access-isolation-evidence\\quality\\live.json"
+    ],
+    "cwd": ".",
+    "exit": 0
+  },
+  "targeted": {
+    "command": [
+      "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+      "-X",
+      "utf8",
+      "-m",
+      "pytest",
+      "tests/test_p3_vm_access.py",
+      "-q",
+      "-o",
+      "addopts=",
+      "-p",
+      "no:cacheprovider",
+      "--tb=short",
+      "--junitxml=C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\implementation\\2026-10-09-p3-vm-access-isolation-evidence\\quality\\targeted.xml"
+    ],
+    "cwd": "backend",
+    "exit": 0,
+    "tests": 16,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "unit": {
+    "command": [
+      "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+      "-X",
+      "utf8",
+      "-m",
+      "pytest",
+      "-q",
+      "-m",
+      "not integration",
+      "-p",
+      "no:cacheprovider",
+      "--junitxml=C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\implementation\\2026-10-09-p3-vm-access-isolation-evidence\\quality\\unit.xml"
+    ],
+    "cwd": "backend",
+    "exit": 0,
+    "tests": 2359,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "command": [
+      "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+      "-X",
+      "utf8",
+      "-m",
+      "ruff",
+      "check",
+      "app",
+      "tests",
+      "migrations",
+      "../scripts"
+    ],
+    "cwd": "backend",
+    "exit": 0
+  },
+  "format": {
+    "command": [
+      "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+      "-X",
+      "utf8",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "app",
+      "tests",
+      "migrations",
+      "../scripts"
+    ],
+    "cwd": "backend",
+    "exit": 0
+  },
+  "mypy": {
+    "command": [
+      "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "app",
+      "tests"
+    ],
+    "cwd": "backend",
+    "exit": 0
+  },
+  "lock": {
+    "command": [
+      "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+      "-X",
+      "utf8",
+      "scripts/precommit_backend.py",
+      "lock"
+    ],
+    "cwd": ".",
+    "exit": 0
+  },
+  "protected": {
+    "files": 758,
+    "changed": []
+  },
+  "code_sha256": {
+    "scripts/p3_vm_access.py": "c93042e4560cf232d83b3d4b2a3212f935e3dd4c49afcd9e0f8a868b735f0b5b",
+    "scripts/p3_vm_access_remote.py": "e4399a0ad743e42e39ef5bae564e3efc8e0e4b48d0afb085ea6389f757254f2f",
+    "backend/tests/test_p3_vm_access.py": "73814eb2f651fb315ddb5d1c3e63a365a411d8871a1444a619af9012540fa1b3"
+  },
+  "passed": true,
+  "host_isolation_verified": false,
+  "task4_formal_ready": false
+}

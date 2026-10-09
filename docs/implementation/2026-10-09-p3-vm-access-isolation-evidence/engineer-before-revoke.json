@@ -1,0 +1,34 @@
+{
+  "denial_checks_passed": true,
+  "docker": {
+    "exit": 1,
+    "stderr": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get \"http://%2Fvar%2Frun%2Fdocker.sock/v1.45/version\": dial unix /var/run/docker.sock: connect: permission denied",
+    "stdout": ""
+  },
+  "identity": {
+    "gid": 1001,
+    "groups": [
+      "fintrace-engineer"
+    ],
+    "uid": 1000,
+    "user": "fintrace-engineer"
+  },
+  "path_readable": {
+    "/root/fintrace-p3-holdout": false,
+    "/root/fintrace-p3-holdout/owner.env": false,
+    "/root/fintrace-p3-holdout/runner.env": false,
+    "/root/fintrace-vm-access-20261009-v2": false,
+    "/var/lib/docker/volumes/fintrace_p3_holdout_pgdata/_data": false,
+    "/var/run/docker.sock": false
+  },
+  "sudo": {
+    "exit": 1,
+    "stderr": "sudo: 需要密码",
+    "stdout": ""
+  },
+  "sudo_with_tty": {
+    "exit": 1,
+    "stdout": "sudo: 需要密码",
+    "stderr": "Connection to 192.168.100.128 closed."
+  }
+}
