@@ -1,5 +1,336 @@
 {
   "$defs": {
+    "Acceptance": {
+      "additionalProperties": false,
+      "properties": {
+        "structured_routing_min": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Structured Routing Min",
+          "type": "number"
+        },
+        "llm_off_invariant": {
+          "const": true,
+          "title": "Llm Off Invariant",
+          "type": "boolean"
+        },
+        "numeric_structured_violation": {
+          "maximum": 0,
+          "minimum": 0,
+          "title": "Numeric Structured Violation",
+          "type": "integer"
+        },
+        "numeric_carrier_invariant": {
+          "maximum": 1,
+          "minimum": 1,
+          "title": "Numeric Carrier Invariant",
+          "type": "number"
+        },
+        "single_hop_recall_at_10_min": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Single Hop Recall At 10 Min",
+          "type": "number"
+        },
+        "single_hop_mrr_at_10_min": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Single Hop Mrr At 10 Min",
+          "type": "number"
+        },
+        "table_recall_at_5_min": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Table Recall At 5 Min",
+          "type": "number"
+        },
+        "slice_recall_at_10_min": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Slice Recall At 10 Min",
+          "type": "number"
+        },
+        "scope_contamination": {
+          "maximum": 0,
+          "minimum": 0,
+          "title": "Scope Contamination",
+          "type": "integer"
+        },
+        "severe_source_numeric_errors": {
+          "maximum": 0,
+          "minimum": 0,
+          "title": "Severe Source Numeric Errors",
+          "type": "integer"
+        },
+        "embedding_model_mismatch": {
+          "const": "explicit_failure",
+          "title": "Embedding Model Mismatch",
+          "type": "string"
+        },
+        "multi_hop_if_implemented": {
+          "$ref": "#/$defs/MultiHopGates"
+        },
+        "p2_binding": {
+          "const": "formal_closed_snapshot",
+          "title": "P2 Binding",
+          "type": "string"
+        },
+        "p2_v5_archive_commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "title": "P2 V5 Archive Commit",
+          "type": "string"
+        },
+        "p2_v5_manifest_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "P2 V5 Manifest Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "structured_routing_min",
+        "llm_off_invariant",
+        "numeric_structured_violation",
+        "numeric_carrier_invariant",
+        "single_hop_recall_at_10_min",
+        "single_hop_mrr_at_10_min",
+        "table_recall_at_5_min",
+        "slice_recall_at_10_min",
+        "scope_contamination",
+        "severe_source_numeric_errors",
+        "embedding_model_mismatch",
+        "multi_hop_if_implemented",
+        "p2_binding",
+        "p2_v5_archive_commit",
+        "p2_v5_manifest_sha256"
+      ],
+      "title": "Acceptance",
+      "type": "object"
+    },
+    "Adoption": {
+      "additionalProperties": false,
+      "properties": {
+        "d2_d3": {
+          "enum": [
+            "pending",
+            "adopted"
+          ],
+          "title": "D2 D3",
+          "type": "string"
+        },
+        "lexical_experiment_rules": {
+          "enum": [
+            "pending",
+            "adopted"
+          ],
+          "title": "Lexical Experiment Rules",
+          "type": "string"
+        },
+        "new_thresholds_and_policies": {
+          "enum": [
+            "pending",
+            "adopted"
+          ],
+          "title": "New Thresholds And Policies",
+          "type": "string"
+        },
+        "record_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Record Sha256"
+        }
+      },
+      "required": [
+        "d2_d3",
+        "lexical_experiment_rules",
+        "new_thresholds_and_policies",
+        "record_sha256"
+      ],
+      "title": "Adoption",
+      "type": "object"
+    },
+    "AllowedDifferences": {
+      "additionalProperties": false,
+      "properties": {
+        "unreviewed_differences_max": {
+          "maximum": 0,
+          "minimum": 0,
+          "title": "Unreviewed Differences Max",
+          "type": "integer"
+        },
+        "unscored_max": {
+          "maximum": 0,
+          "minimum": 0,
+          "title": "Unscored Max",
+          "type": "integer"
+        },
+        "allowed": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Allowed",
+          "type": "string"
+        },
+        "inventory_changes": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Inventory Changes",
+          "type": "string"
+        }
+      },
+      "required": [
+        "unreviewed_differences_max",
+        "unscored_max",
+        "allowed",
+        "inventory_changes"
+      ],
+      "title": "AllowedDifferences",
+      "type": "object"
+    },
+    "Bm25": {
+      "additionalProperties": false,
+      "properties": {
+        "representation": {
+          "const": "stored_fts",
+          "title": "Representation",
+          "type": "string"
+        },
+        "stats_reference": {
+          "const": "train_dev_only",
+          "title": "Stats Reference",
+          "type": "string"
+        },
+        "inductive": {
+          "const": true,
+          "title": "Inductive",
+          "type": "boolean"
+        },
+        "oov_df": {
+          "maximum": 0,
+          "minimum": 0,
+          "title": "Oov Df",
+          "type": "integer"
+        },
+        "train_grid": {
+          "$ref": "#/$defs/TrainGrid"
+        }
+      },
+      "required": [
+        "representation",
+        "stats_reference",
+        "inductive",
+        "oov_df",
+        "train_grid"
+      ],
+      "title": "Bm25",
+      "type": "object"
+    },
+    "BudgetSelection": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Source",
+          "type": "string"
+        },
+        "round_aggregation": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Round Aggregation",
+          "type": "string"
+        },
+        "multiplier": {
+          "exclusiveMinimum": 0,
+          "title": "Multiplier",
+          "type": "number"
+        },
+        "round_up_ms": {
+          "$ref": "#/$defs/RoundUp"
+        },
+        "corpus_size_limit": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Corpus Size Limit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "round_aggregation",
+        "multiplier",
+        "round_up_ms",
+        "corpus_size_limit"
+      ],
+      "title": "BudgetSelection",
+      "type": "object"
+    },
+    "Budgets": {
+      "additionalProperties": false,
+      "properties": {
+        "narrative_lexical": {
+          "exclusiveMinimum": 0,
+          "title": "Narrative Lexical",
+          "type": "integer"
+        },
+        "table_lexical": {
+          "exclusiveMinimum": 0,
+          "title": "Table Lexical",
+          "type": "integer"
+        },
+        "narrative_vector": {
+          "exclusiveMinimum": 0,
+          "title": "Narrative Vector",
+          "type": "integer"
+        },
+        "table_vector": {
+          "exclusiveMinimum": 0,
+          "title": "Table Vector",
+          "type": "integer"
+        },
+        "rrf": {
+          "$ref": "#/$defs/RrfBudget"
+        },
+        "rerank_top": {
+          "exclusiveMinimum": 0,
+          "title": "Rerank Top",
+          "type": "integer"
+        },
+        "deliver_top": {
+          "exclusiveMinimum": 0,
+          "title": "Deliver Top",
+          "type": "integer"
+        },
+        "effective_top_max": {
+          "exclusiveMinimum": 0,
+          "title": "Effective Top Max",
+          "type": "integer"
+        },
+        "request_deadline_s_static_default": {
+          "exclusiveMinimum": 0,
+          "title": "Request Deadline S Static Default",
+          "type": "number"
+        }
+      },
+      "required": [
+        "narrative_lexical",
+        "table_lexical",
+        "narrative_vector",
+        "table_vector",
+        "rrf",
+        "rerank_top",
+        "deliver_top",
+        "effective_top_max",
+        "request_deadline_s_static_default"
+      ],
+      "title": "Budgets",
+      "type": "object"
+    },
     "Calibration": {
       "additionalProperties": false,
       "properties": {
@@ -40,9 +371,7 @@
           "type": "string"
         },
         "optimization_target": {
-          "additionalProperties": true,
-          "title": "Optimization Target",
-          "type": "object"
+          "$ref": "#/$defs/OptimizationTarget"
         },
         "threshold_selection_and_ties": {
           "minLength": 1,
@@ -51,14 +380,10 @@
           "type": "string"
         },
         "min_positive_negative_per_path": {
-          "additionalProperties": true,
-          "title": "Min Positive Negative Per Path",
-          "type": "object"
+          "$ref": "#/$defs/CalibrationCounts"
         },
         "dev_pass_thresholds": {
-          "additionalProperties": true,
-          "title": "Dev Pass Thresholds",
-          "type": "object"
+          "$ref": "#/$defs/CalibrationThresholds"
         },
         "data_and_artifact_sha256": {
           "anyOf": [
@@ -92,6 +417,895 @@
         "no_valid_calibration"
       ],
       "title": "Calibration",
+      "type": "object"
+    },
+    "CalibrationCounts": {
+      "additionalProperties": false,
+      "properties": {
+        "train": {
+          "$ref": "#/$defs/LabelCounts"
+        },
+        "dev": {
+          "$ref": "#/$defs/LabelCounts"
+        }
+      },
+      "required": [
+        "train",
+        "dev"
+      ],
+      "title": "CalibrationCounts",
+      "type": "object"
+    },
+    "CalibrationThresholds": {
+      "additionalProperties": false,
+      "properties": {
+        "false_positive_rate_max": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "False Positive Rate Max",
+          "type": "number"
+        },
+        "true_positive_rate_min": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "True Positive Rate Min",
+          "type": "number"
+        },
+        "failed_or_unlabeled_keep_denominator": {
+          "const": true,
+          "title": "Failed Or Unlabeled Keep Denominator",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "false_positive_rate_max",
+        "true_positive_rate_min",
+        "failed_or_unlabeled_keep_denominator"
+      ],
+      "title": "CalibrationThresholds",
+      "type": "object"
+    },
+    "Ceiling": {
+      "additionalProperties": false,
+      "properties": {
+        "recall_min": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Recall Min",
+          "type": "number"
+        },
+        "complete_min": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Complete Min",
+          "type": "number"
+        },
+        "spaces": {
+          "items": {
+            "enum": [
+              "narrative",
+              "table"
+            ],
+            "type": "string"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "title": "Spaces",
+          "type": "array"
+        },
+        "denominator": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Denominator",
+          "type": "string"
+        }
+      },
+      "required": [
+        "recall_min",
+        "complete_min",
+        "spaces",
+        "denominator"
+      ],
+      "title": "Ceiling",
+      "type": "object"
+    },
+    "Consumption": {
+      "additionalProperties": false,
+      "properties": {
+        "metadata_preflight": {
+          "const": "not_consumed",
+          "title": "Metadata Preflight",
+          "type": "string"
+        },
+        "preparation": {
+          "const": "isolated_logged_no_candidate_execution",
+          "title": "Preparation",
+          "type": "string"
+        },
+        "first_candidate_access": {
+          "const": "persist_irreversible_event_before_read",
+          "title": "First Candidate Access",
+          "type": "string"
+        },
+        "gold_access": {
+          "const": "isolated_scoring_after_candidate_outputs_sealed",
+          "title": "Gold Access",
+          "type": "string"
+        },
+        "on_failure": {
+          "const": "remains_consumed",
+          "title": "On Failure",
+          "type": "string"
+        },
+        "separate_logs": {
+          "items": {
+            "enum": [
+              "preparatory_download_annotation",
+              "formal_candidate"
+            ],
+            "type": "string"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "title": "Separate Logs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "metadata_preflight",
+        "preparation",
+        "first_candidate_access",
+        "gold_access",
+        "on_failure",
+        "separate_logs"
+      ],
+      "title": "Consumption",
+      "type": "object"
+    },
+    "ControlCounts": {
+      "additionalProperties": false,
+      "properties": {
+        "train": {
+          "exclusiveMinimum": 0,
+          "title": "Train",
+          "type": "integer"
+        },
+        "dev": {
+          "exclusiveMinimum": 0,
+          "title": "Dev",
+          "type": "integer"
+        },
+        "holdout": {
+          "exclusiveMinimum": 0,
+          "title": "Holdout",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "train",
+        "dev",
+        "holdout"
+      ],
+      "title": "ControlCounts",
+      "type": "object"
+    },
+    "Coverage": {
+      "additionalProperties": false,
+      "properties": {
+        "min_per_required_type_and_slice": {
+          "exclusiveMinimum": 0,
+          "title": "Min Per Required Type And Slice",
+          "type": "integer"
+        },
+        "holdout_min_formula": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Holdout Min Formula",
+          "type": "string"
+        },
+        "required_slice_definitions": {
+          "items": {
+            "$ref": "#/$defs/SliceDefinition"
+          },
+          "minItems": 1,
+          "title": "Required Slice Definitions",
+          "type": "array"
+        },
+        "registered_split_type_slice_matrix_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Registered Split Type Slice Matrix Sha256"
+        },
+        "negative_control_categories": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 7,
+          "minItems": 7,
+          "title": "Negative Control Categories",
+          "type": "array"
+        },
+        "negative_control_min_count_per_category": {
+          "$ref": "#/$defs/ControlCounts"
+        },
+        "negative_control_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Negative Control Sha256"
+        }
+      },
+      "required": [
+        "min_per_required_type_and_slice",
+        "holdout_min_formula",
+        "required_slice_definitions",
+        "registered_split_type_slice_matrix_sha256",
+        "negative_control_categories",
+        "negative_control_min_count_per_category",
+        "negative_control_sha256"
+      ],
+      "title": "Coverage",
+      "type": "object"
+    },
+    "DataBindings": {
+      "additionalProperties": false,
+      "description": "八个键始终必填；草案可声明 null，正式预检逐一要求摘要。",
+      "properties": {
+        "source_roster_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source Roster Sha256"
+        },
+        "split_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Split Sha256"
+        },
+        "train_dev_corpus_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Train Dev Corpus Sha256"
+        },
+        "sealed_input_manifest_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sealed Input Manifest Sha256"
+        },
+        "candidate_matrix_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Candidate Matrix Sha256"
+        },
+        "producer_model_config_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Producer Model Config Sha256"
+        },
+        "p2_approval_integrity_consumption_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "P2 Approval Integrity Consumption Sha256"
+        },
+        "isolation_roles_logs_and_consumption_entry_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Isolation Roles Logs And Consumption Entry Sha256"
+        }
+      },
+      "required": [
+        "source_roster_sha256",
+        "split_sha256",
+        "train_dev_corpus_sha256",
+        "sealed_input_manifest_sha256",
+        "candidate_matrix_sha256",
+        "producer_model_config_sha256",
+        "p2_approval_integrity_consumption_sha256",
+        "isolation_roles_logs_and_consumption_entry_sha256"
+      ],
+      "title": "DataBindings",
+      "type": "object"
+    },
+    "Denominators": {
+      "additionalProperties": false,
+      "properties": {
+        "recall": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Recall",
+          "type": "string"
+        },
+        "complete": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Complete",
+          "type": "string"
+        },
+        "routing": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Routing",
+          "type": "string"
+        },
+        "failures": {
+          "const": "keep_original_denominator_score_zero",
+          "title": "Failures",
+          "type": "string"
+        },
+        "valid_no_evidence": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Valid No Evidence",
+          "type": "string"
+        },
+        "registered_query_ids_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Registered Query Ids Sha256"
+        }
+      },
+      "required": [
+        "recall",
+        "complete",
+        "routing",
+        "failures",
+        "valid_no_evidence",
+        "registered_query_ids_sha256"
+      ],
+      "title": "Denominators",
+      "type": "object"
+    },
+    "DevWinner": {
+      "additionalProperties": false,
+      "properties": {
+        "min_net_win_lexical": {
+          "minimum": 0,
+          "title": "Min Net Win Lexical",
+          "type": "integer"
+        },
+        "min_net_win_primary": {
+          "minimum": 0,
+          "title": "Min Net Win Primary",
+          "type": "integer"
+        },
+        "final_complete_net_win_min": {
+          "minimum": 0,
+          "title": "Final Complete Net Win Min",
+          "type": "integer"
+        },
+        "recall8_not_worse": {
+          "const": true,
+          "title": "Recall8 Not Worse",
+          "type": "boolean"
+        },
+        "slice_complete_net_drop_max": {
+          "minimum": 0,
+          "title": "Slice Complete Net Drop Max",
+          "type": "integer"
+        },
+        "p95_ratio_max": {
+          "exclusiveMinimum": 0,
+          "title": "P95 Ratio Max",
+          "type": "number"
+        },
+        "performance_rounds": {
+          "const": 3,
+          "title": "Performance Rounds",
+          "type": "integer"
+        },
+        "degraded_ratio_max": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Degraded Ratio Max",
+          "type": "number"
+        },
+        "failed_max": {
+          "maximum": 0,
+          "minimum": 0,
+          "title": "Failed Max",
+          "type": "integer"
+        },
+        "hydrate_severe_errors": {
+          "maximum": 0,
+          "minimum": 0,
+          "title": "Hydrate Severe Errors",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "min_net_win_lexical",
+        "min_net_win_primary",
+        "final_complete_net_win_min",
+        "recall8_not_worse",
+        "slice_complete_net_drop_max",
+        "p95_ratio_max",
+        "performance_rounds",
+        "degraded_ratio_max",
+        "failed_max",
+        "hydrate_severe_errors"
+      ],
+      "title": "DevWinner",
+      "type": "object"
+    },
+    "GoldRequirements": {
+      "additionalProperties": false,
+      "properties": {
+        "total": {
+          "const": 200,
+          "title": "Total",
+          "type": "integer"
+        },
+        "types": {
+          "$ref": "#/$defs/QueryTypes"
+        },
+        "split_quota_target": {
+          "$ref": "#/$defs/SplitQuota"
+        },
+        "holdout_doc_ratio_min": {
+          "maximum": 1,
+          "minimum": 0.2,
+          "title": "Holdout Doc Ratio Min",
+          "type": "number"
+        }
+      },
+      "required": [
+        "total",
+        "types",
+        "split_quota_target",
+        "holdout_doc_ratio_min"
+      ],
+      "title": "GoldRequirements",
+      "type": "object"
+    },
+    "HoldoutGates": {
+      "additionalProperties": false,
+      "properties": {
+        "binary_int_gate": {
+          "const": "ceil",
+          "title": "Binary Int Gate",
+          "type": "string"
+        },
+        "judge_unrounded_decimal": {
+          "const": true,
+          "title": "Judge Unrounded Decimal",
+          "type": "boolean"
+        },
+        "report_decimals": {
+          "minimum": 0,
+          "title": "Report Decimals",
+          "type": "integer"
+        },
+        "ci_by_family_bootstrap": {
+          "const": true,
+          "title": "Ci By Family Bootstrap",
+          "type": "boolean"
+        },
+        "paired_no_regression_applies_if": {
+          "const": "bm25_promoted_on_dev",
+          "title": "Paired No Regression Applies If",
+          "type": "string"
+        },
+        "primary_complete_net_min": {
+          "minimum": 0,
+          "title": "Primary Complete Net Min",
+          "type": "integer"
+        },
+        "final_complete_net_min": {
+          "minimum": 0,
+          "title": "Final Complete Net Min",
+          "type": "integer"
+        },
+        "final_recall_not_worse": {
+          "const": true,
+          "title": "Final Recall Not Worse",
+          "type": "boolean"
+        },
+        "lexical_complete_net_min": {
+          "minimum": 0,
+          "title": "Lexical Complete Net Min",
+          "type": "integer"
+        },
+        "slice_complete_net_drop_max": {
+          "minimum": 0,
+          "title": "Slice Complete Net Drop Max",
+          "type": "integer"
+        },
+        "baseline_acceptance_requires_absolute_gates": {
+          "const": true,
+          "title": "Baseline Acceptance Requires Absolute Gates",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "binary_int_gate",
+        "judge_unrounded_decimal",
+        "report_decimals",
+        "ci_by_family_bootstrap",
+        "paired_no_regression_applies_if",
+        "primary_complete_net_min",
+        "final_complete_net_min",
+        "final_recall_not_worse",
+        "lexical_complete_net_min",
+        "slice_complete_net_drop_max",
+        "baseline_acceptance_requires_absolute_gates"
+      ],
+      "title": "HoldoutGates",
+      "type": "object"
+    },
+    "Invalidation": {
+      "additionalProperties": false,
+      "properties": {
+        "guard_drift": {
+          "const": "evaluation_invalid",
+          "title": "Guard Drift",
+          "type": "string"
+        },
+        "holdout_mislabel_after_unseal": {
+          "const": "evaluation_invalid_keep_consumption",
+          "title": "Holdout Mislabel After Unseal",
+          "type": "string"
+        }
+      },
+      "required": [
+        "guard_drift",
+        "holdout_mislabel_after_unseal"
+      ],
+      "title": "Invalidation",
+      "type": "object"
+    },
+    "LabelCounts": {
+      "additionalProperties": false,
+      "properties": {
+        "positive": {
+          "exclusiveMinimum": 0,
+          "title": "Positive",
+          "type": "integer"
+        },
+        "negative": {
+          "exclusiveMinimum": 0,
+          "title": "Negative",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "positive",
+        "negative"
+      ],
+      "title": "LabelCounts",
+      "type": "object"
+    },
+    "LoadProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "concurrency": {
+          "exclusiveMinimum": 0,
+          "title": "Concurrency",
+          "type": "integer"
+        },
+        "formal_requests_per_round_min": {
+          "exclusiveMinimum": 0,
+          "title": "Formal Requests Per Round Min",
+          "type": "integer"
+        },
+        "formal_query_population": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Formal Query Population",
+          "type": "string"
+        },
+        "warmup_requests": {
+          "minimum": 0,
+          "title": "Warmup Requests",
+          "type": "integer"
+        },
+        "round_order_seed": {
+          "minimum": 0,
+          "title": "Round Order Seed",
+          "type": "integer"
+        },
+        "cache": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Cache",
+          "type": "string"
+        },
+        "timer": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Timer",
+          "type": "string"
+        },
+        "timeouts": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Timeouts",
+          "type": "string"
+        }
+      },
+      "required": [
+        "concurrency",
+        "formal_requests_per_round_min",
+        "formal_query_population",
+        "warmup_requests",
+        "round_order_seed",
+        "cache",
+        "timer",
+        "timeouts"
+      ],
+      "title": "LoadProfile",
+      "type": "object"
+    },
+    "Metrics": {
+      "additionalProperties": false,
+      "properties": {
+        "mrr": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Mrr",
+          "type": "string"
+        },
+        "composite": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Composite",
+          "type": "string"
+        },
+        "evaluator_version_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Evaluator Version Sha256"
+        },
+        "ndcg_relevance_gain_ideal_dedup_contract": {
+          "$ref": "#/$defs/NdcgContract"
+        }
+      },
+      "required": [
+        "mrr",
+        "composite",
+        "evaluator_version_sha256",
+        "ndcg_relevance_gain_ideal_dedup_contract"
+      ],
+      "title": "Metrics",
+      "type": "object"
+    },
+    "MultiHopGates": {
+      "additionalProperties": false,
+      "properties": {
+        "recall_at_10_gain_pp_min": {
+          "exclusiveMinimum": 0,
+          "title": "Recall At 10 Gain Pp Min",
+          "type": "number"
+        },
+        "hops_max": {
+          "exclusiveMinimum": 0,
+          "title": "Hops Max",
+          "type": "integer"
+        },
+        "termination_rate": {
+          "maximum": 1,
+          "minimum": 1,
+          "title": "Termination Rate",
+          "type": "number"
+        },
+        "budget_overshoot": {
+          "maximum": 0,
+          "minimum": 0,
+          "title": "Budget Overshoot",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "recall_at_10_gain_pp_min",
+        "hops_max",
+        "termination_rate",
+        "budget_overshoot"
+      ],
+      "title": "MultiHopGates",
+      "type": "object"
+    },
+    "NdcgContract": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Version",
+          "type": "string"
+        },
+        "relevance": {
+          "$ref": "#/$defs/Relevance"
+        },
+        "gain": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Gain",
+          "type": "string"
+        },
+        "discount": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Discount",
+          "type": "string"
+        },
+        "k": {
+          "exclusiveMinimum": 0,
+          "title": "K",
+          "type": "integer"
+        },
+        "dedup": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Dedup",
+          "type": "string"
+        },
+        "ideal": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Ideal",
+          "type": "string"
+        },
+        "zero_idcg": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Zero Idcg",
+          "type": "string"
+        },
+        "freeze_with": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Freeze With",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "relevance",
+        "gain",
+        "discount",
+        "k",
+        "dedup",
+        "ideal",
+        "zero_idcg",
+        "freeze_with"
+      ],
+      "title": "NdcgContract",
+      "type": "object"
+    },
+    "OptimizationTarget": {
+      "additionalProperties": false,
+      "properties": {
+        "maximize": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Maximize",
+          "type": "string"
+        },
+        "subject_to_train_fpr_max": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Subject To Train Fpr Max",
+          "type": "number"
+        }
+      },
+      "required": [
+        "maximize",
+        "subject_to_train_fpr_max"
+      ],
+      "title": "OptimizationTarget",
+      "type": "object"
+    },
+    "ParameterGrid": {
+      "additionalProperties": false,
+      "properties": {
+        "k1": {
+          "items": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "minItems": 1,
+          "title": "K1",
+          "type": "array"
+        },
+        "b": {
+          "items": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "minItems": 1,
+          "title": "B",
+          "type": "array"
+        }
+      },
+      "required": [
+        "k1",
+        "b"
+      ],
+      "title": "ParameterGrid",
       "type": "object"
     },
     "Performance": {
@@ -132,9 +1346,7 @@
           "title": "Whole Retrieval P95 Abs Max Ms"
         },
         "load_profile": {
-          "additionalProperties": true,
-          "title": "Load Profile",
-          "type": "object"
+          "$ref": "#/$defs/LoadProfile"
         },
         "p95_algorithm": {
           "const": "nearest_rank_ceil_0.95n",
@@ -164,9 +1376,7 @@
           "type": "string"
         },
         "budget_selection": {
-          "additionalProperties": true,
-          "title": "Budget Selection",
-          "type": "object"
+          "$ref": "#/$defs/BudgetSelection"
         },
         "pilot_measurement_sha256": {
           "anyOf": [
@@ -195,6 +1405,234 @@
         "pilot_measurement_sha256"
       ],
       "title": "Performance",
+      "type": "object"
+    },
+    "ProducerCompatibility": {
+      "additionalProperties": false,
+      "properties": {
+        "p2_reference_and_p3_candidate_separate": {
+          "const": true,
+          "title": "P2 Reference And P3 Candidate Separate",
+          "type": "boolean"
+        },
+        "source_identity_value_anchor_contract": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Source Identity Value Anchor Contract",
+          "type": "string"
+        },
+        "allowed_nonsevere_difference_policy": {
+          "$ref": "#/$defs/AllowedDifferences"
+        },
+        "severe_errors": {
+          "maximum": 0,
+          "minimum": 0,
+          "title": "Severe Errors",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "p2_reference_and_p3_candidate_separate",
+        "source_identity_value_anchor_contract",
+        "allowed_nonsevere_difference_policy",
+        "severe_errors"
+      ],
+      "title": "ProducerCompatibility",
+      "type": "object"
+    },
+    "QueryTypes": {
+      "additionalProperties": false,
+      "properties": {
+        "structured": {
+          "const": 60,
+          "title": "Structured",
+          "type": "integer"
+        },
+        "table_single_hop": {
+          "const": 50,
+          "title": "Table Single Hop",
+          "type": "integer"
+        },
+        "narrative_single_hop": {
+          "const": 50,
+          "title": "Narrative Single Hop",
+          "type": "integer"
+        },
+        "diagnostic": {
+          "const": 40,
+          "title": "Diagnostic",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "structured",
+        "table_single_hop",
+        "narrative_single_hop",
+        "diagnostic"
+      ],
+      "title": "QueryTypes",
+      "type": "object"
+    },
+    "Relevance": {
+      "additionalProperties": false,
+      "properties": {
+        "all_required_groups": {
+          "minimum": 0,
+          "title": "All Required Groups",
+          "type": "integer"
+        },
+        "some_required_groups": {
+          "minimum": 0,
+          "title": "Some Required Groups",
+          "type": "integer"
+        },
+        "none": {
+          "maximum": 0,
+          "minimum": 0,
+          "title": "None",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "all_required_groups",
+        "some_required_groups",
+        "none"
+      ],
+      "title": "Relevance",
+      "type": "object"
+    },
+    "RoundUp": {
+      "additionalProperties": false,
+      "properties": {
+        "lexical": {
+          "exclusiveMinimum": 0,
+          "title": "Lexical",
+          "type": "integer"
+        },
+        "whole_retrieval": {
+          "exclusiveMinimum": 0,
+          "title": "Whole Retrieval",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "lexical",
+        "whole_retrieval"
+      ],
+      "title": "RoundUp",
+      "type": "object"
+    },
+    "RrfBudget": {
+      "additionalProperties": false,
+      "properties": {
+        "k": {
+          "exclusiveMinimum": 0,
+          "title": "K",
+          "type": "integer"
+        },
+        "top": {
+          "exclusiveMinimum": 0,
+          "title": "Top",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "k",
+        "top"
+      ],
+      "title": "RrfBudget",
+      "type": "object"
+    },
+    "SliceDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Name",
+          "type": "string"
+        },
+        "market": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Market",
+          "type": "string"
+        },
+        "source_language": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Source Language",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "market",
+        "source_language"
+      ],
+      "title": "SliceDefinition",
+      "type": "object"
+    },
+    "SmallGroupPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "min_for_ci": {
+          "exclusiveMinimum": 0,
+          "title": "Min For Ci",
+          "type": "integer"
+        },
+        "min_for_strong_generalization_claim": {
+          "exclusiveMinimum": 0,
+          "title": "Min For Strong Generalization Claim",
+          "type": "integer"
+        },
+        "under_min_for_ci": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Under Min For Ci",
+          "type": "string"
+        },
+        "below_ten": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Below Ten",
+          "type": "string"
+        }
+      },
+      "required": [
+        "min_for_ci",
+        "min_for_strong_generalization_claim",
+        "under_min_for_ci",
+        "below_ten"
+      ],
+      "title": "SmallGroupPolicy",
+      "type": "object"
+    },
+    "SplitQuota": {
+      "additionalProperties": false,
+      "properties": {
+        "train": {
+          "exclusiveMinimum": 0,
+          "title": "Train",
+          "type": "integer"
+        },
+        "dev": {
+          "exclusiveMinimum": 0,
+          "title": "Dev",
+          "type": "integer"
+        },
+        "holdout": {
+          "exclusiveMinimum": 0,
+          "title": "Holdout",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "train",
+        "dev",
+        "holdout"
+      ],
+      "title": "SplitQuota",
       "type": "object"
     },
     "Statistics": {
@@ -237,9 +1675,7 @@
           "type": "string"
         },
         "small_group_policy": {
-          "additionalProperties": true,
-          "title": "Small Group Policy",
-          "type": "object"
+          "$ref": "#/$defs/SmallGroupPolicy"
         }
       },
       "required": [
@@ -253,6 +1689,23 @@
         "small_group_policy"
       ],
       "title": "Statistics",
+      "type": "object"
+    },
+    "TrainGrid": {
+      "additionalProperties": false,
+      "properties": {
+        "narrative": {
+          "$ref": "#/$defs/ParameterGrid"
+        },
+        "table": {
+          "$ref": "#/$defs/ParameterGrid"
+        }
+      },
+      "required": [
+        "narrative",
+        "table"
+      ],
+      "title": "TrainGrid",
       "type": "object"
     }
   },
@@ -284,64 +1737,40 @@
       "type": "string"
     },
     "adoption": {
-      "additionalProperties": true,
-      "title": "Adoption",
-      "type": "object"
+      "$ref": "#/$defs/Adoption"
     },
     "gold": {
-      "additionalProperties": true,
-      "title": "Gold",
-      "type": "object"
+      "$ref": "#/$defs/GoldRequirements"
     },
     "budgets": {
-      "additionalProperties": true,
-      "title": "Budgets",
-      "type": "object"
+      "$ref": "#/$defs/Budgets"
     },
     "ceiling": {
-      "additionalProperties": true,
-      "title": "Ceiling",
-      "type": "object"
+      "$ref": "#/$defs/Ceiling"
     },
     "dev_winner": {
-      "additionalProperties": true,
-      "title": "Dev Winner",
-      "type": "object"
+      "$ref": "#/$defs/DevWinner"
     },
     "acceptance": {
-      "additionalProperties": true,
-      "title": "Acceptance",
-      "type": "object"
+      "$ref": "#/$defs/Acceptance"
     },
     "holdout_independent": {
-      "additionalProperties": true,
-      "title": "Holdout Independent",
-      "type": "object"
+      "$ref": "#/$defs/HoldoutGates"
     },
     "bm25": {
-      "additionalProperties": true,
-      "title": "Bm25",
-      "type": "object"
+      "$ref": "#/$defs/Bm25"
     },
     "consumption": {
-      "additionalProperties": true,
-      "title": "Consumption",
-      "type": "object"
+      "$ref": "#/$defs/Consumption"
     },
     "coverage": {
-      "additionalProperties": true,
-      "title": "Coverage",
-      "type": "object"
+      "$ref": "#/$defs/Coverage"
     },
     "denominators": {
-      "additionalProperties": true,
-      "title": "Denominators",
-      "type": "object"
+      "$ref": "#/$defs/Denominators"
     },
     "metrics": {
-      "additionalProperties": true,
-      "title": "Metrics",
-      "type": "object"
+      "$ref": "#/$defs/Metrics"
     },
     "performance": {
       "$ref": "#/$defs/Performance"
@@ -353,19 +1782,13 @@
       "$ref": "#/$defs/Calibration"
     },
     "producer_compatibility": {
-      "additionalProperties": true,
-      "title": "Producer Compatibility",
-      "type": "object"
+      "$ref": "#/$defs/ProducerCompatibility"
     },
     "bindings": {
-      "additionalProperties": true,
-      "title": "Bindings",
-      "type": "object"
+      "$ref": "#/$defs/DataBindings"
     },
     "invalidation": {
-      "additionalProperties": true,
-      "title": "Invalidation",
-      "type": "object"
+      "$ref": "#/$defs/Invalidation"
     }
   },
   "required": [

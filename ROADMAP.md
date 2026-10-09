@@ -4,16 +4,17 @@
 
 **不要把它定位成"RAG 项目"。** 它真正的差异化在于"高可靠"三个字：确定性内核负责数字与规则，LLM 负责解释与归因，状态机负责可恢复的长程执行。RAG 只是其中一块拼图（见 §1 能力价值矩阵）。
 
-## 当前实施状态（2026-10-06）
+## 当前实施状态（2026-10-09）
 
-路线图中的任务清单包含历史规划，勾选项只表示代码存在，阶段完成仍以退出标准和实测记录为准。
+勾选项表示代码或工具已实现，阶段关闭仍以退出标准和封存实测记录为准。
+本次核对当前工作树与文档；历史验收成绩仅引用，数据库部署与业务指标本轮未在线复测。
 
 | 阶段 | 状态 | 当前边界 | 下一道门 |
 |---|---|---|---|
 | P0 | 已验收关闭 | 同一候选冻结安装；双干净 Python 3.11 环境完整质量门、迁移往返、HTTP 启停及安全基线通过 | 持续维护依赖锁与硬门；[关闭证据](./docs/reviews/2026-09-30-p0-closure.md) |
-| P1 | 已验收关闭 | 冻结集、HTTP/OCR、持久进度、恢复、全源格、幂等、三轮性能与人工 PDF 质量门均通过同源验收，见[关闭记录](./docs/reviews/2026-09-30-p1-full-closure.md) | 维护固定集与性能基线；进入 P2 验收 |
+| P1 | 已验收关闭 | 冻结集、HTTP/OCR、持久进度、恢复、全源格、幂等、三轮性能与人工 PDF 质量门均通过同源验收，见[关闭记录](./docs/reviews/2026-09-30-p1-full-closure.md) | 维护固定集与性能基线；支持 P3 评测准备 |
 | P2 | 年度主表核心已正式验收关闭 | [v5首次正式验收](./docs/reviews/2026-10-04-p2-core-v5-first-run.md)：810/810，SEC446/446、A股364/364，官方442/446；严重错误0，硬门2/2；passed/退出0 | 词法评测线启动（P3 业务验收）；季度/港股/附注扩展门独立跟踪 |
-| P3 | 工程线完成并通过四轮复审；业务验收未开始 | [实施方案 v1.3](./docs/implementation/2026-10-04-p3-retrieval-plan.md) 步骤 1~8 全部落地并提交（`651b7ce`、`8886601`）：FTS 确定性镜像与迁移六门验证、Structured 路径、四路混合检索（Lexical/Vector/RRF/Rerank）、Hydration、EvidenceBundle 与 `POST /retrieve`；四轮复审 22 项缺陷修复，P3 单测 373、集成 10 通过（[提交验证](./docs/review/2026-10-05-p3-commit-validation.md)）；[词法 A/B 评测计划](./docs/implementation/2026-10-05-p3-lexical-ab-plan.md)已入库。[Task 0/1 与公开准备](./docs/implementation/2026-10-06-p3-task01-bootstrap.md)已交付：协议提议/Gold 校验/真实公开 pilot、Train/Dev 角色、20 已见+10 新来源候选；正式评测主库仍为空，协议待采纳、合格未见 0、私有启动包未部署，200 条标注/校准/密封验收未完成；共享开发库未迁移 | 准备冻结评测库 → Phase A 契约（gold schema / evidence-match / split / fingerprint guard / candidate ceiling）→ 200 条 Gold 标注 → ceiling gate → ts_rank vs BM25 配对 A/B → 校准与 sealed holdout 验收 |
+| P3 | 工程管线已实现；正式业务验收仍开放 | 步骤 1~8、四轮复审修复和 `POST /retrieve` 已交付，依据[工程提交验证](./docs/review/2026-10-05-p3-commit-validation.md)；[Task 0/1](./docs/implementation/2026-10-06-p3-task01-bootstrap.md)已交付协议草案、Gold 校验、公开 pilot、Train/Dev 角色和来源候选，[F-01 预检缺口](./docs/implementation/2026-10-09-p3-f01-protocol-fix.md)已修复。协议待采纳、正式题集/生产 binding/校准/密封验收未完成；候选清单已有负责人未见声明，合格未见仍为 0。实库与私有部署状态须在线复核 | Task 2 证据匹配 → Task 3 引用契约 → split/manifest/guard/ceiling → 正式题集与数据冻结 → ts_rank/BM25 配对评测 → 校准与密封验收 |
 | P4～P8 | 规划 | 尚无 workflow/MCP/前端生产模块 | 按本路线图的新顺序实施 |
 
 当前实现与目标架构的边界见 [ARCHITECTURE.md](./ARCHITECTURE.md)；本次调整见
@@ -359,7 +360,7 @@ Luna-AI 的 `app/rag/chunker.py`（多策略切片、语义/段落/Token 三种�
 - [x] **冲突消解优先级**：XBRL / 官方数据 > 审计后报表 > 附注明细 > 管理层讨论与分析
 - [x] `facts` / `fact_gaps` / `metric_dict` / `entities` / 外部事实表与约束索引
 - [x] **事实写入由 Facts Committer 统一落盘**：验证源格原值、完整事实身份与并发裁决
-- [x] 自建事实抽取评测集：20 份年报、781 条原文事实；修订2已获完整人工确认，原版、修订证明和审批字节绑定均保留，见[修订记录](docs/reviews/2026-10-03-p2-core-label-revision.md)。核心生产评测尚待完成。
+- [x] 自建并正式验收年度核心事实集：完整标签、人工审批与首次未见退出门均由 [v5 正式验收](docs/reviews/2026-10-04-p2-core-v5-first-run.md)关闭；原版、修订审批与各次失败/回归快照继续保留。季度、港股和附注扩展独立验收。
 
 #### 交付物
 
@@ -377,22 +378,21 @@ P2 使用冻结的 `p2-gold-v1`：20 份年度报告（SEC 10 份、A 股 10 份
 - `coverage = (match + mismatch) / 全部 gold item`：有多少目标被系统实际回答；
 - `end_to_end_exact = match / 全部 gold item`：把 `no_data` 算失败后的真实完成度。
 
-| 门 | 通过线 | 当前证据（2026-09-29） |
+| 门 | 通过线 | 当前状态（2026-10-09 核对；成绩见封存记录） |
 |---|---|---|
-| 金标准完整性 | ≥400 个 item 全部有人审标注值、实体、scope、期间、单位、来源和可用性；holdout 在调参前冻结 | 尚未建立统一 `p2-gold-v1`，未通过 |
-| 核心事实质量 | `returned_precision ≥99%`、`coverage ≥96%`、`end_to_end_exact ≥95%`；SEC/A 股两个切片各自 `end_to_end_exact ≥93%` | v4完整固定集回归（2026-10-04）：805 match / 0 mismatch / 0 no_data，三指标均100%；SEC449/449、A_SHARE356/356。业务门通过，但实际未见0/20、incomplete/退出2；原首跑771/805保持原样，正式退出须另冻未见报告 |
-| 扩展指标筛查 | 所有非核心指标单独报上述三项，不得用高返回项精确率掩盖 `no_data` | 495 match / 13 mismatch / 1,115 no_data：精确率 97.44%、覆盖率 31.30%、全分母 exact 30.50%，仅作定位缺口（不随核心门关闭而改变口径） |
-| 零容忍错误 | 源格值不一致、跨实体、跨 scope、期间身份错误、非有限金额、scale 相差 ≥1000 倍均为 0 例 | 来源值、有限数、期间和 scale 已有代码/数据库约束；仍需在冻结 gold 上复验 |
-| 可追溯性 | 100% 已提交事实可解析到 `source_cell_id` 或版本化外部事实；PDF 用页码+bbox，HTML 用 table ordinal+row/col | 160/160 事实查询唯一，158,948/158,948 源格往返一致；当前样本通过 |
-| 第二来源 | 至少 100 个有官方双来源的 item；归一后相对容差内一致率 ≥99%，差异必须分类为重述/舍入/来源冲突/抽取错误 | SEC、SSE XBRL、巨潮和辅助通道已存在，尚未汇总为同一冻结双来源集 |
-| 提交与重放 | 同一输入重跑新增 active fact =0；并发提交无重复 active identity；冲突和 gap 计数可重建 | 真库集成与唯一约束通过 |
-| PDF 拒收 | `p1-core-v1` 中所有已知碎裂表不得产生可推理 fact；健康表事实不因闸门被误删超过 5% | 防线已实现；统一带真值的健康/碎裂集尚未冻结 |
+| 金标准完整性 | ≥400 个 item 全部有人审标注值、实体、scope、期间、单位、来源和可用性；holdout 在调参前冻结 | v5 完整标签、审批、文档划分与首次未见前置门已通过；见[正式验收](docs/reviews/2026-10-04-p2-core-v5-first-run.md) |
+| 核心事实质量 | `returned_precision ≥99%`、`coverage ≥96%`、`end_to_end_exact ≥95%`；SEC/A 股两个切片各自 `end_to_end_exact ≥93%` | v5 同一候选的三指标及 SEC/A 股切片门均正式通过；旧 v4 incomplete 运行仍按原结果封存 |
+| 扩展指标筛查 | 所有非核心指标单独报上述三项，不得用高返回项精确率掩盖 `no_data` | 季度、港股、附注及更广官方来源覆盖仍开放；历史定位数据见 [TODO P2](TODO.md)，不混入年度核心成绩 |
+| 零容忍错误 | 源格值不一致、跨实体、跨 scope、期间身份错误、非有限金额、scale 相差 ≥1000 倍均为 0 例 | v5 严重口径错误与全返回事实来源审计均通过；见同轮正式验收记录 |
+| 可追溯性 | 100% 已提交事实可解析到 `source_cell_id` 或版本化外部事实；PDF 用页码+bbox，HTML 用 table ordinal+row/col | v5 全返回事实的来源审计通过；各事实来源与原格核验见正式验收证据 |
+| 第二来源 | 至少 100 个有官方双来源的 item；归一后相对容差内一致率 ≥99%，差异必须分类为重述/舍入/来源冲突/抽取错误 | v5 官方双来源数量与容差一致率门通过；来源冲突仍保留在原分母和分类中 |
+| 提交与重放 | 同一输入重跑新增 active fact =0；并发提交无重复 active identity；冲突和 gap 计数可重建 | v5 同轮报告重放、缺口账目、回滚及严格真库检查通过 |
+| PDF 拒收 | `p1-core-v1` 中所有已知碎裂表不得产生可推理 fact；健康表事实不因闸门被误删超过 5% | 已冻结健康/碎裂表真值；v5 规则与接地 LLM 两通道硬门通过 |
 
 `no_data` 只有在 gold manifest 运行前已标为来源确实不可用时才能记为 `unscored`；运行后发现抽不到而临时移出分母，属于验收失败。
 
-2026-10-03 更新：完整核心包修订2及其人工审批已建立，格式检查 readiness 为空；
-上述 2026-09-29 表格仍保留当时的生产验收证据。当前完整业务复验尚未结束，
-不能把原格回读、格式检查或开发候选排序代替首次核心分数与同源硬门。
+年度核心已于 2026-10-04 通过 v5 首次正式退出门；此前修订2/v3/v4 的失败与 incomplete
+运行保持封存。上表更新当前状态，精确数字只引用正式验收记录，本次未重跑业务评测。
 
 #### 简历可写点
 
@@ -426,13 +426,16 @@ P2 使用冻结的 `p2-gold-v1`：20 份年度报告（SEC 10 份、A 股 10 份
 
 #### 任务清单
 
-- [ ] Lexical 通道（pg_jieba + `tsvector` + GIN + PG ranking；不是严格 BM25，见 [ADR-0030](./docs/adr/0030-p3-fts-environment-and-persistence.md) 方案 A：全项目统一带 pg_jieba 的 PG 16 镜像与 generated column，禁止按环境回退）：查询分词 → `tsvector` 查询 → 排名
+单跳工程链路已落地；证据充分性评估已有实现，默认未校准时返回 `score_uncalibrated / insufficient`。
+多跳改写与通用编码防护仍按各自任务跟踪，不能用单跳代码完成代替业务验收。
+
+- [x] Lexical 通道（pg_jieba + `tsvector` + GIN + PG ranking；不是严格 BM25，见 [ADR-0030](./docs/adr/0030-p3-fts-environment-and-persistence.md) 方案 A：全项目统一带 pg_jieba 的 PG 16 镜像与 generated column，禁止按环境回退）：查询分词 → `tsvector` 查询 → 排名
 - [x] 向量原语：BGE-M3 客户端、批量校验、pgvector HNSW（cosine）、候选缺额告警
-- [ ] 向量检索应用服务：查询分析、文档/模型作用域、EvidenceBundle 组装
-- [ ] 融合：**RRF**（`score = Σ 1/(60 + rank_i)`），权重可配置
+- [x] 向量检索应用服务：查询分析、文档/模型作用域、EvidenceBundle 组装
+- [x] 融合：**RRF**（`score = Σ 1/(60 + rank_i)`），权重可配置
 - [x] 重排原语：`Qwen/Qwen3-Reranker-8B` 客户端（备选 4B）、候选与响应契约校验
-- [ ] 重排接入检索服务：四路去重 → RRF 全量评分 → **RRF Top-100**（first-stage ranking）→ 同次 top-10 → top-8 交付，失败时显式降级到融合排序（[ADR-0029](./docs/adr/0029-p3-evidence-bundle-contract.md)）
-- [ ] **表格行级检索独立通道**：`table_row_chunk` 单独检索（数值/表格类问题命中率显著更高）
+- [x] 重排接入检索服务：四路去重 → RRF 全量评分 → **RRF Top-100**（first-stage ranking）→ 同次 top-10 → top-8 交付，失败时显式降级到融合排序（[ADR-0029](./docs/adr/0029-p3-evidence-bundle-contract.md)）
+- [x] **表格行级检索独立通道**：`table_row_chunk` 单独检索（数值/表格类问题命中率显著更高）
 - [x] **结构化通道优先**：`query_analysis` 先做确定性路由，能走 SQL 的绝不走向量检索（首轮已落地：`app/rag/query_analysis.py` + 按 `allowed_doc_ids` 过滤的 Facts SQL；四态路由与数值载体不变量测试通过）
 - [x] `query_analysis` 节点（确定性部分）：
   - 意图分类：事实查询 / 文本证据 / 计算 / 对比
@@ -441,7 +444,7 @@ P2 使用冻结的 `p2-gold-v1`：20 份年度报告（SEC 10 份、A 股 10 份
   - `evidence_evaluate` 判定充分性（覆盖度 / 置信度 / 冲突）
   - 不足 → `query_rewrite` 拆解重查 → 回到检索
   - 受 `RetrievalBudget` 硬约束：**轮次 ≤ 3，工具调用 ≤ N**
-- [ ] `EvidenceBundle` 结构（[ADR-0029](./docs/adr/0029-p3-evidence-bundle-contract.md) 已采纳契约）：带类型 item（fact/calc/table/narrative）+ 多 source fragment/locator + Decimal 答案数值槽（仅 committed_fact / deterministic_calc / table_cell 三种载体）+ 四态 sufficiency × 三态 retrieval_health 双轴 + `manifest_ref`/`evaluation_schema_ref`
+- [x] `EvidenceBundle` 结构（[ADR-0029](./docs/adr/0029-p3-evidence-bundle-contract.md) 已采纳契约）：带类型 item（fact/calc/table/narrative）+ 多 source fragment/locator + Decimal 答案数值槽（仅 committed_fact / deterministic_calc / table_cell 三种载体）+ 四态 sufficiency × 三态 retrieval_health 双轴 + `manifest_ref`/`evaluation_schema_ref`
 - [ ] 编码与乱码防护（借鉴 luna 的 unicode_guard 思路，自实现）
 - [ ] 检索评测：人工标注 200 条 query-证据对，计算 Recall@5 / Recall@10 / MRR / nDCG
 
@@ -457,17 +460,17 @@ P2 使用冻结的 `p2-gold-v1`：20 份年度报告（SEC 10 份、A 股 10 份
 
 P3 使用 `p3-retrieval-v1` 的 200 条查询：60 条可由 facts/确定性计算回答、100 条单跳证据查询（50 条表格、50 条叙述文本）、40 条多跳诊断题；至少 20% 按文档划为 holdout。每条查询标注允许的目标文档、正确路由和一个或多个证据 ID。
 
-| 门 | 通过线 | 当前证据（2026-09-29） |
+| 门 | 通过线 | 当前状态（2026-10-09 核对） |
 |---|---|---|
-| 评测集 | 200 条全部有 query、意图、目标文档、gold evidence 和 holdout 标记；同义改写不得跨 train/holdout 泄漏 | 现有 chunk 策略和 reranker 探针不是冻结评测集，未通过 |
-| 结构化路由 | 60 条 facts/计算题路由准确率 ≥98%；任何可由 facts 回答的数值都不得由自由文本生成 | query analysis 与结构化路由尚未实现 |
-| 单跳召回 | 100 条单跳题整体 Recall@10 ≥90%、MRR ≥0.70；表格子集 Recall@5 ≥85%；任一市场/语言切片 Recall@10 ≥85% | BM25-only 的 row_qi 试验 MRR 0.552 仅用于选切片，不能作为完整链基线 |
-| 作用域隔离 | 有 `doc_id` 约束的查询 top-10 跨文档污染 =0；模型/embedding 版本不匹配必须显式失败 | `doc_id` 圈定和模型约束已有原语，尚待服务级评测 |
-| 降级 | embedding/rerank 各 20 次超时、429、5xx 和坏响应注入均返回显式 degraded 结果或受控错误；不能静默换模型/维度 | 客户端重试与响应校验已有测试，检索服务尚未组装 |
-| 性能与成本 | 在固定硬件/服务版本上记录 3 次运行的 P50/P95、候选数、token/费用；后续退化 >20% 必须解释 | 仅有历史 API 探针，尚无版本化服务基线 |
-+
-+**多跳不是 P3-core 的默认硬门。** 只有错误分析证明单跳的主要缺口确实来自跨段证据时才实现。若实现，则在 40 条多跳诊断题上必须相对最佳单跳 Recall@10 提升至少 5 个百分点，并在 `≤3` 轮内 100% 终止、0 次预算超支；达不到增益就删除多跳路径，不能靠“更复杂”通过验收。
-+
+| 评测集 | 200 条全部有 query、意图、目标文档、gold evidence 和 holdout 标记；同义改写不得跨 train/holdout 泄漏 | Gold schema/validator 和公开真实 pilot 已交付；正式题集、生产 binding 与隔离尚未冻结 |
+| 结构化路由 | 60 条 facts/计算题路由准确率 ≥98%；任何可由 facts 回答的数值都不得由自由文本生成 | 确定性 query analysis、Facts/计算路由与数值载体防线已实现；正式固定题集路由指标未测 |
+| 单跳召回 | 100 条单跳题整体 Recall@10 ≥90%、MRR ≥0.70；表格子集 Recall@5 ≥85%；任一市场/语言切片 Recall@10 ≥85% | 四路检索、RRF、重排与原文回查已接通；完整正式题集的召回与排名指标未测 |
+| 作用域隔离 | 有 `doc_id` 约束的查询 top-10 跨文档污染 =0；模型/embedding 版本不匹配必须显式失败 | 文档范围与模型契约已有服务级代码/回归；正式题集的作用域污染门仍待验收 |
+| 降级 | embedding/rerank 各 20 次超时、429、5xx 和坏响应注入均返回显式 degraded 结果或受控错误；不能静默换模型/维度 | 服务已组装，通道故障隔离、显式降级与受控失败已有回归；完整冻结故障注入矩阵仍待验收 |
+| 性能与成本 | 在固定硬件/服务版本上记录 3 次运行的 P50/P95、候选数、token/费用；后续退化 >20% 必须解释 | 已有[公开生产 pilot](docs/implementation/2026-10-06-p3-task01-bootstrap.md)及预算提议；完整固定负载性能验收与费用聚合尚未完成 |
+
+**多跳不是 P3-core 的默认硬门。** 只有错误分析证明单跳的主要缺口确实来自跨段证据时才实现。若实现，则在 40 条多跳诊断题上必须相对最佳单跳 Recall@10 提升至少 5 个百分点，并在 `≤3` 轮内 100% 终止、0 次预算超支；达不到增益就删除多跳路径，不能靠“更复杂”通过验收。
+
 #### 简历可写点
 
 "结构化优先的混合检索（Lexical（pg_jieba）+ 向量 + RRF + 重排）：在 200 条冻结评测上报告路由准确率、Recall@10、MRR 与表格 Recall@5；多跳仅在相对单跳有实测增益时启用。"
@@ -1159,4 +1162,4 @@ readiness 探针每几秒被调用一次，让探针去发外部 HTTP 请求会�
 
 ---
 
-**下一步**：阅读 `ARCHITECTURE.md` 获取完整的架构图、数据模型、图拓扑与 ADR。建议先把 P0 + P1 的第一周任务立项，P2 的设计（口径三元组与 XBRL 映射）可以在 P1 期间并行思考。
+**下一步**：继续 P3 Task 2 证据匹配与 Task 3 引用契约，完成正式题集、数据绑定与冻结，再开展对照评测、校准和密封验收。P4 可按既定前置关系准备最小持久内核；阶段依赖与退出门仍按本路线图执行。

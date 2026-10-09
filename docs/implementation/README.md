@@ -3,8 +3,12 @@
 本目录记录已授权的实现任务、阶段交付和真实测试输出。
 设计取舍登记在 [ADR 索引](../adr/README.md)；明确要求 review 时才使用 reviews。
 
-| 文档 | 阶段 | 内容 |
+每条记录保留交付当时的状态与成绩；当前项目进度以 [TODO](../../TODO.md) 和 [路线图](../../ROADMAP.md) 为准。
+
+| 文档 | 阶段（记录时） | 内容 |
 |---|---|---|
+| [F-02 进度文档同步](./2026-10-09-f02-progress-docs.md) | 文档核验 | 同步 P2 年度核心关闭、P3 工程与验收边界、已交付摄取/SSE 和下一步；保留历史记录 |
+| [P3 F-01 协议预检修复](./2026-10-09-p3-f01-protocol-fix.md) | 修复与回归 | 必需验收门/预算/八项绑定改为严格嵌套契约；非法摘要和缺字段拒绝，真实草案仍待采纳与绑定 |
 | [P2 第一批基线](./2026-09-28-p2-priority-implementation.md) | 历史快照 | P2 首轮代码与质量门基线；后续真实样本复核见本轮验证记录 |
 | [P2 后续实现](./2026-09-28-p2-completion.md) | 进行中 | 能力交付范围、小阶段结果与尚未关闭的总验收项 |
 | [A 股生产探针与金标准](./2026-09-28-p2-a-share-priority.md) | 部分完成 | 三家公司全文解析；150 条 2023/2024 source-cell 金标准匹配，字典全覆盖和港股待补 |
@@ -18,7 +22,7 @@
 | [P3 步骤 7 Hydration 本体](./2026-10-05-p3-hydration-step.md) | 进行中 | `rag/hydration.py`：批量装载（每类来源一轮查询）+ 四类来源回原文（quote 保真、多 locator、scope/hash 复核、六类受控失败、沿同次排名补足）；36 单测 + 隔离 schema 集成测试通过 |
 | [P3 步骤 8 Evidence Evaluation](./2026-10-05-p3-evaluation-step.md) | 进行中 | `rag/evaluation.py` + `POST /retrieve`：EvidenceBundle（带类型证据/多 locator/数值槽三种合法配对）、四态充分性 × 三态健康 12 格组合表、按实际评分路径的校准门（默认未校准）、ADR-0002/0006 信封与失败出口；56 + 13 单测通过 |
 | [P3 FTS 确定性镜像构建](./2026-10-05-p3-fts-image-build.md) | 进行中 | `infra/postgres/` 三源构建（pg_jieba/cppjieba/limonp，commit 钉死+sha256）+ `fintrace/pg16-fts:20261005` 已推 ACR 个人版（registry digest 已登记）、compose 已切 digest、init 已补 pg_jieba |
-| [P3 工作交接（2026-10-05）](./2026-10-05-p3-handoff.md) | 当前状态 | 开新会话的交接：步骤 1~7 完成、FTS 环境供给闭环、六门验证全过、56 文件未提交；下一步步骤 8 + 200 条 gold 标注线；含踩坑清单与环境访问事实 |
+| [P3 工作交接（2026-10-05）](./2026-10-05-p3-handoff.md) | 历史交接 | 当时步骤 1~7 完成、FTS 环境供给闭环、六门验证全过、56 文件未提交；当时下一步为步骤 8 + 200 条 gold 标注线；含环境访问事实 |
 | [P3 D2/D3 拍板清单](./2026-10-06-p3-d2-d3-decision-checklist.md) | 八项已采纳；名单/协议待冻结 | 新未见与 Structured 真值方案；扩容按实际 roster 重算比例；不扩展为 A/B 门槛已采纳 |
 | [P3 独立评测实例 G1](./2026-10-06-p3-eval-instance-bootstrap.md) | 空库 schema 已通过；含后续校正 | 部署历史证据保留；只读复核列/索引与空库；历史记录；当前 Train/Dev 角色已就绪，私有部署/数据/消费仍待完成 |
 | [P3 Task 0/1 与公开准备交付](./2026-10-06-p3-task01-bootstrap.md) | 工具/提议已交付；正式验收未启动 | 19 项策略提议、Gold schema/validator/38 项回归、真实生产 pilot、30 份来源候选、Train/Dev 运行角色与负责人私有启动包；原始证据单独封存 |

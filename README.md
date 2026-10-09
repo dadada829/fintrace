@@ -2,20 +2,23 @@
 
 面向财报尽调的高可靠 Agent 系统。
 
-输入一份年报 / 招股书 / 监管问询函，输出**每个数字都可锚定、每条结论都可回溯到原文坐标**的风险清单与财务异常报告。
+项目目标：输入一份年报 / 招股书 / 监管问询函，输出**每个数字都可锚定、每条结论都可回溯到原文坐标**的风险清单与财务异常报告。
 
 > 定位说明：这不是一个"RAG 问答应用"。系统的差异化在于 **确定性内核 + LLM 外壳**：
 > 数字与规则由确定性代码负责，LLM 只做解释与归因；状态机负责可恢复的长程执行。
 > RAG 只是其中一块拼图（详见 [ROADMAP.md §1 能力价值矩阵](./ROADMAP.md)）。
 
-**当前进度：P0、P1 已验收关闭；P1 的 HTTP 摄取、扫描页 OCR、持久进度、恢复与全部退出门均已通过；P2 可信事实层正在完成阶段验收。**
+**当前进度（2026-10-09）：P0、P1 已验收关闭；P2 的 SEC/A 股年度主表核心已正式验收关闭；P3 检索工程已实现，正在准备正式业务验收。**
 P0 已提交依赖锁，同一候选在两套干净 Python 3.11 环境通过完整质量门、迁移往返与真实 HTTP 启停；
 过程与边界见 [P0 关闭记录](./docs/reviews/2026-09-30-p0-closure.md)。
-当前已接入 PDF 结构防线与续表、口径事实查询、权威度版本链、独立校验和计算流水线；
-能力边界及本轮真实结果见 [P2 实现记录](./docs/implementation/2026-09-28-p2-completion.md)；季度标题修复、真实季报复测见 [P2 季度补修复核](./docs/reviews/2026-09-29-p2-continuation-code-review.md#九季度主表标题与-no_data-验收契约补修2026-09-29)，上交所官方 XBRL 有限交叉核验及覆盖限制见 [P2 官方来源复核](./docs/reviews/2026-09-29-p2-continuation-code-review.md#十上交所-xbrl-官方来源有限交叉核验2026-09-29)。
-P2 整体尚未达到路线图退出标准，后续阶段见 [TODO](./TODO.md)。
-P2 金标准格式及统一评测使用 [同一入口](./docs/evaluation/p2-gold-v1.md#统一评测入口)，
-已修复真实冲突缺口漏计和重跑重复；完整核心集、事实人工确认与未见保留集仍待补齐。
+P2 的 PDF 结构防线、续表、口径事实查询、权威度版本链、独立校验和确定性计算已接入；
+年度核心的完整金标准、人工审批及首次未见验收已完成，依据 [v5 正式验收](./docs/reviews/2026-10-04-p2-core-v5-first-run.md)。
+季度、港股、附注及更广覆盖的官方来源核验仍是独立扩展任务，见 [TODO](./TODO.md)。
+P3 已提供结构化优先、四路混合检索、融合、重排、原文回查及 `POST /api/v1/retrieve`；
+[Task 0/1 准备交付](./docs/implementation/2026-10-06-p3-task01-bootstrap.md)和 [F-01 预检修复](./docs/implementation/2026-10-09-p3-f01-protocol-fix.md)已有记录。
+当前优先完成证据匹配、引用契约、正式题集与数据冻结，再开展对照评测、校准和密封验收。
+HTTP 上传目前完成解析、切片及可选向量化；Facts 流水线尚未接入上传任务，文本证据路径默认未校准。
+完整尽调编排和报告生成仍属于 P4/P5 后续工作，具体退出门见 [路线图](./ROADMAP.md)。
 
 ---
 
@@ -304,6 +307,10 @@ GET /api/v1/meta/config        # 生效值（密钥只显示 configured/missing�
 
 ## 质量门
 
+下表保留 P0 关闭时的同源质量门快照。最近一次离线工程检查见
+[2026-10-09 F-01 修复记录](./docs/implementation/2026-10-09-p3-f01-protocol-fix.md)；
+本次文档同步没有重跑历史业务评测或数据库集成。
+
 ```bash
 python scripts/dev.py check
 ```
@@ -377,7 +384,7 @@ fintrace/
 │   ├── app/
 │   │   ├── api/                    # 路由、信封、中间件
 │   │   │   ├── envelope.py         #   ★ EnvelopeAPIRoute（自动信封化）
-│   │   │   ├── routers/            #   health / meta
+│   │   │   ├── routers/            #   health / meta / documents / retrieve
 │   │   │   └── middleware/         #   trace / timeout（纯 ASGI）/ errors（异常处理器）
 │   │   ├── config/                 # 三层配置 + 动态覆盖白名单
 │   │   ├── errors/                 # 错误码枚举 + 异常体系
@@ -388,6 +395,8 @@ fintrace/
 │   │   ├── llm/                    # OpenAI Compatible 客户端
 │   │   ├── chunking/               # 切片：表格行片 row_qi（ADR-0017）+ 版面段落 text 片
 │   │   ├── ingest/                 # 解析（HTML/PDF 表格、版面块）+ L1/L2 落库
+│   │   ├── facts/                  # 事实抽取、口径查询、来源校验和确定性计算
+│   │   ├── rag/                    # 结构化优先 + 四路检索 + 融合/重排/原文回查
 │   │   ├── embed/                  # 云端 embedding 客户端 + chunk_embeddings 近邻
 │   │   ├── rerank/                 # 云端 rerank 客户端（cross-encoder 重排）
 │   │   └── utils/                  # ID、时钟
@@ -396,7 +405,7 @@ fintrace/
 │   ├── config.yaml                 # 静态配置
 │   └── .env.example                # 密钥模板
 ├── infra/
-│   ├── docker-compose.yml          # pgvector/pg16 + redis:7
+│   ├── docker-compose.yml          # 带 pg_jieba/pgvector 的 PG16 镜像 + Redis
 │   └── postgres/init/              # 首次启动的扩展与自检函数
 ├── scripts/
 │   ├── dev.py                      # 跨平台任务入口（Makefile 的等价物）
@@ -407,7 +416,9 @@ fintrace/
 │   └── run_ingest.py               # 端到端摄取链路实测（真实年报 → 落库 → 向量化 → 近邻 + rerank）
 ├── docs/
 │   ├── adr/                        # 架构决策记录（为什么这么设计）
-│   └── reviews/                    # 代码审查记录（防线是否真的有效）
+│   ├── evaluation/                 # 冻结评测契约与数据准备
+│   ├── implementation/             # 实现、修复及验证记录
+│   └── reviews/                    # 历史代码审查及验收记录
 ├── Makefile
 ├── ROADMAP.md                      # 分阶段实施路线图
 └── ARCHITECTURE.md                 # 架构设计（含与 Luna-AI 的借鉴映射）

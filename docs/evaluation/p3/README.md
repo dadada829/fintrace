@@ -4,6 +4,10 @@
 [实施结果](../../implementation/2026-10-06-p3-task01-bootstrap.md)、
 [协议草案](./lexical-ab-protocol-v2.md)、[策略提议 ADR](../../adr/0032-p3-eval-policy-proposal.md)。
 
+2026-10-09 核对：[F-01 协议预检已修复](../../implementation/2026-10-09-p3-f01-protocol-fix.md)，
+必需字段、验收门和摘要使用严格契约；现有协议仍待采纳/绑定，工具修复不关闭正式验收。
+以下部署与实库结果引用原交付记录，本次文档同步未在线复核。
+
 ## 公开工具
 
 在项目根目录使用 `backend/.venv/Scripts/python.exe`（下列简称 `python`）：
@@ -30,7 +34,8 @@ UUID/hash 的离线声明不等于真实 corpus 绑定，后续 Task 5/6 必须�
 
 [source-roster-draft-v1.json](./source-roster-draft-v1.json)包含 20 份已见旧 P2 和
 10 份新来源候选，9 份已用官方接口核验报告元数据，1 份待核实。
-6 份 proposed Holdout 均待负责人审计，**合格未见数量当前为 0**。
+6 份 proposed Holdout 已填入负责人未见声明、许可确认和来源摘要，资格仍需完成私有来源/家族与独立真值核验，
+**合格未见数量当前为 0**；候选标记不等于正式冻结。
 NVIDIA/Oracle 已因先前工程阅读/搜索摘要登记 seen，只进 Train。
 工程侧没有下载这 10 份新报告正文；负责人在 VM 上核验许可、暴露史、家族、
 私有下载 hash 及独立 Structured/Calc 真值后，才能冻结实际 split。

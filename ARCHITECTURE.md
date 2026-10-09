@@ -4,7 +4,7 @@
 >
 > 配套文档：[`ROADMAP.md`](./ROADMAP.md)（分阶段实施路线）
 
-## 文档口径与当前快照（2026-09-30）
+## 文档口径与当前快照（2026-10-09）
 
 本文同时保存**当前实现**和**目标架构**。没有状态标签的未来模块曾容易被误读成已经存在，
 因此从本次审查起使用以下口径：
@@ -20,9 +20,12 @@
 完整质量门、真实迁移和 HTTP 启停证据见 [P0 关闭记录](./docs/reviews/2026-09-30-p0-closure.md)；
 P1 的解析、落库、切片、扫描页 OCR、HTTP 摄取与持久 SSE/恢复已实现，
 全部退出门已按同一候选通过验收并关闭，见 [P1 关闭记录](./docs/reviews/2026-09-30-p1-full-closure.md)；
-P2 的事实模型、规则抽取、提交器及外部校验通道已实现，但阶段验收指标仍未达成；P3 只有
-向量、HNSW 与 rerank 原语，混合检索/RRF/评测集仍规划；P4～P8 规划中。数据库当前只有
-L1～L3、动态配置与 `ingest_jobs` / `ingest_events` 表，§5 中的 L4/治理表属于目标模型。
+P2 的事实模型、规则抽取、提交器、独立校验与确定性计算已实现，年度主表核心已通过
+[v5 正式验收](./docs/reviews/2026-10-04-p2-core-v5-first-run.md)；季度、港股、附注扩展仍开放。
+P3 的 `rag/`、结构化优先、四路混合检索、RRF、重排、原文回查与 `POST /retrieve` 已实现，
+正式题集、数据冻结、校准和密封验收尚未完成，见 [Task 0/1 交付](./docs/implementation/2026-10-06-p3-task01-bootstrap.md)。
+P4～P8 仍规划中。迁移已定义 L1～L3、动态配置及摄取任务/事件，§5 中的 L4/治理表属于目标模型。
+本次同步核对仓库代码与封存记录，在线数据库部署和历史业务成绩未复测。
 
 架构变更由 [ADR-0025](./docs/adr/0025-review-boundaries-and-source-contract.md)、
 [ADR-0026](./docs/adr/0026-durable-workflow-semantics.md) 与
@@ -190,15 +193,15 @@ flowchart TD
 本节把**当前文件**和**目标增量**分开。当前树只列仓库中真实存在的模块；完整文件清单以
 `rg --files backend/app` 为准。目标模块不再用 ✅/★ 伪装成目录存在性断言。
 
-### 4.1 当前后端（2026-09-30）
+### 4.1 当前后端（2026-10-09）
 
 ```text
 backend/app/
 ├── api/
 │   ├── envelope.py
 │   ├── middleware/{errors,timeout,trace}.py
-│   ├── routers/{health,meta,documents}.py
-│   └── schemas/response.py
+│   ├── routers/{health,meta,documents,retrieve}.py
+│   └── schemas/{response,retrieve}.py
 ├── cache/redis.py
 ├── chunking/{tables,text}.py
 ├── config/{loader,manager,models,settings,store}.py
@@ -220,6 +223,10 @@ backend/app/
 │   └── {header,normalize,periods,statements,unit_inherit}.py
 ├── llm/client.py
 ├── observability/{context,logging,redaction,sse}.py
+├── rag/
+│   ├── {models,query_analysis,structured,facts_scope}.py
+│   ├── {lexical,vector,fanout,rrf,rerank_stage}.py
+│   └── {hydration,evaluation}.py
 ├── rerank/client.py
 ├── utils/{clock,http_pool,ids,paths}.py
 └── main.py
@@ -231,9 +238,9 @@ backend/app/
 
 ### 4.2 目标增量
 
-| 阶段 | 尚未存在的主要模块/入口 |
+| 阶段 | 尚待交付的主要模块/工具 |
 |---|---|
-| P3 | `rag/`：结构化路由、Lexical（pg_jieba + tsvector + GIN + PG ranking，非严格 BM25）、向量服务、RRF、重排接线、EvidenceBundle；多跳为条件性增强 |
+| P3 | `rag/` 单跳工程已交付；剩余为 evidence-match/quote/split/manifest/guard/ceiling 评测契约与工具、正式题集、对照评测和校准；多跳为条件性增强 |
 | P4 | `workflow/`：runs/run_steps/run_events、线性执行器、Plan/Cursor、预算账本与恢复接口 |
 | P5 | `grounding/`、`rules/` 与尽调报告生成服务 |
 | P6 | `mcp/` 工具网关、`gating/` 审批与治理表 |
@@ -248,7 +255,7 @@ backend/app/
 
 ### 5.1 当前已实现表与目标模型
 
-截至 2026-09-30 P1 关闭时，迁移实际创建的业务表为：
+截至 2026-10-09，仓库迁移定义的业务表如下；各在线实例是否已迁移须由环境探针核验：
 
 | 范围 | 当前表 |
 |---|---|
@@ -256,6 +263,9 @@ backend/app/
 | L1 原始层 | `documents`、`pages`、`blocks`、`tables`、`table_cells` |
 | L2 检索层 | `chunks`、`chunk_embeddings` |
 | L3 事实层 | `entities`、`metric_dict`、`facts`、`fact_gaps`、`xbrl_facts`、`concept_map` |
+
+P3 迁移已增加 `chunks.content_tsv` generated column/GIN 与 `blocks.source_anchor`；
+FTS 通过现有 chunks 表承载，没有独立 `chunk_fts` 表。
 
 关键现行约束包括：文档内 block 阅读序与 table 序号唯一；block 可用
 `source_table_ordinal` 指向同文档原表；表格数值使用无固定精度上限的 `numeric`；fact 的倍率、
@@ -298,7 +308,7 @@ erDiagram
 | 层 | 表 | 职责 | 可变性 |
 |---|---|---|---|
 | **L1 原始层** | `documents` `pages` `blocks` `tables` `table_cells` | 忠实还原 PDF | 一次写入，不可变 |
-| **L2 检索层** | `chunks` `chunk_embeddings`；规划 `chunk_fts` | 支持召回 | 随切分策略版本重建 |
+| **L2 检索层** | `chunks`（含 `content_tsv`/GIN）`chunk_embeddings` | 支持词法与向量召回 | 随切分策略版本重建 |
 | **L3 事实层** | `facts` `metric_dict` `concept_map` `xbrl_facts` | **可信数字** | append-only + 版本化 |
 | **L4 推理层（规划）** | `runs` `run_steps` `run_events` `hypotheses` `evidence` `findings` `citations` | 推理与结论 | 状态行受控更新，事件 append-only |
 | **治理层（规划）** | `tool_calls` `approvals` `audit_logs` `prompt_templates` `budget_ledger` | 审计与治理 | 状态机受控更新，日志/账本 append-only |
@@ -720,6 +730,10 @@ idempotency_key = f"{run_id}:{logical_step_id}:{operation}:{request_hash}"
 ---
 
 ## 7. 检索子系统
+
+当前生产入口为 `POST /api/v1/retrieve`：结构化探针优先，必要时四路检索、RRF、同次重排和原文回查，
+最后组装 EvidenceBundle。默认评分未校准时返回 `score_uncalibrated / insufficient`。
+下图保留目标增强路径；其中多跳改写及完整尽调编排尚未实现，不作为当前已交付能力。
 
 ### 7.1 检索子图
 

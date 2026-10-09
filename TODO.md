@@ -1,6 +1,7 @@
 # FinTrace —— TODO
 
-> 更新日期：2026-10-05。按当前主干提交（至 `8886601`）、生产代码和本日验证记录核对。
+> 更新日期：2026-10-09。按 HEAD `3bf4d49`、当前工作树代码及封存验收记录核对；本次仅同步文档，未重跑历史业务成绩。
+> 当前优先：**P3 正式评测基建**。P0/P1 和 P2 年度主表核心已验收关闭；P3 工程管线已实现，正式协议采纳、题集/数据冻结、校准及密封验收仍开放。下一项为 Task 2 证据匹配，随后 Task 3 引用契约；[F-01 预检缺口已修复](docs/implementation/2026-10-09-p3-f01-protocol-fix.md)。
 > P0 工程底座已关闭：依赖锁、离线锁门、双干净 Python 3.11 完整质量门、真实迁移往返与 HTTP 启停均通过；同源候选 `66c2a08`，详见 [P0 关闭记录](docs/reviews/2026-09-30-p0-closure.md)。这是 Phase 0 的关闭，不表示历史审查中 P2/P3 的 P0 优先级业务风险已关闭。
 
 > P1 已整体验收关闭，F-P1-01～10 已修复并有回归证据。最终 C-v6 为 896 单元、78 真库集成通过，合并分支覆盖率 91%；冻结集主表 30/30、已分类表头 88/90、C 类表头 811/820；完整 PDF 开启 OCR 后的 159,018 格、9,691 个 chunk 来源与幂等通过。固定环境三轮性能基线已完成；用户已确认 40 表标签，复验碎裂召回 20/20、健康误拒 0/20，退出 0，见 [整体关闭记录](docs/reviews/2026-09-30-p1-full-closure.md)。上一轮四项修复保留在[代码验收](docs/reviews/2026-09-30-p1-code-acceptance.md)。
@@ -17,11 +18,14 @@ P1 后的维护任务（不替代上面的退出门）：
 
 - [ ] 为受旧 rowspan/续表来源缺陷影响的历史 L1、切片与向量制定保留旧来源的重建流程；文件 hash 去重不会自动更新历史数据。本轮保留开发库既有 6 份文档，验收写入均隔离或回滚。
 
-> 当前阶段：**P2年度主表核心已正式验收关闭**（2026-10-04）：[v5首次正式验收](./docs/reviews/2026-10-04-p2-core-v5-first-run.md)：810/810，SEC446/446、A股364/364，官方442/446；严重错误0，硬门2/2；passed/退出0。本次4/20报告首次未见，消费后不退款；整包审批和全流程同候选验收完成。季度、港股、附注扩展仍按独立任务验收。
+> P2 关闭依据：**P2年度主表核心已正式验收关闭**（2026-10-04）：[v5首次正式验收](./docs/reviews/2026-10-04-p2-core-v5-first-run.md)：810/810，SEC446/446、A股364/364，官方442/446；严重错误0，硬门2/2；passed/退出0。本次4/20报告首次未见，消费后不退款；整包审批和全流程同候选验收完成。季度、港股、附注扩展仍按独立任务验收。
 > P0 关闭时的质量门快照（2026-09-30）：双干净环境均 862 单测、68 真库集成测试通过；合并分支覆盖率 91%；Ruff、203 文件格式检查、152 源文件 mypy、隔离 schema 迁移往返与 `alembic check` 均通过，见 [P0 关闭记录](docs/reviews/2026-09-30-p0-closure.md)。P2 广覆盖业务数据仍引用前轮原始记录；本轮只重放缓存样本的 SEC/PDF 数据库来源回归，没有重新抓取或复测 Sina、上交所、港交所外部服务：三份 A 股年报源格金标准此前为 162 match、152 no_data、0 mismatch；20 份年报 Sina 辅助比对为 495 match、13 mismatch、1,115 no_data；六份 Q1/Q3 季报为 224 match、160 no_data、0 mismatch，`no_data` 均不计通过。前轮上交所 XBRL 有限交叉核验：茅台 2024 Q1/Q3 14/14 match；5 家沪市年报 49 个候选中 32 match、17 no_data，4 份 2024 年报接口无数据。港交所样本仍为 7 match、3 no_data。业务关闭项见[最新上交所 XBRL 来源复核](docs/reviews/2026-09-29-p2-continuation-code-review.md#十上交所-xbrl-官方来源有限交叉核验2026-09-29)、[季度补修验收复核](docs/reviews/2026-09-29-p2-continuation-code-review.md#九季度主表标题与-no_data-验收契约补修2026-09-29)、[本轮 P2 代码续做记录](docs/reviews/2026-09-29-p2-code-continuation.md)、[P2 总体验收记录](docs/reviews/2026-09-29-p2-total-acceptance.md)和[A 股 PDF 数据库回读记录](docs/reviews/2026-09-29-p2-a-share-pdf-database-e2e.md)。
 > 保留旧编号，方便代码注释和审查记录引用；已关闭项移到文末，不再混入待办。
 
-## 当前优先：P2 可信事实与验收
+## P2：年度主表核心已关闭；扩展验收与历史交付
+
+以下带日期的实测数字属于当时的样本与验收快照；年度核心的当前关闭依据为 v5 首次正式验收。
+季度、港股、附注及更广官方来源覆盖继续独立跟踪。
 
 ### 5.7 PDF 回退路径：进入事实层前增加结构校验
 
@@ -58,7 +62,7 @@ P1 后的维护任务（不替代上面的退出门）：
 - [x] 采集 10 家公司 2023/2024 年 CNINFO 正式年报 PDF（20 份，sidecar 保存 URL/SHA256），最终生产报表页探针产出 1,894 个候选及 3,865 个缺口。
 - [x] 采集平安银行、贵州茅台、宁德时代 2024 Q1/Q3 正式报告（6 份）；修复中文标题选页、年初至报告期末标题分类、季度期间/续页映射、EPS 拆行及变动说明摘要表误分类。full / 标题选页探针分别产出 484/1,013 与 480/741 个候选/缺口；Sina 对照 384 个去重身份为 224 match、160 no_data、0 mismatch、0 incomplete。
 - [ ] 关闭季度数据验收：160 条 no_data 中 62 条无同指标同期间新浪观察值，98 条宁德时代候选因币种未披露/未能从表格上下文确认而不可比较；已确认不默认 CNY。需要补同口径独立来源或逐条人工金标准，no_data 不计通过。
-- [ ] 建立 `p2-gold-v1`：20 份年报、至少 400 个核心事实、20% 文档级 holdout；同一固定分母同时达到返回项精确率 ≥99%、覆盖率 ≥96%、全分母 exact ≥95%，SEC/A 股各自全分母 exact ≥93%。当前主要科目 192 个身份为 88 match、4 mismatch、100 no_data，即原始精确率 95.65%、覆盖率 47.92%、全分母 exact 45.83%；三一重工重述复核只改变 mismatch 归因，不能补回覆盖率。
+- [x] 建立并正式通过年度核心 `p2-gold-v1`：完整标签、审批与首次未见退出门均由 [v5 正式验收](docs/reviews/2026-10-04-p2-core-v5-first-run.md)关闭。旧主要科目 pilot 的未达标成绩保留在历史记录中，不能当作当前年度核心状态。
 - [x] 接入上交所 XBRL 有限交叉校验适配器并复测真实数据：茅台 2024 Q1/Q3 为 14/14 match；5 家沪市目标的 2023/2024 年报候选为 32 match、17 no_data，4 份 2024 年报无接口数据。来源与限制见[上交所 XBRL 来源复核](docs/reviews/2026-09-29-p2-continuation-code-review.md#十上交所-xbrl-官方来源有限交叉核验2026-09-29)。
 - [ ] 建立覆盖 20 份年报的 A 股官方/交易所结构化来源交叉校验；当前 SSE 映射只覆盖 8 个合并口径主表指标，母公司候选和 YEAR 精度继续 no_data，4 家沪市样本的 2024 年报在接口不可用；深交所同等级来源与 CNINFO 数据服务 API 覆盖仍未确认。不能以 32 条 match 关闭全体年报官方来源项。
 - [ ] 扩展其余 `metric_dict` 科目与附注事实金标准；逐项审阅 20 份年报批次中的 1,115 条 `no_data` 候选，不能将 `no_data` 计作通过。
@@ -101,7 +105,7 @@ P1 后的维护任务（不替代上面的退出门）：
 
 依据：[F-03~F-07 修复与验证限制](docs/reviews/2026-09-23-p2-f03-f07-fixes.md)、[迁移专项记录](docs/reviews/2026-09-24-f06-migration-online-verification.md)。
 
-### P2-A 路线图中的剩余验收
+### P2-A 年度核心验收交付历史（v5 已关闭）
 
 - [x] 独立冻结核心报告成员与两个市场的新保留集；原文来源、身份、字节、下载顺序与消费历史已核对，见[核心报告准备](docs/reviews/2026-10-03-p2-core-data-preparation.md)。该项关闭成员准备；后续标签与官方参考准备见下一项，人工审批和生产退出门仍开放。
 - [x] 独立准备完整核心事实候审包与官方参考缓存：20 份年报、781 条唯一事实、每份至少 20 条、4 份未见报告；781 条/863 个来源原格数值回读一致，445 条 SEC 官方原始行匹配。修复真实标注失败并冻结逐字格式；见[准备记录](docs/reviews/2026-10-03-p2-core-gold-annotation.md)与[人工候审清单](docs/reviews/p2-core-labels-v1/human-review.md)。
@@ -112,7 +116,7 @@ P1 后的维护任务（不替代上面的退出门）：
 - [x] 独立冻结并获批v5新保留报告：英特尔2024、Adobe2024、福耀玻璃2024、海螺水泥2024；810条整包、166条新事实，644条旧开发审批原样沿用，原格与完整工程门通过。
 - [x] v5新未见报告已完成同候选首次完整正式退出门：810条固定分母、4/20首次未见，实际passed/退出0；见[最终结果](docs/reviews/2026-10-04-p2-core-v5-first-run.md)。v3/v4消费及历史首跑失败保持原样。
 
-这些属于 P2 阶段任务，不能因基础查询可用就视为已完成：
+以下按原交付顺序保留当时的 pilot、失败和 incomplete 结论；这些旧运行不替代 v5 的正式关闭结果：
 
 - [x] 冻结严格金标准格式、审批 hash 绑定与逐字契约；保留真实双市场 pilot，全部为已消费开发样本，未制作 P2 人工审批。
 - [x] 修复真实 MSFT 冲突缺口漏计与重跑重复，并兼容历史理由；独立提交 `12c412b`，真库回归和完整质量门通过，见[本轮代码验收](docs/reviews/2026-10-02-p2-code-acceptance.md)。
@@ -132,7 +136,7 @@ P1 后的维护任务（不替代上面的退出门）：
 
 ## P3：完整混合检索
 
-**准备进展（2026-10-06）**：[Task 0/1 交付](docs/implementation/2026-10-06-p3-task01-bootstrap.md)已完成协议提议、Gold schema/validator 与 38 项回归、公开生产 pilot、Train/Dev 运行角色及新来源元数据；负责人使用自己的 VM 承担 Holdout，启动包已准备未部署。正式协议采纳、200 条标注/生产 binding 与私有隔离仍未闭合。下一项为 Task 2 evidence-match 与 golden，随后 Task 3 quote 契约及 split/manifest/guard/ceiling。
+**准备进展（2026-10-09 文档核对）**：[Task 0/1 交付](docs/implementation/2026-10-06-p3-task01-bootstrap.md)已完成协议提议、Gold schema/validator、公开生产 pilot、Train/Dev 运行角色及来源元数据；[F-01](docs/implementation/2026-10-09-p3-f01-protocol-fix.md)已修复。正式协议采纳、200 条标注/生产 binding 与私有隔离仍未闭合。负责人未见声明已填入候选清单，但合格未见仍为 0；环境部署和实库库存本轮未在线核验。下一项为 Task 2 evidence-match 与 golden，随后 Task 3 quote 契约及 split/manifest/guard/ceiling。
 
 ### P3-1 `chunk_fts` 全文索引
 
@@ -155,7 +159,7 @@ P1 后的维护任务（不替代上面的退出门）：
 - [x] 全文检索通道与向量通道融合（RRF：每路 rank 保留、Top-100 first-stage、四路独立会话执行与故障隔离）。
 - [x] `query_analysis` 确定性路由：结构化探针优先，能按口径查事实的请求直连 Facts/计算。
 - [x] 表格行级独立检索通道、rerank 接入（同次 Top-10/Top-8 三层排名链）与 `EvidenceBundle` + `POST /retrieve`（四态充分性 × 三态健康 12 格、按实际评分路径的校准门，默认 `score_uncalibrated`）。
-- [ ] 按路线图构建检索评测集并验证完整管线——**唯一剩余项，验收关键路径**。依据[词法 A/B 评测计划](docs/implementation/2026-10-05-p3-lexical-ab-plan.md)（审查修订稿）：先准备带迁移的冻结评测库（共享开发库未迁移，按 ADR-0030 纪律禁止手动 upgrade）→ Phase A 契约（gold schema / evidence-match / quote-normalization / split / fingerprint guard / candidate ceiling）→ 200 条 Evidence Gold 标注 → ceiling gate → ts_rank vs BM25 配对 A/B（只换排序，分词/归一化/`@@` 过滤不变）→ 校准 → sealed holdout 一次揭榜。
+- [ ] 按路线图构建检索评测集并验证完整管线——**验收关键路径**。依据[词法 A/B 评测计划](docs/implementation/2026-10-05-p3-lexical-ab-plan.md)：独立评测库已有 schema 准备记录，先核验实际环境与冻结库存（按 ADR-0030 纪律禁止擅自迁移共享库）→ 完成 Phase A 契约（gold schema / evidence-match / quote-normalization / split / fingerprint guard / candidate ceiling）→ 200 条 Evidence Gold 标注 → ceiling gate → ts_rank vs BM25 配对 A/B（只换排序，分词/归一化/`@@` 过滤不变）→ 校准 → sealed holdout 一次揭榜。
 
 依据：[ROADMAP P3](ROADMAP.md)、[P3 工作交接](docs/implementation/2026-10-05-p3-handoff.md)。
 
@@ -169,13 +173,16 @@ P1 后的维护任务（不替代上面的退出门）：
 
 ## P4 / P7：届时必须处理
 
-### P4 摄取接口、任务编排与恢复
+### P4 尽调任务编排与恢复
 
-`ingest_jobs` 表已存在，但上传/查询文档业务接口、任务调度、SSE 摄取进度与完整恢复链路未交付；按 ROADMAP / ADR-0015 在 P4 实现。
+文档上传、任务状态、表格查询、`/ingest-events/{job_id}` SSE 和摄取恢复已在 P1 交付。
+P4 待实现的是尽调 `runs/run_steps/run_events`、单 worker lease、Plan/Cursor、预算账本与 run 恢复；
+摄取任务恢复不替代尽调运行状态机，具体门见 [ROADMAP P4](ROADMAP.md#phase-4--langgraph-编排内核双层动态-dag)。
 
 ### 3. SSE / 长连接超时契约
 
-新增长连接 endpoint 时，同时配置 `http.request_timeout_skip_paths`，增加心跳、断开和取消验证，并确认普通请求仍有超时保护。当前没有 SSE endpoint。
+现有摄取 SSE 已提供心跳、断连处理和事件重放；新增 P4 run SSE 时，继续配置 `http.request_timeout_skip_paths`，
+验证断开、取消及普通请求超时保护。未来的 run SSE 仍需独立验收。
 依据：[长连接契约记录](docs/reviews/2026-09-24-f07-long-connection-contract.md)。
 
 ### 4. 预算字段命名使用复数
