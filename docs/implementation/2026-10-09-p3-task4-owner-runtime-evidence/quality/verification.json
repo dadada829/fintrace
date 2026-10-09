@@ -1,0 +1,178 @@
+{
+  "live": {
+    "command": [
+      "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+      "-X",
+      "utf8",
+      "scripts/p3_vm_access.py",
+      "verify",
+      "--output",
+      "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\implementation\\2026-10-09-p3-task4-owner-runtime-evidence\\quality\\live.json"
+    ],
+    "cwd": ".",
+    "exit": 0
+  },
+  "targeted": {
+    "command": [
+      "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+      "-X",
+      "utf8",
+      "-m",
+      "pytest",
+      "tests/test_p3_owner_package.py",
+      "-q",
+      "-o",
+      "addopts=",
+      "-p",
+      "no:cacheprovider",
+      "--tb=short",
+      "--junitxml=C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\implementation\\2026-10-09-p3-task4-owner-runtime-evidence\\quality\\targeted.xml"
+    ],
+    "cwd": "backend",
+    "exit": 0,
+    "tests": 11,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "unit": {
+    "command": [
+      "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+      "-X",
+      "utf8",
+      "-m",
+      "pytest",
+      "-q",
+      "-m",
+      "not integration",
+      "-p",
+      "no:cacheprovider",
+      "--junitxml=C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\implementation\\2026-10-09-p3-task4-owner-runtime-evidence\\quality\\unit.xml"
+    ],
+    "cwd": "backend",
+    "exit": 0,
+    "tests": 2370,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "command": [
+      "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+      "-X",
+      "utf8",
+      "-m",
+      "ruff",
+      "check",
+      "app",
+      "tests",
+      "migrations",
+      "../scripts"
+    ],
+    "cwd": "backend",
+    "exit": 0
+  },
+  "format": {
+    "command": [
+      "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+      "-X",
+      "utf8",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "app",
+      "tests",
+      "migrations",
+      "../scripts"
+    ],
+    "cwd": "backend",
+    "exit": 0
+  },
+  "mypy": {
+    "command": [
+      "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "app",
+      "tests"
+    ],
+    "cwd": "backend",
+    "exit": 0
+  },
+  "lock": {
+    "command": [
+      "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+      "-X",
+      "utf8",
+      "scripts/precommit_backend.py",
+      "lock"
+    ],
+    "cwd": ".",
+    "exit": 0
+  },
+  "shell_syntax": {
+    "command": [
+      "ssh",
+      "-i",
+      "C:\\Users\\wyh30\\.ssh\\fintrace_vm",
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "ConnectTimeout=10",
+      "fintrace-engineer@192.168.100.128",
+      "bash -n"
+    ],
+    "exit": 0
+  },
+  "remote_package": {
+    "command": [
+      "ssh",
+      "-i",
+      "C:\\Users\\wyh30\\.ssh\\fintrace_vm",
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "ConnectTimeout=10",
+      "fintrace-engineer@192.168.100.128",
+      "sha256sum /home/fintrace-engineer/p3-task4-owner-9112c81e27d8/owner-runtime.tar.gz"
+    ],
+    "exit": 0,
+    "sha256_matches": true
+  },
+  "role_preflight": {
+    "command": [
+      "ssh",
+      "-i",
+      "C:\\Users\\wyh30\\.ssh\\fintrace_vm",
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "ConnectTimeout=10",
+      "fintrace-engineer@192.168.100.128",
+      "id; cat /etc/centos-release; command -v python3 || true; getenforce; for role in fintrace-runner fintrace-scorer; do id \"$role\" 2>&1 || true; done; for target in /srv/fintrace-p3-runtime /srv/fintrace-p3-sealed /srv/fintrace-p3-role-pilot; do if test -e \"$target\"; then echo \"present:$target\"; else echo \"absent:$target\"; fi; done"
+    ],
+    "exit": 0
+  },
+  "protected": {
+    "files": 783,
+    "changed": []
+  },
+  "package": {
+    "sha256": "9112c81e27d87e842422472235d878bb72338bd65edc327026f18ee90e59357c",
+    "source_drift": [],
+    "uv_lock_matches": true
+  },
+  "code_sha256": {
+    "scripts/p3_build_seal_owner_package.py": "a08c6e6b950ad2c03341d6142a6b42d2471ce070d4f22ed2256ee18630f9039a",
+    "scripts/p3_owner_role_probe.py": "7376c9757f160727d3b70894ab7b701f81adad542e669d7e148c52e5498b4f9c",
+    "scripts/p3_install_owner_runtime.sh": "c15e7263d82fe68eb36e0ae82eb5ab3f24a1078e85afef3758908e134912d67f",
+    "backend/tests/test_p3_owner_package.py": "b7743c38149010c63628c60e69449a2d6bfdc426dd4888f35a4bfcf6c9186c50"
+  },
+  "passed": true,
+  "owner_deployment_executed": false,
+  "host_isolation_verified": false,
+  "task4_formal_ready": false
+}
