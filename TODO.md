@@ -136,7 +136,7 @@ P1 后的维护任务（不替代上面的退出门）：
 
 ## P3：完整混合检索
 
-**准备进展（2026-10-09 文档核对）**：[Task 0/1 交付](docs/implementation/2026-10-06-p3-task01-bootstrap.md)已完成协议提议、Gold schema/validator、公开生产 pilot、Train/Dev 运行角色及来源元数据；[F-01](docs/implementation/2026-10-09-p3-f01-protocol-fix.md)已修复。正式协议采纳、200 条标注/生产 binding 与私有隔离仍未闭合。[六份私有报告](docs/implementation/2026-10-09-p3-six-holdout-inventory.md)已实际核对，负责人来源资格声明收据 6/6；私有空库已在线核验；root SSH 后续按用户要求恢复，当前工程管理员隔离不成立，宿主机隔离与正式角色/消费验收仍未完成。[Task 2 evidence-match 与 golden](docs/implementation/2026-10-09-p3-task2-evidence-match.md)与[Task 3 quote 契约](docs/implementation/2026-10-09-p3-task3-quote-contract.md)已完成；[Task 4 工具/公开验证](docs/implementation/2026-10-09-p3-task4-split-seal.md)已交付；正式 split/seal 尚待完整题集、其余来源摘要、私有隔离与协议采纳，随后 manifest/guard/ceiling。
+**准备进展（2026-10-09 文档核对）**：[Task 0/1 交付](docs/implementation/2026-10-06-p3-task01-bootstrap.md)已完成协议提议、Gold schema/validator、公开生产 pilot、Train/Dev 运行角色及来源元数据；[F-01](docs/implementation/2026-10-09-p3-f01-protocol-fix.md)已修复。正式协议采纳、200 条标注/生产 binding 与私有隔离仍未闭合。[六份私有报告](docs/implementation/2026-10-09-p3-six-holdout-inventory.md)已实际核对，负责人来源资格声明收据 6/6；私有空库已在线核验；root SSH 后续按用户要求恢复，当前工程管理员隔离不成立，宿主机隔离与正式角色/消费验收仍未完成。[Task 2 evidence-match 与 golden](docs/implementation/2026-10-09-p3-task2-evidence-match.md)与[Task 3 quote 契约](docs/implementation/2026-10-09-p3-task3-quote-contract.md)已完成；[Task 4 工具/公开验证](docs/implementation/2026-10-09-p3-task4-split-seal.md)已交付；来源摘要已补齐 30/30，正式 split/seal 尚待完整题集/负例、私有隔离、运行 binding 与协议采纳，随后 manifest/guard/ceiling。
 
 - [x] [Task 4 负责人运行环境部署工具](docs/implementation/2026-10-09-p3-task4-owner-runtime.md)：固定源码/锁定依赖、公开角色 pilot、工程 SSH 上传及摘要复核完成。
 - [x] [Task 4 公开角色部署验收](docs/implementation/2026-10-09-p3-task4-role-pilot-acceptance.md)：真实 UID 输入隔离、公开消费账本、代码/镜像完整性核对通过；保留 root SSH，正式管理员隔离仍未成立。
@@ -148,7 +148,8 @@ P1 后的维护任务（不替代上面的退出门）：
 - [ ] 公开负例、负责人环境 40 条 Holdout 与负例标注、实际 corpus binding 和正式密封。
 - [x] [剩余负例/私有标注准备](docs/implementation/2026-10-09-p3-remaining-annotation.md)：42 个公开负例请求草案、40 正例/21 负例的负责人分配和匿名收据模板；准备不计已标注，实际 corpus 前提及私有 Gold 待完成。
 - [x] [全部预登记来源摘要补齐](docs/implementation/2026-10-09-p3-public-source-completion.md)：NVIDIA 2024、Oracle 2024、工商银行 2023、隆基 2023 原件身份核验；30/30 来源摘要，新文档计划 v3 保留原 14/10/6 家族切分，原 160 题保持。
-- [ ] 按冻结指南补齐 200 条正式题集和负例、其余来源摘要、协议采纳及正式隔离，完成正式 split/seal。
+- [x] [负责人私有标注工作区](docs/implementation/2026-10-09-p3-owner-annotation-workspace.md)：VM 中 61 个空白工作项、62 个 root-owned 0600 文件；186 次普通角色读取拒绝及空白组装/重复初始化拒绝，工具包与冻结 schema 固定；实际私有标注仍为 0。
+- [ ] 按冻结指南补齐 200 条正式题集和负例核验、运行 binding、协议采纳及正式隔离，完成正式 split/seal。
 
 ### P3-1 `chunk_fts` 全文索引
 

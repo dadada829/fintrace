@@ -24,6 +24,8 @@ Train/Dev 的部署与实库结果沿用原交付记录。私有空库与 VM 内
 
 当前[来源补齐版 document-split-v3](./public-source-completion-v1/document-split-v3.json)已绑定 30/30 来源摘要，新增四份公开原件的主体/年度核验通过；原 14/10/6 分配、私有资格及公开 160 题保持不变。正式审计仍拒绝未完成私有题目/负例/协议/隔离的输入，见[结果记录](../../implementation/2026-10-09-p3-public-source-completion.md)。
 
+[负责人标注操作入口](./owner-annotation-workspace-v1/guide.md)已在 CentOS 部署：40 正例/21 负例空白项，实际标注和复核为 0；root UID/mode、三个普通角色及空白组装拒绝均实测通过。新工具只返回聚合状态，私有正文和 Gold 不进入工程环境；[本阶段结果](../../implementation/2026-10-09-p3-owner-annotation-workspace.md)与[部署证据](../../implementation/2026-10-09-p3-owner-annotation-workspace-evidence/deployment.json)保留正式隔离未成立的事实。
+
 ## 公开工具
 
 在项目根目录使用 `backend/.venv/Scripts/python.exe`（下列简称 `python`）：
