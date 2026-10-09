@@ -148,7 +148,8 @@ P1 后的维护任务（不替代上面的退出门）：
 - [ ] 公开负例、负责人环境 40 条 Holdout 与负例标注、实际 corpus binding 和正式密封。
 - [x] [剩余负例/私有标注准备](docs/implementation/2026-10-09-p3-remaining-annotation.md)：42 个公开负例请求草案、40 正例/21 负例的负责人分配和匿名收据模板；准备不计已标注，实际 corpus 前提及私有 Gold 待完成。
 - [x] [全部预登记来源摘要补齐](docs/implementation/2026-10-09-p3-public-source-completion.md)：NVIDIA 2024、Oracle 2024、工商银行 2023、隆基 2023 原件身份核验；30/30 来源摘要，新文档计划 v3 保留原 14/10/6 家族切分，原 160 题保持。
-- [x] [负责人私有标注工作区](docs/implementation/2026-10-09-p3-owner-annotation-workspace.md)：VM 中 61 个空白工作项、62 个 root-owned 0600 文件；186 次普通角色读取拒绝及空白组装/重复初始化拒绝，工具包与冻结 schema 固定；实际私有标注仍为 0。
+- [x] [负责人私有标注工作区](docs/implementation/2026-10-09-p3-owner-annotation-workspace.md)：VM 中 61 个空白工作项、62 个 root-owned 0600 文件；186 次普通角色读取拒绝及空白组装/重复初始化拒绝，工具包与冻结 schema 固定；记录保留初始化时状态，后续草案进展见下一项。
+- [x] [VM 原件辅助标注及自动来源复核](docs/implementation/2026-10-09-p3-private-annotation-assist.md)：实际填入 23 正例/14 负例草案，保留 37 份原空白字节备份及私有复核册；321/321 原件回读、26/26 必需组、189/189 普通读取拒绝；草案不代表独立复核通过，余下 17 正例/7 负例和完整 corpus 前提开放。
 - [ ] 按冻结指南补齐 200 条正式题集和负例核验、运行 binding、协议采纳及正式隔离，完成正式 split/seal。
 
 ### P3-1 `chunk_fts` 全文索引

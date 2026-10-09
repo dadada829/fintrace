@@ -1,0 +1,88 @@
+{
+  "probes": [
+    {
+      "probe": "workspace-check",
+      "exit_code": 2,
+      "stderr_bytes": 0,
+      "aggregate": {
+        "schema_version": "p3-owner-annotation-check-v1",
+        "status": "annotation_incomplete",
+        "questions_authored": 23,
+        "controls_authored": 14,
+        "owner_review_declarations_bound": 0,
+        "invalid_work_items": 0,
+        "required_source_groups": 26,
+        "source_groups_passed": 26,
+        "control_corpus_predicate_receipts_declared": 0,
+        "control_corpus_predicates_verified": false,
+        "private_content_returned": false,
+        "formal_acceptance": false,
+        "engineering_privileged_isolation_verified": false
+      }
+    },
+    {
+      "probe": "unreviewed-assemble-refused",
+      "exit_code": 1,
+      "stderr_bytes": 0,
+      "aggregate": {
+        "status": "owner_entry_denied",
+        "error_type": "ValueError",
+        "private_content_returned": false,
+        "formal_acceptance": false
+      }
+    },
+    {
+      "probe": "real-actor-permissions",
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "aggregate": {
+        "engineering_privileged_isolation_verified": false,
+        "files": 63,
+        "formal_acceptance": false,
+        "formal_namespace_entries": 0,
+        "ordinary_actor_read_denials": {
+          "fintrace-engineer": 63,
+          "fintrace-runner": 63,
+          "fintrace-scorer": 63
+        },
+        "ordinary_actor_uids": {
+          "fintrace-engineer": 1000,
+          "fintrace-runner": 1001,
+          "fintrace-scorer": 1002
+        },
+        "private_content_returned": false,
+        "private_drafts_exist": false,
+        "probe_execution_errors": 0,
+        "root_owned_0600_files": 63,
+        "workspace_mode": "0700",
+        "workspace_owner_uid": 0
+      }
+    },
+    {
+      "probe": "frozen-source-modes",
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "aggregate": {
+        "private_content_returned": false,
+        "root_owned_0600_files": 6,
+        "source_files": 6
+      }
+    },
+    {
+      "probe": "empty-private-db",
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "raw_aggregate": "0|0|0|0"
+    }
+  ],
+  "positive_drafts": 23,
+  "negative_drafts": 14,
+  "positive_assignments_remaining": 17,
+  "negative_assignments_remaining": 7,
+  "independent_review_declarations": 0,
+  "ordinary_actor_read_denials": 189,
+  "annotation_complete": false,
+  "formal_acceptance": false,
+  "private_content_returned": false,
+  "passed_current_stage_checks": true
+}

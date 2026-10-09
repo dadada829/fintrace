@@ -20,11 +20,11 @@ Train/Dev 的部署与实库结果沿用原交付记录。私有空库与 VM 内
 
 [公开 Train/Dev 160 题草案快照](./public-train-dev-160-draft-v1/guide.md)为 Train 100 / Dev 60，原 50 题保持不变；203/203 必需来源组和 131 个批准财务输入核验通过。[新增 110 题及跨页规则已复核冻结](../../implementation/2026-10-09-p3-public-annotation-freeze.md)，采用[独立复核收据](./public-train-dev-160-reviewed-v1/annotation-review-receipt.json)与[跨页补充](./public-train-dev-160-reviewed-v1/annotation-guide-continuation-v1.md)。原草案 pending 状态保留；运行 binding、Holdout 与负例继续开放。
 
-[42 个公开负例请求草案](./remaining-annotation-plan-v1/public-review.md)与[私有 40 正例/21 负例分配](./remaining-annotation-plan-v1/owner-runbook.md)已准备。它们是待复核请求及元数据安排，正式已验证负例为 0、私有已标注题目为 0；不能把分配数量当作正式 Gold，见[本阶段结果](../../implementation/2026-10-09-p3-remaining-annotation.md)。
+[42 个公开负例请求草案](./remaining-annotation-plan-v1/public-review.md)与[私有 40 正例/21 负例分配](./remaining-annotation-plan-v1/owner-runbook.md)已准备。随后[VM 辅助标注](../../implementation/2026-10-09-p3-private-annotation-assist.md)实际填入 23 正例/14 负例草案；正式已验证负例及独立复核私有题目均为 0，不能把分配或草案当作正式 Gold。原[准备结果](../../implementation/2026-10-09-p3-remaining-annotation.md)保留历史状态。
 
 当前[来源补齐版 document-split-v3](./public-source-completion-v1/document-split-v3.json)已绑定 30/30 来源摘要，新增四份公开原件的主体/年度核验通过；原 14/10/6 分配、私有资格及公开 160 题保持不变。正式审计仍拒绝未完成私有题目/负例/协议/隔离的输入，见[结果记录](../../implementation/2026-10-09-p3-public-source-completion.md)。
 
-[负责人标注操作入口](./owner-annotation-workspace-v1/guide.md)已在 CentOS 部署：40 正例/21 负例空白项，实际标注和复核为 0；root UID/mode、三个普通角色及空白组装拒绝均实测通过。新工具只返回聚合状态，私有正文和 Gold 不进入工程环境；[本阶段结果](../../implementation/2026-10-09-p3-owner-annotation-workspace.md)与[部署证据](../../implementation/2026-10-09-p3-owner-annotation-workspace-evidence/deployment.json)保留正式隔离未成立的事实。
+[负责人标注操作入口](./owner-annotation-workspace-v1/guide.md)已在 CentOS 部署。当前[私有补标和独立复核入口](./private-annotation-assist-v1/guide.md)指向 VM 内实际复核册：23 正例/14 负例草案已填入，仍有 17/7 缺口，独立复核为 0；63 个工作区文件的 189 次普通角色读取拒绝通过。工具只返回聚合状态，私有正文和 Gold 不进入工程环境。原[初始化结果](../../implementation/2026-10-09-p3-owner-annotation-workspace.md)与[部署证据](../../implementation/2026-10-09-p3-owner-annotation-workspace-evidence/deployment.json)保持不变，正式隔离仍未成立。
 
 ## 公开工具
 
