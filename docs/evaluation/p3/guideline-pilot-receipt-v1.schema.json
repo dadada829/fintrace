@@ -1,0 +1,33 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "p3-guideline-pilot-receipt-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "status": {
+      "const": "reviewed",
+      "title": "Status",
+      "type": "string"
+    },
+    "train_dev_questions": {
+      "minimum": 50,
+      "title": "Train Dev Questions",
+      "type": "integer"
+    },
+    "independently_reviewed_artifact_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Independently Reviewed Artifact Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "status",
+    "train_dev_questions",
+    "independently_reviewed_artifact_sha256"
+  ],
+  "title": "GuidelineReceipt",
+  "type": "object"
+}

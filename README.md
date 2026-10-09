@@ -18,7 +18,8 @@ P3 已提供结构化优先、四路混合检索、融合、重排、原文回�
 [Task 0/1 准备交付](./docs/implementation/2026-10-06-p3-task01-bootstrap.md)和 [F-01 预检修复](./docs/implementation/2026-10-09-p3-f01-protocol-fix.md)已有记录。
 [Task 2 证据匹配](./docs/implementation/2026-10-09-p3-task2-evidence-match.md)已完成公开来源重放与回归；
 [Task 3 引用契约](./docs/implementation/2026-10-09-p3-task3-quote-contract.md)已冻结现有规范、代码摘要与固定样例。
-下一项为 Task 4 split/seal，随后完成 manifest/实库 guard/ceiling、正式题集与数据冻结，再开展对照评测、校准和密封验收。
+[Task 4 切分与密封工具](./docs/implementation/2026-10-09-p3-task4-split-seal.md)已交付公开重放与持久化账本；
+正式密封仍待未见资格、私有隔离、正式标注和协议采纳。随后完成 manifest/实库 guard/ceiling、数据冻结，再开展对照评测、校准和密封验收。
 HTTP 上传目前完成解析、切片及可选向量化；Facts 流水线尚未接入上传任务，文本证据路径默认未校准。
 完整尽调编排和报告生成仍属于 P4/P5 后续工作，具体退出门见 [路线图](./ROADMAP.md)。
 

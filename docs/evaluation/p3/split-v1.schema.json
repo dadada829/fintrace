@@ -1,0 +1,527 @@
+{
+  "$defs": {
+    "DocumentPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "p3-document-split-v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "algorithm": {
+          "const": "registered-split_then-seeded-whole-family-v1",
+          "title": "Algorithm",
+          "type": "string"
+        },
+        "seed": {
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "roster_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Roster Sha256",
+          "type": "string"
+        },
+        "roster": {
+          "$ref": "#/$defs/SplitRoster"
+        },
+        "groups": {
+          "items": {
+            "$ref": "#/$defs/FamilyGroup"
+          },
+          "minItems": 1,
+          "title": "Groups",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "algorithm",
+        "seed",
+        "roster_sha256",
+        "roster",
+        "groups"
+      ],
+      "title": "DocumentPlan",
+      "type": "object"
+    },
+    "FamilyGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "group_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Group Id",
+          "type": "string"
+        },
+        "document_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Document Ids",
+          "type": "array"
+        },
+        "report_keys": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Report Keys",
+          "type": "array"
+        },
+        "split": {
+          "enum": [
+            "train",
+            "dev",
+            "holdout"
+          ],
+          "title": "Split",
+          "type": "string"
+        }
+      },
+      "required": [
+        "group_id",
+        "document_ids",
+        "report_keys",
+        "split"
+      ],
+      "title": "FamilyGroup",
+      "type": "object"
+    },
+    "Link": {
+      "additionalProperties": false,
+      "properties": {
+        "left": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Left",
+          "type": "string"
+        },
+        "right": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Right",
+          "type": "string"
+        }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "title": "Link",
+      "type": "object"
+    },
+    "Qualification": {
+      "additionalProperties": false,
+      "description": "由独立负责人提供的元数据收据声明；软件不把声明冒充实际 OS 隔离。",
+      "properties": {
+        "source_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Sha256",
+          "type": "string"
+        },
+        "license_record_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "License Record Sha256",
+          "type": "string"
+        },
+        "exposure_record_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Exposure Record Sha256",
+          "type": "string"
+        },
+        "family_review_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Family Review Sha256",
+          "type": "string"
+        },
+        "prepared_by": {
+          "const": "project_owner",
+          "title": "Prepared By",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_sha256",
+        "license_record_sha256",
+        "exposure_record_sha256",
+        "family_review_sha256",
+        "prepared_by"
+      ],
+      "title": "Qualification",
+      "type": "object"
+    },
+    "QuestionRegistration": {
+      "additionalProperties": false,
+      "properties": {
+        "gold_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Gold Id",
+          "type": "string"
+        },
+        "query_family": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Query Family",
+          "type": "string"
+        },
+        "split": {
+          "enum": [
+            "train",
+            "dev",
+            "holdout"
+          ],
+          "title": "Split",
+          "type": "string"
+        },
+        "document_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Document Ids",
+          "type": "array"
+        },
+        "allowed_document_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Allowed Document Ids",
+          "type": "array"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "structured",
+                "table_single_hop",
+                "narrative_single_hop",
+                "diagnostic"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Kind"
+        },
+        "control_category": {
+          "anyOf": [
+            {
+              "enum": [
+                "ambiguous",
+                "no_evidence",
+                "missing_fact",
+                "unknown_metric",
+                "zero_denominator",
+                "unknown_unit",
+                "incomparable_period"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Control Category"
+        },
+        "evidence_spaces": {
+          "items": {
+            "enum": [
+              "fact",
+              "calc",
+              "table",
+              "narrative"
+            ],
+            "type": "string"
+          },
+          "title": "Evidence Spaces",
+          "type": "array"
+        },
+        "acceptance_ready": {
+          "title": "Acceptance Ready",
+          "type": "boolean"
+        },
+        "source_gold_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Gold Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "gold_id",
+        "query_family",
+        "split",
+        "document_ids",
+        "allowed_document_ids",
+        "kind",
+        "control_category",
+        "evidence_spaces",
+        "acceptance_ready",
+        "source_gold_sha256"
+      ],
+      "title": "QuestionRegistration",
+      "type": "object"
+    },
+    "RosterDocument": {
+      "additionalProperties": false,
+      "properties": {
+        "document_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Document Id",
+          "type": "string"
+        },
+        "entity_key": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Entity Key",
+          "type": "string"
+        },
+        "report_year": {
+          "maximum": 2200,
+          "minimum": 1900,
+          "title": "Report Year",
+          "type": "integer"
+        },
+        "family_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Family Id",
+          "type": "string"
+        },
+        "market": {
+          "enum": [
+            "SEC",
+            "A_SHARE"
+          ],
+          "title": "Market",
+          "type": "string"
+        },
+        "language": {
+          "enum": [
+            "en",
+            "zh"
+          ],
+          "title": "Language",
+          "type": "string"
+        },
+        "source_kind": {
+          "enum": [
+            "html_filing",
+            "native_pdf"
+          ],
+          "title": "Source Kind",
+          "type": "string"
+        },
+        "source_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source Sha256"
+        },
+        "exposure": {
+          "enum": [
+            "seen",
+            "owner_audit_pending",
+            "owner_certified_unseen"
+          ],
+          "title": "Exposure",
+          "type": "string"
+        },
+        "requested_split": {
+          "anyOf": [
+            {
+              "enum": [
+                "train",
+                "dev",
+                "holdout"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Requested Split"
+        },
+        "qualification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Qualification"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "document_id",
+        "entity_key",
+        "report_year",
+        "family_id",
+        "market",
+        "language",
+        "source_kind",
+        "source_sha256",
+        "exposure",
+        "requested_split",
+        "qualification"
+      ],
+      "title": "RosterDocument",
+      "type": "object"
+    },
+    "SplitRoster": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "p3-split-roster-v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "upstream_roster_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Upstream Roster Sha256",
+          "type": "string"
+        },
+        "documents": {
+          "items": {
+            "$ref": "#/$defs/RosterDocument"
+          },
+          "minItems": 1,
+          "title": "Documents",
+          "type": "array"
+        },
+        "document_links": {
+          "items": {
+            "$ref": "#/$defs/Link"
+          },
+          "title": "Document Links",
+          "type": "array"
+        },
+        "query_family_links": {
+          "items": {
+            "$ref": "#/$defs/Link"
+          },
+          "title": "Query Family Links",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "upstream_roster_sha256",
+        "documents",
+        "document_links",
+        "query_family_links"
+      ],
+      "title": "SplitRoster",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "p3-split-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "status": {
+      "const": "draft_inputs_pending",
+      "title": "Status",
+      "type": "string"
+    },
+    "document_plan_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Document Plan Sha256",
+      "type": "string"
+    },
+    "document_plan": {
+      "$ref": "#/$defs/DocumentPlan"
+    },
+    "quote_contract_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Quote Contract Sha256",
+      "type": "string"
+    },
+    "protocol_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Protocol Sha256",
+      "type": "string"
+    },
+    "protocol_ready": {
+      "title": "Protocol Ready",
+      "type": "boolean"
+    },
+    "questions": {
+      "items": {
+        "$ref": "#/$defs/QuestionRegistration"
+      },
+      "title": "Questions",
+      "type": "array"
+    },
+    "audit": {
+      "additionalProperties": true,
+      "title": "Audit",
+      "type": "object"
+    },
+    "incomplete": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Incomplete",
+      "type": "array"
+    },
+    "task4_formal_ready": {
+      "const": false,
+      "title": "Task4 Formal Ready",
+      "type": "boolean"
+    },
+    "formal_acceptance": {
+      "const": false,
+      "title": "Formal Acceptance",
+      "type": "boolean"
+    },
+    "split_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Split Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "status",
+    "document_plan_sha256",
+    "document_plan",
+    "quote_contract_sha256",
+    "protocol_sha256",
+    "protocol_ready",
+    "questions",
+    "audit",
+    "incomplete",
+    "task4_formal_ready",
+    "formal_acceptance",
+    "split_sha256"
+  ],
+  "title": "SplitArtifact",
+  "type": "object"
+}

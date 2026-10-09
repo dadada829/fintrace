@@ -1,0 +1,99 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "batch_id": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Batch Id",
+      "type": "string"
+    },
+    "snapshot_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Snapshot Sha256",
+      "type": "string"
+    },
+    "holdout_report_keys": {
+      "items": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Holdout Report Keys",
+      "type": "array"
+    },
+    "kind": {
+      "enum": [
+        "preparation_access",
+        "inputs_sealed",
+        "candidate_consumed",
+        "outputs_sealed",
+        "scoring_access",
+        "failed"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "actor": {
+      "enum": [
+        "preparer",
+        "broker",
+        "scorer"
+      ],
+      "title": "Actor",
+      "type": "string"
+    },
+    "artifact_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Artifact Sha256"
+    },
+    "run_binding_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Run Binding Sha256"
+    },
+    "failure_code": {
+      "anyOf": [
+        {
+          "enum": [
+            "preparation_failed",
+            "candidate_failed",
+            "scoring_failed",
+            "evaluation_invalid"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Failure Code"
+    }
+  },
+  "required": [
+    "batch_id",
+    "snapshot_sha256",
+    "holdout_report_keys",
+    "kind",
+    "actor",
+    "artifact_sha256",
+    "run_binding_sha256",
+    "failure_code"
+  ],
+  "title": "AccessEvent",
+  "type": "object"
+}

@@ -1,0 +1,226 @@
+{
+  "$defs": {
+    "Link": {
+      "additionalProperties": false,
+      "properties": {
+        "left": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Left",
+          "type": "string"
+        },
+        "right": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Right",
+          "type": "string"
+        }
+      },
+      "required": [
+        "left",
+        "right"
+      ],
+      "title": "Link",
+      "type": "object"
+    },
+    "Qualification": {
+      "additionalProperties": false,
+      "description": "由独立负责人提供的元数据收据声明；软件不把声明冒充实际 OS 隔离。",
+      "properties": {
+        "source_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Sha256",
+          "type": "string"
+        },
+        "license_record_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "License Record Sha256",
+          "type": "string"
+        },
+        "exposure_record_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Exposure Record Sha256",
+          "type": "string"
+        },
+        "family_review_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Family Review Sha256",
+          "type": "string"
+        },
+        "prepared_by": {
+          "const": "project_owner",
+          "title": "Prepared By",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_sha256",
+        "license_record_sha256",
+        "exposure_record_sha256",
+        "family_review_sha256",
+        "prepared_by"
+      ],
+      "title": "Qualification",
+      "type": "object"
+    },
+    "RosterDocument": {
+      "additionalProperties": false,
+      "properties": {
+        "document_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Document Id",
+          "type": "string"
+        },
+        "entity_key": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Entity Key",
+          "type": "string"
+        },
+        "report_year": {
+          "maximum": 2200,
+          "minimum": 1900,
+          "title": "Report Year",
+          "type": "integer"
+        },
+        "family_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Family Id",
+          "type": "string"
+        },
+        "market": {
+          "enum": [
+            "SEC",
+            "A_SHARE"
+          ],
+          "title": "Market",
+          "type": "string"
+        },
+        "language": {
+          "enum": [
+            "en",
+            "zh"
+          ],
+          "title": "Language",
+          "type": "string"
+        },
+        "source_kind": {
+          "enum": [
+            "html_filing",
+            "native_pdf"
+          ],
+          "title": "Source Kind",
+          "type": "string"
+        },
+        "source_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source Sha256"
+        },
+        "exposure": {
+          "enum": [
+            "seen",
+            "owner_audit_pending",
+            "owner_certified_unseen"
+          ],
+          "title": "Exposure",
+          "type": "string"
+        },
+        "requested_split": {
+          "anyOf": [
+            {
+              "enum": [
+                "train",
+                "dev",
+                "holdout"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Requested Split"
+        },
+        "qualification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Qualification"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "document_id",
+        "entity_key",
+        "report_year",
+        "family_id",
+        "market",
+        "language",
+        "source_kind",
+        "source_sha256",
+        "exposure",
+        "requested_split",
+        "qualification"
+      ],
+      "title": "RosterDocument",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "p3-split-roster-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "upstream_roster_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Upstream Roster Sha256",
+      "type": "string"
+    },
+    "documents": {
+      "items": {
+        "$ref": "#/$defs/RosterDocument"
+      },
+      "minItems": 1,
+      "title": "Documents",
+      "type": "array"
+    },
+    "document_links": {
+      "items": {
+        "$ref": "#/$defs/Link"
+      },
+      "title": "Document Links",
+      "type": "array"
+    },
+    "query_family_links": {
+      "items": {
+        "$ref": "#/$defs/Link"
+      },
+      "title": "Query Family Links",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "upstream_roster_sha256",
+    "documents",
+    "document_links",
+    "query_family_links"
+  ],
+  "title": "SplitRoster",
+  "type": "object"
+}

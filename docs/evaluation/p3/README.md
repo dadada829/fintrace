@@ -2,6 +2,8 @@
 
 当前 Task 0/1 工具与来源/角色准备已交付，Task 2 统一证据覆盖契约及真实来源 golden
 已完成，Task 3 已冻结现有引用规范与代码摘要/golden；正式 P3 验收尚未启动。
+Task 4 已实现家族切分、私有入口与持久化账本，公开验证通过；[正式密封未齐](../../implementation/2026-10-09-p3-task4-split-seal.md)，
+公开 [split 草案](./split-v1.json)仍为 draft，合格未见为 0/6。
 [实施结果](../../implementation/2026-10-06-p3-task01-bootstrap.md)、
 [协议草案](./lexical-ab-protocol-v2.md)、[策略提议 ADR](../../adr/0032-p3-eval-policy-proposal.md)。
 
@@ -42,6 +44,11 @@ UUID/hash 的离线声明不等于真实 corpus 绑定，后续 Task 5/6 必须�
 （39 条真实原文、62 条边界变体）、代码/映射/空白规则与 UTF-8 摘要全部一致。
 匹配入口强制复用此校验；[Task 3 记录](../../implementation/2026-10-09-p3-task3-quote-contract.md)
 说明版本冻结与漂移拒绝。没有新增 NFC/NFKC 或修改生产规范。
+
+[Task 4 契约与复跑](./split-v1.md)提供 metadata-only document plan、Gold 登记、
+类型/市场语言/空间及实际 Retrieval 分母；当前 30 文档预登记为 14/10/6、公开 7 题。
+`p3_split_gold.py audit --formal` 当前返回 2；不会因为预留六份或传角色参数就宣布
+正式密封。`p3_split_seal_probe.py` 的并发账本验证仅为 pilot，实际 Holdout 消费为 0。
 
 ## 来源清单
 
@@ -90,7 +97,8 @@ bash owner-holdout-bootstrap.sh
 
 ## 后续顺序
 
-Task 2 来源匹配与 golden、Task 3 quote 契约已完成；下一项为 Task 4 split/seal →
-Task 5 corpus manifest → Task 6 live guard → Task 7 ceiling。
+Task 2/3 契约与 Task 4 工具/公开验证已交付；先补齐 Task 4 的负责人资格/隔离收据、
+正式标注及协议采纳，关闭实际 split/seal。工具后续为 Task 5 corpus manifest →
+Task 6 live guard → Task 7 ceiling；正式访问须等前置条件齐全。
 随后正式 200 条标注/数据冻结、Train 拟合、Dev 配对、校准和一次 sealed 验收。
 当前没有 BM25 晋升、正式校准或 Holdout 成绩。

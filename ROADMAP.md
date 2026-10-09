@@ -14,7 +14,7 @@
 | P0 | 已验收关闭 | 同一候选冻结安装；双干净 Python 3.11 环境完整质量门、迁移往返、HTTP 启停及安全基线通过 | 持续维护依赖锁与硬门；[关闭证据](./docs/reviews/2026-09-30-p0-closure.md) |
 | P1 | 已验收关闭 | 冻结集、HTTP/OCR、持久进度、恢复、全源格、幂等、三轮性能与人工 PDF 质量门均通过同源验收，见[关闭记录](./docs/reviews/2026-09-30-p1-full-closure.md) | 维护固定集与性能基线；支持 P3 评测准备 |
 | P2 | 年度主表核心已正式验收关闭 | [v5首次正式验收](./docs/reviews/2026-10-04-p2-core-v5-first-run.md)：810/810，SEC446/446、A股364/364，官方442/446；严重错误0，硬门2/2；passed/退出0 | 词法评测线启动（P3 业务验收）；季度/港股/附注扩展门独立跟踪 |
-| P3 | 工程管线已实现；正式业务验收仍开放 | 步骤 1~8、四轮复审修复和 `POST /retrieve` 已交付，依据[工程提交验证](./docs/review/2026-10-05-p3-commit-validation.md)；[Task 0/1](./docs/implementation/2026-10-06-p3-task01-bootstrap.md)已交付协议草案、Gold 校验、公开 pilot、Train/Dev 角色和来源候选，[F-01 预检缺口](./docs/implementation/2026-10-09-p3-f01-protocol-fix.md)已修复。[Task 2 证据覆盖](./docs/implementation/2026-10-09-p3-task2-evidence-match.md)与[Task 3 引用契约](./docs/implementation/2026-10-09-p3-task3-quote-contract.md)已完成；协议待采纳、正式题集/生产 binding/校准/密封验收未完成；候选清单已有负责人未见声明，合格未见仍为 0。实库与私有部署状态须在线复核 | Task 4 split/seal → manifest/guard/ceiling → 正式题集与数据冻结 → ts_rank/BM25 配对评测 → 校准与密封验收 |
+| P3 | 工程管线已实现；正式业务验收仍开放 | 步骤 1~8、四轮复审修复和 `POST /retrieve` 已交付，依据[工程提交验证](./docs/review/2026-10-05-p3-commit-validation.md)；[Task 0/1](./docs/implementation/2026-10-06-p3-task01-bootstrap.md)已交付协议草案、Gold 校验、公开 pilot、Train/Dev 角色和来源候选，[F-01 预检缺口](./docs/implementation/2026-10-09-p3-f01-protocol-fix.md)已修复。[Task 2 证据覆盖](./docs/implementation/2026-10-09-p3-task2-evidence-match.md)与[Task 3 引用契约](./docs/implementation/2026-10-09-p3-task3-quote-contract.md)已完成；协议待采纳、正式题集/生产 binding/校准/密封验收未完成；[Task 4 工具与公开重放](./docs/implementation/2026-10-09-p3-task4-split-seal.md)已交付 14/10/6 草案及持久化账本；正式密封未完成，合格未见仍为 0/6。实库与私有部署状态须在线复核 | Task 4 正式资格/标注/私有隔离与密封 → manifest/guard/ceiling → 正式题集与数据冻结 → ts_rank/BM25 配对评测 → 校准与密封验收 |
 | P4～P8 | 规划 | 尚无 workflow/MCP/前端生产模块 | 按本路线图的新顺序实施 |
 
 当前实现与目标架构的边界见 [ARCHITECTURE.md](./ARCHITECTURE.md)；本次调整见
@@ -1162,4 +1162,4 @@ readiness 探针每几秒被调用一次，让探针去发外部 HTTP 请求会�
 
 ---
 
-**下一步**：P3 Task 2/3 契约已完成，继续 Task 4 split/seal 与 manifest/guard/ceiling，完成正式题集、数据绑定与冻结，再开展对照评测、校准和密封验收。P4 可按既定前置关系准备最小持久内核；阶段依赖与退出门仍按本路线图执行。
+**下一步**：P3 Task 2/3 契约已完成，Task 4 工具/公开验证已交付，补齐负责人资格、私有隔离、正式标注与协议采纳以关闭实际密封，随后完成 manifest/guard/ceiling，完成正式题集、数据绑定与冻结，再开展对照评测、校准和密封验收。P4 可按既定前置关系准备最小持久内核；阶段依赖与退出门仍按本路线图执行。

@@ -1,0 +1,48 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "p3-private-boundary-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "owner_uid": {
+      "const": 0,
+      "title": "Owner Uid",
+      "type": "integer"
+    },
+    "runner_uid": {
+      "exclusiveMinimum": 0,
+      "title": "Runner Uid",
+      "type": "integer"
+    },
+    "scorer_uid": {
+      "exclusiveMinimum": 0,
+      "title": "Scorer Uid",
+      "type": "integer"
+    },
+    "engineer_uids": {
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 1,
+      "title": "Engineer Uids",
+      "type": "array"
+    },
+    "privileged_engineering_access_absent_record_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Privileged Engineering Access Absent Record Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "owner_uid",
+    "runner_uid",
+    "scorer_uid",
+    "engineer_uids",
+    "privileged_engineering_access_absent_record_sha256"
+  ],
+  "title": "Boundary",
+  "type": "object"
+}

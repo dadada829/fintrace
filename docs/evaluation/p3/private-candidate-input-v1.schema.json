@@ -1,0 +1,60 @@
+{
+  "$defs": {
+    "CandidateQuery": {
+      "additionalProperties": false,
+      "properties": {
+        "gold_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Gold Id",
+          "type": "string"
+        },
+        "query": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Query",
+          "type": "string"
+        },
+        "allowed_document_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Allowed Document Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "gold_id",
+        "query",
+        "allowed_document_ids"
+      ],
+      "title": "CandidateQuery",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "p3-private-candidate-input-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "requests": {
+      "items": {
+        "$ref": "#/$defs/CandidateQuery"
+      },
+      "minItems": 1,
+      "title": "Requests",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "requests"
+  ],
+  "title": "CandidateInput",
+  "type": "object"
+}

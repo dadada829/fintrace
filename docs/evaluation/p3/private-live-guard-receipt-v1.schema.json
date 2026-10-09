@@ -1,0 +1,45 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "p3-private-live-guard-receipt-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "status": {
+      "const": "validated",
+      "title": "Status",
+      "type": "string"
+    },
+    "corpus_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Corpus Sha256",
+      "type": "string"
+    },
+    "processor_config_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Processor Config Sha256",
+      "type": "string"
+    },
+    "read_only_snapshot_verified": {
+      "const": true,
+      "title": "Read Only Snapshot Verified",
+      "type": "boolean"
+    },
+    "live_probe_artifact_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Live Probe Artifact Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "status",
+    "corpus_sha256",
+    "processor_config_sha256",
+    "read_only_snapshot_verified",
+    "live_probe_artifact_sha256"
+  ],
+  "title": "GuardReceipt",
+  "type": "object"
+}
