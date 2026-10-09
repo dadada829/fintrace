@@ -3,7 +3,7 @@
 当前 Task 0/1 工具与来源/角色准备已交付，Task 2 统一证据覆盖契约及真实来源 golden
 已完成，Task 3 已冻结现有引用规范与代码摘要/golden；正式 P3 验收尚未启动。
 Task 4 已实现家族切分、私有入口与持久化账本，公开验证通过；[正式密封未齐](../../implementation/2026-10-09-p3-task4-split-seal.md)，
-公开 [split 草案](./split-v1.json)仍为 draft，合格未见为 0/6。
+旧 [split 草案](./split-v1.json)保留当时 0/6 的快照；当前 [资格版 split](./holdout-qualification-v1/split-v2.json)为 draft，来源资格声明 6/6，正式隔离仍未齐。
 [实施结果](../../implementation/2026-10-06-p3-task01-bootstrap.md)、
 [协议草案](./lexical-ab-protocol-v2.md)、[策略提议 ADR](../../adr/0032-p3-eval-policy-proposal.md)。
 
@@ -16,7 +16,7 @@ Train/Dev 的部署与实库结果沿用原交付记录。私有空库与 VM 内
 已安装；[公开角色部署验收](../../implementation/2026-10-09-p3-task4-role-pilot-acceptance.md)的源码/镜像核对、实际 UID 权限与消费账本通过。
 [50 条指南试点草案](../../implementation/2026-10-09-p3-guideline-pilot-50.md)已完成工程准备和 65/65 来源组核验。
 负责人已明确复核通过；当前采用 [冻结指南 v1](./annotation-guide-v1.md)及 [reviewed 收据](./guideline-pilot-50-reviewed-v1/guideline-receipt.json)，[冻结结果](../../implementation/2026-10-09-p3-guideline-freeze.md)已归档。
-原 [逐题复核册](./guideline-pilot-50-draft-v1/review.md)及草案 pending 快照保留；后续为正式 200 题、未见资格、协议采纳及隔离，正式封存仍未齐。
+原 [逐题复核册](./guideline-pilot-50-draft-v1/review.md)及草案 pending 快照保留；[六份来源及资格元数据](../../implementation/2026-10-09-p3-six-holdout-inventory.md)已实测和绑定负责人家族确认，后续为正式 200 题、其余来源、协议采纳及隔离，正式封存仍未齐。
 
 ## 公开工具
 
@@ -61,8 +61,8 @@ UUID/hash 的离线声明不等于真实 corpus 绑定，后续 Task 5/6 必须�
 
 [source-roster-draft-v1.json](./source-roster-draft-v1.json)包含 20 份已见旧 P2 和
 10 份新来源候选，9 份已用官方接口核验报告元数据，1 份待核实。
-6 份 proposed Holdout 已填入负责人未见声明、许可确认和来源摘要，资格仍需完成私有来源/家族与独立真值核验，
-**合格未见数量当前为 0**；候选标记不等于正式冻结。
+6 份 proposed Holdout 已在 VM 私有目录准备，来源摘要 6/6 一致；未见/许可声明与负责人家族结论已归档，
+当前 [完整资格声明](./holdout-qualification-v1/qualification-index.json)为 **6/6**。后续明确使用 [document-split-v2](./holdout-qualification-v1/document-split-v2.json)，原家族切分保留；独立真值与实际隔离仍需完成，资格声明不等于正式冻结。
 NVIDIA/Oracle 已因先前工程阅读/搜索摘要登记 seen，只进 Train。
 工程侧没有下载这 10 份新报告正文；负责人在 VM 上核验许可、暴露史、家族、
 私有下载 hash 及独立 Structured/Calc 真值后，才能冻结实际 split。
@@ -116,7 +116,7 @@ bash owner-holdout-bootstrap.sh
 
 ## 后续顺序
 
-Task 2/3 契约与 Task 4 工具/公开验证已交付；先补齐 Task 4 的负责人资格/隔离收据、
+Task 2/3 契约与 Task 4 工具/公开验证已交付；六份来源资格声明收据已完成，继续补齐 Task 4 的隔离收据、
 正式标注及协议采纳，关闭实际 split/seal。工具后续为 Task 5 corpus manifest →
 Task 6 live guard → Task 7 ceiling；正式访问须等前置条件齐全。
 随后正式 200 条标注/数据冻结、Train 拟合、Dev 配对、校准和一次 sealed 验收。
