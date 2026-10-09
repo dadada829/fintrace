@@ -1,0 +1,378 @@
+{
+  "schema_version": "p3-guideline-draft-v1",
+  "status": "pending_independent_review",
+  "questions": 50,
+  "types": {
+    "structured": 15,
+    "table_single_hop": 13,
+    "narrative_single_hop": 12,
+    "diagnostic": 10
+  },
+  "splits": {
+    "train": 50
+  },
+  "market_language": {
+    "SEC/en": 28,
+    "A_SHARE/zh": 22
+  },
+  "p2_manifest_sha256": "a96d3f09981308749720c77de211695786609921a796451df08161869efaebe7",
+  "p2_approval_sha256": "4d7bf3611dadd866b9f3ce324206782bed604286e8585ecb476b276c10bdf00c",
+  "document_plan_sha256": "608b6966b18b9a4b886b0caab8569a9580a5f6a6ecfba9ea6e5be6d56f270d33",
+  "gold_sha256": "e183ede19c36ea6f65827982cab605cebdcf8a446f5979b37c43ffe68dc2ea0e",
+  "source_catalog_sha256": "34d973a63a5d8ec34ea8902e6e28c61cc1e31178c328b63d73b863ae6e810aef",
+  "quote_contract_sha256": "81d95d67c4e2b591b541b83bcd63eafd7cf21a66bda9940b4e8e034a3027c7f3",
+  "required_groups": 65,
+  "source_units": 108,
+  "numeric_truth_trace": {
+    "guide50-structured-aapl-2025-cash_and_equivalents-2025-09-27": [
+      "aapl-2025-cash_and_equivalents-2025-09-27"
+    ],
+    "guide50-structured-aapl-2025-total_assets-2025-09-27": [
+      "aapl-2025-total_assets-2025-09-27"
+    ],
+    "guide50-structured-aapl-2025-total_liabilities-2025-09-27": [
+      "aapl-2025-total_liabilities-2025-09-27"
+    ],
+    "guide50-structured-tsla-2024-cash_and_equivalents-2024-12-31": [
+      "tsla-2024-cash_and_equivalents-2024-12-31"
+    ],
+    "guide50-structured-tsla-2024-total_assets-2024-12-31": [
+      "tsla-2024-total_assets-2024-12-31"
+    ],
+    "guide50-structured-tsla-2024-total_liabilities-2024-12-31": [
+      "tsla-2024-total_liabilities-2024-12-31"
+    ],
+    "guide50-structured-ashare-000001-legacy-038": [
+      "ashare-000001-legacy-038"
+    ],
+    "guide50-structured-ashare-000001-legacy-026": [
+      "ashare-000001-legacy-026"
+    ],
+    "guide50-structured-ashare-000333-2024-cash_and_equivalents-2024": [
+      "ashare-000333-2024-cash_and_equivalents-2024"
+    ],
+    "guide50-structured-ashare-000333-2024-inventories-2024": [
+      "ashare-000333-2024-inventories-2024"
+    ],
+    "guide50-delta-aapl-2025-income_tax_expense": [
+      "aapl-2025-income_tax_expense-2025-09-27",
+      "aapl-2025-income_tax_expense-2024-09-28"
+    ],
+    "guide50-delta-tsla-2024-operating_income": [
+      "tsla-2024-operating_income-2024-12-31",
+      "tsla-2024-operating_income-2023-12-31"
+    ],
+    "guide50-delta-ashare-000001-2024-total_assets": [
+      "ashare-000001-legacy-026",
+      "ashare-000001-legacy-005"
+    ],
+    "guide50-delta-ashare-000333-2024-cash_and_equivalents": [
+      "ashare-000333-2024-cash_and_equivalents-2024",
+      "ashare-000333-2024-cash_and_equivalents-2023"
+    ],
+    "guide50-debt-to-assets-apple": [
+      "aapl-2025-total_liabilities-2025-09-27",
+      "aapl-2025-total_assets-2025-09-27"
+    ],
+    "guide50-table_single_hop-aapl-2025-inventories-2025-09-27": [
+      "aapl-2025-inventories-2025-09-27"
+    ],
+    "guide50-table_single_hop-aapl-2025-accounts_payable-2025-09-27": [
+      "aapl-2025-accounts_payable-2025-09-27"
+    ],
+    "guide50-table_single_hop-aapl-2025-accounts_receivable_net-2025-09-27": [
+      "aapl-2025-accounts_receivable_net-2025-09-27"
+    ],
+    "guide50-table_single_hop-aapl-2025-basic_eps-2025-09-27": [
+      "aapl-2025-basic_eps-2025-09-27"
+    ],
+    "guide50-table_single_hop-tsla-2024-inventories-2024-12-31": [
+      "tsla-2024-inventories-2024-12-31"
+    ],
+    "guide50-table_single_hop-tsla-2024-accounts_payable-2024-12-31": [
+      "tsla-2024-accounts_payable-2024-12-31"
+    ],
+    "guide50-table_single_hop-tsla-2024-accounts_receivable_net-2024-12-31": [
+      "tsla-2024-accounts_receivable_net-2024-12-31"
+    ],
+    "guide50-table_single_hop-ashare-000001-legacy-028": [
+      "ashare-000001-legacy-028"
+    ],
+    "guide50-table_single_hop-ashare-000001-legacy-030": [
+      "ashare-000001-legacy-030"
+    ],
+    "guide50-table_single_hop-ashare-000001-legacy-029": [
+      "ashare-000001-legacy-029"
+    ],
+    "guide50-table_single_hop-ashare-000333-2024-accounts_receivable_net-2024": [
+      "ashare-000333-2024-accounts_receivable_net-2024"
+    ],
+    "guide50-table_single_hop-ashare-000333-2024-contract_assets-2024": [
+      "ashare-000333-2024-contract_assets-2024"
+    ],
+    "guide50-table_single_hop-ashare-000333-2024-deferred_tax_assets-2024": [
+      "ashare-000333-2024-deferred_tax_assets-2024"
+    ],
+    "guide50-diagnostic-aapl-2025-cff_financing-2025-09-27": [
+      "aapl-2025-cff_financing-2025-09-27"
+    ],
+    "guide50-diagnostic-aapl-2025-cfi_investing-2025-09-27": [
+      "aapl-2025-cfi_investing-2025-09-27"
+    ],
+    "guide50-diagnostic-aapl-2025-cfo_operating-2025-09-27": [
+      "aapl-2025-cfo_operating-2025-09-27"
+    ],
+    "guide50-diagnostic-tsla-2024-basic_eps-2024-12-31": [
+      "tsla-2024-basic_eps-2024-12-31"
+    ],
+    "guide50-diagnostic-tsla-2024-cff_financing-2024-12-31": [
+      "tsla-2024-cff_financing-2024-12-31"
+    ],
+    "guide50-diagnostic-tsla-2024-cfi_investing-2024-12-31": [
+      "tsla-2024-cfi_investing-2024-12-31"
+    ],
+    "guide50-diagnostic-ashare-000001-legacy-039": [
+      "ashare-000001-legacy-039"
+    ],
+    "guide50-diagnostic-ashare-000001-legacy-024": [
+      "ashare-000001-legacy-024"
+    ],
+    "guide50-diagnostic-ashare-000333-2024-goodwill-2024": [
+      "ashare-000333-2024-goodwill-2024"
+    ],
+    "guide50-diagnostic-ashare-000333-2024-intangible_assets-2024": [
+      "ashare-000333-2024-intangible_assets-2024"
+    ]
+  },
+  "registry_audit": {
+    "matrix": {
+      "train": {
+        "documents": 14,
+        "source_variants": 14,
+        "document_families": 14,
+        "query_families": 50,
+        "questions": 50,
+        "retrieval_questions": 35,
+        "types": {
+          "structured": 15,
+          "table_single_hop": 13,
+          "narrative_single_hop": 12,
+          "diagnostic": 10
+        },
+        "spaces": {
+          "fact": 20,
+          "calc": 5,
+          "table": 13,
+          "narrative": 22
+        },
+        "required_groups": {
+          "fact": 20,
+          "calc": 10,
+          "table": 13,
+          "narrative": 22
+        },
+        "negative_controls": {
+          "ambiguous": 0,
+          "no_evidence": 0,
+          "missing_fact": 0,
+          "unknown_metric": 0,
+          "zero_denominator": 0,
+          "unknown_unit": 0,
+          "incomparable_period": 0
+        },
+        "slices": {
+          "SEC/en": {
+            "questions": 28,
+            "types": {
+              "structured": 9,
+              "table_single_hop": 7,
+              "narrative_single_hop": 6,
+              "diagnostic": 6
+            },
+            "spaces": {
+              "fact": 12,
+              "calc": 3,
+              "table": 7,
+              "narrative": 12
+            }
+          },
+          "A_SHARE/zh": {
+            "questions": 22,
+            "types": {
+              "structured": 6,
+              "table_single_hop": 6,
+              "narrative_single_hop": 6,
+              "diagnostic": 4
+            },
+            "spaces": {
+              "fact": 8,
+              "calc": 2,
+              "table": 6,
+              "narrative": 10
+            }
+          }
+        }
+      },
+      "dev": {
+        "documents": 10,
+        "source_variants": 10,
+        "document_families": 10,
+        "query_families": 0,
+        "questions": 0,
+        "retrieval_questions": 0,
+        "types": {
+          "structured": 0,
+          "table_single_hop": 0,
+          "narrative_single_hop": 0,
+          "diagnostic": 0
+        },
+        "spaces": {
+          "fact": 0,
+          "calc": 0,
+          "table": 0,
+          "narrative": 0
+        },
+        "required_groups": {
+          "fact": 0,
+          "calc": 0,
+          "table": 0,
+          "narrative": 0
+        },
+        "negative_controls": {
+          "ambiguous": 0,
+          "no_evidence": 0,
+          "missing_fact": 0,
+          "unknown_metric": 0,
+          "zero_denominator": 0,
+          "unknown_unit": 0,
+          "incomparable_period": 0
+        },
+        "slices": {
+          "SEC/en": {
+            "questions": 0,
+            "types": {
+              "structured": 0,
+              "table_single_hop": 0,
+              "narrative_single_hop": 0,
+              "diagnostic": 0
+            },
+            "spaces": {
+              "fact": 0,
+              "calc": 0,
+              "table": 0,
+              "narrative": 0
+            }
+          },
+          "A_SHARE/zh": {
+            "questions": 0,
+            "types": {
+              "structured": 0,
+              "table_single_hop": 0,
+              "narrative_single_hop": 0,
+              "diagnostic": 0
+            },
+            "spaces": {
+              "fact": 0,
+              "calc": 0,
+              "table": 0,
+              "narrative": 0
+            }
+          }
+        }
+      },
+      "holdout": {
+        "documents": 6,
+        "source_variants": 6,
+        "document_families": 6,
+        "query_families": 0,
+        "questions": 0,
+        "retrieval_questions": 0,
+        "types": {
+          "structured": 0,
+          "table_single_hop": 0,
+          "narrative_single_hop": 0,
+          "diagnostic": 0
+        },
+        "spaces": {
+          "fact": 0,
+          "calc": 0,
+          "table": 0,
+          "narrative": 0
+        },
+        "required_groups": {
+          "fact": 0,
+          "calc": 0,
+          "table": 0,
+          "narrative": 0
+        },
+        "negative_controls": {
+          "ambiguous": 0,
+          "no_evidence": 0,
+          "missing_fact": 0,
+          "unknown_metric": 0,
+          "zero_denominator": 0,
+          "unknown_unit": 0,
+          "incomparable_period": 0
+        },
+        "slices": {
+          "SEC/en": {
+            "questions": 0,
+            "types": {
+              "structured": 0,
+              "table_single_hop": 0,
+              "narrative_single_hop": 0,
+              "diagnostic": 0
+            },
+            "spaces": {
+              "fact": 0,
+              "calc": 0,
+              "table": 0,
+              "narrative": 0
+            }
+          },
+          "A_SHARE/zh": {
+            "questions": 0,
+            "types": {
+              "structured": 0,
+              "table_single_hop": 0,
+              "narrative_single_hop": 0,
+              "diagnostic": 0
+            },
+            "spaces": {
+              "fact": 0,
+              "calc": 0,
+              "table": 0,
+              "narrative": 0
+            }
+          }
+        }
+      }
+    },
+    "unique_documents": 30,
+    "holdout_documents": 6,
+    "qualified_holdout_documents_declared": 0,
+    "holdout_minimum": 6,
+    "document_family_intersections": {
+      "train/dev": [],
+      "train/holdout": [],
+      "dev/holdout": []
+    },
+    "query_family_intersections": {
+      "train/dev": [],
+      "train/holdout": [],
+      "dev/holdout": []
+    },
+    "unknown_query_family_link_targets": [],
+    "target_question_quotas": {
+      "train": 100,
+      "dev": 60,
+      "holdout": 40
+    },
+    "formal_acceptance": false,
+    "live_isolation_verified": false
+  },
+  "independent_review_complete": false,
+  "corpus_binding_verified": false,
+  "formal_acceptance": false,
+  "task4_formal_ready": false
+}

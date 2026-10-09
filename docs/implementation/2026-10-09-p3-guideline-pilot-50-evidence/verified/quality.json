@@ -1,0 +1,95 @@
+{
+  "checks": [
+    {
+      "check": "ruff",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "app",
+        "tests",
+        "migrations",
+        "../scripts"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "format",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "app",
+        "tests",
+        "migrations",
+        "../scripts"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "mypy",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "app",
+        "tests"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "lock",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\scripts\\precommit_backend.py",
+        "lock"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "unit",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "--junitxml=C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\implementation\\2026-10-09-p3-guideline-pilot-50-evidence\\verified\\unit.xml"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "source-audit",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\scripts\\p3_validate_guideline_pilot.py",
+        "--packet-dir",
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\evaluation\\p3\\guideline-pilot-50-draft-v1",
+        "--output",
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\implementation\\2026-10-09-p3-guideline-pilot-50-evidence\\verified\\source-audit.json"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    }
+  ],
+  "unit": {
+    "tests": 2383,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "code_sha256": {
+    "scripts/p3_build_guideline_pilot.py": "f815aa646d2bab31fe02a35bf50709cc9fb9330764d6d2f9b7e5bf6970465ac6",
+    "scripts/p3_validate_guideline_pilot.py": "452bff7c6a8148d13e8020d6374d1807790c14fe551c58e3e63616d30cfa221c",
+    "backend/tests/test_p3_guideline_pilot.py": "d82c0cb88fec99bbb20dd1af3f582824ba1c89d67b1bae5de4e2b19667426d8c"
+  },
+  "passed": true
+}

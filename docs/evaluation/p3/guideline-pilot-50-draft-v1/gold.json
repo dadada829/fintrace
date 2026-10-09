@@ -1,0 +1,5436 @@
+{
+  "schema_version": "p3-gold-v1",
+  "dataset_id": "p3-guideline-pilot-50-draft-v1",
+  "purpose": "pilot",
+  "quote_normalization_version": "quote-norm-v1",
+  "documents": [
+    {
+      "document_id": "aapl-2025",
+      "entity_key": "320193",
+      "market": "SEC",
+      "language": "en",
+      "source_kind": "html_filing",
+      "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm",
+      "family_id": "SEC-320193-fy2025",
+      "split": "train",
+      "exposure": "seen"
+    },
+    {
+      "document_id": "tsla-2024",
+      "entity_key": "1318605",
+      "market": "SEC",
+      "language": "en",
+      "source_kind": "html_filing",
+      "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+      "family_id": "SEC-1318605-fy2024",
+      "split": "train",
+      "exposure": "seen"
+    },
+    {
+      "document_id": "ashare-000001-2024",
+      "entity_key": "sz000001",
+      "market": "A_SHARE",
+      "language": "zh",
+      "source_kind": "native_pdf",
+      "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+      "source_url": "https://static.cninfo.com.cn/finalpage/2025-03-15/1222806505.PDF",
+      "family_id": "A_SHARE-sz000001-fy2024",
+      "split": "train",
+      "exposure": "seen"
+    },
+    {
+      "document_id": "ashare-000333-2024",
+      "entity_key": "sz000333",
+      "market": "A_SHARE",
+      "language": "zh",
+      "source_kind": "native_pdf",
+      "source_sha256": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+      "source_url": "https://static.cninfo.com.cn/finalpage/2025-03-29/1222951181.PDF",
+      "family_id": "A_SHARE-sz000333-fy2024",
+      "split": "train",
+      "exposure": "seen"
+    }
+  ],
+  "cases": [
+    {
+      "gold_id": "guide50-structured-aapl-2025-cash_and_equivalents-2025-09-27",
+      "kind": "structured",
+      "annotation_stage": "acceptance_ready",
+      "query": "What is Apple's consolidated Cash and cash equivalents for 2025-09-27, in the report's original units?",
+      "query_family": "86a71645a4d40f3bacfa1dc0d4755eef2525e8688fc6247dbe137440982bc405",
+      "split": "train",
+      "document_ids": [
+        "aapl-2025"
+      ],
+      "allowed_document_ids": [
+        "aapl-2025"
+      ],
+      "intent": "fact_query",
+      "route": "facts",
+      "requirements": [
+        "numeric"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "fact",
+          "alternatives": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 24,
+                "row": 4,
+                "col": 4
+              },
+              "quote": "35,934",
+              "quote_sha256": "1c23d91f726ac60b413f6d21609e02d6225aa203b760e96e7a328deef79e1d4f",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Cash and cash equivalents",
+              "period_header": "September 27,2025"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "aapl-2025",
+          "entity_key": "320193",
+          "metric_code": "cash_and_equivalents",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2025-09-27",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "amount",
+          "carrier": "committed_fact",
+          "value": "35934",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "fact": {
+            "identity": {
+              "document_id": "aapl-2025",
+              "entity_key": "320193",
+              "metric_code": "cash_and_equivalents",
+              "scope": "consolidated",
+              "period_type": "point_in_time",
+              "period_start": null,
+              "period_end": "2025-09-27",
+              "unit": "million",
+              "scale": 1000000,
+              "currency": "USD",
+              "authority": "statement"
+            },
+            "value": "35934",
+            "sources": [
+              {
+                "document_id": "aapl-2025",
+                "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+                "locator": {
+                  "kind": "table_cell",
+                  "source_anchor": null,
+                  "page": null,
+                  "bbox": null,
+                  "table_ordinal": 24,
+                  "row": 4,
+                  "col": 4
+                },
+                "quote": "35,934",
+                "quote_sha256": "1c23d91f726ac60b413f6d21609e02d6225aa203b760e96e7a328deef79e1d4f",
+                "normalization_version": "quote-norm-v1",
+                "row_label": "Cash and cash equivalents",
+                "period_header": "September 27,2025"
+              }
+            ]
+          },
+          "calculation": null,
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-structured-aapl-2025-total_assets-2025-09-27",
+      "kind": "structured",
+      "annotation_stage": "acceptance_ready",
+      "query": "What is Apple's consolidated Total assets for 2025-09-27, in the report's original units?",
+      "query_family": "e8112f23cb4c397d36ab57a52692faecb83e75ca4180b12cafbe49c9867bbd2f",
+      "split": "train",
+      "document_ids": [
+        "aapl-2025"
+      ],
+      "allowed_document_ids": [
+        "aapl-2025"
+      ],
+      "intent": "fact_query",
+      "route": "facts",
+      "requirements": [
+        "numeric"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "fact",
+          "alternatives": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 24,
+                "row": 17,
+                "col": 4
+              },
+              "quote": "359,241",
+              "quote_sha256": "010e746e546ee6764f2429ddbe2e531b4fa793c048033623a10c602de61469d1",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Total assets",
+              "period_header": "September 27,2025"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "aapl-2025",
+          "entity_key": "320193",
+          "metric_code": "total_assets",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2025-09-27",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "amount",
+          "carrier": "committed_fact",
+          "value": "359241",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "fact": {
+            "identity": {
+              "document_id": "aapl-2025",
+              "entity_key": "320193",
+              "metric_code": "total_assets",
+              "scope": "consolidated",
+              "period_type": "point_in_time",
+              "period_start": null,
+              "period_end": "2025-09-27",
+              "unit": "million",
+              "scale": 1000000,
+              "currency": "USD",
+              "authority": "statement"
+            },
+            "value": "359241",
+            "sources": [
+              {
+                "document_id": "aapl-2025",
+                "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+                "locator": {
+                  "kind": "table_cell",
+                  "source_anchor": null,
+                  "page": null,
+                  "bbox": null,
+                  "table_ordinal": 24,
+                  "row": 17,
+                  "col": 4
+                },
+                "quote": "359,241",
+                "quote_sha256": "010e746e546ee6764f2429ddbe2e531b4fa793c048033623a10c602de61469d1",
+                "normalization_version": "quote-norm-v1",
+                "row_label": "Total assets",
+                "period_header": "September 27,2025"
+              }
+            ]
+          },
+          "calculation": null,
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-structured-aapl-2025-total_liabilities-2025-09-27",
+      "kind": "structured",
+      "annotation_stage": "acceptance_ready",
+      "query": "What is Apple's consolidated Total liabilities for 2025-09-27, in the report's original units?",
+      "query_family": "22ef48eb6452d9a0129379abdb88c941a72839b1abf250eaf6eaa4dbc2877e2d",
+      "split": "train",
+      "document_ids": [
+        "aapl-2025"
+      ],
+      "allowed_document_ids": [
+        "aapl-2025"
+      ],
+      "intent": "fact_query",
+      "route": "facts",
+      "requirements": [
+        "numeric"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "fact",
+          "alternatives": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 24,
+                "row": 32,
+                "col": 3
+              },
+              "quote": "285,508",
+              "quote_sha256": "065978fca22b0556f844bdbbaeee6f523e78b2f1ebfc6b423499e4af2a993e7f",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Total liabilities",
+              "period_header": "September 27,2025"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "aapl-2025",
+          "entity_key": "320193",
+          "metric_code": "total_liabilities",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2025-09-27",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "amount",
+          "carrier": "committed_fact",
+          "value": "285508",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "fact": {
+            "identity": {
+              "document_id": "aapl-2025",
+              "entity_key": "320193",
+              "metric_code": "total_liabilities",
+              "scope": "consolidated",
+              "period_type": "point_in_time",
+              "period_start": null,
+              "period_end": "2025-09-27",
+              "unit": "million",
+              "scale": 1000000,
+              "currency": "USD",
+              "authority": "statement"
+            },
+            "value": "285508",
+            "sources": [
+              {
+                "document_id": "aapl-2025",
+                "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+                "locator": {
+                  "kind": "table_cell",
+                  "source_anchor": null,
+                  "page": null,
+                  "bbox": null,
+                  "table_ordinal": 24,
+                  "row": 32,
+                  "col": 3
+                },
+                "quote": "285,508",
+                "quote_sha256": "065978fca22b0556f844bdbbaeee6f523e78b2f1ebfc6b423499e4af2a993e7f",
+                "normalization_version": "quote-norm-v1",
+                "row_label": "Total liabilities",
+                "period_header": "September 27,2025"
+              }
+            ]
+          },
+          "calculation": null,
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-structured-tsla-2024-cash_and_equivalents-2024-12-31",
+      "kind": "structured",
+      "annotation_stage": "acceptance_ready",
+      "query": "What is Tesla's consolidated Cash and cash equivalents for 2024-12-31, in the report's original units?",
+      "query_family": "a13a58ccbfe5ab571a5fcd00b750afa68609eb17c96a04a0e2642309a0958923",
+      "split": "train",
+      "document_ids": [
+        "tsla-2024"
+      ],
+      "allowed_document_ids": [
+        "tsla-2024"
+      ],
+      "intent": "fact_query",
+      "route": "facts",
+      "requirements": [
+        "numeric"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "fact",
+          "alternatives": [
+            {
+              "document_id": "tsla-2024",
+              "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 22,
+                "row": 4,
+                "col": 4
+              },
+              "quote": "16,139",
+              "quote_sha256": "7ea80e831fa141823a11284a7ec5b0a4a20fe5a548be24f164e1963320954a4e",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Cash and cash equivalents",
+              "period_header": "December 31,2024"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "tsla-2024",
+          "entity_key": "1318605",
+          "metric_code": "cash_and_equivalents",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2024-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "amount",
+          "carrier": "committed_fact",
+          "value": "16139",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "fact": {
+            "identity": {
+              "document_id": "tsla-2024",
+              "entity_key": "1318605",
+              "metric_code": "cash_and_equivalents",
+              "scope": "consolidated",
+              "period_type": "point_in_time",
+              "period_start": null,
+              "period_end": "2024-12-31",
+              "unit": "million",
+              "scale": 1000000,
+              "currency": "USD",
+              "authority": "statement"
+            },
+            "value": "16139",
+            "sources": [
+              {
+                "document_id": "tsla-2024",
+                "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+                "locator": {
+                  "kind": "table_cell",
+                  "source_anchor": null,
+                  "page": null,
+                  "bbox": null,
+                  "table_ordinal": 22,
+                  "row": 4,
+                  "col": 4
+                },
+                "quote": "16,139",
+                "quote_sha256": "7ea80e831fa141823a11284a7ec5b0a4a20fe5a548be24f164e1963320954a4e",
+                "normalization_version": "quote-norm-v1",
+                "row_label": "Cash and cash equivalents",
+                "period_header": "December 31,2024"
+              }
+            ]
+          },
+          "calculation": null,
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-structured-tsla-2024-total_assets-2024-12-31",
+      "kind": "structured",
+      "annotation_stage": "acceptance_ready",
+      "query": "What is Tesla's consolidated Total assets for 2024-12-31, in the report's original units?",
+      "query_family": "79df090dea288085bf749312ecdfc6f45de924addb9ab4ed28633ca75cfce038",
+      "split": "train",
+      "document_ids": [
+        "tsla-2024"
+      ],
+      "allowed_document_ids": [
+        "tsla-2024"
+      ],
+      "intent": "fact_query",
+      "route": "facts",
+      "requirements": [
+        "numeric"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "fact",
+          "alternatives": [
+            {
+              "document_id": "tsla-2024",
+              "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 22,
+                "row": 19,
+                "col": 4
+              },
+              "quote": "122,070",
+              "quote_sha256": "fd0a1e266db4fee40db4d09f6af36f67c95b452ad1611180ea8ef64cd2cce028",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Total assets",
+              "period_header": "December 31,2024"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "tsla-2024",
+          "entity_key": "1318605",
+          "metric_code": "total_assets",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2024-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "amount",
+          "carrier": "committed_fact",
+          "value": "122070",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "fact": {
+            "identity": {
+              "document_id": "tsla-2024",
+              "entity_key": "1318605",
+              "metric_code": "total_assets",
+              "scope": "consolidated",
+              "period_type": "point_in_time",
+              "period_start": null,
+              "period_end": "2024-12-31",
+              "unit": "million",
+              "scale": 1000000,
+              "currency": "USD",
+              "authority": "statement"
+            },
+            "value": "122070",
+            "sources": [
+              {
+                "document_id": "tsla-2024",
+                "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+                "locator": {
+                  "kind": "table_cell",
+                  "source_anchor": null,
+                  "page": null,
+                  "bbox": null,
+                  "table_ordinal": 22,
+                  "row": 19,
+                  "col": 4
+                },
+                "quote": "122,070",
+                "quote_sha256": "fd0a1e266db4fee40db4d09f6af36f67c95b452ad1611180ea8ef64cd2cce028",
+                "normalization_version": "quote-norm-v1",
+                "row_label": "Total assets",
+                "period_header": "December 31,2024"
+              }
+            ]
+          },
+          "calculation": null,
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-structured-tsla-2024-total_liabilities-2024-12-31",
+      "kind": "structured",
+      "annotation_stage": "acceptance_ready",
+      "query": "What is Tesla's consolidated Total liabilities for 2024-12-31, in the report's original units?",
+      "query_family": "80b88e939ce3fd11bd3e9bab089367058cd9e9cee6e18412f7a18934859a4bc1",
+      "split": "train",
+      "document_ids": [
+        "tsla-2024"
+      ],
+      "allowed_document_ids": [
+        "tsla-2024"
+      ],
+      "intent": "fact_query",
+      "route": "facts",
+      "requirements": [
+        "numeric"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "fact",
+          "alternatives": [
+            {
+              "document_id": "tsla-2024",
+              "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 22,
+                "row": 30,
+                "col": 3
+              },
+              "quote": "48,390",
+              "quote_sha256": "e6ada527f81e137f46c5088aa70f2ff63c3058fd33d871b104c85a555e1df026",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Total liabilities",
+              "period_header": "December 31,2024"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "tsla-2024",
+          "entity_key": "1318605",
+          "metric_code": "total_liabilities",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2024-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "amount",
+          "carrier": "committed_fact",
+          "value": "48390",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "fact": {
+            "identity": {
+              "document_id": "tsla-2024",
+              "entity_key": "1318605",
+              "metric_code": "total_liabilities",
+              "scope": "consolidated",
+              "period_type": "point_in_time",
+              "period_start": null,
+              "period_end": "2024-12-31",
+              "unit": "million",
+              "scale": 1000000,
+              "currency": "USD",
+              "authority": "statement"
+            },
+            "value": "48390",
+            "sources": [
+              {
+                "document_id": "tsla-2024",
+                "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+                "locator": {
+                  "kind": "table_cell",
+                  "source_anchor": null,
+                  "page": null,
+                  "bbox": null,
+                  "table_ordinal": 22,
+                  "row": 30,
+                  "col": 3
+                },
+                "quote": "48,390",
+                "quote_sha256": "e6ada527f81e137f46c5088aa70f2ff63c3058fd33d871b104c85a555e1df026",
+                "normalization_version": "quote-norm-v1",
+                "row_label": "Total liabilities",
+                "period_header": "December 31,2024"
+              }
+            ]
+          },
+          "calculation": null,
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-structured-ashare-000001-legacy-038",
+      "kind": "structured",
+      "annotation_stage": "acceptance_ready",
+      "query": "平安银行年度结束于2024-12-31的合并口径六、净利润是多少？请按报告原单位作答。",
+      "query_family": "d0e28297a890e738f5f93e6664e45fb58aba32a1348ce8f5e3da818a8f69308d",
+      "split": "train",
+      "document_ids": [
+        "ashare-000001-2024"
+      ],
+      "allowed_document_ids": [
+        "ashare-000001-2024"
+      ],
+      "intent": "fact_query",
+      "route": "facts",
+      "requirements": [
+        "numeric"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "fact",
+          "alternatives": [
+            {
+              "document_id": "ashare-000001-2024",
+              "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": 126,
+                "bbox": [
+                  386.3999938964844,
+                  659.5452270507812,
+                  484.20001220703125,
+                  670.2090454101562
+                ],
+                "table_ordinal": 268,
+                "row": 41,
+                "col": 2
+              },
+              "quote": "44,508",
+              "quote_sha256": "e0cc72c67a39564d85b9820c53d89bf61f0baefa7505249eedd85c86d72e0987",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "六、净利润",
+              "period_header": "2024年度"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "ashare-000001-2024",
+          "entity_key": "sz000001",
+          "metric_code": "net_income",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "百万",
+          "scale": 1000000,
+          "currency": "CNY",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "amount",
+          "carrier": "committed_fact",
+          "value": "44508",
+          "unit": "百万",
+          "scale": 1000000,
+          "currency": "CNY",
+          "fact": {
+            "identity": {
+              "document_id": "ashare-000001-2024",
+              "entity_key": "sz000001",
+              "metric_code": "net_income",
+              "scope": "consolidated",
+              "period_type": "duration",
+              "period_start": "2024-01-01",
+              "period_end": "2024-12-31",
+              "unit": "百万",
+              "scale": 1000000,
+              "currency": "CNY",
+              "authority": "statement"
+            },
+            "value": "44508",
+            "sources": [
+              {
+                "document_id": "ashare-000001-2024",
+                "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+                "locator": {
+                  "kind": "table_cell",
+                  "source_anchor": null,
+                  "page": 126,
+                  "bbox": [
+                    386.3999938964844,
+                    659.5452270507812,
+                    484.20001220703125,
+                    670.2090454101562
+                  ],
+                  "table_ordinal": 268,
+                  "row": 41,
+                  "col": 2
+                },
+                "quote": "44,508",
+                "quote_sha256": "e0cc72c67a39564d85b9820c53d89bf61f0baefa7505249eedd85c86d72e0987",
+                "normalization_version": "quote-norm-v1",
+                "row_label": "六、净利润",
+                "period_header": "2024年度"
+              }
+            ]
+          },
+          "calculation": null,
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-structured-ashare-000001-legacy-026",
+      "kind": "structured",
+      "annotation_stage": "acceptance_ready",
+      "query": "平安银行截至2024-12-31的合并口径资产总计是多少？请按报告原单位作答。",
+      "query_family": "70b1c2a553542e613bbb216a64022647214603a39ea55806f8eba48d61382ed1",
+      "split": "train",
+      "document_ids": [
+        "ashare-000001-2024"
+      ],
+      "allowed_document_ids": [
+        "ashare-000001-2024"
+      ],
+      "intent": "fact_query",
+      "route": "facts",
+      "requirements": [
+        "numeric"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "fact",
+          "alternatives": [
+            {
+              "document_id": "ashare-000001-2024",
+              "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": 122,
+                "bbox": [
+                  384.4800109863281,
+                  477.9800109863281,
+                  482.2799987792969,
+                  488.1742248535156
+                ],
+                "table_ordinal": 264,
+                "row": 25,
+                "col": 2
+              },
+              "quote": "5,769,270",
+              "quote_sha256": "04e1e71fc15cb56f2d83187c1084a1f33f13c68bb67fe6aaf93369585774d110",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "资产总计",
+              "period_header": "2024年12月31日"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "ashare-000001-2024",
+          "entity_key": "sz000001",
+          "metric_code": "total_assets",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2024-12-31",
+          "unit": "百万",
+          "scale": 1000000,
+          "currency": "CNY",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "amount",
+          "carrier": "committed_fact",
+          "value": "5769270",
+          "unit": "百万",
+          "scale": 1000000,
+          "currency": "CNY",
+          "fact": {
+            "identity": {
+              "document_id": "ashare-000001-2024",
+              "entity_key": "sz000001",
+              "metric_code": "total_assets",
+              "scope": "consolidated",
+              "period_type": "point_in_time",
+              "period_start": null,
+              "period_end": "2024-12-31",
+              "unit": "百万",
+              "scale": 1000000,
+              "currency": "CNY",
+              "authority": "statement"
+            },
+            "value": "5769270",
+            "sources": [
+              {
+                "document_id": "ashare-000001-2024",
+                "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+                "locator": {
+                  "kind": "table_cell",
+                  "source_anchor": null,
+                  "page": 122,
+                  "bbox": [
+                    384.4800109863281,
+                    477.9800109863281,
+                    482.2799987792969,
+                    488.1742248535156
+                  ],
+                  "table_ordinal": 264,
+                  "row": 25,
+                  "col": 2
+                },
+                "quote": "5,769,270",
+                "quote_sha256": "04e1e71fc15cb56f2d83187c1084a1f33f13c68bb67fe6aaf93369585774d110",
+                "normalization_version": "quote-norm-v1",
+                "row_label": "资产总计",
+                "period_header": "2024年12月31日"
+              }
+            ]
+          },
+          "calculation": null,
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-structured-ashare-000333-2024-cash_and_equivalents-2024",
+      "kind": "structured",
+      "annotation_stage": "acceptance_ready",
+      "query": "美的集团截至2024-12-31的合并口径四(1)货币资金是多少？请按报告原单位作答。",
+      "query_family": "de7336342f5f65dba3a6eb092f4c8f44cd6afa3de6a8b51d3e38e97e8b17a77e",
+      "split": "train",
+      "document_ids": [
+        "ashare-000333-2024"
+      ],
+      "allowed_document_ids": [
+        "ashare-000333-2024"
+      ],
+      "intent": "fact_query",
+      "route": "facts",
+      "requirements": [
+        "numeric"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "fact",
+          "alternatives": [
+            {
+              "document_id": "ashare-000333-2024",
+              "source_sha256": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": 156,
+                "bbox": [
+                  276.04998779296875,
+                  225.16010284423828,
+                  338.4700012207031,
+                  236.73797225952148
+                ],
+                "table_ordinal": 195,
+                "row": 6,
+                "col": 2
+              },
+              "quote": "140,410,308",
+              "quote_sha256": "a8dbd0be931e16287ec32aae71b09510fb97ddfd25049e09b8c3fa289f949ff0",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "四(1)货币资金",
+              "period_header": "2024"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "ashare-000333-2024",
+          "entity_key": "sz000333",
+          "metric_code": "cash_and_equivalents",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2024-12-31",
+          "unit": "千",
+          "scale": 1000,
+          "currency": "CNY",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "amount",
+          "carrier": "committed_fact",
+          "value": "140410308",
+          "unit": "千",
+          "scale": 1000,
+          "currency": "CNY",
+          "fact": {
+            "identity": {
+              "document_id": "ashare-000333-2024",
+              "entity_key": "sz000333",
+              "metric_code": "cash_and_equivalents",
+              "scope": "consolidated",
+              "period_type": "point_in_time",
+              "period_start": null,
+              "period_end": "2024-12-31",
+              "unit": "千",
+              "scale": 1000,
+              "currency": "CNY",
+              "authority": "statement"
+            },
+            "value": "140410308",
+            "sources": [
+              {
+                "document_id": "ashare-000333-2024",
+                "source_sha256": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+                "locator": {
+                  "kind": "table_cell",
+                  "source_anchor": null,
+                  "page": 156,
+                  "bbox": [
+                    276.04998779296875,
+                    225.16010284423828,
+                    338.4700012207031,
+                    236.73797225952148
+                  ],
+                  "table_ordinal": 195,
+                  "row": 6,
+                  "col": 2
+                },
+                "quote": "140,410,308",
+                "quote_sha256": "a8dbd0be931e16287ec32aae71b09510fb97ddfd25049e09b8c3fa289f949ff0",
+                "normalization_version": "quote-norm-v1",
+                "row_label": "四(1)货币资金",
+                "period_header": "2024"
+              }
+            ]
+          },
+          "calculation": null,
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-structured-ashare-000333-2024-inventories-2024",
+      "kind": "structured",
+      "annotation_stage": "acceptance_ready",
+      "query": "美的集团截至2024-12-31的合并口径四(11)存货是多少？请按报告原单位作答。",
+      "query_family": "b5b401e27f201861f9cbe283acf51da4b51fe8752bceb449acb5590bc269a7ee",
+      "split": "train",
+      "document_ids": [
+        "ashare-000333-2024"
+      ],
+      "allowed_document_ids": [
+        "ashare-000333-2024"
+      ],
+      "intent": "fact_query",
+      "route": "facts",
+      "requirements": [
+        "numeric"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "fact",
+          "alternatives": [
+            {
+              "document_id": "ashare-000333-2024",
+              "source_sha256": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": 156,
+                "bbox": [
+                  276.04998779296875,
+                  353.43798065185547,
+                  338.4700012207031,
+                  366.42798614501953
+                ],
+                "table_ordinal": 195,
+                "row": 16,
+                "col": 2
+              },
+              "quote": "63,339,188",
+              "quote_sha256": "acd0236ab097e2f982d7798b363e5c19c54b281fd1d079614adb99628e3b15a4",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "四(11)存货",
+              "period_header": "2024"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "ashare-000333-2024",
+          "entity_key": "sz000333",
+          "metric_code": "inventories",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2024-12-31",
+          "unit": "千",
+          "scale": 1000,
+          "currency": "CNY",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "amount",
+          "carrier": "committed_fact",
+          "value": "63339188",
+          "unit": "千",
+          "scale": 1000,
+          "currency": "CNY",
+          "fact": {
+            "identity": {
+              "document_id": "ashare-000333-2024",
+              "entity_key": "sz000333",
+              "metric_code": "inventories",
+              "scope": "consolidated",
+              "period_type": "point_in_time",
+              "period_start": null,
+              "period_end": "2024-12-31",
+              "unit": "千",
+              "scale": 1000,
+              "currency": "CNY",
+              "authority": "statement"
+            },
+            "value": "63339188",
+            "sources": [
+              {
+                "document_id": "ashare-000333-2024",
+                "source_sha256": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+                "locator": {
+                  "kind": "table_cell",
+                  "source_anchor": null,
+                  "page": 156,
+                  "bbox": [
+                    276.04998779296875,
+                    353.43798065185547,
+                    338.4700012207031,
+                    366.42798614501953
+                  ],
+                  "table_ordinal": 195,
+                  "row": 16,
+                  "col": 2
+                },
+                "quote": "63,339,188",
+                "quote_sha256": "acd0236ab097e2f982d7798b363e5c19c54b281fd1d079614adb99628e3b15a4",
+                "normalization_version": "quote-norm-v1",
+                "row_label": "四(11)存货",
+                "period_header": "2024"
+              }
+            ]
+          },
+          "calculation": null,
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-delta-aapl-2025-income_tax_expense",
+      "kind": "structured",
+      "annotation_stage": "acceptance_ready",
+      "query": "What is the change in Apple's consolidated Provision for income taxes between 2024-09-28 and 2025-09-27? Provide both source cells in original units.",
+      "query_family": "1b0b8b93d3149f58db56fe6919f5f8ffed3592c59a70e2c277b11fe0f7e28e30",
+      "split": "train",
+      "document_ids": [
+        "aapl-2025"
+      ],
+      "allowed_document_ids": [
+        "aapl-2025"
+      ],
+      "intent": "compute",
+      "route": "calculation",
+      "requirements": [
+        "numeric",
+        "calc_inputs"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "current",
+          "space": "calc",
+          "alternatives": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 22,
+                "row": 22,
+                "col": 3
+              },
+              "quote": "20,719",
+              "quote_sha256": "bebde26908b64cd895f23e4c2fd1d4bf17ce0fb5d8f5b825c750a0daf773ab8a",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Provision for income taxes",
+              "period_header": "September 27,2025"
+            }
+          ]
+        },
+        {
+          "group_id": "base",
+          "space": "calc",
+          "alternatives": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 22,
+                "row": 22,
+                "col": 9
+              },
+              "quote": "29,749",
+              "quote_sha256": "0324b5ba3b4ff116097d8f2cb53587b6842b769fa8beb7670766dfb1283735c4",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Provision for income taxes",
+              "period_header": "September 28,2024"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "aapl-2025",
+          "entity_key": "320193",
+          "metric_code": "income_tax_expense",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2024-09-29",
+          "period_end": "2025-09-27",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        },
+        {
+          "document_id": "aapl-2025",
+          "entity_key": "320193",
+          "metric_code": "income_tax_expense",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2023-10-01",
+          "period_end": "2024-09-28",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "delta",
+          "carrier": "deterministic_calc",
+          "value": "-9030",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "fact": null,
+          "calculation": {
+            "formula_version": "absolute-delta-v1",
+            "formula": "current - base",
+            "inputs": [
+              {
+                "identity": {
+                  "document_id": "aapl-2025",
+                  "entity_key": "320193",
+                  "metric_code": "income_tax_expense",
+                  "scope": "consolidated",
+                  "period_type": "duration",
+                  "period_start": "2024-09-29",
+                  "period_end": "2025-09-27",
+                  "unit": "million",
+                  "scale": 1000000,
+                  "currency": "USD",
+                  "authority": "statement"
+                },
+                "value": "20719",
+                "sources": [
+                  {
+                    "document_id": "aapl-2025",
+                    "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+                    "locator": {
+                      "kind": "table_cell",
+                      "source_anchor": null,
+                      "page": null,
+                      "bbox": null,
+                      "table_ordinal": 22,
+                      "row": 22,
+                      "col": 3
+                    },
+                    "quote": "20,719",
+                    "quote_sha256": "bebde26908b64cd895f23e4c2fd1d4bf17ce0fb5d8f5b825c750a0daf773ab8a",
+                    "normalization_version": "quote-norm-v1",
+                    "row_label": "Provision for income taxes",
+                    "period_header": "September 27,2025"
+                  }
+                ]
+              },
+              {
+                "identity": {
+                  "document_id": "aapl-2025",
+                  "entity_key": "320193",
+                  "metric_code": "income_tax_expense",
+                  "scope": "consolidated",
+                  "period_type": "duration",
+                  "period_start": "2023-10-01",
+                  "period_end": "2024-09-28",
+                  "unit": "million",
+                  "scale": 1000000,
+                  "currency": "USD",
+                  "authority": "statement"
+                },
+                "value": "29749",
+                "sources": [
+                  {
+                    "document_id": "aapl-2025",
+                    "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+                    "locator": {
+                      "kind": "table_cell",
+                      "source_anchor": null,
+                      "page": null,
+                      "bbox": null,
+                      "table_ordinal": 22,
+                      "row": 22,
+                      "col": 9
+                    },
+                    "quote": "29,749",
+                    "quote_sha256": "0324b5ba3b4ff116097d8f2cb53587b6842b769fa8beb7670766dfb1283735c4",
+                    "normalization_version": "quote-norm-v1",
+                    "row_label": "Provision for income taxes",
+                    "period_header": "September 28,2024"
+                  }
+                ]
+              }
+            ],
+            "input_roles": [
+              "current",
+              "base"
+            ]
+          },
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-delta-tsla-2024-operating_income",
+      "kind": "structured",
+      "annotation_stage": "acceptance_ready",
+      "query": "What is the change in Tesla's consolidated Income from operations between 2023-12-31 and 2024-12-31? Provide both source cells in original units.",
+      "query_family": "fa02851e5d4c7e68ee2c1803eeedf093704ba09189bdb82e90543b2a7f6e932c",
+      "split": "train",
+      "document_ids": [
+        "tsla-2024"
+      ],
+      "allowed_document_ids": [
+        "tsla-2024"
+      ],
+      "intent": "compute",
+      "route": "calculation",
+      "requirements": [
+        "numeric",
+        "calc_inputs"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "current",
+          "space": "calc",
+          "alternatives": [
+            {
+              "document_id": "tsla-2024",
+              "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 23,
+                "row": 24,
+                "col": 3
+              },
+              "quote": "7,076",
+              "quote_sha256": "1072f026eccd2d2c423db59470f7de9eed3e4cc2ad33c8324db34d4ec5dc741d",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Income from operations",
+              "period_header": "2024"
+            }
+          ]
+        },
+        {
+          "group_id": "base",
+          "space": "calc",
+          "alternatives": [
+            {
+              "document_id": "tsla-2024",
+              "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 23,
+                "row": 24,
+                "col": 9
+              },
+              "quote": "8,891",
+              "quote_sha256": "d2e290d630c81b72b345280caa7cb5a6abec7d7bcd2ca01b1473be5808c18596",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Income from operations",
+              "period_header": "2023"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "tsla-2024",
+          "entity_key": "1318605",
+          "metric_code": "operating_income",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        },
+        {
+          "document_id": "tsla-2024",
+          "entity_key": "1318605",
+          "metric_code": "operating_income",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2023-01-01",
+          "period_end": "2023-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "delta",
+          "carrier": "deterministic_calc",
+          "value": "-1815",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "fact": null,
+          "calculation": {
+            "formula_version": "absolute-delta-v1",
+            "formula": "current - base",
+            "inputs": [
+              {
+                "identity": {
+                  "document_id": "tsla-2024",
+                  "entity_key": "1318605",
+                  "metric_code": "operating_income",
+                  "scope": "consolidated",
+                  "period_type": "duration",
+                  "period_start": "2024-01-01",
+                  "period_end": "2024-12-31",
+                  "unit": "million",
+                  "scale": 1000000,
+                  "currency": "USD",
+                  "authority": "statement"
+                },
+                "value": "7076",
+                "sources": [
+                  {
+                    "document_id": "tsla-2024",
+                    "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+                    "locator": {
+                      "kind": "table_cell",
+                      "source_anchor": null,
+                      "page": null,
+                      "bbox": null,
+                      "table_ordinal": 23,
+                      "row": 24,
+                      "col": 3
+                    },
+                    "quote": "7,076",
+                    "quote_sha256": "1072f026eccd2d2c423db59470f7de9eed3e4cc2ad33c8324db34d4ec5dc741d",
+                    "normalization_version": "quote-norm-v1",
+                    "row_label": "Income from operations",
+                    "period_header": "2024"
+                  }
+                ]
+              },
+              {
+                "identity": {
+                  "document_id": "tsla-2024",
+                  "entity_key": "1318605",
+                  "metric_code": "operating_income",
+                  "scope": "consolidated",
+                  "period_type": "duration",
+                  "period_start": "2023-01-01",
+                  "period_end": "2023-12-31",
+                  "unit": "million",
+                  "scale": 1000000,
+                  "currency": "USD",
+                  "authority": "statement"
+                },
+                "value": "8891",
+                "sources": [
+                  {
+                    "document_id": "tsla-2024",
+                    "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+                    "locator": {
+                      "kind": "table_cell",
+                      "source_anchor": null,
+                      "page": null,
+                      "bbox": null,
+                      "table_ordinal": 23,
+                      "row": 24,
+                      "col": 9
+                    },
+                    "quote": "8,891",
+                    "quote_sha256": "d2e290d630c81b72b345280caa7cb5a6abec7d7bcd2ca01b1473be5808c18596",
+                    "normalization_version": "quote-norm-v1",
+                    "row_label": "Income from operations",
+                    "period_header": "2023"
+                  }
+                ]
+              }
+            ],
+            "input_roles": [
+              "current",
+              "base"
+            ]
+          },
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-delta-ashare-000001-2024-total_assets",
+      "kind": "structured",
+      "annotation_stage": "acceptance_ready",
+      "query": "平安银行的合并口径资产总计从2023-12-31到2024-12-31变化额是多少？给出两期原格证据。",
+      "query_family": "aaaa4108fd773998d5115775aa90234a221e3207233f5ebf8b735ed7a5eece07",
+      "split": "train",
+      "document_ids": [
+        "ashare-000001-2024"
+      ],
+      "allowed_document_ids": [
+        "ashare-000001-2024"
+      ],
+      "intent": "compute",
+      "route": "calculation",
+      "requirements": [
+        "numeric",
+        "calc_inputs"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "current",
+          "space": "calc",
+          "alternatives": [
+            {
+              "document_id": "ashare-000001-2024",
+              "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": 122,
+                "bbox": [
+                  384.4800109863281,
+                  477.9800109863281,
+                  482.2799987792969,
+                  488.1742248535156
+                ],
+                "table_ordinal": 264,
+                "row": 25,
+                "col": 2
+              },
+              "quote": "5,769,270",
+              "quote_sha256": "04e1e71fc15cb56f2d83187c1084a1f33f13c68bb67fe6aaf93369585774d110",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "资产总计",
+              "period_header": "2024年12月31日"
+            }
+          ]
+        },
+        {
+          "group_id": "base",
+          "space": "calc",
+          "alternatives": [
+            {
+              "document_id": "ashare-000001-2024",
+              "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": 122,
+                "bbox": [
+                  482.2799987792969,
+                  477.9800109863281,
+                  526.6905517578125,
+                  488.1742248535156
+                ],
+                "table_ordinal": 264,
+                "row": 25,
+                "col": 3
+              },
+              "quote": "5,587,116",
+              "quote_sha256": "088954e75b30c57eb9340ba515f60cab180de9fbcca8b5a1813ed2bcc745d387",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "资产总计",
+              "period_header": "2023年12月31日"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "ashare-000001-2024",
+          "entity_key": "sz000001",
+          "metric_code": "total_assets",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2024-12-31",
+          "unit": "百万",
+          "scale": 1000000,
+          "currency": "CNY",
+          "authority": "statement"
+        },
+        {
+          "document_id": "ashare-000001-2024",
+          "entity_key": "sz000001",
+          "metric_code": "total_assets",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2023-12-31",
+          "unit": "百万",
+          "scale": 1000000,
+          "currency": "CNY",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "delta",
+          "carrier": "deterministic_calc",
+          "value": "182154",
+          "unit": "百万",
+          "scale": 1000000,
+          "currency": "CNY",
+          "fact": null,
+          "calculation": {
+            "formula_version": "absolute-delta-v1",
+            "formula": "current - base",
+            "inputs": [
+              {
+                "identity": {
+                  "document_id": "ashare-000001-2024",
+                  "entity_key": "sz000001",
+                  "metric_code": "total_assets",
+                  "scope": "consolidated",
+                  "period_type": "point_in_time",
+                  "period_start": null,
+                  "period_end": "2024-12-31",
+                  "unit": "百万",
+                  "scale": 1000000,
+                  "currency": "CNY",
+                  "authority": "statement"
+                },
+                "value": "5769270",
+                "sources": [
+                  {
+                    "document_id": "ashare-000001-2024",
+                    "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+                    "locator": {
+                      "kind": "table_cell",
+                      "source_anchor": null,
+                      "page": 122,
+                      "bbox": [
+                        384.4800109863281,
+                        477.9800109863281,
+                        482.2799987792969,
+                        488.1742248535156
+                      ],
+                      "table_ordinal": 264,
+                      "row": 25,
+                      "col": 2
+                    },
+                    "quote": "5,769,270",
+                    "quote_sha256": "04e1e71fc15cb56f2d83187c1084a1f33f13c68bb67fe6aaf93369585774d110",
+                    "normalization_version": "quote-norm-v1",
+                    "row_label": "资产总计",
+                    "period_header": "2024年12月31日"
+                  }
+                ]
+              },
+              {
+                "identity": {
+                  "document_id": "ashare-000001-2024",
+                  "entity_key": "sz000001",
+                  "metric_code": "total_assets",
+                  "scope": "consolidated",
+                  "period_type": "point_in_time",
+                  "period_start": null,
+                  "period_end": "2023-12-31",
+                  "unit": "百万",
+                  "scale": 1000000,
+                  "currency": "CNY",
+                  "authority": "statement"
+                },
+                "value": "5587116",
+                "sources": [
+                  {
+                    "document_id": "ashare-000001-2024",
+                    "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+                    "locator": {
+                      "kind": "table_cell",
+                      "source_anchor": null,
+                      "page": 122,
+                      "bbox": [
+                        482.2799987792969,
+                        477.9800109863281,
+                        526.6905517578125,
+                        488.1742248535156
+                      ],
+                      "table_ordinal": 264,
+                      "row": 25,
+                      "col": 3
+                    },
+                    "quote": "5,587,116",
+                    "quote_sha256": "088954e75b30c57eb9340ba515f60cab180de9fbcca8b5a1813ed2bcc745d387",
+                    "normalization_version": "quote-norm-v1",
+                    "row_label": "资产总计",
+                    "period_header": "2023年12月31日"
+                  }
+                ]
+              }
+            ],
+            "input_roles": [
+              "current",
+              "base"
+            ]
+          },
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-delta-ashare-000333-2024-cash_and_equivalents",
+      "kind": "structured",
+      "annotation_stage": "acceptance_ready",
+      "query": "美的集团的合并口径四(1)货币资金从2023-12-31到2024-12-31变化额是多少？给出两期原格证据。",
+      "query_family": "4ccd18bc3e36248952fa14ee5f8765f4b6f6b7299ba4e134a30420c7b329b48d",
+      "split": "train",
+      "document_ids": [
+        "ashare-000333-2024"
+      ],
+      "allowed_document_ids": [
+        "ashare-000333-2024"
+      ],
+      "intent": "compute",
+      "route": "calculation",
+      "requirements": [
+        "numeric",
+        "calc_inputs"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "current",
+          "space": "calc",
+          "alternatives": [
+            {
+              "document_id": "ashare-000333-2024",
+              "source_sha256": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": 156,
+                "bbox": [
+                  276.04998779296875,
+                  225.16010284423828,
+                  338.4700012207031,
+                  236.73797225952148
+                ],
+                "table_ordinal": 195,
+                "row": 6,
+                "col": 2
+              },
+              "quote": "140,410,308",
+              "quote_sha256": "a8dbd0be931e16287ec32aae71b09510fb97ddfd25049e09b8c3fa289f949ff0",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "四(1)货币资金",
+              "period_header": "2024"
+            }
+          ]
+        },
+        {
+          "group_id": "base",
+          "space": "calc",
+          "alternatives": [
+            {
+              "document_id": "ashare-000333-2024",
+              "source_sha256": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": 156,
+                "bbox": [
+                  338.4700012207031,
+                  225.16010284423828,
+                  400.75,
+                  236.73797225952148
+                ],
+                "table_ordinal": 195,
+                "row": 6,
+                "col": 3
+              },
+              "quote": "81,673,846",
+              "quote_sha256": "5b3b8ff7696a8faf879dd263eb4aafa3887d32e636aa9660d01ba35b44639e88",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "四(1)货币资金",
+              "period_header": "2023"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "ashare-000333-2024",
+          "entity_key": "sz000333",
+          "metric_code": "cash_and_equivalents",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2024-12-31",
+          "unit": "千",
+          "scale": 1000,
+          "currency": "CNY",
+          "authority": "statement"
+        },
+        {
+          "document_id": "ashare-000333-2024",
+          "entity_key": "sz000333",
+          "metric_code": "cash_and_equivalents",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2023-12-31",
+          "unit": "千",
+          "scale": 1000,
+          "currency": "CNY",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "delta",
+          "carrier": "deterministic_calc",
+          "value": "58736462",
+          "unit": "千",
+          "scale": 1000,
+          "currency": "CNY",
+          "fact": null,
+          "calculation": {
+            "formula_version": "absolute-delta-v1",
+            "formula": "current - base",
+            "inputs": [
+              {
+                "identity": {
+                  "document_id": "ashare-000333-2024",
+                  "entity_key": "sz000333",
+                  "metric_code": "cash_and_equivalents",
+                  "scope": "consolidated",
+                  "period_type": "point_in_time",
+                  "period_start": null,
+                  "period_end": "2024-12-31",
+                  "unit": "千",
+                  "scale": 1000,
+                  "currency": "CNY",
+                  "authority": "statement"
+                },
+                "value": "140410308",
+                "sources": [
+                  {
+                    "document_id": "ashare-000333-2024",
+                    "source_sha256": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+                    "locator": {
+                      "kind": "table_cell",
+                      "source_anchor": null,
+                      "page": 156,
+                      "bbox": [
+                        276.04998779296875,
+                        225.16010284423828,
+                        338.4700012207031,
+                        236.73797225952148
+                      ],
+                      "table_ordinal": 195,
+                      "row": 6,
+                      "col": 2
+                    },
+                    "quote": "140,410,308",
+                    "quote_sha256": "a8dbd0be931e16287ec32aae71b09510fb97ddfd25049e09b8c3fa289f949ff0",
+                    "normalization_version": "quote-norm-v1",
+                    "row_label": "四(1)货币资金",
+                    "period_header": "2024"
+                  }
+                ]
+              },
+              {
+                "identity": {
+                  "document_id": "ashare-000333-2024",
+                  "entity_key": "sz000333",
+                  "metric_code": "cash_and_equivalents",
+                  "scope": "consolidated",
+                  "period_type": "point_in_time",
+                  "period_start": null,
+                  "period_end": "2023-12-31",
+                  "unit": "千",
+                  "scale": 1000,
+                  "currency": "CNY",
+                  "authority": "statement"
+                },
+                "value": "81673846",
+                "sources": [
+                  {
+                    "document_id": "ashare-000333-2024",
+                    "source_sha256": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+                    "locator": {
+                      "kind": "table_cell",
+                      "source_anchor": null,
+                      "page": 156,
+                      "bbox": [
+                        338.4700012207031,
+                        225.16010284423828,
+                        400.75,
+                        236.73797225952148
+                      ],
+                      "table_ordinal": 195,
+                      "row": 6,
+                      "col": 3
+                    },
+                    "quote": "81,673,846",
+                    "quote_sha256": "5b3b8ff7696a8faf879dd263eb4aafa3887d32e636aa9660d01ba35b44639e88",
+                    "normalization_version": "quote-norm-v1",
+                    "row_label": "四(1)货币资金",
+                    "period_header": "2023"
+                  }
+                ]
+              }
+            ],
+            "input_roles": [
+              "current",
+              "base"
+            ]
+          },
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-debt-to-assets-apple",
+      "kind": "structured",
+      "annotation_stage": "acceptance_ready",
+      "query": "What is Apple's consolidated debt-to-assets ratio at 2025-09-27? Provide total-liabilities and total-assets source cells and use total liabilities / total assets.",
+      "query_family": "a60962e8f41f0e959a3f3c4e9fa2fa487b0690df908ce942bb10960a249b5b7c",
+      "split": "train",
+      "document_ids": [
+        "aapl-2025"
+      ],
+      "allowed_document_ids": [
+        "aapl-2025"
+      ],
+      "intent": "compute",
+      "route": "calculation",
+      "requirements": [
+        "numeric",
+        "calc_inputs"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "total_liabilities",
+          "space": "calc",
+          "alternatives": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 24,
+                "row": 32,
+                "col": 3
+              },
+              "quote": "285,508",
+              "quote_sha256": "065978fca22b0556f844bdbbaeee6f523e78b2f1ebfc6b423499e4af2a993e7f",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Total liabilities",
+              "period_header": "September 27,2025"
+            }
+          ]
+        },
+        {
+          "group_id": "total_assets",
+          "space": "calc",
+          "alternatives": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 24,
+                "row": 17,
+                "col": 4
+              },
+              "quote": "359,241",
+              "quote_sha256": "010e746e546ee6764f2429ddbe2e531b4fa793c048033623a10c602de61469d1",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Total assets",
+              "period_header": "September 27,2025"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "aapl-2025",
+          "entity_key": "320193",
+          "metric_code": "total_liabilities",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2025-09-27",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        },
+        {
+          "document_id": "aapl-2025",
+          "entity_key": "320193",
+          "metric_code": "total_assets",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2025-09-27",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "debt_to_assets",
+          "carrier": "deterministic_calc",
+          "value": "0.7947533828265704638390384171",
+          "unit": "ratio",
+          "scale": 1,
+          "currency": null,
+          "fact": null,
+          "calculation": {
+            "formula_version": "metric-debt_to_assets-v1",
+            "formula": "total_liabilities / total_assets",
+            "inputs": [
+              {
+                "identity": {
+                  "document_id": "aapl-2025",
+                  "entity_key": "320193",
+                  "metric_code": "total_liabilities",
+                  "scope": "consolidated",
+                  "period_type": "point_in_time",
+                  "period_start": null,
+                  "period_end": "2025-09-27",
+                  "unit": "million",
+                  "scale": 1000000,
+                  "currency": "USD",
+                  "authority": "statement"
+                },
+                "value": "285508",
+                "sources": [
+                  {
+                    "document_id": "aapl-2025",
+                    "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+                    "locator": {
+                      "kind": "table_cell",
+                      "source_anchor": null,
+                      "page": null,
+                      "bbox": null,
+                      "table_ordinal": 24,
+                      "row": 32,
+                      "col": 3
+                    },
+                    "quote": "285,508",
+                    "quote_sha256": "065978fca22b0556f844bdbbaeee6f523e78b2f1ebfc6b423499e4af2a993e7f",
+                    "normalization_version": "quote-norm-v1",
+                    "row_label": "Total liabilities",
+                    "period_header": "September 27,2025"
+                  }
+                ]
+              },
+              {
+                "identity": {
+                  "document_id": "aapl-2025",
+                  "entity_key": "320193",
+                  "metric_code": "total_assets",
+                  "scope": "consolidated",
+                  "period_type": "point_in_time",
+                  "period_start": null,
+                  "period_end": "2025-09-27",
+                  "unit": "million",
+                  "scale": 1000000,
+                  "currency": "USD",
+                  "authority": "statement"
+                },
+                "value": "359241",
+                "sources": [
+                  {
+                    "document_id": "aapl-2025",
+                    "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+                    "locator": {
+                      "kind": "table_cell",
+                      "source_anchor": null,
+                      "page": null,
+                      "bbox": null,
+                      "table_ordinal": 24,
+                      "row": 17,
+                      "col": 4
+                    },
+                    "quote": "359,241",
+                    "quote_sha256": "010e746e546ee6764f2429ddbe2e531b4fa793c048033623a10c602de61469d1",
+                    "normalization_version": "quote-norm-v1",
+                    "row_label": "Total assets",
+                    "period_header": "September 27,2025"
+                  }
+                ]
+              }
+            ],
+            "input_roles": [
+              "total_liabilities",
+              "total_assets"
+            ]
+          },
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-table_single_hop-aapl-2025-inventories-2025-09-27",
+      "kind": "table_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "Locate the source cell, row label and period header for Apple's consolidated Inventories for 2025-09-27.",
+      "query_family": "841150f3155d9f69d71928df7b537f8acf05a58d0700d46f22ba3bfac10f4c1b",
+      "split": "train",
+      "document_ids": [
+        "aapl-2025"
+      ],
+      "allowed_document_ids": [
+        "aapl-2025"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "table"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "table",
+          "alternatives": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 24,
+                "row": 8,
+                "col": 3
+              },
+              "quote": "5,718",
+              "quote_sha256": "26668a3d04ba07c366668f5960347d7f51db1f9ec2d4c32598121eb39bc955a0",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Inventories",
+              "period_header": "September 27,2025"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "aapl-2025",
+          "entity_key": "320193",
+          "metric_code": "inventories",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2025-09-27",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-table_single_hop-aapl-2025-accounts_payable-2025-09-27",
+      "kind": "table_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "Locate the source cell, row label and period header for Apple's consolidated Accounts payable for 2025-09-27.",
+      "query_family": "f07227746bbf9ea76cfd6ee13c59e953a7cd8d0ed6fac9b350895f6711b96d43",
+      "split": "train",
+      "document_ids": [
+        "aapl-2025"
+      ],
+      "allowed_document_ids": [
+        "aapl-2025"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "table"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "table",
+          "alternatives": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 24,
+                "row": 21,
+                "col": 4
+              },
+              "quote": "69,860",
+              "quote_sha256": "da8277d26e787a60be04a78db2304b58d9b40a2636cf6adfb9403e49b091a6c8",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Accounts payable",
+              "period_header": "September 27,2025"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "aapl-2025",
+          "entity_key": "320193",
+          "metric_code": "accounts_payable",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2025-09-27",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-table_single_hop-aapl-2025-accounts_receivable_net-2025-09-27",
+      "kind": "table_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "Locate the source cell, row label and period header for Apple's consolidated Accounts receivable, net for 2025-09-27.",
+      "query_family": "a1ffc5f468984660ada135455dfe0a41d845cb43ddbe1ad8449bcef16c11bc2c",
+      "split": "train",
+      "document_ids": [
+        "aapl-2025"
+      ],
+      "allowed_document_ids": [
+        "aapl-2025"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "table"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "table",
+          "alternatives": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 24,
+                "row": 6,
+                "col": 3
+              },
+              "quote": "39,777",
+              "quote_sha256": "4024f33f57f0e5271067942d7e2d2a12b4e9984fa2c864e137d0cf199c4cc1e8",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Accounts receivable, net",
+              "period_header": "September 27,2025"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "aapl-2025",
+          "entity_key": "320193",
+          "metric_code": "accounts_receivable_net",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2025-09-27",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-table_single_hop-aapl-2025-basic_eps-2025-09-27",
+      "kind": "table_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "Locate the source cell, row label and period header for Apple's consolidated Basic for 2025-09-27.",
+      "query_family": "cc8438d480102b0fba2d86038e9f9e971f4570fed4e8abd91c1f51c9e15c5d80",
+      "split": "train",
+      "document_ids": [
+        "aapl-2025"
+      ],
+      "allowed_document_ids": [
+        "aapl-2025"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "table"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "table",
+          "alternatives": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 22,
+                "row": 26,
+                "col": 4
+              },
+              "quote": "7.49",
+              "quote_sha256": "cfad698a4c2bf6cc95a945e56bb3ba98132ea87a27b6325d868fa66da8d39aca",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Basic",
+              "period_header": "September 27,2025"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "aapl-2025",
+          "entity_key": "320193",
+          "metric_code": "basic_eps",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2024-09-29",
+          "period_end": "2025-09-27",
+          "unit": "per_share",
+          "scale": 1,
+          "currency": "USD",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-table_single_hop-tsla-2024-inventories-2024-12-31",
+      "kind": "table_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "Locate the source cell, row label and period header for Tesla's consolidated Inventory for 2024-12-31.",
+      "query_family": "7f424f1765fc8e358645735bf8ec95c1840f13dce7b6aa46398993996a1bbbe7",
+      "split": "train",
+      "document_ids": [
+        "tsla-2024"
+      ],
+      "allowed_document_ids": [
+        "tsla-2024"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "table"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "table",
+          "alternatives": [
+            {
+              "document_id": "tsla-2024",
+              "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 22,
+                "row": 7,
+                "col": 3
+              },
+              "quote": "12,017",
+              "quote_sha256": "1e7d7d95869abd0a03c0ed3cb4af97bfe16461192461222710b63c233b0ae333",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Inventory",
+              "period_header": "December 31,2024"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "tsla-2024",
+          "entity_key": "1318605",
+          "metric_code": "inventories",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2024-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-table_single_hop-tsla-2024-accounts_payable-2024-12-31",
+      "kind": "table_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "Locate the source cell, row label and period header for Tesla's consolidated Accounts payable for 2024-12-31.",
+      "query_family": "3c37e981c92a020b62327ec3f93360a7525969790ca8384d64c7e761a6d7d66c",
+      "split": "train",
+      "document_ids": [
+        "tsla-2024"
+      ],
+      "allowed_document_ids": [
+        "tsla-2024"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "table"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "table",
+          "alternatives": [
+            {
+              "document_id": "tsla-2024",
+              "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 22,
+                "row": 22,
+                "col": 4
+              },
+              "quote": "12,474",
+              "quote_sha256": "f25769dda60b19a8c57c5aadcb3f0bfe9862205f1d2f4d411d53a3688ac21ed9",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Accounts payable",
+              "period_header": "December 31,2024"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "tsla-2024",
+          "entity_key": "1318605",
+          "metric_code": "accounts_payable",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2024-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-table_single_hop-tsla-2024-accounts_receivable_net-2024-12-31",
+      "kind": "table_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "Locate the source cell, row label and period header for Tesla's consolidated Accounts receivable, net for 2024-12-31.",
+      "query_family": "c84deddef36e09cccf9dc1a51c48eb992835d8220f4e1423fd85dc6eb05b1891",
+      "split": "train",
+      "document_ids": [
+        "tsla-2024"
+      ],
+      "allowed_document_ids": [
+        "tsla-2024"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "table"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "table",
+          "alternatives": [
+            {
+              "document_id": "tsla-2024",
+              "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 22,
+                "row": 6,
+                "col": 3
+              },
+              "quote": "4,418",
+              "quote_sha256": "e58763cfeaafa93f4361264510d53e655c7d854e4b1032cdbfa8631e84ca72d2",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Accounts receivable, net",
+              "period_header": "December 31,2024"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "tsla-2024",
+          "entity_key": "1318605",
+          "metric_code": "accounts_receivable_net",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2024-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-table_single_hop-ashare-000001-legacy-028",
+      "kind": "table_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "定位平安银行2024-12-31合并报表中的负债合计原格，并提供行标签及对应期间表头。",
+      "query_family": "f7d73be353e436a915eaaf42a6db9d5e14cf506eacf6ccba45df2b433609d39b",
+      "split": "train",
+      "document_ids": [
+        "ashare-000001-2024"
+      ],
+      "allowed_document_ids": [
+        "ashare-000001-2024"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "table"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "table",
+          "alternatives": [
+            {
+              "document_id": "ashare-000001-2024",
+              "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": 123,
+                "bbox": [
+                  354.6000061035156,
+                  393.74261474609375,
+                  452.3999938964844,
+                  403.69261169433594
+                ],
+                "table_ordinal": 264,
+                "row": 45,
+                "col": 2
+              },
+              "quote": "5,274,428",
+              "quote_sha256": "ccb2535426fb13fd436a3f94a08841b7d7e941f425adb1af00eaebd6ef08e3bb",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "负债合计",
+              "period_header": "2024年12月31日"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "ashare-000001-2024",
+          "entity_key": "sz000001",
+          "metric_code": "total_liabilities",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2024-12-31",
+          "unit": "百万",
+          "scale": 1000000,
+          "currency": "CNY",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-table_single_hop-ashare-000001-legacy-030",
+      "kind": "table_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "定位平安银行2024-12-31合并报表中的其他综合收益原格，并提供行标签及对应期间表头。",
+      "query_family": "daf39ac83a84de2d15c65751b597eb244ff3758bd4bb0819cb0f4062b9040d28",
+      "split": "train",
+      "document_ids": [
+        "ashare-000001-2024"
+      ],
+      "allowed_document_ids": [
+        "ashare-000001-2024"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "table"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "table",
+          "alternatives": [
+            {
+              "document_id": "ashare-000001-2024",
+              "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": 123,
+                "bbox": [
+                  354.6000061035156,
+                  505.0976104736328,
+                  452.3999938964844,
+                  519.2573547363281
+                ],
+                "table_ordinal": 264,
+                "row": 54,
+                "col": 2
+              },
+              "quote": "2,127",
+              "quote_sha256": "75eaca048c8b023bc8dcf099e06cc376905d586d34a50d68a0dba2e243b0c699",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "其他综合收益",
+              "period_header": "2024年12月31日"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "ashare-000001-2024",
+          "entity_key": "sz000001",
+          "metric_code": "accumulated_other_comprehensive",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2024-12-31",
+          "unit": "百万",
+          "scale": 1000000,
+          "currency": "CNY",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-table_single_hop-ashare-000001-legacy-029",
+      "kind": "table_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "定位平安银行2024-12-31合并报表中的资本公积原格，并提供行标签及对应期间表头。",
+      "query_family": "f2b1d14433bcdba06c574d4a2fbdaa1d9f6216178abd285ad33d6312243922c8",
+      "split": "train",
+      "document_ids": [
+        "ashare-000001-2024"
+      ],
+      "allowed_document_ids": [
+        "ashare-000001-2024"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "table"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "table",
+          "alternatives": [
+            {
+              "document_id": "ashare-000001-2024",
+              "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": 123,
+                "bbox": [
+                  354.6000061035156,
+                  490.93736267089844,
+                  452.3999938964844,
+                  505.0976104736328
+                ],
+                "table_ordinal": 264,
+                "row": 53,
+                "col": 2
+              },
+              "quote": "80,713",
+              "quote_sha256": "f7eca559322fb26abd6d75bf4732709600ff006ba90588983bf41547a069feb0",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "资本公积",
+              "period_header": "2024年12月31日"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "ashare-000001-2024",
+          "entity_key": "sz000001",
+          "metric_code": "additional_paid_in_capital",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2024-12-31",
+          "unit": "百万",
+          "scale": 1000000,
+          "currency": "CNY",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-table_single_hop-ashare-000333-2024-accounts_receivable_net-2024",
+      "kind": "table_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "定位美的集团2024-12-31合并报表中的四(5)应收账款原格，并提供行标签及对应期间表头。",
+      "query_family": "990a67adecf3c292a1fccc9bf20d7e124eab21cf46b5f71e42a0c12aa812af04",
+      "split": "train",
+      "document_ids": [
+        "ashare-000333-2024"
+      ],
+      "allowed_document_ids": [
+        "ashare-000333-2024"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "table"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "table",
+          "alternatives": [
+            {
+              "document_id": "ashare-000333-2024",
+              "source_sha256": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": 156,
+                "bbox": [
+                  276.04998779296875,
+                  275.6479797363281,
+                  338.4700012207031,
+                  288.6079864501953
+                ],
+                "table_ordinal": 195,
+                "row": 10,
+                "col": 2
+              },
+              "quote": "35,798,974",
+              "quote_sha256": "68a7cb584b3a257c66be85c2aa6d521bdac0f73ea4fa65e268d22324b38b28da",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "四(5)应收账款",
+              "period_header": "2024"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "ashare-000333-2024",
+          "entity_key": "sz000333",
+          "metric_code": "accounts_receivable_net",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2024-12-31",
+          "unit": "千",
+          "scale": 1000,
+          "currency": "CNY",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-table_single_hop-ashare-000333-2024-contract_assets-2024",
+      "kind": "table_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "定位美的集团2024-12-31合并报表中的四(9)合同资产原格，并提供行标签及对应期间表头。",
+      "query_family": "b6592f05cb00db0d731a972cc6c90c896e9005104c2eb22b0152b768e54e680a",
+      "split": "train",
+      "document_ids": [
+        "ashare-000333-2024"
+      ],
+      "allowed_document_ids": [
+        "ashare-000333-2024"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "table"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "table",
+          "alternatives": [
+            {
+              "document_id": "ashare-000333-2024",
+              "source_sha256": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": 156,
+                "bbox": [
+                  276.04998779296875,
+                  314.5279846191406,
+                  338.4700012207031,
+                  327.4879837036133
+                ],
+                "table_ordinal": 195,
+                "row": 13,
+                "col": 2
+              },
+              "quote": "3,499,556",
+              "quote_sha256": "3102d5c00ae0fc167d9875602f9f1d3f98e3871691a0c293dd0a8dc1281fd25f",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "四(9)合同资产",
+              "period_header": "2024"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "ashare-000333-2024",
+          "entity_key": "sz000333",
+          "metric_code": "contract_assets",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2024-12-31",
+          "unit": "千",
+          "scale": 1000,
+          "currency": "CNY",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-table_single_hop-ashare-000333-2024-deferred_tax_assets-2024",
+      "kind": "table_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "定位美的集团2024-12-31合并报表中的四(24)递延所得税资产原格，并提供行标签及对应期间表头。",
+      "query_family": "5cff4a2dff57e46dc0e1b3da64e66f02da02b5c59b7c7794481000666d637aea",
+      "split": "train",
+      "document_ids": [
+        "ashare-000333-2024"
+      ],
+      "allowed_document_ids": [
+        "ashare-000333-2024"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "table"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "table",
+          "alternatives": [
+            {
+              "document_id": "ashare-000333-2024",
+              "source_sha256": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": 156,
+                "bbox": [
+                  276.04998779296875,
+                  599.7879638671875,
+                  338.4700012207031,
+                  612.7629699707031
+                ],
+                "table_ordinal": 195,
+                "row": 36,
+                "col": 2
+              },
+              "quote": "14,074,278",
+              "quote_sha256": "7e1eafe64637c4eb28b5f676d585b7199a05bf7f5dcfaf22a5f511ee496be66b",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "四(24)递延所得税资产",
+              "period_header": "2024"
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "ashare-000333-2024",
+          "entity_key": "sz000333",
+          "metric_code": "deferred_tax_assets",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2024-12-31",
+          "unit": "千",
+          "scale": 1000,
+          "currency": "CNY",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-narrative-aapl-2025-1",
+      "kind": "narrative_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "How does Apple sustain a timely flow of competitive products through R&D, licensing and acquisitions?",
+      "query_family": "efd38f79a0cf83ea775016241ff4592efe3194f6067e0fe8b89c10f3f6ada089",
+      "split": "train",
+      "document_ids": [
+        "aapl-2025"
+      ],
+      "allowed_document_ids": [
+        "aapl-2025"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "html_anchor",
+                "source_anchor": "html[1]>body[1]>div[119]#1",
+                "page": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "Because the industries in which the Company competes are characterized by rapid technological advances, the Company’s ability to compete successfully depends heavily upon its ability to ensure a continual and timely flow of competitive products, services and technologies to the marketplace. The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development (“R&D”), licensing of intellectual property and acquisition of third-party businesses and technology.",
+              "quote_sha256": "c93b868254f5a2cd5cf83b2288e36041b9ff1ed7243e3e260ab061d372b1d7d9",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-narrative-aapl-2025-2",
+      "kind": "narrative_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "What geographic characteristics of Apple's sales and supply chain create dependence on global economic conditions?",
+      "query_family": "16e1b7b81560219b39fe50ca4f2869d6891781d19203c73a9bf8e0e82c0ffa48",
+      "split": "train",
+      "document_ids": [
+        "aapl-2025"
+      ],
+      "allowed_document_ids": [
+        "aapl-2025"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "html_anchor",
+                "source_anchor": "html[1]>body[1]>div[149]#1",
+                "page": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "The Company has international operations with sales outside the U.S. representing a majority of the Company’s total net sales. In addition, the Company’s global supply chain is large and complex and a majority of the Company’s supplier facilities, including manufacturing and assembly sites, are located outside the U.S. As a result, the Company’s operations and performance depend significantly on global and regional economic conditions.",
+              "quote_sha256": "9b8d492c04562854c9b4c81b50c39bd3aa0f2f9a5c32f7db8f57cce204b71e34",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-narrative-aapl-2025-3",
+      "kind": "narrative_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "What uncertainty does Apple disclose about obtaining or renewing third-party intellectual property licences?",
+      "query_family": "56678aacff617e873f69e9e36224592d98501f46f10250c3e0d874d26ee3899f",
+      "split": "train",
+      "document_ids": [
+        "aapl-2025"
+      ],
+      "allowed_document_ids": [
+        "aapl-2025"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "html_anchor",
+                "source_anchor": "html[1]>body[1]>div[126]#1",
+                "page": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "In addition to Company-owned intellectual property, many of the Company’s products and services include technology or intellectual property that must be licensed from third parties. It may be necessary in the future to seek or renew licenses relating to various aspects of the Company’s products, processes and services. While the Company has generally been able to obtain such licenses on commercially reasonable terms in the past, there is no guarantee that such licenses could be obtained in the future on reasonable terms or at all.",
+              "quote_sha256": "41adbf3edbe7fc816558b60b65a6ca7167db1afa3909a0fbe8487c61eac4a067",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-narrative-tsla-2024-1",
+      "kind": "narrative_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "How does Tesla describe its proprietary battery-cell development in relation to supply, energy density and cost?",
+      "query_family": "e1a4656e9d1c9bc53599581ad2e8867f6898028ee711d25d361a4347bd491ae7",
+      "split": "train",
+      "document_ids": [
+        "tsla-2024"
+      ],
+      "allowed_document_ids": [
+        "tsla-2024"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "tsla-2024",
+              "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+              "locator": {
+                "kind": "html_anchor",
+                "source_anchor": "html[1]>body[1]>div[84]#1",
+                "page": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "We maintain extensive testing and R&D capabilities for battery cells, packs and systems, and have built an expansive body of knowledge on lithium-ion cell chemistry types and performance characteristics. In order to enable a greater supply of cells for our products with higher energy density at lower costs, we have developed a new proprietary lithium-ion battery cell and improved manufacturing processes.",
+              "quote_sha256": "64bef0ad223064b4ed64210d9203bb7a677f4a5a82d0ea8f7c016a246c4fbff0",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-narrative-tsla-2024-2",
+      "kind": "narrative_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "How does Tesla describe localizing manufacturing and simulating capabilities before construction?",
+      "query_family": "36c5402f44a8762a9ce8cbcd0a50423846cd122cb143a157e625d655394ef47f",
+      "split": "train",
+      "document_ids": [
+        "tsla-2024"
+      ],
+      "allowed_document_ids": [
+        "tsla-2024"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "tsla-2024",
+              "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+              "locator": {
+                "kind": "html_anchor",
+                "source_anchor": "html[1]>body[1]>div[102]#1",
+                "page": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "We are also expanding our manufacturing operations globally while taking action to localize our vehicle designs and production for particular markets, including country-specific market demands and factory optimizations for local workforces. As we increase our capabilities, particularly in the areas of automation, die-making and line-building, we are also making strides in the simulations modeling these capabilities prior to construction.",
+              "quote_sha256": "d71f72550f7c519c5e8a270634576ec8f4b0b5b36d40341b03e4f74025e32141",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-narrative-tsla-2024-3",
+      "kind": "narrative_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "Which vehicle technologies, modular design and software capabilities does Tesla reuse in energy storage?",
+      "query_family": "12e42826b6c38990a38d96366be5f80731b8cfc829251700c5efdbded9556cea",
+      "split": "train",
+      "document_ids": [
+        "tsla-2024"
+      ],
+      "allowed_document_ids": [
+        "tsla-2024"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "tsla-2024",
+              "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+              "locator": {
+                "kind": "html_anchor",
+                "source_anchor": "html[1]>body[1]>div[96]#1",
+                "page": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "We leverage many of the component-level technologies from our vehicles in our energy storage products. By taking a modular approach to the design of battery systems, we can optimize manufacturing capacity of our energy storage products. Additionally, our expertise in power electronics enables our battery systems to interconnect with electricity grids while providing fast-acting systems for power injection and absorption. We have also developed software to remotely control and dispatch our energy storage systems.",
+              "quote_sha256": "52419cc21a4750f11f56eb569f49175e886a57517a7c359efadfab92c79ccb2d",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-narrative-ashare-000001-2024-1",
+      "kind": "narrative_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "平安银行在衍生品交易和投资业务中如何识别、计量、监测及控制风险？",
+      "query_family": "fc60cf0743eaf467e78c1765da7f021b389dd893ce063645f07e712fc3270b50",
+      "split": "train",
+      "document_ids": [
+        "ashare-000001-2024"
+      ],
+      "allowed_document_ids": [
+        "ashare-000001-2024"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "ashare-000001-2024",
+              "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+              "locator": {
+                "kind": "pdf_region",
+                "source_anchor": null,
+                "page": 34,
+                "bbox": [
+                  255.0,
+                  132.0,
+                  535.0,
+                  169.0
+                ],
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "本行在董事会确立的风险偏好和市场风险总体限额框架内，开展包括衍\n生品的资金交易和投资业务。本行建立了有针对性的风险管理和内部控\n制体系，有效识别、计量、监测、报告和控制衍生品投资相关风险。",
+              "quote_sha256": "adfaedd1207b699034116ccb3a5c9def69095a44eaeeac079b9386128e131bfe",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-narrative-ashare-000001-2024-2",
+      "kind": "narrative_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "平安银行全面风险治理架构在事前、事中、事后分别采取哪些控制方式？",
+      "query_family": "c53dfc0050afa83eb9f508360cff6fabdc6b5b831d021e31caef7f66fdb5e235",
+      "split": "train",
+      "document_ids": [
+        "ashare-000001-2024"
+      ],
+      "allowed_document_ids": [
+        "ashare-000001-2024"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "ashare-000001-2024",
+              "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+              "locator": {
+                "kind": "pdf_region",
+                "source_anchor": null,
+                "page": 14,
+                "bbox": [
+                  70.0,
+                  436.0,
+                  538.0,
+                  578.0
+                ],
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "风险控制有力有效本行搭建并持续完善全面风险管理体系，建立垂直集中的风险治理架构，建\n成覆盖全流程的风险管控机制。事前前瞻引领，以数据驱动风险政策策略制定，动态研判、敏捷调\n整，引导优质资产投放，从源头降低风险；事中精准预控，通过系统模型自动预警、地面队伍合作\n管控组成“天眼+地网”，对风险资产早发现、早管控、早化解，有效防范风险生成；事后高效处置，\n以专业化、生态化、投行化思路创新特殊资产经营模式，通过多元清收处置手段，最大程度收回不\n良资产，减少最终损失。同时，本行不断提升智慧风控水平，夯实风险数据底座，建设全流程风控\n平台，以数智化手段进一步精进风险管控能力。",
+              "quote_sha256": "a4dce27dc09505407614295783bf2a30afcceba317411f77693e0d3c18c68e75",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-narrative-ashare-000001-2024-3",
+      "kind": "narrative_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "平安银行“三数”工程涵盖哪些数字化维度，并提出哪些运营与信息安全目标？",
+      "query_family": "351f3af99d4fd82a04eb164c066c655371bce47770272c212c4d25b922f17db2",
+      "split": "train",
+      "document_ids": [
+        "ashare-000001-2024"
+      ],
+      "allowed_document_ids": [
+        "ashare-000001-2024"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "ashare-000001-2024",
+              "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+              "locator": {
+                "kind": "pdf_region",
+                "source_anchor": null,
+                "page": 7,
+                "bbox": [
+                  70.0,
+                  100.0,
+                  536.0,
+                  157.0
+                ],
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "——推进“三数”工程，深化数字金融。深入推进数字化经营、数字化管理、数字化运营“三\n数”工程，对内降低运营成本，对外提升客户体验。加强数字创新相关产业金融支持，助力数字经\n济发展。加强信息安全管理，提高金融服务运营稳定性。",
+              "quote_sha256": "afba4cf20903726b664d8326dcd085142d8a6d5925271b2992b2bbd303ac50b5",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-narrative-ashare-000333-2024-1",
+      "kind": "narrative_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "美的智能建筑科技以什么平台为核心，覆盖哪些领域并打通哪些楼宇流？",
+      "query_family": "983b848489b3dd963b85e2577d3ff05b6eacf741752c9acdc2b9283f62a6a5ce",
+      "split": "train",
+      "document_ids": [
+        "ashare-000333-2024"
+      ],
+      "allowed_document_ids": [
+        "ashare-000333-2024"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "ashare-000333-2024",
+              "source_sha256": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+              "locator": {
+                "kind": "pdf_region",
+                "source_anchor": null,
+                "page": 12,
+                "bbox": [
+                  54.0,
+                  372.0,
+                  542.0,
+                  553.0
+                ],
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "美的智能建筑科技业务主要涉及楼宇产品、服务及相关产业，以iBUILDING 美的楼宇数字化服务平台\n为核心，业务覆盖暖通、电梯、能源、楼宇控制等，产品包括多联机组、大型冷水机组、单元机、机房\n空调、扶梯、直梯、货梯等以及楼宇自控软件和建筑弱电集成解决方案，利用“楼宇设备设施+数字化\n技术+产业生态布局”，打通建筑的交通流、信息流、体验流、能源流，以数字化和低碳化技术为楼宇\n赋能，共建可持续的智慧空间；美的机器人与自动化业务主要围绕未来工厂相关领域，提供包括工业机\n器人、物流自动化系统及传输系统解决方案，以及面向医疗、娱乐、新消费领域的相关解决方案等；此\n外，还包括在健康医疗领域致力于医学影像技术创新并为临床提供优质医学影像产品和服务的万东医疗，\n以及在智慧物流领域为客户提供端到端数智化供应链解决方案的安得智联。",
+              "quote_sha256": "bffa89bdc777ac87293d6367fef39a3c5dda61156ec7210e253ccf467ade7cce",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-narrative-ashare-000333-2024-2",
+      "kind": "narrative_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "美的期货与外汇资金业务披露了哪些市场风险及对应的资金和交易控制措施？",
+      "query_family": "15f4d6a6df47ab3714907eca34e13d9ddae6b85890b6a5e20dd42289afa2afd5",
+      "split": "train",
+      "document_ids": [
+        "ashare-000333-2024"
+      ],
+      "allowed_document_ids": [
+        "ashare-000333-2024"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "ashare-000333-2024",
+              "source_sha256": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+              "locator": {
+                "kind": "pdf_region",
+                "source_anchor": null,
+                "page": 58,
+                "bbox": [
+                  279.0,
+                  72.0,
+                  535.0,
+                  331.0
+                ],
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "3、市场风险：大宗商品价格变动和外汇市场汇率波动的不确定\n性导致期货业务与外汇资金业务存在较大的市场风险，同时在期\n货操作中因无法及时筹措资金满足建立和维持保值头寸，或在外\n汇资金业务中用于履约的外汇资金不能按时到账，均可能导致期\n货操作损失与违约风险。               \n控制措施：公司期货业务及外汇资金业务，坚持谨慎与稳健操作\n原则。对于期货业务，严格根据生产经营所需来确定业务量并提\n出期货交易申请，并实施止损机制；建立期货风险测算系统，测\n算已占用的保证金数量、浮动盈亏、可用保证金数量及拟建头寸\n需要的保证金数量，确定可能需要追加的保证金准备金额。对于\n外汇资金业务，实行分层管理机制，经营单位提出资金业务申\n请，需要对影响业务损益的条件或环境进行风险分析，对可能产\n生的最大收益和损失进行估算，同时报送可承受的保证金比例或\n总额，公司及时更新资金业务操作情况，确保到期日前的资金安\n排。",
+              "quote_sha256": "e6a4b829a3c8e67ef39d1c26729876f4f046a002bbbf8a8e60c2a531ee3d2787",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-narrative-ashare-000333-2024-3",
+      "kind": "narrative_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "美的四大战略主轴如何通过研发、用户直达、数字化智能化及区域突破落实？",
+      "query_family": "757e9687d6a087ef2bd07a8014df46a72edfbe8c4f14663004c8e8a450c83008",
+      "split": "train",
+      "document_ids": [
+        "ashare-000333-2024"
+      ],
+      "allowed_document_ids": [
+        "ashare-000333-2024"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "ashare-000333-2024",
+              "source_sha256": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+              "locator": {
+                "kind": "pdf_region",
+                "source_anchor": null,
+                "page": 12,
+                "bbox": [
+                  54.0,
+                  560.0,
+                  542.0,
+                  765.0
+                ],
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "面对数字互联网时代对产品和服务的\n更高要求，美的持续推动“科技领先、用户直达、数智驱动、全球突破”四大战略主轴，打造新时代的美\n的。其中，通过构建研发规模优势，加大对核心、前沿技术的布局和投入，实现科技领先；通过与用户\n直接联系互动，重塑产品服务及业务模式，实现用户直达；通过全面数字化全面智能化，内部提升效率\n和外部紧抓用户，实现数智驱动；通过在重点区域寻求市场、渠道和商业模式等维度突破，服务全球用\n户，实现全球突破。",
+              "quote_sha256": "36ff5314f00f1e36047898d5443d8c2adfb12cd3b5c44ebdbf9ae58c6431ecaf",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-diagnostic-aapl-2025-cff_financing-2025-09-27",
+      "kind": "diagnostic",
+      "annotation_stage": "acceptance_ready",
+      "query": "What is Apple's consolidated Cash used in financing activities for 2025-09-27, in the report's original units? Also provide the source disclosure answering: How does Apple sustain a timely flow of competitive products through R&D, licensing and acquisitions?",
+      "query_family": "b504d94c62a9caefcf603e84b8e0a5f098ccc91f5bbbb30fe0d244bdf0e0a989",
+      "split": "train",
+      "document_ids": [
+        "aapl-2025"
+      ],
+      "allowed_document_ids": [
+        "aapl-2025"
+      ],
+      "intent": "diagnostic",
+      "route": "composite",
+      "requirements": [
+        "numeric",
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "fact",
+          "alternatives": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row": 37,
+                "col": 3
+              },
+              "quote": "(120,686)",
+              "quote_sha256": "bd7ce9fed69f2a45d8e0563b4ab43efd43f8e0248d82d416643027e9226fba4a",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Cash used in financing activities",
+              "period_header": "September 27,2025"
+            }
+          ]
+        },
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "html_anchor",
+                "source_anchor": "html[1]>body[1]>div[119]#1",
+                "page": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "Because the industries in which the Company competes are characterized by rapid technological advances, the Company’s ability to compete successfully depends heavily upon its ability to ensure a continual and timely flow of competitive products, services and technologies to the marketplace. The Company continues to develop new technologies to enhance existing products and services, and to expand the range of its offerings through research and development (“R&D”), licensing of intellectual property and acquisition of third-party businesses and technology.",
+              "quote_sha256": "c93b868254f5a2cd5cf83b2288e36041b9ff1ed7243e3e260ab061d372b1d7d9",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "aapl-2025",
+          "entity_key": "320193",
+          "metric_code": "cff_financing",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2024-09-29",
+          "period_end": "2025-09-27",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "amount",
+          "carrier": "committed_fact",
+          "value": "-120686",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "fact": {
+            "identity": {
+              "document_id": "aapl-2025",
+              "entity_key": "320193",
+              "metric_code": "cff_financing",
+              "scope": "consolidated",
+              "period_type": "duration",
+              "period_start": "2024-09-29",
+              "period_end": "2025-09-27",
+              "unit": "million",
+              "scale": 1000000,
+              "currency": "USD",
+              "authority": "statement"
+            },
+            "value": "-120686",
+            "sources": [
+              {
+                "document_id": "aapl-2025",
+                "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+                "locator": {
+                  "kind": "table_cell",
+                  "source_anchor": null,
+                  "page": null,
+                  "bbox": null,
+                  "table_ordinal": 26,
+                  "row": 37,
+                  "col": 3
+                },
+                "quote": "(120,686)",
+                "quote_sha256": "bd7ce9fed69f2a45d8e0563b4ab43efd43f8e0248d82d416643027e9226fba4a",
+                "normalization_version": "quote-norm-v1",
+                "row_label": "Cash used in financing activities",
+                "period_header": "September 27,2025"
+              }
+            ]
+          },
+          "calculation": null,
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-diagnostic-aapl-2025-cfi_investing-2025-09-27",
+      "kind": "diagnostic",
+      "annotation_stage": "acceptance_ready",
+      "query": "What is Apple's consolidated Cash generated by investing activities for 2025-09-27, in the report's original units? Also provide the source disclosure answering: What geographic characteristics of Apple's sales and supply chain create dependence on global economic conditions?",
+      "query_family": "aadbf38e930f895b0a8e32c8421e7843d207e415399ad1e0cfac3076fcda11e2",
+      "split": "train",
+      "document_ids": [
+        "aapl-2025"
+      ],
+      "allowed_document_ids": [
+        "aapl-2025"
+      ],
+      "intent": "diagnostic",
+      "route": "composite",
+      "requirements": [
+        "numeric",
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "fact",
+          "alternatives": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row": 27,
+                "col": 3
+              },
+              "quote": "15,195",
+              "quote_sha256": "3e27c622a5a9c09b96f449f4a7e05204c4c3c07d2bc8f0447f123621cc0d8e23",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Cash generated by investing activities",
+              "period_header": "September 27,2025"
+            }
+          ]
+        },
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "html_anchor",
+                "source_anchor": "html[1]>body[1]>div[149]#1",
+                "page": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "The Company has international operations with sales outside the U.S. representing a majority of the Company’s total net sales. In addition, the Company’s global supply chain is large and complex and a majority of the Company’s supplier facilities, including manufacturing and assembly sites, are located outside the U.S. As a result, the Company’s operations and performance depend significantly on global and regional economic conditions.",
+              "quote_sha256": "9b8d492c04562854c9b4c81b50c39bd3aa0f2f9a5c32f7db8f57cce204b71e34",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "aapl-2025",
+          "entity_key": "320193",
+          "metric_code": "cfi_investing",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2024-09-29",
+          "period_end": "2025-09-27",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "amount",
+          "carrier": "committed_fact",
+          "value": "15195",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "fact": {
+            "identity": {
+              "document_id": "aapl-2025",
+              "entity_key": "320193",
+              "metric_code": "cfi_investing",
+              "scope": "consolidated",
+              "period_type": "duration",
+              "period_start": "2024-09-29",
+              "period_end": "2025-09-27",
+              "unit": "million",
+              "scale": 1000000,
+              "currency": "USD",
+              "authority": "statement"
+            },
+            "value": "15195",
+            "sources": [
+              {
+                "document_id": "aapl-2025",
+                "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+                "locator": {
+                  "kind": "table_cell",
+                  "source_anchor": null,
+                  "page": null,
+                  "bbox": null,
+                  "table_ordinal": 26,
+                  "row": 27,
+                  "col": 3
+                },
+                "quote": "15,195",
+                "quote_sha256": "3e27c622a5a9c09b96f449f4a7e05204c4c3c07d2bc8f0447f123621cc0d8e23",
+                "normalization_version": "quote-norm-v1",
+                "row_label": "Cash generated by investing activities",
+                "period_header": "September 27,2025"
+              }
+            ]
+          },
+          "calculation": null,
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-diagnostic-aapl-2025-cfo_operating-2025-09-27",
+      "kind": "diagnostic",
+      "annotation_stage": "acceptance_ready",
+      "query": "What is Apple's consolidated Cash generated by operating activities for 2025-09-27, in the report's original units? Also provide the source disclosure answering: What uncertainty does Apple disclose about obtaining or renewing third-party intellectual property licences?",
+      "query_family": "e53b445973588f9525bb1d0ff9c04d95dd672e8e33bb0f9b4960cbe9b5eb81f2",
+      "split": "train",
+      "document_ids": [
+        "aapl-2025"
+      ],
+      "allowed_document_ids": [
+        "aapl-2025"
+      ],
+      "intent": "diagnostic",
+      "route": "composite",
+      "requirements": [
+        "numeric",
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "fact",
+          "alternatives": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row": 18,
+                "col": 3
+              },
+              "quote": "111,482",
+              "quote_sha256": "6e0659dcaed8437cea445a341869299e271664b30d72f19e1f315bb95fbcb390",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Cash generated by operating activities",
+              "period_header": "September 27,2025"
+            }
+          ]
+        },
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "html_anchor",
+                "source_anchor": "html[1]>body[1]>div[126]#1",
+                "page": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "In addition to Company-owned intellectual property, many of the Company’s products and services include technology or intellectual property that must be licensed from third parties. It may be necessary in the future to seek or renew licenses relating to various aspects of the Company’s products, processes and services. While the Company has generally been able to obtain such licenses on commercially reasonable terms in the past, there is no guarantee that such licenses could be obtained in the future on reasonable terms or at all.",
+              "quote_sha256": "41adbf3edbe7fc816558b60b65a6ca7167db1afa3909a0fbe8487c61eac4a067",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "aapl-2025",
+          "entity_key": "320193",
+          "metric_code": "cfo_operating",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2024-09-29",
+          "period_end": "2025-09-27",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "amount",
+          "carrier": "committed_fact",
+          "value": "111482",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "fact": {
+            "identity": {
+              "document_id": "aapl-2025",
+              "entity_key": "320193",
+              "metric_code": "cfo_operating",
+              "scope": "consolidated",
+              "period_type": "duration",
+              "period_start": "2024-09-29",
+              "period_end": "2025-09-27",
+              "unit": "million",
+              "scale": 1000000,
+              "currency": "USD",
+              "authority": "statement"
+            },
+            "value": "111482",
+            "sources": [
+              {
+                "document_id": "aapl-2025",
+                "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+                "locator": {
+                  "kind": "table_cell",
+                  "source_anchor": null,
+                  "page": null,
+                  "bbox": null,
+                  "table_ordinal": 26,
+                  "row": 18,
+                  "col": 3
+                },
+                "quote": "111,482",
+                "quote_sha256": "6e0659dcaed8437cea445a341869299e271664b30d72f19e1f315bb95fbcb390",
+                "normalization_version": "quote-norm-v1",
+                "row_label": "Cash generated by operating activities",
+                "period_header": "September 27,2025"
+              }
+            ]
+          },
+          "calculation": null,
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-diagnostic-tsla-2024-basic_eps-2024-12-31",
+      "kind": "diagnostic",
+      "annotation_stage": "acceptance_ready",
+      "query": "What is Tesla's consolidated Basic for 2024-12-31, in the report's original units? Also provide the source disclosure answering: How does Tesla describe its proprietary battery-cell development in relation to supply, energy density and cost?",
+      "query_family": "0c16358a81a8485100846712a541bf682d75dc9902a6f1641616919a230afc87",
+      "split": "train",
+      "document_ids": [
+        "tsla-2024"
+      ],
+      "allowed_document_ids": [
+        "tsla-2024"
+      ],
+      "intent": "diagnostic",
+      "route": "composite",
+      "requirements": [
+        "numeric",
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "fact",
+          "alternatives": [
+            {
+              "document_id": "tsla-2024",
+              "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 23,
+                "row": 35,
+                "col": 4
+              },
+              "quote": "2.23",
+              "quote_sha256": "54f2460697bf7b73399100cf434ae5f60661d990da21483a17ef81235e016b84",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Basic",
+              "period_header": "2024"
+            }
+          ]
+        },
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "tsla-2024",
+              "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+              "locator": {
+                "kind": "html_anchor",
+                "source_anchor": "html[1]>body[1]>div[84]#1",
+                "page": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "We maintain extensive testing and R&D capabilities for battery cells, packs and systems, and have built an expansive body of knowledge on lithium-ion cell chemistry types and performance characteristics. In order to enable a greater supply of cells for our products with higher energy density at lower costs, we have developed a new proprietary lithium-ion battery cell and improved manufacturing processes.",
+              "quote_sha256": "64bef0ad223064b4ed64210d9203bb7a677f4a5a82d0ea8f7c016a246c4fbff0",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "tsla-2024",
+          "entity_key": "1318605",
+          "metric_code": "basic_eps",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "per_share",
+          "scale": 1,
+          "currency": "USD",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "amount",
+          "carrier": "committed_fact",
+          "value": "2.23",
+          "unit": "per_share",
+          "scale": 1,
+          "currency": "USD",
+          "fact": {
+            "identity": {
+              "document_id": "tsla-2024",
+              "entity_key": "1318605",
+              "metric_code": "basic_eps",
+              "scope": "consolidated",
+              "period_type": "duration",
+              "period_start": "2024-01-01",
+              "period_end": "2024-12-31",
+              "unit": "per_share",
+              "scale": 1,
+              "currency": "USD",
+              "authority": "statement"
+            },
+            "value": "2.23",
+            "sources": [
+              {
+                "document_id": "tsla-2024",
+                "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+                "locator": {
+                  "kind": "table_cell",
+                  "source_anchor": null,
+                  "page": null,
+                  "bbox": null,
+                  "table_ordinal": 23,
+                  "row": 35,
+                  "col": 4
+                },
+                "quote": "2.23",
+                "quote_sha256": "54f2460697bf7b73399100cf434ae5f60661d990da21483a17ef81235e016b84",
+                "normalization_version": "quote-norm-v1",
+                "row_label": "Basic",
+                "period_header": "2024"
+              }
+            ]
+          },
+          "calculation": null,
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-diagnostic-tsla-2024-cff_financing-2024-12-31",
+      "kind": "diagnostic",
+      "annotation_stage": "acceptance_ready",
+      "query": "What is Tesla's consolidated Net cash provided by (used in) financing activities for 2024-12-31, in the report's original units? Also provide the source disclosure answering: How does Tesla describe localizing manufacturing and simulating capabilities before construction?",
+      "query_family": "f8c26da6c5030709ca91d0e1e7f4dbdcba8296c4432b69aa64cbb98b0b3f20c0",
+      "split": "train",
+      "document_ids": [
+        "tsla-2024"
+      ],
+      "allowed_document_ids": [
+        "tsla-2024"
+      ],
+      "intent": "diagnostic",
+      "route": "composite",
+      "requirements": [
+        "numeric",
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "fact",
+          "alternatives": [
+            {
+              "document_id": "tsla-2024",
+              "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row": 43,
+                "col": 3
+              },
+              "quote": "3,853",
+              "quote_sha256": "e9fd47e2e820f29d8a2750ca24d56a2203b8434584b8f712ddc8670fd973b324",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Net cash provided by (used in) financing activities",
+              "period_header": "2024"
+            }
+          ]
+        },
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "tsla-2024",
+              "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+              "locator": {
+                "kind": "html_anchor",
+                "source_anchor": "html[1]>body[1]>div[102]#1",
+                "page": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "We are also expanding our manufacturing operations globally while taking action to localize our vehicle designs and production for particular markets, including country-specific market demands and factory optimizations for local workforces. As we increase our capabilities, particularly in the areas of automation, die-making and line-building, we are also making strides in the simulations modeling these capabilities prior to construction.",
+              "quote_sha256": "d71f72550f7c519c5e8a270634576ec8f4b0b5b36d40341b03e4f74025e32141",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "tsla-2024",
+          "entity_key": "1318605",
+          "metric_code": "cff_financing",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "amount",
+          "carrier": "committed_fact",
+          "value": "3853",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "fact": {
+            "identity": {
+              "document_id": "tsla-2024",
+              "entity_key": "1318605",
+              "metric_code": "cff_financing",
+              "scope": "consolidated",
+              "period_type": "duration",
+              "period_start": "2024-01-01",
+              "period_end": "2024-12-31",
+              "unit": "million",
+              "scale": 1000000,
+              "currency": "USD",
+              "authority": "statement"
+            },
+            "value": "3853",
+            "sources": [
+              {
+                "document_id": "tsla-2024",
+                "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+                "locator": {
+                  "kind": "table_cell",
+                  "source_anchor": null,
+                  "page": null,
+                  "bbox": null,
+                  "table_ordinal": 26,
+                  "row": 43,
+                  "col": 3
+                },
+                "quote": "3,853",
+                "quote_sha256": "e9fd47e2e820f29d8a2750ca24d56a2203b8434584b8f712ddc8670fd973b324",
+                "normalization_version": "quote-norm-v1",
+                "row_label": "Net cash provided by (used in) financing activities",
+                "period_header": "2024"
+              }
+            ]
+          },
+          "calculation": null,
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-diagnostic-tsla-2024-cfi_investing-2024-12-31",
+      "kind": "diagnostic",
+      "annotation_stage": "acceptance_ready",
+      "query": "What is Tesla's consolidated Net cash used in investing activities for 2024-12-31, in the report's original units? Also provide the source disclosure answering: Which vehicle technologies, modular design and software capabilities does Tesla reuse in energy storage?",
+      "query_family": "f25febe3ff8a00350b2bed7c545a9d4f76a911209bfa4c6e84f87824b6a699f9",
+      "split": "train",
+      "document_ids": [
+        "tsla-2024"
+      ],
+      "allowed_document_ids": [
+        "tsla-2024"
+      ],
+      "intent": "diagnostic",
+      "route": "composite",
+      "requirements": [
+        "numeric",
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "fact",
+          "alternatives": [
+            {
+              "document_id": "tsla-2024",
+              "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row": 32,
+                "col": 3
+              },
+              "quote": "(18,787)",
+              "quote_sha256": "a910f71e6d5d8ff8df59a076cbd4efbf28cd9b1234d41e78ed868fcda3a8c20e",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Net cash used in investing activities",
+              "period_header": "2024"
+            }
+          ]
+        },
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "tsla-2024",
+              "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+              "locator": {
+                "kind": "html_anchor",
+                "source_anchor": "html[1]>body[1]>div[96]#1",
+                "page": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "We leverage many of the component-level technologies from our vehicles in our energy storage products. By taking a modular approach to the design of battery systems, we can optimize manufacturing capacity of our energy storage products. Additionally, our expertise in power electronics enables our battery systems to interconnect with electricity grids while providing fast-acting systems for power injection and absorption. We have also developed software to remotely control and dispatch our energy storage systems.",
+              "quote_sha256": "52419cc21a4750f11f56eb569f49175e886a57517a7c359efadfab92c79ccb2d",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "tsla-2024",
+          "entity_key": "1318605",
+          "metric_code": "cfi_investing",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "amount",
+          "carrier": "committed_fact",
+          "value": "-18787",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "fact": {
+            "identity": {
+              "document_id": "tsla-2024",
+              "entity_key": "1318605",
+              "metric_code": "cfi_investing",
+              "scope": "consolidated",
+              "period_type": "duration",
+              "period_start": "2024-01-01",
+              "period_end": "2024-12-31",
+              "unit": "million",
+              "scale": 1000000,
+              "currency": "USD",
+              "authority": "statement"
+            },
+            "value": "-18787",
+            "sources": [
+              {
+                "document_id": "tsla-2024",
+                "source_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+                "locator": {
+                  "kind": "table_cell",
+                  "source_anchor": null,
+                  "page": null,
+                  "bbox": null,
+                  "table_ordinal": 26,
+                  "row": 32,
+                  "col": 3
+                },
+                "quote": "(18,787)",
+                "quote_sha256": "a910f71e6d5d8ff8df59a076cbd4efbf28cd9b1234d41e78ed868fcda3a8c20e",
+                "normalization_version": "quote-norm-v1",
+                "row_label": "Net cash used in investing activities",
+                "period_header": "2024"
+              }
+            ]
+          },
+          "calculation": null,
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-diagnostic-ashare-000001-legacy-039",
+      "kind": "diagnostic",
+      "annotation_stage": "acceptance_ready",
+      "query": "平安银行年度结束于2024-12-31的合并口径经营活动产生的现金流量净额是多少？请按报告原单位作答。 同时给出原文证据回答：平安银行在衍生品交易和投资业务中如何识别、计量、监测及控制风险？",
+      "query_family": "b77b457c8b79c8d1a77fc1e73af9a859fbf6c48727f1106903028c9d4ac09d28",
+      "split": "train",
+      "document_ids": [
+        "ashare-000001-2024"
+      ],
+      "allowed_document_ids": [
+        "ashare-000001-2024"
+      ],
+      "intent": "diagnostic",
+      "route": "composite",
+      "requirements": [
+        "numeric",
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "fact",
+          "alternatives": [
+            {
+              "document_id": "ashare-000001-2024",
+              "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": 134,
+                "bbox": [
+                  384.7200012207031,
+                  505.82000732421875,
+                  482.5199890136719,
+                  516.0152587890625
+                ],
+                "table_ordinal": 276,
+                "row": 27,
+                "col": 2
+              },
+              "quote": "63,336",
+              "quote_sha256": "295d4ea5676c1f023025ca6f74ff52767ec37ba76bf1831b0d1d7da434d91d05",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "经营活动产生的现金流量净额",
+              "period_header": "2024年度"
+            }
+          ]
+        },
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "ashare-000001-2024",
+              "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+              "locator": {
+                "kind": "pdf_region",
+                "source_anchor": null,
+                "page": 34,
+                "bbox": [
+                  255.0,
+                  132.0,
+                  535.0,
+                  169.0
+                ],
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "本行在董事会确立的风险偏好和市场风险总体限额框架内，开展包括衍\n生品的资金交易和投资业务。本行建立了有针对性的风险管理和内部控\n制体系，有效识别、计量、监测、报告和控制衍生品投资相关风险。",
+              "quote_sha256": "adfaedd1207b699034116ccb3a5c9def69095a44eaeeac079b9386128e131bfe",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "ashare-000001-2024",
+          "entity_key": "sz000001",
+          "metric_code": "cfo_operating",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "百万",
+          "scale": 1000000,
+          "currency": "CNY",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "amount",
+          "carrier": "committed_fact",
+          "value": "63336",
+          "unit": "百万",
+          "scale": 1000000,
+          "currency": "CNY",
+          "fact": {
+            "identity": {
+              "document_id": "ashare-000001-2024",
+              "entity_key": "sz000001",
+              "metric_code": "cfo_operating",
+              "scope": "consolidated",
+              "period_type": "duration",
+              "period_start": "2024-01-01",
+              "period_end": "2024-12-31",
+              "unit": "百万",
+              "scale": 1000000,
+              "currency": "CNY",
+              "authority": "statement"
+            },
+            "value": "63336",
+            "sources": [
+              {
+                "document_id": "ashare-000001-2024",
+                "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+                "locator": {
+                  "kind": "table_cell",
+                  "source_anchor": null,
+                  "page": 134,
+                  "bbox": [
+                    384.7200012207031,
+                    505.82000732421875,
+                    482.5199890136719,
+                    516.0152587890625
+                  ],
+                  "table_ordinal": 276,
+                  "row": 27,
+                  "col": 2
+                },
+                "quote": "63,336",
+                "quote_sha256": "295d4ea5676c1f023025ca6f74ff52767ec37ba76bf1831b0d1d7da434d91d05",
+                "normalization_version": "quote-norm-v1",
+                "row_label": "经营活动产生的现金流量净额",
+                "period_header": "2024年度"
+              }
+            ]
+          },
+          "calculation": null,
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-diagnostic-ashare-000001-legacy-024",
+      "kind": "diagnostic",
+      "annotation_stage": "acceptance_ready",
+      "query": "平安银行截至2024-12-31的合并口径递延所得税资产是多少？请按报告原单位作答。 同时给出原文证据回答：平安银行全面风险治理架构在事前、事中、事后分别采取哪些控制方式？",
+      "query_family": "15d4ed3bc23ac122eaafd3986495c270b68dfbecf66e31d44cd9b5a83bca9133",
+      "split": "train",
+      "document_ids": [
+        "ashare-000001-2024"
+      ],
+      "allowed_document_ids": [
+        "ashare-000001-2024"
+      ],
+      "intent": "diagnostic",
+      "route": "composite",
+      "requirements": [
+        "numeric",
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "fact",
+          "alternatives": [
+            {
+              "document_id": "ashare-000001-2024",
+              "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": 122,
+                "bbox": [
+                  384.4800109863281,
+                  434.29762268066406,
+                  482.2799987792969,
+                  448.33712005615234
+                ],
+                "table_ordinal": 264,
+                "row": 22,
+                "col": 2
+              },
+              "quote": "52,329",
+              "quote_sha256": "77210a64aa9bf542ecff6c0b4ae137ced74500157a75f429009ab651f39c83e0",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "递延所得税资产",
+              "period_header": "2024年12月31日"
+            }
+          ]
+        },
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "ashare-000001-2024",
+              "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+              "locator": {
+                "kind": "pdf_region",
+                "source_anchor": null,
+                "page": 14,
+                "bbox": [
+                  70.0,
+                  436.0,
+                  538.0,
+                  578.0
+                ],
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "风险控制有力有效本行搭建并持续完善全面风险管理体系，建立垂直集中的风险治理架构，建\n成覆盖全流程的风险管控机制。事前前瞻引领，以数据驱动风险政策策略制定，动态研判、敏捷调\n整，引导优质资产投放，从源头降低风险；事中精准预控，通过系统模型自动预警、地面队伍合作\n管控组成“天眼+地网”，对风险资产早发现、早管控、早化解，有效防范风险生成；事后高效处置，\n以专业化、生态化、投行化思路创新特殊资产经营模式，通过多元清收处置手段，最大程度收回不\n良资产，减少最终损失。同时，本行不断提升智慧风控水平，夯实风险数据底座，建设全流程风控\n平台，以数智化手段进一步精进风险管控能力。",
+              "quote_sha256": "a4dce27dc09505407614295783bf2a30afcceba317411f77693e0d3c18c68e75",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "ashare-000001-2024",
+          "entity_key": "sz000001",
+          "metric_code": "deferred_tax_assets",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2024-12-31",
+          "unit": "百万",
+          "scale": 1000000,
+          "currency": "CNY",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "amount",
+          "carrier": "committed_fact",
+          "value": "52329",
+          "unit": "百万",
+          "scale": 1000000,
+          "currency": "CNY",
+          "fact": {
+            "identity": {
+              "document_id": "ashare-000001-2024",
+              "entity_key": "sz000001",
+              "metric_code": "deferred_tax_assets",
+              "scope": "consolidated",
+              "period_type": "point_in_time",
+              "period_start": null,
+              "period_end": "2024-12-31",
+              "unit": "百万",
+              "scale": 1000000,
+              "currency": "CNY",
+              "authority": "statement"
+            },
+            "value": "52329",
+            "sources": [
+              {
+                "document_id": "ashare-000001-2024",
+                "source_sha256": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+                "locator": {
+                  "kind": "table_cell",
+                  "source_anchor": null,
+                  "page": 122,
+                  "bbox": [
+                    384.4800109863281,
+                    434.29762268066406,
+                    482.2799987792969,
+                    448.33712005615234
+                  ],
+                  "table_ordinal": 264,
+                  "row": 22,
+                  "col": 2
+                },
+                "quote": "52,329",
+                "quote_sha256": "77210a64aa9bf542ecff6c0b4ae137ced74500157a75f429009ab651f39c83e0",
+                "normalization_version": "quote-norm-v1",
+                "row_label": "递延所得税资产",
+                "period_header": "2024年12月31日"
+              }
+            ]
+          },
+          "calculation": null,
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-diagnostic-ashare-000333-2024-goodwill-2024",
+      "kind": "diagnostic",
+      "annotation_stage": "acceptance_ready",
+      "query": "美的集团截至2024-12-31的合并口径四(22)商誉是多少？请按报告原单位作答。 同时给出原文证据回答：美的智能建筑科技以什么平台为核心，覆盖哪些领域并打通哪些楼宇流？",
+      "query_family": "582edd61fd7fbd75b9f55269da2009b9686f6fad124850d8a1de59de8eafbf90",
+      "split": "train",
+      "document_ids": [
+        "ashare-000333-2024"
+      ],
+      "allowed_document_ids": [
+        "ashare-000333-2024"
+      ],
+      "intent": "diagnostic",
+      "route": "composite",
+      "requirements": [
+        "numeric",
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "fact",
+          "alternatives": [
+            {
+              "document_id": "ashare-000333-2024",
+              "source_sha256": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": 156,
+                "bbox": [
+                  276.04998779296875,
+                  573.8679809570312,
+                  338.4700012207031,
+                  586.8279724121094
+                ],
+                "table_ordinal": 195,
+                "row": 34,
+                "col": 2
+              },
+              "quote": "29,581,014",
+              "quote_sha256": "5267a051b5285cff4b49b2d292c6df58548b878f5910667a43c6af4dff0df7e9",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "四(22)商誉",
+              "period_header": "2024"
+            }
+          ]
+        },
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "ashare-000333-2024",
+              "source_sha256": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+              "locator": {
+                "kind": "pdf_region",
+                "source_anchor": null,
+                "page": 12,
+                "bbox": [
+                  54.0,
+                  372.0,
+                  542.0,
+                  553.0
+                ],
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "美的智能建筑科技业务主要涉及楼宇产品、服务及相关产业，以iBUILDING 美的楼宇数字化服务平台\n为核心，业务覆盖暖通、电梯、能源、楼宇控制等，产品包括多联机组、大型冷水机组、单元机、机房\n空调、扶梯、直梯、货梯等以及楼宇自控软件和建筑弱电集成解决方案，利用“楼宇设备设施+数字化\n技术+产业生态布局”，打通建筑的交通流、信息流、体验流、能源流，以数字化和低碳化技术为楼宇\n赋能，共建可持续的智慧空间；美的机器人与自动化业务主要围绕未来工厂相关领域，提供包括工业机\n器人、物流自动化系统及传输系统解决方案，以及面向医疗、娱乐、新消费领域的相关解决方案等；此\n外，还包括在健康医疗领域致力于医学影像技术创新并为临床提供优质医学影像产品和服务的万东医疗，\n以及在智慧物流领域为客户提供端到端数智化供应链解决方案的安得智联。",
+              "quote_sha256": "bffa89bdc777ac87293d6367fef39a3c5dda61156ec7210e253ccf467ade7cce",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "ashare-000333-2024",
+          "entity_key": "sz000333",
+          "metric_code": "goodwill",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2024-12-31",
+          "unit": "千",
+          "scale": 1000,
+          "currency": "CNY",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "amount",
+          "carrier": "committed_fact",
+          "value": "29581014",
+          "unit": "千",
+          "scale": 1000,
+          "currency": "CNY",
+          "fact": {
+            "identity": {
+              "document_id": "ashare-000333-2024",
+              "entity_key": "sz000333",
+              "metric_code": "goodwill",
+              "scope": "consolidated",
+              "period_type": "point_in_time",
+              "period_start": null,
+              "period_end": "2024-12-31",
+              "unit": "千",
+              "scale": 1000,
+              "currency": "CNY",
+              "authority": "statement"
+            },
+            "value": "29581014",
+            "sources": [
+              {
+                "document_id": "ashare-000333-2024",
+                "source_sha256": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+                "locator": {
+                  "kind": "table_cell",
+                  "source_anchor": null,
+                  "page": 156,
+                  "bbox": [
+                    276.04998779296875,
+                    573.8679809570312,
+                    338.4700012207031,
+                    586.8279724121094
+                  ],
+                  "table_ordinal": 195,
+                  "row": 34,
+                  "col": 2
+                },
+                "quote": "29,581,014",
+                "quote_sha256": "5267a051b5285cff4b49b2d292c6df58548b878f5910667a43c6af4dff0df7e9",
+                "normalization_version": "quote-norm-v1",
+                "row_label": "四(22)商誉",
+                "period_header": "2024"
+              }
+            ]
+          },
+          "calculation": null,
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-diagnostic-ashare-000333-2024-intangible_assets-2024",
+      "kind": "diagnostic",
+      "annotation_stage": "acceptance_ready",
+      "query": "美的集团截至2024-12-31的合并口径四(21)无形资产是多少？请按报告原单位作答。 同时给出原文证据回答：美的期货与外汇资金业务披露了哪些市场风险及对应的资金和交易控制措施？",
+      "query_family": "fcad0e63c3ce7cc847c54cc5f293e68fb44cd84a2657c272e34535ed8c19455e",
+      "split": "train",
+      "document_ids": [
+        "ashare-000333-2024"
+      ],
+      "allowed_document_ids": [
+        "ashare-000333-2024"
+      ],
+      "intent": "diagnostic",
+      "route": "composite",
+      "requirements": [
+        "numeric",
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "fact",
+          "alternatives": [
+            {
+              "document_id": "ashare-000333-2024",
+              "source_sha256": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": 156,
+                "bbox": [
+                  276.04998779296875,
+                  560.907958984375,
+                  338.4700012207031,
+                  573.8679809570312
+                ],
+                "table_ordinal": 195,
+                "row": 33,
+                "col": 2
+              },
+              "quote": "17,008,978",
+              "quote_sha256": "1ce9c90af391d3018e10f0f108339d32441989d7f0843b3bebf1e487ad315456",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "四(21)无形资产",
+              "period_header": "2024"
+            }
+          ]
+        },
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "ashare-000333-2024",
+              "source_sha256": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+              "locator": {
+                "kind": "pdf_region",
+                "source_anchor": null,
+                "page": 58,
+                "bbox": [
+                  279.0,
+                  72.0,
+                  535.0,
+                  331.0
+                ],
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "3、市场风险：大宗商品价格变动和外汇市场汇率波动的不确定\n性导致期货业务与外汇资金业务存在较大的市场风险，同时在期\n货操作中因无法及时筹措资金满足建立和维持保值头寸，或在外\n汇资金业务中用于履约的外汇资金不能按时到账，均可能导致期\n货操作损失与违约风险。               \n控制措施：公司期货业务及外汇资金业务，坚持谨慎与稳健操作\n原则。对于期货业务，严格根据生产经营所需来确定业务量并提\n出期货交易申请，并实施止损机制；建立期货风险测算系统，测\n算已占用的保证金数量、浮动盈亏、可用保证金数量及拟建头寸\n需要的保证金数量，确定可能需要追加的保证金准备金额。对于\n外汇资金业务，实行分层管理机制，经营单位提出资金业务申\n请，需要对影响业务损益的条件或环境进行风险分析，对可能产\n生的最大收益和损失进行估算，同时报送可承受的保证金比例或\n总额，公司及时更新资金业务操作情况，确保到期日前的资金安\n排。",
+              "quote_sha256": "e6a4b829a3c8e67ef39d1c26729876f4f046a002bbbf8a8e60c2a531ee3d2787",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "ashare-000333-2024",
+          "entity_key": "sz000333",
+          "metric_code": "intangible_assets",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2024-12-31",
+          "unit": "千",
+          "scale": 1000,
+          "currency": "CNY",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "unbound",
+        "corpus_sha256": null,
+        "current_chunk_ids": [],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "amount",
+          "carrier": "committed_fact",
+          "value": "17008978",
+          "unit": "千",
+          "scale": 1000,
+          "currency": "CNY",
+          "fact": {
+            "identity": {
+              "document_id": "ashare-000333-2024",
+              "entity_key": "sz000333",
+              "metric_code": "intangible_assets",
+              "scope": "consolidated",
+              "period_type": "point_in_time",
+              "period_start": null,
+              "period_end": "2024-12-31",
+              "unit": "千",
+              "scale": 1000,
+              "currency": "CNY",
+              "authority": "statement"
+            },
+            "value": "17008978",
+            "sources": [
+              {
+                "document_id": "ashare-000333-2024",
+                "source_sha256": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+                "locator": {
+                  "kind": "table_cell",
+                  "source_anchor": null,
+                  "page": 156,
+                  "bbox": [
+                    276.04998779296875,
+                    560.907958984375,
+                    338.4700012207031,
+                    573.8679809570312
+                  ],
+                  "table_ordinal": 195,
+                  "row": 33,
+                  "col": 2
+                },
+                "quote": "17,008,978",
+                "quote_sha256": "1ce9c90af391d3018e10f0f108339d32441989d7f0843b3bebf1e487ad315456",
+                "normalization_version": "quote-norm-v1",
+                "row_label": "四(21)无形资产",
+                "period_header": "2024"
+              }
+            ]
+          },
+          "calculation": null,
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    }
+  ],
+  "negative_controls": []
+}

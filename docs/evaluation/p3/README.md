@@ -14,7 +14,8 @@ Train/Dev 的部署与实库结果沿用原交付记录。私有空库与 VM 内
 该结果不替代正式语料、独立 runner/scorer、消费账本或宿主机隔离证明。
 后续 [Task 4 负责人运行环境部署包](../../implementation/2026-10-09-p3-task4-owner-runtime.md)
 已安装；[公开角色部署验收](../../implementation/2026-10-09-p3-task4-role-pilot-acceptance.md)的源码/镜像核对、实际 UID 权限与消费账本通过。
-下一步为 50 条指南标注试点与独立复核，正式隔离及封存仍未齐。
+[50 条指南试点草案](../../implementation/2026-10-09-p3-guideline-pilot-50.md)已完成工程准备和 65/65 来源组核验。
+负责人下一步阅读 [指南](./guideline-pilot-50-draft-v1/guide.md)及 [逐题复核册](./guideline-pilot-50-draft-v1/review.md)，独立复核后冻结；正式隔离及封存仍未齐。
 
 ## 公开工具
 
