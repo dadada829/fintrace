@@ -7,6 +7,7 @@
 
 | 文档 | 阶段（记录时） | 内容 |
 |---|---|---|
+| [P3 Task 4 公开角色部署验收](./2026-10-09-p3-task4-role-pilot-acceptance.md) | VM 公开试点通过；正式隔离未齐 | 真实三个 UID、输入权限、16 路竞争仅一次消费、5 个账本事件、固定源码与镜像；保留 root SSH，正式消费为 0 |
 | [恢复原 root SSH 登录](./2026-10-09-p3-root-ssh-restore.md) | 按用户要求恢复并在线核验 | 原公钥回填、全局/Match root 密钥与密码认证开启；新连接 UID 0，密码未修改，工程管理员隔离重新开放 |
 | [P3 Task 4 负责人运行环境部署包](./2026-10-09-p3-task4-owner-runtime.md) | 包与本地验证已交付；控制台安装待执行 | 锁定源码/依赖、公开 Gold pilot、实际 UID 权限探针与并发消费检查；保持工程 root 入口关闭，正式密封仍未齐 |
 | [P3 VM 内工程访问隔离修复](./2026-10-09-p3-vm-access-isolation.md) | VM 内边界修复通过；宿主机隔离未关闭 | CentOS 普通工程账号、撤销工程 root 密钥、禁用 root SSH，实测 sudo/Docker/私有路径/转发拒绝；保留控制台与 root-only 回退备份 |

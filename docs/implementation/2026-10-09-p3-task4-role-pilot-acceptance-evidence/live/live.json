@@ -1,0 +1,46 @@
+{
+  "command": [
+    "ssh",
+    "-i",
+    "C:\\Users\\wyh30\\.ssh\\fintrace_vm",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "IdentitiesOnly=yes",
+    "-o",
+    "ControlMaster=no",
+    "-o",
+    "ControlPath=none",
+    "-o",
+    "ConnectTimeout=10",
+    "root@192.168.100.128",
+    "python -"
+  ],
+  "exit": 0,
+  "actual_role_matrix": {
+    "fintrace-runner": [
+      true,
+      false,
+      false,
+      false
+    ],
+    "fintrace-scorer": [
+      false,
+      true,
+      false,
+      false
+    ],
+    "fintrace-engineer": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "runtime_image_id": "sha256:105495d676231ae624b2a4a7dee13efe8b1737e95320d1520354ac27e1b2c73d",
+  "uid": 0,
+  "checked_package_files": 133,
+  "all_package_hashes_match": true,
+  "runtime_image_matches": true,
+  "root_ssh_enabled": true
+}

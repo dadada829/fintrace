@@ -13,7 +13,8 @@ Train/Dev 的部署与实库结果沿用原交付记录。私有空库与 VM 内
 [2026-10-09 修复记录](../../implementation/2026-10-09-p3-vm-access-isolation.md)中在线核验，
 该结果不替代正式语料、独立 runner/scorer、消费账本或宿主机隔离证明。
 后续 [Task 4 负责人运行环境部署包](../../implementation/2026-10-09-p3-task4-owner-runtime.md)
-已上传工程账号暂存目录；源码/依赖摘要与公开回归通过，root 控制台安装及真实角色验收待执行。
+已安装；[公开角色部署验收](../../implementation/2026-10-09-p3-task4-role-pilot-acceptance.md)的源码/镜像核对、实际 UID 权限与消费账本通过。
+下一步为 50 条指南标注试点与独立复核，正式隔离及封存仍未齐。
 
 ## 公开工具
 
@@ -105,7 +106,7 @@ bash owner-holdout-bootstrap.sh
 普通 `fintrace-engineer` 账号仍保留独立限制；但相同工程密钥现可登录 root，
 当前 VM 内工程管理员隔离不成立。历史拒绝收据保留，不能再作为当前隔离通过证明。
 当前 Windows 工程进程仍可取得 VM 配置文件的写权限，用户选择本轮仅修复 VM 内权限；
-宿主机隔离尚未完成，后续独立 runner/scorer 与正式消费部署也仍待完成。
+公开 runner/scorer 角色试点已通过；宿主机隔离与正式消费部署仍未完成。
 因此保持 `vm_engineering_isolation_verified=false`、`host_isolation_verified=false`、`task4_formal_ready=false`。
 
 该脚本只建私有空库，不下载/摄入 Holdout，不创建候选消费事件。

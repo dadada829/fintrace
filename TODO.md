@@ -1,6 +1,6 @@
 # FinTrace —— TODO
 
-> 更新日期：2026-10-09。Task 4 负责人运行环境部署包已上传 CentOS VM，待控制台安装与真实角色验收；历史业务成绩沿用原始记录。
+> 更新日期：2026-10-09。Task 4 公开角色部署已在线验收归档，后续为 50 条指南标注试点；历史业务成绩沿用原始记录。
 > 当前优先：**P3 正式评测基建**。P0/P1 和 P2 年度主表核心已验收关闭；P3 工程管线已实现，正式协议采纳、题集/数据冻结、校准及密封验收仍开放。Task 2/3 已完成；Task 4 切分/密封工具与公开验证已交付；[root SSH 已按用户要求恢复](docs/implementation/2026-10-09-p3-root-ssh-restore.md)，工程管理员隔离与宿主机隔离仍开放；[F-01 预检缺口已修复](docs/implementation/2026-10-09-p3-f01-protocol-fix.md)。
 > P0 工程底座已关闭：依赖锁、离线锁门、双干净 Python 3.11 完整质量门、真实迁移往返与 HTTP 启停均通过；同源候选 `66c2a08`，详见 [P0 关闭记录](docs/reviews/2026-09-30-p0-closure.md)。这是 Phase 0 的关闭，不表示历史审查中 P2/P3 的 P0 优先级业务风险已关闭。
 
@@ -139,7 +139,8 @@ P1 后的维护任务（不替代上面的退出门）：
 **准备进展（2026-10-09 文档核对）**：[Task 0/1 交付](docs/implementation/2026-10-06-p3-task01-bootstrap.md)已完成协议提议、Gold schema/validator、公开生产 pilot、Train/Dev 运行角色及来源元数据；[F-01](docs/implementation/2026-10-09-p3-f01-protocol-fix.md)已修复。正式协议采纳、200 条标注/生产 binding 与私有隔离仍未闭合。负责人未见声明已填入候选清单，但合格未见仍为 0；私有空库已在线核验；root SSH 后续按用户要求恢复，当前工程管理员隔离不成立，宿主机隔离与正式角色/消费验收仍未完成。[Task 2 evidence-match 与 golden](docs/implementation/2026-10-09-p3-task2-evidence-match.md)与[Task 3 quote 契约](docs/implementation/2026-10-09-p3-task3-quote-contract.md)已完成；[Task 4 工具/公开验证](docs/implementation/2026-10-09-p3-task4-split-seal.md)已交付；正式 split/seal 尚待 0/6 未见资格、完整题集、私有隔离与协议采纳，随后 manifest/guard/ceiling。
 
 - [x] [Task 4 负责人运行环境部署工具](docs/implementation/2026-10-09-p3-task4-owner-runtime.md)：固定源码/锁定依赖、公开角色 pilot、工程 SSH 上传及摘要复核完成。
-- [ ] 在 CentOS root 控制台安装部署包，返回公开角色收据；核验真实 runner/scorer 输入隔离与消费账本，随后补齐正式封存前置条件。
+- [x] [Task 4 公开角色部署验收](docs/implementation/2026-10-09-p3-task4-role-pilot-acceptance.md)：真实 UID 输入隔离、公开消费账本、代码/镜像完整性核对通过；保留 root SSH，正式管理员隔离仍未成立。
+- [ ] 完成 50 条 Train/Dev 指南标注试点与独立复核，随后补齐 200 条正式题集、未见资格、协议采纳及正式隔离。
 
 ### P3-1 `chunk_fts` 全文索引
 
