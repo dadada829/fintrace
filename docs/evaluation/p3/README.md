@@ -28,6 +28,8 @@ Train/Dev 的部署与实库结果沿用原交付记录。私有空库与 VM 内
 
 ## 公开工具
 
+2026-10-10 已完成 [24 份公开报告生产摄入及实库核验](../../implementation/2026-10-10-p3-public-corpus.md)：67,842 个切片全部真实向量化，[新增运行绑定包](./public-live-binding-v1/binding.json)核对全部 160 题，157 题绑定、3 题保留缺口；公开负例前提通过 37/42，独立语义复核 0。正式 P3 未验收关闭。
+
 在项目根目录使用 `backend/.venv/Scripts/python.exe`（下列简称 `python`）：
 
 ```powershell

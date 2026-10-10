@@ -1,0 +1,40 @@
+{
+  "document_id": "ashare-600585-2024",
+  "source_sha256": "9ec252361911db404539df2230d83ef1b263f169753e48438657e8c8a36facef",
+  "split": "train",
+  "entity_id": "7d5dc1d4-35c1-47a0-b0be-9120b68c969d",
+  "status": "production_ingested",
+  "store": {
+    "doc_id": "251ba5e0-6c25-46f8-974f-70a1237169d2",
+    "created": true,
+    "n_pages": 281,
+    "n_tables": 479,
+    "n_cells": 83774,
+    "n_chunks": 5665,
+    "n_blocks": 3114
+  },
+  "facts_commit": {
+    "written": 157,
+    "superseded": 0,
+    "rejected_conflicts": 1,
+    "duplicates": 3,
+    "gaps": 26,
+    "unresolved_cells": 0,
+    "conflict_details": [
+      "long_term_debt 2024-12-31 '应付债券'：同批已有同口径事实（值 10086380926 ≠ 11500000000），保留先到者"
+    ],
+    "duplicate_details": [
+      "interest_expense 2023-12-31 '其中：利息费用'：同批同值重复，保留先到者",
+      "interest_income 2023-12-31 '利息收入'：同批同值重复，保留先到者",
+      "net_income_attributable_parent 2023-12-31 '1.归属于母公司股东的净利润'：同批同值重复，保留先到者"
+    ]
+  },
+  "extraction_gaps_written": 1180,
+  "pipeline_warnings": [
+    "LLM 补充通道未启用",
+    "未提供独立来源，交叉校验结果为 no_data"
+  ],
+  "parse_warning_count": 11,
+  "elapsed_s": 109.14,
+  "private_holdout_read": false
+}

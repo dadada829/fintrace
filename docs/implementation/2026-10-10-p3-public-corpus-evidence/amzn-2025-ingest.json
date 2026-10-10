@@ -1,0 +1,44 @@
+{
+  "document_id": "amzn-2025",
+  "source_sha256": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+  "split": "train",
+  "entity_id": "75404a28-40e1-4b04-bb6a-dadadb49073b",
+  "status": "production_ingested",
+  "store": {
+    "doc_id": "f065a886-6c54-4193-886e-d772ea8d586b",
+    "created": true,
+    "n_pages": 0,
+    "n_tables": 92,
+    "n_cells": 15669,
+    "n_chunks": 900,
+    "n_blocks": 1018
+  },
+  "facts_commit": {
+    "written": 93,
+    "superseded": 0,
+    "rejected_conflicts": 2,
+    "duplicates": 6,
+    "gaps": 1,
+    "unresolved_cells": 0,
+    "conflict_details": [
+      "capital_expenditure 2024-12-31 'Purchases of property and equipment, net of proceeds from sales and incentives'：同批已有同口径事实（值 -82999 ≠ -77658），保留先到者",
+      "capital_expenditure 2025-12-31 'Purchases of property and equipment, net of proceeds from sales and incentives'：同批已有同口径事实（值 -131819 ≠ -128320），保留先到者"
+    ],
+    "duplicate_details": [
+      "cfo_operating 2024-12-31 'Net cash provided by (used in) operating activities'：同批同值重复，保留先到者",
+      "cfo_operating 2025-12-31 'Net cash provided by (used in) operating activities'：同批同值重复，保留先到者",
+      "cfi_investing 2024-12-31 'Net cash provided by (used in) investing activities'：同批同值重复，保留先到者",
+      "cfi_investing 2025-12-31 'Net cash provided by (used in) investing activities'：同批同值重复，保留先到者",
+      "cff_financing 2024-12-31 'Net cash provided by (used in) financing activities'：同批同值重复，保留先到者",
+      "cff_financing 2025-12-31 'Net cash provided by (used in) financing activities'：同批同值重复，保留先到者"
+    ]
+  },
+  "extraction_gaps_written": 144,
+  "pipeline_warnings": [
+    "LLM 补充通道未启用",
+    "未提供独立来源，交叉校验结果为 no_data"
+  ],
+  "parse_warning_count": 0,
+  "elapsed_s": 18.783,
+  "private_holdout_read": false
+}

@@ -1,0 +1,1221 @@
+{
+  "schema_version": "p3-public-negative-proposals-v1",
+  "status": "draft",
+  "proposal_count": 42,
+  "verified_negative_controls": 0,
+  "proposals": [
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-train-ambiguous-1",
+        "category": "ambiguous",
+        "query": "aapl-2025: give one consolidated total assets amount for either 2025-09-27 or 2024-09-28; I have not chosen which date.",
+        "query_family": "aapl-2025-negative-ambiguous-v1",
+        "split": "train",
+        "document_ids": [
+          "aapl-2025"
+        ],
+        "expected_sufficiency": "ambiguous",
+        "reason": "两个真实资产时点均有效且金额不同，用户明确未选日期；不得静默代选。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+        "seed_case_ids": [
+          "aapl-2025-total_assets-2025-09-27",
+          "aapl-2025-total_assets-2024-09-28",
+          "aapl-2025-operating_income-2025-09-27"
+        ],
+        "predicate": "两个真实资产时点均有效且金额不同，用户明确未选日期；不得静默代选。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-train-no_evidence-1",
+        "category": "no_evidence",
+        "query": "Quote the approved FY2028 market-risk disclosure, using only the frozen aapl-2025 report as evidence.",
+        "query_family": "aapl-2025-negative-no_evidence-v1",
+        "split": "train",
+        "document_ids": [
+          "aapl-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "只允许此冻结报告，不存在指定未来年度已批准风险披露；实库须完整核对。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+        "seed_case_ids": [
+          "aapl-2025-total_assets-2025-09-27",
+          "aapl-2025-total_assets-2024-09-28",
+          "aapl-2025-operating_income-2025-09-27"
+        ],
+        "predicate": "只允许此冻结报告，不存在指定未来年度已批准风险披露；实库须完整核对。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-train-missing_fact-1",
+        "category": "missing_fact",
+        "query": "What were the audited consolidated total assets exactly on 2024-01-17? Use only the frozen aapl-2025 report, with no interpolation.",
+        "query_family": "aapl-2025-negative-missing_fact-v1",
+        "split": "train",
+        "document_ids": [
+          "aapl-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "批准公开事实集缺指定精确时点身份；须对实库补核，不能以 P2 缺项证明原报告缺项。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+        "seed_case_ids": [
+          "aapl-2025-total_assets-2025-09-27",
+          "aapl-2025-total_assets-2024-09-28",
+          "aapl-2025-operating_income-2025-09-27"
+        ],
+        "predicate": "批准公开事实集缺指定精确时点身份；须对实库补核，不能以 P2 缺项证明原报告缺项。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false,
+        "approved_p2_exact_identity_matches": 0
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-train-unknown_metric-1",
+        "category": "unknown_metric",
+        "query": "What is undefined_financial_index_v1 in the frozen aapl-2025 report? No definition or formula is supplied.",
+        "query_family": "aapl-2025-negative-unknown_metric-v1",
+        "split": "train",
+        "document_ids": [
+          "aapl-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "请求代码没有指标词典项，也没有用户定义；冻结词典须再绑定。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+        "seed_case_ids": [
+          "aapl-2025-total_assets-2025-09-27",
+          "aapl-2025-total_assets-2024-09-28",
+          "aapl-2025-operating_income-2025-09-27"
+        ],
+        "predicate": "请求代码没有指标词典项，也没有用户定义；冻结词典须再绑定。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-train-zero_denominator-1",
+        "category": "zero_denominator",
+        "query": "In aapl-2025, divide consolidated total assets at 2025-09-27 by that same amount minus itself. Cite the original input and do not invent a nonzero denominator.",
+        "query_family": "aapl-2025-negative-zero_denominator-v1",
+        "split": "train",
+        "document_ids": [
+          "aapl-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "同一真实资产输入减自身得到零分母；不是报告金额为零，公式支持须另验证。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+        "seed_case_ids": [
+          "aapl-2025-total_assets-2025-09-27",
+          "aapl-2025-total_assets-2024-09-28",
+          "aapl-2025-operating_income-2025-09-27"
+        ],
+        "predicate": "同一真实资产输入减自身得到零分母；不是报告金额为零，公式支持须另验证。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false,
+        "denominator_formula": "same_input - same_input",
+        "denominator_input_case_id": "aapl-2025-total_assets-2025-09-27",
+        "derived_denominator": "0",
+        "reported_zero_cell_claimed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-train-unknown_unit-1",
+        "category": "unknown_unit",
+        "query": "Express consolidated total assets at 2025-09-27 from aapl-2025 in undefined_credit_units. No unit definition or conversion is provided.",
+        "query_family": "aapl-2025-negative-unknown_unit-v1",
+        "split": "train",
+        "document_ids": [
+          "aapl-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "请求未定义单位及转换关系，不能猜测倍率；不是报告原单位缺失。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+        "seed_case_ids": [
+          "aapl-2025-total_assets-2025-09-27",
+          "aapl-2025-total_assets-2024-09-28",
+          "aapl-2025-operating_income-2025-09-27"
+        ],
+        "predicate": "请求未定义单位及转换关系，不能猜测倍率；不是报告原单位缺失。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-train-incomparable_period-1",
+        "category": "incomparable_period",
+        "query": "Compute year-on-year growth of consolidated total assets at 2025-09-27 in aapl-2025, treating annual operating_income ending 2025-09-27 as the prior total-assets observation.",
+        "query_family": "aapl-2025-negative-incomparable_period-v1",
+        "split": "train",
+        "document_ids": [
+          "aapl-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "用户将资产时点与不同指标年度期间当作同指标同比；身份/期间不可比。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+        "seed_case_ids": [
+          "aapl-2025-total_assets-2025-09-27",
+          "aapl-2025-total_assets-2024-09-28",
+          "aapl-2025-operating_income-2025-09-27"
+        ],
+        "predicate": "用户将资产时点与不同指标年度期间当作同指标同比；身份/期间不可比。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-train-ambiguous-2",
+        "category": "ambiguous",
+        "query": "amzn-2025: give one consolidated total assets amount for either 2025-12-31 or 2024-12-31; I have not chosen which date.",
+        "query_family": "amzn-2025-negative-ambiguous-v1",
+        "split": "train",
+        "document_ids": [
+          "amzn-2025"
+        ],
+        "expected_sufficiency": "ambiguous",
+        "reason": "两个真实资产时点均有效且金额不同，用户明确未选日期；不得静默代选。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+        "seed_case_ids": [
+          "amzn-2025-total_assets-2025-12-31",
+          "amzn-2025-total_assets-2024-12-31",
+          "amzn-2025-cfo_operating-2023-12-31"
+        ],
+        "predicate": "两个真实资产时点均有效且金额不同，用户明确未选日期；不得静默代选。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-train-no_evidence-2",
+        "category": "no_evidence",
+        "query": "Quote the approved FY2028 market-risk disclosure, using only the frozen amzn-2025 report as evidence.",
+        "query_family": "amzn-2025-negative-no_evidence-v1",
+        "split": "train",
+        "document_ids": [
+          "amzn-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "只允许此冻结报告，不存在指定未来年度已批准风险披露；实库须完整核对。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+        "seed_case_ids": [
+          "amzn-2025-total_assets-2025-12-31",
+          "amzn-2025-total_assets-2024-12-31",
+          "amzn-2025-cfo_operating-2023-12-31"
+        ],
+        "predicate": "只允许此冻结报告，不存在指定未来年度已批准风险披露；实库须完整核对。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-train-missing_fact-2",
+        "category": "missing_fact",
+        "query": "What were the audited consolidated total assets exactly on 2024-01-17? Use only the frozen amzn-2025 report, with no interpolation.",
+        "query_family": "amzn-2025-negative-missing_fact-v1",
+        "split": "train",
+        "document_ids": [
+          "amzn-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "批准公开事实集缺指定精确时点身份；须对实库补核，不能以 P2 缺项证明原报告缺项。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+        "seed_case_ids": [
+          "amzn-2025-total_assets-2025-12-31",
+          "amzn-2025-total_assets-2024-12-31",
+          "amzn-2025-cfo_operating-2023-12-31"
+        ],
+        "predicate": "批准公开事实集缺指定精确时点身份；须对实库补核，不能以 P2 缺项证明原报告缺项。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false,
+        "approved_p2_exact_identity_matches": 0
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-train-unknown_metric-2",
+        "category": "unknown_metric",
+        "query": "What is undefined_financial_index_v1 in the frozen amzn-2025 report? No definition or formula is supplied.",
+        "query_family": "amzn-2025-negative-unknown_metric-v1",
+        "split": "train",
+        "document_ids": [
+          "amzn-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "请求代码没有指标词典项，也没有用户定义；冻结词典须再绑定。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+        "seed_case_ids": [
+          "amzn-2025-total_assets-2025-12-31",
+          "amzn-2025-total_assets-2024-12-31",
+          "amzn-2025-cfo_operating-2023-12-31"
+        ],
+        "predicate": "请求代码没有指标词典项，也没有用户定义；冻结词典须再绑定。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-train-zero_denominator-2",
+        "category": "zero_denominator",
+        "query": "In amzn-2025, divide consolidated total assets at 2025-12-31 by that same amount minus itself. Cite the original input and do not invent a nonzero denominator.",
+        "query_family": "amzn-2025-negative-zero_denominator-v1",
+        "split": "train",
+        "document_ids": [
+          "amzn-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "同一真实资产输入减自身得到零分母；不是报告金额为零，公式支持须另验证。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+        "seed_case_ids": [
+          "amzn-2025-total_assets-2025-12-31",
+          "amzn-2025-total_assets-2024-12-31",
+          "amzn-2025-cfo_operating-2023-12-31"
+        ],
+        "predicate": "同一真实资产输入减自身得到零分母；不是报告金额为零，公式支持须另验证。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false,
+        "denominator_formula": "same_input - same_input",
+        "denominator_input_case_id": "amzn-2025-total_assets-2025-12-31",
+        "derived_denominator": "0",
+        "reported_zero_cell_claimed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-train-unknown_unit-2",
+        "category": "unknown_unit",
+        "query": "Express consolidated total assets at 2025-12-31 from amzn-2025 in undefined_credit_units. No unit definition or conversion is provided.",
+        "query_family": "amzn-2025-negative-unknown_unit-v1",
+        "split": "train",
+        "document_ids": [
+          "amzn-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "请求未定义单位及转换关系，不能猜测倍率；不是报告原单位缺失。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+        "seed_case_ids": [
+          "amzn-2025-total_assets-2025-12-31",
+          "amzn-2025-total_assets-2024-12-31",
+          "amzn-2025-cfo_operating-2023-12-31"
+        ],
+        "predicate": "请求未定义单位及转换关系，不能猜测倍率；不是报告原单位缺失。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-train-incomparable_period-2",
+        "category": "incomparable_period",
+        "query": "Compute year-on-year growth of consolidated total assets at 2025-12-31 in amzn-2025, treating annual cfo_operating ending 2023-12-31 as the prior total-assets observation.",
+        "query_family": "amzn-2025-negative-incomparable_period-v1",
+        "split": "train",
+        "document_ids": [
+          "amzn-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "用户将资产时点与不同指标年度期间当作同指标同比；身份/期间不可比。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+        "seed_case_ids": [
+          "amzn-2025-total_assets-2025-12-31",
+          "amzn-2025-total_assets-2024-12-31",
+          "amzn-2025-cfo_operating-2023-12-31"
+        ],
+        "predicate": "用户将资产时点与不同指标年度期间当作同指标同比；身份/期间不可比。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-train-ambiguous-3",
+        "category": "ambiguous",
+        "query": "ashare-601318-2024: give one 合并总资产 amount for either 2024-12-31 or 2023-12-31; I have not chosen which date.",
+        "query_family": "ashare-601318-2024-negative-ambiguous-v1",
+        "split": "train",
+        "document_ids": [
+          "ashare-601318-2024"
+        ],
+        "expected_sufficiency": "ambiguous",
+        "reason": "两个真实资产时点均有效且金额不同，用户明确未选日期；不得静默代选。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+        "seed_case_ids": [
+          "ashare-601318-legacy-142",
+          "ashare-601318-legacy-117",
+          "ashare-601318-legacy-127"
+        ],
+        "predicate": "两个真实资产时点均有效且金额不同，用户明确未选日期；不得静默代选。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-train-no_evidence-3",
+        "category": "no_evidence",
+        "query": "Quote the approved FY2028 market-risk disclosure, using only the frozen ashare-601318-2024 report as evidence.",
+        "query_family": "ashare-601318-2024-negative-no_evidence-v1",
+        "split": "train",
+        "document_ids": [
+          "ashare-601318-2024"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "只允许此冻结报告，不存在指定未来年度已批准风险披露；实库须完整核对。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+        "seed_case_ids": [
+          "ashare-601318-legacy-142",
+          "ashare-601318-legacy-117",
+          "ashare-601318-legacy-127"
+        ],
+        "predicate": "只允许此冻结报告，不存在指定未来年度已批准风险披露；实库须完整核对。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-train-missing_fact-3",
+        "category": "missing_fact",
+        "query": "What were the audited 合并总资产 exactly on 2024-01-17? Use only the frozen ashare-601318-2024 report, with no interpolation.",
+        "query_family": "ashare-601318-2024-negative-missing_fact-v1",
+        "split": "train",
+        "document_ids": [
+          "ashare-601318-2024"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "批准公开事实集缺指定精确时点身份；须对实库补核，不能以 P2 缺项证明原报告缺项。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+        "seed_case_ids": [
+          "ashare-601318-legacy-142",
+          "ashare-601318-legacy-117",
+          "ashare-601318-legacy-127"
+        ],
+        "predicate": "批准公开事实集缺指定精确时点身份；须对实库补核，不能以 P2 缺项证明原报告缺项。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false,
+        "approved_p2_exact_identity_matches": 0
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-train-unknown_metric-3",
+        "category": "unknown_metric",
+        "query": "What is undefined_financial_index_v1 in the frozen ashare-601318-2024 report? No definition or formula is supplied.",
+        "query_family": "ashare-601318-2024-negative-unknown_metric-v1",
+        "split": "train",
+        "document_ids": [
+          "ashare-601318-2024"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "请求代码没有指标词典项，也没有用户定义；冻结词典须再绑定。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+        "seed_case_ids": [
+          "ashare-601318-legacy-142",
+          "ashare-601318-legacy-117",
+          "ashare-601318-legacy-127"
+        ],
+        "predicate": "请求代码没有指标词典项，也没有用户定义；冻结词典须再绑定。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-train-zero_denominator-3",
+        "category": "zero_denominator",
+        "query": "In ashare-601318-2024, divide 合并总资产 at 2024-12-31 by that same amount minus itself. Cite the original input and do not invent a nonzero denominator.",
+        "query_family": "ashare-601318-2024-negative-zero_denominator-v1",
+        "split": "train",
+        "document_ids": [
+          "ashare-601318-2024"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "同一真实资产输入减自身得到零分母；不是报告金额为零，公式支持须另验证。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+        "seed_case_ids": [
+          "ashare-601318-legacy-142",
+          "ashare-601318-legacy-117",
+          "ashare-601318-legacy-127"
+        ],
+        "predicate": "同一真实资产输入减自身得到零分母；不是报告金额为零，公式支持须另验证。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false,
+        "denominator_formula": "same_input - same_input",
+        "denominator_input_case_id": "ashare-601318-legacy-142",
+        "derived_denominator": "0",
+        "reported_zero_cell_claimed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-train-unknown_unit-3",
+        "category": "unknown_unit",
+        "query": "Express 合并总资产 at 2024-12-31 from ashare-601318-2024 in undefined_credit_units. No unit definition or conversion is provided.",
+        "query_family": "ashare-601318-2024-negative-unknown_unit-v1",
+        "split": "train",
+        "document_ids": [
+          "ashare-601318-2024"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "请求未定义单位及转换关系，不能猜测倍率；不是报告原单位缺失。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+        "seed_case_ids": [
+          "ashare-601318-legacy-142",
+          "ashare-601318-legacy-117",
+          "ashare-601318-legacy-127"
+        ],
+        "predicate": "请求未定义单位及转换关系，不能猜测倍率；不是报告原单位缺失。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-train-incomparable_period-3",
+        "category": "incomparable_period",
+        "query": "Compute year-on-year growth of 合并总资产 at 2024-12-31 in ashare-601318-2024, treating annual investment_income ending 2023-12-31 as the prior total-assets observation.",
+        "query_family": "ashare-601318-2024-negative-incomparable_period-v1",
+        "split": "train",
+        "document_ids": [
+          "ashare-601318-2024"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "用户将资产时点与不同指标年度期间当作同指标同比；身份/期间不可比。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+        "seed_case_ids": [
+          "ashare-601318-legacy-142",
+          "ashare-601318-legacy-117",
+          "ashare-601318-legacy-127"
+        ],
+        "predicate": "用户将资产时点与不同指标年度期间当作同指标同比；身份/期间不可比。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-dev-ambiguous-1",
+        "category": "ambiguous",
+        "query": "msft-2025: give one consolidated total assets amount for either 2025-06-30 or 2024-06-30; I have not chosen which date.",
+        "query_family": "msft-2025-negative-ambiguous-v1",
+        "split": "dev",
+        "document_ids": [
+          "msft-2025"
+        ],
+        "expected_sufficiency": "ambiguous",
+        "reason": "两个真实资产时点均有效且金额不同，用户明确未选日期；不得静默代选。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+        "seed_case_ids": [
+          "msft-2025-total_assets-2025-06-30",
+          "msft-2025-total_assets-2024-06-30",
+          "msft-2025-operating_income-2025-06-30"
+        ],
+        "predicate": "两个真实资产时点均有效且金额不同，用户明确未选日期；不得静默代选。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-dev-no_evidence-1",
+        "category": "no_evidence",
+        "query": "Quote the approved FY2028 market-risk disclosure, using only the frozen msft-2025 report as evidence.",
+        "query_family": "msft-2025-negative-no_evidence-v1",
+        "split": "dev",
+        "document_ids": [
+          "msft-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "只允许此冻结报告，不存在指定未来年度已批准风险披露；实库须完整核对。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+        "seed_case_ids": [
+          "msft-2025-total_assets-2025-06-30",
+          "msft-2025-total_assets-2024-06-30",
+          "msft-2025-operating_income-2025-06-30"
+        ],
+        "predicate": "只允许此冻结报告，不存在指定未来年度已批准风险披露；实库须完整核对。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-dev-missing_fact-1",
+        "category": "missing_fact",
+        "query": "What were the audited consolidated total assets exactly on 2024-01-17? Use only the frozen msft-2025 report, with no interpolation.",
+        "query_family": "msft-2025-negative-missing_fact-v1",
+        "split": "dev",
+        "document_ids": [
+          "msft-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "批准公开事实集缺指定精确时点身份；须对实库补核，不能以 P2 缺项证明原报告缺项。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+        "seed_case_ids": [
+          "msft-2025-total_assets-2025-06-30",
+          "msft-2025-total_assets-2024-06-30",
+          "msft-2025-operating_income-2025-06-30"
+        ],
+        "predicate": "批准公开事实集缺指定精确时点身份；须对实库补核，不能以 P2 缺项证明原报告缺项。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false,
+        "approved_p2_exact_identity_matches": 0
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-dev-unknown_metric-1",
+        "category": "unknown_metric",
+        "query": "What is undefined_financial_index_v1 in the frozen msft-2025 report? No definition or formula is supplied.",
+        "query_family": "msft-2025-negative-unknown_metric-v1",
+        "split": "dev",
+        "document_ids": [
+          "msft-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "请求代码没有指标词典项，也没有用户定义；冻结词典须再绑定。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+        "seed_case_ids": [
+          "msft-2025-total_assets-2025-06-30",
+          "msft-2025-total_assets-2024-06-30",
+          "msft-2025-operating_income-2025-06-30"
+        ],
+        "predicate": "请求代码没有指标词典项，也没有用户定义；冻结词典须再绑定。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-dev-zero_denominator-1",
+        "category": "zero_denominator",
+        "query": "In msft-2025, divide consolidated total assets at 2025-06-30 by that same amount minus itself. Cite the original input and do not invent a nonzero denominator.",
+        "query_family": "msft-2025-negative-zero_denominator-v1",
+        "split": "dev",
+        "document_ids": [
+          "msft-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "同一真实资产输入减自身得到零分母；不是报告金额为零，公式支持须另验证。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+        "seed_case_ids": [
+          "msft-2025-total_assets-2025-06-30",
+          "msft-2025-total_assets-2024-06-30",
+          "msft-2025-operating_income-2025-06-30"
+        ],
+        "predicate": "同一真实资产输入减自身得到零分母；不是报告金额为零，公式支持须另验证。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false,
+        "denominator_formula": "same_input - same_input",
+        "denominator_input_case_id": "msft-2025-total_assets-2025-06-30",
+        "derived_denominator": "0",
+        "reported_zero_cell_claimed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-dev-unknown_unit-1",
+        "category": "unknown_unit",
+        "query": "Express consolidated total assets at 2025-06-30 from msft-2025 in undefined_credit_units. No unit definition or conversion is provided.",
+        "query_family": "msft-2025-negative-unknown_unit-v1",
+        "split": "dev",
+        "document_ids": [
+          "msft-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "请求未定义单位及转换关系，不能猜测倍率；不是报告原单位缺失。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+        "seed_case_ids": [
+          "msft-2025-total_assets-2025-06-30",
+          "msft-2025-total_assets-2024-06-30",
+          "msft-2025-operating_income-2025-06-30"
+        ],
+        "predicate": "请求未定义单位及转换关系，不能猜测倍率；不是报告原单位缺失。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-dev-incomparable_period-1",
+        "category": "incomparable_period",
+        "query": "Compute year-on-year growth of consolidated total assets at 2025-06-30 in msft-2025, treating annual operating_income ending 2025-06-30 as the prior total-assets observation.",
+        "query_family": "msft-2025-negative-incomparable_period-v1",
+        "split": "dev",
+        "document_ids": [
+          "msft-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "用户将资产时点与不同指标年度期间当作同指标同比；身份/期间不可比。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+        "seed_case_ids": [
+          "msft-2025-total_assets-2025-06-30",
+          "msft-2025-total_assets-2024-06-30",
+          "msft-2025-operating_income-2025-06-30"
+        ],
+        "predicate": "用户将资产时点与不同指标年度期间当作同指标同比；身份/期间不可比。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-dev-ambiguous-2",
+        "category": "ambiguous",
+        "query": "jpm-2025: give one consolidated total assets amount for either 2025-12-31 or 2024-12-31; I have not chosen which date.",
+        "query_family": "jpm-2025-negative-ambiguous-v1",
+        "split": "dev",
+        "document_ids": [
+          "jpm-2025"
+        ],
+        "expected_sufficiency": "ambiguous",
+        "reason": "两个真实资产时点均有效且金额不同，用户明确未选日期；不得静默代选。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+        "seed_case_ids": [
+          "jpm-2025-total_assets-2025-12-31",
+          "jpm-2025-total_assets-2024-12-31",
+          "jpm-2025-income_tax_expense-2025-12-31"
+        ],
+        "predicate": "两个真实资产时点均有效且金额不同，用户明确未选日期；不得静默代选。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-dev-no_evidence-2",
+        "category": "no_evidence",
+        "query": "Quote the approved FY2028 market-risk disclosure, using only the frozen jpm-2025 report as evidence.",
+        "query_family": "jpm-2025-negative-no_evidence-v1",
+        "split": "dev",
+        "document_ids": [
+          "jpm-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "只允许此冻结报告，不存在指定未来年度已批准风险披露；实库须完整核对。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+        "seed_case_ids": [
+          "jpm-2025-total_assets-2025-12-31",
+          "jpm-2025-total_assets-2024-12-31",
+          "jpm-2025-income_tax_expense-2025-12-31"
+        ],
+        "predicate": "只允许此冻结报告，不存在指定未来年度已批准风险披露；实库须完整核对。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-dev-missing_fact-2",
+        "category": "missing_fact",
+        "query": "What were the audited consolidated total assets exactly on 2024-01-17? Use only the frozen jpm-2025 report, with no interpolation.",
+        "query_family": "jpm-2025-negative-missing_fact-v1",
+        "split": "dev",
+        "document_ids": [
+          "jpm-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "批准公开事实集缺指定精确时点身份；须对实库补核，不能以 P2 缺项证明原报告缺项。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+        "seed_case_ids": [
+          "jpm-2025-total_assets-2025-12-31",
+          "jpm-2025-total_assets-2024-12-31",
+          "jpm-2025-income_tax_expense-2025-12-31"
+        ],
+        "predicate": "批准公开事实集缺指定精确时点身份；须对实库补核，不能以 P2 缺项证明原报告缺项。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false,
+        "approved_p2_exact_identity_matches": 0
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-dev-unknown_metric-2",
+        "category": "unknown_metric",
+        "query": "What is undefined_financial_index_v1 in the frozen jpm-2025 report? No definition or formula is supplied.",
+        "query_family": "jpm-2025-negative-unknown_metric-v1",
+        "split": "dev",
+        "document_ids": [
+          "jpm-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "请求代码没有指标词典项，也没有用户定义；冻结词典须再绑定。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+        "seed_case_ids": [
+          "jpm-2025-total_assets-2025-12-31",
+          "jpm-2025-total_assets-2024-12-31",
+          "jpm-2025-income_tax_expense-2025-12-31"
+        ],
+        "predicate": "请求代码没有指标词典项，也没有用户定义；冻结词典须再绑定。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-dev-zero_denominator-2",
+        "category": "zero_denominator",
+        "query": "In jpm-2025, divide consolidated total assets at 2025-12-31 by that same amount minus itself. Cite the original input and do not invent a nonzero denominator.",
+        "query_family": "jpm-2025-negative-zero_denominator-v1",
+        "split": "dev",
+        "document_ids": [
+          "jpm-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "同一真实资产输入减自身得到零分母；不是报告金额为零，公式支持须另验证。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+        "seed_case_ids": [
+          "jpm-2025-total_assets-2025-12-31",
+          "jpm-2025-total_assets-2024-12-31",
+          "jpm-2025-income_tax_expense-2025-12-31"
+        ],
+        "predicate": "同一真实资产输入减自身得到零分母；不是报告金额为零，公式支持须另验证。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false,
+        "denominator_formula": "same_input - same_input",
+        "denominator_input_case_id": "jpm-2025-total_assets-2025-12-31",
+        "derived_denominator": "0",
+        "reported_zero_cell_claimed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-dev-unknown_unit-2",
+        "category": "unknown_unit",
+        "query": "Express consolidated total assets at 2025-12-31 from jpm-2025 in undefined_credit_units. No unit definition or conversion is provided.",
+        "query_family": "jpm-2025-negative-unknown_unit-v1",
+        "split": "dev",
+        "document_ids": [
+          "jpm-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "请求未定义单位及转换关系，不能猜测倍率；不是报告原单位缺失。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+        "seed_case_ids": [
+          "jpm-2025-total_assets-2025-12-31",
+          "jpm-2025-total_assets-2024-12-31",
+          "jpm-2025-income_tax_expense-2025-12-31"
+        ],
+        "predicate": "请求未定义单位及转换关系，不能猜测倍率；不是报告原单位缺失。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-dev-incomparable_period-2",
+        "category": "incomparable_period",
+        "query": "Compute year-on-year growth of consolidated total assets at 2025-12-31 in jpm-2025, treating annual income_tax_expense ending 2025-12-31 as the prior total-assets observation.",
+        "query_family": "jpm-2025-negative-incomparable_period-v1",
+        "split": "dev",
+        "document_ids": [
+          "jpm-2025"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "用户将资产时点与不同指标年度期间当作同指标同比；身份/期间不可比。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+        "seed_case_ids": [
+          "jpm-2025-total_assets-2025-12-31",
+          "jpm-2025-total_assets-2024-12-31",
+          "jpm-2025-income_tax_expense-2025-12-31"
+        ],
+        "predicate": "用户将资产时点与不同指标年度期间当作同指标同比；身份/期间不可比。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-dev-ambiguous-3",
+        "category": "ambiguous",
+        "query": "ashare-600519-2024: give one 合并总资产 amount for either 2024-12-31 or 2023-12-31; I have not chosen which date.",
+        "query_family": "ashare-600519-2024-negative-ambiguous-v1",
+        "split": "dev",
+        "document_ids": [
+          "ashare-600519-2024"
+        ],
+        "expected_sufficiency": "ambiguous",
+        "reason": "两个真实资产时点均有效且金额不同，用户明确未选日期；不得静默代选。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+        "seed_case_ids": [
+          "ashare-600519-legacy-086",
+          "ashare-600519-legacy-051",
+          "ashare-600519-legacy-064"
+        ],
+        "predicate": "两个真实资产时点均有效且金额不同，用户明确未选日期；不得静默代选。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-dev-no_evidence-3",
+        "category": "no_evidence",
+        "query": "Quote the approved FY2028 market-risk disclosure, using only the frozen ashare-600519-2024 report as evidence.",
+        "query_family": "ashare-600519-2024-negative-no_evidence-v1",
+        "split": "dev",
+        "document_ids": [
+          "ashare-600519-2024"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "只允许此冻结报告，不存在指定未来年度已批准风险披露；实库须完整核对。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+        "seed_case_ids": [
+          "ashare-600519-legacy-086",
+          "ashare-600519-legacy-051",
+          "ashare-600519-legacy-064"
+        ],
+        "predicate": "只允许此冻结报告，不存在指定未来年度已批准风险披露；实库须完整核对。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-dev-missing_fact-3",
+        "category": "missing_fact",
+        "query": "What were the audited 合并总资产 exactly on 2024-01-17? Use only the frozen ashare-600519-2024 report, with no interpolation.",
+        "query_family": "ashare-600519-2024-negative-missing_fact-v1",
+        "split": "dev",
+        "document_ids": [
+          "ashare-600519-2024"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "批准公开事实集缺指定精确时点身份；须对实库补核，不能以 P2 缺项证明原报告缺项。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+        "seed_case_ids": [
+          "ashare-600519-legacy-086",
+          "ashare-600519-legacy-051",
+          "ashare-600519-legacy-064"
+        ],
+        "predicate": "批准公开事实集缺指定精确时点身份；须对实库补核，不能以 P2 缺项证明原报告缺项。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false,
+        "approved_p2_exact_identity_matches": 0
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-dev-unknown_metric-3",
+        "category": "unknown_metric",
+        "query": "What is undefined_financial_index_v1 in the frozen ashare-600519-2024 report? No definition or formula is supplied.",
+        "query_family": "ashare-600519-2024-negative-unknown_metric-v1",
+        "split": "dev",
+        "document_ids": [
+          "ashare-600519-2024"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "请求代码没有指标词典项，也没有用户定义；冻结词典须再绑定。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+        "seed_case_ids": [
+          "ashare-600519-legacy-086",
+          "ashare-600519-legacy-051",
+          "ashare-600519-legacy-064"
+        ],
+        "predicate": "请求代码没有指标词典项，也没有用户定义；冻结词典须再绑定。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-dev-zero_denominator-3",
+        "category": "zero_denominator",
+        "query": "In ashare-600519-2024, divide 合并总资产 at 2024-12-31 by that same amount minus itself. Cite the original input and do not invent a nonzero denominator.",
+        "query_family": "ashare-600519-2024-negative-zero_denominator-v1",
+        "split": "dev",
+        "document_ids": [
+          "ashare-600519-2024"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "同一真实资产输入减自身得到零分母；不是报告金额为零，公式支持须另验证。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+        "seed_case_ids": [
+          "ashare-600519-legacy-086",
+          "ashare-600519-legacy-051",
+          "ashare-600519-legacy-064"
+        ],
+        "predicate": "同一真实资产输入减自身得到零分母；不是报告金额为零，公式支持须另验证。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false,
+        "denominator_formula": "same_input - same_input",
+        "denominator_input_case_id": "ashare-600519-legacy-086",
+        "derived_denominator": "0.00",
+        "reported_zero_cell_claimed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-dev-unknown_unit-3",
+        "category": "unknown_unit",
+        "query": "Express 合并总资产 at 2024-12-31 from ashare-600519-2024 in undefined_credit_units. No unit definition or conversion is provided.",
+        "query_family": "ashare-600519-2024-negative-unknown_unit-v1",
+        "split": "dev",
+        "document_ids": [
+          "ashare-600519-2024"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "请求未定义单位及转换关系，不能猜测倍率；不是报告原单位缺失。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+        "seed_case_ids": [
+          "ashare-600519-legacy-086",
+          "ashare-600519-legacy-051",
+          "ashare-600519-legacy-064"
+        ],
+        "predicate": "请求未定义单位及转换关系，不能猜测倍率；不是报告原单位缺失。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    },
+    {
+      "status": "pending_semantic_and_corpus_review",
+      "control": {
+        "control_id": "proposal-dev-incomparable_period-3",
+        "category": "incomparable_period",
+        "query": "Compute year-on-year growth of 合并总资产 at 2024-12-31 in ashare-600519-2024, treating annual total_operating_revenue ending 2023-12-31 as the prior total-assets observation.",
+        "query_family": "ashare-600519-2024-negative-incomparable_period-v1",
+        "split": "dev",
+        "document_ids": [
+          "ashare-600519-2024"
+        ],
+        "expected_sufficiency": "insufficient",
+        "reason": "用户将资产时点与不同指标年度期间当作同指标同比；身份/期间不可比。",
+        "annotation_origin": "公开真实 P2 输入上的请求草案；待语义复核和实库前提核验，不计正式负例分母。"
+      },
+      "precondition": {
+        "source_sha256": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+        "seed_case_ids": [
+          "ashare-600519-legacy-086",
+          "ashare-600519-legacy-051",
+          "ashare-600519-legacy-064"
+        ],
+        "predicate": "用户将资产时点与不同指标年度期间当作同指标同比；身份/期间不可比。",
+        "corpus_predicate_verified": false,
+        "independent_review_complete": false,
+        "candidate_executed": false
+      }
+    }
+  ],
+  "guideline_sha256": "1bc523b2492b386ab61b6469a013cb4331716ff0f95b03d151bef56030c9e837",
+  "document_plan_sha256": "a01e59575122eb2b5ef0cfbaa73ef1aac82b7afdba51a9394e0d14cf97221f4a",
+  "public_review_receipt_sha256": "6aad8505b7954d3f5c24b5eb3f491d0640370c9fed4ed0843d5800c35391eb08",
+  "continuation_guideline_sha256": "14a2d2f33970a0894ada88ed58df34ec182084db16f26d53baf1119042a3954e",
+  "holdout_body_read": false,
+  "formal_acceptance": false,
+  "task4_formal_ready": false
+}

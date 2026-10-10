@@ -1,0 +1,502 @@
+"""公开 160+42 固定分母的真实检索工程预验收；不消费 Holdout、不签正式通过。"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import math
+import sys
+import time
+from collections import Counter
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+from uuid import UUID
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "backend"))
+
+import psycopg
+from psycopg.rows import dict_row
+from sqlalchemy.engine import make_url
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
+from app.api.routers.retrieve import RetrievalDeps, run_evidence_retrieval
+from app.api.schemas.retrieve import RetrieveManifest, RetrieveRequest, bundle_to_model
+from app.config.manager import ConfigManager
+from app.embed.client import EmbeddingClient
+from app.facts.models import PeriodType, Scope
+from app.rerank.client import RerankClient
+from scripts.p3_evidence_match import MatchCandidate, SourceCatalog, SourceReference, covers
+from scripts.p3_gold_contract import (
+    Case,
+    FactTruth,
+    FinancialIdentity,
+    Locator,
+    Source,
+    content_sha256,
+    load_gold,
+    normalize_quote,
+)
+from scripts.p3_public_binding import contains_box, unique_subquote
+from scripts.p3_public_corpus import inventory, runtime_dsn, snapshot
+from scripts.p3_public_negatives import PROPOSALS
+from scripts.p3_split_gold import write_new
+
+
+def percentile95(values: list[float]) -> float:
+    if not values or any(not math.isfinite(v) or v < 0 for v in values):
+        raise ValueError("invalid_actual_latencies")
+    return sorted(values)[math.ceil(len(values) * 0.95) - 1]
+
+
+def locator_covers(actual: dict[str, Any], expected: Locator) -> bool:
+    if expected.kind == "html_anchor":
+        return bool(actual["source_anchor"] == expected.source_anchor)
+    if expected.page is not None and (
+        actual["page_no"] != expected.page or not contains_box(actual["bbox"], expected.bbox)
+    ):
+        return False
+    if expected.kind == "table_cell":
+        return (actual["table_ordinal"], actual["row_idx"], actual["col_idx"]) == (
+            expected.table_ordinal,
+            expected.row,
+            expected.col,
+        )
+    return expected.page is not None
+
+
+class ActualAdapter:
+    def __init__(self, catalog: SourceCatalog, conn: Any, parser_version: str) -> None:
+        self.catalog, self.parser_version = catalog, parser_version
+        self.documents = {
+            r["file_hash"]: r
+            for r in conn.execute("SELECT doc_id::text,file_hash,version FROM documents").fetchall()
+        }
+        self.document_ids = {d.source_sha256: d.document_id for d in catalog.documents}
+        self.rows = {
+            str(r["fact_id"]): r
+            for r in conn.execute(
+                "SELECT f.*,e.cik,e.ticker,e.market,c.raw_text,c.bbox,c.page_no,c.header_path,"
+                "d.file_hash,t.doc_id::text FROM facts f JOIN entities e USING(entity_id) "
+                "JOIN table_cells c ON c.cell_id=f.source_cell_id JOIN tables t USING(table_id) "
+                "JOIN documents d ON d.doc_id=t.doc_id"
+            ).fetchall()
+        }
+
+    def references(self, item: dict[str, Any]) -> list[SourceReference]:
+        found = {}
+        for fragment in item["source_fragments"]:
+            doc = self.documents.get(fragment["document_hash"])
+            if doc is None or (
+                fragment["doc_id"],
+                fragment["source_version"],
+                fragment["parser_version"],
+            ) != (
+                doc["doc_id"],
+                doc["version"],
+                self.parser_version,
+            ):
+                continue
+            quote = normalize_quote(fragment["quote"])
+            if fragment["quote_normalized"] != quote or fragment["quote_hash"] != content_sha256(
+                quote.encode("utf-8")
+            ):
+                continue
+            for unit in self.catalog.units:
+                if unit.source_sha256 != fragment["document_hash"]:
+                    continue
+                part = unique_subquote(fragment["quote"], unit.quote)
+                if part is None or not any(
+                    locator_covers(loc, unit.locator) for loc in fragment["locators"]
+                ):
+                    continue
+                found[unit.key] = SourceReference(unit_key=unit.key, quote=part)
+        return list(found.values())
+
+    def fact(self, item: dict[str, Any]) -> FactTruth:
+        row = self.rows[item["fact_id"]]
+        identity = FinancialIdentity(
+            document_id=self.document_ids[row["file_hash"]],
+            entity_key=row["cik"] if row["market"] == "SEC" else row["ticker"],
+            metric_code=row["metric_code"],
+            scope=row["scope"],
+            period_type=row["period_type"],
+            period_start=str(row["period_start"]) if row["period_start"] is not None else None,
+            period_end=str(row["period_end"]),
+            unit=row["unit"],
+            scale=row["scale"],
+            currency=row["currency"],
+            authority=row["source_authority"],
+        )
+        for key in (
+            "metric_code",
+            "scope",
+            "period_type",
+            "period_start",
+            "period_end",
+            "unit",
+            "scale",
+            "currency",
+        ):
+            if item[key] != getattr(identity, key):
+                raise ValueError("returned_fact_identity_drift")
+        if item["entity_id"] != str(row["entity_id"]) or Decimal(item["value"]) != row["value_num"]:
+            raise ValueError("returned_fact_entity_or_value_drift")
+        quote = row["raw_text"]
+        source = Source(
+            document_id=identity.document_id,
+            source_sha256=row["file_hash"],
+            locator=Locator(
+                kind="table_cell",
+                source_anchor=None,
+                page=row["page_no"],
+                bbox=row["bbox"],
+                table_ordinal=row["source_table_ordinal"],
+                row=row["source_row"],
+                col=row["source_col"],
+            ),
+            quote=quote,
+            quote_sha256=content_sha256(normalize_quote(quote).encode()),
+            normalization_version="quote-norm-v1",
+            row_label=row["label"],
+            period_header=" | ".join(row["header_path"] or []),
+        )
+        return FactTruth(identity=identity, value=str(row["value_num"]), sources=[source])
+
+    def candidate(self, item: dict[str, Any]) -> MatchCandidate:
+        refs = self.references(item)
+        if not refs:
+            raise ValueError("no_returned_original_quote_and_locator_match")
+        if item["source_type"] == "calc":
+            # 当前接口 delta/rate 不能唯一声明冻结公式；不以答案倒推公式。
+            raise ValueError("returned_calculation_formula_not_unambiguously_versioned")
+        return MatchCandidate(
+            candidate_id=item["evidence_id"],
+            catalog_sha256=self.catalog.fingerprint,
+            parser_version=self.catalog.parser_version,
+            locator_version="locator-v1",
+            normalization_version="quote-norm-v1",
+            space=item["source_type"],
+            table_kind=item["table_kind"] if item["source_type"] == "table" else None,
+            references=refs,
+            fact=self.fact(item) if item["source_type"] == "fact" else None,
+            calculation=None,
+        )
+
+    def score(self, case: Case, bundle: dict[str, Any]) -> dict[str, Any]:
+        groups: set[str] = set()
+        candidates = []
+        identity_slots: set[str] = set()
+        for item in bundle["items"]:
+            if item["source_type"] == "fact":
+                try:
+                    fact = self.fact(item)
+                    for slot in case.answer_slots or []:
+                        if (
+                            slot.fact
+                            and fact.identity == slot.fact.identity
+                            and Decimal(fact.value) == Decimal(slot.value)
+                        ):
+                            identity_slots.add(slot.slot_id)
+                except (KeyError, ValueError, TypeError):
+                    pass  # 下面独立候选适配仍保存具体失败原因。
+            try:
+                candidate = self.candidate(item)
+                results = [
+                    covers(candidate, g, case=case, catalog=self.catalog)
+                    for g in case.evidence_groups
+                ]
+                hits = {r.group_id for r in results if r.hit}
+                groups.update(hits)
+                error = sorted({r.reason for r in results if r.reason})
+            except (KeyError, ValueError, TypeError) as exc:
+                hits = set()
+                error = [str(exc) if isinstance(exc, ValueError) else type(exc).__name__]
+            candidates.append(
+                {
+                    "evidence_id": item["evidence_id"],
+                    "source_type": item["source_type"],
+                    "final_rank": item["final_rank"],
+                    "matched_groups": sorted(hits),
+                    "miss_reasons": error,
+                }
+            )
+        return {
+            "matched_groups": sorted(groups),
+            "group_numerator": len(groups),
+            "group_denominator": len(case.evidence_groups),
+            "complete": len(groups) == len(case.evidence_groups),
+            "fact_identity_value_slots": sorted(identity_slots),
+            "fact_slot_denominator": sum(s.fact is not None for s in case.answer_slots or []),
+            "candidates": candidates,
+        }
+
+
+async def run(output: Path, binding: Path) -> dict[str, Any]:
+    sources, _ = inventory()
+    before = await asyncio.to_thread(snapshot, runtime_dsn("reader"), sources=sources)
+    bound_corpus = json.loads((binding / "corpus.json").read_bytes())
+    if before["corpus_sha256"] != bound_corpus["corpus_sha256"]:
+        raise ValueError("bound_public_corpus_drift")
+    gold, digest = load_gold(
+        binding / "gold.json", binding / "gold.access.json", operator="engineer"
+    )
+    if len(gold.cases) != 160 or any(c.split == "holdout" for c in gold.cases):
+        raise ValueError("public_positive_fixed_denominator_invalid")
+    proposals = json.loads(PROPOSALS.read_bytes())["proposals"]
+    if len(proposals) != 42:
+        raise ValueError("public_negative_fixed_denominator_invalid")
+    recipe = json.loads(
+        (ROOT / "backend/var/p3-public-preaccept-v1/ingest-v1/producer.json").read_bytes()
+    )
+    for name, expected in recipe["code_files"].items():
+        if (
+            name.startswith("backend/app/")
+            and content_sha256((ROOT / name).read_bytes()) != expected
+        ):
+            raise ValueError("production_code_changed_since_ingestion")
+    config = ConfigManager()
+    if not config.embedding_api_key or not config.rerank_api_key:
+        raise ValueError("real_model_credentials_missing")
+    options, rerank_options = config.file.embedding, config.file.rerank
+    embedding = EmbeddingClient(
+        base_url=config.embedding_base_url,
+        api_key=config.embedding_api_key,
+        model=config.embedding_model,
+        dim=options.dim,
+        batch_size=options.batch_size,
+        timeout_s=options.timeout_s,
+        max_retries=options.max_retries,
+    )
+    rerank = RerankClient(
+        base_url=config.rerank_base_url,
+        api_key=config.rerank_api_key,
+        model=config.rerank_model,
+        timeout_s=rerank_options.timeout_s,
+        max_retries=rerank_options.max_retries,
+    )
+    engine = create_async_engine(runtime_dsn("reader"), connect_args={"timeout": 10})
+    reader = async_sessionmaker(engine, expire_on_commit=False)
+    deps = RetrievalDeps(session_factory=reader, rerank=rerank, embedding=embedding)
+    dsn = (
+        make_url(runtime_dsn("reader"))
+        .set(drivername="postgresql")
+        .render_as_string(hide_password=False)
+    )
+    with psycopg.connect(dsn, row_factory=dict_row) as conn:
+        adapter = ActualAdapter(
+            SourceCatalog.model_validate_json((binding / "sources.json").read_bytes()),
+            conn,
+            recipe["parser_version"],
+        )
+        entities = {
+            r["file_hash"]: str(r["entity_id"])
+            for r in conn.execute(
+                "SELECT DISTINCT d.file_hash,f.entity_id FROM documents d "
+                "JOIN tables t USING(doc_id) "
+                "JOIN table_cells c USING(table_id) JOIN facts f ON f.source_cell_id=c.cell_id"
+            ).fetchall()
+        }
+        models = conn.execute(
+            "SELECT model,count(*) AS n FROM chunk_embeddings GROUP BY model"
+        ).fetchall()
+    if models != [{"model": config.embedding_model, "n": before["tables"]["chunks"]["rows"]}]:
+        raise ValueError("real_corpus_embedding_model_or_coverage_mismatch")
+    registered = {s.document.document_id: s.document for s in sources}
+    requests: list[tuple[str, str, RetrieveRequest, Case | None, dict[str, Any] | None]] = []
+    for case in gold.cases:
+        identity = case.financial_identities[0] if case.financial_identities else None
+        allowed = [
+            adapter.documents[registered[d].source_sha256]["doc_id"]
+            for d in case.allowed_document_ids
+        ]
+        body = RetrieveRequest(
+            query=case.query,
+            allowed_doc_ids=[UUID(d) for d in allowed],
+            entity_id=UUID(entities[registered[case.document_ids[0]].source_sha256]),
+            metric_code=identity.metric_code if identity else None,
+            scope=Scope(identity.scope) if identity else None,
+            period_start=date.fromisoformat(identity.period_start)
+            if identity and identity.period_start
+            else None,
+            period_end=date.fromisoformat(identity.period_end) if identity else None,
+            period_type=PeriodType(identity.period_type) if identity else None,
+            currency=identity.currency if identity else None,
+            manifest=RetrieveManifest(
+                parser_version=recipe["parser_version"], evaluation_schema_frozen=False
+            ),
+        )
+        requests.append((case.gold_id, case.split, body, case, None))
+    for proposal in proposals:
+        control = proposal["control"]
+        docs = [registered[d] for d in control["document_ids"]]
+        body = RetrieveRequest(
+            query=control["query"],
+            allowed_doc_ids=[UUID(adapter.documents[d.source_sha256]["doc_id"]) for d in docs],
+            entity_id=UUID(entities[docs[0].source_sha256]),
+            manifest=RetrieveManifest(
+                parser_version=recipe["parser_version"], evaluation_schema_frozen=False
+            ),
+        )
+        requests.append((control["control_id"], control["split"], body, None, control))
+    descriptor = {
+        "stage": "public_engineering_preacceptance",
+        "positive_denominator": 160,
+        "negative_proposal_denominator": 42,
+        "bound_gold_sha256": digest,
+        "corpus_sha256": before["corpus_sha256"],
+        "producer_code_sha256": recipe["code_sha256"],
+        "embedding_model": config.embedding_model,
+        "rerank_model": config.rerank_model,
+        "config_sha256": content_sha256((ROOT / "backend/config.yaml").read_bytes()),
+        "runner_sha256": content_sha256(await asyncio.to_thread(Path(__file__).read_bytes)),
+        "query_parallelism": 2,
+        "deadline_s": 45,
+        "source_scoring": "evidence-match-v1",
+        "positive_constraints": "explicit_annotated_entity_metric_scope_period_currency",
+        "negative_constraints": "entity_and_allowed_documents_only",
+        "formal_acceptance": False,
+        "private_holdout_read": False,
+    }
+    write_new(output / "candidate.json", descriptor)
+    semaphore = asyncio.Semaphore(2)
+    completed = 0
+
+    async def one(request: tuple) -> dict[str, Any]:
+        nonlocal completed
+        key, split, body, case, control = request
+        async with semaphore:
+            started = time.monotonic()
+            result: dict[str, Any] = {"id": key, "split": split, "positive": case is not None}
+            try:
+                bundle = await run_evidence_retrieval(deps, body=body, deadline=started + 45)
+                actual = bundle_to_model(bundle).model_dump(mode="json")
+                result.update(
+                    {
+                        "status": "executed",
+                        "bundle": actual,
+                        "latency_ms": round((time.monotonic() - started) * 1000, 3),
+                    }
+                )
+                if case is not None:
+                    result["score"] = adapter.score(case, actual)
+                    result["live_binding_complete"] = case.binding.state == "bound"
+                else:
+                    result["category"] = control["category"]
+                    result["expected_sufficiency"] = control["expected_sufficiency"]
+                    result["expected_status_matched"] = (
+                        actual["sufficiency"] == control["expected_sufficiency"]
+                    )
+                    result["no_numeric_answer"] = len(actual["answer_slots"]) == 0
+            except Exception as exc:  # noqa: BLE001 — 驱动/API 异常可能含凭证。
+                result.update(
+                    {
+                        "status": "execution_error",
+                        "error_type": type(exc).__name__,
+                        "latency_ms": round((time.monotonic() - started) * 1000, 3),
+                    }
+                )
+            write_new(output / "queries" / (key + ".json"), result)
+            completed += 1
+            if completed % 10 == 0:
+                print(
+                    json.dumps(
+                        {
+                            "status": "public_preaccept_progress",
+                            "completed": completed,
+                            "total": 202,
+                        }
+                    ),
+                    flush=True,
+                )
+            return result
+
+    try:
+        results = await asyncio.gather(*(one(r) for r in requests))
+    finally:
+        await embedding.close()
+        await rerank.close()
+        await engine.dispose()
+    after = await asyncio.to_thread(snapshot, runtime_dsn("reader"), sources=sources)
+    if before["corpus_sha256"] != after["corpus_sha256"]:
+        raise ValueError("public_corpus_changed_during_preacceptance")
+    positives = [r for r in results if r["positive"]]
+    negatives = [r for r in results if not r["positive"]]
+    executed = [r for r in results if r["status"] == "executed"]
+    summary = {
+        **descriptor,
+        "status": "public_preacceptance_measured",
+        "executed": len(executed),
+        "execution_errors": len(results) - len(executed),
+        "complete_positive_source_groups": sum(
+            r.get("score", {}).get("complete", False) for r in positives
+        ),
+        "source_group_numerator": sum(
+            r.get("score", {}).get("group_numerator", 0) for r in positives
+        ),
+        "source_group_denominator": sum(len(c.evidence_groups) for c in gold.cases),
+        "fact_identity_value_numerator": sum(
+            len(r.get("score", {}).get("fact_identity_value_slots", [])) for r in positives
+        ),
+        "fact_slot_denominator": sum(
+            s.fact is not None for c in gold.cases for s in c.answer_slots or []
+        ),
+        "negative_expected_status_matches": sum(
+            r.get("expected_status_matched", False) for r in negatives
+        ),
+        "negative_no_numeric_answer": sum(r.get("no_numeric_answer", False) for r in negatives),
+        "negative_numeric_answers": [
+            r["id"] for r in negatives if r.get("bundle", {}).get("answer_slots")
+        ],
+        "sufficiency_counts": dict(Counter(r["bundle"]["sufficiency"] for r in executed)),
+        "health_counts": dict(Counter(r["bundle"]["retrieval_health"] for r in executed)),
+        "latency_p95_ms": percentile95([r["latency_ms"] for r in results]),
+        "failed_requests": [
+            {"id": r["id"], "error_type": r["error_type"]}
+            for r in results
+            if r["status"] != "executed"
+        ],
+        "protocol_adopted": False,
+        "calibration_frozen": False,
+    }
+    write_new(output / "corpus-after.json", after)
+    write_new(output / "summary.json", summary)
+    write_new(
+        output / "result-files.sha256.json",
+        {
+            p.relative_to(output).as_posix(): content_sha256(p.read_bytes())
+            for p in sorted((output / "queries").glob("*.json"))
+        },
+    )
+    return summary
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--binding", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        args.output.mkdir(parents=True, exist_ok=False)
+        result = asyncio.run(run(args.output, args.binding))
+    except Exception as exc:  # noqa: BLE001 — 不回显凭证。
+        print(
+            json.dumps(
+                {
+                    "status": "public_preacceptance_failed",
+                    "error_type": type(exc).__name__,
+                    "formal_acceptance": False,
+                }
+            )
+        )
+        return 1
+    print(json.dumps(result, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
