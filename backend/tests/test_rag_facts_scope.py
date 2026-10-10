@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import time
 import uuid
 from datetime import date
 from decimal import Decimal
@@ -13,8 +14,13 @@ from decimal import Decimal
 import pytest
 from sqlalchemy.dialects import postgresql
 
+from app.errors import ErrorCode, RetrievalBudgetExhaustedError
 from app.facts.query import FactSource, FactView
-from app.rag.facts_scope import ScopedFactView, build_scoped_fact_query
+from app.rag.facts_scope import (
+    ScopedFactView,
+    build_scoped_fact_query,
+    query_facts_scoped,
+)
 
 
 def _compile(stmt) -> str:
@@ -114,3 +120,46 @@ class TestScopedFactView:
         assert identity[2] == "consolidated"
         assert identity[5] == date(2024, 12, 31)
         assert scoped.scaled_value == Decimal("100")
+
+
+class _RecordingSession:
+    """最小 AsyncSession 替身：任何 execute 都说明"查询真的发起了"。"""
+
+    def __init__(self) -> None:
+        self.executed = 0
+
+    async def execute(self, _stmt):
+        self.executed += 1
+        raise AssertionError("预算已尽时不应发起任何查询")
+
+
+class TestProbeBudgetGuard:
+    """ADR-0013 子预算守卫：预算尽了要**显式超时**，不能静默返回空。
+
+    空结果会被 `decide_route` 解释成"库里没有这个事实"，产出合法的
+    `insufficient` 200——一次超时就伪装成了一次业务结论。
+    """
+
+    @pytest.mark.asyncio
+    async def test_exhausted_deadline_raises_before_any_query(self) -> None:
+        session = _RecordingSession()
+        with pytest.raises(RetrievalBudgetExhaustedError) as excinfo:
+            await query_facts_scoped(
+                session,  # type: ignore[arg-type]
+                allowed_doc_ids=frozenset({uuid.uuid4()}),
+                deadline_monotonic=time.monotonic() - 1.0,
+            )
+        assert session.executed == 0
+        assert excinfo.value.error_code is ErrorCode.REQUEST_TIMEOUT
+        assert excinfo.value.retryable is True
+
+    @pytest.mark.asyncio
+    async def test_none_deadline_keeps_old_behaviour(self) -> None:
+        # 不传 deadline 的调用方（单测/探针）行为不变：查询照常发起
+        session = _RecordingSession()
+        with pytest.raises(AssertionError, match="不应发起任何查询"):
+            await query_facts_scoped(
+                session,  # type: ignore[arg-type]
+                allowed_doc_ids=frozenset({uuid.uuid4()}),
+                deadline_monotonic=None,
+            )

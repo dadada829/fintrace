@@ -59,12 +59,13 @@ from app.facts.authority import (
     candidate_order_key,
     candidate_rank,
 )
-from app.facts.models import ExtractionGap, ExtractorKind, FactCandidate, PeriodType, Scope
+from app.facts.models import ExtractionGap, FactCandidate, PeriodType, Scope
 from app.ingest.normalize import parse_number
 
 # 冲突消解优先级（ARCHITECTURE §5.3）：XBRL / 官方数据 > 审计后报表 > 附注明细 > MD&A。
 # 现在只会用到 rule / xbrl 两档，llm 留位（通道 B 未实现）。
-_EXTRACTOR_RANK = EXTRACTOR_RANK
+# 历史别名 `_EXTRACTOR_RANK` 已删除：没有任何引用，留着只会让人以为有两套
+# 抽取器权威度。抽取器权威度只有 EXTRACTOR_RANK 一处定义（facts/authority.py）。
 _CONFLICT_GAP_REASON = "异值冲突：现有来源权威度更高或相同，拒收候选"
 _LEGACY_CONFLICT_REASONS = frozenset(
     {
@@ -182,13 +183,33 @@ def _existing_fact_query(*, entity_id: uuid.UUID, candidate: FactCandidate) -> S
     return select(Fact).where(*conditions)
 
 
+def _existing_rank(existing: Fact) -> tuple[int, int, int]:
+    """库内已有事实的权威度三元组（与 `authority.candidate_rank` 同形）。
+
+    `existing.*` 是**从库里读回来的字符串**，不受本进程枚举约束：历史行、
+    别的抽取器版本写进去的值都可能落在映射表外。三处一律 `.get(..., 0)`
+    （最低权威）——曾经第三处写成 `EXTRACTOR_RANK[existing.extractor]`，
+    一条脏历史行就能让 KeyError 逃成 500，把整条摄取流水线带挂。
+
+    未知来源判为"最低权威"而不是抛错，语义上也对：证明不了来源的事实在
+    冲突裁决里就该让位。
+    """
+    return (
+        max(
+            AUTHORITY_RANK.get(existing.source_authority, 0),
+            4 if existing.extractor == "xbrl" else 0,
+        ),
+        FORMAT_RANK.get(existing.source_format, 0),
+        EXTRACTOR_RANK.get(existing.extractor, 0),
+    )
+
+
 async def commit_facts(
     session: AsyncSession,
     *,
     entity_id: uuid.UUID,
     document_id: uuid.UUID,
     candidates: Sequence[FactCandidate],
-    extractor: ExtractorKind = ExtractorKind.RULE,
 ) -> CommitReport:
     """把候选写入 `facts` / `fact_gaps`。**不 commit**（事务由调用方给）。
 
@@ -198,6 +219,11 @@ async def commit_facts(
 
     入口先 flush（F-01）：让下面的 SELECT 看见同一事务里上一次调用写的 Fact。
     flush ≠ commit，不破坏"事务由调用方给"的约定。
+
+    没有 `extractor` 参数：抽取器身份是**每条候选自带的**
+    （`FactCandidate.extractor`），同一批次里规则候选与 LLM 候选本来就会混在
+    一起。早先版本收了一个 `extractor` 入参却从没读过，调用方照它传反而会
+    以为"这批候选都是这个抽取器抽的"——删掉比留着一个撒谎的参数安全。
     """
     report = CommitReport()
     await session.flush()
@@ -364,14 +390,7 @@ async def commit_facts(
                 ):
                     report.gaps += 1
                 continue
-            old_rank = (
-                max(
-                    AUTHORITY_RANK.get(existing.source_authority, 0),
-                    4 if existing.extractor == "xbrl" else 0,
-                ),
-                FORMAT_RANK.get(existing.source_format, 0),
-                EXTRACTOR_RANK[existing.extractor],
-            )
+            old_rank = _existing_rank(existing)
             if existing.value_num == candidate.value and candidate_rank(candidate) <= old_rank:
                 report.duplicates += 1
                 report.duplicate_details.append(

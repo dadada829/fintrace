@@ -17,7 +17,12 @@ from starlette.responses import StreamingResponse
 from app.api.envelope import make_router
 from app.db.models.ingest import Document, Table, TableCell
 from app.db.models.jobs import IngestEvent, IngestJob
-from app.errors import NotFoundError, PayloadTooLargeError, ValidationError
+from app.errors import (
+    DatabaseUnavailableError,
+    NotFoundError,
+    PayloadTooLargeError,
+    ValidationError,
+)
 from app.ingest.jobs import TERMINAL, IngestRuntime, get_job, job_info, retry_job, submit_job
 from app.ingest.models import SourceKind
 from app.ingest.parser import detect_source_kind
@@ -30,7 +35,13 @@ router = make_router(tags=["documents"])
 def _runtime(request: Request) -> IngestRuntime:
     runtime = getattr(request.app.state, "ingest", None)
     if not isinstance(runtime, IngestRuntime):
-        raise ValidationError("摄取数据库尚未就绪", http_status=503)
+        # INF_2001 而不是 SYS_1001：SYS_1001 的对外约定是"调用方改输入就能好"，
+        # 而这是后端没连上库。报错码的类别决定调用方与监控的动作——INF_2xxx
+        # 该稍后重试，SYS_1001 该修请求（见 errors/codes.py 的分段表）。
+        raise DatabaseUnavailableError(
+            "摄取数据库尚未就绪（应用未初始化摄取运行时）",
+            details={"hint": "检查 FINTRACE_DATABASE_URL 与 /readyz 的 database 检查"},
+        )
     return runtime
 
 

@@ -263,3 +263,46 @@ class TestContractGuards:
         assert chain.config_ref["deliver_top_n"] == DELIVER_TOP_N
         assert chain.config_ref["model"] == "m"
         assert chain.model == "m"
+
+
+class TestMalformedClientIndices:
+    """契约被破坏时不许逃逸受控降级（假客户端 / 供应商返坏响应）。
+
+    真实 `RerankClient` 在 `client.py:328` 已做三道硬校验，所以这些用例守的是
+    **本层的兜底口径**：`build_ranking_chain` 的下标过滤必须让"写回名次"和
+    "reranked_ids"共用同一份结果。修复前只有写回循环 `continue`，而
+    `reranked_ids` 重新索引未过滤的 ordered——负下标静默回绕到错误的候选
+    （比崩掉更糟），越界下标直接 IndexError。
+    """
+
+    def test_out_of_range_index_is_dropped_not_raised(self) -> None:
+        rrf = _rrf(3)
+        chain = build_ranking_chain(rrf, query="q", rerank_items=[(0, 0.9), (99, 0.8)])
+        assert chain.reranked_ids == (rrf.candidates[0].chunk_id,)
+
+    def test_negative_index_does_not_wrap_around(self) -> None:
+        rrf = _rrf(3)
+        # -1 若被 Python 语义接受会回绕成最后一个候选，名次就错位到别人身上
+        chain = build_ranking_chain(rrf, query="q", rerank_items=[(-1, 0.9), (1, 0.5)])
+        assert chain.reranked_ids == (rrf.candidates[1].chunk_id,)
+
+    def test_non_int_index_is_dropped(self) -> None:
+        rrf = _rrf(3)
+        chain = build_ranking_chain(rrf, query="q", rerank_items=[("0", 0.9), (2, 0.5)])  # type: ignore[list-item]
+        assert chain.reranked_ids == (rrf.candidates[2].chunk_id,)
+
+    def test_rerank_rank_matches_reranked_ids_order(self) -> None:
+        rrf = _rrf(4)
+        chain = build_ranking_chain(
+            rrf, query="q", rerank_items=[(3, 0.1), (0, 0.9), (77, 0.95), (1, 0.5)]
+        )
+        # 过滤后剩 (0,0.9) 与 (1,0.5) 与 (3,0.1)：名次 1/2/3 与顺序一一对应
+        assert chain.reranked_ids == tuple(rrf.candidates[i].chunk_id for i in (0, 1, 3))
+        for rank, chunk_id in enumerate(chain.reranked_ids, start=1):
+            item = next(one for one in chain.items if one.chunk_id == chunk_id)
+            assert item.rerank_rank == rank
+
+    def test_bool_index_is_not_a_valid_position(self) -> None:
+        rrf = _rrf(3)
+        chain = build_ranking_chain(rrf, query="q", rerank_items=[(True, 0.9), (2, 0.5)])
+        assert chain.reranked_ids == (rrf.candidates[2].chunk_id,)

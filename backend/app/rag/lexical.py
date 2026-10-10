@@ -30,6 +30,7 @@ from sqlalchemy import Select, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.chunks import Chunk
+from app.rag.models import NARRATIVE_DEFAULT_LIMIT, TABLE_DEFAULT_LIMIT
 from app.rag.vector import EvidenceSpace
 
 # 查询规则版本（ADR-0030 §3/§4）：函数/词典/组合策略变化 = 新版本 + golden。
@@ -133,15 +134,26 @@ def build_lexical_stmt(
     )
 
 
+def default_limit_for(space: EvidenceSpace) -> int:
+    """该空间的默认召回数（与 `fanout.DEFAULT_LIMITS` 同源，见 `models.py`）。"""
+    return TABLE_DEFAULT_LIMIT if space is EvidenceSpace.TABLE else NARRATIVE_DEFAULT_LIMIT
+
+
 async def retrieve_lexical_channel(
     session: AsyncSession,
     query: str,
     *,
     allowed_doc_ids: Collection[uuid.UUID],
     space: EvidenceSpace,
-    limit: int = 40,
+    limit: int | None = None,
 ) -> LexicalChannelResult:
-    """一路词法召回（Narrative 或 Table 空间）。"""
+    """一路词法召回（Narrative 或 Table 空间）。
+
+    `limit` 不给时按空间取默认值：以前这里写死 40，table 空间被多召了 10 条，
+    与四路编排的 `requested` 不一致，缺额诊断跟着失真。
+    """
+    if limit is None:
+        limit = default_limit_for(space)
     if type(limit) is not int or limit < 1:
         raise ValueError("limit 必须是正整数")
     has_jieba, has_numeric, tsq = build_tsquery(query)

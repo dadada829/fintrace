@@ -38,7 +38,14 @@ def canonical_label(text: str) -> str:
 
 def pdf_value_error(table: TableData, row: int, col: int) -> str | None:
     """PDF 独立金额不得由空白分隔的多段数字拼接，按格拒收并保留其他期间。"""
-    if table.extractor in _PDF and re.search(r"\d\s+\d", table.grid[row][col] or ""):
+    if table.extractor not in _PDF:
+        return None
+    # 越界坐标返回拒收原因而不是 IndexError：`row`/`col` 可能来自通道 B 的模型
+    # 建议（`llm_extractor.py`），坐标越界正是"这条建议不可用"的一种形态。
+    # 放在 extractor 判断之后，非 PDF 路径的行为与以前逐字一致（短路，不取格）。
+    if row >= len(table.grid) or col >= len(table.grid[row]):
+        return f"源格坐标越界：({row}, {col}) 不在表格范围内"
+    if re.search(r"\d\s+\d", table.grid[row][col] or ""):
         return "PDF 数值格包含多个独立数字片段，无法确认唯一金额"
     return None
 
@@ -56,6 +63,8 @@ def pdf_row_error(
         return None
     if table.quality.is_low_quality:
         return "PDF 质量闸门未通过"
+    if row_idx >= len(table.grid):
+        return f"源行越界：row {row_idx} 不在表格 {len(table.grid)} 行范围内"
     row = table.grid[row_idx]
     raw_label = label if label is not None else row[table.label_column] or ""
     label = canonical_label(raw_label)

@@ -37,8 +37,8 @@ from app.rag.models import (
     RouteChannel,
     StructuredOutcome,
 )
-from app.rag.rerank_stage import build_ranking_chain
-from app.rag.rrf import RankedCandidate
+from app.rag.rerank_stage import RerankStageResult, build_ranking_chain
+from app.rag.rrf import RankedCandidate, fuse_channels
 from tests.conftest import build_app, make_registry
 
 DOC = uuid.UUID(int=0xD0C)
@@ -194,7 +194,7 @@ def _install_stubs(monkeypatch, *, outcome, fanout=None, ranking=None, structure
 
     monkeypatch.setattr(retrieve_router, "_missing_documents", _missing)
 
-    async def _probe(_factory, _parsed):
+    async def _probe(_factory, _parsed, *, deadline=None):
         return outcome
 
     monkeypatch.setattr(retrieve_router, "_run_structured_probe", _probe)
@@ -487,3 +487,63 @@ def test_request_model_rejects_bad_scope(client, monkeypatch):
     _install_stubs(monkeypatch, outcome=_fact_outcome())
     response = client.post(URL, json=_body(scope="segment"))
     assert response.status_code == 422
+
+
+class TestDependencyNotReady:
+    """数据库未就绪必须报 INF_2001，不能报 SYS_1001。
+
+    `SYS_1001` 的对外约定是"调用方改输入就能好"；而这里是后端没连上库，
+    调用方改什么请求都没用。错误码的类别决定调用方与监控的动作——
+    INF_2xxx 该稍后重试，SYS_1001 该修请求（errors/codes.py 的分段表）。
+    """
+
+    def test_retrieve_without_engine_is_503_inf(self, tmp_path):
+        app = build_app(tmp_path, registry=make_registry())
+        # 模拟应用未初始化数据库引擎（resources 缺失 / engine 为 None）
+        app.state.resources = None
+        response = TestClient(app).post(URL, json=_body())
+        assert response.status_code == 503
+        payload = response.json()
+        assert payload["code"] == "INF_2001"
+        assert payload["trace_id"]
+        assert "数据库" in payload["message"]
+
+
+class TestRerankDegradationIsVisible:
+    """rerank 降级的原因码必须出现在对外 Bundle 里（ADR-0029 §6）。"""
+
+    def test_degraded_rerank_reports_reason_code(self, client, monkeypatch):
+        # 文本路由才会走四路 + rerank（事实题按设计不调概率通道）
+        _install_stubs(monkeypatch, outcome=_text_outcome())
+
+        rrf = fuse_channels(
+            {
+                "narrative_lexical": [
+                    RankedCandidate(
+                        chunk_id=CHUNK_1, text="t", score=0.4, channel="narrative_lexical"
+                    )
+                ]
+            },
+            top_n=100,
+        )
+        degraded_chain = build_ranking_chain(
+            rrf, query="q", rerank_items=None, degraded=True, reason_code="rerank_timeout"
+        )
+        degraded = RerankStageResult(
+            chain=degraded_chain,
+            skipped=False,
+            requested_top_n=1,
+            returned=0,
+            error="rerank 外调超出子预算",
+        )
+
+        async def _rerank(*_args, **_kwargs):
+            return degraded
+
+        monkeypatch.setattr(retrieve_router, "_run_rerank", _rerank)
+        response = client.post(URL, json=_body())
+        assert response.status_code == 200
+        ranking = response.json()["data"]["ranking"]
+        assert ranking["rerank_reason_code"] == "rerank_timeout"
+        assert ranking["rerank_error"] == "rerank 外调超出子预算"
+        assert ranking["scoring_source"] == "rrf"

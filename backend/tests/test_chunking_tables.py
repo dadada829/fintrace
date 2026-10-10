@@ -115,3 +115,21 @@ class TestYearHeuristicLevels:
         row = next(c for c in chunk_table(table) if c.chunk_type is ChunkType.ROW)
         assert "2025 为 868687" in row.text
         assert "2024 为 886086" in row.text
+
+    def test_unknown_statement_kind_falls_back_instead_of_keyerror(self) -> None:
+        """`statement_kind` 是落库字符串，不保证还在 KIND_CN 的四个键里。
+
+        新增报表分类忘了同步 chunking 时，下标访问会让**整个摄取任务** KeyError
+        崩掉，而它本该只是"上下文描述取不到"——退回 `报表附注表`，切片继续产出。
+        """
+        from app.ingest.models import TableData
+
+        # 直接塞字符串：`tables.statement_kind` 是**落库字符串**，读回来不保证
+        # 还是枚举成员（新增分类、旧版本写入的值都可能落在四个键之外）。
+        table = TableData(
+            grid=[["", "2025"], ["Revenue", "868,687"]],
+            header_rows=1,
+            statement_kind="segment",  # type: ignore[arg-type]
+        )
+        row = next(c for c in chunk_table(table) if c.chunk_type is ChunkType.ROW)
+        assert row.text.startswith("报表附注表。")

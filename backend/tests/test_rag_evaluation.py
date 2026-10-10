@@ -5,7 +5,8 @@
 1. **数值载体不变量**：narrative 补坐标、fact 只贴标签、calc 无公式/输入、
    table intro 带值、非法 answer_slots 配对——构造即失败；
 2. **12 格组合表**：normal/degraded×四态 = 合法成功；failed×sufficient
-   非法（组栈直接 ValueError）；failed×其余 = 仅失败诊断；
+   非法（组栈直接 InternalInvariantError / SYS_1000，不走裸 ValueError）；
+   failed×其余 = 仅失败诊断；
 3. **四态充分性**：歧义 → 候选不选值；冲突 → 不填 answer_slots；
    无校准 = `score_uncalibrated` → insufficient（非空候选不判充分）；
 4. **评分路径**：rerank / RRF / lexical-only / vector-only 各自取分、
@@ -24,6 +25,7 @@ from decimal import Decimal
 import pytest
 
 from app.api.schemas.retrieve import bundle_to_model
+from app.errors import ErrorCode, InternalInvariantError
 from app.facts.models import Scope
 from app.facts.query import FactSource, FactView
 from app.rag.evaluation import (
@@ -560,8 +562,12 @@ class TestCombinationTable:
             ),
             channel_runs=_channel_runs(narrative_ok=False, table_ok=False, vector_failed=True),
         )
-        with pytest.raises(ValueError, match="非法组合"):
+        # 内部不变量错误必须走 AppError 体系（SYS_1000 / 信封 / trace_id），
+        # 而不是裸 ValueError 绕过异常处理器落进 Starlette 500。
+        with pytest.raises(InternalInvariantError, match="非法组合") as excinfo:
             evaluate(input)
+        assert excinfo.value.error_code is ErrorCode.INTERNAL_ERROR
+        assert excinfo.value.retryable is False
 
 
 # ---------------------------------------------------------------------------
@@ -2043,3 +2049,51 @@ class TestFourthReviewTablePeriods:
         bundle = evaluate(_table_fallback_input(row, parsed))
         assert bundle.sufficiency is Sufficiency.SUFFICIENT
         assert len(bundle.answer_slots) == 1
+
+
+class TestRerankDiagnosticsInBundle:
+    """rerank 降级诊断必须进 Bundle（ADR-0029 §6"失败不静默"）。
+
+    `scoring_source=rrf` 分不清"rerank 没跑"和"rerank 跑了但失败"——而降级率
+    是 P3 的正式退出门之一，没有原因码就统计不出来。
+    """
+
+    def test_degraded_chain_reason_code_reaches_ranking_record(self) -> None:
+        rrf = _rrf(
+            (RankedCandidate(chunk_id=CHUNK_1, text="t", score=0.4, channel="narrative_lexical"),)
+        )
+        chain = _chain(rrf, degraded=True, reason_code="rerank_rate_limited")
+        bundle = evaluate(
+            EvaluationInput(
+                parsed=_parsed(),
+                outcome=_fact_outcome(),
+                chain=chain,
+                channel_runs=_channel_runs(),
+                rerank_reason_code=chain.reason_code,
+                rerank_error="429 too many requests",
+            )
+        )
+        assert bundle.ranking is not None
+        assert bundle.ranking.rerank_reason_code == "rerank_rate_limited"
+        assert bundle.ranking.rerank_error == "429 too many requests"
+        assert bundle.ranking.scoring_source == "rrf"
+        # 降级本身就是健康降级的理由之一
+        assert bundle.retrieval_health is RetrievalHealth.DEGRADED
+
+    def test_normal_chain_has_no_reason_code(self) -> None:
+        rrf = _rrf(
+            (RankedCandidate(chunk_id=CHUNK_1, text="t", score=0.4, channel="narrative_lexical"),)
+        )
+        chain = _chain(rrf, rerank_items=[(0, 0.9)])
+        bundle = evaluate(
+            EvaluationInput(
+                parsed=_parsed(),
+                outcome=_fact_outcome(),
+                chain=chain,
+                channel_runs=_channel_runs(),
+                rerank_reason_code=chain.reason_code,
+            )
+        )
+        assert bundle.ranking is not None
+        assert bundle.ranking.rerank_reason_code is None
+        assert bundle.ranking.scoring_source == "rerank"

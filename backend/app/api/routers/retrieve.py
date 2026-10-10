@@ -28,7 +28,9 @@ Query Analysis（确定性规则；LLM 不参与路由）
 契约不兼容 → `EMBEDDING_ERROR` / 502（不可重试，不靠词法回退伪装兼容）；
 全部必需通道不可用 → `DB_UNAVAILABLE` / 503（含词法失败）或
 `EMBEDDING_UNAVAILABLE` / 503（仅向量失败）。`insufficient / conflicting /
-ambiguous` 都是合法 200 结果。
+ambiguous` 都是合法 200 结果。12 格判定与 guard 口径出现未预期组合 →
+`SYS_1000`（内部不变量：代码缺陷，重试修不好，别报成 DB 故障）。
+子预算耗尽（探针/embedding/rerank）→ `SYS_1010` / 504。
 """
 
 from __future__ import annotations
@@ -55,6 +57,7 @@ from app.errors import (
     DatabaseUnavailableError,
     EmbeddingError,
     EmbeddingUnavailableError,
+    InternalInvariantError,
     ValidationError,
 )
 from app.observability.logging import get_logger
@@ -101,6 +104,11 @@ RERANK_BUDGET_FRACTION = 0.5
 #: 与回查预算——到期只降级向量两路，词法结果照常交付）。
 EMBEDDING_BUDGET_FRACTION = 0.5
 
+#: 结构化探针子预算占请求总预算的比例。探针是**顺序多次事实查询**（直查 /
+#: 两期比较 / 公式全量输入），不切预算时前几条慢 SQL 就能吃掉整条请求的时间，
+#: 后面的四路检索、rerank 与 hydration 一点不剩（ADR-0013）。
+PROBE_BUDGET_FRACTION = 0.25
+
 #: 探针结果 → 是否需要四路概率检索（其余路由只走确定性证据）。
 _RETRIEVAL_ROUTES = frozenset(
     {
@@ -124,7 +132,13 @@ def _deps(request: Request) -> RetrievalDeps:
     resources = getattr(request.app.state, "resources", None)
     engine = getattr(resources, "engine", None) if resources is not None else None
     if engine is None:
-        raise ValidationError("检索数据库尚未就绪", http_status=503)
+        # 用 INF_2001（DB_UNAVAILABLE）而不是 SYS_1001：`SYS_1001` 的语义是
+        # "调用方改输入就能好"，而这里是后端没连上库，调用方改什么请求都没用，
+        # 该做的是按 INF_2xxx 的约定稍后重试（见 errors/codes.py 的分段表）。
+        raise DatabaseUnavailableError(
+            "检索数据库尚未就绪（应用未初始化数据库引擎）",
+            details={"hint": "检查 FINTRACE_DATABASE_URL 与 /readyz 的 database 检查"},
+        )
     return RetrievalDeps(
         session_factory=async_sessionmaker(engine, expire_on_commit=False, autoflush=False),
         rerank=getattr(resources, "rerank", None),
@@ -174,10 +188,16 @@ async def _missing_documents(
 
 
 async def _run_structured_probe(
-    session_factory: async_sessionmaker[AsyncSession], parsed: ParsedQuery
+    session_factory: async_sessionmaker[AsyncSession],
+    parsed: ParsedQuery,
+    *,
+    deadline: float,
 ) -> StructuredOutcome:
+    """结构化探针（带子预算：预算尽则显式超时，不静默产出 insufficient）。"""
+    remaining = deadline - time.monotonic()
+    probe_deadline = time.monotonic() + max(remaining, 0.0) * PROBE_BUDGET_FRACTION
     async with session_factory() as session:
-        return await run_structured(session, parsed)
+        return await run_structured(session, parsed, deadline_monotonic=probe_deadline)
 
 
 @dataclass(frozen=True, slots=True)
@@ -400,7 +420,7 @@ async def run_evidence_retrieval(
         )
 
     parser_version, pinned, version_warnings = _resolve_parser_version(body)
-    outcome = await _run_structured_probe(deps.session_factory, parsed)
+    outcome = await _run_structured_probe(deps.session_factory, parsed, deadline=deadline)
 
     retrieval = _RetrievalOutcome()
     if outcome.channel in _RETRIEVAL_ROUTES:
@@ -442,6 +462,10 @@ async def run_evidence_retrieval(
             rrf_truncated=retrieval.rrf.truncated if retrieval.rrf else 0,
             rerank_requested=rerank_result.requested_top_n if rerank_result else 0,
             rerank_returned=rerank_result.returned if rerank_result else 0,
+            # rerank 降级诊断必须进 Bundle：`scoring_source=rrf` 分不清"没跑"
+            # 和"跑了但失败"，而降级率是 P3 的正式退出门之一（ADR-0029 §6）。
+            rerank_reason_code=rerank_result.chain.reason_code if rerank_result else None,
+            rerank_error=rerank_result.error if rerank_result else None,
             doc_scope_resolved=True,
             manifest_ref=manifest_ref,
             evaluation_schema_ref=evaluation_schema_ref,
@@ -465,7 +489,12 @@ async def retrieve(request: Request, body: RetrieveRequest) -> EvidenceBundleMod
         # failed×非 sufficient = 仅失败诊断：不交付成功 Bundle。
         # （通道级失败已在 _guard_channel_failures 先行精确映射；这里是
         # 纵深防御，绝不把失败诊断包成 200。）
-        raise DatabaseUnavailableError(
+        #
+        # 用 InternalInvariantError 而不是 DatabaseUnavailableError：走到这里
+        # 说明 12 格判定与 guard 的口径出现了没人预期的组合——那是代码缺陷，
+        # 不是"数据库挂了"。报成 INF_2001 会把一次 bug 变成一次"稍后重试"，
+        # 监控上看不见，重试也修不好。
+        raise InternalInvariantError(
             "检索链路失败且无合法替代（不交付成功 Bundle）",
             details={"bundle": bundle.summary(), "gaps": list(bundle.gaps)},
         )

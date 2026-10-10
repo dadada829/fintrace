@@ -183,6 +183,8 @@ class RankingRecordModel(BaseModel):
     calibration_ref: str | None = None
     pre_rerank_ranks: list[int] = Field(default_factory=list)
     final_ranks: list[int] = Field(default_factory=list)
+    rerank_reason_code: str | None = None
+    rerank_error: str | None = None
 
 
 class EvidenceBundleModel(BaseModel):
@@ -334,6 +336,8 @@ def ranking_model(ranking: RankingRecord) -> RankingRecordModel:
         calibration_ref=ranking.calibration_ref,
         pre_rerank_ranks=list(ranking.pre_rerank_ranks),
         final_ranks=list(ranking.final_ranks),
+        rerank_reason_code=ranking.rerank_reason_code,
+        rerank_error=ranking.rerank_error,
     )
 
 

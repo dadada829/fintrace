@@ -1386,3 +1386,42 @@ class TestRealFilingInvariants:
         assert Decimal("271631") in values(
             "jd-20f", "total_assets", date(2024, 12, 31), Scope.PARENT
         )
+
+    def test_missing_currency_lands_in_gap_not_in_facts(self) -> None:
+        """缺币种与缺单位同路：写入门必须和读侧口径一致。
+
+        修复前 `missing()` 不含 currency，缺币种候选能过 `is_complete()` 落库，
+        而读侧的 `facts/validation.py` 与 `facts/calculations.py` 都把"缺币种"
+        判成不可用——同一个字段在写和读两边答案相反。
+        """
+        table = _table(_REVENUE_TABLE, ordinal=0)
+        table.currency = None
+        result = extract_table(table, scope=Scope.CONSOLIDATED)
+        assert result.candidates
+        assert all("currency" in c.missing() for c in result.candidates)
+        assert all(not c.is_complete() for c in result.candidates)
+
+    def test_non_positive_scale_is_reported_independently_of_currency(self) -> None:
+        """`scale<=0` 与 `currency=None` 是两个独立缺口，不许互相吞掉。
+
+        加 currency 检查时第一版把它并进了 scale 的 if/elif，导致"scale=0 且
+        currency 齐备"不再报缺口——一个 scale=0 的候选会被当成口径齐备写进
+        facts，而 `scaled_value = value * scale` 会算出 0。
+        """
+        table = _table(_REVENUE_TABLE, ordinal=0)
+        table.scale = 0
+        result = extract_table(table, scope=Scope.CONSOLIDATED)
+        assert result.candidates
+        assert all("positive_scale" in c.missing() for c in result.candidates)
+        assert all(not c.is_complete() for c in result.candidates)
+
+    def test_both_scale_and_currency_gaps_are_reported_together(self) -> None:
+        table = _table(_REVENUE_TABLE, ordinal=0)
+        table.scale = None
+        table.currency = None
+        result = extract_table(table, scope=Scope.CONSOLIDATED)
+        assert result.candidates
+        for candidate in result.candidates:
+            missing = candidate.missing()
+            assert "scale" in missing
+            assert "currency" in missing

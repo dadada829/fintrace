@@ -79,10 +79,21 @@ def _split_path(path: list[str]) -> tuple[list[str], list[str]]:
     return sections, periods
 
 
+def _kind_cn(kind: object) -> str:
+    """报表分类的中文名。未知分类退回 `报表附注表`，不抛。
+
+    `statement_kind` 是落库字符串（`tables.statement_kind`），不保证还在本字典
+    的四个键里——新增报表分类忘了同步这里、或旧版本写入的值，都会落在表外。
+    下标访问会让**整个摄取任务** KeyError 崩掉，而它本该只是"上下文描述取不到"
+    的小事。早先版本有两处 `KIND_CN[str(...)]`，只修一处另一处照样崩。
+    """
+    return KIND_CN.get(str(kind), KIND_CN["other"])
+
+
 def _table_context(table: TableData) -> str:
     if table.title:
         return table.title
-    return KIND_CN[str(table.statement_kind)]
+    return _kind_cn(table.statement_kind)
 
 
 def _tail(table: TableData) -> str:
@@ -162,7 +173,7 @@ def chunk_table(table: TableData) -> list[TableChunk]:
         return []
     chunks = list(row_chunks)
 
-    kind_cn = KIND_CN[str(table.statement_kind)]
+    kind_cn = _kind_cn(table.statement_kind)
     kind_text = "" if context == kind_cn else f"（{kind_cn}）"
     intro_parts = [f"{context}{kind_text}。"]
     if seen_periods:

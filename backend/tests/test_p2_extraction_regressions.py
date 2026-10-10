@@ -227,3 +227,26 @@ def test_real_management_section_heading_and_body_references_have_different_auth
         is None
     )
     assert section_authority("Item 8. Financial Statements and Supplementary Data") == "unknown"
+
+
+def test_ragged_grid_coordinate_is_skipped_not_an_index_error():
+    """`cell_bboxes` 的坐标来自版面识别，与 `grid` 的行/列数不保证一致。
+
+    跨页合并与隐藏排版空列都会造成错位。越界坐标跳过即可——这本就是"恢复不了"
+    的一种，不该让整个摄取任务 IndexError 崩掉。
+    """
+    from app.ingest.models import BBox, TableData
+
+    table = TableData(
+        grid=[["Total assets", "(100"], ["Total liabilities", "(200"]],
+        cell_bboxes={
+            (0, 1): BBox(0, 0, 10, 10),
+            (99, 1): BBox(0, 0, 10, 10),  # 行越界
+            (1, 99): BBox(0, 0, 10, 10),  # 列越界（该行只有 2 列）
+        },
+    )
+    before = [row[:] for row in table.grid]
+    # 空 words：没有任何可恢复的完整负数词元，但也不许崩
+    repair_pdf_numeric_cells(table, [])
+    assert table.grid == before
+    assert table.raw_overrides == {}

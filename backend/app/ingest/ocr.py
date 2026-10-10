@@ -33,7 +33,11 @@ def recognize_page(page: Any, *, page_no: int, start_order: int) -> OcrPage:
     """只对无文本且有图像的页面调用；限制栅格尺寸，bbox 回映到 PDF 点坐标。"""
     import pymupdf
 
-    zoom = min(2.0, 2000 / max(float(page.rect.width), float(page.rect.height)))
+    # max(..., 1.0) 防除零：退化页（宽或高为 0）会先被压成 1pt 再走后续流程，
+    # 由质量闸门按"内容异常"拒收——而不是让一次 ZeroDivisionError 把整个摄取
+    # 任务打挂。尺寸上限仍是 2000pt（OCR 精度与耗时的折衷，实测值）。
+    longest = max(float(page.rect.width), float(page.rect.height), 1.0)
+    zoom = min(2.0, 2000 / longest)
     pixmap = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=False)
     # ONNX 推理对象共享且串行使用，避免多个页线程重入同一实例。
     with _lock:

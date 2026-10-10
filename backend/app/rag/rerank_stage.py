@@ -38,7 +38,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Final, Literal, Protocol
 
-from app.errors import RateLimitedError, RerankError, RerankUnavailableError
+from app.errors import RateLimitedError, RerankUnavailableError
 from app.rag.rrf import RrfResult
 from app.rerank.client import RerankItem
 
@@ -187,14 +187,21 @@ def build_ranking_chain(
     if rerank_items is not None:
         # 稳定并列：分数降序，同分按输入下标升序（= RRF 名次升序）
         ordered = sorted(rerank_items, key=lambda pair: (-pair[1], pair[0]))
-        for rank, (index, score) in enumerate(ordered, start=1):
-            if index >= len(items):
-                continue  # 下标越界由客户端拦截；双重防御，不崩
-            item = items[index]
+        # 下标过滤**只做一次，两个消费点共用同一份结果**。真实客户端在
+        # `rerank/client.py:328` 已做三道硬校验，这里是对"假客户端/契约被破坏"
+        # 的兜底。早先版本只在写回循环里 `continue`、`reranked_ids` 却重新索引
+        # 未过滤的 `ordered`：负下标会静默回绕到错误的候选（比崩掉更糟），
+        # 越界下标则直接 IndexError 逃逸全部受控降级分支。
+        valid = [
+            (index, score)
+            for index, score in ordered
+            if isinstance(index, int) and not isinstance(index, bool) and 0 <= index < len(items)
+        ]
+        for rank, (index, score) in enumerate(valid, start=1):
             items[index] = replace(
-                item, rerank_score=score, rerank_rank=rank, scoring_source="rerank"
+                items[index], rerank_score=score, rerank_rank=rank, scoring_source="rerank"
             )
-        reranked_ids = tuple(items[index].chunk_id for index, _score in ordered)
+        reranked_ids = tuple(items[index].chunk_id for index, _score in valid)
     frozen_items = tuple(items)
     effective_deliver = min(deliver_n, len(reranked_ids) if reranked_ids else len(frozen_items))
     delivered_ids = (
@@ -227,10 +234,10 @@ def _reason_for(exc: Exception) -> str:
         return "rerank_rate_limited"
     if isinstance(exc, RerankUnavailableError):
         return "rerank_timeout"
-    if isinstance(exc, RerankError):
-        return "rerank_invalid_response"
-    if isinstance(exc, ValueError):
-        return "rerank_invalid_response"  # 超量/空文档等参数契约错误
+    # RerankError（条数不符 / index 越界 / JSON 缺字段）、ValueError（候选超量、
+    # 空文档等参数契约错误）与其余未分类异常共享同一个出口语义："这次外调的结果
+    # 不可用，按原 RRF 序交付"。三者不该分成三个 return——那只会让人误以为
+    # 这里做了区分，从而在别处按原因码写不同逻辑（实际没有任何分支不同）。
     return "rerank_invalid_response"
 
 

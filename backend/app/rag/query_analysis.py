@@ -15,12 +15,14 @@
 
 from __future__ import annotations
 
+import ast
 import re
 import uuid
 from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from app.errors import ConfigError
 from app.facts.metric_dict import all_metrics, by_code, normalize_label
 from app.facts.models import PeriodPrecision, PeriodType, Scope
 from app.rag.models import (
@@ -204,7 +206,8 @@ def match_query_metrics(text: str) -> tuple[str, ...]:
 # ---- 期间解析 ----------------------------------------------------------------
 
 
-def _last_day_of_month(year: int, month: int) -> int:
+def last_day_of_month(year: int, month: int) -> int:
+    """该年该月的最后一天（问句期间解析与列头期间文字共用，见 evaluation.py）。"""
     if month == 12:
         return 31
     return (date(year, month + 1, 1) - timedelta(days=1)).day
@@ -233,8 +236,8 @@ def _shift_months(day: date, months: int) -> date:
     total = day.year * 12 + (day.month - 1) + months
     year, month_index = divmod(total, 12)
     month = month_index + 1
-    last = _last_day_of_month(year, month)
-    if day.day == _last_day_of_month(day.year, day.month):
+    last = last_day_of_month(year, month)
+    if day.day == last_day_of_month(day.year, day.month):
         return date(year, month, last)
     return date(year, month, min(day.day, last))
 
@@ -267,7 +270,7 @@ def yoy_base_dates(
     )
     if point_in_time or period_start is None:
         return None, shift_year(period_end)
-    if period_start.day == 1 and period_end.day == _last_day_of_month(
+    if period_start.day == 1 and period_end.day == last_day_of_month(
         period_end.year, period_end.month
     ):
         return _shift_months(period_start, -12), _shift_months(period_end, -12)
@@ -387,7 +390,7 @@ def _sub_annual_window(
 ) -> PeriodWindow:
     """季度/半年窗口（起月初一 ~ 止月末最后一天；时点口径只取期末）。"""
     start = date(year, first_month, 1)
-    end = date(year, last_month, _last_day_of_month(year, last_month))
+    end = date(year, last_month, last_day_of_month(year, last_month))
     if point_in_time:
         return PeriodWindow(PeriodType.POINT_IN_TIME, None, end, PeriodPrecision.EXACT)
     return PeriodWindow(PeriodType.DURATION, start, end, PeriodPrecision.EXACT)
@@ -765,13 +768,30 @@ def analyze(
 
 
 def formula_input_codes(code: str) -> tuple[str, ...]:
-    """可计算指标的输入 code 集合（供探针装载；与 calculations.py 同源）。"""
-    import ast
+    """可计算指标的输入 code 集合（供探针装载；与 calculations.py 同源）。
 
+    公式来自指标字典（生产上由 `seed_metric_dict` 幂等播种，可随字典更新）。
+    一条语法坏掉的公式以前会让 `ast.parse` 的 SyntaxError 直接逃出检索链路
+    → Starlette 500，既不是信封也没有 trace_id，而排障时最需要的就是
+    "哪个指标的哪条公式坏了"。改成 ConfigError（SYS_1007）：对外仍是 500，
+    但带结构化 details 与 trace，消息里点名指标与公式原文。
+    """
     metric = by_code(code)
     if metric is None or not metric.is_computed or not metric.calc_formula:
         return ()
-    tree = ast.parse(metric.calc_formula, mode="eval")
+    try:
+        tree = ast.parse(metric.calc_formula, mode="eval")
+    except SyntaxError as exc:
+        raise ConfigError(
+            f"指标 {code} 的计算公式不是合法表达式：{exc.msg}",
+            details={"metric_code": code, "calc_formula": metric.calc_formula},
+        ) from exc
+    except ValueError as exc:
+        # 空公式 / 含空字节等：parse 在词法阶段就拒，同样属于字典数据问题。
+        raise ConfigError(
+            f"指标 {code} 的计算公式无法解析",
+            details={"metric_code": code, "calc_formula": metric.calc_formula},
+        ) from exc
     return tuple(sorted({node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}))
 
 
@@ -783,6 +803,7 @@ __all__ = [
     "has_month_range_period",
     "has_sub_annual_period",
     "has_unparsed_full_date",
+    "last_day_of_month",
     "match_query_metrics",
     "month_range_months",
     "quarter_ordinal",

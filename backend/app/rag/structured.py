@@ -16,6 +16,7 @@
 
 from __future__ import annotations
 
+import time
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -24,6 +25,7 @@ from decimal import Decimal
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.errors import RetrievalBudgetExhaustedError
 from app.facts.calculations import CalculationResult, calculate_metric
 from app.facts.metric_dict import by_code
 from app.facts.query import resolve_entity_id
@@ -615,7 +617,28 @@ async def _resolve_entity_id(parsed: ParsedQuery, session: AsyncSession) -> uuid
     return await resolve_entity_id(session, parsed.constraints.entity_name)
 
 
-async def run_structured(session: AsyncSession, parsed: ParsedQuery) -> StructuredOutcome:
+def _guard_probe_budget(deadline_monotonic: float | None) -> None:
+    """子预算守卫（ADR-0013）：预算已尽就不发起查询，直接抛。
+
+    为什么要抛而不是"返回空"：空结果会被 `decide_route` 解释成"库里没有这个
+    事实"，产出合法的 `insufficient` 200 —— 一次超时就伪装成了一次业务结论。
+    超时必须看起来像超时（`RetrievalBudgetExhaustedError` / SYS_1010）。
+    """
+    if deadline_monotonic is None:
+        return
+    if time.monotonic() >= deadline_monotonic:
+        raise RetrievalBudgetExhaustedError(
+            "结构化探针子预算已耗尽：拒绝发起事实查询（ADR-0013）",
+            details={"stage": "structured_probe"},
+        )
+
+
+async def run_structured(
+    session: AsyncSession,
+    parsed: ParsedQuery,
+    *,
+    deadline_monotonic: float | None = None,
+) -> StructuredOutcome:
     """执行结构化探针（按 §五 矩阵装载 + 判定）。
 
     装载纪律（F-01/F-02/F-03/F-04）：
@@ -629,7 +652,13 @@ async def run_structured(session: AsyncSession, parsed: ParsedQuery) -> Structur
       纯函数层**做，装载层不预先取 `[0]`（F-04）；
     - entity 必须可唯一解析：名字查不到 id 就 CLARIFY，绝不退化成
       "不带 entity 查全库"（那正是跨实体污染）。
+
+    `deadline_monotonic`（`time.monotonic()` 口径）是本阶段的子预算截止
+    时刻，沿全部装载查询下传。预算已尽就抛
+    `RetrievalBudgetExhaustedError`，不继续发起查询——否则探针的顺序查询
+    会把 rerank 与 hydration 的预算吃光（ADR-0013）。
     """
+    _guard_probe_budget(deadline_monotonic)
     if (
         numeric_request_gap(parsed) is not None
         or parsed.intent is Intent.TEXT_EVIDENCE
@@ -663,16 +692,21 @@ async def run_structured(session: AsyncSession, parsed: ParsedQuery) -> Structur
             ),
             scope=constraints.scope.value if constraints.scope is not None else None,
             currency=constraints.currency,
+            deadline_monotonic=deadline_monotonic,
         )
         return decide_route(parsed, facts)
 
     if parsed.intent is Intent.COMPUTE:
-        return await _run_compute(session, parsed, entity_id)
-    return await _run_fact(session, parsed, entity_id)
+        return await _run_compute(session, parsed, entity_id, deadline_monotonic=deadline_monotonic)
+    return await _run_fact(session, parsed, entity_id, deadline_monotonic=deadline_monotonic)
 
 
 async def _run_fact(
-    session: AsyncSession, parsed: ParsedQuery, entity_id: uuid.UUID
+    session: AsyncSession,
+    parsed: ParsedQuery,
+    entity_id: uuid.UUID,
+    *,
+    deadline_monotonic: float | None = None,
 ) -> StructuredOutcome:
     constraints = parsed.constraints
     if constraints.metric_code is None:
@@ -691,12 +725,17 @@ async def _run_fact(
         period_type=period.period_type.value if period and period.period_type else None,
         scope=constraints.scope.value if constraints.scope is not None else None,
         currency=constraints.currency,
+        deadline_monotonic=deadline_monotonic,
     )
     return decide_route(parsed, facts)
 
 
 async def _run_compute(
-    session: AsyncSession, parsed: ParsedQuery, entity_id: uuid.UUID
+    session: AsyncSession,
+    parsed: ParsedQuery,
+    entity_id: uuid.UUID,
+    *,
+    deadline_monotonic: float | None = None,
 ) -> StructuredOutcome:
     constraints = parsed.constraints
     comparison = parsed.comparison
@@ -722,6 +761,7 @@ async def _run_compute(
             ),
             scope=constraints.scope.value if constraints.scope is not None else None,
             currency=constraints.currency,
+            deadline_monotonic=deadline_monotonic,
         )
         base = comparison.base_period
         prior: list[ScopedFactView] = []
@@ -736,6 +776,7 @@ async def _run_compute(
                 period_type=base.period_type.value if base.period_type else None,
                 scope=constraints.scope.value if constraints.scope is not None else None,
                 currency=constraints.currency,
+                deadline_monotonic=deadline_monotonic,
             )
         # 两期窗口都下推完整约束后，唯一性判定与计算在纯函数层做（F-04：
         # 不在装载层预先取 [0]）；输出目标（比率/增长额）随 comparison 传递（F-06）。
@@ -755,6 +796,7 @@ async def _run_compute(
         entity_id=entity_id,
         scope=constraints.scope.value if constraints.scope is not None else None,
         currency=constraints.currency,
+        deadline_monotonic=deadline_monotonic,
     )
     loaded = [f for f in loaded if f.metric_code in codes]
     loaded = _bind_formula_period(loaded, metric_code or "", constraints.period)

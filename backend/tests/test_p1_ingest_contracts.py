@@ -202,3 +202,42 @@ def test_missing_ocr_extra_has_an_actionable_error(monkeypatch):
     with pytest.raises(RuntimeError, match="--extra ocr"):
         _engine()
     _engine.cache_clear()
+
+
+def test_ocr_degenerate_page_size_does_not_divide_by_zero(monkeypatch):
+    """宽或高为 0 的退化页不得让 ZeroDivisionError 打挂整个摄取任务。
+
+    zoom 的计算是 `2000 / max(width, height)`；页尺寸为 0 时这里先夹到 1pt，
+    后续由质量闸门按"内容异常"拒收——崩溃与拒收是两件事。
+    """
+    result = SimpleNamespace(
+        boxes=[[[10, 20], [110, 20], [110, 60], [10, 60]]],
+        txts=["资产总计"],
+        scores=[0.99],
+    )
+    monkeypatch.setattr("app.ingest.ocr._engine", lambda: lambda _: result)
+    degenerate = SimpleNamespace(
+        rect=SimpleNamespace(width=0, height=0),
+        get_pixmap=lambda **_: SimpleNamespace(width=1, height=1, tobytes=lambda _: b"raster"),
+    )
+    recognized = recognize_page(degenerate, page_no=3, start_order=0)
+    assert recognized.blocks[0].text == "资产总计"
+    assert recognized.blocks[0].page_no == 3
+
+
+async def test_ingest_endpoint_without_runtime_is_503_inf():
+    """摄取运行时未就绪报 INF_2001，不报 SYS_1001。
+
+    `SYS_1001` 的对外约定是"调用方改输入就能好"；而这是后端没初始化运行时，
+    调用方改什么请求都没用，该按 INF_2xxx 的约定稍后重试。
+    """
+    app = create_app(make_env(), configure_logging=False, load_db_overrides=False)
+    app.state.ingest = None
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app), base_url="http://fixture"
+    ) as client:
+        response = await client.get("/api/v1/ingest-jobs/00000000-0000-0000-0000-000000000001")
+    assert response.status_code == 503
+    payload = response.json()
+    assert payload["code"] == "INF_2001"
+    assert payload["trace_id"]

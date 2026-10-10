@@ -122,3 +122,47 @@ class TestChannelVocabulary:
     def test_channel_names_frozen(self) -> None:
         assert channel_name(EvidenceSpace.NARRATIVE) == "narrative_lexical"
         assert channel_name(EvidenceSpace.TABLE) == "table_lexical"
+
+
+class TestDefaultLimitIsPerSpace:
+    """默认召回数必须按空间取，不能对所有空间都用一个数。
+
+    修复前 `retrieve_lexical_channel(limit=40)` 是写死的默认值，table 空间被多
+    召 10 条——与 `fanout.DEFAULT_LIMITS` 的编排表不一致，单路直调与四路编排的
+    `requested` 对不上，缺额诊断（`returned < requested`）跟着失真。
+    """
+
+    @pytest.mark.asyncio
+    async def test_table_space_defaults_to_table_limit(self) -> None:
+        from app.rag.models import TABLE_DEFAULT_LIMIT
+        from app.rag.vector import EvidenceSpace
+
+        # 纯标点查询让 build_tsquery 返回 None，函数在触库前就带着 requested 返回
+        result = await retrieve_lexical_channel(
+            None,  # type: ignore[arg-type]
+            "。。。",
+            allowed_doc_ids={uuid.uuid4()},
+            space=EvidenceSpace.TABLE,
+        )
+        assert result.requested == TABLE_DEFAULT_LIMIT
+
+    @pytest.mark.asyncio
+    async def test_narrative_space_defaults_to_narrative_limit(self) -> None:
+        from app.rag.models import NARRATIVE_DEFAULT_LIMIT
+        from app.rag.vector import EvidenceSpace
+
+        result = await retrieve_lexical_channel(
+            None,  # type: ignore[arg-type]
+            "。。。",
+            allowed_doc_ids={uuid.uuid4()},
+            space=EvidenceSpace.NARRATIVE,
+        )
+        assert result.requested == NARRATIVE_DEFAULT_LIMIT
+
+    def test_fanout_table_matches_single_channel_default(self) -> None:
+        from app.rag.fanout import DEFAULT_LIMITS
+        from app.rag.models import TABLE_DEFAULT_LIMIT
+
+        assert DEFAULT_LIMITS["table_lexical"] == TABLE_DEFAULT_LIMIT
+        assert DEFAULT_LIMITS["table_vector"] == TABLE_DEFAULT_LIMIT
+        assert DEFAULT_LIMITS["narrative_lexical"] != TABLE_DEFAULT_LIMIT

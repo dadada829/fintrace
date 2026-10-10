@@ -94,6 +94,39 @@ class ConfigError(AppError):
     code = ErrorCode.CONFIG_ERROR
 
 
+class InternalInvariantError(AppError):
+    """内部不变量被破坏——代码路径组合出了一个"不该存在"的状态。
+
+    与 `ValidationError` 的分界：调用方改输入修不好，只能后端改代码，所以走
+    `SYS_1000` 且**不可重试**（重试一百次也是同一个坏状态）。
+
+    为什么需要这个类而不是裸 `ValueError`：项目对外的硬承诺是"任何接口（含
+    错误）的响应体结构一致"（`{code, message, data, trace_id}`）。裸
+    `ValueError` 会绕过 `app/api/middleware/errors.py` 的 AppError 处理器，
+    直接落进 Starlette 的 500，响应体既不是信封、也不带 trace 头，排障时
+    拿不到 trace_id。不变量类错误恰恰是最需要 trace 的那一类。
+    """
+
+    code = ErrorCode.INTERNAL_ERROR
+    retryable = False
+
+
+class RetrievalBudgetExhaustedError(AppError):
+    """检索子预算耗尽——按 ADR-0013 显式失败，不产出可疑的 `insufficient`。
+
+    复用 `SYS_1010`（请求处理超时）而不新增错误码：对外语义就是"这次请求
+    没在预算内跑完"，调用方该重试或调大 `http.request_timeout_s`。
+
+    为什么必须抛而不是"返回空结果"：探针空结果会被 `decide_route` 解释成
+    "库里没有这个事实"，产出合法的 `insufficient` 200 —— 一次超时就伪装成了
+    一次业务结论，而两者的处置完全不同（一个是加预算，一个是补数据）。
+    可重试：预算耗尽多数是瞬时负载，换个时间点大概率能过。
+    """
+
+    code = ErrorCode.REQUEST_TIMEOUT
+    retryable = True
+
+
 class PayloadTooLargeError(AppError):
     code = ErrorCode.PAYLOAD_TOO_LARGE
 

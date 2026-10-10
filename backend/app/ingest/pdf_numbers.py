@@ -16,6 +16,11 @@ _COMPLETE_NEGATIVE = re.compile(r"^\(-?\d[\d,.]*\)$")
 def repair_pdf_numeric_cells(table: TableData, words: Sequence[tuple[Any, ...]]) -> None:
     originals = [word for word in words if _COMPLETE_NEGATIVE.fullmatch(str(word[4])) is not None]
     for (row, col), box in table.cell_bboxes.items():
+        # ragged grid 防御：`cell_bboxes` 的坐标来自版面识别，与 `grid` 的行/列数
+        # 不保证一致（跨页合并、隐藏排版空列都会造成错位）。越界坐标跳过即可——
+        # 这本就是"恢复不了"的一种，不该让整个摄取任务 IndexError 崩掉。
+        if row >= len(table.grid) or col >= len(table.grid[row]):
+            continue
         raw = table.grid[row][col]
         if not raw or _GRID_NUMBER_FRAGMENT.fullmatch(raw) is None:
             continue

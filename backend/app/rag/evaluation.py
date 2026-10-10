@@ -45,11 +45,12 @@ import re
 import uuid
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date
 from decimal import Decimal
 from enum import StrEnum
 from itertools import pairwise
 
+from app.errors import InternalInvariantError
 from app.facts.metric_dict import by_code, match_metric
 from app.rag.facts_scope import ScopedFactView
 from app.rag.fanout import ChannelRun
@@ -80,6 +81,7 @@ from app.rag.query_analysis import (
     has_month_range_period,
     has_sub_annual_period,
     has_unparsed_full_date,
+    last_day_of_month,
     month_range_months,
     sub_annual_months,
 )
@@ -437,6 +439,13 @@ class RankingRecord:
     calibration_ref: str | None = None
     pre_rerank_ranks: tuple[int, ...] = ()  # 交付 items 的 pre-rerank 名次
     final_ranks: tuple[int, ...] = ()  # 交付 items 的最终名次
+    #: rerank 降级原因码（`rerank_timeout` / `rerank_rate_limited` /
+    #: `rerank_invalid_response` / `rerank_deadline_exhausted`）；None = 未降级。
+    #: 没有它，`scoring_source=rrf` 分不清"rerank 没跑"和"rerank 跑了但失败"，
+    #: 降级率这个 P3 退出门就无从统计。
+    rerank_reason_code: str | None = None
+    #: rerank 阶段的人类可读诊断（`RerankStageResult.error`，已截断）。
+    rerank_error: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -709,6 +718,9 @@ class EvaluationInput:
     rrf_truncated: int = 0
     rerank_requested: int = 0
     rerank_returned: int = 0
+    #: rerank 降级诊断（与 RankingRecord 同源；链降级时 chain.reason_code 也有值）。
+    rerank_reason_code: str | None = None
+    rerank_error: str | None = None
     doc_scope_resolved: bool = True  # 允许文档集解析后是否有可用文档
     manifest_ref: Mapping[str, object] = field(default_factory=dict)
     evaluation_schema_ref: Mapping[str, object] = field(default_factory=dict)
@@ -876,12 +888,6 @@ _EN_MONTHS = {
 }
 
 
-def _last_day_of(year: int, month: int) -> int:
-    if month == 12:
-        return 31
-    return (date(year, month + 1, 1) - timedelta(days=1)).day
-
-
 def _header_text(header_path: Sequence[str]) -> str:
     return " ".join(level for level in header_path if level)
 
@@ -933,7 +939,7 @@ def _header_years(header_path: Sequence[str]) -> tuple[int, ...]:
 def _month_span(year: int, first_month: int, last_month: int) -> tuple[date, date]:
     return (
         date(year, first_month, 1),
-        date(year, last_month, _last_day_of(year, last_month)),
+        date(year, last_month, last_day_of_month(year, last_month)),
     )
 
 
@@ -1784,8 +1790,13 @@ def _finish(
     if exit_code is CombinationOutcome.ILLEGAL:
         # 非法组合必须被拦截，不能产出宣称充分的失败 Bundle（红线：
         # failed+sufficient 没有合法出口）。
-        raise ValueError(
-            f"非法组合 {health.value}+{sufficiency.value}：failed 下不能宣称充分（ADR-0029 §5）"
+        #
+        # 用 InternalInvariantError 而不是裸 ValueError：裸 ValueError 会绕过
+        # AppError 处理器落进 Starlette 500，响应体失去信封与 trace_id——
+        # 而这正是最需要 trace 的一类错误。
+        raise InternalInvariantError(
+            f"非法组合 {health.value}+{sufficiency.value}：failed 下不能宣称充分（ADR-0029 §5）",
+            details={"health": health.value, "sufficiency": sufficiency.value},
         )
     if exit_code is CombinationOutcome.FAILURE_ONLY:
         final_warnings.append(f"{health.value}+{sufficiency.value} 仅作失败诊断：不交付成功 Bundle")
@@ -1864,6 +1875,8 @@ def _ranking_record(
             item.pre_rerank_rank for item in delivered if item.pre_rerank_rank is not None
         ),
         final_ranks=tuple(item.final_rank for item in delivered if item.final_rank is not None),
+        rerank_reason_code=input.rerank_reason_code or chain.reason_code,
+        rerank_error=input.rerank_error,
     )
 
 

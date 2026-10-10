@@ -150,3 +150,42 @@ def test_pdf_ignores_unselected_trailing_period_values_after_q3_columns():
         date(2024, 9, 30),
         date(2023, 9, 30),
     }
+
+
+class TestOutOfRangeCoordinates:
+    """坐标越界必须是"这条证据不可用"，不能是 IndexError 崩掉整条流水线。
+
+    坐标来自两处：版面识别（`cell_bboxes`）与**通道 B 的模型建议**
+    （`llm_extractor.py`）。后者是模型输出，越界正是要拒收的形态之一。
+    """
+
+    def test_pdf_value_error_out_of_range_is_a_reason_not_a_crash(self) -> None:
+        from app.facts.pdf_guard import pdf_value_error
+
+        table = pdf_table("Total assets")
+        reason = pdf_value_error(table, 99, 1)
+        assert reason is not None
+        assert "越界" in reason
+
+    def test_pdf_value_error_out_of_range_column_is_a_reason(self) -> None:
+        from app.facts.pdf_guard import pdf_value_error
+
+        table = pdf_table("Total assets")
+        assert pdf_value_error(table, 1, 99) is not None
+
+    def test_pdf_row_error_out_of_range_row_is_a_reason(self) -> None:
+        from app.facts.metric_dict import by_code
+        from app.facts.pdf_guard import pdf_row_error
+
+        table = pdf_table("Total assets")
+        metric = by_code("total_assets")
+        assert metric is not None
+        reason = pdf_row_error(table, 99, metric, {1, 2})
+        assert reason is not None
+        assert "越界" in reason
+
+    def test_in_range_coordinates_still_pass(self) -> None:
+        from app.facts.pdf_guard import pdf_value_error
+
+        table = pdf_table("Total assets")
+        assert pdf_value_error(table, 1, 1) is None

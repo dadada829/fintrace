@@ -26,7 +26,6 @@ from dataclasses import dataclass, field
 from typing import Final
 
 from app.rag.lexical import NARRATIVE_LEXICAL, TABLE_LEXICAL
-from app.rag.vector import EvidenceSpace
 
 NARRATIVE_VECTOR: Final = "narrative_vector"
 TABLE_VECTOR: Final = "table_vector"
@@ -48,11 +47,10 @@ class RankedCandidate:
     score: float
     channel: str
 
-    @property
-    def space(self) -> EvidenceSpace:
-        return (
-            EvidenceSpace.NARRATIVE if self.channel.startswith("narrative") else EvidenceSpace.TABLE
-        )
+    # 曾经有个 `space` property 从通道名推断 NARRATIVE/TABLE。它是死的：没有任何
+    # 调用方（`fuse_channels` 只看 channel_ranks 的键），而"从名字猜语义"正是
+    # 本模块在 `fuse_channels` 里明文禁止的做法（写错通道名 = 静默少一路）。
+    # 需要空间信息的地方直接传 `EvidenceSpace`，不要从一个字符串反推。
 
 
 @dataclass(slots=True)
@@ -78,9 +76,10 @@ class FusedCandidate:
     def channels(self) -> tuple[str, ...]:
         return tuple(self.channel_ranks)
 
-    @property
-    def best_rank(self) -> int:
-        return min(self.channel_ranks.values(), default=0)
+    # 曾经有个 `best_rank` property（`min(channel_ranks.values(), default=0)`）。
+    # 两个理由删掉：一是没有任何调用方；二是 `default=0` 的语义是反的——本模块
+    # 的 rank 从 1 起，0 会被读成"比第一名还前"，而它实际想表达的是"没排名"。
+    # 需要判断有无命中时看 `channels`，需要具体名次时遍历 `channel_ranks`。
 
 
 @dataclass(frozen=True, slots=True)

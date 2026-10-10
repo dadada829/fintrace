@@ -19,7 +19,7 @@ from app.db.models.ingest import Document, Table
 from app.db.models.jobs import IngestEvent, IngestJob, JobStage, JobStatus
 from app.embed.client import EmbeddingClient
 from app.embed.store import build_embedding_rows, select_pending_chunks, upsert_embeddings
-from app.errors import NotFoundError, ValidationError
+from app.errors import NotFoundError, RunStateConflictError
 from app.ingest.models import ParseResult
 from app.ingest.parser import parse_document
 from app.ingest.store import content_hash, store_document
@@ -124,8 +124,12 @@ async def submit_job(
             if active is None:
                 raise
             if active.embed_requested != embed:
-                raise ValidationError(
-                    "同一文件正在处理，向量化选项与现有任务不同", http_status=409
+                # RUN_4002（任务状态冲突）而不是 SYS_1001：冲突主体是**已有任务
+                # 的状态**，不是这次请求的参数——换个请求体也修不好，要么等那个
+                # 任务结束，要么用同样的向量化选项复用它。HTTP 状态仍是 409。
+                raise RunStateConflictError(
+                    "同一文件正在处理，向量化选项与现有任务不同",
+                    details={"active_job_id": str(active.job_id), "requested_embed": embed},
                 ) from None
             return active
 
@@ -137,7 +141,11 @@ async def retry_job(factory: Factory, job_id: uuid.UUID) -> IngestJob:
     async with factory() as session:
         data = await session.scalar(select(IngestJob.source_data).where(IngestJob.job_id == job_id))
     if data is None:
-        raise ValidationError("历史任务未保存上传内容，请重新上传原文件", http_status=409)
+        # RUN_4002：失败任务是"状态不允许重试"（内容已被清理），不是参数错误。
+        raise RunStateConflictError(
+            "历史任务未保存上传内容，请重新上传原文件",
+            details={"job_id": str(job_id), "status": job.status.value},
+        )
     return await submit_job(
         factory,
         data=data,

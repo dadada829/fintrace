@@ -25,7 +25,7 @@ import pytest
 from sqlalchemy.dialects import postgresql
 
 from app.db.models.facts import Fact
-from app.facts.committer import _EXTRACTOR_RANK as COMMITTER_RANK
+from app.facts.committer import EXTRACTOR_RANK as COMMITTER_RANK
 from app.facts.query import (
     _EXTRACTOR_RANK,
     FactView,

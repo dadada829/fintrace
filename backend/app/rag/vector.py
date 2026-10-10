@@ -36,6 +36,7 @@ from app.db.models.chunk_embeddings import ChunkEmbedding
 from app.db.models.chunks import Chunk
 from app.embed.constants import EMBEDDING_DIM
 from app.embed.store import EF_SEARCH_MAX, nearest_chunks
+from app.rag.models import NARRATIVE_DEFAULT_LIMIT, TABLE_DEFAULT_LIMIT
 
 
 class EvidenceSpace(StrEnum):
@@ -206,7 +207,12 @@ async def check_embedding_contract(
     # （该空间该模型的向量已全部返回）会被误报成 ann_scan_shortfall，
     # 真实缺额反而可能在诊断里看不见。范围内其他模型的计数只作
     # models_in_scope 观测（stale 模型），不进耗尽判断。
-    total_rows = requested_rows
+    #
+    # `in_scope_total` 与 `requested_rows_in_space` 是**同一个数**（同一条
+    # count 查询），`ContractReport` 保留两个字段是为了让契约判定与缺额分类
+    # 各自引用、互不改名。以前这里写了一句 `total_rows = requested_rows`
+    # 又把它传给 in_scope_total，读起来像两个独立读数——删掉这行自赋值，
+    # 直接传 requested_rows，别再暗示存在第二次 count。
     # 维度契约：pgvector 的维度在 pg_attribute.atttypmod 上（vector(N)）
     index_dim = int(
         (
@@ -223,7 +229,7 @@ async def check_embedding_contract(
         models_in_scope=models_in_scope,
         requested_rows_in_space=requested_rows,
         index_dim=index_dim,
-        in_scope_total=total_rows,
+        in_scope_total=requested_rows,
     )
 
 
@@ -234,7 +240,7 @@ async def retrieve_vector_channel(
     model: str,
     allowed_doc_ids: Collection[uuid.UUID],
     space: EvidenceSpace,
-    limit: int = 30,
+    limit: int | None = None,
     ef_search: int | None = None,
     iterative_scan: Literal["off", "relaxed_order", "strict_order"] = "strict_order",
 ) -> VectorChannelResult:
@@ -242,7 +248,11 @@ async def retrieve_vector_channel(
 
     顺序：契约核对 → HNSW 近邻（严格序）→ 稳定重排 → 缺额分类。
     契约不符抛 `EmbeddingModelMismatchError`（显式失败，不静默）。
+
+    `limit` 不给时按空间取默认值（`models.py` 与 `fanout.DEFAULT_LIMITS` 同源）。
     """
+    if limit is None:
+        limit = TABLE_DEFAULT_LIMIT if space is EvidenceSpace.TABLE else NARRATIVE_DEFAULT_LIMIT
     docs = _require_doc_scope(allowed_doc_ids)
     if len(query_vector) != EMBEDDING_DIM:
         raise ValueError(f"查询向量维度必须是 {EMBEDDING_DIM}，实际 {len(query_vector)}")

@@ -40,6 +40,7 @@ from app.rag.lexical import (
     LexicalChannelResult,
     retrieve_lexical_channel,
 )
+from app.rag.models import NARRATIVE_DEFAULT_LIMIT, TABLE_DEFAULT_LIMIT
 from app.rag.rrf import (
     ALL_CHANNELS,
     NARRATIVE_VECTOR,
@@ -59,11 +60,12 @@ EmbedFn = Callable[[str], Awaitable[Sequence[float]]]
 _logger = get_logger("fintrace.rag.fanout")
 
 # 默认召回数（§十的起点，不是定值；只在冻结 train/dev 上调并绑定配置版本）。
+# 数字本身在 `models.py`（单路直调也要用同一份），这里只做"通道名 → 空间"的映射。
 DEFAULT_LIMITS: Mapping[str, int] = {
-    NARRATIVE_LEXICAL: 40,
-    TABLE_LEXICAL: 30,
-    NARRATIVE_VECTOR: 40,
-    TABLE_VECTOR: 30,
+    NARRATIVE_LEXICAL: NARRATIVE_DEFAULT_LIMIT,
+    TABLE_LEXICAL: TABLE_DEFAULT_LIMIT,
+    NARRATIVE_VECTOR: NARRATIVE_DEFAULT_LIMIT,
+    TABLE_VECTOR: TABLE_DEFAULT_LIMIT,
 }
 
 

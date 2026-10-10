@@ -53,6 +53,10 @@ async def run_facts_pipeline(
     warnings = []
     if llm is not None:
         scopes = resolve_scopes(parsed.tables, parsed.blocks)
+        # 去重集合必须随 candidates 一起增长：只按"规则候选"初始化的话，同一张表
+        # 的 LLM 通道对**同一个源格**给出两条建议时，第二条不会被 covered 拦住，
+        # 两条同身份候选会一起进 commit——由 Committer 的事后去重收拾（记为
+        # duplicates），而本可以在这里就不产生。
         covered = {(c.source_table_ordinal, c.source_cell) for c in candidates}
         unresolved = {gap.table_ordinal for gap in gaps if gap.label}
         for table in parsed.tables:
@@ -61,9 +65,12 @@ async def run_facts_pipeline(
             extra, missing = await extract_table_llm(
                 table, scope=scopes.get(table.ordinal), client=llm
             )
-            candidates.extend(
-                c for c in extra if (c.source_table_ordinal, c.source_cell) not in covered
-            )
+            for candidate in extra:
+                key = (candidate.source_table_ordinal, candidate.source_cell)
+                if key in covered:
+                    continue
+                covered.add(key)
+                candidates.append(candidate)
             gaps.extend(missing)
     else:
         warnings.append("LLM 补充通道未启用")
@@ -80,16 +87,34 @@ async def run_facts_pipeline(
     candidates = [
         replace(c, xbrl_agreement=r.agreement) for c, r in zip(candidates, comparisons, strict=True)
     ]
-    for candidate, comparison in zip(candidates, comparisons, strict=True):
-        if comparison.agreement.value == "mismatch":
-            gaps.append(
-                ExtractionGap(
-                    candidate.label,
-                    "独立来源数值不一致：需核对口径或重述",
-                    candidate.source_table_ordinal,
-                    candidate.source_cell[0] if candidate.source_cell else None,
-                )
+    mismatched = [
+        candidate
+        for candidate, comparison in zip(candidates, comparisons, strict=True)
+        if comparison.agreement.value == "mismatch"
+    ]
+    for candidate in mismatched:
+        gaps.append(
+            ExtractionGap(
+                candidate.label,
+                "独立来源数值不一致：需核对口径或重述",
+                candidate.source_table_ordinal,
+                candidate.source_cell[0] if candidate.source_cell else None,
             )
+        )
+    if mismatched:
+        # 显式记账，不让"冲突"只以 fact_gaps 里的散条形式存在。
+        #
+        # 边界（有意为之，不要当成漏修）：独立来源冲突的候选**仍然落库**，因为
+        # 落库策略属于 P2 验收冻结的行为，改它会动到已封存的官方来源比对数字。
+        # 读侧已经有防线：`facts/validation.py` 对缺口径/币种返回 no_data，
+        # `facts/calculations.py` 的 `_invalid_input` 排除 mismatch 输入，
+        # P3 的 `evaluate` 把 mismatch 事实判成 `conflicting` 且不给 answer_slot。
+        # 所以这条 warning 的用途是让运维看得见"这次跑有多少条与官方不一致"，
+        # 而不是改变任何写入或读出行为。
+        warnings.append(
+            f"{len(mismatched)} 条候选与独立来源数值不一致：已留 fact_gaps 并照常落库，"
+            "读侧按 validation/calculations/evaluate 的既有防线处理"
+        )
     commit = await commit_facts(
         session, entity_id=entity_id, document_id=document_id, candidates=candidates
     )

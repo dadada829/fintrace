@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import time
 import uuid
 from datetime import date
 from decimal import Decimal
@@ -13,6 +14,7 @@ from decimal import Decimal
 import pytest
 
 import app.rag.structured as structured_module
+from app.errors import ErrorCode, RetrievalBudgetExhaustedError
 from app.facts.metric_dict import all_metrics
 from app.facts.models import PeriodPrecision, PeriodType, Scope
 from app.facts.query import FactSource, FactView
@@ -1044,3 +1046,45 @@ async def test_r401_partial_end_does_not_answer_missing_quarter_with_annual(monk
     )
     outcome = await run_structured(None, parsed)  # type: ignore[arg-type]
     assert outcome.reason is ProbeReason.FACT_ABSENT and outcome.numeric is None
+
+
+@pytest.mark.asyncio
+async def test_probe_budget_exhausted_raises_instead_of_empty_outcome(monkeypatch) -> None:
+    """ADR-0013：预算尽了必须显式超时，不能悄悄给出"证据不足"。
+
+    空 `StructuredOutcome` 是**合法业务结论**（库里没这个事实 → insufficient），
+    而"没时间查"是运维事件。两者的处置完全不同，所以不许互相伪装。
+    """
+
+    async def forbidden(*args, **kwargs):
+        pytest.fail("预算已尽时不得发起事实查询")
+
+    monkeypatch.setattr(structured_module, "query_facts_scoped", forbidden)
+    parsed = analyze(
+        "2024年营业收入是多少",
+        explicit=ExplicitConstraints(
+            allowed_doc_ids={_DOC}, entity_id=_ENTITY, scope=Scope.CONSOLIDATED, currency="CNY"
+        ),
+    )
+    with pytest.raises(RetrievalBudgetExhaustedError) as excinfo:
+        await run_structured(None, parsed, deadline_monotonic=time.monotonic() - 1.0)  # type: ignore[arg-type]
+    assert excinfo.value.error_code is ErrorCode.REQUEST_TIMEOUT
+    assert excinfo.value.details["stage"] == "structured_probe"
+
+
+@pytest.mark.asyncio
+async def test_probe_deadline_none_keeps_loading(monkeypatch) -> None:
+    """不传 deadline 的老调用方行为不变（探针仍会查询）。"""
+
+    async def loader(*args, **kwargs):
+        return []
+
+    monkeypatch.setattr(structured_module, "query_facts_scoped", loader)
+    parsed = analyze(
+        "2024年营业收入是多少",
+        explicit=ExplicitConstraints(
+            allowed_doc_ids={_DOC}, entity_id=_ENTITY, scope=Scope.CONSOLIDATED, currency="CNY"
+        ),
+    )
+    outcome = await run_structured(None, parsed, deadline_monotonic=None)  # type: ignore[arg-type]
+    assert outcome.channel is RouteChannel.TABLE_FALLBACK

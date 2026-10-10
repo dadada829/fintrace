@@ -15,6 +15,7 @@ SQL，同时取出 `documents.file_hash`，让 hydration（§十四）拿得到
 
 from __future__ import annotations
 
+import time
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -26,6 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.facts import Fact
 from app.db.models.ingest import Document, Table, TableCell
+from app.errors import RetrievalBudgetExhaustedError
 from app.facts.authority import AUTHORITY_RANK, EXTRACTOR_RANK, FORMAT_RANK
 from app.facts.query import FactView, to_view
 
@@ -186,12 +188,24 @@ async def query_facts_scoped(
     currency: str | None = None,
     include_superseded: bool = False,
     limit: int | None = None,
+    deadline_monotonic: float | None = None,
 ) -> list[ScopedFactView]:
     """按文档范围查事实。**不 commit**（事务由调用方给，与 P2 一致）。
 
     先范围、后 limit：不允许把 `limit` 下推到范围过滤之前（F-01 的
     "不能先 limit=1 再做文档过滤"）。
+
+    `deadline_monotonic` 是 `time.monotonic()` 口径的子预算截止时刻。探针的
+    装载是**顺序多次查询**（直查 / 两期比较 / 公式全量输入），不设守卫时
+    前几条慢 SQL 就能吃掉整条请求的预算，后面的 rerank 与 hydration 一点
+    时间都不剩。预算已尽就抛 `RetrievalBudgetExhaustedError`——见该类说明：
+    超时不该伪装成"证据不足"。
     """
+    if deadline_monotonic is not None and time.monotonic() >= deadline_monotonic:
+        raise RetrievalBudgetExhaustedError(
+            "结构化探针子预算已耗尽：不再发起事实查询（ADR-0013）",
+            details={"metric_code": metric_code, "scope_docs": len(allowed_doc_ids)},
+        )
     stmt = build_scoped_fact_query(
         allowed_doc_ids=allowed_doc_ids,
         entity_id=entity_id,

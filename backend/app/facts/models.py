@@ -204,6 +204,17 @@ class FactCandidate:
             gaps.append("scale")
         elif self.scale <= 0:
             gaps.append("positive_scale")
+        # currency 与 unit/scale 同为口径五件套，`facts.currency` 列也是可空的：
+        # 缺币种的候选以前能过 `is_complete()` 落库，而读侧的
+        # `facts/validation.py` 与 `facts/calculations.py` 都把"缺币种"判成不可用
+        # ——写入门宽于使用门，同一个字段在写和读两边答案相反。补上之后，
+        # 缺币种与缺单位走同一条路：写 fact_gaps，不写 facts。
+        #
+        # 独立 `if`，不并进上面 scale 的 if/elif：`scale<=0` 与 `currency=None`
+        # 是两个独立缺口，合成一个分支会让"scale=0 且 currency 齐备"漏报
+        # （第一版就是这么写错的，靠 mypy 的 operator 报错才暴露出来）。
+        if self.currency is None:
+            gaps.append("currency")
         if self.source_cell is None:
             gaps.append("source_cell")
         elif any(index < 0 for index in self.source_cell):

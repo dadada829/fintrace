@@ -25,6 +25,14 @@ from enum import StrEnum
 
 from app.facts.models import PeriodPrecision, PeriodType, Scope
 
+#: 单路默认召回数（§十的起点，不是定值；只在冻结 train/dev 上调并绑定配置版本）。
+#: 收敛到这里的理由：`fanout` 的编排表与 `lexical` / `vector` 的单路调用都需要
+#: 同一个默认值，三处各写一遍数字必然漂移——曾经 `lexical` 的默认值写死 40，
+#: 而 table 空间按表只有 30，单路直调与四路编排的 `requested` 会对不上，
+#: 缺额诊断（`returned < requested`）跟着失真。
+NARRATIVE_DEFAULT_LIMIT = 40
+TABLE_DEFAULT_LIMIT = 30
+
 
 class Intent(StrEnum):
     """查询意图（方案 §三 四类）。路由只由确定性层判定（§四/R-07）。"""
@@ -242,6 +250,8 @@ class StructuredOutcome:
 
 
 __all__ = [
+    "NARRATIVE_DEFAULT_LIMIT",
+    "TABLE_DEFAULT_LIMIT",
     "Comparison",
     "ComparisonKind",
     "Intent",

@@ -508,3 +508,25 @@ class TestFourthReviewPeriods:
         period = parsed.constraints.period
         assert period is not None and period.period_type is PeriodType.POINT_IN_TIME
         assert period.period_start is None and period.period_end == date(2024, 6, 30)
+
+    def test_malformed_formula_is_a_config_error_not_a_syntax_error(self, monkeypatch) -> None:
+        """指标字典里一条坏公式不能让 SyntaxError 逃成无信封的 500。
+
+        公式由 `seed_metric_dict` 播种、可随字典更新，所以"公式是坏的"是真实
+        可能的数据问题。报成 ConfigError（SYS_1007）才带得到 trace_id 与
+        details（点名指标与公式原文）——排障时最需要的就是这两样。
+        """
+        import dataclasses
+
+        from app.errors import ConfigError
+        from app.facts.metric_dict import by_code
+
+        metric = by_code("gross_margin")
+        assert metric is not None
+        # MetricDef 是 frozen dataclass，用 replace 造一个同身份坏公式的替身
+        broken = dataclasses.replace(metric, calc_formula="total_revenue / (")
+        monkeypatch.setattr("app.rag.query_analysis.by_code", lambda _code: broken, raising=True)
+        with pytest.raises(ConfigError) as excinfo:
+            formula_input_codes("gross_margin")
+        assert excinfo.value.details["metric_code"] == "gross_margin"
+        assert excinfo.value.details["calc_formula"] == "total_revenue / ("
