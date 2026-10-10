@@ -1,0 +1,101 @@
+{
+  "checks": [
+    {
+      "check": "ruff",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "app",
+        "tests",
+        "migrations",
+        "../scripts"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "format",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "app",
+        "tests",
+        "migrations",
+        "../scripts"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "mypy",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "app",
+        "tests"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "lock",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\scripts\\precommit_backend.py",
+        "lock"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "targeted",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "tests/test_p3_private_annotation_assist.py",
+        "--junitxml=C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\implementation\\2026-10-10-p3-private-annotation-completion-evidence\\quality-v5\\targeted.xml"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "unit",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "--junitxml=C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\implementation\\2026-10-10-p3-private-annotation-completion-evidence\\quality-v5\\unit.xml"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    }
+  ],
+  "targeted": {
+    "tests": 19,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "unit": {
+    "tests": 2442,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "code_and_fixture_sha256": {
+    "scripts/p3_private_annotation_assist.py": "a3d7067f3ea702d504ea53324cf8a7a92d8555464266ed5e22d08ea199ac1c46",
+    "scripts/p3_promote_annotation_draft.py": "894cc14050078198f77a3e6e528f8b652ef4ab4823f0647b0c8fc8a824a47f79",
+    "scripts/p3_native_statement_cells.py": "f8cc7034af517d945a5256bc25c08bfb749eca0bcda92a7d469600782f30190b",
+    "backend/tests/test_p3_private_annotation_assist.py": "3315cfe67be23c144aad1dfd6aa8abcd17c7c96957a589c2775e8491ef2a9bdf",
+    "backend/tests/fixtures/p3/annotation-assist/nvda-public-native-excerpt.htm": "bdd1b617ef37c08715eef8c9293a6eeda53ddc05da6a93be9fe180480c4c2431",
+    "backend/tests/fixtures/p3/annotation-assist/provenance.json": "11e4db0996e1494613e71cf0cf9a04976c4b2fa4b21af1e85e25346ac95ecff4"
+  },
+  "passed": true
+}

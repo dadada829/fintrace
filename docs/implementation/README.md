@@ -58,3 +58,5 @@ P3 设计：[ADR-0029](../adr/0029-p3-evidence-bundle-contract.md)（EvidenceBun
 负责人 VM 私有空库已部署，VM 内工程 root/Docker 旁路已实测修复；宿主机隔离及正式私有角色/消费部署仍未关闭。
 
 有具体数据的复测结果：[P2 验证结果](../reviews/2026-09-28-p2-validation-results.md)。
+
+[P3 私有增量补标（2026-10-10）](./2026-10-10-p3-private-annotation-completion.md)：18/24 项已填入，IBM 六项待补充来源；34/40 正例、21/21 负例，37 原项字节保持，344/344 原件回读和 40/40 来源组通过；独立复核 0，正式验收未启动。

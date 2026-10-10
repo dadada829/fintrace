@@ -37,14 +37,22 @@ from scripts.p3_gold_contract import (
     content_sha256,
     normalize_quote,
 )
-from scripts.p3_owner_annotation_workspace import prepare_root, read_object
+from scripts.p3_owner_annotation_workspace import (
+    content_valid,
+    prepare_root,
+    read_object,
+)
 from scripts.p3_seal_contract import private_path
 from scripts.p3_seal_holdout import owner_file
 from scripts.p3_split_gold import write_new
 
 ORIGIN = "AI 辅助原件草案；DOM/PDF 原生字层自动回读；独立语义/人工复核待完成。"
 METRICS: dict[str, tuple[str, list[str], Literal["point_in_time", "duration"]]] = {
-    "total_assets": ("Assets", ["资产总计", "资产合计", "totalassets"], "point_in_time"),
+    "total_assets": (
+        "Assets",
+        ["资产总计", "资产合计", "totalassets"],
+        "point_in_time",
+    ),
     "total_liabilities": (
         "Liabilities",
         ["负债合计", "负债总计", "totalliabilities"],
@@ -68,7 +76,11 @@ METRICS: dict[str, tuple[str, list[str], Literal["point_in_time", "duration"]]] 
         ["净利润", "netincome", "netincomeloss"],
         "duration",
     ),
-    "operating_income": ("OperatingIncomeLoss", ["营业利润", "operatingincome"], "duration"),
+    "operating_income": (
+        "OperatingIncomeLoss",
+        ["营业利润", "operatingincome"],
+        "duration",
+    ),
 }
 TOPICS = (
     ("cybersecurity", "cybersecurity", "cybersecurity risks", "网络安全"),
@@ -167,7 +179,13 @@ def statement_headings(page: Any) -> list[tuple[float, float, str]]:
             text = compact("".join(span["text"] for span in line["spans"]))
             if len(text) > 80:
                 continue
-            if "合并资产负债表" in text or "合并利润表" in text:
+            title = re.sub(r"^[一二三四五六七八九十\d]+", "", text)
+            if not re.fullmatch(
+                r"(?:合并(?:(?:及|和)(?:本)?(?:银行|行|公司|母公司))?|母公司)(?:资产负债表|利润表)(?:续)?",
+                title,
+            ):
+                continue
+            if "合并" in text and ("资产负债表" in text or "利润表" in text):
                 result.append((float(line["bbox"][1]), float(line["bbox"][3]), "consolidated"))
             elif "母公司资产负债表" in text or "母公司利润表" in text:
                 result.append((float(line["bbox"][1]), float(line["bbox"][3]), "parent"))
@@ -185,6 +203,7 @@ class NativeReplay:
         self.doms: dict[str, OriginalDOM] = {}
         self.pdfs: dict[str, Any] = {}
         self.diagnostics: Counter[str] = Counter()
+        self.native_pdf_only = False
 
     def add(
         self,
@@ -216,7 +235,11 @@ class NativeReplay:
         return unit
 
     def source(
-        self, doc: Document, unit: SourceUnit, label: str | None = None, header: str | None = None
+        self,
+        doc: Document,
+        unit: SourceUnit,
+        label: str | None = None,
+        header: str | None = None,
     ) -> Source:
         return Source(
             document_id=doc.document_id,
@@ -334,12 +357,25 @@ class NativeReplay:
                     text_of(cell),
                     row_span=int(cell.get("rowspan", "1")),
                     col_span=int(cell.get("colspan", "1")),
-                    origin={"kind": "html_cell", "ordinal": ordinal, "row": rc[0], "col": rc[1]},
+                    origin={
+                        "kind": "html_cell",
+                        "ordinal": ordinal,
+                        "row": rc[0],
+                        "col": rc[1],
+                    },
                 )
-                for node, coord, is_header in ((label, label_rc, False), (header, header_rc, True)):
+                for node, coord, is_header in (
+                    (label, label_rc, False),
+                    (header, header_rc, True),
+                ):
                     self.add(
                         doc,
-                        locator("table_cell", table_ordinal=ordinal, row=coord[0], col=coord[1]),
+                        locator(
+                            "table_cell",
+                            table_ordinal=ordinal,
+                            row=coord[0],
+                            col=coord[1],
+                        ),
                         text_of(node),
                         header=is_header,
                         row_span=int(node.get("rowspan", "1")),
@@ -359,9 +395,12 @@ class NativeReplay:
                     period_type=METRICS[code][2],
                     period_start=start,
                     period_end=end,
-                    unit={1: "USD", 1000: "thousand", 1000000: "million", 1000000000: "billion"}[
-                        scale
-                    ],
+                    unit={
+                        1: "USD",
+                        1000: "thousand",
+                        1000000: "million",
+                        1000000000: "billion",
+                    }[scale],
                     scale=scale,
                     currency="USD",
                     authority="statement",
@@ -391,7 +430,7 @@ class NativeReplay:
                 continue
             for key, term, _, _ in TOPICS:
                 if term not in quote.lower() or not re.search(
-                    r"risk|adverse|may|could", quote, re.I
+                    r"risk|adverse|may|could", quote, re.IGNORECASE
                 ):
                     continue
                 chain = dom_chain(dom, node)
@@ -420,6 +459,8 @@ class NativeReplay:
         all_text = "\n".join(pdf.load_page(i).get_text("text") for i in range(len(pdf)))
         if str(year) not in pdf[0].get_text("text"):
             raise ValueError("pdf_cover_year_mismatch")
+        if self.native_pdf_only:
+            return self.pdf_native(doc, pdf, year)
         facts: dict[tuple[str, str], FactTruth] = {}
         texts = []
         ordinal = 0
@@ -497,7 +538,10 @@ class NativeReplay:
                             continue
                         hi, header_text = possible_headers[-1]
                         years = re.findall(r"20\d{2}", compact(header_text))
-                        if len(set(years)) != 1 or int(years[0]) not in (year, year - 1):
+                        if len(set(years)) != 1 or int(years[0]) not in (
+                            year,
+                            year - 1,
+                        ):
                             continue
                         financial_year = int(years[0])
                         label_box, header_box, value_box = (
@@ -570,6 +614,42 @@ class NativeReplay:
                             facts.setdefault((code, identity.period_end), truth)
                         except ValueError:
                             self.diagnostics["pdf_cell_rejected"] += 1
+        from scripts.p3_native_statement_cells import collect_native_statement
+
+        for page_index in range(len(pdf)):
+            page = pdf.load_page(page_index)
+            for truth in collect_native_statement(self, doc, page, year, ordinal):
+                facts.setdefault((truth.identity.metric_code, truth.identity.period_end), truth)
+            ordinal += len(statement_headings(page))
+        return sorted(
+            facts.values(),
+            key=lambda f: (f.identity.metric_code, f.identity.period_end),
+            reverse=True,
+        ), texts
+
+    def pdf_native(
+        self, doc: Document, pdf: Any, year: int
+    ) -> tuple[list[FactTruth], list[tuple[str, Source]]]:
+        from scripts.p3_native_statement_cells import collect_native_statement
+
+        facts: dict[tuple[str, str], FactTruth] = {}
+        texts = []
+        ordinal = 0
+        for page_index in range(len(pdf)):
+            page = pdf.load_page(page_index)
+            for box, quote in native_paragraphs(page):
+                for key, _, _, term in TOPICS:
+                    if term in compact(quote) and any(
+                        w in compact(quote) for w in ("风险", "可能", "影响")
+                    ):
+                        unit = self.add(
+                            doc, locator("pdf_region", page=page.number + 1, bbox=box), quote
+                        )
+                        texts.append((key, self.source(doc, unit)))
+                        break
+            for truth in collect_native_statement(self, doc, page, year, ordinal):
+                facts.setdefault((truth.identity.metric_code, truth.identity.period_end), truth)
+            ordinal += len(statement_headings(page))
         return sorted(
             facts.values(),
             key=lambda f: (f.identity.metric_code, f.identity.period_end),
@@ -724,7 +804,9 @@ def make_case(
 
 
 def choose_cases(
-    metadata: dict[str, Any], pools: dict[str, Any]
+    metadata: dict[str, Any],
+    pools: dict[str, Any],
+    existing: dict[str, Case] | None = None,
 ) -> tuple[list[Case], dict[str, str]]:
     docs = {d["document_id"]: Document.model_validate(d) for d in metadata["documents"]}
     offsets: Counter[tuple[str, str]] = Counter()
@@ -743,6 +825,9 @@ def choose_cases(
         unique_texts.sort(key=lambda t: [x[0] for x in TOPICS].index(t[0]))
         index = offsets[(key, kind)]
         offsets[(key, kind)] += 1
+        if existing and assignment["assignment_id"] in existing:
+            result.append(existing[assignment["assignment_id"]])
+            continue
         offset = 2 if kind == "table_single_hop" and len(selected) >= index + 3 else 0
         fact = (
             selected[index + offset]
@@ -764,7 +849,9 @@ def choose_cases(
 
 
 def controls(
-    metadata: dict[str, Any], pools: dict[str, Any]
+    metadata: dict[str, Any],
+    pools: dict[str, Any],
+    existing: dict[str, NegativeControl] | None = None,
 ) -> tuple[list[NegativeControl], list[dict[str, Any]]]:
     docs = [Document.model_validate(d) for d in metadata["documents"]]
     result = []
@@ -776,6 +863,9 @@ def controls(
             continue
         index = per_category[category]
         per_category[category] += 1
+        if existing and assignment["assignment_id"] in existing:
+            result.append(existing[assignment["assignment_id"]])
+            continue
         doc = docs[index * 2]
         facts = pools[doc.document_id][0]
         assets = sorted(
@@ -784,9 +874,10 @@ def controls(
             reverse=True,
         )
         revenue = next((f for f in facts if f.identity.metric_code == "total_revenue"), None)
-        if len(assets) < 2 or revenue is None:
+        if not assets or revenue is None:
             continue
-        first, second = assets[:2]
+        first = assets[0]
+        second = assets[1] if len(assets) > 1 else revenue
         temporal = f"{doc.document_id}: consolidated total_assets at {first.identity.period_end}"
         queries = {
             "ambiguous": (
@@ -822,6 +913,11 @@ def controls(
                 "as comparable observations."
             ),
         }
+        if category == "ambiguous" and len(assets) < 2:
+            queries["ambiguous"] = (
+                f"{doc.document_id}：请给出本报告的一个财务金额，"
+                "资产总计或营业收入都可以；我尚未选择指标。"
+            )
         reason = {
             "ambiguous": "两份原件资产时点均存在，用户明确未选日期；不得代选。",
             "no_evidence": "要求此冻结旧年度报告中的未来已审计披露；完整 corpus 前提待核验。",
@@ -833,6 +929,8 @@ def controls(
             "实际 registry/corpus 前提待核验。",
             "incomparable_period": "资产时点与收入发生期间、指标不同，不能充作同口径跨期增长输入。",
         }[category]
+        if category == "ambiguous" and len(assets) < 2:
+            reason = "原件资产总计和营业收入均有真实输入，用户未选择指标；不得代选。"
         control = NegativeControl(
             control_id=assignment["assignment_id"],
             category=category,
@@ -849,7 +947,12 @@ def controls(
             {
                 "control_id": control.control_id,
                 "category": category,
-                "seed_inputs": [f.model_dump(mode="json") for f in (first, second, revenue)],
+                "seed_inputs": list(
+                    {
+                        canonical_sha256(f.model_dump(mode="json")): f.model_dump(mode="json")
+                        for f in (first, second, revenue)
+                    }.values()
+                ),
                 "derived_denominator": format(Decimal(first.value) - Decimal(first.value), "f")
                 if category == "zero_denominator"
                 else None,
@@ -870,7 +973,28 @@ def build(root: Path, workspace_name: str, run_name: str) -> dict[str, Any]:
         raise FileExistsError("annotation_assist_version_exists")
     output.mkdir(mode=0o700)
     docs = [Document.model_validate(d) for d in metadata["documents"]]
+    existing_cases: dict[str, Case] = {}
+    existing_controls: dict[str, NegativeControl] = {}
+    prior_catalog = None
+    prior_origins = {}
+    if (workspace / "sources.json").exists():
+        prior_catalog = SourceCatalog.model_validate_json(
+            owner_file(root, workspace / "sources.json")
+        )
+        prior_origins = read_object(
+            owner_file(root, root / "annotation-ai-draft-v4/source-origins.json")
+        )
+        for assignment in metadata["assignments"]:
+            item = read_object(
+                owner_file(root, workspace / (assignment["assignment_id"] + ".json"))
+            )
+            value = content_valid(item, assignment)
+            if isinstance(value, Case):
+                existing_cases[value.gold_id] = value
+            elif isinstance(value, NegativeControl):
+                existing_controls[value.control_id] = value
     replay = NativeReplay()
+    replay.native_pdf_only = prior_catalog is not None
     pools = {}
     for doc in docs:
         suffix = ".htm" if doc.source_kind == "html_filing" else ".PDF"
@@ -887,11 +1011,31 @@ def build(root: Path, workspace_name: str, run_name: str) -> dict[str, Any]:
                 ],
             },
         )
-    cases, unresolved = choose_cases(metadata, pools)
-    negatives, proofs = controls(metadata, pools)
+    cases, unresolved = choose_cases(metadata, pools, existing_cases)
+    negatives, proofs = controls(metadata, pools, existing_controls)
+    if existing_controls:
+        old_proofs = json.loads(
+            owner_file(root, root / "annotation-ai-draft-v4/negative-source-predicates.json")
+        )
+        if {p["control_id"] for p in old_proofs} != set(existing_controls):
+            raise ValueError("existing_control_source_proof_drift")
+        proofs = old_proofs + proofs
+    if prior_catalog is not None:
+        if prior_catalog.documents != docs:
+            raise ValueError("existing_catalog_document_drift")
+        for unit in prior_catalog.units:
+            stable = canonical_sha256([unit.document_id, unit.locator.model_dump(mode="json")])
+            if stable in replay.units and replay.units[stable] != unit:
+                raise ValueError("existing_source_location_drift")
+            replay.units[stable] = unit
+            replay.origins[unit.key] = prior_origins[unit.key]
+        for context in prior_catalog.contexts:
+            if context.cell_key in replay.contexts and replay.contexts[context.cell_key] != context:
+                raise ValueError("existing_source_context_drift")
+            replay.contexts[context.cell_key] = context
     catalog = SourceCatalog(
         schema_version="p3-match-source-v1",
-        parser_version="owner-native-source-draft-v1",
+        parser_version="owner-native-source-draft-v2",
         locator_version="locator-v1",
         normalization_version="quote-norm-v1",
         documents=docs,
@@ -931,6 +1075,10 @@ def build(root: Path, workspace_name: str, run_name: str) -> dict[str, Any]:
         "status": "automated_drafts_prepared",
         "positive_drafts": len(cases),
         "negative_drafts": len(negatives),
+        "existing_positive_drafts_preserved": len(existing_cases),
+        "existing_negative_drafts_preserved": len(existing_controls),
+        "new_positive_drafts": len(cases) - len(existing_cases),
+        "new_negative_drafts": len(negatives) - len(existing_controls),
         "positive_types": dict(Counter(c.kind for c in cases)),
         "unresolved_positive_assignments": len(unresolved),
         "source_documents_sha256_checked": len(docs),
@@ -943,7 +1091,10 @@ def build(root: Path, workspace_name: str, run_name: str) -> dict[str, Any]:
         "engineering_privileged_isolation_verified": False,
         "private_content_returned": False,
         "selection_counts": {
-            key: {"financial_inputs": len(pool[0]), "complete_passage_candidates": len(pool[1])}
+            key: {
+                "financial_inputs": len(pool[0]),
+                "complete_passage_candidates": len(pool[1]),
+            }
             for key, pool in pools.items()
         },
         "selection_diagnostics": dict(replay.diagnostics),

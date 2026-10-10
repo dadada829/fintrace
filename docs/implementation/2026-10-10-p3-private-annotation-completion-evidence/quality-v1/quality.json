@@ -1,0 +1,56 @@
+{
+  "checks": [
+    {
+      "check": "ruff",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "app",
+        "tests",
+        "migrations",
+        "../scripts"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "format",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "app",
+        "tests",
+        "migrations",
+        "../scripts"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "mypy",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "app",
+        "tests"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 1
+    }
+  ],
+  "code_and_fixture_sha256": {
+    "scripts/p3_private_annotation_assist.py": "5bce9f305e746fde484552763c000ac0a6dd10623aa8c030c2978f0939e1cc0a",
+    "scripts/p3_promote_annotation_draft.py": "894cc14050078198f77a3e6e528f8b652ef4ab4823f0647b0c8fc8a824a47f79",
+    "scripts/p3_native_statement_cells.py": "2d12f1ed31f043dba66abe7be97397fb7fcf361ab2a3265e79b8769910fbac5c",
+    "backend/tests/test_p3_private_annotation_assist.py": "f102ddb8e894302131976f97356b58982607b23d45b882d9b5e2348826c2eac8",
+    "backend/tests/fixtures/p3/annotation-assist/nvda-public-native-excerpt.htm": "bdd1b617ef37c08715eef8c9293a6eeda53ddc05da6a93be9fe180480c4c2431",
+    "backend/tests/fixtures/p3/annotation-assist/provenance.json": "11e4db0996e1494613e71cf0cf9a04976c4b2fa4b21af1e85e25346ac95ecff4"
+  },
+  "passed": false
+}

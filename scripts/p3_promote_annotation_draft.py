@@ -15,7 +15,12 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 from scripts.p3_evidence_match import SourceCatalog
 from scripts.p3_gold_contract import AccessManifest, GoldManifest, content_sha256
-from scripts.p3_owner_annotation_workspace import content_valid, prepare_root, read_object
+from scripts.p3_owner_annotation_workspace import (
+    checked_review,
+    content_valid,
+    prepare_root,
+    read_object,
+)
 from scripts.p3_seal_contract import private_path
 from scripts.p3_seal_holdout import owner_file
 from scripts.p3_split_gold import write_new
@@ -30,7 +35,14 @@ def review_book(gold: GoldManifest) -> str:
         "",
     ]
     for case in gold.cases:
-        lines += ["## " + case.gold_id, "", "待复核。题型：" + case.kind, "", case.query, ""]
+        lines += [
+            "## " + case.gold_id,
+            "",
+            "待复核。题型：" + case.kind,
+            "",
+            case.query,
+            "",
+        ]
         for slot in case.answer_slots or []:
             lines += [
                 f"数值：{slot.value}；单位：{slot.unit} × {slot.scale}；币种：{slot.currency}",
@@ -79,7 +91,9 @@ def review_book(gold: GoldManifest) -> str:
     return "\n".join(lines)
 
 
-def promote(root: Path, workspace_name: str, run_name: str) -> dict[str, Any]:
+def promote(
+    root: Path, workspace_name: str, run_name: str, *, extend: bool = False
+) -> dict[str, Any]:
     root = prepare_root(root)
     workspace = private_path(root, workspace_name)
     run = private_path(root, run_name)
@@ -124,14 +138,34 @@ def promote(root: Path, workspace_name: str, run_name: str) -> dict[str, Any]:
     payloads.update(
         {c.control_id: ("control", c.model_dump(mode="json")) for c in gold.negative_controls}
     )
-    if not payloads.keys() <= planned.keys() or (workspace / "sources.json").exists():
+    sources_path = workspace / "sources.json"
+    prior_sources = owner_file(root, sources_path) if sources_path.exists() else None
+    if not payloads.keys() <= planned.keys() or (prior_sources is not None and not extend):
         raise ValueError("unknown_assignment_or_existing_source_catalog")
+    if prior_sources is not None:
+        prior_catalog = SourceCatalog.model_validate_json(prior_sources)
+        new_units = {u.key: u for u in catalog.units}
+        new_contexts = {c.cell_key: c for c in catalog.contexts}
+        if (
+            prior_catalog.documents != catalog.documents
+            or any(new_units.get(u.key) != u for u in prior_catalog.units)
+            or any(new_contexts.get(c.cell_key) != c for c in prior_catalog.contexts)
+        ):
+            raise ValueError("existing_source_catalog_never_remove_or_modify")
     originals = {}
+    untouched = {}
     replacements = {}
     for key, (carrier, value) in payloads.items():
         path = private_path(workspace, key + ".json")
         raw = owner_file(root, path)
         item = read_object(raw)
+        content = content_valid(item, planned[key])
+        if extend and content is not None:
+            checked_review(item, content)
+            if content.model_dump(mode="json") != value:
+                raise ValueError("owner_work_already_exists_never_overwrite")
+            untouched[key] = raw
+            continue
         if (
             content_valid(item, planned[key]) is not None
             or item["review"] != pending
@@ -154,10 +188,17 @@ def promote(root: Path, workspace_name: str, run_name: str) -> dict[str, Any]:
             stream.write(raw)
         path.chmod(0o600)
         write_new(staged / (key + ".json"), replacements[key])
+    if prior_sources is not None:
+        with (backup / "sources.json").open("xb") as stream:
+            stream.write(prior_sources)
+        (backup / "sources.json").chmod(0o600)
     write_new(staged / "sources.json", catalog.model_dump(mode="json"))
     if (
         any(owner_file(root, workspace / (key + ".json")) != raw for key, raw in originals.items())
-        or (workspace / "sources.json").exists()
+        or any(
+            owner_file(root, workspace / (key + ".json")) != raw for key, raw in untouched.items()
+        )
+        or (owner_file(root, sources_path) if sources_path.exists() else None) != prior_sources
     ):
         raise ValueError("owner_work_changed_during_promotion")
     changed = []
@@ -176,7 +217,14 @@ def promote(root: Path, workspace_name: str, run_name: str) -> dict[str, Any]:
             rollback.chmod(0o600)
             os.replace(rollback, workspace / (key + ".json"))
         if sources_created:
-            (workspace / "sources.json").unlink()
+            if prior_sources is None:
+                sources_path.unlink()
+            else:
+                rollback = staged / "sources.rollback"
+                with rollback.open("xb") as stream:
+                    stream.write(prior_sources)
+                rollback.chmod(0o600)
+                os.replace(rollback, sources_path)
         raise
     book = run / "review.md"
     with book.open("x", encoding="utf-8", newline="\n") as stream:
@@ -187,6 +235,10 @@ def promote(root: Path, workspace_name: str, run_name: str) -> dict[str, Any]:
         "positive_drafts": len(gold.cases),
         "negative_drafts": len(gold.negative_controls),
         "work_items_written": len(replacements),
+        "existing_work_items_preserved": len(untouched),
+        "existing_work_item_bytes_unchanged": all(
+            owner_file(root, workspace / (key + ".json")) == raw for key, raw in untouched.items()
+        ),
         "source_catalog_sha256": content_sha256(owner_file(root, workspace / "sources.json")),
         "private_gold_sha256": digest,
         "private_review_book_created": True,
@@ -206,9 +258,10 @@ def main() -> int:
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--workspace", default="annotation-workspace-v1")
     parser.add_argument("--run", required=True)
+    parser.add_argument("--extend", action="store_true", help="仅追加空白项，原题和原来源必须保留")
     args = parser.parse_args()
     try:
-        result = promote(args.root, args.workspace, args.run)
+        result = promote(args.root, args.workspace, args.run, extend=args.extend)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print(
             json.dumps(

@@ -19,6 +19,10 @@ from scripts.p3_gold_contract import (  # noqa: E402  # noqa: E402
     GoldManifest,
     content_sha256,
 )
+from scripts.p3_native_statement_cells import (  # noqa: E402
+    header_year,
+    statement_unit,
+)
 from scripts.p3_private_annotation_assist import (  # noqa: E402
     NativeReplay,
     make_case,
@@ -262,3 +266,150 @@ def test_promotion_file_failure_restores_original_blank_item(
         promotion.promote(root, "work", "run")
     assert path.read_bytes() == original
     assert not (root / "work/sources.json").exists()
+
+
+def test_actual_public_mixed_bank_statement_keeps_consolidated_columns_and_original_words():
+    raw = (FIXTURE / "icbc-public-native-excerpt.pdf").read_bytes()
+    proof = json.loads((FIXTURE / "icbc-provenance.json").read_bytes())
+    assert content_sha256(raw) == proof["excerpt_sha256"]
+    assert proof["private_report_body_read"] is False
+    doc = Document(
+        document_id="icbc-public-native-2023",
+        entity_key="601398",
+        market="A_SHARE",
+        language="zh",
+        source_kind="native_pdf",
+        source_sha256=content_sha256(raw),
+        source_url=proof["full_source_url"],
+        family_id="icbc-public-native-fixture",
+        split="train",
+        exposure="seen",
+    )
+    replay = NativeReplay()
+    replay.native_pdf_only = True
+    facts, _ = replay.collect(doc, raw, 2023)
+    actual = [
+        {
+            "metric_code": f.identity.metric_code,
+            "period_end": f.identity.period_end,
+            "value": f.value,
+            "scale": f.identity.scale,
+        }
+        for f in facts
+    ]
+    assert sorted(actual, key=lambda f: (f["metric_code"], f["period_end"])) == sorted(
+        proof["expected"], key=lambda f: (f["metric_code"], f["period_end"])
+    )
+    assert len(facts) == 10
+    SourceCatalog(
+        schema_version="p3-match-source-v1",
+        parser_version="public-native-regression",
+        locator_version="locator-v1",
+        normalization_version="quote-norm-v1",
+        documents=[doc],
+        units=list(replay.units.values()),
+        contexts=list(replay.contexts.values()),
+    )
+    assert replay.verify()["source_unit_mismatches"] == 0
+    replay.pdfs[doc.document_id].close()
+
+
+def test_statement_unit_never_guesses_currency_or_chooses_between_conflicting_scales():
+    assert statement_unit("单位：人民币百万元") == ("百万元", 1000000)
+    assert statement_unit("单位：元 币种：人民币") == ("元", 1)
+    assert statement_unit("单位：美元") is None
+    assert statement_unit("单位：元") is None
+    assert statement_unit("单位：人民币元；另一表单位：人民币万元") is None
+
+
+def test_pdf_year_glyph_spacing_does_not_crash_or_invent_missing_year():
+    assert header_year("2 023 年 12 月 31 日") == 2023
+    with pytest.raises(ValueError, match="header_year_missing"):
+        header_year("本年金额")
+
+
+@pytest.fixture
+def public_extension_workspace(public_promotion_workspace):
+    root, item, write = public_promotion_workspace
+    first_gold = GoldManifest.model_validate_json((root / "run/gold.json").read_bytes())
+    first = first_gold.cases[0]
+    item["case"] = first.model_dump(mode="json")
+    write(root / "work/owner-positive-001.json", item)
+    prior_sources = (root / "run/sources.json").read_bytes()
+    (root / "work/sources.json").write_bytes(prior_sources)
+    second_id = "owner-positive-002"
+    second = first.model_copy(update={"gold_id": second_id})
+    metadata = json.loads((root / "work/workspace.json").read_bytes())
+    assignment = {**metadata["assignments"][0], "assignment_id": second_id}
+    metadata["assignments"].append(assignment)
+    write(root / "work/workspace.json", metadata)
+    write(root / "work" / (second_id + ".json"), {**item, **assignment, "case": None})
+    gold = first_gold.model_copy(update={"cases": [first, second]})
+    write(root / "run/gold.json", gold.model_dump(mode="json"))
+    digest = content_sha256((root / "run/gold.json").read_bytes())
+    access = json.loads((root / "run/gold.access.json").read_bytes())
+    access["artifact_sha256"] = digest
+    write(root / "run/gold.access.json", access)
+    aggregate = json.loads((root / "run/aggregate.json").read_bytes())
+    aggregate.update(positive_drafts=2, private_draft_gold_sha256=digest)
+    write(root / "run/aggregate.json", aggregate)
+    return root, write, prior_sources
+
+
+def test_extension_only_fills_blank_work_and_preserves_original_item_bytes(
+    public_extension_workspace,
+):
+    root, _, prior_sources = public_extension_workspace
+    original = (root / "work/owner-positive-001.json").read_bytes()
+    result = promotion.promote(root, "work", "run", extend=True)
+    assert result["work_items_written"] == 1
+    assert result["existing_work_items_preserved"] == 1
+    assert result["existing_work_item_bytes_unchanged"] is True
+    assert (root / "work/owner-positive-001.json").read_bytes() == original
+    assert (root / "run/promotion-backup/sources.json").read_bytes() == prior_sources
+    assert result["independent_review_declarations_written"] == 0
+
+
+def test_extension_refuses_modified_existing_question(public_extension_workspace):
+    root, write, _ = public_extension_workspace
+    path = root / "work/owner-positive-001.json"
+    item = json.loads(path.read_bytes())
+    item["case"]["query"] += " owner revision"
+    write(path, item)
+    original = path.read_bytes()
+    with pytest.raises(ValueError, match="never_overwrite"):
+        promotion.promote(root, "work", "run", extend=True)
+    assert path.read_bytes() == original
+    assert not (root / "run/promotion-backup").exists()
+
+
+def test_extension_refuses_removing_original_source_units(public_extension_workspace):
+    root, write, _ = public_extension_workspace
+    path = root / "run/sources.json"
+    catalog = json.loads(path.read_bytes())
+    catalog["units"] = catalog["units"][:-1]
+    write(path, catalog)
+    with pytest.raises(ValueError, match="never_remove_or_modify"):
+        promotion.promote(root, "work", "run", extend=True)
+    assert not (root / "run/promotion-backup").exists()
+
+
+def test_extension_catalog_move_failure_rolls_back_new_item_and_keeps_prior_catalog(
+    public_extension_workspace,
+    monkeypatch,
+):
+    root, _, prior_sources = public_extension_workspace
+    blank = root / "work/owner-positive-002.json"
+    original = blank.read_bytes()
+    actual_replace = promotion.os.replace
+
+    def fail_catalog(source, destination):
+        if Path(destination).name == "sources.json":
+            raise OSError("catalog_move_failure")
+        return actual_replace(source, destination)
+
+    monkeypatch.setattr(promotion.os, "replace", fail_catalog)
+    with pytest.raises(OSError, match="catalog_move_failure"):
+        promotion.promote(root, "work", "run", extend=True)
+    assert blank.read_bytes() == original
+    assert (root / "work/sources.json").read_bytes() == prior_sources
