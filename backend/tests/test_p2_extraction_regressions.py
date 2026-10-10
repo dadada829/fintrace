@@ -250,3 +250,25 @@ def test_ragged_grid_coordinate_is_skipped_not_an_index_error():
     repair_pdf_numeric_cells(table, [])
     assert table.grid == before
     assert table.raw_overrides == {}
+
+
+def test_negative_ragged_grid_coordinate_is_skipped_not_written_elsewhere():
+    """负坐标会绕到表格末尾，放过它等于把别处的数值写进最后一行。
+
+    `table.grid[row][col] = complete` 在 `row=-1` 时是合法写操作——一次静默的
+    数据污染，比 IndexError 难发现得多。
+    """
+    from app.ingest.models import BBox, TableData
+
+    table = TableData(
+        grid=[["Total assets", "(100"], ["Total liabilities", "(200"]],
+        cell_bboxes={
+            (0, 1): BBox(0, 0, 10, 10),
+            (-1, 1): BBox(0, 0, 10, 10),  # 负行：Python 会当成最后一行
+            (1, -1): BBox(0, 0, 10, 10),  # 负列
+        },
+    )
+    before = [row[:] for row in table.grid]
+    repair_pdf_numeric_cells(table, [])
+    assert table.grid == before
+    assert table.raw_overrides == {}

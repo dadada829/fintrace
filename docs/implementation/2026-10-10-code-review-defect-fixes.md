@@ -67,6 +67,44 @@
 1. **独立来源 mismatch 的候选仍然落库**。改成"不写 facts"会动 P2 已封存的官方来源比对数字（442/446 一类）。读侧三道防线已在，本次只补记账。若要改，需先决定新策略并重跑 P2 核心验收。
 2. **hydration / 词法通道仍无子超时**。`fanout.py:334-336` 明示词法不设子预算，`load_hydration_snapshot` 与 hydrate 全链无 deadline、无 `statement_timeout`。要做的话需要 DB 侧 `statement_timeout` 或按查询分包 deadline，属独立改动。
 
+## 第二轮：复查 `ccbb2d2` 自身 + 首轮未覆盖的模块
+
+### A. 第一轮修复自己引入的 3 个回归（已修 + 已补回归）
+
+| 位置 | 回归 | 修法 |
+|---|---|---|
+| `rag/rerank_stage.py` | 下标过滤后**被过滤掉的条目没有记账**：全越界时产出 `reranked_ids=()`、`degraded=False`、`reason_code=None` 的链，对外貌是"rerank 没跑"而 result 还报 `returned=3, error=None`；部分越界更糟——`effective_deliver` 按过滤后条数收缩，F-02"失败回退原 RRF 前十"静默失效，少交付 6 条证据却看似成功。**响亮的 IndexError 被换成了静默的短交付，那才是更坏的结果** | `len(valid) != len(ordered)` 即标记 `degraded` + `rerank_invalid_response`；`run_rerank_stage` 的成功分支检查 `chain.degraded` 并把事实反映到 `result.error` / `returned` |
+| `rag/structured.py` | `_guard_probe_budget` 挡在三条**零查询**提前返回（数值变换缺口 / 纯文本题 / 期间歧义）之前 → 一次合法的 200 变成 504：请求确实还有预算走完词法通道，却因为在探针入口被判超时而整体失败 | 三条 early-return 移到守卫之前；守卫只挡"要发查询"的路径 |
+| `facts/pdf_guard.py`、`ingest/pdf_numbers.py` | 边界守卫只写 `row >= len(grid)`，**负下标恒 False**：`grid[-1]` 在 Python 里合法（最后一行），于是 `row=-1` 静默通过并把最后一行当目标行——比 IndexError 更糟，它产出的是一个看起来合理的错误答案；`pdf_numbers` 更糟，会走到 `grid[row][col] = complete` 把别处数值写进最后一行 | 统一 `_out_of_grid()`：非 int / 负 / 越界全拒；`pdf_numbers` 同样加负坐标判断 |
+
+### B. 首轮未覆盖模块的真实缺陷（已修 + 已补回归）
+
+| 位置 | 缺陷 | 修法 |
+|---|---|---|
+| `api/envelope.py:93` | 只捕 `TypeError`，而 `ApiResponse[Response 或 dict]` 抛的是 `PydanticSchemaGenerationError`——**它不是 TypeError 的子类**（实测确认），于是逃出 `envelope_model_for` → `EnvelopeAPIRoute.__init__` → `create_app()` 直接崩。注释承诺"推断不出就退化为无 schema"，实际是进程起不来 | 一并捕 `PydanticSchemaGenerationError` |
+| `api/routers/health.py:62` | `/readyz` 失败返回 **503 但信封 `code="OK"`**。违反"错误码是结构化字符串"，任何按 code 分派的客户端（前端/监控/告警）把"服务不就绪"当成功处理 | 失败分支改 `fail(code=INF_2001, data=report)`；为此给 `schemas/response.py::fail()` 加了 `data` 参数（以前写死 `data=None`，正是它逼得 `/readyz` 只能用 `ok()`） |
+| `health/service.py:38` | `liveness()` 硬编码 `uptime_s=0.0`，而同目录 `routers/health.py::_uptime()` 就有正确的 monotonic 实现。`Field(ge=0)` 的约束反而让监控以为读到真值——画出来是一条平线，比字段缺失更难发现 | `liveness(uptime_s=...)` 由路由层传入 |
+| `cache/redis.py` | docstring 承诺"Redis 挂了不应该让请求直接 500"，但 `get_json`/`set_json`/`publish` 只判 `self._client is None`——只覆盖"从未连上"。connect() 成功后 Redis 重启/丢包/触发 `socket_timeout=3s` 时裸异常直接穿透 | 三处包 `_REDIS_FAILURES = (RedisError, OSError)` 并记 `_last_error`。**两者必须并列**：`redis.exceptions.ConnectionError` 不继承内建 `ConnectionError` 也不继承 `OSError`（实测），而 socket 超时走 `TimeoutError→OSError` |
+| `embed/client.py`、`rerank/client.py` | `reconfigure()` 是裸赋值，废除构造期钳制：`batch_size=-1` → `range(0,n,-1)` 为空 → `embed_texts` 返回 `vectors=[], batches=0`，**一次 API 都没调却报告成功**，ingest 当成功继续走、下轮又挑回同几条，形成静默空转；`batch_size=0` 是无上下文的 `range() arg 3 must not be zero` | 两个入口共用同一套钳制 |
+| `embed/client.py::init_embedding` | `embedding.dim` 是"声称不可配、实际可配"的双真相源：客户端按配置值校验，落库 `store.py::_validated_vector` 按常量 `EMBEDDING_DIM`。不一致时**每批都先付费调完 embedding API，再在落库处抛"维度必须是 1024"**，且报错指向"模型换错了" | 启动期断言 `dim == EMBEDDING_DIM` |
+| `llm/client.py` | 三条裸异常出口：`response.json().get(...)` 在错误体是 JSON 数组时抛 `AttributeError`（只捕 `ValueError`）；`raise_for_status()` 抛裸 `httpx.HTTPStatusError`；缺 `choices` 抛 `KeyError`。全部绕过 AppError 处理器 → 无信封无 trace | 映射到 `LLMUnavailableError`(5xx, 可重试) / `LLMError`(4xx 与契约错误, 不可重试)；数组错误体按非 dict 处理 |
+| `errors/exceptions.py` | **`LLMError` 漏了 `retryable = False`**，从 `InfraError` 继承到 `True`。于是"请求被拒绝 / 响应结构不对"被调用方按"稍后重试"处理——重试一百次是同一个坏响应，白烧额度还把真实故障掩盖成网络抖动。同族的 `EmbeddingError`/`RerankError`/`DatabaseError`/`StorageError` 都显式覆盖了，只有它漏 | 显式 `retryable = False` + 新增 `TestRetryableSemantics` 逐码表防再漏 |
+
+### C. 有意没做（需要决策或本地无法验证）
+
+1. **`db/models/ingest.py:191` 的 `ix_blocks_doc_id_page_no_order_index` 是冗余索引**：它与 `uq_blocks_doc_order` 列完全相同（`doc_id, order_index`），非唯一副本对查询零增益、只放大 blocks（L1 写入量最大的表）的写开销；且名字里的 `page_no` 已被迁移 `20261005_1200_p3_blocks_anchor.py` 从列中移除，按名做 DROP/EXPLAIN 判断会被误导。修法是一条 drop index 迁移 + 从 `__table_args__` 删掉该行。**本轮未做**：本机没有可达的 PostgreSQL，无法实跑 `alembic upgrade` / `alembic check` 验证，而本项目对迁移有明确纪律（revision id ≤32 字符、列注释即 schema 契约）。建议在能连库的环境做。
+2. **`migrations/versions/` 的 revision id 已顶到 `alembic_version.version_num` 的 `varchar(32)` 上限**：`20260920_1000_p1_chunk_type_text` 正好 32 字符，零余量。再生成一个 slug 略长的 revision（如 `20261005_1200_p3_blocks_source_anchor` = 34 字符）会让 `upgrade head` 在 `UPDATE version_num` 抛 `StringDataRightTruncation` 并整体回滚。20260921_1900 的 docstring 自己记着这条纪律，但**无任何测试或 CI 守护**。建议补一条"所有 revision id 长度 ≤32"的单测。
+3. **`observability/redaction.py` 的复合词清单缺口**：`session_key` / `secretvalue` / `tokenvalue` / `db_pass` 不命中（`_SENSITIVE_COMPOUNDS` 是人工清单，未收录）。属清单缺口而非设计漏洞；补法是把这些形态加进清单，但会扩大误伤面（例如 `db_pass` 里的 `pass`），需先定误伤边界。
+
+### D. 第二轮质量门（实跑）
+
+| 门 | 结果 |
+|---|---|
+| `ruff check app tests migrations ../scripts` | All checks passed |
+| `ruff format --check`（同范围） | 383 files already formatted |
+| `mypy app tests` | Success: no issues found in 238 source files |
+| `pytest -m 'not integration'` | **2788 passed**（第一轮后 2752，新增 36 条回归） |
+
 ## 顺带清理
 
 删除仓库根的 `nul`（182 字节垃圾文件，Windows 重定向误建，内容为 `dir: cannot access ...`）。

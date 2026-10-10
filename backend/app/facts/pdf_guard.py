@@ -36,6 +36,22 @@ def canonical_label(text: str) -> str:
     return normalized.removeprefix("其中：").removeprefix("其中:").strip()
 
 
+def _out_of_grid(table: TableData, row: int, col: int) -> bool:
+    """坐标是否落在表格之外。**负坐标同样算越界**。
+
+    只写 `row >= len(grid)` 是不够的：Python 的负下标是合法的（`grid[-1]` 取
+    最后一行），于是 `row=-1` 会静默通过守卫、把最后一行的格当成目标行——
+    比 IndexError 更糟，因为它产出的是一个**看起来合理的错误答案**。
+    """
+    if not isinstance(row, int) or not isinstance(col, int):
+        return True
+    if row < 0 or col < 0:
+        return True
+    if row >= len(table.grid):
+        return True
+    return col >= len(table.grid[row])
+
+
 def pdf_value_error(table: TableData, row: int, col: int) -> str | None:
     """PDF 独立金额不得由空白分隔的多段数字拼接，按格拒收并保留其他期间。"""
     if table.extractor not in _PDF:
@@ -43,7 +59,7 @@ def pdf_value_error(table: TableData, row: int, col: int) -> str | None:
     # 越界坐标返回拒收原因而不是 IndexError：`row`/`col` 可能来自通道 B 的模型
     # 建议（`llm_extractor.py`），坐标越界正是"这条建议不可用"的一种形态。
     # 放在 extractor 判断之后，非 PDF 路径的行为与以前逐字一致（短路，不取格）。
-    if row >= len(table.grid) or col >= len(table.grid[row]):
+    if _out_of_grid(table, row, col):
         return f"源格坐标越界：({row}, {col}) 不在表格范围内"
     if re.search(r"\d\s+\d", table.grid[row][col] or ""):
         return "PDF 数值格包含多个独立数字片段，无法确认唯一金额"
@@ -63,7 +79,7 @@ def pdf_row_error(
         return None
     if table.quality.is_low_quality:
         return "PDF 质量闸门未通过"
-    if row_idx >= len(table.grid):
+    if not isinstance(row_idx, int) or row_idx < 0 or row_idx >= len(table.grid):
         return f"源行越界：row {row_idx} 不在表格 {len(table.grid)} 行范围内"
     row = table.grid[row_idx]
     raw_label = label if label is not None else row[table.label_column] or ""

@@ -22,7 +22,7 @@ import pytest
 
 from app.config.models import EmbeddingSection
 from app.db.models.chunk_embeddings import ChunkEmbedding
-from app.embed.client import EMBEDDING_DIM, EmbeddingClient
+from app.embed.client import EMBEDDING_DIM, EmbeddingClient, init_embedding
 from app.errors import EmbeddingError, EmbeddingUnavailableError, RateLimitedError
 from tests.conftest import count_async_client_constructions
 
@@ -380,3 +380,61 @@ class TestConnectionReuse:
 
         assert result.retries == 0
         await client.close()
+
+
+class TestReconfigureKeepsClamps:
+    """`reconfigure` 必须和 `__init__` 一样钳制，否则运行期配置能造出静默空转。
+
+    `batch_size=-1` → `range(0, n, -1)` 为空 → `embed_texts` 返回
+    `EmbeddingResult(vectors=[], batches=0, prompt_tokens=0)`：**一次 API 都没调
+    却报告成功**，`ingest/jobs.py` 会当成功继续走，下一轮又挑回同几条。
+    `batch_size=0` 则是没有任何上下文的 `range() arg 3 must not be zero`。
+    """
+
+    def test_negative_batch_size_is_clamped(self):
+        client = EmbeddingClient(base_url="https://x.invalid", api_key="k", model="m")
+        client.reconfigure(model="m", timeout_s=1.0, batch_size=-1, max_retries=1)
+        assert client.batch_size >= 1
+
+    def test_zero_batch_size_is_clamped(self):
+        client = EmbeddingClient(base_url="https://x.invalid", api_key="k", model="m")
+        client.reconfigure(model="m", timeout_s=1.0, batch_size=0, max_retries=1)
+        assert client.batch_size >= 1
+
+    def test_negative_max_retries_is_clamped(self):
+        client = EmbeddingClient(base_url="https://x.invalid", api_key="k", model="m")
+        client.reconfigure(model="m", timeout_s=1.0, batch_size=4, max_retries=-5)
+        assert client._max_retries == 0
+
+    @pytest.mark.asyncio
+    async def test_clamped_batch_size_still_issues_requests(self):
+        """钳制后必须真的发起调用——这条守住"静默空转"本身。"""
+        client, recorder = _client(_json_ok(), batch_size=2)
+        client.reconfigure(model="m", timeout_s=1.0, batch_size=-1, max_retries=0)
+        result = await client.embed_texts(["a", "b", "c"])
+        assert len(result.vectors) == 3
+        assert recorder.requests, "batch_size 被改成负数后一次请求都没发（静默空转）"
+
+
+class TestDimMustMatchIndexWidth:
+    """`embedding.dim` 与索引列宽不一致时，必须在启动期就拒。
+
+    落库侧 `store.py::_validated_vector` 用模块常量 `EMBEDDING_DIM` 卡边界，
+    而客户端用配置值校验。两者不一致时每批都**先付费调完 embedding API，再在
+    落库处抛"维度必须是 1024"**——报错还指向"向量/模型换错了"，排查方向被带偏。
+    """
+
+    def test_mismatched_dim_is_rejected_at_init(self):
+        with pytest.raises(ValueError, match="EMBEDDING_DIM"):
+            init_embedding(
+                base_url="https://x.invalid",
+                api_key="k",
+                model="m",
+                dim=EMBEDDING_DIM + 1,
+            )
+
+    def test_matching_dim_is_accepted(self):
+        client = init_embedding(
+            base_url="https://x.invalid", api_key="k", model="m", dim=EMBEDDING_DIM
+        )
+        assert client.dim == EMBEDDING_DIM

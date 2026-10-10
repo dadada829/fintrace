@@ -19,7 +19,17 @@ def repair_pdf_numeric_cells(table: TableData, words: Sequence[tuple[Any, ...]])
         # ragged grid 防御：`cell_bboxes` 的坐标来自版面识别，与 `grid` 的行/列数
         # 不保证一致（跨页合并、隐藏排版空列都会造成错位）。越界坐标跳过即可——
         # 这本就是"恢复不了"的一种，不该让整个摄取任务 IndexError 崩掉。
-        if row >= len(table.grid) or col >= len(table.grid[row]):
+        # **负坐标也必须挡**：`grid[-1]` 在 Python 里是合法的（最后一行），
+        # 放过它会走到下面的 `table.grid[row][col] = complete`，把别处的数值
+        # 写进最后一行并记错 `raw_overrides` 的键——一次静默的数据污染。
+        if (
+            not isinstance(row, int)
+            or not isinstance(col, int)
+            or row < 0
+            or col < 0
+            or row >= len(table.grid)
+            or col >= len(table.grid[row])
+        ):
             continue
         raw = table.grid[row][col]
         if not raw or _GRID_NUMBER_FRAGMENT.fullmatch(raw) is None:

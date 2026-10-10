@@ -87,10 +87,14 @@ class RerankClient:
     def reconfigure(
         self, *, model: str, timeout_s: float, max_documents: int, max_retries: int
     ) -> None:
+        # 同 EmbeddingClient.reconfigure：钳制必须在两个入口一致。max_documents
+        # 被改成 0 时，`_parse_items` 的 `0 <= raw_index < expected` 会让**每一条**
+        # 响应都判越界，重排从此永远失败——而报错信息指向"供应商返回坏数据"，
+        # 实际是本地配置。
         self._model = model
         self._timeout_s = timeout_s
-        self._max_documents = max_documents
-        self._max_retries = max_retries
+        self._max_documents = max(1, int(max_documents))
+        self._max_retries = max(0, int(max_retries))
         self._http.set_timeout(timeout_s)
 
     @property

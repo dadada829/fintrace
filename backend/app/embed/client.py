@@ -110,10 +110,20 @@ class EmbeddingClient:
     def reconfigure(
         self, *, model: str, timeout_s: float, batch_size: int, max_retries: int
     ) -> None:
+        # 钳制必须和 __init__ 完全一致。以前 reconfigure 是裸赋值，于是运行期
+        # 配置可以把 batch_size 改成 0 或负数：
+        #   batch_size=-1 → range(0, n, -1) 为空 → embed_texts 返回
+        #     `EmbeddingResult(vectors=[], batches=0, prompt_tokens=0)`，
+        #     **一次 API 都没调却报告成功**，ingest/jobs.py 会当成功继续走，
+        #     下一轮 select_pending_chunks 又挑回同几条，形成静默空转；
+        #   batch_size=0 → `ValueError: range() arg 3 must not be zero`，
+        #     没有任何上下文，看不出是配置问题。
+        # 生产路径有 pydantic `ge=1` 挡着，但 reconfigure 是公开 API
+        # （脚本与测试直接调），不变量不能只在一半入口成立。
         self._model = model
         self._timeout_s = timeout_s
-        self._batch_size = batch_size
-        self._max_retries = max_retries
+        self._batch_size = max(1, int(batch_size))
+        self._max_retries = max(0, int(max_retries))
         self._http.set_timeout(timeout_s)
 
     @property
@@ -414,7 +424,23 @@ def init_embedding(
     batch_size: int = 32,
     max_retries: int = 3,
 ) -> EmbeddingClient:
-    """由应用 lifespan 调用（构造不发起任何网络请求）。"""
+    """由应用 lifespan 调用（构造不发起任何网络请求）。
+
+    `dim` 必须等于 `EMBEDDING_DIM`（`chunk_embeddings.embedding` 的 `vector(N)`
+    列宽，`app/embed/store.py::_validated_vector` 用同一个常量卡边界）。
+
+    为什么在这里就拒：`dim` 来自 `config.yaml` 的 `embedding.dim`，而落库侧
+    校验用的是模块常量。两者不一致时，**每一批都会先付费调完 embedding API，
+    再在 `build_embedding_rows` 抛"维度必须是 1024"**——报错还指向"向量/模型
+    换错了"，把排查方向带偏，且 `chunk_embeddings` 零写入。检索侧同样在
+    `rag/vector.py` 才炸。放到启动期，错误在花第一分钱之前就出现。
+    """
+    if dim != EMBEDDING_DIM:
+        raise ValueError(
+            f"embedding.dim={dim} 与索引列宽 EMBEDDING_DIM={EMBEDDING_DIM} 不一致："
+            f"chunk_embeddings.embedding 是 vector({EMBEDDING_DIM})，"
+            "改维度需要新迁移与新索引，不能只改配置"
+        )
     global _embedding
     _embedding = EmbeddingClient(
         base_url=base_url,

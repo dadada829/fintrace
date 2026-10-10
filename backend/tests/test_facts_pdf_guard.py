@@ -189,3 +189,33 @@ class TestOutOfRangeCoordinates:
 
         table = pdf_table("Total assets")
         assert pdf_value_error(table, 1, 1) is None
+
+    def test_negative_row_is_rejected_not_wrapped(self) -> None:
+        """负下标在 Python 里合法（grid[-1] = 最后一行），必须显式判越界。
+
+        只写 `row >= len(grid)` 的话，`row=-1` 会静默通过守卫并把最后一行的格
+        当成目标行——比 IndexError 更糟，因为它产出的是一个**看起来合理的错误答案**。
+        """
+        from app.facts.pdf_guard import pdf_value_error
+
+        table = pdf_table("Total assets")
+        reason = pdf_value_error(table, -1, 1)
+        assert reason is not None
+        assert "越界" in reason
+
+    def test_negative_column_is_rejected(self) -> None:
+        from app.facts.pdf_guard import pdf_value_error
+
+        table = pdf_table("Total assets")
+        assert pdf_value_error(table, 1, -1) is not None
+
+    def test_negative_row_idx_in_row_error_is_rejected(self) -> None:
+        from app.facts.metric_dict import by_code
+        from app.facts.pdf_guard import pdf_row_error
+
+        table = pdf_table("Total assets")
+        metric = by_code("total_assets")
+        assert metric is not None
+        reason = pdf_row_error(table, -1, metric, {1, 2})
+        assert reason is not None
+        assert "越界" in reason

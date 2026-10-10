@@ -14,7 +14,8 @@ from fastapi import Request, Response
 from starlette.responses import JSONResponse
 
 from app.api.envelope import make_router
-from app.api.schemas.response import ApiResponse, ok
+from app.api.schemas.response import ApiResponse, fail, ok
+from app.errors.codes import ErrorCode
 from app.health.registry import HealthReport, OverallStatus
 from app.health.service import HealthService
 
@@ -43,7 +44,7 @@ def _uptime(request: Request) -> float:
     response_model=ApiResponse[HealthReport],
 )
 async def healthz(request: Request) -> HealthReport:
-    return _service(request).liveness()
+    return _service(request).liveness(uptime_s=_uptime(request))
 
 
 @router.get(
@@ -58,11 +59,19 @@ async def healthz(request: Request) -> HealthReport:
 )
 async def readyz(request: Request) -> Response:
     report = await _service(request).readiness(uptime_s=_uptime(request))
-    envelope = ok(report, message=f"readiness={report.status}")
+    # 失败时必须让信封的 code 也变成失败码。以前这里失败分支仍用 `ok()`，
+    # 于是 503 响应带着 `code="OK"`——违反"错误码是结构化字符串"的契约，
+    # 任何按 code 分派的客户端都会把"服务不就绪"当成功处理（监控告警直接失效）。
+    # 手工构造 JSONResponse 而不是 raise HTTPException：否则会丢掉 checks 明细，
+    # 而排障时恰恰最需要知道"是哪个依赖挂了"。
     if report.status is OverallStatus.FAILED:
-        # 手工构造 503：不能靠 raise HTTPException，否则会丢掉 checks 明细，
-        # 而排障时恰恰最需要知道"是哪个依赖挂了"。
+        envelope = fail(
+            code=str(ErrorCode.DB_UNAVAILABLE),
+            message=f"readiness={report.status}",
+            data=report,
+        )
         return JSONResponse(status_code=503, content=envelope.model_dump(mode="json"))
+    envelope = ok(report, message=f"readiness={report.status}")
     return JSONResponse(status_code=200, content=envelope.model_dump(mode="json"))
 
 

@@ -72,3 +72,60 @@ class TestSocketTimeouts:
         assert 0 < REDIS_SOCKET_CONNECT_TIMEOUT_S <= 3.0
         assert 0 < REDIS_SOCKET_TIMEOUT_S <= 5.0
         assert REDIS_SOCKET_TIMEOUT_S >= REDIS_SOCKET_CONNECT_TIMEOUT_S
+
+
+class TestRuntimeFailureDoesNotLeakRawException:
+    """ "连上之后又挂了"必须和"从未连上"同样降级，不能抛裸异常。
+
+    模块 docstring 第 2 条承诺"Redis 挂了不应该让请求直接 500"，但三个方法
+    以前只判 `self._client is None`——那只覆盖"从未连上"。connect() 成功后
+    Redis 重启 / 被丢包 / 触发 socket_timeout=3s 时，裸 ConnectionError 会
+    直接穿透到请求层。
+    """
+
+    @pytest.mark.asyncio
+    async def test_get_json_after_connection_loss_returns_none(self):
+        client = RedisClient("redis://127.0.0.1:1/0")
+
+        class _Broken:
+            async def get(self, _key):
+                raise ConnectionError("connection lost")
+
+        client._client = _Broken()
+        assert await client.get_json("k") is None
+
+    @pytest.mark.asyncio
+    async def test_set_json_after_connection_loss_returns_false(self):
+        client = RedisClient("redis://127.0.0.1:1/0")
+
+        class _Broken:
+            async def set(self, *_args, **_kwargs):
+                raise ConnectionError("connection lost")
+
+        client._client = _Broken()
+        assert await client.set_json("k", {"a": 1}) is False
+
+    @pytest.mark.asyncio
+    async def test_publish_after_connection_loss_returns_false(self):
+        client = RedisClient("redis://127.0.0.1:1/0")
+
+        class _Broken:
+            async def publish(self, *_args, **_kwargs):
+                raise ConnectionError("connection lost")
+
+        client._client = _Broken()
+        assert await client.publish("ch", {"a": 1}) is False
+
+    @pytest.mark.asyncio
+    async def test_runtime_failure_records_reason_for_readyz(self):
+        """故障原因要写进 _last_error，否则 /readyz 只能报"连接未建立"。"""
+        client = RedisClient("redis://127.0.0.1:1/0")
+
+        class _Broken:
+            async def get(self, _key):
+                raise ConnectionError("connection lost")
+
+        client._client = _Broken()
+        await client.get_json("k")
+        assert client._last_error is not None
+        assert "运行期" in client._last_error

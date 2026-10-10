@@ -15,6 +15,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from redis.exceptions import RedisError
+
 from app.observability.logging import get_logger
 
 _logger = get_logger("fintrace.redis")
@@ -23,6 +25,11 @@ _logger = get_logger("fintrace.redis")
 # 能把请求拖住的组件（2026-09-21 优化审查 O-18）。
 REDIS_SOCKET_CONNECT_TIMEOUT_S = 2.0
 REDIS_SOCKET_TIMEOUT_S = 3.0
+
+# 运行期故障面：redis-py 自己的异常体系 + 传输层 OSError 一族。
+# 两者**互不覆盖**（redis.exceptions.ConnectionError 不继承 OSError，
+# 而 socket 超时走 TimeoutError→OSError），所以必须并列声明。
+_REDIS_FAILURES = (RedisError, OSError)
 
 
 class RedisClient:
@@ -116,7 +123,21 @@ class RedisClient:
     async def get_json(self, key: str) -> Any | None:
         if self._client is None:
             return None
-        raw = await self._client.get(key)
+        try:
+            raw = await self._client.get(key)
+        except _REDIS_FAILURES:
+            # "从未连上"和"连上之后又挂了"是两种状态，但**对调用方是同一个语义**：
+            # 可选加速层不可用，降级即可。只判 `self._client is None` 的话，
+            # connect() 成功之后 Redis 重启 / 被丢包 / 触发 socket_timeout=3s
+            # 时，裸异常会直接穿透到请求层——那正是模块 docstring 第 2 条承诺
+            # 不会发生的事（"它挂了不应该让请求直接 500"）。
+            #
+            # 捕 `(RedisError, OSError)` 而不是只捕 RedisError：redis-py 自己的
+            # `redis.exceptions.ConnectionError` **不是**内建 ConnectionError，
+            # 也不继承 OSError（实测确认），而传输层故障（连接被重置、socket
+            # 超时）走的是 OSError/TimeoutError 一族。只捕一边就会漏另一边。
+            self._note_failure("redis_get_failed")
+            return None
         if raw is None:
             return None
         try:
@@ -129,10 +150,14 @@ class RedisClient:
         if self._client is None:
             return False
         payload = json.dumps(value, ensure_ascii=False, default=str)
-        if ttl_s is not None:
-            await self._client.set(key, payload, ex=ttl_s)
-        else:
-            await self._client.set(key, payload)
+        try:
+            if ttl_s is not None:
+                await self._client.set(key, payload, ex=ttl_s)
+            else:
+                await self._client.set(key, payload)
+        except _REDIS_FAILURES:
+            self._note_failure("redis_set_failed")
+            return False
         return True
 
     async def publish(self, channel: str, payload: Any) -> bool:
@@ -144,8 +169,22 @@ class RedisClient:
             if isinstance(payload, str)
             else json.dumps(payload, ensure_ascii=False, default=str)
         )
-        await self._client.publish(channel, message)
+        try:
+            await self._client.publish(channel, message)
+        except _REDIS_FAILURES:
+            self._note_failure("redis_publish_failed")
+            return False
         return True
+
+    def _note_failure(self, event: str) -> None:
+        """记录一次运行期故障（不抛、不重连、不清空 _client）。
+
+        不清空 `_client`：连接对象本身可能还好，只是这一次调用失败；真正该
+        重连的判定交给 `connect()` 与健康检查。但要把原因写进 `_last_error`，
+        否则 `/readyz` 只能报"连接未建立"，而实际是"连上后又挂了"。
+        """
+        self._last_error = "运行期调用失败（连接可能已失效）"
+        _logger.warning(event, extra={"url": self._url})
 
 
 _client: RedisClient | None = None

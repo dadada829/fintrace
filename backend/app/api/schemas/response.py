@@ -62,14 +62,23 @@ def fail(
     *,
     code: str,
     message: str,
+    data: T | None = None,
     details: dict[str, Any] | None = None,
     trace_id: str | None = None,
 ) -> ApiResponse[Any]:
-    """构造失败信封。"""
+    """构造失败信封。
+
+    `data` 默认 None，但**允许带业务负载**：像 `/readyz` 这种"失败本身就要
+    交出检查明细"的端点，把 HealthReport 塞进 `details` 会混淆两种语义——
+    `data` 是这个端点的业务返回值，`details` 是给调用方的排障补充。以前
+    `fail()` 写死 `data=None`，`/readyz` 为了不丢 checks 明细只好继续用
+    `ok()`，于是 503 的响应带着 `code="OK"`——按 code 分派的客户端会把
+    "服务不就绪"当成功处理。
+    """
     return ApiResponse[Any](
         code=code,
         message=message,
-        data=None,
+        data=data,
         trace_id=trace_id if trace_id is not None else get_trace_id(),
         details=details,
     )

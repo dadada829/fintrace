@@ -28,6 +28,7 @@ from typing import Any, get_origin, get_type_hints
 from fastapi import APIRouter
 from fastapi.datastructures import Default, DefaultPlaceholder
 from fastapi.routing import APIRoute
+from pydantic.errors import PydanticSchemaGenerationError
 from starlette.responses import Response
 
 from app.api.schemas.response import ApiResponse, ok
@@ -90,7 +91,12 @@ def envelope_model_for(endpoint: Callable[..., Any]) -> Any | None:
     try:
         # annotation 是运行期取到的类型对象，mypy 无法把它当类型参数用
         return ApiResponse[annotation]  # type: ignore[valid-type]
-    except TypeError:
+    except (TypeError, PydanticSchemaGenerationError):
+        # 捕 TypeError 不够：注解里含非 pydantic 类型（如 `Response | dict`）时
+        # pydantic 抛的是 `PydanticSchemaGenerationError`，它**不是** TypeError
+        # 的子类（实测确认）。只捕 TypeError 会让它逃出本函数 → EnvelopeAPIRoute
+        # 构造 → create_app() 直接崩，而注释承诺的是"推断不出就退化为无 schema"。
+        # 端点起不来比没有 OpenAPI 文档严重得多。
         return None
 
 

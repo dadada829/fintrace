@@ -8,7 +8,26 @@ from __future__ import annotations
 
 import pytest
 
-from app.errors import ErrorCode, default_message, http_status_for
+from app.errors import (
+    ConfigError,
+    DatabaseError,
+    DatabaseUnavailableError,
+    EmbeddingError,
+    EmbeddingUnavailableError,
+    ErrorCode,
+    InternalInvariantError,
+    LLMError,
+    LLMUnavailableError,
+    NotFoundError,
+    RedisUnavailableError,
+    RerankError,
+    RerankUnavailableError,
+    RetrievalBudgetExhaustedError,
+    StorageError,
+    ValidationError,
+    default_message,
+    http_status_for,
+)
 from app.errors.codes import _DEFAULT_MESSAGES, _HTTP_STATUS
 
 
@@ -145,3 +164,50 @@ def test_error_code_is_str_serializable(code: ErrorCode) -> None:
     import json
 
     assert json.loads(json.dumps({"code": code}))["code"] == code.value
+
+
+class TestRetryableSemantics:
+    """`retryable` 决定调用方"重试还是修请求"，必须逐码正确。
+
+    `InfraError` 的类默认是 `True`，所以每个"契约类"错误都要显式覆盖成
+    `False`。实测曾漏掉 `LLMError`（INF_2005）：它继承到 `True`，于是"请求被
+    拒绝 / 响应结构不对"被按"稍后重试"处理——重试一百次是同一个坏响应，
+    白烧额度还把真实故障掩盖成网络抖动。这张表就是防再漏。
+    """
+
+    def test_contract_errors_are_not_retryable(self) -> None:
+        # "能连上但结果不可用"：重试不会变好
+        for cls in (DatabaseError, EmbeddingError, LLMError, RerankError, StorageError):
+            assert cls.retryable is False, f"{cls.__name__} 不该可重试"
+
+    def test_unavailability_errors_are_retryable(self) -> None:
+        # "连不上 / 超时 / 限流"：换个时间点大概率能好
+        for cls in (
+            DatabaseUnavailableError,
+            EmbeddingUnavailableError,
+            LLMUnavailableError,
+            RedisUnavailableError,
+            RerankUnavailableError,
+        ):
+            assert cls.retryable is True, f"{cls.__name__} 应该可重试"
+
+    def test_system_and_document_errors_are_not_retryable(self) -> None:
+        for cls in (ValidationError, NotFoundError, ConfigError, InternalInvariantError):
+            assert cls.retryable is False, f"{cls.__name__} 不该可重试"
+
+    def test_new_exceptions_agree_with_code_tables(self) -> None:
+        """新增异常类的 code 必须能在两张表里查到（否则启动期断言会炸）。"""
+        for cls in (InternalInvariantError, RetrievalBudgetExhaustedError):
+            code = cls.code
+            assert code in default_message.__globals__["_DEFAULT_MESSAGES"]
+            assert code in default_message.__globals__["_HTTP_STATUS"]
+            assert http_status_for(code) == cls.http_status or cls.http_status is None
+
+    def test_budget_exhausted_maps_to_504(self) -> None:
+        assert RetrievalBudgetExhaustedError.code is ErrorCode.REQUEST_TIMEOUT
+        assert http_status_for(ErrorCode.REQUEST_TIMEOUT) == 504
+        assert RetrievalBudgetExhaustedError.retryable is True
+
+    def test_internal_invariant_maps_to_500(self) -> None:
+        assert InternalInvariantError.code is ErrorCode.INTERNAL_ERROR
+        assert http_status_for(ErrorCode.INTERNAL_ERROR) == 500

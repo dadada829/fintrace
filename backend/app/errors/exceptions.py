@@ -161,7 +161,17 @@ class LLMUnavailableError(InfraError):
 
 
 class LLMError(InfraError):
+    """模型返回了"能连上但结果不可用"的响应（契约错误 / 坏 JSON / 缺 choices）。
+
+    **不可重试**：必须显式写 `retryable = False`。`InfraError` 的类默认是
+    `True`，而 `EmbeddingError` / `RerankError` / `DatabaseError` / `StorageError`
+    四个"契约类"错误都显式覆盖成了 False——只有 `LLMError` 漏了。实测确认它
+    继承到 `True`，于是"请求被拒绝 / 响应结构不对"会被调用方按"稍后重试"
+    处理：重试一百次是同一个坏响应，白烧额度还把真实故障掩盖成网络抖动。
+    """
+
     code = ErrorCode.LLM_ERROR
+    retryable = False
 
 
 class EmbeddingUnavailableError(InfraError):

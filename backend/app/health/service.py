@@ -28,14 +28,21 @@ class HealthService:
         self._registry = registry
         self._config = config
 
-    def liveness(self) -> HealthReport:
-        """进程级存活：不做任何依赖检查。"""
+    def liveness(self, *, uptime_s: float = 0.0) -> HealthReport:
+        """进程级存活：不做任何依赖检查。
+
+        `uptime_s` 由调用方（路由层）从 `app.state.started_at_monotonic` 算好传进来。
+        以前这里写死 0.0，而 `routers/health.py::_uptime()` 就有正确的 monotonic
+        实现——于是 `/healthz` 的 `data.uptime_s` 恒为 0，`Field(ge=0)` 的约束
+        反而让监控以为读到的是真值（画出来是一条平线），比字段缺失更难发现。
+        默认值保留 0.0 只是为了不破坏"不传也能构造"的旧调用方。
+        """
         return HealthReport(
             status=OverallStatus.OK,
             service=self._config.file.app.name,
             version=__version__,
             env=self._config.env.env,
-            uptime_s=0.0,
+            uptime_s=round(uptime_s, 3),
             checks=[],
         )
 

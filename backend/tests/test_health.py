@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from pathlib import Path
 
 import pytest
@@ -371,3 +372,62 @@ def test_app_starts_without_any_external_dependency(tmp_path: Path) -> None:
     with TestClient(app) as client:
         assert client.get("/healthz").status_code == 200
     reset_config()
+
+
+class TestReadinessEnvelopeCode:
+    """503 的响应体必须带失败码，不能是 code="OK"。
+
+    按 `code` 分派的客户端（前端、监控、告警）会把"服务不就绪"当成功处理——
+    HTTP 状态码对了，但信封层的契约错了，而且错在更安静的那一层。
+    """
+
+    def test_failed_readiness_returns_inf_code(self, tmp_path):
+        from app.main import create_app
+
+        app = create_app(make_env(), configure_logging=False, load_db_overrides=False)
+        # database 是 critical 检查：失败 → 503
+        app.state.health_service = HealthService(
+            make_registry(database=CheckOutcome.failed("连不上")), app.state.config
+        )
+        response = TestClient(app).get("/readyz")
+        assert response.status_code == 503
+        payload = response.json()
+        assert payload["code"] == "INF_2001"
+        assert payload["data"]["status"] == "failed"
+        # checks 明细必须还在（这正是手工构造 JSONResponse 而不 raise 的理由）
+        assert any(check["name"] == "database" for check in payload["data"]["checks"])
+        assert payload["trace_id"]
+
+    def test_ok_readiness_keeps_ok_code(self, tmp_path):
+        from app.main import create_app
+
+        app = create_app(make_env(), configure_logging=False, load_db_overrides=False)
+        app.state.health_service = HealthService(make_registry(), app.state.config)
+        response = TestClient(app).get("/readyz")
+        assert response.status_code == 200
+        assert response.json()["code"] == "OK"
+
+
+class TestLivenessUptime:
+    """`/healthz` 的 uptime_s 不能再恒为 0。
+
+    写死 0.0 时 `Field(ge=0)` 的约束反而让监控以为读到的是真值——画出来是一条
+    平线，比字段缺失更难发现。
+    """
+
+    def test_liveness_reports_real_uptime(self, tmp_path):
+        manager = ConfigManager(make_env(), file_config=make_config_file(tmp_path))
+        service = HealthService(make_registry(), manager)
+        report = service.liveness(uptime_s=12.5)
+        assert report.uptime_s == 12.5
+        assert report.checks == []
+
+    def test_healthz_endpoint_uptime_is_not_always_zero(self, tmp_path):
+        app = build_app(tmp_path)
+        # create_app 在 lifespan 里记 started_at_monotonic；覆写成 3 秒前，
+        # 否则刚构造的 app uptime 接近 0，断言不出"不再是恒 0"。
+        app.state.started_at_monotonic = time.monotonic() - 3.0
+        with TestClient(app) as client:
+            response = client.get("/healthz")
+        assert response.status_code == 200
+        assert response.json()["data"]["uptime_s"] >= 2.0

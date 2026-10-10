@@ -1,13 +1,17 @@
 """真实 DeepSeek 现金流调用的 8192 思考 token 截断回归。"""
 
+import asyncio
 import hashlib
 import json
 import sys
 from pathlib import Path
+from unittest import mock
 
 import httpx
 import pytest
 
+import app.llm.client as llm_client_module
+from app.errors import LLMError, LLMUnavailableError
 from app.llm.client import LLMClient
 from app.utils.http_pool import SharedHttpClient
 
@@ -112,3 +116,55 @@ def test_real_llm_evidence_bytes_remain_frozen():
         )
     result = json.loads((directory / "indexed-success.json").read_bytes())
     assert all(acceptance_checks(result).values())
+
+
+class TestLlmClientErrorSurfaces:
+    """LLM 客户端的失败出口必须走 AppError 体系，不能是裸 httpx/KeyError。
+
+    裸异常会绕过 `app/api/middleware/errors.py`：响应体既不是信封、也不带
+    trace_id。`LLMError` / `LLMUnavailableError` 两个码早就定义好了，却在这条
+    路径上从未被用过（embed / rerank 客户端都有对应分级，只有 llm 没有）。
+    """
+
+    @staticmethod
+    def _client(handle) -> LLMClient:
+        """注入桩 transport（LLMClient 不像另两个客户端那样暴露 transport 入参）。
+
+        用 monkeypatch 而不是直接赋值：`SharedHttpClient` 在模块里是个类对象，
+        直接替换会让 mypy 报 "Cannot assign to a type"。
+        """
+        transport = httpx.MockTransport(handle)
+        original = llm_client_module.SharedHttpClient
+
+        def _patched(**kwargs):
+            return original(transport=transport, **kwargs)
+
+        with mock.patch.object(llm_client_module, "SharedHttpClient", _patched):
+            return LLMClient(base_url="https://x.invalid", api_key="k", model="m")
+
+    def test_5xx_maps_to_retryable_llm_unavailable(self):
+        client = self._client(lambda _r: httpx.Response(503, json={"error": "overloaded"}))
+        with pytest.raises(LLMUnavailableError) as excinfo:
+            asyncio.run(client.structured_completion(prompt="p", schema={"type": "object"}))
+        assert excinfo.value.retryable is True
+        assert excinfo.value.details["status"] == 503
+
+    def test_4xx_maps_to_non_retryable_llm_error(self):
+        client = self._client(
+            lambda _r: httpx.Response(400, json={"error": {"message": "bad request"}})
+        )
+        with pytest.raises(LLMError) as excinfo:
+            asyncio.run(client.structured_completion(prompt="p", schema={"type": "object"}))
+        assert excinfo.value.retryable is False
+
+    def test_missing_choices_is_llm_error_not_keyerror(self):
+        client = self._client(lambda _r: httpx.Response(200, json={"unexpected": True}))
+        with pytest.raises(LLMError, match="choices"):
+            asyncio.run(client.structured_completion(prompt="p", schema={"type": "object"}))
+
+    def test_400_with_array_body_does_not_raise_attribute_error(self):
+        """错误体是 JSON 数组时 `.get` 不存在——以前只捕 ValueError，AttributeError 会逃逸。"""
+        client = self._client(lambda _r: httpx.Response(400, json=["not", "a", "dict"]))
+        # 不该抛 AttributeError；回退后仍是 4xx → LLMError
+        with pytest.raises(LLMError):
+            asyncio.run(client.structured_completion(prompt="p", schema={"type": "object"}))

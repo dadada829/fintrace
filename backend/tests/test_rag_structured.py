@@ -1088,3 +1088,43 @@ async def test_probe_deadline_none_keeps_loading(monkeypatch) -> None:
     )
     outcome = await run_structured(None, parsed, deadline_monotonic=None)  # type: ignore[arg-type]
     assert outcome.channel is RouteChannel.TABLE_FALLBACK
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "query",
+    ["把营业收入换算成百万美元", "2024年营业收入季度是多少"],
+    ids=["numeric_gap", "ambiguous_period"],
+)
+async def test_zero_query_paths_ignore_probe_deadline(monkeypatch, query: str) -> None:
+    """不发查询的提前返回不该被子预算守卫挡住。
+
+    守卫的职责是"不要再发起查询"，而这两条路径一条 SQL 都不发。把守卫放在
+    它们前面会让一次**合法的 200 变成 504**：请求确实还有预算走完词法通道，
+    却因为在探针入口就被判超时而整体失败。
+
+    （TEXT_EVIDENCE 走同一条 early-return，但要用真正会被解析成纯文本意图的
+    问句才能复现；上面两条已经覆盖同一个分支。）
+    """
+
+    async def forbidden(*args, **kwargs):
+        pytest.fail("零查询路径不得触库")
+
+    monkeypatch.setattr(structured_module, "query_facts_scoped", forbidden)
+    parsed = analyze(query, explicit=ExplicitConstraints(allowed_doc_ids={_DOC}, entity_id=_ENTITY))
+    # 已耗尽的 deadline：守卫若在这些分支之前，这里会抛 SYS_1010
+    outcome = await run_structured(None, parsed, deadline_monotonic=time.monotonic() - 1.0)  # type: ignore[arg-type]
+    assert outcome.numeric is None
+
+
+@pytest.mark.asyncio
+async def test_text_evidence_path_ignores_probe_deadline(monkeypatch) -> None:
+    """纯文本意图同样不发查询，也不该被子预算挡成 504。"""
+
+    async def forbidden(*args, **kwargs):
+        pytest.fail("零查询路径不得触库")
+
+    monkeypatch.setattr(structured_module, "query_facts_scoped", forbidden)
+    parsed = _parsed(Intent.TEXT_EVIDENCE)
+    outcome = await run_structured(None, parsed, deadline_monotonic=time.monotonic() - 1.0)  # type: ignore[arg-type]
+    assert outcome.channel is RouteChannel.TEXT_RETRIEVAL

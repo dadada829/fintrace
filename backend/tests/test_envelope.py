@@ -381,3 +381,30 @@ def test_validation_issues_are_not_truncated_when_few(tmp_app_dir, echo_router):
     assert len(details["issues"]) == 1
     assert "issues_truncated" not in details
     reset_config()
+
+
+def test_unrenderable_return_annotation_does_not_break_app_creation(tmp_app_dir):
+    """注解推不出信封 schema 时必须退化为"无 schema"，不能让 create_app 崩。
+
+    `ApiResponse[Response | dict]` 抛的是 `PydanticSchemaGenerationError`，它
+    **不是** TypeError 的子类（实测确认）。只捕 TypeError 会让它逃出
+    `envelope_model_for` → `EnvelopeAPIRoute.__init__` → `create_app()`，
+    进程起不来——而注释承诺的是"推断不出就传 None"。
+    """
+    from fastapi import Response
+
+    from app.api.envelope import make_router
+
+    router = make_router(prefix="/__unrenderable__")
+
+    @router.get("/mix")
+    async def mix() -> Response | dict:
+        return {"ok": True}
+
+    # 构造期不抛 = 修复生效（以前 create_app 在这里就崩）
+    app = build_app(tmp_app_dir, extra_router=router)
+    with TestClient(app) as client:
+        response = client.get("/__unrenderable__/mix")
+    assert response.status_code == 200
+    assert response.json()["data"] == {"ok": True}
+    reset_config()

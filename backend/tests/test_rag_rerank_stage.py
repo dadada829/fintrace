@@ -306,3 +306,49 @@ class TestMalformedClientIndices:
         rrf = _rrf(3)
         chain = build_ranking_chain(rrf, query="q", rerank_items=[(True, 0.9), (2, 0.5)])
         assert chain.reranked_ids == (rrf.candidates[2].chunk_id,)
+
+    def test_all_invalid_indices_degrade_instead_of_silent_short_delivery(self) -> None:
+        """全越界时必须显式降级，不能产出"看似没跑 rerank"的成功链。
+
+        上一轮只修了"不要崩"：过滤后 `reranked_ids=()`、`degraded=False`、
+        `reason_code=None`，而 result 还报告 `returned=3, error=None`——一次
+        完全失败的外调对外貌是"rerank 没配置"。响亮的 IndexError 换成了静默的
+        短交付，那才是更坏的结果。
+        """
+        rrf = _rrf(3)
+        chain = build_ranking_chain(rrf, query="q", rerank_items=[(7, 0.9), (8, 0.8), (9, 0.7)])
+        assert chain.reranked_ids == ()
+        assert chain.degraded is True
+        assert chain.reason_code == "rerank_invalid_response"
+        # 降级链的 effective_top 必须回退到原 RRF 前十（F-02），不是空
+        assert len(chain.effective_top) == 3
+
+    def test_partial_invalid_indices_degrade_and_keep_mappable_part(self) -> None:
+        rrf = _rrf(4)
+        chain = build_ranking_chain(
+            rrf, query="q", rerank_items=[(0, 0.9), (99, 0.8), (1, 0.7), (98, 0.6)]
+        )
+        assert chain.reranked_ids == tuple(rrf.candidates[i].chunk_id for i in (0, 1))
+        assert chain.degraded is True
+        assert chain.reason_code == "rerank_invalid_response"
+
+    @pytest.mark.asyncio
+    async def test_stage_reports_error_when_indices_were_filtered(self) -> None:
+        """result 层必须反映同一次降级，否则上层看到 returned==expected 就认为成功。"""
+        rrf = _rrf(3)
+        client = _FakeRerankClient(items=[_Item(7, 0.9), _Item(8, 0.8), _Item(9, 0.7)])
+        result = await run_rerank_stage(client, rrf, "q")
+        assert result.chain.degraded is True
+        assert result.error is not None
+        assert "越界或非法" in result.error
+        assert result.returned == 0
+
+    @pytest.mark.asyncio
+    async def test_all_valid_indices_still_report_clean_success(self) -> None:
+        rrf = _rrf(3)
+        client = _FakeRerankClient(items=[_Item(2, 0.9), _Item(0, 0.5), _Item(1, 0.3)])
+        result = await run_rerank_stage(client, rrf, "q")
+        assert result.chain.degraded is False
+        assert result.error is None
+        assert result.returned == 3
+        assert result.chain.scoring_source == "rerank"

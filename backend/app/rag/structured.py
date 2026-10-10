@@ -657,14 +657,20 @@ async def run_structured(
     时刻，沿全部装载查询下传。预算已尽就抛
     `RetrievalBudgetExhaustedError`，不继续发起查询——否则探针的顺序查询
     会把 rerank 与 hydration 的预算吃光（ADR-0013）。
+
+    守卫只挡"要发查询"的路径。下面三条 early-return 一条 SQL 都不发（数值
+    变换缺口 / 纯文本题 / 期间歧义），把守卫放在它们前面会让一次**合法的 200
+    变成 504**：请求确实还有预算走完词法通道，却因为在探针入口就被判超时而
+    整体失败。
     """
-    _guard_probe_budget(deadline_monotonic)
     if (
         numeric_request_gap(parsed) is not None
         or parsed.intent is Intent.TEXT_EVIDENCE
         or parsed.sources.get("period") is ResolutionSource.AMBIGUOUS
     ):
         return decide_route(parsed, ())
+
+    _guard_probe_budget(deadline_monotonic)
 
     entity_id = await _resolve_entity_id(parsed, session)
     if entity_id is None:

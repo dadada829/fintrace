@@ -16,6 +16,7 @@ import json
 from typing import Any
 from urllib.parse import urlsplit
 
+from app.errors import LLMError, LLMUnavailableError
 from app.observability.logging import get_logger
 from app.observability.redaction import redact_text
 from app.utils.http_pool import SharedHttpClient
@@ -106,13 +107,20 @@ class LLMClient:
             },
         )
         if response.status_code in {400, 422}:
+            description = ""
             try:
-                error = response.json().get("error", {})
+                body = response.json()
+            except ValueError:
+                body = None
+            # body 可能是 JSON 数组、字符串或 null——`.get` 只在 dict 上存在。
+            # 以前直接 `response.json().get(...)`，一个数组响应体就抛
+            # AttributeError，而这里只捕 ValueError，于是它逃出本函数变成
+            # 500（而不是预期的"尝试 json_object 回退"）。
+            if isinstance(body, dict):
+                error = body.get("error", {})
                 description = (
                     str(error.get("message", "")) if isinstance(error, dict) else str(error)
                 )
-            except ValueError:
-                description = ""
             if "json_schema" in description or "response_format" in description:
                 _logger.warning("llm_structured_json_object_fallback", extra={"model": model})
                 response = await client.post(
@@ -133,8 +141,30 @@ class LLMClient:
                         **options,
                     },
                 )
-        response.raise_for_status()
-        choice = response.json()["choices"][0]
+        # raise_for_status() 抛的是裸 httpx.HTTPStatusError，不属于 AppError
+        # 体系：它会绕过 app/api/middleware/errors.py，响应体既不是信封也没有
+        # trace_id。而 LLMError / LLMUnavailableError 两个码早就定义好了，却在这
+        # 条路径上从未被用过（embed / rerank 客户端都有对应分级，只有 llm 没有）。
+        if response.status_code >= 500:
+            raise LLMUnavailableError(
+                f"LLM 服务返回 HTTP {response.status_code}（可重试）",
+                details={"model": model, "status": response.status_code},
+            )
+        if response.status_code >= 400:
+            raise LLMError(
+                f"LLM 服务拒绝请求：HTTP {response.status_code}（重试不会变好，请查请求或配置）",
+                details={"model": model, "status": response.status_code},
+            )
+        try:
+            payload = response.json()
+            choice = payload["choices"][0]
+        except (ValueError, KeyError, IndexError, TypeError) as exc:
+            # 缺 choices / 空数组 / 非 JSON：都是"能连上但结果不可用"的契约问题，
+            # 归 LLMError（不可重试）而不是让它变成裸 KeyError 500。
+            raise LLMError(
+                "LLM 响应缺少可用的 choices[0]（契约不符）",
+                details={"model": model, "parse_error": type(exc).__name__},
+            ) from exc
         if choice.get("finish_reason") != "stop":
             reason = choice.get("finish_reason")
             raise ValueError(

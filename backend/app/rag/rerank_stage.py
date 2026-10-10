@@ -197,6 +197,17 @@ def build_ranking_chain(
             for index, score in ordered
             if isinstance(index, int) and not isinstance(index, bool) and 0 <= index < len(items)
         ]
+        # 有条目被过滤掉 = 这次外调的结果**部分或全部不可用**，必须和"缺条"同等
+        # 对待：显式降级并记原因码。少了这一段，全越界的响应会产出
+        # `reranked_ids=()`、`degraded=False`、`reason_code=None` 的链——对外貌
+        # 似"rerank 没跑"，而 `RerankStageResult` 还报告成功；部分越界更糟：
+        # `effective_deliver` 按过滤后的条数收缩，F-02"失败回退原 RRF 前十"
+        # 静默失效，少交付 6 条证据却看似成功。上一轮只修了"不要崩"，把响亮的
+        # IndexError 换成了静默的短交付——那才是更坏的结果。
+        if len(valid) != len(ordered):
+            degraded = True
+            if reason_code is None:
+                reason_code = "rerank_invalid_response"
         for rank, (index, score) in enumerate(valid, start=1):
             items[index] = replace(
                 items[index], rerank_score=score, rerank_rank=rank, scoring_source="rerank"
@@ -369,6 +380,20 @@ async def run_rerank_stage(
         top_n=top_n,
         deliver_n=deliver_n,
     )
+    # 条数对得上不代表下标都对：`build_ranking_chain` 会自己把"有条目被过滤"
+    # 标记成降级（见那里的注释）。这里必须把同一个事实反映到 result 上，
+    # 否则上层看到 `returned == expected` 且 `error=None`，会认为 rerank 完全成功。
+    if chain.degraded:
+        return RerankStageResult(
+            chain=chain,
+            skipped=False,
+            requested_top_n=expected,
+            returned=len(chain.reranked_ids),
+            error=(
+                f"rerank 返回 {len(items)} 条，其中 {len(items) - len(chain.reranked_ids)} 条"
+                "下标越界或非法：按可映射部分降级（ADR-0029 §6）"
+            ),
+        )
     return RerankStageResult(
         chain=chain, skipped=False, requested_top_n=expected, returned=len(items), error=None
     )
