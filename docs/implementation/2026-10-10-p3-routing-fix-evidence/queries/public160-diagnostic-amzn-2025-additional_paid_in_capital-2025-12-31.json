@@ -1,0 +1,1093 @@
+{
+  "id": "public160-diagnostic-amzn-2025-additional_paid_in_capital-2025-12-31",
+  "split": "train",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "8d477aa1-e397-44e8-8740-8b16e562bd70",
+    "query": "What is Amazon's consolidated Additional paid-in capital as of 2025-12-31, in original report units? Also provide source evidence for: How do Amazon stores serve consumers through selection, price, convenience, devices and Prime subscriptions?",
+    "intent": "diagnostic",
+    "route": "composite",
+    "probe_reason": "diagnostic",
+    "constraints": {
+      "allowed_doc_ids": [
+        "f065a886-6c54-4193-886e-d772ea8d586b"
+      ],
+      "entity_id": "75404a28-40e1-4b04-bb6a-dadadb49073b",
+      "entity_name": null,
+      "metric_code": "additional_paid_in_capital",
+      "scope": "consolidated",
+      "currency": "USD",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2025-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "text_support",
+        "detail": "经校准的概率证据支撑",
+        "satisfied": false,
+        "gap": "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "2e281505-345d-4ed9-bff1-6b31fa047598",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "f065a886-6c54-4193-886e-d772ea8d586b",
+            "document_hash": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "140,024",
+            "quote_normalized": "140,024",
+            "quote_hash": "5eed5fa14271123dab8f34ad9afb7614a6d315df97c564fb5364ddb0c4b11357",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 37,
+                "row_idx": 29,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "140024",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": "committed_fact",
+        "fact_id": "6d83219e-19a2-48c8-8607-cbf5925a1ac2",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "75404a28-40e1-4b04-bb6a-dadadb49073b",
+        "metric_code": "additional_paid_in_capital",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2025-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "Additional paid-in capital"
+      },
+      {
+        "evidence_id": "71aa4555-b4df-4989-bcba-a903e1686c54",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "f065a886-6c54-4193-886e-d772ea8d586b",
+            "document_hash": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Additional paid-in capital | 120,864 | 140,024",
+            "quote_normalized": "Additional paid-in capital | 120,864 | 140,024",
+            "quote_hash": "38fd021916a0dfdfa1e9b34b19a39ac4608c5c6da2dd2de6432c381b0cfea59f",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 37,
+                "row_idx": 29,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 37,
+                "row_idx": 29,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 37,
+                "row_idx": 29,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "140024",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": "table_cell",
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": "table#37@r29c9",
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": "2025-12-31",
+        "pre_rerank_rank": 2,
+        "final_rank": 1,
+        "rrf_score": 0.01639344262295082,
+        "rerank_score": 0.993034839630127,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 1
+        },
+        "channel_scores": {
+          "table_vector": 0.34142084820021545
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "09179395-2113-43bb-bea8-9962e3202b2d",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "f065a886-6c54-4193-886e-d772ea8d586b",
+            "document_hash": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Consolidated | $ | 527,854 | $ | 624,894 | $ | 818,042",
+            "quote_normalized": "Consolidated | $ | 527,854 | $ | 624,894 | $ | 818,042",
+            "quote_hash": "f965587db934b0006ea0bec7e015cc2af6039b663007bb27e31039d7e185a67e",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 72,
+                "row_idx": 7,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 72,
+                "row_idx": 7,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 72,
+                "row_idx": 7,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 72,
+                "row_idx": 7,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 72,
+                "row_idx": 7,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 72,
+                "row_idx": 7,
+                "col_idx": 15,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 72,
+                "row_idx": 7,
+                "col_idx": 16,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 31,
+        "final_rank": 2,
+        "rrf_score": 0.013157894736842105,
+        "rerank_score": 0.9785899519920349,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 16
+        },
+        "channel_scores": {
+          "table_vector": 0.4370089248408129
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "68e3074c-7064-467b-b6b6-1d0a2e7608b7",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "f065a886-6c54-4193-886e-d772ea8d586b",
+            "document_hash": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "We serve consumers through our online and physical stores and focus on selection, price, and convenience. We design our stores to enable hundreds of millions of unique products to be sold by us and by third parties across dozens of product categories. Customers access our offerings through our websites, mobile apps, Alexa, devices, streaming, and physically visiting our stores. We also manufacture and sell electronic devices, including Kindle, Fire tablet, Fire TV, Echo, Ring, Blink, and eero, and we develop and produce media content. We seek to offer our customers low prices, fast and free delivery, easy-to-use functionality, and timely customer service. In addition, we offer subscription services such as Amazon Prime, a membership program that includes fast, free shipping on tens of millions of items, access to award-winning movies and series, live sports, and other benefits.",
+            "quote_normalized": "We serve consumers through our online and physical stores and focus on selection, price, and convenience. We design our stores to enable hundreds of millions of unique products to be sold by us and by third parties across dozens of product categories. Customers access our offerings through our websites, mobile apps, Alexa, devices, streaming, and physically visiting our stores. We also manufacture and sell electronic devices, including Kindle, Fire tablet, Fire TV, Echo, Ring, Blink, and eero, and we develop and produce media content. We seek to offer our customers low prices, fast and free delivery, easy-to-use functionality, and timely customer service. In addition, we offer subscription services such as Amazon Prime, a membership program that includes fast, free shipping on tens of millions of items, access to award-winning movies and series, live sports, and other benefits.",
+            "quote_hash": "2374fa8dc734c2f8618831127b7782824a254922d89ecdda9f13c852f053a87b",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 61,
+                "source_anchor": "html[1]>body[1]>div[67]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 13,
+        "final_rank": 3,
+        "rrf_score": 0.014925373134328358,
+        "rerank_score": 0.9779660105705261,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 7
+        },
+        "channel_scores": {
+          "narrative_vector": 0.3729349935410853
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "08c52345-225d-4e2f-b8eb-ef6d6253da7c",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "f065a886-6c54-4193-886e-d772ea8d586b",
+            "document_hash": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Consolidated | $ | 48,344 | $ | 85,752 | $ | 142,352",
+            "quote_normalized": "Consolidated | $ | 48,344 | $ | 85,752 | $ | 142,352",
+            "quote_hash": "d48344bf832d61e41393af96a195dd4963a8edb7efc9dcfe3f0080847e5eeb18",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 74,
+                "row_idx": 7,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 74,
+                "row_idx": 7,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 74,
+                "row_idx": 7,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 74,
+                "row_idx": 7,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 74,
+                "row_idx": 7,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 74,
+                "row_idx": 7,
+                "col_idx": 15,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 74,
+                "row_idx": 7,
+                "col_idx": 16,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 27,
+        "final_rank": 4,
+        "rrf_score": 0.013513513513513514,
+        "rerank_score": 0.977696418762207,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 14
+        },
+        "channel_scores": {
+          "table_vector": 0.43087775339152967
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "44bdaf75-316f-47f2-b283-d85a9f9cff74",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "f065a886-6c54-4193-886e-d772ea8d586b",
+            "document_hash": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Consolidated | $ | 574,785 | $ | 637,959 | $ | 716,924",
+            "quote_normalized": "Consolidated | $ | 574,785 | $ | 637,959 | $ | 716,924",
+            "quote_hash": "6e8d3cc61400b50d7fa70ad3782e624cb0820951215d1f4d5330bd842f19b8c6",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 71,
+                "row_idx": 8,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 71,
+                "row_idx": 8,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 71,
+                "row_idx": 8,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 71,
+                "row_idx": 8,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 71,
+                "row_idx": 8,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 71,
+                "row_idx": 8,
+                "col_idx": 15,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 71,
+                "row_idx": 8,
+                "col_idx": 16,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 26,
+        "final_rank": 5,
+        "rrf_score": 0.0136986301369863,
+        "rerank_score": 0.9769223928451538,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 13
+        },
+        "channel_scores": {
+          "table_vector": 0.42919878437540704
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "86da7f58-4880-4055-9b7d-c650ba2bc76f",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "f065a886-6c54-4193-886e-d772ea8d586b",
+            "document_hash": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Consolidated | $ | 204,177 | $ | 252,665 | $ | 357,025",
+            "quote_normalized": "Consolidated | $ | 204,177 | $ | 252,665 | $ | 357,025",
+            "quote_hash": "8d79617c345124550935b2f6adee22934be0a69c59619016f58227f150a4a540",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 7,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 7,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 7,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 7,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 7,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 7,
+                "col_idx": 15,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 7,
+                "col_idx": 16,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 20,
+        "final_rank": 6,
+        "rrf_score": 0.014285714285714285,
+        "rerank_score": 0.972907304763794,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 10
+        },
+        "channel_scores": {
+          "table_vector": 0.427575383926896
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "41ef7ba2-585a-4391-a0f3-36228bc92c07",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "f065a886-6c54-4193-886e-d772ea8d586b",
+            "document_hash": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Consolidated | $ | 30,225 | $ | 32,067 | $ | 41,860",
+            "quote_normalized": "Consolidated | $ | 30,225 | $ | 32,067 | $ | 41,860",
+            "quote_hash": "484ae72d0162c8025050960b46da48fcae8069029d794cca79004763276e3c97",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 75,
+                "row_idx": 6,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 75,
+                "row_idx": 6,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 75,
+                "row_idx": 6,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 75,
+                "row_idx": 6,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 75,
+                "row_idx": 6,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 75,
+                "row_idx": 6,
+                "col_idx": 15,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 75,
+                "row_idx": 6,
+                "col_idx": 16,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 17,
+        "final_rank": 7,
+        "rrf_score": 0.014492753623188406,
+        "rerank_score": 0.9717075228691101,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 9
+        },
+        "channel_scores": {
+          "table_vector": 0.42373079970707483
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "1e860ac3-1f32-4c13-9fd1-dd662fa27ea1",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "f065a886-6c54-4193-886e-d772ea8d586b",
+            "document_hash": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Consolidated | 11 | 12",
+            "quote_normalized": "Consolidated | 11 | 12",
+            "quote_hash": "8e7c64a0332156aba903d066a19e0e1376e1b40fcce3e04ee047343544343e40",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 24,
+                "row_idx": 12,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 24,
+                "row_idx": 12,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 24,
+                "row_idx": 12,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 16,
+        "final_rank": 8,
+        "rrf_score": 0.014705882352941176,
+        "rerank_score": 0.8730230927467346,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 8
+        },
+        "channel_scores": {
+          "table_vector": 0.42167948096761343
+        },
+        "xbrl_agreement": null,
+        "label": null
+      }
+    ],
+    "answer_slots": [],
+    "sufficiency": "insufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [
+      "score_uncalibrated"
+    ],
+    "gaps": [
+      "table row 42515561-7d24-4782-9365-9029d3dea2be: 行标签 'Consolidated' 无法解析为已知指标：不能确认它属于请求指标 additional_paid_in_capital",
+      "table row 2247e66b-cd9f-4664-b238-b1702b779e41: 行标签 'Consolidated' 无法解析为已知指标：不能确认它属于请求指标 additional_paid_in_capital",
+      "table row 98e4820a-9b51-4e7a-9753-4c023d56c2d3: 行标签 'Consolidated' 无法解析为已知指标：不能确认它属于请求指标 additional_paid_in_capital",
+      "table row f9b0b000-3c19-4787-8598-d38426460d44: 行标签 'Consolidated' 无法解析为已知指标：不能确认它属于请求指标 additional_paid_in_capital",
+      "table row 4eade7a5-5048-40d6-8b49-f07a1ed33a02: 行标签 'Consolidated' 无法解析为已知指标：不能确认它属于请求指标 additional_paid_in_capital",
+      "table row fcefe6e7-5216-45e2-ba01-9b2f83b2837f: 行标签 'Consolidated' 无法解析为已知指标：不能确认它属于请求指标 additional_paid_in_capital",
+      "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+    ],
+    "warnings": [],
+    "channel_diagnostics": [
+      {
+        "channel": "narrative_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "narrative_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 40,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 900
+            }
+          ],
+          "requested_rows_in_space": 340,
+          "in_scope_total": 340
+        }
+      },
+      {
+        "channel": "table_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "table_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 30,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 900
+            }
+          ],
+          "requested_rows_in_space": 560,
+          "in_scope_total": 560
+        }
+      }
+    ],
+    "ranking": {
+      "pre_rerank_total": 70,
+      "pre_rerank_truncated": 0,
+      "rerank_requested": 10,
+      "rerank_returned": 10,
+      "delivered": 8,
+      "dropped": 0,
+      "scoring_path": "rerank",
+      "scoring_source": "rerank",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "config_ref": {
+        "rrf_k": 60,
+        "rrf_top_n": 100,
+        "rerank_top_n": 10,
+        "deliver_top_n": 8,
+        "model": "Qwen/Qwen3-Reranker-8B"
+      },
+      "calibration_ref": null,
+      "pre_rerank_ranks": [
+        2,
+        31,
+        13,
+        27,
+        26,
+        20,
+        17,
+        16
+      ],
+      "final_ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 2169.206,
+  "score": {
+    "matched_groups": [
+      "disclosure"
+    ],
+    "group_numerator": 1,
+    "group_denominator": 2,
+    "complete": false,
+    "fact_identity_value_slots": [
+      "amount"
+    ],
+    "fact_slot_denominator": 1,
+    "candidates": [
+      {
+        "evidence_id": "2e281505-345d-4ed9-bff1-6b31fa047598",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch",
+          "structured_identity_value_or_inputs_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "71aa4555-b4df-4989-bcba-a903e1686c54",
+        "source_type": "table",
+        "final_rank": 1,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "09179395-2113-43bb-bea8-9962e3202b2d",
+        "source_type": "table",
+        "final_rank": 2,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "68e3074c-7064-467b-b6b6-1d0a2e7608b7",
+        "source_type": "narrative",
+        "final_rank": 3,
+        "matched_groups": [
+          "disclosure"
+        ],
+        "miss_reasons": [
+          "evidence_space_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "08c52345-225d-4e2f-b8eb-ef6d6253da7c",
+        "source_type": "table",
+        "final_rank": 4,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "44bdaf75-316f-47f2-b283-d85a9f9cff74",
+        "source_type": "table",
+        "final_rank": 5,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "86da7f58-4880-4055-9b7d-c650ba2bc76f",
+        "source_type": "table",
+        "final_rank": 6,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "41ef7ba2-585a-4391-a0f3-36228bc92c07",
+        "source_type": "table",
+        "final_rank": 7,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "1e860ac3-1f32-4c13-9fd1-dd662fa27ea1",
+        "source_type": "table",
+        "final_rank": 8,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

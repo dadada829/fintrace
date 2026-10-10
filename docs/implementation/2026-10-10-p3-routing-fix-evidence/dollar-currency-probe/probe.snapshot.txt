@@ -1,0 +1,40 @@
+"""使用实际贵州茅台公开请求及只读库，核验未声明美元币种的误答。"""
+import asyncio
+import json
+import sys
+import time
+from pathlib import Path
+from uuid import UUID
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'backend'))
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from app.api.routers.retrieve import RetrievalDeps, run_evidence_retrieval
+from app.api.schemas.retrieve import RetrieveRequest, RetrieveManifest, bundle_to_model
+from scripts.p3_public_corpus import runtime_dsn
+
+async def run(tag):
+    old = json.loads((ROOT / 'docs/implementation/2026-10-10-p3-public-preaccept-evidence/queries/proposal-dev-unknown_unit-3.json').read_bytes())['bundle']
+    recipe = json.loads((ROOT / 'docs/evaluation/p3/public-live-binding-v1/producer.json').read_bytes())
+    body = RetrieveRequest(query=old['query'].replace('undefined_credit_units','dollars'),
+        allowed_doc_ids=[UUID(v) for v in old['constraints']['allowed_doc_ids']],
+        entity_id=UUID(old['constraints']['entity_id']),
+        manifest=RetrieveManifest(parser_version=recipe['parser_version'],evaluation_schema_frozen=False))
+    engine = create_async_engine(runtime_dsn('reader'))
+    try:
+        result = await run_evidence_retrieval(RetrievalDeps(async_sessionmaker(engine,expire_on_commit=False),None,None),body=body,deadline=time.monotonic()+30)
+        actual = bundle_to_model(result).model_dump(mode='json')
+        out = ROOT / ('backend/var/p3-public-preaccept-v1/dollar-currency-probe/'+tag+'.json')
+        out.parent.mkdir(exist_ok=True)
+        assert not out.exists()
+        out.write_bytes((json.dumps({'request':body.model_dump(mode='json'),'actual':actual,'public_only':True,'models_not_called':True},ensure_ascii=False,indent=2)+'\n').encode())
+        print(json.dumps({'stage':tag,'sufficiency':actual['sufficiency'],'answer_slots':actual['answer_slots'],'reason_codes':actual['reason_codes']},ensure_ascii=False))
+    finally:
+        await engine.dispose()
+
+try:
+    asyncio.run(run(sys.argv[1]))
+except Exception as exc:
+    print(json.dumps({'status':'probe_failed','error_type':type(exc).__name__}))
+    raise SystemExit(1)

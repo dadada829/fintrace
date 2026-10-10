@@ -68,6 +68,12 @@ def _unit_identity(unit: str) -> tuple[int, str | None] | None:
     }
     if len(currencies) > 1:
         return None
+    if match.group("scale").lower() in ("dollar", "dollars") and (
+        not currencies or not currencies <= {"USD", "HKD"}
+    ):
+        # dollars 带币种语义：不能只按 scale=1，把人民币原值当美元。
+        # 未声明具体币种时也不从来源自动补成用户的换算目标。
+        return None
     return _SCALES[match.group("scale").lower()], next(iter(currencies), None)
 
 

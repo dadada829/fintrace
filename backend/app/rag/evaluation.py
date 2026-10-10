@@ -1621,6 +1621,13 @@ def _check_numeric(
         return False, None, detail, reason.value
     route = input.outcome.channel
     numeric = input.outcome.numeric
+    if route is RouteChannel.TABLE_FALLBACK and input.parsed.intent is Intent.COMPUTE:
+        return (
+            False,
+            None,
+            "表格回退只能提供计算输入；未经计算的单格原值不能作为计算结果",
+            REASON_INPUTS_INVALID,
+        )
     if route in (RouteChannel.FACTS, RouteChannel.CALCULATION):
         candidates = [
             item

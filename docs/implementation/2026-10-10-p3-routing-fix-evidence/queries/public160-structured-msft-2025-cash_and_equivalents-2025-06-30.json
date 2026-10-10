@@ -1,0 +1,151 @@
+{
+  "id": "public160-structured-msft-2025-cash_and_equivalents-2025-06-30",
+  "split": "dev",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "ad2c9e00-cc32-415d-a830-d2dbd3d17630",
+    "query": "What is Microsoft's consolidated Cash and cash equivalents as of 2025-06-30, in original report units?",
+    "intent": "fact_query",
+    "route": "facts",
+    "probe_reason": "unique_fact",
+    "constraints": {
+      "allowed_doc_ids": [
+        "fc0b1ff7-fc55-4ef2-9f01-a65066d36d88"
+      ],
+      "entity_id": "9e33c4b4-c742-4c7e-8cb4-20f25b0d76f9",
+      "entity_name": null,
+      "metric_code": "cash_and_equivalents",
+      "scope": "consolidated",
+      "currency": "USD",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2025-06-30",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "numeric_value",
+        "detail": "committed_fact 唯一且在允许范围内",
+        "satisfied": true,
+        "gap": null
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "3b36f632-38ee-4e53-9aba-a406d922eb51",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "fc0b1ff7-fc55-4ef2-9f01-a65066d36d88",
+            "document_hash": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "30,242",
+            "quote_normalized": "30,242",
+            "quote_hash": "4c5f447b2103d67edbe9367421679d4345b0bc0ab7460b4cb114e0e354d0fac1",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 25,
+                "row_idx": 8,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "30242",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": "committed_fact",
+        "fact_id": "72a3be36-d682-4d97-a882-a28517d423ca",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "9e33c4b4-c742-4c7e-8cb4-20f25b0d76f9",
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2025-06-30",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "Cash and cash equivalents"
+      }
+    ],
+    "answer_slots": [
+      {
+        "evidence_id": "3b36f632-38ee-4e53-9aba-a406d922eb51",
+        "source_type": "fact",
+        "value_source_tier": "committed_fact",
+        "value": "30242",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD"
+      }
+    ],
+    "sufficiency": "sufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [],
+    "gaps": [],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 15.808,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 1,
+    "complete": false,
+    "fact_identity_value_slots": [
+      "amount"
+    ],
+    "fact_slot_denominator": 1,
+    "candidates": [
+      {
+        "evidence_id": "3b36f632-38ee-4e53-9aba-a406d922eb51",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "structured_identity_value_or_inputs_mismatch"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

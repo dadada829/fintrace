@@ -177,6 +177,11 @@ def test_other_explicit_arithmetic_cannot_silently_become_a_fact_query(query):
         ("EUR millions", 1000000, "USD", ProbeReason.OUTPUT_UNIT_CONVERSION_UNSUPPORTED),
         ("credits", 1000000, "USD", ProbeReason.OUTPUT_UNIT_UNKNOWN),
         ("millions of credits", 1000000, "USD", ProbeReason.OUTPUT_UNIT_UNKNOWN),
+        ("dollars", 1, "CNY", ProbeReason.OUTPUT_UNIT_UNKNOWN),
+        ("EUR dollars", 1, "EUR", ProbeReason.OUTPUT_UNIT_UNKNOWN),
+        ("RMB dollars", 1, "CNY", ProbeReason.OUTPUT_UNIT_UNKNOWN),
+        ("USD dollars", 1, "USD", None),
+        ("HKD dollars", 1, "HKD", None),
     ],
 )
 def test_units_require_exact_definition_scale_and_currency(unit, scale, currency, reason):
@@ -257,3 +262,26 @@ def test_discussion_of_an_expression_is_not_a_request_to_execute_it(query, inten
     assert parsed.intent is intent
     assert not parsed.unsupported_expression
     assert parsed.requested_output_unit is None
+
+
+def test_real_maotai_cny_fact_cannot_answer_an_unspecified_dollars_request():
+    proposal = next(
+        p for p in CONTROLS if p["control"]["control_id"] == "proposal-dev-unknown_unit-3"
+    )
+    parsed, fact, hydration = actual_input(proposal)
+    assert fact.currency == "CNY" and fact.scale == 1
+    parsed = analyze(
+        parsed.query.replace("undefined_credit_units", "dollars"),
+        explicit=ExplicitConstraints(
+            allowed_doc_ids=parsed.constraints.allowed_doc_ids,
+            entity_id=parsed.constraints.entity_id,
+        ),
+    )
+    outcome = decide_route(parsed, [fact])
+    bundle = evaluate(
+        EvaluationInput(parsed=parsed, outcome=outcome, structured_hydration=hydration)
+    )
+    assert outcome.reason is ProbeReason.OUTPUT_UNIT_UNKNOWN
+    assert bundle.sufficiency is Sufficiency.INSUFFICIENT
+    assert not bundle.answer_slots
+    assert bundle.gaps

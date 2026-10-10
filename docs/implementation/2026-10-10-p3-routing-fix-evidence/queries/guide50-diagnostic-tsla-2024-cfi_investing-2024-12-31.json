@@ -1,0 +1,1794 @@
+{
+  "id": "guide50-diagnostic-tsla-2024-cfi_investing-2024-12-31",
+  "split": "train",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "a6860831-e7b7-4a7e-8065-44077ff194c9",
+    "query": "What is Tesla's consolidated Net cash used in investing activities for 2024-12-31, in the report's original units? Also provide the source disclosure answering: Which vehicle technologies, modular design and software capabilities does Tesla reuse in energy storage?",
+    "intent": "diagnostic",
+    "route": "composite",
+    "probe_reason": "diagnostic",
+    "constraints": {
+      "allowed_doc_ids": [
+        "b0aafbb9-fae0-4204-80bb-4a038d294c98"
+      ],
+      "entity_id": "9440baf9-d0c4-4ad5-8c67-0ca1782ebf3a",
+      "entity_name": null,
+      "metric_code": "cfi_investing",
+      "scope": "consolidated",
+      "currency": "USD",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "text_support",
+        "detail": "经校准的概率证据支撑",
+        "satisfied": false,
+        "gap": "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "b98a3191-c096-473c-a731-067e44dcd3bc",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "b0aafbb9-fae0-4204-80bb-4a038d294c98",
+            "document_hash": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "(18,787)",
+            "quote_normalized": "(18,787)",
+            "quote_hash": "a910f71e6d5d8ff8df59a076cbd4efbf28cd9b1234d41e78ed868fcda3a8c20e",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 32,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "-18787",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": "committed_fact",
+        "fact_id": "9c98126c-f6dc-4e22-a718-1a67f8909fc3",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "9440baf9-d0c4-4ad5-8c67-0ca1782ebf3a",
+        "metric_code": "cfi_investing",
+        "scope": "consolidated",
+        "period_type": "duration",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "Net cash used in investing activities"
+      },
+      {
+        "evidence_id": "ac9019cf-9e5d-4c98-9eb5-3c8ad87209de",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "b0aafbb9-fae0-4204-80bb-4a038d294c98",
+            "document_hash": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Net cash used in investing activities | $ | (18,787) | $ | (15,584) | $ | (11,973)",
+            "quote_normalized": "Net cash used in investing activities | $ | (18,787) | $ | (15,584) | $ | (11,973)",
+            "quote_hash": "11385078e2b3ae2b4f3b483a989728cff4b726bb27b53b27624b400b2c691fd9",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 20,
+                "row_idx": 4,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 20,
+                "row_idx": 4,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 20,
+                "row_idx": 4,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 20,
+                "row_idx": 4,
+                "col_idx": 12,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 20,
+                "row_idx": 4,
+                "col_idx": 13,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 20,
+                "row_idx": 4,
+                "col_idx": 18,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 20,
+                "row_idx": 4,
+                "col_idx": 19,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 1,
+        "final_rank": 1,
+        "rrf_score": 0.01639344262295082,
+        "rerank_score": 0.9975966811180115,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 1
+        },
+        "channel_scores": {
+          "table_vector": 0.3931883861405209
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "2ba851a7-ea01-4268-be80-c736708d0486",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "b0aafbb9-fae0-4204-80bb-4a038d294c98",
+            "document_hash": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Net cash used in investing activities | (18,787) | (15,584) | (11,973)",
+            "quote_normalized": "Net cash used in investing activities | (18,787) | (15,584) | (11,973)",
+            "quote_hash": "6879d4dfdf019082c2d58c62097d25823c39d6135fc74a4832e7f17a25bfa1ea",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 32,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 32,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 32,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 32,
+                "col_idx": 15,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 3,
+        "final_rank": 2,
+        "rrf_score": 0.016129032258064516,
+        "rerank_score": 0.9968301653862,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 2
+        },
+        "channel_scores": {
+          "table_vector": 0.39479796824430613
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "4034c326-b01a-4018-84d0-c66bab16e662",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "b0aafbb9-fae0-4204-80bb-4a038d294c98",
+            "document_hash": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "We leverage many of the component-level technologies from our vehicles in our energy storage products. By taking a modular approach to the design of battery systems, we can optimize manufacturing capacity of our energy storage products. Additionally, our expertise in power electronics enables our battery systems to interconnect with electricity grids while providing fast-acting systems for power injection and absorption. We have also developed software to remotely control and dispatch our energy storage systems. Solar Energy Systems",
+            "quote_normalized": "We leverage many of the component-level technologies from our vehicles in our energy storage products. By taking a modular approach to the design of battery systems, we can optimize manufacturing capacity of our energy storage products. Additionally, our expertise in power electronics enables our battery systems to interconnect with electricity grids while providing fast-acting systems for power injection and absorption. We have also developed software to remotely control and dispatch our energy storage systems. Solar Energy Systems",
+            "quote_hash": "2246adf0845437a6f8c4676518af712879f46e9eeb8eeaf8638fb24a8be5e690",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 83,
+                "source_anchor": "html[1]>body[1]>div[96]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 84,
+                "source_anchor": "html[1]>body[1]>div[97]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 51,
+        "final_rank": 3,
+        "rrf_score": 0.011627906976744186,
+        "rerank_score": 0.893364429473877,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 26
+        },
+        "channel_scores": {
+          "narrative_vector": 0.4536923710933135
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "aa3e43eb-f3c1-4bed-9a0f-cef32b48cf4b",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "b0aafbb9-fae0-4204-80bb-4a038d294c98",
+            "document_hash": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Purchases of investments | (35,955) | (19,112) | (5,835)",
+            "quote_normalized": "Purchases of investments | (35,955) | (19,112) | (5,835)",
+            "quote_hash": "ed7b5d7c656d76eb3549980926d65c302b9b9b1a7a2c46cbb562f55fb36c3a13",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 27,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 27,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 27,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 27,
+                "col_idx": 15,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 41,
+        "final_rank": 4,
+        "rrf_score": 0.012345679012345678,
+        "rerank_score": 0.8452670574188232,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 21
+        },
+        "channel_scores": {
+          "table_vector": 0.4351285618696843
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "aa844533-6599-4fc0-b83c-21d2434f137b",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "b0aafbb9-fae0-4204-80bb-4a038d294c98",
+            "document_hash": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Net cash provided by (used in) financing activities | $ | 3,853 | $ | 2,589 | $ | (3,527)",
+            "quote_normalized": "Net cash provided by (used in) financing activities | $ | 3,853 | $ | 2,589 | $ | (3,527)",
+            "quote_hash": "cba0b08f85121b354fbcc3dca59ff1a144fe42e53137ce16fce08d927409c031",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 20,
+                "row_idx": 5,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 20,
+                "row_idx": 5,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 20,
+                "row_idx": 5,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 20,
+                "row_idx": 5,
+                "col_idx": 12,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 20,
+                "row_idx": 5,
+                "col_idx": 13,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 20,
+                "row_idx": 5,
+                "col_idx": 18,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 20,
+                "row_idx": 5,
+                "col_idx": 19,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 10,
+        "final_rank": 5,
+        "rrf_score": 0.015384615384615385,
+        "rerank_score": 0.8371692299842834,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 5
+        },
+        "channel_scores": {
+          "table_vector": 0.40738024755597646
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "362af144-2cc9-46e2-8b0d-f14921a8a96f",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "b0aafbb9-fae0-4204-80bb-4a038d294c98",
+            "document_hash": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Year Ended December 31, | 2024 | 2023 | 2022 | Cash Flows from Operating Activities",
+            "quote_normalized": "Year Ended December 31, | 2024 | 2023 | 2022 | Cash Flows from Operating Activities",
+            "quote_hash": "ddaa1db607f4dcaf7bda76b6c3f7c9340083c8c0391b02a90cb99a6d7d30ac9d",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 0,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 0,
+                "col_idx": 1,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 0,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 0,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 0,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 0,
+                "col_idx": 5,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 0,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 0,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 0,
+                "col_idx": 8,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 0,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 0,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 0,
+                "col_idx": 11,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 0,
+                "col_idx": 12,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 0,
+                "col_idx": 13,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 0,
+                "col_idx": 14,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 0,
+                "col_idx": 15,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 0,
+                "col_idx": 16,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 0,
+                "col_idx": 17,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 1,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 1,
+                "col_idx": 1,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 1,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 1,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 1,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 1,
+                "col_idx": 5,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 1,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 1,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 1,
+                "col_idx": 8,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 1,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 1,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 1,
+                "col_idx": 11,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 1,
+                "col_idx": 12,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 1,
+                "col_idx": 13,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 1,
+                "col_idx": 14,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 1,
+                "col_idx": 15,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 1,
+                "col_idx": 16,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 1,
+                "col_idx": 17,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 2,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 2,
+                "col_idx": 1,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 2,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 2,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 2,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 2,
+                "col_idx": 5,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 2,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 2,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 2,
+                "col_idx": 8,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 2,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 2,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 2,
+                "col_idx": 11,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 2,
+                "col_idx": 12,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 2,
+                "col_idx": 13,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 2,
+                "col_idx": 14,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 2,
+                "col_idx": 15,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 2,
+                "col_idx": 16,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 2,
+                "col_idx": 17,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 3,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 3,
+                "col_idx": 1,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 3,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 3,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 3,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 3,
+                "col_idx": 5,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 3,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 3,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 3,
+                "col_idx": 8,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 3,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 3,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 3,
+                "col_idx": 11,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 3,
+                "col_idx": 12,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 3,
+                "col_idx": 13,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 3,
+                "col_idx": 14,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 3,
+                "col_idx": 15,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 3,
+                "col_idx": 16,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row_idx": 3,
+                "col_idx": 17,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "intro",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 26,
+        "final_rank": 6,
+        "rrf_score": 0.0136986301369863,
+        "rerank_score": 0.8297775387763977,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 13
+        },
+        "channel_scores": {
+          "table_vector": 0.42331706563437355
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "365df6f3-fc40-431c-b636-10304b606e71",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "b0aafbb9-fae0-4204-80bb-4a038d294c98",
+            "document_hash": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "tsla-20241231 UNITED STATES SECURITIES AND EXCHANGE COMMISSION Washington, D.C. 20549 FORM 10-K (Mark One) For the fiscal year ended December 31 , 2024 OR For the transition period from _________ to _________ Commission File Number: 001-34756 Tesla, Inc. (Exact name of registrant as specified in its charter) ( 512 ) 516-8177 (Registrant's telephone number, including area code) Securities registered pursuant to Section 12(b) of the Act: Indicate by check mark whether the registrant is a well-known seasoned issuer, as defined in Rule 405 of the Securities Act. Yes x No o Indicate by check mark if the registrant is not required to file reports pursuant to Section 13 or 15(d) of the Act. Yes o No x",
+            "quote_normalized": "tsla-20241231 UNITED STATES SECURITIES AND EXCHANGE COMMISSION Washington, D.C. 20549 FORM 10-K (Mark One) For the fiscal year ended December 31 , 2024 OR For the transition period from _________ to _________ Commission File Number: 001-34756 Tesla, Inc. (Exact name of registrant as specified in its charter) ( 512 ) 516-8177 (Registrant's telephone number, including area code) Securities registered pursuant to Section 12(b) of the Act: Indicate by check mark whether the registrant is a well-known seasoned issuer, as defined in Rule 405 of the Securities Act. Yes x No o Indicate by check mark if the registrant is not required to file reports pursuant to Section 13 or 15(d) of the Act. Yes o No x",
+            "quote_hash": "73985c47443d2537998ff0bc10a524a6ee8842161de0dd941dda1003e2da8e88",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 0,
+                "source_anchor": "html[1]>body[1]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2,
+                "source_anchor": "html[1]>body[1]>div[5]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3,
+                "source_anchor": "html[1]>body[1]>div[6]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 4,
+                "source_anchor": "html[1]>body[1]>div[7]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 5,
+                "source_anchor": "html[1]>body[1]>div[8]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 6,
+                "source_anchor": "html[1]>body[1]>div[9]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 8,
+                "source_anchor": "html[1]>body[1]>div[11]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 9,
+                "source_anchor": "html[1]>body[1]>div[12]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 11,
+                "source_anchor": "html[1]>body[1]>div[14]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 12,
+                "source_anchor": "html[1]>body[1]>div[15]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 13,
+                "source_anchor": "html[1]>body[1]>div[16]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 14,
+                "source_anchor": "html[1]>body[1]>div[17]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 17,
+                "source_anchor": "html[1]>body[1]>div[20]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 18,
+                "source_anchor": "html[1]>body[1]>div[21]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 19,
+                "source_anchor": "html[1]>body[1]>div[22]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 22,
+                "source_anchor": "html[1]>body[1]>div[25]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 23,
+                "source_anchor": "html[1]>body[1]>div[26]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 44,
+        "final_rank": 7,
+        "rrf_score": 0.012195121951219513,
+        "rerank_score": 0.8183295726776123,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 22
+        },
+        "channel_scores": {
+          "narrative_vector": 0.4416868021114789
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "f102c18b-70d1-45dd-9263-568bebdb6b7b",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "b0aafbb9-fae0-4204-80bb-4a038d294c98",
+            "document_hash": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Total as presented in the consolidated statements of cash flows | $ | 17,037 | $ | 17,189 | $ | 16,924",
+            "quote_normalized": "Total as presented in the consolidated statements of cash flows | $ | 17,037 | $ | 17,189 | $ | 16,924",
+            "quote_hash": "bcad88dedfc1dbc5bf6daa3b2e211c22751ad88af8e3f47f1aa81321ac4c6d7a",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 32,
+                "row_idx": 5,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 32,
+                "row_idx": 5,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 32,
+                "row_idx": 5,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 32,
+                "row_idx": 5,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 32,
+                "row_idx": 5,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 32,
+                "row_idx": 5,
+                "col_idx": 15,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 32,
+                "row_idx": 5,
+                "col_idx": 16,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 43,
+        "final_rank": 8,
+        "rrf_score": 0.012195121951219513,
+        "rerank_score": 0.779211163520813,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 22
+        },
+        "channel_scores": {
+          "table_vector": 0.4358967726046027
+        },
+        "xbrl_agreement": null,
+        "label": null
+      }
+    ],
+    "answer_slots": [],
+    "sufficiency": "insufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [
+      "score_uncalibrated"
+    ],
+    "gaps": [
+      "table row e6055520-8802-4208-915c-0456b76a7073: table row 没有期间 2024-12-31 的数值格（列头期间 [未标注（无法确认）, 2024-12-31] 与请求期间 [2024-01-01, 2024-12-31] 不一致；列头期间止于 2023-12-31，与请求期末 2024-12-31 不一致；列头期间止于 2022-12-31，与请求期末 2024-12-31 不一致）",
+      "table row d30b422c-2e44-4df6-9ff3-9fc7c308bce2: table row 没有期间 2024-12-31 的数值格（列头期间 [未标注（无法确认）, 2024-12-31] 与请求期间 [2024-01-01, 2024-12-31] 不一致；列头期间止于 2023-12-31，与请求期末 2024-12-31 不一致；列头期间止于 2022-12-31，与请求期末 2024-12-31 不一致）",
+      "table row 3a01704c-bbb6-40c6-9a6a-d18328369895: 行标签 'Purchases of investments' 无法解析为已知指标：不能确认它属于请求指标 cfi_investing",
+      "table row fa2cee14-def0-4827-b94a-a6019c6fa7cc: 行标签解析为指标 cff_financing，与请求指标 cfi_investing 不一致",
+      "table row 5220ddab-b2b4-4481-9aef-df35577ccb40: 行标签 'Total as presented in the consolidated statements of cash flows' 无法解析为已知指标：不能确认它属于请求指标 cfi_investing",
+      "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+    ],
+    "warnings": [],
+    "channel_diagnostics": [
+      {
+        "channel": "narrative_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "narrative_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 40,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 1123
+            }
+          ],
+          "requested_rows_in_space": 462,
+          "in_scope_total": 462
+        }
+      },
+      {
+        "channel": "table_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "table_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 30,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 1123
+            }
+          ],
+          "requested_rows_in_space": 661,
+          "in_scope_total": 661
+        }
+      }
+    ],
+    "ranking": {
+      "pre_rerank_total": 70,
+      "pre_rerank_truncated": 0,
+      "rerank_requested": 10,
+      "rerank_returned": 10,
+      "delivered": 8,
+      "dropped": 0,
+      "scoring_path": "rerank",
+      "scoring_source": "rerank",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "config_ref": {
+        "rrf_k": 60,
+        "rrf_top_n": 100,
+        "rerank_top_n": 10,
+        "deliver_top_n": 8,
+        "model": "Qwen/Qwen3-Reranker-8B"
+      },
+      "calibration_ref": null,
+      "pre_rerank_ranks": [
+        1,
+        3,
+        51,
+        41,
+        10,
+        26,
+        44,
+        43
+      ],
+      "final_ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 2102.469,
+  "score": {
+    "matched_groups": [
+      "disclosure"
+    ],
+    "group_numerator": 1,
+    "group_denominator": 2,
+    "complete": false,
+    "fact_identity_value_slots": [
+      "amount"
+    ],
+    "fact_slot_denominator": 1,
+    "candidates": [
+      {
+        "evidence_id": "b98a3191-c096-473c-a731-067e44dcd3bc",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch",
+          "structured_identity_value_or_inputs_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "ac9019cf-9e5d-4c98-9eb5-3c8ad87209de",
+        "source_type": "table",
+        "final_rank": 1,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "2ba851a7-ea01-4268-be80-c736708d0486",
+        "source_type": "table",
+        "final_rank": 2,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "4034c326-b01a-4018-84d0-c66bab16e662",
+        "source_type": "narrative",
+        "final_rank": 3,
+        "matched_groups": [
+          "disclosure"
+        ],
+        "miss_reasons": [
+          "evidence_space_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "aa3e43eb-f3c1-4bed-9a0f-cef32b48cf4b",
+        "source_type": "table",
+        "final_rank": 4,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "aa844533-6599-4fc0-b83c-21d2434f137b",
+        "source_type": "table",
+        "final_rank": 5,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "362af144-2cc9-46e2-8b0d-f14921a8a96f",
+        "source_type": "table",
+        "final_rank": 6,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "365df6f3-fc40-431c-b636-10304b606e71",
+        "source_type": "narrative",
+        "final_rank": 7,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "f102c18b-70d1-45dd-9263-568bebdb6b7b",
+        "source_type": "table",
+        "final_rank": 8,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

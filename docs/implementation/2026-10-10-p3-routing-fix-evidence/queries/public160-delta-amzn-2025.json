@@ -1,0 +1,307 @@
+{
+  "id": "public160-delta-amzn-2025",
+  "split": "train",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "5df4814c-6743-4ec6-af47-9db81c62c8ef",
+    "query": "What is the change in Amazon's consolidated total assets from 2024-12-31 to 2025-12-31? Provide both source cells in original units.",
+    "intent": "compute",
+    "route": "calculation",
+    "probe_reason": "calculated",
+    "constraints": {
+      "allowed_doc_ids": [
+        "f065a886-6c54-4193-886e-d772ea8d586b"
+      ],
+      "entity_id": "75404a28-40e1-4b04-bb6a-dadadb49073b",
+      "entity_name": null,
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "currency": "USD",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2025-12-31",
+      "period_precision": "exact",
+      "comparison": {
+        "kind": "absolute_delta",
+        "base_period_end": "2024-12-31"
+      },
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "calc_inputs",
+        "detail": "calc 全部输入身份完整、可水合",
+        "satisfied": true,
+        "gap": null
+      },
+      {
+        "kind": "numeric_value",
+        "detail": "deterministic_calc 输出",
+        "satisfied": true,
+        "gap": null
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "c885c494-62b9-4e91-9d79-39c58c79fb37",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "f065a886-6c54-4193-886e-d772ea8d586b",
+            "document_hash": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "818,042",
+            "quote_normalized": "818,042",
+            "quote_hash": "abb3cceecc693aafd1731f913c11caaaf2d069c234af493026ba273cf5e72959",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 37,
+                "row_idx": 14,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "818042",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": "committed_fact",
+        "fact_id": "a126ada0-a8f4-414a-8ef3-fbeda17eb4e5",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "75404a28-40e1-4b04-bb6a-dadadb49073b",
+        "metric_code": "total_assets",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2025-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "Total assets"
+      },
+      {
+        "evidence_id": "c515d02d-5ae5-4729-a728-ae39dcd7f339",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "f065a886-6c54-4193-886e-d772ea8d586b",
+            "document_hash": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "624,894",
+            "quote_normalized": "624,894",
+            "quote_hash": "a6bcabaa11fdb09736032ee2dbfc48fdd1bbc9cff3517be2b594ee842ec12c8d",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 37,
+                "row_idx": 14,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "624894",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": "committed_fact",
+        "fact_id": "d0aab853-ce73-48f3-96ff-e50721be89a0",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "75404a28-40e1-4b04-bb6a-dadadb49073b",
+        "metric_code": "total_assets",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "Total assets"
+      },
+      {
+        "evidence_id": "b8572a78-defe-4c6f-8512-4b0a7edc232c",
+        "source_type": "calc",
+        "source_fragments": [
+          {
+            "doc_id": "f065a886-6c54-4193-886e-d772ea8d586b",
+            "document_hash": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "818,042",
+            "quote_normalized": "818,042",
+            "quote_hash": "abb3cceecc693aafd1731f913c11caaaf2d069c234af493026ba273cf5e72959",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 37,
+                "row_idx": 14,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "f065a886-6c54-4193-886e-d772ea8d586b",
+            "document_hash": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "624,894",
+            "quote_normalized": "624,894",
+            "quote_hash": "a6bcabaa11fdb09736032ee2dbfc48fdd1bbc9cff3517be2b594ee842ec12c8d",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 37,
+                "row_idx": 14,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "193148",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": "deterministic_calc",
+        "fact_id": null,
+        "calc_formula": "current - base",
+        "input_fact_ids": [
+          "a126ada0-a8f4-414a-8ef3-fbeda17eb4e5",
+          "d0aab853-ce73-48f3-96ff-e50721be89a0"
+        ],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": null,
+        "label": null
+      }
+    ],
+    "answer_slots": [
+      {
+        "evidence_id": "b8572a78-defe-4c6f-8512-4b0a7edc232c",
+        "source_type": "calc",
+        "value_source_tier": "deterministic_calc",
+        "value": "193148",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD"
+      }
+    ],
+    "sufficiency": "sufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [],
+    "gaps": [],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 22.188,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 2,
+    "complete": false,
+    "fact_identity_value_slots": [],
+    "fact_slot_denominator": 0,
+    "candidates": [
+      {
+        "evidence_id": "c885c494-62b9-4e91-9d79-39c58c79fb37",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "c515d02d-5ae5-4729-a728-ae39dcd7f339",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "b8572a78-defe-4c6f-8512-4b0a7edc232c",
+        "source_type": "calc",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "returned_calculation_formula_not_unambiguously_versioned"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

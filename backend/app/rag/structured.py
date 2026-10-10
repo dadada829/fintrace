@@ -113,6 +113,10 @@ def _comparable(
     """
     if current.fact.entity_id != prior.fact.entity_id:
         return ProbeReason.IDENTITY_MISMATCH
+    if current.fact.metric_code != prior.fact.metric_code:
+        return ProbeReason.IDENTITY_MISMATCH
+    if current.fact.period_type != prior.fact.period_type:
+        return ProbeReason.PERIOD_INCOMPARABLE
     if current.fact.scope != prior.fact.scope:
         return ProbeReason.IDENTITY_MISMATCH
     if current.fact.currency is None or prior.fact.currency is None:
@@ -136,6 +140,23 @@ def _comparable(
         ):
             if start_one is None or start_other is None:
                 return ProbeReason.MISSING_INPUTS
+    if kind is ComparisonKind.ABSOLUTE_DELTA:
+        if prior.period_end >= current.period_end:
+            return ProbeReason.PERIOD_INCOMPARABLE
+        if point_in_time:
+            return None
+        if current.period_start is None or prior.period_start is None:
+            return ProbeReason.MISSING_INPUTS
+        # 明确两期的差额不推断同比日期；发生额须等长（闰年容许一天）。
+        if (
+            abs(
+                (current.period_end - current.period_start).days
+                - (prior.period_end - prior.period_start).days
+            )
+            > 1
+        ):
+            return ProbeReason.PERIOD_INCOMPARABLE
+        return None
     if kind is ComparisonKind.SEQUENTIAL:
         expected = sequential_base_dates(
             period_type=current.fact.period_type,
@@ -175,7 +196,7 @@ def compute_growth(
       reason；
     - `output` 只影响后续 `NumericSlot` 取哪个值，两个值都如实返回。
     """
-    if kind not in (ComparisonKind.YOY, ComparisonKind.SEQUENTIAL):
+    if kind not in (ComparisonKind.YOY, ComparisonKind.SEQUENTIAL, ComparisonKind.ABSOLUTE_DELTA):
         return GrowthResult(kind, None, None, "", (), f"不支持的算子 {kind.value}")
     reason = _comparable(current, prior, kind)
     if reason is not None:
@@ -183,7 +204,7 @@ def compute_growth(
             kind, None, None, "delta/rate", (current.fact_id, prior.fact_id), reason.value
         )
     base = prior.scaled_value
-    if base == 0:
+    if base == 0 and output != "delta":
         return GrowthResult(
             kind,
             None,
@@ -196,7 +217,7 @@ def compute_growth(
     return GrowthResult(
         kind,
         delta,
-        delta / base,
+        delta / base if base != 0 else None,
         "delta/rate",
         (current.fact_id, prior.fact_id),
         None,
@@ -263,7 +284,7 @@ def _growth_slot(growth: GrowthResult, current: ScopedFactView, *, output: str) 
             scale=current.scale,
             currency=current.currency,
             carrier=NumericCarrier.DETERMINISTIC_CALC,
-            calc_formula=growth.formula,
+            calc_formula="current - base",
             input_fact_ids=growth.input_fact_ids,
         )
     if growth.rate is None:
@@ -274,7 +295,7 @@ def _growth_slot(growth: GrowthResult, current: ScopedFactView, *, output: str) 
         scale=1,
         currency=None,
         carrier=NumericCarrier.DETERMINISTIC_CALC,
-        calc_formula=growth.formula,
+        calc_formula="current / base - 1",
         input_fact_ids=growth.input_fact_ids,
     )
 
@@ -452,7 +473,11 @@ def _decide_compute_route(
             ProbeReason.METRIC_UNKNOWN,
             reason_detail="metric 不在 metric_dict（83 科目），计算题同样走 §五 表格证据",
         )
-    if comparison is not None and comparison.kind is ComparisonKind.ABSOLUTE_DELTA:
+    if (
+        comparison is not None
+        and comparison.kind is ComparisonKind.ABSOLUTE_DELTA
+        and comparison.base_period is None
+    ):
         return StructuredOutcome(
             RouteChannel.CALCULATION,
             ProbeReason.MISSING_PRIOR,
@@ -467,6 +492,7 @@ def _decide_compute_route(
     if comparison is not None and comparison.kind in (
         ComparisonKind.YOY,
         ComparisonKind.SEQUENTIAL,
+        ComparisonKind.ABSOLUTE_DELTA,
     ):
         # 两期分别判定身份与唯一值（F-04）：任一一期多身份/多值都不进入
         # 计算——歧义与冲突候选完整进 outcome，交给 P4 澄清 / P5 核查。
@@ -517,7 +543,7 @@ def _decide_compute_route(
             )
         if growth is None:
             # 唯一输入才计算：装载层不再预先取 [0]（F-04）
-            growth = compute_growth(current, prior, comparison.kind)
+            growth = compute_growth(current, prior, comparison.kind, output=comparison_output)
         if growth.reason is not None:
             return StructuredOutcome(
                 RouteChannel.CALCULATION,
@@ -680,6 +706,7 @@ async def _run_compute(
     if comparison is not None and comparison.kind in (
         ComparisonKind.YOY,
         ComparisonKind.SEQUENTIAL,
+        ComparisonKind.ABSOLUTE_DELTA,
     ):
         if metric_code is None or constraints.period is None:
             return decide_route(parsed, ())

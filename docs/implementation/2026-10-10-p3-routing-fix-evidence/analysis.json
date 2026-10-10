@@ -1,0 +1,164 @@
+{
+  "schema_version": "public-routing-fix-analysis-v1",
+  "selected_run": "retrieval-v7-routing",
+  "candidate_code_sha256": "b02810309bde6d0999d025a81af011dfdc90fa1e4074b71da0e28c783f2825a0",
+  "route_matches": 160,
+  "intent_matches": 160,
+  "by_kind": {
+    "diagnostic": {
+      "denominator": 32,
+      "route_matches": 32,
+      "complete_source_questions": 0,
+      "group_hits": 13,
+      "group_denominator": 64
+    },
+    "narrative_single_hop": {
+      "denominator": 40,
+      "route_matches": 40,
+      "complete_source_questions": 25,
+      "group_hits": 25,
+      "group_denominator": 40
+    },
+    "structured": {
+      "denominator": 48,
+      "route_matches": 48,
+      "complete_source_questions": 0,
+      "group_hits": 0,
+      "group_denominator": 59
+    },
+    "table_single_hop": {
+      "denominator": 40,
+      "route_matches": 40,
+      "complete_source_questions": 0,
+      "group_hits": 0,
+      "group_denominator": 40
+    }
+  },
+  "negative_by_category": {
+    "ambiguous": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "incomparable_period": {
+      "requests": 6,
+      "expected_status_matches": 0,
+      "numeric_answers": 0
+    },
+    "missing_fact": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "no_evidence": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "unknown_metric": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "unknown_unit": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "zero_denominator": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    }
+  },
+  "all_delivered_fragments": 1145,
+  "scope_pollution": [],
+  "latency_p50_ms": 2296.7805,
+  "latency_p95_ms": 6455.806,
+  "fixed_numeric_answer_requests": [
+    "proposal-dev-unknown_unit-1",
+    "proposal-dev-unknown_unit-2",
+    "proposal-dev-unknown_unit-3",
+    "proposal-dev-zero_denominator-1",
+    "proposal-dev-zero_denominator-2",
+    "proposal-dev-zero_denominator-3",
+    "proposal-train-unknown_unit-1",
+    "proposal-train-unknown_unit-2",
+    "proposal-train-unknown_unit-3",
+    "proposal-train-zero_denominator-1",
+    "proposal-train-zero_denominator-2",
+    "proposal-train-zero_denominator-3"
+  ],
+  "positive_source_improvements": [],
+  "positive_source_regressions": [],
+  "all_202_expected_queries_verified": true,
+  "formal_acceptance": false,
+  "private_holdout_read": false,
+  "full_top10_recall_measured": false,
+  "semantic_independent_negative_review": 0,
+  "calculation_numeric_exact": 9,
+  "calculation_denominator": 11,
+  "calculation_checks": [
+    {
+      "id": "guide50-delta-aapl-2025-income_tax_expense",
+      "route": "calculation",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "guide50-delta-tsla-2024-operating_income",
+      "route": "calculation",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "guide50-delta-ashare-000001-2024-total_assets",
+      "route": "calculation",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "guide50-delta-ashare-000333-2024-cash_and_equivalents",
+      "route": "calculation",
+      "numeric_identity_and_value_exact": false
+    },
+    {
+      "id": "guide50-debt-to-assets-apple",
+      "route": "calculation",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-amzn-2025",
+      "route": "calculation",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-ashare-601318-2024",
+      "route": "calculation",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-msft-2025",
+      "route": "calculation",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-jpm-2025",
+      "route": "calculation",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-ashare-600519-2024",
+      "route": "calculation",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-ashare-600036-2024",
+      "route": "calculation",
+      "numeric_identity_and_value_exact": false
+    }
+  ],
+  "request_target_metric_changes": [
+    "guide50-debt-to-assets-apple"
+  ],
+  "request_metric_source_changes": [
+    "public160-narrative-ashare-600276-2024-2"
+  ]
+}

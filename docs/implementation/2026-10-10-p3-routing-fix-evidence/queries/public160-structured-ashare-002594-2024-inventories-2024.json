@@ -1,0 +1,154 @@
+{
+  "id": "public160-structured-ashare-002594-2024-inventories-2024",
+  "split": "dev",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "8d16626a-11fe-4c4c-9b9b-9f88577e17a4",
+    "query": "比亚迪截至2024-12-31的合并口径存货是多少？按报告原单位作答。",
+    "intent": "fact_query",
+    "route": "facts",
+    "probe_reason": "unique_fact",
+    "constraints": {
+      "allowed_doc_ids": [
+        "41d701fb-e842-47cd-82fa-8166a5837909"
+      ],
+      "entity_id": "3a5bb975-2d72-4f42-8737-f7fb9a5144d5",
+      "entity_name": null,
+      "metric_code": "inventories",
+      "scope": "consolidated",
+      "currency": "CNY",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "numeric_value",
+        "detail": "committed_fact 唯一且在允许范围内",
+        "satisfied": true,
+        "gap": null
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "9f1bd80a-fdc6-4217-b57e-94c18543645f",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "41d701fb-e842-47cd-82fa-8166a5837909",
+            "document_hash": "e9c2d7fdd088e151ccb6c8ad3d95587b2b014b10f2c9731508d23ce07fde4de3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "116,036,237",
+            "quote_normalized": "116,036,237",
+            "quote_hash": "27c0df80d97c9b0aaf1c152f5ed1a57b8865a48dbb99d04d70287052c2bf193d",
+            "locators": [
+              {
+                "page_no": 142,
+                "bbox": [
+                  386.9800109863281,
+                  305.8789978027344,
+                  486.2200012207031,
+                  316.3789978027344
+                ],
+                "table_ordinal": 229,
+                "row_idx": 20,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "116036237",
+        "unit": "千",
+        "scale": 1000,
+        "currency": "CNY",
+        "value_source_tier": "committed_fact",
+        "fact_id": "e2979cd8-e4b0-4414-8ab2-7b3d67fad16f",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "3a5bb975-2d72-4f42-8737-f7fb9a5144d5",
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "存货"
+      }
+    ],
+    "answer_slots": [
+      {
+        "evidence_id": "9f1bd80a-fdc6-4217-b57e-94c18543645f",
+        "source_type": "fact",
+        "value_source_tier": "committed_fact",
+        "value": "116036237",
+        "unit": "千",
+        "scale": 1000,
+        "currency": "CNY"
+      }
+    ],
+    "sufficiency": "sufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [],
+    "gaps": [],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 14.66,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 1,
+    "complete": false,
+    "fact_identity_value_slots": [],
+    "fact_slot_denominator": 1,
+    "candidates": [
+      {
+        "evidence_id": "9f1bd80a-fdc6-4217-b57e-94c18543645f",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "1 validation error for Source\nperiod_header\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_too_short"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

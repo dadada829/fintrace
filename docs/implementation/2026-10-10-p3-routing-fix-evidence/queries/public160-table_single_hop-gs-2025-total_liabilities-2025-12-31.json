@@ -1,0 +1,944 @@
+{
+  "id": "public160-table_single_hop-gs-2025-total_liabilities-2025-12-31",
+  "split": "train",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "70eab969-75a4-48fa-b6f9-5697946c49a1",
+    "query": "Locate the consolidated Total liabilities source cell as of 2025-12-31, its row label and period header in Goldman Sachs.",
+    "intent": "text_evidence",
+    "route": "text_retrieval",
+    "probe_reason": "text_evidence",
+    "constraints": {
+      "allowed_doc_ids": [
+        "461e1523-d523-4fcd-aa20-c7c8fd171260"
+      ],
+      "entity_id": "3fe90260-e81d-46dc-af20-64849589a596",
+      "entity_name": null,
+      "metric_code": "total_liabilities",
+      "scope": "consolidated",
+      "currency": "USD",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2025-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "text_support",
+        "detail": "经校准的概率证据支撑",
+        "satisfied": false,
+        "gap": "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "47ffc2ca-ca74-4825-8d94-45958e8cab6f",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Total liabilities | 425,687 | 396,567",
+            "quote_normalized": "Total liabilities | 425,687 | 396,567",
+            "quote_hash": "9d3f30ba62c359866bf837ded5c1a757331d21cb2c1ee1459e2fcdcf26ced24d",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 460,
+                "row_idx": 30,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 460,
+                "row_idx": 30,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 460,
+                "row_idx": 30,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 38,
+        "final_rank": 1,
+        "rrf_score": 0.012658227848101266,
+        "rerank_score": 0.9982499480247498,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 19
+        },
+        "channel_scores": {
+          "table_vector": 0.4225542373226353
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "81a369cc-42a9-41a9-a4f2-113adb4f9395",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Total liabilities | 1.9 | % | 1.7%",
+            "quote_normalized": "Total liabilities | 1.9 | % | 1.7%",
+            "quote_hash": "e95ae6dd0bb0d603e2fef9d6cfd981d72aefd535d23faf288e040cde09653090",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 250,
+                "row_idx": 26,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 250,
+                "row_idx": 26,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 250,
+                "row_idx": 26,
+                "col_idx": 5,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 250,
+                "row_idx": 26,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 20,
+        "final_rank": 2,
+        "rrf_score": 0.014285714285714285,
+        "rerank_score": 0.9978081583976746,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 10
+        },
+        "channel_scores": {
+          "table_vector": 0.4141059096423987
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "6f546557-39e8-4582-8691-2d61554beec3",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Total | $ | 3,672 | $ | 7,171 | $ | 4,230 | $ | 150",
+            "quote_normalized": "Total | $ | 3,672 | $ | 7,171 | $ | 4,230 | $ | 150",
+            "quote_hash": "7bdd93db9c37e83c8f3a538bce27b4d9e5203feaca3cf2f6e0bb10c25a2ce707",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 346,
+                "row_idx": 22,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 346,
+                "row_idx": 22,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 346,
+                "row_idx": 22,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 346,
+                "row_idx": 22,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 346,
+                "row_idx": 22,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 346,
+                "row_idx": 22,
+                "col_idx": 12,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 346,
+                "row_idx": 22,
+                "col_idx": 13,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 346,
+                "row_idx": 22,
+                "col_idx": 15,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 346,
+                "row_idx": 22,
+                "col_idx": 16,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 31,
+        "final_rank": 3,
+        "rrf_score": 0.013157894736842105,
+        "rerank_score": 0.9976744055747986,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 16
+        },
+        "channel_scores": {
+          "table_vector": 0.4213021821171693
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "3ea25478-e97b-4c45-ba50-f9a8236c2011",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Total liabilities | $ | 1,684,348 | $ | 1,553,976",
+            "quote_normalized": "Total liabilities | $ | 1,684,348 | $ | 1,553,976",
+            "quote_hash": "9b98a5f470b36b95452e4191160b49b87d3d5b87d92f2861631ffa51ea767fc2",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 250,
+                "row_idx": 23,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 250,
+                "row_idx": 23,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 250,
+                "row_idx": 23,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 250,
+                "row_idx": 23,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 250,
+                "row_idx": 23,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 17,
+        "final_rank": 4,
+        "rrf_score": 0.014492753623188406,
+        "rerank_score": 0.9975306391716003,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 9
+        },
+        "channel_scores": {
+          "table_vector": 0.41361890475806284
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "4fa8723d-ebbd-45ce-8f0f-c6b1a7945f8c",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Total liabilities | 1,684,348 | 1,553,976",
+            "quote_normalized": "Total liabilities | 1,684,348 | 1,553,976",
+            "quote_hash": "08788297a59d778cccd5de81af74b91d0ed2d57a84d4261820dc655c42f08729",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 235,
+                "row_idx": 30,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 235,
+                "row_idx": 30,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 235,
+                "row_idx": 30,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 1,
+        "final_rank": 5,
+        "rrf_score": 0.01639344262295082,
+        "rerank_score": 0.9959571957588196,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 1
+        },
+        "channel_scores": {
+          "table_vector": 0.3713652304221755
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "deb39199-33bf-4e06-81dc-7c1465dd99b6",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Total liabilities and shareholders’ equity | $ | 1,809,320 | $ | 1,675,972",
+            "quote_normalized": "Total liabilities and shareholders' equity | $ | 1,809,320 | $ | 1,675,972",
+            "quote_hash": "5400df1b5ecb58ee6cc2000662df90893b6697b4f0d4eb538989c8e60e181cc7",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 235,
+                "row_idx": 42,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 235,
+                "row_idx": 42,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 235,
+                "row_idx": 42,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 235,
+                "row_idx": 42,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 235,
+                "row_idx": 42,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 6,
+        "final_rank": 6,
+        "rrf_score": 0.015873015873015872,
+        "rerank_score": 0.9958571791648865,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 3
+        },
+        "channel_scores": {
+          "table_vector": 0.38539372042994835
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "88eab52c-5670-4380-ae7a-c61a3d703c85",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "As of December 2025, total liabilities in our consolidated balance sheets were $1.68 trillion, an increase of $130.37 billion from December 2024, primarily reflecting increases in deposits of $68.41 billion (primarily reflecting increases in consumer deposit and other deposit balances), trading liabilities of $60.00 billion (primarily due to increases in equity securities, government and agency obligations and corporate debt, reflecting the impact of our and our clients' activities), borrowings of $43.62 billion (primarily driven by net issuances) and customer and other payables of $8.61 billion (reflecting our clients' activities), partially offset by a decrease in collateralized financings of $53.54 billion (reflecting the impact of our and our clients' activities).",
+            "quote_normalized": "As of December 2025, total liabilities in our consolidated balance sheets were $1.68 trillion, an increase of $130.37 billion from December 2024, primarily reflecting increases in deposits of $68.41 billion (primarily reflecting increases in consumer deposit and other deposit balances), trading liabilities of $60.00 billion (primarily due to increases in equity securities, government and agency obligations and corporate debt, reflecting the impact of our and our clients' activities), borrowings of $43.62 billion (primarily driven by net issuances) and customer and other payables of $8.61 billion (reflecting our clients' activities), partially offset by a decrease in collateralized financings of $53.54 billion (reflecting the impact of our and our clients' activities).",
+            "quote_hash": "593bf4e436c8d6cce96034dc9bcfbddb3996dd74e6d174a9005adc5d373c7d4f",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1152,
+                "source_anchor": "html[1]>body[1]>div[325]>div[3]>div[4]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 5,
+        "final_rank": 7,
+        "rrf_score": 0.015873015873015872,
+        "rerank_score": 0.9938202500343323,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 3
+        },
+        "channel_scores": {
+          "narrative_vector": 0.3795758300893254
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "39f49b29-b7db-477e-88af-533737efa352",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Total level 3 financial liabilities | 32,130 | 25,721",
+            "quote_normalized": "Total level 3 financial liabilities | 32,130 | 25,721",
+            "quote_hash": "e73a97065e7676efe5e216e00e7b1ce877d0db9dfa0d2935456a234df81dbae4",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 250,
+                "row_idx": 19,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 250,
+                "row_idx": 19,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 250,
+                "row_idx": 19,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 48,
+        "final_rank": 8,
+        "rrf_score": 0.011904761904761904,
+        "rerank_score": 0.9928513765335083,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 24
+        },
+        "channel_scores": {
+          "table_vector": 0.426259824001177
+        },
+        "xbrl_agreement": null,
+        "label": null
+      }
+    ],
+    "answer_slots": [],
+    "sufficiency": "insufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [
+      "score_uncalibrated"
+    ],
+    "gaps": [
+      "table row dc6f1920-8a90-4ac7-ba60-c1289ee4b8f0: table row 没有期间 2025-12-31 的数值格（列头含无法解析的日期文本（既不是年在先也不是可识别英文日期）：不按年份降级匹配，期间身份无法确认；列头含无法解析的日期文本（既不是年在先也不是可识别英文日期）：不按年份降级匹配，期间身份无法确认）",
+      "table row f147f992-c425-4f45-8b55-e890dc9d32a3: table row 没有期间 2025-12-31 的数值格（列头含无法解析的日期文本（既不是年在先也不是可识别英文日期）：不按年份降级匹配，期间身份无法确认；列头年份 [2024] 与请求年度 2025 不一致）",
+      "table row 35c8d9fe-fa4b-405f-84cd-3bc2ed03bd02: 行标签 'Total' 无法解析为已知指标：不能确认它属于请求指标 total_liabilities",
+      "table row cdac5582-12dd-4a13-b9f8-9eb002254de8: table row 没有期间 2025-12-31 的数值格（列头含无法解析的日期文本（既不是年在先也不是可识别英文日期）：不按年份降级匹配，期间身份无法确认；列头年份 [2024] 与请求年度 2025 不一致）",
+      "table row a0c2308d-f1d8-4e7d-af60-3bba7f3c6c6c: table row 没有期间 2025-12-31 的数值格（列头含无法解析的日期文本（既不是年在先也不是可识别英文日期）：不按年份降级匹配，期间身份无法确认；列头含无法解析的日期文本（既不是年在先也不是可识别英文日期）：不按年份降级匹配，期间身份无法确认）",
+      "table row 4af4acad-7da9-464f-b551-6b527d31f410: 行标签解析为指标 total_liabilities_and_equity，与请求指标 total_liabilities 不一致",
+      "table row d5c1059d-ff81-4b85-829d-7f905369c4d7: 行标签 'Total level 3 financial liabilities' 无法解析为已知指标：不能确认它属于请求指标 total_liabilities",
+      "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+    ],
+    "warnings": [],
+    "channel_diagnostics": [
+      {
+        "channel": "narrative_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "narrative_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 40,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 4971
+            }
+          ],
+          "requested_rows_in_space": 1372,
+          "in_scope_total": 1372
+        }
+      },
+      {
+        "channel": "table_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "table_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 30,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 4971
+            }
+          ],
+          "requested_rows_in_space": 3599,
+          "in_scope_total": 3599
+        }
+      }
+    ],
+    "ranking": {
+      "pre_rerank_total": 70,
+      "pre_rerank_truncated": 0,
+      "rerank_requested": 10,
+      "rerank_returned": 10,
+      "delivered": 8,
+      "dropped": 0,
+      "scoring_path": "rerank",
+      "scoring_source": "rerank",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "config_ref": {
+        "rrf_k": 60,
+        "rrf_top_n": 100,
+        "rerank_top_n": 10,
+        "deliver_top_n": 8,
+        "model": "Qwen/Qwen3-Reranker-8B"
+      },
+      "calibration_ref": null,
+      "pre_rerank_ranks": [
+        38,
+        20,
+        31,
+        17,
+        1,
+        6,
+        5,
+        48
+      ],
+      "final_ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 2052.699,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 1,
+    "complete": false,
+    "fact_identity_value_slots": [],
+    "fact_slot_denominator": 0,
+    "candidates": [
+      {
+        "evidence_id": "47ffc2ca-ca74-4825-8d94-45958e8cab6f",
+        "source_type": "table",
+        "final_rank": 1,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "81a369cc-42a9-41a9-a4f2-113adb4f9395",
+        "source_type": "table",
+        "final_rank": 2,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "6f546557-39e8-4582-8691-2d61554beec3",
+        "source_type": "table",
+        "final_rank": 3,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "3ea25478-e97b-4c45-ba50-f9a8236c2011",
+        "source_type": "table",
+        "final_rank": 4,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "4fa8723d-ebbd-45ce-8f0f-c6b1a7945f8c",
+        "source_type": "table",
+        "final_rank": 5,
+        "matched_groups": [],
+        "miss_reasons": [
+          "source_or_context_not_covered"
+        ]
+      },
+      {
+        "evidence_id": "deb39199-33bf-4e06-81dc-7c1465dd99b6",
+        "source_type": "table",
+        "final_rank": 6,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "88eab52c-5670-4380-ae7a-c61a3d703c85",
+        "source_type": "narrative",
+        "final_rank": 7,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "39f49b29-b7db-477e-88af-533737efa352",
+        "source_type": "table",
+        "final_rank": 8,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

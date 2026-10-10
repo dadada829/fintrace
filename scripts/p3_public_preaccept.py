@@ -28,7 +28,9 @@ from app.api.routers.retrieve import RetrievalDeps, run_evidence_retrieval
 from app.api.schemas.retrieve import RetrieveManifest, RetrieveRequest, bundle_to_model
 from app.config.manager import ConfigManager
 from app.embed.client import EmbeddingClient
+from app.facts.metric_dict import by_code
 from app.facts.models import PeriodType, Scope
+from app.rag.query_analysis import match_query_metrics
 from app.rerank.client import RerankClient
 from scripts.p3_evidence_match import MatchCandidate, SourceCatalog, SourceReference, covers
 from scripts.p3_gold_contract import (
@@ -84,6 +86,18 @@ def candidate_code(recipe: dict[str, Any]) -> dict[str, Any]:
         "code_files": current,
         "changed_from_producer": changed,
     }
+
+
+def public_target_metric(case: Case) -> str | None:
+    """原始注释记录的是输入身份；派生指标以问句主指标为准，不把输入当目标。
+
+    不消费期望路由或答案值，仍由生产词表确定目标。
+    """
+    codes = match_query_metrics(case.query)
+    metric = by_code(codes[0]) if codes else None
+    if metric is not None and metric.is_computed:
+        return metric.code
+    return case.financial_identities[0].metric_code if case.financial_identities else None
 
 
 def locator_covers(actual: dict[str, Any], expected: Locator) -> bool:
@@ -344,7 +358,7 @@ async def run(output: Path, binding: Path) -> dict[str, Any]:
             query=case.query,
             allowed_doc_ids=[UUID(d) for d in allowed],
             entity_id=UUID(entities[registered[case.document_ids[0]].source_sha256]),
-            metric_code=identity.metric_code if identity else None,
+            metric_code=public_target_metric(case),
             scope=Scope(identity.scope) if identity else None,
             period_start=date.fromisoformat(identity.period_start)
             if identity and identity.period_start
@@ -385,6 +399,7 @@ async def run(output: Path, binding: Path) -> dict[str, Any]:
         "deadline_s": 45,
         "source_scoring": "evidence-match-v1",
         "positive_constraints": "explicit_annotated_entity_metric_scope_period_currency",
+        "computed_metric_target": "production_query_dictionary_not_first_input_identity",
         "negative_constraints": "entity_and_allowed_documents_only",
         "formal_acceptance": False,
         "private_holdout_read": False,

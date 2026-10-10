@@ -1,0 +1,980 @@
+{
+  "id": "public160-table_single_hop-ashare-600276-2024-total_liabilities-2024",
+  "split": "train",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "f78b82c3-b7a5-43f1-8d69-c50943c17730",
+    "query": "定位恒瑞医药截至2024-12-31合并报表的负债合计原格及行标签、期间表头。",
+    "intent": "text_evidence",
+    "route": "text_retrieval",
+    "probe_reason": "text_evidence",
+    "constraints": {
+      "allowed_doc_ids": [
+        "cceeaef1-35e7-4c23-8aa2-ed108d524e5b"
+      ],
+      "entity_id": "5cc95c8d-7859-492a-b251-32ed2403887f",
+      "entity_name": null,
+      "metric_code": "total_liabilities",
+      "scope": "consolidated",
+      "currency": "CNY",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "text_support",
+        "detail": "经校准的概率证据支撑",
+        "satisfied": false,
+        "gap": "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "aa7af2d2-ed15-4b6f-8f56-4f52181d0d67",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "cceeaef1-35e7-4c23-8aa2-ed108d524e5b",
+            "document_hash": "7fad40fef23755f81ce5322f45483ea257ef026ebf1f7f5655c8d5998d7049fc",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "负债合计 | 4,045,394,570.79 | 2,751,420,194.43",
+            "quote_normalized": "负债合计 | 4,045,394,570.79 | 2,751,420,194.43",
+            "quote_hash": "abf09048e81aaedfec2e73445125c042ce00b8121f9cfed57bf8e6bcf72ddc6a",
+            "locators": [
+              {
+                "page_no": 144,
+                "bbox": [
+                  64.21562691622002,
+                  731.8599853515625,
+                  192.97998809814453,
+                  746.2559509277344
+                ],
+                "table_ordinal": 194,
+                "row_idx": 40,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 144,
+                "bbox": [
+                  241.1300048828125,
+                  731.8599853515625,
+                  375.7899932861328,
+                  746.2559509277344
+                ],
+                "table_ordinal": 194,
+                "row_idx": 40,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 144,
+                "bbox": [
+                  375.7899932861328,
+                  731.8599853515625,
+                  504.7083690554597,
+                  746.2559509277344
+                ],
+                "table_ordinal": 194,
+                "row_idx": 40,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "4045394570.79",
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY",
+        "value_source_tier": "table_cell",
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": "table#194@r40c2",
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": 5,
+        "final_rank": 1,
+        "rrf_score": 0.015873015873015872,
+        "rerank_score": 0.9995429515838623,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 3
+        },
+        "channel_scores": {
+          "table_vector": 0.30899248447991834
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "2a345978-19b3-45a2-9d11-b5a4c708ee79",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "cceeaef1-35e7-4c23-8aa2-ed108d524e5b",
+            "document_hash": "7fad40fef23755f81ce5322f45483ea257ef026ebf1f7f5655c8d5998d7049fc",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "负债合计 | 6,352,509,007.17 | 5,130,922,523.89",
+            "quote_normalized": "负债合计 | 6,352,509,007.17 | 5,130,922,523.89",
+            "quote_hash": "f654d0e8ade8ce0782e496436ca31ffd8797d44fe2db032b107486b972853903",
+            "locators": [
+              {
+                "page_no": 146,
+                "bbox": [
+                  69.50399780273438,
+                  189.18896484375,
+                  291.5299987792969,
+                  200.32049560546875
+                ],
+                "table_ordinal": 195,
+                "row_idx": 199,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 146,
+                "bbox": [
+                  291.5299987792969,
+                  189.18896484375,
+                  384.30999755859375,
+                  200.32049560546875
+                ],
+                "table_ordinal": 195,
+                "row_idx": 199,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 146,
+                "bbox": [
+                  384.30999755859375,
+                  189.18896484375,
+                  500.0015869140625,
+                  200.32049560546875
+                ],
+                "table_ordinal": 195,
+                "row_idx": 199,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "6352509007.17",
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY",
+        "value_source_tier": "table_cell",
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": "table#195@r199c3",
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": 3,
+        "final_rank": 2,
+        "rrf_score": 0.016129032258064516,
+        "rerank_score": 0.9995063543319702,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 2
+        },
+        "channel_scores": {
+          "table_vector": 0.3033166527748108
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "5da85010-0b15-40b4-b9f2-6089b0734eff",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "cceeaef1-35e7-4c23-8aa2-ed108d524e5b",
+            "document_hash": "7fad40fef23755f81ce5322f45483ea257ef026ebf1f7f5655c8d5998d7049fc",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "负债合计 | 4,045,394,570.79 | 2,751,420,194.43",
+            "quote_normalized": "负债合计 | 4,045,394,570.79 | 2,751,420,194.43",
+            "quote_hash": "abf09048e81aaedfec2e73445125c042ce00b8121f9cfed57bf8e6bcf72ddc6a",
+            "locators": [
+              {
+                "page_no": 144,
+                "bbox": [
+                  80.18399810791016,
+                  733.7049560546875,
+                  198.41000366210938,
+                  744.8364868164062
+                ],
+                "table_ordinal": 195,
+                "row_idx": 85,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 144,
+                "bbox": [
+                  291.5299987792969,
+                  733.7049560546875,
+                  420.42999267578125,
+                  744.8364868164062
+                ],
+                "table_ordinal": 195,
+                "row_idx": 85,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 144,
+                "bbox": [
+                  420.42999267578125,
+                  733.7049560546875,
+                  499.2815856933594,
+                  744.8364868164062
+                ],
+                "table_ordinal": 195,
+                "row_idx": 85,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "4045394570.79",
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY",
+        "value_source_tier": "table_cell",
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": "table#195@r85c3",
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": 2,
+        "final_rank": 3,
+        "rrf_score": 0.01639344262295082,
+        "rerank_score": 0.9994992017745972,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 1
+        },
+        "channel_scores": {
+          "table_vector": 0.29902052879333496
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "76399ffc-929f-4b4c-8bcb-bf3d308611d9",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "cceeaef1-35e7-4c23-8aa2-ed108d524e5b",
+            "document_hash": "7fad40fef23755f81ce5322f45483ea257ef026ebf1f7f5655c8d5998d7049fc",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "负债合计 | 6,352,509,007.17 | 5,130,922,523.89",
+            "quote_normalized": "负债合计 | 6,352,509,007.17 | 5,130,922,523.89",
+            "quote_hash": "f654d0e8ade8ce0782e496436ca31ffd8797d44fe2db032b107486b972853903",
+            "locators": [
+              {
+                "page_no": 146,
+                "bbox": [
+                  64.14733282725017,
+                  187.34002685546875,
+                  192.97998809814453,
+                  201.739990234375
+                ],
+                "table_ordinal": 197,
+                "row_idx": 36,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 146,
+                "bbox": [
+                  248.2100067138672,
+                  187.34002685546875,
+                  375.6699981689453,
+                  201.739990234375
+                ],
+                "table_ordinal": 197,
+                "row_idx": 36,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 146,
+                "bbox": [
+                  375.6699981689453,
+                  187.34002685546875,
+                  505.01666683620874,
+                  201.739990234375
+                ],
+                "table_ordinal": 197,
+                "row_idx": 36,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "6352509007.17",
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY",
+        "value_source_tier": "table_cell",
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": "table#197@r36c2",
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": 32,
+        "final_rank": 4,
+        "rrf_score": 0.013157894736842105,
+        "rerank_score": 0.9992631077766418,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 16
+        },
+        "channel_scores": {
+          "table_vector": 0.3576418161392212
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "11cb6ceb-8829-41f6-bf5a-61142230c3cf",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "cceeaef1-35e7-4c23-8aa2-ed108d524e5b",
+            "document_hash": "7fad40fef23755f81ce5322f45483ea257ef026ebf1f7f5655c8d5998d7049fc",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "流动负债合计 | 3,633,595,722.67 | 2,553,658,628.06",
+            "quote_normalized": "流动负债合计 | 3,633,595,722.67 | 2,553,658,628.06",
+            "quote_hash": "e9c825e2165c2d7dea1eab97d645317ab49b77d99a531e338723eeb9e41180f6",
+            "locators": [
+              {
+                "page_no": 144,
+                "bbox": [
+                  64.21562691622002,
+                  645.6699829101562,
+                  192.97998809814453,
+                  659.97998046875
+                ],
+                "table_ordinal": 194,
+                "row_idx": 34,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 144,
+                "bbox": [
+                  241.1300048828125,
+                  645.6699829101562,
+                  375.7899932861328,
+                  659.97998046875
+                ],
+                "table_ordinal": 194,
+                "row_idx": 34,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 144,
+                "bbox": [
+                  375.7899932861328,
+                  645.6699829101562,
+                  504.7083690554597,
+                  659.97998046875
+                ],
+                "table_ordinal": 194,
+                "row_idx": 34,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 34,
+        "final_rank": 5,
+        "rrf_score": 0.012987012987012988,
+        "rerank_score": 0.996973991394043,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 17
+        },
+        "channel_scores": {
+          "table_vector": 0.35829681158065796
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "a1d77733-2f02-4fb3-b0ad-43fcc45936f7",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "cceeaef1-35e7-4c23-8aa2-ed108d524e5b",
+            "document_hash": "7fad40fef23755f81ce5322f45483ea257ef026ebf1f7f5655c8d5998d7049fc",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "流动负债合计 | 6,254,846,726.46 | 5,086,429,329.38",
+            "quote_normalized": "流动负债合计 | 6,254,846,726.46 | 5,086,429,329.38",
+            "quote_hash": "34766800b3e84348bf5daa5c36e6fde68e0478ea5c65f5ce4b8ff031f587796b",
+            "locators": [
+              {
+                "page_no": 146,
+                "bbox": [
+                  69.50399780273438,
+                  117.30896759033203,
+                  291.5299987792969,
+                  128.44049072265625
+                ],
+                "table_ordinal": 195,
+                "row_idx": 189,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 146,
+                "bbox": [
+                  291.5299987792969,
+                  117.30896759033203,
+                  384.30999755859375,
+                  128.44049072265625
+                ],
+                "table_ordinal": 195,
+                "row_idx": 189,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 146,
+                "bbox": [
+                  384.30999755859375,
+                  117.30896759033203,
+                  500.0015869140625,
+                  128.44049072265625
+                ],
+                "table_ordinal": 195,
+                "row_idx": 189,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 28,
+        "final_rank": 6,
+        "rrf_score": 0.013513513513513514,
+        "rerank_score": 0.9964415431022644,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 14
+        },
+        "channel_scores": {
+          "table_vector": 0.3549231675313004
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "465719b5-3da0-466d-acdd-76b2bbc5c7c1",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "cceeaef1-35e7-4c23-8aa2-ed108d524e5b",
+            "document_hash": "7fad40fef23755f81ce5322f45483ea257ef026ebf1f7f5655c8d5998d7049fc",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "流动负债合计 | 3,633,595,722.67 | 2,553,658,628.06",
+            "quote_normalized": "流动负债合计 | 3,633,595,722.67 | 2,553,658,628.06",
+            "quote_hash": "e9c825e2165c2d7dea1eab97d645317ab49b77d99a531e338723eeb9e41180f6",
+            "locators": [
+              {
+                "page_no": 144,
+                "bbox": [
+                  80.18399810791016,
+                  647.5189208984375,
+                  198.41000366210938,
+                  658.6504516601562
+                ],
+                "table_ordinal": 195,
+                "row_idx": 73,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 144,
+                "bbox": [
+                  291.5299987792969,
+                  647.5189208984375,
+                  420.42999267578125,
+                  658.6504516601562
+                ],
+                "table_ordinal": 195,
+                "row_idx": 73,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 144,
+                "bbox": [
+                  420.42999267578125,
+                  647.5189208984375,
+                  499.2815856933594,
+                  658.6504516601562
+                ],
+                "table_ordinal": 195,
+                "row_idx": 73,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 26,
+        "final_rank": 7,
+        "rrf_score": 0.0136986301369863,
+        "rerank_score": 0.9961077570915222,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 13
+        },
+        "channel_scores": {
+          "table_vector": 0.35150402784347534
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "a6195bec-7ef3-4e19-b1aa-0151f0953f37",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "cceeaef1-35e7-4c23-8aa2-ed108d524e5b",
+            "document_hash": "7fad40fef23755f81ce5322f45483ea257ef026ebf1f7f5655c8d5998d7049fc",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "非流动负债合计 | 411,798,848.12 | 197,761,566.37",
+            "quote_normalized": "非流动负债合计 | 411,798,848.12 | 197,761,566.37",
+            "quote_hash": "61868ef8b93ed6cb82ceb5e281627d00f8f2f4a1cce07950b22b91ee10a7f35c",
+            "locators": [
+              {
+                "page_no": 144,
+                "bbox": [
+                  80.18399810791016,
+                  719.3089599609375,
+                  198.41000366210938,
+                  730.4404907226562
+                ],
+                "table_ordinal": 195,
+                "row_idx": 83,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 144,
+                "bbox": [
+                  291.5299987792969,
+                  719.3089599609375,
+                  420.42999267578125,
+                  730.4404907226562
+                ],
+                "table_ordinal": 195,
+                "row_idx": 83,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 144,
+                "bbox": [
+                  420.42999267578125,
+                  719.3089599609375,
+                  499.2815856933594,
+                  730.4404907226562
+                ],
+                "table_ordinal": 195,
+                "row_idx": 83,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 47,
+        "final_rank": 8,
+        "rrf_score": 0.011904761904761904,
+        "rerank_score": 0.9945083260536194,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 24
+        },
+        "channel_scores": {
+          "table_vector": 0.36358708143234253
+        },
+        "xbrl_agreement": null,
+        "label": null
+      }
+    ],
+    "answer_slots": [],
+    "sufficiency": "insufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [
+      "score_uncalibrated"
+    ],
+    "gaps": [
+      "table row 9a81ceba-91d7-41e4-b332-63c337201951: 行标签解析为指标 total_current_liabilities，与请求指标 total_liabilities 不一致",
+      "table row 8ca5708c-0e63-4422-8ae2-1977cfcee542: 行标签解析为指标 total_current_liabilities，与请求指标 total_liabilities 不一致",
+      "table row c3d384a2-4fec-43ee-9d78-166ecaf6f1cc: 行标签解析为指标 total_current_liabilities，与请求指标 total_liabilities 不一致",
+      "table row 75c4ecfa-dd71-442c-9c3a-03f6fe5b99d7: 行标签解析为指标 total_noncurrent_liabilities，与请求指标 total_liabilities 不一致",
+      "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+    ],
+    "warnings": [],
+    "channel_diagnostics": [
+      {
+        "channel": "narrative_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "narrative_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 40,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 3226
+            }
+          ],
+          "requested_rows_in_space": 131,
+          "in_scope_total": 131
+        }
+      },
+      {
+        "channel": "table_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "table_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 30,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 3226
+            }
+          ],
+          "requested_rows_in_space": 3095,
+          "in_scope_total": 3095
+        }
+      }
+    ],
+    "ranking": {
+      "pre_rerank_total": 70,
+      "pre_rerank_truncated": 0,
+      "rerank_requested": 10,
+      "rerank_returned": 10,
+      "delivered": 8,
+      "dropped": 0,
+      "scoring_path": "rerank",
+      "scoring_source": "rerank",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "config_ref": {
+        "rrf_k": 60,
+        "rrf_top_n": 100,
+        "rerank_top_n": 10,
+        "deliver_top_n": 8,
+        "model": "Qwen/Qwen3-Reranker-8B"
+      },
+      "calibration_ref": null,
+      "pre_rerank_ranks": [
+        5,
+        3,
+        2,
+        32,
+        34,
+        28,
+        26,
+        47
+      ],
+      "final_ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 4638.968,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 1,
+    "complete": false,
+    "fact_identity_value_slots": [],
+    "fact_slot_denominator": 0,
+    "candidates": [
+      {
+        "evidence_id": "aa7af2d2-ed15-4b6f-8f56-4f52181d0d67",
+        "source_type": "table",
+        "final_rank": 1,
+        "matched_groups": [],
+        "miss_reasons": [
+          "source_or_context_not_covered"
+        ]
+      },
+      {
+        "evidence_id": "2a345978-19b3-45a2-9d11-b5a4c708ee79",
+        "source_type": "table",
+        "final_rank": 2,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "5da85010-0b15-40b4-b9f2-6089b0734eff",
+        "source_type": "table",
+        "final_rank": 3,
+        "matched_groups": [],
+        "miss_reasons": [
+          "source_or_context_not_covered"
+        ]
+      },
+      {
+        "evidence_id": "76399ffc-929f-4b4c-8bcb-bf3d308611d9",
+        "source_type": "table",
+        "final_rank": 4,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "11cb6ceb-8829-41f6-bf5a-61142230c3cf",
+        "source_type": "table",
+        "final_rank": 5,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "a1d77733-2f02-4fb3-b0ad-43fcc45936f7",
+        "source_type": "table",
+        "final_rank": 6,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "465719b5-3da0-466d-acdd-76b2bbc5c7c1",
+        "source_type": "table",
+        "final_rank": 7,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "a6195bec-7ef3-4e19-b1aa-0151f0953f37",
+        "source_type": "table",
+        "final_rank": 8,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

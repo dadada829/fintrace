@@ -1,0 +1,1057 @@
+{
+  "id": "public160-diagnostic-jpm-2025-cfo_operating-2025-12-31",
+  "split": "dev",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "6678220f-ce9c-4965-8dca-2bcb11ebd1ba",
+    "query": "What is JPMorgan Chase's consolidated Net cash (used in)/provided by operating activities for the period ending 2025-12-31, in original report units? Also provide source evidence for: Which regulators supervise JPMorgan Chase US broker-dealers, derivatives activities and UK J.P. Morgan Securities?",
+    "intent": "diagnostic",
+    "route": "composite",
+    "probe_reason": "diagnostic",
+    "constraints": {
+      "allowed_doc_ids": [
+        "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9"
+      ],
+      "entity_id": "2914386f-afab-434f-aabc-138b97ce3ff6",
+      "entity_name": null,
+      "metric_code": "cfo_operating",
+      "scope": "consolidated",
+      "currency": "USD",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "duration",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "text_support",
+        "detail": "经校准的概率证据支撑",
+        "satisfied": false,
+        "gap": "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "1f1faf9b-4a11-4978-8b75-73ba4ae7436e",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9",
+            "document_hash": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "(147,782)",
+            "quote_normalized": "(147,782)",
+            "quote_hash": "44669a66e8c31ec744cc4e918de522f20cdf148027ac210f3d70648df614c4b2",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 21,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "-147782",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": "committed_fact",
+        "fact_id": "21f8fb5e-df15-4910-be45-7045526eeefa",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "2914386f-afab-434f-aabc-138b97ce3ff6",
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period_type": "duration",
+        "period_start": "2025-01-01",
+        "period_end": "2025-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "Net cash (used in)/provided by operating activities"
+      },
+      {
+        "evidence_id": "7a68e339-ad4d-45be-af32-76d7e7577d66",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9",
+            "document_hash": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Net cash (used in)/provided by operating activities | (147,782) | (42,012) | 12,974",
+            "quote_normalized": "Net cash (used in)/provided by operating activities | (147,782) | (42,012) | 12,974",
+            "quote_hash": "d647a09c36acc7e430341a84a2048dd8132684c0fbe62f99bfa4f463d5038694",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 21,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 21,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 21,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 21,
+                "col_idx": 15,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 59,
+        "final_rank": 1,
+        "rrf_score": 0.011111111111111112,
+        "rerank_score": 0.9974730610847473,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 30
+        },
+        "channel_scores": {
+          "table_vector": 0.35701048374176025
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "925f71cb-f19c-4949-9b7b-9cb9aaee581d",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9",
+            "document_hash": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "JPMorganChase's U.S. broker-dealers are supervised and regulated by the Securities and Exchange Commission (\"SEC\") and the Financial Industry Regulatory Authority (\"FINRA\"). Subsidiaries of the Firm that engage in certain futures-related and swaps-related activities are supervised and regulated by the Commodity Futures Trading Commission (\"CFTC\"). J.P. Morgan Securities plc holds a banking license in the U.K. and is regulated by the U.K. Prudential Regulation Authority (the \"PRA\") and the U.K. Financial Conduct Authority (\"FCA\").",
+            "quote_normalized": "JPMorganChase's U.S. broker-dealers are supervised and regulated by the Securities and Exchange Commission (\"SEC\") and the Financial Industry Regulatory Authority (\"FINRA\"). Subsidiaries of the Firm that engage in certain futures-related and swaps-related activities are supervised and regulated by the Commodity Futures Trading Commission (\"CFTC\"). J.P. Morgan Securities plc holds a banking license in the U.K. and is regulated by the U.K. Prudential Regulation Authority (the \"PRA\") and the U.K. Financial Conduct Authority (\"FCA\").",
+            "quote_hash": "b2b98fb08d4f53c0f5f6c74c52b5e6eb945f9c705afa8feb9dcd61708526e256",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 49,
+                "source_anchor": "html[1]>body[1]>div[49]>div[1]>div[6]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 11,
+        "final_rank": 2,
+        "rrf_score": 0.015151515151515152,
+        "rerank_score": 0.9860637784004211,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 6
+        },
+        "channel_scores": {
+          "narrative_vector": 0.3070371150970459
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "bf7ecd89-1902-4274-9394-5020d6c74d98",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9",
+            "document_hash": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Net cash outflows | $ | 868,500 | $ | 858,157 | $ | 763,648",
+            "quote_normalized": "Net cash outflows | $ | 868,500 | $ | 858,157 | $ | 763,648",
+            "quote_hash": "016a31dd803350ad445b2d64cecf786c13970b19200cf6926dd3dfdfee4f53df",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 198,
+                "row_idx": 8,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 198,
+                "row_idx": 8,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 198,
+                "row_idx": 8,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 198,
+                "row_idx": 8,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 198,
+                "row_idx": 8,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 198,
+                "row_idx": 8,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 198,
+                "row_idx": 8,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 10,
+        "final_rank": 3,
+        "rrf_score": 0.015384615384615385,
+        "rerank_score": 0.9267752766609192,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 5
+        },
+        "channel_scores": {
+          "table_vector": 0.3005358993687677
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "ba510a3c-342c-437d-a25e-52b81b66ecca",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9",
+            "document_hash": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Net cash provided by/(used in) financing activities | 269,533 | 63,447 | (25,571)",
+            "quote_normalized": "Net cash provided by/(used in) financing activities | 269,533 | 63,447 | (25,571)",
+            "quote_hash": "93ca04e6849c515c74f7e01ca341cb80fd7465b01a1cb764f6a5fe654e6111ec",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 50,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 50,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 50,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 50,
+                "col_idx": 15,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 54,
+        "final_rank": 4,
+        "rrf_score": 0.011494252873563218,
+        "rerank_score": 0.8926597237586975,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 27
+        },
+        "channel_scores": {
+          "table_vector": 0.35642802715301514
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "0ea4bab8-dd1f-4950-b510-aae3cb30e13e",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9",
+            "document_hash": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Net cash (used in)/provided by investing activities | (265,565) | (163,403) | 67,643",
+            "quote_normalized": "Net cash (used in)/provided by investing activities | (265,565) | (163,403) | 67,643",
+            "quote_hash": "618203a702f43a649c0d1b3f39655b42ded4dfd5df97f3f29cd463198693514a",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 36,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 36,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 36,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 36,
+                "col_idx": 15,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 57,
+        "final_rank": 5,
+        "rrf_score": 0.011235955056179775,
+        "rerank_score": 0.8826952576637268,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 29
+        },
+        "channel_scores": {
+          "table_vector": 0.3567425416929284
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "e0437f2d-324e-4f26-9da8-bd50d96fc6fc",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9",
+            "document_hash": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "JPMorganChase | $ | 100.00 | $ | 127.73 | $ | 111.64 | $ | 145.96 | $ | 210.58 | $ | 289.18",
+            "quote_normalized": "JPMorganChase | $ | 100.00 | $ | 127.73 | $ | 111.64 | $ | 145.96 | $ | 210.58 | $ | 289.18",
+            "quote_hash": "7e8738dfc255a2a6fa79a45e9691b72ee936784d5f38ce2ee84d86c2d9c6bdcd",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 15,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 16,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 21,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 22,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 27,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 28,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 33,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 34,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 32,
+        "final_rank": 6,
+        "rrf_score": 0.013157894736842105,
+        "rerank_score": 0.8655877113342285,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 16
+        },
+        "channel_scores": {
+          "table_vector": 0.3330603241920471
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "1cfa89bc-c6ba-4d8a-8e6d-d70e95b38e3a",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9",
+            "document_hash": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Total net revenue | 182,447 | 177,556 | 3",
+            "quote_normalized": "Total net revenue | 182,447 | 177,556 | 3",
+            "quote_hash": "c7899867defa49a888a05f9bdff262f86b6b0235ae571259d025cbb656a1982c",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 72,
+                "row_idx": 7,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 72,
+                "row_idx": 7,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 72,
+                "row_idx": 7,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 72,
+                "row_idx": 7,
+                "col_idx": 12,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 6,
+        "final_rank": 7,
+        "rrf_score": 0.015873015873015872,
+        "rerank_score": 0.5258496403694153,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 3
+        },
+        "channel_scores": {
+          "table_vector": 0.27920496463775635
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "71279b04-cad4-4039-8f7c-aac33a9fbb3d",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9",
+            "document_hash": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "This section provides a comparative discussion of JPMorganChase's Consolidated Results of Operations on a reported basis for the two-year period ended December 31, 2025, unless otherwise specified. Refer to Consolidated Results of Operations on pages 59-62 of the Firm's Annual Report on Form 10-K for the year ended December 31, 2024 (the \"2024 Form 10-K\") for a discussion of the 2024 versus 2023 results. Factors that relate primarily to a single business segment or Corporate are discussed in more detail in the results of that segment or Corporate. Refer to pages 154-157 for a discussion of the Critical Accounting Estimates Used by the Firm that affect the Consolidated Results of Operations.",
+            "quote_normalized": "This section provides a comparative discussion of JPMorganChase's Consolidated Results of Operations on a reported basis for the two-year period ended December 31, 2025, unless otherwise specified. Refer to Consolidated Results of Operations on pages 59-62 of the Firm's Annual Report on Form 10-K for the year ended December 31, 2024 (the \"2024 Form 10-K\") for a discussion of the 2024 versus 2023 results. Factors that relate primarily to a single business segment or Corporate are discussed in more detail in the results of that segment or Corporate. Refer to pages 154-157 for a discussion of the Critical Accounting Estimates Used by the Firm that affect the Consolidated Results of Operations.",
+            "quote_hash": "18b5e4bcb81c01dd96e075b70b2f65dbf5ab0b515ce9b1da8cbe046a6430f04f",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1010,
+                "source_anchor": "html[1]>body[1]>div[282]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 5,
+        "final_rank": 8,
+        "rrf_score": 0.015873015873015872,
+        "rerank_score": 0.506348192691803,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 3
+        },
+        "channel_scores": {
+          "narrative_vector": 0.29436981678009033
+        },
+        "xbrl_agreement": null,
+        "label": null
+      }
+    ],
+    "answer_slots": [],
+    "sufficiency": "insufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [
+      "score_uncalibrated"
+    ],
+    "gaps": [
+      "table row 14a0d214-4d0e-470f-b2ef-bb0b65be4f29: 行标签 'Net cash (used in)/provided by operating activities' 无法解析为已知指标：不能确认它属于请求指标 cfo_operating",
+      "table row ae7c629d-dba9-4f69-b9a2-840d174da253: 行标签 'Net cash outflows' 无法解析为已知指标：不能确认它属于请求指标 cfo_operating",
+      "table row ef2dda39-2dc4-4143-9d92-f82ccefa9b8f: 行标签 'Net cash provided by/(used in) financing activities' 无法解析为已知指标：不能确认它属于请求指标 cfo_operating",
+      "table row 94bf0e8b-d23e-4efc-88f2-846b86977413: 行标签 'Net cash (used in)/provided by investing activities' 无法解析为已知指标：不能确认它属于请求指标 cfo_operating",
+      "table row db5db44c-f61a-493c-83ad-874344dcb633: 行标签 'JPMorganChase' 无法解析为已知指标：不能确认它属于请求指标 cfo_operating",
+      "table row 48ff1040-a006-48a4-a9b1-fda40c9c32a1: 行标签解析为指标 total_revenue，与请求指标 cfo_operating 不一致",
+      "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+    ],
+    "warnings": [],
+    "channel_diagnostics": [
+      {
+        "channel": "narrative_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "narrative_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 40,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 5268
+            }
+          ],
+          "requested_rows_in_space": 1373,
+          "in_scope_total": 1373
+        }
+      },
+      {
+        "channel": "table_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "table_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 30,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 5268
+            }
+          ],
+          "requested_rows_in_space": 3895,
+          "in_scope_total": 3895
+        }
+      }
+    ],
+    "ranking": {
+      "pre_rerank_total": 70,
+      "pre_rerank_truncated": 0,
+      "rerank_requested": 10,
+      "rerank_returned": 10,
+      "delivered": 8,
+      "dropped": 0,
+      "scoring_path": "rerank",
+      "scoring_source": "rerank",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "config_ref": {
+        "rrf_k": 60,
+        "rrf_top_n": 100,
+        "rerank_top_n": 10,
+        "deliver_top_n": 8,
+        "model": "Qwen/Qwen3-Reranker-8B"
+      },
+      "calibration_ref": null,
+      "pre_rerank_ranks": [
+        59,
+        11,
+        10,
+        54,
+        57,
+        32,
+        6,
+        5
+      ],
+      "final_ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 2322.48,
+  "score": {
+    "matched_groups": [
+      "disclosure"
+    ],
+    "group_numerator": 1,
+    "group_denominator": 2,
+    "complete": false,
+    "fact_identity_value_slots": [
+      "amount"
+    ],
+    "fact_slot_denominator": 1,
+    "candidates": [
+      {
+        "evidence_id": "1f1faf9b-4a11-4978-8b75-73ba4ae7436e",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch",
+          "structured_identity_value_or_inputs_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "7a68e339-ad4d-45be-af32-76d7e7577d66",
+        "source_type": "table",
+        "final_rank": 1,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "925f71cb-f19c-4949-9b7b-9cb9aaee581d",
+        "source_type": "narrative",
+        "final_rank": 2,
+        "matched_groups": [
+          "disclosure"
+        ],
+        "miss_reasons": [
+          "evidence_space_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "bf7ecd89-1902-4274-9394-5020d6c74d98",
+        "source_type": "table",
+        "final_rank": 3,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "ba510a3c-342c-437d-a25e-52b81b66ecca",
+        "source_type": "table",
+        "final_rank": 4,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "0ea4bab8-dd1f-4950-b510-aae3cb30e13e",
+        "source_type": "table",
+        "final_rank": 5,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "e0437f2d-324e-4f26-9da8-bd50d96fc6fc",
+        "source_type": "table",
+        "final_rank": 6,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "1cfa89bc-c6ba-4d8a-8e6d-d70e95b38e3a",
+        "source_type": "table",
+        "final_rank": 7,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "71279b04-cad4-4039-8f7c-aac33a9fbb3d",
+        "source_type": "narrative",
+        "final_rank": 8,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

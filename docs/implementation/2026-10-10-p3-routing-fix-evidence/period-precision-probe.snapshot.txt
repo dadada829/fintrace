@@ -1,0 +1,39 @@
+"""只读核验两条实际计算拒答的公开事实期间精度。"""
+import json
+import sys
+from pathlib import Path
+from decimal import Decimal
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'backend'))
+import psycopg
+from psycopg.rows import dict_row
+from sqlalchemy.engine import make_url
+from scripts.p3_public_corpus import runtime_dsn
+
+gold = json.loads((ROOT / 'docs/evaluation/p3/public-live-binding-v1/gold.json').read_bytes())
+docs = {d['document_id']:d for d in gold['documents']}
+ids = ['guide50-delta-ashare-000333-2024-cash_and_equivalents','public160-delta-ashare-600036-2024']
+dsn = make_url(runtime_dsn('reader')).set(drivername='postgresql').render_as_string(hide_password=False)
+audit = []
+with psycopg.connect(dsn, row_factory=dict_row) as conn:
+    for key in ids:
+        c = next(c for c in gold['cases'] if c['gold_id'] == key)
+        for truth in c['answer_slots'][0]['calculation']['inputs']:
+            i = truth['identity']
+            sql = ('SELECT f.fact_id::text,f.metric_code,f.period_start,f.period_end,f.value_num::text,'
+                   'f.period_precision,t.ordinal,c.row_idx,c.col_idx,d.file_hash '
+                   'FROM facts f JOIN table_cells c ON c.cell_id=f.source_cell_id '
+                   'JOIN tables t USING(table_id) JOIN documents d USING(doc_id) '
+                   'WHERE d.file_hash=%s AND f.metric_code=%s AND f.scope=%s '
+                   'AND f.period_type=%s AND f.period_end=%s AND f.value_num=%s '
+                   'AND f.unit=%s AND f.scale=%s AND f.currency=%s AND f.source_authority=%s')
+            rows = conn.execute(sql,(docs[i['document_id']]['source_sha256'],i['metric_code'],i['scope'],i['period_type'],i['period_end'],Decimal(truth['value']),i['unit'],i['scale'],i['currency'],i['authority'])).fetchall()
+            assert len(rows) == 1, (key,len(rows))
+            audit.append({'case_id':key,'document_id':i['document_id'],'actual_fact':rows[0]})
+assert any(r['actual_fact']['period_precision'] != 'exact' for r in audit)
+out = ROOT / 'backend/var/p3-public-preaccept-v1/retrieval-v5-routing/live-period-precision.json'
+assert not out.exists()
+out.write_bytes((json.dumps({'status':'read_only_live_fact_precision_audited','facts':audit},ensure_ascii=False,indent=2,default=str)+'\n').encode())
+print(json.dumps([{'case':r['case_id'],'end':str(r['actual_fact']['period_end']),'precision':r['actual_fact']['period_precision']} for r in audit]))

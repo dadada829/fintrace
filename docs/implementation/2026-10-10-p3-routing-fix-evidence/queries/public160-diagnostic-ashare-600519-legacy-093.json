@@ -1,0 +1,1194 @@
+{
+  "id": "public160-diagnostic-ashare-600519-legacy-093",
+  "split": "dev",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "8036aa88-a778-4fd7-9227-f1b822fe9b12",
+    "query": "贵州茅台截至2024-12-31的合并口径负债合计是多少？按报告原单位作答。 同时提供原文证据回答：贵州茅台主要生产和销售什么产品，其营销网络覆盖怎样的市场范围？",
+    "intent": "diagnostic",
+    "route": "composite",
+    "probe_reason": "diagnostic",
+    "constraints": {
+      "allowed_doc_ids": [
+        "e5b4cd66-2d2c-4cf0-aba3-248f8db5e4b7"
+      ],
+      "entity_id": "9005f1cc-d95b-47be-b0e1-15d369a86da5",
+      "entity_name": null,
+      "metric_code": "total_liabilities",
+      "scope": "consolidated",
+      "currency": "CNY",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "text_support",
+        "detail": "经校准的概率证据支撑",
+        "satisfied": false,
+        "gap": "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "f14477d8-d784-4efe-b002-4a4eeba463b4",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "e5b4cd66-2d2c-4cf0-aba3-248f8db5e4b7",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "56,933,264,798.10",
+            "quote_normalized": "56,933,264,798.10",
+            "quote_hash": "ce235334d3fcfd8e4c491655f67724f4668061ee9b19cf4e807599614a912fab",
+            "locators": [
+              {
+                "page_no": 60,
+                "bbox": [
+                  288.88999938964844,
+                  593.9499816894531,
+                  413.22999572753906,
+                  608.22998046875
+                ],
+                "table_ordinal": 123,
+                "row_idx": 84,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "56933264798.10",
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY",
+        "value_source_tier": "committed_fact",
+        "fact_id": "91cf996c-99e5-437a-a930-027ccaf06025",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "9005f1cc-d95b-47be-b0e1-15d369a86da5",
+        "metric_code": "total_liabilities",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "负债合计"
+      },
+      {
+        "evidence_id": "d31076aa-664f-475a-be34-a6870294484b",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "e5b4cd66-2d2c-4cf0-aba3-248f8db5e4b7",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "中国贵州茅台酒厂（集团）有限责任公司 | 14,480,114,773.71",
+            "quote_normalized": "中国贵州茅台酒厂（集团）有限责任公司 | 14,480,114,773.71",
+            "quote_hash": "8590fcfe0ea731f0ab671f828a350ec2428b2d0fc27f3f564cc66126d7a8318a",
+            "locators": [
+              {
+                "page_no": 131,
+                "bbox": [
+                  90.13136933979236,
+                  521.5899658203125,
+                  373.50999450683594,
+                  535.75
+                ],
+                "table_ordinal": 336,
+                "row_idx": 1,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 131,
+                "bbox": [
+                  373.50999450683594,
+                  521.5899658203125,
+                  531.3525968852796,
+                  535.75
+                ],
+                "table_ordinal": 336,
+                "row_idx": 1,
+                "col_idx": 1,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 44,
+        "final_rank": 1,
+        "rrf_score": 0.012195121951219513,
+        "rerank_score": 0.9822090864181519,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 22
+        },
+        "channel_scores": {
+          "table_vector": 0.36494449586006916
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "ec174f69-f3dc-40f4-b61a-264fd3201f2d",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "e5b4cd66-2d2c-4cf0-aba3-248f8db5e4b7",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "贵州茅台酒厂（集团）技术开发有限公司 | 3,149,789,826.88",
+            "quote_normalized": "贵州茅台酒厂（集团）技术开发有限公司 | 3,149,789,826.88",
+            "quote_hash": "2e7d06aab370595007550b3c55c49b84b7dde459de219daad769ff567c233d80",
+            "locators": [
+              {
+                "page_no": 131,
+                "bbox": [
+                  90.13136933979236,
+                  535.75,
+                  373.50999450683594,
+                  549.9100341796875
+                ],
+                "table_ordinal": 336,
+                "row_idx": 2,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 131,
+                "bbox": [
+                  373.50999450683594,
+                  535.75,
+                  531.3525968852796,
+                  549.9100341796875
+                ],
+                "table_ordinal": 336,
+                "row_idx": 2,
+                "col_idx": 1,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 46,
+        "final_rank": 2,
+        "rrf_score": 0.012048192771084338,
+        "rerank_score": 0.8984622955322266,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 23
+        },
+        "channel_scores": {
+          "table_vector": 0.36502019375442196
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "94490607-66c3-4d02-97f2-e31c87488786",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "e5b4cd66-2d2c-4cf0-aba3-248f8db5e4b7",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "一、上年年末余额 | 1,256,197,800.00 | 1,374,964,415.72 | -6,061,727.51 | 38,998,763,095.13 | 1,061,529,724.00 | 172,983,178,300.09 | 215,668,571,607.43 7,987,897,687.3 | 9 223,656,469,294.82",
+            "quote_normalized": "一、上年年末余额 | 1,256,197,800.00 | 1,374,964,415.72 | -6,061,727.51 | 38,998,763,095.13 | 1,061,529,724.00 | 172,983,178,300.09 | 215,668,571,607.43 7,987,897,687.3 | 9 223,656,469,294.82",
+            "quote_hash": "88a1be6a858c80c513c10c5a31d0cdeaf6b01d07ae72b9684991937c380b34c3",
+            "locators": [
+              {
+                "page_no": 70,
+                "bbox": [
+                  71.63999938964844,
+                  254.62833404541016,
+                  143.17999267578125,
+                  262.1883239746094
+                ],
+                "table_ordinal": 152,
+                "row_idx": 19,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 70,
+                "bbox": [
+                  143.17999267578125,
+                  254.62833404541016,
+                  202.94000244140625,
+                  262.1883239746094
+                ],
+                "table_ordinal": 152,
+                "row_idx": 19,
+                "col_idx": 1,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 70,
+                "bbox": [
+                  250.6999969482422,
+                  254.62833404541016,
+                  305.57000732421875,
+                  262.1883239746094
+                ],
+                "table_ordinal": 152,
+                "row_idx": 19,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 70,
+                "bbox": [
+                  329.80999755859375,
+                  254.62833404541016,
+                  378.7699890136719,
+                  262.1883239746094
+                ],
+                "table_ordinal": 152,
+                "row_idx": 19,
+                "col_idx": 5,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 70,
+                "bbox": [
+                  397.489990234375,
+                  254.62833404541016,
+                  456.30999755859375,
+                  262.1883239746094
+                ],
+                "table_ordinal": 152,
+                "row_idx": 19,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 70,
+                "bbox": [
+                  456.30999755859375,
+                  254.62833404541016,
+                  514.3900146484375,
+                  262.1883239746094
+                ],
+                "table_ordinal": 152,
+                "row_idx": 19,
+                "col_idx": 8,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 70,
+                "bbox": [
+                  514.3900146484375,
+                  254.62833404541016,
+                  592.3900146484375,
+                  262.1883239746094
+                ],
+                "table_ordinal": 152,
+                "row_idx": 19,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 70,
+                "bbox": [
+                  592.3900146484375,
+                  254.62833404541016,
+                  702.7000122070312,
+                  262.1883239746094
+                ],
+                "table_ordinal": 152,
+                "row_idx": 19,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 70,
+                "bbox": [
+                  702.7000122070312,
+                  254.62833404541016,
+                  766.18017578125,
+                  262.1883239746094
+                ],
+                "table_ordinal": 152,
+                "row_idx": 19,
+                "col_idx": 11,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 55,
+        "final_rank": 3,
+        "rrf_score": 0.011363636363636364,
+        "rerank_score": 0.8331418633460999,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 28
+        },
+        "channel_scores": {
+          "table_vector": 0.3699607032560872
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "8bf524ab-e42c-40e7-8994-374da7b491b7",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "e5b4cd66-2d2c-4cf0-aba3-248f8db5e4b7",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "上海贵州茅台实业有限公司 | 127,798,101.59",
+            "quote_normalized": "上海贵州茅台实业有限公司 | 127,798,101.59",
+            "quote_hash": "c75bc0a982ab3169e39bbf1e07c8a1a73110d43426818a5f1fe9d92c4a12383b",
+            "locators": [
+              {
+                "page_no": 131,
+                "bbox": [
+                  90.13136933979236,
+                  705.219970703125,
+                  373.50999450683594,
+                  719.2599792480469
+                ],
+                "table_ordinal": 336,
+                "row_idx": 14,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 131,
+                "bbox": [
+                  373.50999450683594,
+                  705.219970703125,
+                  531.3525968852796,
+                  719.2599792480469
+                ],
+                "table_ordinal": 336,
+                "row_idx": 14,
+                "col_idx": 1,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 38,
+        "final_rank": 4,
+        "rrf_score": 0.012658227848101266,
+        "rerank_score": 0.8017453551292419,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 19
+        },
+        "channel_scores": {
+          "table_vector": 0.36179818370363903
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "58499f84-e282-4368-95e9-de730eacd919",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "e5b4cd66-2d2c-4cf0-aba3-248f8db5e4b7",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "贵州茅台集团营销有限公司 | 1,700,346,680.32",
+            "quote_normalized": "贵州茅台集团营销有限公司 | 1,700,346,680.32",
+            "quote_hash": "36c01ead515256a5fb3c4ab8f9c0cf23bab8019d08fb2df3d7922dcdd522f420",
+            "locators": [
+              {
+                "page_no": 131,
+                "bbox": [
+                  90.13136933979236,
+                  549.9100341796875,
+                  373.50999450683594,
+                  563.949951171875
+                ],
+                "table_ordinal": 336,
+                "row_idx": 3,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 131,
+                "bbox": [
+                  373.50999450683594,
+                  549.9100341796875,
+                  531.3525968852796,
+                  563.949951171875
+                ],
+                "table_ordinal": 336,
+                "row_idx": 3,
+                "col_idx": 1,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 3,
+        "final_rank": 5,
+        "rrf_score": 0.016129032258064516,
+        "rerank_score": 0.7754804491996765,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 2
+        },
+        "channel_scores": {
+          "table_vector": 0.32668163458327837
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "b77d1a97-a9ac-47a5-8b05-fef39e07b920",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "e5b4cd66-2d2c-4cf0-aba3-248f8db5e4b7",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "贵州茅台酒销\n售有限公司 | 8,619,829.59 | 91,993.62 | 8,711,823.21 | 2,333,411.51 | 21,163.65 | 2,354,575.16 | 8,695,706.31 | 78,493.84 | 8,774,200.15 | 3,303,086.46 | 13,940.23 | 3,317,026.69",
+            "quote_normalized": "贵州茅台酒销 售有限公司 | 8,619,829.59 | 91,993.62 | 8,711,823.21 | 2,333,411.51 | 21,163.65 | 2,354,575.16 | 8,695,706.31 | 78,493.84 | 8,774,200.15 | 3,303,086.46 | 13,940.23 | 3,317,026.69",
+            "quote_hash": "bff47a8ba29ee5254b7d01435de8d13847450e501daa9e71595876235092c827",
+            "locators": [
+              {
+                "page_no": 121,
+                "bbox": [
+                  41.22000074386597,
+                  667.9000244140625,
+                  86.54400253295898,
+                  681.3571079799107
+                ],
+                "table_ordinal": 313,
+                "row_idx": 2,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 121,
+                "bbox": [
+                  86.54400253295898,
+                  667.9000244140625,
+                  130.34000396728516,
+                  681.3571079799107
+                ],
+                "table_ordinal": 313,
+                "row_idx": 2,
+                "col_idx": 1,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 121,
+                "bbox": [
+                  130.34000396728516,
+                  667.9000244140625,
+                  166.87999725341797,
+                  681.3571079799107
+                ],
+                "table_ordinal": 313,
+                "row_idx": 2,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 121,
+                "bbox": [
+                  166.87999725341797,
+                  667.9000244140625,
+                  209.09000396728516,
+                  681.3571079799107
+                ],
+                "table_ordinal": 313,
+                "row_idx": 2,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 121,
+                "bbox": [
+                  209.09000396728516,
+                  667.9000244140625,
+                  252.88999557495117,
+                  681.3571079799107
+                ],
+                "table_ordinal": 313,
+                "row_idx": 2,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 121,
+                "bbox": [
+                  252.88999557495117,
+                  667.9000244140625,
+                  289.25001525878906,
+                  681.3571079799107
+                ],
+                "table_ordinal": 313,
+                "row_idx": 2,
+                "col_idx": 5,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 121,
+                "bbox": [
+                  289.25001525878906,
+                  667.9000244140625,
+                  333.1900177001953,
+                  681.3571079799107
+                ],
+                "table_ordinal": 313,
+                "row_idx": 2,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 121,
+                "bbox": [
+                  333.1900177001953,
+                  667.9000244140625,
+                  376.989990234375,
+                  681.3571079799107
+                ],
+                "table_ordinal": 313,
+                "row_idx": 2,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 121,
+                "bbox": [
+                  376.989990234375,
+                  667.9000244140625,
+                  412.50999450683594,
+                  681.3571079799107
+                ],
+                "table_ordinal": 313,
+                "row_idx": 2,
+                "col_idx": 8,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 121,
+                "bbox": [
+                  412.50999450683594,
+                  667.9000244140625,
+                  458.18800964355466,
+                  681.3571079799107
+                ],
+                "table_ordinal": 313,
+                "row_idx": 2,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 121,
+                "bbox": [
+                  458.18800964355466,
+                  667.9000244140625,
+                  500.25999450683594,
+                  681.3571079799107
+                ],
+                "table_ordinal": 313,
+                "row_idx": 2,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 121,
+                "bbox": [
+                  500.25999450683594,
+                  667.9000244140625,
+                  535.8999633789062,
+                  681.3571079799107
+                ],
+                "table_ordinal": 313,
+                "row_idx": 2,
+                "col_idx": 11,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 121,
+                "bbox": [
+                  535.8999633789062,
+                  667.9000244140625,
+                  580.260009765625,
+                  681.3571079799107
+                ],
+                "table_ordinal": 313,
+                "row_idx": 2,
+                "col_idx": 12,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "万",
+        "scale": 10000,
+        "currency": "CNY",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 2,
+        "final_rank": 6,
+        "rrf_score": 0.01639344262295082,
+        "rerank_score": 0.7738745212554932,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 1
+        },
+        "channel_scores": {
+          "table_vector": 0.31414870535440886
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "595c415c-5fdd-4041-a3d9-493fdd5f0f9a",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "e5b4cd66-2d2c-4cf0-aba3-248f8db5e4b7",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "贵州茅台酒厂（集团）保健酒业销售有限公司 | 105,375,725.80",
+            "quote_normalized": "贵州茅台酒厂（集团）保健酒业销售有限公司 | 105,375,725.80",
+            "quote_hash": "e2996275e90201b8c321dd66cbb27ab6116673977abf2f887cd099196ed62504",
+            "locators": [
+              {
+                "page_no": 131,
+                "bbox": [
+                  90.13136933979236,
+                  733.4199829101562,
+                  373.50999450683594,
+                  747.5759887695312
+                ],
+                "table_ordinal": 336,
+                "row_idx": 16,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 131,
+                "bbox": [
+                  373.50999450683594,
+                  733.4199829101562,
+                  531.3525968852796,
+                  747.5759887695312
+                ],
+                "table_ordinal": 336,
+                "row_idx": 16,
+                "col_idx": 1,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 25,
+        "final_rank": 7,
+        "rrf_score": 0.0136986301369863,
+        "rerank_score": 0.674238920211792,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 13
+        },
+        "channel_scores": {
+          "table_vector": 0.3549267245850918
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "c1a80354-86ca-45f3-a695-5e1d9b67566a",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "e5b4cd66-2d2c-4cf0-aba3-248f8db5e4b7",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "贵州茅台醇营销公司 | 195,246,133.45",
+            "quote_normalized": "贵州茅台醇营销公司 | 195,246,133.45",
+            "quote_hash": "11c848bb53efed51b4f64fcc528a3c4755dc1a38f27212e4f57b6925e95c0b01",
+            "locators": [
+              {
+                "page_no": 131,
+                "bbox": [
+                  90.13136933979236,
+                  634.6599731445312,
+                  373.50999450683594,
+                  648.6999816894531
+                ],
+                "table_ordinal": 336,
+                "row_idx": 9,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 131,
+                "bbox": [
+                  373.50999450683594,
+                  634.6599731445312,
+                  531.3525968852796,
+                  648.6999816894531
+                ],
+                "table_ordinal": 336,
+                "row_idx": 9,
+                "col_idx": 1,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 6,
+        "final_rank": 8,
+        "rrf_score": 0.015873015873015872,
+        "rerank_score": 0.6537693738937378,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 3
+        },
+        "channel_scores": {
+          "table_vector": 0.33409885560876873
+        },
+        "xbrl_agreement": null,
+        "label": null
+      }
+    ],
+    "answer_slots": [],
+    "sufficiency": "insufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [
+      "score_uncalibrated"
+    ],
+    "gaps": [
+      "table row dd66b816-b5ef-47ba-8cc1-3fd253fa08b1: 行标签 '中国贵州茅台酒厂（集团）有限责任公司' 无法解析为已知指标：不能确认它属于请求指标 total_liabilities",
+      "table row 9c420d67-7438-4c21-bb58-e1c3886f8e0c: 行标签 '贵州茅台酒厂（集团）技术开发有限公司' 无法解析为已知指标：不能确认它属于请求指标 total_liabilities",
+      "table row bd4263c9-78ef-4836-9e6b-5209075ca84c: 行标签 '一、上年年末余额' 无法解析为已知指标：不能确认它属于请求指标 total_liabilities",
+      "table row 8aeb0c4b-329d-473b-bef7-7934f91c123d: 行标签 '上海贵州茅台实业有限公司' 无法解析为已知指标：不能确认它属于请求指标 total_liabilities",
+      "table row 511b2dbe-071f-4fb4-8cbc-9713f4944e3f: 行标签 '贵州茅台集团营销有限公司' 无法解析为已知指标：不能确认它属于请求指标 total_liabilities",
+      "table row 557812c0-ac61-48e0-9150-ff8ceb89b772: 行标签 '贵州茅台酒销 售有限公司' 无法解析为已知指标：不能确认它属于请求指标 total_liabilities",
+      "table row bb44bb12-7a8b-4750-b72e-dc00567b77e3: 行标签 '贵州茅台酒厂（集团）保健酒业销售有限公司' 无法解析为已知指标：不能确认它属于请求指标 total_liabilities",
+      "table row a4707892-d091-41e5-b8b2-6938aebfeb3b: 行标签 '贵州茅台醇营销公司' 无法解析为已知指标：不能确认它属于请求指标 total_liabilities",
+      "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+    ],
+    "warnings": [],
+    "channel_diagnostics": [
+      {
+        "channel": "narrative_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "narrative_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 40,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 3424
+            }
+          ],
+          "requested_rows_in_space": 68,
+          "in_scope_total": 68
+        }
+      },
+      {
+        "channel": "table_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "table_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 30,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 3424
+            }
+          ],
+          "requested_rows_in_space": 3356,
+          "in_scope_total": 3356
+        }
+      }
+    ],
+    "ranking": {
+      "pre_rerank_total": 70,
+      "pre_rerank_truncated": 0,
+      "rerank_requested": 10,
+      "rerank_returned": 10,
+      "delivered": 8,
+      "dropped": 0,
+      "scoring_path": "rerank",
+      "scoring_source": "rerank",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "config_ref": {
+        "rrf_k": 60,
+        "rrf_top_n": 100,
+        "rerank_top_n": 10,
+        "deliver_top_n": 8,
+        "model": "Qwen/Qwen3-Reranker-8B"
+      },
+      "calibration_ref": null,
+      "pre_rerank_ranks": [
+        44,
+        46,
+        55,
+        38,
+        3,
+        2,
+        25,
+        6
+      ],
+      "final_ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 4992.817,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 2,
+    "complete": false,
+    "fact_identity_value_slots": [
+      "amount"
+    ],
+    "fact_slot_denominator": 1,
+    "candidates": [
+      {
+        "evidence_id": "f14477d8-d784-4efe-b002-4a4eeba463b4",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch",
+          "structured_identity_value_or_inputs_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "d31076aa-664f-475a-be34-a6870294484b",
+        "source_type": "table",
+        "final_rank": 1,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "ec174f69-f3dc-40f4-b61a-264fd3201f2d",
+        "source_type": "table",
+        "final_rank": 2,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "94490607-66c3-4d02-97f2-e31c87488786",
+        "source_type": "table",
+        "final_rank": 3,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "8bf524ab-e42c-40e7-8994-374da7b491b7",
+        "source_type": "table",
+        "final_rank": 4,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "58499f84-e282-4368-95e9-de730eacd919",
+        "source_type": "table",
+        "final_rank": 5,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "b77d1a97-a9ac-47a5-8b05-fef39e07b920",
+        "source_type": "table",
+        "final_rank": 6,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "595c415c-5fdd-4041-a3d9-493fdd5f0f9a",
+        "source_type": "table",
+        "final_rank": 7,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "c1a80354-86ca-45f3-a695-5e1d9b67566a",
+        "source_type": "table",
+        "final_rank": 8,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": false
+}

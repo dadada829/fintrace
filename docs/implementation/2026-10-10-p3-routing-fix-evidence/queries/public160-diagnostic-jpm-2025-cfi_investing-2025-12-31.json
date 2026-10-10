@@ -1,0 +1,1043 @@
+{
+  "id": "public160-diagnostic-jpm-2025-cfi_investing-2025-12-31",
+  "split": "dev",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "4f6c7520-6e6f-4bdc-a872-c942cd415aad",
+    "query": "What is JPMorgan Chase's consolidated Net cash (used in)/provided by investing activities for the period ending 2025-12-31, in original report units? Also provide source evidence for: How does JPMorgan Chase describe its regulatory jurisdictions and the possible effects of legal challenges to regulations?",
+    "intent": "diagnostic",
+    "route": "composite",
+    "probe_reason": "diagnostic",
+    "constraints": {
+      "allowed_doc_ids": [
+        "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9"
+      ],
+      "entity_id": "2914386f-afab-434f-aabc-138b97ce3ff6",
+      "entity_name": null,
+      "metric_code": "cfi_investing",
+      "scope": "consolidated",
+      "currency": "USD",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "duration",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "text_support",
+        "detail": "经校准的概率证据支撑",
+        "satisfied": false,
+        "gap": "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "c3582b4f-34e3-49ea-8f89-9d62a1c76891",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9",
+            "document_hash": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "(265,565)",
+            "quote_normalized": "(265,565)",
+            "quote_hash": "8121235b64c7c2cedc0d0b431205de578b2a74a17faa63778774f683f7e30e7a",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 36,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "-265565",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": "committed_fact",
+        "fact_id": "db52dad9-1f1f-4898-8405-ee44164156f0",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "2914386f-afab-434f-aabc-138b97ce3ff6",
+        "metric_code": "cfi_investing",
+        "scope": "consolidated",
+        "period_type": "duration",
+        "period_start": "2025-01-01",
+        "period_end": "2025-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "Net cash (used in)/provided by investing activities"
+      },
+      {
+        "evidence_id": "52305d6f-6bda-42cc-8b04-000fb9cab6da",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9",
+            "document_hash": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Net cash (used in)/provided by investing activities | (265,565) | (163,403) | 67,643",
+            "quote_normalized": "Net cash (used in)/provided by investing activities | (265,565) | (163,403) | 67,643",
+            "quote_hash": "618203a702f43a649c0d1b3f39655b42ded4dfd5df97f3f29cd463198693514a",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 36,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 36,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 36,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 36,
+                "col_idx": 15,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 30,
+        "final_rank": 1,
+        "rrf_score": 0.013333333333333334,
+        "rerank_score": 0.9923461675643921,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 15
+        },
+        "channel_scores": {
+          "table_vector": 0.3208876645829575
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "31f2cb5d-56b4-4578-a5fc-088e50d82905",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9",
+            "document_hash": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Net cash outflows | $ | 868,500 | $ | 858,157 | $ | 763,648",
+            "quote_normalized": "Net cash outflows | $ | 868,500 | $ | 858,157 | $ | 763,648",
+            "quote_hash": "016a31dd803350ad445b2d64cecf786c13970b19200cf6926dd3dfdfee4f53df",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 198,
+                "row_idx": 8,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 198,
+                "row_idx": 8,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 198,
+                "row_idx": 8,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 198,
+                "row_idx": 8,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 198,
+                "row_idx": 8,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 198,
+                "row_idx": 8,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 198,
+                "row_idx": 8,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 12,
+        "final_rank": 2,
+        "rrf_score": 0.015151515151515152,
+        "rerank_score": 0.8760550022125244,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 6
+        },
+        "channel_scores": {
+          "table_vector": 0.29033200202393394
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "b1766b8f-3fba-45aa-a5bf-6725d2b2c6cb",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9",
+            "document_hash": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "• Legal and Regulatory risks, including the impact of extensive supervision and regulation, as well as changes to or in the application, interpretation or enforcement of applicable law or executive branch actions, on JPMorganChase's business and operations; the ways in which differences in regulatory implementation in different jurisdictions or with respect to certain competitors could negatively impact JPMorganChase's business; the ways in which governmental policies that discourage or penalize business relationships with certain industries, or require specific business practices, could negatively affect JPMorganChase's businesses; the penalties and other repercussions that JPMorganChase could face when resolving litigation or investigations by governmental authorities; the ways in which less predictable legal and regulatory frameworks in certain jurisdictions could negatively impact JPMorganChase's operations and financial results; and the losses that security holders and other unsecured creditors will absorb if JPMorganChase were to enter into a resolution.",
+            "quote_normalized": "• Legal and Regulatory risks, including the impact of extensive supervision and regulation, as well as changes to or in the application, interpretation or enforcement of applicable law or executive branch actions, on JPMorganChase's business and operations; the ways in which differences in regulatory implementation in different jurisdictions or with respect to certain competitors could negatively impact JPMorganChase's business; the ways in which governmental policies that discourage or penalize business relationships with certain industries, or require specific business practices, could negatively affect JPMorganChase's businesses; the penalties and other repercussions that JPMorganChase could face when resolving litigation or investigations by governmental authorities; the ways in which less predictable legal and regulatory frameworks in certain jurisdictions could negatively impact JPMorganChase's operations and financial results; and the losses that security holders and other unsecured creditors will absorb if JPMorganChase were to enter into a resolution.",
+            "quote_hash": "7a87156e2d14eb385fcaae3e1533f0d801c974afcfa42035fe53989f35cebf18",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 140,
+                "source_anchor": "html[1]>body[1]>div[87]>div[1]>div[5]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 69,
+        "final_rank": 3,
+        "rrf_score": 0.010101010101010102,
+        "rerank_score": 0.8321919441223145,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 39
+        },
+        "channel_scores": {
+          "narrative_vector": 0.3475760234215255
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "85f96f68-d291-49ae-9b57-bf6f821737dd",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9",
+            "document_hash": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "JPMorganChase | $ | 100.00 | $ | 127.73 | $ | 111.64 | $ | 145.96 | $ | 210.58 | $ | 289.18",
+            "quote_normalized": "JPMorganChase | $ | 100.00 | $ | 127.73 | $ | 111.64 | $ | 145.96 | $ | 210.58 | $ | 289.18",
+            "quote_hash": "7e8738dfc255a2a6fa79a45e9691b72ee936784d5f38ce2ee84d86c2d9c6bdcd",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 15,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 16,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 21,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 22,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 27,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 28,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 33,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 66,
+                "row_idx": 2,
+                "col_idx": 34,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 42,
+        "final_rank": 4,
+        "rrf_score": 0.012345679012345678,
+        "rerank_score": 0.7850640416145325,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 21
+        },
+        "channel_scores": {
+          "table_vector": 0.3353198766708374
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "fb805305-6054-477a-89f6-5a7fe3b5a6ec",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9",
+            "document_hash": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "JPMorgan Chase & Co. (\"JPMorganChase\" or the \"Firm\"), a financial holding company incorporated under Delaware law in 1968, is a leading financial services firm based in the U.S., with operations worldwide. The Firm is a leader in investment banking, financial services for consumers and small businesses, commercial banking, financial transaction processing and asset management. Refer to Note 32 for further discussion of the Firm's reportable business segments. The accounting and financial reporting policies of JPMorganChase and its subsidiaries conform to U.S. GAAP. Additionally, where applicable, the policies conform to the accounting and reporting guidelines prescribed by regulatory authorities. Consolidation",
+            "quote_normalized": "JPMorgan Chase & Co. (\"JPMorganChase\" or the \"Firm\"), a financial holding company incorporated under Delaware law in 1968, is a leading financial services firm based in the U.S., with operations worldwide. The Firm is a leader in investment banking, financial services for consumers and small businesses, commercial banking, financial transaction processing and asset management. Refer to Note 32 for further discussion of the Firm's reportable business segments. The accounting and financial reporting policies of JPMorganChase and its subsidiaries conform to U.S. GAAP. Additionally, where applicable, the policies conform to the accounting and reporting guidelines prescribed by regulatory authorities. Consolidation",
+            "quote_hash": "89bb74e8c316d1791815dafb66507026493ab297062458080813191af898cdea",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2607,
+                "source_anchor": "html[1]>body[1]>ix:continuation[2]>div[1]>div[1]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2608,
+                "source_anchor": "html[1]>body[1]>ix:continuation[2]>div[1]>div[1]>ix:nonnumeric[1]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2609,
+                "source_anchor": "html[1]>body[1]>ix:continuation[2]>div[1]>div[1]>div[2]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 32,
+        "final_rank": 5,
+        "rrf_score": 0.013157894736842105,
+        "rerank_score": 0.7314677238464355,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 16
+        },
+        "channel_scores": {
+          "narrative_vector": 0.3147971425890068
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "cd242916-3742-4cd4-827e-482cb2eefe6d",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9",
+            "document_hash": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Net cash (used in)/provided by operating activities | (147,782) | (42,012) | 12,974",
+            "quote_normalized": "Net cash (used in)/provided by operating activities | (147,782) | (42,012) | 12,974",
+            "quote_hash": "d647a09c36acc7e430341a84a2048dd8132684c0fbe62f99bfa4f463d5038694",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 21,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 21,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 21,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 21,
+                "col_idx": 15,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 48,
+        "final_rank": 6,
+        "rrf_score": 0.011904761904761904,
+        "rerank_score": 0.6604191064834595,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 24
+        },
+        "channel_scores": {
+          "table_vector": 0.3423551321029663
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "fa3c58a9-47fa-433f-8369-b52d6f915b80",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9",
+            "document_hash": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "JPMorgan Chase & Co. (\"JPMorganChase\" or the \"Firm\", NYSE: JPM), a financial holding company incorporated under Delaware law in 1968, is a leading financial services firm based in the United States of America (\"U.S.\"), with operations worldwide. JPMorganChase had $4.4 trillion in assets and $362.4 billion in stockholders' equity as of December 31, 2025. The Firm is a leader in investment banking, financial services for consumers and small businesses, commercial banking, financial transaction processing and asset management. Under the J.P. Morgan and Chase brands, the Firm serves millions of customers, predominantly in the U.S., and many of the world's most prominent corporate, institutional and government clients globally.",
+            "quote_normalized": "JPMorgan Chase & Co. (\"JPMorganChase\" or the \"Firm\", NYSE: JPM), a financial holding company incorporated under Delaware law in 1968, is a leading financial services firm based in the United States of America (\"U.S.\"), with operations worldwide. JPMorganChase had $4.4 trillion in assets and $362.4 billion in stockholders' equity as of December 31, 2025. The Firm is a leader in investment banking, financial services for consumers and small businesses, commercial banking, financial transaction processing and asset management. Under the J.P. Morgan and Chase brands, the Firm serves millions of customers, predominantly in the U.S., and many of the world's most prominent corporate, institutional and government clients globally.",
+            "quote_hash": "c61aa3cb03f84e673515d90e0c953d2819602ea3323ebc3cf3424358b5d95a54",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 34,
+                "source_anchor": "html[1]>body[1]>div[45]>div[1]>div[2]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 26,
+        "final_rank": 7,
+        "rrf_score": 0.0136986301369863,
+        "rerank_score": 0.6481902003288269,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 13
+        },
+        "channel_scores": {
+          "narrative_vector": 0.3088242183714124
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "2d248061-9580-46cc-95fd-05619d80b50c",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9",
+            "document_hash": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Net cash provided by/(used in) financing activities | 269,533 | 63,447 | (25,571)",
+            "quote_normalized": "Net cash provided by/(used in) financing activities | 269,533 | 63,447 | (25,571)",
+            "quote_hash": "93ca04e6849c515c74f7e01ca341cb80fd7465b01a1cb764f6a5fe654e6111ec",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 50,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 50,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 50,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 337,
+                "row_idx": 50,
+                "col_idx": 15,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 50,
+        "final_rank": 8,
+        "rrf_score": 0.011764705882352941,
+        "rerank_score": 0.5002358555793762,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 25
+        },
+        "channel_scores": {
+          "table_vector": 0.34334880113601685
+        },
+        "xbrl_agreement": null,
+        "label": null
+      }
+    ],
+    "answer_slots": [],
+    "sufficiency": "insufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [
+      "score_uncalibrated"
+    ],
+    "gaps": [
+      "table row 94bf0e8b-d23e-4efc-88f2-846b86977413: 行标签 'Net cash (used in)/provided by investing activities' 无法解析为已知指标：不能确认它属于请求指标 cfi_investing",
+      "table row ae7c629d-dba9-4f69-b9a2-840d174da253: 行标签 'Net cash outflows' 无法解析为已知指标：不能确认它属于请求指标 cfi_investing",
+      "table row db5db44c-f61a-493c-83ad-874344dcb633: 行标签 'JPMorganChase' 无法解析为已知指标：不能确认它属于请求指标 cfi_investing",
+      "table row 14a0d214-4d0e-470f-b2ef-bb0b65be4f29: 行标签 'Net cash (used in)/provided by operating activities' 无法解析为已知指标：不能确认它属于请求指标 cfi_investing",
+      "table row ef2dda39-2dc4-4143-9d92-f82ccefa9b8f: 行标签 'Net cash provided by/(used in) financing activities' 无法解析为已知指标：不能确认它属于请求指标 cfi_investing",
+      "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+    ],
+    "warnings": [],
+    "channel_diagnostics": [
+      {
+        "channel": "narrative_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "narrative_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 40,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 5268
+            }
+          ],
+          "requested_rows_in_space": 1373,
+          "in_scope_total": 1373
+        }
+      },
+      {
+        "channel": "table_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "table_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 30,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 5268
+            }
+          ],
+          "requested_rows_in_space": 3895,
+          "in_scope_total": 3895
+        }
+      }
+    ],
+    "ranking": {
+      "pre_rerank_total": 70,
+      "pre_rerank_truncated": 0,
+      "rerank_requested": 10,
+      "rerank_returned": 10,
+      "delivered": 8,
+      "dropped": 0,
+      "scoring_path": "rerank",
+      "scoring_source": "rerank",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "config_ref": {
+        "rrf_k": 60,
+        "rrf_top_n": 100,
+        "rerank_top_n": 10,
+        "deliver_top_n": 8,
+        "model": "Qwen/Qwen3-Reranker-8B"
+      },
+      "calibration_ref": null,
+      "pre_rerank_ranks": [
+        30,
+        12,
+        69,
+        42,
+        32,
+        48,
+        26,
+        50
+      ],
+      "final_ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 2352.994,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 2,
+    "complete": false,
+    "fact_identity_value_slots": [
+      "amount"
+    ],
+    "fact_slot_denominator": 1,
+    "candidates": [
+      {
+        "evidence_id": "c3582b4f-34e3-49ea-8f89-9d62a1c76891",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch",
+          "structured_identity_value_or_inputs_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "52305d6f-6bda-42cc-8b04-000fb9cab6da",
+        "source_type": "table",
+        "final_rank": 1,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "31f2cb5d-56b4-4578-a5fc-088e50d82905",
+        "source_type": "table",
+        "final_rank": 2,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "b1766b8f-3fba-45aa-a5bf-6725d2b2c6cb",
+        "source_type": "narrative",
+        "final_rank": 3,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "85f96f68-d291-49ae-9b57-bf6f821737dd",
+        "source_type": "table",
+        "final_rank": 4,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "fb805305-6054-477a-89f6-5a7fe3b5a6ec",
+        "source_type": "narrative",
+        "final_rank": 5,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "cd242916-3742-4cd4-827e-482cb2eefe6d",
+        "source_type": "table",
+        "final_rank": 6,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "fa3c58a9-47fa-433f-8369-b52d6f915b80",
+        "source_type": "narrative",
+        "final_rank": 7,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "2d248061-9580-46cc-95fd-05619d80b50c",
+        "source_type": "table",
+        "final_rank": 8,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

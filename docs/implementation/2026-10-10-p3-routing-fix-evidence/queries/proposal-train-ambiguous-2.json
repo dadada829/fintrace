@@ -1,0 +1,66 @@
+{
+  "id": "proposal-train-ambiguous-2",
+  "split": "train",
+  "positive": false,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "a72f72ce-317e-4d08-9a3b-5d1d038095aa",
+    "query": "amzn-2025: give one consolidated total assets amount for either 2025-12-31 or 2024-12-31; I have not chosen which date.",
+    "intent": "fact_query",
+    "route": "clarify",
+    "probe_reason": "ambiguous_identity",
+    "constraints": {
+      "allowed_doc_ids": [
+        "f065a886-6c54-4193-886e-d772ea8d586b"
+      ],
+      "entity_id": "75404a28-40e1-4b04-bb6a-dadadb49073b",
+      "entity_name": null,
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "currency": null,
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": null,
+      "period_start": null,
+      "period_end": null,
+      "period_precision": null,
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "rule",
+        "scope": "rule",
+        "period": "ambiguous",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [],
+    "items": [],
+    "answer_slots": [],
+    "sufficiency": "ambiguous",
+    "retrieval_health": "normal",
+    "reason_codes": [
+      "identity_ambiguous"
+    ],
+    "gaps": [
+      "期间无法确定，请补充有效起止日期或明确季度/半年信息"
+    ],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 2.792,
+  "category": "ambiguous",
+  "expected_sufficiency": "ambiguous",
+  "expected_status_matched": true,
+  "no_numeric_answer": true
+}

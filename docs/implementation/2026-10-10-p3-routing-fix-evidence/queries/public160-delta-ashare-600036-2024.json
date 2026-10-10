@@ -1,0 +1,89 @@
+{
+  "id": "public160-delta-ashare-600036-2024",
+  "split": "dev",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "9147659f-8e40-4c27-ab17-0cb07d16141a",
+    "query": "招商银行合并总资产从2023-12-31到2024-12-31的变化额是多少？给出两期原格证据并按原单位作答。",
+    "intent": "compute",
+    "route": "calculation",
+    "probe_reason": "period_incomparable",
+    "constraints": {
+      "allowed_doc_ids": [
+        "1ffc01bb-179f-4e31-a749-94d6f8b1c5a0"
+      ],
+      "entity_id": "13e8fc8b-4957-4a3d-8c5e-61d63aa36f82",
+      "entity_name": null,
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "currency": "CNY",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "period_precision": "exact",
+      "comparison": {
+        "kind": "absolute_delta",
+        "base_period_end": "2023-12-31"
+      },
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "calc_inputs",
+        "detail": "calc 全部输入身份完整、可水合",
+        "satisfied": false,
+        "gap": "计算未产出数值槽（不可计算/缺输入）"
+      },
+      {
+        "kind": "numeric_value",
+        "detail": "deterministic_calc 输出",
+        "satisfied": false,
+        "gap": "确定性数值证据缺失（未水合或无输出）"
+      }
+    ],
+    "items": [],
+    "answer_slots": [],
+    "sufficiency": "insufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [
+      "inputs_invalid"
+    ],
+    "gaps": [
+      "计算未产出数值槽（不可计算/缺输入）",
+      "确定性数值证据缺失（未水合或无输出）"
+    ],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 28.894,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 2,
+    "complete": false,
+    "fact_identity_value_slots": [],
+    "fact_slot_denominator": 0,
+    "candidates": []
+  },
+  "live_binding_complete": true
+}

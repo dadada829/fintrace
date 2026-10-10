@@ -1,0 +1,1118 @@
+{
+  "id": "public160-table_single_hop-ashare-002594-2024-accounts_receivable_net-2024",
+  "split": "dev",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "5fb78d50-17a8-4ebe-899a-2b07237d9bd3",
+    "query": "定位比亚迪截至2024-12-31合并报表的应收账款原格及行标签、期间表头。",
+    "intent": "text_evidence",
+    "route": "text_retrieval",
+    "probe_reason": "text_evidence",
+    "constraints": {
+      "allowed_doc_ids": [
+        "41d701fb-e842-47cd-82fa-8166a5837909"
+      ],
+      "entity_id": "3a5bb975-2d72-4f42-8737-f7fb9a5144d5",
+      "entity_name": null,
+      "metric_code": "accounts_receivable_net",
+      "scope": "consolidated",
+      "currency": "CNY",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "text_support",
+        "detail": "经校准的概率证据支撑",
+        "satisfied": false,
+        "gap": "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "e0fb3653-387a-42ef-a91b-01c1db6c6bdd",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "41d701fb-e842-47cd-82fa-8166a5837909",
+            "document_hash": "e9c2d7fdd088e151ccb6c8ad3d95587b2b014b10f2c9731508d23ce07fde4de3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "于2024 年12 月31 日及2023 年12 月31 日，本集团无账龄超过1 年或逾期的重要应付账款。 比亚迪股份有限公司2024 年年度报告全文 比亚迪股份有限公司2024 年年度报告全文",
+            "quote_normalized": "于2024 年12 月31 日及2023 年12 月31 日，本集团无账龄超过1 年或逾期的重要应付账款。 比亚迪股份有限公司2024 年年度报告全文 比亚迪股份有限公司2024 年年度报告全文",
+            "quote_hash": "57a6b3a964ee262203d406c47ad31968c2141f4a91e9c8d7997e4f0124aaf6e8",
+            "locators": [
+              {
+                "page_no": 217,
+                "bbox": [
+                  85.94400024414062,
+                  656.0889892578125,
+                  459.5199890136719,
+                  665.0889892578125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2666,
+                "source_anchor": null
+              },
+              {
+                "page_no": 218,
+                "bbox": [
+                  360.6700134277344,
+                  57.90901565551758,
+                  529.9660034179688,
+                  67.72801208496094
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2668,
+                "source_anchor": null
+              },
+              {
+                "page_no": 220,
+                "bbox": [
+                  360.6700134277344,
+                  57.90901565551758,
+                  529.9660034179688,
+                  67.72801208496094
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2673,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 4,
+        "final_rank": 1,
+        "rrf_score": 0.016129032258064516,
+        "rerank_score": 0.9973951578140259,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 2
+        },
+        "channel_scores": {
+          "narrative_vector": 0.25451892614364624
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "82a75042-d2d2-453f-b61c-6a5acc3ccd2c",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "41d701fb-e842-47cd-82fa-8166a5837909",
+            "document_hash": "e9c2d7fdd088e151ccb6c8ad3d95587b2b014b10f2c9731508d23ce07fde4de3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "合同资产，是指企业已向客户转让商品而有权收取对价的权利。履约义务的履行早于合同中约定的付款进度则会 出现合同资产，在合同达到无条件收款权条件时，转入应收账款。 比亚迪股份有限公司2024 年年度报告全文 比亚迪股份有限公司2024 年年度报告全文 201 比亚迪股份有限公司2024 年年度报告全文",
+            "quote_normalized": "合同资产，是指企业已向客户转让商品而有权收取对价的权利。履约义务的履行早于合同中约定的付款进度则会 出现合同资产，在合同达到无条件收款权条件时，转入应收账款。 比亚迪股份有限公司2024 年年度报告全文 比亚迪股份有限公司2024 年年度报告全文 201 比亚迪股份有限公司2024 年年度报告全文",
+            "quote_hash": "0922b2644f4712e08b37d8d32b538988cacef3b154acc3e0b2f5193742bb7ee2",
+            "locators": [
+              {
+                "page_no": 197,
+                "bbox": [
+                  85.94400024414062,
+                  687.5289916992188,
+                  527.2680053710938,
+                  696.5289916992188
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2480,
+                "source_anchor": null
+              },
+              {
+                "page_no": 197,
+                "bbox": [
+                  68.06400299072266,
+                  705.4089965820312,
+                  333.6099853515625,
+                  714.4089965820312
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2481,
+                "source_anchor": null
+              },
+              {
+                "page_no": 199,
+                "bbox": [
+                  360.6700134277344,
+                  57.90901565551758,
+                  529.9660034179688,
+                  67.72801208496094
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2490,
+                "source_anchor": null
+              },
+              {
+                "page_no": 201,
+                "bbox": [
+                  606.9400024414062,
+                  57.92897415161133,
+                  776.2260131835938,
+                  67.74797058105469
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2500,
+                "source_anchor": null
+              },
+              {
+                "page_no": 201,
+                "bbox": [
+                  62.400001525878906,
+                  532.574951171875,
+                  428.0920104980469,
+                  552.7439575195312
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2502,
+                "source_anchor": null
+              },
+              {
+                "page_no": 202,
+                "bbox": [
+                  606.9400024414062,
+                  57.92897415161133,
+                  776.2260131835938,
+                  67.74797058105469
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2503,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 41,
+        "final_rank": 2,
+        "rrf_score": 0.012345679012345678,
+        "rerank_score": 0.9954270124435425,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 21
+        },
+        "channel_scores": {
+          "narrative_vector": 0.3578206705397564
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "896fe13a-9ecc-46ef-803b-14947f000e93",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "41d701fb-e842-47cd-82fa-8166a5837909",
+            "document_hash": "e9c2d7fdd088e151ccb6c8ad3d95587b2b014b10f2c9731508d23ce07fde4de3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "比亚迪股份有限公司2024 年年度报告全文",
+            "quote_normalized": "比亚迪股份有限公司2024 年年度报告全文",
+            "quote_hash": "1c70a54b2ea76e6c349ad4797ed2f6982078d56a73e111d25862bf9dac89ba70",
+            "locators": [
+              {
+                "page_no": 224,
+                "bbox": [
+                  360.6700134277344,
+                  57.90901565551758,
+                  529.9660034179688,
+                  67.72801208496094
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2709,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 10,
+        "final_rank": 3,
+        "rrf_score": 0.015384615384615385,
+        "rerank_score": 0.993752658367157,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 5
+        },
+        "channel_scores": {
+          "narrative_vector": 0.3040580749511719
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "62bd7eb4-d8c6-46f9-8b68-88e82a0a75fb",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "41d701fb-e842-47cd-82fa-8166a5837909",
+            "document_hash": "e9c2d7fdd088e151ccb6c8ad3d95587b2b014b10f2c9731508d23ce07fde4de3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "1 | 客户一 | 98,561,168,00 | 0.00 | 12.68%",
+            "quote_normalized": "1 | 客户一 | 98,561,168,00 | 0.00 | 12.68%",
+            "quote_hash": "146dbec5f50fd67d9c7ff4f91bdf5966e6669c8ed5902a4f9e7c7b7c4ccd9845",
+            "locators": [
+              {
+                "page_no": 27,
+                "bbox": [
+                  113.54000091552734,
+                  130.7689971923828,
+                  167.4499969482422,
+                  139.8889923095703
+                ],
+                "table_ordinal": 40,
+                "row_idx": 8,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 27,
+                "bbox": [
+                  188.2100067138672,
+                  130.7689971923828,
+                  263.92999267578125,
+                  139.8889923095703
+                ],
+                "table_ordinal": 40,
+                "row_idx": 8,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 27,
+                "bbox": [
+                  337.3900146484375,
+                  130.7689971923828,
+                  400.8999938964844,
+                  139.8889923095703
+                ],
+                "table_ordinal": 40,
+                "row_idx": 8,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 27,
+                "bbox": [
+                  400.8999938964844,
+                  130.7689971923828,
+                  447.70001220703125,
+                  139.8889923095703
+                ],
+                "table_ordinal": 40,
+                "row_idx": 8,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 27,
+                "bbox": [
+                  462.3399963378906,
+                  130.7689971923828,
+                  553.2039184570312,
+                  139.8889923095703
+                ],
+                "table_ordinal": 40,
+                "row_idx": 8,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 31,
+        "final_rank": 4,
+        "rrf_score": 0.013157894736842105,
+        "rerank_score": 0.9876964688301086,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 16
+        },
+        "channel_scores": {
+          "table_vector": 0.35904061794281006
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "c91a7345-46c4-4ddd-b1ca-d04a47efd5a7",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "41d701fb-e842-47cd-82fa-8166a5837909",
+            "document_hash": "e9c2d7fdd088e151ccb6c8ad3d95587b2b014b10f2c9731508d23ce07fde4de3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "1 | 供应商一 | 55,920,494,00 | 0.00 | 9.87%",
+            "quote_normalized": "1 | 供应商一 | 55,920,494,00 | 0.00 | 9.87%",
+            "quote_hash": "8c4584bec9c39d787dad9dd97528f1b9745d553a882e782d86624872d54a38fa",
+            "locators": [
+              {
+                "page_no": 27,
+                "bbox": [
+                  113.54000091552734,
+                  362.8789978027344,
+                  167.4499969482422,
+                  371.8789978027344
+                ],
+                "table_ordinal": 40,
+                "row_idx": 36,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 27,
+                "bbox": [
+                  188.2100067138672,
+                  362.8789978027344,
+                  263.92999267578125,
+                  371.8789978027344
+                ],
+                "table_ordinal": 40,
+                "row_idx": 36,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 27,
+                "bbox": [
+                  337.3900146484375,
+                  362.8789978027344,
+                  400.8999938964844,
+                  371.8789978027344
+                ],
+                "table_ordinal": 40,
+                "row_idx": 36,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 27,
+                "bbox": [
+                  400.8999938964844,
+                  362.8789978027344,
+                  447.70001220703125,
+                  371.8789978027344
+                ],
+                "table_ordinal": 40,
+                "row_idx": 36,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 27,
+                "bbox": [
+                  462.3399963378906,
+                  362.8789978027344,
+                  553.2039184570312,
+                  371.8789978027344
+                ],
+                "table_ordinal": 40,
+                "row_idx": 36,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 34,
+        "final_rank": 5,
+        "rrf_score": 0.012987012987012988,
+        "rerank_score": 0.9864250421524048,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 17
+        },
+        "channel_scores": {
+          "table_vector": 0.35978005645036915
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "51129ef7-8feb-4316-98e9-f64f3e96dcc1",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "41d701fb-e842-47cd-82fa-8166a5837909",
+            "document_hash": "e9c2d7fdd088e151ccb6c8ad3d95587b2b014b10f2c9731508d23ce07fde4de3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "比亚迪股份 | 有限 | 公司2024 | 年年度报告全文",
+            "quote_normalized": "比亚迪股份 | 有限 | 公司2024 | 年年度报告全文",
+            "quote_hash": "135773ae23afbd4f84205bdd4fb6008a8b2b090b92a473d0ec874a378341d5b8",
+            "locators": [
+              {
+                "page_no": 263,
+                "bbox": [
+                  68.06400299072266,
+                  57.90901565551758,
+                  72.6240005493164,
+                  66.90901184082031
+                ],
+                "table_ordinal": 407,
+                "row_idx": 0,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 263,
+                "bbox": [
+                  72.6240005493164,
+                  57.90901565551758,
+                  194.2100067138672,
+                  66.90901184082031
+                ],
+                "table_ordinal": 407,
+                "row_idx": 0,
+                "col_idx": 1,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 263,
+                "bbox": [
+                  194.2100067138672,
+                  57.90901565551758,
+                  290.2099914550781,
+                  66.90901184082031
+                ],
+                "table_ordinal": 407,
+                "row_idx": 0,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 263,
+                "bbox": [
+                  290.2099914550781,
+                  57.90901565551758,
+                  301.489990234375,
+                  66.90901184082031
+                ],
+                "table_ordinal": 407,
+                "row_idx": 0,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 263,
+                "bbox": [
+                  301.489990234375,
+                  57.90901565551758,
+                  360.9100036621094,
+                  66.90901184082031
+                ],
+                "table_ordinal": 407,
+                "row_idx": 0,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 263,
+                "bbox": [
+                  360.9100036621094,
+                  57.90901565551758,
+                  406.510009765625,
+                  66.90901184082031
+                ],
+                "table_ordinal": 407,
+                "row_idx": 0,
+                "col_idx": 5,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 263,
+                "bbox": [
+                  406.510009765625,
+                  57.90901565551758,
+                  421.3900146484375,
+                  66.90901184082031
+                ],
+                "table_ordinal": 407,
+                "row_idx": 0,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 263,
+                "bbox": [
+                  421.3900146484375,
+                  57.90901565551758,
+                  464.5,
+                  66.90901184082031
+                ],
+                "table_ordinal": 407,
+                "row_idx": 0,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 263,
+                "bbox": [
+                  464.5,
+                  57.90901565551758,
+                  528.010009765625,
+                  66.90901184082031
+                ],
+                "table_ordinal": 407,
+                "row_idx": 0,
+                "col_idx": 8,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "千",
+        "scale": 1000,
+        "currency": "CNY",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "intro",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 2,
+        "final_rank": 6,
+        "rrf_score": 0.01639344262295082,
+        "rerank_score": 0.986344575881958,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 1
+        },
+        "channel_scores": {
+          "table_vector": 0.28279101848602295
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "fc5ee1bc-55bd-4c43-96fa-cffddf1d3053",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "41d701fb-e842-47cd-82fa-8166a5837909",
+            "document_hash": "e9c2d7fdd088e151ccb6c8ad3d95587b2b014b10f2c9731508d23ce07fde4de3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "62、外币货币性项目 比亚迪股份有限公司2024 年年度报告全文",
+            "quote_normalized": "62、外币货币性项目 比亚迪股份有限公司2024 年年度报告全文",
+            "quote_hash": "d042e9a004b3ee90e8e50009dfbed47668123c913d98ebf1ca15c08359d6e1b2",
+            "locators": [
+              {
+                "page_no": 242,
+                "bbox": [
+                  68.06400299072266,
+                  102.7889404296875,
+                  168.25999450683594,
+                  113.34894561767578
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2861,
+                "source_anchor": null
+              },
+              {
+                "page_no": 243,
+                "bbox": [
+                  360.6700134277344,
+                  57.90901565551758,
+                  529.9660034179688,
+                  67.72801208496094
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2864,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 24,
+        "final_rank": 7,
+        "rrf_score": 0.013888888888888888,
+        "rerank_score": 0.9856132864952087,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 12
+        },
+        "channel_scores": {
+          "narrative_vector": 0.3211072087287903
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "948cf213-2554-4807-a1f7-88eab8a498e8",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "41d701fb-e842-47cd-82fa-8166a5837909",
+            "document_hash": "e9c2d7fdd088e151ccb6c8ad3d95587b2b014b10f2c9731508d23ce07fde4de3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "资产 附注十九 2024 年12 月31 日 2023 年12 月31 日 流动资产 货币资金 30,794,989 14,922,981 交易性金融资产 5,285,514 300,487 应收账款 1 2,363,347 1,642,730 应收款项融资 34,640 15,796 预付款项 14,357 12,485 其他应收款 2 32,953,005 26,410,735 存货 186,545 51,571 其他流动资产 126,910 13,134 流动资产合计 71,759,307 43,369,919 非流动资产 长期股权投资 3 69,312,088 59,565,120 其他权益工具投资 5,174,153 4,902,097 其他非流动金融资产 1,456,192 1,195,974 投资性房地产 50,732 52,341 固定资产 706,441 755,017 在建工程 4,357 14,392 使用权资产 41,537 34,893 无形资产 1,558,967 671,622 其他非流动资产 79,799 33,506 非流动资产合计 78,384,266 67,224,962 资产总计 150,143,573 110,594,881 后附财务报表附注为本财务报表的组成部分 比亚迪股份有限公司2024 年年度报告全文 后附财务报表附注为本财务报表的组成部分",
+            "quote_normalized": "资产 附注十九 2024 年12 月31 日 2023 年12 月31 日 流动资产 货币资金 30,794,989 14,922,981 交易性金融资产 5,285,514 300,487 应收账款 1 2,363,347 1,642,730 应收款项融资 34,640 15,796 预付款项 14,357 12,485 其他应收款 2 32,953,005 26,410,735 存货 186,545 51,571 其他流动资产 126,910 13,134 流动资产合计 71,759,307 43,369,919 非流动资产 长期股权投资 3 69,312,088 59,565,120 其他权益工具投资 5,174,153 4,902,097 其他非流动金融资产 1,456,192 1,195,974 投资性房地产 50,732 52,341 固定资产 706,441 755,017 在建工程 4,357 14,392 使用权资产 41,537 34,893 无形资产 1,558,967 671,622 其他非流动资产 79,799 33,506 非流动资产合计 78,384,266 67,224,962 资产总计 150,143,573 110,594,881 后附财务报表附注为本财务报表的组成部分 比亚迪股份有限公司2024 年年度报告全文 后附财务报表附注为本财务报表的组成部分",
+            "quote_hash": "0f281b002304e1ea656ac54081942d1e91e24837285b1ff9e299690edbf91743",
+            "locators": [
+              {
+                "page_no": 151,
+                "bbox": [
+                  68.06400299072266,
+                  100.40901184082031,
+                  538.5999755859375,
+                  775.6176147460938
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1678,
+                "source_anchor": null
+              },
+              {
+                "page_no": 152,
+                "bbox": [
+                  360.6700134277344,
+                  57.90901565551758,
+                  529.9660034179688,
+                  67.72801208496094
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1681,
+                "source_anchor": null
+              },
+              {
+                "page_no": 152,
+                "bbox": [
+                  68.06400299072266,
+                  748.4561767578125,
+                  243.58999633789062,
+                  776.3375854492188
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1683,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 46,
+        "final_rank": 8,
+        "rrf_score": 0.012048192771084338,
+        "rerank_score": 0.985405445098877,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 23
+        },
+        "channel_scores": {
+          "narrative_vector": 0.3610012340844042
+        },
+        "xbrl_agreement": null,
+        "label": null
+      }
+    ],
+    "answer_slots": [],
+    "sufficiency": "insufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [
+      "score_uncalibrated"
+    ],
+    "gaps": [
+      "table row a614b95f-eb6d-4bb3-8678-6d68c46222c3: 行标签 '1' 无法解析为已知指标：不能确认它属于请求指标 accounts_receivable_net",
+      "table row ba3eddab-7de3-4753-b338-1b107beeb3f3: 行标签 '1' 无法解析为已知指标：不能确认它属于请求指标 accounts_receivable_net",
+      "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+    ],
+    "warnings": [],
+    "channel_diagnostics": [
+      {
+        "channel": "narrative_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "narrative_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 40,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 3921
+            }
+          ],
+          "requested_rows_in_space": 202,
+          "in_scope_total": 202
+        }
+      },
+      {
+        "channel": "table_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "table_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 30,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 3921
+            }
+          ],
+          "requested_rows_in_space": 3719,
+          "in_scope_total": 3719
+        }
+      }
+    ],
+    "ranking": {
+      "pre_rerank_total": 70,
+      "pre_rerank_truncated": 0,
+      "rerank_requested": 10,
+      "rerank_returned": 10,
+      "delivered": 8,
+      "dropped": 0,
+      "scoring_path": "rerank",
+      "scoring_source": "rerank",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "config_ref": {
+        "rrf_k": 60,
+        "rrf_top_n": 100,
+        "rerank_top_n": 10,
+        "deliver_top_n": 8,
+        "model": "Qwen/Qwen3-Reranker-8B"
+      },
+      "calibration_ref": null,
+      "pre_rerank_ranks": [
+        4,
+        41,
+        10,
+        31,
+        34,
+        2,
+        24,
+        46
+      ],
+      "final_ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 2566.864,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 1,
+    "complete": false,
+    "fact_identity_value_slots": [],
+    "fact_slot_denominator": 0,
+    "candidates": [
+      {
+        "evidence_id": "e0fb3653-387a-42ef-a91b-01c1db6c6bdd",
+        "source_type": "narrative",
+        "final_rank": 1,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "82a75042-d2d2-453f-b61c-6a5acc3ccd2c",
+        "source_type": "narrative",
+        "final_rank": 2,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "896fe13a-9ecc-46ef-803b-14947f000e93",
+        "source_type": "narrative",
+        "final_rank": 3,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "62bd7eb4-d8c6-46f9-8b68-88e82a0a75fb",
+        "source_type": "table",
+        "final_rank": 4,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "c91a7345-46c4-4ddd-b1ca-d04a47efd5a7",
+        "source_type": "table",
+        "final_rank": 5,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "51129ef7-8feb-4316-98e9-f64f3e96dcc1",
+        "source_type": "table",
+        "final_rank": 6,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "fc5ee1bc-55bd-4c43-96fa-cffddf1d3053",
+        "source_type": "narrative",
+        "final_rank": 7,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "948cf213-2554-4807-a1f7-88eab8a498e8",
+        "source_type": "narrative",
+        "final_rank": 8,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

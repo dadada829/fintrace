@@ -1,0 +1,945 @@
+{
+  "id": "public160-diagnostic-gs-2025-basic_eps-2025-12-31",
+  "split": "train",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "9908a102-16c0-486e-9c2a-0fd3325d1da9",
+    "query": "What is Goldman Sachs's consolidated Basic for the period ending 2025-12-31, in original report units? Also provide source evidence for: Which three business segments does Goldman Sachs report, and what activities generate revenue in each?",
+    "intent": "diagnostic",
+    "route": "composite",
+    "probe_reason": "diagnostic",
+    "constraints": {
+      "allowed_doc_ids": [
+        "461e1523-d523-4fcd-aa20-c7c8fd171260"
+      ],
+      "entity_id": "3fe90260-e81d-46dc-af20-64849589a596",
+      "entity_name": null,
+      "metric_code": "basic_eps",
+      "scope": "consolidated",
+      "currency": "USD",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "duration",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "text_support",
+        "detail": "经校准的概率证据支撑",
+        "satisfied": false,
+        "gap": "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "2e3fc3bd-e614-4ef9-982c-da3e379c23bd",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "51.95",
+            "quote_normalized": "51.95",
+            "quote_hash": "a1e45628ff90324e81661957bd1223b8b6eb2954759d2b356f0b761c5a06dcda",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 232,
+                "row_idx": 35,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "51.95",
+        "unit": "per_share",
+        "scale": 1,
+        "currency": "USD",
+        "value_source_tier": "committed_fact",
+        "fact_id": "83ca9ab6-3670-463b-911d-ce28a1fa9522",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "3fe90260-e81d-46dc-af20-64849589a596",
+        "metric_code": "basic_eps",
+        "scope": "consolidated",
+        "period_type": "duration",
+        "period_start": "2025-01-01",
+        "period_end": "2025-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "Basic"
+      },
+      {
+        "evidence_id": "96bfb78a-ce90-4a1b-a6e2-19f45ad74a78",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Basic | 312.7 | 328.1 | 340.8",
+            "quote_normalized": "Basic | 312.7 | 328.1 | 340.8",
+            "quote_hash": "d8c36005e8d86474c1da89560d999e28098226d3725ac38697ccfef6613cc0b1",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 232,
+                "row_idx": 39,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 232,
+                "row_idx": 39,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 232,
+                "row_idx": 39,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 232,
+                "row_idx": 39,
+                "col_idx": 15,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 1,
+        "final_rank": 1,
+        "rrf_score": 0.01639344262295082,
+        "rerank_score": 0.9751920700073242,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 1
+        },
+        "channel_scores": {
+          "table_vector": 0.35127077553483144
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "ebe8224d-16c6-459f-9bd0-eb492ef00193",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "The Goldman Sachs Group, Inc. (Group Inc. or parent company), a Delaware corporation, together with its consolidated subsidiaries, is a leading global financial institution that delivers a broad range of financial services to a large and diversified client base that includes corporations, financial institutions, governments and individuals. Founded in 1869, we are headquartered in New York and maintain offices in all major financial centers around the world. We manage and report our activities in three business segments: Global Banking & Markets, Asset & Wealth Management and Platform Solutions. See \"Results of Operations\" for further information about our business segments.",
+            "quote_normalized": "The Goldman Sachs Group, Inc. (Group Inc. or parent company), a Delaware corporation, together with its consolidated subsidiaries, is a leading global financial institution that delivers a broad range of financial services to a large and diversified client base that includes corporations, financial institutions, governments and individuals. Founded in 1869, we are headquartered in New York and maintain offices in all major financial centers around the world. We manage and report our activities in three business segments: Global Banking & Markets, Asset & Wealth Management and Platform Solutions. See \"Results of Operations\" for further information about our business segments.",
+            "quote_hash": "f8ad5773080218989f18c1e25e359b510eeebbe51930ce4d841b778b0b202011",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 747,
+                "source_anchor": "html[1]>body[1]>div[248]>div[1]>div[4]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 61,
+        "final_rank": 2,
+        "rrf_score": 0.01098901098901099,
+        "rerank_score": 0.9641069769859314,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 31
+        },
+        "channel_scores": {
+          "narrative_vector": 0.39202189445495605
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "bc63d2de-f9f3-4028-ac9a-fb390a3627b4",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Basic | $ | 51.95 | $ | 41.07 | $ | 23.05",
+            "quote_normalized": "Basic | $ | 51.95 | $ | 41.07 | $ | 23.05",
+            "quote_hash": "646beb64c8d96c5da5b925d9381bcc35375391776784614f5853a8c3365cca00",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 232,
+                "row_idx": 35,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 232,
+                "row_idx": 35,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 232,
+                "row_idx": 35,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 232,
+                "row_idx": 35,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 232,
+                "row_idx": 35,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 232,
+                "row_idx": 35,
+                "col_idx": 15,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 232,
+                "row_idx": 35,
+                "col_idx": 16,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 3,
+        "final_rank": 3,
+        "rrf_score": 0.016129032258064516,
+        "rerank_score": 0.9622707962989807,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 2
+        },
+        "channel_scores": {
+          "table_vector": 0.3584267497062683
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "427f86b5-1508-4724-af4d-2429e76df2eb",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "All years, including and subsequent to the years in the table above, remain open to examination by the taxing authorities. The firm believes that the liability for unrecognized tax benefits it has established is adequate in relation to the potential for additional assessments. THE GOLDMAN SACHS GROUP, INC. AND SUBSIDIARIES Notes to Consolidated Financial Statements Note 25. Business Segments The firm manages and reports its activities in three business segments: Global Banking & Markets, Asset & Wealth Management and Platform Solutions. These business segments are determined and organized based on products and services provided, and the types of customers and counterparties served. See Note 1 for a description of the firm's business segments, including changes made during 2025.",
+            "quote_normalized": "All years, including and subsequent to the years in the table above, remain open to examination by the taxing authorities. The firm believes that the liability for unrecognized tax benefits it has established is adequate in relation to the potential for additional assessments. THE GOLDMAN SACHS GROUP, INC. AND SUBSIDIARIES Notes to Consolidated Financial Statements Note 25. Business Segments The firm manages and reports its activities in three business segments: Global Banking & Markets, Asset & Wealth Management and Platform Solutions. These business segments are determined and organized based on products and services provided, and the types of customers and counterparties served. See Note 1 for a description of the firm's business segments, including changes made during 2025.",
+            "quote_hash": "a6c52751698e3727fc04e90a48d0bab2219590d9f3856847a25bd115b83cf1ff",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3284,
+                "source_anchor": "html[1]>body[1]>ix:continuation[53]>div[1]>div[2]>div[3]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3286,
+                "source_anchor": "html[1]>body[1]>div[742]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3287,
+                "source_anchor": "html[1]>body[1]>div[742]>div[2]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3288,
+                "source_anchor": "html[1]>body[1]>div[743]>div[1]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3289,
+                "source_anchor": "html[1]>body[1]>div[743]>div[1]>ix:nonnumeric[1]>ix:nonnumeric[1]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3290,
+                "source_anchor": "html[1]>body[1]>div[743]>div[1]>ix:nonnumeric[1]>ix:nonnumeric[1]>div[2]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 5,
+        "final_rank": 4,
+        "rrf_score": 0.015873015873015872,
+        "rerank_score": 0.9486302137374878,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 3
+        },
+        "channel_scores": {
+          "narrative_vector": 0.2938266396522522
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "7abbf4e2-2db6-4389-aef9-41e85a8d51b2",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Goldman Sachs 2025 Form 10-K | 79",
+            "quote_normalized": "Goldman Sachs 2025 Form 10-K | 79",
+            "quote_hash": "92e91e7d3fc83461b85b853a02b073aaccc8e4994e71d857974fde421e28d5b8",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 106,
+                "row_idx": 1,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 106,
+                "row_idx": 1,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "billion",
+        "scale": 1000000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 39,
+        "final_rank": 5,
+        "rrf_score": 0.0125,
+        "rerank_score": 0.9283511638641357,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 20
+        },
+        "channel_scores": {
+          "table_vector": 0.403753018155513
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "1d2c8aa7-bcc9-48d1-a583-f228783b41e5",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Goldman Sachs 2025 Form 10-K | 125",
+            "quote_normalized": "Goldman Sachs 2025 Form 10-K | 125",
+            "quote_hash": "d0fed0a6eadbad09176a1dabf782b6807db8a44e1934c59be59ca54791331f45",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 215,
+                "row_idx": 1,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 215,
+                "row_idx": 1,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 43,
+        "final_rank": 6,
+        "rrf_score": 0.012195121951219513,
+        "rerank_score": 0.9205093383789062,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 22
+        },
+        "channel_scores": {
+          "table_vector": 0.4041241648271171
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "98500e2b-33df-4a9c-99ba-83c8867afdc5",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Goldman Sachs 2025 Form 10-K | 69",
+            "quote_normalized": "Goldman Sachs 2025 Form 10-K | 69",
+            "quote_hash": "251fa06352d98062696c1dd4a55633bb02ef7d3a1fefbc247b9fb6e7b6fbc963",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 86,
+                "row_idx": 1,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 86,
+                "row_idx": 1,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 32,
+        "final_rank": 7,
+        "rrf_score": 0.013157894736842105,
+        "rerank_score": 0.9158433079719543,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 16
+        },
+        "channel_scores": {
+          "table_vector": 0.4027986526489258
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "eaabae68-822f-42f0-b295-aa71c0f88594",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Goldman Sachs 2025 Form 10-K | 131",
+            "quote_normalized": "Goldman Sachs 2025 Form 10-K | 131",
+            "quote_hash": "53423bcc3789212c5229b78dfad7dee0e0d95849e7396fdda3d7f2a7812e7fbd",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 225,
+                "row_idx": 1,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 225,
+                "row_idx": 1,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 50,
+        "final_rank": 8,
+        "rrf_score": 0.011764705882352941,
+        "rerank_score": 0.9118652939796448,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 25
+        },
+        "channel_scores": {
+          "table_vector": 0.40481755704775
+        },
+        "xbrl_agreement": null,
+        "label": null
+      }
+    ],
+    "answer_slots": [],
+    "sufficiency": "insufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [
+      "score_uncalibrated"
+    ],
+    "gaps": [
+      "table row 2ae9da8c-a1eb-45af-a09c-41a68423a8be: 行标签 'Basic' 无法解析为已知指标：不能确认它属于请求指标 basic_eps",
+      "table row 10db74f7-e224-44bd-a0de-b143b80f87e3: 行标签 'Basic' 无法解析为已知指标：不能确认它属于请求指标 basic_eps",
+      "table row 4a71b08d-4ea4-4dfc-952b-f5a46af883ba: 行标签 'Goldman Sachs 2025 Form 10-K' 无法解析为已知指标：不能确认它属于请求指标 basic_eps",
+      "table row 49eebbf5-0962-4688-8da5-074e61fe4849: 行标签 'Goldman Sachs 2025 Form 10-K' 无法解析为已知指标：不能确认它属于请求指标 basic_eps",
+      "table row d39734b9-0110-40e6-a1fa-86bfd21bc254: 行标签 'Goldman Sachs 2025 Form 10-K' 无法解析为已知指标：不能确认它属于请求指标 basic_eps",
+      "table row e4cb0897-3d7e-4bde-a49f-c4a21922d05e: 行标签 'Goldman Sachs 2025 Form 10-K' 无法解析为已知指标：不能确认它属于请求指标 basic_eps",
+      "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+    ],
+    "warnings": [],
+    "channel_diagnostics": [
+      {
+        "channel": "narrative_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "narrative_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 40,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 4971
+            }
+          ],
+          "requested_rows_in_space": 1372,
+          "in_scope_total": 1372
+        }
+      },
+      {
+        "channel": "table_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "table_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 30,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 4971
+            }
+          ],
+          "requested_rows_in_space": 3599,
+          "in_scope_total": 3599
+        }
+      }
+    ],
+    "ranking": {
+      "pre_rerank_total": 70,
+      "pre_rerank_truncated": 0,
+      "rerank_requested": 10,
+      "rerank_returned": 10,
+      "delivered": 8,
+      "dropped": 0,
+      "scoring_path": "rerank",
+      "scoring_source": "rerank",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "config_ref": {
+        "rrf_k": 60,
+        "rrf_top_n": 100,
+        "rerank_top_n": 10,
+        "deliver_top_n": 8,
+        "model": "Qwen/Qwen3-Reranker-8B"
+      },
+      "calibration_ref": null,
+      "pre_rerank_ranks": [
+        1,
+        61,
+        3,
+        5,
+        39,
+        43,
+        32,
+        50
+      ],
+      "final_ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 2086.894,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 2,
+    "complete": false,
+    "fact_identity_value_slots": [
+      "amount"
+    ],
+    "fact_slot_denominator": 1,
+    "candidates": [
+      {
+        "evidence_id": "2e3fc3bd-e614-4ef9-982c-da3e379c23bd",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch",
+          "structured_identity_value_or_inputs_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "96bfb78a-ce90-4a1b-a6e2-19f45ad74a78",
+        "source_type": "table",
+        "final_rank": 1,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "ebe8224d-16c6-459f-9bd0-eb492ef00193",
+        "source_type": "narrative",
+        "final_rank": 2,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "bc63d2de-f9f3-4028-ac9a-fb390a3627b4",
+        "source_type": "table",
+        "final_rank": 3,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "427f86b5-1508-4724-af4d-2429e76df2eb",
+        "source_type": "narrative",
+        "final_rank": 4,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "7abbf4e2-2db6-4389-aef9-41e85a8d51b2",
+        "source_type": "table",
+        "final_rank": 5,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "1d2c8aa7-bcc9-48d1-a583-f228783b41e5",
+        "source_type": "table",
+        "final_rank": 6,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "98500e2b-33df-4a9c-99ba-83c8867afdc5",
+        "source_type": "table",
+        "final_rank": 7,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "eaabae68-822f-42f0-b295-aa71c0f88594",
+        "source_type": "table",
+        "final_rank": 8,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

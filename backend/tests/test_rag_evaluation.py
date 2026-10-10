@@ -1018,6 +1018,50 @@ class TestTableFallback:
             reason_detail="允许文档范围内无该事实",
         )
 
+    def test_calculation_cannot_use_one_calibrated_raw_cell_as_its_result(self, monkeypatch):
+        from dataclasses import replace
+
+        from app.rag import evaluation as ev
+
+        registry = CalibrationRegistry()
+        registry.register(
+            ScoreCalibration(
+                scoring_path=PATH_RERANK,
+                min_relevant_score=0.5,
+                model="fake-rerank",
+                trained_on="train/dev@2026-10-05",
+            )
+        )
+        monkeypatch.setattr(ev, "DEFAULT_CALIBRATIONS", registry)
+        chain = _chain(
+            _rrf(
+                (
+                    RankedCandidate(
+                        chunk_id=CHUNK_1,
+                        text="t",
+                        score=0.4,
+                        channel="narrative_lexical",
+                    ),
+                )
+            ),
+            rerank_items=[(0, 0.88)],
+        )
+        input = EvaluationInput(
+            parsed=_parsed(),
+            outcome=self._outcome(),
+            ranking_hydration=_ranking_hydration((_table_row_hydrated(),)),
+            channel_runs=_channel_runs(),
+            chain=chain,
+        )
+        raw = evaluate(input)
+        assert raw.sufficiency is Sufficiency.SUFFICIENT
+        assert raw.answer_slots[0].value == Decimal("100")
+        calc = evaluate(replace(input, parsed=replace(input.parsed, intent=Intent.COMPUTE)))
+        assert calc.sufficiency is Sufficiency.INSUFFICIENT
+        assert not calc.answer_slots
+        assert "inputs_invalid" in calc.reason_codes
+        assert any("未经计算" in gap for gap in calc.gaps)
+
     def test_single_cell_with_calibration_is_sufficient(self, monkeypatch):
         from app.rag import evaluation as ev
 

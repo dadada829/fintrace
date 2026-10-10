@@ -60,12 +60,20 @@ _CUMULATIVE_QUARTER_RE = re.compile(r"前\s*([一二三四1-4])\s*个?\s*季度"
 _DATE_RANGE_SEPARATOR_RE = re.compile(r"\s*(?:至|到|—|–|~|～|-)\s*")
 _YOY_RE = re.compile(r"同比|yoy|较上年|比上年")
 _QOQ_RE = re.compile(r"环比|qoq|较上季|比上季|后期相比")
-_DELTA_RE = re.compile(r"增长了多少|增幅|增长额|增量|差值|差额|absolute change")
+_DELTA_RE = re.compile(
+    r"增长了多少|增幅|增长额|增量|差值|差额|变化额|absolute change"
+    r"|\bchange in\b|\bdifference between\b",
+    re.IGNORECASE,
+)
 # 输出目标 = **金额** 的问句措辞（F-06）。与 _DELTA_RE 分开：后者还承载
 # "裸差额题 → ABSOLUTE_DELTA（基期歧义不猜）"的路由语义，且含"增长了多少"
 # 这类比率问法（既有契约钉死"增长了多少"答比率）。金额词出现时，同比/
 # 环比算子照常判种，输出目标记 delta。
-_AMOUNT_TARGET_RE = re.compile(r"增长额|增长量|增加额|增量|差额|差值|absolute change")
+_AMOUNT_TARGET_RE = re.compile(
+    r"增长额|增长量|增加额|增量|差额|差值|变化额|absolute change"
+    r"|\bchange in\b|\bdifference between\b",
+    re.IGNORECASE,
+)
 _SHARE_RE = re.compile(r"占比|占.{0,4}比例|proportion|share of")
 _WHY_RE = re.compile(r"为什么|为何|原因|缘由|why", re.IGNORECASE)
 _DIAG_RE = re.compile(
@@ -74,6 +82,46 @@ _DIAG_RE = re.compile(
 )
 _NUMERIC_RE = re.compile(r"是多少|多少|金额|数值|多大|规模|有多少|how much|how many")
 _COMPUTE_MARK_RE = re.compile(r"计算|算一下|增长率|增长率是多少|compute|calculate")
+_DIRECT_VALUE_RE = re.compile(r"^\s*what\s+(?:is|are)\b", re.IGNORECASE)
+_SOURCE_LOOKUP_RE = re.compile(
+    r"\b(?:locate|find|identify)\b[^.?!]*\b(?:source cell|row label|period header)\b"
+    r"|定位[^。？！]*(?:原格|行标签|期间表头)",
+    re.IGNORECASE,
+)
+_ADDITIONAL_DISCLOSURE_RE = re.compile(
+    r"\b(?:also|and)\s+(?:provide|give|include|cite)\s+(?:the\s+)?"
+    r"(?:(?:source|original)\s+)?(?:disclosure|explanation|narrative|evidence)\b"
+    r"|同时(?:提供|给出)(?:原文|披露|说明)",
+    re.IGNORECASE,
+)
+_OPEN_DESCRIPTION_RE = re.compile(
+    r"\bhow\s+(?:does|do|did)\b|^\s*which\b|如何(?!看待)|哪些|分别怎样",
+    re.IGNORECASE,
+)
+_DIAGNOSTIC_REQUEST_RE = re.compile(
+    r"是否|有没有问题|异常|对比|趋势|怎么样|如何看待|(?:质量|风险)如何|analyse|analyze|\bcompare\b",
+    re.IGNORECASE,
+)
+
+
+def _comparison_dates(text: str) -> tuple[date, date] | None:
+    """明确变化额的两期截止日，不当成单期发生额的起止区间。"""
+    if not _AMOUNT_TARGET_RE.search(text) or has_unparsed_full_date(text):
+        return None
+    matches = list(_DATE_RE.finditer(text))
+    if len(matches) != 2:
+        return None
+    first, last = matches
+    if not (
+        re.search(r"(?:\bbetween|\bfrom|从)\s*$", text[: first.start()], re.IGNORECASE)
+        and re.fullmatch(r"\s*(?:and|to|到|至)\s*", text[first.end() : last.start()], re.IGNORECASE)
+    ):
+        return None
+    try:
+        base, current = (date(*(int(p) for p in match.groups())) for match in matches)
+    except ValueError:
+        return None
+    return (base, current) if base < current else None
 
 
 @dataclass(frozen=True)
@@ -110,7 +158,8 @@ def _alias_index() -> tuple[tuple[int, str, str, re.Pattern[str]], ...]:
             for alias in metric.aliases:
                 if not alias:
                     continue
-                pattern = re.compile(rf"(?<![a-z\-]){re.escape(alias)}(?![a-z\-])")
+                phrase = r"[ -]+".join(re.escape(part) for part in alias.split(" "))
+                pattern = re.compile(rf"(?<![a-z\-]){phrase}(?![a-z\-])")
                 entries.append((len(alias), alias, metric.code, pattern))
         entries.sort(key=lambda item: item[0], reverse=True)
         _ALIAS_RE_CACHE = tuple(entries)
@@ -122,7 +171,12 @@ def _excluded(code: str, normalized: str) -> bool:
     if metric is None:
         return False
     return any(
-        re.search(rf"(?<![a-z\-]){re.escape(phrase)}(?![a-z\-])", normalized)
+        re.search(
+            r"(?<![a-z\-])"
+            + r"[ -]+".join(re.escape(p) for p in phrase.split(" "))
+            + r"(?![a-z\-])",
+            normalized,
+        )
         for phrase in metric.exclude
         if phrase
     )
@@ -135,12 +189,15 @@ def match_query_metrics(text: str) -> tuple[str, ...]:
     取一个主指标（"毛利率为什么下降"里毛利率是主指标）。没有命中返回
     空元组——不猜。
     """
-    normalized = normalize_label(text)
-    if not normalized:
-        return ()
-    for _length, _alias, code, pattern in _alias_index():
-        if pattern.search(normalized) and not _excluded(code, normalized):
-            return (code,)
+    # 后续“同时给出...”中的输入科目/披露主题不能抢走主问题的目标指标。
+    main = re.split(r"[?？]", text, maxsplit=1)[0]
+    for span in (main, text):
+        normalized = normalize_label(span)
+        if not normalized:
+            continue
+        for _length, _alias, code, pattern in _alias_index():
+            if pattern.search(normalized) and not _excluded(code, normalized):
+                return (code,)
     return ()
 
 
@@ -386,6 +443,12 @@ def _parse_period(
     """
     metric = by_code(metric_code) if metric_code else None
     declared_type = period_type or (metric.period_type if metric else None)
+    comparison_dates = _comparison_dates(text)
+    if comparison_dates is not None:
+        # 起点未声明则保持 None，由实际输入事实的唯一性与期间完整性核验；
+        # 不把财年自动补为 1 月 1 日。
+        end = comparison_dates[1]
+        return PeriodWindow(declared_type, None, end, PeriodPrecision.EXACT), end.year
     # 精确日期先于年份/财年标签；非法日期不能被钳制成另一合法日期。
     date_matches = list(_DATE_RE.finditer(text))
     if has_unparsed_full_date(text):
@@ -497,7 +560,13 @@ def _parse_comparison(text: str, current: PeriodWindow | None) -> Comparison | N
             ComparisonKind.SEQUENTIAL, _base_period(current, ComparisonKind.SEQUENTIAL), output
         )
     if _DELTA_RE.search(text):
-        return Comparison(ComparisonKind.ABSOLUTE_DELTA, None, output)
+        dates = _comparison_dates(text)
+        base = (
+            PeriodWindow(current.period_type, None, dates[0], PeriodPrecision.EXACT)
+            if dates is not None and current is not None and current.period_end == dates[1]
+            else None
+        )
+        return Comparison(ComparisonKind.ABSOLUTE_DELTA, base, output)
     if _SHARE_RE.search(text):
         return Comparison(ComparisonKind.SHARE, None)
     return None
@@ -519,7 +588,15 @@ def _decide_intent(
     §五 矩阵判 METRIC_UNKNOWN → TABLE_FALLBACK；不许因为没解析出指标
     就悄悄变成文本检索（F-02：不得使未解析的数值问题自动进入文本路径）。
     """
+    main = re.split(r"[?？]", text, maxsplit=1)[0]
+    direct_value = bool(_NUMERIC_RE.search(main) or (metric_code and _DIRECT_VALUE_RE.search(main)))
+    if direct_value and _ADDITIONAL_DISCLOSURE_RE.search(text):
+        return Intent.DIAGNOSTIC
+    if not direct_value and _SOURCE_LOOKUP_RE.search(text):
+        return Intent.TEXT_EVIDENCE
     if _WHY_RE.search(text):
+        return Intent.TEXT_EVIDENCE
+    if _OPEN_DESCRIPTION_RE.search(text) and not _DIAGNOSTIC_REQUEST_RE.search(text):
         return Intent.TEXT_EVIDENCE
     if _DIAG_RE.search(text):
         return Intent.DIAGNOSTIC
@@ -643,7 +720,9 @@ def analyze(
 
     # 比较基期必须由最终合并后的期间推导，不能沿用覆盖之前的规则窗口。
     comparison = _parse_comparison(text, period)
-    looks_numeric = bool(_NUMERIC_RE.search(text))
+    looks_numeric = bool(
+        _NUMERIC_RE.search(text) or (metric_code and _DIRECT_VALUE_RE.search(text))
+    )
 
     constraints = QueryConstraints(
         allowed_doc_ids=frozenset(explicit.allowed_doc_ids),
