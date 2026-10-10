@@ -1,0 +1,72 @@
+{
+  "id": "guide50-delta-ashare-000333-2024-cash_and_equivalents",
+  "split": "train",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "1b99fe71-e874-48af-8a91-e80d1022bca0",
+    "query": "美的集团的合并口径四(1)货币资金从2023-12-31到2024-12-31变化额是多少？给出两期原格证据。",
+    "intent": "fact_query",
+    "route": "clarify",
+    "probe_reason": "ambiguous_identity",
+    "constraints": {
+      "allowed_doc_ids": [
+        "d3ad3cb1-366b-4260-8013-3291f2c9d3c5"
+      ],
+      "entity_id": "338f24e5-f53e-4f5a-80e6-64786815fa4a",
+      "entity_name": null,
+      "metric_code": "cash_and_equivalents",
+      "scope": "consolidated",
+      "currency": "CNY",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": null,
+      "period_start": null,
+      "period_end": null,
+      "period_precision": null,
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "ambiguous",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [],
+    "items": [],
+    "answer_slots": [],
+    "sufficiency": "ambiguous",
+    "retrieval_health": "normal",
+    "reason_codes": [
+      "identity_ambiguous"
+    ],
+    "gaps": [
+      "期间无法确定，请补充有效起止日期或明确季度/半年信息"
+    ],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 9.571,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 2,
+    "complete": false,
+    "fact_identity_value_slots": [],
+    "fact_slot_denominator": 0,
+    "candidates": []
+  },
+  "live_binding_complete": true
+}

@@ -33,6 +33,7 @@ from app.rag.models import (
     QueryConstraints,
     ResolutionSource,
 )
+from app.rag.numeric_requests import parse_numeric_request
 
 # ---- 确定性规则的形态常量 ----------------------------------------------------
 
@@ -66,7 +67,7 @@ _DELTA_RE = re.compile(r"增长了多少|增幅|增长额|增量|差值|差额|a
 # 环比算子照常判种，输出目标记 delta。
 _AMOUNT_TARGET_RE = re.compile(r"增长额|增长量|增加额|增量|差额|差值|absolute change")
 _SHARE_RE = re.compile(r"占比|占.{0,4}比例|proportion|share of")
-_WHY_RE = re.compile(r"为什么|为何|原因|缘由|why")
+_WHY_RE = re.compile(r"为什么|为何|原因|缘由|why", re.IGNORECASE)
 _DIAG_RE = re.compile(
     r"是否|有没有问题|异常|对比|趋势|健康|质量|风险|怎么样|如何看待|analyse|analyze",
     re.IGNORECASE,
@@ -663,11 +664,21 @@ def analyze(
     intent = _decide_intent(
         text, metric_code=metric_code, comparison=comparison, looks_numeric=looks_numeric
     )
+    unsupported_expression, requested_output_unit = parse_numeric_request(text)
+    if _WHY_RE.search(text) or _DIAG_RE.search(text):
+        # 原因/诊断题中提及算式或单位不代表要求执行数值变换。
+        unsupported_expression, requested_output_unit = False, None
+    if unsupported_expression:
+        intent = Intent.COMPUTE
+    elif requested_output_unit is not None:
+        intent = Intent.FACT_QUERY if intent is Intent.TEXT_EVIDENCE else intent
     return ParsedQuery(
         query=text,
         intent=intent,
         constraints=constraints,
         comparison=comparison,
+        unsupported_expression=unsupported_expression,
+        requested_output_unit=requested_output_unit,
         looks_numeric=looks_numeric,
         sources=sources,
         llm_enrichment=llm_enrichment,

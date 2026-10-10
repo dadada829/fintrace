@@ -1,0 +1,154 @@
+{
+  "id": "public160-table_single_hop-ashare-600585-2024-total_assets-2024-12-31",
+  "split": "train",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "778110e8-f8f4-4e88-859f-894d976aebf9",
+    "query": "定位海螺水泥截至2024-12-31合并报表的资产总计原格及行标签、期间表头。",
+    "intent": "fact_query",
+    "route": "facts",
+    "probe_reason": "unique_fact",
+    "constraints": {
+      "allowed_doc_ids": [
+        "251ba5e0-6c25-46f8-974f-70a1237169d2"
+      ],
+      "entity_id": "7d5dc1d4-35c1-47a0-b0be-9120b68c969d",
+      "entity_name": null,
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "currency": "CNY",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "numeric_value",
+        "detail": "committed_fact 唯一且在允许范围内",
+        "satisfied": true,
+        "gap": null
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "5e3b17ca-e12c-43ac-8525-1c9060df19b0",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "251ba5e0-6c25-46f8-974f-70a1237169d2",
+            "document_hash": "9ec252361911db404539df2230d83ef1b263f169753e48438657e8c8a36facef",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "254,635,243,900",
+            "quote_normalized": "254,635,243,900",
+            "quote_hash": "569695f46a2a1d655f74fd38047bb46056a79cd1a66eb1a97703783a3d841fb4",
+            "locators": [
+              {
+                "page_no": 102,
+                "bbox": [
+                  348.97401835123696,
+                  693.0999755859375,
+                  441.1639770507812,
+                  713.2054387872869
+                ],
+                "table_ordinal": 115,
+                "row_idx": 25,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "254635243900",
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY",
+        "value_source_tier": "committed_fact",
+        "fact_id": "aa6f3e12-bbc1-416a-a535-442cf98a8a26",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "7d5dc1d4-35c1-47a0-b0be-9120b68c969d",
+        "metric_code": "total_assets",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "资产总计"
+      }
+    ],
+    "answer_slots": [
+      {
+        "evidence_id": "5e3b17ca-e12c-43ac-8525-1c9060df19b0",
+        "source_type": "fact",
+        "value_source_tier": "committed_fact",
+        "value": "254635243900",
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY"
+      }
+    ],
+    "sufficiency": "sufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [],
+    "gaps": [],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 20.117,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 1,
+    "complete": false,
+    "fact_identity_value_slots": [],
+    "fact_slot_denominator": 0,
+    "candidates": [
+      {
+        "evidence_id": "5e3b17ca-e12c-43ac-8525-1c9060df19b0",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

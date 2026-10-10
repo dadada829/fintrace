@@ -74,6 +74,7 @@ from app.rag.models import (
     RouteChannel,
     StructuredOutcome,
 )
+from app.rag.numeric_requests import numeric_request_gap
 from app.rag.query_analysis import (
     MONTH_RANGE_RE,
     has_month_range_period,
@@ -727,6 +728,8 @@ def _constraints_view(parsed: ParsedQuery) -> dict[str, object]:
         "metric_code": constraints.metric_code,
         "scope": constraints.scope.value if constraints.scope else None,
         "currency": constraints.currency,
+        "requested_output_unit": parsed.requested_output_unit,
+        "unsupported_expression": parsed.unsupported_expression,
         "period_type": period.period_type.value if period and period.period_type else None,
         "period_start": (
             period.period_start.isoformat() if period and period.period_start else None
@@ -1368,6 +1371,7 @@ def evaluate(input: EvaluationInput) -> EvidenceBundle:
         input, requirements, structured_items, retrieval_items
     )
     reason_codes.extend(requirement_codes)
+    gaps.extend(req.gap for req, _slot in checked if not req.satisfied and req.gap)
     answer_slots: list[AnswerSlot] = [slot for _requirement, slot in checked if slot is not None]
     sufficiency = (
         Sufficiency.SUFFICIENT
@@ -1566,6 +1570,17 @@ def _check_requirements(
             ok, slot, gap, code = _check_text_support(retrieval_items, path, calibration)
         else:  # 理论不可达（枚举封闭）
             ok, gap, code = False, f"未知子需求类别 {requirement.kind}", None
+        if (
+            slot is not None
+            and (
+                request_gap := numeric_request_gap(
+                    input.parsed, scale=slot.scale, currency=slot.currency
+                )
+            )
+            is not None
+        ):
+            request_reason, gap = request_gap
+            ok, slot, code = False, None, request_reason.value
         if code:
             codes.append(code)
         checked.append((Requirement(requirement.kind, requirement.detail, ok, gap), slot))
@@ -1600,6 +1615,10 @@ def _check_numeric(
     table fallback 的数值是**概率证据**：同样要过实际评分路径的校准门
     （无校准 → `score_uncalibrated` → insufficient），不许把非空候选当充分。
     """
+    request_gap = numeric_request_gap(input.parsed)
+    if request_gap is not None:
+        reason, detail = request_gap
+        return False, None, detail, reason.value
     route = input.outcome.channel
     numeric = input.outcome.numeric
     if route in (RouteChannel.FACTS, RouteChannel.CALCULATION):

@@ -1,0 +1,72 @@
+{
+  "id": "guide50-delta-ashare-000001-2024-total_assets",
+  "split": "train",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "73057812-34bc-401c-a5f8-88c9dacbe0cf",
+    "query": "平安银行的合并口径资产总计从2023-12-31到2024-12-31变化额是多少？给出两期原格证据。",
+    "intent": "fact_query",
+    "route": "clarify",
+    "probe_reason": "ambiguous_identity",
+    "constraints": {
+      "allowed_doc_ids": [
+        "89090641-c717-4529-9c28-325b7514e415"
+      ],
+      "entity_id": "7c0bc2ca-d843-49ad-a24c-57695a01b335",
+      "entity_name": null,
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "currency": "CNY",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": null,
+      "period_start": null,
+      "period_end": null,
+      "period_precision": null,
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "ambiguous",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [],
+    "items": [],
+    "answer_slots": [],
+    "sufficiency": "ambiguous",
+    "retrieval_health": "normal",
+    "reason_codes": [
+      "identity_ambiguous"
+    ],
+    "gaps": [
+      "期间无法确定，请补充有效起止日期或明确季度/半年信息"
+    ],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 19.279,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 2,
+    "complete": false,
+    "fact_identity_value_slots": [],
+    "fact_slot_denominator": 0,
+    "candidates": []
+  },
+  "live_binding_complete": true
+}

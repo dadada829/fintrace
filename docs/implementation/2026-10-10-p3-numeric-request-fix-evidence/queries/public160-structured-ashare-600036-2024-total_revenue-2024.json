@@ -1,0 +1,154 @@
+{
+  "id": "public160-structured-ashare-600036-2024-total_revenue-2024",
+  "split": "dev",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "6f095d3a-5e2d-47c9-8b71-3cbc46ab07d4",
+    "query": "招商银行年度结束于2024-12-31的合并口径营业收入合计是多少？按报告原单位作答。",
+    "intent": "fact_query",
+    "route": "facts",
+    "probe_reason": "unique_fact",
+    "constraints": {
+      "allowed_doc_ids": [
+        "1ffc01bb-179f-4e31-a749-94d6f8b1c5a0"
+      ],
+      "entity_id": "13e8fc8b-4957-4a3d-8c5e-61d63aa36f82",
+      "entity_name": null,
+      "metric_code": "total_revenue",
+      "scope": "consolidated",
+      "currency": "CNY",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "numeric_value",
+        "detail": "committed_fact 唯一且在允许范围内",
+        "satisfied": true,
+        "gap": null
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "f7c11088-365f-448a-b6de-a8b6c8de36d6",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "1ffc01bb-179f-4e31-a749-94d6f8b1c5a0",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "337,488",
+            "quote_normalized": "337,488",
+            "quote_hash": "c90205d569547d83914647dbd307bd0af9d5beebdb64343201fadc094d9b3ff2",
+            "locators": [
+              {
+                "page_no": 138,
+                "bbox": [
+                  428.0238952636719,
+                  377.6821594238281,
+                  498.889892578125,
+                  387.7463073730469
+                ],
+                "table_ordinal": 85,
+                "row_idx": 40,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "337488",
+        "unit": "百万",
+        "scale": 1000000,
+        "currency": "CNY",
+        "value_source_tier": "committed_fact",
+        "fact_id": "6c4bf1d2-6d3e-4a52-bfa5-015d9314af5d",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "13e8fc8b-4957-4a3d-8c5e-61d63aa36f82",
+        "metric_code": "total_revenue",
+        "scope": "consolidated",
+        "period_type": "duration",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "营业收入合计"
+      }
+    ],
+    "answer_slots": [
+      {
+        "evidence_id": "f7c11088-365f-448a-b6de-a8b6c8de36d6",
+        "source_type": "fact",
+        "value_source_tier": "committed_fact",
+        "value": "337488",
+        "unit": "百万",
+        "scale": 1000000,
+        "currency": "CNY"
+      }
+    ],
+    "sufficiency": "sufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [],
+    "gaps": [],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 22.769,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 1,
+    "complete": false,
+    "fact_identity_value_slots": [],
+    "fact_slot_denominator": 1,
+    "candidates": [
+      {
+        "evidence_id": "f7c11088-365f-448a-b6de-a8b6c8de36d6",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "1 validation error for Source\nperiod_header\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_too_short"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

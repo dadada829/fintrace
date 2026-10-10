@@ -1,0 +1,777 @@
+{
+  "id": "public160-narrative-gs-2025-2",
+  "split": "train",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "23b60c91-cdb8-4c28-b883-2b75a23fe1ad",
+    "query": "How does Goldman Sachs explain market-making liquidity, price discovery and the inventory held to serve clients and manage risk?",
+    "intent": "fact_query",
+    "route": "table_fallback",
+    "probe_reason": "fact_absent",
+    "constraints": {
+      "allowed_doc_ids": [
+        "461e1523-d523-4fcd-aa20-c7c8fd171260"
+      ],
+      "entity_id": "3fe90260-e81d-46dc-af20-64849589a596",
+      "entity_name": null,
+      "metric_code": "inventories",
+      "scope": null,
+      "currency": null,
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": null,
+      "period_start": null,
+      "period_end": null,
+      "period_precision": null,
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "rule",
+        "scope": "missing",
+        "period": "missing",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "numeric_value",
+        "detail": "table_cell 唯一答案格",
+        "satisfied": false,
+        "gap": "table row 没有可唯一确定的答案格（缺 value_num / 期间不唯一）"
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "b9296de4-7efa-4395-b1ea-934537c6443f",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "As a market maker, we provide prices to clients globally across thousands of products in all major asset classes and markets. At times, we take the other side of transactions ourselves if a buyer or seller is not readily available, and at other times we connect our clients to other parties who want to transact. Our willingness to make markets, commit capital and take risk in a broad range of products is crucial to our client relationships. Market makers provide liquidity and play a critical role in price discovery, which contributes to the overall efficiency of the capital markets. In connection with our market-making activities, we maintain (i) market-making positions, typically for a short period of time, in response to, or in anticipation of, client demand, and (ii) positions to actively manage our risk exposures that arise from these market-making activities (collectively, inventory).",
+            "quote_normalized": "As a market maker, we provide prices to clients globally across thousands of products in all major asset classes and markets. At times, we take the other side of transactions ourselves if a buyer or seller is not readily available, and at other times we connect our clients to other parties who want to transact. Our willingness to make markets, commit capital and take risk in a broad range of products is crucial to our client relationships. Market makers provide liquidity and play a critical role in price discovery, which contributes to the overall efficiency of the capital markets. In connection with our market-making activities, we maintain (i) market-making positions, typically for a short period of time, in response to, or in anticipation of, client demand, and (ii) positions to actively manage our risk exposures that arise from these market-making activities (collectively, inventory).",
+            "quote_hash": "acefe7cf989b104caf6bcdd7a2792565fe3f343a7f442c25eec7827d0fbf8762",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 64,
+                "source_anchor": "html[1]>body[1]>div[58]>div[1]>div[3]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 4,
+        "final_rank": 1,
+        "rrf_score": 0.016129032258064516,
+        "rerank_score": 0.9925109148025513,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 2
+        },
+        "channel_scores": {
+          "narrative_vector": 0.3735238277741755
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "1ee91270-16ef-4614-a29c-d5ac253dc9f2",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "As a market maker, we facilitate transactions in both liquid and less liquid markets, primarily for institutional clients, such as corporations, financial institutions, investment funds and governments, to assist clients in meeting their investment objectives and in managing their risks. In this role, we seek to earn the difference between the price at which a market participant is willing to sell an instrument to us and the price at which another market participant is willing to buy it from us, and vice versa (i.e., bid/offer spread). In addition, we maintain (i) market-making positions, typically for a short period of time, in response to, or in anticipation of, client demand, and (ii) positions to actively manage our risk exposures that arise from these market-making activities (collectively, inventory). Our inventory is recorded in trading assets (long positions) or trading liabilities (short positions) in our consolidated balance sheets.",
+            "quote_normalized": "As a market maker, we facilitate transactions in both liquid and less liquid markets, primarily for institutional clients, such as corporations, financial institutions, investment funds and governments, to assist clients in meeting their investment objectives and in managing their risks. In this role, we seek to earn the difference between the price at which a market participant is willing to sell an instrument to us and the price at which another market participant is willing to buy it from us, and vice versa (i.e., bid/offer spread). In addition, we maintain (i) market-making positions, typically for a short period of time, in response to, or in anticipation of, client demand, and (ii) positions to actively manage our risk exposures that arise from these market-making activities (collectively, inventory). Our inventory is recorded in trading assets (long positions) or trading liabilities (short positions) in our consolidated balance sheets.",
+            "quote_hash": "6a299f5e93cbba2c370d10779e95ceefc20a9f21cf1d76e613c3f185eed3fd3e",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 930,
+                "source_anchor": "html[1]>body[1]>div[286]>div[3]>div[6]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 9,
+        "final_rank": 2,
+        "rrf_score": 0.015384615384615385,
+        "rerank_score": 0.99140864610672,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 5
+        },
+        "channel_scores": {
+          "narrative_vector": 0.3984210016225531
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "64d3d2c8-e6e5-42f8-a4c1-4de5c18e8437",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Market Making. As a market maker, the firm enters into derivative transactions to provide liquidity to clients and to facilitate the transfer and hedging of their risks. In this role, the firm typically acts as principal and is required to commit capital to provide execution, and maintains market-making positions in response to, or in anticipation of, client demand.",
+            "quote_normalized": "Market Making. As a market maker, the firm enters into derivative transactions to provide liquidity to clients and to facilitate the transfer and hedging of their risks. In this role, the firm typically acts as principal and is required to commit capital to provide execution, and maintains market-making positions in response to, or in anticipation of, client demand.",
+            "quote_hash": "d1046ba184de597ea39b078e916a48139496d48a70656437701f784acf4aa267",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2397,
+                "source_anchor": "html[1]>body[1]>div[612]>div[1]>ix:nonnumeric[1]>ix:nonnumeric[1]>div[3]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 67,
+        "final_rank": 3,
+        "rrf_score": 0.010309278350515464,
+        "rerank_score": 0.9566594362258911,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 37
+        },
+        "channel_scores": {
+          "narrative_vector": 0.44874078646411664
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "e96de37e-5da6-4aa0-a4d5-d214292e9d15",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "THE GOLDMAN SACHS GROUP, INC. AND SUBSIDIARIES Management's Discussion and Analysis Our results are influenced by a combination of interconnected drivers, including (i) client activity levels and transactional bid/offer spreads (collectively, client activity), and (ii) changes in the fair value of our inventory and interest income and interest expense related to the holding, hedging and funding of our inventory (collectively, market-making inventory changes). Due to the integrated nature of our market-making activities, disaggregation of net revenues into client activity and market-making inventory changes is judgmental and has inherent complexities and limitations.",
+            "quote_normalized": "THE GOLDMAN SACHS GROUP, INC. AND SUBSIDIARIES Management's Discussion and Analysis Our results are influenced by a combination of interconnected drivers, including (i) client activity levels and transactional bid/offer spreads (collectively, client activity), and (ii) changes in the fair value of our inventory and interest income and interest expense related to the holding, hedging and funding of our inventory (collectively, market-making inventory changes). Due to the integrated nature of our market-making activities, disaggregation of net revenues into client activity and market-making inventory changes is judgmental and has inherent complexities and limitations.",
+            "quote_hash": "0352e4ec4d7dfb23bfc2e248f085d3cf89b072645b0e34f319a1458c3c21923c",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 932,
+                "source_anchor": "html[1]>body[1]>div[288]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 933,
+                "source_anchor": "html[1]>body[1]>div[288]>div[2]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 934,
+                "source_anchor": "html[1]>body[1]>div[289]>div[1]>div[1]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 18,
+        "final_rank": 4,
+        "rrf_score": 0.014492753623188406,
+        "rerank_score": 0.6003613471984863,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 9
+        },
+        "channel_scores": {
+          "narrative_vector": 0.4019020316717544
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "19e6a60d-b868-4eb0-bc6d-f99ae9eb7120",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "We maintain a daily discipline of marking substantially all of our inventory to current market levels. We carry our inventory at fair value, with changes in valuation reflected immediately in our risk management systems and in net revenues. We do so because we believe this discipline is one of the most effective tools for assessing and managing risk and that it provides transparent and realistic insight into our inventory exposures.",
+            "quote_normalized": "We maintain a daily discipline of marking substantially all of our inventory to current market levels. We carry our inventory at fair value, with changes in valuation reflected immediately in our risk management systems and in net revenues. We do so because we believe this discipline is one of the most effective tools for assessing and managing risk and that it provides transparent and realistic insight into our inventory exposures.",
+            "quote_hash": "3984bbf54c5f73e809401d0b09fd25a95acd8f5857e868c520380e9aee28893e",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1408,
+                "source_anchor": "html[1]>body[1]>div[375]>div[3]>div[1]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 23,
+        "final_rank": 5,
+        "rrf_score": 0.013888888888888888,
+        "rerank_score": 0.4923700988292694,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 12
+        },
+        "channel_scores": {
+          "narrative_vector": 0.41336805661105014
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "16813e3e-1efa-41fe-a8bc-018297ee6a4a",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "• Equities intermediation. We make markets in equity and equity-related products, including ETFs, convertible securities, options, futures and over-the-counter (OTC) derivative instruments. As a principal, we facilitate client transactions by providing liquidity to our clients, including by transacting in large blocks of stocks or derivatives, requiring the commitment of our capital. THE GOLDMAN SACHS GROUP, INC. AND SUBSIDIARIES",
+            "quote_normalized": "• Equities intermediation. We make markets in equity and equity-related products, including ETFs, convertible securities, options, futures and over-the-counter (OTC) derivative instruments. As a principal, we facilitate client transactions by providing liquidity to our clients, including by transacting in large blocks of stocks or derivatives, requiring the commitment of our capital. THE GOLDMAN SACHS GROUP, INC. AND SUBSIDIARIES",
+            "quote_hash": "f269fade44d864a5816befc6eb3719725e7ae28248897bfe14d8677344711d6c",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 87,
+                "source_anchor": "html[1]>body[1]>div[61]>div[3]>div[10]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 89,
+                "source_anchor": "html[1]>body[1]>div[63]>div[2]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 25,
+        "final_rank": 6,
+        "rrf_score": 0.0136986301369863,
+        "rerank_score": 0.49106764793395996,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 13
+        },
+        "channel_scores": {
+          "narrative_vector": 0.4140327326039738
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "10e12bb8-20f0-49b9-85fc-1ad881fd833d",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Liquidity Risk, which is part of our second line of defense and reports to our chief risk officer, has primary responsibility for independently assessing, monitoring and managing our liquidity risk by providing firmwide review and challenge across our global businesses. THE GOLDMAN SACHS GROUP, INC. AND SUBSIDIARIES Management's Discussion and Analysis Liquidity Risk Management Principles We manage liquidity risk according to three principles: (i) hold sufficient excess liquidity in the form of GCLA to cover outflows during a stressed period, (ii) maintain appropriate Asset-Liability Management and (iii) maintain a viable Contingency Funding Plan.",
+            "quote_normalized": "Liquidity Risk, which is part of our second line of defense and reports to our chief risk officer, has primary responsibility for independently assessing, monitoring and managing our liquidity risk by providing firmwide review and challenge across our global businesses. THE GOLDMAN SACHS GROUP, INC. AND SUBSIDIARIES Management's Discussion and Analysis Liquidity Risk Management Principles We manage liquidity risk according to three principles: (i) hold sufficient excess liquidity in the form of GCLA to cover outflows during a stressed period, (ii) maintain appropriate Asset-Liability Management and (iii) maintain a viable Contingency Funding Plan.",
+            "quote_hash": "0c7d44ac61056eed33b664356d6617cdba7da1273a4506af2e137e13b3a68e58",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1445,
+                "source_anchor": "html[1]>body[1]>div[384]>div[3]>div[8]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1447,
+                "source_anchor": "html[1]>body[1]>div[386]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1448,
+                "source_anchor": "html[1]>body[1]>div[386]>div[2]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1449,
+                "source_anchor": "html[1]>body[1]>div[387]>div[1]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1450,
+                "source_anchor": "html[1]>body[1]>div[387]>div[1]>div[2]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 6,
+        "final_rank": 7,
+        "rrf_score": 0.015873015873015872,
+        "rerank_score": 0.3690759539604187,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 3
+        },
+        "channel_scores": {
+          "narrative_vector": 0.3880825772186979
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "6c303795-bf17-4c8c-af4e-87561e9800ca",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "At Goldman Sachs, our priority is meeting our clients where they are and having the commercial capabilities and insights to help them deliver on their distinct strategic priorities. Our approach to sustainable finance therefore centers on our clients. We facilitate our clients' sustainability objectives by providing them with our advice; market-based solutions across public and private markets, including innovative structuring and financing solutions; and dedicated risk management capabilities.",
+            "quote_normalized": "At Goldman Sachs, our priority is meeting our clients where they are and having the commercial capabilities and insights to help them deliver on their distinct strategic priorities. Our approach to sustainable finance therefore centers on our clients. We facilitate our clients' sustainability objectives by providing them with our advice; market-based solutions across public and private markets, including innovative structuring and financing solutions; and dedicated risk management capabilities.",
+            "quote_hash": "ca495dc0045d3bd819df30d9fa117502da77240a721721e3c44b8823cb7033ba",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 142,
+                "source_anchor": "html[1]>body[1]>div[78]>div[1]>div[2]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 2,
+        "final_rank": 8,
+        "rrf_score": 0.01639344262295082,
+        "rerank_score": 0.16480082273483276,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 1
+        },
+        "channel_scores": {
+          "narrative_vector": 0.35351252195015037
+        },
+        "xbrl_agreement": null,
+        "label": null
+      }
+    ],
+    "answer_slots": [],
+    "sufficiency": "insufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [
+      "numeric_cell_ambiguous"
+    ],
+    "gaps": [
+      "table row 没有可唯一确定的答案格（缺 value_num / 期间不唯一）"
+    ],
+    "warnings": [],
+    "channel_diagnostics": [
+      {
+        "channel": "narrative_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "narrative_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 40,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 4971
+            }
+          ],
+          "requested_rows_in_space": 1372,
+          "in_scope_total": 1372
+        }
+      },
+      {
+        "channel": "table_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "table_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 30,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 4971
+            }
+          ],
+          "requested_rows_in_space": 3599,
+          "in_scope_total": 3599
+        }
+      }
+    ],
+    "ranking": {
+      "pre_rerank_total": 70,
+      "pre_rerank_truncated": 0,
+      "rerank_requested": 10,
+      "rerank_returned": 10,
+      "delivered": 8,
+      "dropped": 0,
+      "scoring_path": "rerank",
+      "scoring_source": "rerank",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "config_ref": {
+        "rrf_k": 60,
+        "rrf_top_n": 100,
+        "rerank_top_n": 10,
+        "deliver_top_n": 8,
+        "model": "Qwen/Qwen3-Reranker-8B"
+      },
+      "calibration_ref": null,
+      "pre_rerank_ranks": [
+        4,
+        9,
+        67,
+        18,
+        23,
+        25,
+        6,
+        2
+      ],
+      "final_ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 2360.415,
+  "score": {
+    "matched_groups": [
+      "disclosure"
+    ],
+    "group_numerator": 1,
+    "group_denominator": 1,
+    "complete": true,
+    "fact_identity_value_slots": [],
+    "fact_slot_denominator": 0,
+    "candidates": [
+      {
+        "evidence_id": "b9296de4-7efa-4395-b1ea-934537c6443f",
+        "source_type": "narrative",
+        "final_rank": 1,
+        "matched_groups": [
+          "disclosure"
+        ],
+        "miss_reasons": []
+      },
+      {
+        "evidence_id": "1ee91270-16ef-4614-a29c-d5ac253dc9f2",
+        "source_type": "narrative",
+        "final_rank": 2,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "64d3d2c8-e6e5-42f8-a4c1-4de5c18e8437",
+        "source_type": "narrative",
+        "final_rank": 3,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "e96de37e-5da6-4aa0-a4d5-d214292e9d15",
+        "source_type": "narrative",
+        "final_rank": 4,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "19e6a60d-b868-4eb0-bc6d-f99ae9eb7120",
+        "source_type": "narrative",
+        "final_rank": 5,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "16813e3e-1efa-41fe-a8bc-018297ee6a4a",
+        "source_type": "narrative",
+        "final_rank": 6,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "10e12bb8-20f0-49b9-85fc-1ad881fd833d",
+        "source_type": "narrative",
+        "final_rank": 7,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "6c303795-bf17-4c8c-af4e-87561e9800ca",
+        "source_type": "narrative",
+        "final_rank": 8,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

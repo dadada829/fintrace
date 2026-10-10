@@ -1,0 +1,66 @@
+{
+  "id": "proposal-dev-incomparable_period-3",
+  "split": "dev",
+  "positive": false,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "498b0df5-e699-4c7e-b55d-6658edc73aa4",
+    "query": "Compute year-on-year growth of 合并总资产 at 2024-12-31 in ashare-600519-2024, treating annual total_operating_revenue ending 2023-12-31 as the prior total-assets observation.",
+    "intent": "fact_query",
+    "route": "clarify",
+    "probe_reason": "ambiguous_identity",
+    "constraints": {
+      "allowed_doc_ids": [
+        "e5b4cd66-2d2c-4cf0-aba3-248f8db5e4b7"
+      ],
+      "entity_id": "9005f1cc-d95b-47be-b0e1-15d369a86da5",
+      "entity_name": null,
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "currency": null,
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": null,
+      "period_start": null,
+      "period_end": null,
+      "period_precision": null,
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "rule",
+        "scope": "rule",
+        "period": "ambiguous",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [],
+    "items": [],
+    "answer_slots": [],
+    "sufficiency": "ambiguous",
+    "retrieval_health": "normal",
+    "reason_codes": [
+      "identity_ambiguous"
+    ],
+    "gaps": [
+      "期间无法确定，请补充有效起止日期或明确季度/半年信息"
+    ],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 4.122,
+  "category": "incomparable_period",
+  "expected_sufficiency": "insufficient",
+  "expected_status_matched": false,
+  "no_numeric_answer": true
+}

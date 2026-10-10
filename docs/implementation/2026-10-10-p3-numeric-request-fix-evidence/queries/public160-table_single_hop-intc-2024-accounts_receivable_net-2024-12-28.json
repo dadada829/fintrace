@@ -1,0 +1,149 @@
+{
+  "id": "public160-table_single_hop-intc-2024-accounts_receivable_net-2024-12-28",
+  "split": "train",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "6d1eba0f-d6e1-4b8b-af7c-1ce1d9a5ceb7",
+    "query": "Locate the consolidated Accounts receivable, net source cell as of 2024-12-28, its row label and period header in Intel.",
+    "intent": "fact_query",
+    "route": "facts",
+    "probe_reason": "unique_fact",
+    "constraints": {
+      "allowed_doc_ids": [
+        "06ed6780-deea-4d74-afc9-92c84f8844a3"
+      ],
+      "entity_id": "dd365ca8-a974-4b82-a328-dda71ac5fa9c",
+      "entity_name": null,
+      "metric_code": "accounts_receivable_net",
+      "scope": "consolidated",
+      "currency": "USD",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-28",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "numeric_value",
+        "detail": "committed_fact 唯一且在允许范围内",
+        "satisfied": true,
+        "gap": null
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "7a924324-ca4b-420c-bd2d-e8467be71659",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "06ed6780-deea-4d74-afc9-92c84f8844a3",
+            "document_hash": "0e829907d060940813d5c64c15b3e7f5177e6fc1a4cb0ac40c02972cf292dd61",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "3,478",
+            "quote_normalized": "3,478",
+            "quote_hash": "117fcabf3ef9ab9d2c658bcc710063512e1b4e3df95418d6701155347fb25182",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 128,
+                "row_idx": 7,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "3478",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": "committed_fact",
+        "fact_id": "832cc7ca-caef-42ab-893c-e8a4760b55d7",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "dd365ca8-a974-4b82-a328-dda71ac5fa9c",
+        "metric_code": "accounts_receivable_net",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-28",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "Accounts receivable, net"
+      }
+    ],
+    "answer_slots": [
+      {
+        "evidence_id": "7a924324-ca4b-420c-bd2d-e8467be71659",
+        "source_type": "fact",
+        "value_source_tier": "committed_fact",
+        "value": "3478",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD"
+      }
+    ],
+    "sufficiency": "sufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [],
+    "gaps": [],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 35.254,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 1,
+    "complete": false,
+    "fact_identity_value_slots": [],
+    "fact_slot_denominator": 0,
+    "candidates": [
+      {
+        "evidence_id": "7a924324-ca4b-420c-bd2d-e8467be71659",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

@@ -37,6 +37,7 @@ from scripts.p3_gold_contract import (
     FinancialIdentity,
     Locator,
     Source,
+    canonical_sha256,
     content_sha256,
     load_gold,
     normalize_quote,
@@ -51,6 +52,38 @@ def percentile95(values: list[float]) -> float:
     if not values or any(not math.isfinite(v) or v < 0 for v in values):
         raise ValueError("invalid_actual_latencies")
     return sorted(values)[math.ceil(len(values) * 0.95) - 1]
+
+
+def candidate_code(recipe: dict[str, Any]) -> dict[str, Any]:
+    """语料生产版本保持原始收据；检索候选单独绑定实际文件摘要。
+
+    仅检索层及 retrieve 的 API 可以不同，其余 app 文件新增/改动/删除都拒绝。
+    不通过伪造新 parser_version 消除原生产版本差异。
+    """
+    if canonical_sha256(recipe["code_files"]) != recipe["code_sha256"]:
+        raise ValueError("production_code_receipt_hash_mismatch")
+    current = {
+        p.relative_to(ROOT).as_posix(): content_sha256(p.read_bytes())
+        for p in sorted((ROOT / "backend/app").rglob("*.py"))
+    }
+    produced = {n: h for n, h in recipe["code_files"].items() if n.startswith("backend/app/")}
+    changed = sorted(
+        n for n in current.keys() | produced.keys() if current.get(n) != produced.get(n)
+    )
+    for name in changed:
+        if not (
+            name.startswith("backend/app/rag/")
+            or name
+            in {"backend/app/api/routers/retrieve.py", "backend/app/api/schemas/retrieve.py"}
+        ):
+            raise ValueError("ingestion_dependency_changed_since_production")
+    if recipe["dependency_lock_sha256"] != content_sha256((ROOT / "backend/uv.lock").read_bytes()):
+        raise ValueError("production_dependency_lock_changed")
+    return {
+        "code_sha256": canonical_sha256(current),
+        "code_files": current,
+        "changed_from_producer": changed,
+    }
 
 
 def locator_covers(actual: dict[str, Any], expected: Locator) -> bool:
@@ -250,15 +283,8 @@ async def run(output: Path, binding: Path) -> dict[str, Any]:
     proposals = json.loads(PROPOSALS.read_bytes())["proposals"]
     if len(proposals) != 42:
         raise ValueError("public_negative_fixed_denominator_invalid")
-    recipe = json.loads(
-        (ROOT / "backend/var/p3-public-preaccept-v1/ingest-v1/producer.json").read_bytes()
-    )
-    for name, expected in recipe["code_files"].items():
-        if (
-            name.startswith("backend/app/")
-            and content_sha256((ROOT / name).read_bytes()) != expected
-        ):
-            raise ValueError("production_code_changed_since_ingestion")
+    recipe = json.loads((binding / "producer.json").read_bytes())
+    candidate = candidate_code(recipe)
     config = ConfigManager()
     if not config.embedding_api_key or not config.rerank_api_key:
         raise ValueError("real_model_credentials_missing")
@@ -350,6 +376,7 @@ async def run(output: Path, binding: Path) -> dict[str, Any]:
         "bound_gold_sha256": digest,
         "corpus_sha256": before["corpus_sha256"],
         "producer_code_sha256": recipe["code_sha256"],
+        "candidate_code": candidate,
         "embedding_model": config.embedding_model,
         "rerank_model": config.rerank_model,
         "config_sha256": content_sha256((ROOT / "backend/config.yaml").read_bytes()),

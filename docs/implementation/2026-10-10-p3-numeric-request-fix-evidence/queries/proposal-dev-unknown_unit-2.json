@@ -1,0 +1,80 @@
+{
+  "id": "proposal-dev-unknown_unit-2",
+  "split": "dev",
+  "positive": false,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "22a4638e-bbb4-448c-9d92-01c7dca1a606",
+    "query": "Express consolidated total assets at 2025-12-31 from jpm-2025 in undefined_credit_units. No unit definition or conversion is provided.",
+    "intent": "fact_query",
+    "route": "calculation",
+    "probe_reason": "output_unit_unknown",
+    "constraints": {
+      "allowed_doc_ids": [
+        "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9"
+      ],
+      "entity_id": "2914386f-afab-434f-aabc-138b97ce3ff6",
+      "entity_name": null,
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "currency": null,
+      "requested_output_unit": "undefined_credit_units",
+      "unsupported_expression": false,
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2025-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "rule",
+        "scope": "rule",
+        "period": "rule",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "calc_inputs",
+        "detail": "calc 全部输入身份完整、可水合",
+        "satisfied": false,
+        "gap": "计算未产出数值槽（不可计算/缺输入）"
+      },
+      {
+        "kind": "numeric_value",
+        "detail": "deterministic_calc 输出",
+        "satisfied": false,
+        "gap": "请求的输出单位无法确定：undefined_credit_units；未提供可执行的定义或换算"
+      }
+    ],
+    "items": [],
+    "answer_slots": [],
+    "sufficiency": "insufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [
+      "output_unit_unknown"
+    ],
+    "gaps": [
+      "计算未产出数值槽（不可计算/缺输入）",
+      "请求的输出单位无法确定：undefined_credit_units；未提供可执行的定义或换算"
+    ],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 4.088,
+  "category": "unknown_unit",
+  "expected_sufficiency": "insufficient",
+  "expected_status_matched": true,
+  "no_numeric_answer": true
+}

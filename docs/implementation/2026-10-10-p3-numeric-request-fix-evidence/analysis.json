@@ -1,0 +1,101 @@
+{
+  "schema_version": "public-numeric-fix-analysis-v1",
+  "selected_run": "retrieval-v3-numeric",
+  "candidate_code_sha256": "0350a79db1b2e901bb3402d8c078e44733eb66300daad70a2925c52b2bb85211",
+  "route_matches": 74,
+  "intent_matches": 74,
+  "by_kind": {
+    "diagnostic": {
+      "denominator": 32,
+      "route_matches": 9,
+      "complete_source_questions": 0,
+      "group_hits": 3,
+      "group_denominator": 64
+    },
+    "narrative_single_hop": {
+      "denominator": 40,
+      "route_matches": 28,
+      "complete_source_questions": 25,
+      "group_hits": 25,
+      "group_denominator": 40
+    },
+    "structured": {
+      "denominator": 48,
+      "route_matches": 37,
+      "complete_source_questions": 0,
+      "group_hits": 0,
+      "group_denominator": 59
+    },
+    "table_single_hop": {
+      "denominator": 40,
+      "route_matches": 0,
+      "complete_source_questions": 0,
+      "group_hits": 0,
+      "group_denominator": 40
+    }
+  },
+  "negative_by_category": {
+    "ambiguous": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "incomparable_period": {
+      "requests": 6,
+      "expected_status_matches": 0,
+      "numeric_answers": 0
+    },
+    "missing_fact": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "no_evidence": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "unknown_metric": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "unknown_unit": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "zero_denominator": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    }
+  },
+  "all_delivered_fragments": 655,
+  "scope_pollution": [],
+  "latency_p50_ms": 35.018,
+  "latency_p95_ms": 4764.274,
+  "fixed_numeric_answer_requests": [
+    "proposal-dev-unknown_unit-1",
+    "proposal-dev-unknown_unit-2",
+    "proposal-dev-unknown_unit-3",
+    "proposal-dev-zero_denominator-1",
+    "proposal-dev-zero_denominator-2",
+    "proposal-dev-zero_denominator-3",
+    "proposal-train-unknown_unit-1",
+    "proposal-train-unknown_unit-2",
+    "proposal-train-unknown_unit-3",
+    "proposal-train-zero_denominator-1",
+    "proposal-train-zero_denominator-2",
+    "proposal-train-zero_denominator-3"
+  ],
+  "positive_source_improvements": [
+    "public160-narrative-msft-2025-1"
+  ],
+  "positive_source_regressions": [],
+  "all_202_expected_queries_verified": true,
+  "formal_acceptance": false,
+  "private_holdout_read": false,
+  "full_top10_recall_measured": false,
+  "semantic_independent_negative_review": 0
+}

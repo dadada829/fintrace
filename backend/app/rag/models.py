@@ -60,6 +60,9 @@ class ProbeReason(StrEnum):
     IDENTITY_MISMATCH = "identity_mismatch"  # entity/scope/currency/unit/scale 不一致
     ZERO_DENOMINATOR = "zero_denominator"
     UNSUPPORTED_OPERATOR = "unsupported_operator"
+    UNSUPPORTED_EXPRESSION = "unsupported_expression"
+    OUTPUT_UNIT_UNKNOWN = "output_unit_unknown"
+    OUTPUT_UNIT_CONVERSION_UNSUPPORTED = "output_unit_conversion_unsupported"
     MISSING_ENTITY = "missing_entity"
     CALCULATED = "calculated"
     TEXT_EVIDENCE = "text_evidence"
@@ -170,6 +173,8 @@ class ParsedQuery:
     looks_numeric: bool = False
     sources: Mapping[str, ResolutionSource] = field(default_factory=dict)
     llm_enrichment: LLMEnrichment | None = None
+    unsupported_expression: bool = False
+    requested_output_unit: str | None = None
 
 
 @dataclass(frozen=True)

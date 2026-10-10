@@ -1,0 +1,154 @@
+{
+  "id": "public160-table_single_hop-ashare-600660-2024-total_liabilities-2024-12-31",
+  "split": "dev",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "45b909d9-91fe-4d49-82fe-90ae38a0d52d",
+    "query": "定位福耀玻璃截至2024-12-31合并报表的负债合计原格及行标签、期间表头。",
+    "intent": "fact_query",
+    "route": "facts",
+    "probe_reason": "unique_fact",
+    "constraints": {
+      "allowed_doc_ids": [
+        "16ebe515-29b1-4ae9-a579-bdb0142c74b5"
+      ],
+      "entity_id": "50ddd993-7949-4059-86d3-278c31599679",
+      "entity_name": null,
+      "metric_code": "total_liabilities",
+      "scope": "consolidated",
+      "currency": "CNY",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "numeric_value",
+        "detail": "committed_fact 唯一且在允许范围内",
+        "satisfied": true,
+        "gap": null
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "58788288-89cf-4e0b-b4ef-9b121d220a88",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "16ebe515-29b1-4ae9-a579-bdb0142c74b5",
+            "document_hash": "5e184ffd29c5f467bbffea158b3bb7c0be3a4f5959b33d1d633671c204dbbab1",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "27,568,613,358",
+            "quote_normalized": "27,568,613,358",
+            "quote_hash": "db3914ec93e3c1b283deb4d327ec621079865d965960cd0ab02d6597df004656",
+            "locators": [
+              {
+                "page_no": 90,
+                "bbox": [
+                  330.9099884033203,
+                  737.6199645996094,
+                  430.15000915527344,
+                  752.0159912109375
+                ],
+                "table_ordinal": 148,
+                "row_idx": 87,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "27568613358",
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY",
+        "value_source_tier": "committed_fact",
+        "fact_id": "fdd3e416-c521-4bd5-939c-d83a8e5784c1",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "50ddd993-7949-4059-86d3-278c31599679",
+        "metric_code": "total_liabilities",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "负债合计"
+      }
+    ],
+    "answer_slots": [
+      {
+        "evidence_id": "58788288-89cf-4e0b-b4ef-9b121d220a88",
+        "source_type": "fact",
+        "value_source_tier": "committed_fact",
+        "value": "27568613358",
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY"
+      }
+    ],
+    "sufficiency": "sufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [],
+    "gaps": [],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 20.611,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 1,
+    "complete": false,
+    "fact_identity_value_slots": [],
+    "fact_slot_denominator": 0,
+    "candidates": [
+      {
+        "evidence_id": "58788288-89cf-4e0b-b4ef-9b121d220a88",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

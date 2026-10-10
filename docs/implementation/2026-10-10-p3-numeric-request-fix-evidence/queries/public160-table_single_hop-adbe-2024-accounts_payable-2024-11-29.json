@@ -1,0 +1,149 @@
+{
+  "id": "public160-table_single_hop-adbe-2024-accounts_payable-2024-11-29",
+  "split": "dev",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "a98bb0ab-bda1-4dc3-98e3-9d5b4880663c",
+    "query": "Locate the consolidated Trade payables source cell as of 2024-11-29, its row label and period header in Adobe.",
+    "intent": "fact_query",
+    "route": "facts",
+    "probe_reason": "unique_fact",
+    "constraints": {
+      "allowed_doc_ids": [
+        "313c9e14-09d4-4f56-b273-93cef29dcd36"
+      ],
+      "entity_id": "7f058d92-7dbf-4197-89fa-f1d2e8caabf9",
+      "entity_name": null,
+      "metric_code": "accounts_payable",
+      "scope": "consolidated",
+      "currency": "USD",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-11-29",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "numeric_value",
+        "detail": "committed_fact 唯一且在允许范围内",
+        "satisfied": true,
+        "gap": null
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "8d681537-11fb-4edf-b17e-ea1969cbeca2",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "313c9e14-09d4-4f56-b273-93cef29dcd36",
+            "document_hash": "cca46b38e9b9cec1384fa91ee4e42c2ba010b98c8c8a5903bfa4825efd3ebc9e",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "361",
+            "quote_normalized": "361",
+            "quote_hash": "73daa9289ddd08a53ba86f065ddb07bf915aba208bec652e999613d2a8444228",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 30,
+                "row_idx": 19,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "361",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": "committed_fact",
+        "fact_id": "5c82acc1-272b-471a-b7da-35d58846fe95",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "7f058d92-7dbf-4197-89fa-f1d2e8caabf9",
+        "metric_code": "accounts_payable",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-11-29",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "Trade payables"
+      }
+    ],
+    "answer_slots": [
+      {
+        "evidence_id": "8d681537-11fb-4edf-b17e-ea1969cbeca2",
+        "source_type": "fact",
+        "value_source_tier": "committed_fact",
+        "value": "361",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD"
+      }
+    ],
+    "sufficiency": "sufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [],
+    "gaps": [],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 29.416,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 1,
+    "complete": false,
+    "fact_identity_value_slots": [],
+    "fact_slot_denominator": 0,
+    "candidates": [
+      {
+        "evidence_id": "8d681537-11fb-4edf-b17e-ea1969cbeca2",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

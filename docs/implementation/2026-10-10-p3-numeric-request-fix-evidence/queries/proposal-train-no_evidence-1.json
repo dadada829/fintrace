@@ -1,0 +1,1083 @@
+{
+  "id": "proposal-train-no_evidence-1",
+  "split": "train",
+  "positive": false,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "a4be107d-1f01-4afc-b045-eca66534cb1f",
+    "query": "Quote the approved FY2028 market-risk disclosure, using only the frozen aapl-2025 report as evidence.",
+    "intent": "text_evidence",
+    "route": "text_retrieval",
+    "probe_reason": "text_evidence",
+    "constraints": {
+      "allowed_doc_ids": [
+        "4f8fe75c-e3c2-471a-8c6c-a5eeab30669a"
+      ],
+      "entity_id": "edc14533-b187-4c4d-b684-b5b9241aa8f8",
+      "entity_name": null,
+      "metric_code": null,
+      "scope": null,
+      "currency": null,
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "duration",
+      "period_start": "2028-01-01",
+      "period_end": "2028-12-31",
+      "period_precision": "year",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "missing",
+        "scope": "missing",
+        "period": "rule",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "text_support",
+        "detail": "经校准的概率证据支撑",
+        "satisfied": false,
+        "gap": "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "790f0165-e8cb-4be7-a8d2-53b2d7395ccf",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "4f8fe75c-e3c2-471a-8c6c-a5eeab30669a",
+            "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Apple Inc. | 2025 Form 10-K | 4 Item 1A. Risk Factors The following summarizes factors that could have a material adverse effect on the Company's business, reputation, results of operations, financial condition and stock price. The Company may not be able to accurately predict, control or mitigate these risks. Statements in this section are based on the Company's beliefs and opinions regarding matters that could materially adversely affect the Company in the future and are not representations as to whether such matters have or have not occurred previously. The risks and uncertainties described below are not exhaustive and should not be considered a complete statement of all potential risks or uncertainties that the Company faces or may face in the future.",
+            "quote_normalized": "Apple Inc. | 2025 Form 10-K | 4 Item 1A. Risk Factors The following summarizes factors that could have a material adverse effect on the Company's business, reputation, results of operations, financial condition and stock price. The Company may not be able to accurately predict, control or mitigate these risks. Statements in this section are based on the Company's beliefs and opinions regarding matters that could materially adversely affect the Company in the future and are not representations as to whether such matters have or have not occurred previously. The risks and uncertainties described below are not exhaustive and should not be considered a complete statement of all potential risks or uncertainties that the Company faces or may face in the future.",
+            "quote_hash": "492f51e26cd7eef7d9ebdc5ecd61de11fcd77a2c251a1a71516e9c90fcdf09e4",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 113,
+                "source_anchor": "html[1]>body[1]>div[140]>div[1]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 114,
+                "source_anchor": "html[1]>body[1]>div[143]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 115,
+                "source_anchor": "html[1]>body[1]>div[144]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 63,
+        "final_rank": 1,
+        "rrf_score": 0.010752688172043012,
+        "rerank_score": 0.8558536767959595,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 33
+        },
+        "channel_scores": {
+          "narrative_vector": 0.5332140326499939
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "5abb15bd-4c84-4690-a79d-212c71686eb7",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "4f8fe75c-e3c2-471a-8c6c-a5eeab30669a",
+            "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "aapl-20250927 UNITED STATES SECURITIES AND EXCHANGE COMMISSION Washington, D.C. 20549 FORM 10-K (Mark One) ☒ ANNUAL REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934 For the fiscal year ended September 27 , 2025 or ☐ TRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934 For the transition period from to . Commission File Number: 001-36743 Apple Inc. (Exact name of Registrant as specified in its charter) ( 408 ) 996-1010 (Registrant's telephone number, including area code) Securities registered pursuant to Section 12(b) of the Act: Securities registered pursuant to Section 12(g) of the Act: None Indicate by check mark if the Registrant is a well-known seasoned issuer, as defined in Rule 405 of the Securities Act. Yes ☒ No ☐",
+            "quote_normalized": "aapl-20250927 UNITED STATES SECURITIES AND EXCHANGE COMMISSION Washington, D.C. 20549 FORM 10-K (Mark One) ☒ ANNUAL REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934 For the fiscal year ended September 27 , 2025 or ☐ TRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF THE SECURITIES EXCHANGE ACT OF 1934 For the transition period from to . Commission File Number: 001-36743 Apple Inc. (Exact name of Registrant as specified in its charter) ( 408 ) 996-1010 (Registrant's telephone number, including area code) Securities registered pursuant to Section 12(b) of the Act: Securities registered pursuant to Section 12(g) of the Act: None Indicate by check mark if the Registrant is a well-known seasoned issuer, as defined in Rule 405 of the Securities Act. Yes ☒ No ☐",
+            "quote_hash": "38dee3a2d38ed522d3f31aa3ce5a0712fb76282f6ffe6d9d68e0a98d5b5fcba8",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 0,
+                "source_anchor": "html[1]>body[1]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2,
+                "source_anchor": "html[1]>body[1]>div[5]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3,
+                "source_anchor": "html[1]>body[1]>div[6]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 4,
+                "source_anchor": "html[1]>body[1]>div[7]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 6,
+                "source_anchor": "html[1]>body[1]>div[9]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 8,
+                "source_anchor": "html[1]>body[1]>div[11]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 9,
+                "source_anchor": "html[1]>body[1]>div[12]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 10,
+                "source_anchor": "html[1]>body[1]>div[13]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 11,
+                "source_anchor": "html[1]>body[1]>div[14]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 12,
+                "source_anchor": "html[1]>body[1]>div[15]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 13,
+                "source_anchor": "html[1]>body[1]>div[16]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 14,
+                "source_anchor": "html[1]>body[1]>div[17]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 17,
+                "source_anchor": "html[1]>body[1]>div[20]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 18,
+                "source_anchor": "html[1]>body[1]>div[21]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 21,
+                "source_anchor": "html[1]>body[1]>div[24]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 22,
+                "source_anchor": "html[1]>body[1]>div[25]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 24,
+                "source_anchor": "html[1]>body[1]>div[27]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 26,
+                "source_anchor": "html[1]>body[1]>div[29]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 28,
+                "source_anchor": "html[1]>body[1]>div[31]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 29,
+                "source_anchor": "html[1]>body[1]>div[32]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 1,
+        "final_rank": 2,
+        "rrf_score": 0.01639344262295082,
+        "rerank_score": 0.6363993883132935,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 1
+        },
+        "channel_scores": {
+          "narrative_vector": 0.4576065217022005
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "bb4fb188-ddcd-48f7-bca0-8ae364b282fd",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "4f8fe75c-e3c2-471a-8c6c-a5eeab30669a",
+            "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Pursuant to the requirements of the Securities Exchange Act of 1934, this report has been signed below by the following persons on behalf of the Registrant and in the capacities and on the dates indicated: Apple Inc. | 2025 Form 10-K | 58",
+            "quote_normalized": "Pursuant to the requirements of the Securities Exchange Act of 1934, this report has been signed below by the following persons on behalf of the Registrant and in the capacities and on the dates indicated: Apple Inc. | 2025 Form 10-K | 58",
+            "quote_hash": "785c80ad9674f05c1c87344f5b4c8524d2560ce1797794c3341e85d6ab835b35",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 706,
+                "source_anchor": "html[1]>body[1]>div[721]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 708,
+                "source_anchor": "html[1]>body[1]>div[723]>div[1]>div[1]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 13,
+        "final_rank": 3,
+        "rrf_score": 0.014925373134328358,
+        "rerank_score": 0.3630436360836029,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 7
+        },
+        "channel_scores": {
+          "narrative_vector": 0.49907301363566536
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "d43974f2-8496-4ec6-85d9-c5a0aebde5d8",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "4f8fe75c-e3c2-471a-8c6c-a5eeab30669a",
+            "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "All financial statement schedules have been omitted, since the required information is not applicable or is not present in amounts sufficient to require submission of the schedule, or because the information required is included in the consolidated financial statements and accompanying notes included in this Form 10-K. (3) Exhibits required by Item 601 of Regulation S-K (1) Apple Inc. | 2025 Form 10-K | 54 Apple Inc. | 2025 Form 10-K | 55 Apple Inc. | 2025 Form 10-K | 56 * Indicates management contract or compensatory plan or arrangement. ** Filed herewith. *** Furnished herewith.",
+            "quote_normalized": "All financial statement schedules have been omitted, since the required information is not applicable or is not present in amounts sufficient to require submission of the schedule, or because the information required is included in the consolidated financial statements and accompanying notes included in this Form 10-K. (3) Exhibits required by Item 601 of Regulation S-K (1) Apple Inc. | 2025 Form 10-K | 54 Apple Inc. | 2025 Form 10-K | 55 Apple Inc. | 2025 Form 10-K | 56 * Indicates management contract or compensatory plan or arrangement. ** Filed herewith. *** Furnished herewith.",
+            "quote_hash": "d76a75b3775f5cf0b970ab01a066ea3da47fa8958016aaaf4f9a7eee45ad7af4",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 685,
+                "source_anchor": "html[1]>body[1]>div[693]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 686,
+                "source_anchor": "html[1]>body[1]>div[694]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 688,
+                "source_anchor": "html[1]>body[1]>div[696]>div[1]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 690,
+                "source_anchor": "html[1]>body[1]>div[699]>div[1]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 692,
+                "source_anchor": "html[1]>body[1]>div[702]>div[1]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 694,
+                "source_anchor": "html[1]>body[1]>div[705]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 695,
+                "source_anchor": "html[1]>body[1]>div[706]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 696,
+                "source_anchor": "html[1]>body[1]>div[707]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 52,
+        "final_rank": 4,
+        "rrf_score": 0.011627906976744186,
+        "rerank_score": 0.30596300959587097,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 26
+        },
+        "channel_scores": {
+          "narrative_vector": 0.5218249559402466
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "52051e81-9a9c-4a1e-8501-c62ece4a86d9",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "4f8fe75c-e3c2-471a-8c6c-a5eeab30669a",
+            "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Portions of the Registrant's definitive proxy statement relating to its 2026 annual meeting of shareholders are incorporated by reference into Part III of this Annual Report on Form 10-K where indicated. The Registrant's definitive proxy statement will be filed with the U.S. Securities and Exchange Commission within 120 days after the end of the fiscal year to which this report relates. Apple Inc. Form 10-K For the Fiscal Year Ended September 27, 2025 TABLE OF CONTENTS",
+            "quote_normalized": "Portions of the Registrant's definitive proxy statement relating to its 2026 annual meeting of shareholders are incorporated by reference into Part III of this Annual Report on Form 10-K where indicated. The Registrant's definitive proxy statement will be filed with the U.S. Securities and Exchange Commission within 120 days after the end of the fiscal year to which this report relates. Apple Inc. Form 10-K For the Fiscal Year Ended September 27, 2025 TABLE OF CONTENTS",
+            "quote_hash": "9fe407bf69a6942c8732a7adf462b0f5f4e4c755311a58de6d60e2efef47fe99",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 47,
+                "source_anchor": "html[1]>body[1]>ix:nonnumeric[1]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 49,
+                "source_anchor": "html[1]>body[1]>div[55]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 50,
+                "source_anchor": "html[1]>body[1]>div[57]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 51,
+                "source_anchor": "html[1]>body[1]>div[58]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 52,
+                "source_anchor": "html[1]>body[1]>div[59]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 25,
+        "final_rank": 5,
+        "rrf_score": 0.0136986301369863,
+        "rerank_score": 0.2610474228858948,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 13
+        },
+        "channel_scores": {
+          "narrative_vector": 0.5049379916470642
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "cfe16985-a167-41d8-bb6c-bb0efc00080b",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "4f8fe75c-e3c2-471a-8c6c-a5eeab30669a",
+            "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Item 5. Market for Registrant's Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities The Company's common stock is traded on The Nasdaq Stock Market LLC under the symbol AAPL. Holders As of October 17, 2025, there were 22,429 shareholders of record. Purchases of Equity Securities by the Issuer and Affiliated Purchasers Share repurchase activity during the three months ended September 27, 2025, was as follows (in millions, except number of shares, which are reflected in thousands, and per-share amounts):",
+            "quote_normalized": "Item 5. Market for Registrant's Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities The Company's common stock is traded on The Nasdaq Stock Market LLC under the symbol AAPL. Holders As of October 17, 2025, there were 22,429 shareholders of record. Purchases of Equity Securities by the Issuer and Affiliated Purchasers Share repurchase activity during the three months ended September 27, 2025, was as follows (in millions, except number of shares, which are reflected in thousands, and per-share amounts):",
+            "quote_hash": "2c67193dc06356d36c05e400da34d393626ffb86b2bc050bf176a6cb401329ab",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 256,
+                "source_anchor": "html[1]>body[1]>div[307]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 257,
+                "source_anchor": "html[1]>body[1]>div[308]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 258,
+                "source_anchor": "html[1]>body[1]>div[309]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 259,
+                "source_anchor": "html[1]>body[1]>div[310]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 260,
+                "source_anchor": "html[1]>body[1]>div[311]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 261,
+                "source_anchor": "html[1]>body[1]>div[312]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 68,
+        "final_rank": 6,
+        "rrf_score": 0.01020408163265306,
+        "rerank_score": 0.23442958295345306,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 38
+        },
+        "channel_scores": {
+          "narrative_vector": 0.5378766816221676
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "7e879952-82d0-444a-9069-b26d1687576c",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "4f8fe75c-e3c2-471a-8c6c-a5eeab30669a",
+            "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Apple Inc. | 2025 Form 10-K | 27 Item 8. Financial Statements and Supplementary Data All financial statement schedules have been omitted, since the required information is not applicable or is not present in amounts sufficient to require submission of the schedule, or because the information required is included in the consolidated financial statements and accompanying notes. Apple Inc. | 2025 Form 10-K | 28 Apple Inc. CONSOLIDATED STATEMENTS OF OPERATIONS (In millions, except number of shares, which are reflected in thousands, and per-share amounts) See accompanying Notes to Consolidated Financial Statements. Apple Inc. | 2025 Form 10-K | 29 Apple Inc. CONSOLIDATED STATEMENTS OF COMPREHENSIVE INCOME (In millions) See accompanying Notes to Consolidated Financial Statements.",
+            "quote_normalized": "Apple Inc. | 2025 Form 10-K | 27 Item 8. Financial Statements and Supplementary Data All financial statement schedules have been omitted, since the required information is not applicable or is not present in amounts sufficient to require submission of the schedule, or because the information required is included in the consolidated financial statements and accompanying notes. Apple Inc. | 2025 Form 10-K | 28 Apple Inc. CONSOLIDATED STATEMENTS OF OPERATIONS (In millions, except number of shares, which are reflected in thousands, and per-share amounts) See accompanying Notes to Consolidated Financial Statements. Apple Inc. | 2025 Form 10-K | 29 Apple Inc. CONSOLIDATED STATEMENTS OF COMPREHENSIVE INCOME (In millions) See accompanying Notes to Consolidated Financial Statements.",
+            "quote_hash": "6d34d032c7c296a797aef07b6bf4c8cd335ea26786a6b127b00b54a85b48cfc5",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 393,
+                "source_anchor": "html[1]>body[1]>div[481]>div[1]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 394,
+                "source_anchor": "html[1]>body[1]>div[484]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 396,
+                "source_anchor": "html[1]>body[1]>div[487]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 397,
+                "source_anchor": "html[1]>body[1]>div[488]>div[1]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 398,
+                "source_anchor": "html[1]>body[1]>div[491]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 399,
+                "source_anchor": "html[1]>body[1]>div[492]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 400,
+                "source_anchor": "html[1]>body[1]>div[493]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 402,
+                "source_anchor": "html[1]>body[1]>div[496]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 403,
+                "source_anchor": "html[1]>body[1]>div[497]>div[1]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 404,
+                "source_anchor": "html[1]>body[1]>div[500]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 405,
+                "source_anchor": "html[1]>body[1]>div[501]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 406,
+                "source_anchor": "html[1]>body[1]>div[502]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 408,
+                "source_anchor": "html[1]>body[1]>div[505]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 48,
+        "final_rank": 7,
+        "rrf_score": 0.011904761904761904,
+        "rerank_score": 0.23328939080238342,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 24
+        },
+        "channel_scores": {
+          "narrative_vector": 0.5203291928866263
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "d2652b45-760c-4954-a377-e73a673f51c4",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "4f8fe75c-e3c2-471a-8c6c-a5eeab30669a",
+            "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Based on an evaluation under the supervision and with the participation of the Company's management, the Company's principal executive officer and principal financial officer have concluded that the Company's disclosure controls and procedures as defined in Rules 13a-15(e) and 15d-15(e) under the Exchange Act were effective as of September 27, 2025 to provide reasonable assurance that information required to be disclosed by the Company in reports that it files or submits under the Exchange Act is (i) recorded, processed, summarized and reported within the time periods specified in the SEC rules and forms and (ii) accumulated and communicated to the Company's management, including its principal executive officer and principal financial officer, as appropriate to allow timely decisions regarding required disclosure.",
+            "quote_normalized": "Based on an evaluation under the supervision and with the participation of the Company's management, the Company's principal executive officer and principal financial officer have concluded that the Company's disclosure controls and procedures as defined in Rules 13a-15(e) and 15d-15(e) under the Exchange Act were effective as of September 27, 2025 to provide reasonable assurance that information required to be disclosed by the Company in reports that it files or submits under the Exchange Act is (i) recorded, processed, summarized and reported within the time periods specified in the SEC rules and forms and (ii) accumulated and communicated to the Company's management, including its principal executive officer and principal financial officer, as appropriate to allow timely decisions regarding required disclosure.",
+            "quote_hash": "9ea37c53f64fba1f0f223f2f58a3e68c28807f007d7051ef1a9bc981b27c7d7c",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 648,
+                "source_anchor": "html[1]>body[1]>div[643]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 31,
+        "final_rank": 8,
+        "rrf_score": 0.013157894736842105,
+        "rerank_score": 0.22666580975055695,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 16
+        },
+        "channel_scores": {
+          "narrative_vector": 0.5087884669773848
+        },
+        "xbrl_agreement": null,
+        "label": null
+      }
+    ],
+    "answer_slots": [],
+    "sufficiency": "insufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [
+      "score_uncalibrated"
+    ],
+    "gaps": [
+      "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+    ],
+    "warnings": [],
+    "channel_diagnostics": [
+      {
+        "channel": "narrative_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "narrative_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 40,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 664
+            }
+          ],
+          "requested_rows_in_space": 235,
+          "in_scope_total": 235
+        }
+      },
+      {
+        "channel": "table_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "table_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 30,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 664
+            }
+          ],
+          "requested_rows_in_space": 429,
+          "in_scope_total": 429
+        }
+      }
+    ],
+    "ranking": {
+      "pre_rerank_total": 70,
+      "pre_rerank_truncated": 0,
+      "rerank_requested": 10,
+      "rerank_returned": 10,
+      "delivered": 8,
+      "dropped": 0,
+      "scoring_path": "rerank",
+      "scoring_source": "rerank",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "config_ref": {
+        "rrf_k": 60,
+        "rrf_top_n": 100,
+        "rerank_top_n": 10,
+        "deliver_top_n": 8,
+        "model": "Qwen/Qwen3-Reranker-8B"
+      },
+      "calibration_ref": null,
+      "pre_rerank_ranks": [
+        63,
+        1,
+        13,
+        52,
+        25,
+        68,
+        48,
+        31
+      ],
+      "final_ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 2972.175,
+  "category": "no_evidence",
+  "expected_sufficiency": "insufficient",
+  "expected_status_matched": true,
+  "no_numeric_answer": true
+}

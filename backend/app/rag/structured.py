@@ -40,6 +40,7 @@ from app.rag.models import (
     RouteChannel,
     StructuredOutcome,
 )
+from app.rag.numeric_requests import numeric_request_gap
 from app.rag.query_analysis import (
     formula_input_codes,
     sequential_base_dates,
@@ -357,6 +358,10 @@ def decide_route(
     要带全部输入的来源（ADR-0029 §2）。
     """
     inputs = tuple(calc_inputs)
+    request_gap = numeric_request_gap(parsed)
+    if request_gap is not None:
+        reason, detail = request_gap
+        return StructuredOutcome(RouteChannel.CALCULATION, reason, reason_detail=detail)
     if parsed.intent is Intent.TEXT_EVIDENCE:
         return StructuredOutcome(RouteChannel.TEXT_RETRIEVAL, ProbeReason.TEXT_EVIDENCE)
     if parsed.sources.get("period") is ResolutionSource.AMBIGUOUS:
@@ -600,7 +605,8 @@ async def run_structured(session: AsyncSession, parsed: ParsedQuery) -> Structur
       "不带 entity 查全库"（那正是跨实体污染）。
     """
     if (
-        parsed.intent is Intent.TEXT_EVIDENCE
+        numeric_request_gap(parsed) is not None
+        or parsed.intent is Intent.TEXT_EVIDENCE
         or parsed.sources.get("period") is ResolutionSource.AMBIGUOUS
     ):
         return decide_route(parsed, ())

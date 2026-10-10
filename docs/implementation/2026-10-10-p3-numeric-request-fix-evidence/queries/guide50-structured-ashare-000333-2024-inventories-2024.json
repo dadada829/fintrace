@@ -1,0 +1,156 @@
+{
+  "id": "guide50-structured-ashare-000333-2024-inventories-2024",
+  "split": "train",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "a18c8355-2074-4646-9e94-b8350bddbd95",
+    "query": "美的集团截至2024-12-31的合并口径四(11)存货是多少？请按报告原单位作答。",
+    "intent": "fact_query",
+    "route": "facts",
+    "probe_reason": "unique_fact",
+    "constraints": {
+      "allowed_doc_ids": [
+        "d3ad3cb1-366b-4260-8013-3291f2c9d3c5"
+      ],
+      "entity_id": "338f24e5-f53e-4f5a-80e6-64786815fa4a",
+      "entity_name": null,
+      "metric_code": "inventories",
+      "scope": "consolidated",
+      "currency": "CNY",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "numeric_value",
+        "detail": "committed_fact 唯一且在允许范围内",
+        "satisfied": true,
+        "gap": null
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "b2100234-e0db-48a0-844a-cc4efb8071b6",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "d3ad3cb1-366b-4260-8013-3291f2c9d3c5",
+            "document_hash": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "63,339,188",
+            "quote_normalized": "63,339,188",
+            "quote_hash": "acd0236ab097e2f982d7798b363e5c19c54b281fd1d079614adb99628e3b15a4",
+            "locators": [
+              {
+                "page_no": 156,
+                "bbox": [
+                  276.04998779296875,
+                  353.43798065185547,
+                  338.4700012207031,
+                  366.42798614501953
+                ],
+                "table_ordinal": 195,
+                "row_idx": 16,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "63339188",
+        "unit": "千",
+        "scale": 1000,
+        "currency": "CNY",
+        "value_source_tier": "committed_fact",
+        "fact_id": "ed9883c2-7ddc-48c2-a916-19371dad8bb7",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "338f24e5-f53e-4f5a-80e6-64786815fa4a",
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "存货"
+      }
+    ],
+    "answer_slots": [
+      {
+        "evidence_id": "b2100234-e0db-48a0-844a-cc4efb8071b6",
+        "source_type": "fact",
+        "value_source_tier": "committed_fact",
+        "value": "63339188",
+        "unit": "千",
+        "scale": 1000,
+        "currency": "CNY"
+      }
+    ],
+    "sufficiency": "sufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [],
+    "gaps": [],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 67.994,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 1,
+    "complete": false,
+    "fact_identity_value_slots": [
+      "amount"
+    ],
+    "fact_slot_denominator": 1,
+    "candidates": [
+      {
+        "evidence_id": "b2100234-e0db-48a0-844a-cc4efb8071b6",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "structured_identity_value_or_inputs_mismatch"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

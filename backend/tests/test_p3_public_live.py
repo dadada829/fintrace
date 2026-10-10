@@ -176,3 +176,57 @@ def test_latency_uses_all_observed_requests_and_rejects_nonfinite_samples():
     assert percentile95(list(range(1, 203))) == 192
     with pytest.raises(ValueError, match="invalid_actual_latencies"):
         percentile95([float("nan")])
+
+
+@pytest.mark.parametrize(
+    "kind",
+    [
+        "retrieval_change",
+        "retrieval_add",
+        "ingest_change",
+        "ingest_add",
+        "ingest_delete",
+        "lock_change",
+    ],
+)
+def test_preaccept_candidate_keeps_actual_ingestion_version_and_rejects_producer_drift(
+    tmp_path, monkeypatch, kind
+):
+    from scripts import p3_public_preaccept as runner
+    from scripts.p3_gold_contract import canonical_sha256
+
+    paths = ["backend/app/rag/models.py", "backend/app/ingest/layout.py", "backend/uv.lock"]
+    for name in paths:
+        p = tmp_path / name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(b"original\n")
+    hashes = {n: content_sha256((tmp_path / n).read_bytes()) for n in paths[:2]}
+    recipe = {
+        "code_files": hashes,
+        "code_sha256": canonical_sha256(hashes),
+        "dependency_lock_sha256": content_sha256(b"original\n"),
+        "parser_version": "actual-original-parser",
+    }
+    monkeypatch.setattr(runner, "ROOT", tmp_path)
+    target = {
+        "retrieval_change": paths[0],
+        "retrieval_add": "backend/app/rag/new_guard.py",
+        "ingest_change": paths[1],
+        "ingest_add": "backend/app/ingest/new_parser.py",
+        "ingest_delete": paths[1],
+        "lock_change": paths[2],
+    }[kind]
+    if kind == "ingest_delete":
+        (tmp_path / target).unlink()
+    else:
+        (tmp_path / target).write_bytes(b"changed\n")
+    if kind.startswith("retrieval"):
+        actual = runner.candidate_code(recipe)
+        assert actual["changed_from_producer"] == [target]
+        assert actual["code_sha256"] != recipe["code_sha256"]
+        assert recipe["parser_version"] == "actual-original-parser"
+    else:
+        with pytest.raises(
+            ValueError, match=r"ingestion_dependency_changed|production_dependency_lock_changed"
+        ):
+            runner.candidate_code(recipe)
