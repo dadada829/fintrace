@@ -1,0 +1,2356 @@
+{
+  "id": "public160-diagnostic-ashare-601318-legacy-147",
+  "split": "train",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "b0708356-b307-46fc-a435-2864a85a8aae",
+    "query": "中国平安截至2024-12-31的合并口径负债合计是多少？按报告原单位作答。 同时提供原文证据回答：中国平安如何建立全面风险管理体系，并通过哪些识别、计量及控制环节支持业务发展？",
+    "intent": "diagnostic",
+    "route": "composite",
+    "probe_reason": "diagnostic",
+    "constraints": {
+      "allowed_doc_ids": [
+        "589679f6-1bda-433a-a1f3-fe8bce7182e9"
+      ],
+      "entity_id": "5c936ef7-29e0-4592-8df4-362bbaf0bd2f",
+      "entity_name": null,
+      "metric_code": "total_liabilities",
+      "scope": "consolidated",
+      "currency": "CNY",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "text_support",
+        "detail": "经校准的概率证据支撑",
+        "satisfied": false,
+        "gap": "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "9f8e17b1-8e52-4168-b7ac-046a9d48dfa5",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "589679f6-1bda-433a-a1f3-fe8bce7182e9",
+            "document_hash": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "11,653,115",
+            "quote_normalized": "11,653,115",
+            "quote_hash": "1c1c71e7b5a418479fa6b146075e062803aaf091310fa61dc4d6d45c0bd824d2",
+            "locators": [
+              {
+                "page_no": 156,
+                "bbox": [
+                  406.40087890625,
+                  540.2786865234375,
+                  495.1959228515625,
+                  549.6708374023438
+                ],
+                "table_ordinal": 79,
+                "row_idx": 107,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "589679f6-1bda-433a-a1f3-fe8bce7182e9",
+            "document_hash": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "负债合计",
+            "quote_normalized": "负债合计",
+            "quote_hash": "baf55bdcc26e3e2f754ab32108bce9ab023d8220d546034709a260eebc91c244",
+            "locators": [
+              {
+                "page_no": 156,
+                "bbox": [
+                  51.78960037231445,
+                  540.2786865234375,
+                  355.587890625,
+                  549.6708374023438
+                ],
+                "table_ordinal": 79,
+                "row_idx": 107,
+                "col_idx": 1,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "589679f6-1bda-433a-a1f3-fe8bce7182e9",
+            "document_hash": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "10,354,453",
+            "quote_normalized": "10,354,453",
+            "quote_hash": "f59ffef51c25bde84cde3c7458aa5c51f7ca8c2678bec2987859adce1443dcc2",
+            "locators": [
+              {
+                "page_no": 156,
+                "bbox": [
+                  495.1959228515625,
+                  540.2786865234375,
+                  547.0938720703125,
+                  549.6708374023438
+                ],
+                "table_ordinal": 79,
+                "row_idx": 107,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "589679f6-1bda-433a-a1f3-fe8bce7182e9",
+            "document_hash": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "合并资产负债表",
+            "quote_normalized": "合并资产负债表",
+            "quote_hash": "a503cec3d359c49d4f75be821038bde694fb7981c98437cde5960457c1190ceb",
+            "locators": [
+              {
+                "page_no": 155,
+                "bbox": [
+                  51.78947067260742,
+                  27.459943771362305,
+                  355.587890625,
+                  55.05688285827637
+                ],
+                "table_ordinal": 79,
+                "row_idx": 0,
+                "col_idx": 1,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "11653115",
+        "unit": "百万",
+        "scale": 1000000,
+        "currency": "CNY",
+        "value_source_tier": "committed_fact",
+        "fact_id": "34a325b2-dbf3-40a5-b823-a80158f9800f",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "5c936ef7-29e0-4592-8df4-362bbaf0bd2f",
+        "metric_code": "total_liabilities",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "负债合计"
+      },
+      {
+        "evidence_id": "df3f398f-6455-498e-9983-3e0534cfaece",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "589679f6-1bda-433a-a1f3-fe8bce7182e9",
+            "document_hash": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "负债合计 | 11,653,115 | 10,354,453",
+            "quote_normalized": "负债合计 | 11,653,115 | 10,354,453",
+            "quote_hash": "f51ef5dd1fa84bf178063335d0bb8620057ebe086f45b8c97eb948b3ad11309d",
+            "locators": [
+              {
+                "page_no": 156,
+                "bbox": [
+                  51.78960037231445,
+                  540.2786865234375,
+                  355.587890625,
+                  549.6708374023438
+                ],
+                "table_ordinal": 79,
+                "row_idx": 107,
+                "col_idx": 1,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 156,
+                "bbox": [
+                  406.40087890625,
+                  540.2786865234375,
+                  495.1959228515625,
+                  549.6708374023438
+                ],
+                "table_ordinal": 79,
+                "row_idx": 107,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 156,
+                "bbox": [
+                  495.1959228515625,
+                  540.2786865234375,
+                  547.0938720703125,
+                  549.6708374023438
+                ],
+                "table_ordinal": 79,
+                "row_idx": 107,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "589679f6-1bda-433a-a1f3-fe8bce7182e9",
+            "document_hash": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "合并资产负债表",
+            "quote_normalized": "合并资产负债表",
+            "quote_hash": "a503cec3d359c49d4f75be821038bde694fb7981c98437cde5960457c1190ceb",
+            "locators": [
+              {
+                "page_no": 155,
+                "bbox": [
+                  51.78947067260742,
+                  27.459943771362305,
+                  355.587890625,
+                  55.05688285827637
+                ],
+                "table_ordinal": 79,
+                "row_idx": 0,
+                "col_idx": 1,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "11653115",
+        "unit": "百万",
+        "scale": 1000000,
+        "currency": "CNY",
+        "value_source_tier": "table_cell",
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": "table#79@r107c3",
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": 6,
+        "final_rank": 1,
+        "rrf_score": 0.015873015873015872,
+        "rerank_score": 0.9964514970779419,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 3
+        },
+        "channel_scores": {
+          "table_vector": 0.3598216772079468
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "4bfdcd3c-0fa3-44c4-b479-9b518f7ef64a",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "589679f6-1bda-433a-a1f3-fe8bce7182e9",
+            "document_hash": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "负债合计 | 50,043 | 21,675",
+            "quote_normalized": "负债合计 | 50,043 | 21,675",
+            "quote_hash": "b3fd40a506b495027cf71353eb2aaf2c49a50a9ef46b569a22ff95d0b9ab51a4",
+            "locators": [
+              {
+                "page_no": 164,
+                "bbox": [
+                  51.78953170776367,
+                  587.8449096679688,
+                  348.3778991699219,
+                  597.3540649414062
+                ],
+                "table_ordinal": 88,
+                "row_idx": 56,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 164,
+                "bbox": [
+                  406.40087890625,
+                  587.8449096679688,
+                  495.1959228515625,
+                  597.3540649414062
+                ],
+                "table_ordinal": 88,
+                "row_idx": 56,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 164,
+                "bbox": [
+                  495.1959228515625,
+                  587.8449096679688,
+                  547.0938720703125,
+                  597.3540649414062
+                ],
+                "table_ordinal": 88,
+                "row_idx": 56,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "589679f6-1bda-433a-a1f3-fe8bce7182e9",
+            "document_hash": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "附注十五",
+            "quote_normalized": "附注十五",
+            "quote_hash": "bb37102d74d7b9cb2fed75844ec1ab40a8a0c1154c1537c24db65820823e3168",
+            "locators": [
+              {
+                "page_no": 164,
+                "bbox": [
+                  348.3778991699219,
+                  150.3373565673828,
+                  406.40087890625,
+                  157.57936096191406
+                ],
+                "table_ordinal": 88,
+                "row_idx": 0,
+                "col_idx": 1,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "589679f6-1bda-433a-a1f3-fe8bce7182e9",
+            "document_hash": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2024年12月31日",
+            "quote_normalized": "2024年12月31日",
+            "quote_hash": "119665da651fc6d06f32984f84a3fa46f04d88df7b1fce62da2a4bac09c1098e",
+            "locators": [
+              {
+                "page_no": 164,
+                "bbox": [
+                  406.40087890625,
+                  150.3373565673828,
+                  495.1959228515625,
+                  157.57936096191406
+                ],
+                "table_ordinal": 88,
+                "row_idx": 0,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "589679f6-1bda-433a-a1f3-fe8bce7182e9",
+            "document_hash": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2023年12月31日",
+            "quote_normalized": "2023年12月31日",
+            "quote_hash": "2120628d8a012539ad48f54c020073540d3e44bcb359dc6d24dad19b3e713fc3",
+            "locators": [
+              {
+                "page_no": 164,
+                "bbox": [
+                  495.1959228515625,
+                  150.3373565673828,
+                  547.0938720703125,
+                  157.57936096191406
+                ],
+                "table_ordinal": 88,
+                "row_idx": 0,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "50043",
+        "unit": "百万",
+        "scale": 1000000,
+        "currency": "CNY",
+        "value_source_tier": "table_cell",
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": "table#88@r56c2",
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": 28,
+        "final_rank": 2,
+        "rrf_score": 0.013513513513513514,
+        "rerank_score": 0.9914647936820984,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 14
+        },
+        "channel_scores": {
+          "table_vector": 0.3844582805360377
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "2000f7e5-cbcb-43e1-9f41-aadf3b45cb22",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "589679f6-1bda-433a-a1f3-fe8bce7182e9",
+            "document_hash": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "经营情况讨论及分析 风险管理目标 平安成立三十多年以来，一直将风险管理视为经营管理活动和业务活动的核心内容之一，稳步建立与集团战略相匹配、与业务 特点相结合的全面风险管理体系，不断完善风险管理组织架构，规范风险管理流程，采取定性和定量相结合的风险管理方法， 进行风险的识别、计量、评估、监测、报告、控制和缓释等工作，在风险可控的前提下，促进本集团各类业务持续健康发展， 为建设成为国际领先的 \" 综合金融 + 医疗养老 \" 服务集团的战略目标保驾护航。 结合国内外经济环境的变化、法律法规和监管政策的更新以及集团内各类业务品种丰富等因素，本集团持续健全完善合规内控 管理机制，以资本管理为核心，以风险治理为基础，以风险偏好为导向，以风险量化工具及风险绩效考核为主要手段，建立健 全符合国际标准的、科学强大的全面风险管理体系，持续提升风险管理与技术水平，动态管理公司承担的单个风险和累积风 险，实现风险管理与业务发展的平衡，支持集团各类业务持续健康发展。 风险管理组织架构 本集团积极落实《中华人民共和国公司法》等相关法律法规、监管规定和《公司章程》等相关公司制度对风险治理的要求，形成 了由集团董事会负最终责任，管理层直接领导，以相关专业委员会为依托，各职能部门密切配合，覆盖各成员公司及业务条线 的风险管理组织体系。 董事会是公司风险管理最高决策机构，对全面风险管理工作的有效性负责。 董事会下设审计与风险管理委员会，全面了解公司面临的各项重大风险及其管理状况，监督风险管理体系运行的有效性，对以 下事项进行审议并向董事会提出意见和建议： 风险管理的总体目标、风险偏好和容忍度、风险管理政策及工作制度； 风险管理机构设置及其职责； 重大决策的风险评估和重大风险的解决方案； 年度风险评估报告。",
+            "quote_normalized": "经营情况讨论及分析 风险管理目标 平安成立三十多年以来，一直将风险管理视为经营管理活动和业务活动的核心内容之一，稳步建立与集团战略相匹配、与业务 特点相结合的全面风险管理体系，不断完善风险管理组织架构，规范风险管理流程，采取定性和定量相结合的风险管理方法， 进行风险的识别、计量、评估、监测、报告、控制和缓释等工作，在风险可控的前提下，促进本集团各类业务持续健康发展， 为建设成为国际领先的 \" 综合金融 + 医疗养老 \" 服务集团的战略目标保驾护航。 结合国内外经济环境的变化、法律法规和监管政策的更新以及集团内各类业务品种丰富等因素，本集团持续健全完善合规内控 管理机制，以资本管理为核心，以风险治理为基础，以风险偏好为导向，以风险量化工具及风险绩效考核为主要手段，建立健 全符合国际标准的、科学强大的全面风险管理体系，持续提升风险管理与技术水平，动态管理公司承担的单个风险和累积风 险，实现风险管理与业务发展的平衡，支持集团各类业务持续健康发展。 风险管理组织架构 本集团积极落实《中华人民共和国公司法》等相关法律法规、监管规定和《公司章程》等相关公司制度对风险治理的要求，形成 了由集团董事会负最终责任，管理层直接领导，以相关专业委员会为依托，各职能部门密切配合，覆盖各成员公司及业务条线 的风险管理组织体系。 董事会是公司风险管理最高决策机构，对全面风险管理工作的有效性负责。 董事会下设审计与风险管理委员会，全面了解公司面临的各项重大风险及其管理状况，监督风险管理体系运行的有效性，对以 下事项进行审议并向董事会提出意见和建议： 风险管理的总体目标、风险偏好和容忍度、风险管理政策及工作制度； 风险管理机构设置及其职责； 重大决策的风险评估和重大风险的解决方案； 年度风险评估报告。",
+            "quote_hash": "6e1552984ec3f7a418d5b1b3eab4efffc11ed40293d5133c21542d1fa0f6f181",
+            "locators": [
+              {
+                "page_no": 79,
+                "bbox": [
+                  573.3845825195312,
+                  217.1553192138672,
+                  583.7869873046875,
+                  301.5859375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1416,
+                "source_anchor": null
+              },
+              {
+                "page_no": 79,
+                "bbox": [
+                  42.51969909667969,
+                  219.04322814941406,
+                  104.01969909667969,
+                  230.7632293701172
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1417,
+                "source_anchor": null
+              },
+              {
+                "page_no": 79,
+                "bbox": [
+                  42.51969909667969,
+                  233.44448852539062,
+                  552.0994873046875,
+                  284.240478515625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1418,
+                "source_anchor": null
+              },
+              {
+                "page_no": 79,
+                "bbox": [
+                  42.51969909667969,
+                  300.9444885253906,
+                  552.0994873046875,
+                  351.740478515625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1419,
+                "source_anchor": null
+              },
+              {
+                "page_no": 79,
+                "bbox": [
+                  42.51969909667969,
+                  367.543212890625,
+                  124.61970520019531,
+                  379.2632141113281
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1420,
+                "source_anchor": null
+              },
+              {
+                "page_no": 79,
+                "bbox": [
+                  42.51969909667969,
+                  381.94451904296875,
+                  552.0994873046875,
+                  419.2405090332031
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1421,
+                "source_anchor": null
+              },
+              {
+                "page_no": 79,
+                "bbox": [
+                  42.51969909667969,
+                  435.94451904296875,
+                  348.1596374511719,
+                  446.2405090332031
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1422,
+                "source_anchor": null
+              },
+              {
+                "page_no": 79,
+                "bbox": [
+                  42.51969909667969,
+                  462.94451904296875,
+                  552.0994873046875,
+                  486.7405090332031
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1423,
+                "source_anchor": null
+              },
+              {
+                "page_no": 79,
+                "bbox": [
+                  47.391700744628906,
+                  502.3285217285156,
+                  354.54364013671875,
+                  513.7405395507812
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1424,
+                "source_anchor": null
+              },
+              {
+                "page_no": 79,
+                "bbox": [
+                  47.391700744628906,
+                  529.3284912109375,
+                  187.68370056152344,
+                  540.740478515625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1425,
+                "source_anchor": null
+              },
+              {
+                "page_no": 79,
+                "bbox": [
+                  47.391700744628906,
+                  556.3284912109375,
+                  252.57373046875,
+                  567.740478515625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1426,
+                "source_anchor": null
+              },
+              {
+                "page_no": 79,
+                "bbox": [
+                  47.391700744628906,
+                  583.3284912109375,
+                  148.3536834716797,
+                  594.740478515625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1427,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 9,
+        "final_rank": 3,
+        "rrf_score": 0.015384615384615385,
+        "rerank_score": 0.9826799631118774,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 5
+        },
+        "channel_scores": {
+          "narrative_vector": 0.29959456326993794
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "53fe0338-2669-4f79-8909-3b86f786dff5",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "589679f6-1bda-433a-a1f3-fe8bce7182e9",
+            "document_hash": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "负债和股东权益总计 | 12,957,827 | 11,583,417",
+            "quote_normalized": "负债和股东权益总计 | 12,957,827 | 11,583,417",
+            "quote_hash": "f907a678bc4c602c08f8b7fee377d7efdeafa56f2fba0a53c882813cfcdf14cf",
+            "locators": [
+              {
+                "page_no": 157,
+                "bbox": [
+                  51.78959274291992,
+                  383.599609375,
+                  355.587890625,
+                  392.99176025390625
+                ],
+                "table_ordinal": 79,
+                "row_idx": 134,
+                "col_idx": 1,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 157,
+                "bbox": [
+                  406.40087890625,
+                  383.599609375,
+                  495.1959228515625,
+                  392.99176025390625
+                ],
+                "table_ordinal": 79,
+                "row_idx": 134,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 157,
+                "bbox": [
+                  495.1959228515625,
+                  383.599609375,
+                  547.0938720703125,
+                  392.99176025390625
+                ],
+                "table_ordinal": 79,
+                "row_idx": 134,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "589679f6-1bda-433a-a1f3-fe8bce7182e9",
+            "document_hash": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "合并资产负债表",
+            "quote_normalized": "合并资产负债表",
+            "quote_hash": "a503cec3d359c49d4f75be821038bde694fb7981c98437cde5960457c1190ceb",
+            "locators": [
+              {
+                "page_no": 155,
+                "bbox": [
+                  51.78947067260742,
+                  27.459943771362305,
+                  355.587890625,
+                  55.05688285827637
+                ],
+                "table_ordinal": 79,
+                "row_idx": 0,
+                "col_idx": 1,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "百万",
+        "scale": 1000000,
+        "currency": "CNY",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 42,
+        "final_rank": 4,
+        "rrf_score": 0.012345679012345678,
+        "rerank_score": 0.9724999070167542,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 21
+        },
+        "channel_scores": {
+          "table_vector": 0.3897588849067688
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "29648ebb-46f3-4913-a6a8-b62578f00508",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "589679f6-1bda-433a-a1f3-fe8bce7182e9",
+            "document_hash": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "通过理赔处置程序调查和评定索赔案件，甄别、防范可疑的理赔或欺诈性索赔； 通过有效的产品管理流程，根据最新、准确和可靠的经验数据，进行经验分析和趋势研究，做好产品结构管理，控制保 险风险； 遵循有效的保险合同负债评估流程和方法，准确评估未到期责任负债与已发生赔款负债，并定期进行保险合同负债充足 性检验； 通过有效的再保险管理制度，合理设置自留风险限额，利用再保安排发挥风险转移作用，将超额风险转移给高安全性的 再保险公司，控制保险风险。 1 . 2 市场风险 市场风险是指由于利率、权益价格、汇率、房地产价格等不利变动，导致本集团遭受损失的风险。 本集团持续完善市场风险管理体系，强化集团市场风险识别、计量、评估、监测、报告、控制和缓释能力；完善风险管理信息 报告机制，提升集团市场风险并表监测与管理水平；优化压力测试工作，发挥压力测试在风险底线管控中的决策价值；持续完 善风险限额管理体系，形成覆盖集团整体、各成员公司、各业务条线等多个层面的风险监测机制；强化风险预警机制，提升风 险管理的针对性、前瞻性和深入性。本集团面临的市场风险主要包括利率风险、权益风险、外汇风险、房地产价格风险等。 市场风险－利率风险 本集团持有的固定到期日投资面临利率风险，这些投资主要指资产负债表内以公允价值入账的债权型投资。对于这类投资面临 的利率风险，本集团主要采用敏感性分析、压力测试等方法进行分析。 评估保险业务利率风险敏感性时，假设政府债券收益率曲线以 10 个基点为单位平行变动的影响见下表： 增加 ╱ （减少） 增加 ╱ （减少） 2024 年 12 月 31 日 （人民币百万元） 利率变动 税前利润 税前股东权益 分类以公允价值计量且其变动计入当期损益及以公允价值计量且其变动计入其他 综合收益的债权型投资 增加 10 个基点 ( 3 , 428 ) ( 47 , 949 ) 市场风险－权益风险",
+            "quote_normalized": "通过理赔处置程序调查和评定索赔案件，甄别、防范可疑的理赔或欺诈性索赔； 通过有效的产品管理流程，根据最新、准确和可靠的经验数据，进行经验分析和趋势研究，做好产品结构管理，控制保 险风险； 遵循有效的保险合同负债评估流程和方法，准确评估未到期责任负债与已发生赔款负债，并定期进行保险合同负债充足 性检验； 通过有效的再保险管理制度，合理设置自留风险限额，利用再保安排发挥风险转移作用，将超额风险转移给高安全性的 再保险公司，控制保险风险。 1 . 2 市场风险 市场风险是指由于利率、权益价格、汇率、房地产价格等不利变动，导致本集团遭受损失的风险。 本集团持续完善市场风险管理体系，强化集团市场风险识别、计量、评估、监测、报告、控制和缓释能力；完善风险管理信息 报告机制，提升集团市场风险并表监测与管理水平；优化压力测试工作，发挥压力测试在风险底线管控中的决策价值；持续完 善风险限额管理体系，形成覆盖集团整体、各成员公司、各业务条线等多个层面的风险监测机制；强化风险预警机制，提升风 险管理的针对性、前瞻性和深入性。本集团面临的市场风险主要包括利率风险、权益风险、外汇风险、房地产价格风险等。 市场风险－利率风险 本集团持有的固定到期日投资面临利率风险，这些投资主要指资产负债表内以公允价值入账的债权型投资。对于这类投资面临 的利率风险，本集团主要采用敏感性分析、压力测试等方法进行分析。 评估保险业务利率风险敏感性时，假设政府债券收益率曲线以 10 个基点为单位平行变动的影响见下表： 增加 ╱ （减少） 增加 ╱ （减少） 2024 年 12 月 31 日 （人民币百万元） 利率变动 税前利润 税前股东权益 分类以公允价值计量且其变动计入当期损益及以公允价值计量且其变动计入其他 综合收益的债权型投资 增加 10 个基点 ( 3 , 428 ) ( 47 , 949 ) 市场风险－权益风险",
+            "quote_hash": "edd37985e8573053b954b353620808284acd05a3a97d09f6427a8b8ad874e915",
+            "locators": [
+              {
+                "page_no": 83,
+                "bbox": [
+                  47.391700744628906,
+                  405.9302062988281,
+                  391.62359619140625,
+                  417.3421936035156
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1518,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  47.391700744628906,
+                  434.9302062988281,
+                  546.9635009765625,
+                  446.3421936035156
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1519,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  65.1937026977539,
+                  450.5451965332031,
+                  104.25369262695312,
+                  460.8411865234375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1520,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  47.391700744628906,
+                  478.4302062988281,
+                  546.9635009765625,
+                  489.8421936035156
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1521,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  65.1937026977539,
+                  494.0451965332031,
+                  104.25369262695312,
+                  504.3411865234375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1522,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  47.391700744628906,
+                  521.93017578125,
+                  546.9635009765625,
+                  533.3421630859375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1523,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  65.1937026977539,
+                  537.5452270507812,
+                  185.43370056152344,
+                  547.8411865234375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1524,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  42.513702392578125,
+                  565.0221557617188,
+                  92.23869323730469,
+                  577.1001586914062
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1525,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  42.513702392578125,
+                  581.0421752929688,
+                  440.8535461425781,
+                  591.338134765625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1526,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  42.513702392578125,
+                  610.0402221679688,
+                  552.093505859375,
+                  620.336181640625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1527,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  42.513702392578125,
+                  624.5391845703125,
+                  552.093505859375,
+                  634.8351440429688
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1528,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  42.513702392578125,
+                  639.0382080078125,
+                  552.093505859375,
+                  649.3341674804688
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1529,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  42.513702392578125,
+                  653.5371704101562,
+                  542.823486328125,
+                  663.8331298828125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1530,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  41.32728958129883,
+                  682.5462646484375,
+                  128.97166442871094,
+                  693.0582275390625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1531,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  42.51969909667969,
+                  697.0462646484375,
+                  552.0994873046875,
+                  707.3422241210938
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1532,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  42.51969909667969,
+                  711.5452270507812,
+                  329.6196594238281,
+                  721.8411865234375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1533,
+                "source_anchor": null
+              },
+              {
+                "page_no": 84,
+                "bbox": [
+                  42.51969909667969,
+                  140.25650024414062,
+                  462.42352294921875,
+                  150.5885009765625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1536,
+                "source_anchor": null
+              },
+              {
+                "page_no": 84,
+                "bbox": [
+                  435.96099853515625,
+                  161.21739196777344,
+                  478.7443542480469,
+                  181.23739624023438
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1537,
+                "source_anchor": null
+              },
+              {
+                "page_no": 84,
+                "bbox": [
+                  506.8297119140625,
+                  161.21739196777344,
+                  549.613037109375,
+                  181.23739624023438
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1538,
+                "source_anchor": null
+              },
+              {
+                "page_no": 84,
+                "bbox": [
+                  39.369693756103516,
+                  167.6013946533203,
+                  405.3556213378906,
+                  184.1073760986328
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1539,
+                "source_anchor": null
+              },
+              {
+                "page_no": 84,
+                "bbox": [
+                  450.4573059082031,
+                  176.09938049316406,
+                  476.2243347167969,
+                  184.1073760986328
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1540,
+                "source_anchor": null
+              },
+              {
+                "page_no": 84,
+                "bbox": [
+                  508.3479919433594,
+                  176.09938049316406,
+                  547.093017578125,
+                  184.1073760986328
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1541,
+                "source_anchor": null
+              },
+              {
+                "page_no": 84,
+                "bbox": [
+                  42.51969909667969,
+                  193.30099487304688,
+                  334.2816467285156,
+                  203.5970001220703
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1542,
+                "source_anchor": null
+              },
+              {
+                "page_no": 84,
+                "bbox": [
+                  52.72570037841797,
+                  206.18902587890625,
+                  550.5759887695312,
+                  217.63702392578125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1543,
+                "source_anchor": null
+              },
+              {
+                "page_no": 84,
+                "bbox": [
+                  41.32728958129883,
+                  238.04434204101562,
+                  128.97166442871094,
+                  248.55633544921875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1544,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 53,
+        "final_rank": 5,
+        "rrf_score": 0.011494252873563218,
+        "rerank_score": 0.936510443687439,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 27
+        },
+        "channel_scores": {
+          "narrative_vector": 0.3374999962747083
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "852c77a0-1b8c-4604-ad46-e85776b93650",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "589679f6-1bda-433a-a1f3-fe8bce7182e9",
+            "document_hash": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2024 年 12 月 31 日 增加 ╱ （减少）税前利润 增加 ╱ （减少）税前股东权益 （人民币百万元） 单项变量变动 再保前 再保后 再保前 再保后 死亡、疾病和意外等发生率 ( 1 ) + 10 % ( 8 , 798 ) ( 8 , 310 ) ( 20 , 652 ) ( 18 , 981 ) 保单退保率 + ╱ - 10 % ( 2 , 524 ) ( 2 , 509 ) ( 6 , 028 ) ( 6 , 037 ) 保单维护费用率 + 5 % ( 585 ) ( 581 ) ( 1 , 031 ) ( 1 , 027 ) 注： ( 1 ) 死亡、疾病和意外等发生率的变动是指寿险保单死亡率、发病率和意外等发生率上升 10 % （与年金险保单领取期前死亡率上升 10 % ，领取期后死亡率下降 10 % ）。 本集团财产及短期人身保险合同假设敏感性分析 2024 年 12 月 31 日 增加 ╱ （减少）税前利润 增加 ╱ （减少）税前股东权益 （人民币百万元） 平均赔款成本变动 再保前 再保后 再保前 再保后 财产保险 + 5 % ( 7 , 343 ) ( 6 , 465 ) ( 7 , 343 ) ( 6 , 465 ) 短期人身保险 + 5 % ( 637 ) ( 531 ) ( 637 ) ( 531 ) 经营情况讨论及分析 本集团通过下列机制和流程管理保险风险： 制定保险风险管理制度，在集团内形成一套科学、统一的保险风险管理体系； 建立并定期监控保险风险核心指标，分析异常变动，采取管理措施； 建立模型管理制度，推进集团精算模型的统一化、标准化和规范化，严控模型风险； 通过实施有效的产品开发管理制度，设计开发恰当的保险责任，合理定价，控制产品定价风险； 通过实施谨慎的核保制度，并制定签署保险合同和承担保险风险的相关指引，有效防范和降低逆选择风险；",
+            "quote_normalized": "2024 年 12 月 31 日 增加 ╱ （减少）税前利润 增加 ╱ （减少）税前股东权益 （人民币百万元） 单项变量变动 再保前 再保后 再保前 再保后 死亡、疾病和意外等发生率 ( 1 ) + 10 % ( 8 , 798 ) ( 8 , 310 ) ( 20 , 652 ) ( 18 , 981 ) 保单退保率 + ╱ - 10 % ( 2 , 524 ) ( 2 , 509 ) ( 6 , 028 ) ( 6 , 037 ) 保单维护费用率 + 5 % ( 585 ) ( 581 ) ( 1 , 031 ) ( 1 , 027 ) 注： ( 1 ) 死亡、疾病和意外等发生率的变动是指寿险保单死亡率、发病率和意外等发生率上升 10 % （与年金险保单领取期前死亡率上升 10 % ，领取期后死亡率下降 10 % ）。 本集团财产及短期人身保险合同假设敏感性分析 2024 年 12 月 31 日 增加 ╱ （减少）税前利润 增加 ╱ （减少）税前股东权益 （人民币百万元） 平均赔款成本变动 再保前 再保后 再保前 再保后 财产保险 + 5 % ( 7 , 343 ) ( 6 , 465 ) ( 7 , 343 ) ( 6 , 465 ) 短期人身保险 + 5 % ( 637 ) ( 531 ) ( 637 ) ( 531 ) 经营情况讨论及分析 本集团通过下列机制和流程管理保险风险： 制定保险风险管理制度，在集团内形成一套科学、统一的保险风险管理体系； 建立并定期监控保险风险核心指标，分析异常变动，采取管理措施； 建立模型管理制度，推进集团精算模型的统一化、标准化和规范化，严控模型风险； 通过实施有效的产品开发管理制度，设计开发恰当的保险责任，合理定价，控制产品定价风险； 通过实施谨慎的核保制度，并制定签署保险合同和承担保险风险的相关指引，有效防范和降低逆选择风险；",
+            "quote_hash": "76b08af4effc4daa86e4b990785b9ea7c602b179b1484e9a2fe173d01bcdf69d",
+            "locators": [
+              {
+                "page_no": 82,
+                "bbox": [
+                  42.51969909667969,
+                  676.8960571289062,
+                  542.9917602539062,
+                  696.916015625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1497,
+                "source_anchor": null
+              },
+              {
+                "page_no": 82,
+                "bbox": [
+                  39.01969909667969,
+                  697.0568237304688,
+                  547.0936889648438,
+                  705.0648193359375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1498,
+                "source_anchor": null
+              },
+              {
+                "page_no": 82,
+                "bbox": [
+                  42.51969909667969,
+                  713.1403198242188,
+                  550.9552001953125,
+                  724.5883178710938
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1499,
+                "source_anchor": null
+              },
+              {
+                "page_no": 82,
+                "bbox": [
+                  42.51824951171875,
+                  722.3203735351562,
+                  550.9552612304688,
+                  748.0603637695312
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1500,
+                "source_anchor": null
+              },
+              {
+                "page_no": 82,
+                "bbox": [
+                  42.518310546875,
+                  745.684326171875,
+                  550.9553833007812,
+                  757.13232421875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1501,
+                "source_anchor": null
+              },
+              {
+                "page_no": 82,
+                "bbox": [
+                  42.51969909667969,
+                  762.0256958007812,
+                  549.0747680664062,
+                  770.9296875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1502,
+                "source_anchor": null
+              },
+              {
+                "page_no": 82,
+                "bbox": [
+                  70.86968994140625,
+                  774.0237426757812,
+                  94.80968475341797,
+                  782.927734375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1503,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  42.51969909667969,
+                  140.3013916015625,
+                  236.9197235107422,
+                  150.84938049316406
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1505,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  42.51969909667969,
+                  146.84959411621094,
+                  542.9917602539062,
+                  166.86959838867188
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1506,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  39.01969909667969,
+                  168.8355255126953,
+                  547.0936889648438,
+                  176.84352111816406
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1507,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  42.51969909667969,
+                  184.91900634765625,
+                  550.9567260742188,
+                  196.36700439453125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1509,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  42.519775390625,
+                  201.19097900390625,
+                  550.9568481445312,
+                  212.63897705078125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1510,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  573.3845825195312,
+                  217.1553192138672,
+                  583.7869873046875,
+                  301.5859375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1511,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  42.51969909667969,
+                  232.04623413085938,
+                  220.6297149658203,
+                  242.3422393798828
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1512,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  47.391700744628906,
+                  260.93023681640625,
+                  382.3536071777344,
+                  272.34222412109375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1513,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  47.391700744628906,
+                  289.93023681640625,
+                  345.2736511230469,
+                  301.34222412109375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1514,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  47.391700744628906,
+                  318.93023681640625,
+                  410.16357421875,
+                  330.34222412109375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1515,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  47.391700744628906,
+                  347.9302062988281,
+                  456.5135192871094,
+                  359.3421936035156
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1516,
+                "source_anchor": null
+              },
+              {
+                "page_no": 83,
+                "bbox": [
+                  47.391700744628906,
+                  376.9302062988281,
+                  502.86346435546875,
+                  388.3421936035156
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1517,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 40,
+        "final_rank": 6,
+        "rrf_score": 0.0125,
+        "rerank_score": 0.9273471236228943,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 20
+        },
+        "channel_scores": {
+          "narrative_vector": 0.3247472047805786
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "394ccb2a-9b3c-4c60-80fa-76ace14cc3c1",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "589679f6-1bda-433a-a1f3-fe8bce7182e9",
+            "document_hash": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "本集团主要通过以下机制和措施管理操作风险： 建立健全公司操作风险识别、评估、监测、控制╱缓释和报告的全面管理体系； 持续优化公司操作风险管理政策、框架、流程、系统及工具标准，提升操作风险管理水平； 优化并推动成员公司实施操作风险管理工具，如：操作风险自评估、关键风险指标、操作风险损失数据库； 根据监管要求和实际管理需要推进操作风险资本计量工作； 通过开展操作风险管理方面的培训倡导，推动操作风险管理文化建设。 1 . 5 战略风险 战略风险是指由于战略制定和实施的流程无效或经营环境的变化，导致战略与市场环境和公司能力不匹配的风险。 本集团建立了较为完善的战略风险管理体系和流程，充分研究国内外宏观经济形势、监管政策影响和市场竞争动态，对集团整 体战略和发展规划进行充分论证研究，统筹并定期制定集团整体战略发展规划和年度经营计划，明确了集团及各成员公司战略 发展重点，确保各成员公司战略目标与集团整体保持一致，各成员公司之间战略目标相互协调。同时，集团定期对各成员公司 战略规划和年度计划执行情况进行指导监督和评估，确保集团整体发展规划的落实。 2024 年，本集团遵循战略风险管理各项要 求，加强对产品战略、投资战略、品牌战略、海外发展战略的管理，有效推进相关工作持续进行。 1 . 6 声誉风险 声誉风险是指由集团和各成员公司的行为、从业人员行为或外部事件等，导致利益相关方、社会公众、媒体等对公司形成负面 评价，从而损害公司品牌价值，不利于集团和各成员公司正常经营的风险。 本集团根据有关法律法规和监管要求，在集团层面建立声誉风险管理体系，识别和防范整个集团范围内的声誉风险，应对声誉 事件带来的负面影响。包括建立健全声誉风险的事前评估机制，从源头减少声誉风险触发因素，根据评估结果制定应对预案； 完善事中声誉危机管理流程，进行分级应对、全流程处置；事后复盘总结，并针对结果进行考核监督。本集团坚持预防为主的",
+            "quote_normalized": "本集团主要通过以下机制和措施管理操作风险： 建立健全公司操作风险识别、评估、监测、控制╱缓释和报告的全面管理体系； 持续优化公司操作风险管理政策、框架、流程、系统及工具标准，提升操作风险管理水平； 优化并推动成员公司实施操作风险管理工具，如：操作风险自评估、关键风险指标、操作风险损失数据库； 根据监管要求和实际管理需要推进操作风险资本计量工作； 通过开展操作风险管理方面的培训倡导，推动操作风险管理文化建设。 1 . 5 战略风险 战略风险是指由于战略制定和实施的流程无效或经营环境的变化，导致战略与市场环境和公司能力不匹配的风险。 本集团建立了较为完善的战略风险管理体系和流程，充分研究国内外宏观经济形势、监管政策影响和市场竞争动态，对集团整 体战略和发展规划进行充分论证研究，统筹并定期制定集团整体战略发展规划和年度经营计划，明确了集团及各成员公司战略 发展重点，确保各成员公司战略目标与集团整体保持一致，各成员公司之间战略目标相互协调。同时，集团定期对各成员公司 战略规划和年度计划执行情况进行指导监督和评估，确保集团整体发展规划的落实。 2024 年，本集团遵循战略风险管理各项要 求，加强对产品战略、投资战略、品牌战略、海外发展战略的管理，有效推进相关工作持续进行。 1 . 6 声誉风险 声誉风险是指由集团和各成员公司的行为、从业人员行为或外部事件等，导致利益相关方、社会公众、媒体等对公司形成负面 评价，从而损害公司品牌价值，不利于集团和各成员公司正常经营的风险。 本集团根据有关法律法规和监管要求，在集团层面建立声誉风险管理体系，识别和防范整个集团范围内的声誉风险，应对声誉 事件带来的负面影响。包括建立健全声誉风险的事前评估机制，从源头减少声誉风险触发因素，根据评估结果制定应对预案； 完善事中声誉危机管理流程，进行分级应对、全流程处置；事后复盘总结，并针对结果进行考核监督。本集团坚持预防为主的",
+            "quote_hash": "f341e29a4d9e0cca2acebeed066b2d5c5de4af3af13073ccbc386842ad60eb4a",
+            "locators": [
+              {
+                "page_no": 86,
+                "bbox": [
+                  42.51969909667969,
+                  284.2565612792969,
+                  239.1697235107422,
+                  294.55255126953125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1614,
+                "source_anchor": null
+              },
+              {
+                "page_no": 86,
+                "bbox": [
+                  47.391700744628906,
+                  313.1494140625,
+                  393.87359619140625,
+                  324.5614013671875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1615,
+                "source_anchor": null
+              },
+              {
+                "page_no": 86,
+                "bbox": [
+                  47.391700744628906,
+                  342.1494140625,
+                  437.9735412597656,
+                  353.5614013671875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1616,
+                "source_anchor": null
+              },
+              {
+                "page_no": 86,
+                "bbox": [
+                  47.391700744628906,
+                  371.1494140625,
+                  502.86346435546875,
+                  382.5614013671875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1617,
+                "source_anchor": null
+              },
+              {
+                "page_no": 86,
+                "bbox": [
+                  47.391700744628906,
+                  400.1494140625,
+                  308.1936950683594,
+                  411.5614013671875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1618,
+                "source_anchor": null
+              },
+              {
+                "page_no": 86,
+                "bbox": [
+                  47.391700744628906,
+                  429.1494140625,
+                  352.29364013671875,
+                  440.5614013671875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1619,
+                "source_anchor": null
+              },
+              {
+                "page_no": 86,
+                "bbox": [
+                  42.513702392578125,
+                  457.7424011230469,
+                  92.23869323730469,
+                  469.8204040527344
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1620,
+                "source_anchor": null
+              },
+              {
+                "page_no": 86,
+                "bbox": [
+                  42.513702392578125,
+                  473.76239013671875,
+                  505.74346923828125,
+                  484.0583801269531
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1621,
+                "source_anchor": null
+              },
+              {
+                "page_no": 86,
+                "bbox": [
+                  42.513702392578125,
+                  502.7603759765625,
+                  552.093505859375,
+                  513.056396484375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1622,
+                "source_anchor": null
+              },
+              {
+                "page_no": 86,
+                "bbox": [
+                  42.513702392578125,
+                  517.2593994140625,
+                  552.093505859375,
+                  527.5553588867188
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1623,
+                "source_anchor": null
+              },
+              {
+                "page_no": 86,
+                "bbox": [
+                  42.513702392578125,
+                  531.7583618164062,
+                  552.093505859375,
+                  542.0543212890625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1624,
+                "source_anchor": null
+              },
+              {
+                "page_no": 86,
+                "bbox": [
+                  42.513702392578125,
+                  546.2573852539062,
+                  552.651611328125,
+                  556.58935546875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1625,
+                "source_anchor": null
+              },
+              {
+                "page_no": 86,
+                "bbox": [
+                  42.513702392578125,
+                  560.7564086914062,
+                  440.8535461425781,
+                  571.0523681640625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1626,
+                "source_anchor": null
+              },
+              {
+                "page_no": 86,
+                "bbox": [
+                  42.513702392578125,
+                  588.2333374023438,
+                  92.23869323730469,
+                  600.3113403320312
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1627,
+                "source_anchor": null
+              },
+              {
+                "page_no": 86,
+                "bbox": [
+                  42.513702392578125,
+                  604.2533569335938,
+                  552.093505859375,
+                  614.54931640625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1628,
+                "source_anchor": null
+              },
+              {
+                "page_no": 86,
+                "bbox": [
+                  42.513702392578125,
+                  618.7523803710938,
+                  348.1536560058594,
+                  629.04833984375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1629,
+                "source_anchor": null
+              },
+              {
+                "page_no": 86,
+                "bbox": [
+                  42.513702392578125,
+                  647.7503662109375,
+                  552.093505859375,
+                  658.0463256835938
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1630,
+                "source_anchor": null
+              },
+              {
+                "page_no": 86,
+                "bbox": [
+                  42.513702392578125,
+                  662.2493286132812,
+                  554.343505859375,
+                  672.5452880859375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1631,
+                "source_anchor": null
+              },
+              {
+                "page_no": 86,
+                "bbox": [
+                  42.513702392578125,
+                  676.7483520507812,
+                  552.093505859375,
+                  687.0443115234375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1632,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 27,
+        "final_rank": 7,
+        "rrf_score": 0.013513513513513514,
+        "rerank_score": 0.9224215149879456,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 14
+        },
+        "channel_scores": {
+          "narrative_vector": 0.31948786973953247
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "60d5c714-4a14-44a0-acd6-a323645e2b59",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "589679f6-1bda-433a-a1f3-fe8bce7182e9",
+            "document_hash": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "推动成员公司落实集团层面的管理要求，从而通过各类风险的有效管理来守住风险底线。同时，本集团进一步完善风险偏好体 系，优化全面风险监测指标体系，强化风险的监控、预警和报告机制；积极应用数字化风控手段，确保风险的及时掌握和有效 应对。此外，集团持续对业务发展进行风险检视，优化资本使用效率，促进风险管控与业务发展的平衡。同时，本集团全面贯 彻落实监管要求、有效支持公司战略及业务持续健康发展，建立并不断强化风险考核评价机制，强化风险约束，使风险管理理 念深入人心。 平安集团高标准践行国内外系统性风险管理相关监管要求，持续开展系统性风险评估分析工作，经过综合评估，集团对金融市 场的系统性影响有限、可控。同时，集团基于外部市场及集团内业务发展情况，持续完善恢复与处置管理机制，建立涵盖集团 及成员公司多层次的危机管控机制，并开展应急演练，助力集团业务稳健发展。 风险管理文化 在持续推动风险治理体系升级完善的基础上，本集团已形成从公司董事会、管理层、专业委员会到员工全员参与的全面风险管 理文化氛围，并逐步建立起自上而下及自下而上的有效、畅通的风险管理工作机制，为风险管理工作在日常经营活动中充分发 挥作用夯实了基础，有利于保护股东资本安全、提高资本使用效益、支持管理决策、创造管理价值。 风险偏好体系 风险偏好体系是集团整体战略和全面风险管理的核心内容之一。根据集团整体战略布局，考虑各成员公司的发展诉求，本集团 持续完善与业务战略匹配的风险偏好体系，将风险偏好与管理决策和业务发展相联系，促进集团与各成员公司的健康经营与发 展。 本集团风险偏好体系包括风险偏好总体陈述、风险容忍度和风险限额三个部分。其中，风险偏好总体陈述描述了集团在实现经 营目标过程中愿意承担的风险水平；风险容忍度是风险偏好总体陈述在各风险类型的细化，完整覆盖本集团全面风险管理的各",
+            "quote_normalized": "推动成员公司落实集团层面的管理要求，从而通过各类风险的有效管理来守住风险底线。同时，本集团进一步完善风险偏好体 系，优化全面风险监测指标体系，强化风险的监控、预警和报告机制；积极应用数字化风控手段，确保风险的及时掌握和有效 应对。此外，集团持续对业务发展进行风险检视，优化资本使用效率，促进风险管控与业务发展的平衡。同时，本集团全面贯 彻落实监管要求、有效支持公司战略及业务持续健康发展，建立并不断强化风险考核评价机制，强化风险约束，使风险管理理 念深入人心。 平安集团高标准践行国内外系统性风险管理相关监管要求，持续开展系统性风险评估分析工作，经过综合评估，集团对金融市 场的系统性影响有限、可控。同时，集团基于外部市场及集团内业务发展情况，持续完善恢复与处置管理机制，建立涵盖集团 及成员公司多层次的危机管控机制，并开展应急演练，助力集团业务稳健发展。 风险管理文化 在持续推动风险治理体系升级完善的基础上，本集团已形成从公司董事会、管理层、专业委员会到员工全员参与的全面风险管 理文化氛围，并逐步建立起自上而下及自下而上的有效、畅通的风险管理工作机制，为风险管理工作在日常经营活动中充分发 挥作用夯实了基础，有利于保护股东资本安全、提高资本使用效益、支持管理决策、创造管理价值。 风险偏好体系 风险偏好体系是集团整体战略和全面风险管理的核心内容之一。根据集团整体战略布局，考虑各成员公司的发展诉求，本集团 持续完善与业务战略匹配的风险偏好体系，将风险偏好与管理决策和业务发展相联系，促进集团与各成员公司的健康经营与发 展。 本集团风险偏好体系包括风险偏好总体陈述、风险容忍度和风险限额三个部分。其中，风险偏好总体陈述描述了集团在实现经 营目标过程中愿意承担的风险水平；风险容忍度是风险偏好总体陈述在各风险类型的细化，完整覆盖本集团全面风险管理的各",
+            "quote_hash": "e83d41d19a3068a6051e9bfa83d00eee679da2bdc6a4e27251dd254b22a8bd1f",
+            "locators": [
+              {
+                "page_no": 80,
+                "bbox": [
+                  42.519691467285156,
+                  285.2466735839844,
+                  552.0994873046875,
+                  295.54266357421875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1445,
+                "source_anchor": null
+              },
+              {
+                "page_no": 80,
+                "bbox": [
+                  42.519691467285156,
+                  299.7456970214844,
+                  552.0994873046875,
+                  310.04168701171875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1446,
+                "source_anchor": null
+              },
+              {
+                "page_no": 80,
+                "bbox": [
+                  42.519691467285156,
+                  314.2447204589844,
+                  552.0994873046875,
+                  324.54071044921875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1447,
+                "source_anchor": null
+              },
+              {
+                "page_no": 80,
+                "bbox": [
+                  42.519691467285156,
+                  328.74371337890625,
+                  552.0994873046875,
+                  339.0397033691406
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1448,
+                "source_anchor": null
+              },
+              {
+                "page_no": 80,
+                "bbox": [
+                  42.519691467285156,
+                  343.2427062988281,
+                  97.86968231201172,
+                  353.5386962890625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1449,
+                "source_anchor": null
+              },
+              {
+                "page_no": 80,
+                "bbox": [
+                  42.519691467285156,
+                  372.2406921386719,
+                  552.0994873046875,
+                  382.53668212890625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1450,
+                "source_anchor": null
+              },
+              {
+                "page_no": 80,
+                "bbox": [
+                  42.519691467285156,
+                  386.73968505859375,
+                  552.0994873046875,
+                  397.0356750488281
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1451,
+                "source_anchor": null
+              },
+              {
+                "page_no": 80,
+                "bbox": [
+                  42.519691467285156,
+                  401.2386779785156,
+                  366.6996154785156,
+                  411.53466796875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1452,
+                "source_anchor": null
+              },
+              {
+                "page_no": 80,
+                "bbox": [
+                  42.51969909667969,
+                  429.38848876953125,
+                  104.01969909667969,
+                  441.1084899902344
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1453,
+                "source_anchor": null
+              },
+              {
+                "page_no": 80,
+                "bbox": [
+                  42.51969909667969,
+                  444.7565002441406,
+                  552.0994873046875,
+                  455.052490234375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1454,
+                "source_anchor": null
+              },
+              {
+                "page_no": 80,
+                "bbox": [
+                  42.51969909667969,
+                  459.2554931640625,
+                  552.0994873046875,
+                  469.5514831542969
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1455,
+                "source_anchor": null
+              },
+              {
+                "page_no": 80,
+                "bbox": [
+                  42.51969909667969,
+                  473.7544860839844,
+                  450.1295166015625,
+                  484.05047607421875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1456,
+                "source_anchor": null
+              },
+              {
+                "page_no": 80,
+                "bbox": [
+                  42.51969909667969,
+                  501.88848876953125,
+                  104.01969909667969,
+                  513.6085205078125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1457,
+                "source_anchor": null
+              },
+              {
+                "page_no": 80,
+                "bbox": [
+                  42.51969909667969,
+                  517.2565307617188,
+                  552.0994873046875,
+                  527.552490234375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1458,
+                "source_anchor": null
+              },
+              {
+                "page_no": 80,
+                "bbox": [
+                  42.51969909667969,
+                  531.7555541992188,
+                  552.0994873046875,
+                  542.051513671875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1459,
+                "source_anchor": null
+              },
+              {
+                "page_no": 80,
+                "bbox": [
+                  42.51969909667969,
+                  546.2545166015625,
+                  60.78969955444336,
+                  556.5504760742188
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1460,
+                "source_anchor": null
+              },
+              {
+                "page_no": 80,
+                "bbox": [
+                  42.51969909667969,
+                  575.2525024414062,
+                  552.0994873046875,
+                  585.5484619140625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1461,
+                "source_anchor": null
+              },
+              {
+                "page_no": 80,
+                "bbox": [
+                  42.51969909667969,
+                  589.7515258789062,
+                  552.0994873046875,
+                  600.0474853515625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1462,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 36,
+        "final_rank": 8,
+        "rrf_score": 0.01282051282051282,
+        "rerank_score": 0.895867645740509,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 18
+        },
+        "channel_scores": {
+          "narrative_vector": 0.3232758641242981
+        },
+        "xbrl_agreement": null,
+        "label": null
+      }
+    ],
+    "answer_slots": [],
+    "sufficiency": "insufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [
+      "score_uncalibrated"
+    ],
+    "gaps": [
+      "table row e0d01229-6d8e-4d7c-84e7-5111d2b19a37: 行标签 '负债和股东权益总计' 无法解析为已知指标：不能确认它属于请求指标 total_liabilities",
+      "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+    ],
+    "warnings": [],
+    "channel_diagnostics": [
+      {
+        "channel": "narrative_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "narrative_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 40,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 2840
+            }
+          ],
+          "requested_rows_in_space": 277,
+          "in_scope_total": 277
+        }
+      },
+      {
+        "channel": "table_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "table_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 30,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 2840
+            }
+          ],
+          "requested_rows_in_space": 2563,
+          "in_scope_total": 2563
+        }
+      }
+    ],
+    "ranking": {
+      "pre_rerank_total": 70,
+      "pre_rerank_truncated": 0,
+      "rerank_requested": 10,
+      "rerank_returned": 10,
+      "delivered": 8,
+      "dropped": 0,
+      "scoring_path": "rerank",
+      "scoring_source": "rerank",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "config_ref": {
+        "rrf_k": 60,
+        "rrf_top_n": 100,
+        "rerank_top_n": 10,
+        "deliver_top_n": 8,
+        "model": "Qwen/Qwen3-Reranker-8B"
+      },
+      "calibration_ref": null,
+      "pre_rerank_ranks": [
+        6,
+        28,
+        9,
+        42,
+        53,
+        40,
+        27,
+        36
+      ],
+      "final_ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 5031.783,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 2,
+    "complete": false,
+    "fact_identity_value_slots": [
+      "amount"
+    ],
+    "fact_slot_denominator": 1,
+    "candidates": [
+      {
+        "evidence_id": "9f8e17b1-8e52-4168-b7ac-046a9d48dfa5",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch",
+          "structured_identity_value_or_inputs_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "df3f398f-6455-498e-9983-3e0534cfaece",
+        "source_type": "table",
+        "final_rank": 1,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "4bfdcd3c-0fa3-44c4-b479-9b518f7ef64a",
+        "source_type": "table",
+        "final_rank": 2,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "2000f7e5-cbcb-43e1-9f41-aadf3b45cb22",
+        "source_type": "narrative",
+        "final_rank": 3,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch",
+          "source_or_context_not_covered"
+        ]
+      },
+      {
+        "evidence_id": "53fe0338-2669-4f79-8909-3b86f786dff5",
+        "source_type": "table",
+        "final_rank": 4,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "29648ebb-46f3-4913-a6a8-b62578f00508",
+        "source_type": "narrative",
+        "final_rank": 5,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "852c77a0-1b8c-4604-ad46-e85776b93650",
+        "source_type": "narrative",
+        "final_rank": 6,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "394ccb2a-9b3c-4c60-80fa-76ace14cc3c1",
+        "source_type": "narrative",
+        "final_rank": 7,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "60d5c714-4a14-44a0-acd6-a323645e2b59",
+        "source_type": "narrative",
+        "final_rank": 8,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

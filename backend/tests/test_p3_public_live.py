@@ -17,7 +17,7 @@ from scripts.p3_gold_contract import FactTruth, NegativeControl, content_sha256 
 from scripts.p3_public_binding import PACKET, contains_box, required_units  # noqa: E402
 from scripts.p3_public_corpus import PublicSource, runtime_dsn, verified_bytes  # noqa: E402
 from scripts.p3_public_negatives import PROPOSALS, predicate  # noqa: E402
-from scripts.p3_public_preaccept import locator_covers, percentile95  # noqa: E402
+from scripts.p3_public_preaccept import ActualAdapter, locator_covers, percentile95  # noqa: E402
 
 SEEDS = ROOT / "backend/tests/fixtures/p3/public-live-seed-truths-v1.json"
 
@@ -170,6 +170,124 @@ def test_binding_must_include_independent_row_label_and_period_context():
     cell_keys = {u.key for u in catalog.units if u.locator.kind == "table_cell"}
     assert len(needed & cell_keys) == 1
     assert len(needed - cell_keys) == 2
+
+
+@pytest.mark.parametrize("drift", [None, "raw_text", "bbox", "row_idx", "file_hash"])
+def test_verified_relocations_require_live_quote_geometry_and_document(drift):
+    binding = ROOT / "docs/evaluation/p3/public-live-binding-v1"
+    catalog = SourceCatalog.model_validate_json((binding / "sources.json").read_bytes())
+    matched = json.loads((binding / "unit-bindings.json").read_bytes())["matched"]
+    relocated = {
+        k: v
+        for k, v in matched.items()
+        if v["mapping_kind"] == "exact_original_geometry_relocation"
+    }
+    assert len(relocated) == 3
+    units = {u.key: u for u in catalog.units}
+    current = {
+        v["cell"]["cell_id"]: {**v["cell"], "file_hash": units[k].source_sha256}
+        for k, v in relocated.items()
+    }
+    if drift:
+        first = next(iter(current.values()))
+        first[drift] = {
+            "raw_text": "1",
+            "bbox": [0, 0, 1, 1],
+            "row_idx": 999,
+            "file_hash": "0" * 64,
+        }[drift]
+
+    class Result:
+        def __init__(self, row=None):
+            self.row = row
+
+        def fetchall(self):
+            return []
+
+        def fetchone(self):
+            return self.row
+
+    class Connection:
+        def execute(self, statement, parameters=None):
+            return Result(current.get(parameters[0]) if parameters else None)
+
+    if drift:
+        with pytest.raises(ValueError, match=r"relocation.*(drift|mismatch)"):
+            ActualAdapter(catalog, Connection(), "actual-parser", {"matched": relocated})
+        return
+    adapter = ActualAdapter(catalog, Connection(), "actual-parser", {"matched": relocated})
+    for key, row in adapter.relocated.items():
+        actual = {
+            "source_anchor": None,
+            "page_no": row["page_no"],
+            "bbox": row["bbox"],
+            "table_ordinal": row["ordinal"],
+            "row_idx": row["row_idx"],
+            "col_idx": row["col_idx"],
+        }
+        assert not locator_covers(actual, units[key].locator)
+        assert adapter.location_matches(actual, units[key])
+        assert not adapter.location_matches({**actual, "col_idx": row["col_idx"] + 1}, units[key])
+
+
+def test_real_dev_fact_needs_delivered_label_and_header_not_metadata():
+    from copy import deepcopy
+
+    from scripts.p3_gold_contract import GoldManifest
+
+    binding = ROOT / "docs/evaluation/p3/public-live-binding-v1"
+    catalog = SourceCatalog.model_validate_json((binding / "sources.json").read_bytes())
+    captured = json.loads(
+        (ROOT / "backend/tests/fixtures/p3/public-source-context-v1.json").read_bytes()
+    )
+    sample = next(s for s in captured["samples"] if s["document_id"] == "msft-2025")
+    raw = sample["facts"][0]
+    fact = raw["fact"]
+    snapshot = sample["modes"]["fact_only"]["snapshot"]
+    cell = next(c for c in snapshot["cells"] if c["cell_id"] == fact["source"]["cell_id"])
+    table = next(t for t in snapshot["tables"] if t["table_id"] == cell["table_id"])
+    doc = next(d for d in catalog.documents if d.document_id == "msft-2025")
+    adapter = object.__new__(ActualAdapter)
+    adapter.catalog, adapter.parser_version, adapter.relocated = (
+        catalog,
+        captured["parser_version"],
+        {},
+    )
+    adapter.documents = {raw["file_hash"]: {**snapshot["documents"][0], "version": 1}}
+    adapter.document_ids = {raw["file_hash"]: "msft-2025"}
+    adapter.rows = {
+        fact["fact_id"]: {
+            **fact,
+            **cell,
+            "file_hash": raw["file_hash"],
+            "value_num": Decimal(fact["value"]),
+            "market": "SEC",
+            "cik": doc.entity_key,
+            "source_table_ordinal": table["ordinal"],
+            "source_row": cell["row_idx"],
+            "source_col": cell["col_idx"],
+            # 即使事实标签元数据漂移，也只从真实交付原格建立来源。
+            "label": "metadata is not an original row label",
+        }
+    }
+    case_id = "public160-structured-msft-2025-total_assets-2025-06-30"
+    previous = json.loads(
+        (
+            ROOT
+            / "docs/implementation/2026-10-10-p3-routing-fix-evidence/queries"
+            / (case_id + ".json")
+        ).read_bytes()
+    )
+    bundle = deepcopy(previous["bundle"])
+    item = bundle["items"][0]
+    actual = sample["modes"]["fact_only"]["delivered"][0]
+    assert len(item["source_fragments"]) == 1
+    item["source_fragments"] = [actual["primary"], *actual["context"]]
+    gold = GoldManifest.model_validate_json((binding / "gold.json").read_bytes())
+    case = next(c for c in gold.cases if c.gold_id == case_id)
+    assert adapter.score(case, bundle)["complete"]
+    item["source_fragments"] = [actual["primary"]]
+    assert not adapter.score(case, bundle)["complete"]
 
 
 def test_latency_uses_all_observed_requests_and_rejects_nonfinite_samples():

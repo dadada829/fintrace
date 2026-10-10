@@ -1,0 +1,291 @@
+{
+  "id": "public160-structured-ashare-601318-legacy-156",
+  "split": "train",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "f06cbeaf-dc5a-427b-9ef5-9415454bb3d0",
+    "query": "中国平安年度结束于2024-12-31的合并口径五、净利润是多少？按报告原单位作答。",
+    "intent": "fact_query",
+    "route": "facts",
+    "probe_reason": "unique_fact",
+    "constraints": {
+      "allowed_doc_ids": [
+        "589679f6-1bda-433a-a1f3-fe8bce7182e9"
+      ],
+      "entity_id": "5c936ef7-29e0-4592-8df4-362bbaf0bd2f",
+      "entity_name": null,
+      "metric_code": "net_income",
+      "scope": "consolidated",
+      "currency": "CNY",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "numeric_value",
+        "detail": "committed_fact 唯一且在允许范围内",
+        "satisfied": true,
+        "gap": null
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "38eae78a-0daa-45ff-88e1-21cd118ed8ef",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "589679f6-1bda-433a-a1f3-fe8bce7182e9",
+            "document_hash": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "146,733",
+            "quote_normalized": "146,733",
+            "quote_hash": "adfea27313c9c27ead57756723d44e839b8e97ea597a6a007fa176a7d196376f",
+            "locators": [
+              {
+                "page_no": 159,
+                "bbox": [
+                  427.8794860839844,
+                  250.45880126953125,
+                  517.04248046875,
+                  259.8509521484375
+                ],
+                "table_ordinal": 82,
+                "row_idx": 76,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "589679f6-1bda-433a-a1f3-fe8bce7182e9",
+            "document_hash": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "净利润",
+            "quote_normalized": "净利润",
+            "quote_hash": "766b90a3050e76d1f4081f3eb8705e128cf378d3168813f2aabe859fe99e7632",
+            "locators": [
+              {
+                "page_no": 159,
+                "bbox": [
+                  60.6546630859375,
+                  250.45880126953125,
+                  355.587890625,
+                  259.8509521484375
+                ],
+                "table_ordinal": 82,
+                "row_idx": 76,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "589679f6-1bda-433a-a1f3-fe8bce7182e9",
+            "document_hash": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "109,274",
+            "quote_normalized": "109,274",
+            "quote_hash": "d3e59972d19b803ec433b88b023866de3e6d0da60b3e734fab8c443b2a7cdbbf",
+            "locators": [
+              {
+                "page_no": 159,
+                "bbox": [
+                  517.04248046875,
+                  250.45880126953125,
+                  547.1046752929688,
+                  259.8509521484375
+                ],
+                "table_ordinal": 82,
+                "row_idx": 76,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "589679f6-1bda-433a-a1f3-fe8bce7182e9",
+            "document_hash": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "附注八",
+            "quote_normalized": "附注八",
+            "quote_hash": "90738bd58a488c8833124eb4e63ea174b56493e83e8a08881b01c68ec09eb7fd",
+            "locators": [
+              {
+                "page_no": 158,
+                "bbox": [
+                  355.587890625,
+                  145.8373565673828,
+                  419.77960205078125,
+                  153.07936096191406
+                ],
+                "table_ordinal": 82,
+                "row_idx": 0,
+                "col_idx": 1,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "589679f6-1bda-433a-a1f3-fe8bce7182e9",
+            "document_hash": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2024年度",
+            "quote_normalized": "2024年度",
+            "quote_hash": "9a449581daf523f8e720ab3d3f19e8d72b2d2e2d74eb55802c9a5a134a04b421",
+            "locators": [
+              {
+                "page_no": 158,
+                "bbox": [
+                  419.77960205078125,
+                  145.8373565673828,
+                  517.0514526367188,
+                  153.07936096191406
+                ],
+                "table_ordinal": 82,
+                "row_idx": 0,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "589679f6-1bda-433a-a1f3-fe8bce7182e9",
+            "document_hash": "6ffff1cade59c64c8178494c083cac8a4011ef5ae2fed32f85dd488a64a809b2",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2023年度",
+            "quote_normalized": "2023年度",
+            "quote_hash": "f2c9c7a573c69bead91666b04a1b8fb6d96b4f966a43566a9a7cea9da0f1d56d",
+            "locators": [
+              {
+                "page_no": 158,
+                "bbox": [
+                  517.0514526367188,
+                  145.8373565673828,
+                  547.1295166015625,
+                  153.07936096191406
+                ],
+                "table_ordinal": 82,
+                "row_idx": 0,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "146733",
+        "unit": "百万",
+        "scale": 1000000,
+        "currency": "CNY",
+        "value_source_tier": "committed_fact",
+        "fact_id": "7af98ecb-5670-4f80-824a-104e9827bfa6",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "5c936ef7-29e0-4592-8df4-362bbaf0bd2f",
+        "metric_code": "net_income",
+        "scope": "consolidated",
+        "period_type": "duration",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "净利润"
+      }
+    ],
+    "answer_slots": [
+      {
+        "evidence_id": "38eae78a-0daa-45ff-88e1-21cd118ed8ef",
+        "source_type": "fact",
+        "value_source_tier": "committed_fact",
+        "value": "146733",
+        "unit": "百万",
+        "scale": 1000000,
+        "currency": "CNY"
+      }
+    ],
+    "sufficiency": "sufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [],
+    "gaps": [],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 1242.515,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 1,
+    "complete": false,
+    "fact_identity_value_slots": [
+      "amount"
+    ],
+    "fact_slot_denominator": 1,
+    "candidates": [
+      {
+        "evidence_id": "38eae78a-0daa-45ff-88e1-21cd118ed8ef",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "structured_identity_value_or_inputs_mismatch"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

@@ -32,7 +32,13 @@ from app.facts.metric_dict import by_code
 from app.facts.models import PeriodType, Scope
 from app.rag.query_analysis import match_query_metrics
 from app.rerank.client import RerankClient
-from scripts.p3_evidence_match import MatchCandidate, SourceCatalog, SourceReference, covers
+from scripts.p3_evidence_match import (
+    MatchCandidate,
+    SourceCatalog,
+    SourceReference,
+    SourceUnit,
+    covers,
+)
 from scripts.p3_gold_contract import (
     Case,
     FactTruth,
@@ -117,7 +123,13 @@ def locator_covers(actual: dict[str, Any], expected: Locator) -> bool:
 
 
 class ActualAdapter:
-    def __init__(self, catalog: SourceCatalog, conn: Any, parser_version: str) -> None:
+    def __init__(
+        self,
+        catalog: SourceCatalog,
+        conn: Any,
+        parser_version: str,
+        unit_bindings: dict[str, Any] | None = None,
+    ) -> None:
         self.catalog, self.parser_version = catalog, parser_version
         self.documents = {
             r["file_hash"]: r
@@ -133,6 +145,41 @@ class ActualAdapter:
                 "JOIN documents d ON d.doc_id=t.doc_id"
             ).fetchall()
         }
+        self.relocated: dict[str, dict[str, Any]] = {}
+        index = {u.key: u for u in catalog.units}
+        for key, binding in (unit_bindings or {}).get("matched", {}).items():
+            if binding["mapping_kind"] != "exact_original_geometry_relocation":
+                continue
+            unit = index[key]
+            frozen = binding["cell"]
+            current = conn.execute(
+                "SELECT c.cell_id::text,c.raw_text,c.bbox,c.page_no,c.row_idx,c.col_idx,"
+                "t.ordinal,d.file_hash FROM table_cells c JOIN tables t USING(table_id) "
+                "JOIN documents d ON d.doc_id=t.doc_id WHERE c.cell_id=%s",
+                (frozen["cell_id"],),
+            ).fetchone()
+            keys = ("cell_id", "raw_text", "bbox", "page_no", "row_idx", "col_idx", "ordinal")
+            if current is None or any(current[k] != frozen[k] for k in keys):
+                raise ValueError("verified_source_relocation_drift")
+            if (
+                current["file_hash"] != unit.source_sha256
+                or current["page_no"] != unit.locator.page
+                or current["bbox"] != unit.locator.bbox
+                or normalize_quote(current["raw_text"]) != normalize_quote(unit.quote)
+            ):
+                raise ValueError("source_relocation_original_geometry_or_quote_mismatch")
+            self.relocated[key] = current
+
+    def location_matches(self, actual: dict[str, Any], unit: SourceUnit) -> bool:
+        if locator_covers(actual, unit.locator):
+            return True
+        mapped = self.relocated.get(unit.key)
+        return bool(
+            mapped
+            and (actual["page_no"], actual["bbox"]) == (mapped["page_no"], mapped["bbox"])
+            and (actual["table_ordinal"], actual["row_idx"], actual["col_idx"])
+            == (mapped["ordinal"], mapped["row_idx"], mapped["col_idx"])
+        )
 
     def references(self, item: dict[str, Any]) -> list[SourceReference]:
         found = {}
@@ -158,7 +205,7 @@ class ActualAdapter:
                     continue
                 part = unique_subquote(fragment["quote"], unit.quote)
                 if part is None or not any(
-                    locator_covers(loc, unit.locator) for loc in fragment["locators"]
+                    self.location_matches(loc, unit) for loc in fragment["locators"]
                 ):
                     continue
                 found[unit.key] = SourceReference(unit_key=unit.key, quote=part)
@@ -212,7 +259,70 @@ class ActualAdapter:
             row_label=row["label"],
             period_header=" | ".join(row["header_path"] or []),
         )
-        return FactTruth(identity=identity, value=str(row["value_num"]), sources=[source])
+        # 来源描述从已经交付并核验的原格/表头重建；不使用题目答案或期望值。
+        # header_path 含 ASSETS 等分类层级，不能直接拼成期间原文。
+        units = {ref.unit_key for ref in self.references(item)}
+        delivered = [u for u in self.catalog.units if u.key in units]
+        primary = item["source_fragments"][0]
+        original_sources = []
+        for cell in delivered:
+            if (
+                cell.locator.kind != "table_cell"
+                or cell.is_header
+                or normalize_quote(cell.quote) != normalize_quote(row["raw_text"])
+                or not any(self.location_matches(loc, cell) for loc in primary["locators"])
+            ):
+                continue
+            same_table = [
+                u
+                for u in delivered
+                if u.document_id == cell.document_id
+                and u.locator.kind == "table_cell"
+                and u.locator.table_ordinal == cell.locator.table_ordinal
+            ]
+            labels = [
+                u
+                for u in same_table
+                if not u.is_header
+                and u.locator.row is not None
+                and cell.locator.row is not None
+                and u.locator.row <= cell.locator.row < u.locator.row + u.row_span
+                and u.locator.col is not None
+                and cell.locator.col is not None
+                and u.locator.col < cell.locator.col
+            ]
+            if labels:
+                # 行标签取实际最左格，不把左侧另一期间的数字当作标签。
+                left_col = min(u.locator.col for u in labels if u.locator.col is not None)
+                labels = [u for u in labels if u.locator.col == left_col]
+            headers = [
+                u
+                for u in same_table
+                if u.is_header
+                and u.locator.row is not None
+                and cell.locator.row is not None
+                and u.locator.row < cell.locator.row
+                and u.locator.col is not None
+                and cell.locator.col is not None
+                and u.locator.col <= cell.locator.col < u.locator.col + u.col_span
+            ]
+            for label in labels:
+                for header in headers:
+                    original_sources.append(
+                        Source(
+                            document_id=identity.document_id,
+                            source_sha256=cell.source_sha256,
+                            locator=cell.locator,
+                            quote=cell.quote,
+                            quote_sha256=cell.quote_sha256,
+                            normalization_version="quote-norm-v1",
+                            row_label=label.quote,
+                            period_header=header.quote,
+                        )
+                    )
+        return FactTruth(
+            identity=identity, value=str(row["value_num"]), sources=original_sources or [source]
+        )
 
     def candidate(self, item: dict[str, Any]) -> MatchCandidate:
         refs = self.references(item)
@@ -328,10 +438,15 @@ async def run(output: Path, binding: Path) -> dict[str, Any]:
         .render_as_string(hide_password=False)
     )
     with psycopg.connect(dsn, row_factory=dict_row) as conn:
+        binding_hashes = json.loads((binding / "files.sha256.json").read_bytes())
+        for name in ("unit-bindings.json", "sources.json"):
+            if content_sha256((binding / name).read_bytes()) != binding_hashes[name]:
+                raise ValueError("source_binding_receipt_drift")
         adapter = ActualAdapter(
             SourceCatalog.model_validate_json((binding / "sources.json").read_bytes()),
             conn,
             recipe["parser_version"],
+            json.loads((binding / "unit-bindings.json").read_bytes()),
         )
         entities = {
             r["file_hash"]: str(r["entity_id"])

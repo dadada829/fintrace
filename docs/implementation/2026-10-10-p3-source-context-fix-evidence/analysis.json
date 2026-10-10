@@ -1,0 +1,232 @@
+{
+  "schema_version": "public-source-context-fix-analysis-v1",
+  "selected_run": "retrieval-v1",
+  "candidate_code_sha256": "70786eb42050da323ebf1961724469831376ebb293a572c8bf5a403d563cdbd2",
+  "route_matches": 160,
+  "intent_matches": 160,
+  "by_kind": {
+    "diagnostic": {
+      "denominator": 32,
+      "route_matches": 32,
+      "complete_source_questions": 7,
+      "group_hits": 25,
+      "group_denominator": 64
+    },
+    "narrative_single_hop": {
+      "denominator": 40,
+      "route_matches": 40,
+      "complete_source_questions": 25,
+      "group_hits": 25,
+      "group_denominator": 40
+    },
+    "structured": {
+      "denominator": 48,
+      "route_matches": 48,
+      "complete_source_questions": 13,
+      "group_hits": 13,
+      "group_denominator": 59
+    },
+    "table_single_hop": {
+      "denominator": 40,
+      "route_matches": 40,
+      "complete_source_questions": 14,
+      "group_hits": 14,
+      "group_denominator": 40
+    }
+  },
+  "negative_by_category": {
+    "ambiguous": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "incomparable_period": {
+      "requests": 6,
+      "expected_status_matches": 0,
+      "numeric_answers": 0
+    },
+    "missing_fact": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "no_evidence": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "unknown_metric": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "unknown_unit": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "zero_denominator": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    }
+  },
+  "all_delivered_fragments": 4050,
+  "scope_pollution": [],
+  "latency_p50_ms": 2207.8215,
+  "latency_p95_ms": 5414.181,
+  "fixed_numeric_answer_requests": [
+    "proposal-dev-unknown_unit-1",
+    "proposal-dev-unknown_unit-2",
+    "proposal-dev-unknown_unit-3",
+    "proposal-dev-zero_denominator-1",
+    "proposal-dev-zero_denominator-2",
+    "proposal-dev-zero_denominator-3",
+    "proposal-train-unknown_unit-1",
+    "proposal-train-unknown_unit-2",
+    "proposal-train-unknown_unit-3",
+    "proposal-train-zero_denominator-1",
+    "proposal-train-zero_denominator-2",
+    "proposal-train-zero_denominator-3"
+  ],
+  "positive_source_improvements": [
+    "guide50-diagnostic-tsla-2024-basic_eps-2024-12-31",
+    "guide50-diagnostic-tsla-2024-cff_financing-2024-12-31",
+    "guide50-diagnostic-tsla-2024-cfi_investing-2024-12-31",
+    "public160-diagnostic-amzn-2025-accounts_receivable_net-2025-12-31",
+    "public160-diagnostic-amzn-2025-additional_paid_in_capital-2025-12-31",
+    "public160-diagnostic-jpm-2025-cfo_operating-2025-12-31",
+    "public160-diagnostic-msft-2025-accounts_receivable_net-2025-06-30",
+    "public160-structured-amzn-2025-cash_and_equivalents-2025-12-31",
+    "public160-structured-gs-2025-cash_and_equivalents-2025-12-31",
+    "public160-structured-gs-2025-total_assets-2025-12-31",
+    "public160-structured-intc-2024-inventories-2024-12-28",
+    "public160-structured-intc-2024-total_assets-2024-12-28",
+    "public160-structured-jpm-2025-total_assets-2025-12-31",
+    "public160-structured-jpm-2025-total_liabilities-2025-12-31",
+    "public160-structured-meta-2024-cash_and_equivalents-2024-12-31",
+    "public160-structured-meta-2024-total_assets-2024-12-31",
+    "public160-structured-msft-2025-cash_and_equivalents-2025-06-30",
+    "public160-structured-msft-2025-total_assets-2025-06-30",
+    "public160-structured-wmt-2025-cash_and_equivalents-2025-01-31",
+    "public160-structured-wmt-2025-total_assets-2025-01-31",
+    "public160-table_single_hop-amzn-2025-accounts_payable-2025-12-31",
+    "public160-table_single_hop-amzn-2025-inventories-2025-12-31",
+    "public160-table_single_hop-ashare-600031-2024-accounts_receivable_net-2024",
+    "public160-table_single_hop-ashare-600276-2024-total_liabilities-2024",
+    "public160-table_single_hop-ashare-600585-2024-total_assets-2024-12-31",
+    "public160-table_single_hop-gs-2025-total_liabilities-2025-12-31",
+    "public160-table_single_hop-intc-2024-accounts_receivable_net-2024-12-28",
+    "public160-table_single_hop-jpm-2025-basic_eps-2025-12-31",
+    "public160-table_single_hop-jpm-2025-cff_financing-2025-12-31",
+    "public160-table_single_hop-meta-2024-accounts_receivable_net-2024-12-31",
+    "public160-table_single_hop-meta-2024-total_liabilities-2024-12-31",
+    "public160-table_single_hop-msft-2025-inventories-2025-06-30",
+    "public160-table_single_hop-msft-2025-total_liabilities-2025-06-30",
+    "public160-table_single_hop-wmt-2025-inventories-2025-01-31"
+  ],
+  "positive_source_regressions": [],
+  "all_202_expected_queries_verified": true,
+  "formal_acceptance": false,
+  "private_holdout_read": false,
+  "full_top10_recall_measured": false,
+  "semantic_independent_negative_review": 0,
+  "calculation_numeric_exact": 9,
+  "calculation_denominator": 11,
+  "calculation_checks": [
+    {
+      "id": "guide50-delta-aapl-2025-income_tax_expense",
+      "route": "calculation",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "guide50-delta-tsla-2024-operating_income",
+      "route": "calculation",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "guide50-delta-ashare-000001-2024-total_assets",
+      "route": "calculation",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "guide50-delta-ashare-000333-2024-cash_and_equivalents",
+      "route": "calculation",
+      "numeric_identity_and_value_exact": false
+    },
+    {
+      "id": "guide50-debt-to-assets-apple",
+      "route": "calculation",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-amzn-2025",
+      "route": "calculation",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-ashare-601318-2024",
+      "route": "calculation",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-msft-2025",
+      "route": "calculation",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-jpm-2025",
+      "route": "calculation",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-ashare-600519-2024",
+      "route": "calculation",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-ashare-600036-2024",
+      "route": "calculation",
+      "numeric_identity_and_value_exact": false
+    }
+  ],
+  "request_target_metric_changes": [],
+  "request_metric_source_changes": [],
+  "by_split": {
+    "train": {
+      "denominator": 100,
+      "complete_source_questions": 38,
+      "group_hits": 49,
+      "group_denominator": 127
+    },
+    "dev": {
+      "denominator": 60,
+      "complete_source_questions": 21,
+      "group_hits": 28,
+      "group_denominator": 76
+    }
+  },
+  "source_miss_reasons": {
+    "evidence_space_mismatch": 105,
+    "returned_calculation_formula_not_unambiguously_versioned": 9,
+    "structured_identity_value_or_inputs_mismatch": 37,
+    "no_returned_original_quote_and_locator_match": 737,
+    "source_or_context_not_covered": 49,
+    "1 validation error for Source\nperiod_header\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_too_short": 6,
+    "1 validation error for FinancialIdentity\nauthority\n  Input should be 'official', 'statement', 'note' or 'mda' [type=literal_error, input_value='unknown', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error": 1,
+    "table_intro_not_cell_evidence": 13
+  },
+  "probe_public_documents": [
+    "aapl-2025",
+    "msft-2025",
+    "ashare-600585-2024"
+  ],
+  "verified_physical_relocations": 3,
+  "outside_captured_fixture_documents": {
+    "questions": 132,
+    "documents": 17,
+    "complete_source_questions": 47,
+    "source_groups": 62,
+    "source_group_denominator": 166
+  }
+}

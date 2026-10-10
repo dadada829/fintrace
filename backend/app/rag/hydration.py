@@ -39,7 +39,7 @@ from decimal import Decimal
 from enum import StrEnum
 from typing import Any, Generic, TypeVar
 
-from sqlalchemy import and_, or_, select
+from sqlalchemy import ColumnElement, and_, or_, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.chunks import Chunk
@@ -207,6 +207,7 @@ class HydratedTable:
     scoring_source: str
     channel_ranks: Mapping[str, int] = field(default_factory=dict)
     channel_scores: Mapping[str, float] = field(default_factory=dict)
+    context_fragments: tuple[SourceFragment, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -219,6 +220,7 @@ class HydratedFact:
 
     fact: ScopedFactView
     fragment: SourceFragment
+    context_fragments: tuple[SourceFragment, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -614,6 +616,30 @@ def _cell_locator(cell: LoadedCell, table: LoadedTable) -> SourceLocator:
     )
 
 
+def _cell_context_fragments(
+    cells: Sequence[LoadedCell],
+    document: LoadedDocument,
+    table: LoadedTable,
+    context: HydrationContext,
+) -> tuple[SourceFragment, ...]:
+    """逐格交付真实上下文；不把 fact.label/header_path 元数据冒充原文。
+
+    每格独立携带自己的坐标，避免把行标签的引文绑定到答案数字格。
+    缺失或空白的原格不从检索模板或元数据补写。
+    """
+    fragments = []
+    seen: set[uuid.UUID] = set()
+    for cell in cells:
+        quote = (cell.raw_text or cell.norm_text or "").strip()
+        if cell.table_id != table.table_id or cell.cell_id in seen or not quote:
+            continue
+        seen.add(cell.cell_id)
+        fragments.append(
+            _fragment(document, context, quote=quote, locators=(_cell_locator(cell, table),))
+        )
+    return tuple(fragments)
+
+
 def _row_chunk_quote(cells: Sequence[LoadedCell]) -> str:
     """行原文引文：行内非空格子的原文按列序拼接。
 
@@ -706,6 +732,12 @@ def _hydrate_table_row(
             scoring_source=ranked.scoring_source,
             channel_ranks=dict(ranked.channel_ranks),
             channel_scores=dict(ranked.channel_scores),
+            context_fragments=_cell_context_fragments(
+                [c for c in snapshot.header_cells(table.table_id) if c.row_idx != chunk.row_idx],
+                document,
+                table,
+                context,
+            ),
         )
     )
 
@@ -860,7 +892,20 @@ def hydrate_fact(
         quote=quote,
         locators=(_cell_locator(cell, table),),
     )
-    return _ok(HydratedFact(fact=fact, fragment=fragment))
+    context_cells = [
+        other
+        for other in (
+            snapshot.row_cells(table.table_id, cell.row_idx) + snapshot.header_cells(table.table_id)
+        )
+        if other.cell_id != cell.cell_id
+    ]
+    return _ok(
+        HydratedFact(
+            fact=fact,
+            fragment=fragment,
+            context_fragments=_cell_context_fragments(context_cells, document, table, context),
+        )
+    )
 
 
 def _as_uuid(value: object) -> uuid.UUID | None:
@@ -1011,36 +1056,47 @@ async def load_hydration_snapshot(
         chunk_rows = [_loaded_chunk(row) for row in result.all()]
 
     # cells：row 片要该 table+row_idx 的全部格（行内 row_idx 会跨表碰撞，
-    # SQL 先按集合圈定、装载后按 (table_id, row_idx) 精确配对）；intro 片
-    # 要表头格；facts 要 source_cell_id 指定的格。三路一轮 or_ 查完。
+    # SQL 按 (table_id, row_idx) 精确配对，不取两个集合的笛卡尔积）；intro 片
+    # 要表头格；facts 要 source_cell_id 的原格、同行格及表头格。
+    # 事实所属表/行通过子查询在同一轮 SQL 中解析，纯事实请求也交付上下文。
     row_pairs = {
         (chunk.table_id, chunk.row_idx)
         for chunk in chunk_rows
         if chunk.chunk_type == "row" and chunk.table_id is not None and chunk.row_idx is not None
     }
-    intro_table_ids = {
+    header_table_ids = {
         chunk.table_id
         for chunk in chunk_rows
-        if chunk.chunk_type == "intro" and chunk.table_id is not None
+        if chunk.chunk_type in ("intro", "row") and chunk.table_id is not None
     }
     fact_cells = set(fact_cell_ids)
-    clauses = []
+    clauses: list[ColumnElement[bool]] = []
     if row_pairs:
+        clauses.append(tuple_(TableCell.table_id, TableCell.row_idx).in_(list(row_pairs)))
+    if header_table_ids:
         clauses.append(
             and_(
-                TableCell.table_id.in_([table_id for table_id, _ in row_pairs]),
-                TableCell.row_idx.in_([row_idx for _, row_idx in row_pairs]),
-            )
-        )
-    if intro_table_ids:
-        clauses.append(
-            and_(
-                TableCell.table_id.in_(list(intro_table_ids)),
+                TableCell.table_id.in_(list(header_table_ids)),
                 TableCell.is_header.is_(True),
             )
         )
     if fact_cells:
         clauses.append(TableCell.cell_id.in_(list(fact_cells)))
+        clauses.append(
+            tuple_(TableCell.table_id, TableCell.row_idx).in_(
+                select(TableCell.table_id, TableCell.row_idx).where(
+                    TableCell.cell_id.in_(list(fact_cells))
+                )
+            )
+        )
+        clauses.append(
+            and_(
+                TableCell.table_id.in_(
+                    select(TableCell.table_id).where(TableCell.cell_id.in_(list(fact_cells)))
+                ),
+                TableCell.is_header.is_(True),
+            )
+        )
     cells: list[LoadedCell] = []
     if clauses:
         cell_rows = (
@@ -1060,6 +1116,10 @@ async def load_hydration_snapshot(
                 ).where(or_(*clauses))
             )
         ).all()
+        fact_row_pairs = {
+            (row.table_id, row.row_idx) for row in cell_rows if row.cell_id in fact_cells
+        }
+        header_table_ids |= {table_id for table_id, _ in fact_row_pairs}
         cells = [
             LoadedCell(
                 cell_id=row.cell_id,
@@ -1077,8 +1137,8 @@ async def load_hydration_snapshot(
             for row in cell_rows
             if (
                 row.cell_id in fact_cells
-                or (row.table_id, row.row_idx) in row_pairs
-                or (row.is_header and row.table_id in intro_table_ids)
+                or (row.table_id, row.row_idx) in row_pairs | fact_row_pairs
+                or (row.is_header and row.table_id in header_table_ids)
             )
         ]
 

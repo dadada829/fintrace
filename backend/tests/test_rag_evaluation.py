@@ -779,6 +779,28 @@ class TestFactRoute:
 
 
 class TestCalcRoute:
+    def test_input_context_is_delivered_in_fact_and_calculation_items(self):
+        context = _fragment(quote="2024年", quote_normalized="2024年")
+        sources = tuple(
+            replace(_hydrated_fact(fact_id), context_fragments=(context,))
+            for fact_id in (FACT_A, FACT_B)
+        )
+        bundle = evaluate(
+            EvaluationInput(
+                parsed=_parsed(intent=Intent.COMPUTE),
+                outcome=_calc_outcome(),
+                structured_hydration=StructuredHydration(items=sources, dropped=(), requested=2),
+            )
+        )
+        assert bundle.sufficiency is Sufficiency.SUFFICIENT
+        fact_items = [i for i in bundle.items if i.source_type is SourceType.FACT]
+        calc_items = [i for i in bundle.items if i.source_type is SourceType.CALC]
+        assert all(i.source_fragments[-1] == context for i in fact_items)
+        assert len(calc_items[0].source_fragments) == 4
+        assert calc_items[0].source_fragments[1::2] == (context, context)
+        payload = bundle_to_model(bundle).model_dump(mode="json")
+        assert all(i["source_fragments"][-1]["quote"] == "2024年" for i in payload["items"])
+
     def test_calc_sufficient_with_input_facts_and_slot(self):
         input = EvaluationInput(
             parsed=_parsed(intent=Intent.COMPUTE),

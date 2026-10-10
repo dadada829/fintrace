@@ -1,0 +1,867 @@
+{
+  "id": "public160-narrative-gs-2025-1",
+  "split": "train",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "d88b75a7-b23b-43ef-bf0c-82068a607534",
+    "query": "Which three business segments does Goldman Sachs report, and what activities generate revenue in each?",
+    "intent": "text_evidence",
+    "route": "text_retrieval",
+    "probe_reason": "text_evidence",
+    "constraints": {
+      "allowed_doc_ids": [
+        "461e1523-d523-4fcd-aa20-c7c8fd171260"
+      ],
+      "entity_id": "3fe90260-e81d-46dc-af20-64849589a596",
+      "entity_name": null,
+      "metric_code": null,
+      "scope": null,
+      "currency": null,
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": null,
+      "period_start": null,
+      "period_end": null,
+      "period_precision": null,
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "missing",
+        "scope": "missing",
+        "period": "missing",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "text_support",
+        "detail": "经校准的概率证据支撑",
+        "satisfied": false,
+        "gap": "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "fa3d4c7e-2de4-4bb3-9e03-1191fd5a4247",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "We manage and report our activities in three business segments: Global Banking & Markets, Asset & Wealth Management and Platform Solutions. Global Banking & Markets generates revenues from investment banking fees, including advisory, and equity and debt underwriting fees, Fixed Income, Currency and Commodities (FICC) intermediation and financing activities and Equities intermediation and financing activities, as well as relationship lending and acquisition financing (and related hedges), investing activities related to our Global Banking & Markets activities and transaction banking. Asset & Wealth Management generates revenues from management and other fees, incentive fees, private banking and lending and investments. Substantially all of the revenues in Platform Solutions are from activities related to issuing credit cards to and raising deposits from Apple Card customers and related to businesses that have been exited.",
+            "quote_normalized": "We manage and report our activities in three business segments: Global Banking & Markets, Asset & Wealth Management and Platform Solutions. Global Banking & Markets generates revenues from investment banking fees, including advisory, and equity and debt underwriting fees, Fixed Income, Currency and Commodities (FICC) intermediation and financing activities and Equities intermediation and financing activities, as well as relationship lending and acquisition financing (and related hedges), investing activities related to our Global Banking & Markets activities and transaction banking. Asset & Wealth Management generates revenues from management and other fees, incentive fees, private banking and lending and investments. Substantially all of the revenues in Platform Solutions are from activities related to issuing credit cards to and raising deposits from Apple Card customers and related to businesses that have been exited.",
+            "quote_hash": "95c57317004a24e995fa150999bd804e4294081013b48b82c3a5cfaa1a17f915",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 52,
+                "source_anchor": "html[1]>body[1]>div[54]>div[1]>div[10]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 3,
+        "final_rank": 1,
+        "rrf_score": 0.016129032258064516,
+        "rerank_score": 0.9985610842704773,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 2
+        },
+        "channel_scores": {
+          "narrative_vector": 0.3477510602622581
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "a2e87bab-ecae-4463-8bd9-b7d3d97acdee",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "The Goldman Sachs Group, Inc. (Group Inc. or parent company), a Delaware corporation, together with its consolidated subsidiaries, is a leading global financial institution that delivers a broad range of financial services to a large and diversified client base that includes corporations, financial institutions, governments and individuals. Founded in 1869, we are headquartered in New York and maintain offices in all major financial centers around the world. We manage and report our activities in three business segments: Global Banking & Markets, Asset & Wealth Management and Platform Solutions. See \"Results of Operations\" for further information about our business segments.",
+            "quote_normalized": "The Goldman Sachs Group, Inc. (Group Inc. or parent company), a Delaware corporation, together with its consolidated subsidiaries, is a leading global financial institution that delivers a broad range of financial services to a large and diversified client base that includes corporations, financial institutions, governments and individuals. Founded in 1869, we are headquartered in New York and maintain offices in all major financial centers around the world. We manage and report our activities in three business segments: Global Banking & Markets, Asset & Wealth Management and Platform Solutions. See \"Results of Operations\" for further information about our business segments.",
+            "quote_hash": "f8ad5773080218989f18c1e25e359b510eeebbe51930ce4d841b778b0b202011",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 747,
+                "source_anchor": "html[1]>body[1]>div[248]>div[1]>div[4]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 7,
+        "final_rank": 2,
+        "rrf_score": 0.015625,
+        "rerank_score": 0.9877124428749084,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 4
+        },
+        "channel_scores": {
+          "narrative_vector": 0.38753000572144847
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "7b700b77-4469-4b4c-85d9-676a7d0c31d4",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "• Investment banking consists of revenues (excluding net interest) from financial advisory and underwriting assignments. These activities are included in Global Banking & Markets. • Investment management consists of revenues (excluding net interest) from providing asset management and wealth advisory services. These activities are included in Asset & Wealth Management. • Commissions and fees consists of revenues from executing and clearing client transactions on major stock, options and futures exchanges worldwide, as well as over-the-counter (OTC) transactions. Substantially all of these activities are included in Global Banking & Markets. THE GOLDMAN SACHS GROUP, INC. AND SUBSIDIARIES Management's Discussion and Analysis",
+            "quote_normalized": "• Investment banking consists of revenues (excluding net interest) from financial advisory and underwriting assignments. These activities are included in Global Banking & Markets. • Investment management consists of revenues (excluding net interest) from providing asset management and wealth advisory services. These activities are included in Asset & Wealth Management. • Commissions and fees consists of revenues from executing and clearing client transactions on major stock, options and futures exchanges worldwide, as well as over-the-counter (OTC) transactions. Substantially all of these activities are included in Global Banking & Markets. THE GOLDMAN SACHS GROUP, INC. AND SUBSIDIARIES Management's Discussion and Analysis",
+            "quote_hash": "1f9da4b3fad536a695547d22cab165022a53546f62591e7994e7800e6092eb99",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 840,
+                "source_anchor": "html[1]>body[1]>div[268]>div[3]>div[11]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 841,
+                "source_anchor": "html[1]>body[1]>div[268]>div[3]>div[12]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 842,
+                "source_anchor": "html[1]>body[1]>div[268]>div[3]>div[13]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 844,
+                "source_anchor": "html[1]>body[1]>div[270]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 845,
+                "source_anchor": "html[1]>body[1]>div[270]>div[2]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 44,
+        "final_rank": 3,
+        "rrf_score": 0.012195121951219513,
+        "rerank_score": 0.9854133725166321,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 22
+        },
+        "channel_scores": {
+          "narrative_vector": 0.44787296963495093
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "5acc78a1-17bd-4de2-b131-75ca63e10903",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "All years, including and subsequent to the years in the table above, remain open to examination by the taxing authorities. The firm believes that the liability for unrecognized tax benefits it has established is adequate in relation to the potential for additional assessments. THE GOLDMAN SACHS GROUP, INC. AND SUBSIDIARIES Notes to Consolidated Financial Statements Note 25. Business Segments The firm manages and reports its activities in three business segments: Global Banking & Markets, Asset & Wealth Management and Platform Solutions. These business segments are determined and organized based on products and services provided, and the types of customers and counterparties served. See Note 1 for a description of the firm's business segments, including changes made during 2025.",
+            "quote_normalized": "All years, including and subsequent to the years in the table above, remain open to examination by the taxing authorities. The firm believes that the liability for unrecognized tax benefits it has established is adequate in relation to the potential for additional assessments. THE GOLDMAN SACHS GROUP, INC. AND SUBSIDIARIES Notes to Consolidated Financial Statements Note 25. Business Segments The firm manages and reports its activities in three business segments: Global Banking & Markets, Asset & Wealth Management and Platform Solutions. These business segments are determined and organized based on products and services provided, and the types of customers and counterparties served. See Note 1 for a description of the firm's business segments, including changes made during 2025.",
+            "quote_hash": "a6c52751698e3727fc04e90a48d0bab2219590d9f3856847a25bd115b83cf1ff",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3284,
+                "source_anchor": "html[1]>body[1]>ix:continuation[53]>div[1]>div[2]>div[3]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3286,
+                "source_anchor": "html[1]>body[1]>div[742]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3287,
+                "source_anchor": "html[1]>body[1]>div[742]>div[2]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3288,
+                "source_anchor": "html[1]>body[1]>div[743]>div[1]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3289,
+                "source_anchor": "html[1]>body[1]>div[743]>div[1]>ix:nonnumeric[1]>ix:nonnumeric[1]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3290,
+                "source_anchor": "html[1]>body[1]>div[743]>div[1]>ix:nonnumeric[1]>ix:nonnumeric[1]>div[2]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 2,
+        "final_rank": 4,
+        "rrf_score": 0.01639344262295082,
+        "rerank_score": 0.9708979725837708,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 1
+        },
+        "channel_scores": {
+          "narrative_vector": 0.3271947308066636
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "5c15a560-707c-4fe3-90d4-f9cc21eccaa7",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "The firm manages and reports its activities in the following three business segments: Global Banking & Markets",
+            "quote_normalized": "The firm manages and reports its activities in the following three business segments: Global Banking & Markets",
+            "quote_hash": "93ea7ec71c20fab91574b9b0281efe37b90bda9a764163df68e946ee656a097a",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1954,
+                "source_anchor": "html[1]>body[1]>div[546]>div[1]>ix:nonnumeric[1]>div[4]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1955,
+                "source_anchor": "html[1]>body[1]>div[546]>div[1]>ix:nonnumeric[1]>div[5]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 5,
+        "final_rank": 5,
+        "rrf_score": 0.015873015873015872,
+        "rerank_score": 0.9632874727249146,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 3
+        },
+        "channel_scores": {
+          "narrative_vector": 0.3582305098634643
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "300b8c47-c9ad-4603-94f6-d118bae444e2",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "• Market making consists of revenues (excluding net interest) from client execution activities related to making markets in interest rate products, credit products, mortgages, currencies, commodities and equity products. These activities are included in Global Banking & Markets. • Other principal transactions consists of revenues (excluding net interest) from our investing activities (primarily included in Asset & Wealth Management) and lending activities (primarily included in Global Banking & Markets). • See Note 25 to the consolidated financial statements for further information about total non-interest revenues and net interest income.",
+            "quote_normalized": "• Market making consists of revenues (excluding net interest) from client execution activities related to making markets in interest rate products, credit products, mortgages, currencies, commodities and equity products. These activities are included in Global Banking & Markets. • Other principal transactions consists of revenues (excluding net interest) from our investing activities (primarily included in Asset & Wealth Management) and lending activities (primarily included in Global Banking & Markets). • See Note 25 to the consolidated financial statements for further information about total non-interest revenues and net interest income.",
+            "quote_hash": "8a875255739bff7758633d8694d182b4839db3b5546b2dee2b16ab605d3bbcb1",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 846,
+                "source_anchor": "html[1]>body[1]>div[271]>div[1]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 847,
+                "source_anchor": "html[1]>body[1]>div[271]>div[1]>div[2]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 848,
+                "source_anchor": "html[1]>body[1]>div[271]>div[1]>div[3]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 64,
+        "final_rank": 6,
+        "rrf_score": 0.010638297872340425,
+        "rerank_score": 0.9335016012191772,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 34
+        },
+        "channel_scores": {
+          "narrative_vector": 0.47860291727763815
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "a8c6421e-9da8-4bf1-b096-cc3652fede36",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "THE GOLDMAN SACHS GROUP, INC. AND SUBSIDIARIES Notes to Consolidated Financial Statements Revenue from Contracts with Clients. The firm recognizes revenue earned from contracts with clients for services, such as investment banking, investment management, and execution and clearing (contracts with clients), when the performance obligations related to the underlying transaction are completed.",
+            "quote_normalized": "THE GOLDMAN SACHS GROUP, INC. AND SUBSIDIARIES Notes to Consolidated Financial Statements Revenue from Contracts with Clients. The firm recognizes revenue earned from contracts with clients for services, such as investment banking, investment management, and execution and clearing (contracts with clients), when the performance obligations related to the underlying transaction are completed.",
+            "quote_hash": "e90e37018a63348040e3e7ab519ec090a93ea907ddbbdecbd6da1fdecf177dea",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1987,
+                "source_anchor": "html[1]>body[1]>div[554]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1988,
+                "source_anchor": "html[1]>body[1]>div[554]>div[2]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1989,
+                "source_anchor": "html[1]>body[1]>ix:continuation[2]>ix:continuation[1]>div[1]>div[1]>div[1]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 45,
+        "final_rank": 7,
+        "rrf_score": 0.012048192771084338,
+        "rerank_score": 0.8265883326530457,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 23
+        },
+        "channel_scores": {
+          "narrative_vector": 0.45066568549479835
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "c80d1983-fcaf-496f-9f3e-7ce807b1d9ef",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "461e1523-d523-4fcd-aa20-c7c8fd171260",
+            "document_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "• Results from our Urban Investment Group, which makes investments in connection with our activities to satisfy requirements under the Community Reinvestment Act (CRA), are allocated across all three segments to reflect the shared nature of such requirements (previously reported in Asset & Wealth Management). • Within Asset & Wealth Management, results from Equity Investments and Debt Investments are reported in aggregate, as we continue our transition from direct investments on our balance sheet to a scaled third-party funds-driven business. THE GOLDMAN SACHS GROUP, INC. AND SUBSIDIARIES Global Banking & Markets",
+            "quote_normalized": "• Results from our Urban Investment Group, which makes investments in connection with our activities to satisfy requirements under the Community Reinvestment Act (CRA), are allocated across all three segments to reflect the shared nature of such requirements (previously reported in Asset & Wealth Management). • Within Asset & Wealth Management, results from Equity Investments and Debt Investments are reported in aggregate, as we continue our transition from direct investments on our balance sheet to a scaled third-party funds-driven business. THE GOLDMAN SACHS GROUP, INC. AND SUBSIDIARIES Global Banking & Markets",
+            "quote_hash": "72cdfd48397051f8aa24dd91fd2ac51a1a07b79a2412fe0d2502b42f6c18ce6c",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 58,
+                "source_anchor": "html[1]>body[1]>div[54]>div[3]>div[8]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 59,
+                "source_anchor": "html[1]>body[1]>div[54]>div[3]>div[9]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 61,
+                "source_anchor": "html[1]>body[1]>div[57]>div[2]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 62,
+                "source_anchor": "html[1]>body[1]>div[58]>div[1]>div[1]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 31,
+        "final_rank": 8,
+        "rrf_score": 0.013157894736842105,
+        "rerank_score": 0.7671187520027161,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "narrative_vector": 16
+        },
+        "channel_scores": {
+          "narrative_vector": 0.4406421517943043
+        },
+        "xbrl_agreement": null,
+        "label": null
+      }
+    ],
+    "answer_slots": [],
+    "sufficiency": "insufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [
+      "score_uncalibrated"
+    ],
+    "gaps": [
+      "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+    ],
+    "warnings": [],
+    "channel_diagnostics": [
+      {
+        "channel": "narrative_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "narrative_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 40,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 4971
+            }
+          ],
+          "requested_rows_in_space": 1372,
+          "in_scope_total": 1372
+        }
+      },
+      {
+        "channel": "table_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "table_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 30,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 4971
+            }
+          ],
+          "requested_rows_in_space": 3599,
+          "in_scope_total": 3599
+        }
+      }
+    ],
+    "ranking": {
+      "pre_rerank_total": 70,
+      "pre_rerank_truncated": 0,
+      "rerank_requested": 10,
+      "rerank_returned": 10,
+      "delivered": 8,
+      "dropped": 0,
+      "scoring_path": "rerank",
+      "scoring_source": "rerank",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "config_ref": {
+        "rrf_k": 60,
+        "rrf_top_n": 100,
+        "rerank_top_n": 10,
+        "deliver_top_n": 8,
+        "model": "Qwen/Qwen3-Reranker-8B"
+      },
+      "calibration_ref": null,
+      "pre_rerank_ranks": [
+        3,
+        7,
+        44,
+        2,
+        5,
+        64,
+        45,
+        31
+      ],
+      "final_ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 2459.161,
+  "score": {
+    "matched_groups": [
+      "disclosure"
+    ],
+    "group_numerator": 1,
+    "group_denominator": 1,
+    "complete": true,
+    "fact_identity_value_slots": [],
+    "fact_slot_denominator": 0,
+    "candidates": [
+      {
+        "evidence_id": "fa3d4c7e-2de4-4bb3-9e03-1191fd5a4247",
+        "source_type": "narrative",
+        "final_rank": 1,
+        "matched_groups": [
+          "disclosure"
+        ],
+        "miss_reasons": []
+      },
+      {
+        "evidence_id": "a2e87bab-ecae-4463-8bd9-b7d3d97acdee",
+        "source_type": "narrative",
+        "final_rank": 2,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "7b700b77-4469-4b4c-85d9-676a7d0c31d4",
+        "source_type": "narrative",
+        "final_rank": 3,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "5acc78a1-17bd-4de2-b131-75ca63e10903",
+        "source_type": "narrative",
+        "final_rank": 4,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "5c15a560-707c-4fe3-90d4-f9cc21eccaa7",
+        "source_type": "narrative",
+        "final_rank": 5,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "300b8c47-c9ad-4603-94f6-d118bae444e2",
+        "source_type": "narrative",
+        "final_rank": 6,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "a8c6421e-9da8-4bf1-b096-cc3652fede36",
+        "source_type": "narrative",
+        "final_rank": 7,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "c80d1983-fcaf-496f-9f3e-7ce807b1d9ef",
+        "source_type": "narrative",
+        "final_rank": 8,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

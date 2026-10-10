@@ -757,13 +757,17 @@ def _constraints_view(parsed: ParsedQuery) -> dict[str, object]:
 # ---------------------------------------------------------------------------
 
 
-def _fact_item(fact_view: ScopedFactView, fragment: SourceFragment) -> EvidenceItem:
+def _fact_item(
+    fact_view: ScopedFactView,
+    fragment: SourceFragment,
+    context_fragments: tuple[SourceFragment, ...] = (),
+) -> EvidenceItem:
     """committed fact → evidence item（tier 与 fact_id 互证）。"""
     fact = fact_view.fact
     return EvidenceItem(
         evidence_id=uuid.uuid4(),
         source_type=SourceType.FACT,
-        source_fragments=(fragment,),
+        source_fragments=(fragment, *context_fragments),
         value=fact.value,
         unit=fact.unit,
         scale=fact.scale,
@@ -1187,7 +1191,7 @@ def _table_item(hydrated: HydratedTable, parsed: ParsedQuery) -> tuple[EvidenceI
         EvidenceItem(
             evidence_id=uuid.uuid4(),
             source_type=SourceType.TABLE,
-            source_fragments=(hydrated.fragment,),
+            source_fragments=(hydrated.fragment, *hydrated.context_fragments),
             value=numeric_cell.value if numeric_cell is not None else None,
             unit=hydrated.unit if hydrated.unit and hydrated.unit.strip() else None,
             scale=hydrated.scale if hydrated.scale is not None and hydrated.scale > 0 else None,
@@ -1412,7 +1416,7 @@ def _structured_items(input: EvaluationInput) -> tuple[list[EvidenceItem], list[
             if source is None:
                 gaps.append(f"answer fact {numeric.fact_id} 水合失败：无法回原文的事实不进入数值槽")
             else:
-                items.append(_fact_item(source.fact, source.fragment))
+                items.append(_fact_item(source.fact, source.fragment, source.context_fragments))
         else:
             # carrier DETERMINISTIC_CALC：全部输入必须水合
             input_fragments: list = []
@@ -1422,8 +1426,8 @@ def _structured_items(input: EvaluationInput) -> tuple[list[EvidenceItem], list[
                 if source is None:
                     missing.append(fact_id)
                     continue
-                input_fragments.append(source.fragment)
-                items.append(_fact_item(source.fact, source.fragment))
+                input_fragments.extend((source.fragment, *source.context_fragments))
+                items.append(_fact_item(source.fact, source.fragment, source.context_fragments))
             if missing:
                 gaps.append(
                     "calc 输入 fact 水合失败，计算证据不完整（缺 "
@@ -1438,7 +1442,7 @@ def _structured_items(input: EvaluationInput) -> tuple[list[EvidenceItem], list[
             source = hydrated_facts.get(fact.fact_id)
             if source is None:
                 continue  # 缺口已由 drops/gaps 记录；辅助项缺席不改判定
-            items.append(_fact_item(source.fact, source.fragment))
+            items.append(_fact_item(source.fact, source.fragment, source.context_fragments))
 
     return items, gaps
 

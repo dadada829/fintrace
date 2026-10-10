@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import uuid
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 
@@ -850,6 +851,36 @@ class TestFact:
         locator = item.fragment.locators[0]
         assert (locator.table_ordinal, locator.row_idx, locator.col_idx) == (0, 3, 1)
         assert item.fragment.document_hash == HASH
+
+    def test_context_quotes_have_their_own_cell_coordinates(self) -> None:
+        foreign = replace(ROW_CELLS[2], cell_id=uuid.UUID(int=0xBAD), table_id=OTHER)
+        snapshot = _snapshot(
+            cells=(*ROW_CELLS, foreign),
+            tables=[_table_row()],
+            documents=[Doc(doc_id=DOC, file_hash=HASH, version=1)],
+        )
+        result = hydrate_fact(_scoped_fact(_fact_view(cell_id=CELL_416)), snapshot, _ctx())
+        assert result.item is not None
+        fragments = result.item.context_fragments
+        assert [f.quote for f in fragments] == ["营业收入", "358,294", "合并利润表", "2024年"]
+        assert [(f.locators[0].row_idx, f.locators[0].col_idx) for f in fragments] == [
+            (3, 0),
+            (3, 2),
+            (0, 0),
+            (0, 2),
+        ]
+        assert all(f.doc_id == DOC and f.document_hash == HASH for f in fragments)
+        assert all(f.quote_hash == quote_hash(normalize_quote(f.quote)) for f in fragments)
+
+    def test_missing_headers_do_not_become_metadata_quotes(self) -> None:
+        snapshot = _snapshot(
+            cells=[ROW_CELLS[3]],  # 仅有数字格，header_path 仍带 2024年
+            tables=[_table_row()],
+            documents=[Doc(doc_id=DOC, file_hash=HASH, version=1)],
+        )
+        result = hydrate_fact(_scoped_fact(_fact_view(cell_id=CELL_416)), snapshot, _ctx())
+        assert result.item is not None
+        assert result.item.context_fragments == ()
 
     def test_hash_mismatch_fails(self) -> None:
         snapshot = _snapshot(

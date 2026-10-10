@@ -1,0 +1,148 @@
+"""只读取公开160+42运行结果，核验后归档本次来源上下文修复；新目录限定。"""
+import hashlib
+import json
+import shutil
+import statistics
+import xml.etree.ElementTree as ET
+import zipfile
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+RUN = ROOT / 'backend/var/p3-source-context-v1/retrieval-v1'
+OUT = ROOT / 'docs/implementation/2026-10-10-p3-source-context-fix-evidence'
+BASE = ROOT / 'docs/implementation/2026-10-10-p3-routing-fix-evidence'
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+def write(path, value):
+    path.write_bytes((json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode())
+
+summary = read(RUN / 'summary.json')
+candidate = read(RUN / 'candidate.json')
+after = read(RUN / 'corpus-after.json')
+assert summary['executed'] == 202 and summary['execution_errors'] == 0
+assert summary['corpus_sha256'] == after['corpus_sha256'] == read(BASE / 'summary.json')['corpus_sha256']
+assert candidate['runner_sha256'] == digest(ROOT / 'scripts/p3_public_preaccept.py')
+assert all(digest(ROOT / n) == h for n, h in candidate['candidate_code']['code_files'].items())
+for n, h in read(ROOT / 'backend/var/p3-public-preaccept-v1/protected-worktree.sha256.json').items():
+    assert digest(ROOT / n) == h, n
+rs = {p.stem: read(p) for p in (RUN / 'queries').glob('*.json')}
+old = {p.stem: read(p) for p in (BASE / 'queries').glob('*.json')}
+gold = read(ROOT / 'docs/evaluation/p3/public-live-binding-v1/gold.json')
+proposals = read(ROOT / 'docs/evaluation/p3/remaining-annotation-plan-v1/public-negative-proposals.json')['proposals']
+assert len(rs) == len(old) == 202
+expected_queries = {c['gold_id']: c['query'] for c in gold['cases']}
+expected_queries.update({p['control']['control_id']: p['control']['query'] for p in proposals})
+assert rs.keys() == expected_queries.keys()
+assert all(r['bundle']['query'] == expected_queries[k] for k, r in rs.items())
+documents = {d['document_id']: d['source_sha256'] for d in gold['documents']}
+allowed_hashes = {c['gold_id']: {documents[d] for d in c['allowed_document_ids']} for c in gold['cases']}
+allowed_hashes.update({p['control']['control_id']: {documents[d] for d in p['control']['document_ids']} for p in proposals})
+fragments = []
+for k, r in rs.items():
+    allowed_uuids = r['bundle']['constraints']['allowed_doc_ids']
+    for item in r['bundle']['items']:
+        for fragment in item['source_fragments']:
+            assert fragment['doc_id'] in allowed_uuids and fragment['document_hash'] in allowed_hashes[k], k
+            fragments.append(fragment)
+by_kind = {}
+for kind in sorted({c['kind'] for c in gold['cases']}):
+    cs = [c for c in gold['cases'] if c['kind'] == kind]
+    results = [rs[c['gold_id']] for c in cs]
+    by_kind[kind] = {
+        'denominator': len(cs),
+        'route_matches': sum(rs[c['gold_id']]['bundle']['route'] == c['route'] for c in cs),
+        'complete_source_questions': sum(r['score']['complete'] for r in results),
+        'group_hits': sum(r['score']['group_numerator'] for r in results),
+        'group_denominator': sum(len(c['evidence_groups']) for c in cs),
+    }
+negatives = [r for r in rs.values() if not r['positive']]
+categories = {}
+for cat in sorted({r['category'] for r in negatives}):
+    rows = [r for r in negatives if r['category'] == cat]
+    categories[cat] = {'requests': len(rows), 'expected_status_matches': sum(r['expected_status_matched'] for r in rows), 'numeric_answers': sum(bool(r['bundle']['answer_slots']) for r in rows)}
+fixed = [k for k in old if not old[k]['positive'] and old[k]['category'] in ('unknown_unit','zero_denominator')]
+assert len(fixed) == 12
+assert all(not rs[k]['bundle']['answer_slots'] and rs[k]['bundle']['sufficiency'] == 'insufficient' and rs[k]['bundle']['gaps'] for k in fixed)
+analysis = {
+    'schema_version': 'public-source-context-fix-analysis-v1', 'selected_run': RUN.name,
+    'candidate_code_sha256': candidate['candidate_code']['code_sha256'],
+    'route_matches': sum(rs[c['gold_id']]['bundle']['route'] == c['route'] for c in gold['cases']),
+    'intent_matches': sum(rs[c['gold_id']]['bundle']['intent'] == c['intent'] for c in gold['cases']),
+    'by_kind': by_kind, 'negative_by_category': categories,
+    'all_delivered_fragments': len(fragments), 'scope_pollution': [],
+    'latency_p50_ms': statistics.median(r['latency_ms'] for r in rs.values()),
+    'latency_p95_ms': summary['latency_p95_ms'], 'fixed_numeric_answer_requests': fixed,
+    'positive_source_improvements': [k for k in rs if rs[k]['positive'] and rs[k]['score']['complete'] and not old[k]['score']['complete']],
+    'positive_source_regressions': [k for k in rs if rs[k]['positive'] and not rs[k]['score']['complete'] and old[k]['score']['complete']],
+    'all_202_expected_queries_verified': True, 'formal_acceptance': False, 'private_holdout_read': False,
+    'full_top10_recall_measured': False, 'semantic_independent_negative_review': 0,
+}
+assert sum(v['group_hits'] for v in by_kind.values()) == summary['source_group_numerator']
+from decimal import Decimal
+calc_cases = [c for c in gold['cases'] if c['route'] == 'calculation']
+calc_checks = []
+for c in calc_cases:
+    expected = c['answer_slots'][0]
+    r = rs[c['gold_id']]
+    slots = r['bundle']['answer_slots']
+    exact = len(slots) == 1 and Decimal(slots[0]['value']) == Decimal(expected['value']) and all(slots[0][k] == expected[k] for k in ('unit','scale','currency'))
+    calc_checks.append({'id':c['gold_id'],'route':r['bundle']['route'],'numeric_identity_and_value_exact':exact})
+analysis['calculation_numeric_exact'] = sum(c['numeric_identity_and_value_exact'] for c in calc_checks)
+analysis['calculation_denominator'] = len(calc_checks)
+analysis['calculation_checks'] = calc_checks
+analysis['request_target_metric_changes'] = [k for k in rs if rs[k]['positive'] and old[k]['bundle']['constraints']['metric_code'] != rs[k]['bundle']['constraints']['metric_code']]
+assert analysis['request_target_metric_changes'] == []
+analysis['request_metric_source_changes'] = [k for k in rs if rs[k]['positive'] and old[k]['bundle']['constraints']['resolution_sources']['metric_code'] != rs[k]['bundle']['constraints']['resolution_sources']['metric_code']]
+assert analysis['request_metric_source_changes'] == []
+
+
+analysis['by_split'] = {}
+for split in ('train','dev'):
+    cs = [c for c in gold['cases'] if c['split'] == split]
+    analysis['by_split'][split] = {
+        'denominator': len(cs),
+        'complete_source_questions': sum(rs[c['gold_id']]['score']['complete'] for c in cs),
+        'group_hits': sum(rs[c['gold_id']]['score']['group_numerator'] for c in cs),
+        'group_denominator': sum(len(c['evidence_groups']) for c in cs),
+    }
+analysis['source_miss_reasons'] = dict(Counter(e for r in rs.values() if r['positive'] for c in r['score']['candidates'] for e in c['miss_reasons']))
+analysis['probe_public_documents'] = ['aapl-2025','msft-2025','ashare-600585-2024']
+analysis['verified_physical_relocations'] = 3
+fixture_docs = set(analysis['probe_public_documents'])
+cs = [c for c in gold['cases'] if set(c['allowed_document_ids']).isdisjoint(fixture_docs)]
+analysis['outside_captured_fixture_documents'] = {
+    'questions':len(cs),'documents':len({d for c in cs for d in c['allowed_document_ids']}),
+    'complete_source_questions':sum(rs[c['gold_id']]['score']['complete'] for c in cs),
+    'source_groups':sum(rs[c['gold_id']]['score']['group_numerator'] for c in cs),
+    'source_group_denominator':sum(len(c['evidence_groups']) for c in cs),
+}
+
+def counts(path):
+    root = ET.parse(path).getroot()
+    return {k: sum(int(s.attrib.get(k,0)) for s in root.findall('testsuite')) for k in ('tests','failures','errors','skipped')}
+unit = ROOT / 'backend/var/p3-source-context-v1/unit.xml'
+focused = ROOT / 'backend/var/p3-source-context-v1/focused-final.xml'
+validation = {'unit':counts(unit), 'focused':counts(focused), 'integration_deselected':105,
+    'ruff_check':'passed','ruff_formatted_files':382,'mypy_source_files':239,'mypy':'passed',
+    'protected_user_files_unchanged':6,'full_unit_xml_sha256':digest(unit),'focused_xml_sha256':digest(focused)}
+assert validation['unit']['failures'] == validation['unit']['errors'] == validation['unit']['skipped'] == 0
+assert validation['focused']['failures'] == validation['focused']['errors'] == validation['focused']['skipped'] == 0
+OUT.mkdir(exist_ok=False)
+shutil.copytree(RUN / 'queries', OUT / 'queries')
+for name in ('summary.json','candidate.json','corpus-after.json','result-files.sha256.json'):
+    shutil.copyfile(RUN / name, OUT / name)
+write(OUT / 'analysis.json',analysis)
+write(OUT / 'validation.json',validation)
+shutil.copyfile(Path(__file__), OUT / 'archive-probe.snapshot.txt')
+with zipfile.ZipFile(OUT / 'quality-results.zip', 'x', compression=zipfile.ZIP_DEFLATED) as z:
+    for f in (unit, focused, ROOT / 'backend/var/p3-source-context-v1/unit.log', ROOT / 'backend/var/p3-source-context-v1/mypy.log'):
+        z.write(f, f.name)
+shutil.copyfile(ROOT / 'backend/var/p3-source-context-v1/probe/snapshots.json', OUT / 'source-context-probe.json')
+write(OUT / 'files.sha256.json', {p.relative_to(OUT).as_posix():digest(p) for p in sorted(OUT.rglob('*')) if p.is_file()})
+print(json.dumps({'summary':{k:summary[k] for k in ('executed','complete_positive_source_groups','source_group_numerator','source_group_denominator','fact_identity_value_numerator','fact_slot_denominator','negative_expected_status_matches','negative_no_numeric_answer','health_counts','latency_p95_ms')},'calculation_exact':analysis['calculation_numeric_exact'],'route':analysis['route_matches'],'intent':analysis['intent_matches'],'p50':analysis['latency_p50_ms'],'fragments':len(fragments),'validation':validation,'improvements':analysis['positive_source_improvements'],'regressions':analysis['positive_source_regressions'],'by_split':analysis['by_split']},ensure_ascii=False))
