@@ -1,0 +1,147 @@
+{
+  "id": "public160-table_single_hop-meta-2024-accounts_receivable_net-2024-12-31",
+  "split": "dev",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "acb0b96c-5393-4999-b6c4-b1307e4f0bdf",
+    "query": "Locate the consolidated Accounts receivable, net source cell as of 2024-12-31, its row label and period header in Meta.",
+    "intent": "fact_query",
+    "route": "facts",
+    "probe_reason": "unique_fact",
+    "constraints": {
+      "allowed_doc_ids": [
+        "5b8b0ef4-a3a6-45bc-8987-c7be01616977"
+      ],
+      "entity_id": "1c74081d-2edd-4b0a-9412-591b1bbdd1cd",
+      "entity_name": null,
+      "metric_code": "accounts_receivable_net",
+      "scope": "consolidated",
+      "currency": "USD",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "numeric_value",
+        "detail": "committed_fact 唯一且在允许范围内",
+        "satisfied": true,
+        "gap": null
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "a7e35092-2f15-49c2-a00b-12b31c18cf08",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "5b8b0ef4-a3a6-45bc-8987-c7be01616977",
+            "document_hash": "a03fad5e6660986b164d1209fc012fe3825d4bba0ee417a61fdddd1040730fff",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "16,994",
+            "quote_normalized": "16,994",
+            "quote_hash": "5c7a97fc2ad586096d7ec9be04b694db463c519bf9e04d2e82986b8ac368be7f",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 24,
+                "row_idx": 7,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "16994",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": "committed_fact",
+        "fact_id": "fd0edef3-7155-4484-a89d-387e93d5d60d",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "1c74081d-2edd-4b0a-9412-591b1bbdd1cd",
+        "metric_code": "accounts_receivable_net",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "Accounts receivable, net"
+      }
+    ],
+    "answer_slots": [
+      {
+        "evidence_id": "a7e35092-2f15-49c2-a00b-12b31c18cf08",
+        "source_type": "fact",
+        "value_source_tier": "committed_fact",
+        "value": "16994",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD"
+      }
+    ],
+    "sufficiency": "sufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [],
+    "gaps": [],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 15.941,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 1,
+    "complete": false,
+    "fact_identity_value_slots": [],
+    "fact_slot_denominator": 0,
+    "candidates": [
+      {
+        "evidence_id": "a7e35092-2f15-49c2-a00b-12b31c18cf08",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

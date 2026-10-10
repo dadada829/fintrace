@@ -1,0 +1,155 @@
+{
+  "id": "guide50-diagnostic-ashare-000333-2024-goodwill-2024",
+  "split": "train",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "5cae26f4-19d5-43e5-80dd-d22409c81eb9",
+    "query": "美的集团截至2024-12-31的合并口径四(22)商誉是多少？请按报告原单位作答。 同时给出原文证据回答：美的智能建筑科技以什么平台为核心，覆盖哪些领域并打通哪些楼宇流？",
+    "intent": "fact_query",
+    "route": "facts",
+    "probe_reason": "unique_fact",
+    "constraints": {
+      "allowed_doc_ids": [
+        "d3ad3cb1-366b-4260-8013-3291f2c9d3c5"
+      ],
+      "entity_id": "338f24e5-f53e-4f5a-80e6-64786815fa4a",
+      "entity_name": null,
+      "metric_code": "goodwill",
+      "scope": "consolidated",
+      "currency": "CNY",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "numeric_value",
+        "detail": "committed_fact 唯一且在允许范围内",
+        "satisfied": true,
+        "gap": null
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "2e54963a-b179-4b09-a2c6-2fc2d0940bc1",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "d3ad3cb1-366b-4260-8013-3291f2c9d3c5",
+            "document_hash": "b17a9b9b84bca1d2a4e4a3cadc5dd5ba5c85e3f1fd2d758acd3315b5b040ecd9",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "29,581,014",
+            "quote_normalized": "29,581,014",
+            "quote_hash": "5267a051b5285cff4b49b2d292c6df58548b878f5910667a43c6af4dff0df7e9",
+            "locators": [
+              {
+                "page_no": 156,
+                "bbox": [
+                  276.04998779296875,
+                  573.8679809570312,
+                  338.4700012207031,
+                  586.8279724121094
+                ],
+                "table_ordinal": 195,
+                "row_idx": 34,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "29581014",
+        "unit": "千",
+        "scale": 1000,
+        "currency": "CNY",
+        "value_source_tier": "committed_fact",
+        "fact_id": "b1f06b10-006e-43eb-9863-1bcfe56381a9",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "338f24e5-f53e-4f5a-80e6-64786815fa4a",
+        "metric_code": "goodwill",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "商誉"
+      }
+    ],
+    "answer_slots": [
+      {
+        "evidence_id": "2e54963a-b179-4b09-a2c6-2fc2d0940bc1",
+        "source_type": "fact",
+        "value_source_tier": "committed_fact",
+        "value": "29581014",
+        "unit": "千",
+        "scale": 1000,
+        "currency": "CNY"
+      }
+    ],
+    "sufficiency": "sufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [],
+    "gaps": [],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 29.288,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 2,
+    "complete": false,
+    "fact_identity_value_slots": [
+      "amount"
+    ],
+    "fact_slot_denominator": 1,
+    "candidates": [
+      {
+        "evidence_id": "2e54963a-b179-4b09-a2c6-2fc2d0940bc1",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch",
+          "structured_identity_value_or_inputs_mismatch"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

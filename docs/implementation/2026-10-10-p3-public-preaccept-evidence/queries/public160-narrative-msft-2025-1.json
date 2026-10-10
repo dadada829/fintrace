@@ -1,0 +1,983 @@
+{
+  "id": "public160-narrative-msft-2025-1",
+  "split": "dev",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "5024b6cb-e02c-494b-9f0f-78537c67a964",
+    "query": "Which cloud-based, support, consulting and advertising services does Microsoft describe in its business overview?",
+    "intent": "text_evidence",
+    "route": "text_retrieval",
+    "probe_reason": "text_evidence",
+    "constraints": {
+      "allowed_doc_ids": [
+        "fc0b1ff7-fc55-4ef2-9f01-a65066d36d88"
+      ],
+      "entity_id": "9e33c4b4-c742-4c7e-8cb4-20f25b0d76f9",
+      "entity_name": null,
+      "metric_code": null,
+      "scope": null,
+      "currency": null,
+      "period_type": null,
+      "period_start": null,
+      "period_end": null,
+      "period_precision": null,
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "missing",
+        "scope": "missing",
+        "period": "missing",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "text_support",
+        "detail": "经校准的概率证据支撑",
+        "satisfied": false,
+        "gap": "评分路径 vector 无适用校准（score_uncalibrated）：候选非空不判充分"
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "cdc2e2ef-b0d6-4d69-8118-0e1f9813a537",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "fc0b1ff7-fc55-4ef2-9f01-a65066d36d88",
+            "document_hash": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Microsoft 365 Commercial products and cloud services | 87,767 | 76,969 | 66,949",
+            "quote_normalized": "Microsoft 365 Commercial products and cloud services | 87,767 | 76,969 | 66,949",
+            "quote_hash": "ffcf80e934bc18ba01ae7580302f98ed8797eb353caba5a0d0636a9a002ecb13",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 7,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 7,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 7,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 7,
+                "col_idx": 11,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 1,
+        "final_rank": 1,
+        "rrf_score": 0.01639344262295082,
+        "rerank_score": null,
+        "scoring_source": "rrf",
+        "channel_ranks": {
+          "table_vector": 1
+        },
+        "channel_scores": {
+          "table_vector": 0.4430236484422464
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "dfffbc5e-ae9d-4990-9eaf-8f32f8b860c9",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "fc0b1ff7-fc55-4ef2-9f01-a65066d36d88",
+            "document_hash": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Our Microsoft Cloud revenue, which includes Microsoft 365 Commercial cloud, Azure and other cloud services, the commercial portion of LinkedIn, and Dynamics 365, was $ 168.9 billion, $ 137.7 billion, and $ 111.6 billion in fiscal years 2025, 2024, and 2023, respectively. These amounts are included in Microsoft 365 Commercial products and cloud services, Server products and cloud services, LinkedIn, and Dynamics products and cloud services in the table above.",
+            "quote_normalized": "Our Microsoft Cloud revenue, which includes Microsoft 365 Commercial cloud, Azure and other cloud services, the commercial portion of LinkedIn, and Dynamics 365, was $ 168.9 billion, $ 137.7 billion, and $ 111.6 billion in fiscal years 2025, 2024, and 2023, respectively. These amounts are included in Microsoft 365 Commercial products and cloud services, Server products and cloud services, LinkedIn, and Dynamics products and cloud services in the table above.",
+            "quote_hash": "416dd8929edc8031d8f067073adc87418877a7e0f2bffb391a281be1196415d7",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1227,
+                "source_anchor": "html[1]>body[1]>div[255]>div[1]>ix:continuation[1]>div[1]>ix:nonnumeric[1]>p[4]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 2,
+        "final_rank": 2,
+        "rrf_score": 0.01639344262295082,
+        "rerank_score": null,
+        "scoring_source": "rrf",
+        "channel_ranks": {
+          "narrative_vector": 1
+        },
+        "channel_scores": {
+          "narrative_vector": 0.3615153431892395
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "14912674-2cb1-488f-9b8a-a0dd65807146",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "fc0b1ff7-fc55-4ef2-9f01-a65066d36d88",
+            "document_hash": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Microsoft 365 Consumer products and cloud services | 7,404 | 6,648 | 6,417",
+            "quote_normalized": "Microsoft 365 Consumer products and cloud services | 7,404 | 6,648 | 6,417",
+            "quote_hash": "fc6c17235914084f95fcb55a723f1eb86c0347bbf8d8090e0899a53609ee9b73",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 14,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 14,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 14,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 14,
+                "col_idx": 11,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 3,
+        "final_rank": 3,
+        "rrf_score": 0.016129032258064516,
+        "rerank_score": null,
+        "scoring_source": "rrf",
+        "channel_ranks": {
+          "table_vector": 2
+        },
+        "channel_scores": {
+          "table_vector": 0.44718381447695477
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "0db9f8bd-399e-4b84-8ce3-64f702a3f2cf",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "fc0b1ff7-fc55-4ef2-9f01-a65066d36d88",
+            "document_hash": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Server products and cloud services, including Azure and other cloud services, comprising cloud and AI consumption-based services, GitHub cloud services, Nuance Healthcare cloud services, virtual desktop offerings, and other cloud services; and Server products, comprising SQL Server, Windows Server, Visual Studio, System Center, related Client Access Licenses (\"CALs\"), and other on-premises offerings. • Enterprise and partner services, including Enterprise Support Services, Industry Solutions, Nuance professional services, Microsoft Partner Network, and Learning Experience. More Personal Computing Our More Personal Computing segment consists of products and services that put customers at the center of the experience with our technology. This segment primarily comprises: •",
+            "quote_normalized": "Server products and cloud services, including Azure and other cloud services, comprising cloud and AI consumption-based services, GitHub cloud services, Nuance Healthcare cloud services, virtual desktop offerings, and other cloud services; and Server products, comprising SQL Server, Windows Server, Visual Studio, System Center, related Client Access Licenses (\"CALs\"), and other on-premises offerings. • Enterprise and partner services, including Enterprise Support Services, Industry Solutions, Nuance professional services, Microsoft Partner Network, and Learning Experience. More Personal Computing Our More Personal Computing segment consists of products and services that put customers at the center of the experience with our technology. This segment primarily comprises: •",
+            "quote_hash": "f40d1c83097c3728f0fcea27058c2e00b39836a93b68ef43d08261c2a42ba609",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1200,
+                "source_anchor": "html[1]>body[1]>div[249]>div[1]>ix:continuation[1]>div[1]>div[1]#2"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1201,
+                "source_anchor": "html[1]>body[1]>div[249]>div[1]>ix:continuation[1]>div[2]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1202,
+                "source_anchor": "html[1]>body[1]>div[249]>div[1]>ix:continuation[1]>div[2]>div[1]#2"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1203,
+                "source_anchor": "html[1]>body[1]>div[249]>div[1]>ix:continuation[1]>p[3]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1204,
+                "source_anchor": "html[1]>body[1]>div[249]>div[1]>ix:continuation[1]>p[4]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1205,
+                "source_anchor": "html[1]>body[1]>div[249]>div[1]>ix:continuation[1]>div[3]>div[1]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 4,
+        "final_rank": 4,
+        "rrf_score": 0.016129032258064516,
+        "rerank_score": null,
+        "scoring_source": "rrf",
+        "channel_ranks": {
+          "narrative_vector": 2
+        },
+        "channel_scores": {
+          "narrative_vector": 0.36547354665556164
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "b7e722a3-4fb3-4c08-b7c4-9816b448eb6d",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "fc0b1ff7-fc55-4ef2-9f01-a65066d36d88",
+            "document_hash": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Server products and cloud services | $ | 98,435 | $ | 79,828 | $ | 65,007",
+            "quote_normalized": "Server products and cloud services | $ | 98,435 | $ | 79,828 | $ | 65,007",
+            "quote_hash": "0d9ad7f76c59c9f842f88fb94cf76f2f83c5d73a62da5e4615e6f2c904588b4a",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 6,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 6,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 6,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 6,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 6,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 6,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 6,
+                "col_idx": 11,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 5,
+        "final_rank": 5,
+        "rrf_score": 0.015873015873015872,
+        "rerank_score": null,
+        "scoring_source": "rrf",
+        "channel_ranks": {
+          "table_vector": 3
+        },
+        "channel_scores": {
+          "table_vector": 0.48101502656936646
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "fc7537ab-d46c-4f10-aa14-81f6d2abc9e8",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "fc0b1ff7-fc55-4ef2-9f01-a65066d36d88",
+            "document_hash": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Microsoft 365 Commercial products and cloud services, including Microsoft 365 Commercial cloud, comprising Microsoft 365 Commercial, Enterprise Mobility + Security, the cloud portion of Windows Commercial, the per-user portion of Power BI, Exchange, SharePoint, Microsoft Teams, Microsoft 365 Security and Compliance, and Microsoft 365 Copilot; and Microsoft 365 Commercial products, comprising Windows Commercial on-premises and Office licensed on-premises. • Microsoft 365 Consumer products and cloud services, including Microsoft 365 Consumer subscriptions, Office licensed on-premises, and other consumer services. • LinkedIn, including Talent Solutions, Marketing Solutions, Premium Subscriptions, and Sales Solutions. •",
+            "quote_normalized": "Microsoft 365 Commercial products and cloud services, including Microsoft 365 Commercial cloud, comprising Microsoft 365 Commercial, Enterprise Mobility + Security, the cloud portion of Windows Commercial, the per-user portion of Power BI, Exchange, SharePoint, Microsoft Teams, Microsoft 365 Security and Compliance, and Microsoft 365 Copilot; and Microsoft 365 Commercial products, comprising Windows Commercial on-premises and Office licensed on-premises. • Microsoft 365 Consumer products and cloud services, including Microsoft 365 Consumer subscriptions, Office licensed on-premises, and other consumer services. • LinkedIn, including Talent Solutions, Marketing Solutions, Premium Subscriptions, and Sales Solutions. •",
+            "quote_hash": "2291fd0bb7cc3d8cce3880806a0dbd65abf1a273972a3c0bc81dbafa4537fecf",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1187,
+                "source_anchor": "html[1]>body[1]>div[246]>div[2]>ix:nonnumeric[1]>div[1]>div[1]#2"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1188,
+                "source_anchor": "html[1]>body[1]>div[246]>div[2]>ix:nonnumeric[1]>div[2]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1189,
+                "source_anchor": "html[1]>body[1]>div[246]>div[2]>ix:nonnumeric[1]>div[2]>div[1]#2"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1190,
+                "source_anchor": "html[1]>body[1]>div[246]>div[2]>ix:nonnumeric[1]>div[3]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1191,
+                "source_anchor": "html[1]>body[1]>div[246]>div[2]>ix:nonnumeric[1]>div[3]>div[1]#2"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1192,
+                "source_anchor": "html[1]>body[1]>div[246]>div[2]>ix:nonnumeric[1]>div[4]>div[1]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 6,
+        "final_rank": 6,
+        "rrf_score": 0.015873015873015872,
+        "rerank_score": null,
+        "scoring_source": "rrf",
+        "channel_ranks": {
+          "narrative_vector": 3
+        },
+        "channel_scores": {
+          "narrative_vector": 0.3675740957260132
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "0a571cab-e96c-441f-95d7-d9ad4f71809c",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "fc0b1ff7-fc55-4ef2-9f01-a65066d36d88",
+            "document_hash": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Dynamics products and cloud services | 7,827 | 6,831 | 5,796",
+            "quote_normalized": "Dynamics products and cloud services | 7,827 | 6,831 | 5,796",
+            "quote_hash": "3f7381a27ec0153c3de8aca2290d9274dac7350f6842ea33f3f109d7a9334666",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 12,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 12,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 12,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 73,
+                "row_idx": 12,
+                "col_idx": 11,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 7,
+        "final_rank": 7,
+        "rrf_score": 0.015625,
+        "rerank_score": null,
+        "scoring_source": "rrf",
+        "channel_ranks": {
+          "table_vector": 4
+        },
+        "channel_scores": {
+          "table_vector": 0.5254273414611816
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "7af29599-446a-4df3-beab-aaaeaf8dd0dc",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "fc0b1ff7-fc55-4ef2-9f01-a65066d36d88",
+            "document_hash": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Microsoft 365 Consumer products and cloud services, including Microsoft 365 Consumer subscriptions, Office licensed on-premises, and other consumer services. • LinkedIn, including Talent Solutions, Marketing Solutions, Premium Subscriptions, and Sales Solutions. • Dynamics products and cloud services, including Dynamics 365, comprising a set of intelligent, cloud-based applications across ERP, CRM, Power Apps, and Power Automate; and on-premises ERP and CRM applications. Microsoft 365 Commercial Products and Cloud Services",
+            "quote_normalized": "Microsoft 365 Consumer products and cloud services, including Microsoft 365 Consumer subscriptions, Office licensed on-premises, and other consumer services. • LinkedIn, including Talent Solutions, Marketing Solutions, Premium Subscriptions, and Sales Solutions. • Dynamics products and cloud services, including Dynamics 365, comprising a set of intelligent, cloud-based applications across ERP, CRM, Power Apps, and Power Automate; and on-premises ERP and CRM applications. Microsoft 365 Commercial Products and Cloud Services",
+            "quote_hash": "7a0954e98c24de0f69749b154a86e3594d6da9dccc481c15141d05fa0153fe56",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 95,
+                "source_anchor": "html[1]>body[1]>div[15]>div[2]>div[1]#2"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 96,
+                "source_anchor": "html[1]>body[1]>div[15]>div[3]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 97,
+                "source_anchor": "html[1]>body[1]>div[15]>div[3]>div[1]#2"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 98,
+                "source_anchor": "html[1]>body[1]>div[15]>div[4]>div[1]#1"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 99,
+                "source_anchor": "html[1]>body[1]>div[15]>div[4]>div[1]#2"
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 100,
+                "source_anchor": "html[1]>body[1]>div[15]>p[8]#1"
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 8,
+        "final_rank": 8,
+        "rrf_score": 0.015625,
+        "rerank_score": null,
+        "scoring_source": "rrf",
+        "channel_ranks": {
+          "narrative_vector": 4
+        },
+        "channel_scores": {
+          "narrative_vector": 0.3778016010941482
+        },
+        "xbrl_agreement": null,
+        "label": null
+      }
+    ],
+    "answer_slots": [],
+    "sufficiency": "insufficient",
+    "retrieval_health": "degraded",
+    "reason_codes": [
+      "score_uncalibrated"
+    ],
+    "gaps": [
+      "table row 5dabaf3a-852e-47c9-97f1-fabb23df69dc: numeric_cell_ambiguous",
+      "table row 5e3ec298-fe9f-4a2c-9f9c-d612b1ccd492: numeric_cell_ambiguous",
+      "table row 3f15a47f-3aed-43cd-b409-2657770232d0: numeric_cell_ambiguous",
+      "table row 07fcdee4-358f-467f-b9db-fcb8a3d9284a: numeric_cell_ambiguous"
+    ],
+    "warnings": [],
+    "channel_diagnostics": [
+      {
+        "channel": "narrative_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "narrative_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 40,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 1046
+            }
+          ],
+          "requested_rows_in_space": 379,
+          "in_scope_total": 379
+        }
+      },
+      {
+        "channel": "table_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "table_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 30,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 1046
+            }
+          ],
+          "requested_rows_in_space": 667,
+          "in_scope_total": 667
+        }
+      }
+    ],
+    "ranking": {
+      "pre_rerank_total": 70,
+      "pre_rerank_truncated": 0,
+      "rerank_requested": 10,
+      "rerank_returned": 0,
+      "delivered": 8,
+      "dropped": 0,
+      "scoring_path": "vector",
+      "scoring_source": "rrf",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "config_ref": {
+        "rrf_k": 60,
+        "rrf_top_n": 100,
+        "rerank_top_n": 10,
+        "deliver_top_n": 8,
+        "model": "Qwen/Qwen3-Reranker-8B"
+      },
+      "calibration_ref": null,
+      "pre_rerank_ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "final_ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 22828.405,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 1,
+    "complete": false,
+    "fact_identity_value_slots": [],
+    "fact_slot_denominator": 0,
+    "candidates": [
+      {
+        "evidence_id": "cdc2e2ef-b0d6-4d69-8118-0e1f9813a537",
+        "source_type": "table",
+        "final_rank": 1,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "dfffbc5e-ae9d-4990-9eaf-8f32f8b860c9",
+        "source_type": "narrative",
+        "final_rank": 2,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "14912674-2cb1-488f-9b8a-a0dd65807146",
+        "source_type": "table",
+        "final_rank": 3,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "0db9f8bd-399e-4b84-8ce3-64f702a3f2cf",
+        "source_type": "narrative",
+        "final_rank": 4,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "b7e722a3-4fb3-4c08-b7c4-9816b448eb6d",
+        "source_type": "table",
+        "final_rank": 5,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "fc7537ab-d46c-4f10-aa14-81f6d2abc9e8",
+        "source_type": "narrative",
+        "final_rank": 6,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "0a571cab-e96c-441f-95d7-d9ad4f71809c",
+        "source_type": "table",
+        "final_rank": 7,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "7af29599-446a-4df3-beab-aaaeaf8dd0dc",
+        "source_type": "narrative",
+        "final_rank": 8,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

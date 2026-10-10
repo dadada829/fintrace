@@ -1,0 +1,149 @@
+{
+  "id": "public160-structured-meta-2024-cash_and_equivalents-2024-12-31",
+  "split": "dev",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "6d10d714-e29f-4526-8b3e-3baf08984715",
+    "query": "What is Meta's consolidated Cash and cash equivalents as of 2024-12-31, in original report units?",
+    "intent": "fact_query",
+    "route": "facts",
+    "probe_reason": "unique_fact",
+    "constraints": {
+      "allowed_doc_ids": [
+        "5b8b0ef4-a3a6-45bc-8987-c7be01616977"
+      ],
+      "entity_id": "1c74081d-2edd-4b0a-9412-591b1bbdd1cd",
+      "entity_name": null,
+      "metric_code": "cash_and_equivalents",
+      "scope": "consolidated",
+      "currency": "USD",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "numeric_value",
+        "detail": "committed_fact 唯一且在允许范围内",
+        "satisfied": true,
+        "gap": null
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "20de9c35-69b5-409b-9f5d-064d211a7899",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "5b8b0ef4-a3a6-45bc-8987-c7be01616977",
+            "document_hash": "a03fad5e6660986b164d1209fc012fe3825d4bba0ee417a61fdddd1040730fff",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "43,889",
+            "quote_normalized": "43,889",
+            "quote_hash": "2aeafd9d59b00c06b7e1e2e6a3c03107468e575e31ca8481a10b78b431244957",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 24,
+                "row_idx": 5,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "43889",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": "committed_fact",
+        "fact_id": "d93a8f7d-bec4-46e0-9177-e4202ccc2432",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "1c74081d-2edd-4b0a-9412-591b1bbdd1cd",
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "Cash and cash equivalents"
+      }
+    ],
+    "answer_slots": [
+      {
+        "evidence_id": "20de9c35-69b5-409b-9f5d-064d211a7899",
+        "source_type": "fact",
+        "value_source_tier": "committed_fact",
+        "value": "43889",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD"
+      }
+    ],
+    "sufficiency": "sufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [],
+    "gaps": [],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 15.917,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 1,
+    "complete": false,
+    "fact_identity_value_slots": [
+      "amount"
+    ],
+    "fact_slot_denominator": 1,
+    "candidates": [
+      {
+        "evidence_id": "20de9c35-69b5-409b-9f5d-064d211a7899",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "structured_identity_value_or_inputs_mismatch"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

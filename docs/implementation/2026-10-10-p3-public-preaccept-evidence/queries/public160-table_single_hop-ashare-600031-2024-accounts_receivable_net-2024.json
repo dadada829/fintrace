@@ -1,0 +1,152 @@
+{
+  "id": "public160-table_single_hop-ashare-600031-2024-accounts_receivable_net-2024",
+  "split": "train",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "8a5deb76-6886-4d89-b2c9-ad23c9ba5a59",
+    "query": "定位三一重工截至2024-12-31合并报表的应收账款七、6原格及行标签、期间表头。",
+    "intent": "fact_query",
+    "route": "facts",
+    "probe_reason": "unique_fact",
+    "constraints": {
+      "allowed_doc_ids": [
+        "55e5d3e0-2d96-4ce5-b2ba-20dceded7519"
+      ],
+      "entity_id": "772746e9-d1dd-44f3-ac96-42c291ba72e1",
+      "entity_name": null,
+      "metric_code": "accounts_receivable_net",
+      "scope": "consolidated",
+      "currency": "CNY",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "numeric_value",
+        "detail": "committed_fact 唯一且在允许范围内",
+        "satisfied": true,
+        "gap": null
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "16c76433-f482-4f3f-9241-bf5516e5b356",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "55e5d3e0-2d96-4ce5-b2ba-20dceded7519",
+            "document_hash": "09b21df2cef24fd85b4efa625579138241ae1de4fa7ad4f2c9fcef0c694a0d1a",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "25,516,530",
+            "quote_normalized": "25,516,530",
+            "quote_hash": "90182c63f7e0a4e7811779125338c851483fdc7e7d0cde4594c1c8ee9ff6a7b4",
+            "locators": [
+              {
+                "page_no": 90,
+                "bbox": [
+                  289.00999450683594,
+                  276.28997802734375,
+                  413.22999572753906,
+                  290.69000244140625
+                ],
+                "table_ordinal": 160,
+                "row_idx": 8,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "25516530",
+        "unit": "千",
+        "scale": 1000,
+        "currency": "CNY",
+        "value_source_tier": "committed_fact",
+        "fact_id": "59f4ad87-cd85-4357-9314-4ce93b5ae775",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "772746e9-d1dd-44f3-ac96-42c291ba72e1",
+        "metric_code": "accounts_receivable_net",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "应收账款"
+      }
+    ],
+    "answer_slots": [
+      {
+        "evidence_id": "16c76433-f482-4f3f-9241-bf5516e5b356",
+        "source_type": "fact",
+        "value_source_tier": "committed_fact",
+        "value": "25516530",
+        "unit": "千",
+        "scale": 1000,
+        "currency": "CNY"
+      }
+    ],
+    "sufficiency": "sufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [],
+    "gaps": [],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 23.039,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 1,
+    "complete": false,
+    "fact_identity_value_slots": [],
+    "fact_slot_denominator": 0,
+    "candidates": [
+      {
+        "evidence_id": "16c76433-f482-4f3f-9241-bf5516e5b356",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

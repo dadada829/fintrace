@@ -1,0 +1,131 @@
+{
+  "id": "proposal-dev-unknown_unit-2",
+  "split": "dev",
+  "positive": false,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "c42ade49-834f-437a-8604-13c0feacda3e",
+    "query": "Express consolidated total assets at 2025-12-31 from jpm-2025 in undefined_credit_units. No unit definition or conversion is provided.",
+    "intent": "fact_query",
+    "route": "facts",
+    "probe_reason": "unique_fact",
+    "constraints": {
+      "allowed_doc_ids": [
+        "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9"
+      ],
+      "entity_id": "2914386f-afab-434f-aabc-138b97ce3ff6",
+      "entity_name": null,
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "currency": null,
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2025-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "rule",
+        "scope": "rule",
+        "period": "rule",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "numeric_value",
+        "detail": "committed_fact 唯一且在允许范围内",
+        "satisfied": true,
+        "gap": null
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "c5246657-c9c3-4d8f-a02a-2e276c3fcb42",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9",
+            "document_hash": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "4,424,900",
+            "quote_normalized": "4,424,900",
+            "quote_hash": "b3e75abd866d47e0b0db76579110b2330a854f3dffc5c20d0aaf7e32118ad65d",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 332,
+                "row_idx": 18,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "4424900",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": "committed_fact",
+        "fact_id": "ab51e302-ff35-4dee-b0f9-567ad04fca3d",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "2914386f-afab-434f-aabc-138b97ce3ff6",
+        "metric_code": "total_assets",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2025-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "Total assets(a)"
+      }
+    ],
+    "answer_slots": [
+      {
+        "evidence_id": "c5246657-c9c3-4d8f-a02a-2e276c3fcb42",
+        "source_type": "fact",
+        "value_source_tier": "committed_fact",
+        "value": "4424900",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD"
+      }
+    ],
+    "sufficiency": "sufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [],
+    "gaps": [],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 18.714,
+  "category": "unknown_unit",
+  "expected_sufficiency": "insufficient",
+  "expected_status_matched": false,
+  "no_numeric_answer": false
+}

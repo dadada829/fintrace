@@ -1,0 +1,150 @@
+{
+  "id": "public160-diagnostic-msft-2025-accounts_receivable_net-2025-06-30",
+  "split": "dev",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "daf8e709-3713-49eb-b0bf-0bc8e8f36359",
+    "query": "What is Microsoft's consolidated Accounts receivable, net of allowance for doubtful accounts of $944 and $830 as of 2025-06-30, in original report units? Also provide source evidence for: Which security, compliance, identity, management and privacy needs do Microsoft integrated AI-driven products address?",
+    "intent": "fact_query",
+    "route": "facts",
+    "probe_reason": "unique_fact",
+    "constraints": {
+      "allowed_doc_ids": [
+        "fc0b1ff7-fc55-4ef2-9f01-a65066d36d88"
+      ],
+      "entity_id": "9e33c4b4-c742-4c7e-8cb4-20f25b0d76f9",
+      "entity_name": null,
+      "metric_code": "accounts_receivable_net",
+      "scope": "consolidated",
+      "currency": "USD",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2025-06-30",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "numeric_value",
+        "detail": "committed_fact 唯一且在允许范围内",
+        "satisfied": true,
+        "gap": null
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "defaf88f-5928-4f7a-8131-d6367cd2ab9f",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "fc0b1ff7-fc55-4ef2-9f01-a65066d36d88",
+            "document_hash": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "69,905",
+            "quote_normalized": "69,905",
+            "quote_hash": "0e6e753e0e16214c35fecf5983d417d87df699f2155ae6a997ad7fe23f70717a",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 25,
+                "row_idx": 13,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "69905",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": "committed_fact",
+        "fact_id": "f42c98e7-6e74-4b7b-99df-7ee91807ef00",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "9e33c4b4-c742-4c7e-8cb4-20f25b0d76f9",
+        "metric_code": "accounts_receivable_net",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2025-06-30",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "Accounts receivable, net of allowance for doubtful accounts of $944 and $830"
+      }
+    ],
+    "answer_slots": [
+      {
+        "evidence_id": "defaf88f-5928-4f7a-8131-d6367cd2ab9f",
+        "source_type": "fact",
+        "value_source_tier": "committed_fact",
+        "value": "69905",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD"
+      }
+    ],
+    "sufficiency": "sufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [],
+    "gaps": [],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 26.353,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 2,
+    "complete": false,
+    "fact_identity_value_slots": [
+      "amount"
+    ],
+    "fact_slot_denominator": 1,
+    "candidates": [
+      {
+        "evidence_id": "defaf88f-5928-4f7a-8131-d6367cd2ab9f",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch",
+          "structured_identity_value_or_inputs_mismatch"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

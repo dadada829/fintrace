@@ -1,0 +1,70 @@
+{
+  "id": "public160-delta-jpm-2025",
+  "split": "dev",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "09df0a06-90ed-459b-9bab-ba6cf5f3906f",
+    "query": "What is the change in JPMorgan Chase's consolidated total assets from 2024-12-31 to 2025-12-31? Provide both source cells in original units.",
+    "intent": "fact_query",
+    "route": "clarify",
+    "probe_reason": "ambiguous_identity",
+    "constraints": {
+      "allowed_doc_ids": [
+        "081cbd5f-1a3f-4605-9008-bc83fcbb6bc9"
+      ],
+      "entity_id": "2914386f-afab-434f-aabc-138b97ce3ff6",
+      "entity_name": null,
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "currency": "USD",
+      "period_type": null,
+      "period_start": null,
+      "period_end": null,
+      "period_precision": null,
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "ambiguous",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [],
+    "items": [],
+    "answer_slots": [],
+    "sufficiency": "ambiguous",
+    "retrieval_health": "normal",
+    "reason_codes": [
+      "identity_ambiguous"
+    ],
+    "gaps": [
+      "期间无法确定，请补充有效起止日期或明确季度/半年信息"
+    ],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 4.081,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 2,
+    "complete": false,
+    "fact_identity_value_slots": [],
+    "fact_slot_denominator": 0,
+    "candidates": []
+  },
+  "live_binding_complete": true
+}

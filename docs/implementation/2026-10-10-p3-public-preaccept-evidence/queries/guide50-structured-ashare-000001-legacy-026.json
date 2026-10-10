@@ -1,0 +1,154 @@
+{
+  "id": "guide50-structured-ashare-000001-legacy-026",
+  "split": "train",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "51c05bac-b99c-4c78-8830-550004d0679c",
+    "query": "平安银行截至2024-12-31的合并口径资产总计是多少？请按报告原单位作答。",
+    "intent": "fact_query",
+    "route": "facts",
+    "probe_reason": "unique_fact",
+    "constraints": {
+      "allowed_doc_ids": [
+        "89090641-c717-4529-9c28-325b7514e415"
+      ],
+      "entity_id": "7c0bc2ca-d843-49ad-a24c-57695a01b335",
+      "entity_name": null,
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "currency": "CNY",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "numeric_value",
+        "detail": "committed_fact 唯一且在允许范围内",
+        "satisfied": true,
+        "gap": null
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "a00349f8-24c7-4845-96b6-b7538f5e2b56",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "89090641-c717-4529-9c28-325b7514e415",
+            "document_hash": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "5,769,270",
+            "quote_normalized": "5,769,270",
+            "quote_hash": "04e1e71fc15cb56f2d83187c1084a1f33f13c68bb67fe6aaf93369585774d110",
+            "locators": [
+              {
+                "page_no": 122,
+                "bbox": [
+                  384.4800109863281,
+                  477.9800109863281,
+                  482.2799987792969,
+                  488.1742248535156
+                ],
+                "table_ordinal": 264,
+                "row_idx": 25,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "5769270",
+        "unit": "百万",
+        "scale": 1000000,
+        "currency": "CNY",
+        "value_source_tier": "committed_fact",
+        "fact_id": "a48abf77-1ede-47be-a450-21b4c72d5096",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "7c0bc2ca-d843-49ad-a24c-57695a01b335",
+        "metric_code": "total_assets",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "资产总计"
+      }
+    ],
+    "answer_slots": [
+      {
+        "evidence_id": "a00349f8-24c7-4845-96b6-b7538f5e2b56",
+        "source_type": "fact",
+        "value_source_tier": "committed_fact",
+        "value": "5769270",
+        "unit": "百万",
+        "scale": 1000000,
+        "currency": "CNY"
+      }
+    ],
+    "sufficiency": "sufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [],
+    "gaps": [],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 47.175,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 1,
+    "complete": false,
+    "fact_identity_value_slots": [
+      "amount"
+    ],
+    "fact_slot_denominator": 1,
+    "candidates": [
+      {
+        "evidence_id": "a00349f8-24c7-4845-96b6-b7538f5e2b56",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "structured_identity_value_or_inputs_mismatch"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

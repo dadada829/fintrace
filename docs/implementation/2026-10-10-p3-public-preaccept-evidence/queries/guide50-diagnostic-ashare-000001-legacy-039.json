@@ -1,0 +1,2500 @@
+{
+  "id": "guide50-diagnostic-ashare-000001-legacy-039",
+  "split": "train",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "6d497513-e4b7-469f-b0a8-de6d8f59bd91",
+    "query": "平安银行年度结束于2024-12-31的合并口径经营活动产生的现金流量净额是多少？请按报告原单位作答。 同时给出原文证据回答：平安银行在衍生品交易和投资业务中如何识别、计量、监测及控制风险？",
+    "intent": "diagnostic",
+    "route": "composite",
+    "probe_reason": "diagnostic",
+    "constraints": {
+      "allowed_doc_ids": [
+        "89090641-c717-4529-9c28-325b7514e415"
+      ],
+      "entity_id": "7c0bc2ca-d843-49ad-a24c-57695a01b335",
+      "entity_name": null,
+      "metric_code": "cfo_operating",
+      "scope": "consolidated",
+      "currency": "CNY",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "text_support",
+        "detail": "经校准的概率证据支撑",
+        "satisfied": false,
+        "gap": "评分路径 vector 无适用校准（score_uncalibrated）：候选非空不判充分"
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "5d7442b6-0bf3-40e9-b2b8-4eee1a36d4ed",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "89090641-c717-4529-9c28-325b7514e415",
+            "document_hash": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "63,336",
+            "quote_normalized": "63,336",
+            "quote_hash": "295d4ea5676c1f023025ca6f74ff52767ec37ba76bf1831b0d1d7da434d91d05",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  384.7200012207031,
+                  505.82000732421875,
+                  482.5199890136719,
+                  516.0152587890625
+                ],
+                "table_ordinal": 276,
+                "row_idx": 27,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "63336",
+        "unit": "百万",
+        "scale": 1000000,
+        "currency": "CNY",
+        "value_source_tier": "committed_fact",
+        "fact_id": "84f66da2-d46b-458a-93b1-1b763f1f3e91",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "7c0bc2ca-d843-49ad-a24c-57695a01b335",
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period_type": "duration",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "经营活动产生的现金流量净额"
+      },
+      {
+        "evidence_id": "944d58b7-2b99-4632-8239-2c18d7c1cbdd",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "89090641-c717-4529-9c28-325b7514e415",
+            "document_hash": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "经营活动产生的现金流量净额 | 63,336 | 92,461",
+            "quote_normalized": "经营活动产生的现金流量净额 | 63,336 | 92,461",
+            "quote_hash": "77a8f2baa944b5fad2fc34c0b63ea70136f693691ca1e5a028914bcde4d62053",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  88.31999969482422,
+                  505.82000732421875,
+                  294.0,
+                  516.0152587890625
+                ],
+                "table_ordinal": 276,
+                "row_idx": 27,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 134,
+                "bbox": [
+                  384.7200012207031,
+                  505.82000732421875,
+                  482.5199890136719,
+                  516.0152587890625
+                ],
+                "table_ordinal": 276,
+                "row_idx": 27,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 134,
+                "bbox": [
+                  482.5199890136719,
+                  505.82000732421875,
+                  525.3133544921875,
+                  516.0152587890625
+                ],
+                "table_ordinal": 276,
+                "row_idx": 27,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "63336",
+        "unit": "百万",
+        "scale": 1000000,
+        "currency": "CNY",
+        "value_source_tier": "table_cell",
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": "table#276@r27c2",
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": 1,
+        "final_rank": 1,
+        "rrf_score": 0.01639344262295082,
+        "rerank_score": null,
+        "scoring_source": "rrf",
+        "channel_ranks": {
+          "table_vector": 1
+        },
+        "channel_scores": {
+          "table_vector": 0.2713920418672596
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "069344c4-77e2-47d0-b7c3-aa67a53a5a7b",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "89090641-c717-4529-9c28-325b7514e415",
+            "document_hash": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 平安银行股份有限公司 财务报表附注 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 平安银行股份有限公司 财务报表附注 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 平安银行股份有限公司 财务报表附注 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 平安银行股份有限公司 财务报表附注 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 九、 关联方关系及交易 ( 续 ) 2. 本集团与中国平安及其关联方在本年的主要交易情况如下： 年末余额 2024 年 12 月 31 日 2023 年 12 月 31 日 衍生金融资产 77 55 发放贷款和垫款 24,223 10,661 债权投资 10,805 4,845 交易性金融资产 274 280 贵金属 - 1,918 使用权资产 897 999 其他资产 551 688 同业及其他金融机构存放款项 34,950 23,353 衍生金融负债 235 146 吸收存款 68,435 61,018 租赁负债 1,013 1,111 其他负债 1,244 994 信贷承诺 708 1,244 综合金融业务项下保函 ( 注 1) 1,000 1,920 其他权益工具 ( 注 2) 11,589 11,589 本年交易 2024 年度 2023 年度",
+            "quote_normalized": "2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 平安银行股份有限公司 财务报表附注 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 平安银行股份有限公司 财务报表附注 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 平安银行股份有限公司 财务报表附注 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 平安银行股份有限公司 财务报表附注 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 九、 关联方关系及交易 ( 续 ) 2. 本集团与中国平安及其关联方在本年的主要交易情况如下： 年末余额 2024 年 12 月 31 日 2023 年 12 月 31 日 衍生金融资产 77 55 发放贷款和垫款 24,223 10,661 债权投资 10,805 4,845 交易性金融资产 274 280 贵金属 - 1,918 使用权资产 897 999 其他资产 551 688 同业及其他金融机构存放款项 34,950 23,353 衍生金融负债 235 146 吸收存款 68,435 61,018 租赁负债 1,013 1,111 其他负债 1,244 994 信贷承诺 708 1,244 综合金融业务项下保函 ( 注 1) 1,000 1,920 其他权益工具 ( 注 2) 11,589 11,589 本年交易 2024 年度 2023 年度",
+            "quote_hash": "21479c5cdd75232accbd5ddfb11b188eb19c8fc765d5fdf9ebe534d40a7f4bcc",
+            "locators": [
+              {
+                "page_no": 287,
+                "bbox": [
+                  199.44000244140625,
+                  84.51194763183594,
+                  395.953369140625,
+                  112.11380004882812
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3355,
+                "source_anchor": null
+              },
+              {
+                "page_no": 288,
+                "bbox": [
+                  247.67999267578125,
+                  59.42000198364258,
+                  347.6256103515625,
+                  69.37000274658203
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3358,
+                "source_anchor": null
+              },
+              {
+                "page_no": 288,
+                "bbox": [
+                  259.44000244140625,
+                  71.55194854736328,
+                  335.953369140625,
+                  85.11380004882812
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3359,
+                "source_anchor": null
+              },
+              {
+                "page_no": 288,
+                "bbox": [
+                  199.44000244140625,
+                  84.51194763183594,
+                  395.953369140625,
+                  112.11380004882812
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3360,
+                "source_anchor": null
+              },
+              {
+                "page_no": 289,
+                "bbox": [
+                  247.67999267578125,
+                  59.42000198364258,
+                  347.6256103515625,
+                  69.37000274658203
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3363,
+                "source_anchor": null
+              },
+              {
+                "page_no": 289,
+                "bbox": [
+                  259.44000244140625,
+                  71.55194854736328,
+                  335.953369140625,
+                  85.11380004882812
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3364,
+                "source_anchor": null
+              },
+              {
+                "page_no": 289,
+                "bbox": [
+                  199.44000244140625,
+                  84.51194763183594,
+                  395.953369140625,
+                  112.11380004882812
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3365,
+                "source_anchor": null
+              },
+              {
+                "page_no": 290,
+                "bbox": [
+                  247.67999267578125,
+                  59.42000198364258,
+                  347.6256103515625,
+                  69.37000274658203
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3368,
+                "source_anchor": null
+              },
+              {
+                "page_no": 290,
+                "bbox": [
+                  259.44000244140625,
+                  71.55194854736328,
+                  335.953369140625,
+                  85.11380004882812
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3369,
+                "source_anchor": null
+              },
+              {
+                "page_no": 290,
+                "bbox": [
+                  199.44000244140625,
+                  84.51194763183594,
+                  395.953369140625,
+                  112.11380004882812
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3370,
+                "source_anchor": null
+              },
+              {
+                "page_no": 291,
+                "bbox": [
+                  247.67999267578125,
+                  59.42000198364258,
+                  347.6256103515625,
+                  69.37000274658203
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3373,
+                "source_anchor": null
+              },
+              {
+                "page_no": 291,
+                "bbox": [
+                  259.44000244140625,
+                  71.55194854736328,
+                  335.953369140625,
+                  85.11380004882812
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3374,
+                "source_anchor": null
+              },
+              {
+                "page_no": 291,
+                "bbox": [
+                  199.44000244140625,
+                  84.51194763183594,
+                  395.953369140625,
+                  112.11380004882812
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3375,
+                "source_anchor": null
+              },
+              {
+                "page_no": 291,
+                "bbox": [
+                  68.27999877929688,
+                  124.3519515991211,
+                  193.99334716796875,
+                  137.91380310058594
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3376,
+                "source_anchor": null
+              },
+              {
+                "page_no": 291,
+                "bbox": [
+                  68.27999877929688,
+                  148.8319549560547,
+                  357.33746337890625,
+                  162.393798828125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3377,
+                "source_anchor": null
+              },
+              {
+                "page_no": 291,
+                "bbox": [
+                  98.87999725341797,
+                  173.31195068359375,
+                  528.468994140625,
+                  186.87379455566406
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3378,
+                "source_anchor": null
+              },
+              {
+                "page_no": 291,
+                "bbox": [
+                  98.87999725341797,
+                  203.91195678710938,
+                  528.3717651367188,
+                  414.7537841796875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3379,
+                "source_anchor": null
+              },
+              {
+                "page_no": 291,
+                "bbox": [
+                  98.87999725341797,
+                  424.23095703125,
+                  527.509033203125,
+                  437.79278564453125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3380,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 2,
+        "final_rank": 2,
+        "rrf_score": 0.01639344262295082,
+        "rerank_score": null,
+        "scoring_source": "rrf",
+        "channel_ranks": {
+          "narrative_vector": 1
+        },
+        "channel_scores": {
+          "narrative_vector": 0.22561376323822968
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "13d07d74-1404-431a-8617-eac829a4b5ea",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "89090641-c717-4529-9c28-325b7514e415",
+            "document_hash": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "合并利润表 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 本集团 后附财务报表附注为本财务报表的组成部分。 平安银行股份有限公司 银行利润表 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 本行 后附财务报表附注为本财务报表的组成部分。 平安银行股份有限公司 银行利润表 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 本行 后附财务报表附注为本财务报表的组成部分。 平安银行股份有限公司 合并及银行股东权益变动表 后附财务报表附注为本财务报表的组成部分。 15 平安银行股份有限公司 合并及银行股东权益变动表 ( 续 ) 后附财务报表附注为本财务报表的组成部分。 16 平安银行股份有限公司 合并及银行股东权益变动表 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 2023 年度 本集团 后附财务报表附注为本财务报表的组成部分。 17 平安银行股份有限公司 合并及银行股东权益变动表 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 2023 年度 本行 后附财务报表附注为本财务报表的组成部分。 18 平安银行股份有限公司 合并现金流量表 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 本集团 后附财务报表附注为本财务报表的组成部分。 平安银行股份有限公司 合并现金流量表 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 本集团 后附财务报表附注为本财务报表的组成部分。 平安银行股份有限公司 合并现金流量表 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 本集团 后附财务报表附注为本财务报表的组成部分。 平安银行股份有限公司 银行现金流量表 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 本行 后附财务报表附注为本财务报表的组成部分。 平安银行股份有限公司",
+            "quote_normalized": "合并利润表 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 本集团 后附财务报表附注为本财务报表的组成部分。 平安银行股份有限公司 银行利润表 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 本行 后附财务报表附注为本财务报表的组成部分。 平安银行股份有限公司 银行利润表 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 本行 后附财务报表附注为本财务报表的组成部分。 平安银行股份有限公司 合并及银行股东权益变动表 后附财务报表附注为本财务报表的组成部分。 15 平安银行股份有限公司 合并及银行股东权益变动表 ( 续 ) 后附财务报表附注为本财务报表的组成部分。 16 平安银行股份有限公司 合并及银行股东权益变动表 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 2023 年度 本集团 后附财务报表附注为本财务报表的组成部分。 17 平安银行股份有限公司 合并及银行股东权益变动表 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 2023 年度 本行 后附财务报表附注为本财务报表的组成部分。 18 平安银行股份有限公司 合并现金流量表 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 本集团 后附财务报表附注为本财务报表的组成部分。 平安银行股份有限公司 合并现金流量表 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 本集团 后附财务报表附注为本财务报表的组成部分。 平安银行股份有限公司 合并现金流量表 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 本集团 后附财务报表附注为本财务报表的组成部分。 平安银行股份有限公司 银行现金流量表 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 本行 后附财务报表附注为本财务报表的组成部分。 平安银行股份有限公司",
+            "quote_hash": "9c22e561ea39fe0021694fe253e5211c875b7603bbda1518f78e9323e5854778",
+            "locators": [
+              {
+                "page_no": 127,
+                "bbox": [
+                  264.3590087890625,
+                  69.39195251464844,
+                  331.0333557128906,
+                  82.95380401611328
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2277,
+                "source_anchor": null
+              },
+              {
+                "page_no": 127,
+                "bbox": [
+                  199.44000244140625,
+                  82.3519515991211,
+                  395.953369140625,
+                  108.8738021850586
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2278,
+                "source_anchor": null
+              },
+              {
+                "page_no": 127,
+                "bbox": [
+                  420.6000061035156,
+                  123.13999938964844,
+                  450.5891418457031,
+                  133.08999633789062
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2279,
+                "source_anchor": null
+              },
+              {
+                "page_no": 127,
+                "bbox": [
+                  68.04000091552734,
+                  738.1400146484375,
+                  267.94036865234375,
+                  748.0900268554688
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2281,
+                "source_anchor": null
+              },
+              {
+                "page_no": 128,
+                "bbox": [
+                  247.67999267578125,
+                  58.21999740600586,
+                  347.6256103515625,
+                  68.16999816894531
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2283,
+                "source_anchor": null
+              },
+              {
+                "page_no": 128,
+                "bbox": [
+                  272.6400146484375,
+                  71.18000030517578,
+                  322.5479736328125,
+                  81.1300048828125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2284,
+                "source_anchor": null
+              },
+              {
+                "page_no": 128,
+                "bbox": [
+                  199.44000244140625,
+                  82.3519515991211,
+                  395.953369140625,
+                  108.8738021850586
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2285,
+                "source_anchor": null
+              },
+              {
+                "page_no": 128,
+                "bbox": [
+                  425.7590026855469,
+                  123.13999938964844,
+                  445.6684265136719,
+                  133.08999633789062
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2286,
+                "source_anchor": null
+              },
+              {
+                "page_no": 128,
+                "bbox": [
+                  68.04000091552734,
+                  736.1000366210938,
+                  267.94036865234375,
+                  746.050048828125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2288,
+                "source_anchor": null
+              },
+              {
+                "page_no": 129,
+                "bbox": [
+                  247.67999267578125,
+                  58.21999740600586,
+                  347.6256103515625,
+                  68.16999816894531
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2290,
+                "source_anchor": null
+              },
+              {
+                "page_no": 129,
+                "bbox": [
+                  264.3590087890625,
+                  69.39195251464844,
+                  331.0333557128906,
+                  82.95380401611328
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2291,
+                "source_anchor": null
+              },
+              {
+                "page_no": 129,
+                "bbox": [
+                  199.44000244140625,
+                  82.3519515991211,
+                  395.953369140625,
+                  108.8738021850586
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2292,
+                "source_anchor": null
+              },
+              {
+                "page_no": 129,
+                "bbox": [
+                  426.6000061035156,
+                  123.13999938964844,
+                  446.5094299316406,
+                  133.08999633789062
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2293,
+                "source_anchor": null
+              },
+              {
+                "page_no": 129,
+                "bbox": [
+                  68.04000091552734,
+                  739.1000366210938,
+                  267.94036865234375,
+                  749.050048828125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2295,
+                "source_anchor": null
+              },
+              {
+                "page_no": 130,
+                "bbox": [
+                  360.8399963378906,
+                  58.21999740600586,
+                  480.8247375488281,
+                  81.1300048828125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2297,
+                "source_anchor": null
+              },
+              {
+                "page_no": 130,
+                "bbox": [
+                  62.400001525878906,
+                  498.7400207519531,
+                  262.30035400390625,
+                  508.69000244140625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2299,
+                "source_anchor": null
+              },
+              {
+                "page_no": 130,
+                "bbox": [
+                  415.79998779296875,
+                  541.739013671875,
+                  425.8438415527344,
+                  554.0060424804688
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2300,
+                "source_anchor": null
+              },
+              {
+                "page_no": 131,
+                "bbox": [
+                  352.44000244140625,
+                  58.21999740600586,
+                  489.0723571777344,
+                  82.95380401611328
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2301,
+                "source_anchor": null
+              },
+              {
+                "page_no": 131,
+                "bbox": [
+                  62.400001525878906,
+                  498.7400207519531,
+                  262.30035400390625,
+                  508.69000244140625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2303,
+                "source_anchor": null
+              },
+              {
+                "page_no": 131,
+                "bbox": [
+                  415.79998779296875,
+                  541.739013671875,
+                  425.8438415527344,
+                  554.0060424804688
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2304,
+                "source_anchor": null
+              },
+              {
+                "page_no": 132,
+                "bbox": [
+                  352.44000244140625,
+                  58.21999740600586,
+                  489.0723571777344,
+                  82.95380401611328
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2305,
+                "source_anchor": null
+              },
+              {
+                "page_no": 132,
+                "bbox": [
+                  322.44000244140625,
+                  82.3519515991211,
+                  519.0723266601562,
+                  108.8738021850586
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2306,
+                "source_anchor": null
+              },
+              {
+                "page_no": 132,
+                "bbox": [
+                  62.400001525878906,
+                  121.3519515991211,
+                  104.5093994140625,
+                  134.91380310058594
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2307,
+                "source_anchor": null
+              },
+              {
+                "page_no": 132,
+                "bbox": [
+                  493.5589904785156,
+                  148.3163299560547,
+                  520.5589599609375,
+                  157.3163299560547
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2308,
+                "source_anchor": null
+              },
+              {
+                "page_no": 132,
+                "bbox": [
+                  62.400001525878906,
+                  502.2200012207031,
+                  262.30035400390625,
+                  512.1699829101562
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2310,
+                "source_anchor": null
+              },
+              {
+                "page_no": 132,
+                "bbox": [
+                  415.79998779296875,
+                  541.739013671875,
+                  425.8438415527344,
+                  554.0060424804688
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2311,
+                "source_anchor": null
+              },
+              {
+                "page_no": 133,
+                "bbox": [
+                  352.44000244140625,
+                  58.21999740600586,
+                  489.0723571777344,
+                  82.95380401611328
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2312,
+                "source_anchor": null
+              },
+              {
+                "page_no": 133,
+                "bbox": [
+                  322.44000244140625,
+                  82.3519515991211,
+                  519.0723266601562,
+                  108.8738021850586
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2313,
+                "source_anchor": null
+              },
+              {
+                "page_no": 133,
+                "bbox": [
+                  62.400001525878906,
+                  121.3519515991211,
+                  104.5093994140625,
+                  134.91380310058594
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2314,
+                "source_anchor": null
+              },
+              {
+                "page_no": 133,
+                "bbox": [
+                  498.8399963378906,
+                  148.3163299560547,
+                  516.8399658203125,
+                  157.3163299560547
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2315,
+                "source_anchor": null
+              },
+              {
+                "page_no": 133,
+                "bbox": [
+                  62.400001525878906,
+                  502.2200012207031,
+                  262.30035400390625,
+                  512.1699829101562
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2317,
+                "source_anchor": null
+              },
+              {
+                "page_no": 133,
+                "bbox": [
+                  415.79998779296875,
+                  541.739013671875,
+                  425.8438415527344,
+                  554.0060424804688
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2318,
+                "source_anchor": null
+              },
+              {
+                "page_no": 134,
+                "bbox": [
+                  247.67999267578125,
+                  58.21999740600586,
+                  347.6256103515625,
+                  68.16999816894531
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2319,
+                "source_anchor": null
+              },
+              {
+                "page_no": 134,
+                "bbox": [
+                  262.67999267578125,
+                  71.18000030517578,
+                  332.6270751953125,
+                  81.1300048828125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2320,
+                "source_anchor": null
+              },
+              {
+                "page_no": 134,
+                "bbox": [
+                  199.44000244140625,
+                  82.3519515991211,
+                  395.953369140625,
+                  108.8738021850586
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2321,
+                "source_anchor": null
+              },
+              {
+                "page_no": 134,
+                "bbox": [
+                  417.8399963378906,
+                  123.13999938964844,
+                  447.8291320800781,
+                  133.08999633789062
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2322,
+                "source_anchor": null
+              },
+              {
+                "page_no": 134,
+                "bbox": [
+                  68.04000091552734,
+                  714.259033203125,
+                  267.94036865234375,
+                  724.2090454101562
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2324,
+                "source_anchor": null
+              },
+              {
+                "page_no": 135,
+                "bbox": [
+                  247.67999267578125,
+                  58.21999740600586,
+                  347.6256103515625,
+                  68.16999816894531
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2326,
+                "source_anchor": null
+              },
+              {
+                "page_no": 135,
+                "bbox": [
+                  254.39999389648438,
+                  69.39195251464844,
+                  340.99334716796875,
+                  82.95380401611328
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2327,
+                "source_anchor": null
+              },
+              {
+                "page_no": 135,
+                "bbox": [
+                  199.44000244140625,
+                  82.3519515991211,
+                  395.953369140625,
+                  108.8738021850586
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2328,
+                "source_anchor": null
+              },
+              {
+                "page_no": 135,
+                "bbox": [
+                  418.20001220703125,
+                  123.13999938964844,
+                  448.18914794921875,
+                  133.08999633789062
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2329,
+                "source_anchor": null
+              },
+              {
+                "page_no": 135,
+                "bbox": [
+                  68.04000091552734,
+                  743.4190063476562,
+                  267.94036865234375,
+                  753.3690185546875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2331,
+                "source_anchor": null
+              },
+              {
+                "page_no": 136,
+                "bbox": [
+                  247.67999267578125,
+                  58.21999740600586,
+                  347.6256103515625,
+                  68.16999816894531
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2333,
+                "source_anchor": null
+              },
+              {
+                "page_no": 136,
+                "bbox": [
+                  254.39999389648438,
+                  69.39195251464844,
+                  340.99334716796875,
+                  82.95380401611328
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2334,
+                "source_anchor": null
+              },
+              {
+                "page_no": 136,
+                "bbox": [
+                  199.44000244140625,
+                  82.3519515991211,
+                  395.953369140625,
+                  108.8738021850586
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2335,
+                "source_anchor": null
+              },
+              {
+                "page_no": 136,
+                "bbox": [
+                  419.0400085449219,
+                  123.13999938964844,
+                  449.0291442871094,
+                  133.08999633789062
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2336,
+                "source_anchor": null
+              },
+              {
+                "page_no": 136,
+                "bbox": [
+                  68.04000091552734,
+                  736.7000122070312,
+                  267.94036865234375,
+                  746.6500244140625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2338,
+                "source_anchor": null
+              },
+              {
+                "page_no": 137,
+                "bbox": [
+                  247.67999267578125,
+                  58.21999740600586,
+                  347.6256103515625,
+                  68.16999816894531
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2340,
+                "source_anchor": null
+              },
+              {
+                "page_no": 137,
+                "bbox": [
+                  262.67999267578125,
+                  71.18000030517578,
+                  332.6270751953125,
+                  81.1300048828125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2341,
+                "source_anchor": null
+              },
+              {
+                "page_no": 137,
+                "bbox": [
+                  199.44000244140625,
+                  82.3519515991211,
+                  395.953369140625,
+                  108.8738021850586
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2342,
+                "source_anchor": null
+              },
+              {
+                "page_no": 137,
+                "bbox": [
+                  424.44000244140625,
+                  123.13999938964844,
+                  444.34942626953125,
+                  133.08999633789062
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2343,
+                "source_anchor": null
+              },
+              {
+                "page_no": 137,
+                "bbox": [
+                  68.04000091552734,
+                  715.458984375,
+                  267.94036865234375,
+                  725.4089965820312
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2345,
+                "source_anchor": null
+              },
+              {
+                "page_no": 138,
+                "bbox": [
+                  247.67999267578125,
+                  58.21999740600586,
+                  347.6256103515625,
+                  68.16999816894531
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 2347,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 3,
+        "final_rank": 3,
+        "rrf_score": 0.016129032258064516,
+        "rerank_score": null,
+        "scoring_source": "rrf",
+        "channel_ranks": {
+          "narrative_vector": 2
+        },
+        "channel_scores": {
+          "narrative_vector": 0.2456009680749126
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "9f294dc0-3df7-4252-bd00-5b1e2a960d24",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "89090641-c717-4529-9c28-325b7514e415",
+            "document_hash": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "经营活动产生的现金流量净额 | 63,336 | 92,461",
+            "quote_normalized": "经营活动产生的现金流量净额 | 63,336 | 92,461",
+            "quote_hash": "77a8f2baa944b5fad2fc34c0b63ea70136f693691ca1e5a028914bcde4d62053",
+            "locators": [
+              {
+                "page_no": 136,
+                "bbox": [
+                  84.12000274658203,
+                  521.0590209960938,
+                  294.6000061035156,
+                  531.2552490234375
+                ],
+                "table_ordinal": 276,
+                "row_idx": 97,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 136,
+                "bbox": [
+                  385.44000244140625,
+                  521.0590209960938,
+                  483.239990234375,
+                  531.2552490234375
+                ],
+                "table_ordinal": 276,
+                "row_idx": 97,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 136,
+                "bbox": [
+                  483.239990234375,
+                  521.0590209960938,
+                  526.0917358398438,
+                  531.2552490234375
+                ],
+                "table_ordinal": 276,
+                "row_idx": 97,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "63336",
+        "unit": "百万",
+        "scale": 1000000,
+        "currency": "CNY",
+        "value_source_tier": "table_cell",
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": "table#276@r97c2",
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": 4,
+        "final_rank": 4,
+        "rrf_score": 0.016129032258064516,
+        "rerank_score": null,
+        "scoring_source": "rrf",
+        "channel_ranks": {
+          "table_vector": 2
+        },
+        "channel_scores": {
+          "table_vector": 0.27150032733381735
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "9eaeaf42-11d1-4e50-8fad-fe7da7cc1640",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "89090641-c717-4529-9c28-325b7514e415",
+            "document_hash": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "营业收入 53,581 96,161 14,957 164,699 营业支出 (3) (16,885) (30,114) (678) (47,677) 其中：折旧、摊销与租赁费 (2,142) (4,158) (185) (6,485) 减值损失前营业利润 36,696 66,047 14,279 117,022 信用及其他资产减值损失 63 (59,131) (26) (59,094) 营业外净支出 (35) (52) (123) (210) 分部利润 36,724 6,864 14,130 57,718 所得税费用 (11,263) 净利润 46,455 2023 年 12 月 31 日 总资产 2,357,660 1,948,994 1,280,462 5,587,116 总负债 3,354,452 1,239,133 521,203 5,114,788 (1) 包含 \" 外部利息净收入 / 支出 \" 和 \" 内部利息净收入 / 支出 \" ； (2) 包含手续费及佣金净收入、投资收益、公允价值变动损益、汇兑损益、其他业务收入、资产 处置损益和其他收益； (3) 包括税金及附加和业务及管理费。 主要客户信息 于 2024 年度及 2023 年度，本集团不存在来源于单个外部客户或交易对手的收入达到或超过本集团 收入总额 10% 的情况。 平安银行股份有限公司 财务报表附注 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 平安银行股份有限公司 财务报表附注 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 平安银行股份有限公司 财务报表附注 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 七、 资本管理 ( 续 ) 本集团于 2024 年 12 月 31 日根据《商业银行资本管理办法》计算的监管资本状况如下：",
+            "quote_normalized": "营业收入 53,581 96,161 14,957 164,699 营业支出 (3) (16,885) (30,114) (678) (47,677) 其中：折旧、摊销与租赁费 (2,142) (4,158) (185) (6,485) 减值损失前营业利润 36,696 66,047 14,279 117,022 信用及其他资产减值损失 63 (59,131) (26) (59,094) 营业外净支出 (35) (52) (123) (210) 分部利润 36,724 6,864 14,130 57,718 所得税费用 (11,263) 净利润 46,455 2023 年 12 月 31 日 总资产 2,357,660 1,948,994 1,280,462 5,587,116 总负债 3,354,452 1,239,133 521,203 5,114,788 (1) 包含 \" 外部利息净收入 / 支出 \" 和 \" 内部利息净收入 / 支出 \" ； (2) 包含手续费及佣金净收入、投资收益、公允价值变动损益、汇兑损益、其他业务收入、资产 处置损益和其他收益； (3) 包括税金及附加和业务及管理费。 主要客户信息 于 2024 年度及 2023 年度，本集团不存在来源于单个外部客户或交易对手的收入达到或超过本集团 收入总额 10% 的情况。 平安银行股份有限公司 财务报表附注 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 平安银行股份有限公司 财务报表附注 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 平安银行股份有限公司 财务报表附注 ( 续 ) 2024 年度 ( 除特别注明外，金额单位均为人民币百万元 ) 七、 资本管理 ( 续 ) 本集团于 2024 年 12 月 31 日根据《商业银行资本管理办法》计算的监管资本状况如下：",
+            "quote_hash": "b19503ab6749a8bdeb7c8d2e8732b7d67c369062697e53831272f1520419b62f",
+            "locators": [
+              {
+                "page_no": 242,
+                "bbox": [
+                  98.15899658203125,
+                  272.31195068359375,
+                  525.4896850585938,
+                  285.873779296875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3110,
+                "source_anchor": null
+              },
+              {
+                "page_no": 242,
+                "bbox": [
+                  98.15899658203125,
+                  300.6319580078125,
+                  526.150634765625,
+                  329.79278564453125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3111,
+                "source_anchor": null
+              },
+              {
+                "page_no": 242,
+                "bbox": [
+                  98.15899658203125,
+                  343.1119689941406,
+                  525.4896850585938,
+                  356.6737976074219
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3112,
+                "source_anchor": null
+              },
+              {
+                "page_no": 242,
+                "bbox": [
+                  98.15899658203125,
+                  371.31195068359375,
+                  525.5502319335938,
+                  384.873779296875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3113,
+                "source_anchor": null
+              },
+              {
+                "page_no": 242,
+                "bbox": [
+                  98.15899658203125,
+                  399.6309509277344,
+                  526.0313720703125,
+                  413.1927795410156
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3114,
+                "source_anchor": null
+              },
+              {
+                "page_no": 242,
+                "bbox": [
+                  98.15899658203125,
+                  427.95196533203125,
+                  525.4901123046875,
+                  441.5137939453125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3115,
+                "source_anchor": null
+              },
+              {
+                "page_no": 242,
+                "bbox": [
+                  98.15899658203125,
+                  456.2709655761719,
+                  525.5502319335938,
+                  469.8327941894531
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3116,
+                "source_anchor": null
+              },
+              {
+                "page_no": 242,
+                "bbox": [
+                  98.15899658203125,
+                  483.511962890625,
+                  525.4901123046875,
+                  497.07379150390625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3117,
+                "source_anchor": null
+              },
+              {
+                "page_no": 242,
+                "bbox": [
+                  347.15899658203125,
+                  523.951904296875,
+                  421.5500183105469,
+                  537.5137939453125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3118,
+                "source_anchor": null
+              },
+              {
+                "page_no": 242,
+                "bbox": [
+                  98.15899658203125,
+                  551.9119262695312,
+                  525.4889526367188,
+                  565.4738159179688
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3119,
+                "source_anchor": null
+              },
+              {
+                "page_no": 242,
+                "bbox": [
+                  98.15899658203125,
+                  580.2308959960938,
+                  525.4889526367188,
+                  593.7927856445312
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3120,
+                "source_anchor": null
+              },
+              {
+                "page_no": 242,
+                "bbox": [
+                  98.87999725341797,
+                  606.5119018554688,
+                  527.2684326171875,
+                  658.9537963867188
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3121,
+                "source_anchor": null
+              },
+              {
+                "page_no": 242,
+                "bbox": [
+                  95.4000015258789,
+                  671.6589965820312,
+                  155.38758850097656,
+                  681.6090087890625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3122,
+                "source_anchor": null
+              },
+              {
+                "page_no": 242,
+                "bbox": [
+                  98.04000091552734,
+                  694.3519287109375,
+                  527.2639770507812,
+                  720.8738403320312
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3123,
+                "source_anchor": null
+              },
+              {
+                "page_no": 243,
+                "bbox": [
+                  247.67999267578125,
+                  59.42000198364258,
+                  347.6256103515625,
+                  69.37000274658203
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3125,
+                "source_anchor": null
+              },
+              {
+                "page_no": 243,
+                "bbox": [
+                  259.44000244140625,
+                  71.55194854736328,
+                  335.953369140625,
+                  85.11380004882812
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3126,
+                "source_anchor": null
+              },
+              {
+                "page_no": 243,
+                "bbox": [
+                  199.44000244140625,
+                  84.51194763183594,
+                  395.953369140625,
+                  112.11380004882812
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3127,
+                "source_anchor": null
+              },
+              {
+                "page_no": 244,
+                "bbox": [
+                  247.67999267578125,
+                  59.42000198364258,
+                  347.6256103515625,
+                  69.37000274658203
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3130,
+                "source_anchor": null
+              },
+              {
+                "page_no": 244,
+                "bbox": [
+                  259.44000244140625,
+                  71.55194854736328,
+                  335.953369140625,
+                  85.11380004882812
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3131,
+                "source_anchor": null
+              },
+              {
+                "page_no": 244,
+                "bbox": [
+                  199.44000244140625,
+                  84.51194763183594,
+                  395.953369140625,
+                  112.11380004882812
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3132,
+                "source_anchor": null
+              },
+              {
+                "page_no": 245,
+                "bbox": [
+                  247.67999267578125,
+                  59.42000198364258,
+                  347.6256103515625,
+                  69.37000274658203
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3135,
+                "source_anchor": null
+              },
+              {
+                "page_no": 245,
+                "bbox": [
+                  259.44000244140625,
+                  71.55194854736328,
+                  335.953369140625,
+                  85.11380004882812
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3136,
+                "source_anchor": null
+              },
+              {
+                "page_no": 245,
+                "bbox": [
+                  199.44000244140625,
+                  84.51194763183594,
+                  395.953369140625,
+                  112.11380004882812
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3137,
+                "source_anchor": null
+              },
+              {
+                "page_no": 245,
+                "bbox": [
+                  68.27999877929688,
+                  124.3519515991211,
+                  154.03335571289062,
+                  137.91380310058594
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3138,
+                "source_anchor": null
+              },
+              {
+                "page_no": 245,
+                "bbox": [
+                  97.44000244140625,
+                  148.8319549560547,
+                  471.81732177734375,
+                  162.393798828125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 3139,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 5,
+        "final_rank": 5,
+        "rrf_score": 0.015873015873015872,
+        "rerank_score": null,
+        "scoring_source": "rrf",
+        "channel_ranks": {
+          "narrative_vector": 3
+        },
+        "channel_scores": {
+          "narrative_vector": 0.24947170166586907
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "226df985-75eb-468c-83b9-d51490c43ee8",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "89090641-c717-4529-9c28-325b7514e415",
+            "document_hash": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "投资活动使用的现金流量净额 | (31,859) | (26,142)",
+            "quote_normalized": "投资活动使用的现金流量净额 | (31,859) | (26,142)",
+            "quote_hash": "113e0e953ba091d880ac98081c690609ef4939e81995420472d6cba802effce2",
+            "locators": [
+              {
+                "page_no": 135,
+                "bbox": [
+                  89.15899658203125,
+                  332.4200134277344,
+                  384.4800109863281,
+                  342.615234375
+                ],
+                "table_ordinal": 276,
+                "row_idx": 44,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 135,
+                "bbox": [
+                  384.4800109863281,
+                  332.4200134277344,
+                  482.15899658203125,
+                  342.615234375
+                ],
+                "table_ordinal": 276,
+                "row_idx": 44,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 135,
+                "bbox": [
+                  482.15899658203125,
+                  332.4200134277344,
+                  525.3133544921875,
+                  342.615234375
+                ],
+                "table_ordinal": 276,
+                "row_idx": 44,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "百万",
+        "scale": 1000000,
+        "currency": "CNY",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 6,
+        "final_rank": 6,
+        "rrf_score": 0.015873015873015872,
+        "rerank_score": null,
+        "scoring_source": "rrf",
+        "channel_ranks": {
+          "table_vector": 3
+        },
+        "channel_scores": {
+          "table_vector": 0.2884140994672205
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "fa33c37c-a088-4332-acee-84a507af0503",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "89090641-c717-4529-9c28-325b7514e415",
+            "document_hash": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "经营活动产生的现金流量净额 | 46,490 | 73,960",
+            "quote_normalized": "经营活动产生的现金流量净额 | 46,490 | 73,960",
+            "quote_hash": "2a9ff69041882e64c459078de9c090a1fe4945f74a7eb6d1476539f5d9bb2f75",
+            "locators": [
+              {
+                "page_no": 137,
+                "bbox": [
+                  88.68000030517578,
+                  506.9000244140625,
+                  294.0,
+                  517.2152099609375
+                ],
+                "table_ordinal": 279,
+                "row_idx": 27,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 137,
+                "bbox": [
+                  384.7200012207031,
+                  506.9000244140625,
+                  482.5199890136719,
+                  517.2152099609375
+                ],
+                "table_ordinal": 279,
+                "row_idx": 27,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": 137,
+                "bbox": [
+                  482.5199890136719,
+                  506.9000244140625,
+                  525.3133544921875,
+                  517.2152099609375
+                ],
+                "table_ordinal": 279,
+                "row_idx": 27,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "46490",
+        "unit": "百万",
+        "scale": 1000000,
+        "currency": "CNY",
+        "value_source_tier": "table_cell",
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": "table#279@r27c2",
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": 7,
+        "final_rank": 7,
+        "rrf_score": 0.015625,
+        "rerank_score": null,
+        "scoring_source": "rrf",
+        "channel_ranks": {
+          "table_vector": 4
+        },
+        "channel_scores": {
+          "table_vector": 0.30615075267259795
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "75b5531b-552d-4a1e-9a6d-e30379fd7fe8",
+        "source_type": "narrative",
+        "source_fragments": [
+          {
+            "doc_id": "89090641-c717-4529-9c28-325b7514e415",
+            "document_hash": "77d98b2636f31c0a546728637d99da85d00c4d1783e1372b090a753ad46e14f1",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "亿元，较上年末增长 19.8% 。 2024 年，平安理财服务经济社会发展、坚持稳健经营、专业创造价值，在守住风险合规底线的 同时，渠道、投资、产品方面建设有序开展。一是持续深化渠道经营，一方面大力开拓渠道， 2024 年末，平安理财已与超 50 家同业银行达成合作，基本覆盖国内大型国有及股份制银行；另一方面深 耕重点渠道，加强产品供给、聚焦持续营销， 2024 年末，合作规模突破五百亿的银行达 3 家、突破 百亿的银行超 10 家。二是提升投资、投研能力，通过平台化投资模式实现科学配置及高效投资，不 断完善投资委员会机制，提升固收、权益产品的差异化投研能力， 2024 年，平安理财获得《中国证 券报》《上海证券报》《 21 世纪经济报》《华尔街见闻》评选的\"金牛奖\"\"金理财奖\"\"金贝奖\"\"金 领带\"等奖项。三是丰富产品体系，构建以\"稳\"为特色、以绝对收益为目标的产品解决方案，基 本建成多期限、多资产、全品种的产品体系，同时积极落实金融\"五篇大文章\"的要求，发行多只 科技金融、绿色金融和数字金融等主题产品。四是坚守风险合规底线，持续强化风险管理体系建设， 从严管控资产准入，优化集中度配置，强化风险预警，整体投资资产质量稳健。五是推进科技赋能， 加强 AI 能力升级，获得各类奖项共 11 项，其中，\" AI 数字员工\"项目获\"融城杯创新奖\"、\" ESG 投资交易平台\"获\"金信通卓越案例\"。六是践行社会责任，坚持服务实体、普惠为民。开业以来至 2024 年末，累计为客户创造超 1,000 亿元收益，累计为实体经济提供资金支持超 5,500 亿元，累计投 向绿色金融和 ESG 的资金超 1,600 亿元。 3.4 经营中关注的重点 3.4.1 关于净息差 2024 年，本集团净息差为 1.87% ，较去年同期下降 51 个基点，主要受市场利率下行、主动压降 零售高风险资产等因素影响。",
+            "quote_normalized": "亿元，较上年末增长 19.8% 。 2024 年，平安理财服务经济社会发展、坚持稳健经营、专业创造价值，在守住风险合规底线的 同时，渠道、投资、产品方面建设有序开展。一是持续深化渠道经营，一方面大力开拓渠道， 2024 年末，平安理财已与超 50 家同业银行达成合作，基本覆盖国内大型国有及股份制银行；另一方面深 耕重点渠道，加强产品供给、聚焦持续营销， 2024 年末，合作规模突破五百亿的银行达 3 家、突破 百亿的银行超 10 家。二是提升投资、投研能力，通过平台化投资模式实现科学配置及高效投资，不 断完善投资委员会机制，提升固收、权益产品的差异化投研能力， 2024 年，平安理财获得《中国证 券报》《上海证券报》《 21 世纪经济报》《华尔街见闻》评选的\"金牛奖\"\"金理财奖\"\"金贝奖\"\"金 领带\"等奖项。三是丰富产品体系，构建以\"稳\"为特色、以绝对收益为目标的产品解决方案，基 本建成多期限、多资产、全品种的产品体系，同时积极落实金融\"五篇大文章\"的要求，发行多只 科技金融、绿色金融和数字金融等主题产品。四是坚守风险合规底线，持续强化风险管理体系建设， 从严管控资产准入，优化集中度配置，强化风险预警，整体投资资产质量稳健。五是推进科技赋能， 加强 AI 能力升级，获得各类奖项共 11 项，其中，\" AI 数字员工\"项目获\"融城杯创新奖\"、\" ESG 投资交易平台\"获\"金信通卓越案例\"。六是践行社会责任，坚持服务实体、普惠为民。开业以来至 2024 年末，累计为客户创造超 1,000 亿元收益，累计为实体经济提供资金支持超 5,500 亿元，累计投 向绿色金融和 ESG 的资金超 1,600 亿元。 3.4 经营中关注的重点 3.4.1 关于净息差 2024 年，本集团净息差为 1.87% ，较去年同期下降 51 个基点，主要受市场利率下行、主动压降 零售高风险资产等因素影响。",
+            "quote_hash": "233c272417f6c8011812e72d83020582c8a715b12f2d4a48cd4bb41decf71b6b",
+            "locators": [
+              {
+                "page_no": 52,
+                "bbox": [
+                  73.68000030517578,
+                  339.83245849609375,
+                  208.3300018310547,
+                  353.8876953125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 984,
+                "source_anchor": null
+              },
+              {
+                "page_no": 52,
+                "bbox": [
+                  94.68000030517578,
+                  360.83245849609375,
+                  529.5487670898438,
+                  374.8876953125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 985,
+                "source_anchor": null
+              },
+              {
+                "page_no": 52,
+                "bbox": [
+                  73.68000030517578,
+                  381.83245849609375,
+                  529.7438354492188,
+                  395.8876953125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 986,
+                "source_anchor": null
+              },
+              {
+                "page_no": 52,
+                "bbox": [
+                  73.68000030517578,
+                  402.83245849609375,
+                  529.6884765625,
+                  416.8876953125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 987,
+                "source_anchor": null
+              },
+              {
+                "page_no": 52,
+                "bbox": [
+                  73.68000030517578,
+                  423.83245849609375,
+                  529.6871948242188,
+                  437.8876953125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 988,
+                "source_anchor": null
+              },
+              {
+                "page_no": 52,
+                "bbox": [
+                  73.68000030517578,
+                  444.83245849609375,
+                  529.6900024414062,
+                  458.8876953125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 989,
+                "source_anchor": null
+              },
+              {
+                "page_no": 52,
+                "bbox": [
+                  73.68000030517578,
+                  465.83245849609375,
+                  529.6837768554688,
+                  479.8876953125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 990,
+                "source_anchor": null
+              },
+              {
+                "page_no": 52,
+                "bbox": [
+                  73.68000030517578,
+                  486.83245849609375,
+                  529.6900024414062,
+                  500.8876953125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 991,
+                "source_anchor": null
+              },
+              {
+                "page_no": 52,
+                "bbox": [
+                  73.68000030517578,
+                  509.7044677734375,
+                  529.68017578125,
+                  520.1544799804688
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 992,
+                "source_anchor": null
+              },
+              {
+                "page_no": 52,
+                "bbox": [
+                  73.68000030517578,
+                  530.7044677734375,
+                  529.6856689453125,
+                  541.1544799804688
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 993,
+                "source_anchor": null
+              },
+              {
+                "page_no": 52,
+                "bbox": [
+                  73.68000030517578,
+                  551.7044677734375,
+                  534.968994140625,
+                  562.1544799804688
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 994,
+                "source_anchor": null
+              },
+              {
+                "page_no": 52,
+                "bbox": [
+                  73.68000030517578,
+                  572.7044677734375,
+                  534.968994140625,
+                  583.1544799804688
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 995,
+                "source_anchor": null
+              },
+              {
+                "page_no": 52,
+                "bbox": [
+                  73.68000030517578,
+                  591.8324584960938,
+                  529.543701171875,
+                  605.8876953125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 996,
+                "source_anchor": null
+              },
+              {
+                "page_no": 52,
+                "bbox": [
+                  73.68000030517578,
+                  614.7044677734375,
+                  529.6900024414062,
+                  625.1544799804688
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 997,
+                "source_anchor": null
+              },
+              {
+                "page_no": 52,
+                "bbox": [
+                  73.68000030517578,
+                  633.8324584960938,
+                  529.6892700195312,
+                  647.8876953125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 998,
+                "source_anchor": null
+              },
+              {
+                "page_no": 52,
+                "bbox": [
+                  73.68000030517578,
+                  654.8324584960938,
+                  264.1292419433594,
+                  668.8876953125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 999,
+                "source_anchor": null
+              },
+              {
+                "page_no": 53,
+                "bbox": [
+                  73.68000030517578,
+                  77.8699951171875,
+                  191.03866577148438,
+                  94.45399475097656
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1002,
+                "source_anchor": null
+              },
+              {
+                "page_no": 53,
+                "bbox": [
+                  73.68000030517578,
+                  100.5052490234375,
+                  152.5270538330078,
+                  114.94715118408203
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1003,
+                "source_anchor": null
+              },
+              {
+                "page_no": 53,
+                "bbox": [
+                  94.68000030517578,
+                  121.67244720458984,
+                  529.6890869140625,
+                  135.72769165039062
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1004,
+                "source_anchor": null
+              },
+              {
+                "page_no": 53,
+                "bbox": [
+                  73.68000030517578,
+                  144.54446411132812,
+                  210.12550354003906,
+                  154.9944610595703
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": 1005,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": null,
+        "scale": null,
+        "currency": null,
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 8,
+        "final_rank": 8,
+        "rrf_score": 0.015625,
+        "rerank_score": null,
+        "scoring_source": "rrf",
+        "channel_ranks": {
+          "narrative_vector": 4
+        },
+        "channel_scores": {
+          "narrative_vector": 0.26128768276760095
+        },
+        "xbrl_agreement": null,
+        "label": null
+      }
+    ],
+    "answer_slots": [],
+    "sufficiency": "insufficient",
+    "retrieval_health": "degraded",
+    "reason_codes": [
+      "score_uncalibrated"
+    ],
+    "gaps": [
+      "table row d8307dbc-94e3-4855-9364-48782a7b9934: 行标签 '投资活动使用的现金流量净额' 无法解析为已知指标：不能确认它属于请求指标 cfo_operating"
+    ],
+    "warnings": [],
+    "channel_diagnostics": [
+      {
+        "channel": "narrative_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "narrative_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 40,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 3427
+            }
+          ],
+          "requested_rows_in_space": 135,
+          "in_scope_total": 135
+        }
+      },
+      {
+        "channel": "table_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "table_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 30,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 3427
+            }
+          ],
+          "requested_rows_in_space": 3292,
+          "in_scope_total": 3292
+        }
+      }
+    ],
+    "ranking": {
+      "pre_rerank_total": 70,
+      "pre_rerank_truncated": 0,
+      "rerank_requested": 10,
+      "rerank_returned": 0,
+      "delivered": 8,
+      "dropped": 0,
+      "scoring_path": "vector",
+      "scoring_source": "rrf",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "config_ref": {
+        "rrf_k": 60,
+        "rrf_top_n": 100,
+        "rerank_top_n": 10,
+        "deliver_top_n": 8,
+        "model": "Qwen/Qwen3-Reranker-8B"
+      },
+      "calibration_ref": null,
+      "pre_rerank_ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "final_ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 22809.66,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 2,
+    "complete": false,
+    "fact_identity_value_slots": [
+      "amount"
+    ],
+    "fact_slot_denominator": 1,
+    "candidates": [
+      {
+        "evidence_id": "5d7442b6-0bf3-40e9-b2b8-4eee1a36d4ed",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch",
+          "structured_identity_value_or_inputs_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "944d58b7-2b99-4632-8239-2c18d7c1cbdd",
+        "source_type": "table",
+        "final_rank": 1,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "069344c4-77e2-47d0-b7c3-aa67a53a5a7b",
+        "source_type": "narrative",
+        "final_rank": 2,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "13d07d74-1404-431a-8617-eac829a4b5ea",
+        "source_type": "narrative",
+        "final_rank": 3,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "9f294dc0-3df7-4252-bd00-5b1e2a960d24",
+        "source_type": "table",
+        "final_rank": 4,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "9eaeaf42-11d1-4e50-8fad-fe7da7cc1640",
+        "source_type": "narrative",
+        "final_rank": 5,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "226df985-75eb-468c-83b9-d51490c43ee8",
+        "source_type": "table",
+        "final_rank": 6,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "fa33c37c-a088-4332-acee-84a507af0503",
+        "source_type": "table",
+        "final_rank": 7,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "75b5531b-552d-4a1e-9a6d-e30379fd7fe8",
+        "source_type": "narrative",
+        "final_rank": 8,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

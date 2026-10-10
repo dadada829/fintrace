@@ -1,0 +1,154 @@
+{
+  "id": "public160-structured-ashare-600660-2024-cash_and_equivalents-2024-12-31",
+  "split": "dev",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "df499101-a866-4b27-99ac-41f02a561f8b",
+    "query": "福耀玻璃截至2024-12-31的合并口径货币资金七(1)是多少？按报告原单位作答。",
+    "intent": "fact_query",
+    "route": "facts",
+    "probe_reason": "unique_fact",
+    "constraints": {
+      "allowed_doc_ids": [
+        "16ebe515-29b1-4ae9-a579-bdb0142c74b5"
+      ],
+      "entity_id": "50ddd993-7949-4059-86d3-278c31599679",
+      "entity_name": null,
+      "metric_code": "cash_and_equivalents",
+      "scope": "consolidated",
+      "currency": "CNY",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "numeric_value",
+        "detail": "committed_fact 唯一且在允许范围内",
+        "satisfied": true,
+        "gap": null
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "903b3624-5baf-4365-8343-a0207e27c168",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "16ebe515-29b1-4ae9-a579-bdb0142c74b5",
+            "document_hash": "5e184ffd29c5f467bbffea158b3bb7c0be3a4f5959b33d1d633671c204dbbab1",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "18,784,564,004",
+            "quote_normalized": "18,784,564,004",
+            "quote_hash": "cfc82663859bfdebc1437f81ad6195f3c02ded5ca24c5515d23ba0fc0dd7fb88",
+            "locators": [
+              {
+                "page_no": 89,
+                "bbox": [
+                  330.9099884033203,
+                  190.0999755859375,
+                  430.15000915527344,
+                  204.3800048828125
+                ],
+                "table_ordinal": 148,
+                "row_idx": 2,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "18784564004",
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY",
+        "value_source_tier": "committed_fact",
+        "fact_id": "714961dc-6d12-4d35-b6cf-580d2205765f",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "50ddd993-7949-4059-86d3-278c31599679",
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "货币资金"
+      }
+    ],
+    "answer_slots": [
+      {
+        "evidence_id": "903b3624-5baf-4365-8343-a0207e27c168",
+        "source_type": "fact",
+        "value_source_tier": "committed_fact",
+        "value": "18784564004",
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY"
+      }
+    ],
+    "sufficiency": "sufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [],
+    "gaps": [],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 25.468,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 1,
+    "complete": false,
+    "fact_identity_value_slots": [
+      "amount"
+    ],
+    "fact_slot_denominator": 1,
+    "candidates": [
+      {
+        "evidence_id": "903b3624-5baf-4365-8343-a0207e27c168",
+        "source_type": "fact",
+        "final_rank": null,
+        "matched_groups": [],
+        "miss_reasons": [
+          "structured_identity_value_or_inputs_mismatch"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": true
+}

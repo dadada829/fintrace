@@ -1,0 +1,104 @@
+{
+  "schema_version": "public-preaccept-analysis-v1",
+  "selected_run": "retrieval-v2",
+  "code_commit": "9b847ff1d64a13c49014d213cf53f5369168d1c7",
+  "route_matches": 74,
+  "route_denominator": 160,
+  "intent_matches": 74,
+  "intent_denominator": 160,
+  "by_kind": {
+    "structured": {
+      "route_matches": 37,
+      "denominator": 48,
+      "complete_source_questions": 0,
+      "group_hits": 0,
+      "group_denominator": 59
+    },
+    "table_single_hop": {
+      "route_matches": 0,
+      "denominator": 40,
+      "complete_source_questions": 0,
+      "group_hits": 0,
+      "group_denominator": 40
+    },
+    "narrative_single_hop": {
+      "route_matches": 28,
+      "denominator": 40,
+      "complete_source_questions": 24,
+      "group_hits": 24,
+      "group_denominator": 40
+    },
+    "diagnostic": {
+      "route_matches": 9,
+      "denominator": 32,
+      "complete_source_questions": 0,
+      "group_hits": 3,
+      "group_denominator": 64
+    }
+  },
+  "by_split": {
+    "train": {
+      "questions": 100,
+      "complete_source_questions": 18,
+      "group_hits": 20,
+      "group_denominator": 127
+    },
+    "dev": {
+      "questions": 60,
+      "complete_source_questions": 6,
+      "group_hits": 7,
+      "group_denominator": 76
+    }
+  },
+  "negative_by_category": {
+    "ambiguous": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "incomparable_period": {
+      "requests": 6,
+      "expected_status_matches": 0,
+      "numeric_answers": 0
+    },
+    "missing_fact": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "no_evidence": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "unknown_metric": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "unknown_unit": {
+      "requests": 6,
+      "expected_status_matches": 0,
+      "numeric_answers": 6
+    },
+    "zero_denominator": {
+      "requests": 6,
+      "expected_status_matches": 0,
+      "numeric_answers": 6
+    }
+  },
+  "all_delivered_fragments": 667,
+  "scope_pollution": [],
+  "latency_p50_ms": 26.047,
+  "latency_p95_ms": 18542.437,
+  "full_top10_recall_measured": false,
+  "delivered_source_match_only": true,
+  "strict_source_adapter_incomplete_mappings_possible": true,
+  "formal_acceptance": false,
+  "private_holdout_read": false,
+  "protocol_adopted": false,
+  "private_independent_review": 0,
+  "historical_run_originals": "backend/var/p3-public-preaccept-v1/retrieval-v1/queries",
+  "scope_validation": "registered_doc_uuid_and_original_sha256",
+  "all_202_expected_queries_verified": true
+}

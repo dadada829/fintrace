@@ -1,0 +1,1203 @@
+{
+  "id": "public160-diagnostic-intc-2024-basic_eps-2024-12-28",
+  "split": "train",
+  "positive": true,
+  "status": "executed",
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "8d3cf031-8026-4696-91a8-f4147a29ab8f",
+    "query": "What is Intel's consolidated Earnings (loss) per share attributable to Intel—basic for the period ending 2024-12-28, in original report units? Also provide source evidence for: How does Intel combine proprietary in-house manufacturing with third-party foundry capacity, and why?",
+    "intent": "text_evidence",
+    "route": "text_retrieval",
+    "probe_reason": "text_evidence",
+    "constraints": {
+      "allowed_doc_ids": [
+        "06ed6780-deea-4d74-afc9-92c84f8844a3"
+      ],
+      "entity_id": "dd365ca8-a974-4b82-a328-dda71ac5fa9c",
+      "entity_name": null,
+      "metric_code": "basic_eps",
+      "scope": "consolidated",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2023-12-31",
+      "period_end": "2024-12-28",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "text_support",
+        "detail": "经校准的概率证据支撑",
+        "satisfied": false,
+        "gap": "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "3ffe92ce-7e00-4de4-a457-770f7b7c0404",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "06ed6780-deea-4d74-afc9-92c84f8844a3",
+            "document_hash": "0e829907d060940813d5c64c15b3e7f5177e6fc1a4cb0ac40c02972cf292dd61",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Earnings (loss) per share attributable to Intel—basic | $ | (4.38) | $ | 0.40 | $ | 1.95",
+            "quote_normalized": "Earnings (loss) per share attributable to Intel-basic | $ | (4.38) | $ | 0.40 | $ | 1.95",
+            "quote_hash": "e558155b7352323168afecaf367273cf5240d14eca4103a97fac64a95acbf678",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 122,
+                "row_idx": 18,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 122,
+                "row_idx": 18,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 122,
+                "row_idx": 18,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 122,
+                "row_idx": 18,
+                "col_idx": 12,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 122,
+                "row_idx": 18,
+                "col_idx": 13,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 122,
+                "row_idx": 18,
+                "col_idx": 18,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 122,
+                "row_idx": 18,
+                "col_idx": 19,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 9,
+        "final_rank": 1,
+        "rrf_score": 0.015384615384615385,
+        "rerank_score": 0.993205189704895,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 5
+        },
+        "channel_scores": {
+          "table_vector": 0.2531561851501465
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "2c62eaf1-70a6-4eee-8405-10422eb31aa0",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "06ed6780-deea-4d74-afc9-92c84f8844a3",
+            "document_hash": "0e829907d060940813d5c64c15b3e7f5177e6fc1a4cb0ac40c02972cf292dd61",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Earnings (loss) per share attributable to Intel—basic | $ | (4.38) | $ | 0.40 | $ | 1.95",
+            "quote_normalized": "Earnings (loss) per share attributable to Intel-basic | $ | (4.38) | $ | 0.40 | $ | 1.95",
+            "quote_hash": "e558155b7352323168afecaf367273cf5240d14eca4103a97fac64a95acbf678",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 165,
+                "row_idx": 8,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 165,
+                "row_idx": 8,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 165,
+                "row_idx": 8,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 165,
+                "row_idx": 8,
+                "col_idx": 12,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 165,
+                "row_idx": 8,
+                "col_idx": 13,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 165,
+                "row_idx": 8,
+                "col_idx": 18,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 165,
+                "row_idx": 8,
+                "col_idx": 19,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 12,
+        "final_rank": 2,
+        "rrf_score": 0.015151515151515152,
+        "rerank_score": 0.9862669706344604,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 6
+        },
+        "channel_scores": {
+          "table_vector": 0.2575058937072754
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "77e1240e-48c1-4614-8cb4-3bcb594fb65c",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "06ed6780-deea-4d74-afc9-92c84f8844a3",
+            "document_hash": "0e829907d060940813d5c64c15b3e7f5177e6fc1a4cb0ac40c02972cf292dd61",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Intel Corporation | $ | 100 | $ | 80 | $ | 90 | $ | 48 | $ | 123 | $ | 50",
+            "quote_normalized": "Intel Corporation | $ | 100 | $ | 80 | $ | 90 | $ | 48 | $ | 123 | $ | 50",
+            "quote_hash": "7e8f6c2d14314e403d841e6d46dec92b99252ffafb3a144a36fe05f5cf391d95",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 107,
+                "row_idx": 2,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 107,
+                "row_idx": 2,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 107,
+                "row_idx": 2,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 107,
+                "row_idx": 2,
+                "col_idx": 12,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 107,
+                "row_idx": 2,
+                "col_idx": 13,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 107,
+                "row_idx": 2,
+                "col_idx": 18,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 107,
+                "row_idx": 2,
+                "col_idx": 19,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 107,
+                "row_idx": 2,
+                "col_idx": 24,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 107,
+                "row_idx": 2,
+                "col_idx": 25,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 107,
+                "row_idx": 2,
+                "col_idx": 30,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 107,
+                "row_idx": 2,
+                "col_idx": 31,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 107,
+                "row_idx": 2,
+                "col_idx": 36,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 107,
+                "row_idx": 2,
+                "col_idx": 37,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 59,
+        "final_rank": 3,
+        "rrf_score": 0.011111111111111112,
+        "rerank_score": 0.9060392379760742,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 30
+        },
+        "channel_scores": {
+          "table_vector": 0.3939276337623596
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "c7fd76ce-1e22-47b8-a4bc-13405be5d43b",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "06ed6780-deea-4d74-afc9-92c84f8844a3",
+            "document_hash": "0e829907d060940813d5c64c15b3e7f5177e6fc1a4cb0ac40c02972cf292dd61",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Earnings (loss) per share attributable to Intel—diluted | $ | (4.38) | $ | 0.40 | $ | 1.94",
+            "quote_normalized": "Earnings (loss) per share attributable to Intel-diluted | $ | (4.38) | $ | 0.40 | $ | 1.94",
+            "quote_hash": "ad0d7f9376297daf4298bcbc6366af0dba48bddb67b24186095aa3920265b137",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 122,
+                "row_idx": 19,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 122,
+                "row_idx": 19,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 122,
+                "row_idx": 19,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 122,
+                "row_idx": 19,
+                "col_idx": 12,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 122,
+                "row_idx": 19,
+                "col_idx": 13,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 122,
+                "row_idx": 19,
+                "col_idx": 18,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 122,
+                "row_idx": 19,
+                "col_idx": 19,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 5,
+        "final_rank": 4,
+        "rrf_score": 0.015873015873015872,
+        "rerank_score": 0.892234742641449,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 3
+        },
+        "channel_scores": {
+          "table_vector": 0.2519817129368097
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "6ef31616-a37e-4247-b0b0-48b85a3e44da",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "06ed6780-deea-4d74-afc9-92c84f8844a3",
+            "document_hash": "0e829907d060940813d5c64c15b3e7f5177e6fc1a4cb0ac40c02972cf292dd61",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Net income (loss) attributable to Intel | $ | (18,756) | $ | 1,689 | $ | 8,014",
+            "quote_normalized": "Net income (loss) attributable to Intel | $ | (18,756) | $ | 1,689 | $ | 8,014",
+            "quote_hash": "6920863d784ddad94525514385b7b9e68783c00b1a53bf954f5f1d445429d5ad",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 165,
+                "row_idx": 4,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 165,
+                "row_idx": 4,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 165,
+                "row_idx": 4,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 165,
+                "row_idx": 4,
+                "col_idx": 12,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 165,
+                "row_idx": 4,
+                "col_idx": 13,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 165,
+                "row_idx": 4,
+                "col_idx": 18,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 165,
+                "row_idx": 4,
+                "col_idx": 19,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 15,
+        "final_rank": 5,
+        "rrf_score": 0.014705882352941176,
+        "rerank_score": 0.8845033645629883,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 8
+        },
+        "channel_scores": {
+          "table_vector": 0.2631322741508484
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "eb9c7026-b993-4ebc-aca5-804fe571f8a0",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "06ed6780-deea-4d74-afc9-92c84f8844a3",
+            "document_hash": "0e829907d060940813d5c64c15b3e7f5177e6fc1a4cb0ac40c02972cf292dd61",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Net income (loss) attributable to Intel | $ | (18,756) | $ | 1,689 | $ | 8,014",
+            "quote_normalized": "Net income (loss) attributable to Intel | $ | (18,756) | $ | 1,689 | $ | 8,014",
+            "quote_hash": "6920863d784ddad94525514385b7b9e68783c00b1a53bf954f5f1d445429d5ad",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 122,
+                "row_idx": 17,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 122,
+                "row_idx": 17,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 122,
+                "row_idx": 17,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 122,
+                "row_idx": 17,
+                "col_idx": 12,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 122,
+                "row_idx": 17,
+                "col_idx": 13,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 122,
+                "row_idx": 17,
+                "col_idx": 18,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 122,
+                "row_idx": 17,
+                "col_idx": 19,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 17,
+        "final_rank": 6,
+        "rrf_score": 0.014492753623188406,
+        "rerank_score": 0.875969409942627,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 9
+        },
+        "channel_scores": {
+          "table_vector": 0.26771370960988217
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "05e23da1-8acb-40bf-9d85-bf487f4dc3b3",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "06ed6780-deea-4d74-afc9-92c84f8844a3",
+            "document_hash": "0e829907d060940813d5c64c15b3e7f5177e6fc1a4cb0ac40c02972cf292dd61",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Earnings (loss) per share attributable to Intel—diluted | $ | (4.38) | $ | 0.40 | $ | 1.94",
+            "quote_normalized": "Earnings (loss) per share attributable to Intel-diluted | $ | (4.38) | $ | 0.40 | $ | 1.94",
+            "quote_hash": "ad0d7f9376297daf4298bcbc6366af0dba48bddb67b24186095aa3920265b137",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 64,
+                "row_idx": 18,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 64,
+                "row_idx": 18,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 64,
+                "row_idx": 18,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 64,
+                "row_idx": 18,
+                "col_idx": 18,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 64,
+                "row_idx": 18,
+                "col_idx": 19,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 64,
+                "row_idx": 18,
+                "col_idx": 30,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 64,
+                "row_idx": 18,
+                "col_idx": 31,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 1,
+        "final_rank": 7,
+        "rrf_score": 0.01639344262295082,
+        "rerank_score": 0.8241928815841675,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 1
+        },
+        "channel_scores": {
+          "table_vector": 0.2480652780493915
+        },
+        "xbrl_agreement": null,
+        "label": null
+      },
+      {
+        "evidence_id": "de675b5b-4f28-4e23-aba7-c4479500c9ab",
+        "source_type": "table",
+        "source_fragments": [
+          {
+            "doc_id": "06ed6780-deea-4d74-afc9-92c84f8844a3",
+            "document_hash": "0e829907d060940813d5c64c15b3e7f5177e6fc1a4cb0ac40c02972cf292dd61",
+            "source_version": 1,
+            "parser_version": "p3-public-production-9f1ae095be44c80e",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Earnings (loss) per share attributable to Intel—diluted | $ | (4.38) | $ | 0.40 | $ | 1.94",
+            "quote_normalized": "Earnings (loss) per share attributable to Intel-diluted | $ | (4.38) | $ | 0.40 | $ | 1.94",
+            "quote_hash": "ad0d7f9376297daf4298bcbc6366af0dba48bddb67b24186095aa3920265b137",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 165,
+                "row_idx": 9,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 165,
+                "row_idx": 9,
+                "col_idx": 6,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 165,
+                "row_idx": 9,
+                "col_idx": 7,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 165,
+                "row_idx": 9,
+                "col_idx": 12,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 165,
+                "row_idx": 9,
+                "col_idx": 13,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 165,
+                "row_idx": 9,
+                "col_idx": 18,
+                "block_order": null,
+                "source_anchor": null
+              },
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 165,
+                "row_idx": 9,
+                "col_idx": 19,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": null,
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": null,
+        "fact_id": null,
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": "row",
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": 3,
+        "final_rank": 8,
+        "rrf_score": 0.016129032258064516,
+        "rerank_score": 0.8157225847244263,
+        "scoring_source": "rerank",
+        "channel_ranks": {
+          "table_vector": 2
+        },
+        "channel_scores": {
+          "table_vector": 0.24915683269500732
+        },
+        "xbrl_agreement": null,
+        "label": null
+      }
+    ],
+    "answer_slots": [],
+    "sufficiency": "insufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [
+      "score_uncalibrated"
+    ],
+    "gaps": [
+      "table row 0b35d569-6df6-44b8-bb30-3e588352bdbe: 行标签 'Earnings (loss) per share attributable to Intel-basic' 无法解析为已知指标：不能确认它属于请求指标 basic_eps",
+      "table row be750dd3-6a2e-44da-bb14-74f733660d93: 行标签 'Earnings (loss) per share attributable to Intel-basic' 无法解析为已知指标：不能确认它属于请求指标 basic_eps",
+      "table row 0c1d6c38-9e23-439e-ac96-937b6ca7b3df: 行标签 'Intel Corporation' 无法解析为已知指标：不能确认它属于请求指标 basic_eps",
+      "table row 40520a6b-8575-43c1-bb7c-44d772fd36a6: 行标签 'Earnings (loss) per share attributable to Intel-diluted' 无法解析为已知指标：不能确认它属于请求指标 basic_eps",
+      "table row 3b717df5-77b9-491e-94db-be0614d6484f: 行标签 'Net income (loss) attributable to Intel' 无法解析为已知指标：不能确认它属于请求指标 basic_eps",
+      "table row 311a26cc-ef8c-4e91-ab54-3918f98c10f5: 行标签 'Net income (loss) attributable to Intel' 无法解析为已知指标：不能确认它属于请求指标 basic_eps",
+      "table row 08414a55-6e6a-40a9-b4c8-0113b3499b6b: 行标签 'Earnings (loss) per share attributable to Intel-diluted' 无法解析为已知指标：不能确认它属于请求指标 basic_eps",
+      "table row 50d0a85a-c66b-45ef-98d8-c233926d7707: 行标签 'Earnings (loss) per share attributable to Intel-diluted' 无法解析为已知指标：不能确认它属于请求指标 basic_eps"
+    ],
+    "warnings": [],
+    "channel_diagnostics": [
+      {
+        "channel": "narrative_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "narrative_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 40,
+        "returned": 40,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 1506
+            }
+          ],
+          "requested_rows_in_space": 513,
+          "in_scope_total": 513
+        }
+      },
+      {
+        "channel": "table_lexical",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 0,
+        "error": null,
+        "shortfall_reason": "lexical_corpus_exhausted",
+        "scan_config": {}
+      },
+      {
+        "channel": "table_vector",
+        "status": "ok",
+        "reason_code": null,
+        "requested": 30,
+        "returned": 30,
+        "error": null,
+        "shortfall_reason": null,
+        "scan_config": {
+          "model": "BAAI/bge-m3",
+          "ef_search": 100,
+          "iterative_scan": "strict_order",
+          "models_in_scope": [
+            {
+              "model": "BAAI/bge-m3",
+              "rows": 1506
+            }
+          ],
+          "requested_rows_in_space": 993,
+          "in_scope_total": 993
+        }
+      }
+    ],
+    "ranking": {
+      "pre_rerank_total": 70,
+      "pre_rerank_truncated": 0,
+      "rerank_requested": 10,
+      "rerank_returned": 10,
+      "delivered": 8,
+      "dropped": 0,
+      "scoring_path": "rerank",
+      "scoring_source": "rerank",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "config_ref": {
+        "rrf_k": 60,
+        "rrf_top_n": 100,
+        "rerank_top_n": 10,
+        "deliver_top_n": 8,
+        "model": "Qwen/Qwen3-Reranker-8B"
+      },
+      "calibration_ref": null,
+      "pre_rerank_ranks": [
+        9,
+        12,
+        59,
+        5,
+        15,
+        17,
+        1,
+        3
+      ],
+      "final_ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "manifest_ref": {
+      "parser_version": "p3-public-production-9f1ae095be44c80e",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "latency_ms": 6938.45,
+  "score": {
+    "matched_groups": [],
+    "group_numerator": 0,
+    "group_denominator": 2,
+    "complete": false,
+    "fact_identity_value_slots": [],
+    "fact_slot_denominator": 1,
+    "candidates": [
+      {
+        "evidence_id": "3ffe92ce-7e00-4de4-a457-770f7b7c0404",
+        "source_type": "table",
+        "final_rank": 1,
+        "matched_groups": [],
+        "miss_reasons": [
+          "evidence_space_mismatch"
+        ]
+      },
+      {
+        "evidence_id": "2c62eaf1-70a6-4eee-8405-10422eb31aa0",
+        "source_type": "table",
+        "final_rank": 2,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "77e1240e-48c1-4614-8cb4-3bcb594fb65c",
+        "source_type": "table",
+        "final_rank": 3,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "c7fd76ce-1e22-47b8-a4bc-13405be5d43b",
+        "source_type": "table",
+        "final_rank": 4,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "6ef31616-a37e-4247-b0b0-48b85a3e44da",
+        "source_type": "table",
+        "final_rank": 5,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "eb9c7026-b993-4ebc-aca5-804fe571f8a0",
+        "source_type": "table",
+        "final_rank": 6,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "05e23da1-8acb-40bf-9d85-bf487f4dc3b3",
+        "source_type": "table",
+        "final_rank": 7,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      },
+      {
+        "evidence_id": "de675b5b-4f28-4e23-aba7-c4479500c9ab",
+        "source_type": "table",
+        "final_rank": 8,
+        "matched_groups": [],
+        "miss_reasons": [
+          "no_returned_original_quote_and_locator_match"
+        ]
+      }
+    ]
+  },
+  "live_binding_complete": false
+}
