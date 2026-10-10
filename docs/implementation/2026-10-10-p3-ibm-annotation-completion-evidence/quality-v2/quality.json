@@ -1,0 +1,58 @@
+{
+  "checks": [
+    {
+      "check": "ruff",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "app",
+        "tests",
+        "migrations",
+        "../scripts"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "format",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "app",
+        "tests",
+        "migrations",
+        "../scripts"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "mypy",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "app",
+        "tests"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 1
+    }
+  ],
+  "code_and_fixture_sha256": {
+    "scripts/p3_annotation_source_parts.py": "cd952d35174ce3a0e5409ed793e26adefbd5074702faaf0e2bde6f39dcbc2e45",
+    "scripts/p3_owner_annotation_workspace.py": "911f12bac7221d44d63b0c628bb442f9f21e773d098ae2a753ca522eee1829c2",
+    "scripts/p3_private_annotation_assist.py": "e083b2ae39d19998c78f016d838227fb766e428c41aeb2a933eacc6d20d832e3",
+    "scripts/p3_promote_annotation_draft.py": "bc5c1d308ed276d1442e94844b70a24ab520ffdacd89c38782f325dfbb71d9db",
+    "scripts/p3_native_statement_cells.py": "f8cc7034af517d945a5256bc25c08bfb749eca0bcda92a7d469600782f30190b",
+    "backend/tests/test_p3_private_annotation_assist.py": "b8947a8144a8256ba841c99678d4b0ff3916b832574fed17cfc8bdf8b23b8075",
+    "backend/tests/fixtures/p3/annotation-assist/nvda-public-native-excerpt.htm": "bdd1b617ef37c08715eef8c9293a6eeda53ddc05da6a93be9fe180480c4c2431",
+    "backend/tests/fixtures/p3/annotation-assist/provenance.json": "11e4db0996e1494613e71cf0cf9a04976c4b2fa4b21af1e85e25346ac95ecff4"
+  },
+  "passed": false
+}

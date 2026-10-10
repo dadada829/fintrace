@@ -16,7 +16,19 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "backend"))
 
-from scripts.p3_evidence_match import MatchCandidate, SourceCatalog, SourceReference, covers
+from scripts.p3_annotation_source_parts import (
+    SourcePart,
+    assignment_documents,
+    extend_metadata,
+    validated_parts,
+    verify_part_link,
+)
+from scripts.p3_evidence_match import (
+    MatchCandidate,
+    SourceCatalog,
+    SourceReference,
+    covers,
+)
 from scripts.p3_gold_contract import (
     CONTROL_TYPES,
     AccessManifest,
@@ -33,7 +45,12 @@ from scripts.p3_seal_holdout import owner_file
 from scripts.p3_split_contract import DocumentPlan
 from scripts.p3_split_gold import write_new
 
-COUNTS = {"structured": 12, "table_single_hop": 10, "narrative_single_hop": 10, "diagnostic": 8}
+COUNTS = {
+    "structured": 12,
+    "table_single_hop": 10,
+    "narrative_single_hop": 10,
+    "diagnostic": 8,
+}
 ALLOCATIONS = {
     "structured": (2, 2, 2, 2, 2, 2),
     "table_single_hop": (2, 2, 1, 2, 2, 1),
@@ -130,7 +147,11 @@ def assignment_metadata(plan: DocumentPlan, source: dict[str, Any]) -> dict[str,
                     "category": category,
                     "case": None,
                     "control": None,
-                    "review": {"status": "pending", "reviewer_id": None, "content_sha256": None},
+                    "review": {
+                        "status": "pending",
+                        "reviewer_id": None,
+                        "content_sha256": None,
+                    },
                     "corpus_predicate_receipt_sha256": None,
                 }
             )
@@ -179,8 +200,18 @@ def initialize(root: Path, name: str, plan: DocumentPlan, source: dict[str, Any]
     }
 
 
-def content_valid(item: dict[str, Any], expected: dict[str, Any]) -> Case | NegativeControl | None:
-    allowed = set(expected) | {"case", "control", "review", "corpus_predicate_receipt_sha256"}
+def content_valid(
+    item: dict[str, Any],
+    expected: dict[str, Any],
+    *,
+    source_documents: list[str] | None = None,
+) -> Case | NegativeControl | None:
+    allowed = set(expected) | {
+        "case",
+        "control",
+        "review",
+        "corpus_predicate_receipt_sha256",
+    }
     if set(item) != allowed or any(item.get(k) != v for k, v in expected.items()):
         raise ValueError("分配元数据或未许可字段被改写")
     content = item["case"] if expected["kind"] else item["control"]
@@ -199,8 +230,8 @@ def content_valid(item: dict[str, Any], expected: dict[str, Any]) -> Case | Nega
             or case.gold_id != expected["assignment_id"]
             or case.kind != expected["kind"]
             or case.split != "holdout"
-            or case.document_ids != [expected["document_id"]]
-            or case.allowed_document_ids != [expected["document_id"]]
+            or not set(case.document_ids) <= set(source_documents or [expected["document_id"]])
+            or case.allowed_document_ids != case.document_ids
             or case.annotation_stage != "acceptance_ready"
             or case.binding.state != "unbound"
         ):
@@ -236,14 +267,36 @@ def checked_review(item: dict[str, Any], content: Case | NegativeControl | None)
     return True
 
 
+def frozen_metadata(
+    root: Path, workspace: Path, plan: DocumentPlan, source: dict[str, Any]
+) -> dict[str, Any]:
+    metadata = assignment_metadata(plan, source)
+    metadata.pop("items")
+    stored = read_object(owner_file(root, workspace / "workspace.json"))
+    if stored.get("schema_version") == "p3-owner-annotation-workspace-v2":
+        metadata = extend_metadata(
+            metadata,
+            [SourcePart.model_validate(p) for p in stored["source_parts"]],
+            stored["predecessor_run"],
+        )
+        documents = {d["document_id"]: Document.model_validate(d) for d in metadata["documents"]}
+        for part in validated_parts(metadata):
+            parent = documents[part.parent_document_id]
+            verify_part_link(
+                parent,
+                owner_file(root, root / "incoming" / (parent.document_id + ".htm")),
+                part,
+                owner_file(root, private_path(root, part.private_source_path)),
+            )
+    if stored != metadata:
+        raise ValueError("工作区冻结元数据/计划/题型分配漂移")
+    return metadata
+
+
 def check(root: Path, name: str, plan: DocumentPlan, source: dict[str, Any]) -> dict[str, Any]:
     root = prepare_root(root)
     workspace = private_path(root, name)
-    metadata = assignment_metadata(plan, source)
-    metadata.pop("items")
-    stored = read_json(owner_file(root, workspace / "workspace.json"))
-    if stored != metadata:
-        raise ValueError("工作区冻结元数据/计划/题型分配漂移")
+    metadata = frozen_metadata(root, workspace, plan, source)
     positive, negative = [], []
     reviewed = 0
     predicates_declared = 0
@@ -252,7 +305,13 @@ def check(root: Path, name: str, plan: DocumentPlan, source: dict[str, Any]) -> 
         raw = owner_file(root, workspace / (expected["assignment_id"] + ".json"))
         try:
             item = read_object(raw)
-            content = content_valid(item, expected)
+            content = content_valid(
+                item,
+                expected,
+                source_documents=assignment_documents(metadata, expected["document_id"])
+                if expected["kind"]
+                else None,
+            )
             reviewed += checked_review(item, content)
             if isinstance(content, Case):
                 positive.append(content)
@@ -318,6 +377,7 @@ def check(root: Path, name: str, plan: DocumentPlan, source: dict[str, Any]) -> 
         and reviewed == 61
         and predicates_declared == 21
         and sources_valid
+        and not metadata.get("source_parts")
     )
     return {
         "schema_version": "p3-owner-annotation-check-v1",
@@ -333,6 +393,8 @@ def check(root: Path, name: str, plan: DocumentPlan, source: dict[str, Any]) -> 
         "private_content_returned": False,
         "formal_acceptance": False,
         "engineering_privileged_isolation_verified": False,
+        "supplementary_source_parts": len(metadata.get("source_parts", [])),
+        "supplementary_source_qualification_complete": not bool(metadata.get("source_parts")),
     }
 
 
@@ -343,7 +405,7 @@ def assemble(
     if not re.fullmatch(r"[a-z0-9_-]{1,64}", version):
         raise ValueError("版本名须为 1-64 位小写字母、数字、下划线或横线")
     workspace = private_path(root, name)
-    metadata = assignment_metadata(plan, source)
+    metadata = frozen_metadata(root, workspace, plan, source)
     paths = [workspace / "workspace.json", workspace / "sources.json"]
     paths.extend(workspace / (a["assignment_id"] + ".json") for a in metadata["assignments"])
 
@@ -358,7 +420,13 @@ def assemble(
     negative: list[NegativeControl] = []
     for expected in metadata["assignments"]:
         item = read_object(owner_file(root, workspace / (expected["assignment_id"] + ".json")))
-        content = content_valid(item, expected)
+        content = content_valid(
+            item,
+            expected,
+            source_documents=assignment_documents(metadata, expected["document_id"])
+            if expected["kind"]
+            else None,
+        )
         if not checked_review(item, content):
             raise ValueError("组装期间复核声明漂移")
         if isinstance(content, Case):

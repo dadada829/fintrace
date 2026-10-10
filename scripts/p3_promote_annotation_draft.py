@@ -13,6 +13,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "backend"))
 
+from scripts.p3_annotation_source_parts import (
+    assignment_documents,
+    documents_preserved,
+    validated_parts,
+)
 from scripts.p3_evidence_match import SourceCatalog
 from scripts.p3_gold_contract import AccessManifest, GoldManifest, content_sha256
 from scripts.p3_owner_annotation_workspace import (
@@ -101,6 +106,7 @@ def promote(
     if receipt.exists():
         raise FileExistsError("promotion_version_already_exists")
     metadata = read_object(owner_file(root, workspace / "workspace.json"))
+    validated_parts(metadata)
     aggregate = read_object(owner_file(root, run / "aggregate.json"))
     if (
         aggregate.get("status") != "automated_drafts_prepared"
@@ -147,7 +153,7 @@ def promote(
         new_units = {u.key: u for u in catalog.units}
         new_contexts = {c.cell_key: c for c in catalog.contexts}
         if (
-            prior_catalog.documents != catalog.documents
+            not documents_preserved(prior_catalog.documents, catalog.documents, metadata)
             or any(new_units.get(u.key) != u for u in prior_catalog.units)
             or any(new_contexts.get(c.cell_key) != c for c in prior_catalog.contexts)
         ):
@@ -159,7 +165,12 @@ def promote(
         path = private_path(workspace, key + ".json")
         raw = owner_file(root, path)
         item = read_object(raw)
-        content = content_valid(item, planned[key])
+        source_documents = (
+            assignment_documents(metadata, planned[key]["document_id"])
+            if planned[key]["kind"]
+            else None
+        )
+        content = content_valid(item, planned[key], source_documents=source_documents)
         if extend and content is not None:
             checked_review(item, content)
             if content.model_dump(mode="json") != value:
@@ -167,13 +178,13 @@ def promote(
             untouched[key] = raw
             continue
         if (
-            content_valid(item, planned[key]) is not None
+            content is not None
             or item["review"] != pending
             or item["corpus_predicate_receipt_sha256"] is not None
         ):
             raise ValueError("owner_work_already_exists_never_overwrite")
         item[carrier] = value
-        content_valid(item, planned[key])
+        content_valid(item, planned[key], source_documents=source_documents)
         originals[key] = raw
         replacements[key] = item
     backup = private_path(run, "promotion-backup")

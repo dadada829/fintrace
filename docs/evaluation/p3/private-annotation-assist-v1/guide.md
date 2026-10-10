@@ -1,27 +1,31 @@
 # VM 内私有辅助标注与复核入口
 
-已实际执行原件辅助标注：当前为 **34/40 道正例、21/21 个负例草案**。它们已写入 VM 的 `annotation-workspace-v1`，所有复核保持 pending；独立复核为 0，完整 corpus 负例前提未验证。尚缺 IBM 的 6 道正例：结构化、表格、诊断各 2 道，不能宣称完整密封。
+当前 **40/40 道正例、21/21 个负例草案**，均已写入 CentOS 的 `annotation-workspace-v2`。正例类型为 Structured 12、Table 10、Narrative 10、Diagnostic 8；七类负例各 3。独立复核仍为 0，完整 corpus 负例前提未验证，正式 Task 4 尚未关闭。
 
-根目录：`/root/fintrace-p3-holdout`。当前版本为 `annotation-ai-draft-v15`。原报告仍位于 `incoming`；原工作项的完整字节备份在 `annotation-ai-draft-v15/promotion-backup`，新来源目录在工作区的 `sources.json`。前版草案保留，不覆盖；原 37 项保持原字节，本版只备份并填入 18 个原空白项，同时备份旧来源目录。
+根目录：`/root/fintrace-p3-holdout`；当前草案版本为 `annotation-ai-draft-v19`。本轮使用你已授权的 IBM 官方财务附件补齐结构化、表格、诊断各 2 道题。附件保留独立文件摘要，与主文件同一次 SEC 申报；主文件的年度、期间及共享 XBRL 上下文均从原字节核验。数值和表格引用指向附件本身；诊断题的风险段落仍指向主文件，各自记录真实来源。
 
-负责人在原 root 控制台执行：
+原 `annotation-workspace-v1`、原六份报告和原 55 个已有草案保持原字节。新工作区由原工作区复制建立，只填入 6 个空白项；它们的原空白字节及旧来源目录备份在 `annotation-ai-draft-v19/promotion-backup`。全部来源目录在新工作区 `sources.json`，附件关联证明在当前草案 `source-part-declarations.json`。预登记仍为六份 Holdout 报告，附件是同一报告的额外物理源文件，未扩大报告分母或修改公开 160 题。
 
-```bash
-less /root/fintrace-p3-holdout/annotation-ai-draft-v15/review.md
-```
-
-复核册包括实际问题、数值/单位、财务身份、必需组、原引用及定位。对照原报告逐条确认，歧义按冻结指南裁决。`unresolved.json` 是未找到可靠输入/段落的分配清单；自动定位失败不代表报告没有该项，不能猜数填空。补标时以原件真值和真实定位为依据，保留当前分配 ID/类型/文档范围。
-
-每项实际独立复核后，才能将该项 `review.status` 改为 `reviewed`，填写实际复核者和经 Case/NegativeControl schema 规范化后的 `canonical_sha256`。自动逐格/逐段回读和 schema 自洽都不能代签独立复核。
-
-负例另需完整允许文档和实际 corpus 的前提验证。本次真实输入种子及零分母推导留在 `negative-source-predicates.json`，字段 `live_corpus_predicate_verified=false`；不能将原件种子检查冒充实库前提通过。
-
-完成补标与实际复核后，核验仍使用既有固定入口：
+负责人在 CentOS root 控制台查看：
 
 ```bash
-bash /srv/fintrace-p3-annotation-tools-3316586c26ffeb0b/owner-workspace check
+less /root/fintrace-p3-holdout/annotation-ai-draft-v19/review.md
 ```
 
-当前应返回退出码 2。所有目录保持 root-owned 0700，文件 0600；不要把正文、问题、答案、复核册或逐项错误粘贴到工程聊天。只能回传聚合计数与绑定摘要。本轮没有运行候选、seal 或评分，没有修改 SSH；工程管理员及宿主机隔离缺口仍在。
+复核册包含实际问题、答案/单位、财务身份、必需组、原引用及定位。按冻结指南对照原件逐条核对；自动 DOM/PDF 字层回读已完成，独立语义/人工复核状态仍为 pending。每项实际独立复核后，才填写真实复核者及绑定 Case/NegativeControl 规范化内容的 `canonical_sha256`，将 `review.status` 改为 `reviewed`。
 
-2026-10-10 补标结果见[本轮记录](../../../implementation/2026-10-10-p3-private-annotation-completion.md)。IBM 官方财务附件已独立存放在 VM，未替换主文件，也未登记为已获未见资格；其历史使用、许可和家族声明待负责人确认。新的六项仍须补标、核验和独立复核。
+本次“你使用啊”的授权已登记为附件草案使用凭据；没有签署新增附件字节的历史未见资格声明。`source_parts.qualification_status` 保持 `owner_history_confirmation_pending`，来源部件仅进入私有草案；补充资格未齐时，工作区拒绝声明全部完成及组装。未来须将真实新增资格关联进正式来源计划后再推进正式封存。
+
+负例的真实原件输入种子及零分母推导在 `negative-source-predicates.json`；完整允许文档和实际 corpus 的前提验证仍待执行，`live_corpus_predicate_verified=false`。所有问题的生产 binding 仍为 unbound。
+
+核验入口已更新到同一工具版本：
+
+```bash
+bash /srv/fintrace-p3-annotation-assist-eae60a92e98c4fa7/owner-workspace check
+```
+
+当前返回退出码 2，报告 40 条正例、21 条负例、48/48 必需来源组通过、无效项 0、独立复核 0、负例实库收据 0。未复核组装返回退出码 1。这些退出码保留未完成的正式条件。
+
+文件保持 root-owned 0600，目录 0700。正文、问题、答案、Gold、复核册及逐项错误留在 CentOS；仅回传聚合计数与摘要。本轮没有运行候选、seal 或评分，没有修改 SSH、账号、数据库权限或启动其他 VM。工程管理员与宿主机隔离缺口仍在。
+
+实际结果见[IBM 六项补齐记录](../../../implementation/2026-10-10-p3-ibm-annotation-completion.md)。[前轮 18 项补标记录](../../../implementation/2026-10-10-p3-private-annotation-completion.md)保留当时状态。

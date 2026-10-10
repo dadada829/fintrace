@@ -24,7 +24,7 @@ Train/Dev 的部署与实库结果沿用原交付记录。私有空库与 VM 内
 
 当前[来源补齐版 document-split-v3](./public-source-completion-v1/document-split-v3.json)已绑定 30/30 来源摘要，新增四份公开原件的主体/年度核验通过；原 14/10/6 分配、私有资格及公开 160 题保持不变。正式审计仍拒绝未完成私有题目/负例/协议/隔离的输入，见[结果记录](../../implementation/2026-10-09-p3-public-source-completion.md)。
 
-[负责人标注操作入口](./owner-annotation-workspace-v1/guide.md)已在 CentOS 部署。当前[私有补标和独立复核入口](./private-annotation-assist-v1/guide.md)指向 VM 内实际复核册：23 正例/14 负例草案已填入，仍有 17/7 缺口，独立复核为 0；63 个工作区文件的 189 次普通角色读取拒绝通过。工具只返回聚合状态，私有正文和 Gold 不进入工程环境。原[初始化结果](../../implementation/2026-10-09-p3-owner-annotation-workspace.md)与[部署证据](../../implementation/2026-10-09-p3-owner-annotation-workspace-evidence/deployment.json)保持不变，正式隔离仍未成立。
+[负责人标注操作入口](./owner-annotation-workspace-v1/guide.md)保留初始化阶段说明；当前[私有复核入口](./private-annotation-assist-v1/guide.md)已更新为 CentOS 的 v2 工作区与 v19 草案：40/40 正例、21/21 负例内容齐全，405/405 原件回读、48/48 来源组及 189 次普通角色拒绝通过。独立复核 0，新增财务附件资格和实库负例前提待完成；[六项补齐结果](../../implementation/2026-10-10-p3-ibm-annotation-completion.md)保留精确证据。原 v1、六份报告和已有 55 项保持原字节，正式隔离仍未成立。
 
 ## 公开工具
 
@@ -131,3 +131,5 @@ Task 6 live guard → Task 7 ceiling；正式访问须等前置条件齐全。
 当前没有 BM25 晋升、正式校准或 Holdout 成绩。
 
 2026-10-10 [私有补标结果](../../implementation/2026-10-10-p3-private-annotation-completion.md)：新增 11 正例和 7 负例，当前 34/40 正例、21/21 负例草案；原 37 项保持原字节，40/40 来源组通过。IBM 六项待补充财务附件的资格及父声明关联，不将来源准备或自动回读计作独立复核。
+
+当前私有草案均已补齐；[前轮 18 项](../../implementation/2026-10-10-p3-private-annotation-completion.md)及后续[IBM 六项](../../implementation/2026-10-10-p3-ibm-annotation-completion.md)各自保留交付时状态。

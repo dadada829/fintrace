@@ -8,7 +8,7 @@
 > 数字与规则由确定性代码负责，LLM 只做解释与归因；状态机负责可恢复的长程执行。
 > RAG 只是其中一块拼图（详见 [ROADMAP.md §1 能力价值矩阵](./ROADMAP.md)）。
 
-**当前进度（2026-10-09）：P0、P1 已验收关闭；P2 的 SEC/A 股年度主表核心已正式验收关闭；P3 检索工程已实现，正在准备正式业务验收。**
+**当前进度（2026-10-10）：P0、P1 已验收关闭；P2 的 SEC/A 股年度主表核心已正式验收关闭；P3 检索工程已实现，正在准备正式业务验收。**
 P0 已提交依赖锁，同一候选在两套干净 Python 3.11 环境通过完整质量门、迁移往返与真实 HTTP 启停；
 过程与边界见 [P0 关闭记录](./docs/reviews/2026-09-30-p0-closure.md)。
 P2 的 PDF 结构防线、续表、口径事实查询、权威度版本链、独立校验和确定性计算已接入；
@@ -26,7 +26,7 @@ P3 已提供结构化优先、四路混合检索、融合、重排、原文回�
 [公开 Train/Dev 160 题](./docs/implementation/2026-10-09-p3-public-train-dev.md)已完成 203/203 来源组核验；[新增 110 题及跨页补充已独立复核并冻结](./docs/implementation/2026-10-09-p3-public-annotation-freeze.md)，运行 binding 仍开放。
 [剩余标注准备](./docs/implementation/2026-10-09-p3-remaining-annotation.md)已交付 42 个公开负例草案和 40 正例/21 负例的私有分配；实际负例核验及私有标注继续开放。
 [来源摘要补齐](./docs/implementation/2026-10-09-p3-public-source-completion.md)已完成四份公开原件核验，30/30 来源摘要绑定，原 14/10/6 切分与已复核题目保持。
-[负责人标注工作区](./docs/implementation/2026-10-09-p3-owner-annotation-workspace.md)已在 CentOS 初始化 40 正例/21 负例分配；[私有辅助标注](./docs/implementation/2026-10-09-p3-private-annotation-assist.md)已实际填入 23 正例/14 负例草案，321/321 原件单元及 26/26 必需组核验通过，独立复核仍为 0，剩余 17 正例/7 负例待可靠补标。
+[负责人标注工作区](./docs/implementation/2026-10-09-p3-owner-annotation-workspace.md)已在 CentOS 建立；[私有 40 正例及 21 负例草案已补齐](./docs/implementation/2026-10-10-p3-ibm-annotation-completion.md)，405/405 原件单元和 48/48 必需组核验通过，已有 55 项与原六份报告保持原字节。公开 160 题及私有 40 题的正例内容已齐，私有独立复核、附件资格及完整 corpus 前提仍待完成。
 正式密封仍待完整隔离、正式标注/负例核验、运行 binding 与协议采纳。随后完成 manifest/实库 guard/ceiling、数据冻结，再开展对照评测、校准和密封验收。
 HTTP 上传目前完成解析、切片及可选向量化；Facts 流水线尚未接入上传任务，文本证据路径默认未校准。
 完整尽调编排和报告生成仍属于 P4/P5 后续工作，具体退出门见 [路线图](./ROADMAP.md)。

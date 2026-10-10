@@ -22,6 +22,14 @@ import pymupdf
 
 from app.ingest.parser import parse_document
 from scripts.p2_original_html import OriginalDOM, text_of
+from scripts.p3_annotation_source_parts import (
+    SourcePart,
+    assignment_documents,
+    documents_preserved,
+    shared_resources,
+    validated_parts,
+    verify_part_link,
+)
 from scripts.p3_evidence_match import SourceCatalog, SourceContext, SourceUnit
 from scripts.p3_gold_contract import (
     AccessManifest,
@@ -204,6 +212,7 @@ class NativeReplay:
         self.pdfs: dict[str, Any] = {}
         self.diagnostics: Counter[str] = Counter()
         self.native_pdf_only = False
+        self.part_declarations: list[dict[str, Any]] = []
 
     def add(
         self,
@@ -263,7 +272,13 @@ class NativeReplay:
         return self.pdf(doc, raw, year)
 
     def html(
-        self, doc: Document, raw: bytes, year: int
+        self,
+        doc: Document,
+        raw: bytes,
+        year: int,
+        *,
+        parent_period: str | None = None,
+        parent_dom: OriginalDOM | None = None,
     ) -> tuple[list[FactTruth], list[tuple[str, Source]]]:
         dom = OriginalDOM(raw)
         self.doms[doc.document_id] = dom
@@ -272,28 +287,44 @@ class NativeReplay:
         for ordinal, table in enumerate(tables):
             for node, rc in dom.table_locations(table).items():
                 positions[node] = (ordinal, rc, table)
-        contexts = {n.get("id"): n for n in dom.root.iter() if n.tag.split(":")[-1] == "context"}
-        units = {n.get("id"): n for n in dom.root.iter() if n.tag.split(":")[-1] == "unit"}
+        contexts = {
+            n.attrib["id"]: n
+            for n in dom.root.iter()
+            if n.tag.split(":")[-1] == "context" and n.get("id")
+        }
+        units = {
+            n.attrib["id"]: n
+            for n in dom.root.iter()
+            if n.tag.split(":")[-1] == "unit" and n.get("id")
+        }
+        if parent_dom is not None:
+            resources = shared_resources(parent_dom, dom)
+            contexts, units = resources["context"], resources["unit"]
         ends = [
             text_of(n)
             for n in dom.root.iter()
             if n.get("name", "").lower() == "dei:documentperiodenddate"
         ]
+        if not ends and parent_period is not None:
+            ends = [parent_period]
         if len(set(ends)) != 1:
             raise ValueError("report_period_end_not_unique")
         report_end = original_date(ends[0])
-        if not any(
-            text_of(n) == str(year)
+        years = [
+            text_of(n)
             for n in dom.root.iter()
             if n.get("name", "").lower() == "dei:documentfiscalyearfocus"
-        ):
+        ]
+        if (parent_period is None or years) and set(years) != {str(year)}:
             raise ValueError("report_year_mismatch")
+        if parent_period is not None and report_end != parent_period:
+            raise ValueError("source_part_period_conflicts_with_parent")
         found: dict[tuple[str, str], FactTruth] = {}
         for tag in dom.root.iter("ix:nonfraction"):
             name = tag.get("name", "").split(":")[-1]
             codes = [key for key, spec in METRICS.items() if name in spec[0].split("|")]
-            context = contexts.get(tag.get("contextref"))
-            unit = units.get(tag.get("unitref"))
+            context = contexts.get(tag.get("contextref") or "")
+            unit = units.get(tag.get("unitref") or "")
             cell = dom.ancestor(tag, {"td", "th"})
             if not codes or context is None or unit is None or cell not in positions:
                 continue
@@ -450,6 +481,33 @@ class NativeReplay:
             key=lambda f: (f.identity.metric_code, f.identity.period_end),
             reverse=True,
         ), texts
+
+    def collect_part(
+        self, parent: Document, parent_raw: bytes, part: SourcePart, raw: bytes
+    ) -> tuple[list[FactTruth], list[tuple[str, Source]]]:
+        ends, years = verify_part_link(parent, parent_raw, part, raw)
+        if len(set(ends)) != 1 or set(years) != {str(part.report_year)}:
+            raise ValueError("source_part_parent_period_not_unique")
+        period = original_date(ends[0])
+        self.raw[part.document.document_id] = raw
+        parent_dom = OriginalDOM(parent_raw)
+        pool = self.html(
+            part.document, raw, part.report_year, parent_period=period, parent_dom=parent_dom
+        )
+        self.part_declarations.append(
+            {
+                "document_id": part.document.document_id,
+                "source_sha256": part.document.source_sha256,
+                "declaring_parent_document_id": parent.document_id,
+                "declaring_parent_source_sha256": parent.source_sha256,
+                "report_period_end": period,
+                "original_fiscal_year_focus": years[0],
+                "original_parent_link_verified": True,
+                "original_shared_resources_verified": True,
+                "qualification_status": part.qualification_status,
+            }
+        )
+        return pool
 
     def pdf(
         self, doc: Document, raw: bytes, year: int
@@ -643,7 +701,9 @@ class NativeReplay:
                         w in compact(quote) for w in ("风险", "可能", "影响")
                     ):
                         unit = self.add(
-                            doc, locator("pdf_region", page=page.number + 1, bbox=box), quote
+                            doc,
+                            locator("pdf_region", page=page.number + 1, bbox=box),
+                            quote,
                         )
                         texts.append((key, self.source(doc, unit)))
                         break
@@ -746,10 +806,11 @@ def make_case(
         (t[2] if doc.language == "en" else t[3] for t in TOPICS if passage and t[0] == passage[0]),
         "",
     )
+    passage_document_id = passage[1].document_id if passage else doc.document_id
     text_query = (
-        f"Quote the complete disclosure about {topic} in {doc.document_id}."
+        f"Quote the complete disclosure about {topic} in {passage_document_id}."
         if doc.language == "en"
-        else f"引用{doc.document_id}对{topic}的一段完整披露。"
+        else f"引用{passage_document_id}对{topic}的一段完整披露。"
     )
     query = (
         numeric_query + (" Also " + text_query if doc.language == "en" else "同时" + text_query)
@@ -766,8 +827,12 @@ def make_case(
             "query": query,
             "query_family": canonical_sha256([doc.document_id, kind, groups]),
             "split": doc.split,
-            "document_ids": [doc.document_id],
-            "allowed_document_ids": [doc.document_id],
+            "document_ids": list(
+                dict.fromkeys([doc.document_id] + ([passage[1].document_id] if passage else []))
+            ),
+            "allowed_document_ids": list(
+                dict.fromkeys([doc.document_id] + ([passage[1].document_id] if passage else []))
+            ),
             "intent": "diagnostic"
             if kind == "diagnostic"
             else "fact_query"
@@ -844,7 +909,14 @@ def choose_cases(
         ):
             unresolved[assignment["assignment_id"]] = "original_fact_or_complete_passage_not_found"
             continue
-        result.append(make_case(assignment, docs[key], fact, passage))
+        result.append(
+            make_case(
+                assignment,
+                docs[fact.identity.document_id] if fact else docs[key],
+                fact,
+                passage,
+            )
+        )
     return result, unresolved
 
 
@@ -964,7 +1036,13 @@ def controls(
     return result, proofs
 
 
-def build(root: Path, workspace_name: str, run_name: str) -> dict[str, Any]:
+def build(
+    root: Path,
+    workspace_name: str,
+    run_name: str,
+    *,
+    predecessor: str = "annotation-ai-draft-v4",
+) -> dict[str, Any]:
     root = prepare_root(root)
     workspace = private_path(root, workspace_name)
     metadata = read_object(owner_file(root, workspace / "workspace.json"))
@@ -973,6 +1051,8 @@ def build(root: Path, workspace_name: str, run_name: str) -> dict[str, Any]:
         raise FileExistsError("annotation_assist_version_exists")
     output.mkdir(mode=0o700)
     docs = [Document.model_validate(d) for d in metadata["documents"]]
+    parts = {p.document.document_id: p for p in validated_parts(metadata)}
+    predecessor_path = private_path(root, metadata.get("predecessor_run", predecessor))
     existing_cases: dict[str, Case] = {}
     existing_controls: dict[str, NegativeControl] = {}
     prior_catalog = None
@@ -981,14 +1061,18 @@ def build(root: Path, workspace_name: str, run_name: str) -> dict[str, Any]:
         prior_catalog = SourceCatalog.model_validate_json(
             owner_file(root, workspace / "sources.json")
         )
-        prior_origins = read_object(
-            owner_file(root, root / "annotation-ai-draft-v4/source-origins.json")
-        )
+        prior_origins = read_object(owner_file(root, predecessor_path / "source-origins.json"))
         for assignment in metadata["assignments"]:
             item = read_object(
                 owner_file(root, workspace / (assignment["assignment_id"] + ".json"))
             )
-            value = content_valid(item, assignment)
+            value = content_valid(
+                item,
+                assignment,
+                source_documents=assignment_documents(metadata, assignment["document_id"])
+                if assignment["kind"]
+                else None,
+            )
             if isinstance(value, Case):
                 existing_cases[value.gold_id] = value
             elif isinstance(value, NegativeControl):
@@ -997,10 +1081,18 @@ def build(root: Path, workspace_name: str, run_name: str) -> dict[str, Any]:
     replay.native_pdf_only = prior_catalog is not None
     pools = {}
     for doc in docs:
-        suffix = ".htm" if doc.source_kind == "html_filing" else ".PDF"
-        raw = owner_file(root, root / "incoming" / (doc.document_id + suffix))
-        year = int(doc.document_id.rsplit("-", 1)[1])
-        pools[doc.document_id] = replay.collect(doc, raw, year)
+        if doc.document_id in parts:
+            part = parts[doc.document_id]
+            parent = next(d for d in docs if d.document_id == part.parent_document_id)
+            raw = owner_file(root, private_path(root, part.private_source_path))
+            pools[doc.document_id] = replay.collect_part(
+                parent, replay.raw[parent.document_id], part, raw
+            )
+        else:
+            suffix = ".htm" if doc.source_kind == "html_filing" else ".PDF"
+            raw = owner_file(root, root / "incoming" / (doc.document_id + suffix))
+            year = int(doc.document_id.rsplit("-", 1)[1])
+            pools[doc.document_id] = replay.collect(doc, raw, year)
         write_new(
             output / (doc.document_id + "-selection.json"),
             {
@@ -1011,17 +1103,21 @@ def build(root: Path, workspace_name: str, run_name: str) -> dict[str, Any]:
                 ],
             },
         )
+    for part in parts.values():
+        parent_pool = pools[part.parent_document_id]
+        parent_pool[0].extend(pools[part.document.document_id][0])
+        # 保留主文件的风险原文，诊断题可在同一家族的主文件与财务附件之间取证。
     cases, unresolved = choose_cases(metadata, pools, existing_cases)
     negatives, proofs = controls(metadata, pools, existing_controls)
     if existing_controls:
         old_proofs = json.loads(
-            owner_file(root, root / "annotation-ai-draft-v4/negative-source-predicates.json")
+            owner_file(root, predecessor_path / "negative-source-predicates.json")
         )
         if {p["control_id"] for p in old_proofs} != set(existing_controls):
             raise ValueError("existing_control_source_proof_drift")
         proofs = old_proofs + proofs
     if prior_catalog is not None:
-        if prior_catalog.documents != docs:
+        if not documents_preserved(prior_catalog.documents, docs, metadata):
             raise ValueError("existing_catalog_document_drift")
         for unit in prior_catalog.units:
             stable = canonical_sha256([unit.document_id, unit.locator.model_dump(mode="json")])
@@ -1047,6 +1143,7 @@ def build(root: Path, workspace_name: str, run_name: str) -> dict[str, Any]:
         raise ValueError("automatic_original_source_replay_mismatch")
     write_new(output / "sources.json", catalog.model_dump(mode="json"))
     write_new(output / "source-origins.json", replay.origins)
+    write_new(output / "source-part-declarations.json", replay.part_declarations)
     write_new(output / "negative-source-predicates.json", proofs)
     write_new(output / "unresolved.json", unresolved)
     if cases:
@@ -1082,6 +1179,8 @@ def build(root: Path, workspace_name: str, run_name: str) -> dict[str, Any]:
         "positive_types": dict(Counter(c.kind for c in cases)),
         "unresolved_positive_assignments": len(unresolved),
         "source_documents_sha256_checked": len(docs),
+        "supplementary_source_parts": len(parts),
+        "supplementary_source_qualification_complete": not bool(parts),
         **verified,
         "private_draft_gold_sha256": digest,
         "independent_review_complete": False,
@@ -1108,12 +1207,13 @@ def main() -> int:
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--workspace", default="annotation-workspace-v1")
     parser.add_argument("--run", default="annotation-ai-draft-v1")
+    parser.add_argument("--predecessor", default="annotation-ai-draft-v4")
     args = parser.parse_args()
     run_preexisted = False
     try:
         root = prepare_root(args.root)
         run_preexisted = private_path(root, args.run).exists()
-        result = build(args.root, args.workspace, args.run)
+        result = build(args.root, args.workspace, args.run, predecessor=args.predecessor)
     except Exception as exc:  # noqa: BLE001 — 私有原件异常必须全部脱敏，状态/退出码仍失败。
         result = {
             "status": "private_annotation_assist_failed",

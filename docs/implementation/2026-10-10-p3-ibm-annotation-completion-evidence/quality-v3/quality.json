@@ -1,0 +1,104 @@
+{
+  "checks": [
+    {
+      "check": "ruff",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "app",
+        "tests",
+        "migrations",
+        "../scripts"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "format",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "app",
+        "tests",
+        "migrations",
+        "../scripts"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "mypy",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "app",
+        "tests"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "lock",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\scripts\\precommit_backend.py",
+        "lock"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "targeted",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "tests/test_p3_private_annotation_assist.py",
+        "tests/test_p3_owner_annotation_workspace.py",
+        "--junitxml=C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\implementation\\2026-10-10-p3-ibm-annotation-completion-evidence\\quality-v3\\targeted.xml"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    },
+    {
+      "check": "unit",
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "--junitxml=C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\implementation\\2026-10-10-p3-ibm-annotation-completion-evidence\\quality-v3\\unit.xml"
+      ],
+      "cwd": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend",
+      "exit_code": 0
+    }
+  ],
+  "targeted": {
+    "tests": 45,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "unit": {
+    "tests": 2453,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "code_and_fixture_sha256": {
+    "scripts/p3_annotation_source_parts.py": "cd952d35174ce3a0e5409ed793e26adefbd5074702faaf0e2bde6f39dcbc2e45",
+    "scripts/p3_owner_annotation_workspace.py": "911f12bac7221d44d63b0c628bb442f9f21e773d098ae2a753ca522eee1829c2",
+    "scripts/p3_private_annotation_assist.py": "523a86c5c07a5d0507c728045d5fd69cd3afabe143f6e5984514ca9d584282d6",
+    "scripts/p3_promote_annotation_draft.py": "bc5c1d308ed276d1442e94844b70a24ab520ffdacd89c38782f325dfbb71d9db",
+    "scripts/p3_native_statement_cells.py": "f8cc7034af517d945a5256bc25c08bfb749eca0bcda92a7d469600782f30190b",
+    "backend/tests/test_p3_private_annotation_assist.py": "b8947a8144a8256ba841c99678d4b0ff3916b832574fed17cfc8bdf8b23b8075",
+    "backend/tests/fixtures/p3/annotation-assist/nvda-public-native-excerpt.htm": "bdd1b617ef37c08715eef8c9293a6eeda53ddc05da6a93be9fe180480c4c2431",
+    "backend/tests/fixtures/p3/annotation-assist/provenance.json": "11e4db0996e1494613e71cf0cf9a04976c4b2fa4b21af1e85e25346ac95ecff4"
+  },
+  "passed": true
+}

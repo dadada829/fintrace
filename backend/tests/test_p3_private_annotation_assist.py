@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -12,17 +13,25 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 import scripts.p3_promote_annotation_draft as promotion  # noqa: E402
+from scripts.p3_annotation_source_parts import (  # noqa: E402
+    SourcePart,
+    assignment_documents,
+    extend_metadata,
+    validated_parts,
+)
 from scripts.p3_evidence_match import SourceCatalog  # noqa: E402
 from scripts.p3_gold_contract import (  # noqa: E402  # noqa: E402
     AccessManifest,
     Document,
     GoldManifest,
+    canonical_sha256,
     content_sha256,
 )
 from scripts.p3_native_statement_cells import (  # noqa: E402
     header_year,
     statement_unit,
 )
+from scripts.p3_owner_annotation_workspace import content_valid  # noqa: E402
 from scripts.p3_private_annotation_assist import (  # noqa: E402
     NativeReplay,
     make_case,
@@ -129,6 +138,197 @@ def test_numeric_draft_remains_unbound_and_explicitly_pending_independent_review
     assert result.annotation_stage == "acceptance_ready"
     assert "独立语义/人工复核待完成" in result.annotation_origin
     assert result.answer_slots and result.answer_slots[0].fact == facts[0]
+
+
+@pytest.fixture
+def public_linked_part(actual_public_replay):
+    _, original, raw, _, _ = actual_public_replay
+    # 在真实公开 NVIDIA 原件上复现“附件缺少 DEI”的形态；保留原财务值和上下文。
+    # 链接是显式的测试变异，绝不作为下载或私有资格证据。
+    linked = raw.replace(b"</body>", b'<a href="financial-part.htm">part</a></body>')
+    assert linked != raw
+    child_raw = re.sub(rb"dei:Document(PeriodEndDate|FiscalYearFocus)", rb"test:Removed\1", raw)
+    assert child_raw != raw
+    child_raw, resource_count = re.subn(
+        rb"<xbrli:(context|unit)\b[^>]*>.*?</xbrli:\1>", b"", child_raw, flags=re.DOTALL
+    )
+    assert resource_count > 0
+    parent = original.model_copy(
+        update={"document_id": "nvda-2024", "source_sha256": content_sha256(linked)}
+    )
+    child = parent.model_copy(
+        update={
+            "document_id": "nvda-2024-financial-part",
+            "source_sha256": content_sha256(child_raw),
+            "source_url": parent.source_url.rsplit("/", 1)[0] + "/financial-part.htm",
+        }
+    )
+    part = SourcePart(
+        parent_document_id=parent.document_id,
+        document=child,
+        report_year=2024,
+        private_source_path="annotation-source-supplements-v1/financial-part.htm",
+        use_authorization_sha256=content_sha256(b"public-role-test-use-only"),
+        qualification_status="owner_history_confirmation_pending",
+    )
+    return parent, linked, part, child_raw
+
+
+def test_linked_part_uses_actual_parent_period_and_keeps_distinct_byte_identity(
+    public_linked_part, actual_public_replay
+):
+    parent, raw, part, child_raw = public_linked_part
+    with pytest.raises(ValueError, match="report_period_end_not_unique"):
+        NativeReplay().collect(part.document, child_raw, 2024)
+    replay = NativeReplay()
+    facts, _ = replay.collect_part(parent, raw, part, child_raw)
+    original_facts = actual_public_replay[3]
+    assert [(f.value, f.identity.period_end) for f in facts] == [
+        (f.value, f.identity.period_end) for f in original_facts
+    ]
+    assert len(facts) == 10 and replay.verify()["source_unit_mismatches"] == 0
+    assert all(f.sources[0].source_sha256 == content_sha256(child_raw) for f in facts)
+    assert part.document.source_sha256 != parent.source_sha256
+
+
+@pytest.mark.parametrize("changed", ["family", "filing", "entity", "source_bytes", "link"])
+def test_part_never_trusts_wrong_family_filing_entity_hash_or_missing_original_link(
+    public_linked_part, changed
+):
+    parent, raw, part, child_raw = public_linked_part
+    if changed == "family":
+        part = part.model_copy(
+            update={"document": part.document.model_copy(update={"family_id": "other"})}
+        )
+    elif changed == "filing":
+        part = part.model_copy(
+            update={
+                "document": part.document.model_copy(
+                    update={
+                        "source_url": part.document.source_url.replace(
+                            "000104581024000029", "000104581024000030"
+                        )
+                    }
+                )
+            }
+        )
+    elif changed == "entity":
+        changed_raw = raw.replace(b">0001045810<", b">0000000001<")
+        assert changed_raw != raw
+        raw = changed_raw
+        parent = parent.model_copy(update={"source_sha256": content_sha256(raw)})
+    elif changed == "source_bytes":
+        child_raw += b"changed"
+    else:
+        raw = raw.replace(b"financial-part.htm", b"other-part.htm")
+        parent = parent.model_copy(update={"source_sha256": content_sha256(raw)})
+    with pytest.raises(ValueError):
+        NativeReplay().collect_part(parent, raw, part, child_raw)
+
+
+def test_part_period_conflict_and_wrong_parent_year_remain_rejected(public_linked_part):
+    parent, raw, part, child_raw = public_linked_part
+    conflicted = child_raw.replace(b"test:RemovedPeriodEndDate", b"dei:DocumentPeriodEndDate")
+    conflicted, replacements = re.subn(
+        rb'(name="dei:DocumentPeriodEndDate".*?), 2024</ix:nonnumeric>',
+        rb"\1, 2023</ix:nonnumeric>",
+        conflicted,
+        flags=re.DOTALL,
+    )
+    assert replacements == 1
+    changed = part.model_copy(
+        update={
+            "document": part.document.model_copy(
+                update={"source_sha256": content_sha256(conflicted)}
+            )
+        }
+    )
+    with pytest.raises(ValueError, match="period_conflicts"):
+        NativeReplay().collect_part(parent, raw, changed, conflicted)
+    wrong_year_raw = raw.replace(b">2024</ix:nonnumeric>", b">2025</ix:nonnumeric>")
+    assert wrong_year_raw != raw
+    wrong_parent = parent.model_copy(update={"source_sha256": content_sha256(wrong_year_raw)})
+    with pytest.raises(ValueError, match="parent_period_not_unique"):
+        NativeReplay().collect_part(wrong_parent, wrong_year_raw, part, child_raw)
+
+
+def test_source_part_assignment_scope_is_explicit_and_qualification_stays_pending(
+    public_linked_part,
+):
+    parent, raw, part, child_raw = public_linked_part
+    metadata = extend_metadata(
+        {"documents": [parent.model_dump(mode="json")], "assignments": []},
+        [part],
+        "annotation-ai-draft-v15",
+    )
+    assert validated_parts(metadata) == [part]
+    assert metadata["source_parts_qualification_verified"] is False
+    assert canonical_sha256(metadata) == (
+        "e8993c2baa52a7454764fc9c7f6461c394d936c289bc738330974e039f80c402"
+    )
+    facts, _ = NativeReplay().collect_part(parent, raw, part, child_raw)
+    doc = part.document.model_copy(update={"split": "holdout", "exposure": "unseen"})
+    assignment = {
+        "assignment_id": "part-positive",
+        "document_id": parent.document_id,
+        "kind": "structured",
+        "category": None,
+    }
+    case = make_case(assignment, doc, facts[0], None)
+    item = {
+        **assignment,
+        "case": case.model_dump(mode="json"),
+        "control": None,
+        "review": {"status": "pending", "reviewer_id": None, "content_sha256": None},
+        "corpus_predicate_receipt_sha256": None,
+    }
+    with pytest.raises(ValueError, match="预登记分配"):
+        content_valid(item, assignment)
+    assert (
+        content_valid(
+            item, assignment, source_documents=assignment_documents(metadata, parent.document_id)
+        )
+        == case
+    )
+
+
+@pytest.mark.parametrize("attribute", ["contextref", "unitref"])
+def test_shared_reference_must_resolve_to_original_declared_resource(public_linked_part, attribute):
+    parent, raw, part, child_raw = public_linked_part
+    changed_raw, count = re.subn(
+        attribute.encode() + rb'="[^"]+"',
+        attribute.encode() + b'="missing-original-resource"',
+        child_raw,
+        count=1,
+    )
+    assert count == 1 and changed_raw != child_raw
+    changed = part.model_copy(
+        update={
+            "document": part.document.model_copy(
+                update={"source_sha256": content_sha256(changed_raw)}
+            )
+        }
+    )
+    with pytest.raises(ValueError, match="shared_resource_unresolved"):
+        NativeReplay().collect_part(parent, raw, changed, changed_raw)
+
+
+def test_conflicting_child_context_cannot_override_original_parent(public_linked_part):
+    parent, raw, part, child_raw = public_linked_part
+    context = re.search(rb"<xbrli:context\b[^>]*>.*?</xbrli:context>", raw, re.DOTALL)
+    assert context is not None
+    changed_context = context.group().replace(b">0001045810<", b">0000000001<")
+    assert changed_context != context.group()
+    changed_raw = child_raw.replace(b"</body>", changed_context + b"</body>")
+    changed = part.model_copy(
+        update={
+            "document": part.document.model_copy(
+                update={"source_sha256": content_sha256(changed_raw)}
+            )
+        }
+    )
+    with pytest.raises(ValueError, match="shared_resource_conflict"):
+        NativeReplay().collect_part(parent, raw, changed, changed_raw)
 
 
 def test_chinese_statement_labels_keep_net_income_separate_from_parent_share():
