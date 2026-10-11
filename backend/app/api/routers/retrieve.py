@@ -53,6 +53,7 @@ from app.api.schemas.retrieve import (
     bundle_to_model,
 )
 from app.db.models.ingest import Document
+from app.db.models.jobs import IngestJob, JobStatus
 from app.errors import (
     DatabaseUnavailableError,
     EmbeddingError,
@@ -71,8 +72,10 @@ from app.rag.evaluation import (
 from app.rag.fanout import DEFAULT_LIMITS, FanoutResult, run_four_channels
 from app.rag.hydration import (
     HydrationContext,
+    OriginalSourceLoader,
     RankingHydration,
     StructuredHydration,
+    attach_original_pdf_context,
     hydrate_ranking_chain,
     hydrate_structured_facts,
     load_hydration_snapshot,
@@ -83,7 +86,7 @@ from app.rag.models import (
     RouteChannel,
     StructuredOutcome,
 )
-from app.rag.query_analysis import ExplicitConstraints, analyze
+from app.rag.query_analysis import ExplicitConstraints, analyze, disclosure_query
 from app.rag.rerank_stage import (
     RankingChain,
     RerankStageResult,
@@ -126,6 +129,7 @@ class RetrievalDeps:
     session_factory: async_sessionmaker[AsyncSession]
     rerank: Any | None  # app.rerank.client.RerankClient（duck-typed）
     embedding: Any | None  # app.embed.client.EmbeddingClient（duck-typed）
+    original_source: OriginalSourceLoader | None = None
 
 
 def _deps(request: Request) -> RetrievalDeps:
@@ -139,10 +143,27 @@ def _deps(request: Request) -> RetrievalDeps:
             "检索数据库尚未就绪（应用未初始化数据库引擎）",
             details={"hint": "检查 FINTRACE_DATABASE_URL 与 /readyz 的 database 检查"},
         )
+    sessions = async_sessionmaker(engine, expire_on_commit=False, autoflush=False)
+
+    async def original_source(doc_id: uuid.UUID, file_hash: str) -> bytes | None:
+        # 与本次已解析 documents 身份精确连接；不按文件名或任意路径回读。
+        async with sessions() as session:
+            return await session.scalar(
+                select(IngestJob.source_data)
+                .where(
+                    IngestJob.doc_id == doc_id,
+                    IngestJob.file_hash == file_hash,
+                    IngestJob.status == JobStatus.SUCCEEDED,
+                )
+                .order_by(IngestJob.finished_at.desc())
+                .limit(1)
+            )
+
     return RetrievalDeps(
-        session_factory=async_sessionmaker(engine, expire_on_commit=False, autoflush=False),
+        session_factory=sessions,
         rerank=getattr(resources, "rerank", None),
         embedding=getattr(resources, "embedding", None),
+        original_source=original_source,
     )
 
 
@@ -218,7 +239,7 @@ async def _run_retrieval_chain(
     parser_version: str,
 ) -> _RetrievalOutcome:
     """四路 fan-out → RRF → 同次 Rerank → Hydration（ADR-0029 §4）。"""
-    query = parsed.query
+    query = disclosure_query(parsed)
     allowed = parsed.constraints.allowed_doc_ids
     embed_fn = None
     model: str | None = None
@@ -349,6 +370,9 @@ async def _hydrate_ranking(
             chunk_ids=_chunk_ids(chain),
             doc_ids=parsed.constraints.allowed_doc_ids,
         )
+        snapshot = await attach_original_pdf_context(
+            snapshot, deps.original_source, parsed.constraints.allowed_doc_ids
+        )
         context = HydrationContext(
             allowed_doc_ids=parsed.constraints.allowed_doc_ids,
             parser_version=parser_version,
@@ -374,6 +398,9 @@ async def _hydrate_structured(
             chunk_ids=(),
             fact_cell_ids=cell_ids,
             doc_ids=parsed.constraints.allowed_doc_ids,
+        )
+        snapshot = await attach_original_pdf_context(
+            snapshot, deps.original_source, parsed.constraints.allowed_doc_ids
         )
         context = HydrationContext(
             allowed_doc_ids=parsed.constraints.allowed_doc_ids,
@@ -469,7 +496,9 @@ async def run_evidence_retrieval(
             doc_scope_resolved=True,
             manifest_ref=manifest_ref,
             evaluation_schema_ref=evaluation_schema_ref,
-            input_warnings=tuple(version_warnings),
+            input_warnings=tuple(version_warnings)
+            + (retrieval.ranking_hydration.context_warnings if retrieval.ranking_hydration else ())
+            + (structured_hydration.context_warnings if structured_hydration else ()),
         )
     )
 

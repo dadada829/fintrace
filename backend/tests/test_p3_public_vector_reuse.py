@@ -13,9 +13,23 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from scripts.p3_gold_contract import content_sha256  # noqa: E402
-from scripts.p3_public_vector_reuse import compatible, index_rows  # noqa: E402
+from scripts.p3_public_vector_reuse import compatible, index_rows, validate_pair  # noqa: E402
 
 FIXTURES = Path(__file__).parent / "fixtures/p3"
+
+
+def test_sourcefix_reuses_only_registered_predecessor():
+    validate_pair("legacy-v1", "public-v2-20261011")
+    validate_pair("public-v2-20261011", "public-v3-sourcefix-20261011")
+    for source, target in [
+        ("legacy-v1", "legacy-v1"),
+        ("public-v3-sourcefix-20261011", "public-v2-20261011"),
+        ("legacy-v1", "public-v3-sourcefix-20261011"),
+        ("public-v2-20261011", "holdout"),
+        ("development", "public-v3-sourcefix-20261011"),
+    ]:
+        with pytest.raises(ValueError, match="source_target_pair_not_registered"):
+            validate_pair(source, target)
 
 
 @pytest.fixture

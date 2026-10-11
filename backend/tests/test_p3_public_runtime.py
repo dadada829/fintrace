@@ -10,7 +10,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from scripts.p3_prepare_public_rebuild import validate_admin
-from scripts.p3_public_runtime import REGISTRATIONS, registered
+from scripts.p3_public_runtime import REGISTRATIONS, rebuild_runtime, registered
 
 
 def test_registered_rebuild_descriptor_is_exact_and_default_preserves_legacy():
@@ -62,3 +62,18 @@ def test_admin_can_migrate_only_registered_new_database():
         validate_admin(new.replace(":15432/", ":5432/"), new=True)
     with pytest.raises(ValueError, match="role_not_registered"):
         validate_admin(new.replace("fintrace_eval:", "postgres:"), new=True)
+
+
+def test_sourcefix_database_is_distinct_and_never_migrates_v2():
+    target = rebuild_runtime("public-v3-sourcefix-20261011")
+    assert target.target == ("192.168.100.128", 15432, "fintrace_eval_20261011_v3")
+    assert target.writer == "fintrace_eval_v3_ingest"
+    assert target.reader == "fintrace_eval_v3_readonly"
+    assert target.private_directory == Path("backend/var/p3-eval-v3")
+    prefix = "postgresql+psycopg://fintrace_eval:fixture@192.168.100.128:15432/"
+    validate_admin(prefix + target.target[2], new=True, runtime=target)
+    for name in ("fintrace_eval", "fintrace_eval_20261011_v2", "postgres", "fintrace_holdout"):
+        with pytest.raises(ValueError, match="target_not_registered"):
+            validate_admin(prefix + name, new=True, runtime=target)
+    with pytest.raises(ValueError, match="target_not_registered"):
+        rebuild_runtime("legacy-v1")

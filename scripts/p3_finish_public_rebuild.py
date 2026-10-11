@@ -63,7 +63,7 @@ def execute(
 
 
 def finish(directory: Path, *, preparation_only: bool = False) -> dict[str, Any]:
-    if ACTIVE.name != "public-v2-20261011":
+    if ACTIVE.name not in {"public-v2-20261011", "public-v3-sourcefix-20261011"}:
         raise ValueError("public_rebuild_finish_requires_new_registered_runtime")
     ingestion_exit = json.loads((directory / "ingestion-exit.json").read_bytes())
     if ingestion_exit["exit_code"] != 0:
@@ -118,9 +118,13 @@ def finish(directory: Path, *, preparation_only: bool = False) -> dict[str, Any]
         p.name: content_sha256(p.read_bytes()) for p in sorted(binding.iterdir()) if p.is_file()
     }
     write_new(binding / "files.sha256.json", hashes)
-    steps.append(
-        execute(directory, "p3_public_negatives.py", ["--output", str(directory / "negatives")])
-    )
+    negative_args = ["--output", str(directory / "negatives")]
+    if ACTIVE.name == "public-v3-sourcefix-20261011":
+        negative_args += [
+            "--semantic-review",
+            str(ROOT / "docs/review/2026-10-11-p3-five-negative-semantic-evidence"),
+        ]
+    steps.append(execute(directory, "p3_public_negatives.py", negative_args))
     if not preparation_only:
         steps.append(
             execute(

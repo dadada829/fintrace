@@ -13,7 +13,7 @@ Fact / Calc 输入: fact → source_cell → table_cells → 表/行/列坐标 +
 
 三条硬纪律（红线，全部有测试兜底）：
 
-1. **quote 只能来自原 block/cell**。检索侧的 section prefix（`H1 / H2：`）
+1. **quote 只能来自原 block/cell 或摘要核对后的原 PDF 字层**。检索侧的 section prefix（`H1 / H2：`）
    与 row_qi 模板（`常见问法：…是多少？`）不得伪装成原文引文——quote 由
    块/格文本重新组装，并对 chunk 文本做后缀/包含校验，漂移即失败；
 2. **source scope 复核**：item 的 doc 必须属于 `allowed_doc_ids`；fact 的
@@ -33,8 +33,8 @@ from __future__ import annotations
 import hashlib
 import re
 import uuid
-from collections.abc import Collection, Mapping, Sequence
-from dataclasses import dataclass, field
+from collections.abc import Awaitable, Callable, Collection, Mapping, Sequence
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from enum import StrEnum
 from typing import Any, Generic, TypeVar
@@ -46,6 +46,7 @@ from app.db.models.chunks import Chunk
 from app.db.models.ingest import Block, Document, Table, TableCell
 from app.ingest.normalize import normalize_text
 from app.rag.facts_scope import ScopedFactView
+from app.rag.original_pdf import OriginalPdfRegion, read_pdf_regions
 from app.rag.rerank_stage import DELIVER_TOP_N, RankedItem, RankingChain
 
 # 引文归一化与定位符规则版本（F-05：gold 与运行时绑定同一版本）。规则变化
@@ -173,6 +174,7 @@ class HydratedNarrative:
     scoring_source: str
     channel_ranks: Mapping[str, int] = field(default_factory=dict)
     channel_scores: Mapping[str, float] = field(default_factory=dict)
+    context_fragments: tuple[SourceFragment, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -246,6 +248,7 @@ class RankingHydration:
     dropped: tuple[HydrationDrop, ...]
     requested: int  # 送入 hydration 的条目数（reranked 数）
     refilled: bool  # 是否有条目来自原 delivered 集之外（因剔除而补足）
+    context_warnings: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -255,6 +258,7 @@ class StructuredHydration:
     items: tuple[HydratedFact, ...]
     dropped: tuple[HydrationDrop, ...]
     requested: int
+    context_warnings: tuple[str, ...] = ()
 
 
 # ---------------------------------------------------------------------------
@@ -331,6 +335,10 @@ class HydrationSnapshot:
     documents: Mapping[uuid.UUID, LoadedDocument]
     # (doc_id, table ordinal) → HTML 源锚点（TABLE 块）；PDF 表不在此列
     table_anchors: Mapping[tuple[uuid.UUID, int], str]
+    original_pages: Mapping[tuple[uuid.UUID, int], tuple[OriginalPdfRegion, ...]] = field(
+        default_factory=dict
+    )
+    context_warnings: tuple[str, ...] = ()
 
     def cell_by_id(self, cell_id: uuid.UUID) -> LoadedCell | None:
         for cell in self.cells:
@@ -354,6 +362,52 @@ class HydrationSnapshot:
             (cell for cell in self.cells if cell.table_id == table_id and cell.is_header),
             key=lambda cell: (cell.row_idx, cell.col_idx),
         )
+
+
+OriginalSourceLoader = Callable[[uuid.UUID, str], Awaitable[bytes | None]]
+
+
+async def attach_original_pdf_context(
+    snapshot: HydrationSnapshot,
+    loader: OriginalSourceLoader | None,
+    allowed_doc_ids: Collection[uuid.UUID],
+) -> HydrationSnapshot:
+    """只回读本次已定位来源的原页，摘要或原件不可用时保留可见缺口。"""
+    if loader is None:
+        return snapshot
+    wanted: dict[uuid.UUID, set[int]] = {}
+    for block in snapshot.blocks:
+        if block.page_no and block.doc_id in allowed_doc_ids:
+            wanted.setdefault(block.doc_id, set()).add(block.page_no)
+    for cell in snapshot.cells:
+        table = snapshot.tables.get(cell.table_id)
+        if table and cell.page_no and table.doc_id in allowed_doc_ids:
+            wanted.setdefault(table.doc_id, set()).add(cell.page_no)
+    originals: dict[tuple[uuid.UUID, int], tuple[OriginalPdfRegion, ...]] = {}
+    warnings = list(snapshot.context_warnings)
+    for doc_id, pages in wanted.items():
+        doc = snapshot.documents.get(doc_id)
+        if doc is None:
+            warnings.append(f"original_pdf_context_document_missing:{doc_id}")
+            continue
+        raw = await loader(doc_id, doc.file_hash)
+        if raw is None:
+            warnings.append(f"original_pdf_context_source_missing:{doc_id}")
+            continue
+        try:
+            # 字层回读按事件循环顺序执行，避免两个请求在线程中并发调用 MuPDF。
+            # 只处理已定位的少数页，重复原件/页集合复用不可变缓存。
+            regions = read_pdf_regions(raw, source_sha256=doc.file_hash, pages=frozenset(pages))
+        except (ValueError, RuntimeError):
+            # 完整性失败不附带原始异常信息，也不使用错原件补引用。
+            warnings.append(f"original_pdf_context_integrity_failed:{doc_id}")
+            continue
+        for page_no in pages:
+            selected = tuple(r for r in regions if r.page_no == page_no)
+            if not selected:
+                warnings.append(f"original_pdf_context_page_text_missing:{doc_id}:{page_no}")
+            originals[doc_id, page_no] = selected
+    return replace(snapshot, original_pages=originals, context_warnings=tuple(warnings))
 
 
 # ---------------------------------------------------------------------------
@@ -435,6 +489,44 @@ def _stable_anchor(block: LoadedBlock) -> bool:
     将无法确定出处（ADR-0029 §3）。
     """
     return block.page_no is not None or bool((block.source_anchor or "").strip())
+
+
+def _original_context_fragments(
+    snapshot: HydrationSnapshot,
+    document: LoadedDocument,
+    context: HydrationContext,
+    locations: Sequence[SourceLocator],
+) -> tuple[SourceFragment, ...]:
+    """原页作为定位来源的上下文；字形行只取相交来源及真实期间文字。
+
+    页片段的 locator 是原页整体范围；行片段使用原生字层行 bbox。
+    不把模板、数据库推断期间或外部问句写进任何 quote。
+    """
+    fragments = []
+    pages = {loc.page_no for loc in locations if loc.page_no is not None}
+    for page_no in sorted(pages):
+        for region in snapshot.original_pages.get((document.doc_id, page_no), ()):
+            if (
+                region.kind == "line"
+                and not _YEAR_RE.search(region.quote)
+                and not any(
+                    loc.page_no == page_no
+                    and loc.bbox
+                    and max(loc.bbox[0], region.bbox[0]) < min(loc.bbox[2], region.bbox[2])
+                    and max(loc.bbox[1], region.bbox[1]) < min(loc.bbox[3], region.bbox[3])
+                    for loc in locations
+                )
+            ):
+                continue
+            fragments.append(
+                _fragment(
+                    document,
+                    context,
+                    quote=region.quote,
+                    locators=(SourceLocator(page_no=page_no, bbox=list(region.bbox)),),
+                )
+            )
+    return tuple(fragments)
 
 
 def _duplicate_quote_gap(blocks: Sequence[LoadedBlock]) -> str | None:
@@ -548,6 +640,9 @@ def hydrate_narrative_chunk(
             scoring_source=ranked.scoring_source,
             channel_ranks=dict(ranked.channel_ranks),
             channel_scores=dict(ranked.channel_scores),
+            context_fragments=_original_context_fragments(
+                snapshot, document, context, fragment.locators
+            ),
         )
     )
 
@@ -737,6 +832,13 @@ def _hydrate_table_row(
                 document,
                 table,
                 context,
+            )
+            + _original_context_fragments(
+                snapshot,
+                document,
+                context,
+                fragment.locators
+                + tuple(_cell_locator(c, table) for c in snapshot.header_cells(table.table_id)),
             ),
         )
     )
@@ -903,7 +1005,13 @@ def hydrate_fact(
         HydratedFact(
             fact=fact,
             fragment=fragment,
-            context_fragments=_cell_context_fragments(context_cells, document, table, context),
+            context_fragments=_cell_context_fragments(context_cells, document, table, context)
+            + _original_context_fragments(
+                snapshot,
+                document,
+                context,
+                fragment.locators + tuple(_cell_locator(c, table) for c in context_cells),
+            ),
         )
     )
 
@@ -977,6 +1085,7 @@ def hydrate_ranking_chain(
         dropped=tuple(dropped),
         requested=len(effective),
         refilled=refilled,
+        context_warnings=snapshot.context_warnings,
     )
 
 
@@ -995,7 +1104,12 @@ def hydrate_structured_facts(
             dropped.append(_drop_for(fact.fact_id, "fact", result))
             continue
         items.append(item)
-    return StructuredHydration(items=tuple(items), dropped=tuple(dropped), requested=len(facts))
+    return StructuredHydration(
+        items=tuple(items),
+        dropped=tuple(dropped),
+        requested=len(facts),
+        context_warnings=snapshot.context_warnings,
+    )
 
 
 # ---------------------------------------------------------------------------

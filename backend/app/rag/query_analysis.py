@@ -767,6 +767,22 @@ def analyze(
     )
 
 
+def disclosure_query(parsed: ParsedQuery) -> str:
+    """组合题检索明确的披露子句，财务约束仍使用整句解析结果。"""
+    if parsed.intent is not Intent.DIAGNOSTIC:
+        return parsed.query
+    marker = _ADDITIONAL_DISCLOSURE_RE.search(parsed.query)
+    if marker is None:
+        return parsed.query
+    text = re.sub(
+        r"^\s*(?:for\s*)?(?:证据)?(?:回答)?\s*[:：]?\s*",
+        "",
+        parsed.query[marker.end() :],
+        flags=re.IGNORECASE,
+    ).strip()
+    return text or parsed.query
+
+
 def formula_input_codes(code: str) -> tuple[str, ...]:
     """可计算指标的输入 code 集合（供探针装载；与 calculations.py 同源）。
 

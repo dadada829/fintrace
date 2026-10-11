@@ -52,7 +52,7 @@ from scripts.p3_gold_contract import (
     normalize_quote,
 )
 from scripts.p3_public_binding import contains_box, unique_subquote
-from scripts.p3_public_corpus import inventory, runtime_dsn, snapshot
+from scripts.p3_public_corpus import inventory, runtime_dsn, snapshot, verified_bytes
 from scripts.p3_public_negatives import PROPOSALS
 from scripts.p3_split_gold import write_new
 
@@ -83,7 +83,10 @@ def candidate_code(recipe: dict[str, Any]) -> dict[str, Any]:
         if not (
             name.startswith("backend/app/rag/")
             or name
-            in {"backend/app/api/routers/retrieve.py", "backend/app/api/schemas/retrieve.py"}
+            in {
+                "backend/app/api/routers/retrieve.py",
+                "backend/app/api/schemas/retrieve.py",
+            }
         ):
             raise ValueError("ingestion_dependency_changed_since_production")
     if recipe["dependency_lock_sha256"] != content_sha256((ROOT / "backend/uv.lock").read_bytes()):
@@ -159,7 +162,15 @@ class ActualAdapter:
                 "JOIN documents d ON d.doc_id=t.doc_id WHERE c.cell_id=%s",
                 (frozen["cell_id"],),
             ).fetchone()
-            keys = ("cell_id", "raw_text", "bbox", "page_no", "row_idx", "col_idx", "ordinal")
+            keys = (
+                "cell_id",
+                "raw_text",
+                "bbox",
+                "page_no",
+                "row_idx",
+                "col_idx",
+                "ordinal",
+            )
             if current is None or any(current[k] != frozen[k] for k in keys):
                 raise ValueError("verified_source_relocation_drift")
             if (
@@ -274,6 +285,26 @@ class ActualAdapter:
                 or not any(self.location_matches(loc, cell) for loc in primary["locators"])
             ):
                 continue
+            # 原页字形上下文也必须已实际交付；通过冻结 cell/context 关系
+            # 重建来源描述，不用事实元数据猜原文表头。
+            contexts = [c for c in self.catalog.contexts if c.cell_key == cell.key]
+            for relation in contexts:
+                label_units = [u for u in delivered if u.key in relation.row_label_keys]
+                header_units = [u for u in delivered if u.key in relation.period_header_keys]
+                for label in label_units:
+                    for header in header_units:
+                        original_sources.append(
+                            Source(
+                                document_id=identity.document_id,
+                                source_sha256=cell.source_sha256,
+                                locator=cell.locator,
+                                quote=cell.quote,
+                                quote_sha256=cell.quote_sha256,
+                                normalization_version="quote-norm-v1",
+                                row_label=label.quote,
+                                period_header=header.quote,
+                            )
+                        )
             same_table = [
                 u
                 for u in delivered
@@ -322,11 +353,16 @@ class ActualAdapter:
                         )
                     )
         return FactTruth(
-            identity=identity, value=str(row["value_num"]), sources=original_sources or [source]
+            identity=identity,
+            value=str(row["value_num"]),
+            sources=original_sources or [source],
         )
 
     def candidate(
-        self, item: dict[str, Any], *, delivered_items: list[dict[str, Any]] | None = None
+        self,
+        item: dict[str, Any],
+        *,
+        delivered_items: list[dict[str, Any]] | None = None,
     ) -> MatchCandidate:
         refs = self.references(item)
         if not refs:
@@ -458,7 +494,19 @@ async def run(output: Path, binding: Path) -> dict[str, Any]:
     )
     engine = create_async_engine(runtime_dsn("reader"), connect_args={"timeout": 10})
     reader = async_sessionmaker(engine, expire_on_commit=False)
-    deps = RetrievalDeps(session_factory=reader, rerank=rerank, embedding=embedding)
+    originals = {s.document.source_sha256: verified_bytes(s) for s in sources}
+
+    async def original_source(doc_id: UUID, source_sha256: str) -> bytes | None:
+        if adapter.documents[source_sha256]["doc_id"] != str(doc_id):
+            raise ValueError("public_original_source_scope_mismatch")
+        return originals.get(source_sha256)
+
+    deps = RetrievalDeps(
+        session_factory=reader,
+        rerank=rerank,
+        embedding=embedding,
+        original_source=original_source,
+    )
     dsn = (
         make_url(runtime_dsn("reader"))
         .set(drivername="postgresql")
@@ -540,6 +588,8 @@ async def run(output: Path, binding: Path) -> dict[str, Any]:
         "query_parallelism": 2,
         "deadline_s": 45,
         "source_scoring": "evidence-match-v1",
+        "original_source_context_policy": "verified_pdf_page_and_selected_lines_v1",
+        "diagnostic_retrieval_query_policy": "explicit_disclosure_clause_v1",
         "positive_constraints": "explicit_annotated_entity_metric_scope_period_currency",
         "computed_metric_target": "production_query_dictionary_not_first_input_identity",
         "negative_constraints": "entity_and_allowed_documents_only",
@@ -555,7 +605,11 @@ async def run(output: Path, binding: Path) -> dict[str, Any]:
         key, split, body, case, control = request
         async with semaphore:
             started = time.monotonic()
-            result: dict[str, Any] = {"id": key, "split": split, "positive": case is not None}
+            result: dict[str, Any] = {
+                "id": key,
+                "split": split,
+                "positive": case is not None,
+            }
             try:
                 bundle = await run_evidence_retrieval(deps, body=body, deadline=started + 45)
                 actual = bundle_to_model(bundle).model_dump(mode="json")
@@ -606,6 +660,8 @@ async def run(output: Path, binding: Path) -> dict[str, Any]:
         await rerank.close()
         await engine.dispose()
     after = await asyncio.to_thread(snapshot, runtime_dsn("reader"), sources=sources)
+    for source in sources:
+        verified_bytes(source)
     if before["corpus_sha256"] != after["corpus_sha256"]:
         raise ValueError("public_corpus_changed_during_preacceptance")
     positives = [r for r in results if r["positive"]]

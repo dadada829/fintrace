@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import secrets
 import sys
 from pathlib import Path
@@ -23,17 +24,18 @@ from sqlalchemy.engine import make_url
 
 from scripts.p3_gold_contract import content_sha256
 from scripts.p3_public_corpus import TABLES
-from scripts.p3_public_runtime import registered
+from scripts.p3_public_runtime import PublicRuntime, rebuild_runtime, registered
 from scripts.p3_split_gold import write_new
 
-REBUILD = registered("public-v2-20261011")
+REBUILD = rebuild_runtime(os.environ.get("FINTRACE_P3_REBUILD_RUNTIME", "public-v2-20261011"))
 LEGACY = registered("legacy-v1")
 WRITE_TABLES = {*TABLES, "ingest_jobs", "ingest_events"}
 
 
-def validate_admin(dsn: str, *, new: bool) -> None:
+def validate_admin(dsn: str, *, new: bool, runtime: PublicRuntime = REBUILD) -> None:
     url = make_url(dsn)
-    if (url.host, url.port, url.database) != (REBUILD.target if new else LEGACY.target):
+    rebuild_runtime(runtime.name)
+    if (url.host, url.port, url.database) != (runtime.target if new else LEGACY.target):
         raise ValueError("rebuild_admin_target_not_registered")
     if url.username != "fintrace_eval":
         raise ValueError("rebuild_admin_role_not_registered")

@@ -27,10 +27,30 @@ from scripts.p3_public_corpus import RUNTIME, inventory, runtime_dsn
 from scripts.p3_public_runtime import registered
 from scripts.p3_split_gold import write_new
 
-LEGACY = registered("legacy-v1")
-OLD_PACKET = ROOT / "docs/implementation/2026-10-10-p3-public-corpus-evidence"
-OLD_CLIENT = ROOT / "backend/tests/fixtures/p3/legacy-embedding-client-v1.snapshot.txt"
-OLD_CORPUS = "ffd76a08d6a1c96920e8c8f40929d6d0fd51f7177dff07c017aac5a59521aaa2"
+LEGACY = registered(os.environ.get("FINTRACE_P3_VECTOR_SOURCE_RUNTIME", "legacy-v1"))
+OLD_PACKET = ROOT / (
+    "docs/implementation/2026-10-10-p3-public-corpus-evidence"
+    if LEGACY.name == "legacy-v1"
+    else "docs/implementation/2026-10-11-p3-public-vector-binding-evidence"
+)
+OLD_CLIENT = ROOT / (
+    "backend/tests/fixtures/p3/legacy-embedding-client-v1.snapshot.txt"
+    if LEGACY.name == "legacy-v1"
+    else "backend/app/embed/client.py"
+)
+OLD_CORPUS = (
+    "ffd76a08d6a1c96920e8c8f40929d6d0fd51f7177dff07c017aac5a59521aaa2"
+    if LEGACY.name == "legacy-v1"
+    else "6a394c0d112ddbbb1cf6eeb1e90d9b1f71c05b210d98156caffbbf82bda4661f"
+)
+
+
+def validate_pair(source: str, target: str) -> None:
+    if (source, target) not in {
+        ("legacy-v1", "public-v2-20261011"),
+        ("public-v2-20261011", "public-v3-sourcefix-20261011"),
+    }:
+        raise ValueError("vector_reuse_source_target_pair_not_registered")
 
 
 def protocol_tree(raw: bytes) -> str:
@@ -106,7 +126,7 @@ def old_snapshot(output: Path, name: str) -> dict[str, Any]:
             str(directory),
         ],
         cwd=ROOT,
-        env={**os.environ, "FINTRACE_P3_PUBLIC_RUNTIME": "legacy-v1"},
+        env={**os.environ, "FINTRACE_P3_PUBLIC_RUNTIME": LEGACY.name},
         capture_output=True,
         check=False,
     )
@@ -121,8 +141,7 @@ def old_snapshot(output: Path, name: str) -> dict[str, Any]:
 
 def reuse(output: Path, ingestion: Path) -> dict[str, Any]:
     executed_digest = content_sha256(Path(__file__).read_bytes())
-    if RUNTIME.name != "public-v2-20261011":
-        raise ValueError("vector_reuse_requires_registered_new_runtime")
+    validate_pair(LEGACY.name, RUNTIME.name)
     completed = json.loads((ingestion / "ingestion.json").read_bytes())
     recipe = json.loads((ingestion / "producer.json").read_bytes())
     if (
@@ -291,6 +310,7 @@ def reuse(output: Path, ingestion: Path) -> dict[str, Any]:
         "remaining_for_api": sum(r["remaining_for_api"] for r in records),
         "legacy_corpus_sha256": before["corpus_sha256"],
         "target_runtime": RUNTIME.describe(),
+        "source_runtime": LEGACY.describe(),
         "compatibility_sha256": canonical_sha256(proof),
         "model_api_calls": 0,
         "development_or_private_vectors_read": False,

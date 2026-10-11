@@ -54,6 +54,14 @@ REGISTRATIONS = {
         "fintrace_eval_v2_readonly",
         Path("backend/var/p3-eval-v2"),
     ),
+    "public-v3-sourcefix-20261011": PublicRuntime(
+        "public-v3-sourcefix-20261011",
+        ("192.168.100.128", 15432, "fintrace_eval_20261011_v3"),
+        "20261011_0200_p3_drop_dup_idx",
+        "fintrace_eval_v3_ingest",
+        "fintrace_eval_v3_readonly",
+        Path("backend/var/p3-eval-v3"),
+    ),
 }
 
 
@@ -61,6 +69,12 @@ def registered(name: str) -> PublicRuntime:
     if name not in REGISTRATIONS:
         raise ValueError("public_runtime_version_not_registered")
     return REGISTRATIONS[name]
+
+
+def rebuild_runtime(name: str) -> PublicRuntime:
+    if name not in {"public-v2-20261011", "public-v3-sourcefix-20261011"}:
+        raise ValueError("public_rebuild_target_not_registered")
+    return registered(name)
 
 
 ACTIVE = registered(os.environ.get("FINTRACE_P3_PUBLIC_RUNTIME", "legacy-v1"))

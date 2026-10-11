@@ -823,7 +823,7 @@ def _narrative_item(hydrated: HydratedNarrative) -> EvidenceItem:
     return EvidenceItem(
         evidence_id=uuid.uuid4(),
         source_type=SourceType.NARRATIVE,
-        source_fragments=(hydrated.fragment,),
+        source_fragments=(hydrated.fragment, *hydrated.context_fragments),
         pre_rerank_rank=hydrated.pre_rerank_rank,
         final_rank=hydrated.final_rank,
         rrf_score=hydrated.rrf_score,
@@ -1463,6 +1463,38 @@ def _retrieval_items(
         if isinstance(hydrated, HydratedNarrative):
             items.append(_narrative_item(hydrated))
         elif isinstance(hydrated, HydratedTable):
+            if (
+                parsed.intent in (Intent.TEXT_EVIDENCE, Intent.DIAGNOSTIC)
+                and hydrated.kind == "row"
+                and not hydrated.numeric_cells
+                and re.search(r"[。.!?！？]", hydrated.fragment.quote)
+                and len(hydrated.fragment.quote) >= 40
+                and any(
+                    loc.page_no is not None and loc.table_ordinal is None
+                    for fragment in hydrated.context_fragments
+                    for loc in fragment.locators
+                )
+            ):
+                # PDF 排版表中的纯文字段落仍是正文证据；无数值载体，
+                # 保持同次 chunk、原名次与已核对的原页上下文，不扩充排名。
+                items.append(
+                    _narrative_item(
+                        HydratedNarrative(
+                            chunk_id=hydrated.chunk_id,
+                            text=hydrated.text,
+                            fragment=hydrated.fragment,
+                            pre_rerank_rank=hydrated.pre_rerank_rank,
+                            final_rank=hydrated.final_rank,
+                            rrf_score=hydrated.rrf_score,
+                            rerank_score=hydrated.rerank_score,
+                            scoring_source=hydrated.scoring_source,
+                            channel_ranks=hydrated.channel_ranks,
+                            channel_scores=hydrated.channel_scores,
+                            context_fragments=hydrated.context_fragments,
+                        )
+                    )
+                )
+                continue
             item, gap = _table_item(hydrated, parsed)
             items.append(item)
             if gap is not None and hydrated.kind == "row":

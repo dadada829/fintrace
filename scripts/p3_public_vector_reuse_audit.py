@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -19,6 +20,7 @@ from sqlalchemy.engine import make_url
 
 from scripts.p3_public_corpus import RUNTIME, runtime_dsn
 from scripts.p3_public_runtime import registered
+from scripts.p3_public_vector_reuse import validate_pair
 from scripts.p3_split_gold import write_new
 
 
@@ -48,16 +50,20 @@ def read_rows(conn: Any, ids: list[str]) -> dict[str, dict[str, Any]]:
 
 
 def audit(reuse: Path, output: Path) -> dict[str, Any]:
-    if RUNTIME.name != "public-v2-20261011":
-        raise ValueError("vector_audit_requires_registered_new_runtime")
+    legacy = registered(os.environ.get("FINTRACE_P3_VECTOR_SOURCE_RUNTIME", "legacy-v1"))
+    validate_pair(legacy.name, RUNTIME.name)
     receipt = json.loads((reuse / "reuse.json").read_bytes())
+    if (
+        receipt["target_runtime"] != RUNTIME.describe()
+        or receipt.get("source_runtime", registered("legacy-v1").describe()) != legacy.describe()
+    ):
+        raise ValueError("vector_audit_receipt_source_or_target_mismatch")
     mappings = json.loads((reuse / "mappings.json").read_bytes())
     if len(mappings) != receipt["reused_vectors"] or len(
         {m["new_chunk_id"] for m in mappings}
     ) != len(mappings):
         raise ValueError("vector_reuse_mapping_count_or_uniqueness_invalid")
     model = json.loads((reuse / "compatibility.json").read_bytes())["descriptor"]["model"]
-    legacy = registered("legacy-v1")
     old_dsn = dotenv_values(ROOT / legacy.private_directory / "runtime.env")[
         "FINTRACE_P3_READ_DATABASE_URL"
     ]
