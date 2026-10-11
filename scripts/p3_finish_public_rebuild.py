@@ -62,8 +62,14 @@ def execute(
     return receipt
 
 
-def finish(directory: Path, *, preparation_only: bool = False) -> dict[str, Any]:
-    if ACTIVE.name not in {"public-v2-20261011", "public-v3-sourcefix-20261011"}:
+def finish(
+    directory: Path, *, preparation_only: bool = False, source_corrections: Path | None = None
+) -> dict[str, Any]:
+    if ACTIVE.name not in {
+        "public-v2-20261011",
+        "public-v3-sourcefix-20261011",
+        "public-v4-complete-source-20261011",
+    }:
         raise ValueError("public_rebuild_finish_requires_new_registered_runtime")
     ingestion_exit = json.loads((directory / "ingestion-exit.json").read_bytes())
     if ingestion_exit["exit_code"] != 0:
@@ -103,11 +109,14 @@ def finish(directory: Path, *, preparation_only: bool = False) -> dict[str, Any]
             ["--ingestion", str(directory / "ingestion"), "--output", str(directory / "embedding")],
         )
     )
+    binding_arguments = ["--output", str(directory / "binding")]
+    if source_corrections is not None:
+        binding_arguments += ["--source-corrections", str(source_corrections)]
     steps.append(
         execute(
             directory,
             "p3_public_binding.py",
-            ["--output", str(directory / "binding")],
+            binding_arguments,
             preserve_incomplete_binding=True,
         )
     )
@@ -119,7 +128,7 @@ def finish(directory: Path, *, preparation_only: bool = False) -> dict[str, Any]
     }
     write_new(binding / "files.sha256.json", hashes)
     negative_args = ["--output", str(directory / "negatives")]
-    if ACTIVE.name == "public-v3-sourcefix-20261011":
+    if ACTIVE.name in {"public-v3-sourcefix-20261011", "public-v4-complete-source-20261011"}:
         negative_args += [
             "--semantic-review",
             str(ROOT / "docs/review/2026-10-11-p3-five-negative-semantic-evidence"),
@@ -149,9 +158,14 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--directory", type=Path, required=True)
     parser.add_argument("--preparation-only", action="store_true", help="绑定后停止，供阶段提交")
+    parser.add_argument("--source-corrections", type=Path)
     args = parser.parse_args()
     try:
-        result = finish(args.directory, preparation_only=args.preparation_only)
+        result = finish(
+            args.directory,
+            preparation_only=args.preparation_only,
+            source_corrections=args.source_corrections,
+        )
     except Exception as exc:  # noqa: BLE001 — 不回显数据库/模型凭证。
         print(
             json.dumps(

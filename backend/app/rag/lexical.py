@@ -34,7 +34,7 @@ from app.rag.models import NARRATIVE_DEFAULT_LIMIT, TABLE_DEFAULT_LIMIT
 from app.rag.vector import EvidenceSpace
 
 # 查询规则版本（ADR-0030 §3/§4）：函数/词典/组合策略变化 = 新版本 + golden。
-LEXICAL_RULE_VERSION = "v1"
+LEXICAL_RULE_VERSION = "v2_strict_then_any_text"
 JIEBA_CONFIG = "public.jiebacfg"
 SIMPLE_CONFIG = "pg_catalog.simple"
 NORM_FUNCTION = "fts.ft_norm_numbers_v1"
@@ -176,6 +176,18 @@ async def retrieve_lexical_channel(
         allowed_doc_ids=frozenset(allowed_doc_ids), space=space, limit=limit, tsq=tsq
     )
     rows = (await session.execute(stmt, {"query": query})).all()
+    if not rows and has_jieba:
+        # 自然问句包含“如何/定位/source cell”等操作词，逐词 AND 常使正文零召回。
+        # 只在严格查询无命中时使用正文词项 OR；数字不单独扩大到全年度。
+        # tsquery 仍完全由数据库生成，用户输入仍经绑定参数传入。
+        relaxed = (
+            f"(replace(plainto_tsquery('{JIEBA_CONFIG}'::regconfig, :query)::text, "
+            "' & ', ' | ')::tsquery)"
+        )
+        relaxed_stmt = build_lexical_stmt(
+            allowed_doc_ids=frozenset(allowed_doc_ids), space=space, limit=limit, tsq=relaxed
+        )
+        rows = (await session.execute(relaxed_stmt, {"query": query})).all()
     candidates = tuple(
         LexicalCandidate(
             chunk_id=row.chunk_id,

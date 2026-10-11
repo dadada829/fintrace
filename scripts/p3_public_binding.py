@@ -291,6 +291,7 @@ class LiveSources:
         """原页字形绑定到已核对的金额所在真实表；不宣称字形已存入数据库。"""
         paths = {s.document.document_id: s for s in sources}
         units = {u.key: u for u in self.catalog.units}
+        self.load_original_html_blocks(paths)
         pdf_documents = {u.document_id for u in self.catalog.units if u.locator.page is not None}
         for document_id in pdf_documents:
             raw = verified_bytes(paths[document_id])
@@ -413,6 +414,74 @@ class LiveSources:
                         }
         for key in self.context_keys - self.units.keys():
             self.missing.setdefault(key, "live_context_parent_cell_missing")
+
+    def load_original_html_blocks(self, paths: dict[str, Any]) -> None:
+        """原 DOM 引文与已写入的规范化块分别重放，精确连接同一真实锚点。"""
+        from app.ingest.layout import html_blocks
+        from app.ingest.parser import _decode_html
+        from app.rag.original_html import read_html_regions
+
+        documents = {
+            u.document_id
+            for u in self.catalog.units
+            if u.locator.kind == "html_anchor" and u.key not in self.units
+        }
+        for document_id in documents:
+            doc = self.document_ids[document_id]
+            if doc is None:
+                continue
+            raw = verified_bytes(paths[document_id])
+            native = {
+                r.source_anchor: r
+                for r in read_html_regions(
+                    raw, source_sha256=paths[document_id].document.source_sha256
+                )
+                if r.source_anchor
+            }
+            decoded, warnings = _decode_html(raw)
+            if warnings:
+                raise ValueError("original_html_binding_lossy_decode_refused")
+            canonical = {b.source_anchor: b for b in html_blocks(decoded) if b.source_anchor}
+            for unit in self.catalog.units:
+                if unit.document_id != document_id or unit.key in self.units:
+                    continue
+                anchor = unit.locator.source_anchor
+                if unit.locator.kind != "html_anchor" or anchor is None:
+                    continue
+                original, replay = native.get(anchor), canonical.get(anchor)
+                if (
+                    original is None
+                    or replay is None
+                    or normalize_quote(original.quote) != normalize_quote(unit.quote)
+                ):
+                    continue
+                blocks = self.conn.execute(
+                    "SELECT block_id::text,order_index,text,bbox FROM blocks "
+                    "WHERE doc_id=%s AND source_anchor=%s ORDER BY order_index",
+                    (doc["doc_id"], anchor),
+                ).fetchall()
+                if len(blocks) != 1 or normalize_quote(blocks[0]["text"] or "") != normalize_quote(
+                    replay.text
+                ):
+                    continue
+                chunks = self.conn.execute(
+                    "SELECT chunk_id::text FROM chunks WHERE doc_id=%s AND chunk_type='text' "
+                    "AND min_block_order<=%s AND max_block_order>=%s",
+                    (doc["doc_id"], blocks[0]["order_index"], blocks[0]["order_index"]),
+                ).fetchall()
+                if not chunks:
+                    continue
+                self.units[unit.key] = {
+                    "quote": normalize_quote(original.quote),
+                    "cell_ids": [],
+                    "block_ids": [blocks[0]["block_id"]],
+                    "chunk_ids": [r["chunk_id"] for r in chunks],
+                    "mapping_kind": "original_html_context_for_live_block",
+                    "live_quote_exact": False,
+                    "native_anchor_verified": anchor,
+                    "canonical_block_replay_exact": True,
+                }
+                self.missing.pop(unit.key, None)
 
     def fact(self, expected: FactTruth) -> tuple[dict[str, Any] | None, str | None]:
         identity = expected.identity
@@ -544,7 +613,7 @@ def bind_case(case: Case, live: LiveSources, corpus_sha256: str) -> tuple[Case, 
     }
 
 
-def bind(output: Path) -> dict[str, Any]:
+def bind(output: Path, *, source_corrections: Path | None = None) -> dict[str, Any]:
     sources, plan = inventory()
     for source in sources:
         verified_bytes(source)
@@ -559,6 +628,13 @@ def bind(output: Path) -> dict[str, Any]:
         raise ValueError("approved_public_gold_review_binding_drift")
     gold = GoldManifest.model_validate_json(raw)
     catalog = SourceCatalog.model_validate_json((PACKET / "sources.json").read_bytes())
+    correction_receipt = None
+    if source_corrections is not None:
+        from scripts.p3_public_source_corrections import apply_source_corrections
+
+        gold, catalog, correction_receipt = apply_source_corrections(
+            gold, catalog, raw, source_corrections, sources
+        )
     before = snapshot(runtime_dsn("reader"), sources=sources)
     dsn = (
         make_url(runtime_dsn("reader"))
@@ -608,6 +684,10 @@ def bind(output: Path) -> dict[str, Any]:
             u.get("mapping_kind") == "original_pdf_context_for_live_table"
             for u in live.units.values()
         ),
+        "original_html_context_units": sum(
+            u.get("mapping_kind") == "original_html_context_for_live_block"
+            for u in live.units.values()
+        ),
         "live_block_quote_transformed": sum(
             u.get("mapping_kind") == "live_block" and not u["live_quote_exact"]
             for u in live.units.values()
@@ -617,6 +697,7 @@ def bind(output: Path) -> dict[str, Any]:
         "document_plan_sha256": plan.fingerprint,
         "approved_gold_sha256": content_sha256(raw),
         "bound_gold_sha256": content_sha256((output / "gold.json").read_bytes()),
+        "source_corrections": correction_receipt,
         "private_holdout_read": False,
         "formal_acceptance": False,
     }
@@ -627,10 +708,11 @@ def bind(output: Path) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--source-corrections", type=Path)
     args = parser.parse_args()
     try:
         args.output.mkdir(parents=True, exist_ok=False)
-        result = bind(args.output)
+        result = bind(args.output, source_corrections=args.source_corrections)
     except Exception as exc:  # noqa: BLE001 — 数据库异常不可输出可能携带凭证的原始信息。
         print(
             json.dumps(

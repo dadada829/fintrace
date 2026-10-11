@@ -30,6 +30,7 @@ from app.config.manager import ConfigManager
 from app.embed.client import EmbeddingClient
 from app.facts.metric_dict import by_code
 from app.facts.models import PeriodType, Scope
+from app.rag.lexical import LEXICAL_RULE_VERSION
 from app.rag.query_analysis import match_query_metrics
 from app.rerank.client import RerankClient
 from scripts.p3_calc_adapter import adapt_calculation
@@ -598,6 +599,11 @@ async def run(output: Path, binding: Path) -> dict[str, Any]:
         "source_scoring": "evidence-match-v1",
         "original_source_context_policy": "verified_pdf_pages_and_html_selected_nodes_v2",
         "diagnostic_retrieval_query_policy": "explicit_disclosure_clause_v1",
+        "table_source_query_policy": "literal_requested_row_label_and_scope_v1",
+        "lexical_query_rule_version": LEXICAL_RULE_VERSION,
+        "approved_source_corrections": json.loads((binding / "binding.json").read_bytes()).get(
+            "source_corrections"
+        ),
         "positive_constraints": "explicit_annotated_entity_metric_scope_period_currency",
         "computed_metric_target": "production_query_dictionary_not_first_input_identity",
         "negative_constraints": "entity_and_allowed_documents_only",

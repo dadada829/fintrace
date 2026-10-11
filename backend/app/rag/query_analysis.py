@@ -783,6 +783,39 @@ def disclosure_query(parsed: ParsedQuery) -> str:
     return text or parsed.query
 
 
+def retrieval_query(parsed: ParsedQuery) -> str:
+    """定位原格的请求去掉操作性套话；仅使用用户已写出的科目别名与约束。"""
+    query = disclosure_query(parsed)
+    if parsed.intent is not Intent.TEXT_EVIDENCE or not re.search(
+        r"source\s+cell|定位.+原格", query, re.IGNORECASE
+    ):
+        return query
+    metric = by_code(parsed.constraints.metric_code or "")
+    if metric is None:
+        return query
+    label = re.search(r"\bconsolidated\s+(.+?)\s+source\s+cell\b", query, re.IGNORECASE)
+    if label is None:
+        label = re.search(
+            r"\bconsolidated\s+(.+?)\s+for\s+(?:19|20)\d{2}-\d{2}-\d{2}",
+            query,
+            re.IGNORECASE,
+        )
+    aliases = [alias for alias in metric.aliases if alias.casefold() in query.casefold()]
+    if label is not None:
+        alias = label[1].strip()
+    elif aliases:
+        alias = max(aliases, key=len)
+    else:
+        return query
+    scope = ""
+    if parsed.constraints.scope is not None:
+        scope = "合并" if re.search(r"[\u3400-\u9fff]", alias) else "consolidated"
+        if str(parsed.constraints.scope) != "consolidated":
+            scope = "母公司" if re.search(r"[\u3400-\u9fff]", alias) else "parent"
+    # 完整期间仍留在 parsed 的答案资格门；切片缺列头时不让日期词挡住行召回。
+    return " ".join(x for x in (alias, scope) if x)
+
+
 def formula_input_codes(code: str) -> tuple[str, ...]:
     """可计算指标的输入 code 集合（供探针装载；与 calculations.py 同源）。
 

@@ -86,7 +86,7 @@ from app.rag.models import (
     RouteChannel,
     StructuredOutcome,
 )
-from app.rag.query_analysis import ExplicitConstraints, analyze, disclosure_query
+from app.rag.query_analysis import ExplicitConstraints, analyze, retrieval_query
 from app.rag.rerank_stage import (
     RankingChain,
     RerankStageResult,
@@ -239,7 +239,7 @@ async def _run_retrieval_chain(
     parser_version: str,
 ) -> _RetrievalOutcome:
     """四路 fan-out → RRF → 同次 Rerank → Hydration（ADR-0029 §4）。"""
-    query = disclosure_query(parsed)
+    query = retrieval_query(parsed)
     allowed = parsed.constraints.allowed_doc_ids
     embed_fn = None
     model: str | None = None

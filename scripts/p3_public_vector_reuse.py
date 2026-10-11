@@ -49,6 +49,7 @@ def validate_pair(source: str, target: str) -> None:
     if (source, target) not in {
         ("legacy-v1", "public-v2-20261011"),
         ("public-v2-20261011", "public-v3-sourcefix-20261011"),
+        ("public-v2-20261011", "public-v4-complete-source-20261011"),
     }:
         raise ValueError("vector_reuse_source_target_pair_not_registered")
 

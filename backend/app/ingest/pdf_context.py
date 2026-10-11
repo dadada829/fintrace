@@ -169,7 +169,21 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
         col = min(edges, key=lambda key: abs(edges[key] - box.x1))
         if col <= table.label_column or abs(edges[col] - box.x1) > 50:
             continue
-        candidates.setdefault(col, set()).add(re.sub(r"\s+", "", matches[0].group(0)))
+        label = re.sub(r"\s+", "", matches[0].group(0))
+        if re.fullmatch(r"(?:19|20)\d{2}年?", label):
+            # 年份与月日分两行的列头：只拼同一金额列上方、紧邻下方的唯一月日。
+            # 不继承报表总日期，不按年末猜测，不跨列借用其他日期。
+            month_days = {
+                re.sub(r"\s+", "", md_text)
+                for md_text, md_box in lines
+                if re.fullmatch(r"\s*\d{1,2}\s*月\s*\d{1,2}\s*日\s*", md_text)
+                and box.y1 <= md_box.y0 <= box.y1 + 24
+                and abs((box.x0 + box.x1) / 2 - (md_box.x0 + md_box.x1) / 2) <= 16
+                and min(box.x1, md_box.x1) > max(box.x0, md_box.x0)
+            }
+            if len(month_days) == 1:
+                label += next(iter(month_days))
+        candidates.setdefault(col, set()).add(label)
     # 重复的报表日期不压过真正的列头；有歧义时不生成位置提示。
     table.period_labels = {
         col: next(iter(values)) for col, values in candidates.items() if len(values) == 1

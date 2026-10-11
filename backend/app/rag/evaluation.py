@@ -1466,7 +1466,7 @@ def _retrieval_items(
             if (
                 parsed.intent in (Intent.TEXT_EVIDENCE, Intent.DIAGNOSTIC)
                 and hydrated.kind == "row"
-                and not hydrated.numeric_cells
+                and (not hydrated.numeric_cells or "。原文：" in hydrated.text)
                 and re.search(r"[。.!?！？]", hydrated.fragment.quote)
                 and len(hydrated.fragment.quote) >= 40
                 and any(

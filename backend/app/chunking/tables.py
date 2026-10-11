@@ -132,6 +132,21 @@ def chunk_table(table: TableData) -> list[TableChunk]:
         label = next((x for x in row if x), None)
         if not label:
             continue
+        # PDF/HTML 排版表也承载完整说明段落；无数值行不能只因位于表内而丢失。
+        # 保持真实表/行寻址，检索文本使用完整文字格而非财务问法模板。
+        joined_row = " | ".join(cell for cell in row if cell)
+        narrative = (
+            str(table.statement_kind) == "other"
+            and len(joined_row) >= 40
+            and re.search(r"[。.!?！？]", joined_row)
+            and any(cell and re.search(r"[A-Za-z\u3400-\u9fff]", cell) for cell in row)
+        )
+        if narrative:
+            text = f"{context}。原文：" + joined_row
+            row_chunks.append(
+                TableChunk(ChunkType.ROW, text, row_idx, has_header_path=bool(levels))
+            )
+            continue
         cells: list[tuple[int, Decimal]] = []
         row_sections: list[str] = []
         col_semantics: dict[int, str] = {}
