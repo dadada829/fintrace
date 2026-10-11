@@ -1,0 +1,53 @@
+{
+  "status": "public_ingestion_provenance_guard_fixed",
+  "findings_fixed": [
+    "F-INGEST-01_existing_corpus_relabelled_as_current_producer"
+  ],
+  "live_existing_target_rejected": true,
+  "live_cli_exit_code": 1,
+  "live_error_code": "public_production_target_not_empty_rebuild_required",
+  "unit": {
+    "tests": 2856,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "xml_sha256": "9bf37a7523d18362791058f84eb740be58a1b787ec8b1ad90d65027ccbf5845c"
+  },
+  "focused": {
+    "tests": 135,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "xml_sha256": "c4432dffda93d4b746bf43117c3efaf22809d797e73ff6367a5141c2c49e7c6c"
+  },
+  "targeted_integration": {
+    "tests": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "xml_sha256": "a475217130652696bcfe1273df87498032c21140c974aa6ded840a6a4c85c1af"
+  },
+  "new_regressions": 28,
+  "integration_scope": [
+    "test_ingest_jobs_integration.py",
+    "test_p3_drop_dup_idx_migration_integration.py"
+  ],
+  "unit_command_integration_deselected": 106,
+  "quality_scope": "current_worktree_with_preserved_user_changes",
+  "protected_paths_preserved": 13,
+  "public_corpus_sha256": "ffd76a08d6a1c96920e8c8f40929d6d0fd51f7177dff07c017aac5a59521aaa2",
+  "public_corpus_unchanged_from_calc_stage": true,
+  "development_public_business_and_schema_unchanged": true,
+  "development_state_sha256": "e4d2eccd70434014599222e71f875c58cd7c4011217d91d0c73e21a0591d4504",
+  "test_schema_leftovers": [],
+  "source_code_files": {
+    "scripts/p3_public_corpus.py": "9cad282315d089b31eebfbe8ef76b0d9f3ae280054b12fadb80c11ce7c0a6db0",
+    "scripts/p3_probe_ingestion_provenance.py": "03cd9fd733e2101dfa6d48251cae5225bd7a3af6a46104510dc82f5fe30dad66",
+    "scripts/p3_development_state_probe.py": "770b8066b5bb37b45962f11a624bf961a58c5637e02e9ed7ddcde85bc9815eb5",
+    "backend/tests/test_p3_ingestion_provenance.py": "4868421985446b53cfc0918ac6f349d546d5a52731367023a0a851a9cd41b164"
+  },
+  "before_snapshot_sha256": "555ee84b065262f2170cbb6b6a3e6dcd9febd312d340aafaa40e5db9835ed567",
+  "new_production_or_retrieval_executed": false,
+  "private_holdout_read": false,
+  "formal_acceptance": false
+}

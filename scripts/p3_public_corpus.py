@@ -52,6 +52,25 @@ TABLES = (
 )
 
 
+class PublicProductionError(ValueError):
+    """仅含固定安全错误码，可供 CLI 回显而不泄露驱动凭证。"""
+
+    def __init__(self, code: str):
+        if code not in {
+            "production_preflight_requires_registered_reader",
+            "production_preflight_reader_identity_mismatch",
+            "production_preflight_schema_revision_mismatch",
+            "production_preflight_business_count_missing",
+            "public_production_target_not_empty_rebuild_required",
+            "public_document_appeared_after_preflight",
+            "public_store_reused_document_not_produced",
+            "public_producer_changed_during_ingestion",
+        }:
+            raise ValueError("invalid_public_production_error_code")
+        self.code = code
+        super().__init__(code)
+
+
 @dataclass(frozen=True)
 class PublicSource:
     document: Document
@@ -141,6 +160,46 @@ def runtime_dsn(role: str, root: Path = ROOT) -> str:
     return url.render_as_string(hide_password=False)
 
 
+def production_preflight(dsn: str) -> dict[str, Any]:
+    """本命令是新生产，不对已有语料改签生产者；只读预检先于写角色。"""
+    url = make_url(dsn)
+    if (url.host, url.port, url.database) != TARGET or url.username != "fintrace_eval_readonly":
+        raise PublicProductionError("production_preflight_requires_registered_reader")
+    with psycopg.connect(
+        url.set(drivername="postgresql").render_as_string(hide_password=False), connect_timeout=10
+    ) as conn:
+        conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+        identity = conn.execute(
+            "SELECT current_database(), current_user, current_setting('transaction_read_only')"
+        ).fetchone()
+        if identity != (TARGET[2], "fintrace_eval_readonly", "on"):
+            raise PublicProductionError("production_preflight_reader_identity_mismatch")
+        revision = conn.execute("SELECT version_num FROM alembic_version").fetchall()
+        if revision != [(REVISION,)]:
+            raise PublicProductionError("production_preflight_schema_revision_mismatch")
+        counts = {}
+        for name in TABLES:
+            if name == "metric_dict":
+                continue  # 迁移预置词典允许保留；业务行须由本次生产产生。
+            row = conn.execute(
+                sql.SQL("SELECT count(*) FROM public.{}").format(sql.Identifier(name))
+            ).fetchone()
+            if row is None:
+                raise PublicProductionError("production_preflight_business_count_missing")
+            counts[name] = row[0]
+        if any(counts.values()):
+            raise PublicProductionError("public_production_target_not_empty_rebuild_required")
+    return {
+        "status": "empty_public_production_target_verified",
+        "target": list(TARGET),
+        "database_role": "fintrace_eval_readonly",
+        "revision": REVISION,
+        "table_counts": counts,
+        "private_holdout_read": False,
+        "formal_acceptance": False,
+    }
+
+
 def producer() -> dict[str, Any]:
     files = sorted((ROOT / "backend/app").rglob("*.py"))
     files.extend(ROOT / "scripts" / n for n in ("p3_public_corpus.py", "p3_gold_contract.py"))
@@ -217,11 +276,14 @@ async def ingest(output: Path) -> dict[str, Any]:
     sources, plan = inventory()
     for source in sources:
         verified_bytes(source)  # 所有原件先预检，任何漂移在写库之前失败。
-    writer_dsn, reader_dsn = runtime_dsn("writer"), runtime_dsn("reader")
+    reader_dsn = runtime_dsn("reader")
+    preflight = await asyncio.to_thread(production_preflight, reader_dsn)
+    writer_dsn = runtime_dsn("writer")
+    recipe = producer()
+    write_new(output / "production-preflight.json", preflight)
+    write_new(output / "producer.json", recipe)
     writer_engine = create_async_engine(writer_dsn, connect_args={"timeout": 10})
     writer = async_sessionmaker(writer_engine, expire_on_commit=False)
-    recipe = producer()
-    write_new(output / "producer.json", recipe)
     records = []
     try:
         for source in sources:
@@ -234,66 +296,65 @@ async def ingest(output: Path) -> dict[str, Any]:
                     )
                 )
             if existing is not None:
-                record: dict[str, Any] = {
-                    "document_id": doc.document_id,
-                    "doc_id": str(existing),
-                    "status": "existing_document_retained",
-                }
-            else:
-                started = time.monotonic()
-                raw = verified_bytes(source)
-                parsed = await asyncio.to_thread(parse_document, raw, filename=source.path.name)
-                async with writer() as session, session.begin():
-                    entity = await session.scalar(
-                        select(Entity).where(
-                            Entity.cik == doc.entity_key
-                            if doc.market == "SEC"
-                            else (Entity.ticker == doc.entity_key) & (Entity.market == "A_SHARE")
-                        )
+                raise PublicProductionError("public_document_appeared_after_preflight")
+            started = time.monotonic()
+            raw = verified_bytes(source)
+            parsed = await asyncio.to_thread(parse_document, raw, filename=source.path.name)
+            async with writer() as session, session.begin():
+                entity = await session.scalar(
+                    select(Entity).where(
+                        Entity.cik == doc.entity_key
+                        if doc.market == "SEC"
+                        else (Entity.ticker == doc.entity_key) & (Entity.market == "A_SHARE")
                     )
-                    if entity is None:
-                        entity = Entity(
-                            name=doc.document_id,
-                            cik=doc.entity_key if doc.market == "SEC" else None,
-                            ticker=doc.entity_key if doc.market == "A_SHARE" else None,
-                            market=doc.market,
-                            reporting_currency="USD" if doc.market == "SEC" else "CNY",
-                        )
-                        session.add(entity)
-                        await session.flush()
-                    stored = await store_document(
-                        session, data=raw, result=parsed, filename=source.path.name
+                )
+                if entity is None:
+                    entity = Entity(
+                        name=doc.document_id,
+                        cik=doc.entity_key if doc.market == "SEC" else None,
+                        ticker=doc.entity_key if doc.market == "A_SHARE" else None,
+                        market=doc.market,
+                        reporting_currency="USD" if doc.market == "SEC" else "CNY",
                     )
-                    facts = await run_facts_pipeline(
-                        session,
-                        entity_id=entity.entity_id,
-                        document_id=stored.doc_id,
-                        parsed=parsed,
-                        entity_key=doc.entity_key,
-                    )
+                    session.add(entity)
                     await session.flush()
-                record = {
-                    "document_id": doc.document_id,
-                    "source_sha256": doc.source_sha256,
-                    "split": doc.split,
-                    "entity_id": str(entity.entity_id),
-                    "status": "production_ingested",
-                    "store": {**asdict(stored), "doc_id": str(stored.doc_id)},
-                    "facts_commit": asdict(facts.commit),
-                    "extraction_gaps_written": facts.extraction_gaps_written,
-                    "pipeline_warnings": facts.warnings,
-                    "parse_warning_count": len(parsed.warnings),
-                    "elapsed_s": round(time.monotonic() - started, 3),
-                    "private_holdout_read": False,
-                }
-                del parsed, raw, facts
-                gc.collect()
+                stored = await store_document(
+                    session, data=raw, result=parsed, filename=source.path.name
+                )
+                if not stored.created:
+                    raise PublicProductionError("public_store_reused_document_not_produced")
+                facts = await run_facts_pipeline(
+                    session,
+                    entity_id=entity.entity_id,
+                    document_id=stored.doc_id,
+                    parsed=parsed,
+                    entity_key=doc.entity_key,
+                )
+                await session.flush()
+            record = {
+                "document_id": doc.document_id,
+                "source_sha256": doc.source_sha256,
+                "split": doc.split,
+                "entity_id": str(entity.entity_id),
+                "status": "production_ingested",
+                "store": {**asdict(stored), "doc_id": str(stored.doc_id)},
+                "facts_commit": asdict(facts.commit),
+                "extraction_gaps_written": facts.extraction_gaps_written,
+                "pipeline_warnings": facts.warnings,
+                "parse_warning_count": len(parsed.warnings),
+                "elapsed_s": round(time.monotonic() - started, 3),
+                "private_holdout_read": False,
+            }
+            del parsed, raw, facts
+            gc.collect()
             write_new(receipt, record)
             records.append(record)
             print(
                 json.dumps({k: record[k] for k in ("document_id", "status")}, ensure_ascii=False),
                 flush=True,
             )
+        if producer() != recipe:
+            raise PublicProductionError("public_producer_changed_during_ingestion")
         live = await asyncio.to_thread(snapshot, reader_dsn, sources=sources)
         write_new(output / "corpus-before-embedding.json", live)
         result = {
@@ -347,6 +408,9 @@ def main() -> int:
                 {
                     "status": "public_stage_failed",
                     "error_type": type(exc).__name__,
+                    "error_code": exc.code
+                    if isinstance(exc, PublicProductionError)
+                    else "unclassified",
                     "private_holdout_read": False,
                     "formal_acceptance": False,
                 }
