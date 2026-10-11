@@ -32,6 +32,7 @@ from app.facts.metric_dict import by_code
 from app.facts.models import PeriodType, Scope
 from app.rag.query_analysis import match_query_metrics
 from app.rerank.client import RerankClient
+from scripts.p3_calc_adapter import adapt_calculation
 from scripts.p3_evidence_match import (
     MatchCandidate,
     SourceCatalog,
@@ -324,13 +325,36 @@ class ActualAdapter:
             identity=identity, value=str(row["value_num"]), sources=original_sources or [source]
         )
 
-    def candidate(self, item: dict[str, Any]) -> MatchCandidate:
+    def candidate(
+        self, item: dict[str, Any], *, delivered_items: list[dict[str, Any]] | None = None
+    ) -> MatchCandidate:
         refs = self.references(item)
         if not refs:
             raise ValueError("no_returned_original_quote_and_locator_match")
+        calculation = None
         if item["source_type"] == "calc":
-            # 当前接口 delta/rate 不能唯一声明冻结公式；不以答案倒推公式。
-            raise ValueError("returned_calculation_formula_not_unambiguously_versioned")
+            ids = item.get("input_fact_ids", [])
+            if not isinstance(ids, list) or any(not isinstance(k, str) for k in ids):
+                raise ValueError("returned_calculation_input_ids_invalid")
+            inputs = {}
+            fragments = {canonical_sha256(f) for f in item["source_fragments"]}
+            for fact_id in ids:
+                found = [
+                    f
+                    for f in delivered_items or []
+                    if f["source_type"] == "fact" and f["fact_id"] == fact_id
+                ]
+                if len(found) != 1 or found[0]["value_source_tier"] != "committed_fact":
+                    raise ValueError("returned_calculation_input_not_uniquely_delivered")
+                row = self.rows[fact_id]
+                if row["period_precision"] != "exact" or row["superseded_by"] is not None:
+                    raise ValueError("returned_calculation_input_not_eligible")
+                if row["xbrl_agreement"] == "mismatch":
+                    raise ValueError("returned_calculation_input_authority_mismatch")
+                if not {canonical_sha256(f) for f in found[0]["source_fragments"]} <= fragments:
+                    raise ValueError("returned_calculation_input_source_not_delivered")
+                inputs[fact_id] = self.fact(found[0])
+            calculation = adapt_calculation(item, inputs)
         return MatchCandidate(
             candidate_id=item["evidence_id"],
             catalog_sha256=self.catalog.fingerprint,
@@ -341,7 +365,7 @@ class ActualAdapter:
             table_kind=item["table_kind"] if item["source_type"] == "table" else None,
             references=refs,
             fact=self.fact(item) if item["source_type"] == "fact" else None,
-            calculation=None,
+            calculation=calculation,
         )
 
     def score(self, case: Case, bundle: dict[str, Any]) -> dict[str, Any]:
@@ -362,7 +386,8 @@ class ActualAdapter:
                 except (KeyError, ValueError, TypeError):
                     pass  # 下面独立候选适配仍保存具体失败原因。
             try:
-                candidate = self.candidate(item)
+                candidate = self.candidate(item, delivered_items=bundle["items"])
+                adapted = True
                 results = [
                     covers(candidate, g, case=case, catalog=self.catalog)
                     for g in case.evidence_groups
@@ -371,6 +396,7 @@ class ActualAdapter:
                 groups.update(hits)
                 error = sorted({r.reason for r in results if r.reason})
             except (KeyError, ValueError, TypeError) as exc:
+                adapted = False
                 hits = set()
                 error = [str(exc) if isinstance(exc, ValueError) else type(exc).__name__]
             candidates.append(
@@ -378,6 +404,7 @@ class ActualAdapter:
                     "evidence_id": item["evidence_id"],
                     "source_type": item["source_type"],
                     "final_rank": item["final_rank"],
+                    "adapted": adapted,
                     "matched_groups": sorted(hits),
                     "miss_reasons": error,
                 }
