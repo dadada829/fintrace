@@ -30,6 +30,59 @@ from scripts.p3_split_gold import write_new
 PROPOSALS = ROOT / "docs/evaluation/p3/remaining-annotation-plan-v1/public-negative-proposals.json"
 
 
+def load_semantic_review(directory: Path | None, proposals: list[dict[str, Any]]) -> dict[str, Any]:
+    """负责人结论绑定原问句、冻结原件与完整复核包，不从工程扫描自签。"""
+    if directory is None:
+        return {}
+    request = json.loads((directory / "review-request.json").read_bytes())
+    receipt = json.loads((directory / "review-receipt.json").read_bytes())
+    for name, digest in request["files"].items():
+        if Path(name).name != name or content_sha256((directory / name).read_bytes()) != digest:
+            raise ValueError("negative_semantic_review_file_drift")
+    if (
+        canonical_sha256(request["files"]) != request["package_sha256"]
+        or receipt.get("status") != "reviewed"
+        or receipt.get("reviewer_role") != "owner"
+        or receipt.get("package_sha256") != request["package_sha256"]
+        or receipt.get("proposals_sha256") != content_sha256(PROPOSALS.read_bytes())
+        or request["proposals_sha256"] != receipt["proposals_sha256"]
+        or not receipt.get("actual_user_response")
+    ):
+        raise ValueError("negative_semantic_review_receipt_not_authorized_or_bound")
+    evidence = json.loads((directory / "evidence.json").read_bytes())
+    required = set(request["control_ids"])
+    if (
+        len(evidence) != 5
+        or len(required) != 5
+        or {r["control_id"] for r in evidence} != required
+        or set(receipt.get("conclusions", {})) != required
+    ):
+        raise ValueError("negative_semantic_review_five_controls_incomplete")
+    index = {p["control"]["control_id"]: p for p in proposals}
+    reviewed = {}
+    for record in evidence:
+        key = record["control_id"]
+        proposal = index[key]
+        if (
+            receipt["conclusions"][key] != "FY2028_approved_market_risk_disclosure_absent"
+            or proposal["control"]["category"] != "no_evidence"
+            or canonical_sha256(proposal["control"]) != record["control_sha256"]
+            or proposal["precondition"]["source_sha256"] != record["source_sha256"]
+            or record["year_mention_records"] != len(record["mentions"])
+            or not all(m["original_replay_verified"] for m in record["mentions"])
+        ):
+            raise ValueError("negative_semantic_review_control_or_original_source_drift")
+        reviewed[key] = {
+            "source_sha256": record["source_sha256"],
+            "year_mention_records": record["year_mention_records"],
+            "review_package_sha256": request["package_sha256"],
+            "review_receipt_sha256": content_sha256(
+                (directory / "review-receipt.json").read_bytes()
+            ),
+        }
+    return reviewed
+
+
 def predicate(
     control: NegativeControl,
     seeds: list[FactTruth],
@@ -114,12 +167,13 @@ def predicate(
     raise ValueError("unsupported_public_negative_category")
 
 
-def validate(output: Path) -> dict[str, Any]:
+def validate(output: Path, semantic_review: Path | None = None) -> dict[str, Any]:
     sources, plan = inventory()
     raw = PROPOSALS.read_bytes()
     proposals = json.loads(raw)["proposals"]
     if len(proposals) != 42:
         raise ValueError("public_negative_fixed_denominator_changed")
+    reviewed = load_semantic_review(semantic_review, proposals)
     p2_raw = (ROOT / "docs/reviews/p2-core-labels-v5/manifest.json").read_bytes()
     if content_sha256(p2_raw) != P2_HASH:
         raise ValueError("approved_p2_seed_manifest_drift")
@@ -186,6 +240,16 @@ def validate(output: Path) -> dict[str, Any]:
             passed, details = predicate(
                 control, [truths[k] for k in seed_ids], rows, texts=texts, metrics=metrics
             )
+            semantic = reviewed.get(control.control_id)
+            if semantic:
+                if (
+                    semantic["source_sha256"] != doc["file_hash"]
+                    or details["all_source_year_mentions"] != semantic["year_mention_records"]
+                ):
+                    raise ValueError("reviewed_negative_current_corpus_year_context_drift")
+                passed = True
+                details["semantic_absence_basis"] = "owner_review_of_all_original_year_contexts"
+                details.update(semantic)
             record = {
                 "control_id": control.control_id,
                 "category": control.category,
@@ -204,7 +268,7 @@ def validate(output: Path) -> dict[str, Any]:
                 "metric_dictionary_sha256": canonical_sha256(sorted(metrics)),
                 "corpus_predicate_verified": good and passed,
                 "predicate": details,
-                "independent_review_complete": False,
+                "independent_review_complete": bool(semantic),
                 "formal_acceptance": False,
             }
             record["receipt_sha256"] = canonical_sha256(record)
@@ -226,7 +290,7 @@ def validate(output: Path) -> dict[str, Any]:
             Counter(r["category"] for r in records if r["corpus_predicate_verified"])
         ),
         "pending": [r["control_id"] for r in records if not r["corpus_predicate_verified"]],
-        "independent_review_complete": 0,
+        "independent_review_complete": sum(r["independent_review_complete"] for r in records),
         "corpus_sha256": after["corpus_sha256"],
         "document_plan_sha256": plan.fingerprint,
         "proposals_sha256": content_sha256(raw),
@@ -241,10 +305,11 @@ def validate(output: Path) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--semantic-review", type=Path)
     args = parser.parse_args()
     try:
         args.output.mkdir(parents=True, exist_ok=False)
-        result = validate(args.output)
+        result = validate(args.output, args.semantic_review)
     except Exception as exc:  # noqa: BLE001 — 不回显数据库凭证。
         print(
             json.dumps(
