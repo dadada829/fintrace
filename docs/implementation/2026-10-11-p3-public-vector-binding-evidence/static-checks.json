@@ -1,0 +1,50 @@
+[
+  {
+    "check": "ruff",
+    "command": [
+      "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "app",
+      "tests",
+      "migrations",
+      "../scripts"
+    ],
+    "cwd": "backend",
+    "exit_code": 0
+  },
+  {
+    "check": "format",
+    "command": [
+      "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "app",
+      "tests",
+      "migrations",
+      "../scripts"
+    ],
+    "cwd": "backend",
+    "exit_code": 0
+  },
+  {
+    "check": "mypy",
+    "command": [
+      "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "mypy",
+      "app",
+      "tests",
+      "../scripts/p3_public_runtime.py",
+      "../scripts/p3_prepare_public_rebuild.py",
+      "../scripts/p3_public_vector_reuse.py",
+      "../scripts/p3_public_vector_reuse_audit.py",
+      "../scripts/p3_finish_public_rebuild.py"
+    ],
+    "cwd": "backend",
+    "exit_code": 0
+  }
+]

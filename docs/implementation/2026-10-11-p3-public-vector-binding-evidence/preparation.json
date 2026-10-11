@@ -1,0 +1,58 @@
+{
+  "status": "public_rebuild_preparation_complete",
+  "steps": [
+    {
+      "script": "p3_public_vector_reuse.py",
+      "arguments": [
+        "--ingestion",
+        "backend\\var\\p3-public-rebuild-v2\\ingestion",
+        "--output",
+        "backend\\var\\p3-public-rebuild-v2\\vector-reuse"
+      ],
+      "exit_code": 0,
+      "source_sha256": "c1ede47d7c77835479fffa85ba12b33791c97231ab8c096c434cefd6f4e25b81"
+    },
+    {
+      "script": "p3_public_vector_reuse_audit.py",
+      "arguments": [
+        "--reuse",
+        "backend\\var\\p3-public-rebuild-v2\\vector-reuse",
+        "--output",
+        "backend\\var\\p3-public-rebuild-v2\\vector-audit.json"
+      ],
+      "exit_code": 0,
+      "source_sha256": "26c2bb3f3a9f334d5cad1c9fa605215346de93958ddb16e282b34b9bead8a48c"
+    },
+    {
+      "script": "p3_public_embeddings.py",
+      "arguments": [
+        "--ingestion",
+        "backend\\var\\p3-public-rebuild-v2\\ingestion",
+        "--output",
+        "backend\\var\\p3-public-rebuild-v2\\embedding"
+      ],
+      "exit_code": 0,
+      "source_sha256": "185d9ad172f3b1d4a35dad24421e33f4b3e139db9327de886426f83e45489a59"
+    },
+    {
+      "script": "p3_public_binding.py",
+      "arguments": [
+        "--output",
+        "backend\\var\\p3-public-rebuild-v2\\binding"
+      ],
+      "exit_code": 2,
+      "source_sha256": "7551ffddabe60ecbe304de7f1f04097a17c3888bd8d3b989a5bb78da5b11a3c9"
+    },
+    {
+      "script": "p3_public_negatives.py",
+      "arguments": [
+        "--output",
+        "backend\\var\\p3-public-rebuild-v2\\negatives"
+      ],
+      "exit_code": 0,
+      "source_sha256": "cb84518d474222fdbd820b35e6fb73e4b7bd865f2bee375223a3afd2db201c0c"
+    }
+  ],
+  "private_holdout_read": false,
+  "formal_acceptance": false
+}
