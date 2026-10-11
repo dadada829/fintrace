@@ -29,12 +29,13 @@ from app.facts.pipeline import run_facts_pipeline
 from app.ingest.parser import parse_document
 from app.ingest.store import store_document
 from scripts.p3_gold_contract import Document, canonical_sha256, content_sha256
+from scripts.p3_public_runtime import ACTIVE as RUNTIME
 from scripts.p3_split_contract import DocumentPlan
 from scripts.p3_split_gold import write_new
 
 PUBLIC = ROOT / "docs/evaluation/p3/public-source-completion-v1"
-TARGET = ("192.168.100.128", 15432, "fintrace_eval")
-REVISION = "20261005_1200_p3_blocks_anchor"
+TARGET = RUNTIME.target
+REVISION = RUNTIME.revision
 TABLES = (
     "documents",
     "pages",
@@ -149,21 +150,19 @@ def verified_bytes(source: PublicSource) -> bytes:
 
 def runtime_dsn(role: str, root: Path = ROOT) -> str:
     keys = {"writer": "FINTRACE_P3_INGEST_DATABASE_URL", "reader": "FINTRACE_P3_READ_DATABASE_URL"}
-    values = dotenv_values(root / "backend/var/p3-eval/runtime.env")
+    values = dotenv_values(root / RUNTIME.private_directory / "runtime.env")
     value = values.get(keys[role])
     if not value:
         raise ValueError("public_runtime_credentials_missing")
     url = make_url(value)
-    expected = "fintrace_eval_ingest" if role == "writer" else "fintrace_eval_readonly"
-    if (url.host, url.port, url.database) != TARGET or url.username != expected:
-        raise ValueError("public_runtime_target_or_role_forbidden")
+    RUNTIME.validate(value, role)
     return url.render_as_string(hide_password=False)
 
 
 def production_preflight(dsn: str) -> dict[str, Any]:
     """本命令是新生产，不对已有语料改签生产者；只读预检先于写角色。"""
     url = make_url(dsn)
-    if (url.host, url.port, url.database) != TARGET or url.username != "fintrace_eval_readonly":
+    if (url.host, url.port, url.database) != TARGET or url.username != RUNTIME.reader:
         raise PublicProductionError("production_preflight_requires_registered_reader")
     with psycopg.connect(
         url.set(drivername="postgresql").render_as_string(hide_password=False), connect_timeout=10
@@ -172,7 +171,7 @@ def production_preflight(dsn: str) -> dict[str, Any]:
         identity = conn.execute(
             "SELECT current_database(), current_user, current_setting('transaction_read_only')"
         ).fetchone()
-        if identity != (TARGET[2], "fintrace_eval_readonly", "on"):
+        if identity != (TARGET[2], RUNTIME.reader, "on"):
             raise PublicProductionError("production_preflight_reader_identity_mismatch")
         revision = conn.execute("SELECT version_num FROM alembic_version").fetchall()
         if revision != [(REVISION,)]:
@@ -192,7 +191,7 @@ def production_preflight(dsn: str) -> dict[str, Any]:
     return {
         "status": "empty_public_production_target_verified",
         "target": list(TARGET),
-        "database_role": "fintrace_eval_readonly",
+        "database_role": RUNTIME.reader,
         "revision": REVISION,
         "table_counts": counts,
         "private_holdout_read": False,
@@ -202,7 +201,10 @@ def production_preflight(dsn: str) -> dict[str, Any]:
 
 def producer() -> dict[str, Any]:
     files = sorted((ROOT / "backend/app").rglob("*.py"))
-    files.extend(ROOT / "scripts" / n for n in ("p3_public_corpus.py", "p3_gold_contract.py"))
+    files.extend(
+        ROOT / "scripts" / n
+        for n in ("p3_public_corpus.py", "p3_gold_contract.py", "p3_public_runtime.py")
+    )
     hashes = {p.relative_to(ROOT).as_posix(): content_sha256(p.read_bytes()) for p in files}
     return {
         "code_sha256": canonical_sha256(hashes),
@@ -211,12 +213,13 @@ def producer() -> dict[str, Any]:
         "parser_version": "p3-public-production-" + canonical_sha256(hashes)[:16],
         "llm_enabled": False,
         "official_observations_provided": False,
+        "public_runtime": RUNTIME.describe(),
     }
 
 
 def snapshot(dsn: str, *, sources: list[PublicSource] | None = None) -> dict[str, Any]:
     url = make_url(dsn)
-    if (url.host, url.port, url.database) != TARGET or url.username != "fintrace_eval_readonly":
+    if (url.host, url.port, url.database) != TARGET or url.username != RUNTIME.reader:
         raise ValueError("corpus_snapshot_requires_registered_reader")
     with psycopg.connect(
         url.set(drivername="postgresql").render_as_string(hide_password=False), connect_timeout=10
@@ -225,7 +228,7 @@ def snapshot(dsn: str, *, sources: list[PublicSource] | None = None) -> dict[str
         identity = conn.execute(
             "SELECT current_database(), current_user, current_setting('transaction_read_only')"
         ).fetchone()
-        if identity != (TARGET[2], "fintrace_eval_readonly", "on"):
+        if identity != (TARGET[2], RUNTIME.reader, "on"):
             raise ValueError("public_live_reader_identity_mismatch")
         revision = conn.execute("SELECT version_num FROM alembic_version").fetchall()
         if revision != [(REVISION,)]:
@@ -258,7 +261,7 @@ def snapshot(dsn: str, *, sources: list[PublicSource] | None = None) -> dict[str
             "schema_version": "p3-public-live-corpus-v1",
             "row_hash_encoding": "postgresql-jsonb-text-utf8-v1",
             "target": list(TARGET),
-            "database_role": "fintrace_eval_readonly",
+            "database_role": RUNTIME.reader,
             "revision": REVISION,
             "documents": [
                 {"doc_id": r[0], "source_sha256": r[1], "source_version": r[2], "source_kind": r[3]}

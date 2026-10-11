@@ -1,0 +1,31 @@
+{
+  "checks": [
+    {
+      "role": "reader",
+      "statement": "DELETE FROM public.documents WHERE false",
+      "rejected": true,
+      "sqlstate": "25006"
+    },
+    {
+      "role": "writer",
+      "statement": "CREATE TABLE public.__p3_denial_probe (v integer)",
+      "rejected": true,
+      "sqlstate": "42501"
+    },
+    {
+      "role": "writer",
+      "statement": "UPDATE public.alembic_version SET version_num=version_num",
+      "rejected": true,
+      "sqlstate": "42501"
+    },
+    {
+      "legacy_role": "fintrace_eval_ingest",
+      "new_database_connect": false
+    },
+    {
+      "legacy_role": "fintrace_eval_readonly",
+      "new_database_connect": false
+    }
+  ],
+  "private_holdout_read": false
+}
