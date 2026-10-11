@@ -1,0 +1,182 @@
+{
+  "status": "public_v4_complete_source_full_candidate_analysis",
+  "requests_verified": 202,
+  "positive_denominator": 160,
+  "negative_denominator": 42,
+  "by_kind": {
+    "diagnostic": {
+      "questions": 32,
+      "route_matches": 32,
+      "complete_source_questions": 32,
+      "source_group_numerator": 64,
+      "source_group_denominator": 64
+    },
+    "narrative_single_hop": {
+      "questions": 40,
+      "route_matches": 40,
+      "complete_source_questions": 40,
+      "source_group_numerator": 40,
+      "source_group_denominator": 40
+    },
+    "structured": {
+      "questions": 48,
+      "route_matches": 48,
+      "complete_source_questions": 48,
+      "source_group_numerator": 59,
+      "source_group_denominator": 59
+    },
+    "table_single_hop": {
+      "questions": 40,
+      "route_matches": 40,
+      "complete_source_questions": 40,
+      "source_group_numerator": 40,
+      "source_group_denominator": 40
+    }
+  },
+  "negative_by_category": {
+    "ambiguous": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "incomparable_period": {
+      "requests": 6,
+      "expected_status_matches": 0,
+      "numeric_answers": 0
+    },
+    "missing_fact": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "no_evidence": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "unknown_metric": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "unknown_unit": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "zero_denominator": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    }
+  },
+  "route_matches": 160,
+  "intent_matches": 160,
+  "calculation_numeric_exact": 11,
+  "calculation_denominator": 11,
+  "calculation_checks": [
+    {
+      "id": "guide50-delta-aapl-2025-income_tax_expense",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "guide50-delta-tsla-2024-operating_income",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "guide50-delta-ashare-000001-2024-total_assets",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "guide50-delta-ashare-000333-2024-cash_and_equivalents",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "guide50-debt-to-assets-apple",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-amzn-2025",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-ashare-601318-2024",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-msft-2025",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-jpm-2025",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-ashare-600519-2024",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-ashare-600036-2024",
+      "numeric_identity_and_value_exact": true
+    }
+  ],
+  "source_miss_reasons": {
+    "evidence_space_mismatch": 100,
+    "no_returned_original_quote_and_locator_match": 642,
+    "source_or_context_not_covered": 118,
+    "table_intro_not_cell_evidence": 3
+  },
+  "delivered_source_fragments_checked": 17055,
+  "scope_pollution": [],
+  "latency_p50_ms": 3467.5185,
+  "latency_p95_ms": 8918.475,
+  "source_group_gain_vs_previous": 18,
+  "complete_gains_vs_previous": [
+    "guide50-delta-ashare-000333-2024-cash_and_equivalents",
+    "guide50-diagnostic-ashare-000333-2024-intangible_assets-2024",
+    "guide50-narrative-ashare-000333-2024-2",
+    "guide50-table_single_hop-ashare-000001-legacy-029",
+    "public160-delta-ashare-600036-2024",
+    "public160-diagnostic-ashare-002594-2024-deferred_tax_assets-2024",
+    "public160-diagnostic-ashare-600519-legacy-093",
+    "public160-diagnostic-jpm-2025-cfi_investing-2025-12-31",
+    "public160-narrative-ashare-002594-2024-1",
+    "public160-narrative-ashare-002594-2024-2",
+    "public160-narrative-ashare-600519-2024-1",
+    "public160-narrative-jpm-2025-1",
+    "public160-table_single_hop-ashare-002594-2024-accounts_receivable_net-2024",
+    "public160-table_single_hop-ashare-002594-2024-contract_assets-2024",
+    "public160-table_single_hop-gs-2025-additional_paid_in_capital-2025-12-31",
+    "public160-table_single_hop-wmt-2025-accounts_payable-2025-01-31"
+  ],
+  "complete_losses_vs_previous": [],
+  "remaining_incomplete_questions": [],
+  "channel_failures": [],
+  "producer_and_candidate_app_identical": true,
+  "ingestion_receipt_resigned": false,
+  "semantic_independent_negative_review": 5,
+  "full_top10_recall_measured": false,
+  "private_holdout_read": false,
+  "formal_acceptance": false,
+  "quality_test_counts": {
+    "final-unit.xml": 3030,
+    "final-focused.xml": 139
+  },
+  "baseline_annotation_corrections": "658a63fa5b927f4aeb7999b3542132cbdec10a03c764dd7ff7f7bdff845c26f0",
+  "binding_source_corrections": {
+    "base_approved_gold_sha256": "a5bd543fb0068151cd76815b9616c3be0f2ab10c4a782afa1d82506b3ec99de1",
+    "packet_sha256": "658a63fa5b927f4aeb7999b3542132cbdec10a03c764dd7ff7f7bdff845c26f0",
+    "review_receipt_sha256": "3bf863d92a003bbe6a8125797f6181f5e99e9be4d17ffbfb1f05ba32d2fb450c",
+    "question_ids": [
+      "public160-narrative-adbe-2024-1",
+      "public160-narrative-adbe-2024-2",
+      "public160-diagnostic-adbe-2024-accounts_receivable_net-2024-11-29"
+    ],
+    "questions_changed": 3,
+    "new_original_units": 2,
+    "query_or_numeric_truth_changed": false,
+    "source_kind": "verified_original_html_blocks"
+  },
+  "remaining_original_19": [],
+  "original_19_complete": 19
+}
