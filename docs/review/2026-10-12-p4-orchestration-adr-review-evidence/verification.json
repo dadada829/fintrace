@@ -1,0 +1,304 @@
+{
+  "head": "4d9b1ec771edd93dda1cc4c0068e2d5fac4a9cca",
+  "scope": "静态文档/源代码契约核对；未运行 P4 运行验收、数据库或模型调用",
+  "findings": [
+    {
+      "id": "F-01",
+      "title": "动作参数与重试身份",
+      "original_detected": true,
+      "document_contract_verified": true,
+      "original_excerpts": [
+        {
+          "line": 121,
+          "text": "| `canonical_args_sha256` | text | `sha256(canonical_args)` |"
+        },
+        {
+          "line": 127,
+          "text": "唯一约束：`(run_id, logical_step_id, operation, canonical_args_sha256, attempt)`。"
+        },
+        {
+          "line": 226,
+          "text": ">    **展示序号明确不参与身份**（重试会改序号，但动作是同一个）。"
+        }
+      ]
+    },
+    {
+      "id": "F-02",
+      "title": "unknown、重试与取消收敛",
+      "original_detected": true,
+      "document_contract_verified": true,
+      "original_excerpts": [
+        {
+          "line": 163,
+          "text": "- `unknown` **不**阻断：run 保持 `running`，由接管 worker 先对账再决定该步骤去向；"
+        },
+        {
+          "line": 164,
+          "text": "- `canceled` 只由外部取消产生，任何步骤状态都不产生它。"
+        },
+        {
+          "line": 166,
+          "text": "`failed` 与 `denied` 的区别在**可否重试**（`failed` 可，`denied` 不可，语义见 ADR-0026 §4），"
+        }
+      ]
+    },
+    {
+      "id": "F-03",
+      "title": "lease 首领/终态/原子 fencing",
+      "original_detected": true,
+      "document_contract_verified": true,
+      "original_excerpts": [
+        {
+          "line": 232,
+          "text": "  WHERE run_id=? AND lease_expires_at < now()` —— 单条 CAS，天然只允许一个接管者；"
+        },
+        {
+          "line": 233,
+          "text": "- 旧 worker 的任何写入必须携带自己领取时的 fencing_token，`runs.fencing_token` 不匹配即拒绝；"
+        }
+      ]
+    },
+    {
+      "id": "F-04",
+      "title": "预算上限、预留身份与重复结算",
+      "original_detected": true,
+      "document_contract_verified": true,
+      "original_excerpts": [
+        {
+          "line": 102,
+          "text": "| `budget_snapshot` | jsonb | **可重建快照**——余额真相在 `budget_ledger`，此字段仅加速读取 |"
+        },
+        {
+          "line": 199,
+          "text": "| `ref` | text | 步骤身份或工具调用回执 id |"
+        },
+        {
+          "line": 218,
+          "text": "流程：外调前原子 `reserve` → 调用后按真实用量 `settle` → 未用部分 `release`；"
+        }
+      ]
+    },
+    {
+      "id": "F-05",
+      "title": "token op 适用性与包含关系",
+      "original_detected": true,
+      "document_contract_verified": true,
+      "original_excerpts": [
+        {
+          "line": 198,
+          "text": "| `detail` | jsonb NULL | `dimension=tokens` 时必填：模型身份 `model` + 三类拆分 `prompt_tokens` / `completion_tokens` / `reasoning_tokens`（见下方命名约束与 OQ6） |"
+        },
+        {
+          "line": 367,
+          "text": "| 预算 | 并发 reserve 无超支；settle/release 与 ledger 重建的快照一致 | `detail` 三类之和须等于 `amount`；`dimension=tokens` 的行 `detail.model` 非空 |"
+        }
+      ]
+    },
+    {
+      "id": "F-06",
+      "title": "四窗口分母与外部结果不确定性",
+      "original_detected": true,
+      "document_contract_verified": true,
+      "original_excerpts": [
+        {
+          "line": 266,
+          "text": "| W1 | 领取步骤后、外调前（含 `reserve` 前后两个子时点） | 步骤回 `pending`；对账确认无外部副作用；不存在既未 `settle` 也未 `release` 的孤儿 `reserve` |"
+        },
+        {
+          "line": 267,
+          "text": "| W2 | 外调进行中（区间内任意位置） | 步骤 `unknown`，恢复先对账；高风险动作不自动重试 |"
+        },
+        {
+          "line": 268,
+          "text": "| W3 | 外调返回后、本地提交前 | 对账发现外部已成功 → 步骤翻 `succeeded`，不重复外调（供应商有幂等键则透传同键，ADR-0026 §4） |"
+        }
+      ]
+    },
+    {
+      "id": "F-07",
+      "title": "SSE 既有工具、超时与事件检验",
+      "original_detected": true,
+      "document_contract_verified": true,
+      "original_excerpts": [
+        {
+          "line": 187,
+          "text": "**状态迁移与事件必须同事务**——没有事件的状态迁移和没有状态的事件都是缺陷。"
+        },
+        {
+          "line": 364,
+          "text": "| 状态机 | 线性 Plan 全程状态迁移与事件**同事务**（同一行 `run_events` 计数差为零容忍） | `runs.event_seq` 与 `max(run_events.event_id)` 必须逐 run 相等 |"
+        },
+        {
+          "line": 394,
+          "text": "  `app/api/sse.py`），否则 P1 与 P4 两条 SSE 路径会漂移。"
+        }
+      ]
+    },
+    {
+      "id": "F-08",
+      "title": "P4-A/B 与提议/采纳边界",
+      "original_detected": true,
+      "document_contract_verified": true,
+      "original_excerpts": [
+        {
+          "line": 77,
+          "text": "所以 OQ4 若判\"API 留 P4-B\"，则 **SSE 重放门必须同步移到 P4-B**，不能留在 P4-A 当未测项。"
+        },
+        {
+          "line": 376,
+          "text": "  （ADR-0026 已定方向，此处确认进入 P4-B 实现清单）；"
+        },
+        {
+          "line": 382,
+          "text": "- **OQ4** P4-A 是否含最小 HTTP API（`POST /runs` / `GET /runs/{id}/events` / `resume`），"
+        },
+        {
+          "line": 383,
+          "text": "  还是先库内核心、API 留 P4-B。**注意 D1 的依赖：若判\"留 P4-B\"，SSE 重放门必须同步移到 P4-B**；"
+        }
+      ]
+    },
+    {
+      "id": "F-09",
+      "title": "索引收益的无依据承诺",
+      "original_detected": true,
+      "document_contract_verified": true,
+      "original_excerpts": [
+        {
+          "line": 138,
+          "text": "  这是游标推导的查询路径。非终态步骤通常只有一两条，该索引恒小、查询 O(1)；"
+        },
+        {
+          "line": 155,
+          "text": "（`run_created` + N 条 `step_created`），N 大时该事务偏重；P4-A 的 N 在数百量级，可接受。"
+        }
+      ]
+    },
+    {
+      "id": "F-10",
+      "title": "检索契约与真实计量依赖",
+      "original_detected": true,
+      "document_contract_verified": true,
+      "original_excerpts": [
+        {
+          "line": 34,
+          "text": "1. P3 评测验收链（ceiling → A/B → 校准 → 密封揭榜）与 P4 编排工程**无阻塞技术依赖**："
+        },
+        {
+          "line": 279,
+          "text": "   `POST /retrieve`（或等价 `RetrievalDeps` 入口），请求带 `parser_version`，"
+        }
+      ]
+    },
+    {
+      "id": "F-11",
+      "title": "环境身份与语义禁令的生效期",
+      "original_detected": true,
+      "document_contract_verified": true,
+      "original_excerpts": [
+        {
+          "line": 305,
+          "text": "- **与 P3 并行的合法性**：两者唯一共享的运行时资源是数据库实例与人的注意力。数据库侧"
+        },
+        {
+          "line": 347,
+          "text": "2. P3 揭榜且校准冻结 → 另立 ADR 把 `sufficiency` 升级为编排决策输入（本 ADR D5-3 自动失效）；"
+        },
+        {
+          "line": 369,
+          "text": "| 边界 | 不触碰 `app/rag`、评测库（指纹前后一致）；工作树与 P3 隔离 | 评测库 15432 前后 13 表指纹一致 |"
+        }
+      ]
+    }
+  ],
+  "original_detected": 11,
+  "document_contracts_verified": 11,
+  "source_facts": {
+    "sse_formatter_exists": true,
+    "documents_imports_sse": true,
+    "manifest_parser_version": true,
+    "request_allowed_doc_ids": true,
+    "bundle_usage_fields": [],
+    "embedding_missing_usage_falls_to_zero": true,
+    "rerank_returns_items": true,
+    "roadmap_windows": true
+  },
+  "source_excerpts": {
+    "backend/app/api/schemas/retrieve.py": [
+      {
+        "line": 39,
+        "text": "class RetrieveManifest(BaseModel):"
+      },
+      {
+        "line": 46,
+        "text": "    parser_version: str | None = Field(default=None, description=\"P1 解析器版本（显式钉死）\")"
+      },
+      {
+        "line": 56,
+        "text": "    allowed_doc_ids: list[uuid.UUID] = Field(min_length=1, description=\"允许检索的文档集合\")"
+      },
+      {
+        "line": 91,
+        "text": "    parser_version: str"
+      },
+      {
+        "line": 190,
+        "text": "class EvidenceBundleModel(BaseModel):"
+      }
+    ],
+    "backend/app/embed/client.py": [
+      {
+        "line": 65,
+        "text": "    prompt_tokens: int"
+      },
+      {
+        "line": 180,
+        "text": "                prompt_tokens += int(usage.get(\"prompt_tokens\") or 0)"
+      }
+    ],
+    "backend/app/rerank/client.py": [
+      {
+        "line": 114,
+        "text": "    async def rerank("
+      },
+      {
+        "line": 170,
+        "text": "        return items"
+      }
+    ],
+    "backend/app/observability/sse.py": [
+      {
+        "line": 35,
+        "text": "def format_sse("
+      },
+      {
+        "line": 65,
+        "text": "    lines.append(f\"data: {_single_line(redact_value(data))}\")"
+      }
+    ],
+    "backend/app/api/routers/documents.py": [
+      {
+        "line": 30,
+        "text": "from app.observability.sse import SSE_MEDIA_TYPE, format_comment, format_sse"
+      }
+    ],
+    "ROADMAP.md": [
+      {
+        "line": 587,
+        "text": "| 真实崩溃恢复 | 领取后、外调前、外调成功后/本地提交前、提交后四个窗口，各执行 10 次独立进程 `kill -9`/强制终止；40/40 恢复到与无崩溃基线相同的最终状态和结果 digest |"
+      }
+    ]
+  },
+  "original_sha256_preserved": true,
+  "protected_files": 439,
+  "changed_protected": [
+    "ROADMAP.md",
+    "TODO.md",
+    "docs/adr/README.md"
+  ],
+  "local_links_checked": 30,
+  "broken_links": [],
+  "markdown_errors": [],
+  "adr_sha256": "a0ce3e76003307c2f90bd760f39a901c5d71b7d44352777f1204568391dfd721",
+  "passed": false
+}

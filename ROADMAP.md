@@ -15,7 +15,7 @@ P0/P1/P2 正式成绩沿用封存记录；P3 本轮完成[剩余 19 题引用与
 | P1 | 已验收关闭 | 冻结集、HTTP/OCR、持久进度、恢复、全源格、幂等、三轮性能与人工 PDF 质量门均通过同源验收，见[关闭记录](./docs/reviews/2026-09-30-p1-full-closure.md) | 维护固定集与性能基线；支持 P3 评测准备 |
 | P2 | 年度主表核心已正式验收关闭 | [v5首次正式验收](./docs/reviews/2026-10-04-p2-core-v5-first-run.md)：810/810，SEC446/446、A股364/364，官方442/446；严重错误0，硬门2/2；passed/退出0 | 词法评测线启动（P3 业务验收）；季度/港股/附注扩展门独立跟踪 |
 | P3 | 工程管线已实现；正式业务验收仍开放 | 步骤 1~8、四轮复审修复和 `POST /retrieve` 已交付，依据[工程提交验证](./docs/review/2026-10-05-p3-commit-validation.md)；[Task 0/1](./docs/implementation/2026-10-06-p3-task01-bootstrap.md)已交付协议草案、Gold 校验、公开 pilot、Train/Dev 角色和来源候选，[F-01 预检缺口](./docs/implementation/2026-10-09-p3-f01-protocol-fix.md)已修复。[Task 2 证据覆盖](./docs/implementation/2026-10-09-p3-task2-evidence-match.md)与[Task 3 引用契约](./docs/implementation/2026-10-09-p3-task3-quote-contract.md)已完成；协议待采纳、正式题集/生产 binding/校准/密封验收未完成；[Task 4 工具与公开重放](./docs/implementation/2026-10-09-p3-task4-split-seal.md)已交付 14/10/6 草案及持久化账本；正式密封未完成，合格未见仍为 0/6。[私有空库及 VM 内访问已在线核验](./docs/implementation/2026-10-09-p3-vm-access-isolation.md)，后续已按用户要求[恢复 root SSH](./docs/implementation/2026-10-09-p3-root-ssh-restore.md)，工程管理员隔离不成立；宿主机隔离及正式角色/消费验收仍未关闭 | Task 4 正式资格/标注/私有隔离与密封 → manifest/guard/ceiling → 正式题集与数据冻结 → ts_rank/BM25 配对评测 → 校准与密封验收 |
-| P4～P8 | 规划 | 尚无 workflow/MCP/前端生产模块 | 按本路线图的新顺序实施 |
+| P4～P8 | 规划；P4 编排内核方案 [ADR-0034](./docs/adr/0034-p4-orchestration-kernel.md) 已采纳（2026-10-12 拍板），P4-A/B 未实施 | 尚无 workflow/MCP/前端生产模块 | 按本路线图的新顺序实施；P4-A 在独立分支/worktree 启动 |
 
 当前实现与目标架构的边界见 [ARCHITECTURE.md](./ARCHITECTURE.md)；本次调整见
 [ADR-0025](./docs/adr/0025-review-boundaries-and-source-contract.md) 与

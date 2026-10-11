@@ -20,6 +20,7 @@
 | 编号 | 决策 | 状态 | 关联阶段 |
 |---|---|---|---|
 | [0033](./0033-p3-public-corpus-rebuild.md) | 新版公开语料独立重建与严格目标登记 | 已采纳 | P3 |
+| [0034](./0034-p4-orchestration-kernel.md) | P4 编排内核：持久线性内核先行（四表 + lease/fencing + 预算账本 + 四崩溃窗口），检索语义透传 | 已采纳（2026-10-12 拍板） | P4 |
 | [0001](./0001-record-architecture-decisions.md) | 用 ADR 记录架构决策 | 已采纳 | P0 |
 | [0002](./0002-unified-response-envelope.md) | 统一响应信封 + 自动信封化路由 | 已采纳 | P0 |
 | [0003](./0003-trace-id-via-contextvar.md) | TraceID 用 contextvar + 纯 ASGI 中间件 | 已采纳 | P0 |
