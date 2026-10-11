@@ -60,6 +60,16 @@ class TestBranchCombination:
 
 
 class TestStatementShape:
+    @pytest.mark.parametrize("query", ["scoreprobe", "416161", "scoreprobe 416161"])
+    def test_rank_is_exported_as_named_result_column(self, query: str) -> None:
+        _, _, tsq = build_tsquery(query)
+        assert tsq is not None
+        stmt = build_lexical_stmt(
+            allowed_doc_ids={_DOC}, space=EvidenceSpace.NARRATIVE, limit=10, tsq=tsq
+        )
+        # SQL 中有 AS score 并不保证 ORM 返回 row.score；消费契约需要结果元数据。
+        assert list(stmt.selected_columns.keys()) == ["chunk_id", "text", "score"]
+
     def test_filters_and_order_in_compiled_sql(self) -> None:
         _j, _n, tsq = build_tsquery("营业收入 416,161")
         assert tsq is not None

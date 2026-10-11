@@ -26,7 +26,7 @@ from collections.abc import Collection
 from dataclasses import dataclass
 from typing import Literal
 
-from sqlalchemy import Select, select, text
+from sqlalchemy import Float, Select, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.chunks import Chunk
@@ -120,16 +120,18 @@ def build_lexical_stmt(
         raise ValueError("证据空间为空：空集合不过滤任何空间")
     # text() 片段里的 :query 会被 SQLAlchemy 解析成绑定参数（literal_column
     # 不会——它按字面量渲染，绑定点会漏成裸 :query 造成 SQL 语法错误）。
-    # score 用输出别名，ORDER BY 引用别名（PG 允许）。
-    score_sql = f"ts_rank(chunks.content_tsv, {tsq}) AS score"
+    # 裸 text("... AS score") 虽能生成 SQL，但不登记 ORM 结果列；非空命中时
+    # AsyncSession 的 row.score 会 AttributeError。显式类型与 label 保留列映射，
+    # tsquery 中的 :query 仍由 text() 注册绑定，排序/分支规则不变。
+    score = func.ts_rank(Chunk.content_tsv, text(tsq), type_=Float()).label("score")
     return (
-        select(Chunk.chunk_id, Chunk.text, text(score_sql))
+        select(Chunk.chunk_id, Chunk.text, score)
         .where(
             Chunk.doc_id.in_(list(allowed_doc_ids)),
             Chunk.chunk_type.in_(list(space.chunk_types)),
             text(f"chunks.content_tsv @@ {tsq}"),
         )
-        .order_by(text("score DESC"), Chunk.chunk_id.asc())
+        .order_by(score.desc(), Chunk.chunk_id.asc())
         .limit(limit)
     )
 

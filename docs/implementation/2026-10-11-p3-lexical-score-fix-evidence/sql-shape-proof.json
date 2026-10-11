@@ -1,0 +1,44 @@
+[
+  {
+    "query_branch": "scoreprobe",
+    "sql_identical": true,
+    "compiled_sql": "SELECT chunks.chunk_id, chunks.text, ts_rank(chunks.content_tsv, (plainto_tsquery('public.jiebacfg'::regconfig, %(query)s))) AS score \nFROM chunks \nWHERE chunks.doc_id IN (__[POSTCOMPILE_doc_id_1]) AND chunks.chunk_type IN (__[POSTCOMPILE_chunk_type_1]) AND chunks.content_tsv @@ (plainto_tsquery('public.jiebacfg'::regconfig, %(query)s)) ORDER BY score DESC, chunks.chunk_id ASC \n LIMIT %(param_1)s",
+    "before_result_columns": [
+      "chunk_id",
+      "text"
+    ],
+    "after_result_columns": [
+      "chunk_id",
+      "text",
+      "score"
+    ]
+  },
+  {
+    "query_branch": "416161",
+    "sql_identical": true,
+    "compiled_sql": "SELECT chunks.chunk_id, chunks.text, ts_rank(chunks.content_tsv, (plainto_tsquery('pg_catalog.simple'::regconfig, fts.ft_norm_numbers_v1(%(query)s)))) AS score \nFROM chunks \nWHERE chunks.doc_id IN (__[POSTCOMPILE_doc_id_1]) AND chunks.chunk_type IN (__[POSTCOMPILE_chunk_type_1]) AND chunks.content_tsv @@ (plainto_tsquery('pg_catalog.simple'::regconfig, fts.ft_norm_numbers_v1(%(query)s))) ORDER BY score DESC, chunks.chunk_id ASC \n LIMIT %(param_1)s",
+    "before_result_columns": [
+      "chunk_id",
+      "text"
+    ],
+    "after_result_columns": [
+      "chunk_id",
+      "text",
+      "score"
+    ]
+  },
+  {
+    "query_branch": "scoreprobe 416161",
+    "sql_identical": true,
+    "compiled_sql": "SELECT chunks.chunk_id, chunks.text, ts_rank(chunks.content_tsv, ((plainto_tsquery('public.jiebacfg'::regconfig, %(query)s)) && (plainto_tsquery('pg_catalog.simple'::regconfig, fts.ft_norm_numbers_v1(%(query)s))))) AS score \nFROM chunks \nWHERE chunks.doc_id IN (__[POSTCOMPILE_doc_id_1]) AND chunks.chunk_type IN (__[POSTCOMPILE_chunk_type_1]) AND chunks.content_tsv @@ ((plainto_tsquery('public.jiebacfg'::regconfig, %(query)s)) && (plainto_tsquery('pg_catalog.simple'::regconfig, fts.ft_norm_numbers_v1(%(query)s)))) ORDER BY score DESC, chunks.chunk_id ASC \n LIMIT %(param_1)s",
+    "before_result_columns": [
+      "chunk_id",
+      "text"
+    ],
+    "after_result_columns": [
+      "chunk_id",
+      "text",
+      "score"
+    ]
+  }
+]
