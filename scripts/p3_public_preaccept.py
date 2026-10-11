@@ -253,24 +253,6 @@ class ActualAdapter:
         if item["entity_id"] != str(row["entity_id"]) or Decimal(item["value"]) != row["value_num"]:
             raise ValueError("returned_fact_entity_or_value_drift")
         quote = row["raw_text"]
-        source = Source(
-            document_id=identity.document_id,
-            source_sha256=row["file_hash"],
-            locator=Locator(
-                kind="table_cell",
-                source_anchor=None,
-                page=row["page_no"],
-                bbox=row["bbox"],
-                table_ordinal=row["source_table_ordinal"],
-                row=row["source_row"],
-                col=row["source_col"],
-            ),
-            quote=quote,
-            quote_sha256=content_sha256(normalize_quote(quote).encode()),
-            normalization_version="quote-norm-v1",
-            row_label=row["label"],
-            period_header=" | ".join(row["header_path"] or []),
-        )
         # 来源描述从已经交付并核验的原格/表头重建；不使用题目答案或期望值。
         # header_path 含 ASSETS 等分类层级，不能直接拼成期间原文。
         units = {ref.unit_key for ref in self.references(item)}
@@ -352,11 +334,30 @@ class ActualAdapter:
                             period_header=header.quote,
                         )
                     )
-        return FactTruth(
-            identity=identity,
-            value=str(row["value_num"]),
-            sources=original_sources or [source],
-        )
+        if not original_sources:
+            # 只在实际交付原文无法恢复表头时回落元数据；空标签继续拒绝。
+            # 不能在回读原件前因空 header_path 提前丢掉真实来源。
+            original_sources.append(
+                Source(
+                    document_id=identity.document_id,
+                    source_sha256=row["file_hash"],
+                    locator=Locator(
+                        kind="table_cell",
+                        source_anchor=None,
+                        page=row["page_no"],
+                        bbox=row["bbox"],
+                        table_ordinal=row["source_table_ordinal"],
+                        row=row["source_row"],
+                        col=row["source_col"],
+                    ),
+                    quote=quote,
+                    quote_sha256=content_sha256(normalize_quote(quote).encode()),
+                    normalization_version="quote-norm-v1",
+                    row_label=row["label"],
+                    period_header=" | ".join(row["header_path"] or []),
+                )
+            )
+        return FactTruth(identity=identity, value=str(row["value_num"]), sources=original_sources)
 
     def candidate(
         self,

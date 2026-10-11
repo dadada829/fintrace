@@ -190,8 +190,8 @@ class RecordedConnection:
         return SimpleNamespace(fetchall=lambda: records, fetchone=lambda: records[0])
 
 
-def pab_replay():
-    data = json.loads((FIXTURE / "pab-delivered-source.json").read_bytes())
+def pab_replay(fixture_name="pab-delivered-source.json"):
+    data = json.loads((FIXTURE / fixture_name).read_bytes())
     for row in data["fact_rows"]:
         row["value_num"] = Decimal(row["value_num"])
     catalog = SourceCatalog.model_validate(data["catalog"])
@@ -199,6 +199,47 @@ def pab_replay():
         catalog, RecordedConnection(data), data["parser_version"], data["unit_bindings"]
     )
     return data, adapter, Case.model_validate(data["case"])
+
+
+def test_actual_byd_empty_header_metadata_uses_only_delivered_original_period():
+    data, adapter, case = pab_replay("byd-empty-header-delivered-source.json")
+    assert not data["fact_rows"][0]["header_path"]
+    before = adapter.score(case, data["actual_bundle_before"])
+    assert before["group_numerator"] == 0
+    assert any(
+        "period_header" in reason for c in before["candidates"] for reason in c["miss_reasons"]
+    )
+    bundle = deepcopy(data["actual_bundle_before"])
+    for item in bundle["items"]:
+        if item["source_type"] == "fact":
+            item["source_fragments"] += data["actual_original_fragments"]
+    after = adapter.score(case, bundle)
+    assert after["group_numerator"] == 1
+    assert after["complete"]
+    assert not data["fact_rows"][0]["header_path"]
+
+
+@pytest.mark.parametrize("fault", ["hash", "page", "quote_hash", "missing_header", "wrong_value"])
+def test_actual_byd_empty_header_cannot_be_replaced_by_guessed_or_wrong_context(fault):
+    data, adapter, case = pab_replay("byd-empty-header-delivered-source.json")
+    bundle = deepcopy(data["actual_bundle_before"])
+    fragments = deepcopy(data["actual_original_fragments"])
+    for fragment in fragments:
+        if fault == "hash":
+            fragment["document_hash"] = "0" * 64
+        elif fault == "page":
+            for loc in fragment["locators"]:
+                loc["page_no"] = 1
+        elif fault == "quote_hash":
+            fragment["quote_hash"] = "0" * 64
+    if fault == "missing_header":
+        fragments = [f for f in fragments if "2024" not in f["quote"] and "2023" not in f["quote"]]
+    for item in bundle["items"]:
+        if item["source_type"] == "fact":
+            item["source_fragments"] += fragments
+            if fault == "wrong_value":
+                item["value"] = "0"
+    assert adapter.score(case, bundle)["group_numerator"] == 0
 
 
 def test_actual_pab_failure_requires_delivered_original_label_and_period():
