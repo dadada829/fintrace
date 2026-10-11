@@ -1,0 +1,172 @@
+{
+  "status": "public_v2_full_current_candidate_analysis",
+  "requests_verified": 202,
+  "positive_denominator": 160,
+  "negative_denominator": 42,
+  "route_matches": 160,
+  "intent_matches": 160,
+  "by_kind": {
+    "diagnostic": {
+      "questions": 32,
+      "route_matches": 32,
+      "complete_source_questions": 7,
+      "source_group_numerator": 25,
+      "source_group_denominator": 64
+    },
+    "narrative_single_hop": {
+      "questions": 40,
+      "route_matches": 40,
+      "complete_source_questions": 25,
+      "source_group_numerator": 25,
+      "source_group_denominator": 40
+    },
+    "structured": {
+      "questions": 48,
+      "route_matches": 48,
+      "complete_source_questions": 17,
+      "source_group_numerator": 21,
+      "source_group_denominator": 59
+    },
+    "table_single_hop": {
+      "questions": 40,
+      "route_matches": 40,
+      "complete_source_questions": 16,
+      "source_group_numerator": 16,
+      "source_group_denominator": 40
+    }
+  },
+  "negative_by_category": {
+    "ambiguous": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "incomparable_period": {
+      "requests": 6,
+      "expected_status_matches": 0,
+      "numeric_answers": 0
+    },
+    "missing_fact": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "no_evidence": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "unknown_metric": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "unknown_unit": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "zero_denominator": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    }
+  },
+  "calculation_numeric_exact": 9,
+  "calculation_denominator": 11,
+  "calculation_checks": [
+    {
+      "id": "guide50-delta-aapl-2025-income_tax_expense",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "guide50-delta-tsla-2024-operating_income",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "guide50-delta-ashare-000001-2024-total_assets",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "guide50-delta-ashare-000333-2024-cash_and_equivalents",
+      "numeric_identity_and_value_exact": false
+    },
+    {
+      "id": "guide50-debt-to-assets-apple",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-amzn-2025",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-ashare-601318-2024",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-msft-2025",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-jpm-2025",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-ashare-600519-2024",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-ashare-600036-2024",
+      "numeric_identity_and_value_exact": false
+    }
+  ],
+  "source_miss_reasons": {
+    "evidence_space_mismatch": 106,
+    "structured_identity_value_or_inputs_mismatch": 42,
+    "no_returned_original_quote_and_locator_match": 736,
+    "source_or_context_not_covered": 48,
+    "1 validation error for Source\nperiod_header\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_too_short": 6,
+    "1 validation error for FinancialIdentity\nauthority\n  Input should be 'official', 'statement', 'note' or 'mda' [type=literal_error, input_value='unknown', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/literal_error": 1,
+    "table_intro_not_cell_evidence": 12
+  },
+  "delivered_source_fragments_checked": 4088,
+  "scope_pollution": [],
+  "latency_p50_ms": 2534.7335000000003,
+  "latency_p95_ms": 7220.638,
+  "previous_archived_delivery_rescore": {
+    "fresh_retrieval_executed": false,
+    "source_group_numerator": 85,
+    "source_group_denominator": 203,
+    "complete_positive_sources": 63
+  },
+  "complete_source_gains_vs_old_rescore": [
+    "public160-table_single_hop-ashare-600519-legacy-077",
+    "public160-table_single_hop-gs-2025-additional_paid_in_capital-2025-12-31"
+  ],
+  "complete_source_losses_vs_old_rescore": [],
+  "source_group_delta_vs_old_rescore": 2,
+  "initial_fresh_run": {
+    "executed": 202,
+    "source_group_numerator": 87,
+    "source_group_denominator": 203,
+    "complete_positive_source_groups": 65,
+    "health_counts": {
+      "normal": 199,
+      "degraded": 3
+    }
+  },
+  "source_group_delta_vs_initial_fresh_run": 0,
+  "complete_source_gains_vs_initial_fresh_run": [],
+  "complete_source_losses_vs_initial_fresh_run": [],
+  "final_channel_failures": [],
+  "producer_and_candidate_app_code_identical": false,
+  "retrieval_only_changed_from_producer": [
+    "backend/app/rag/lexical.py"
+  ],
+  "ingestion_receipt_resigned": false,
+  "protected_paths_unchanged": 13,
+  "semantic_independent_negative_review": 0,
+  "full_top10_recall_measured": false,
+  "formal_acceptance": false,
+  "private_holdout_read": false
+}
