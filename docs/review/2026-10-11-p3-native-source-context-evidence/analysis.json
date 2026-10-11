@@ -1,0 +1,252 @@
+{
+  "status": "public_v3_sourcefix_full_candidate_analysis",
+  "requests_verified": 202,
+  "positive_denominator": 160,
+  "negative_denominator": 42,
+  "by_kind": {
+    "diagnostic": {
+      "questions": 32,
+      "route_matches": 32,
+      "complete_source_questions": 27,
+      "source_group_numerator": 59,
+      "source_group_denominator": 64
+    },
+    "narrative_single_hop": {
+      "questions": 40,
+      "route_matches": 40,
+      "complete_source_questions": 33,
+      "source_group_numerator": 33,
+      "source_group_denominator": 40
+    },
+    "structured": {
+      "questions": 48,
+      "route_matches": 48,
+      "complete_source_questions": 46,
+      "source_group_numerator": 55,
+      "source_group_denominator": 59
+    },
+    "table_single_hop": {
+      "questions": 40,
+      "route_matches": 40,
+      "complete_source_questions": 35,
+      "source_group_numerator": 35,
+      "source_group_denominator": 40
+    }
+  },
+  "negative_by_category": {
+    "ambiguous": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "incomparable_period": {
+      "requests": 6,
+      "expected_status_matches": 0,
+      "numeric_answers": 0
+    },
+    "missing_fact": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "no_evidence": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "unknown_metric": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "unknown_unit": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "zero_denominator": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    }
+  },
+  "route_matches": 160,
+  "intent_matches": 160,
+  "calculation_numeric_exact": 9,
+  "calculation_denominator": 11,
+  "calculation_checks": [
+    {
+      "id": "guide50-delta-aapl-2025-income_tax_expense",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "guide50-delta-tsla-2024-operating_income",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "guide50-delta-ashare-000001-2024-total_assets",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "guide50-delta-ashare-000333-2024-cash_and_equivalents",
+      "numeric_identity_and_value_exact": false
+    },
+    {
+      "id": "guide50-debt-to-assets-apple",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-amzn-2025",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-ashare-601318-2024",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-msft-2025",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-jpm-2025",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-ashare-600519-2024",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-ashare-600036-2024",
+      "numeric_identity_and_value_exact": false
+    }
+  ],
+  "source_miss_reasons": {
+    "evidence_space_mismatch": 87,
+    "no_returned_original_quote_and_locator_match": 717,
+    "source_or_context_not_covered": 62,
+    "table_intro_not_cell_evidence": 15
+  },
+  "delivered_source_fragments_checked": 16764,
+  "scope_pollution": [],
+  "latency_p50_ms": 2792.2075,
+  "latency_p95_ms": 8989.698,
+  "source_group_gain_vs_previous": 95,
+  "complete_gains_vs_previous": [
+    "guide50-debt-to-assets-apple",
+    "guide50-delta-aapl-2025-income_tax_expense",
+    "guide50-delta-ashare-000001-2024-total_assets",
+    "guide50-diagnostic-aapl-2025-cff_financing-2025-09-27",
+    "guide50-diagnostic-aapl-2025-cfi_investing-2025-09-27",
+    "guide50-diagnostic-aapl-2025-cfo_operating-2025-09-27",
+    "guide50-diagnostic-ashare-000001-legacy-024",
+    "guide50-diagnostic-ashare-000001-legacy-039",
+    "guide50-diagnostic-ashare-000333-2024-goodwill-2024",
+    "guide50-narrative-ashare-000001-2024-1",
+    "guide50-narrative-ashare-000001-2024-2",
+    "guide50-narrative-ashare-000001-2024-3",
+    "guide50-narrative-ashare-000333-2024-1",
+    "guide50-narrative-ashare-000333-2024-3",
+    "guide50-structured-aapl-2025-cash_and_equivalents-2025-09-27",
+    "guide50-structured-aapl-2025-total_assets-2025-09-27",
+    "guide50-structured-aapl-2025-total_liabilities-2025-09-27",
+    "guide50-structured-ashare-000001-legacy-026",
+    "guide50-structured-ashare-000001-legacy-038",
+    "guide50-structured-ashare-000333-2024-cash_and_equivalents-2024",
+    "guide50-structured-ashare-000333-2024-inventories-2024",
+    "guide50-structured-tsla-2024-cash_and_equivalents-2024-12-31",
+    "guide50-structured-tsla-2024-total_assets-2024-12-31",
+    "guide50-structured-tsla-2024-total_liabilities-2024-12-31",
+    "guide50-table_single_hop-aapl-2025-accounts_payable-2025-09-27",
+    "guide50-table_single_hop-aapl-2025-accounts_receivable_net-2025-09-27",
+    "guide50-table_single_hop-aapl-2025-basic_eps-2025-09-27",
+    "guide50-table_single_hop-aapl-2025-inventories-2025-09-27",
+    "guide50-table_single_hop-ashare-000001-legacy-028",
+    "guide50-table_single_hop-ashare-000001-legacy-030",
+    "guide50-table_single_hop-ashare-000333-2024-accounts_receivable_net-2024",
+    "guide50-table_single_hop-ashare-000333-2024-contract_assets-2024",
+    "guide50-table_single_hop-ashare-000333-2024-deferred_tax_assets-2024",
+    "guide50-table_single_hop-tsla-2024-accounts_payable-2024-12-31",
+    "guide50-table_single_hop-tsla-2024-accounts_receivable_net-2024-12-31",
+    "guide50-table_single_hop-tsla-2024-inventories-2024-12-31",
+    "public160-delta-ashare-600519-2024",
+    "public160-delta-ashare-601318-2024",
+    "public160-diagnostic-ashare-600031-2024-contract_assets-2024",
+    "public160-diagnostic-ashare-600036-2024-deferred_tax_assets-2024",
+    "public160-diagnostic-ashare-600036-2024-deposits-2024",
+    "public160-diagnostic-ashare-600276-2024-inventories-2024",
+    "public160-diagnostic-ashare-600519-legacy-079",
+    "public160-diagnostic-ashare-600585-2024-total_liabilities-2024-12-31",
+    "public160-diagnostic-ashare-600660-2024-inventories-2024-12-31",
+    "public160-diagnostic-ashare-601318-legacy-144",
+    "public160-diagnostic-ashare-601318-legacy-147",
+    "public160-diagnostic-gs-2025-basic_eps-2025-12-31",
+    "public160-diagnostic-intc-2024-basic_eps-2024-12-28",
+    "public160-diagnostic-meta-2024-additional_paid_in_capital-2024-12-31",
+    "public160-diagnostic-msft-2025-accounts_payable-2025-06-30",
+    "public160-diagnostic-wmt-2025-additional_paid_in_capital-2025-01-31",
+    "public160-narrative-ashare-600036-2024-1",
+    "public160-narrative-ashare-600036-2024-2",
+    "public160-narrative-ashare-601318-2024-1",
+    "public160-structured-adbe-2024-cash_and_equivalents-2024-11-29",
+    "public160-structured-adbe-2024-total_assets-2024-11-29",
+    "public160-structured-ashare-002594-2024-cash_and_equivalents-2024",
+    "public160-structured-ashare-002594-2024-inventories-2024",
+    "public160-structured-ashare-600031-2024-cash_and_equivalents-2024",
+    "public160-structured-ashare-600031-2024-inventories-2024",
+    "public160-structured-ashare-600036-2024-total_revenue-2024",
+    "public160-structured-ashare-600276-2024-cash_and_equivalents-2024",
+    "public160-structured-ashare-600276-2024-total_assets-2024",
+    "public160-structured-ashare-600519-legacy-100",
+    "public160-structured-ashare-600585-2024-cash_and_equivalents-2024-12-31",
+    "public160-structured-ashare-600660-2024-cash_and_equivalents-2024-12-31",
+    "public160-structured-ashare-600660-2024-total_assets-2024-12-31",
+    "public160-structured-ashare-601318-legacy-156",
+    "public160-table_single_hop-adbe-2024-accounts_payable-2024-11-29",
+    "public160-table_single_hop-adbe-2024-total_liabilities-2024-11-29",
+    "public160-table_single_hop-ashare-600036-2024-net_interest_income-2024",
+    "public160-table_single_hop-ashare-600036-2024-total_liabilities-2024",
+    "public160-table_single_hop-ashare-600519-legacy-107",
+    "public160-table_single_hop-ashare-600660-2024-total_liabilities-2024-12-31",
+    "public160-table_single_hop-ashare-601318-legacy-137",
+    "public160-table_single_hop-intc-2024-accounts_payable-2024-12-28"
+  ],
+  "complete_losses_vs_previous": [
+    "public160-table_single_hop-gs-2025-additional_paid_in_capital-2025-12-31"
+  ],
+  "remaining_incomplete_questions": [
+    "guide50-delta-ashare-000333-2024-cash_and_equivalents",
+    "guide50-diagnostic-ashare-000333-2024-intangible_assets-2024",
+    "guide50-narrative-ashare-000333-2024-2",
+    "guide50-table_single_hop-ashare-000001-legacy-029",
+    "public160-delta-ashare-600036-2024",
+    "public160-diagnostic-adbe-2024-accounts_receivable_net-2024-11-29",
+    "public160-diagnostic-ashare-002594-2024-deferred_tax_assets-2024",
+    "public160-diagnostic-ashare-600519-legacy-093",
+    "public160-diagnostic-jpm-2025-cfi_investing-2025-12-31",
+    "public160-narrative-adbe-2024-1",
+    "public160-narrative-adbe-2024-2",
+    "public160-narrative-ashare-002594-2024-1",
+    "public160-narrative-ashare-002594-2024-2",
+    "public160-narrative-ashare-600519-2024-1",
+    "public160-narrative-jpm-2025-1",
+    "public160-table_single_hop-ashare-002594-2024-accounts_receivable_net-2024",
+    "public160-table_single_hop-ashare-002594-2024-contract_assets-2024",
+    "public160-table_single_hop-gs-2025-additional_paid_in_capital-2025-12-31",
+    "public160-table_single_hop-wmt-2025-accounts_payable-2025-01-31"
+  ],
+  "channel_failures": [],
+  "producer_and_candidate_app_identical": false,
+  "retrieval_only_changed_from_producer": [
+    "backend/app/rag/hydration.py",
+    "backend/app/rag/original_html.py"
+  ],
+  "ingestion_receipt_resigned": false,
+  "semantic_independent_negative_review": 5,
+  "full_top10_recall_measured": false,
+  "private_holdout_read": false,
+  "formal_acceptance": false,
+  "quality_test_counts": {
+    "native-unit.xml": 2964,
+    "native-focused.xml": 43
+  }
+}

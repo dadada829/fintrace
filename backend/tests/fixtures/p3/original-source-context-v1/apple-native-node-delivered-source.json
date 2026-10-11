@@ -1,0 +1,3242 @@
+{
+  "case": {
+    "gold_id": "guide50-structured-aapl-2025-total_assets-2025-09-27",
+    "kind": "structured",
+    "annotation_stage": "acceptance_ready",
+    "query": "What is Apple's consolidated Total assets for 2025-09-27, in the report's original units?",
+    "query_family": "e8112f23cb4c397d36ab57a52692faecb83e75ca4180b12cafbe49c9867bbd2f",
+    "split": "train",
+    "document_ids": [
+      "aapl-2025"
+    ],
+    "allowed_document_ids": [
+      "aapl-2025"
+    ],
+    "intent": "fact_query",
+    "route": "facts",
+    "requirements": [
+      "numeric"
+    ],
+    "evidence_groups": [
+      {
+        "group_id": "amount",
+        "space": "fact",
+        "alternatives": [
+          {
+            "document_id": "aapl-2025",
+            "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+            "locator": {
+              "kind": "table_cell",
+              "source_anchor": null,
+              "page": null,
+              "bbox": null,
+              "table_ordinal": 24,
+              "row": 17,
+              "col": 4
+            },
+            "quote": "359,241",
+            "quote_sha256": "010e746e546ee6764f2429ddbe2e531b4fa793c048033623a10c602de61469d1",
+            "normalization_version": "quote-norm-v1",
+            "row_label": "Total assets",
+            "period_header": "September 27,2025"
+          }
+        ]
+      }
+    ],
+    "financial_identities": [
+      {
+        "document_id": "aapl-2025",
+        "entity_key": "320193",
+        "metric_code": "total_assets",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2025-09-27",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "authority": "statement"
+      }
+    ],
+    "binding": {
+      "state": "bound",
+      "corpus_sha256": "6a394c0d112ddbbb1cf6eeb1e90d9b1f71c05b210d98156caffbbf82bda4661f",
+      "current_chunk_ids": [
+        "69be5f37-2a4b-4118-9da3-5008a5b046f8"
+      ],
+      "current_fact_ids": [
+        "8f198e0b-6ea7-4107-8335-0a7223603544"
+      ],
+      "current_cell_ids": [
+        "90212d6b-9704-49c7-8152-a0ed16e0a86c"
+      ]
+    },
+    "expected_sufficiency": "sufficient",
+    "answer_slots": [
+      {
+        "slot_id": "amount",
+        "carrier": "committed_fact",
+        "value": "359241",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "fact": {
+          "identity": {
+            "document_id": "aapl-2025",
+            "entity_key": "320193",
+            "metric_code": "total_assets",
+            "scope": "consolidated",
+            "period_type": "point_in_time",
+            "period_start": null,
+            "period_end": "2025-09-27",
+            "unit": "million",
+            "scale": 1000000,
+            "currency": "USD",
+            "authority": "statement"
+          },
+          "value": "359241",
+          "sources": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 24,
+                "row": 17,
+                "col": 4
+              },
+              "quote": "359,241",
+              "quote_sha256": "010e746e546ee6764f2429ddbe2e531b4fa793c048033623a10c602de61469d1",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Total assets",
+              "period_header": "September 27,2025"
+            }
+          ]
+        },
+        "calculation": null,
+        "cell_source": null
+      }
+    ],
+    "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+  },
+  "catalog": {
+    "schema_version": "p3-match-source-v1",
+    "parser_version": "public-independent-dom-native-pdf-v1",
+    "locator_version": "locator-v1",
+    "normalization_version": "quote-norm-v1",
+    "documents": [
+      {
+        "document_id": "aapl-2025",
+        "entity_key": "320193",
+        "market": "SEC",
+        "language": "en",
+        "source_kind": "html_filing",
+        "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm",
+        "family_id": "SEC-320193-fy2025",
+        "split": "train",
+        "exposure": "seen"
+      }
+    ],
+    "units": [
+      {
+        "document_id": "aapl-2025",
+        "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+        "locator": {
+          "kind": "table_cell",
+          "source_anchor": null,
+          "page": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row": 4,
+          "col": 4
+        },
+        "quote": "35,934",
+        "quote_sha256": "1c23d91f726ac60b413f6d21609e02d6225aa203b760e96e7a328deef79e1d4f",
+        "is_header": false,
+        "row_span": 1,
+        "col_span": 1
+      },
+      {
+        "document_id": "aapl-2025",
+        "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+        "locator": {
+          "kind": "table_cell",
+          "source_anchor": null,
+          "page": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row": 4,
+          "col": 0
+        },
+        "quote": "Cash and cash equivalents",
+        "quote_sha256": "4a6d36f685ad2cccb0ce5cfeb6419688f7a81bf5db6c4b0f5041cfc0da93fd59",
+        "is_header": false,
+        "row_span": 1,
+        "col_span": 3
+      },
+      {
+        "document_id": "aapl-2025",
+        "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+        "locator": {
+          "kind": "table_cell",
+          "source_anchor": null,
+          "page": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row": 1,
+          "col": 3
+        },
+        "quote": "September 27,2025",
+        "quote_sha256": "e38bcf0364d4073c751ecf75d6b356806edba832188607c3f5135c385c54fd0e",
+        "is_header": true,
+        "row_span": 1,
+        "col_span": 3
+      },
+      {
+        "document_id": "aapl-2025",
+        "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+        "locator": {
+          "kind": "table_cell",
+          "source_anchor": null,
+          "page": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row": 17,
+          "col": 4
+        },
+        "quote": "359,241",
+        "quote_sha256": "010e746e546ee6764f2429ddbe2e531b4fa793c048033623a10c602de61469d1",
+        "is_header": false,
+        "row_span": 1,
+        "col_span": 1
+      },
+      {
+        "document_id": "aapl-2025",
+        "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+        "locator": {
+          "kind": "table_cell",
+          "source_anchor": null,
+          "page": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row": 17,
+          "col": 0
+        },
+        "quote": "Total assets",
+        "quote_sha256": "3c154a4103eb1a871f0b03ab61d7be853aafa60c451515df462b24306d1eae2f",
+        "is_header": false,
+        "row_span": 1,
+        "col_span": 3
+      },
+      {
+        "document_id": "aapl-2025",
+        "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+        "locator": {
+          "kind": "table_cell",
+          "source_anchor": null,
+          "page": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row": 32,
+          "col": 3
+        },
+        "quote": "285,508",
+        "quote_sha256": "065978fca22b0556f844bdbbaeee6f523e78b2f1ebfc6b423499e4af2a993e7f",
+        "is_header": false,
+        "row_span": 1,
+        "col_span": 2
+      },
+      {
+        "document_id": "aapl-2025",
+        "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+        "locator": {
+          "kind": "table_cell",
+          "source_anchor": null,
+          "page": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row": 32,
+          "col": 0
+        },
+        "quote": "Total liabilities",
+        "quote_sha256": "a3a587cb3bb28eb82d19c792c98a60a96e5ead7ee91dea871830bb214fa2cc41",
+        "is_header": false,
+        "row_span": 1,
+        "col_span": 3
+      },
+      {
+        "document_id": "aapl-2025",
+        "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+        "locator": {
+          "kind": "table_cell",
+          "source_anchor": null,
+          "page": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row": 8,
+          "col": 3
+        },
+        "quote": "5,718",
+        "quote_sha256": "26668a3d04ba07c366668f5960347d7f51db1f9ec2d4c32598121eb39bc955a0",
+        "is_header": false,
+        "row_span": 1,
+        "col_span": 2
+      },
+      {
+        "document_id": "aapl-2025",
+        "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+        "locator": {
+          "kind": "table_cell",
+          "source_anchor": null,
+          "page": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row": 8,
+          "col": 0
+        },
+        "quote": "Inventories",
+        "quote_sha256": "04f9be26b062b9653708ec18d677c4291b6c2627b7c9ffaf315d4c5a314677e4",
+        "is_header": false,
+        "row_span": 1,
+        "col_span": 3
+      },
+      {
+        "document_id": "aapl-2025",
+        "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+        "locator": {
+          "kind": "table_cell",
+          "source_anchor": null,
+          "page": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row": 21,
+          "col": 4
+        },
+        "quote": "69,860",
+        "quote_sha256": "da8277d26e787a60be04a78db2304b58d9b40a2636cf6adfb9403e49b091a6c8",
+        "is_header": false,
+        "row_span": 1,
+        "col_span": 1
+      },
+      {
+        "document_id": "aapl-2025",
+        "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+        "locator": {
+          "kind": "table_cell",
+          "source_anchor": null,
+          "page": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row": 21,
+          "col": 0
+        },
+        "quote": "Accounts payable",
+        "quote_sha256": "dd8cc8768a0f54e42b2d3cb20bac5a87abd07fb8953dfc2f9c10ebfc4b431b10",
+        "is_header": false,
+        "row_span": 1,
+        "col_span": 3
+      },
+      {
+        "document_id": "aapl-2025",
+        "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+        "locator": {
+          "kind": "table_cell",
+          "source_anchor": null,
+          "page": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row": 6,
+          "col": 3
+        },
+        "quote": "39,777",
+        "quote_sha256": "4024f33f57f0e5271067942d7e2d2a12b4e9984fa2c864e137d0cf199c4cc1e8",
+        "is_header": false,
+        "row_span": 1,
+        "col_span": 2
+      },
+      {
+        "document_id": "aapl-2025",
+        "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+        "locator": {
+          "kind": "table_cell",
+          "source_anchor": null,
+          "page": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row": 6,
+          "col": 0
+        },
+        "quote": "Accounts receivable, net",
+        "quote_sha256": "f0468cf4b81fccc3de044bf871e3d1dfd27ef0c74f9486a25355c9cd0660b637",
+        "is_header": false,
+        "row_span": 1,
+        "col_span": 3
+      }
+    ],
+    "contexts": []
+  },
+  "documents": [
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "file_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "version": 1
+    }
+  ],
+  "fact_rows": [
+    {
+      "fact_id": "8f198e0b-6ea7-4107-8335-0a7223603544",
+      "entity_id": "51e47d63-8d6d-4419-8fa9-f93af787ef28",
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_end": "2025-09-27",
+      "period_start": null,
+      "unit": "million",
+      "scale": 1000000,
+      "currency": "USD",
+      "value_num": "359241",
+      "source_cell_id": "90212d6b-9704-49c7-8152-a0ed16e0a86c",
+      "source_chunk_id": "69be5f37-2a4b-4118-9da3-5008a5b046f8",
+      "source_table_ordinal": 24,
+      "source_row": 17,
+      "source_col": 4,
+      "label": "Total assets",
+      "extractor": "rule",
+      "confidence": "0.90",
+      "unit_source": "inherited",
+      "period_precision": "exact",
+      "xbrl_agreement": "no_data",
+      "superseded_by": null,
+      "chosen_reason": null,
+      "source_authority": "statement",
+      "source_format": "html_table",
+      "cik": "320193",
+      "ticker": null,
+      "market": "SEC",
+      "raw_text": "359,241 ",
+      "bbox": null,
+      "page_no": null,
+      "header_path": [
+        "September 27, 2025",
+        "ASSETS:"
+      ],
+      "file_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab"
+    }
+  ],
+  "relocated_cells": {},
+  "unit_bindings": {
+    "matched": {
+      "dde2f7bd9845e3c9f189096448ff91a85170121a9e7eb84af85c3f14ff6044c9": {
+        "quote": "35,934",
+        "cell_ids": [
+          "65ccc4b0-0f5c-41b7-9eb7-335ae8286d8a"
+        ],
+        "chunk_ids": [
+          "73a1ca29-4789-4e67-b58a-7d1175ed5198"
+        ],
+        "block_ids": [],
+        "mapping_kind": "live_cell",
+        "cell": {
+          "cell_id": "65ccc4b0-0f5c-41b7-9eb7-335ae8286d8a",
+          "raw_text": "35,934 ",
+          "value_num": "35934",
+          "bbox": null,
+          "page_no": null,
+          "row_idx": 4,
+          "col_idx": 4,
+          "table_id": "3daef19b-3656-4bfd-a554-8afb854e7900",
+          "ordinal": 24,
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "row_span": 1,
+          "col_span": 1
+        }
+      },
+      "e4bfca56bfec4afcf06e066a4d7e4f316923f19f859226a9f8cb6298b5607e6d": {
+        "quote": "Cash and cash equivalents",
+        "cell_ids": [
+          "a57a1d51-10e0-48da-9697-f195d39610b0"
+        ],
+        "chunk_ids": [
+          "73a1ca29-4789-4e67-b58a-7d1175ed5198"
+        ],
+        "block_ids": [],
+        "mapping_kind": "live_cell",
+        "cell": {
+          "cell_id": "a57a1d51-10e0-48da-9697-f195d39610b0",
+          "raw_text": "Cash and cash equivalents",
+          "value_num": null,
+          "bbox": null,
+          "page_no": null,
+          "row_idx": 4,
+          "col_idx": 0,
+          "table_id": "3daef19b-3656-4bfd-a554-8afb854e7900",
+          "ordinal": 24,
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "row_span": 1,
+          "col_span": 3
+        }
+      },
+      "6349ef3f5414cd2e64b944211e5e5ef442a991e2c61330e6a6d216155377417d": {
+        "quote": "359,241",
+        "cell_ids": [
+          "90212d6b-9704-49c7-8152-a0ed16e0a86c"
+        ],
+        "chunk_ids": [
+          "69be5f37-2a4b-4118-9da3-5008a5b046f8"
+        ],
+        "block_ids": [],
+        "mapping_kind": "live_cell",
+        "cell": {
+          "cell_id": "90212d6b-9704-49c7-8152-a0ed16e0a86c",
+          "raw_text": "359,241 ",
+          "value_num": "359241",
+          "bbox": null,
+          "page_no": null,
+          "row_idx": 17,
+          "col_idx": 4,
+          "table_id": "3daef19b-3656-4bfd-a554-8afb854e7900",
+          "ordinal": 24,
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "row_span": 1,
+          "col_span": 1
+        }
+      },
+      "cb07768cf2242229ad6f49ca139ecf7ee2b0277f8f3693f826dbcd8a519c60f1": {
+        "quote": "Total assets",
+        "cell_ids": [
+          "60f5a5ad-9e1e-4162-a3cc-b390c9286352"
+        ],
+        "chunk_ids": [
+          "69be5f37-2a4b-4118-9da3-5008a5b046f8"
+        ],
+        "block_ids": [],
+        "mapping_kind": "live_cell",
+        "cell": {
+          "cell_id": "60f5a5ad-9e1e-4162-a3cc-b390c9286352",
+          "raw_text": "Total assets",
+          "value_num": null,
+          "bbox": null,
+          "page_no": null,
+          "row_idx": 17,
+          "col_idx": 0,
+          "table_id": "3daef19b-3656-4bfd-a554-8afb854e7900",
+          "ordinal": 24,
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "row_span": 1,
+          "col_span": 3
+        }
+      },
+      "c233f3a45b44ab794935f2948225fa632b5b1ee4d781173730a2bca8c3a51894": {
+        "quote": "285,508",
+        "cell_ids": [
+          "1b80a449-c7e8-4dd2-8b83-64678fc3abeb"
+        ],
+        "chunk_ids": [
+          "953468d0-4d0f-4ab2-8cc8-4ecb1d941ce0"
+        ],
+        "block_ids": [],
+        "mapping_kind": "live_cell",
+        "cell": {
+          "cell_id": "1b80a449-c7e8-4dd2-8b83-64678fc3abeb",
+          "raw_text": "285,508 ",
+          "value_num": "285508",
+          "bbox": null,
+          "page_no": null,
+          "row_idx": 32,
+          "col_idx": 3,
+          "table_id": "3daef19b-3656-4bfd-a554-8afb854e7900",
+          "ordinal": 24,
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "row_span": 1,
+          "col_span": 2
+        }
+      },
+      "cc8378463280787568185f00ae45e5113348cf3f8de9ba833ed1931a95b93cf8": {
+        "quote": "Total liabilities",
+        "cell_ids": [
+          "4a08a179-fe4a-4d69-9591-f108f14eb035"
+        ],
+        "chunk_ids": [
+          "953468d0-4d0f-4ab2-8cc8-4ecb1d941ce0"
+        ],
+        "block_ids": [],
+        "mapping_kind": "live_cell",
+        "cell": {
+          "cell_id": "4a08a179-fe4a-4d69-9591-f108f14eb035",
+          "raw_text": "Total liabilities",
+          "value_num": null,
+          "bbox": null,
+          "page_no": null,
+          "row_idx": 32,
+          "col_idx": 0,
+          "table_id": "3daef19b-3656-4bfd-a554-8afb854e7900",
+          "ordinal": 24,
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "row_span": 1,
+          "col_span": 3
+        }
+      },
+      "e62f944a37b8f18b49d12920575428beaf2ef7af605c0db3323b4bf81aaf2230": {
+        "quote": "5,718",
+        "cell_ids": [
+          "0857c11a-06ec-4bb3-ad34-2d3226d27911"
+        ],
+        "chunk_ids": [
+          "c1a2c534-f2d4-4531-8447-f19b977dea09"
+        ],
+        "block_ids": [],
+        "mapping_kind": "live_cell",
+        "cell": {
+          "cell_id": "0857c11a-06ec-4bb3-ad34-2d3226d27911",
+          "raw_text": "5,718 ",
+          "value_num": "5718",
+          "bbox": null,
+          "page_no": null,
+          "row_idx": 8,
+          "col_idx": 3,
+          "table_id": "3daef19b-3656-4bfd-a554-8afb854e7900",
+          "ordinal": 24,
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "row_span": 1,
+          "col_span": 2
+        }
+      },
+      "be85f53aa39cfd6187a0d3d3da5940cd742de526e16f74090158a900e821bec3": {
+        "quote": "Inventories",
+        "cell_ids": [
+          "5d769a3e-ff4c-4b2c-befc-e9c7cd03081f"
+        ],
+        "chunk_ids": [
+          "c1a2c534-f2d4-4531-8447-f19b977dea09"
+        ],
+        "block_ids": [],
+        "mapping_kind": "live_cell",
+        "cell": {
+          "cell_id": "5d769a3e-ff4c-4b2c-befc-e9c7cd03081f",
+          "raw_text": "Inventories",
+          "value_num": null,
+          "bbox": null,
+          "page_no": null,
+          "row_idx": 8,
+          "col_idx": 0,
+          "table_id": "3daef19b-3656-4bfd-a554-8afb854e7900",
+          "ordinal": 24,
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "row_span": 1,
+          "col_span": 3
+        }
+      },
+      "2252c4a2f4ad2d89968ef4c39f02ee5675e0031ec88445989af576f520d67abf": {
+        "quote": "69,860",
+        "cell_ids": [
+          "5e199863-f3cb-4c9e-8f69-498fca4a87f6"
+        ],
+        "chunk_ids": [
+          "af7a53ad-7913-41c9-b78c-bec0eaf6077f"
+        ],
+        "block_ids": [],
+        "mapping_kind": "live_cell",
+        "cell": {
+          "cell_id": "5e199863-f3cb-4c9e-8f69-498fca4a87f6",
+          "raw_text": "69,860 ",
+          "value_num": "69860",
+          "bbox": null,
+          "page_no": null,
+          "row_idx": 21,
+          "col_idx": 4,
+          "table_id": "3daef19b-3656-4bfd-a554-8afb854e7900",
+          "ordinal": 24,
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "row_span": 1,
+          "col_span": 1
+        }
+      },
+      "93f82d8a7752fec57279378a53f3fb4945e5331d6a28b78267673782bb4af2fb": {
+        "quote": "Accounts payable",
+        "cell_ids": [
+          "02b810db-5a6d-4e1d-8ef5-bff59dd76749"
+        ],
+        "chunk_ids": [
+          "af7a53ad-7913-41c9-b78c-bec0eaf6077f"
+        ],
+        "block_ids": [],
+        "mapping_kind": "live_cell",
+        "cell": {
+          "cell_id": "02b810db-5a6d-4e1d-8ef5-bff59dd76749",
+          "raw_text": "Accounts payable",
+          "value_num": null,
+          "bbox": null,
+          "page_no": null,
+          "row_idx": 21,
+          "col_idx": 0,
+          "table_id": "3daef19b-3656-4bfd-a554-8afb854e7900",
+          "ordinal": 24,
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "row_span": 1,
+          "col_span": 3
+        }
+      },
+      "960a4ad48f92feda9e72c2357b4965f7c109223863a5e87b11cc78e1ad9e00fa": {
+        "quote": "39,777",
+        "cell_ids": [
+          "8e4717ce-828e-48d1-8709-9d0f46b8de06"
+        ],
+        "chunk_ids": [
+          "ed7054a9-ad8c-494b-94c5-36b3359a3ffc"
+        ],
+        "block_ids": [],
+        "mapping_kind": "live_cell",
+        "cell": {
+          "cell_id": "8e4717ce-828e-48d1-8709-9d0f46b8de06",
+          "raw_text": "39,777 ",
+          "value_num": "39777",
+          "bbox": null,
+          "page_no": null,
+          "row_idx": 6,
+          "col_idx": 3,
+          "table_id": "3daef19b-3656-4bfd-a554-8afb854e7900",
+          "ordinal": 24,
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "row_span": 1,
+          "col_span": 2
+        }
+      },
+      "b5500a4056b0be0d8955ab11cbf372a0814a554b662ede48f5d0931e86efc988": {
+        "quote": "Accounts receivable, net",
+        "cell_ids": [
+          "66162f61-e01f-4744-8335-937a8f0299eb"
+        ],
+        "chunk_ids": [
+          "ed7054a9-ad8c-494b-94c5-36b3359a3ffc"
+        ],
+        "block_ids": [],
+        "mapping_kind": "live_cell",
+        "cell": {
+          "cell_id": "66162f61-e01f-4744-8335-937a8f0299eb",
+          "raw_text": "Accounts receivable, net",
+          "value_num": null,
+          "bbox": null,
+          "page_no": null,
+          "row_idx": 6,
+          "col_idx": 0,
+          "table_id": "3daef19b-3656-4bfd-a554-8afb854e7900",
+          "ordinal": 24,
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "row_span": 1,
+          "col_span": 3
+        }
+      }
+    }
+  },
+  "parser_version": "p3-public-production-d58cf428d1fce942",
+  "actual_original_fragments": [
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "September 27,2025",
+      "quote_normalized": "September 27,2025",
+      "quote_hash": "e38bcf0364d4073c751ecf75d6b356806edba832188607c3f5135c385c54fd0e",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 1,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "September 28,2024",
+      "quote_normalized": "September 28,2024",
+      "quote_hash": "c9540ebfd7ddceae4a89ffaf62d63ed5b295864388e727bd9aa84edc34b32b20",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 1,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "ASSETS:",
+      "quote_normalized": "ASSETS:",
+      "quote_hash": "fe745b8ce78b0885453c1226ebf05e163e49ce656ccb2255896895ff86f75975",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 2,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Current assets:",
+      "quote_normalized": "Current assets:",
+      "quote_hash": "4d7094bbae505821b504efa23ed3eaea12cd48c1eceb0d349778dc113853ad09",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 3,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Cash and cash equivalents",
+      "quote_normalized": "Cash and cash equivalents",
+      "quote_hash": "4a6d36f685ad2cccb0ce5cfeb6419688f7a81bf5db6c4b0f5041cfc0da93fd59",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 4,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "$",
+      "quote_normalized": "$",
+      "quote_hash": "09fc96082d34c2dfc1295d92073b5ea1dc8ef8da95f14dfded011ffb96d3e54b",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 4,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "35,934",
+      "quote_normalized": "35,934",
+      "quote_hash": "1c23d91f726ac60b413f6d21609e02d6225aa203b760e96e7a328deef79e1d4f",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 4,
+          "col_idx": 4,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "$",
+      "quote_normalized": "$",
+      "quote_hash": "09fc96082d34c2dfc1295d92073b5ea1dc8ef8da95f14dfded011ffb96d3e54b",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 4,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "29,943",
+      "quote_normalized": "29,943",
+      "quote_hash": "0a989350072a06163dad944180b36b2ce558e6681987edb8a5561d0041c76909",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 4,
+          "col_idx": 10,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Marketable securities",
+      "quote_normalized": "Marketable securities",
+      "quote_hash": "770b22b95c50e03989e01d523a7e4f85f0d755e7b665b55218824c02e813ebb7",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 5,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "18,763",
+      "quote_normalized": "18,763",
+      "quote_hash": "00435caa1c6ce30f2937e789e255c57aa44d268ac676c96c6c6dd8447de9fc2d",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 5,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "35,228",
+      "quote_normalized": "35,228",
+      "quote_hash": "c9647d82eaf19b898d860c281fc1d28d033ff5da5a90156e9d52eb99fad57fee",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 5,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Accounts receivable, net",
+      "quote_normalized": "Accounts receivable, net",
+      "quote_hash": "f0468cf4b81fccc3de044bf871e3d1dfd27ef0c74f9486a25355c9cd0660b637",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 6,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "39,777",
+      "quote_normalized": "39,777",
+      "quote_hash": "4024f33f57f0e5271067942d7e2d2a12b4e9984fa2c864e137d0cf199c4cc1e8",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 6,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "33,410",
+      "quote_normalized": "33,410",
+      "quote_hash": "29da9b81a433e218c0bda69ff13be4da22f46b5ceca296f9758f5a977c2e9ca7",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 6,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Vendor non-trade receivables",
+      "quote_normalized": "Vendor non-trade receivables",
+      "quote_hash": "bef7738e3712cefe0180dfd8b7fa982391749d80f2585f00627487a83a1dd9e7",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 7,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "33,180",
+      "quote_normalized": "33,180",
+      "quote_hash": "ce44b2b3414d141b077282de22037f902a6a51c3a9682f4ca50de618960863e8",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 7,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "32,833",
+      "quote_normalized": "32,833",
+      "quote_hash": "ab736a281173c8071f6e04e37e062a2658489d8def94a85f20586a44cab21444",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 7,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Inventories",
+      "quote_normalized": "Inventories",
+      "quote_hash": "04f9be26b062b9653708ec18d677c4291b6c2627b7c9ffaf315d4c5a314677e4",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 8,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "5,718",
+      "quote_normalized": "5,718",
+      "quote_hash": "26668a3d04ba07c366668f5960347d7f51db1f9ec2d4c32598121eb39bc955a0",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 8,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "7,286",
+      "quote_normalized": "7,286",
+      "quote_hash": "99ab068923e585e514b78800b7033787c5dcf0f5a35390c691ba2e72c3432ed4",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 8,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Other current assets",
+      "quote_normalized": "Other current assets",
+      "quote_hash": "a9c69de30c331d6f3d6c384e756ae495e992ded25d2ec5f706401440eb47ffe6",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 9,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "14,585",
+      "quote_normalized": "14,585",
+      "quote_hash": "4e77630320847f2b14688ceabf70b5dc5a2ff65d02247d31d5fa6a8602876e79",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 9,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "14,287",
+      "quote_normalized": "14,287",
+      "quote_hash": "4d2cfc56730f0e0efe697e31fc7dc0708abc743f40191eb41089b8c2aaa3c049",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 9,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Total current assets",
+      "quote_normalized": "Total current assets",
+      "quote_hash": "60d523e1c2d717ff496b3ea78cd89767dce11100964078ee4784829f307471a5",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 10,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "147,957",
+      "quote_normalized": "147,957",
+      "quote_hash": "f83bb39ce7a27d874a00b0cef3395f7306ac6d05b423351851bbe941bae81d97",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 10,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "152,987",
+      "quote_normalized": "152,987",
+      "quote_hash": "23acf113ad7ff02bc3bcae87bcacfb9b439704439f1d3217377f01bbb3954996",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 10,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Non-current assets:",
+      "quote_normalized": "Non-current assets:",
+      "quote_hash": "5566c9f95b24433d8e5a0814b7094f1fdaea21cea8e24c1cd1e958e83a621099",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 12,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Marketable securities",
+      "quote_normalized": "Marketable securities",
+      "quote_hash": "770b22b95c50e03989e01d523a7e4f85f0d755e7b665b55218824c02e813ebb7",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 13,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "77,723",
+      "quote_normalized": "77,723",
+      "quote_hash": "a8aa5fa14ee4c235656b96dd24526a4ff8d440fad3881f9cd3f095b925d31a53",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 13,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "91,479",
+      "quote_normalized": "91,479",
+      "quote_hash": "36d8c3299c9477321f41fef73aaec5d82b570a83d2222be8972d8c51050efc81",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 13,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Property, plant and equipment, net",
+      "quote_normalized": "Property, plant and equipment, net",
+      "quote_hash": "c1c4b8fb3104915c9881d49479471b899b52f3a75581ef0a4b72c6cafaea8a17",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 14,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "49,834",
+      "quote_normalized": "49,834",
+      "quote_hash": "1c013f45f4136a405a2fffc07bb56de4b6cb31076fcd9a5e6c23d3dc6d6ec14e",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 14,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "45,680",
+      "quote_normalized": "45,680",
+      "quote_hash": "1f44ef5a85a64b1eb056096471fe9fbe04a1465a588b28bb44e41d443eb822a3",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 14,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Other non-current assets",
+      "quote_normalized": "Other non-current assets",
+      "quote_hash": "c30a7d8bc65ab6e73451ab96187f85465e0b296b03b835e59e74cb02b51ef195",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 15,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "83,727",
+      "quote_normalized": "83,727",
+      "quote_hash": "97ed94ce49799de83b58de32a93c06f95e37ee528ce67264e2c7139ab6c4387e",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 15,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "74,834",
+      "quote_normalized": "74,834",
+      "quote_hash": "68af5beb1872b523dce9ae0c7d9cb9ae61f3a64cdc0f45136d16623a901329b2",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 15,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Total non-current assets",
+      "quote_normalized": "Total non-current assets",
+      "quote_hash": "a9cc6cc6676ba720e0c955445a87f510c97d803fc9eb78110404b903846924cb",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 16,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "211,284",
+      "quote_normalized": "211,284",
+      "quote_hash": "5e4f3b45e736eac724a46781915e3365b5986d513501ed39de3d345dde23ddd6",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 16,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "211,993",
+      "quote_normalized": "211,993",
+      "quote_hash": "28033f44b9d70f6d7a630d9dc612ba8413b8f4569a51ad84ddda1a323fef082e",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 16,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Total assets",
+      "quote_normalized": "Total assets",
+      "quote_hash": "3c154a4103eb1a871f0b03ab61d7be853aafa60c451515df462b24306d1eae2f",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 17,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "$",
+      "quote_normalized": "$",
+      "quote_hash": "09fc96082d34c2dfc1295d92073b5ea1dc8ef8da95f14dfded011ffb96d3e54b",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 17,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "359,241",
+      "quote_normalized": "359,241",
+      "quote_hash": "010e746e546ee6764f2429ddbe2e531b4fa793c048033623a10c602de61469d1",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 17,
+          "col_idx": 4,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "$",
+      "quote_normalized": "$",
+      "quote_hash": "09fc96082d34c2dfc1295d92073b5ea1dc8ef8da95f14dfded011ffb96d3e54b",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 17,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "364,980",
+      "quote_normalized": "364,980",
+      "quote_hash": "d2b56020257e41e77f4f84e77fcbdec3b9f6b3df14c02a60e7e11dbcc481fea8",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 17,
+          "col_idx": 10,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "LIABILITIES AND SHAREHOLDERS’ EQUITY:",
+      "quote_normalized": "LIABILITIES AND SHAREHOLDERS' EQUITY:",
+      "quote_hash": "6262f9eb3e27966442c6c380ece685ac4ec3bc63a003b326b30105370d7c53da",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 19,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Current liabilities:",
+      "quote_normalized": "Current liabilities:",
+      "quote_hash": "f128654819e36a704b19bbfecb123f13c49a9edf6d896ffcf0a721729b793ba8",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 20,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Accounts payable",
+      "quote_normalized": "Accounts payable",
+      "quote_hash": "dd8cc8768a0f54e42b2d3cb20bac5a87abd07fb8953dfc2f9c10ebfc4b431b10",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 21,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "$",
+      "quote_normalized": "$",
+      "quote_hash": "09fc96082d34c2dfc1295d92073b5ea1dc8ef8da95f14dfded011ffb96d3e54b",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 21,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "69,860",
+      "quote_normalized": "69,860",
+      "quote_hash": "da8277d26e787a60be04a78db2304b58d9b40a2636cf6adfb9403e49b091a6c8",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 21,
+          "col_idx": 4,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "$",
+      "quote_normalized": "$",
+      "quote_hash": "09fc96082d34c2dfc1295d92073b5ea1dc8ef8da95f14dfded011ffb96d3e54b",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 21,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "68,960",
+      "quote_normalized": "68,960",
+      "quote_hash": "258fc28056c581426a938d5cd10ab7c9cc23c00b8a895d5992122ae6566d573b",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 21,
+          "col_idx": 10,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Other current liabilities",
+      "quote_normalized": "Other current liabilities",
+      "quote_hash": "6dc469dd3c7dfc0c053ad74c94d2e178c6dae3ff54943c7858bcfc47c10449d9",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 22,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "66,387",
+      "quote_normalized": "66,387",
+      "quote_hash": "aa7ce271979b5a4f9b8da1d1e98a21249432629caf06864a0833c1010f3d7144",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 22,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "78,304",
+      "quote_normalized": "78,304",
+      "quote_hash": "2ce106d54feb4892c07d84d13c19d64e609a57d3886b63f3215d3eb79cc09f01",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 22,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Deferred revenue",
+      "quote_normalized": "Deferred revenue",
+      "quote_hash": "824ffe9feaa09d95492215d9763ca18e950ff6e19ea59fb65945522bea3eb054",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 23,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "9,055",
+      "quote_normalized": "9,055",
+      "quote_hash": "25bdb4dae15ce3bbcc40a8500e160121e3d1ba68880c35455af18313b4657c4b",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 23,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "8,249",
+      "quote_normalized": "8,249",
+      "quote_hash": "ea81c31b36dcc7868ad5682b065aea02eebe9d279995710302a9f33250d27484",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 23,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Commercial paper",
+      "quote_normalized": "Commercial paper",
+      "quote_hash": "b75e305056dce9301f44510e628877820a3ca0c5f5b44fc2d5ac3fb77cfbf6fe",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 24,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "7,979",
+      "quote_normalized": "7,979",
+      "quote_hash": "db565fcbc5672a8c9d7fd1996bd0d6d6bf4643eadab7f2db5e8915f9bc647c26",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 24,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "9,967",
+      "quote_normalized": "9,967",
+      "quote_hash": "cb4e1bf6eb7576efe77284466aed495326e3f85f6ab205ecd35318850b4a6f59",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 24,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Term debt",
+      "quote_normalized": "Term debt",
+      "quote_hash": "62c091a0a5711dbf99780800626b774bc50f9315c9d7655ab368e08664b233a5",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 25,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "12,350",
+      "quote_normalized": "12,350",
+      "quote_hash": "443acc884f7004d45487ee5663aa0d3e06006039d63c5ab7cf73b59791acf043",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 25,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "10,912",
+      "quote_normalized": "10,912",
+      "quote_hash": "2763b943bcbd283524c4431a1116c103b1ed68e185e19a38d45bc34102511ce7",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 25,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Total current liabilities",
+      "quote_normalized": "Total current liabilities",
+      "quote_hash": "82c962b2d638bfbac8e02ed43376cb285e786a9b5435917d905345539a6a94ad",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 26,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "165,631",
+      "quote_normalized": "165,631",
+      "quote_hash": "a278ce0ca8dfdc9fa9dfae2560c3d8a69ba7dc12647e333bffd78a2f7b7109d0",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 26,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "176,392",
+      "quote_normalized": "176,392",
+      "quote_hash": "a9f771477483412b6265091e54602f463842a01d468e19ca4f989f35fb4927cd",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 26,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Non-current liabilities:",
+      "quote_normalized": "Non-current liabilities:",
+      "quote_hash": "aed31d4b5e861a8242d854bb8e1d043c275d21282f5d5b451ced28de22101423",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 28,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Term debt",
+      "quote_normalized": "Term debt",
+      "quote_hash": "62c091a0a5711dbf99780800626b774bc50f9315c9d7655ab368e08664b233a5",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 29,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "78,328",
+      "quote_normalized": "78,328",
+      "quote_hash": "994fd854d4104009cbf05e67234b93f456ff67e808d18106900e767fb614aae6",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 29,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "85,750",
+      "quote_normalized": "85,750",
+      "quote_hash": "742e57cbff81b7aeaa2a69219f837a2a8630fbfc11152d38154667d6c34b5172",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 29,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Other non-current liabilities",
+      "quote_normalized": "Other non-current liabilities",
+      "quote_hash": "4e4c9a23bcdee112819169b4c551fa407444faa20225aac486d5c07d2014c2a3",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 30,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "41,549",
+      "quote_normalized": "41,549",
+      "quote_hash": "1a1fa29d49b4c448ab144ade0a91c1c70c52b6b9112b4f6bbaadc1913a981a95",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 30,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "45,888",
+      "quote_normalized": "45,888",
+      "quote_hash": "bdac1547d4152af280df539be99035ed8bef2a0040426317841829888becb4f6",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 30,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Total non-current liabilities",
+      "quote_normalized": "Total non-current liabilities",
+      "quote_hash": "99ddd7d0ff92e93db699caba7469a56b6f529336bc105404aae1af98dcd3bf0a",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 31,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "119,877",
+      "quote_normalized": "119,877",
+      "quote_hash": "cd714ea7522d0c8ac16ec2613297c78eaa1d4b15a14681d2cf720f28a612bc2b",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 31,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "131,638",
+      "quote_normalized": "131,638",
+      "quote_hash": "2b7d65674e3db96a972345c3d8c5c089efc2f960521e781996541b44c418c36e",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 31,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Total liabilities",
+      "quote_normalized": "Total liabilities",
+      "quote_hash": "a3a587cb3bb28eb82d19c792c98a60a96e5ead7ee91dea871830bb214fa2cc41",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 32,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "285,508",
+      "quote_normalized": "285,508",
+      "quote_hash": "065978fca22b0556f844bdbbaeee6f523e78b2f1ebfc6b423499e4af2a993e7f",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 32,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "308,030",
+      "quote_normalized": "308,030",
+      "quote_hash": "42eaf073e7ee085e6b6d1616a1253e0e665f6824cd62e05fda0eb102fd4b8399",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 32,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Commitments and contingencies",
+      "quote_normalized": "Commitments and contingencies",
+      "quote_hash": "f49ecb4b39c5fb9df5c2d08179fe68150e4284c5c8407a9c25187a6cfd128041",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 34,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Shareholders’ equity:",
+      "quote_normalized": "Shareholders' equity:",
+      "quote_hash": "5bb3bb749a0d94830a6710f36ca30655111616b627ff7d3ddb147e7db82ae8b1",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 36,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Common stock and additional paid-in capital, $0.00001par value:50,400,000shares authorized;14,773,260and15,116,786shares issued and outstanding, respectively",
+      "quote_normalized": "Common stock and additional paid-in capital, $0.00001par value:50,400,000shares authorized;14,773,260and15,116,786shares issued and outstanding, respectively",
+      "quote_hash": "c4c9c484f618ee793476cff5b7a5cf08ef9e4ddb532f4b21481646eed211ce85",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 37,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "93,568",
+      "quote_normalized": "93,568",
+      "quote_hash": "feecc8b5429df0acbc34ea07997487be11879b9ea8fe513098cc8473223fe58e",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 37,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "83,276",
+      "quote_normalized": "83,276",
+      "quote_hash": "c1bc1d5a3c81313907e5d89004b01a7a765c6d1b8bb43048022b9a6288bbb5a6",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 37,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Accumulated deficit",
+      "quote_normalized": "Accumulated deficit",
+      "quote_hash": "65cc77c55afcbca1fd886adbbe54fc1a74d1a95dfdd2043752d38799b386422a",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 38,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "(14,264)",
+      "quote_normalized": "(14,264)",
+      "quote_hash": "8bdee20a762c7e2562d33fe30193910d1d08b469faa2a3861bcb94a51c5dbeee",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 38,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "(19,154)",
+      "quote_normalized": "(19,154)",
+      "quote_hash": "9754dc092998439996854aeab754ae82440ffc753b5638145cf8447582cdd2e5",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 38,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Accumulated other comprehensive loss",
+      "quote_normalized": "Accumulated other comprehensive loss",
+      "quote_hash": "fe2e57951f7ca855197ab9c7369beaa35eeb48ffa6ac5f29289a039c045c8ef1",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 39,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "(5,571)",
+      "quote_normalized": "(5,571)",
+      "quote_hash": "b3db561741298e9128891b1d08b070908d085912b6cdf32060c8cdcce0a56a09",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 39,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "(7,172)",
+      "quote_normalized": "(7,172)",
+      "quote_hash": "ee825bf43c3d7f2bd76a354347b2bc643c008d5c662b541f2c386b5bd6a31842",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 39,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Total shareholders’ equity",
+      "quote_normalized": "Total shareholders' equity",
+      "quote_hash": "0c108bb000cbadb8ec2ed2a77eba63c987251fa98ee46e2e4f15abbbac9c687a",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 40,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "73,733",
+      "quote_normalized": "73,733",
+      "quote_hash": "33539c823df539bb96219d6aa64f5736988ea7a45173d9b3a18e3cb0a6c91e91",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 40,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "56,950",
+      "quote_normalized": "56,950",
+      "quote_hash": "f82b380ef3d291aa8127965bdaebdc7fba8e300470723a06def7bfa45e6413f5",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 40,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "Total liabilities and shareholders’ equity",
+      "quote_normalized": "Total liabilities and shareholders' equity",
+      "quote_hash": "278eb6e2f66082155448069fb526c7880845a355813f01f33f3eefcdcc53035d",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 41,
+          "col_idx": 0,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "$",
+      "quote_normalized": "$",
+      "quote_hash": "09fc96082d34c2dfc1295d92073b5ea1dc8ef8da95f14dfded011ffb96d3e54b",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 41,
+          "col_idx": 3,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "359,241",
+      "quote_normalized": "359,241",
+      "quote_hash": "010e746e546ee6764f2429ddbe2e531b4fa793c048033623a10c602de61469d1",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 41,
+          "col_idx": 4,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "$",
+      "quote_normalized": "$",
+      "quote_hash": "09fc96082d34c2dfc1295d92073b5ea1dc8ef8da95f14dfded011ffb96d3e54b",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 41,
+          "col_idx": 9,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    },
+    {
+      "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+      "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+      "source_version": 1,
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "locator_version": "locator-v1",
+      "quote_normalization_version": "quote-norm-v1",
+      "quote": "364,980",
+      "quote_normalized": "364,980",
+      "quote_hash": "d2b56020257e41e77f4f84e77fcbdec3b9f6b3df14c02a60e7e11dbcc481fea8",
+      "locators": [
+        {
+          "page_no": null,
+          "bbox": null,
+          "table_ordinal": 24,
+          "row_idx": 41,
+          "col_idx": 10,
+          "block_order": null,
+          "source_anchor": null
+        }
+      ]
+    }
+  ],
+  "actual_bundle_before": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "503c9b8d-ac98-4385-815e-700306d12ca0",
+    "query": "What is Apple's consolidated Total assets for 2025-09-27, in the report's original units?",
+    "intent": "fact_query",
+    "route": "facts",
+    "probe_reason": "unique_fact",
+    "constraints": {
+      "allowed_doc_ids": [
+        "bc90098c-295d-4623-91ca-7c15b9e25eab"
+      ],
+      "entity_id": "51e47d63-8d6d-4419-8fa9-f93af787ef28",
+      "entity_name": null,
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "currency": "USD",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2025-09-27",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "numeric_value",
+        "detail": "committed_fact 唯一且在允许范围内",
+        "satisfied": true,
+        "gap": null
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "035f7cca-d6a0-4fa4-831b-f2a81f3fe86b",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+            "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+            "source_version": 1,
+            "parser_version": "p3-public-production-d58cf428d1fce942",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "359,241",
+            "quote_normalized": "359,241",
+            "quote_hash": "010e746e546ee6764f2429ddbe2e531b4fa793c048033623a10c602de61469d1",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 24,
+                "row_idx": 17,
+                "col_idx": 4,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+            "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+            "source_version": 1,
+            "parser_version": "p3-public-production-d58cf428d1fce942",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Total assets",
+            "quote_normalized": "Total assets",
+            "quote_hash": "3c154a4103eb1a871f0b03ab61d7be853aafa60c451515df462b24306d1eae2f",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 24,
+                "row_idx": 17,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+            "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+            "source_version": 1,
+            "parser_version": "p3-public-production-d58cf428d1fce942",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "$",
+            "quote_normalized": "$",
+            "quote_hash": "09fc96082d34c2dfc1295d92073b5ea1dc8ef8da95f14dfded011ffb96d3e54b",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 24,
+                "row_idx": 17,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+            "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+            "source_version": 1,
+            "parser_version": "p3-public-production-d58cf428d1fce942",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "$",
+            "quote_normalized": "$",
+            "quote_hash": "09fc96082d34c2dfc1295d92073b5ea1dc8ef8da95f14dfded011ffb96d3e54b",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 24,
+                "row_idx": 17,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+            "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+            "source_version": 1,
+            "parser_version": "p3-public-production-d58cf428d1fce942",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "364,980",
+            "quote_normalized": "364,980",
+            "quote_hash": "d2b56020257e41e77f4f84e77fcbdec3b9f6b3df14c02a60e7e11dbcc481fea8",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 24,
+                "row_idx": 17,
+                "col_idx": 10,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+            "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+            "source_version": 1,
+            "parser_version": "p3-public-production-d58cf428d1fce942",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "September 27, 2025",
+            "quote_normalized": "September 27, 2025",
+            "quote_hash": "3c1050fd3ffe92ed0a8880d2666619d1a6e92f13b58c47e3709f5e9e6b3e2ef3",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 24,
+                "row_idx": 1,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+            "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+            "source_version": 1,
+            "parser_version": "p3-public-production-d58cf428d1fce942",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "September 28, 2024",
+            "quote_normalized": "September 28, 2024",
+            "quote_hash": "184cfcb842c2322d5d9d7ee33dcc11c7103e5a8e475d5c8108c0f8c4d78fe6fe",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 24,
+                "row_idx": 1,
+                "col_idx": 9,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+            "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+            "source_version": 1,
+            "parser_version": "p3-public-production-d58cf428d1fce942",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "ASSETS:",
+            "quote_normalized": "ASSETS:",
+            "quote_hash": "fe745b8ce78b0885453c1226ebf05e163e49ce656ccb2255896895ff86f75975",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 24,
+                "row_idx": 2,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "bc90098c-295d-4623-91ca-7c15b9e25eab",
+            "document_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+            "source_version": 1,
+            "parser_version": "p3-public-production-d58cf428d1fce942",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "Current assets:",
+            "quote_normalized": "Current assets:",
+            "quote_hash": "4d7094bbae505821b504efa23ed3eaea12cd48c1eceb0d349778dc113853ad09",
+            "locators": [
+              {
+                "page_no": null,
+                "bbox": null,
+                "table_ordinal": 24,
+                "row_idx": 3,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "359241",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value_source_tier": "committed_fact",
+        "fact_id": "8f198e0b-6ea7-4107-8335-0a7223603544",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "51e47d63-8d6d-4419-8fa9-f93af787ef28",
+        "metric_code": "total_assets",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2025-09-27",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "Total assets"
+      }
+    ],
+    "answer_slots": [
+      {
+        "evidence_id": "035f7cca-d6a0-4fa4-831b-f2a81f3fe86b",
+        "source_type": "fact",
+        "value_source_tier": "committed_fact",
+        "value": "359241",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD"
+      }
+    ],
+    "sufficiency": "sufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [],
+    "gaps": [],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-d58cf428d1fce942",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "expected_original_group_numerator": 0,
+  "expected_after_original_context": 1,
+  "original_source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f"
+}

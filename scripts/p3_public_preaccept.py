@@ -271,22 +271,29 @@ class ActualAdapter:
             # 重建来源描述，不用事实元数据猜原文表头。
             contexts = [c for c in self.catalog.contexts if c.cell_key == cell.key]
             for relation in contexts:
-                label_units = [u for u in delivered if u.key in relation.row_label_keys]
-                header_units = [u for u in delivered if u.key in relation.period_header_keys]
-                for label in label_units:
-                    for header in header_units:
-                        original_sources.append(
-                            Source(
-                                document_id=identity.document_id,
-                                source_sha256=cell.source_sha256,
-                                locator=cell.locator,
-                                quote=cell.quote,
-                                quote_sha256=cell.quote_sha256,
-                                normalization_version="quote-norm-v1",
-                                row_label=label.quote,
-                                period_header=header.quote,
-                            )
-                        )
+                index = {u.key: u for u in delivered}
+                if not all(
+                    k in index for k in relation.row_label_keys + relation.period_header_keys
+                ):
+                    continue
+                original_sources.append(
+                    Source(
+                        document_id=identity.document_id,
+                        source_sha256=cell.source_sha256,
+                        locator=cell.locator,
+                        quote=cell.quote,
+                        quote_sha256=cell.quote_sha256,
+                        normalization_version="quote-norm-v1",
+                        row_label=relation.row_label_joiner.join(
+                            index[k].quote for k in relation.row_label_keys
+                        ),
+                        period_header=relation.period_header_joiner.join(
+                            index[k].quote for k in relation.period_header_keys
+                        ),
+                    )
+                )
+            if contexts:
+                continue  # 有冻结的组成关系时，不再把单个部件伪装成完整标签。
             same_table = [
                 u
                 for u in delivered
@@ -589,7 +596,7 @@ async def run(output: Path, binding: Path) -> dict[str, Any]:
         "query_parallelism": 2,
         "deadline_s": 45,
         "source_scoring": "evidence-match-v1",
-        "original_source_context_policy": "verified_pdf_page_and_selected_lines_v1",
+        "original_source_context_policy": "verified_pdf_pages_and_html_selected_nodes_v2",
         "diagnostic_retrieval_query_policy": "explicit_disclosure_clause_v1",
         "positive_constraints": "explicit_annotated_entity_metric_scope_period_currency",
         "computed_metric_target": "production_query_dictionary_not_first_input_identity",

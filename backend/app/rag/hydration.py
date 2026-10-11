@@ -46,6 +46,7 @@ from app.db.models.chunks import Chunk
 from app.db.models.ingest import Block, Document, Table, TableCell
 from app.ingest.normalize import normalize_text
 from app.rag.facts_scope import ScopedFactView
+from app.rag.original_html import OriginalHtmlRegion, read_html_regions
 from app.rag.original_pdf import OriginalPdfRegion, read_pdf_regions
 from app.rag.rerank_stage import DELIVER_TOP_N, RankedItem, RankingChain
 
@@ -339,6 +340,12 @@ class HydrationSnapshot:
         default_factory=dict
     )
     context_warnings: tuple[str, ...] = ()
+    original_html_cells: Mapping[tuple[uuid.UUID, int, int, int], OriginalHtmlRegion] = field(
+        default_factory=dict
+    )
+    original_html_blocks: Mapping[tuple[uuid.UUID, str], OriginalHtmlRegion] = field(
+        default_factory=dict
+    )
 
     def cell_by_id(self, cell_id: uuid.UUID) -> LoadedCell | None:
         for cell in self.cells:
@@ -372,18 +379,24 @@ async def attach_original_pdf_context(
     loader: OriginalSourceLoader | None,
     allowed_doc_ids: Collection[uuid.UUID],
 ) -> HydrationSnapshot:
-    """只回读本次已定位来源的原页，摘要或原件不可用时保留可见缺口。"""
+    """回读已定位的 PDF 页及 HTML 格/块；摘要或原件不可用时保留缺口。"""
     if loader is None:
         return snapshot
     wanted: dict[uuid.UUID, set[int]] = {}
     for block in snapshot.blocks:
-        if block.page_no and block.doc_id in allowed_doc_ids:
-            wanted.setdefault(block.doc_id, set()).add(block.page_no)
+        if block.doc_id in allowed_doc_ids and (block.page_no or block.source_anchor):
+            pages = wanted.setdefault(block.doc_id, set())
+            if block.page_no:
+                pages.add(block.page_no)
     for cell in snapshot.cells:
         table = snapshot.tables.get(cell.table_id)
-        if table and cell.page_no and table.doc_id in allowed_doc_ids:
-            wanted.setdefault(table.doc_id, set()).add(cell.page_no)
+        if table and table.doc_id in allowed_doc_ids:
+            pages = wanted.setdefault(table.doc_id, set())
+            if cell.page_no:
+                pages.add(cell.page_no)
     originals: dict[tuple[uuid.UUID, int], tuple[OriginalPdfRegion, ...]] = {}
+    html_cells: dict[tuple[uuid.UUID, int, int, int], OriginalHtmlRegion] = {}
+    html_blocks: dict[tuple[uuid.UUID, str], OriginalHtmlRegion] = {}
     warnings = list(snapshot.context_warnings)
     for doc_id, pages in wanted.items():
         doc = snapshot.documents.get(doc_id)
@@ -395,6 +408,27 @@ async def attach_original_pdf_context(
             warnings.append(f"original_pdf_context_source_missing:{doc_id}")
             continue
         try:
+            if not raw.startswith(b"%PDF-"):
+                html = read_html_regions(raw, source_sha256=doc.file_hash)
+                selected_cells = {
+                    (table.ordinal, c.row_idx, c.col_idx)
+                    for c in snapshot.cells
+                    if (table := snapshot.tables.get(c.table_id)) and table.doc_id == doc_id
+                }
+                selected_blocks = {b.source_anchor for b in snapshot.blocks if b.doc_id == doc_id}
+                for region in html:
+                    if region.source_anchor in selected_blocks and region.source_anchor:
+                        html_blocks[doc_id, region.source_anchor] = region
+                    if (
+                        region.table_ordinal is not None
+                        and region.row_idx is not None
+                        and region.col_idx is not None
+                    ):
+                        for row in range(region.row_idx, region.row_idx + region.row_span):
+                            for col in range(region.col_idx, region.col_idx + region.col_span):
+                                if (region.table_ordinal, row, col) in selected_cells:
+                                    html_cells[doc_id, region.table_ordinal, row, col] = region
+                continue
             # 字层回读按事件循环顺序执行，避免两个请求在线程中并发调用 MuPDF。
             # 只处理已定位的少数页，重复原件/页集合复用不可变缓存。
             regions = read_pdf_regions(raw, source_sha256=doc.file_hash, pages=frozenset(pages))
@@ -407,7 +441,13 @@ async def attach_original_pdf_context(
             if not selected:
                 warnings.append(f"original_pdf_context_page_text_missing:{doc_id}:{page_no}")
             originals[doc_id, page_no] = selected
-    return replace(snapshot, original_pages=originals, context_warnings=tuple(warnings))
+    return replace(
+        snapshot,
+        original_pages=originals,
+        original_html_cells=html_cells,
+        original_html_blocks=html_blocks,
+        context_warnings=tuple(warnings),
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -503,6 +543,32 @@ def _original_context_fragments(
     不把模板、数据库推断期间或外部问句写进任何 quote。
     """
     fragments = []
+    seen_html = set()
+    for loc in locations:
+        original = None
+        if loc.table_ordinal is not None and loc.row_idx is not None and loc.col_idx is not None:
+            original = snapshot.original_html_cells.get(
+                (document.doc_id, loc.table_ordinal, loc.row_idx, loc.col_idx)
+            )
+        elif loc.source_anchor:
+            original = snapshot.original_html_blocks.get((document.doc_id, loc.source_anchor))
+        if original is not None and original not in seen_html:
+            seen_html.add(original)
+            fragments.append(
+                _fragment(
+                    document,
+                    context,
+                    quote=original.quote,
+                    locators=(
+                        SourceLocator(
+                            source_anchor=original.source_anchor,
+                            table_ordinal=original.table_ordinal,
+                            row_idx=original.row_idx,
+                            col_idx=original.col_idx,
+                        ),
+                    ),
+                )
+            )
     pages = {loc.page_no for loc in locations if loc.page_no is not None}
     for page_no in sorted(pages):
         for region in snapshot.original_pages.get((document.doc_id, page_no), ()):
