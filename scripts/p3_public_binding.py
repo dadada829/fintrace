@@ -55,6 +55,50 @@ def unique_subquote(actual: str, expected: str) -> str | None:
     )
 
 
+def original_region_cells(
+    page: Any, box: list[float], quote: str, cells: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """核对被表格列界切开的正文：原页逐字回读与源格拼接必须同时成立。
+
+    中文字形可跨越抽取列界，不能要求整个 word 只落在一个格内。
+    只连接与原区域相交的真实文字格；允许版面空白差异，不删除标点或负号。
+    原页 quote 本身仍按冻结 quote-norm-v1 保留，不改覆盖函数。
+    """
+    region = pymupdf.Rect(box)
+    original = page.get_text("text", clip=region).strip()
+    if normalize_quote(original) != normalize_quote(quote):
+        return []
+    selected = [
+        c
+        for c in cells
+        if c["bbox"] and c["raw_text"] and region.intersects(pymupdf.Rect(c["bbox"]))
+    ]
+    selected.sort(key=lambda c: (c["bbox"][1], c["bbox"][0], c["row_idx"], c["col_idx"]))
+    compact = lambda text: "".join(normalize_quote(text).split())  # noqa: E731
+    if compact("".join(c["raw_text"] for c in selected)) != compact(quote):
+        return []
+    raw = page.get_text("rawdict", clip=region)
+    glyphs = [
+        char
+        for block in raw["blocks"]
+        if block["type"] == 0
+        for line in block["lines"]
+        for span in line["spans"]
+        for char in span["chars"]
+        if char["c"].strip()
+    ]
+    if not glyphs or any(
+        not any(
+            pymupdf.Rect(c["bbox"]).intersects(pymupdf.Rect(char["bbox"]))
+            and char["c"] in c["raw_text"]
+            for c in selected
+        )
+        for char in glyphs
+    ):
+        return []
+    return selected
+
+
 class LiveSources:
     def __init__(self, conn: Any, catalog: SourceCatalog) -> None:
         self.conn, self.catalog = conn, catalog
@@ -277,13 +321,23 @@ class LiveSources:
                         (doc["doc_id"], page),
                     ).fetchall()
                     blocks += self.conn.execute(
-                        "SELECT c.cell_id::text AS container_id,c.raw_text AS text,c.bbox,"
+                        "SELECT c.cell_id::text AS container_id,c.raw_text AS text,c.raw_text,"
+                        "c.col_idx,c.bbox,"
                         "NULL::int AS order_index,c.cell_id::text,t.table_id::text,c.row_idx "
                         "FROM table_cells c JOIN tables t USING(table_id) "
                         "WHERE t.doc_id=%s AND c.page_no=%s AND c.raw_text IS NOT NULL",
                         (doc["doc_id"], page),
                     ).fetchall()
                     selected: dict[str, dict[str, Any]] = {}
+                    split_cells = original_region_cells(
+                        pdf[page - 1],
+                        box,
+                        unit.quote,
+                        [r for r in blocks if r["cell_id"]],
+                    )
+                    if split_cells:
+                        selected = {r["container_id"]: r for r in split_cells}
+                        words = []  # 下方走相同 chunk 溯源；原页字形/格拼接已独立核验。
                     for word in words:
                         found = [
                             r
@@ -296,7 +350,7 @@ class LiveSources:
                             break
                         selected.update({r["container_id"]: r for r in found})
                     else:
-                        if not words or not selected:
+                        if (not words and not split_cells) or not selected:
                             continue
                         chunks: set[str] = set()
                         for block in selected.values():
@@ -328,6 +382,7 @@ class LiveSources:
                                 "chunk_ids": sorted(chunks),
                                 "mapping_kind": "original_pdf_region_to_live_containers",
                                 "original_glyphs_verified": len(words),
+                                "split_cell_original_region_verified": bool(split_cells),
                                 "live_quote_exact": False,
                                 "binding_text_comparison": "glyph_geometry_and_layout_whitespace",
                             }

@@ -201,6 +201,23 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
             )
             context_table = by_ordinal.get(ordinal)
             if context_table is not None:
+                # 真实 SEC 排版表可单独承载整行报表标题（Intel 2024 表121），
+                # 下一张表才是数值主表。只传递唯一、独立的标题，不将正文引用、
+                # 附注分类或包含数据的普通表当标题；MD&A 状态仍优先。
+                texts = {c.strip() for row in context_table.grid for c in row if c and c.strip()}
+                if len(texts) == 1 and current_authority != "mda":
+                    heading = next(iter(texts))
+                    heading_match = _STATEMENT.search(heading)
+                    if (
+                        heading_match
+                        and len(heading) < 140
+                        and _is_title_line(
+                            heading, heading_match.group(0), registrant_name=registrant_name
+                        )
+                    ):
+                        nearby_title = heading
+                        table_index += 1
+                        continue
                 if current_authority == "mda":
                     context_table.source_authority = "mda"
                 elif nearby_title:
