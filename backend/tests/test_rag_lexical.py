@@ -15,7 +15,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.rag.lexical import (
     JIEBA_CONFIG,
+    LEXICAL_RULE_VERSION,
     NORM_FUNCTION,
+    build_candidate_tsquery,
     build_lexical_stmt,
     build_tsquery,
     channel_name,
@@ -57,6 +59,56 @@ class TestBranchCombination:
         _j, _n, tsq = build_tsquery("贵州茅台 2024")
         assert tsq is not None
         assert ":" in tsq and "贵州茅台" not in tsq
+
+
+class TestCandidateUnion:
+    def test_query_skeleton_and_version_golden(self) -> None:
+        assert LEXICAL_RULE_VERSION == "v3_strict_union_any_text"
+        assert build_candidate_tsquery("营业收入 2024") == (
+            True,
+            True,
+            "(((plainto_tsquery('public.jiebacfg'::regconfig, :query)) && "
+            "(plainto_tsquery('pg_catalog.simple'::regconfig, "
+            "fts.ft_norm_numbers_v1(:query)))) || "
+            "(replace(plainto_tsquery('public.jiebacfg'::regconfig, :query)::text, "
+            "' & ', ' | ')::tsquery))",
+        )
+
+    @pytest.mark.parametrize("query", ["416,161", "!?!", ""])
+    def test_numeric_and_empty_queries_keep_original_contract(self, query: str) -> None:
+        assert build_candidate_tsquery(query) == build_tsquery(query)
+
+    @pytest.mark.asyncio
+    async def test_nonempty_strict_scope_cannot_suppress_text_union(self) -> None:
+        from types import SimpleNamespace
+
+        # 此 stub 仅钉控制流，实际招商银行失败原文另由实库探针验证。
+        rows = [
+            SimpleNamespace(chunk_id=uuid.uuid4(), text="strict result", score=0.2),
+            SimpleNamespace(chunk_id=uuid.uuid4(), text="partial text result", score=0.1),
+        ]
+
+        class Session:
+            calls = 0
+
+            async def execute(self, statement, params):
+                self.calls += 1
+                sql = str(statement.compile(dialect=postgresql.dialect()))
+                assert " || " in sql and "replace(plainto_tsquery" in sql
+                assert "doc_id IN" in sql and "chunk_type IN" in sql
+                assert params == {"query": "source disclosure"}
+                return SimpleNamespace(all=lambda: rows)
+
+        session = Session()
+        result = await retrieve_lexical_channel(
+            cast("AsyncSession", session),
+            "source disclosure",
+            allowed_doc_ids={_DOC},
+            space=EvidenceSpace.NARRATIVE,
+            limit=2,
+        )
+        assert session.calls == 1 and result.returned == result.requested == 2
+        assert [r.chunk_id for r in result.candidates] == [r.chunk_id for r in rows]
 
 
 class TestStatementShape:

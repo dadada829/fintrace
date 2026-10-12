@@ -30,7 +30,7 @@ from app.rag.hydration import (
     hydrate_table_chunk,
     load_hydration_snapshot,
 )
-from app.rag.lexical import JIEBA_CONFIG, LEXICAL_RULE_VERSION, build_tsquery
+from app.rag.lexical import LEXICAL_RULE_VERSION, build_candidate_tsquery
 from app.rag.query_analysis import retrieval_query
 from app.rag.rerank_stage import RankedItem
 from app.rag.vector import EvidenceSpace
@@ -58,7 +58,7 @@ def eligible_ids(
     possible: list[UUID],
 ) -> tuple[list[UUID], str]:
     ctx.require_active()
-    has_text, _, tsq = build_tsquery(query)
+    has_text, _, tsq = build_candidate_tsquery(query)
     if tsq is None:
         return [], "empty_query"
     params = {
@@ -69,20 +69,8 @@ def eligible_ids(
     }
     base = "c.doc_id=ANY(%(docs)s) AND c.chunk_type=ANY(%(types)s)"
     conn = ctx.connection
-    strict = conn.execute(
-        sql.SQL("SELECT EXISTS(SELECT 1 FROM chunks c WHERE {} AND {}) AS hit").format(
-            sql.SQL(base), sql.SQL(match_clause(tsq))
-        ),
-        params,
-    ).fetchone()["hit"]
-    mode = "strict"
-    if not strict and has_text:
-        tsq = (
-            f"(replace(plainto_tsquery('{JIEBA_CONFIG}'::regconfig, :query)::text, "
-            "' & ', ' | ')::tsquery)"
-        )
-        mode = "relaxed_text"
-    # 与线上融合前相同的 intro 源格资格。严格→OR 的裁决在资格过滤前。
+    mode = "strict_union_any_text" if has_text else "strict_numeric"
+    # 与线上使用相同候选骨架及融合前 intro 源格资格，不按 Gold 局部回退。
     eligibility = (
         "NOT(c.chunk_type='intro' AND c.table_id IS NOT NULL "
         "AND EXISTS(SELECT 1 FROM table_cells x WHERE x.table_id=c.table_id) "

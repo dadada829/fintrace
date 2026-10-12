@@ -83,24 +83,23 @@ class RecordedConnection:
         return []
 
 
-@pytest.mark.parametrize("strict_hit,mode", [(True, "strict"), (False, "relaxed_text")])
-def test_ceiling_uses_scope_space_before_global_strict_fallback_and_no_rank_limit(strict_hit, mode):
+def test_ceiling_uses_production_union_without_target_dependent_fallback_or_rank_limit():
     ctx = object.__new__(guard.ValidatedCorpus)
     ctx.active = True
-    ctx.connection = RecordedConnection(strict_hit)
+    ctx.connection = RecordedConnection(True)
     doc = UUID("3e49a96a-ec86-416e-b66a-008d552f097e")
     query = "cash equivalents'); DROP TABLE facts; --"
     ids, actual_mode = eligible_ids(ctx, query, [doc], EvidenceSpace.TABLE, [])
-    assert ids == [] and actual_mode == mode
-    strict, final = ctx.connection.calls
-    assert "SELECT EXISTS" in strict[0]
-    assert "c.chunk_id=ANY" not in strict[0]  # 回退依据整个允许空间，不按 Gold 目标局部回退。
-    for statement, params in (strict, final):
+    assert ids == [] and actual_mode == "strict_union_any_text"
+    assert len(ctx.connection.calls) == 1
+    final = ctx.connection.calls[0]
+    for statement, params in (final,):
         assert query not in statement and params["query"] == query
         assert "doc_id=ANY" in statement and "chunk_type=ANY" in statement
         assert params["docs"] == [doc] and params["types"] == ["row", "intro"]
         assert "LIMIT" not in statement and "ts_rank" not in statement
-    assert ("replace(plainto_tsquery" in final[0]) is (not strict_hit)
+    assert "replace(plainto_tsquery" in final[0] and " || " in final[0]
+    assert "SELECT EXISTS" not in final[0]
     assert "h.is_header" in final[0]
 
 

@@ -8,9 +8,8 @@
 
 - tsquery 参数化构造：本模块只拼自己的 SQL 骨架，用户输入永远经
   `:query` 绑定，不进查询语法；
-- 正文词项与数字词项的 **AND 组合**是第一版查询规则，由
-  `LEXICAL_RULE_VERSION` 钉版本；OR 组合/权重在 train/dev baseline 上
-  验证后随新规则版本冻结，改规则 = 新版本号 + golden；
+- 严格 AND 与正文 OR 始终取候选并集；纯数字保持严格查询。
+  `LEXICAL_RULE_VERSION` 钉版本，改规则 = 新版本号 + golden；
 - 两支均空（纯标点/空白/无词项字符）→ **不触库、不构造全库匹配**，
   直接返回空结果；
 - 缺额无 ANN 概念：实返少于请求只可能是语料耗尽，记
@@ -34,7 +33,7 @@ from app.rag.models import NARRATIVE_DEFAULT_LIMIT, TABLE_DEFAULT_LIMIT
 from app.rag.vector import EvidenceSpace
 
 # 查询规则版本（ADR-0030 §3/§4）：函数/词典/组合策略变化 = 新版本 + golden。
-LEXICAL_RULE_VERSION = "v2_strict_then_any_text"
+LEXICAL_RULE_VERSION = "v3_strict_union_any_text"
 JIEBA_CONFIG = "public.jiebacfg"
 SIMPLE_CONFIG = "pg_catalog.simple"
 NORM_FUNCTION = "fts.ft_norm_numbers_v1"
@@ -102,6 +101,22 @@ def build_tsquery(query: str) -> tuple[bool, bool, str | None]:
     return has_text, has_digit, f"({combined})"
 
 
+def build_candidate_tsquery(query: str) -> tuple[bool, bool, str | None]:
+    """严格查询与正文 OR 的候选并集；不由其他切片是否命中决定来源资格。
+
+    纯数字仍保留原严格规则。文本问句的严格命中也全部保留；扩大后的
+    同一 tsquery 用于过滤和 ts_rank，不增加各空间 Top-K 或放宽文档范围。
+    """
+    has_text, has_digit, strict = build_tsquery(query)
+    if strict is None or not has_text:
+        return has_text, has_digit, strict
+    relaxed = (
+        f"(replace(plainto_tsquery('{JIEBA_CONFIG}'::regconfig, :query)::text, "
+        "' & ', ' | ')::tsquery)"
+    )
+    return has_text, has_digit, f"({strict} || {relaxed})"
+
+
 def build_lexical_stmt(
     *,
     allowed_doc_ids: Collection[uuid.UUID],
@@ -158,7 +173,7 @@ async def retrieve_lexical_channel(
         limit = default_limit_for(space)
     if type(limit) is not int or limit < 1:
         raise ValueError("limit 必须是正整数")
-    has_jieba, has_numeric, tsq = build_tsquery(query)
+    has_jieba, has_numeric, tsq = build_candidate_tsquery(query)
     if tsq is None:
         return LexicalChannelResult(
             channel=channel_name(space),
@@ -176,18 +191,6 @@ async def retrieve_lexical_channel(
         allowed_doc_ids=frozenset(allowed_doc_ids), space=space, limit=limit, tsq=tsq
     )
     rows = (await session.execute(stmt, {"query": query})).all()
-    if not rows and has_jieba:
-        # 自然问句包含“如何/定位/source cell”等操作词，逐词 AND 常使正文零召回。
-        # 只在严格查询无命中时使用正文词项 OR；数字不单独扩大到全年度。
-        # tsquery 仍完全由数据库生成，用户输入仍经绑定参数传入。
-        relaxed = (
-            f"(replace(plainto_tsquery('{JIEBA_CONFIG}'::regconfig, :query)::text, "
-            "' & ', ' | ')::tsquery)"
-        )
-        relaxed_stmt = build_lexical_stmt(
-            allowed_doc_ids=frozenset(allowed_doc_ids), space=space, limit=limit, tsq=relaxed
-        )
-        rows = (await session.execute(relaxed_stmt, {"query": query})).all()
     candidates = tuple(
         LexicalCandidate(
             chunk_id=row.chunk_id,
@@ -220,6 +223,7 @@ __all__ = [
     "TABLE_LEXICAL",
     "LexicalCandidate",
     "LexicalChannelResult",
+    "build_candidate_tsquery",
     "build_lexical_stmt",
     "build_tsquery",
     "channel_name",

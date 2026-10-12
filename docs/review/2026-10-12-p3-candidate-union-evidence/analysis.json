@@ -1,0 +1,114 @@
+{
+  "schema_version": "p3-candidate-union-full-analysis-v1",
+  "requests_verified": 202,
+  "calculation_numeric_exact": 11,
+  "calculation_denominator": 11,
+  "calculation_checks": [
+    {
+      "id": "guide50-delta-aapl-2025-income_tax_expense",
+      "numeric_exact": true
+    },
+    {
+      "id": "guide50-delta-tsla-2024-operating_income",
+      "numeric_exact": true
+    },
+    {
+      "id": "guide50-delta-ashare-000001-2024-total_assets",
+      "numeric_exact": true
+    },
+    {
+      "id": "guide50-delta-ashare-000333-2024-cash_and_equivalents",
+      "numeric_exact": true
+    },
+    {
+      "id": "guide50-debt-to-assets-apple",
+      "numeric_exact": true
+    },
+    {
+      "id": "public160-delta-amzn-2025",
+      "numeric_exact": true
+    },
+    {
+      "id": "public160-delta-ashare-601318-2024",
+      "numeric_exact": true
+    },
+    {
+      "id": "public160-delta-msft-2025",
+      "numeric_exact": true
+    },
+    {
+      "id": "public160-delta-jpm-2025",
+      "numeric_exact": true
+    },
+    {
+      "id": "public160-delta-ashare-600519-2024",
+      "numeric_exact": true
+    },
+    {
+      "id": "public160-delta-ashare-600036-2024",
+      "numeric_exact": true
+    }
+  ],
+  "intent_matches": 160,
+  "route_matches": 160,
+  "source_fragments_checked": 17406,
+  "scope_pollution": 0,
+  "positive_source_regressions": 0,
+  "negative_by_category": {
+    "ambiguous": {
+      "total": 6,
+      "matches": 6,
+      "numeric_answers": 0
+    },
+    "incomparable_period": {
+      "total": 6,
+      "matches": 6,
+      "numeric_answers": 0
+    },
+    "missing_fact": {
+      "total": 6,
+      "matches": 6,
+      "numeric_answers": 0
+    },
+    "no_evidence": {
+      "total": 6,
+      "matches": 6,
+      "numeric_answers": 0
+    },
+    "unknown_metric": {
+      "total": 6,
+      "matches": 6,
+      "numeric_answers": 0
+    },
+    "unknown_unit": {
+      "total": 6,
+      "matches": 6,
+      "numeric_answers": 0
+    },
+    "zero_denominator": {
+      "total": 6,
+      "matches": 6,
+      "numeric_answers": 0
+    }
+  },
+  "latency_p50_ms": 4568.0835,
+  "latency_p95_ms": 14064.499,
+  "channel_failures": 0,
+  "rerank_timeouts": [
+    {
+      "id": "public160-narrative-ashare-600519-2024-1",
+      "source_complete": true,
+      "scoring_path": "rrf"
+    }
+  ],
+  "engineering_p95_above_13000_ms": true,
+  "sufficiency_counts": {
+    "sufficient": 48,
+    "insufficient": 148,
+    "ambiguous": 6
+  },
+  "measured_with_parallel_diagnostic_reads": false,
+  "performance_acceptance": false,
+  "formal_acceptance": false,
+  "private_holdout_read": false
+}
