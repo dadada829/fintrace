@@ -171,6 +171,10 @@ def _candidate(cell_row: int, value: Decimal, **overrides: Any) -> FactCandidate
         scope=Scope.CONSOLIDATED,
         unit="million",
         scale=1_000_000,
+        # currency 是口径五件套之一，缺它走 fact_gaps 而不是 facts
+        # （`FactCandidate.missing()` 与读侧 validation/calculations 对齐后，
+        # 2026-10-10 起 currency 从"可选"变成"必需"——本夹具必须显式给）。
+        currency="USD",
         unit_source=UnitSource.TABLE,
         extractor=ExtractorKind.RULE,
     )

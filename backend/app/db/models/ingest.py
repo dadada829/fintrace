@@ -187,8 +187,22 @@ class Block(Base):
     )
 
     __table_args__ = (
+        # 只有唯一索引。(doc_id, order_index) 上再挂一个非唯一索引是纯写放大：
+        # blocks 是 L1 写入量最大的表，每次 INSERT/UPDATE 都要多维护一棵**键完全
+        # 相同**的 btree，而非唯一索引不提供唯一索引没有的任何查询能力。
+        #
+        # 注意别说"查询计划永远优先选唯一索引"——实测（explain on 11723 行真实库）
+        # planner 会选中这个非唯一索引：两者同键集、同选择性，它当时体积更小。
+        # 所以删它的理由**不是**"它不会被用"，而是"用它和用唯一索引是等价的，
+        # 而维护两棵等价的树没有意义"。删掉后同一批查询由 uq_blocks_doc_order 承接。
+        #
+        # 历史：P1 基线是 (doc_id, page_no, order_index)；page_no 可空且大多为
+        # NULL（HTML 源无页概念），进索引没有选择性，20261005_1200 把它收敛成
+        # (doc_id, order_index)——收敛完就与 uq_blocks_doc_order 逐字相同了。
+        # 那一步该直接删掉索引，而不是换个列集留着；名字里的 page_no 也早已不在
+        # 列集里，按名做 DROP / EXPLAIN 判断会被带偏。删除迁移见
+        # 20261011_0200_p3_drop_dup_idx。
         Index("uq_blocks_doc_order", "doc_id", "order_index", unique=True),
-        Index("ix_blocks_doc_id_page_no_order_index", "doc_id", "order_index"),
     )
 
 

@@ -134,10 +134,32 @@ async def _vector(conn, doc_id: uuid.UUID, model: str):
     )
 
 
+def _fts_function_exists(conn) -> bool:
+    """全局 fts schema 里的归一化函数是否已存在（= 目标库升过 FTS 迁移）。"""
+    return bool(
+        conn.execute(
+            text(
+                "SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
+                "WHERE n.nspname = 'fts' AND p.proname = 'ft_norm_numbers_v1'"
+            )
+        ).first()
+    )
+
+
 def test_lexical_vector_rrf_in_isolated_schema():
     engine = create_engine(EnvSettings().database_url.replace("+asyncpg", "+psycopg"))
     schema = "p3_step5_" + uuid.uuid4().hex
     fts = _load_fts_migration()
+    with engine.connect() as probe:
+        if _fts_function_exists(probe):
+            # 同 test_p3_chunk_fts_migration_integration：全局 fts 函数已存在时
+            # upgrade 仍可重放（迁移用 CREATE OR REPLACE），但本测试末尾的
+            # fts.downgrade() 会 drop 它，而 public.chunks.content_tsv 依赖它。
+            pytest.skip(
+                "目标库已 upgrade 过 FTS 迁移，隔离往返不成立（downgrade 会 drop 被 "
+                "public.chunks.content_tsv 依赖的函数）。见 docs/adr/0031 §4 的 "
+                "2026-10-11 更新块"
+            )
     try:
         with engine.connect() as conn, conn.begin() as transaction:
             conn.execute(text(f'CREATE SCHEMA "{schema}"'))

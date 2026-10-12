@@ -34,8 +34,17 @@ depends_on: str | Sequence[str] | None = None
 FTS_SCHEMA = "fts"
 FTS_CONFIG = "public.jiebacfg"
 
+# `CREATE OR REPLACE` 而不是 `CREATE`：本迁移的自有对象建在**固定的全局 schema
+# `fts`** 里（不随测试的隔离 schema 走），所以 `upgrade()` 可被重复执行——
+# `tests/test_p3_chunk_fts_migration_integration.py` 与
+# `tests/test_p3_step5_integration.py` 都是手动加载本模块重放 upgrade/downgrade
+# 的。用 `CREATE` 时，只要目标库已经 upgrade 过（fts.ft_norm_numbers_v1 已提交
+# 存在），重放就抛 DuplicateFunction。首次应用时两者语义完全相同。
+#
+# 不能改用"测试先 DROP FUNCTION"来规避：public.chunks.content_tsv 是依赖该函数的
+# 生成列，PG 拒绝 drop 被依赖的函数（CASCADE 会连带删掉生成列）。
 FTS_NORM_FUNCTION_SQL = """
-CREATE FUNCTION fts.ft_norm_numbers_v1(p_input text)
+CREATE OR REPLACE FUNCTION fts.ft_norm_numbers_v1(p_input text)
 RETURNS text
 LANGUAGE sql
 IMMUTABLE PARALLEL SAFE

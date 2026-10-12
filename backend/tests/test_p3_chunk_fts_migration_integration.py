@@ -39,10 +39,32 @@ def _load_migration():
     return module
 
 
+def _fts_function_exists(conn) -> bool:
+    """全局 fts schema 里的归一化函数是否已存在（= 目标库升过本迁移）。"""
+    return bool(
+        conn.execute(
+            text(
+                "SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
+                "WHERE n.nspname = 'fts' AND p.proname = 'ft_norm_numbers_v1'"
+            )
+        ).first()
+    )
+
+
 def test_p3_chunk_fts_upgrade_downgrade_in_isolated_schema():
     module = _load_migration()
     engine = create_engine(EnvSettings().database_url.replace("+asyncpg", "+psycopg"))
     schema = "p3_migration_" + uuid.uuid4().hex
+    with engine.connect() as probe:
+        if _fts_function_exists(probe):
+            pytest.skip(
+                "目标库已 upgrade 过本迁移（fts.ft_norm_numbers_v1 已提交存在）："
+                "downgrade 要 DROP 该函数，而 public.chunks.content_tsv 依赖它，"
+                "PG 拒绝 drop 被依赖的函数（CASCADE 会连带删掉生成列）。"
+                "隔离 schema 往返只在'共享库从未升过本迁移'时成立。"
+                "2026-10-11 起共享库已升到 head，故跳过；"
+                "见 docs/adr/0031 §4 的 2026-10-11 更新块"
+            )
     try:
         with engine.connect() as conn, conn.begin() as transaction:
             conn.execute(text(f'CREATE SCHEMA "{schema}"'))

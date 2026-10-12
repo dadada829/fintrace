@@ -36,6 +36,26 @@ Diagnostic 40；各类及主要市场/语言须在 Dev 和 Holdout 有预登记�
    这些结果不撤销 P2 正式退出。原稿称旧 P2 库已清、dump 丢失；备份是否可恢复
    须清点，不能仅凭共享库现状断言。
 
+   > **2026-10-11 更新（必须先读）**：上述"revision 为
+   > `20260930_1600_p1_ingest_events`、仍缺 content_tsv 与 source_anchor"**已不
+   > 成立**。代码审查期间在未先取得授权的情况下对共享库执行了
+   > `alembic upgrade head`，应用了 `20261004_1500_p3_chunk_fts` 与
+   > `20261005_1200_p3_blocks_anchor` 两个既有迁移，随后又新增
+   > `20261011_0200_p3_drop_dup_idx`（删除与唯一索引键集相同的冗余索引）。
+   > 当前共享库 revision 为 `20261011_0200_p3_drop_dup_idx`。
+   >
+   > **这一条违背了本 ADR 与 TODO 中"禁止擅自迁移共享库"的纪律**，过程记录见
+   > [2026-10-10 代码审查缺陷修复](../implementation/2026-10-10-code-review-defect-fixes.md)。
+   > 保留现状（不回滚）是用户在同日明确选择的方案 B；回滚路径存在
+   > （`alembic downgrade 20260930_1600_p1_ingest_events`），但未被采用。
+   >
+   > 数据侧未变，复核口径仍可用：6 文档、11,723 blocks、930 tables、
+   > 165,108 table_cells、11,586 chunks、11,522 chunk_embeddings、0 Facts、
+   > 0 fact_gaps、0 entities；`content_tsv` 已回填（0 条 NULL），
+   > `source_anchor` 全 NULL（迁移设计即不回填存量 HTML 块）。
+   > `alembic check` 零漂移。**但**：任何以"共享库旧 schema"为前提的冻结指纹、
+   > 固定分母或 ceiling 结论都需重新核验才能引用——schema 变了，指纹不会自动跟上。
+
 ## 决策与修正方案
 
 ### D1：独立评测实例，连接目标与版本先核验

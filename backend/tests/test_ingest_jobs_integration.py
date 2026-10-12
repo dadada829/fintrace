@@ -21,7 +21,7 @@ from app.db.models.chunks import Chunk
 from app.db.models.ingest import Document, Table
 from app.db.models.jobs import IngestEvent, IngestJob, JobStatus
 from app.embed.client import EmbeddingClient
-from app.errors import ValidationError
+from app.errors import RunStateConflictError
 from app.ingest.jobs import (
     IngestRuntime,
     OwnershipLostError,
@@ -154,7 +154,10 @@ async def test_active_file_identity_and_option_conflict(factory):
         submit_job(factory, **kwargs), submit_job(factory, **kwargs)
     )
     assert first.job_id == second.job_id
-    with pytest.raises(ValidationError, match="向量化选项"):
+    # RUN_4002（任务状态冲突）而不是 SYS_1001：冲突主体是**已有任务的状态**，
+    # 不是这次请求的参数——换个请求体也修不好，要么等那个任务结束，要么用同样的
+    # 向量化选项复用它。HTTP 状态仍是 409（2026-10-10 代码审查定的语义）。
+    with pytest.raises(RunStateConflictError, match="向量化选项"):
         await submit_job(factory, **{**kwargs, "embed": True})
     async with factory() as session:
         assert await session.scalar(select(func.count()).select_from(IngestJob)) == 1
