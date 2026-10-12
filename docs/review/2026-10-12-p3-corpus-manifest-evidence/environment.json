@@ -1,0 +1,30 @@
+{
+  "schema_version": "p3-public-container-evidence-v1",
+  "host": "192.168.100.128",
+  "target_port": 15432,
+  "container_id": "244aa2fd09f1dd3c69307a3dbcc541028140a2b96883171bcaf7513dd813c575",
+  "container_name": "/fintrace-eval-postgres",
+  "image_id": "sha256:cee69fb97b78d036930a7e22b40e8f6a5c86a1333a2604866e92e7cf5626eb77",
+  "port_bindings": {
+    "5432/tcp": [
+      {
+        "HostIp": "",
+        "HostPort": "15432"
+      }
+    ]
+  },
+  "mounts": [
+    {
+      "Type": "bind",
+      "Source": "/root/fintrace-eval/init",
+      "Destination": "/docker-entrypoint-initdb.d",
+      "RW": false
+    },
+    {
+      "Type": "volume",
+      "Source": "/var/lib/docker/volumes/fintrace_eval_pgdata/_data",
+      "Destination": "/var/lib/postgresql/data",
+      "RW": true
+    }
+  ]
+}

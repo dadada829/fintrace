@@ -1,0 +1,154 @@
+{
+  "$defs": {
+    "CorpusContent": {
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "const": "public_train_dev",
+          "title": "Scope",
+          "type": "string"
+        },
+        "runtime": {
+          "additionalProperties": true,
+          "title": "Runtime",
+          "type": "object"
+        },
+        "source_bytes": {
+          "additionalProperties": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Source Bytes",
+          "type": "object"
+        },
+        "documents": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Documents",
+          "type": "array"
+        },
+        "tables": {
+          "additionalProperties": {
+            "$ref": "#/$defs/RowInventory"
+          },
+          "title": "Tables",
+          "type": "object"
+        },
+        "chunks_snapshot_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Chunks Snapshot Sha256",
+          "type": "string"
+        },
+        "environment": {
+          "additionalProperties": true,
+          "title": "Environment",
+          "type": "object"
+        },
+        "production_versions": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Production Versions",
+          "type": "object"
+        },
+        "embedding": {
+          "additionalProperties": true,
+          "title": "Embedding",
+          "type": "object"
+        },
+        "statistics_reference_scope": {
+          "const": "public_train_dev_only",
+          "title": "Statistics Reference Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope",
+        "runtime",
+        "source_bytes",
+        "documents",
+        "tables",
+        "chunks_snapshot_sha256",
+        "environment",
+        "production_versions",
+        "embedding",
+        "statistics_reference_scope"
+      ],
+      "title": "CorpusContent",
+      "type": "object"
+    },
+    "RowInventory": {
+      "additionalProperties": false,
+      "properties": {
+        "rows": {
+          "minimum": 0,
+          "title": "Rows",
+          "type": "integer"
+        },
+        "row_content_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Row Content Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rows",
+        "row_content_sha256"
+      ],
+      "title": "RowInventory",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "p3-corpus-manifest-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "corpus": {
+      "$ref": "#/$defs/CorpusContent"
+    },
+    "corpus_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Corpus Sha256",
+      "type": "string"
+    },
+    "input_bindings": {
+      "additionalProperties": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "title": "Input Bindings",
+      "type": "object"
+    },
+    "production_corpus_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Production Corpus Sha256",
+      "type": "string"
+    },
+    "private_holdout_read": {
+      "const": false,
+      "title": "Private Holdout Read",
+      "type": "boolean"
+    },
+    "formal_acceptance": {
+      "const": false,
+      "title": "Formal Acceptance",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema_version",
+    "corpus",
+    "corpus_sha256",
+    "input_bindings",
+    "production_corpus_sha256",
+    "private_holdout_read",
+    "formal_acceptance"
+  ],
+  "title": "CorpusManifest",
+  "type": "object"
+}
