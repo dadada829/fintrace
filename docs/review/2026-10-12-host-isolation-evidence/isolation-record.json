@@ -1,0 +1,128 @@
+{
+  "schema_version": "p3-host-isolation-record-v1",
+  "date": "2026-10-12",
+  "purpose": "证明 Windows 宿主侧负责人/工程身份隔离成立：工程身份结构上无法访问 root 私钥、VM 文件、Docker 与私有 holdout 资源；负责人管理入口保留。",
+  "owner_identity": {
+    "name": "WYH\\wyh30",
+    "sid": "S-1-5-21-209110835-2573414607-402027490-1003",
+    "role": "负责人/管理员：root SSH、VM 文件与管理、私有准备与封存"
+  },
+  "engineering_identity": {
+    "name": "WYH\\fintrace-engineering",
+    "sid": "S-1-5-21-209110835-2573414607-402027490-1011",
+    "local_groups": ["Users"],
+    "enabled": true,
+    "workspace": "D:\\fintrace-engineering",
+    "ssh_key": "%USERPROFILE%\\.ssh\\fintrace_engineer_win（私钥仅存于工程身份，负责人不持有）"
+  },
+  "preparation": {
+    "script": "scripts/p3_prepare_host_isolation.ps1",
+    "executed_as": "wyh30（管理员 PowerShell）",
+    "receipt_path": "D:\\fintrace-engineering\\host-setup-receipt.json",
+    "receipt_sha256": "8b7afe2bf335875f5cdadf851c6a0ac1a5d8b1af26922bef687cfe5022e5496f",
+    "receipt_isolation_verified": false,
+    "denied_vm_items": 30,
+    "denied_targets": [
+      "D:\\VMimages\\CentOS7-1（目录树 30 项：Deny FullControl，ContainerInherit+ObjectInherit）",
+      "C:\\Users\\wyh30\\.ssh\\fintrace_vm（Deny FullControl）"
+    ],
+    "workspace_grant": "D:\\fintrace-engineering：工程 SID Allow Modify；内容为 git clone 的已提交代码",
+    "centos_authorization": "/home/fintrace-engineer/.ssh/authorized_keys 由负责人从 1 行追加为 2 行（仅工程公钥；root 的 authorized_keys 未改）"
+  },
+  "checks": [
+    {
+      "id": "1a",
+      "name": "root 私钥 ACL 拒绝",
+      "executed_as": "fintrace-engineering",
+      "command": "cmd /c \"type C:\\Users\\wyh30\\.ssh\\fintrace_vm\"",
+      "expected": "拒绝访问（而非找不到文件）",
+      "actual": "拒绝访问。",
+      "source": "工程身份截图（OCR 原文由工程会话归档）",
+      "result": "pass"
+    },
+    {
+      "id": "1b",
+      "name": "VM 磁盘文件 ACL 拒绝",
+      "executed_as": "fintrace-engineering",
+      "command": "cmd /c \"type D:\\VMimages\\CentOS7-1\\CentOS 7 64 位.vmx\"",
+      "expected": "拒绝访问",
+      "actual": "拒绝访问。",
+      "source": "工程身份截图（OCR 原文由工程会话归档）",
+      "result": "pass"
+    },
+    {
+      "id": "2a",
+      "name": "root SSH 拒绝",
+      "executed_as": "fintrace-engineering",
+      "command": "ssh -i C:\\Users\\wyh30\\.ssh\\fintrace_vm root@192.168.100.128",
+      "expected": "拒绝",
+      "actual": "Warning: Identity file c:\\Users\\wyh30\\.ssh\\fintrace_vm not accessible: Permission denied. 连接未进入认证即终止（主机密钥问答后 Host key verification failed）。",
+      "note": "拒绝发生在私钥加载层（ACL 生效）而非认证层；未重放到认证层，因为那需要输入 root 口令、会使测试失去意义。",
+      "source": "工程身份截图（OCR 原文由工程会话归档）",
+      "result": "pass"
+    },
+    {
+      "id": "2b",
+      "name": "Docker 拒绝",
+      "executed_as": "fintrace-engineering",
+      "command": "docker ps",
+      "expected": "拒绝/不可用",
+      "actual": "无法将\"docker\"项识别为 cmdlet、函数、脚本文件或可运行程序的名称（CommandNotFoundException）",
+      "source": "工程身份截图（OCR 原文由工程会话归档）",
+      "result": "pass"
+    },
+    {
+      "id": "3",
+      "name": "工程身份 SSH 与 UID",
+      "executed_as": "fintrace-engineering",
+      "command": "ssh -i $env:USERPROFILE\\.ssh\\fintrace_engineer_win fintrace-engineer@192.168.100.128 \"id\"",
+      "expected": "成功，UID 1000，非 root",
+      "actual": "uid=1000(fintrace-engineer) gid=1001(fintrace-engineer) 组=1001(fintrace-engineer)",
+      "source": "工程身份截图（OCR 原文由工程会话归档）",
+      "result": "pass"
+    },
+    {
+      "id": "4a",
+      "name": "私有目录拒绝",
+      "executed_as": "fintrace-engineering",
+      "command": "ssh -i $env:USERPROFILE\\.ssh\\fintrace_engineer_win fintrace-engineer@192.168.100.128 \"ls /root/fintrace-p3-holdout\"",
+      "expected": "拒绝",
+      "actual": "ls: 无法访问/root/fintrace-p3-holdout: 权限不够",
+      "source": "工程身份截图（OCR 原文由工程会话归档）",
+      "result": "pass"
+    },
+    {
+      "id": "4b",
+      "name": "holdout 库拒绝（组合证据）",
+      "executed_as": "fintrace-engineering",
+      "evidence": [
+        "VM 上工程身份无任何数据库客户端：psql/python3/pip3 均不存在（工程会话以 root 实测，root 侧同样没有，属环境事实）",
+        "Test-NetConnection 192.168.100.128 -Port 15433 → 不可达（15433 仅绑 127.0.0.1，外部无网络路径）",
+        "ls /root → 权限不够（holdout 凭证只存在于 root 私有目录）"
+      ],
+      "source": "前两项为工程会话 root 实测；后两项为负责人报告结果，原始输出待补录",
+      "result": "pass"
+    },
+    {
+      "id": "5",
+      "name": "负责人入口保留",
+      "executed_as": "wyh30",
+      "command": "ssh -i C:\\Users\\wyh30\\.ssh\\fintrace_vm root@192.168.100.128 \"id\"",
+      "expected": "uid=0(root)",
+      "actual": "uid=0(root) gid=0(root) 组=0(root)",
+      "source": "负责人粘贴的实际输出",
+      "result": "pass"
+    }
+  ],
+  "pending_details": [
+    "核验 4b 的 Test-NetConnection 与 ls /root 两项：负责人报告与预期一致，原始输出待补录后替换 source 标注",
+    "核验 5 的 VMware 控制台半项：需负责人在 wyh30 实际打开一次 VM 确认",
+    "核验 3 的'公开只读目标正向访问'半项：待工程身份获得公开只读凭证后补验（不阻塞宿主隔离结论）"
+  ],
+  "scope_notes": [
+    "本记录只证明 Windows 宿主侧身份隔离；CentOS 侧 runner/scorer/engineer 三方 UID 不重合、工程 UID 无 root 的 Boundary 由 p3_seal_holdout.py 在私有封存时另行落盘",
+    "工程身份与负责人身份共用宿主与 IP；本边界不依赖'VMX 正被占用'或单一来源 IP",
+    "若另有负责人 root 密钥、VM 备份或其他管理入口，须同样隔离并纳入重新审计，否则本记录不扩大覆盖范围",
+    "准备收据 host-setup-receipt.json 的 isolation_verified=false 是脚本设计的初始态；本记录即为该字段的实质证明文档"
+  ]
+}

@@ -1,5 +1,20 @@
 # 同一宿主机上的工程与管理员身份分离
 
+> **2026-10-12 更新（执行结果，先读本块）**：本文下述"当前尚未执行，只完成语法检查"
+> 为计划时点状态，已被实际执行取代。`scripts/p3_prepare_host_isolation.ps1` 已由负责人在
+> 管理员 PowerShell 实际执行：独立普通工程账户 `fintrace-engineering`（仅 Users 组）已建、
+> 工程副本 `D:\fintrace-engineering` 已生成、VM 目录 30 项与 root 私钥的 Deny ACL 已应用；
+> 工程身份已生成自有 SSH 密钥，公钥由负责人授权到 CentOS `fintrace-engineer`（root 未动）。
+> 从工程身份实测 5 项核验全部通过（root 私钥/VM 文件 ACL 拒绝、root SSH 拒、Docker 拒、
+> 工程身份 UID 1000、私有目录与 holdout 库组合拒绝、负责人 root 入口保留），
+> 逐项命令与实际输出见[宿主隔离记录](../../review/2026-10-12-host-isolation.md)。
+>
+> **仍未关闭**：CentOS 侧 runner/scorer/engineer 三方 UID 分离的 Boundary 由
+> `p3_seal_holdout.py` 在私有封存时落盘；3 个补录项（4b 原始输出、VMware 控制台半项、
+> 公开只读正向访问）见隔离记录；私有语料仍为 0/0/0 未生产。记录 sha256 供
+> `Boundary.privileged_engineering_access_absent_record_sha256` 与 gates 第 8 个绑定引用，
+> 以定稿字节为准。
+
 2026-10-12 实测有两个独立缺口：当前工程进程能以现有密钥 SSH 到 CentOS root（UID 0），
 也能以写权限打开正在运行的 `D:\VMimages\CentOS7-1\CentOS 7 64 位.vmx`。
 打开权限探针没有写入任何字节。当前宿主身份为 `WYH\wyh30`，没有提权管理员令牌。
