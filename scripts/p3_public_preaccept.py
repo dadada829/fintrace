@@ -32,6 +32,7 @@ from app.facts.metric_dict import by_code
 from app.facts.models import PeriodType, Scope
 from app.rag.lexical import LEXICAL_RULE_VERSION
 from app.rag.query_analysis import match_query_metrics
+from app.rag.source_eligibility import SOURCE_ELIGIBILITY_POLICY
 from app.rerank.client import RerankClient
 from scripts.p3_calc_adapter import adapt_calculation
 from scripts.p3_evidence_match import (
@@ -600,6 +601,8 @@ async def run(output: Path, binding: Path) -> dict[str, Any]:
         "original_source_context_policy": "verified_pdf_pages_and_html_selected_nodes_v2",
         "diagnostic_retrieval_query_policy": "explicit_disclosure_clause_v1",
         "table_source_query_policy": "literal_requested_row_label_and_scope_v1",
+        "source_eligibility_policy": SOURCE_ELIGIBILITY_POLICY,
+        "comparison_input_policy": "explicit_prior_metric_period_identity_v1",
         "lexical_query_rule_version": LEXICAL_RULE_VERSION,
         "approved_source_corrections": json.loads((binding / "binding.json").read_bytes()).get(
             "source_corrections"

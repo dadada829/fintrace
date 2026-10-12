@@ -218,6 +218,12 @@ def _install_stubs(monkeypatch, *, outcome, fanout=None, ranking=None, structure
 
     monkeypatch.setattr(retrieve_router, "run_four_channels", _run_channels)
 
+    async def _eligible(_session, result, _allowed):
+        # 此文件替身数据库编排；原格资格规则由实际空表头回归和实库验证覆盖。
+        return result
+
+    monkeypatch.setattr(retrieve_router, "filter_uncitable_intros", _eligible)
+
     async def _rerank(_deps, rrf, query, *, deadline):
         return _rerank_result(rrf, query)
 

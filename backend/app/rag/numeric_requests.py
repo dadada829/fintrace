@@ -4,7 +4,61 @@ from __future__ import annotations
 
 import re
 
-from app.rag.models import ParsedQuery, ProbeReason
+from app.facts.metric_dict import all_metrics, by_code, normalize_label
+from app.rag.models import Intent, ParsedQuery, ProbeReason
+
+_PRIOR_INPUT_RE = re.compile(
+    r"\b(?:treat(?:ing)?|use|using)\s+(?P<input>.+?)\s+as\s+(?:the\s+)?"
+    r"(?:prior|base(?:line)?)\b",
+    re.IGNORECASE,
+)
+_COMPARISON_REQUEST_RE = re.compile(r"\b(?:compute|calculate|growth)\b|同比|环比|增长", re.I)
+
+
+def _prior_input_gap(parsed: ParsedQuery) -> tuple[ProbeReason, str] | None:
+    """显式替代基期输入的类型先核验；时点余额不能使用发生额作上期余额。"""
+    if parsed.intent not in (
+        Intent.COMPUTE,
+        Intent.FACT_QUERY,
+    ) or not _COMPARISON_REQUEST_RE.search(parsed.query):
+        return None
+    match = _PRIOR_INPUT_RE.search(parsed.query)
+    target = by_code(parsed.constraints.metric_code or "")
+    if match is None or target is None:
+        return None
+    clause = match["input"]
+    metrics = all_metrics()
+    codes = {
+        m.code
+        for m in metrics
+        if re.search(r"(?<![A-Za-z0-9_])" + re.escape(m.code) + r"(?![A-Za-z0-9_])", clause, re.I)
+    }
+    if not codes:
+        normalized = normalize_label(clause)
+        aliases = [
+            (len(label), m.code)
+            for m in metrics
+            for alias in m.aliases
+            if (label := normalize_label(alias)) and label in normalized
+        ]
+        if aliases:
+            longest = max(length for length, _code in aliases)
+            codes = {code for length, code in aliases if length == longest}
+    if len(codes) != 1:
+        return ProbeReason.MISSING_INPUTS, "指定基期输入指标无法唯一确认，不替换为默认基期事实"
+    source = by_code(next(iter(codes)))
+    if source is None:
+        return ProbeReason.MISSING_INPUTS, "指定基期指标不在当前指标字典，不执行计算"
+    if source.period_type != target.period_type:
+        return (
+            ProbeReason.PERIOD_INCOMPARABLE,
+            f"指定基期输入 {source.code} 的期间类型 {source.period_type} 与目标 "
+            f"{target.code} 的 {target.period_type} 不可比，不能作同一指标的上期观察",
+        )
+    if source.code != target.code:
+        return ProbeReason.IDENTITY_MISMATCH, "指定基期指标与目标指标不同，不执行跨指标增长计算"
+    return None
+
 
 _EXPRESSION_RE = re.compile(
     r"\b(?:divide|multiply)\b[^.!?;]*\bby\b"
@@ -90,6 +144,9 @@ def numeric_request_gap(
             ProbeReason.UNSUPPORTED_EXPRESSION,
             "请求包含尚未支持的算术表达式；未验证分母及全部输入，不能返回原始指标值",
         )
+    prior_gap = _prior_input_gap(parsed)
+    if prior_gap is not None:
+        return prior_gap
     if parsed.requested_output_unit is None:
         return None
     target = _unit_identity(parsed.requested_output_unit)

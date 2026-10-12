@@ -94,6 +94,7 @@ from app.rag.rerank_stage import (
     run_rerank_stage,
 )
 from app.rag.rrf import RrfResult, fuse_channels
+from app.rag.source_eligibility import filter_uncitable_intros
 from app.rag.structured import run_structured
 
 router = make_router(tags=["retrieve"])
@@ -264,6 +265,9 @@ async def _run_retrieval_chain(
         deadline_monotonic=embed_deadline,
     )
     _guard_channel_failures(fanout)
+
+    async with deps.session_factory() as session:
+        fanout = await filter_uncitable_intros(session, fanout, allowed)
 
     rrf = fuse_channels(fanout.ok_channels())
     rerank = await _run_rerank(deps, rrf, query, deadline=deadline)
