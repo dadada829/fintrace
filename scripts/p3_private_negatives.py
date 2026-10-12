@@ -30,8 +30,9 @@ from psycopg.rows import dict_row
 from scripts.p3_gold_contract import GoldManifest, NegativeControl, canonical_sha256, content_sha256
 from scripts.p3_private_ingest import (
     database_url,
-    load_gold_documents,
+    load_documents,
     load_inventory,
+    load_workspace,
     snapshot,
     sync_dsn,
 )
@@ -57,6 +58,7 @@ class PrivateNegativeError(ValueError):
             "private_negative_document_unresolved",
             "private_negative_source_scope_drift",
             "private_negative_gold_invalid",
+            "private_negative_duplicate_control",
             "private_negative_access_artifact_drift",
             "private_negative_semantic_review_invalid",
             "private_negative_semantic_review_control_drift",
@@ -73,6 +75,20 @@ def load_gold(path: Path) -> GoldManifest:
         return GoldManifest.model_validate_json(path.read_bytes())
     except ValueError as exc:
         raise PrivateNegativeError("private_negative_gold_invalid") from exc
+
+
+def load_workspace_controls(workspace: Path) -> list[NegativeControl]:
+    """从负责人工作区的逐条负例文件读 control 子对象（gold 未组装时用）。"""
+    controls: list[NegativeControl] = []
+    for path in sorted(workspace.glob("owner-negative-*.json")):
+        item = json.loads(path.read_bytes())
+        try:
+            controls.append(NegativeControl.model_validate(item["control"]))
+        except (KeyError, ValueError) as exc:
+            raise PrivateNegativeError("private_negative_gold_invalid") from exc
+    if len({c.control_id for c in controls}) != len(controls):
+        raise PrivateNegativeError("private_negative_duplicate_control")
+    return controls
 
 
 def load_semantic_review(path: Path | None) -> dict[str, dict[str, Any]]:
@@ -187,19 +203,32 @@ def predicate(
 
 def validate(
     output: Path,
-    gold_path: Path,
+    gold_path: Path | None,
+    workspace: Path | None,
+    private_root: Path,
     inventory_path: Path,
     access_path: Path | None,
     semantic_review_path: Path | None,
 ) -> dict[str, Any]:
-    gold_bytes = gold_path.read_bytes()
+    if gold_path is not None and workspace is not None:
+        raise PrivateNegativeError("private_negative_scope_invalid")
+    if gold_path is None and workspace is None:
+        raise PrivateNegativeError("private_negative_scope_invalid")
+    gold_bytes = gold_path.read_bytes() if gold_path is not None else None
     if access_path is not None:
+        if gold_bytes is None:
+            raise PrivateNegativeError("private_negative_access_artifact_drift")
         access = json.loads(access_path.read_bytes())
         if access.get("artifact_sha256") != content_sha256(gold_bytes):
             raise PrivateNegativeError("private_negative_access_artifact_drift")
-    gold = load_gold(gold_path)
-    documents = load_gold_documents(gold_path)
-    controls = gold.negative_controls
+    extra: dict[str, Path] = {}
+    if gold_path is not None:
+        gold = load_gold(gold_path)
+        documents = load_documents(gold_path, None, private_root)[0]
+        controls = gold.negative_controls
+    else:
+        documents, extra = load_workspace(workspace / "workspace.json", private_root)
+        controls = load_workspace_controls(workspace)
     if len(controls) != EXPECTED_CONTROLS:
         raise PrivateNegativeError("private_negative_fixed_denominator_changed")
     doc_by_id = {d.document_id: d for d in documents}
@@ -209,8 +238,14 @@ def validate(
         for document_id in control.document_ids:
             if document_id not in doc_by_id:
                 raise PrivateNegativeError("private_negative_document_unresolved")
-    inventory = load_inventory(inventory_path)
-    if not {d.source_sha256 for d in documents} <= set(inventory):
+    if gold_path is not None:
+        # gold 自描述文档范围；附件选段哈希不在 incoming 清单里，库内 file_hash
+        # 解析（逐 control 的 source_scope_drift）才是 operative 校验。
+        allowed_hashes = {d.source_sha256 for d in documents}
+    else:
+        inventory = load_inventory(inventory_path)
+        allowed_hashes = set(inventory) | set(extra)
+    if not {d.source_sha256 for d in documents} <= allowed_hashes:
         raise PrivateNegativeError("private_negative_source_scope_drift")
     reviewed = load_semantic_review(semantic_review_path)
     unknown_reviews = set(reviewed) - {c.control_id for c in controls}
@@ -299,7 +334,7 @@ def validate(
         "failed": [r["control_id"] for r in records if r["verdict"] == "failed"],
         "independent_review_complete": sum(r["independent_review_complete"] for r in records),
         "corpus_sha256": after["corpus_sha256"],
-        "gold_sha256": content_sha256(gold_bytes),
+        "gold_sha256": content_sha256(gold_bytes) if gold_bytes is not None else None,
         "engineering_read": False,
         "formal_acceptance": False,
     }
@@ -309,8 +344,10 @@ def validate(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--gold", type=Path, required=True)
-    parser.add_argument("--inventory", type=Path, required=True)
+    parser.add_argument("--gold", type=Path)
+    parser.add_argument("--workspace", type=Path, help="负责人工作区目录（gold 未组装时用）")
+    parser.add_argument("--private-root", type=Path, default=Path("/holdout"))
+    parser.add_argument("--inventory", type=Path)
     parser.add_argument("--access", type=Path)
     parser.add_argument("--semantic-review", type=Path)
     parser.add_argument("--output", type=Path, required=True)
@@ -318,8 +355,22 @@ def main() -> int:
     try:
         if args.output.exists():
             raise PrivateNegativeError("private_output_exists_never_overwrite")
+        if args.gold is None and args.workspace is None:
+            raise PrivateNegativeError("private_negative_scope_invalid")
+        if args.gold is not None and args.workspace is not None:
+            raise PrivateNegativeError("private_negative_scope_invalid")
+        if args.workspace is not None and args.inventory is None:
+            raise PrivateNegativeError("private_negative_scope_invalid")
         args.output.mkdir(parents=True)
-        result = validate(args.output, args.gold, args.inventory, args.access, args.semantic_review)
+        result = validate(
+            args.output,
+            args.gold,
+            args.workspace,
+            args.private_root,
+            args.inventory,
+            args.access,
+            args.semantic_review,
+        )
     except Exception as exc:  # noqa: BLE001 — 不回显数据库凭证或私有内容。
         print(
             json.dumps(

@@ -89,6 +89,10 @@ class PrivateProductionError(ValueError):
             "private_embedding_model_mismatch_never_overwrite",
             "private_embedding_incomplete",
             "private_output_exists_never_overwrite",
+            "private_document_source_missing",
+            "private_workspace_documents_invalid",
+            "private_part_file_outside_root",
+            "private_inventory_unclaimed",
         }:
             raise ValueError("invalid_private_production_error_code")
         self.code = code
@@ -122,6 +126,72 @@ def load_gold_documents(path: Path) -> list[Document]:
     return docs
 
 
+def load_workspace(path: Path, private_root: Path) -> tuple[list[Document], dict[str, Path]]:
+    """从负责人标注工作区的 workspace.json 读文档元数据与附件选段文件路径。
+
+    用于 gold 尚未组装的前置摄入：documents[] 与组装清单同源；附件选段
+    （如 IBM 财务附件）不在 incoming 清单里，按 source_parts 的
+    private_source_path 解析到私有目录下的实际文件。
+    """
+    try:
+        data = json.loads(path.read_bytes())
+        docs = [Document.model_validate(d) for d in data["documents"]]
+    except (ValueError, KeyError, TypeError) as exc:
+        raise PrivateProductionError("private_workspace_documents_invalid") from exc
+    if not docs or any(d.split != "holdout" or d.exposure != "unseen" for d in docs):
+        raise PrivateProductionError("private_gold_documents_must_be_unseen_holdout")
+    if len({d.source_sha256 for d in docs}) != len(docs):
+        raise PrivateProductionError("private_gold_document_hash_duplicate")
+    root = private_root.resolve()
+    extra: dict[str, Path] = {}
+    for part in data.get("source_parts", []):
+        digest = (part.get("document") or {}).get("source_sha256")
+        relative = part.get("private_source_path")
+        if not digest or not relative:
+            continue
+        candidate = (root / relative).resolve()
+        if not candidate.is_relative_to(root) or any(p.is_symlink() for p in candidate.parents):
+            raise PrivateProductionError("private_part_file_outside_root")
+        if not candidate.is_file():
+            raise PrivateProductionError("private_source_file_missing")
+        extra[digest] = candidate
+    return docs, extra
+
+
+def load_documents(
+    gold: Path | None, documents: Path | None, private_root: Path
+) -> tuple[list[Document], dict[str, Path]]:
+    """统一文档来源：--gold（组装清单）或 --documents（负责人工作区，未组装时用）。"""
+    if gold is not None:
+        return load_gold_documents(gold), {}
+    if documents is not None:
+        return load_workspace(documents, private_root)
+    raise PrivateProductionError("private_document_source_missing")
+
+
+def resolve_paths(
+    documents: list[Document], inventory: dict[str, str], input_dir: Path, extra: dict[str, Path]
+) -> dict[str, Path]:
+    """document_id -> 原件路径；清单里的每个文件都必须被某个文档认领。"""
+    paths: dict[str, Path] = {}
+    claimed: set[str] = set()
+    for document in documents:
+        digest = document.source_sha256
+        if digest in inventory:
+            path = input_dir / inventory[digest]
+        elif digest in extra:
+            path = extra[digest]
+        else:
+            raise PrivateProductionError("private_source_file_missing")
+        if not path.is_file() or path.is_symlink():
+            raise PrivateProductionError("private_source_file_missing")
+        paths[document.document_id] = path
+        claimed.add(digest)
+    if set(inventory) - claimed:
+        raise PrivateProductionError("private_inventory_unclaimed")
+    return paths
+
+
 def verified_bytes(path: Path, expected_sha256: str) -> bytes:
     raw = path.read_bytes()
     if content_sha256(raw) != expected_sha256:
@@ -146,7 +216,7 @@ def sync_dsn(dsn: str) -> str:
 def preflight(dsn: str, revision: str | None) -> dict[str, Any]:
     """只读预检先于一切写：身份、revision、业务表必须全空（metric_dict 除外）。"""
     with psycopg.connect(sync_dsn(dsn), connect_timeout=10) as conn:
-        conn.execute("SET TRANSACTION IS ISOLATION LEVEL REPEATABLE READ READ ONLY")
+        conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
         identity = conn.execute(
             "SELECT current_database(), current_user, current_setting('transaction_read_only')"
         ).fetchone()
@@ -239,18 +309,17 @@ def snapshot(dsn: str) -> dict[str, Any]:
 
 
 async def ingest(
-    output: Path, inventory_path: Path, gold_path: Path, input_dir: Path, revision: str | None
+    output: Path,
+    inventory_path: Path,
+    gold: Path | None,
+    documents_path: Path | None,
+    input_dir: Path,
+    private_root: Path,
+    revision: str | None,
 ) -> dict[str, Any]:
     sources = load_inventory(inventory_path)
-    documents = load_gold_documents(gold_path)
-    if {d.source_sha256 for d in documents} != set(sources):
-        raise PrivateProductionError("private_inventory_gold_mismatch")
-    paths: dict[str, Path] = {}
-    for document in documents:
-        path = input_dir / sources[document.source_sha256]
-        if not path.is_file() or path.is_symlink():
-            raise PrivateProductionError("private_source_file_missing")
-        paths[document.document_id] = path
+    documents, extra = load_documents(gold, documents_path, private_root)
+    paths = resolve_paths(documents, sources, input_dir, extra)
     for document in documents:  # 所有原件先校验，任何漂移在写库之前失败。
         verified_bytes(paths[document.document_id], document.source_sha256)
     dsn = database_url()
@@ -344,8 +413,10 @@ async def ingest(
         await engine.dispose()
 
 
-async def embed(output: Path, gold_path: Path) -> dict[str, Any]:
-    documents = load_gold_documents(gold_path)
+async def embed(
+    output: Path, gold: Path | None, documents_path: Path | None, private_root: Path
+) -> dict[str, Any]:
+    documents, _ = load_documents(gold, documents_path, private_root)
     hashes = [d.source_sha256 for d in documents]
     config = ConfigManager()
     if not config.embedding_api_key:
@@ -464,7 +535,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("inventory", "ingest", "embed", "snapshot"))
     parser.add_argument("--inventory", type=Path)
-    parser.add_argument("--gold", type=Path, required=True)
+    parser.add_argument("--gold", type=Path)
+    parser.add_argument(
+        "--documents", type=Path, help="负责人工作区 workspace.json（gold 未组装时用）"
+    )
+    parser.add_argument("--private-root", type=Path, default=Path("/holdout"))
     parser.add_argument("--input", type=Path)
     parser.add_argument("--revision")
     parser.add_argument("--output", type=Path, required=True)
@@ -473,20 +548,20 @@ def main() -> int:
         if args.output.exists():
             raise PrivateProductionError("private_output_exists_never_overwrite")
         args.output.mkdir(parents=True)
+        if args.gold is not None and args.documents is not None:
+            raise PrivateProductionError("private_document_source_missing")
+        if args.gold is None and args.documents is None and args.command != "snapshot":
+            raise PrivateProductionError("private_document_source_missing")
         if args.command in {"inventory", "ingest"} and (
             args.inventory is None or args.input is None
         ):
             raise PrivateProductionError("private_source_file_missing")
         if args.command == "inventory":
             sources = load_inventory(args.inventory)
-            documents = load_gold_documents(args.gold)
-            if {d.source_sha256 for d in documents} != set(sources):
-                raise PrivateProductionError("private_inventory_gold_mismatch")
+            documents, extra = load_documents(args.gold, args.documents, args.private_root)
+            paths = resolve_paths(documents, sources, args.input, extra)
             for document in documents:
-                path = args.input / sources[document.source_sha256]
-                if not path.is_file() or path.is_symlink():
-                    raise PrivateProductionError("private_source_file_missing")
-                verified_bytes(path, document.source_sha256)
+                verified_bytes(paths[document.document_id], document.source_sha256)
             result = {
                 "status": "private_inventory_verified",
                 "documents": len(documents),
@@ -494,10 +569,18 @@ def main() -> int:
             }
         elif args.command == "ingest":
             result = asyncio.run(
-                ingest(args.output, args.inventory, args.gold, args.input, args.revision)
+                ingest(
+                    args.output,
+                    args.inventory,
+                    args.gold,
+                    args.documents,
+                    args.input,
+                    args.private_root,
+                    args.revision,
+                )
             )
         elif args.command == "embed":
-            result = asyncio.run(embed(args.output, args.gold))
+            result = asyncio.run(embed(args.output, args.gold, args.documents, args.private_root))
         else:
             result = snapshot(database_url())
             write_new(args.output / "corpus.json", result)
