@@ -1,7 +1,8 @@
 # ADR-0032：P3 统计、校准、性能与 producer 兼容政策提议
 
-- **状态**：提议，待采纳（2026-10-06）。工具与准备工作已获用户授权并实施；
-  新正式政策尚未登记为采纳，Task 0 和正式验收入口仍拒绝执行。
+- **状态**：已采纳（2026-10-12）。负责人明确指示“协议采纳”，按既有 v0.3
+  原政策登记[独立采纳收据](../evaluation/p3/protocol-adopted-v1/adoption.json)；
+  策略缺项为 0，正式产物的八项绑定仍待完成，尚未允许正式验收。
 - **关联**：[ADR-0031](./0031-p3-eval-corpus-and-freeze-strategy.md)、
   [Protocol v2 草案](../evaluation/p3/lexical-ab-protocol-v2.md)、
   [本轮交付](../implementation/2026-10-06-p3-task01-bootstrap.md)。
@@ -29,8 +30,9 @@ CI 选择 percentile 而非逐题 permutation，原因是当前重心为组相�
 
 ## 生效与复议
 
-机器字段位于 [gates v0.3](../evaluation/p3/lexical-ab-gates-v1.json)，
-`status=draft-pending-adoption`，两项新增政策 adoption 均 pending，record hash=null。
+历史机器字段位于 [gates v0.3](../evaluation/p3/lexical-ab-gates-v1.json)，原字节保留。
+当前使用[已采纳 gates](../evaluation/p3/protocol-adopted-v1/gates.json)，
+`status=adopted-frozen`，三项 adoption 均 adopted，record hash 绑定实际采纳收据。
 采纳需明确记录政策版本/hash；不能只把 JSON status 改为 adopted 即声称其余前置满足。
 如正式 corpus 的负载规模、模型、输出来源契约或评分表示变化，须新版本、保留旧结果，
 在正式 Dev 前重新登记。Holdout 开封后不得调整这些政策继续调参。

@@ -370,6 +370,23 @@ def check(root: Path, name: str, plan: DocumentPlan, source: dict[str, Any]) -> 
                 source_passed += covers(candidate, group, case=case, catalog=catalog).hit
                 source_groups += 1
         sources_valid = source_groups > 0 and source_passed == source_groups
+    parts = validated_parts(metadata)
+    qualification_path = workspace / "source-part-qualification.json"
+    qualification_complete = not parts
+    if parts and qualification_path.exists():
+        qualification = read_object(owner_file(root, qualification_path))
+        qualification_complete = (
+            qualification.get("schema_version") == "p3-owner-source-part-qualification-v1"
+            and qualification.get("reviewer_id") == "project_owner"
+            and qualification.get("owner_reply") == "通过"
+            and qualification.get("source_parts_sha256")
+            == canonical_sha256([p.model_dump(mode="json") for p in parts])
+            and qualification.get("historically_unseen_before_annotation") is True
+            and qualification.get("project_use_permitted") is True
+            and qualification.get("same_reviewed_family") is True
+        )
+        if not qualification_complete:
+            raise ValueError("新增附件资格收据未绑定冻结文件及负责人结论")
     complete = (
         Counter(c.kind for c in positive) == COUNTS
         and Counter(c.category for c in negative) == dict.fromkeys(CONTROL_TYPES, 3)
@@ -377,7 +394,7 @@ def check(root: Path, name: str, plan: DocumentPlan, source: dict[str, Any]) -> 
         and reviewed == 61
         and predicates_declared == 21
         and sources_valid
-        and not metadata.get("source_parts")
+        and qualification_complete
     )
     return {
         "schema_version": "p3-owner-annotation-check-v1",
@@ -394,7 +411,7 @@ def check(root: Path, name: str, plan: DocumentPlan, source: dict[str, Any]) -> 
         "formal_acceptance": False,
         "engineering_privileged_isolation_verified": False,
         "supplementary_source_parts": len(metadata.get("source_parts", [])),
-        "supplementary_source_qualification_complete": not bool(metadata.get("source_parts")),
+        "supplementary_source_qualification_complete": qualification_complete,
     }
 
 
