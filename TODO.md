@@ -1,7 +1,7 @@
 # FinTrace —— TODO
 
-> 更新日期：2026-10-12。[P3 空表头候选与不可比期间负例完整闭环](docs/implementation/2026-10-12-p3-runtime-closure.md)完成：同一候选 202/202、执行错误 0，normal 202/degraded 0，来源组 203/203、完整正例 160/160、事实 69/69、计算精确 11/11；负例状态 42/42 且数值答案 0。原 3 次引用降级及 6 条不可比状态均已修复，3,047 单元和 115 定向通过；正式协议、完整 Top-10 Recall、校准、私有隔离与密封仍开放。指南 v1 已冻结；六份私有报告摘要及资格声明 6/6，私有 Holdout 未读取；P0/P1/P2 历史成绩沿用原始记录。
-> 当前优先：**P3 正式评测基建**。P0/P1 和 P2 年度主表核心已验收关闭；P3 工程管线已实现，正式协议采纳、题集/数据冻结、校准及密封验收仍开放。Task 2/3 已完成；Task 4 切分/密封工具与公开验证已交付；[root SSH 已按用户要求恢复](docs/implementation/2026-10-09-p3-root-ssh-restore.md)，工程管理员隔离与宿主机隔离仍开放；[F-01 预检缺口已修复](docs/implementation/2026-10-09-p3-f01-protocol-fix.md)。
+> 更新日期：2026-10-12。P3 Task 5–7 公开工具已完成，协议已采纳，私有 61/61 内容复核及 IBM 附件资格 1/1 已登记。公开词法上限：Train Narrative 45/45、Table 25/25，Dev Narrative 25/27（92.59%）、Table 15/15；Dev Narrative 未达 95%，暂停排名晋升。私有实库 documents/chunks/facts 为 0/0/0、负例实库收据 0/21，工程 root SSH 与宿主管理仍需隔离；正式 P3 未验收。详情见[本轮记录](docs/implementation/2026-10-12-p3-guard-ceiling.md)。
+> 当前优先：**P3 候选规则与正式隔离**。Task 2/3/5/6/7 工具完成，Task 4 工具及公开验证已交付。协议策略缺项 0，正式产物绑定仍缺 8。保留你的 root SSH，准备独立 Windows 工程身份以解除工程管理员旁路；私有生产绑定、负例完整语料前提、正式 split/seal、完整 Top-10 指标与校准仍开放。P0/P1/P2 历史验收保持。
 > P0 工程底座已关闭：依赖锁、离线锁门、双干净 Python 3.11 完整质量门、真实迁移往返与 HTTP 启停均通过；同源候选 `66c2a08`，详见 [P0 关闭记录](docs/reviews/2026-09-30-p0-closure.md)。这是 Phase 0 的关闭，不表示历史审查中 P2/P3 的 P0 优先级业务风险已关闭。
 
 > P1 已整体验收关闭，F-P1-01～10 已修复并有回归证据。最终 C-v6 为 896 单元、78 真库集成通过，合并分支覆盖率 91%；冻结集主表 30/30、已分类表头 88/90、C 类表头 811/820；完整 PDF 开启 OCR 后的 159,018 格、9,691 个 chunk 来源与幂等通过。固定环境三轮性能基线已完成；用户已确认 40 表标签，复验碎裂召回 20/20、健康误拒 0/20，退出 0，见 [整体关闭记录](docs/reviews/2026-09-30-p1-full-closure.md)。上一轮四项修复保留在[代码验收](docs/reviews/2026-09-30-p1-code-acceptance.md)。
@@ -136,7 +136,7 @@ P1 后的维护任务（不替代上面的退出门）：
 
 ## P3：完整混合检索
 
-**准备进展（2026-10-09 文档核对）**：[Task 0/1 交付](docs/implementation/2026-10-06-p3-task01-bootstrap.md)已完成协议提议、Gold schema/validator、公开生产 pilot、Train/Dev 运行角色及来源元数据；[F-01](docs/implementation/2026-10-09-p3-f01-protocol-fix.md)已修复。正式协议采纳、200 条标注/生产 binding 与私有隔离仍未闭合。[六份私有报告](docs/implementation/2026-10-09-p3-six-holdout-inventory.md)已实际核对，负责人来源资格声明收据 6/6；私有空库已在线核验；root SSH 后续按用户要求恢复，当前工程管理员隔离不成立，宿主机隔离与正式角色/消费验收仍未完成。[Task 2 evidence-match 与 golden](docs/implementation/2026-10-09-p3-task2-evidence-match.md)与[Task 3 quote 契约](docs/implementation/2026-10-09-p3-task3-quote-contract.md)已完成；[Task 4 工具/公开验证](docs/implementation/2026-10-09-p3-task4-split-seal.md)已交付；来源摘要已补齐 30/30，正式 split/seal 尚待完整题集/负例、私有隔离、运行 binding 与协议采纳，随后 manifest/guard/ceiling。
+**准备进展（2026-10-12）**：协议已有真实采纳收据；公开 160 题生产绑定及 42 条负例实库前提已齐。私有 40 正例/21 负例完成标注，61/61 独立内容复核及新增 IBM 财务附件资格已登记，48/48 来源组通过。Task 5 公开清单、Task 6 实库只读共享校验与负向探针、Task 7 无排序候选测量完成；Dev Narrative 上限 25/27 未达 95%。私有实际库仍为空，负例实库收据 0/21；工程进程仍可登录 root 并写 CentOS VMX，正式来源计划/私有生产绑定、隔离及密封未闭合。辅助准备与复核在 CentOS 内执行，未运行正式候选或消费密封验收批次。
 
 - [x] [Task 4 负责人运行环境部署工具](docs/implementation/2026-10-09-p3-task4-owner-runtime.md)：固定源码/锁定依赖、公开角色 pilot、工程 SSH 上传及摘要复核完成。
 - [x] [Task 4 公开角色部署验收](docs/implementation/2026-10-09-p3-task4-role-pilot-acceptance.md)：真实 UID 输入隔离、公开消费账本、代码/镜像完整性核对通过；保留 root SSH，正式管理员隔离仍未成立。
@@ -145,15 +145,20 @@ P1 后的维护任务（不替代上面的退出门）：
 - [x] [六份私有源及资格元数据](docs/implementation/2026-10-09-p3-six-holdout-inventory.md)：6/6 来源摘要、18/18 普通角色拒绝、实际家族复核、六份完整声明收据；新版本保留原家族切分，不代表正式隔离。
 - [x] [公开 Train/Dev 160 题工程准备](docs/implementation/2026-10-09-p3-public-train-dev.md)：100/60 固定类型配额、20 份已见消费链、203/203 来源组与 131 个财务输入核验，原 50 题保持；无私有正文读取或正式运行。
 - [x] [公开题集新增标注复核与跨页补充冻结](docs/implementation/2026-10-09-p3-public-annotation-freeze.md)：实际“通过”结论绑定新增 110 题及补充条款，原 50 题审批保持；公开 160 题复核完成。
-- [ ] 公开负例、负责人环境 40 条 Holdout 与负例标注、实际 corpus binding 和正式密封。
+- [ ] 私有实际 corpus 生产、40 条正例 binding、21 条负例实库前提、正式来源计划与密封；公开 160 题 binding 及 42 条负例前提已完成。
 - [x] [剩余负例/私有标注准备](docs/implementation/2026-10-09-p3-remaining-annotation.md)：42 个公开负例请求草案、40 正例/21 负例的负责人分配和匿名收据模板；准备不计已标注，实际 corpus 前提及私有 Gold 待完成。
 - [x] [全部预登记来源摘要补齐](docs/implementation/2026-10-09-p3-public-source-completion.md)：NVIDIA 2024、Oracle 2024、工商银行 2023、隆基 2023 原件身份核验；30/30 来源摘要，新文档计划 v3 保留原 14/10/6 家族切分，原 160 题保持。
 - [x] [负责人私有标注工作区](docs/implementation/2026-10-09-p3-owner-annotation-workspace.md)：VM 中 61 个空白工作项、62 个 root-owned 0600 文件；186 次普通角色读取拒绝及空白组装/重复初始化拒绝，工具包与冻结 schema 固定；记录保留初始化时状态，后续草案进展见下一项。
 - [x] [VM 原件辅助标注及自动来源复核](docs/implementation/2026-10-09-p3-private-annotation-assist.md)：实际填入 23 正例/14 负例草案，保留 37 份原空白字节备份及私有复核册；321/321 原件回读、26/26 必需组、189/189 普通读取拒绝；草案不代表独立复核通过，余下 17 正例/7 负例和完整 corpus 前提开放。
 - [x] [补齐剩余 24 项草案](docs/implementation/2026-10-10-p3-ibm-annotation-completion.md)：当前私有 40 正例/21 负例，正例类型 12/10/10/8；405/405 原件回读、48/48 来源组、已有 55 项原字节及原六份报告保持。
-- [ ] 新财务附件来源资格、61 项私有内容独立复核、负例完整 corpus 前提和生产 binding；协议采纳及正式隔离，完成正式 split/seal。
+- [x] [既有协议采纳及私有复核](docs/implementation/2026-10-12-p3-policy-private-review.md)：策略缺项 0，61/61 内容复核、附件资格 1/1、来源组 48/48；历史草案与工作区保留。
+- [x] [Task 5 公开 corpus 清单](docs/implementation/2026-10-12-p3-corpus-manifest.md)：24 报告、13 表、72,630 切片/向量；实际 FTS 环境及逐切片内容/来源快照。
+- [x] [Task 6/7 共享校验与候选上限](docs/implementation/2026-10-12-p3-guard-ceiling.md)：实际共享只读快照及前后相等；2/2 同数量内容变动拒绝；最终上限 110/112。
+- [ ] Dev Narrative 25/27 未达 95%：另立候选规则实验，保留固定问句/来源及旧失败结果，禁止通过改 BM25 分数掩盖过滤漏失。
+- [ ] [管理员与宿主隔离安排](docs/evaluation/p3/owner-host-isolation-v1.md)：保留负责人 root SSH；独立普通 Windows 工程身份、密钥与 VM 文件/管理拒绝尚待实际设置和重新审计。
+- [ ] 私有负例完整 corpus 前提与生产 binding，完成正式 split/seal；正式产物八项绑定、Top-10 指标与校准继续开放。
 - [x] [公开 24 份生产语料与运行核验](docs/implementation/2026-10-10-p3-public-corpus.md)：14/10 报告入库、67,842/67,842 向量；160 题核对、157 题绑定，负例前提 37/42；完整实库指纹与既有只读角色实测通过。
-- [ ] 修复公开剩余 3 题生产绑定（茅台正文两题、Intel 来源权威身份一题），完成 5 个无证据负例的语义确认，再关闭公开题集的生产绑定与负例门。
+- [x] 公开原剩余三题生产绑定及五题语义复核已完成：当前公开 160/160 binding、42/42 实库前提；指定五题独立语义审批不代签其他 37 条负例。
 - [x] [公开 160+42 工程预验收测量](docs/implementation/2026-10-10-p3-public-preaccept.md)：全部 202 请求实测、完整 corpus 指纹不变，逐请求结果与固定分母已归档；业务结论未通过。
 - [x] [显式运算及未知输出单位误答修复](docs/implementation/2026-10-10-p3-numeric-request-fix.md)：202/202 真库请求，原 12 条错误金额全部消除、42/42 负例无数值；53 定向及 2,506 单元通过。运算未执行时明确拒答，P3 未关闭。
 - [x] [表格、双期、组合及开放描述路由修复](docs/implementation/2026-10-10-p3-routing-fix.md)：202/202 真库请求，160/160 意图与路由；42/42 负例无数值，计算值/单位精确匹配 9/11；463 定向、2,701 单元通过，补裸 dollars 币种误答拒绝。

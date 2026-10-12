@@ -100,11 +100,11 @@ class CorpusManifest(StrictModel):
         return self
 
 
-def public_connection() -> psycopg.Connection:
+def public_connection() -> psycopg.Connection[dict[str, Any]]:
     """唯一注册只读目标；不接受任意 DSN、私有库或开发库回落。"""
     dsn = runtime_dsn("reader")
     RUNTIME.validate(dsn, "reader")
-    return psycopg.connect(
+    return psycopg.Connection[dict[str, Any]].connect(
         make_url(dsn).set(drivername="postgresql").render_as_string(hide_password=False),
         connect_timeout=10,
         row_factory=dict_row,
@@ -150,7 +150,9 @@ def binding_inputs(binding: Path) -> tuple[dict[str, Any], dict[str, str]]:
     return recipe, hashes
 
 
-def environment_snapshot(conn: psycopg.Connection, container: ContainerEvidence) -> dict[str, Any]:
+def environment_snapshot(
+    conn: psycopg.Connection[dict[str, Any]], container: ContainerEvidence
+) -> dict[str, Any]:
     server = conn.execute(
         "SELECT current_setting('server_version') AS server_version, "
         "current_setting('server_encoding') AS encoding, datcollate,datctype "
@@ -203,8 +205,10 @@ def environment_snapshot(conn: psycopg.Connection, container: ContainerEvidence)
     }
 
 
-def row_inventory(conn: psycopg.Connection, name: str, schema: str = "public") -> RowInventory:
-    hashes = []
+def row_inventory(
+    conn: psycopg.Connection[dict[str, Any]], name: str, schema: str = "public"
+) -> RowInventory:
+    hashes: list[str] = []
     with conn.cursor(name="manifest_" + name) as cursor:
         cursor.itersize = 10000
         cursor.execute(
@@ -218,7 +222,7 @@ def row_inventory(conn: psycopg.Connection, name: str, schema: str = "public") -
 
 
 def capture_corpus(
-    conn: psycopg.Connection,
+    conn: psycopg.Connection[dict[str, Any]],
     recipe: dict[str, Any],
     container: ContainerEvidence,
     chunks_stream: BinaryIO | None = None,

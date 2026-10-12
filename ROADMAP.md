@@ -7,14 +7,14 @@
 ## 当前实施状态（2026-10-12）
 
 勾选项表示代码或工具已实现，阶段关闭仍以退出标准和封存实测记录为准。
-P0/P1/P2 正式成绩沿用封存记录；P3 本轮完成[空表头候选与不可比期间负例完整闭环](./docs/implementation/2026-10-12-p3-runtime-closure.md)：沿用 24 份新生产和 72,630/72,630 向量，公开正例 160/160 绑定、203/203 来源组、160/160 完整题；事实 69/69、计算精确 11/11，202/202 执行错误 0、normal 202/degraded 0，42/42 负例预期状态匹配且数值 0，3,047 单元及 115 定向通过。原 3 次空表头引用降级和 6 条不可比状态已修复；正式协议、完整 Top-10 Recall、校准、私有隔离与密封仍开放，私有 Holdout 未读取。
+P0/P1/P2 正式成绩沿用封存记录。P3 原公开完整检索成绩保持在[原闭环记录](./docs/implementation/2026-10-12-p3-runtime-closure.md)。本轮[Task 5–7](./docs/implementation/2026-10-12-p3-guard-ceiling.md)已完成公开语料清单、共享实库校验和无排序上限测量：Train Narrative 45/45、Table 25/25；Dev Narrative 25/27（92.59%）、Table 15/15。Dev Narrative 未达 95%，当前不得晋升排名。协议已采纳，私有内容复核 61/61、IBM 附件资格 1/1、来源 48/48；私有实库仍为 documents/chunks/facts 0/0/0，负例实库收据 0/21。辅助标注与复核在 CentOS 内完成，正式私有候选消费为 0；工程管理员与宿主隔离、正式绑定、校准和密封验收仍开放。
 
 | 阶段 | 状态 | 当前边界 | 下一道门 |
 |---|---|---|---|
 | P0 | 已验收关闭 | 同一候选冻结安装；双干净 Python 3.11 环境完整质量门、迁移往返、HTTP 启停及安全基线通过 | 持续维护依赖锁与硬门；[关闭证据](./docs/reviews/2026-09-30-p0-closure.md) |
 | P1 | 已验收关闭 | 冻结集、HTTP/OCR、持久进度、恢复、全源格、幂等、三轮性能与人工 PDF 质量门均通过同源验收，见[关闭记录](./docs/reviews/2026-09-30-p1-full-closure.md) | 维护固定集与性能基线；支持 P3 评测准备 |
 | P2 | 年度主表核心已正式验收关闭 | [v5首次正式验收](./docs/reviews/2026-10-04-p2-core-v5-first-run.md)：810/810，SEC446/446、A股364/364，官方442/446；严重错误0，硬门2/2；passed/退出0 | 词法评测线启动（P3 业务验收）；季度/港股/附注扩展门独立跟踪 |
-| P3 | 工程管线已实现；正式业务验收仍开放 | 步骤 1~8、四轮复审修复和 `POST /retrieve` 已交付，依据[工程提交验证](./docs/review/2026-10-05-p3-commit-validation.md)；[Task 0/1](./docs/implementation/2026-10-06-p3-task01-bootstrap.md)已交付协议草案、Gold 校验、公开 pilot、Train/Dev 角色和来源候选，[F-01 预检缺口](./docs/implementation/2026-10-09-p3-f01-protocol-fix.md)已修复。[Task 2 证据覆盖](./docs/implementation/2026-10-09-p3-task2-evidence-match.md)与[Task 3 引用契约](./docs/implementation/2026-10-09-p3-task3-quote-contract.md)已完成；协议待采纳、正式题集/生产 binding/校准/密封验收未完成；[Task 4 工具与公开重放](./docs/implementation/2026-10-09-p3-task4-split-seal.md)已交付 14/10/6 草案及持久化账本；正式密封未完成，合格未见仍为 0/6。[私有空库及 VM 内访问已在线核验](./docs/implementation/2026-10-09-p3-vm-access-isolation.md)，后续已按用户要求[恢复 root SSH](./docs/implementation/2026-10-09-p3-root-ssh-restore.md)，工程管理员隔离不成立；宿主机隔离及正式角色/消费验收仍未关闭 | Task 4 正式资格/标注/私有隔离与密封 → manifest/guard/ceiling → 正式题集与数据冻结 → ts_rank/BM25 配对评测 → 校准与密封验收 |
+| P3 | 工程管线及 Phase A 公开工具完成；正式业务验收开放 | Task 2/3/5/6/7 已完成；协议已采纳。公开 160 题绑定及全部来源完整；私有 61/61 内容复核和附件资格已登记。Dev Narrative 词法上限 25/27 未达 95%；私有库为空、负例实库收据 0/21，工程 root SSH/宿主旁路未隔离 | 独立工程身份与实际拒绝核验；私有生产及正式封存；单独候选规则实验解决两项过滤漏失，再推进冻结、排序 A/B、校准和密封验收 |
 | P4～P8 | 规划；P4 编排内核方案 [ADR-0034](./docs/adr/0034-p4-orchestration-kernel.md) 已采纳（2026-10-12 拍板），P4-A/B 未实施 | 尚无 workflow/MCP/前端生产模块 | 按本路线图的新顺序实施；P4-A 在独立分支/worktree 启动 |
 
 当前实现与目标架构的边界见 [ARCHITECTURE.md](./ARCHITECTURE.md)；本次调整见
@@ -1184,4 +1184,4 @@ readiness 探针每几秒被调用一次，让探针去发外部 HTTP 请求会�
 
 ---
 
-**下一步**：P3 Task 2/3 契约已完成，Task 4 工具/公开验证已交付，补齐负责人资格、私有隔离、正式标注与协议采纳以关闭实际密封，随后完成 manifest/guard/ceiling，完成正式题集、数据绑定与冻结，再开展对照评测、校准和密封验收。P4 可按既定前置关系准备最小持久内核；阶段依赖与退出门仍按本路线图执行。
+**下一步**：P3 协议采纳、私有 61 项独立复核及 Task 5–7 公开工具已完成。先落实独立工程身份与实际隔离、私有生产 binding/21 条负例实库前提及正式封存；候选规则须另立实验解决 Dev 的两项过滤漏失，达到固定分母门后，再开展排序配对、校准和密封验收。P4 的前置关系与退出门保持。
