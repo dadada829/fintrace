@@ -423,7 +423,7 @@ async def run_matrix(args: argparse.Namespace) -> int:
     dsn = EnvSettings().database_url
     lease_ttl_s = args.lease_ttl_s
     schema, factory = await setup_schema(dsn)
-    workdir = REPO / "var" / "p4-matrix" / uuid.uuid4().hex[:8]
+    workdir = BACKEND / "var" / "p4-matrix" / uuid.uuid4().hex[:8]  # backend/var/ 已被 gitignore
     provider_root = workdir / "provider"
     provider_root.mkdir(parents=True, exist_ok=True)
     evidence: dict[str, Any] = {
