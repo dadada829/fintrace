@@ -135,6 +135,34 @@ class EmbeddingSection(_Section):
     probe_on_ready: bool = False
 
 
+class RunsSection(_Section):
+    """P4 编排内核（ADR-0034 D3，OQ5 已于 2026-10-12 拍板预登记）。
+
+    lease 三参数是**结构性配置**（ADR-0004）：不进 dynamic_config 白名单，
+    每次 run 创建时把生效值冻结进 execution_config；defaults 调整不改变已有
+    run 的 lease 规则，参数新版本须重新通过 lease 与崩溃门。
+
+    接管以 PG 中 lease 实际到期为准；疑似死亡（missed heartbeats）只用于告警，
+    不能在疑似阈值抢占。
+    """
+
+    # lease 时长。60s 的取值理由：大于一次有费外调的最坏耗时（含供应商限流退避），
+    # 小于"worker 假死却长期占位"的可容忍窗口。
+    lease_ttl_s: int = Field(default=60, ge=5, le=3600)
+    # 续租间隔。20s = TTL 的 1/3：连续两次 missed 后（40s）距到期还有 20s 余量。
+    heartbeat_interval_s: float = Field(default=20.0, gt=0, le=600)
+    # 仅告警用途：连续缺失这么多次 heartbeat 记疑似死亡，不触发接管。
+    suspect_after_missed_heartbeats: int = Field(default=2, ge=1, le=10)
+    # lease 扫描器轮询间隔：服务未领取/过期 run 的发现延迟下限。
+    scanner_poll_s: float = Field(default=5.0, gt=0, le=300)
+    # 单步骤有限重试次数上限（attempt 从 1 起）；L2/L3 高风险动作另行登记。
+    max_attempts: int = Field(default=3, ge=1, le=10)
+    # 持久假供应商（ADR-0027）回执目录：worker 被杀时供应商与数据库保持运行。
+    fake_provider_dir: str = "./var/p4-fake-provider"
+    # 是否随 API 进程内启动 worker（False 时由独立进程 python -m app.runs.worker 承担）。
+    inline_worker: bool = False
+
+
 class RerankSection(_Section):
     """重排（cross-encoder `/rerank`）。选型实测见 docs/reviews/2026-09-20-p3-reranker-ab.md。
 
@@ -171,6 +199,7 @@ class ConfigFile(BaseModel):
     health: HealthSection = Field(default_factory=HealthSection)
     storage: StorageSection = Field(default_factory=StorageSection)
     ingest: IngestSection = Field(default_factory=IngestSection)
+    runs: RunsSection = Field(default_factory=RunsSection)
     llm: LLMSection = Field(default_factory=LLMSection)
     embedding: EmbeddingSection = Field(default_factory=EmbeddingSection)
     rerank: RerankSection = Field(default_factory=RerankSection)

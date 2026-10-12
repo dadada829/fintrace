@@ -92,6 +92,25 @@ storage:
   # 可用空间低于该值即判定磁盘检查失败（单位 MB）
   min_free_mb: 512
 
+runs:
+  # P4 编排内核（ADR-0034 D3；OQ5 于 2026-10-12 拍板预登记）。
+  # 结构性配置：不进 dynamic_config 白名单；每个 run 创建时冻结进 execution_config，
+  # 改这里的默认值不影响已有 run，新值须重新通过 lease 与崩溃门。
+  # lease 时长：大于一次有费外调的最坏耗时，小于"假死 worker 占位"的可容忍窗口。
+  lease_ttl_s: 60
+  # 续租间隔 = TTL/3；外调期间由独立异步任务续租，不等外调结束。
+  heartbeat_interval_s: 20.0
+  # 仅告警：连续缺失这么多次 heartbeat 记疑似死亡；接管只按 lease 实际到期。
+  suspect_after_missed_heartbeats: 2
+  # lease 扫描器轮询间隔（发现未领取/过期 run 的延迟下限）。
+  scanner_poll_s: 5.0
+  # 单步骤有限重试上限；L2/L3 高风险动作不自动重试（ADR-0034 D4）。
+  max_attempts: 3
+  # 持久假供应商回执目录（ADR-0027）：worker 被杀时它和数据库一起活着。
+  fake_provider_dir: ./var/p4-fake-provider
+  # 默认不随 API 进程起 worker；独立进程：python -m app.runs.worker
+  inline_worker: false
+
 llm:
   # 这三项都会被 .env 覆盖（.env 优先级更高）。
   # 这里保留的默认值只是"没有 .env 时也能构造出合法配置"的兜底。

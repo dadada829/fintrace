@@ -271,6 +271,36 @@ async def list_events(
         )
 
 
+async def list_claimable_run_ids(factory: Factory, *, limit: int = 16) -> list[uuid.UUID]:
+    """scanner 候选：未领取（pending）或 lease 已过期的 run；终态永不领取。
+
+    只按 PG 时间判断到期；疑似死亡只告警，不在此抢占（D3）。
+    """
+    async with factory() as session:
+        rows = (
+            await session.execute(
+                select(Run.run_id)
+                .where(
+                    Run.status.in_(CLAIMABLE_RUN),
+                    (Run.lease_expires_at.is_(None))
+                    | (Run.lease_expires_at <= func.clock_timestamp()),
+                )
+                .order_by(Run.created_at)
+                .limit(limit)
+            )
+        ).scalars()
+        return list(rows)
+
+
+async def peek_budget_state(factory: Factory, run_id: uuid.UUID) -> BudgetState:
+    """只读预算状态（锁外预检，供拒绝类决策）；权威校验仍在锁内的 reserve。"""
+    async with factory() as session:
+        run = await session.get(Run, run_id)
+        if run is None:
+            raise NotFoundError("任务不存在", details={"run_id": str(run_id)})
+        return await _load_budget_state(session, run)
+
+
 # ---------------------------------------------------------------------------
 # lease：CAS 领取/接管、heartbeat、写入防线
 # ---------------------------------------------------------------------------
