@@ -55,6 +55,7 @@ from app.observability.logging import get_logger
 from app.observability.redaction import redact_value
 from app.runs.budget import BudgetError, BudgetState, LedgerEntry, parse_limits
 from app.runs.canonical import prepare_canonical_args, verify_canonical_args
+from app.runs.crash_hook import crash
 
 Factory = async_sessionmaker[AsyncSession]
 
@@ -969,6 +970,13 @@ async def settle_budget(
                 detail={"reason": "settle_remainder"},
             )
         _refresh_snapshot(session, run, state)
+        # 测试探针：flush 之后、commit 之前硬杀（"结果事务提交期间被杀"）。
+        # 恢复必须看到整事务回滚：无 settle 行、无成功事件、预留仍在。
+        crash(
+            "W3_settle_flushed_before_commit",
+            run_id=str(run_id),
+            ref=ref,
+        )
         append_event(
             session,
             run,
@@ -1185,6 +1193,42 @@ async def _open_refs(session: AsyncSession, run_id: uuid.UUID) -> set[str]:
 
 async def _open_refs_with_prefix(session: AsyncSession, run_id: uuid.UUID, prefix: str) -> set[str]:
     return _outstanding_refs(await _replay_ledger(session, run_id, ref_prefix=prefix))
+
+
+async def release_refs_locked(
+    session: AsyncSession,
+    run: Run,
+    *,
+    prefix: str,
+    detail: dict[str, Any] | None = None,
+) -> set[str]:
+    """在**已持有 run 行锁**的会话内释放某前缀下全部未结预留。
+
+    与 release_attempt_reservations 的区别：不自建会话、不重新加锁 —— 供
+    reconcile_orphaned_steps 等同事务批量处置调用。在持锁会话里调后者会
+    在新会话里再锁同一行造成自死锁（崩溃矩阵 W2 恢复实测抓到）。
+    """
+    state = await _replay_ledger(session, run.run_id, ref_prefix=prefix)
+    released: set[str] = set()
+    for dimension in BudgetDimension:
+        for ref, outstanding in list(state.dimension(dimension).outstanding_by_ref.items()):
+            if outstanding <= 0:
+                continue
+            state.apply(LedgerEntry(dimension, LedgerOp.RELEASE, outstanding, ref))
+            await _write_ledger(
+                session,
+                run,
+                dimension=dimension,
+                op=LedgerOp.RELEASE,
+                amount=outstanding,
+                ref=ref,
+                detail=detail,
+            )
+            released.add(ref)
+    if released:
+        full = await _load_budget_state(session, run)
+        _refresh_snapshot(session, run, full)
+    return released
 
 
 async def release_attempt_reservations(

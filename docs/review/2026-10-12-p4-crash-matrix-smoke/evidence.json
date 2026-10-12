@@ -1,0 +1,1245 @@
+{
+  "started_at": "2026-10-12T14:12:35.057597+00:00",
+  "database": "192.168.100.128:5432/postgres",
+  "schema": "p4_matrix_206671e756e9",
+  "lease_ttl_s": 5,
+  "repeat": 2,
+  "plan_steps": 3,
+  "expected_spent_tokens": 93,
+  "baseline": {
+    "run_id": "4c71f5b9-8594-4291-b431-bd4b2ec16877",
+    "exit": 0,
+    "status": "succeeded",
+    "digest": "46d97bdae0933009c6766ed1d1f41d7983c3037a27b712b1e8dc3f462479024a",
+    "digest_payload": {
+      "digest_version": "1",
+      "kind": "linear_audit",
+      "status": "succeeded",
+      "steps": [
+        {
+          "step_seq": 0,
+          "logical_step_id": "step-0",
+          "operation": "fake.noop@1",
+          "status": "succeeded",
+          "result": {
+            "echo": {
+              "actual_tokens": 30,
+              "doc_scope": {
+                "allowed_doc_ids": [
+                  "doc-0"
+                ]
+              },
+              "max_tokens": 100
+            },
+            "ok": true
+          }
+        },
+        {
+          "step_seq": 1,
+          "logical_step_id": "step-1",
+          "operation": "fake.noop@1",
+          "status": "succeeded",
+          "result": {
+            "echo": {
+              "actual_tokens": 31,
+              "doc_scope": {
+                "allowed_doc_ids": [
+                  "doc-1"
+                ]
+              },
+              "max_tokens": 100
+            },
+            "ok": true
+          }
+        },
+        {
+          "step_seq": 2,
+          "logical_step_id": "step-2",
+          "operation": "fake.noop@1",
+          "status": "succeeded",
+          "result": {
+            "echo": {
+              "actual_tokens": 32,
+              "doc_scope": {
+                "allowed_doc_ids": [
+                  "doc-2"
+                ]
+              },
+              "max_tokens": 100
+            },
+            "ok": true
+          }
+        }
+      ],
+      "budget_spent": {
+        "tokens": "93",
+        "tool_calls": "3",
+        "replans": "0"
+      }
+    },
+    "steps": [
+      {
+        "step_seq": 0,
+        "logical_step_id": "step-0",
+        "status": "succeeded",
+        "attempt": 1
+      },
+      {
+        "step_seq": 1,
+        "logical_step_id": "step-1",
+        "status": "succeeded",
+        "attempt": 1
+      },
+      {
+        "step_seq": 2,
+        "logical_step_id": "step-2",
+        "status": "succeeded",
+        "attempt": 1
+      }
+    ],
+    "ledger": [
+      {
+        "dimension": "tokens",
+        "op": "reserve",
+        "amount": "100",
+        "ref": "0d80185d-2b11-4fd5-a543-d565d8c94047:1:afb62d481a8d41758cd0f7b73cb5fd56"
+      },
+      {
+        "dimension": "tool_calls",
+        "op": "reserve",
+        "amount": "1",
+        "ref": "0d80185d-2b11-4fd5-a543-d565d8c94047:1:afb62d481a8d41758cd0f7b73cb5fd56"
+      },
+      {
+        "dimension": "tokens",
+        "op": "settle",
+        "amount": "30",
+        "ref": "0d80185d-2b11-4fd5-a543-d565d8c94047:1:afb62d481a8d41758cd0f7b73cb5fd56"
+      },
+      {
+        "dimension": "tool_calls",
+        "op": "settle",
+        "amount": "1",
+        "ref": "0d80185d-2b11-4fd5-a543-d565d8c94047:1:afb62d481a8d41758cd0f7b73cb5fd56"
+      },
+      {
+        "dimension": "tokens",
+        "op": "release",
+        "amount": "70",
+        "ref": "0d80185d-2b11-4fd5-a543-d565d8c94047:1:afb62d481a8d41758cd0f7b73cb5fd56"
+      },
+      {
+        "dimension": "tokens",
+        "op": "reserve",
+        "amount": "100",
+        "ref": "757a69f0-b14e-4971-ae94-38674b46f14f:1:a45a5ec0e3b242d3a8684354c42d6cfc"
+      },
+      {
+        "dimension": "tool_calls",
+        "op": "reserve",
+        "amount": "1",
+        "ref": "757a69f0-b14e-4971-ae94-38674b46f14f:1:a45a5ec0e3b242d3a8684354c42d6cfc"
+      },
+      {
+        "dimension": "tokens",
+        "op": "settle",
+        "amount": "31",
+        "ref": "757a69f0-b14e-4971-ae94-38674b46f14f:1:a45a5ec0e3b242d3a8684354c42d6cfc"
+      },
+      {
+        "dimension": "tool_calls",
+        "op": "settle",
+        "amount": "1",
+        "ref": "757a69f0-b14e-4971-ae94-38674b46f14f:1:a45a5ec0e3b242d3a8684354c42d6cfc"
+      },
+      {
+        "dimension": "tokens",
+        "op": "release",
+        "amount": "69",
+        "ref": "757a69f0-b14e-4971-ae94-38674b46f14f:1:a45a5ec0e3b242d3a8684354c42d6cfc"
+      },
+      {
+        "dimension": "tokens",
+        "op": "reserve",
+        "amount": "100",
+        "ref": "4d31d956-3e2e-4a64-897b-13794c7c41ce:1:0fb05b3124e2486eb37aebe74ceafc3c"
+      },
+      {
+        "dimension": "tool_calls",
+        "op": "reserve",
+        "amount": "1",
+        "ref": "4d31d956-3e2e-4a64-897b-13794c7c41ce:1:0fb05b3124e2486eb37aebe74ceafc3c"
+      },
+      {
+        "dimension": "tokens",
+        "op": "settle",
+        "amount": "32",
+        "ref": "4d31d956-3e2e-4a64-897b-13794c7c41ce:1:0fb05b3124e2486eb37aebe74ceafc3c"
+      },
+      {
+        "dimension": "tool_calls",
+        "op": "settle",
+        "amount": "1",
+        "ref": "4d31d956-3e2e-4a64-897b-13794c7c41ce:1:0fb05b3124e2486eb37aebe74ceafc3c"
+      },
+      {
+        "dimension": "tokens",
+        "op": "release",
+        "amount": "68",
+        "ref": "4d31d956-3e2e-4a64-897b-13794c7c41ce:1:0fb05b3124e2486eb37aebe74ceafc3c"
+      }
+    ],
+    "event_seq": 21,
+    "max_event_id": 21,
+    "event_count": 21,
+    "budget_snapshot": {
+      "tokens": {
+        "limit": "1000",
+        "spent": "93",
+        "released": "207",
+        "reserved": "0",
+        "available": "907"
+      },
+      "replans": {
+        "limit": "0",
+        "spent": "0",
+        "released": "0",
+        "reserved": "0",
+        "available": "0"
+      },
+      "tool_calls": {
+        "limit": "10",
+        "spent": "3",
+        "released": "0",
+        "reserved": "0",
+        "available": "7"
+      }
+    },
+    "receipts": 3
+  },
+  "windows": {
+    "W1": {
+      "point": "W1_claim_committed",
+      "repeat": 2,
+      "records": [
+        {
+          "run_id": "42ce092f-3a43-4cc3-801d-8f849ee00d48",
+          "exit_code": 9,
+          "probe": {
+            "point": "W1_claim_committed",
+            "pid": 35528,
+            "at": "2026-10-12T14:12:38.116883+00:00",
+            "run_id": "42ce092f-3a43-4cc3-801d-8f849ee00d48",
+            "step_id": "ced87918-d7ef-40db-9ec5-99b14f5fd094",
+            "step_seq": 0,
+            "logical_step_id": "step-0",
+            "attempt": 1
+          },
+          "crash_state": {
+            "status": "running",
+            "digest": "27e3c01fdd3be29b174497d4e324984310109486d6bd95f713902042642e9c3f",
+            "digest_payload": {
+              "digest_version": "1",
+              "kind": "linear_audit",
+              "status": "running",
+              "steps": [
+                {
+                  "step_seq": 0,
+                  "logical_step_id": "step-0",
+                  "operation": "fake.noop@1",
+                  "status": "running",
+                  "result": null
+                },
+                {
+                  "step_seq": 1,
+                  "logical_step_id": "step-1",
+                  "operation": "fake.noop@1",
+                  "status": "pending",
+                  "result": null
+                },
+                {
+                  "step_seq": 2,
+                  "logical_step_id": "step-2",
+                  "operation": "fake.noop@1",
+                  "status": "pending",
+                  "result": null
+                }
+              ],
+              "budget_spent": {
+                "tokens": "0",
+                "tool_calls": "0",
+                "replans": "0"
+              }
+            },
+            "steps": [
+              {
+                "step_seq": 0,
+                "logical_step_id": "step-0",
+                "status": "running",
+                "attempt": 1
+              },
+              {
+                "step_seq": 1,
+                "logical_step_id": "step-1",
+                "status": "pending",
+                "attempt": 1
+              },
+              {
+                "step_seq": 2,
+                "logical_step_id": "step-2",
+                "status": "pending",
+                "attempt": 1
+              }
+            ],
+            "ledger": [],
+            "event_seq": 6,
+            "max_event_id": 6,
+            "event_count": 6,
+            "budget_snapshot": {}
+          },
+          "receipts_at_crash": 0,
+          "crash_problems": [],
+          "recovery": {
+            "status": "succeeded",
+            "digest": "46d97bdae0933009c6766ed1d1f41d7983c3037a27b712b1e8dc3f462479024a",
+            "digest_match": true,
+            "receipts": 3,
+            "steps": [
+              {
+                "step_seq": 0,
+                "logical_step_id": "step-0",
+                "status": "succeeded",
+                "attempt": 1
+              },
+              {
+                "step_seq": 1,
+                "logical_step_id": "step-1",
+                "status": "succeeded",
+                "attempt": 1
+              },
+              {
+                "step_seq": 2,
+                "logical_step_id": "step-2",
+                "status": "succeeded",
+                "attempt": 1
+              }
+            ],
+            "event_seq": 24
+          },
+          "recovery_problems": []
+        },
+        {
+          "run_id": "74919ffc-479b-44d3-aede-a592a6ca63ab",
+          "exit_code": 9,
+          "probe": {
+            "point": "W1_claim_committed",
+            "pid": 49436,
+            "at": "2026-10-12T14:12:38.133905+00:00",
+            "run_id": "74919ffc-479b-44d3-aede-a592a6ca63ab",
+            "step_id": "8c82fd64-818e-4584-9528-69417b906a0e",
+            "step_seq": 0,
+            "logical_step_id": "step-0",
+            "attempt": 1
+          },
+          "crash_state": {
+            "status": "running",
+            "digest": "27e3c01fdd3be29b174497d4e324984310109486d6bd95f713902042642e9c3f",
+            "digest_payload": {
+              "digest_version": "1",
+              "kind": "linear_audit",
+              "status": "running",
+              "steps": [
+                {
+                  "step_seq": 0,
+                  "logical_step_id": "step-0",
+                  "operation": "fake.noop@1",
+                  "status": "running",
+                  "result": null
+                },
+                {
+                  "step_seq": 1,
+                  "logical_step_id": "step-1",
+                  "operation": "fake.noop@1",
+                  "status": "pending",
+                  "result": null
+                },
+                {
+                  "step_seq": 2,
+                  "logical_step_id": "step-2",
+                  "operation": "fake.noop@1",
+                  "status": "pending",
+                  "result": null
+                }
+              ],
+              "budget_spent": {
+                "tokens": "0",
+                "tool_calls": "0",
+                "replans": "0"
+              }
+            },
+            "steps": [
+              {
+                "step_seq": 0,
+                "logical_step_id": "step-0",
+                "status": "running",
+                "attempt": 1
+              },
+              {
+                "step_seq": 1,
+                "logical_step_id": "step-1",
+                "status": "pending",
+                "attempt": 1
+              },
+              {
+                "step_seq": 2,
+                "logical_step_id": "step-2",
+                "status": "pending",
+                "attempt": 1
+              }
+            ],
+            "ledger": [],
+            "event_seq": 6,
+            "max_event_id": 6,
+            "event_count": 6,
+            "budget_snapshot": {}
+          },
+          "receipts_at_crash": 0,
+          "crash_problems": [],
+          "recovery": {
+            "status": "succeeded",
+            "digest": "46d97bdae0933009c6766ed1d1f41d7983c3037a27b712b1e8dc3f462479024a",
+            "digest_match": true,
+            "receipts": 3,
+            "steps": [
+              {
+                "step_seq": 0,
+                "logical_step_id": "step-0",
+                "status": "succeeded",
+                "attempt": 1
+              },
+              {
+                "step_seq": 1,
+                "logical_step_id": "step-1",
+                "status": "succeeded",
+                "attempt": 1
+              },
+              {
+                "step_seq": 2,
+                "logical_step_id": "step-2",
+                "status": "succeeded",
+                "attempt": 1
+              }
+            ],
+            "event_seq": 24
+          },
+          "recovery_problems": []
+        }
+      ]
+    },
+    "W2": {
+      "point": "W2_reserve_committed",
+      "repeat": 2,
+      "records": [
+        {
+          "run_id": "fdede2a3-44ba-4406-a979-dae97d542eaa",
+          "exit_code": 9,
+          "probe": {
+            "point": "W2_reserve_committed",
+            "pid": 21628,
+            "at": "2026-10-12T14:12:45.533654+00:00",
+            "run_id": "fdede2a3-44ba-4406-a979-dae97d542eaa",
+            "step_id": "09c3fd00-d885-411a-90d7-d8ed8da36717",
+            "attempt": 1,
+            "ref": "09c3fd00-d885-411a-90d7-d8ed8da36717:1:eda254cf7eef4de09d787b0a6cd5ffad"
+          },
+          "crash_state": {
+            "status": "running",
+            "digest": "27e3c01fdd3be29b174497d4e324984310109486d6bd95f713902042642e9c3f",
+            "digest_payload": {
+              "digest_version": "1",
+              "kind": "linear_audit",
+              "status": "running",
+              "steps": [
+                {
+                  "step_seq": 0,
+                  "logical_step_id": "step-0",
+                  "operation": "fake.noop@1",
+                  "status": "running",
+                  "result": null
+                },
+                {
+                  "step_seq": 1,
+                  "logical_step_id": "step-1",
+                  "operation": "fake.noop@1",
+                  "status": "pending",
+                  "result": null
+                },
+                {
+                  "step_seq": 2,
+                  "logical_step_id": "step-2",
+                  "operation": "fake.noop@1",
+                  "status": "pending",
+                  "result": null
+                }
+              ],
+              "budget_spent": {
+                "tokens": "0",
+                "tool_calls": "0",
+                "replans": "0"
+              }
+            },
+            "steps": [
+              {
+                "step_seq": 0,
+                "logical_step_id": "step-0",
+                "status": "running",
+                "attempt": 1
+              },
+              {
+                "step_seq": 1,
+                "logical_step_id": "step-1",
+                "status": "pending",
+                "attempt": 1
+              },
+              {
+                "step_seq": 2,
+                "logical_step_id": "step-2",
+                "status": "pending",
+                "attempt": 1
+              }
+            ],
+            "ledger": [
+              {
+                "dimension": "tokens",
+                "op": "reserve",
+                "amount": "100",
+                "ref": "09c3fd00-d885-411a-90d7-d8ed8da36717:1:eda254cf7eef4de09d787b0a6cd5ffad"
+              },
+              {
+                "dimension": "tool_calls",
+                "op": "reserve",
+                "amount": "1",
+                "ref": "09c3fd00-d885-411a-90d7-d8ed8da36717:1:eda254cf7eef4de09d787b0a6cd5ffad"
+              }
+            ],
+            "event_seq": 7,
+            "max_event_id": 7,
+            "event_count": 7,
+            "budget_snapshot": {
+              "tokens": {
+                "limit": "1000",
+                "spent": "0",
+                "released": "0",
+                "reserved": "100",
+                "available": "900"
+              },
+              "replans": {
+                "limit": "0",
+                "spent": "0",
+                "released": "0",
+                "reserved": "0",
+                "available": "0"
+              },
+              "tool_calls": {
+                "limit": "10",
+                "spent": "0",
+                "released": "0",
+                "reserved": "1",
+                "available": "9"
+              }
+            }
+          },
+          "receipts_at_crash": 0,
+          "crash_problems": [],
+          "recovery": {
+            "status": "succeeded",
+            "digest": "46d97bdae0933009c6766ed1d1f41d7983c3037a27b712b1e8dc3f462479024a",
+            "digest_match": true,
+            "receipts": 3,
+            "steps": [
+              {
+                "step_seq": 0,
+                "logical_step_id": "step-0",
+                "status": "succeeded",
+                "attempt": 1
+              },
+              {
+                "step_seq": 1,
+                "logical_step_id": "step-1",
+                "status": "succeeded",
+                "attempt": 1
+              },
+              {
+                "step_seq": 2,
+                "logical_step_id": "step-2",
+                "status": "succeeded",
+                "attempt": 1
+              }
+            ],
+            "event_seq": 25
+          },
+          "recovery_problems": []
+        },
+        {
+          "run_id": "3039c605-9e21-4d32-a140-6403a6c61a96",
+          "exit_code": 9,
+          "probe": {
+            "point": "W2_reserve_committed",
+            "pid": 15272,
+            "at": "2026-10-12T14:12:45.567268+00:00",
+            "run_id": "3039c605-9e21-4d32-a140-6403a6c61a96",
+            "step_id": "2ed62dea-4a6f-41a5-af79-764840368a53",
+            "attempt": 1,
+            "ref": "2ed62dea-4a6f-41a5-af79-764840368a53:1:2054f708acdf47bc87d817bd76b096c4"
+          },
+          "crash_state": {
+            "status": "running",
+            "digest": "27e3c01fdd3be29b174497d4e324984310109486d6bd95f713902042642e9c3f",
+            "digest_payload": {
+              "digest_version": "1",
+              "kind": "linear_audit",
+              "status": "running",
+              "steps": [
+                {
+                  "step_seq": 0,
+                  "logical_step_id": "step-0",
+                  "operation": "fake.noop@1",
+                  "status": "running",
+                  "result": null
+                },
+                {
+                  "step_seq": 1,
+                  "logical_step_id": "step-1",
+                  "operation": "fake.noop@1",
+                  "status": "pending",
+                  "result": null
+                },
+                {
+                  "step_seq": 2,
+                  "logical_step_id": "step-2",
+                  "operation": "fake.noop@1",
+                  "status": "pending",
+                  "result": null
+                }
+              ],
+              "budget_spent": {
+                "tokens": "0",
+                "tool_calls": "0",
+                "replans": "0"
+              }
+            },
+            "steps": [
+              {
+                "step_seq": 0,
+                "logical_step_id": "step-0",
+                "status": "running",
+                "attempt": 1
+              },
+              {
+                "step_seq": 1,
+                "logical_step_id": "step-1",
+                "status": "pending",
+                "attempt": 1
+              },
+              {
+                "step_seq": 2,
+                "logical_step_id": "step-2",
+                "status": "pending",
+                "attempt": 1
+              }
+            ],
+            "ledger": [
+              {
+                "dimension": "tokens",
+                "op": "reserve",
+                "amount": "100",
+                "ref": "2ed62dea-4a6f-41a5-af79-764840368a53:1:2054f708acdf47bc87d817bd76b096c4"
+              },
+              {
+                "dimension": "tool_calls",
+                "op": "reserve",
+                "amount": "1",
+                "ref": "2ed62dea-4a6f-41a5-af79-764840368a53:1:2054f708acdf47bc87d817bd76b096c4"
+              }
+            ],
+            "event_seq": 7,
+            "max_event_id": 7,
+            "event_count": 7,
+            "budget_snapshot": {
+              "tokens": {
+                "limit": "1000",
+                "spent": "0",
+                "released": "0",
+                "reserved": "100",
+                "available": "900"
+              },
+              "replans": {
+                "limit": "0",
+                "spent": "0",
+                "released": "0",
+                "reserved": "0",
+                "available": "0"
+              },
+              "tool_calls": {
+                "limit": "10",
+                "spent": "0",
+                "released": "0",
+                "reserved": "1",
+                "available": "9"
+              }
+            }
+          },
+          "receipts_at_crash": 0,
+          "crash_problems": [],
+          "recovery": {
+            "status": "succeeded",
+            "digest": "46d97bdae0933009c6766ed1d1f41d7983c3037a27b712b1e8dc3f462479024a",
+            "digest_match": true,
+            "receipts": 3,
+            "steps": [
+              {
+                "step_seq": 0,
+                "logical_step_id": "step-0",
+                "status": "succeeded",
+                "attempt": 1
+              },
+              {
+                "step_seq": 1,
+                "logical_step_id": "step-1",
+                "status": "succeeded",
+                "attempt": 1
+              },
+              {
+                "step_seq": 2,
+                "logical_step_id": "step-2",
+                "status": "succeeded",
+                "attempt": 1
+              }
+            ],
+            "event_seq": 25
+          },
+          "recovery_problems": []
+        }
+      ]
+    }
+  },
+  "variants": {
+    "INTENT_before_send": {
+      "expect": "unknown",
+      "reason": "intent 已提交、实际发送前被杀：按可能已发送处理，无回执 → unknown",
+      "crash_state": {
+        "status": "running",
+        "digest": "27e3c01fdd3be29b174497d4e324984310109486d6bd95f713902042642e9c3f",
+        "digest_payload": {
+          "digest_version": "1",
+          "kind": "linear_audit",
+          "status": "running",
+          "steps": [
+            {
+              "step_seq": 0,
+              "logical_step_id": "step-0",
+              "operation": "fake.noop@1",
+              "status": "running",
+              "result": null
+            },
+            {
+              "step_seq": 1,
+              "logical_step_id": "step-1",
+              "operation": "fake.noop@1",
+              "status": "pending",
+              "result": null
+            },
+            {
+              "step_seq": 2,
+              "logical_step_id": "step-2",
+              "operation": "fake.noop@1",
+              "status": "pending",
+              "result": null
+            }
+          ],
+          "budget_spent": {
+            "tokens": "0",
+            "tool_calls": "0",
+            "replans": "0"
+          }
+        },
+        "steps": [
+          {
+            "step_seq": 0,
+            "logical_step_id": "step-0",
+            "status": "running",
+            "attempt": 1
+          },
+          {
+            "step_seq": 1,
+            "logical_step_id": "step-1",
+            "status": "pending",
+            "attempt": 1
+          },
+          {
+            "step_seq": 2,
+            "logical_step_id": "step-2",
+            "status": "pending",
+            "attempt": 1
+          }
+        ],
+        "ledger": [
+          {
+            "dimension": "tokens",
+            "op": "reserve",
+            "amount": "100",
+            "ref": "36a14d56-e61d-4c3e-b8e9-a780eb51c753:1:8fb57ba6ce294064bebfcd1bec2ef966"
+          },
+          {
+            "dimension": "tool_calls",
+            "op": "reserve",
+            "amount": "1",
+            "ref": "36a14d56-e61d-4c3e-b8e9-a780eb51c753:1:8fb57ba6ce294064bebfcd1bec2ef966"
+          }
+        ],
+        "event_seq": 8,
+        "max_event_id": 8,
+        "event_count": 8,
+        "budget_snapshot": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "0",
+            "released": "0",
+            "reserved": "100",
+            "available": "900"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "0",
+            "released": "0",
+            "reserved": "1",
+            "available": "9"
+          }
+        }
+      },
+      "receipts_at_crash": 0,
+      "final": {
+        "status": "running",
+        "digest": "6a51f68f43600987f9b7cd34594969dde3b2a9a1849b523ce96c253e5d45523c",
+        "digest_payload": {
+          "digest_version": "1",
+          "kind": "linear_audit",
+          "status": "running",
+          "steps": [
+            {
+              "step_seq": 0,
+              "logical_step_id": "step-0",
+              "operation": "fake.noop@1",
+              "status": "unknown",
+              "result": null
+            },
+            {
+              "step_seq": 1,
+              "logical_step_id": "step-1",
+              "operation": "fake.noop@1",
+              "status": "pending",
+              "result": null
+            },
+            {
+              "step_seq": 2,
+              "logical_step_id": "step-2",
+              "operation": "fake.noop@1",
+              "status": "pending",
+              "result": null
+            }
+          ],
+          "budget_spent": {
+            "tokens": "0",
+            "tool_calls": "0",
+            "replans": "0"
+          }
+        },
+        "steps": [
+          {
+            "step_seq": 0,
+            "logical_step_id": "step-0",
+            "status": "unknown",
+            "attempt": 1
+          },
+          {
+            "step_seq": 1,
+            "logical_step_id": "step-1",
+            "status": "pending",
+            "attempt": 1
+          },
+          {
+            "step_seq": 2,
+            "logical_step_id": "step-2",
+            "status": "pending",
+            "attempt": 1
+          }
+        ],
+        "ledger": [
+          {
+            "dimension": "tokens",
+            "op": "reserve",
+            "amount": "100",
+            "ref": "36a14d56-e61d-4c3e-b8e9-a780eb51c753:1:8fb57ba6ce294064bebfcd1bec2ef966"
+          },
+          {
+            "dimension": "tool_calls",
+            "op": "reserve",
+            "amount": "1",
+            "ref": "36a14d56-e61d-4c3e-b8e9-a780eb51c753:1:8fb57ba6ce294064bebfcd1bec2ef966"
+          }
+        ],
+        "event_seq": 10,
+        "max_event_id": 10,
+        "event_count": 10,
+        "budget_snapshot": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "0",
+            "released": "0",
+            "reserved": "100",
+            "available": "900"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "0",
+            "released": "0",
+            "reserved": "1",
+            "available": "9"
+          }
+        }
+      },
+      "final_receipts": 0,
+      "problems": []
+    },
+    "W3_settle_flushed": {
+      "expect": "recovered",
+      "reason": "结算事务提交期间被杀：整事务回滚，恢复后按回执对账成功",
+      "crash_state": {
+        "status": "running",
+        "digest": "27e3c01fdd3be29b174497d4e324984310109486d6bd95f713902042642e9c3f",
+        "digest_payload": {
+          "digest_version": "1",
+          "kind": "linear_audit",
+          "status": "running",
+          "steps": [
+            {
+              "step_seq": 0,
+              "logical_step_id": "step-0",
+              "operation": "fake.noop@1",
+              "status": "running",
+              "result": null
+            },
+            {
+              "step_seq": 1,
+              "logical_step_id": "step-1",
+              "operation": "fake.noop@1",
+              "status": "pending",
+              "result": null
+            },
+            {
+              "step_seq": 2,
+              "logical_step_id": "step-2",
+              "operation": "fake.noop@1",
+              "status": "pending",
+              "result": null
+            }
+          ],
+          "budget_spent": {
+            "tokens": "0",
+            "tool_calls": "0",
+            "replans": "0"
+          }
+        },
+        "steps": [
+          {
+            "step_seq": 0,
+            "logical_step_id": "step-0",
+            "status": "running",
+            "attempt": 1
+          },
+          {
+            "step_seq": 1,
+            "logical_step_id": "step-1",
+            "status": "pending",
+            "attempt": 1
+          },
+          {
+            "step_seq": 2,
+            "logical_step_id": "step-2",
+            "status": "pending",
+            "attempt": 1
+          }
+        ],
+        "ledger": [
+          {
+            "dimension": "tokens",
+            "op": "reserve",
+            "amount": "100",
+            "ref": "343c827a-e2a3-4fef-a63b-d5edc4eb5ba6:1:a2ce3ba7d58a4cc68865e767e379e959"
+          },
+          {
+            "dimension": "tool_calls",
+            "op": "reserve",
+            "amount": "1",
+            "ref": "343c827a-e2a3-4fef-a63b-d5edc4eb5ba6:1:a2ce3ba7d58a4cc68865e767e379e959"
+          }
+        ],
+        "event_seq": 8,
+        "max_event_id": 8,
+        "event_count": 8,
+        "budget_snapshot": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "0",
+            "released": "0",
+            "reserved": "100",
+            "available": "900"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "0",
+            "released": "0",
+            "reserved": "1",
+            "available": "9"
+          }
+        }
+      },
+      "receipts_at_crash": 1,
+      "final": {
+        "status": "succeeded",
+        "digest": "46d97bdae0933009c6766ed1d1f41d7983c3037a27b712b1e8dc3f462479024a",
+        "digest_payload": {
+          "digest_version": "1",
+          "kind": "linear_audit",
+          "status": "succeeded",
+          "steps": [
+            {
+              "step_seq": 0,
+              "logical_step_id": "step-0",
+              "operation": "fake.noop@1",
+              "status": "succeeded",
+              "result": {
+                "echo": {
+                  "actual_tokens": 30,
+                  "doc_scope": {
+                    "allowed_doc_ids": [
+                      "doc-0"
+                    ]
+                  },
+                  "max_tokens": 100
+                },
+                "ok": true
+              }
+            },
+            {
+              "step_seq": 1,
+              "logical_step_id": "step-1",
+              "operation": "fake.noop@1",
+              "status": "succeeded",
+              "result": {
+                "echo": {
+                  "actual_tokens": 31,
+                  "doc_scope": {
+                    "allowed_doc_ids": [
+                      "doc-1"
+                    ]
+                  },
+                  "max_tokens": 100
+                },
+                "ok": true
+              }
+            },
+            {
+              "step_seq": 2,
+              "logical_step_id": "step-2",
+              "operation": "fake.noop@1",
+              "status": "succeeded",
+              "result": {
+                "echo": {
+                  "actual_tokens": 32,
+                  "doc_scope": {
+                    "allowed_doc_ids": [
+                      "doc-2"
+                    ]
+                  },
+                  "max_tokens": 100
+                },
+                "ok": true
+              }
+            }
+          ],
+          "budget_spent": {
+            "tokens": "93",
+            "tool_calls": "3",
+            "replans": "0"
+          }
+        },
+        "steps": [
+          {
+            "step_seq": 0,
+            "logical_step_id": "step-0",
+            "status": "succeeded",
+            "attempt": 1
+          },
+          {
+            "step_seq": 1,
+            "logical_step_id": "step-1",
+            "status": "succeeded",
+            "attempt": 1
+          },
+          {
+            "step_seq": 2,
+            "logical_step_id": "step-2",
+            "status": "succeeded",
+            "attempt": 1
+          }
+        ],
+        "ledger": [
+          {
+            "dimension": "tokens",
+            "op": "reserve",
+            "amount": "100",
+            "ref": "343c827a-e2a3-4fef-a63b-d5edc4eb5ba6:1:a2ce3ba7d58a4cc68865e767e379e959"
+          },
+          {
+            "dimension": "tool_calls",
+            "op": "reserve",
+            "amount": "1",
+            "ref": "343c827a-e2a3-4fef-a63b-d5edc4eb5ba6:1:a2ce3ba7d58a4cc68865e767e379e959"
+          },
+          {
+            "dimension": "tokens",
+            "op": "settle",
+            "amount": "30",
+            "ref": "343c827a-e2a3-4fef-a63b-d5edc4eb5ba6:1:a2ce3ba7d58a4cc68865e767e379e959"
+          },
+          {
+            "dimension": "tool_calls",
+            "op": "settle",
+            "amount": "1",
+            "ref": "343c827a-e2a3-4fef-a63b-d5edc4eb5ba6:1:a2ce3ba7d58a4cc68865e767e379e959"
+          },
+          {
+            "dimension": "tokens",
+            "op": "release",
+            "amount": "70",
+            "ref": "343c827a-e2a3-4fef-a63b-d5edc4eb5ba6:1:a2ce3ba7d58a4cc68865e767e379e959"
+          },
+          {
+            "dimension": "tokens",
+            "op": "reserve",
+            "amount": "100",
+            "ref": "23812338-d6fe-4b50-9306-6364925dd37e:1:0a3f999a6d6e4632a73c6678042a233e"
+          },
+          {
+            "dimension": "tool_calls",
+            "op": "reserve",
+            "amount": "1",
+            "ref": "23812338-d6fe-4b50-9306-6364925dd37e:1:0a3f999a6d6e4632a73c6678042a233e"
+          },
+          {
+            "dimension": "tokens",
+            "op": "settle",
+            "amount": "31",
+            "ref": "23812338-d6fe-4b50-9306-6364925dd37e:1:0a3f999a6d6e4632a73c6678042a233e"
+          },
+          {
+            "dimension": "tool_calls",
+            "op": "settle",
+            "amount": "1",
+            "ref": "23812338-d6fe-4b50-9306-6364925dd37e:1:0a3f999a6d6e4632a73c6678042a233e"
+          },
+          {
+            "dimension": "tokens",
+            "op": "release",
+            "amount": "69",
+            "ref": "23812338-d6fe-4b50-9306-6364925dd37e:1:0a3f999a6d6e4632a73c6678042a233e"
+          },
+          {
+            "dimension": "tokens",
+            "op": "reserve",
+            "amount": "100",
+            "ref": "c1a6db06-9678-4e89-9e46-17eac27ee1cd:1:995bf8482ee742b083f82297c0880182"
+          },
+          {
+            "dimension": "tool_calls",
+            "op": "reserve",
+            "amount": "1",
+            "ref": "c1a6db06-9678-4e89-9e46-17eac27ee1cd:1:995bf8482ee742b083f82297c0880182"
+          },
+          {
+            "dimension": "tokens",
+            "op": "settle",
+            "amount": "32",
+            "ref": "c1a6db06-9678-4e89-9e46-17eac27ee1cd:1:995bf8482ee742b083f82297c0880182"
+          },
+          {
+            "dimension": "tool_calls",
+            "op": "settle",
+            "amount": "1",
+            "ref": "c1a6db06-9678-4e89-9e46-17eac27ee1cd:1:995bf8482ee742b083f82297c0880182"
+          },
+          {
+            "dimension": "tokens",
+            "op": "release",
+            "amount": "68",
+            "ref": "c1a6db06-9678-4e89-9e46-17eac27ee1cd:1:995bf8482ee742b083f82297c0880182"
+          }
+        ],
+        "event_seq": 23,
+        "max_event_id": 23,
+        "event_count": 23,
+        "budget_snapshot": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "93",
+            "released": "207",
+            "reserved": "0",
+            "available": "907"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "3",
+            "released": "0",
+            "reserved": "0",
+            "available": "7"
+          }
+        }
+      },
+      "final_receipts": 3,
+      "problems": []
+    }
+  },
+  "failures": [],
+  "completed": true,
+  "finished_at": "2026-10-12T14:13:04.284113+00:00",
+  "passed": true
+}

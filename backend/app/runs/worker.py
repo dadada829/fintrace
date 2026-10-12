@@ -33,6 +33,7 @@ import os
 import signal
 import socket
 import uuid
+from collections.abc import Callable
 from pathlib import Path
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -50,7 +51,9 @@ from app.runs.actions import (
     request_fingerprint,
 )
 from app.runs.budget import BudgetError
+from app.runs.crash_hook import crash
 from app.runs.fake_provider import FakeProvider
+from app.runs.recovery import reconcile_orphaned_steps, reconcile_unknown_steps
 
 Factory = async_sessionmaker[AsyncSession]
 
@@ -74,6 +77,7 @@ class RunWorker:
         *,
         registry: ActionRegistry | None = None,
         provider_root: str = "./var/p4-fake-provider",
+        provider_factory: Callable[..., FakeProvider] | None = None,
         lease_ttl_s: int = 60,
         heartbeat_interval_s: float = 20.0,
         scanner_poll_s: float = 5.0,
@@ -82,8 +86,12 @@ class RunWorker:
     ) -> None:
         self._factory = factory
         self._registry = registry or ActionRegistry()
-        # 每个 run 一个回执文件：崩溃矩阵按 run 隔离对账，也便于测试断言
+        # 每个 run 一个回执文件：崩溃矩阵按 run 隔离对账，也便于测试断言。
+        # provider_factory 允许矩阵注入"无查询协议"等外部不确定性变体。
         self._provider_root = provider_root
+        self._provider_factory = provider_factory or (
+            lambda root, run_id: FakeProvider(root, run_id=run_id)
+        )
         self._lease_ttl_s = lease_ttl_s
         self._heartbeat_interval_s = heartbeat_interval_s
         self._scanner_poll_s = scanner_poll_s
@@ -160,6 +168,9 @@ class RunWorker:
             name=f"p4-heartbeat-{run_id.hex[:8]}",
         )
         try:
+            # 接管后对账：上一任 owner 已死（lease 过期才可被接管），
+            # 其遗留 running 步骤按 W1/W2/W3 规则处置；unknown 步骤尝试供应商对账。
+            await self._reconcile(run_id, fencing_token)
             while not self._stopping.is_set():
                 step = await repository.get_next_step(
                     self._factory,
@@ -175,6 +186,42 @@ class RunWorker:
             heartbeat_task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await heartbeat_task
+
+    def _make_provider(self, run_id: uuid.UUID) -> FakeProvider:
+        return self._provider_factory(self._provider_root, run_id=run_id)
+
+    async def _reconcile(self, run_id: uuid.UUID, fencing_token: int) -> None:
+        provider = self._make_provider(run_id)
+        report = await reconcile_orphaned_steps(
+            self._factory,
+            run_id,
+            worker_instance=self._instance,
+            fencing_token=fencing_token,
+        )
+        resolutions = await reconcile_unknown_steps(
+            self._factory,
+            run_id,
+            worker_instance=self._instance,
+            fencing_token=fencing_token,
+            provider=provider,
+        )
+        if report.decisions or resolutions:
+            _logger.info(
+                "run 恢复对账",
+                extra={
+                    "run_id": str(run_id),
+                    "orphaned": report.summary()["decisions"],
+                    "unknown": [
+                        {
+                            "step_id": item.step_id,
+                            "logical_step_id": item.logical_step_id,
+                            "outcome": item.outcome,
+                            "reason": item.reason,
+                        }
+                        for item in resolutions
+                    ],
+                },
+            )
 
     async def _heartbeat_loop(self, run_id: uuid.UUID, fencing_token: int) -> None:
         """独立续租：外调期间也必须持续（不能等外调结束才 heartbeat）。"""
@@ -255,6 +302,14 @@ class RunWorker:
             worker_instance=self._instance,
             fencing_token=fencing_token,
         )
+        crash(
+            "W1_claim_committed",
+            run_id=str(run_id),
+            step_id=str(started.step_id),
+            step_seq=started.step_seq,
+            logical_step_id=started.logical_step_id,
+            attempt=started.attempt,
+        )
         fingerprint = request_fingerprint(
             operation=started.operation,
             canonical_args=started.canonical_args,
@@ -290,6 +345,13 @@ class RunWorker:
                 error=f"锁内预算复核失败：{exc}",
             )
             return
+        crash(
+            "W2_reserve_committed",
+            run_id=str(run_id),
+            step_id=str(started.step_id),
+            attempt=started.attempt,
+            ref=ref,
+        )
         # 5) W2 后半：发送意图提交后才能网络发送
         await repository.record_dispatch_intent(
             self._factory,
@@ -302,13 +364,30 @@ class RunWorker:
             request_fingerprint={"sha256": fingerprint, "operation": started.operation},
         )
         # 6) 外调（不持数据库事务/行锁）；inject 来自 canonical_args.test_inject（仅测试）
+        crash(
+            "INTENT_committed_before_send",
+            run_id=str(run_id),
+            step_id=str(started.step_id),
+            attempt=started.attempt,
+            ref=ref,
+            fingerprint=fingerprint,
+        )
         inject = started.canonical_args.get("test_inject")
-        provider = FakeProvider(self._provider_root, run_id=run_id)
+        provider = self._make_provider(run_id)
         outcome = await action.execute(
             canonical_args=started.canonical_args,
             fingerprint=fingerprint,
             provider=provider,
             inject=inject if isinstance(inject, dict) else None,
+        )
+        crash(
+            "W3_send_done_before_settle",
+            run_id=str(run_id),
+            step_id=str(started.step_id),
+            attempt=started.attempt,
+            ref=ref,
+            fingerprint=fingerprint,
+            outcome=outcome.kind.value,
         )
         # 7) 按分类走状态机
         await self._apply_outcome(
@@ -368,6 +447,15 @@ class RunWorker:
                 worker_instance=self._instance,
                 fencing_token=fencing_token,
                 result=outcome.result,
+            )
+            crash(
+                "W4_step_succeeded_committed",
+                run_id=str(run_id),
+                step_id=str(step.step_id),
+                step_seq=step.step_seq,
+                logical_step_id=step.logical_step_id,
+                attempt=step.attempt,
+                ref=ref,
             )
             return
         if outcome.kind is OutcomeKind.UNCONFIRMABLE:
