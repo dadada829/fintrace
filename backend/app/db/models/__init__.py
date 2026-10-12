@@ -23,11 +23,23 @@ from app.db.models.facts import (
 )
 from app.db.models.ingest import Block, Document, Page, Table, TableCell
 from app.db.models.jobs import IngestEvent, IngestJob, JobStage, JobStatus
+from app.db.models.runs import (
+    BudgetDimension,
+    BudgetLedger,
+    LedgerOp,
+    Run,
+    RunEvent,
+    RunStatus,
+    RunStep,
+    StepStatus,
+)
 
 __all__ = [
     "Agreement",
     "Base",
     "Block",
+    "BudgetDimension",
+    "BudgetLedger",
     "Chunk",
     "ChunkEmbedding",
     "ChunkType",
@@ -40,9 +52,15 @@ __all__ = [
     "IngestJob",
     "JobStage",
     "JobStatus",
+    "LedgerOp",
     "MetricDict",
     "Page",
     "PeriodPrecision",
+    "Run",
+    "RunEvent",
+    "RunStatus",
+    "RunStep",
+    "StepStatus",
     "Table",
     "TableCell",
     "UnitSource",
