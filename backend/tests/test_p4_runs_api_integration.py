@@ -174,10 +174,11 @@ async def test_sse_replay_and_cursor_validation(factory, tmp_path) -> None:
             await client.post("/api/v1/runs", json={"plan": PLAN, "budget_limits": LIMITS})
         ).json()["data"]["run_id"]
         # 无 worker：手动把 run 推到终态，SSE 才能收敛收流
-        token, _ = await repository.claim_run(
+        claim = await repository.claim_run(
             factory, uuid.UUID(run_id), worker_instance="test-driver", lease_ttl_s=60
         )
-        assert token is not None
+        assert claim is not None
+        token = claim[0]
         steps = await repository.list_steps(factory, uuid.UUID(run_id))
         for step in steps:
             started = await repository.start_step(

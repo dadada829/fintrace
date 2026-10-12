@@ -60,6 +60,7 @@ def test_nested_structures() -> None:
     storable, text, _ = prepare_canonical_args(
         {"docs": ["d1", "d2"], "opts": {"deep": {"list": [1, 2, {"k": "v"}]}}}
     )
+    assert isinstance(storable, dict)  # 顶层必须是对象（协议规则）
     assert storable["docs"] == ["d1", "d2"]
     assert text == '{"docs":["d1","d2"],"opts":{"deep":{"list":[1,2,{"k":"v"}]}}}'
 
