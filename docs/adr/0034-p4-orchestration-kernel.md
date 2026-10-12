@@ -1,8 +1,9 @@
 # ADR-0034：P4 编排内核——持久线性内核先行，检索语义透传
 
 - 日期：2026-10-11；最近修订：2026-10-12（补齐动作恢复、lease、预算与崩溃验收契约）
-- 状态：**已采纳（2026-10-12 拍板）**。拍板不等于实现完成：P4-A/P4-B 均未实施，验收以文末验证计划与
-  ROADMAP §Phase 4 退出门为准；OQ2/OQ6 沿用原稿已登记的决定。
+- 状态：**已采纳（2026-10-12 拍板）**。2026-10-12 补记：P4-A 已实现，退出门九门已有真库证据
+  （崩溃矩阵 40/40、三道规模门、30 例集成测试）；token/真实计量与 P3 边界两门待 OQ9 适配器
+  （见验证计划执行状态）；P4-B 未实施。OQ2/OQ6 沿用原稿已登记的决定。
   本次拍板已同步 `docs/adr/README.md` 的决策索引。
 - 关联阶段：P4（边界关联 P1 摄取编排、P3 检索评测线）
 - 关联决策：
@@ -159,15 +160,18 @@ P4-A 不提供终态 run 原地重试；P4-B 的 resume 也须遵守此边界。
 
 状态与相关事件同事务。允许 heartbeat/诊断等不改变 status 的事件，不能用事件总数等于状态迁移数代替验证。
 按动作/尝试身份检查每次迁移都有事件，并验证回滚时状态、事件和预算一起回滚。
-P4-A 保留全部事件，应用角色禁止 UPDATE/DELETE；`event_seq = max(event_id) = count(*)`，
-从 1 起连续且不因恢复重置。
+P4-A 保留全部事件；`event_seq = max(event_id) = count(*)`，从 1 起连续且不因恢复重置。
+**偏差登记（2026-10-12）**：原稿“应用角色禁止 UPDATE/DELETE”未以数据库角色实现——应用当前以库
+owner 连接（owner 无法对自己 REVOKE），硬禁止需要独立应用角色 + DSN 调整，列为生产加固项，
+不在 P4-A 代码范围。P4-A 的实际防线是应用层只 INSERT（仓库层无任何 UPDATE/DELETE 路径），
+由集成测试核验事件连续性约束。
 
 #### `budget_ledger`（append-only）
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `entry_id` | bigserial PK | 跨 run 顺序不作为业务身份 |
-| `run_id` | uuid FK → runs | 不级联删除账本；应用角色禁止 UPDATE/DELETE，授权管理/迁移另行处理 |
+| `run_id` | uuid FK → runs | 不级联删除账本；应用层只 INSERT（角色级禁止同 run_events 的偏差登记），授权管理/迁移另行处理 |
 | `dimension` | enum | tokens/tool_calls/replans |
 | `op` | enum | reserve/settle/release |
 | `amount` | numeric | 非负整数；CHECK 排除 NaN/Infinity、要求 amount >= 0 且 amount = trunc(amount)，不以定标舍入代替拒绝小数 |
@@ -379,21 +383,27 @@ P4-A 保留 unknown 状态和诊断，不表示已交付人工裁决流程。
 
 重复次数、事件数和并发规模唯一来源为 ROADMAP §Phase 4 退出标准；本表补判定口径，不缩小原门。
 证据按 ADR-0027 绑定同一候选、环境、配置、manifest 与完整分母。
-**下列均为待实现验收，文档修订不代表这些测试已执行。**
+
+**执行状态（2026-10-12）**：迁移、恢复状态、同事务事件、lease/fencing、四窗口崩溃、外部不确定性、
+原子预算、SSE、HTTP 配置九门已有真库证据——崩溃矩阵 40/40（四窗口各 10 次独立进程 SIGKILL，
+恢复后与无崩溃基线同状态同 digest）、三道规模门（50 轮 lease 抢占、1,000 次预算操作、
+1,000 事件 20 断点 SSE 重放）、30 例集成测试；证据见 `docs/review/2026-10-12-p4-crash-matrix/`
+与 `backend/tests/test_p4_runs_*_integration.py`。token/真实计量与 P3 边界两门待 OQ9 适配器
+（行内标注）。下表仍是完整口径，不因部分通过而缩小。
 
 | 门 | 必须覆盖的断言 |
 |---|---|
-| 迁移 | 干净库/开发库副本 upgrade/downgrade 往返、alembic check；revision 合法、VARCHAR+CHECK、FK/唯一性/非空/default、账本应用角色禁止 UPDATE/DELETE |
+| 迁移 | 干净库/开发库副本 upgrade/downgrade 往返、alembic check；revision 合法、VARCHAR+CHECK、FK/唯一性/非空/default；账本/事件只增不改（应用层无 UPDATE/DELETE 路径，角色级禁止见 D2 偏差登记） |
 | 恢复状态 | 空计划拒绝且创建失败无残留；参数 hash 重算一致；重试不改 step_seq/动作键、attempt 增加且历史在；终态不回退，unknown 阻断后续 |
 | 同事务事件 | 按动作/attempt 重放核对状态和结果；每次迁移有事件；强制回滚三者均回滚；event_seq/max/count 连续一致，不能只对总数 |
 | lease/fencing | 首次 NULL lease 可领取；到期竞争唯一胜者；终态不领取；过期 heartbeat 被拒；旧 owner 写步骤/ledger/events 全拒；覆盖校验/接管竞争、锁等待及长外调续租 |
 | 四窗口崩溃 | D4 W1～W4 对可查询供应商逐窗口满足原分母；同基线最终状态/digest；在途/无协议/事务中断补充矩阵独立报告 |
 | 外部不确定性 | intent 存在无回执时 unknown；可查询先对账不重复副作用；无协议高风险动作不重放；unknown/取消不提前释放预算 |
 | 原子预算 | 并发不超上限，多维 reserve 全成或全败；重复 settle/release 不双扣/双退，内容冲突报错；每 ref 的 R-S-L 非负，重放与 snapshot 一致 |
-| token/真实计量 | 字段包含关系去重，reserve/release 不伪造拆分；缺 usage 保留预留；内部重试/fallback 逐次受限记账；超预留不能截断或伪称通过 |
-| SSE | HTTP 断连重放、严格递增；非法/越界游标拒绝；耗尽终态事件才关闭；Redis 断开时 PG 轮询补齐并记录降级；断连后 session/任务清理 |
+| token/真实计量 | 字段包含关系去重，reserve/release 不伪造拆分；缺 usage 保留预留；内部重试/fallback 逐次受限记账；超预留不能截断或伪称通过。**待 OQ9**：真实有费检索适配器完成前不验收；当前以持久假供应商路径验证（回执缺用量 → unknown、超预留报冲突不截断） |
+| SSE | HTTP 断连重放、严格递增；非法/越界游标拒绝；耗尽终态事件才关闭；断连后 session/任务清理。**实现说明（2026-10-12）**：P4-A 的 SSE 直接 PG 轮询、不经 Redis，"Redis 断开降级"条目不适用；worker 唤醒同为 scanner 轮询（ROADMAP 任务里的 Redis Pub/Sub 唤醒未实现，唤醒延迟 ≤ `scanner_poll_s`，引入时机沿用备选方案"消息队列"条的判据） |
 | HTTP 配置 | SSE 路径纳入 http.request_timeout_skip_paths；统一错误信封、trace_id、已有 SSE 脱敏；共享辅助变动须过 P1 SSE 回归 |
-| P3 边界 | canonical_args 内 allowed_doc_ids/manifest.parser_version 明确；schema 版本拒绝测试；语义仍透传；DSN 身份与只读指纹核验，禁止评测写入 |
+| P3 边界 | canonical_args 内 allowed_doc_ids/manifest.parser_version 明确；schema 版本拒绝测试；语义仍透传；DSN 身份与只读指纹核验，禁止评测写入。**待 OQ9**：canonical_args 结构已就位；schema 拒绝与 DSN 指纹测试随真实检索接入补齐（D5 边界本身已遵守：未改 app/rag/、app/facts/） |
 
 ## 拍板点与已登记决定
 
