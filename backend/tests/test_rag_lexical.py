@@ -91,7 +91,9 @@ class TestCandidateUnion:
         class Session:
             calls = 0
 
-            async def execute(self, statement, params):
+            async def execute(self, statement, params=None):
+                if "set_config('plan_cache_mode'" in str(statement):
+                    return SimpleNamespace(scalar_one=lambda: "auto")
                 self.calls += 1
                 sql = str(statement.compile(dialect=postgresql.dialect()))
                 assert " || " in sql and "replace(plainto_tsquery" in sql

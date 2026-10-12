@@ -19,16 +19,20 @@
 
 from __future__ import annotations
 
+import asyncio
 import re
 import uuid
-from collections.abc import Collection
+from collections.abc import AsyncIterator, Collection
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from typing import Literal
 
 from sqlalchemy import Float, Select, func, select, text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.chunks import Chunk
+from app.observability.logging import get_logger
 from app.rag.models import NARRATIVE_DEFAULT_LIMIT, TABLE_DEFAULT_LIMIT
 from app.rag.vector import EvidenceSpace
 
@@ -43,6 +47,44 @@ TABLE_LEXICAL = "table_lexical"
 
 _HAS_TEXT_RE = re.compile(r"[A-Za-z\u4e00-\u9fff]")  # 正文词项：字母/汉字（纯数字不算）
 _HAS_DIGIT_RE = re.compile(r"[0-9]")
+
+_logger = get_logger(__name__)
+# 先物化调用方的设置，再设置 LOCAL；不能依赖 SELECT 两个表达式的求值顺序。
+# 此 CTE 只负责设置，不改写检索 SQL 的 tsquery/过滤/分值/严格排序。
+_ENTER_CUSTOM_PLAN = text(
+    "WITH previous AS MATERIALIZED "
+    "(SELECT current_setting('plan_cache_mode') AS mode) "
+    "SELECT previous.mode, set_config('plan_cache_mode', 'force_custom_plan', true) "
+    "FROM previous"
+)
+_RESTORE_PLAN = text("SELECT set_config('plan_cache_mode', :previous_mode, true)")
+
+
+@asynccontextmanager
+async def _custom_lexical_plan(session: AsyncSession) -> AsyncIterator[None]:
+    """只在这次词法 SQL 使用 custom plan，退出后恢复调用方原设置。
+
+    asyncpg 缓存的预备语句在 auto 下可于第六次转 generic，导致 tsquery
+    在逐行过滤/排序中反复计算。强制 custom 不改变查询规则或连接池缓存。
+    所有设置均为 LOCAL；数据库错误令事务失败、驱动取消令连接失效时，
+    不向已坏事务追加恢复 SQL，由调用方结束事务/驱动断连恢复设置。
+    本函数不提交或回滚调用方的事务。
+    """
+    previous = (await session.execute(_ENTER_CUSTOM_PLAN)).scalar_one()
+    try:
+        yield
+    except (DBAPIError, asyncio.CancelledError):
+        raise
+    except BaseException:
+        # 非数据库错误仍可恢复；恢复自身失败时保留原始错误并记录诊断。
+        try:
+            await session.execute(_RESTORE_PLAN, {"previous_mode": previous})
+        except Exception:  # 不能让清理错误掩盖原始错误；记录后重新抛原错误。
+            _logger.warning("lexical_plan_restore_failed", exc_info=True)
+        raise
+    else:
+        # 成功路径的恢复失败必须使本次调用失败，不能交付伪成功。
+        await session.execute(_RESTORE_PLAN, {"previous_mode": previous})
 
 
 @dataclass(frozen=True, slots=True)
@@ -190,7 +232,8 @@ async def retrieve_lexical_channel(
     stmt = build_lexical_stmt(
         allowed_doc_ids=frozenset(allowed_doc_ids), space=space, limit=limit, tsq=tsq
     )
-    rows = (await session.execute(stmt, {"query": query})).all()
+    async with _custom_lexical_plan(session):
+        rows = (await session.execute(stmt, {"query": query})).all()
     candidates = tuple(
         LexicalCandidate(
             chunk_id=row.chunk_id,

@@ -58,7 +58,9 @@ async def test_actual_jpmorgan_query_runs_union_without_widening_documents():
     calls = []
 
     class Session:
-        async def execute(self, stmt, parameters):
+        async def execute(self, stmt, parameters=None):
+            if "set_config('plan_cache_mode'" in str(stmt):
+                return SimpleNamespace(scalar_one=lambda: "auto")
             calls.append((str(stmt), parameters))
             return SimpleNamespace(all=lambda: [])
 
@@ -76,7 +78,9 @@ async def test_actual_jpmorgan_query_runs_union_without_widening_documents():
 @pytest.mark.asyncio
 async def test_union_query_failure_is_not_silently_converted_to_no_evidence():
     class Session:
-        async def execute(self, stmt, parameters):
+        async def execute(self, stmt, parameters=None):
+            if "set_config('plan_cache_mode'" in str(stmt):
+                return SimpleNamespace(scalar_one=lambda: "auto")
             assert " || " in str(stmt)
             raise RuntimeError("actual_query_failure")
 
