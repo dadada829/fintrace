@@ -73,7 +73,7 @@ class RunWorker:
         factory: Factory,
         *,
         registry: ActionRegistry | None = None,
-        provider: FakeProvider,
+        provider_root: str = "./var/p4-fake-provider",
         lease_ttl_s: int = 60,
         heartbeat_interval_s: float = 20.0,
         scanner_poll_s: float = 5.0,
@@ -82,7 +82,8 @@ class RunWorker:
     ) -> None:
         self._factory = factory
         self._registry = registry or ActionRegistry()
-        self._provider = provider
+        # 每个 run 一个回执文件：崩溃矩阵按 run 隔离对账，也便于测试断言
+        self._provider_root = provider_root
         self._lease_ttl_s = lease_ttl_s
         self._heartbeat_interval_s = heartbeat_interval_s
         self._scanner_poll_s = scanner_poll_s
@@ -302,10 +303,11 @@ class RunWorker:
         )
         # 6) 外调（不持数据库事务/行锁）；inject 来自 canonical_args.test_inject（仅测试）
         inject = started.canonical_args.get("test_inject")
+        provider = FakeProvider(self._provider_root, run_id=run_id)
         outcome = await action.execute(
             canonical_args=started.canonical_args,
             fingerprint=fingerprint,
-            provider=self._provider,
+            provider=provider,
             inject=inject if isinstance(inject, dict) else None,
         )
         # 7) 按分类走状态机
@@ -317,7 +319,7 @@ class RunWorker:
             ref=ref,
             fingerprint=fingerprint,
             outcome=outcome,
-            provider=self._provider,
+            provider=provider,
         )
 
     async def _apply_outcome(
@@ -451,7 +453,7 @@ async def serve(
     """独立进程入口：`python -m app.runs.worker`。"""
     worker = RunWorker(
         factory,
-        provider=FakeProvider(provider_root),
+        provider_root=provider_root,
         lease_ttl_s=lease_ttl_s,
         heartbeat_interval_s=heartbeat_interval_s,
         scanner_poll_s=scanner_poll_s,

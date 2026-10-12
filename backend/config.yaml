@@ -40,7 +40,10 @@ http:
   # 它们的"慢"是正常的（一条流可能开几分钟），否则会被超时中间件掐断，
   # 前端表现成"收到前几条事件后就没有后续了"。
   # P4 的 /api/v1/runs/{id}/events 之类的推送接口落地时记得补。
-  request_timeout_skip_paths: []
+  # 2026-10-12：P4-A 落地，补 /api/v1/runs（覆盖 /runs/{id}/events SSE；
+  # 同前缀的创建/查询是短请求，豁免不改变其余超时行为）。
+  request_timeout_skip_paths:
+    - /api/v1/runs
 
 health:
   # 单个检查的默认超时。探针自身不能挂住，否则会出现"探针超时导致的误判"。

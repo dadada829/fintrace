@@ -46,8 +46,8 @@ from app.db.models.runs import (
     StepStatus,
 )
 from app.errors import (
-    NotFoundError,
     RunBudgetExhaustedError,
+    RunNotFoundError,
     RunStateConflictError,
     ValidationError,
 )
@@ -239,7 +239,7 @@ async def get_run(factory: Factory, run_id: uuid.UUID) -> Run:
     async with factory() as session:
         run = await session.get(Run, run_id)
         if run is None:
-            raise NotFoundError("任务不存在", details={"run_id": str(run_id)})
+            raise RunNotFoundError("任务不存在", details={"run_id": str(run_id)})
         return run
 
 
@@ -296,7 +296,7 @@ async def peek_budget_state(factory: Factory, run_id: uuid.UUID) -> BudgetState:
     async with factory() as session:
         run = await session.get(Run, run_id)
         if run is None:
-            raise NotFoundError("任务不存在", details={"run_id": str(run_id)})
+            raise RunNotFoundError("任务不存在", details={"run_id": str(run_id)})
         return await _load_budget_state(session, run)
 
 
@@ -413,7 +413,7 @@ async def lock_run(
     """
     run = await session.get(Run, run_id, with_for_update=True)
     if run is None:
-        raise NotFoundError("任务不存在", details={"run_id": str(run_id)})
+        raise RunNotFoundError("任务不存在", details={"run_id": str(run_id)})
     if run.status in TERMINAL_RUN:
         raise LeaseLostError(f"run 已终态（{run.status.value}），拒绝写入")
     await _validate_lease(
@@ -465,7 +465,7 @@ async def start_step(
         _reject_cancel_and_failure(run)
         step = await session.get(RunStep, step_id, with_for_update=True)
         if step is None or step.run_id != run_id:
-            raise NotFoundError("步骤不存在", details={"step_id": str(step_id)})
+            raise RunNotFoundError("步骤不存在", details={"step_id": str(step_id)})
         if step.status is not StepStatus.PENDING:
             raise InvalidTransitionError(f"步骤状态 {step.status.value} 不可领取")
         verify_canonical_args(step.canonical_args, step.canonical_args_sha256)
@@ -542,7 +542,7 @@ async def mark_step_succeeded(
         )
         step = await session.get(RunStep, step_id, with_for_update=True)
         if step is None or step.run_id != run_id:
-            raise NotFoundError("步骤不存在", details={"step_id": str(step_id)})
+            raise RunNotFoundError("步骤不存在", details={"step_id": str(step_id)})
         if step.status not in (StepStatus.RUNNING, StepStatus.UNKNOWN):
             raise InvalidTransitionError(f"步骤状态 {step.status.value} 不可标记成功")
         open_refs = await _open_refs_with_prefix(
@@ -587,7 +587,7 @@ async def schedule_step_retry(
         _reject_cancel_and_failure(run)
         step = await session.get(RunStep, step_id, with_for_update=True)
         if step is None or step.run_id != run_id:
-            raise NotFoundError("步骤不存在", details={"step_id": str(step_id)})
+            raise RunNotFoundError("步骤不存在", details={"step_id": str(step_id)})
         if step.status not in (StepStatus.RUNNING, StepStatus.UNKNOWN):
             raise InvalidTransitionError(f"步骤状态 {step.status.value} 不可调度重试")
         # 旧预留的释放由调用方在确认「未发送或对账确认可安全重试」后显式执行
@@ -626,7 +626,7 @@ async def fail_step(
         )
         step = await session.get(RunStep, step_id, with_for_update=True)
         if step is None or step.run_id != run_id:
-            raise NotFoundError("步骤不存在", details={"step_id": str(step_id)})
+            raise RunNotFoundError("步骤不存在", details={"step_id": str(step_id)})
         if step.status in (StepStatus.SUCCEEDED, StepStatus.FAILED):
             raise InvalidTransitionError(f"步骤状态 {step.status.value} 不可再失败")
         # 不在此释放预留：unknown 写入失败时预留代表未确认花费，只能人工/对账处理
@@ -668,7 +668,7 @@ async def deny_step(
         )
         step = await session.get(RunStep, step_id, with_for_update=True)
         if step is None or step.run_id != run_id:
-            raise NotFoundError("步骤不存在", details={"step_id": str(step_id)})
+            raise RunNotFoundError("步骤不存在", details={"step_id": str(step_id)})
         if step.status is not StepStatus.PENDING:
             raise InvalidTransitionError(f"步骤状态 {step.status.value} 不可拒绝")
         step.status = StepStatus.DENIED
@@ -707,7 +707,7 @@ async def mark_step_unknown(
         )
         step = await session.get(RunStep, step_id, with_for_update=True)
         if step is None or step.run_id != run_id:
-            raise NotFoundError("步骤不存在", details={"step_id": str(step_id)})
+            raise RunNotFoundError("步骤不存在", details={"step_id": str(step_id)})
         if step.status not in (StepStatus.RUNNING, StepStatus.UNKNOWN):
             raise InvalidTransitionError(f"步骤状态 {step.status.value} 不可转 unknown")
         step.status = StepStatus.UNKNOWN
@@ -735,7 +735,7 @@ async def request_cancel(factory: Factory, run_id: uuid.UUID) -> None:
     async with factory() as session:
         run = await session.get(Run, run_id, with_for_update=True)
         if run is None:
-            raise NotFoundError("任务不存在", details={"run_id": str(run_id)})
+            raise RunNotFoundError("任务不存在", details={"run_id": str(run_id)})
         if run.status in TERMINAL_RUN:
             raise RunStateConflictError("终态 run 不可取消", details={"status": run.status.value})
         if run.cancel_requested_at is None:
@@ -1118,7 +1118,7 @@ async def get_next_step(
     async with factory() as session:
         run = await session.get(Run, run_id, with_for_update=True)
         if run is None:
-            raise NotFoundError("任务不存在", details={"run_id": str(run_id)})
+            raise RunNotFoundError("任务不存在", details={"run_id": str(run_id)})
         if run.status in TERMINAL_RUN:
             # 终态 run 没有下一步；读游标是查询语义，不以失权异常打断 worker 循环
             await session.rollback()

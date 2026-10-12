@@ -38,7 +38,7 @@ from app import __version__
 from app.api.middleware.errors import register_exception_handlers
 from app.api.middleware.timeout import RequestTimeoutMiddleware
 from app.api.middleware.trace import TraceIdMiddleware
-from app.api.routers import documents, health, meta, retrieve
+from app.api.routers import documents, health, meta, retrieve, runs
 from app.cache.redis import RedisClient, get_redis_or_none, init_redis, reset_redis
 from app.config.manager import (
     ConfigManager,
@@ -63,6 +63,7 @@ from app.ingest.jobs import IngestRuntime
 from app.llm.client import LLMClient, get_llm_or_none, init_llm, reset_llm
 from app.observability.logging import get_logger, setup_logging
 from app.rerank.client import RerankClient, get_rerank_or_none, init_rerank, reset_rerank
+from app.runs.runtime import RunsRuntime
 
 _logger = get_logger("fintrace.app")
 
@@ -85,6 +86,7 @@ def create_app(
     configure_logging: bool = True,
     load_db_overrides: bool = True,
     ingest_session_factory: async_sessionmaker[AsyncSession] | None = None,
+    runs_session_factory: async_sessionmaker[AsyncSession] | None = None,
 ) -> FastAPI:
     """构造 FastAPI 应用。
 
@@ -205,6 +207,19 @@ def create_app(
             if engine is not None
             else None
         )
+        # P4 编排运行时（ADR-0034 D1）。inline_worker 默认 false：worker 走独立进程
+        # `python -m app.runs.worker`，同进程部署只是少起一个进程的便利选项。
+        app.state.runs = (
+            RunsRuntime(
+                runs_session_factory
+                or async_sessionmaker(engine, expire_on_commit=False, autoflush=False),
+                manager.file.runs,
+            )
+            if engine is not None
+            else None
+        )
+        if app.state.runs is not None and manager.file.runs.inline_worker:
+            app.state.runs.start_inline_worker()
         _logger.info("app_started", extra={"health_checks": registry.names()})
 
         try:
@@ -212,6 +227,8 @@ def create_app(
         finally:
             if app.state.ingest is not None:
                 await app.state.ingest.close()
+            if getattr(app.state, "runs", None) is not None:
+                await app.state.runs.close()
             manager.unregister_reload_hook(reload_resources)
             _logger.info("app_stopping")
             await _shutdown_dependencies(deps)
@@ -403,6 +420,7 @@ def _register_routes(app: FastAPI, manager: ConfigManager) -> None:
     app.include_router(meta.router, prefix=prefix)
     app.include_router(documents.router, prefix=prefix)
     app.include_router(retrieve.router, prefix=prefix)
+    app.include_router(runs.router, prefix=prefix)
 
 
 def get_app_config() -> ConfigManager:
