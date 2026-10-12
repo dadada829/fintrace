@@ -6,6 +6,8 @@
 
 ## 当前实施状态（2026-10-12）
 
+新增[公开工程冻结与排序比较](./docs/implementation/2026-10-12-p3-public-rank.md)：固定 Train 参数后，两套配置 Dev 来源均 60/60、76/76，L1–L4 Complete 均 42/42、单跳 MRR@10 0.9222；BM25 无 Complete 净胜，默认保持 ts_rank。单轮顺序诊断整链 p95 为 9,248.526 / 8,327.899 ms，词法 50 ms 门仍未通过。生产驱动已复现第五次后转通用计划的耗时跃升；下一步修复计划选择、验证排序保持，再跑正式三轮性能。下文 202 题完整工程轮为此前独立历史成绩，不能与本轮 Dev 诊断拼接成整体验收。
+
 勾选项表示代码或工具已实现，阶段关闭仍以退出标准和封存实测记录为准。
 P0/P1/P2 正式成绩沿用封存记录。P3 原公开完整检索成绩保持在[原闭环记录](./docs/implementation/2026-10-12-p3-runtime-closure.md)。本轮[Task 5–7](./docs/implementation/2026-10-12-p3-guard-ceiling.md)已完成公开语料清单、共享实库校验和无排序上限测量：Train Narrative 45/45、Table 25/25；Dev Narrative 经[候选修复](./docs/implementation/2026-10-12-p3-candidate-union.md)为 27/27、Table 15/15，公开上限 112/112。正式候选冻结和排名业务门继续开放。最后完整工程轮来源 203/203、完整题 160/160、负例状态 42/42，normal 201/degraded 1；p95 14,064.4990 ms 高于 13 秒预算，性能未关闭。协议已采纳，私有内容复核 61/61、IBM 附件资格 1/1、来源 48/48；私有实库仍为 documents/chunks/facts 0/0/0，负例实库收据 0/21。辅助标注与复核在 CentOS 内完成，正式私有候选消费为 0；宿主侧工程身份隔离已完成并留证（[宿主隔离记录](./docs/review/2026-10-12-host-isolation.md)），CentOS 侧 Boundary、正式绑定、校准和密封验收仍开放。
 

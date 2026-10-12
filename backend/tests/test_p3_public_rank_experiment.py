@@ -19,6 +19,7 @@ from scripts.p3_evidence_match import MatchCandidate, SourceCatalog  # noqa: E40
 from scripts.p3_gold_contract import load_gold  # noqa: E402
 from scripts.p3_public_rank_experiment import (  # noqa: E402
     choose_parameter,
+    delivery_sequence,
     grid_parameters,
     percentile,
 )
@@ -111,6 +112,28 @@ def test_registered_grid_sizes_tie_break_and_nearest_rank():
     assert percentile(list(range(1, 101)), 0.95) == 95
     assert percentile([8, 2, 5], 0.5) == 5
     assert percentile([], 0.95) is None
+
+
+def test_actual_delivery_distractors_are_zero_at_original_rank():
+    from scripts.p3_public_preaccept import ActualAdapter
+
+    data = json.loads((FIXTURES / "rank-delivery-real-v1.json").read_bytes())
+    # 离线重放实际输出与实际身份元数据，不构造已校验数据库上下文。
+    adapter = object.__new__(ActualAdapter)
+    adapter.catalog = SourceCatalog.model_validate(data["catalog"])
+    adapter.documents = data["documents"]
+    adapter.parser_version = data["parser_version"]
+    adapter.relocated = data["relocated"]
+    missing = [i for i in data["items"] if not adapter.references(i)]
+    assert missing  # 真实错误触发条件：合法交付中含非注册来源干扰项。
+    with pytest.raises(ValueError, match="no_returned_original"):
+        adapter.candidate(missing[0])
+    delivered, misses = delivery_sequence(data["items"], adapter)
+    assert len(delivered) == 10 and len(misses) == len(missing)
+    assert all(delivered[i["final_rank"] - 1] is None for i in missing)
+    assert any(x is not None for x in delivered)
+    with pytest.raises(ValueError, match="delivery_rank_duplicate"):
+        delivery_sequence([missing[0], missing[0]], adapter)
 
 
 async def test_observer_returns_unchanged_and_restores_on_exception():

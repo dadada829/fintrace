@@ -259,22 +259,40 @@ async def score_layers(env: PublicRankEnvironment, case: Any, row: dict, outcome
         [cache[i] for i in union], ideals, case=reduced, catalog=env.catalog, k=70
     )
     result["L1_union70"]["rank_order_note"] = "two_channel_union_only_no_fused_mrr_claim"
-    delivered: list[Any] = [None] * 10
-    for item in row.get("bundle", {}).get("items", []):
-        if item["source_type"] not in ("narrative", "table"):
-            continue
-        rank = item["final_rank"]
-        if type(rank) is not int or not 1 <= rank <= 10:
-            raise ValueError("delivery_rank_missing_or_out_of_bounds")
-        if delivered[rank - 1] is not None:
-            raise ValueError("delivery_rank_duplicate")
-        delivered[rank - 1] = env.adapter.candidate(item, delivered_items=row["bundle"]["items"])
+    delivered, unmatched = delivery_sequence(row.get("bundle", {}).get("items", []), env.adapter)
+    result["unregistered_delivered_sources"] = unmatched
     result["L4_delivered8"] = ranked_metrics(
         delivered, ideals, case=reduced, catalog=env.catalog, k=8
     )
     result["applicable"] = True
     result["ranked_ids"] = {k: [str(i) for i in v] for k, v in layers.items()}
     return result
+
+
+def delivery_sequence(items: list[dict[str, Any]], adapter: Any) -> tuple[list[Any], list[dict]]:
+    """非注册来源是原名次零分干扰项，不是无效标注或可压缩的空位。"""
+    delivered: list[Any] = [None] * 10
+    seen, unmatched = set(), []
+    for item in items:
+        if item["source_type"] not in ("narrative", "table"):
+            continue
+        rank = item["final_rank"]
+        if type(rank) is not int or not 1 <= rank <= 10:
+            raise ValueError("delivery_rank_missing_or_out_of_bounds")
+        if rank in seen:
+            raise ValueError("delivery_rank_duplicate")
+        seen.add(rank)
+        if not adapter.references(item):
+            unmatched.append(
+                {
+                    "rank": rank,
+                    "evidence_id": item["evidence_id"],
+                    "reason": "no_registered_source_coverage",
+                }
+            )
+            continue
+        delivered[rank - 1] = adapter.candidate(item, delivered_items=items)
+    return delivered, unmatched
 
 
 async def compare(
@@ -300,6 +318,7 @@ async def compare(
                 write_new(output / arm / "warmup" / f"{i:02d}.json", warm)
             for i, case in enumerate(cases, 1):
                 row, outcome = await execute(env, deps, case, deadline)
+                write_new(output / arm / "outputs" / f"{case.gold_id}.json", row)
                 # 截止 elapsed_ms 已停止。来源全集/层级评分不得混入检索延迟。
                 scoring_start = time.monotonic()
                 row["ranking"] = await score_layers(env, case, row, outcome)
