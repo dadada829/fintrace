@@ -523,8 +523,11 @@ async def test_budget_reserve_settle_release_cycle(factory) -> None:
         ref=ref,
         usage={BudgetDimension.TOKENS: Decimal(150), BudgetDimension.TOOL_CALLS: Decimal(1)},
     )
+    # ADR D2：S=真实用量、L=R-S 同事务写入 → settle 后该 ref 预留即闭合
     assert snapshot["tokens"]["spent"] == "150"
-    assert snapshot["tokens"]["reserved"] == "250"
+    assert snapshot["tokens"]["reserved"] == "0"
+    assert snapshot["tokens"]["available"] == "850"
+    # 已闭合的 ref 再 release 是幂等空操作
     snapshot = await release_budget(
         factory,
         run.run_id,
@@ -551,12 +554,16 @@ async def test_budget_over_limit_rejected_atomically(factory) -> None:
                 BudgetDimension.TOOL_CALLS: Decimal(99),
             },
         )
-    # 整体回滚：tokens 也没有预留
+    # 整体回滚：tokens 也没有预留，账本无行，snapshot 保持创建时的空态
     async with factory() as session:
         snapshot = await session.scalar(
             text("SELECT budget_snapshot FROM runs WHERE run_id = :r"), {"r": run.run_id}
         )
-    assert snapshot["tokens"]["reserved"] == "0"
+        ledger_rows = await session.scalar(
+            text("SELECT count(*) FROM budget_ledger WHERE run_id = :r"), {"r": run.run_id}
+        )
+    assert snapshot == {}
+    assert ledger_rows == 0
 
 
 async def test_duplicate_settle_same_content_is_idempotent_different_conflicts(factory) -> None:

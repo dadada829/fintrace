@@ -119,8 +119,11 @@ class Run(Base):
         nullable=False,
         server_default=sa.text("'pending'"),
     )
+    # none_as_null=True：SQLAlchemy 2.0 的 JSONB 默认把 Python None 序列化成 JSON
+    # 文本 'null'（jsonb null），不是 SQL NULL —— 可空 JSONB 列显式关掉这个行为，
+    # 否则 CHECK (goal IS NULL) 会对 jsonb 'null' 误报（真库集成测试抓到的）。
     goal: Mapped[dict[str, Any] | None] = mapped_column(
-        JSONB,
+        JSONB(none_as_null=True),
         nullable=True,
         comment="P4-A 建列且 CHECK 为 NULL（OQ7 已拍板）；goal_lock 在 P4-B 生效",
     )
@@ -253,10 +256,12 @@ class RunStep(Base):
         comment="当前执行尝试，重试调度时 +1；历史尝试写事件，不覆盖历史记录",
     )
     result: Mapped[dict[str, Any] | None] = mapped_column(
-        JSONB, nullable=True, comment="步骤结果（可含 request_id/幂等键/结果定位）"
+        JSONB(none_as_null=True),
+        nullable=True,
+        comment="步骤结果（可含 request_id/幂等键/结果定位）",
     )
     receipt: Mapped[dict[str, Any] | None] = mapped_column(
-        JSONB, nullable=True, comment="供应商对账回执"
+        JSONB(none_as_null=True), nullable=True, comment="供应商对账回执"
     )
     error: Mapped[str | None] = mapped_column(Text, nullable=True, comment="脱敏诊断")
     started_at: Mapped[datetime | None] = mapped_column(

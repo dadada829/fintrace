@@ -16,7 +16,7 @@ from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision: str = "20261012_1120_p4_runs_kernel"
-down_revision: str | None = "20261005_1200_p3_blocks_anchor"
+down_revision: str | None = "20261011_0200_p3_drop_dup_idx"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

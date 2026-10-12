@@ -32,8 +32,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any, cast
 
-from sqlalchemy import CursorResult, func, select, text, update
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import CursorResult, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.db.models.runs import (
@@ -377,19 +376,25 @@ async def heartbeat(
     更新 0 行即失权，不允许到期后续租复活。所有时间判断用数据库时间。
     """
     async with factory() as session:
-        stmt = (
-            update(Run)
-            .where(
-                Run.run_id == run_id,
-                Run.lease_owner == worker_instance,
-                Run.fencing_token == fencing_token,
-                Run.status.in_(CLAIMABLE_RUN),
-                Run.lease_expires_at > func.clock_timestamp(),
-            )
-            .values(lease_expires_at=func.clock_timestamp() + func.make_interval(secs=lease_ttl_s))
-            .execution_options(synchronize_session=False)
+        result = await session.execute(
+            text(
+                """
+                UPDATE runs
+                SET lease_expires_at = clock_timestamp() + make_interval(secs => :ttl_s)
+                WHERE run_id = :run_id
+                  AND lease_owner = :worker_instance
+                  AND fencing_token = :fencing_token
+                  AND status IN ('pending', 'running')
+                  AND lease_expires_at > clock_timestamp()
+                """
+            ),
+            {
+                "run_id": run_id,
+                "worker_instance": worker_instance,
+                "fencing_token": fencing_token,
+                "ttl_s": lease_ttl_s,
+            },
         )
-        result = await session.execute(stmt)
         await session.commit()
         return cast("CursorResult[Any]", result).rowcount == 1
 
@@ -411,6 +416,20 @@ async def lock_run(
         raise NotFoundError("任务不存在", details={"run_id": str(run_id)})
     if run.status in TERMINAL_RUN:
         raise LeaseLostError(f"run 已终态（{run.status.value}），拒绝写入")
+    await _validate_lease(
+        session, run, worker_instance=worker_instance, fencing_token=fencing_token
+    )
+    return run
+
+
+async def _validate_lease(
+    session: AsyncSession,
+    run: Run,
+    *,
+    worker_instance: str,
+    fencing_token: int,
+) -> None:
+    """已持锁前提下校验 owner/token/未到期；调用方负责先 FOR UPDATE。"""
     if run.lease_owner != worker_instance or run.fencing_token != fencing_token:
         raise LeaseLostError("lease 已丢失：owner 或 fencing token 不匹配")
     if run.lease_expires_at is None:  # pragma: no cover - 防御
@@ -419,7 +438,6 @@ async def lock_run(
     db_now = await session.scalar(text("SELECT clock_timestamp()"))
     if run.lease_expires_at <= db_now:
         raise LeaseLostError("lease 已过期：写入被拒")
-    return run
 
 
 # ---------------------------------------------------------------------------
@@ -762,27 +780,55 @@ async def finish_canceled(
 
 
 async def _load_budget_state(session: AsyncSession, run: Run) -> BudgetState:
-    limits = parse_limits(run.budget_limits)
-    rows = (
-        await session.execute(
-            select(BudgetLedger)
-            .where(BudgetLedger.run_id == run.run_id)
-            .order_by(BudgetLedger.entry_id)
-        )
-    ).scalars()
-    state = BudgetState(limits=limits)
-    state.replay(
-        [
-            LedgerEntry(
-                dimension=row.dimension,
-                op=row.op,
-                amount=Decimal(row.amount),
-                ref=row.ref,
-            )
-            for row in rows
-        ]
-    )
+    """带真实上限的账本状态（_replay_ledger 已保证 flush 后重放）。"""
+    state = await _replay_ledger(session, run.run_id)
+    state.limits = parse_limits(run.budget_limits)
     return state
+
+
+async def _existing_entry(
+    session: AsyncSession, run_id: uuid.UUID, ref: str, dimension: BudgetDimension, op: LedgerOp
+) -> BudgetLedger | None:
+    result = await session.execute(
+        select(BudgetLedger).where(
+            BudgetLedger.run_id == run_id,
+            BudgetLedger.ref == ref,
+            BudgetLedger.dimension == dimension,
+            BudgetLedger.op == op,
+        )
+    )
+    return result.scalars().one_or_none()
+
+
+async def _pending_writes(
+    session: AsyncSession,
+    run_id: uuid.UUID,
+    ref: str,
+    op: LedgerOp,
+    amounts: dict[BudgetDimension, Decimal],
+) -> dict[BudgetDimension, Decimal]:
+    """过滤出真正要落库的行：已落库且金额相同 → 幂等跳过；金额不同 → 报冲突。
+
+    先过滤再推进内存账本状态，避免「重复 settle 没落库但 snapshot 被推两遍」。
+    不能用 ON CONFLICT DO NOTHING 掩盖内容冲突（ADR-0034 D2）。
+    """
+    pending: dict[BudgetDimension, Decimal] = {}
+    for dimension, amount in amounts.items():
+        existing = await _existing_entry(session, run_id, ref, dimension, op)
+        if existing is None:
+            pending[dimension] = amount
+        elif Decimal(existing.amount) != amount:
+            raise RunStateConflictError(
+                "同一预留身份重复记账且内容不一致",
+                details={
+                    "ref": ref,
+                    "dimension": dimension.value,
+                    "op": op.value,
+                    "existing": str(existing.amount),
+                    "incoming": str(amount),
+                },
+            )
+    return pending
 
 
 async def _write_ledger(
@@ -795,39 +841,17 @@ async def _write_ledger(
     ref: str,
     detail: dict[str, Any] | None,
 ) -> None:
-    """写一行账本 + 同事务更新可重建 snapshot + 事件。
-
-    唯一键 `(run_id, ref, dimension, op)` 冲突时：相同内容视为重放（幂等），
-    不同内容报冲突 —— 不能用 ON CONFLICT DO NOTHING 掩盖。
-    """
-    try:
-        async with session.begin_nested():  # SAVEPOINT：冲突可回滚到此行继续判断
-            session.add(
-                BudgetLedger(
-                    run_id=run.run_id,
-                    dimension=dimension,
-                    op=op,
-                    amount=amount,
-                    ref=ref,
-                    detail=redact_value(detail) if detail is not None else None,
-                )
-            )
-            await session.flush()
-    except IntegrityError:
-        existing = await session.scalar(
-            select(BudgetLedger).where(
-                BudgetLedger.run_id == run.run_id,
-                BudgetLedger.ref == ref,
-                BudgetLedger.dimension == dimension,
-                BudgetLedger.op == op,
-            )
+    """写一行账本（调用方已通过 _pending_writes 确认此行不存在）。"""
+    session.add(
+        BudgetLedger(
+            run_id=run.run_id,
+            dimension=dimension,
+            op=op,
+            amount=amount,
+            ref=ref,
+            detail=redact_value(detail) if detail is not None else None,
         )
-        if existing is None or Decimal(existing.amount) != amount:  # pragma: no cover - 防御
-            raise RunStateConflictError(
-                "同一预留身份重复记账且内容不一致",
-                details={"ref": ref, "dimension": dimension.value, "op": op.value},
-            ) from None
-        return  # 相同内容重放：返回原结果
+    )
 
 
 def _refresh_snapshot(session: AsyncSession, run: Run, state: BudgetState) -> None:
@@ -855,11 +879,19 @@ async def reserve_budget(
         )
         _reject_cancel_and_failure(run)
         state = await _load_budget_state(session, run)
-        try:
-            state.reserve(ref, reservations)
-        except BudgetError as exc:
-            raise RunBudgetExhaustedError(str(exc), details={"ref": ref}) from None
-        for dimension, amount in reservations.items():
+        if not state.can_reserve(reservations):
+            raise RunBudgetExhaustedError(
+                "预算不足，拒绝预留",
+                details={
+                    "ref": ref,
+                    "requested": {d.value: str(a) for d, a in reservations.items()},
+                },
+            )
+        # 幂等过滤：同内容重放不重复落库，也不重复推进 snapshot
+        pending = await _pending_writes(session, run.run_id, ref, LedgerOp.RESERVE, reservations)
+        for dimension, amount in pending.items():
+            state.apply(LedgerEntry(dimension, LedgerOp.RESERVE, amount, ref))
+        for dimension, amount in pending.items():
             await _write_ledger(
                 session,
                 run,
@@ -901,11 +933,22 @@ async def settle_budget(
             session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
         )
         state = await _load_budget_state(session, run)
+        # 幂等过滤 + 先校验后落库：超额在任何一行落库前整体回滚（不截断伪造通过）
+        to_settle = await _pending_writes(session, run.run_id, ref, LedgerOp.SETTLE, usage)
         try:
-            state.settle(ref, usage)
+            for dimension, amount in to_settle.items():
+                state.apply(LedgerEntry(dimension, LedgerOp.SETTLE, amount, ref))
         except BudgetError as exc:
             raise RunStateConflictError(str(exc), details={"ref": ref}) from None
-        for dimension, amount in usage.items():
+        # ADR D2：调用完成时 S=真实用量、L=R-S 同事务写入（缺 usage 不能当 0）
+        remainder = {
+            dimension: state.dimension(dimension).outstanding_by_ref.get(ref, Decimal(0))
+            for dimension in to_settle
+            if state.dimension(dimension).outstanding_by_ref.get(ref, Decimal(0)) > 0
+        }
+        for dimension, amount in remainder.items():
+            state.apply(LedgerEntry(dimension, LedgerOp.RELEASE, amount, ref))
+        for dimension, amount in to_settle.items():
             await _write_ledger(
                 session,
                 run,
@@ -915,6 +958,16 @@ async def settle_budget(
                 ref=ref,
                 detail=detail,
             )
+        for dimension, amount in remainder.items():
+            await _write_ledger(
+                session,
+                run,
+                dimension=dimension,
+                op=LedgerOp.RELEASE,
+                amount=amount,
+                ref=ref,
+                detail={"reason": "settle_remainder"},
+            )
         _refresh_snapshot(session, run, state)
         append_event(
             session,
@@ -922,7 +975,10 @@ async def settle_budget(
             "budget_settled",
             {
                 "ref": ref,
-                "usage": {dimension.value: str(amount) for dimension, amount in usage.items()},
+                "usage": {dimension.value: str(amount) for dimension, amount in to_settle.items()},
+                "released": {
+                    dimension.value: str(amount) for dimension, amount in remainder.items()
+                },
             },
         )
         await session.commit()
@@ -943,16 +999,17 @@ async def release_budget(
         run = await lock_run(
             session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
         )
-        state = await _load_budget_state(session, run)
-        # 落库需要在释放前的真实数值：先按库内行状态计算，再推进内存状态
+        # 落库需要在释放前的真实数值：先按库内行状态计算，幂等过滤后再推进内存状态
         before = await _outstanding_by_dimension(session, run_id, ref)
         if not before:
             return dict(run.budget_snapshot)
-        try:
-            state.release(ref)
-        except BudgetError as exc:  # pragma: no cover - release 只按 outstanding 释放
-            raise RunStateConflictError(str(exc), details={"ref": ref}) from None
-        for dimension, amount in before.items():
+        state = await _load_budget_state(session, run)
+        pending = await _pending_writes(session, run.run_id, ref, LedgerOp.RELEASE, before)
+        if not pending:
+            return dict(run.budget_snapshot)
+        for dimension, amount in pending.items():
+            state.apply(LedgerEntry(dimension, LedgerOp.RELEASE, amount, ref))
+        for dimension, amount in pending.items():
             await _write_ledger(
                 session,
                 run,
@@ -976,15 +1033,19 @@ async def release_budget(
         return dict(run.budget_snapshot)
 
 
-async def _outstanding_by_dimension(
-    session: AsyncSession, run_id: uuid.UUID, ref: str
-) -> dict[BudgetDimension, Decimal]:
-    """从已落库账本推算某 ref 各维度未结预留（写 release 行前的真实数值）。"""
-    rows = (
-        await session.execute(
-            select(BudgetLedger).where(BudgetLedger.run_id == run_id, BudgetLedger.ref == ref)
-        )
-    ).scalars()
+async def _replay_ledger(
+    session: AsyncSession, run_id: uuid.UUID, *, ref_prefix: str | None = None
+) -> BudgetState:
+    """重放账本行得到状态；先 flush，保证看到同事务内未落盘的行。
+
+    生产/测试工厂都是 autoflush=False，所有"读回来判断"的路径都必须先 flush，
+    否则会漏算本事务已写入的 settle/release（run 不收敛、snapshot 少算都源于此）。
+    """
+    await session.flush()
+    statement = select(BudgetLedger).where(BudgetLedger.run_id == run_id)
+    if ref_prefix is not None:
+        statement = statement.where(BudgetLedger.ref.like(f"{ref_prefix}%"))
+    rows = (await session.execute(statement.order_by(BudgetLedger.entry_id))).scalars()
     state = BudgetState(limits={dimension: Decimal(0) for dimension in BudgetDimension})
     state.replay(
         [
@@ -992,6 +1053,23 @@ async def _outstanding_by_dimension(
             for row in rows
         ]
     )
+    return state
+
+
+def _outstanding_refs(state: BudgetState) -> set[str]:
+    return {
+        ref
+        for dimension in BudgetDimension
+        for ref, outstanding in state.dimension(dimension).outstanding_by_ref.items()
+        if outstanding > 0
+    }
+
+
+async def _outstanding_by_dimension(
+    session: AsyncSession, run_id: uuid.UUID, ref: str
+) -> dict[BudgetDimension, Decimal]:
+    """从已落库账本推算某 ref 各维度未结预留（写 release 行前的真实数值）。"""
+    state = await _replay_ledger(session, run_id)
     return {
         dimension: outstanding
         for dimension in BudgetDimension
@@ -1038,8 +1116,15 @@ async def get_next_step(
     已经过取消/失败/unknown 阻断检查；unknown 必须阻断后续步骤。
     """
     async with factory() as session:
-        run = await lock_run(
-            session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
+        run = await session.get(Run, run_id, with_for_update=True)
+        if run is None:
+            raise NotFoundError("任务不存在", details={"run_id": str(run_id)})
+        if run.status in TERMINAL_RUN:
+            # 终态 run 没有下一步；读游标是查询语义，不以失权异常打断 worker 循环
+            await session.rollback()
+            return None
+        await _validate_lease(
+            session, run, worker_instance=worker_instance, fencing_token=fencing_token
         )
         step = await next_executable_step(session, run)
         if step is None:
@@ -1051,6 +1136,8 @@ async def get_next_step(
 
 async def _blocking_steps(session: AsyncSession, run_id: uuid.UUID) -> list[str]:
     """阻断后续推进的步骤：running / unknown / failed / denied（按 logical_step_id 报出）。"""
+    # autoflush=False：先把同事务内的状态变更刷出来，否则读到的是旧状态
+    await session.flush()
     rows = (
         await session.execute(
             select(RunStep.logical_step_id, RunStep.status).where(
@@ -1073,6 +1160,7 @@ async def _converge_run(session: AsyncSession, run: Run) -> None:
     """全部步骤 succeeded 且全部预留闭合 → run succeeded（同事务）。"""
     if run.status in TERMINAL_RUN:
         return
+    await session.flush()  # 收敛判断必须看到本事务刚提交的步骤状态变更
     blocking = await _blocking_steps(session, run.run_id)
     if blocking:
         return
@@ -1092,49 +1180,11 @@ async def _converge_run(session: AsyncSession, run: Run) -> None:
 
 
 async def _open_refs(session: AsyncSession, run_id: uuid.UUID) -> set[str]:
-    rows = (
-        await session.execute(
-            select(BudgetLedger)
-            .where(BudgetLedger.run_id == run_id)
-            .order_by(BudgetLedger.entry_id)
-        )
-    ).scalars()
-    state = BudgetState(limits={dimension: Decimal(0) for dimension in BudgetDimension})
-    state.replay(
-        [
-            LedgerEntry(dimension=row.dimension, op=row.op, amount=Decimal(row.amount), ref=row.ref)
-            for row in rows
-        ]
-    )
-    return {
-        ref
-        for dimension in BudgetDimension
-        for ref, outstanding in state.dimension(dimension).outstanding_by_ref.items()
-        if outstanding > 0
-    }
+    return _outstanding_refs(await _replay_ledger(session, run_id))
 
 
 async def _open_refs_with_prefix(session: AsyncSession, run_id: uuid.UUID, prefix: str) -> set[str]:
-    rows = (
-        await session.execute(
-            select(BudgetLedger).where(
-                BudgetLedger.run_id == run_id, BudgetLedger.ref.like(f"{prefix}%")
-            )
-        )
-    ).scalars()
-    state = BudgetState(limits={dimension: Decimal(0) for dimension in BudgetDimension})
-    state.replay(
-        [
-            LedgerEntry(dimension=row.dimension, op=row.op, amount=Decimal(row.amount), ref=row.ref)
-            for row in rows
-        ]
-    )
-    return {
-        ref
-        for dimension in BudgetDimension
-        for ref, outstanding in state.dimension(dimension).outstanding_by_ref.items()
-        if outstanding > 0
-    }
+    return _outstanding_refs(await _replay_ledger(session, run_id, ref_prefix=prefix))
 
 
 async def release_attempt_reservations(
@@ -1155,27 +1205,13 @@ async def release_attempt_reservations(
         run = await lock_run(
             session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
         )
-        rows = (
-            await session.execute(
-                select(BudgetLedger).where(
-                    BudgetLedger.run_id == run.run_id, BudgetLedger.ref.like(f"{prefix}%")
-                )
-            )
-        ).scalars()
-        state = BudgetState(limits={dimension: Decimal(0) for dimension in BudgetDimension})
-        state.replay(
-            [
-                LedgerEntry(
-                    dimension=row.dimension, op=row.op, amount=Decimal(row.amount), ref=row.ref
-                )
-                for row in rows
-            ]
-        )
+        state = await _replay_ledger(session, run.run_id, ref_prefix=prefix)
         released: set[str] = set()
         for dimension in BudgetDimension:
             for ref, outstanding in list(state.dimension(dimension).outstanding_by_ref.items()):
                 if outstanding <= 0:
                     continue
+                state.apply(LedgerEntry(dimension, LedgerOp.RELEASE, outstanding, ref))
                 await _write_ledger(
                     session,
                     run,
@@ -1187,8 +1223,8 @@ async def release_attempt_reservations(
                 )
                 released.add(ref)
         if released:
-            state_reloaded = await _load_budget_state(session, run)
-            _refresh_snapshot(session, run, state_reloaded)
+            full = await _load_budget_state(session, run)
+            _refresh_snapshot(session, run, full)
             append_event(session, run, "budget_released", {"refs": sorted(released)})
         await session.commit()
         return released
