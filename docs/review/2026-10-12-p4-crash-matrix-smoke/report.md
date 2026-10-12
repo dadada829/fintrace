@@ -1,7 +1,7 @@
 # P4-A 崩溃矩阵证据（ADR-0034 D4）
 
-- 时间：2026-10-12T14:12:35.057597+00:00 ~ 2026-10-12T14:13:04.284113+00:00
-- 数据库：192.168.100.128:5432/postgres（隔离 schema `p4_matrix_206671e756e9`，跑完即删）
+- 时间：2026-10-12T15:40:55.093321+00:00 ~ 2026-10-12T15:41:51.932649+00:00
+- 数据库：192.168.100.128:5432/postgres（隔离 schema `p4_matrix_11df3e4821ad`，跑完即删）
 - lease_ttl_s=5；每窗口 2 次独立进程 SIGKILL
 - 计划 3 步；基线预期 spent tokens=93
 
@@ -18,7 +18,11 @@
 - 基线：status=succeeded digest=`46d97bdae0933009` receipts=3
 - W1（W1_claim_committed）：2/2 通过
 - W2（W2_reserve_committed）：2/2 通过
+- W3（W3_send_done_before_settle）：2/2 通过
+- W4（W4_step_succeeded_committed）：2/2 通过
 - 变体 INTENT_before_send（期望 unknown）：通过 —— intent 已提交、实际发送前被杀：按可能已发送处理，无回执 → unknown
+- 变体 W3_no_protocol（期望 unknown）：通过 —— 供应商无查询协议：回执在盘上但对账方查不到，保持 unknown
+- 变体 W3_usage_missing（期望 unknown）：通过 —— 回执缺用量：不能当 0，保持 unknown 且预留不释放
 - 变体 W3_settle_flushed（期望 recovered）：通过 —— 结算事务提交期间被杀：整事务回滚，恢复后按回执对账成功
 
 ## 结论

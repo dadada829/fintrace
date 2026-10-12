@@ -782,7 +782,7 @@ async def finish_canceled(
 
 async def _load_budget_state(session: AsyncSession, run: Run) -> BudgetState:
     """带真实上限的账本状态（_replay_ledger 已保证 flush 后重放）。"""
-    state = await _replay_ledger(session, run.run_id)
+    state = await _load_ledger_state(session, run.run_id)
     state.limits = parse_limits(run.budget_limits)
     return state
 
@@ -1041,26 +1041,87 @@ async def release_budget(
         return dict(run.budget_snapshot)
 
 
-async def _replay_ledger(
+# 账本聚合 SQL（替代全量逐行重放）。数学等价性：每个 ref 的 R-S-L >= 0 由
+# 唯一键 + BudgetState.apply 校验保证，因此 Σreserve - Σsettle - Σrelease
+# 对求和仍成立；outstanding(ref, dim) 即该 ref 三类操作的带符号和。
+_LEDGER_TOTALS_SQL = text(
+    """
+    SELECT dimension,
+           SUM(CASE WHEN op = 'settle' THEN amount ELSE 0 END) AS spent,
+           SUM(CASE WHEN op = 'release' THEN amount ELSE 0 END) AS released
+    FROM budget_ledger
+    WHERE run_id = :run_id
+    GROUP BY dimension
+    """
+)
+_LEDGER_OUTSTANDING_SQL = text(
+    """
+    SELECT ref, dimension,
+           SUM(CASE op
+                 WHEN 'reserve' THEN amount
+                 WHEN 'settle' THEN -amount
+                 WHEN 'release' THEN -amount
+               END) AS outstanding
+    FROM budget_ledger
+    WHERE run_id = :run_id AND ref LIKE :ref_prefix
+    GROUP BY ref, dimension
+    HAVING SUM(CASE op
+                 WHEN 'reserve' THEN amount
+                 WHEN 'settle' THEN -amount
+                 WHEN 'release' THEN -amount
+               END) > 0
+    ORDER BY ref
+    """
+)
+_LEDGER_REF_OUTSTANDING_SQL = text(
+    """
+    SELECT dimension,
+           SUM(CASE op
+                 WHEN 'reserve' THEN amount
+                 WHEN 'settle' THEN -amount
+                 WHEN 'release' THEN -amount
+               END) AS outstanding
+    FROM budget_ledger
+    WHERE run_id = :run_id AND ref = :ref
+    GROUP BY dimension
+    HAVING SUM(CASE op
+                 WHEN 'reserve' THEN amount
+                 WHEN 'settle' THEN -amount
+                 WHEN 'release' THEN -amount
+               END) > 0
+    """
+)
+
+
+async def _load_ledger_state(
     session: AsyncSession, run_id: uuid.UUID, *, ref_prefix: str | None = None
 ) -> BudgetState:
-    """重放账本行得到状态；先 flush，保证看到同事务内未落盘的行。
+    """聚合查询加载账本状态；先 flush，保证看到同事务内未落盘的行。
 
     生产/测试工厂都是 autoflush=False，所有"读回来判断"的路径都必须先 flush，
     否则会漏算本事务已写入的 settle/release（run 不收敛、snapshot 少算都源于此）。
+
+    为什么用聚合而不是逐行重放：逐行重放单笔 O(行数)，1,000 次预算操作就是
+    O(n²)（实测单笔从 56ms 劣化到 120ms，ROADMAP 的 1,000 次门直接跑爆）。
+    outstanding = 0 的 ref 不出现在结果里 —— reserve 查重由唯一键 +
+    _pending_writes 先行保证，open_refs 判定本就要 > 0，均不受影响。
     """
     await session.flush()
-    statement = select(BudgetLedger).where(BudgetLedger.run_id == run_id)
-    if ref_prefix is not None:
-        statement = statement.where(BudgetLedger.ref.like(f"{ref_prefix}%"))
-    rows = (await session.execute(statement.order_by(BudgetLedger.entry_id))).scalars()
     state = BudgetState(limits={dimension: Decimal(0) for dimension in BudgetDimension})
-    state.replay(
-        [
-            LedgerEntry(dimension=row.dimension, op=row.op, amount=Decimal(row.amount), ref=row.ref)
-            for row in rows
-        ]
-    )
+    for dimension, spent, released in (
+        await session.execute(_LEDGER_TOTALS_SQL, {"run_id": run_id})
+    ).all():
+        dimension_state = state.dimension(BudgetDimension(dimension))
+        dimension_state.settled = Decimal(spent or 0)
+        dimension_state.released = Decimal(released or 0)
+    rows = (
+        await session.execute(
+            _LEDGER_OUTSTANDING_SQL,
+            {"run_id": run_id, "ref_prefix": f"{ref_prefix}%" if ref_prefix else "%"},
+        )
+    ).all()
+    for ref, dimension, outstanding in rows:
+        state.dimension(BudgetDimension(dimension)).outstanding_by_ref[ref] = Decimal(outstanding)
     return state
 
 
@@ -1076,12 +1137,19 @@ def _outstanding_refs(state: BudgetState) -> set[str]:
 async def _outstanding_by_dimension(
     session: AsyncSession, run_id: uuid.UUID, ref: str
 ) -> dict[BudgetDimension, Decimal]:
-    """从已落库账本推算某 ref 各维度未结预留（写 release 行前的真实数值）。"""
-    state = await _replay_ledger(session, run_id)
+    """某 ref 各维度未结预留（精确匹配；写 release 行前的真实数值）。
+
+    必须精确匹配而不是 LIKE 前缀：`a:1:x` 与 `a:1:xy` 互为前缀，LIKE 会把
+    另一个 ref 的预留算进来。
+    """
+    await session.flush()
+    rows = (
+        await session.execute(_LEDGER_REF_OUTSTANDING_SQL, {"run_id": run_id, "ref": ref})
+    ).all()
     return {
         dimension: outstanding
-        for dimension in BudgetDimension
-        if (outstanding := state.dimension(dimension).outstanding_by_ref.get(ref, Decimal(0))) > 0
+        for dimension, outstanding in ((BudgetDimension(r[0]), Decimal(r[1])) for r in rows)
+        if outstanding > 0
     }
 
 
@@ -1188,11 +1256,11 @@ async def _converge_run(session: AsyncSession, run: Run) -> None:
 
 
 async def _open_refs(session: AsyncSession, run_id: uuid.UUID) -> set[str]:
-    return _outstanding_refs(await _replay_ledger(session, run_id))
+    return _outstanding_refs(await _load_ledger_state(session, run_id))
 
 
 async def _open_refs_with_prefix(session: AsyncSession, run_id: uuid.UUID, prefix: str) -> set[str]:
-    return _outstanding_refs(await _replay_ledger(session, run_id, ref_prefix=prefix))
+    return _outstanding_refs(await _load_ledger_state(session, run_id, ref_prefix=prefix))
 
 
 async def release_refs_locked(
@@ -1208,7 +1276,7 @@ async def release_refs_locked(
     reconcile_orphaned_steps 等同事务批量处置调用。在持锁会话里调后者会
     在新会话里再锁同一行造成自死锁（崩溃矩阵 W2 恢复实测抓到）。
     """
-    state = await _replay_ledger(session, run.run_id, ref_prefix=prefix)
+    state = await _load_ledger_state(session, run.run_id, ref_prefix=prefix)
     released: set[str] = set()
     for dimension in BudgetDimension:
         for ref, outstanding in list(state.dimension(dimension).outstanding_by_ref.items()):
@@ -1249,7 +1317,7 @@ async def release_attempt_reservations(
         run = await lock_run(
             session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
         )
-        state = await _replay_ledger(session, run.run_id, ref_prefix=prefix)
+        state = await _load_ledger_state(session, run.run_id, ref_prefix=prefix)
         released: set[str] = set()
         for dimension in BudgetDimension:
             for ref, outstanding in list(state.dimension(dimension).outstanding_by_ref.items()):
