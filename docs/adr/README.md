@@ -55,6 +55,7 @@
 
 | [0032](./0032-p3-eval-policy-proposal.md) | P3 组采样统计、路径校准、真实 pilot 预算与 producer 兼容政策 | 已采纳；正式数据及运行绑定待齐 | P3 Task 0/1 |
 | [0035](./0035-p3-lexical-candidate-union.md) | 词法候选始终合并严格查询与正文 OR，消除严格非空阻断来源 | 已采纳用于公开工程修复；正式候选仍待冻结 | P3 Task 7 |
+| [0036](./0036-p3-public-rank-experiment.md) | 公开工程冻结、只读 stored-FTS BM25 Train 网格、同源排名与耗时定位 | 已采纳协议的工程执行；正式验收未关闭 | P3 排名与性能 |
 
 > 编号说明：本目录（`docs/adr/`）是**详细决策记录**；[ARCHITECTURE.md §15](../../ARCHITECTURE.md) 是**架构级决策总览表**，
 > 两者编号独立（例如本目录 ADR-0008 对应总览表的 ADR-07，文中已互相指认）。

@@ -65,7 +65,7 @@ class LexicalChannelResult:
     requested: int
     returned: int
     rule_version: str
-    scoring_source: Literal["lexical_ts_rank"]
+    scoring_source: Literal["lexical_ts_rank", "lexical_bm25"]
     jieba_branch: bool
     numeric_branch: bool
     shortfall_reason: str | None
