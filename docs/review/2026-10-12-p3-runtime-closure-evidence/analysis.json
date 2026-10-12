@@ -1,0 +1,607 @@
+{
+  "status": "public_v4_runtime_closure_full_candidate_analysis",
+  "requests_verified": 202,
+  "positive_denominator": 160,
+  "negative_denominator": 42,
+  "by_kind": {
+    "diagnostic": {
+      "questions": 32,
+      "route_matches": 32,
+      "complete_source_questions": 32,
+      "source_group_numerator": 64,
+      "source_group_denominator": 64
+    },
+    "narrative_single_hop": {
+      "questions": 40,
+      "route_matches": 40,
+      "complete_source_questions": 40,
+      "source_group_numerator": 40,
+      "source_group_denominator": 40
+    },
+    "structured": {
+      "questions": 48,
+      "route_matches": 48,
+      "complete_source_questions": 48,
+      "source_group_numerator": 59,
+      "source_group_denominator": 59
+    },
+    "table_single_hop": {
+      "questions": 40,
+      "route_matches": 40,
+      "complete_source_questions": 40,
+      "source_group_numerator": 40,
+      "source_group_denominator": 40
+    }
+  },
+  "negative_by_category": {
+    "ambiguous": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "incomparable_period": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "missing_fact": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "no_evidence": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "unknown_metric": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "unknown_unit": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    },
+    "zero_denominator": {
+      "requests": 6,
+      "expected_status_matches": 6,
+      "numeric_answers": 0
+    }
+  },
+  "route_matches": 160,
+  "intent_matches": 160,
+  "calculation_numeric_exact": 11,
+  "calculation_denominator": 11,
+  "calculation_checks": [
+    {
+      "id": "guide50-delta-aapl-2025-income_tax_expense",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "guide50-delta-tsla-2024-operating_income",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "guide50-delta-ashare-000001-2024-total_assets",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "guide50-delta-ashare-000333-2024-cash_and_equivalents",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "guide50-debt-to-assets-apple",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-amzn-2025",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-ashare-601318-2024",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-msft-2025",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-jpm-2025",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-ashare-600519-2024",
+      "numeric_identity_and_value_exact": true
+    },
+    {
+      "id": "public160-delta-ashare-600036-2024",
+      "numeric_identity_and_value_exact": true
+    }
+  ],
+  "delivered_source_fragments_checked": 17105,
+  "scope_pollution": [],
+  "latency_p50_ms": 4466.6125,
+  "latency_p95_ms": 10748.405,
+  "source_group_gain_vs_previous": 0,
+  "complete_losses_vs_previous": [],
+  "remaining_incomplete_questions": [],
+  "channel_failures": [],
+  "fixed_health_cases": [
+    {
+      "id": "public160-table_single_hop-ashare-600036-2024-total_liabilities-2024",
+      "before": "degraded",
+      "after": "normal",
+      "complete_source_preserved": true
+    },
+    {
+      "id": "public160-table_single_hop-ashare-600519-legacy-107",
+      "before": "degraded",
+      "after": "normal",
+      "complete_source_preserved": true
+    },
+    {
+      "id": "public160-table_single_hop-ashare-600585-2024-total_assets-2024-12-31",
+      "before": "degraded",
+      "after": "normal",
+      "complete_source_preserved": true
+    }
+  ],
+  "fixed_negative_cases": [
+    {
+      "id": "proposal-dev-incomparable_period-1",
+      "before": "ambiguous",
+      "after": "insufficient",
+      "probe_reason": "period_incomparable",
+      "expected_status_matched": true,
+      "numeric_answers": 0
+    },
+    {
+      "id": "proposal-dev-incomparable_period-2",
+      "before": "ambiguous",
+      "after": "insufficient",
+      "probe_reason": "period_incomparable",
+      "expected_status_matched": true,
+      "numeric_answers": 0
+    },
+    {
+      "id": "proposal-dev-incomparable_period-3",
+      "before": "ambiguous",
+      "after": "insufficient",
+      "probe_reason": "period_incomparable",
+      "expected_status_matched": true,
+      "numeric_answers": 0
+    },
+    {
+      "id": "proposal-train-incomparable_period-1",
+      "before": "ambiguous",
+      "after": "insufficient",
+      "probe_reason": "period_incomparable",
+      "expected_status_matched": true,
+      "numeric_answers": 0
+    },
+    {
+      "id": "proposal-train-incomparable_period-2",
+      "before": "ambiguous",
+      "after": "insufficient",
+      "probe_reason": "period_incomparable",
+      "expected_status_matched": true,
+      "numeric_answers": 0
+    },
+    {
+      "id": "proposal-train-incomparable_period-3",
+      "before": "ambiguous",
+      "after": "insufficient",
+      "probe_reason": "period_incomparable",
+      "expected_status_matched": true,
+      "numeric_answers": 0
+    }
+  ],
+  "source_eligibility_events": [
+    {
+      "id": "guide50-diagnostic-aapl-2025-cfi_investing-2025-09-27",
+      "channel": "table_vector",
+      "scan_config": {
+        "model": "BAAI/bge-m3",
+        "ef_search": 100,
+        "iterative_scan": "strict_order",
+        "models_in_scope": [
+          {
+            "model": "BAAI/bge-m3",
+            "rows": 693
+          }
+        ],
+        "requested_rows_in_space": 458,
+        "in_scope_total": 458,
+        "source_eligibility_policy": "verified_intro_header_cells_before_rrf_v1",
+        "returned_before_source_eligibility": 30,
+        "excluded_headerless_intro_count": 3
+      }
+    },
+    {
+      "id": "guide50-diagnostic-tsla-2024-cff_financing-2024-12-31",
+      "channel": "table_vector",
+      "scan_config": {
+        "model": "BAAI/bge-m3",
+        "ef_search": 100,
+        "iterative_scan": "strict_order",
+        "models_in_scope": [
+          {
+            "model": "BAAI/bge-m3",
+            "rows": 1133
+          }
+        ],
+        "requested_rows_in_space": 671,
+        "in_scope_total": 671,
+        "source_eligibility_policy": "verified_intro_header_cells_before_rrf_v1",
+        "returned_before_source_eligibility": 30,
+        "excluded_headerless_intro_count": 3
+      }
+    },
+    {
+      "id": "guide50-table_single_hop-tsla-2024-inventories-2024-12-31",
+      "channel": "table_vector",
+      "scan_config": {
+        "model": "BAAI/bge-m3",
+        "ef_search": 100,
+        "iterative_scan": "strict_order",
+        "models_in_scope": [
+          {
+            "model": "BAAI/bge-m3",
+            "rows": 1133
+          }
+        ],
+        "requested_rows_in_space": 671,
+        "in_scope_total": 671,
+        "source_eligibility_policy": "verified_intro_header_cells_before_rrf_v1",
+        "returned_before_source_eligibility": 30,
+        "excluded_headerless_intro_count": 3
+      }
+    },
+    {
+      "id": "proposal-dev-no_evidence-3",
+      "channel": "table_vector",
+      "scan_config": {
+        "model": "BAAI/bge-m3",
+        "ef_search": 100,
+        "iterative_scan": "strict_order",
+        "models_in_scope": [
+          {
+            "model": "BAAI/bge-m3",
+            "rows": 3600
+          }
+        ],
+        "requested_rows_in_space": 3532,
+        "in_scope_total": 3532,
+        "source_eligibility_policy": "verified_intro_header_cells_before_rrf_v1",
+        "returned_before_source_eligibility": 30,
+        "excluded_headerless_intro_count": 5
+      }
+    },
+    {
+      "id": "public160-table_single_hop-adbe-2024-accounts_payable-2024-11-29",
+      "channel": "table_vector",
+      "scan_config": {
+        "model": "BAAI/bge-m3",
+        "ef_search": 100,
+        "iterative_scan": "strict_order",
+        "models_in_scope": [
+          {
+            "model": "BAAI/bge-m3",
+            "rows": 1087
+          }
+        ],
+        "requested_rows_in_space": 628,
+        "in_scope_total": 628,
+        "source_eligibility_policy": "verified_intro_header_cells_before_rrf_v1",
+        "returned_before_source_eligibility": 30,
+        "excluded_headerless_intro_count": 1
+      }
+    },
+    {
+      "id": "public160-table_single_hop-amzn-2025-inventories-2025-12-31",
+      "channel": "table_vector",
+      "scan_config": {
+        "model": "BAAI/bge-m3",
+        "ef_search": 100,
+        "iterative_scan": "strict_order",
+        "models_in_scope": [
+          {
+            "model": "BAAI/bge-m3",
+            "rows": 940
+          }
+        ],
+        "requested_rows_in_space": 600,
+        "in_scope_total": 600,
+        "source_eligibility_policy": "verified_intro_header_cells_before_rrf_v1",
+        "returned_before_source_eligibility": 30,
+        "excluded_headerless_intro_count": 3
+      }
+    },
+    {
+      "id": "public160-table_single_hop-ashare-002594-2024-accounts_receivable_net-2024",
+      "channel": "table_vector",
+      "scan_config": {
+        "model": "BAAI/bge-m3",
+        "ef_search": 100,
+        "iterative_scan": "strict_order",
+        "models_in_scope": [
+          {
+            "model": "BAAI/bge-m3",
+            "rows": 4505
+          }
+        ],
+        "requested_rows_in_space": 4303,
+        "in_scope_total": 4303,
+        "source_eligibility_policy": "verified_intro_header_cells_before_rrf_v1",
+        "returned_before_source_eligibility": 30,
+        "excluded_headerless_intro_count": 2
+      }
+    },
+    {
+      "id": "public160-table_single_hop-ashare-002594-2024-contract_assets-2024",
+      "channel": "table_vector",
+      "scan_config": {
+        "model": "BAAI/bge-m3",
+        "ef_search": 100,
+        "iterative_scan": "strict_order",
+        "models_in_scope": [
+          {
+            "model": "BAAI/bge-m3",
+            "rows": 4505
+          }
+        ],
+        "requested_rows_in_space": 4303,
+        "in_scope_total": 4303,
+        "source_eligibility_policy": "verified_intro_header_cells_before_rrf_v1",
+        "returned_before_source_eligibility": 30,
+        "excluded_headerless_intro_count": 1
+      }
+    },
+    {
+      "id": "public160-table_single_hop-ashare-600031-2024-accounts_receivable_net-2024",
+      "channel": "table_vector",
+      "scan_config": {
+        "model": "BAAI/bge-m3",
+        "ef_search": 100,
+        "iterative_scan": "strict_order",
+        "models_in_scope": [
+          {
+            "model": "BAAI/bge-m3",
+            "rows": 6355
+          }
+        ],
+        "requested_rows_in_space": 6261,
+        "in_scope_total": 6261,
+        "source_eligibility_policy": "verified_intro_header_cells_before_rrf_v1",
+        "returned_before_source_eligibility": 30,
+        "excluded_headerless_intro_count": 1
+      }
+    },
+    {
+      "id": "public160-table_single_hop-ashare-600036-2024-total_liabilities-2024",
+      "channel": "table_vector",
+      "scan_config": {
+        "model": "BAAI/bge-m3",
+        "ef_search": 100,
+        "iterative_scan": "strict_order",
+        "models_in_scope": [
+          {
+            "model": "BAAI/bge-m3",
+            "rows": 4491
+          }
+        ],
+        "requested_rows_in_space": 4035,
+        "in_scope_total": 4035,
+        "source_eligibility_policy": "verified_intro_header_cells_before_rrf_v1",
+        "returned_before_source_eligibility": 30,
+        "excluded_headerless_intro_count": 1
+      }
+    },
+    {
+      "id": "public160-table_single_hop-ashare-600519-legacy-077",
+      "channel": "table_vector",
+      "scan_config": {
+        "model": "BAAI/bge-m3",
+        "ef_search": 100,
+        "iterative_scan": "strict_order",
+        "models_in_scope": [
+          {
+            "model": "BAAI/bge-m3",
+            "rows": 3600
+          }
+        ],
+        "requested_rows_in_space": 3532,
+        "in_scope_total": 3532,
+        "source_eligibility_policy": "verified_intro_header_cells_before_rrf_v1",
+        "returned_before_source_eligibility": 30,
+        "excluded_headerless_intro_count": 1
+      }
+    },
+    {
+      "id": "public160-table_single_hop-ashare-600519-legacy-107",
+      "channel": "table_vector",
+      "scan_config": {
+        "model": "BAAI/bge-m3",
+        "ef_search": 100,
+        "iterative_scan": "strict_order",
+        "models_in_scope": [
+          {
+            "model": "BAAI/bge-m3",
+            "rows": 3600
+          }
+        ],
+        "requested_rows_in_space": 3532,
+        "in_scope_total": 3532,
+        "source_eligibility_policy": "verified_intro_header_cells_before_rrf_v1",
+        "returned_before_source_eligibility": 30,
+        "excluded_headerless_intro_count": 1
+      }
+    },
+    {
+      "id": "public160-table_single_hop-ashare-600585-2024-total_assets-2024-12-31",
+      "channel": "table_vector",
+      "scan_config": {
+        "model": "BAAI/bge-m3",
+        "ef_search": 100,
+        "iterative_scan": "strict_order",
+        "models_in_scope": [
+          {
+            "model": "BAAI/bge-m3",
+            "rows": 5908
+          }
+        ],
+        "requested_rows_in_space": 5796,
+        "in_scope_total": 5796,
+        "source_eligibility_policy": "verified_intro_header_cells_before_rrf_v1",
+        "returned_before_source_eligibility": 30,
+        "excluded_headerless_intro_count": 3
+      }
+    },
+    {
+      "id": "public160-table_single_hop-intc-2024-accounts_payable-2024-12-28",
+      "channel": "table_vector",
+      "scan_config": {
+        "model": "BAAI/bge-m3",
+        "ef_search": 100,
+        "iterative_scan": "strict_order",
+        "models_in_scope": [
+          {
+            "model": "BAAI/bge-m3",
+            "rows": 1583
+          }
+        ],
+        "requested_rows_in_space": 1070,
+        "in_scope_total": 1070,
+        "source_eligibility_policy": "verified_intro_header_cells_before_rrf_v1",
+        "returned_before_source_eligibility": 30,
+        "excluded_headerless_intro_count": 3
+      }
+    },
+    {
+      "id": "public160-table_single_hop-intc-2024-accounts_receivable_net-2024-12-28",
+      "channel": "table_vector",
+      "scan_config": {
+        "model": "BAAI/bge-m3",
+        "ef_search": 100,
+        "iterative_scan": "strict_order",
+        "models_in_scope": [
+          {
+            "model": "BAAI/bge-m3",
+            "rows": 1583
+          }
+        ],
+        "requested_rows_in_space": 1070,
+        "in_scope_total": 1070,
+        "source_eligibility_policy": "verified_intro_header_cells_before_rrf_v1",
+        "returned_before_source_eligibility": 30,
+        "excluded_headerless_intro_count": 3
+      }
+    },
+    {
+      "id": "public160-table_single_hop-meta-2024-accounts_receivable_net-2024-12-31",
+      "channel": "table_vector",
+      "scan_config": {
+        "model": "BAAI/bge-m3",
+        "ef_search": 100,
+        "iterative_scan": "strict_order",
+        "models_in_scope": [
+          {
+            "model": "BAAI/bge-m3",
+            "rows": 1104
+          }
+        ],
+        "requested_rows_in_space": 550,
+        "in_scope_total": 550,
+        "source_eligibility_policy": "verified_intro_header_cells_before_rrf_v1",
+        "returned_before_source_eligibility": 30,
+        "excluded_headerless_intro_count": 3
+      }
+    },
+    {
+      "id": "public160-table_single_hop-msft-2025-inventories-2025-06-30",
+      "channel": "table_vector",
+      "scan_config": {
+        "model": "BAAI/bge-m3",
+        "ef_search": 100,
+        "iterative_scan": "strict_order",
+        "models_in_scope": [
+          {
+            "model": "BAAI/bge-m3",
+            "rows": 1066
+          }
+        ],
+        "requested_rows_in_space": 687,
+        "in_scope_total": 687,
+        "source_eligibility_policy": "verified_intro_header_cells_before_rrf_v1",
+        "returned_before_source_eligibility": 30,
+        "excluded_headerless_intro_count": 1
+      }
+    },
+    {
+      "id": "public160-table_single_hop-wmt-2025-inventories-2025-01-31",
+      "channel": "table_vector",
+      "scan_config": {
+        "model": "BAAI/bge-m3",
+        "ef_search": 100,
+        "iterative_scan": "strict_order",
+        "models_in_scope": [
+          {
+            "model": "BAAI/bge-m3",
+            "rows": 1133
+          }
+        ],
+        "requested_rows_in_space": 707,
+        "in_scope_total": 707,
+        "source_eligibility_policy": "verified_intro_header_cells_before_rrf_v1",
+        "returned_before_source_eligibility": 30,
+        "excluded_headerless_intro_count": 3
+      }
+    }
+  ],
+  "producer_and_candidate_app_identical": false,
+  "ingestion_receipt_resigned": false,
+  "semantic_independent_negative_review": 5,
+  "full_top10_recall_measured": false,
+  "private_holdout_read": false,
+  "formal_acceptance": false,
+  "fixed_queries_and_approved_annotations_preserved": true,
+  "execution_code_unchanged": true,
+  "protected_worktree_unchanged": true,
+  "initial_round": {
+    "executed": 202,
+    "execution_errors": 0,
+    "health_counts": {
+      "normal": 191,
+      "degraded": 11
+    },
+    "source_group_numerator": 203,
+    "complete_positive_source_groups": 160,
+    "negative_expected_status_matches": 42
+  },
+  "complete_round_count": 2,
+  "actual_requests_across_rounds": 404,
+  "retest_same_candidate": true,
+  "selective_retry_or_best_case_merge": false,
+  "runtime_helper_source_files_verified": 65,
+  "runtime_helpers_unchanged_from_previous_except_declared_runner": true,
+  "quality_test_counts": {
+    "unit.xml": 3047,
+    "focused.xml": 115
+  },
+  "binding_source_corrections": {
+    "base_approved_gold_sha256": "a5bd543fb0068151cd76815b9616c3be0f2ab10c4a782afa1d82506b3ec99de1",
+    "packet_sha256": "658a63fa5b927f4aeb7999b3542132cbdec10a03c764dd7ff7f7bdff845c26f0",
+    "review_receipt_sha256": "3bf863d92a003bbe6a8125797f6181f5e99e9be4d17ffbfb1f05ba32d2fb450c",
+    "question_ids": [
+      "public160-narrative-adbe-2024-1",
+      "public160-narrative-adbe-2024-2",
+      "public160-diagnostic-adbe-2024-accounts_receivable_net-2024-11-29"
+    ],
+    "questions_changed": 3,
+    "new_original_units": 2,
+    "query_or_numeric_truth_changed": false,
+    "source_kind": "verified_original_html_blocks"
+  }
+}
