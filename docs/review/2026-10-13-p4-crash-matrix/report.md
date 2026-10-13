@@ -1,7 +1,7 @@
 # P4-A 崩溃矩阵证据（ADR-0034 D4）
 
-- 时间：2026-10-13T08:43:56.149743+00:00 ~ 2026-10-13T08:52:19.938062+00:00
-- 数据库：192.168.100.128:5432/postgres（隔离 schema `p4_matrix_17453141e625`，跑完即删）
+- 时间：2026-10-13T09:18:00.306340+00:00 ~ 2026-10-13T09:26:29.999954+00:00
+- 数据库：192.168.100.128:5432/postgres（隔离 schema `p4_matrix_0f2247488006`，跑完即删）
 - lease_ttl_s=60；每窗口 10 次独立进程 SIGKILL
 - 计划 3 步；基线预期 spent tokens=93
 
@@ -15,7 +15,7 @@
 
 ## 结果
 
-- 基线：status=succeeded digest=`46d97bdae0933009` receipts=3
+- 基线：status=succeeded digest=`768ed5030c04ef97` receipts=3
 - W1（W1_claim_committed）：10/10 通过
 - W2（W2_reserve_committed）：10/10 通过
 - W3（W3_send_done_before_settle）：10/10 通过

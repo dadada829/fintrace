@@ -514,7 +514,8 @@ async def start_step(
             )
         except CanonicalizationError as exc:
             step.status = StepStatus.DENIED
-            step.error = str(exc)
+            # 脱敏后再落库：step.error 会进 run 视图、事件与 digest，必须与其它写入路径一致
+            step.error = redact_value(str(exc))
             step.finished_at = _now()
             append_event(
                 session,

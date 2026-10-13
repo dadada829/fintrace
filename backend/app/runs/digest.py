@@ -1,14 +1,19 @@
 """崩溃矩阵的结果 digest 契约（ADR-0034 D4）。
 
-**digest 只覆盖业务结果**，冻结字段集（版本 `1`）：
+**digest 只覆盖业务结果**，冻结字段集（版本 `2`）：
 
 - run：`kind` / `status`；
-- 步骤：`step_seq` / `logical_step_id` / `operation` / `status` / `result`；
+- 步骤：`step_seq` / `logical_step_id` / `operation` / `status` / `result` / **`error`**；
 - 预算：三维 `spent`（预留/释放是过程量，不进入 digest）。
 
 **明确排除**：run_id / trace_id 等身份、一切时间戳、`attempt`、`fencing_token`、
 事件序号 —— 否则同一次业务成功会因重试次数或 fencing 递增而 digest 不同，
 "同状态同结果"就退化成"同身份同历史"，失去意义。
+
+**v2 变更（2026-10-13）**：步骤字段集加入 `error`。v1 只有 `status` 一个失败信号，
+"预算不足"与"动作未注册"会得到同一 digest —— 崩溃矩阵无法区分"恢复成同一失败"
+与"改成了别种失败"。`error` 在写入时已统一 `redact_value` 脱敏，此处按原样参与哈希
+（不再二次脱敏：脱敏必须可复现，否则 digest 不稳定）。
 
 **重复消费不用 digest 隐藏**：外部调用次数（假供应商回执数）与账本总额
 由矩阵按各自硬门单独核验；digest 相同不代表没有重复外发。
@@ -23,7 +28,7 @@ from typing import Any
 
 from app.db.models.runs import BudgetDimension, Run, RunStep
 
-DIGEST_VERSION = "1"
+DIGEST_VERSION = "2"
 
 
 class DigestError(ValueError):
@@ -60,6 +65,9 @@ def run_digest(run: Run, steps: list[RunStep]) -> dict[str, Any]:
                 "operation": step.operation,
                 "status": step.status.value,
                 "result": _jsonable(step.result),
+                # v2 新增：失败诊断。v1 只有 status 一个失败信号，"预算不足"与
+                # "动作未注册"会得到同一 digest。写入时已 redact_value 脱敏。
+                "error": _jsonable(step.error),
             }
             for step in sorted(steps, key=lambda item: item.step_seq)
         ],

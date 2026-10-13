@@ -12,7 +12,7 @@ from typing import cast
 
 import pytest
 
-from app.db.models.runs import BudgetDimension, LedgerOp, Run
+from app.db.models.runs import BudgetDimension, LedgerOp, Run, RunStep
 from app.errors import ValidationError
 from app.runs.actions import (
     ActionRegistry,
@@ -253,9 +253,28 @@ def test_release_covers_all_dimensions() -> None:
 # ---------------------------------------------------------------------------
 
 
+class _Status:
+    def __init__(self, value: str) -> None:
+        self.value = value
+
+
 class _Run:
-    def __init__(self, snapshot: dict) -> None:
+    """digest 的 run 桩（duck typing）：构造时带齐字段，避免对 cast 后的对象再赋值。"""
+
+    def __init__(self, snapshot: dict, *, status: str = "succeeded") -> None:
         self.budget_snapshot = snapshot
+        self.kind = "linear_audit"
+        self.status = _Status(status)
+
+
+class _Step:
+    def __init__(self, *, status: str, error: str | None) -> None:
+        self.step_seq = 0
+        self.logical_step_id = "step-0"
+        self.operation = "fake.noop@1"
+        self.status = _Status(status)
+        self.result = None
+        self.error = error
 
 
 def test_digest_spent_distinguishes_missing_from_corrupt() -> None:
@@ -265,3 +284,41 @@ def test_digest_spent_distinguishes_missing_from_corrupt() -> None:
     assert _spent_of(cast(Run, _Run({})), BudgetDimension.TOKENS) == Decimal(0)
     with pytest.raises(ValueError):
         _spent_of(cast(Run, _Run({"tokens": {"spent": "not-a-number"}})), BudgetDimension.TOKENS)
+
+
+def _digest_of(*, status: str, error: str | None) -> str:
+    from app.runs.digest import digest_hex
+
+    run = cast(Run, _Run({"tokens": {"spent": "0"}}, status=status))
+    return digest_hex(run, [cast(RunStep, _Step(status=status, error=error))])
+
+
+def test_digest_distinguishes_failure_kinds() -> None:
+    """v1 只有 status 一个失败信号："预算不足"与"动作未注册"会得到同一 digest，
+    崩溃矩阵无法区分"恢复成同一失败"与"改成了别种失败"（遗留 2）。"""
+    exhausted = _digest_of(status="failed", error="预算不足，拒绝预留")
+    unregistered = _digest_of(status="failed", error="动作未注册：no.such.action@99")
+    assert exhausted != unregistered, "不同失败原因必须得到不同 digest"
+
+
+def test_digest_error_is_redacted_and_stable() -> None:
+    """error 参与 digest 前必须已脱敏（写入路径统一 redact_value）；
+    同一失败原因重算必须得到同一 digest（脱敏可复现，否则 digest 不稳定）。"""
+    from app.observability.redaction import redact_value
+
+    raw = "连接失败：postgresql://user:secret@10.0.0.1:5432/db"
+    sanitized = redact_value(raw)
+    assert "secret" not in sanitized
+
+    assert _digest_of(status="failed", error=sanitized) == _digest_of(
+        status="failed", error=redact_value(raw)
+    )
+    # 与未脱敏形态不同：证明 digest 用的是脱敏后的文本
+    assert _digest_of(status="failed", error=sanitized) != _digest_of(status="failed", error=raw)
+
+
+def test_digest_version_is_two() -> None:
+    """字段集变更必须升版本：v1 与 v2 的 digest 不可比（ADR-0034 D4 冻结字段集）。"""
+    from app.runs.digest import DIGEST_VERSION
+
+    assert DIGEST_VERSION == "2"

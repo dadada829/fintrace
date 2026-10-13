@@ -24,6 +24,7 @@
 | `budget_ledger.amount` 补 `amount_finite` CHECK | 迁移 `20261013_1330_p4_ledger_finite` | ADR D2 要求"CHECK 排除 NaN/Infinity"，但 PG 14+ 的 numeric 支持 NaN/Infinity 且 `'NaN'::numeric >= 0` 为真（PG 16.15 实测），原有两条 CHECK 挡不住毒值。 |
 | `run_steps.canonicalization_version` 改 Text | 同上 | 对齐 ADR D2 登记的 `text`（原为 VARCHAR(64)，无意义长度上限）。 |
 | `runs.execution_config` 补 `execution_config_shape` CHECK | 同上 | ADR D2「JSON schema 校验三维上限和**冻结配置**」的后半句此前只在应用层 create_run，绕过它的写入可落残缺配置。 |
+| digest 字段集 **v1 → v2**（步骤加 `error`） | `app/runs/digest.py` | D4 冻结的字段集只有 `status` 一个失败信号："预算不足"与"动作未注册"会得到同一 digest，崩溃矩阵无法区分"恢复成同一失败"与"改成了别种失败"。`error` 在写入时已统一 `redact_value` 脱敏（`start_step` 的拒绝路径此前是裸 `str(exc)`，已一并对齐）。按 D4「字段集合/规范化版本先冻结」，变更即升版本，已重跑崩溃矩阵确认同状态同 digest 仍成立。 |
 
 ### 行为修正（不改变契约，修复与契约相悖的实现）
 
@@ -444,7 +445,7 @@ P4-A 保留 unknown 状态和诊断，不表示已交付人工裁决流程。
 按 ADR-0027「同源候选」要求重跑了两项涉时序门，证据与当前代码同源：
 
 - **崩溃矩阵 40/40 + 4 变体全通过**：四窗口各 10 次独立进程 SIGKILL，恢复后与无崩溃基线
-  同状态同 digest（基线 digest `46d97bdae093…`、spent tokens=93、回执 3 张）；
+  同状态同 digest（基线 digest `768ed5030c04…`、spent tokens=93、回执 3 张）；
   变体 INTENT_before_send / W3_no_protocol / W3_usage_missing 停在 unknown，
   W3_settle_flushed 整事务回滚后按回执对账成功。证据见
   `docs/review/2026-10-13-p4-crash-matrix/`。
