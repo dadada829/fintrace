@@ -814,3 +814,82 @@ async def test_api_rejects_inject_field_when_disabled(factory, tmp_path) -> None
     async with factory() as session:
         count = await session.scalar(text("SELECT count(*) FROM runs"))
     assert count == 0, "拒绝的创建不能留下任何 run"
+
+
+# ---------------------------------------------------------------------------
+# 遗留 3：_load_ledger_state 前缀模式下三者必须同范围
+# ---------------------------------------------------------------------------
+
+
+async def test_ledger_prefix_state_scopes_spent_and_released(factory) -> None:
+    """前缀模式下 spent / released / outstanding_by_ref 必须按**同一前缀**汇总。
+
+    修复前 `_LEDGER_TOTALS_SQL` 只按 run_id 过滤，而 outstanding 那条多了
+    `ref LIKE :ref_prefix`：前缀 state 于是拿到"全局 spent + 前缀 reserved"的错值，
+    调 `snapshot()` / `available()` 会得到错数，`available` 为负时还会抛 BudgetError
+    （表现为难以定位的偶发失败）。现在两条聚合 SQL 共用同一个 ref_prefix 参数。
+    """
+    from app.runs.budget import parse_limits
+
+    run = await _create(factory)
+    token = await _claim(factory, run.run_id)
+    tokens = BudgetDimension.TOKENS
+    step_a, step_b = uuid.uuid4(), uuid.uuid4()
+    ref_a = repository.make_ref(step_a, 1, "call-a")
+    ref_b = repository.make_ref(step_b, 1, "call-b")
+
+    await repository.reserve_budget(
+        factory,
+        run.run_id,
+        worker_instance=WORKER,
+        fencing_token=token,
+        ref=ref_a,
+        reservations={tokens: Decimal(100)},
+    )
+    await repository.reserve_budget(
+        factory,
+        run.run_id,
+        worker_instance=WORKER,
+        fencing_token=token,
+        ref=ref_b,
+        reservations={tokens: Decimal(50)},
+    )
+    # ref_a：结算 30，余款 70 由 settle 同事务释放（ADR D2 的 L=R-S）→ 该 ref 预留闭合
+    await repository.settle_budget(
+        factory,
+        run.run_id,
+        worker_instance=WORKER,
+        fencing_token=token,
+        ref=ref_a,
+        usage={tokens: Decimal(30)},
+    )
+    # ref_b：只预留、不结算 —— 让"未结预留"成为可观测的差异点（前缀模式真正要隔离的量）
+
+    async with factory() as session:
+        scoped_a = await repository._load_ledger_state(
+            session, run.run_id, ref_prefix=repository.ref_prefix(step_a, 1)
+        )
+        scoped_b = await repository._load_ledger_state(
+            session, run.run_id, ref_prefix=repository.ref_prefix(step_b, 1)
+        )
+        whole = await repository._load_ledger_state(session, run.run_id)
+
+    # A：settle 30、release 70、预留闭合 —— 不得混入 B 的预留
+    assert scoped_a.spent(tokens) == Decimal(30)
+    assert scoped_a.dimension(tokens).released == Decimal(70)
+    assert scoped_a.reserved(tokens) == Decimal(0)
+    assert scoped_a.remainder(ref_a) == {}
+    # B：只预留未结算 —— spent/released 都为 0，未结预留 50 全部属于它。
+    # 修复前 spent/released 是**全 run 汇总**，这里会错拿到 30/70。
+    assert scoped_b.spent(tokens) == Decimal(0)
+    assert scoped_b.dimension(tokens).released == Decimal(0)
+    assert scoped_b.reserved(tokens) == Decimal(50)
+    assert scoped_b.remainder(ref_b) == {tokens: Decimal(50)}
+    # 无前缀：全 run 汇总（30 spent、70 released、B 的 50 未结）
+    assert whole.spent(tokens) == Decimal(30)
+    assert whole.dimension(tokens).released == Decimal(70)
+    assert whole.reserved(tokens) == Decimal(50)
+
+    # 前缀 state 配上真实上限后 available 必须非负（修复前 spent 是全局值，会算出负额）
+    scoped_a.limits = parse_limits(run.budget_limits)
+    assert scoped_a.available(tokens) == Decimal(1000 - 30 - 0)

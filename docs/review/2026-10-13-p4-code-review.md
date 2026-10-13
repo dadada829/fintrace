@@ -12,22 +12,22 @@
 （不修则 run 永远无法 succeeded、或不同逻辑动作共享供应商幂等键）。全部 20 项已修复，
 并补 41 项回归测试（23 单测 + 18 集成）。
 
-**遗留事项**：崩溃矩阵（40/40）与三道规模门已于 2026-10-13 修复后重跑并通过（证据
-`docs/review/2026-10-13-p4-crash-matrix/`），未破坏恢复语义与规模阈值；`test_inject`
-已移出 `canonical_args`（改走进程内侧信道，矩阵重跑 40/40 + 4 变体全通过、基线 digest
-不变）。剩余为 2 项非阻塞项（digest 字段集未含 `step.error`、`_load_ledger_state`
-前缀模式只过滤 outstanding）。token/真实计量与 P3 边界两门仍待 OQ9 适配器
-（ADR 已登记，非本轮范围）。
+**遗留事项**：本轮 20 项缺陷与 3 项遗留已全部处理完毕。崩溃矩阵（40/40 + 4 变体）与
+三道规模门在修复后重跑并通过（证据 `docs/review/2026-10-13-p4-crash-matrix/`）；
+`test_inject` 已移出 `canonical_args` 改走进程内侧信道；digest 字段集升 v2 纳入
+`step.error`；`_load_ledger_state` 前缀模式已做到 spent/released/outstanding 三者同范围。
+**剩余仅 OQ9 相关的两门**（token/真实计量、P3 边界）——需真实有费检索适配器，
+ADR 已登记，非本轮范围。
 
 ## 实测结果
 
 | 检查 | 本轮结果 | 说明 |
 |---|---|---|
-| P4 专项单测 | 79 passed / 0 failed | 含本轮新增 23 项回归 |
-| P4 集成测试 | 48 passed / 0 failed | 含本轮新增 18 项回归；真库随机 schema 隔离 |
+| P4 专项单测 | 82 passed / 0 failed | 含本轮新增 26 项回归 |
+| P4 集成测试 | 49 passed / 0 failed | 含本轮新增 19 项回归；真库随机 schema 隔离 |
 | 崩溃矩阵（ADR-0034 D4） | **40/40 + 4 变体全通过** | 修复后重跑，四窗口各 10 次独立进程 SIGKILL，恢复后与无崩溃基线同状态同 digest（digest v2 基线 `768ed5030c04…`）；证据 `docs/review/2026-10-13-p4-crash-matrix/` |
-| 三道规模门 | 3 passed（116s） | 50 轮 lease 抢占、1,000 次预算操作、1,000 事件 20 断点 SSE 重放；修复后重跑 |
-| 全量单测 | 3181 passed / 0 failed，161 个集成用例被筛除 | 无既有测试被破坏 |
+| 三道规模门 | 3 passed（118.85s） | 50 轮 lease 抢占、1,000 次预算操作（103.91s）、1,000 事件 20 断点 SSE 重放；前缀模式修复后重跑，与改动前 116.27s 相比差 2.58s（约 2%，正常波动内） |
+| 全量单测 | 3184 passed / 0 failed，162 个集成用例被筛除 | 无既有测试被破坏 |
 | Ruff lint / format | 全范围通过（466 文件） | 含新增测试与脚本 |
 | mypy | 288 个源文件无错误 | 修复过程中新引入 3 处，已清零 |
 | alembic | `upgrade`/`downgrade` 往返通过；`alembic check` 无漂移 | 新迁移 `20261013_1330_p4_ledger_finite` |
@@ -142,6 +142,12 @@ cd backend
    `start_step` 拒绝路径的裸 `str(exc)` 改成 `redact_value`，`step.error` 的四个写入
    路径现在统一脱敏。按 ADR D4「字段集合先冻结」登记为契约变更，已重跑崩溃矩阵
    确认同状态同 digest 仍成立（v2 基线 digest 与 v1 不同属预期——字段集变了）。
-5. **`_load_ledger_state` 前缀模式只过滤 outstanding**，`spent`/`released` 仍是全 run 汇总：
-   当前三个前缀调用点都只读 `outstanding_by_ref`，不出错，但任何人对前缀 state 调
-   `snapshot()` 会得到错值。建议后续加断言或按前缀汇总。
+5. ~~**`_load_ledger_state` 前缀模式只过滤 outstanding**~~ —— **已修复**：
+   `_LEDGER_TOTALS_SQL` 与 `_LEDGER_OUTSTANDING_SQL` 现在共用同一个 `ref_prefix`
+   参数，前缀模式下 `spent` / `released` / `outstanding_by_ref` **三者同范围**，
+   从数据层面消除了"全局 spent + 前缀 reserved"的错值陷阱（该错值会让
+   `available()` 算出负额并抛 BudgetError，表现为难以定位的偶发失败）。
+   无前缀时传 `'%'`，行为与原先逐字一致。补了集成回归钉住该不变量；
+   三道规模门重跑 3 passed（118.85s，其中 1000 次预算操作 103.91s），
+   与改动前 116.27s 相比差 2.58s（约 2%），在 DB 并发测试的正常波动内，
+   无可测量性能退化。

@@ -1273,7 +1273,7 @@ _LEDGER_TOTALS_SQL = text(
            SUM(CASE WHEN op = 'settle' THEN amount ELSE 0 END) AS spent,
            SUM(CASE WHEN op = 'release' THEN amount ELSE 0 END) AS released
     FROM budget_ledger
-    WHERE run_id = :run_id
+    WHERE run_id = :run_id AND ref LIKE :ref_prefix
     GROUP BY dimension
     """
 )
@@ -1328,11 +1328,20 @@ async def _load_ledger_state(
     O(n²)（实测单笔从 56ms 劣化到 120ms，ROADMAP 的 1,000 次门直接跑爆）。
     outstanding = 0 的 ref 不出现在结果里 —— reserve 查重由唯一键 +
     _pending_writes 先行保证，open_refs 判定本就要 > 0，均不受影响。
+
+    **前缀模式的不变量**：传入 `ref_prefix` 时，`spent` / `released` /
+    `outstanding_by_ref` **三者都按同一前缀范围汇总**。此前只有 outstanding 按前缀
+    过滤而 spent/released 仍是全 run 汇总 —— 前缀 state 调 `snapshot()` /
+    `available()` 会得到"全局 spent + 前缀 reserved"的错值（`available()` 为负时还会
+    抛 BudgetError，表现为难以定位的偶发失败）。现在两条 SQL 共用同一个
+    `ref_prefix` 参数，从数据层面消除该陷阱；无前缀时传 `'%'`，行为与原先一致。
     """
     await session.flush()
+    # 无前缀时用 '%' 而不是 NULL：ref LIKE '%' 匹配全部，且避免 NULL 的 LIKE 语义分歧
+    prefix_param = f"{ref_prefix}%" if ref_prefix else "%"
     state = BudgetState(limits={dimension: Decimal(0) for dimension in BudgetDimension})
     for dimension, spent, released in (
-        await session.execute(_LEDGER_TOTALS_SQL, {"run_id": run_id})
+        await session.execute(_LEDGER_TOTALS_SQL, {"run_id": run_id, "ref_prefix": prefix_param})
     ).all():
         dimension_state = state.dimension(BudgetDimension(dimension))
         dimension_state.settled = Decimal(spent or 0)
@@ -1340,7 +1349,7 @@ async def _load_ledger_state(
     rows = (
         await session.execute(
             _LEDGER_OUTSTANDING_SQL,
-            {"run_id": run_id, "ref_prefix": f"{ref_prefix}%" if ref_prefix else "%"},
+            {"run_id": run_id, "ref_prefix": prefix_param},
         )
     ).all()
     for ref, dimension, outstanding in rows:
