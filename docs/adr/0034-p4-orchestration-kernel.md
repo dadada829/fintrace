@@ -5,6 +5,55 @@
   （崩溃矩阵 40/40、三道规模门、30 例集成测试）；token/真实计量与 P3 边界两门待 OQ9 适配器
   （见验证计划执行状态）；P4-B 未实施。OQ2/OQ6 沿用原稿已登记的决定。
   本次拍板已同步 `docs/adr/README.md` 的决策索引。
+- 最近修订：2026-10-13（P4-A 审查修复轮）。本轮为**实现侧修订**，不改变任何已拍板决策与
+  退出门数值：修复 20 项已复现缺陷，涉及参数规范化协议升版（v1 → v2）、账本金额 CHECK
+  补非有限值排除、`canonicalization_version` 列改 Text、`execution_config` 补 DB 级形状
+  CHECK、新增 `runs.allow_test_inject` / `sse_poll_s` / `sse_heartbeat_s` 三个结构性配置。
+  逐项证据与复现命令见 [审查报告](../review/2026-10-13-p4-code-review.md)。
+
+## 实施修订记录（2026-10-13 审查修复轮）
+
+本轮修订只落在实现侧，**未修改** D1~D6 的决策内容、OQ1~OQ9 拍板结果与 ROADMAP 退出门数值。
+
+### 协议与契约变更（需重新过对应门）
+
+| 变更 | 位置 | 理由 |
+|---|---|---|
+| 参数规范化协议 **v1 → v2** | `app/runs/canonical.py` | v1 按**表示**而非**值**散列 Decimal：`Decimal("1.10")` 与 `Decimal("1.1")`、`-0` 与 `0` 数值相等却得到不同 hash → 同一逻辑动作被物化成两行、外调两次、预算双记。v2 归一到值的唯一文本表示。按协议自身规则"变更必须升版本并重跑验收"，已同步升版并重跑规范化/预算门。 |
+| 协议版本进入 `verify_canonical_args` | 同上 | v1 只复核 hash：升版后旧行会被按新规则重算，或在新旧规则恰好一致的语料上静默通过。现在版本不被当前内核实现即拒绝执行。 |
+| `budget_ledger.amount` 补 `amount_finite` CHECK | 迁移 `20261013_1330_p4_ledger_finite` | ADR D2 要求"CHECK 排除 NaN/Infinity"，但 PG 14+ 的 numeric 支持 NaN/Infinity 且 `'NaN'::numeric >= 0` 为真（PG 16.15 实测），原有两条 CHECK 挡不住毒值。 |
+| `run_steps.canonicalization_version` 改 Text | 同上 | 对齐 ADR D2 登记的 `text`（原为 VARCHAR(64)，无意义长度上限）。 |
+| `runs.execution_config` 补 `execution_config_shape` CHECK | 同上 | ADR D2「JSON schema 校验三维上限和**冻结配置**」的后半句此前只在应用层 create_run，绕过它的写入可落残缺配置。 |
+
+### 行为修正（不改变契约，修复与契约相悖的实现）
+
+按 ADR-0034 D2/D3/D4 逐条核对后修复的实现缺陷共 20 项，其中影响收敛性与身份的有：
+
+- **settle 余款释放覆盖全部维度**（D2）：此前只释放 `usage` 里出现过的维度，供应商没报的那个维度永久 outstanding → `mark_step_succeeded` 永远抛「存在未闭合预留」、run 永不 succeeded（真实库实测）。
+- **`schedule_step_retry` 前置校验**（D2/D4）：此前不校验旧预留是否闭合、是否已提交 `dispatch_intent`，造成孤儿预留与"有 intent 却盲重试"。
+- **`_converge_run` 尊重 `cancel_requested_at`**（D2）：此前取消中 run 的最后一个步骤成功会收敛成 `succeeded`，取消永久失效。
+- **供应商指纹纳入 `run_id` + `logical_step_id`**（D2）：此前同 run 内两个不同逻辑步骤用相同 operation + 相同参数会共享供应商幂等键，第二个步骤直接拿到第一个的回执、被标记成功却从未外调。
+- **注册表版本绑定行为**（D3）：此前只散列操作名集合（退化成 `{"fake.noop@1": "fake.noop@1"}`），改 `safe_replay` / `risk_level` 不换版本号。
+- **heartbeat 阈值化**（D3/OQ5）：此前一次续租失败即永久停止续租（`missed >= 2` 分支不可达、`suspect_after_missed_heartbeats` 无读取点），一次瞬时抖动被放大成必然丢租约。
+- **worker 读回 `execution_config` 冻结参数**（D2/D3）：此前只用进程级 config，运营改配置重启后在飞 run 的 TTL/心跳/重试上限被静默替换。
+- **结算与标记成功合入同一事务**（D2）：新增 `settle_and_succeed`，消除"预算已结算、步骤仍 running/unknown"的中间态与二次 settle 写出的空用量假结算记录。
+- **参数复核失败走 `denied` + 事件**（D2）：此前抛裸 `CanonicalizationError` 逃出 worker，run 永久卡 running 且无事件、scanner 反复重领。
+
+### 新增结构性配置（ADR-0004）
+
+`runs.allow_test_inject`（默认 false，故障注入不再可由公开 `POST /runs` 经 `canonical_args.test_inject`
+触发）、`runs.sse_poll_s`、`runs.sse_heartbeat_s`（SSE 心跳不再复用 lease 心跳间隔）。
+均不进 dynamic_config 白名单。另加 `heartbeat_interval_s * 2 < lease_ttl_s` 启动校验，
+避免"合法配置却必然被持续接管"。
+
+### 验证
+
+本轮重跑：P4 专项单测 79 passed、P4 集成测试 48 passed（含本轮新增 41 例回归：
+23 单测 + 18 集成）、全量单测 3181 passed / 0 failed、`ruff check` 与 `ruff format --check` 全绿、
+`mypy app tests` 287 文件无错误、`alembic upgrade/downgrade` 往返与 `alembic check` 无漂移。
+崩溃矩阵 40/40 与三道规模门（3 passed）已在修复后重跑，证据与当前代码同源，
+见 `docs/review/2026-10-13-p4-crash-matrix/` 与审查报告的"执行状态（2026-10-13）"。
+
 - 关联阶段：P4（边界关联 P1 摄取编排、P3 检索评测线）
 - 关联决策：
   [ADR-0026](./0026-durable-workflow-semantics.md)（PG 为恢复唯一真相、lease/fencing、预算账本）、
@@ -390,6 +439,21 @@ P4-A 保留 unknown 状态和诊断，不表示已交付人工裁决流程。
 1,000 事件 20 断点 SSE 重放）、30 例集成测试；证据见 `docs/review/2026-10-12-p4-crash-matrix/`
 与 `backend/tests/test_p4_runs_*_integration.py`。token/真实计量与 P3 边界两门待 OQ9 适配器
 （行内标注）。下表仍是完整口径，不因部分通过而缩小。
+
+**执行状态（2026-10-13 审查修复后重跑）**：本轮 20 项修复覆盖 worker/预算/恢复路径，
+按 ADR-0027「同源候选」要求重跑了两项涉时序门，证据与当前代码同源：
+
+- **崩溃矩阵 40/40 + 4 变体全通过**：四窗口各 10 次独立进程 SIGKILL，恢复后与无崩溃基线
+  同状态同 digest（基线 digest `46d97bdae093…`、spent tokens=93、回执 3 张）；
+  变体 INTENT_before_send / W3_no_protocol / W3_usage_missing 停在 unknown，
+  W3_settle_flushed 整事务回滚后按回执对账成功。证据见
+  `docs/review/2026-10-13-p4-crash-matrix/`。
+- **三道规模门 3 passed**（116s）：50 轮 lease 抢占、1,000 次预算操作、
+  1,000 事件 20 断点 SSE 重放，`backend/tests/test_p4_runs_scale_gates_integration.py`。
+- 重跑中抓到一个**探针失效**并已修：`settle_budget` 与 `mark_step_succeeded` 合入同一事务
+  （新 `settle_and_succeed`）后，`W3_settle_flushed_before_commit` 注入点只留在仅被测试调用的
+  `settle_budget` 里，该变体永远不会触发——表现为"进程正常结束、未被硬杀"的假通过。
+  探针已补到生产路径的 flush 之后、commit 之前（见审查报告遗留事项 2）。
 
 | 门 | 必须覆盖的断言 |
 |---|---|
