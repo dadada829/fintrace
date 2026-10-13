@@ -11,7 +11,11 @@ from pydantic import ValidationError
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from scripts.p3_build_corpus_manifest import CorpusManifest  # noqa: E402
+from scripts.p3_build_corpus_manifest import (  # noqa: E402
+    ContainerEvidence,
+    CorpusManifest,
+    canonical_container_content,
+)
 from scripts.p3_gold_contract import canonical_sha256, content_sha256  # noqa: E402
 
 EVIDENCE = ROOT / "docs/review/2026-10-12-p3-corpus-manifest-evidence"
@@ -70,3 +74,43 @@ def test_missing_table_or_vector_coverage_is_rejected_even_with_new_digest():
         data["corpus_sha256"] = canonical_sha256(data["corpus"])
         with pytest.raises(ValidationError, match="incomplete"):
             CorpusManifest.model_validate(data)
+
+
+def test_actual_container_mount_order_does_not_change_frozen_content_or_manifest():
+    observed = [
+        json.loads(line)
+        for line in (ROOT / "backend/tests/fixtures/p3/public-container-order-v1.jsonl")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    ]
+    expected = actual_manifest()["corpus"]["environment"]["container"]
+    assert len({canonical_sha256(row) for row in observed}) == 2
+    assert all(
+        canonical_container_content(ContainerEvidence.model_validate(row)) == expected
+        for row in observed
+    )
+    assert (
+        actual_manifest()["corpus_sha256"]
+        == "4d28a23b3f1bb0182c4ced5b6d3809aa4e3b9e1e204a55df0f97f993330983d8"
+    )
+
+
+@pytest.mark.parametrize(
+    "mutation", ["source", "destination", "rw", "missing", "duplicate", "extra_field"]
+)
+def test_mount_content_changes_are_still_visible_after_canonical_order(mutation):
+    expected = actual_manifest()["corpus"]["environment"]["container"]
+    changed = deepcopy(expected)
+    if mutation == "source":
+        changed["mounts"][0]["Source"] += "/changed"
+    elif mutation == "destination":
+        changed["mounts"][0]["Destination"] += "/changed"
+    elif mutation == "rw":
+        changed["mounts"][0]["RW"] = not changed["mounts"][0]["RW"]
+    elif mutation == "missing":
+        changed["mounts"].pop()
+    elif mutation == "duplicate":
+        changed["mounts"].append(deepcopy(changed["mounts"][0]))
+    else:
+        changed["mounts"][0]["extra"] = "visible"
+    assert canonical_container_content(ContainerEvidence.model_validate(changed)) != expected

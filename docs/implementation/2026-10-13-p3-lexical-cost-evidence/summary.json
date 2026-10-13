@@ -1,0 +1,484 @@
+{
+  "schema_version": "p3-lexical-cost-probe-v2",
+  "samples": 720,
+  "failed": 0,
+  "compared_queries": 84,
+  "queries_sha256": "2d0c0169b50c603110695f5503ef0f8653f4e2a0f7ddd9cb8a0f519e8842339a",
+  "summary": [
+    {
+      "phase": "repeated",
+      "arm": "baseline",
+      "space": "narrative",
+      "requests": 48,
+      "failed": 0,
+      "p50_ms": 27.626600000075996,
+      "p95_ms": 85.69749999969645,
+      "stages": {
+        "enter_custom": {
+          "calls": 48,
+          "p50_ms": 2.3684000002504035,
+          "p95_ms": 6.285899999966205
+        },
+        "restore_plan": {
+          "calls": 48,
+          "p50_ms": 1.7729000001054374,
+          "p95_ms": 6.010000000060245
+        },
+        "retrieve_sql": {
+          "calls": 48,
+          "p50_ms": 23.245500000030006,
+          "p95_ms": 80.31250000021828
+        }
+      }
+    },
+    {
+      "phase": "repeated",
+      "arm": "baseline",
+      "space": "table",
+      "requests": 48,
+      "failed": 0,
+      "p50_ms": 27.941499999997177,
+      "p95_ms": 76.87739999983023,
+      "stages": {
+        "enter_custom": {
+          "calls": 48,
+          "p50_ms": 2.5817999999162566,
+          "p95_ms": 7.9038999997465
+        },
+        "restore_plan": {
+          "calls": 48,
+          "p50_ms": 1.7692000001261476,
+          "p95_ms": 7.216200000129902
+        },
+        "retrieve_sql": {
+          "calls": 48,
+          "p50_ms": 20.55259999997361,
+          "p95_ms": 70.0352999997449
+        }
+      }
+    },
+    {
+      "phase": "repeated",
+      "arm": "bound_custom",
+      "space": "narrative",
+      "requests": 48,
+      "failed": 0,
+      "p50_ms": 34.312100000079226,
+      "p95_ms": 82.98920000015642,
+      "stages": {
+        "enter_custom": {
+          "calls": 48,
+          "p50_ms": 2.446800000143412,
+          "p95_ms": 7.653399999981048
+        },
+        "restore_plan": {
+          "calls": 48,
+          "p50_ms": 2.3038999997879728,
+          "p95_ms": 6.011500000113301
+        },
+        "construct_tsquery": {
+          "calls": 48,
+          "p50_ms": 3.3889000001181557,
+          "p95_ms": 7.350699999733479
+        },
+        "retrieve_sql": {
+          "calls": 48,
+          "p50_ms": 23.430799999914598,
+          "p95_ms": 74.58520000000135
+        }
+      }
+    },
+    {
+      "phase": "repeated",
+      "arm": "bound_custom",
+      "space": "table",
+      "requests": 48,
+      "failed": 0,
+      "p50_ms": 27.236599999923783,
+      "p95_ms": 99.8688999998194,
+      "stages": {
+        "enter_custom": {
+          "calls": 48,
+          "p50_ms": 2.2478000000774045,
+          "p95_ms": 5.607900000086374
+        },
+        "restore_plan": {
+          "calls": 48,
+          "p50_ms": 2.0991999999750988,
+          "p95_ms": 5.9753999998974905
+        },
+        "construct_tsquery": {
+          "calls": 48,
+          "p50_ms": 3.286499999830994,
+          "p95_ms": 7.28320000007443
+        },
+        "retrieve_sql": {
+          "calls": 48,
+          "p50_ms": 16.59799999970346,
+          "p95_ms": 91.83830000029047
+        }
+      }
+    },
+    {
+      "phase": "repeated",
+      "arm": "late_custom",
+      "space": "narrative",
+      "requests": 48,
+      "failed": 0,
+      "p50_ms": 29.960499999560852,
+      "p95_ms": 58.56730000004973,
+      "stages": {
+        "enter_custom": {
+          "calls": 48,
+          "p50_ms": 2.3620000001756125,
+          "p95_ms": 4.967299999862007
+        },
+        "restore_plan": {
+          "calls": 48,
+          "p50_ms": 3.143599999930302,
+          "p95_ms": 8.463300000130403
+        },
+        "retrieve_sql": {
+          "calls": 48,
+          "p50_ms": 23.752799999783747,
+          "p95_ms": 53.18420000003243
+        }
+      }
+    },
+    {
+      "phase": "repeated",
+      "arm": "late_custom",
+      "space": "table",
+      "requests": 48,
+      "failed": 0,
+      "p50_ms": 23.41999999998734,
+      "p95_ms": 56.25049999980547,
+      "stages": {
+        "enter_custom": {
+          "calls": 48,
+          "p50_ms": 2.21319999991465,
+          "p95_ms": 5.311400000209687
+        },
+        "restore_plan": {
+          "calls": 48,
+          "p50_ms": 3.676300000279298,
+          "p95_ms": 6.59429999996064
+        },
+        "retrieve_sql": {
+          "calls": 48,
+          "p50_ms": 15.39859999957116,
+          "p95_ms": 48.23709999982384
+        }
+      }
+    },
+    {
+      "phase": "repeated",
+      "arm": "bound_late_custom",
+      "space": "narrative",
+      "requests": 48,
+      "failed": 0,
+      "p50_ms": 23.560399999951187,
+      "p95_ms": 91.84579999964626,
+      "stages": {
+        "enter_custom": {
+          "calls": 48,
+          "p50_ms": 1.1554000002433895,
+          "p95_ms": 5.065299999841955
+        },
+        "restore_plan": {
+          "calls": 48,
+          "p50_ms": 1.1620999998740444,
+          "p95_ms": 4.140400000324007
+        },
+        "construct_tsquery": {
+          "calls": 48,
+          "p50_ms": 1.7586999997547537,
+          "p95_ms": 5.355300000246643
+        },
+        "retrieve_sql": {
+          "calls": 48,
+          "p50_ms": 18.655299999863928,
+          "p95_ms": 83.48649999970803
+        }
+      }
+    },
+    {
+      "phase": "repeated",
+      "arm": "bound_late_custom",
+      "space": "table",
+      "requests": 48,
+      "failed": 0,
+      "p50_ms": 15.544500000032713,
+      "p95_ms": 53.89400000012756,
+      "stages": {
+        "enter_custom": {
+          "calls": 48,
+          "p50_ms": 1.0565999996288156,
+          "p95_ms": 1.4481000002888322
+        },
+        "restore_plan": {
+          "calls": 48,
+          "p50_ms": 1.1450000001786975,
+          "p95_ms": 1.5580999997837353
+        },
+        "construct_tsquery": {
+          "calls": 48,
+          "p50_ms": 1.5828000000510656,
+          "p95_ms": 2.216500000031374
+        },
+        "retrieve_sql": {
+          "calls": 48,
+          "p50_ms": 10.66080000009606,
+          "p95_ms": 49.258800000188785
+        }
+      }
+    },
+    {
+      "phase": "mixed",
+      "arm": "baseline",
+      "space": "narrative",
+      "requests": 42,
+      "failed": 0,
+      "p50_ms": 24.004100000183826,
+      "p95_ms": 51.67480000000069,
+      "stages": {
+        "enter_custom": {
+          "calls": 42,
+          "p50_ms": 2.010799999879964,
+          "p95_ms": 4.755999999815685
+        },
+        "restore_plan": {
+          "calls": 42,
+          "p50_ms": 1.3901000002078945,
+          "p95_ms": 5.623300000024756
+        },
+        "retrieve_sql": {
+          "calls": 42,
+          "p50_ms": 19.455199999811157,
+          "p95_ms": 37.512299999889365
+        }
+      }
+    },
+    {
+      "phase": "mixed",
+      "arm": "baseline",
+      "space": "table",
+      "requests": 42,
+      "failed": 0,
+      "p50_ms": 19.37930000030974,
+      "p95_ms": 64.50530000029175,
+      "stages": {
+        "enter_custom": {
+          "calls": 42,
+          "p50_ms": 1.9041999998989922,
+          "p95_ms": 4.941099999996368
+        },
+        "restore_plan": {
+          "calls": 42,
+          "p50_ms": 1.6839999998410349,
+          "p95_ms": 9.360000000015134
+        },
+        "retrieve_sql": {
+          "calls": 42,
+          "p50_ms": 14.303299999937735,
+          "p95_ms": 60.63350000022183
+        }
+      }
+    },
+    {
+      "phase": "mixed",
+      "arm": "bound_custom",
+      "space": "narrative",
+      "requests": 42,
+      "failed": 0,
+      "p50_ms": 34.627200000159064,
+      "p95_ms": 60.66839999994045,
+      "stages": {
+        "enter_custom": {
+          "calls": 42,
+          "p50_ms": 3.189499999734835,
+          "p95_ms": 6.900500000028842
+        },
+        "restore_plan": {
+          "calls": 42,
+          "p50_ms": 2.488300000095478,
+          "p95_ms": 7.01649999973597
+        },
+        "construct_tsquery": {
+          "calls": 42,
+          "p50_ms": 3.5957000000053085,
+          "p95_ms": 13.31819999995787
+        },
+        "retrieve_sql": {
+          "calls": 42,
+          "p50_ms": 23.589299999912328,
+          "p95_ms": 42.93469999993249
+        }
+      }
+    },
+    {
+      "phase": "mixed",
+      "arm": "bound_custom",
+      "space": "table",
+      "requests": 42,
+      "failed": 0,
+      "p50_ms": 27.077100000042265,
+      "p95_ms": 99.99950000019453,
+      "stages": {
+        "enter_custom": {
+          "calls": 42,
+          "p50_ms": 2.937000000201806,
+          "p95_ms": 6.250500000078318
+        },
+        "restore_plan": {
+          "calls": 42,
+          "p50_ms": 2.5646999997661624,
+          "p95_ms": 9.29630000018733
+        },
+        "construct_tsquery": {
+          "calls": 42,
+          "p50_ms": 2.3303999996642233,
+          "p95_ms": 7.913400000234105
+        },
+        "retrieve_sql": {
+          "calls": 42,
+          "p50_ms": 15.434000000368542,
+          "p95_ms": 75.29870000007577
+        }
+      }
+    },
+    {
+      "phase": "mixed",
+      "arm": "late_custom",
+      "space": "narrative",
+      "requests": 42,
+      "failed": 0,
+      "p50_ms": 31.789800000296964,
+      "p95_ms": 60.56959999978062,
+      "stages": {
+        "enter_custom": {
+          "calls": 42,
+          "p50_ms": 2.108700000007957,
+          "p95_ms": 4.659000000174274
+        },
+        "restore_plan": {
+          "calls": 42,
+          "p50_ms": 2.5497000001450942,
+          "p95_ms": 8.520899999894027
+        },
+        "retrieve_sql": {
+          "calls": 42,
+          "p50_ms": 26.897199999893928,
+          "p95_ms": 51.18959999981598
+        }
+      }
+    },
+    {
+      "phase": "mixed",
+      "arm": "late_custom",
+      "space": "table",
+      "requests": 42,
+      "failed": 0,
+      "p50_ms": 26.913900000181457,
+      "p95_ms": 78.34360000015295,
+      "stages": {
+        "enter_custom": {
+          "calls": 42,
+          "p50_ms": 2.1780000001854205,
+          "p95_ms": 5.056399999830319
+        },
+        "restore_plan": {
+          "calls": 42,
+          "p50_ms": 1.763799999935145,
+          "p95_ms": 5.315800000062154
+        },
+        "retrieve_sql": {
+          "calls": 42,
+          "p50_ms": 21.792500000174186,
+          "p95_ms": 73.44790000024659
+        }
+      }
+    },
+    {
+      "phase": "mixed",
+      "arm": "bound_late_custom",
+      "space": "narrative",
+      "requests": 42,
+      "failed": 0,
+      "p50_ms": 32.0875999996133,
+      "p95_ms": 70.28839999975389,
+      "stages": {
+        "enter_custom": {
+          "calls": 42,
+          "p50_ms": 2.3516000001109205,
+          "p95_ms": 4.762400000345224
+        },
+        "restore_plan": {
+          "calls": 42,
+          "p50_ms": 1.8440999997437757,
+          "p95_ms": 5.356899999696907
+        },
+        "construct_tsquery": {
+          "calls": 42,
+          "p50_ms": 2.9554000002463,
+          "p95_ms": 7.472100000086357
+        },
+        "retrieve_sql": {
+          "calls": 42,
+          "p50_ms": 24.00649999981397,
+          "p95_ms": 47.27690000026996
+        }
+      }
+    },
+    {
+      "phase": "mixed",
+      "arm": "bound_late_custom",
+      "space": "table",
+      "requests": 42,
+      "failed": 0,
+      "p50_ms": 25.344599999698403,
+      "p95_ms": 87.48160000004646,
+      "stages": {
+        "enter_custom": {
+          "calls": 42,
+          "p50_ms": 2.2865000000820146,
+          "p95_ms": 5.212600000049861
+        },
+        "restore_plan": {
+          "calls": 42,
+          "p50_ms": 1.7299999999522697,
+          "p95_ms": 6.72809999969104
+        },
+        "construct_tsquery": {
+          "calls": 42,
+          "p50_ms": 2.8081999998903484,
+          "p95_ms": 5.001499999707448
+        },
+        "retrieve_sql": {
+          "calls": 42,
+          "p50_ms": 17.518699999982346,
+          "p95_ms": 76.4856000000691
+        }
+      }
+    }
+  ],
+  "includes_all_query_construction_and_settings": true,
+  "connection_start": "new_pool_per_phase_and_arm; shared_database_buffers_not_flushed",
+  "formal_performance_replacement": false,
+  "private_holdout_read": false,
+  "guard": {
+    "schema_version": "p3-live-corpus-guard-receipt-v1",
+    "corpus_sha256": "4d28a23b3f1bb0182c4ced5b6d3809aa4e3b9e1e204a55df0f97f993330983d8",
+    "candidate_code_sha256": "a85b24c91a02f07c2fc7b843c8cd3259d9980aa25ac267f1634f0e1d389fbf6b",
+    "evaluator_code_sha256": "80ba06d7817299049d08586ddf3c8d28b8f173cc88206daeb35592e863fdc88d",
+    "model_config_sha256": "27ed90cfc3fa867fc95175f911f0b44b23c1f42a4f55565f5b669f44d930b4e3",
+    "public_metadata_role": "fintrace-engineer",
+    "public_metadata_helper_sha256": "8c5b557c3a56b5414d2b6e06049066899c084a75d80eaaf22389ff454f3bd975",
+    "before_after_equal": true,
+    "database_snapshot_shared": true,
+    "private_holdout_read": false,
+    "formal_acceptance": false
+  },
+  "engineering_identity": "wyh\\fintrace-engineering",
+  "stage": "late_text"
+}

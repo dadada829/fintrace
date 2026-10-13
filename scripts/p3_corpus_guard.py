@@ -27,6 +27,7 @@ from scripts.p3_build_corpus_manifest import (
 from scripts.p3_gold_contract import canonical_sha256, content_sha256
 from scripts.p3_public_corpus import runtime_dsn
 from scripts.p3_public_preaccept import candidate_code
+from scripts.p3_split_gold import write_new
 
 
 class CorpusInvalidError(ValueError):
@@ -127,7 +128,9 @@ class ValidatedCorpus:
 
 
 @contextmanager
-def corpus_guard(manifest_path: Path, binding: Path) -> Iterator[ValidatedCorpus]:
+def corpus_guard(
+    manifest_path: Path, binding: Path, *, audit_directory: Path | None = None
+) -> Iterator[ValidatedCorpus]:
     manifest = load_manifest(manifest_path)
     recipe, hashes = binding_inputs(binding)
     require_same(manifest.input_bindings, hashes)
@@ -142,6 +145,8 @@ def corpus_guard(manifest_path: Path, binding: Path) -> Iterator[ValidatedCorpus
     with public_connection() as conn:
         conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
         before = capture_corpus(conn, recipe, container_snapshot())
+        if audit_directory is not None:
+            write_new(audit_directory / "before.json", before.model_dump(mode="json"))
         require_same(manifest.corpus, before)
         row = conn.execute("SELECT pg_export_snapshot() AS snapshot").fetchone()
         if row is None:
@@ -154,6 +159,8 @@ def corpus_guard(manifest_path: Path, binding: Path) -> Iterator[ValidatedCorpus
             with public_connection() as after_conn:
                 after_conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
                 after = capture_corpus(after_conn, recipe, container_snapshot())
+            if audit_directory is not None:
+                write_new(audit_directory / "after.json", after.model_dump(mode="json"))
             require_same(before, after)
             require_same(hashes, binding_inputs(binding)[1])
             require_same(candidate, candidate_code(recipe))

@@ -186,6 +186,60 @@ def test_actual_pdf_table_body_text_members_are_not_lost_by_old_row_binding():
     assert members[unit.document_id] == original | additional
 
 
+@pytest.mark.parametrize("changed", [False, True])
+def test_guard_persists_real_before_after_values_even_when_after_check_fails(
+    monkeypatch, tmp_path, changed
+):
+    manifest = CorpusManifest.model_validate_json(
+        (ROOT / "docs/review/2026-10-12-p3-corpus-manifest-evidence/manifest.json").read_bytes()
+    )
+    after = manifest.corpus.model_dump(mode="json")
+    if changed:
+        after["tables"]["chunks"]["row_content_sha256"] = "0" * 64
+    captures = iter([manifest.corpus, type(manifest.corpus).model_validate(after)])
+
+    class Connection:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def execute(self, sql):
+            return self
+
+        def fetchone(self):
+            return {"snapshot": "0000AB-0000CD-1"}
+
+    monkeypatch.setattr(guard, "load_manifest", lambda *args: manifest)
+    monkeypatch.setattr(guard, "binding_inputs", lambda *args: ({}, manifest.input_bindings))
+    monkeypatch.setattr(guard, "candidate_code", lambda *args: {"code_sha256": "1" * 64})
+    monkeypatch.setattr(guard, "public_connection", Connection)
+    monkeypatch.setattr(guard, "container_snapshot", lambda: None)
+    monkeypatch.setattr(guard, "capture_corpus", lambda *args: next(captures))
+
+    if changed:
+        with (
+            pytest.raises(guard.CorpusInvalidError, match="live_corpus_or_environment_changed"),
+            guard.corpus_guard(
+                tmp_path / "manifest", tmp_path / "binding", audit_directory=tmp_path / "audit"
+            ) as ctx,
+        ):
+            assert ctx.active
+        assert ctx.receipt is None
+    else:
+        with guard.corpus_guard(
+            tmp_path / "manifest", tmp_path / "binding", audit_directory=tmp_path / "audit"
+        ) as ctx:
+            assert ctx.active
+        assert ctx.receipt["before_after_equal"]
+    assert not ctx.active
+    assert json.loads((tmp_path / "audit/before.json").read_bytes()) == manifest.corpus.model_dump(
+        mode="json"
+    )
+    assert json.loads((tmp_path / "audit/after.json").read_bytes()) == after
+
+
 @pytest.mark.parametrize("original_context,expected_type", [(True, "narrative"), (False, "table")])
 def test_actual_midea_text_row_uses_online_source_type_conversion(original_context, expected_type):
     from dataclasses import replace

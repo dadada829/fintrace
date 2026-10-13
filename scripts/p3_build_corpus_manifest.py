@@ -201,8 +201,22 @@ def environment_snapshot(
         "generated_fts": generated,
         "fts_configurations": configs,
         "indexes": indexes,
-        "container": container.model_dump(mode="json"),
+        "container": canonical_container_content(container),
     }
+
+
+def canonical_container_content(container: ContainerEvidence) -> dict[str, Any]:
+    """Docker 返回的挂载列表顺序不稳定；全部挂载内容仍进入冻结指纹。
+
+    只归一化无语义的列表顺序，不删除、合并或忽略 Source/Destination/RW
+    等字段。固定目标只有两项，按 Destination 排序也保持既存 manifest 字节。
+    """
+    content = container.model_dump(mode="json")
+    content["mounts"] = sorted(
+        content["mounts"],
+        key=lambda mount: (str(mount.get("Destination", "")), canonical_sha256(mount)),
+    )
+    return content
 
 
 def row_inventory(
