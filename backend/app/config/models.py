@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class _Section(BaseModel):
@@ -161,6 +161,32 @@ class RunsSection(_Section):
     fake_provider_dir: str = "./var/p4-fake-provider"
     # 是否随 API 进程内启动 worker（False 时由独立进程 python -m app.runs.worker 承担）。
     inline_worker: bool = False
+    # 是否允许 worker 读取 canonical_args.test_inject 故障注入（force_new_send /
+    # usage_missing / drop_response）。**默认 False**：canonical_args 参与 hash 与动作
+    # 身份，公开的 POST /runs 一旦能带 test_inject 就可绕过供应商幂等、制造第二次
+    # 真实外发并双扣预算（ADR-0034 D2/D4）。只有测试/崩溃矩阵驱动显式开启。
+    allow_test_inject: bool = False
+    # SSE 轮询与心跳间隔（与 P1 ingest 同构）。SSE 心跳不复用 lease 心跳间隔：
+    # 后者是 lease 参数，改它必须重跑 lease/崩溃门，不应顺带改变 SSE 节奏。
+    sse_poll_s: float = Field(default=1.0, gt=0, le=60)
+    sse_heartbeat_s: float = Field(default=10.0, gt=0, le=300)
+
+    @model_validator(mode="after")
+    def _check_lease_beats_heartbeat(self) -> RunsSection:
+        """heartbeat 必须在 lease 到期前至少成功一次。
+
+        两个字段各自校验时 `heartbeat_interval_s=600, lease_ttl_s=5` 是**合法配置**，
+        而 heartbeat 循环先 sleep 再发第一跳 —— 该配置下每个 run 的 lease 都会在
+        第一次心跳前过期，被反复接管、fencing_token 持续递增、外调被重复触发。
+        启动即 fail-fast，不留着到线上才暴露。
+        """
+        if self.heartbeat_interval_s * 2 >= self.lease_ttl_s:
+            raise ValueError(
+                "runs.heartbeat_interval_s 必须小于 lease_ttl_s 的一半："
+                f"{self.heartbeat_interval_s} vs {self.lease_ttl_s}"
+                "（否则第一次续租前 lease 已过期，run 会被反复接管）"
+            )
+        return self
 
 
 class RerankSection(_Section):

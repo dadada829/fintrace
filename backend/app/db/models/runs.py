@@ -197,6 +197,14 @@ class Run(Base):
             " AND (budget_limits->>'replans') ~ '^[0-9]+$'",
             name="budget_limits_dims",
         ),
+        # ADR D2「JSON schema 校验三维上限和冻结配置」的后半句：冻结配置至少必须是对象
+        # 且带动作注册表版本。缺了它，绕过 create_run 的写入（运维脚本、P4-B resume）
+        # 可以落一个残缺配置，而恢复恰恰要按原版本执行。
+        CheckConstraint(
+            "jsonb_typeof(execution_config) = 'object'"
+            " AND execution_config ? 'action_registry_version'",
+            name="execution_config_shape",
+        ),
         # OQ7（2026-10-12 拍板）：P4-A goal 恒为 NULL；P4-B 定义 goal_lock 时替换本约束
         CheckConstraint("goal IS NULL", name="goal_null"),
     )
@@ -235,7 +243,7 @@ class RunStep(Base):
         comment="可恢复的完整业务参数：文档范围、解析版本、影响调用含义的配置；凭据用引用",
     )
     canonicalization_version: Mapped[str] = mapped_column(
-        String(64),
+        Text,
         nullable=False,
         comment="参数规范化协议版本：Decimal 字符串、键顺序、缺失/null 与 Unicode 规则",
     )
@@ -342,7 +350,10 @@ class BudgetLedger(Base):
     amount: Mapped[Decimal] = mapped_column(
         Numeric,
         nullable=False,
-        comment="非负整数；NaN/Infinity 由 numeric 类型本身拒绝，小数由 CHECK 拒绝",
+        comment=(
+            "非负整数；NaN/Infinity 在 PG 14+ 的 numeric 里是合法值且 >= 0 为真，"
+            "必须由 CHECK 显式排除；小数同样由 CHECK 拒绝"
+        ),
     )
     detail: Mapped[dict[str, Any] | None] = mapped_column(
         JSONB,
@@ -365,9 +376,17 @@ class BudgetLedger(Base):
             "run_id", "ref", "dimension", "op", name="uq_budget_ledger_run_ref_dimension_op"
         ),
         Index("ix_budget_ledger_run_id_dimension", "run_id", "dimension"),
-        # amount 必须 >= 0 且为整数：不用定标舍入代替拒绝小数
+        # amount 必须 >= 0 且为整数：不用定标舍入代替拒绝小数。
+        # PG 14+ 的 numeric 支持 NaN/Infinity，且 'NaN'::numeric >= 0 为真、
+        # 'NaN'::numeric = trunc('NaN') 也为真（PG 16.15 实测），所以光靠上面两条
+        # CHECK 挡不住毒值 —— NaN 进账本后 SUM 变 NaN、outstanding > 0 恒真、
+        # 该 ref 永不闭合，必须显式排除（ADR-0034 D2「CHECK 排除 NaN/Infinity」）。
         CheckConstraint("amount >= 0", name="amount_nonneg"),
         CheckConstraint("amount = trunc(amount)", name="amount_integer"),
+        CheckConstraint(
+            "amount NOT IN ('NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric)",
+            name="amount_finite",
+        ),
     )
 
 

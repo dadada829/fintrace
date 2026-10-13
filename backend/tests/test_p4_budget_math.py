@@ -164,6 +164,13 @@ def test_parse_limits_rejects_fraction_and_negative() -> None:
         parse_limits({"tokens": "1", "tool_calls": "0"})  # 缺 replans
 
 
+def test_parse_limits_rejects_non_canonical_integer_text() -> None:
+    """数值相等但文本不规范的形态必须拒绝（v1 只做数值比较，放到 DB CHECK 才炸成 500）。"""
+    for bad in ("1.0", "1e3", "1E+3", "Infinity", "NaN", "-0", "+1", " 1", "1 "):
+        with pytest.raises(BudgetError):
+            parse_limits({"tokens": bad, "tool_calls": "0", "replans": "0"})
+
+
 def test_parse_limits_accepts_int_for_tests() -> None:
     limits = parse_limits({"tokens": 100, "tool_calls": 3, "replans": 0})
     assert limits[BudgetDimension.TOOL_CALLS] == Decimal(3)

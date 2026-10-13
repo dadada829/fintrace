@@ -22,17 +22,20 @@ from app.runs.canonical import (
 
 
 def test_protocol_version_is_stable() -> None:
-    assert CANONICALIZATION_VERSION == "1"
+    assert CANONICALIZATION_VERSION == "2"
 
 
 def test_decimal_becomes_plain_string_not_float() -> None:
     storable, text, digest = prepare_canonical_args({"amount": Decimal("1.10")})
-    assert storable == {"amount": "1.10"}
-    assert '"amount":"1.10"' in text
+    assert storable == {"amount": "1.1"}
+    assert '"amount":"1.1"' in text
     assert len(digest) == 64
-    # 同一语义必须同一 hash：Decimal("1.1") 与 Decimal("1.10") 数值相等但文本不同，
-    # 协议按文本区分（调用方负责输入干净）；这里只锁定"不经过 float"。
+    # 同一语义必须同一 hash：Decimal("1.1") 与 Decimal("1.10")、Decimal("-0") 与 Decimal("0")
+    # 数值相等，v1 按文本区分会把同一逻辑动作散列成两个身份（物化两行、外调两次、预算双记），
+    # v2 归一到值的唯一文本表示。
     assert to_storable(Decimal("0.1")) == "0.1"
+    assert to_storable(Decimal("-0")) == "0"
+    assert to_storable(Decimal("1E+2")) == "100"
 
 
 def test_float_is_rejected() -> None:
@@ -89,6 +92,28 @@ def test_verify_accepts_matching_and_rejects_tampered() -> None:
     tampered = {"scope": {"docs": ["b"]}}
     with pytest.raises(CanonicalizationError):
         verify_canonical_args(tampered, digest)
+
+
+def test_verify_rejects_unsupported_protocol_version() -> None:
+    """协议版本不被当前内核实现时必须拒绝执行（v1 只看 hash，版本漂移不可检测）。"""
+    storable, _, digest = prepare_canonical_args({"scope": {"docs": ["a"]}})
+    verify_canonical_args(storable, digest, canonicalization_version=CANONICALIZATION_VERSION)
+    with pytest.raises(CanonicalizationError):
+        verify_canonical_args(storable, digest, canonicalization_version="1")
+
+
+def test_non_string_keys_are_rejected() -> None:
+    """非字符串键会被 str() 静默坍缩，丢掉的参数连 hash 都看不出来。"""
+    with pytest.raises(CanonicalizationError):
+        to_storable({1: "a", "1": "b"})
+    with pytest.raises(CanonicalizationError):
+        prepare_canonical_args({"nested": {2: "b"}})
+
+
+def test_lone_surrogate_is_protocol_error_not_unicode_error() -> None:
+    """孤立代理符无法编码 UTF-8：按协议违规拒绝，不让 UnicodeEncodeError 逃出。"""
+    with pytest.raises(CanonicalizationError):
+        prepare_canonical_args({"s": "\ud800"})
 
 
 def test_recompute_from_jsonb_roundtrip_matches() -> None:

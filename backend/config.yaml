@@ -113,6 +113,15 @@ runs:
   fake_provider_dir: ./var/p4-fake-provider
   # 默认不随 API 进程起 worker；独立进程：python -m app.runs.worker
   inline_worker: false
+  # 故障注入总开关（canonical_args.test_inject：force_new_send / usage_missing /
+  # drop_response）。**生产必须为 false**：canonical_args 参与 hash 与动作身份，
+  # 公开的 POST /runs 一旦能带 test_inject 就可绕过供应商幂等、制造第二次真实
+  # 外发并双扣预算（ADR-0034 D2/D4）。只有测试与崩溃矩阵驱动显式打开。
+  allow_test_inject: false
+  # SSE 轮询与心跳间隔（与 P1 ingest 同构）。SSE 心跳不复用 lease 心跳：
+  # 后者改值要重跑 lease/崩溃门，不应顺带改变 SSE 节奏。
+  sse_poll_s: 1.0
+  sse_heartbeat_s: 10.0
 
 llm:
   # 这三项都会被 .env 覆盖（.env 优先级更高）。

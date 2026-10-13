@@ -48,6 +48,9 @@ class DimensionState:
     settled: Decimal = ZERO
     released: Decimal = ZERO
     outstanding_by_ref: dict[str, Decimal] = field(default_factory=dict)
+    #: 已最终结算 / 已最终释放的 ref —— P4-A 每个 ref/维度只允许一次 settle、一次 release
+    settled_refs: set[str] = field(default_factory=set)
+    released_refs: set[str] = field(default_factory=set)
 
     @property
     def spent(self) -> Decimal:
@@ -68,16 +71,29 @@ class BudgetState:
     def dimension(self, dimension: BudgetDimension) -> DimensionState:
         return self.dimensions.setdefault(dimension, DimensionState())
 
-    def apply(self, entry: LedgerEntry) -> None:
-        """应用一行账本；重复 op / 金额冲突 / 负 outstanding 直接报错。"""
+    def _check_amount(self, entry: LedgerEntry) -> None:
+        """金额必须是有限、非负、非小数的整数（ADR D2：不以定标舍入代替拒绝小数）。"""
+        if not entry.amount.is_finite():
+            raise BudgetError(f"账本金额必须有限：{entry}")
         if entry.amount < ZERO:
             raise BudgetError(f"账本金额必须非负：{entry}")
+        if entry.amount != entry.amount.to_integral_value():
+            raise BudgetError(
+                f"账本金额必须是整数：{entry}（PG 16 的 numeric 接受 NaN/Infinity，"
+                "必须在应用层先拒绝，不能等 DB CHECK 报 IntegrityError）"
+            )
+
+    def apply(self, entry: LedgerEntry) -> None:
+        """应用一行账本；重复 op / 金额冲突 / 负 outstanding 直接报错。"""
+        self._check_amount(entry)
         state = self.dimension(entry.dimension)
         if entry.op is LedgerOp.RESERVE:
             if entry.ref in state.outstanding_by_ref:
                 raise BudgetError(f"同一 ref 重复 reserve：{entry.ref}")
             state.outstanding_by_ref[entry.ref] = entry.amount
         elif entry.op is LedgerOp.SETTLE:
+            if entry.ref in state.settled_refs:
+                raise BudgetError(f"同一 ref 重复 settle（只允许一次最终结算）：{entry.ref}")
             outstanding = state.outstanding_by_ref.get(entry.ref)
             if outstanding is None:
                 raise BudgetError(f"settle 找不到对应 reserve：{entry.ref}")
@@ -87,15 +103,19 @@ class BudgetState:
                     "（记真实异常并保持 unknown，不能截断伪造通过）"
                 )
             state.settled += entry.amount
+            state.settled_refs.add(entry.ref)
             # 结算后该预留剩余部分即释放：outstanding = R - S
             state.outstanding_by_ref[entry.ref] = outstanding - entry.amount
         elif entry.op is LedgerOp.RELEASE:
+            if entry.ref in state.released_refs:
+                raise BudgetError(f"同一 ref 重复 release（只允许一次最终释放）：{entry.ref}")
             outstanding = state.outstanding_by_ref.get(entry.ref)
             if outstanding is None:
                 raise BudgetError(f"release 找不到对应 reserve：{entry.ref}")
             if entry.amount > outstanding:
                 raise BudgetError(f"release {entry.amount} 超过未结预留 {outstanding}：{entry.ref}")
             state.released += entry.amount
+            state.released_refs.add(entry.ref)
             state.outstanding_by_ref[entry.ref] = outstanding - entry.amount
         else:  # pragma: no cover - 枚举封闭
             raise BudgetError(f"未知账本操作：{entry.op}")
@@ -143,17 +163,42 @@ class BudgetState:
             self.apply(LedgerEntry(dimension, LedgerOp.RESERVE, amount, ref))
 
     def settle(self, ref: str, usage: dict[BudgetDimension, Decimal]) -> None:
-        """按真实用量结算；任一维度超额即抛错（记真实异常，不截断伪造通过）。"""
+        """按真实用量结算；任一维度超额即抛错（记真实异常，不截断伪造通过）。
+
+        与 reserve 一样先做全维度预检：边算边落账会在第 2 个维度抛错时留下
+        "第 1 个维度已推进" 的中间态（DB 事务能兜住，但内存态/重放路径不会）。
+        """
+        outstanding = {
+            dimension: self.dimension(dimension).outstanding_by_ref.get(ref) for dimension in usage
+        }
+        for dimension, amount in usage.items():
+            if amount > (outstanding[dimension] or ZERO):
+                raise BudgetError(
+                    f"settle 用量 {amount} 超过预留 {outstanding[dimension]}：{ref}"
+                    "（记真实异常并保持 unknown，不能截断伪造通过）"
+                )
         for dimension, amount in usage.items():
             self.apply(LedgerEntry(dimension, LedgerOp.SETTLE, amount, ref))
 
     def release(self, ref: str) -> None:
-        """释放该 ref 全部未结预留（未发送/收尾）。"""
+        """释放该 ref 全部未结预留（未发送/收尾）。
+
+        覆盖**所有维度**：只释放 usage 里出现过的维度会让其余维度永久挂账，
+        run 永远无法收敛成 succeeded（实测：tool_calls 预留一直 outstanding）。
+        """
         for dimension in list(self.dimensions):
             outstanding = self.dimensions[dimension].outstanding_by_ref.get(ref)
-            if outstanding is None or outstanding == ZERO:
+            if outstanding is None or outstanding <= ZERO:
                 continue
             self.apply(LedgerEntry(dimension, LedgerOp.RELEASE, outstanding, ref))
+
+    def remainder(self, ref: str) -> dict[BudgetDimension, Decimal]:
+        """该 ref 在每个维度上的未结预留（供 settle 后同事务释放余款）。"""
+        return {
+            dimension: outstanding
+            for dimension in self.dimensions
+            if (outstanding := self.dimensions[dimension].outstanding_by_ref.get(ref, ZERO)) > ZERO
+        }
 
     def snapshot(self) -> dict[str, dict[str, str]]:
         """可重建快照（写 runs.budget_snapshot；真相仍是上限 + ledger）。
@@ -177,6 +222,11 @@ def parse_limits(raw: dict[str, object]) -> dict[BudgetDimension, Decimal]:
     """把 runs.budget_limits 的 jsonb 形态解析成 Decimal 上限。
 
     jsonb 里是字符串（规范化协议规则 1）；也兼容纯整数，便于测试与手工构造。
+
+    校验按**文本**而不是数值：`Decimal("1.0") == Decimal("1")` 为真，若只做数值
+    比较就会放行 `"1.0"` / `"1e3"` / `"Infinity"`，落库成 `runs.budget_limits` 时
+    再撞 DB 的 `^[0-9]+$` CHECK（表现成 500 而不是 422）。NaN 的比较还会抛
+    `decimal.InvalidOperation`，突破本模块"统一转 BudgetError"的契约。
     """
     limits: dict[BudgetDimension, Decimal] = {}
     for dimension in BudgetDimension:
@@ -186,19 +236,19 @@ def parse_limits(raw: dict[str, object]) -> dict[BudgetDimension, Decimal]:
         if isinstance(value, bool):
             raise BudgetError(f"budget_limits[{dimension.value}] 不能是布尔")
         if isinstance(value, int):
-            amount = Decimal(value)
+            text = str(value)  # 注意不能用 format(value, "f")：那会给 int 补 6 位小数
         elif isinstance(value, str):
-            try:
-                amount = Decimal(value)
-            except Exception as exc:  # Decimal 解析失败统一转 BudgetError
-                raise BudgetError(
-                    f"budget_limits[{dimension.value}] 不是十进制字符串：{value!r}"
-                ) from exc
+            # 字符串形态必须是规范的非负整数字符串：Decimal 会接受 "1.0" / "1e3" /
+            # " 1" / "Infinity"，只做数值比较就会把这些放行到 DB CHECK 才炸（500 而非 422）
+            text = value
         else:
             raise BudgetError(f"budget_limits[{dimension.value}] 类型非法：{type(value).__name__}")
-        if amount < ZERO or amount != amount.to_integral_value():
-            raise BudgetError(f"budget_limits[{dimension.value}] 必须是非负整数：{value!r}")
-        limits[dimension] = amount
+        if not text.isdigit():
+            raise BudgetError(
+                f"budget_limits[{dimension.value}] 必须是非负整数字符串：{value!r}"
+                "（不接受小数位、科学计数法、前后空白或前导符号）"
+            )
+        limits[dimension] = Decimal(text)
     return limits
 
 

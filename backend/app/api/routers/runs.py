@@ -56,6 +56,11 @@ async def create_run(request: Request, body: CreateRunRequest) -> RunView:
         )
         for item in body.plan
     ]
+    # ADR D2 创建事务要求"先验证非空、有限计划及预算/动作版本"：未注册的 operation
+    # 必须在创建时 422 拒绝，而不是物化出一个 pending run、执行期再判 denied → run failed
+    # （把可预防的输入错误变成一次真实的失败运行，污染失败率与"非法迁移 0 例"门禁）。
+    for item in body.plan:
+        runtime.registry.get(item.operation)
     # 创建时冻结：动作注册表版本 + 生效的 lease/重试参数（恢复用原版本，D2/D3）
     execution_config = {
         "action_registry_version": registry_version(runtime.registry),
@@ -115,11 +120,13 @@ async def run_events(
                 current = event.event_id
             if state.status in repository.TERMINAL_RUN and current >= state.event_seq:
                 return  # 终态收敛：追平才收流
-            if time.monotonic() - heartbeat_at >= runtime.config.heartbeat_interval_s:
+            # SSE 心跳/轮询用 runs.sse_* 参数，不复用 lease 心跳间隔（后者改值须重跑
+            # lease/崩溃门，不应顺带改变 SSE 节奏；与 P1 ingest 的 sse_poll_s 同构）。
+            if time.monotonic() - heartbeat_at >= runtime.config.sse_heartbeat_s:
                 yield format_comment("heartbeat")
                 heartbeat_at = time.monotonic()
             if not events:
-                await asyncio.sleep(1.0)
+                await asyncio.sleep(runtime.config.sse_poll_s)
 
     return StreamingResponse(
         stream(),

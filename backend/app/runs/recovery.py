@@ -296,15 +296,37 @@ async def reconcile_unknown_steps(
                 for dimension in (BudgetDimension.TOKENS, BudgetDimension.TOOL_CALLS)
                 if dimension.value in receipt.usage
             }
+            # 缺字段不能当 0：usage 不完整时保持 unknown 对账，不伪造 settle（ADR-0034 D2）
+            if set(usage) != {BudgetDimension.TOKENS, BudgetDimension.TOOL_CALLS}:
+                resolutions.append(
+                    UnknownResolution(
+                        step_id=str(step.step_id),
+                        logical_step_id=step.logical_step_id,
+                        outcome="still_unknown",
+                        reason="回执用量字段不完整，保持待对账（不能当 0）",
+                    )
+                )
+                continue
             await session.commit()  # 先收尾只读事务，再走带锁的结算
+            receipt_view = {
+                "call_id": receipt.call_id,
+                "request_fingerprint": receipt.request_fingerprint,
+                "sent_at": receipt.sent_at,
+            }
             try:
-                await repository.settle_budget(
+                # 结算 + 标记成功 + 收敛 + 事件必须同一个事务（ADR-0034 D2/D4 W3）：
+                # 拆成两个 commit 会留下"预算已结算、步骤仍 unknown"的中间态，
+                # 恢复时二次 settle 还会往审计流写用量为空的假结算记录。
+                await repository.settle_and_succeed(
                     factory,
                     run_id,
+                    step.step_id,
                     worker_instance=worker_instance,
                     fencing_token=fencing_token,
                     ref=ref,
                     usage=usage,
+                    result=dict(receipt.result),
+                    receipt=receipt_view,
                     detail={
                         "step_id": str(step.step_id),
                         "attempt": step.attempt,
@@ -313,14 +335,14 @@ async def reconcile_unknown_steps(
                         "usage_schema_version": "fake-v1",
                     },
                 )
-                await repository.mark_step_succeeded(
-                    factory,
-                    run_id,
-                    step.step_id,
-                    worker_instance=worker_instance,
-                    fencing_token=fencing_token,
-                    result=dict(receipt.result),
+            except repository.LeaseLostError:
+                # 失权不是"对账失败"：已失权的 worker 不应继续外调，也不该把
+                # fencing 事件记成供应商对账故障（归因错误会误导排障）。
+                _logger.info(
+                    "对账期间失权，停止对账",
+                    extra={"run_id": str(run_id), "step_id": str(step.step_id)},
                 )
+                raise
             except Exception as exc:  # noqa: BLE001 - 对账失败保持 unknown，不伪造成功
                 resolutions.append(
                     UnknownResolution(

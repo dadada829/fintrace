@@ -66,7 +66,7 @@ async def factory():
         admin.dispose()
 
 
-def _app(factory, tmp_path, *, inline_worker: bool):
+def _app(factory, tmp_path, *, inline_worker: bool, allow_test_inject: bool = False):
     from tests.conftest import make_config_file
 
     config_file = make_config_file(
@@ -77,6 +77,9 @@ def _app(factory, tmp_path, *, inline_worker: bool):
             lease_ttl_s=60,
             heartbeat_interval_s=20.0,
             fake_provider_dir=str(tmp_path / "provider"),
+            # 故障注入默认关闭（公开 POST /runs 不能借 canonical_args.test_inject 绕过
+            # 供应商幂等）；需要注入变体的用例显式打开。
+            allow_test_inject=allow_test_inject,
         ).model_dump(),
     )
     return create_app(
@@ -270,7 +273,7 @@ async def test_inline_worker_executes_run_end_to_end(factory, tmp_path) -> None:
 
 
 async def test_inline_worker_unknown_when_usage_missing(factory, tmp_path) -> None:
-    app = _app(factory, tmp_path, inline_worker=True)
+    app = _app(factory, tmp_path, inline_worker=True, allow_test_inject=True)
     plan = [
         {
             "logical_step_id": "fetch-1",
@@ -297,7 +300,7 @@ async def test_inline_worker_unknown_when_usage_missing(factory, tmp_path) -> No
 
 
 async def test_inline_worker_retries_until_success(factory, tmp_path) -> None:
-    app = _app(factory, tmp_path, inline_worker=True)
+    app = _app(factory, tmp_path, inline_worker=True, allow_test_inject=True)
     # force_new_send 让重放分支也重新发送；第一次 drop_response（回执落盘但响应丢失）
     # → unconfirmable → unknown；worker 不自动重试 unknown（对账优先），
     # 这里验证的是：unknown 后再次注入正常发送前，步骤保持 unknown 不被盲重试。

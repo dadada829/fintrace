@@ -26,6 +26,14 @@ from app.db.models.runs import BudgetDimension, Run, RunStep
 DIGEST_VERSION = "1"
 
 
+class DigestError(ValueError):
+    """digest 输入不可信（如 budget_snapshot 损坏）。
+
+    必须显式报错而不是静默按 0 参与哈希：digest 是崩溃矩阵"同状态同结果"的
+    唯一判据，编造一个 0 会让门在假数据上通过。
+    """
+
+
 def _jsonable(value: Any) -> Any:
     if isinstance(value, Decimal):
         return str(value)
@@ -62,13 +70,24 @@ def run_digest(run: Run, steps: list[RunStep]) -> dict[str, Any]:
 
 
 def _spent_of(run: Run, dimension: BudgetDimension) -> Decimal:
+    """从 snapshot 读该维度已花费；缺失记 0，**损坏必须报错**。
+
+    修复前 `except Exception: return Decimal(0)`：基线与崩溃候选双方 snapshot 同样损坏时
+    双方都算 0 → digest 相等 → 崩溃矩阵"同状态同结果"门通过，而 spent 完全是编造的。
+    缺键（没有任何预算操作的 run）是合法的 0，与"有值但解析不出来"必须区分。
+    """
     snapshot = run.budget_snapshot or {}
     entry = snapshot.get(dimension.value) or {}
-    raw = entry.get("spent", "0")
+    if "spent" not in entry:
+        return Decimal(0)
+    raw = entry["spent"]
     try:
         return Decimal(str(raw))
-    except Exception:  # noqa: BLE001 - snapshot 损坏时按 0 参与 digest，由其他门抓
-        return Decimal(0)
+    except Exception as exc:
+        raise DigestError(
+            f"budget_snapshot[{dimension.value}].spent 无法解析：{raw!r}"
+            "（快照损坏时按 0 参与 digest 会让崩溃矩阵门在编造数据上通过）"
+        ) from exc
 
 
 def digest_hex(run: Run, steps: list[RunStep]) -> str:
@@ -85,6 +104,7 @@ def event_continuity_ok(event_seq: int, max_event_id: int | None, count: int) ->
 
 __all__ = [
     "DIGEST_VERSION",
+    "DigestError",
     "digest_hex",
     "event_continuity_ok",
     "run_digest",

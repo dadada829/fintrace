@@ -21,17 +21,17 @@ from app.config.settings import EnvSettings
 from app.db.base import Base
 from app.db.models.runs import BudgetDimension, Run, RunStatus, StepStatus
 from app.errors import RunBudgetExhaustedError, RunStateConflictError
-from app.runs.budget import BudgetError
-from app.runs.canonical import CanonicalizationError
 from app.runs.repository import (
     InvalidTransitionError,
     LeaseLostError,
     PlanStep,
+    StepRejectedError,
     claim_run,
     create_run,
     fail_step,
     finish_canceled,
     get_next_step,
+    get_run,
     heartbeat,
     list_events,
     list_steps,
@@ -554,7 +554,9 @@ async def test_budget_over_limit_rejected_atomically(factory) -> None:
                 BudgetDimension.TOOL_CALLS: Decimal(99),
             },
         )
-    # 整体回滚：tokens 也没有预留，账本无行，snapshot 保持创建时的空态
+    # 整体回滚：tokens 也没有预留，账本无行，snapshot 保持创建时的初始态
+    # （初始态带固定上限 —— 真相是上限 + ledger，快照只是可重建缓存；
+    #  创建时是空 dict 会让第一次 reserve 之前的 GET /runs 与 peek 表现不一致）
     async with factory() as session:
         snapshot = await session.scalar(
             text("SELECT budget_snapshot FROM runs WHERE run_id = :r"), {"r": run.run_id}
@@ -562,7 +564,9 @@ async def test_budget_over_limit_rejected_atomically(factory) -> None:
         ledger_rows = await session.scalar(
             text("SELECT count(*) FROM budget_ledger WHERE run_id = :r"), {"r": run.run_id}
         )
-    assert snapshot == {}
+    assert snapshot["tokens"]["spent"] == "0"
+    assert snapshot["tokens"]["reserved"] == "0"
+    assert snapshot["tokens"]["available"] == "1000"
     assert ledger_rows == 0
 
 
@@ -649,7 +653,10 @@ async def test_tampered_canonical_args_refused_on_start(factory) -> None:
             {"s": steps[0].step_id},
         )
         await session.commit()
-    with pytest.raises(CanonicalizationError):
+    # 参数 hash 不一致不是"异常"而是**拒绝执行**：start_step 必须落 denied + run failed
+    # + 事件后抛 StepRejectedError。直接抛 CanonicalizationError 会逃出 worker 主循环，
+    # run 永久卡 running 且没有任何事件、scanner 反复重领（本轮修复的行为变更）。
+    with pytest.raises(StepRejectedError):
         await start_step(
             factory,
             run.run_id,
@@ -657,6 +664,13 @@ async def test_tampered_canonical_args_refused_on_start(factory) -> None:
             worker_instance=WORKER_A,
             fencing_token=token,
         )
+    steps_after = await list_steps(factory, run.run_id)
+    assert steps_after[0].status is StepStatus.DENIED
+    assert "重算 hash 不一致" in (steps_after[0].error or "")
+    run_after = await get_run(factory, run.run_id)
+    assert run_after.status is RunStatus.FAILED
+    types = [event.type for event in await list_events(factory, run.run_id, after=0)]
+    assert "step_denied" in types and "run_failed" in types
 
 
 async def test_lock_run_rejects_without_lease(factory) -> None:
@@ -667,7 +681,11 @@ async def test_lock_run_rejects_without_lease(factory) -> None:
 
 
 async def test_budget_state_helpers_reject_bad_limits(factory) -> None:
-    with pytest.raises(BudgetError):
+    """预算上限的协议违规是**调用方输入错误**：必须转成 ValidationError（→ 422），
+    不能让 BudgetError（裸 ValueError）逃到 API 层变成 500。"""
+    from app.errors import ValidationError
+
+    with pytest.raises(ValidationError):
         await create_run(
             factory,
             kind="linear_audit",
@@ -675,3 +693,13 @@ async def test_budget_state_helpers_reject_bad_limits(factory) -> None:
             budget_limits={"tokens": "1.5", "tool_calls": "0", "replans": "0"},
             execution_config={"action_registry_version": "fake@1"},
         )
+    # 规范整数字符串之外的一切形态都拒绝：小数位/科学计数/非有限/负值/空白
+    for bad in ("1.0", "1e3", "Infinity", "NaN", "-1"):
+        with pytest.raises(ValidationError):
+            await create_run(
+                factory,
+                kind="linear_audit",
+                plan=_plan(1),
+                budget_limits={"tokens": bad, "tool_calls": "0", "replans": "0"},
+                execution_config={"action_registry_version": "fake@1"},
+            )

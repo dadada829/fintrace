@@ -20,6 +20,7 @@ from app.runs.actions import (
     registry_version,
     request_fingerprint,
 )
+from app.runs.canonical import CANONICALIZATION_VERSION
 from app.runs.fake_provider import FakeProvider, ProviderDroppedError
 
 
@@ -30,13 +31,17 @@ def provider(tmp_path):
 
 def _fingerprint(**overrides: object) -> str:
     material: dict[str, object] = {
+        "run_id": "11111111-1111-1111-1111-111111111111",
+        "logical_step_id": "step-1",
         "operation": "fake.noop@1",
         "canonical_args": {"doc_scope": {"allowed_doc_ids": ["d1"]}},
-        "canonicalization_version": "1",
+        "canonicalization_version": CANONICALIZATION_VERSION,
         "canonical_args_sha256": "a" * 64,
     }
     material.update(overrides)
     return request_fingerprint(
+        run_id=str(material["run_id"]),
+        logical_step_id=str(material["logical_step_id"]),
         operation=str(material["operation"]),
         canonical_args=material["canonical_args"],  # type: ignore[arg-type]
         canonicalization_version=str(material["canonicalization_version"]),
@@ -97,8 +102,19 @@ async def test_drop_response_raises_after_persist(provider) -> None:
 
 def test_fingerprint_is_deterministic_and_binds_protocol() -> None:
     assert _fingerprint() == _fingerprint()
-    assert _fingerprint(canonicalization_version="2") != _fingerprint()
+    # 协议版本进指纹材料：换成不被当前内核实现的版本必须得到不同指纹
+    assert _fingerprint(canonicalization_version="1") != _fingerprint()
     assert _fingerprint(operation="fake.other@1") != _fingerprint()
+
+
+def test_fingerprint_binds_run_and_logical_step() -> None:
+    """同一 run 内两个逻辑步骤可以合法使用相同 operation + 相同参数（uq_run_steps_action
+    只拒绝完整四元组重复）。指纹必须含 run_id 与 logical_step_id，否则第二个步骤会直接
+    拿到第一个步骤的回执、被标记成功却从未外调（ADR-0034 D2）。"""
+    assert _fingerprint(logical_step_id="step-2") != _fingerprint()
+    assert _fingerprint(run_id="22222222-2222-2222-2222-222222222222") != _fingerprint()
+    # 同 run 同逻辑步骤：与 attempt/call_id 无关（重试仍是同一请求）
+    assert _fingerprint() == _fingerprint()
 
 
 def test_fingerprint_ignores_attempt_and_call_id() -> None:
@@ -121,10 +137,38 @@ async def test_noop_worst_case_from_args(provider) -> None:
     assert action.estimate_worst_case({})[BudgetDimension.TOKENS] == Decimal(1000)
 
 
-@pytest.mark.parametrize("bad", [{"max_tokens": -1}, {"max_tokens": "100"}, {"max_tokens": 1.5}])
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"max_tokens": -1},
+        {"max_tokens": "abc"},
+        {"max_tokens": "1.5"},
+        {"max_tokens": 1.5},
+        {"max_tokens": True},
+    ],
+)
 async def test_noop_worst_case_rejects_bad_args(bad) -> None:
     with pytest.raises(ValidationError):
         NoopAction().estimate_worst_case(bad)
+
+
+async def test_noop_worst_case_accepts_decimal_string(provider) -> None:
+    """规范化协议把 Decimal 落成十进制字符串：按协议合法传入的形态不能被拒成 denied。"""
+    assert NoopAction().estimate_worst_case({"max_tokens": "500"}) == {
+        BudgetDimension.TOKENS: Decimal(500),
+        BudgetDimension.TOOL_CALLS: Decimal(1),
+    }
+
+
+async def test_noop_partial_usage_is_unconfirmable(provider) -> None:
+    """usage 存在但缺字段不能当 0：旧实现 `usage.get("tokens", 0)` 会把漏报静默记成
+    0 消耗，token 硬预算门在无证据的情况下通过（ADR-0034 D2）。"""
+    provider.send(request_fingerprint="fp-partial", payload={}, usage={"tokens": 42})
+    outcome = await NoopAction().execute(
+        canonical_args={}, fingerprint="fp-partial", provider=provider
+    )
+    assert outcome.kind is OutcomeKind.UNCONFIRMABLE
+    assert outcome.usage == {}
 
 
 async def test_noop_success_reports_real_usage(provider) -> None:

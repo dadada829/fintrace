@@ -54,7 +54,12 @@ from app.errors import (
 from app.observability.logging import get_logger
 from app.observability.redaction import redact_value
 from app.runs.budget import BudgetError, BudgetState, LedgerEntry, parse_limits
-from app.runs.canonical import prepare_canonical_args, verify_canonical_args
+from app.runs.canonical import (
+    CANONICALIZATION_VERSION,
+    CanonicalizationError,
+    prepare_canonical_args,
+    verify_canonical_args,
+)
 from app.runs.crash_hook import crash
 
 Factory = async_sessionmaker[AsyncSession]
@@ -76,6 +81,18 @@ class LeaseLostError(RuntimeError):
 
 class InvalidTransitionError(RuntimeError):
     """状态机不接受该迁移（如终态回退、unknown 未对账就推进）。"""
+
+    def __init__(self, message: str, *, details: dict[str, Any] | None = None) -> None:
+        super().__init__(message)
+        self.details = details or {}
+
+
+class StepRejectedError(RuntimeError):
+    """步骤被拒绝执行（参数复核/协议版本不符）：已落 denied + run failed + 事件。
+
+    worker 捕获后只需放弃该 run，不需要再补状态迁移 —— 与 LeaseLostError 同级，
+    但语义是"已按协议拒绝"，不是"失权"。
+    """
 
     def __init__(self, message: str, *, details: dict[str, Any] | None = None) -> None:
         super().__init__(message)
@@ -134,14 +151,25 @@ async def create_run(
         raise ValidationError("kind 不能为空")
     if not execution_config.get("action_registry_version"):
         raise ValidationError("execution_config.action_registry_version 不能为空")
-    limits = parse_limits(budget_limits)
+    # 预算上限/参数规范化的协议违规是**调用方输入错误**，必须转成 ValidationError（422），
+    # 不能让 BudgetError/CanonicalizationError（裸 ValueError）逃到 API 层变 500。
+    try:
+        limits = parse_limits(budget_limits)
+    except BudgetError as exc:
+        raise ValidationError(str(exc), details={"field": "budget_limits"}) from exc
     if kind == "linear_audit" and limits[BudgetDimension.REPLANS] != 0:
         raise ValidationError("P4-A 线性内核的 replans 上限必须为 0")
 
     prepared: list[tuple[PlanStep, dict[str, Any] | list[Any], str, str]] = []
     seen: set[tuple[str, str, str]] = set()
     for index, step in enumerate(plan):
-        storable, _text, digest = prepare_canonical_args(step.canonical_args)
+        try:
+            storable, _text, digest = prepare_canonical_args(step.canonical_args)
+        except CanonicalizationError as exc:
+            raise ValidationError(
+                f"步骤 {index} 的 canonical_args 不满足规范化协议：{exc}",
+                details={"step_seq": index, "logical_step_id": step.logical_step_id},
+            ) from exc
         action_key = (step.logical_step_id, step.operation, digest)
         if action_key in seen:
             raise ValidationError(
@@ -149,7 +177,7 @@ async def create_run(
                 details={"step_seq": index},
             )
         seen.add(action_key)
-        prepared.append((step, storable, digest, "1"))
+        prepared.append((step, storable, digest, CANONICALIZATION_VERSION))
 
     run = Run(
         run_id=uuid.uuid4(),
@@ -158,7 +186,9 @@ async def create_run(
         goal=None,
         execution_config=dict(execution_config),
         budget_limits={dimension.value: str(amount) for dimension, amount in limits.items()},
-        budget_snapshot={},
+        # 初始快照带固定上限（真相是上限 + ledger，快照只是可重建缓存）。
+        # 空 dict 会让第一次 reserve 之前的 GET /runs 与 peek_budget_state 表现不一致。
+        budget_snapshot=BudgetState(limits=limits).snapshot(),
         event_seq=0,  # flush 前必须显式为 0：append_event 在其上 +1，不能依赖 server_default
         trace_id=trace_id,
     )
@@ -217,7 +247,11 @@ def append_event(session: AsyncSession, run: Run, type_: str, payload: dict[str,
 
 
 def run_info(run: Run) -> dict[str, Any]:
-    """对外视图（API/SSE 用）；与 P1 的 job_info 同风格。"""
+    """对外视图（API/SSE 用）；与 P1 的 job_info 同风格。
+
+    `lease_owner` 是内部归属凭据（`hostname:pid:uuid8`），**不对外暴露**：P1 的
+    `job_info` 同样刻意不含 owner_token。排障信息走日志，不借 HTTP 泄露部署拓扑。
+    """
     return {
         "run_id": str(run.run_id),
         "kind": run.kind,
@@ -226,7 +260,7 @@ def run_info(run: Run) -> dict[str, Any]:
         "last_event_id": run.event_seq,
         "budget_limits": run.budget_limits,
         "budget_snapshot": run.budget_snapshot,
-        "lease_owner": run.lease_owner,
+        "lease_held": run.lease_owner is not None,
         "lease_expires_at": run.lease_expires_at.isoformat() if run.lease_expires_at else None,
         "fencing_token": run.fencing_token,
         "cancel_requested_at": (
@@ -469,7 +503,36 @@ async def start_step(
             raise RunNotFoundError("步骤不存在", details={"step_id": str(step_id)})
         if step.status is not StepStatus.PENDING:
             raise InvalidTransitionError(f"步骤状态 {step.status.value} 不可领取")
-        verify_canonical_args(step.canonical_args, step.canonical_args_sha256)
+        # 参数 hash 复核失败（或协议版本不被本内核支持）是**拒绝执行**，不是异常：
+        # 走 denied + run failed + 事件（D2「授权/动作能力检查拒绝」行）。
+        # 直接抛出会逃出 worker 主循环，run 永久卡 running 且没有任何事件，scanner 反复重领。
+        try:
+            verify_canonical_args(
+                step.canonical_args,
+                step.canonical_args_sha256,
+                canonicalization_version=step.canonicalization_version,
+            )
+        except CanonicalizationError as exc:
+            step.status = StepStatus.DENIED
+            step.error = str(exc)
+            step.finished_at = _now()
+            append_event(
+                session,
+                run,
+                "step_denied",
+                {
+                    "step_id": str(step.step_id),
+                    "step_seq": step.step_seq,
+                    "reason": f"canonical_args 复核拒绝执行：{exc}",
+                },
+            )
+            run.status = RunStatus.FAILED
+            run.finished_at = _now()
+            append_event(
+                session, run, "run_failed", {"reason": "step_denied", "step_id": str(step.step_id)}
+            )
+            await session.commit()
+            raise StepRejectedError(str(exc), details={"step_id": str(step.step_id)}) from exc
         step.status = StepStatus.RUNNING
         step.started_at = _now()
         if run.status is RunStatus.PENDING:
@@ -532,10 +595,13 @@ async def mark_step_succeeded(
     worker_instance: str,
     fencing_token: int,
     result: dict[str, Any],
+    receipt: dict[str, Any] | None = None,
 ) -> None:
     """确认成功且用量完成结算：步骤 running/unknown → succeeded（不可回退、不再次外调）。
 
     同事务校验该尝试全部预留已闭合，并尝试 run 级收敛（全部 succeeded 且无未结预留）。
+    `receipt` 落 `run_steps.receipt`（供应商对账回执：call_id / request_fingerprint /
+    sent_at），W3 对账后可回溯"是哪一次真实发送"。
     """
     async with factory() as session:
         run = await lock_run(
@@ -556,6 +622,8 @@ async def mark_step_succeeded(
             )
         step.status = StepStatus.SUCCEEDED
         step.result = result
+        if receipt is not None:
+            step.receipt = receipt
         step.error = None
         step.finished_at = _now()
         append_event(
@@ -566,6 +634,116 @@ async def mark_step_succeeded(
         )
         await _converge_run(session, run)
         await session.commit()
+
+
+async def settle_and_succeed(
+    factory: Factory,
+    run_id: uuid.UUID,
+    step_id: uuid.UUID,
+    *,
+    worker_instance: str,
+    fencing_token: int,
+    ref: str,
+    usage: dict[BudgetDimension, Decimal],
+    result: dict[str, Any],
+    receipt: dict[str, Any] | None = None,
+    detail: dict[str, Any] | None = None,
+) -> dict[str, dict[str, str]]:
+    """结算 + 标记成功 + run 收敛 + 事件，**同一个事务**（ADR-0034 D2）。
+
+    settle_budget 与 mark_step_succeeded 分成两个事务时，两个 commit 之间被杀会留下
+    "预算已结算、步骤仍 running/unknown" 的中间态 —— 它不属于 W1~W4 任何一个窗口，
+    恢复还会二次进入 settle 并往审计流写一条用量为空的假结算记录。
+    """
+    async with factory() as session:
+        run = await lock_run(
+            session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
+        )
+        step = await session.get(RunStep, step_id, with_for_update=True)
+        if step is None or step.run_id != run_id:
+            raise RunNotFoundError("步骤不存在", details={"step_id": str(step_id)})
+        if step.status not in (StepStatus.RUNNING, StepStatus.UNKNOWN):
+            raise InvalidTransitionError(f"步骤状态 {step.status.value} 不可标记成功")
+        state = await _load_budget_state(session, run)
+        to_settle = await _pending_writes(session, run_id, ref, LedgerOp.SETTLE, usage)
+        try:
+            for dimension, amount in to_settle.items():
+                state.apply(LedgerEntry(dimension, LedgerOp.SETTLE, amount, ref))
+        except BudgetError as exc:
+            raise RunStateConflictError(str(exc), details={"ref": ref}) from None
+        remainder = state.remainder(ref)
+        for dimension, amount in remainder.items():
+            state.apply(LedgerEntry(dimension, LedgerOp.RELEASE, amount, ref))
+        for dimension, amount in to_settle.items():
+            await _write_ledger(
+                session,
+                run,
+                dimension=dimension,
+                op=LedgerOp.SETTLE,
+                amount=amount,
+                ref=ref,
+                detail=detail,
+            )
+        for dimension, amount in remainder.items():
+            await _write_ledger(
+                session,
+                run,
+                dimension=dimension,
+                op=LedgerOp.RELEASE,
+                amount=amount,
+                ref=ref,
+                detail={"reason": "settle_remainder"},
+            )
+        _refresh_snapshot(session, run, state)
+        append_event(
+            session,
+            run,
+            "budget_settled",
+            {
+                "ref": ref,
+                "usage": {dimension.value: str(amount) for dimension, amount in to_settle.items()},
+                "released": {
+                    dimension.value: str(amount) for dimension, amount in remainder.items()
+                },
+            },
+        )
+        open_refs = await _open_refs_with_prefix(
+            session, run_id, ref_prefix(step.step_id, step.attempt)
+        )
+        if open_refs:
+            raise InvalidTransitionError(
+                "存在未闭合预留，不能标记成功（先对账结算）",
+                details={"open_refs": sorted(open_refs)},
+            )
+        step.status = StepStatus.SUCCEEDED
+        step.result = result
+        if receipt is not None:
+            step.receipt = receipt
+        step.error = None
+        step.finished_at = _now()
+        append_event(
+            session,
+            run,
+            "step_succeeded",
+            {"step_id": str(step.step_id), "step_seq": step.step_seq, "attempt": step.attempt},
+        )
+        await _converge_run(session, run)
+        # 测试探针：flush 之后、commit 之前硬杀（"结果事务提交期间被杀"）。
+        # 恢复必须看到整事务回滚：无 settle 行、无成功事件、预留仍在。
+        # 必须先 flush：autoflush=False 下到此为止没有任何 SQL 发出，不 flush 的探针
+        # 实际测的是"一条 SQL 都没发就被杀"，与"flush 成功、commit 失败"不是同一窗口。
+        #
+        # 这个注入点必须留在**生产路径**上：`settle_budget` 里同名的那一个现在只被
+        # 测试调用（worker/recovery 都走本函数），少了这里崩溃矩阵的 W3_settle_flushed
+        # 变体永远不会触发 —— 表现为"进程正常结束、未被硬杀"，是假通过。
+        await session.flush()
+        crash(
+            "W3_settle_flushed_before_commit",
+            run_id=str(run_id),
+            ref=ref,
+        )
+        await session.commit()
+        return dict(run.budget_snapshot)
 
 
 async def schedule_step_retry(
@@ -591,8 +769,23 @@ async def schedule_step_retry(
             raise RunNotFoundError("步骤不存在", details={"step_id": str(step_id)})
         if step.status not in (StepStatus.RUNNING, StepStatus.UNKNOWN):
             raise InvalidTransitionError(f"步骤状态 {step.status.value} 不可调度重试")
-        # 旧预留的释放由调用方在确认「未发送或对账确认可安全重试」后显式执行
-        # （release_attempt_reservations）—— 状态迁移不代释放，避免掩盖未确认花费。
+        # ADR D2 迁移规则：「未发出请求，**或**对账确认调用已结束且可安全重试」才
+        # 允许转 pending + attempt + 1。旧预留未闭合或已提交 dispatch_intent 时重试，
+        # 等于把未确认花费永久挂账（_converge_run 的 open_refs 永远非空，run 永不
+        # succeeded），并构成「存在 intent 却盲重试」的协议违约（D4）。
+        open_refs = await _open_refs_with_prefix(
+            session, run_id, ref_prefix(step.step_id, step.attempt)
+        )
+        if open_refs:
+            raise InvalidTransitionError(
+                "旧尝试预留未闭合，不能调度重试（先 release 或对账 settle）",
+                details={"open_refs": sorted(open_refs)},
+            )
+        if await _attempt_has_intent(session, run_id, step.step_id, step.attempt):
+            raise InvalidTransitionError(
+                "该尝试已提交 dispatch_intent，一律按可能已发送处理："
+                "禁止盲重试，先按 W3 转 unknown 对账"
+            )
         step.status = StepStatus.PENDING
         step.attempt += 1
         step.started_at = None
@@ -630,9 +823,18 @@ async def fail_step(
             raise RunNotFoundError("步骤不存在", details={"step_id": str(step_id)})
         if step.status in (StepStatus.SUCCEEDED, StepStatus.FAILED):
             raise InvalidTransitionError(f"步骤状态 {step.status.value} 不可再失败")
-        # 不在此释放预留：unknown 写入失败时预留代表未确认花费，只能人工/对账处理
+        # 协议内未发送（无 dispatch_intent）时，旧预留必须同事务闭合：否则终态 run 带
+        # outstanding>0 的账本行，available 被永久占用且不可重建回收。
+        # 已提交 intent 的尝试保留预留（未确认花费只能人工/对账处理）。
+        if not await _attempt_has_intent(session, run_id, step.step_id, step.attempt):
+            await release_refs_locked(
+                session,
+                run,
+                prefix=ref_prefix(step.step_id, step.attempt),
+                detail={"reason": "fail_step：协议内未发送，闭合预留"},
+            )
         step.status = StepStatus.FAILED
-        step.error = error
+        step.error = redact_value(error) if isinstance(error, str) else error
         step.finished_at = _now()
         append_event(
             session,
@@ -673,7 +875,7 @@ async def deny_step(
         if step.status is not StepStatus.PENDING:
             raise InvalidTransitionError(f"步骤状态 {step.status.value} 不可拒绝")
         step.status = StepStatus.DENIED
-        step.error = reason
+        step.error = redact_value(reason) if isinstance(reason, str) else reason
         step.finished_at = _now()
         append_event(
             session,
@@ -711,8 +913,13 @@ async def mark_step_unknown(
             raise RunNotFoundError("步骤不存在", details={"step_id": str(step_id)})
         if step.status not in (StepStatus.RUNNING, StepStatus.UNKNOWN):
             raise InvalidTransitionError(f"步骤状态 {step.status.value} 不可转 unknown")
+        if step.status is StepStatus.UNKNOWN:
+            # 幂等：unknown → unknown 是空转，重复发事件会干扰"按动作/尝试逐次核对迁移"
+            # 的门禁判定（ADR-0034 D2：不能用事件总数代替状态迁移数验证）。
+            await session.rollback()
+            return
         step.status = StepStatus.UNKNOWN
-        step.error = reason
+        step.error = redact_value(reason) if isinstance(reason, str) else reason
         step.finished_at = None
         append_event(
             session,
@@ -740,7 +947,7 @@ async def request_cancel(factory: Factory, run_id: uuid.UUID) -> None:
         if run.status in TERMINAL_RUN:
             raise RunStateConflictError("终态 run 不可取消", details={"status": run.status.value})
         if run.cancel_requested_at is None:
-            run.cancel_requested_at = _now()
+            run.cancel_requested_at = await _db_now(session)
         append_event(session, run, "cancel_requested", {})
         await session.commit()
 
@@ -879,17 +1086,24 @@ async def reserve_budget(
             session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
         )
         _reject_cancel_and_failure(run)
+        # 幂等过滤必须先于余额校验：同 ref 同内容重放时，原 reserve 已把 available
+        # 压低，若先校验就会把"可幂等重放"误判成"预算不足"（违反 D2「相同身份且相同
+        # 内容重放返回原结果」；实测 reserve 占剩余额度一半以上即复现）。
+        pending = await _pending_writes(session, run.run_id, ref, LedgerOp.RESERVE, reservations)
+        if not pending:
+            # 已完整落库的同内容 reserve：直接返回既有 snapshot，不重复记账、不重复发事件
+            _refresh_snapshot(session, run, await _load_budget_state(session, run))
+            await session.commit()
+            return dict(run.budget_snapshot)
         state = await _load_budget_state(session, run)
-        if not state.can_reserve(reservations):
+        if not state.can_reserve(pending):
             raise RunBudgetExhaustedError(
                 "预算不足，拒绝预留",
                 details={
                     "ref": ref,
-                    "requested": {d.value: str(a) for d, a in reservations.items()},
+                    "requested": {d.value: str(a) for d, a in pending.items()},
                 },
             )
-        # 幂等过滤：同内容重放不重复落库，也不重复推进 snapshot
-        pending = await _pending_writes(session, run.run_id, ref, LedgerOp.RESERVE, reservations)
         for dimension, amount in pending.items():
             state.apply(LedgerEntry(dimension, LedgerOp.RESERVE, amount, ref))
         for dimension, amount in pending.items():
@@ -941,12 +1155,12 @@ async def settle_budget(
                 state.apply(LedgerEntry(dimension, LedgerOp.SETTLE, amount, ref))
         except BudgetError as exc:
             raise RunStateConflictError(str(exc), details={"ref": ref}) from None
-        # ADR D2：调用完成时 S=真实用量、L=R-S 同事务写入（缺 usage 不能当 0）
-        remainder = {
-            dimension: state.dimension(dimension).outstanding_by_ref.get(ref, Decimal(0))
-            for dimension in to_settle
-            if state.dimension(dimension).outstanding_by_ref.get(ref, Decimal(0)) > 0
-        }
+        # ADR D2：调用完成时 S=真实用量、L=R-S 同事务写入（缺 usage 不能当 0）。
+        # 余款释放必须覆盖该 ref 在**所有维度**上的未结预留：只遍历 usage 里出现的维度时，
+        # 供应商没报的那个维度会永久 outstanding → mark_step_succeeded 永远抛
+        # "存在未闭合预留"、_converge_run 的 open_refs 永远非空 → run 永不 succeeded
+        # （实测：tool_calls 预留一直 reserved=1，run 卡 running）。
+        remainder = state.remainder(ref)
         for dimension, amount in remainder.items():
             state.apply(LedgerEntry(dimension, LedgerOp.RELEASE, amount, ref))
         for dimension, amount in to_settle.items():
@@ -972,6 +1186,9 @@ async def settle_budget(
         _refresh_snapshot(session, run, state)
         # 测试探针：flush 之后、commit 之前硬杀（"结果事务提交期间被杀"）。
         # 恢复必须看到整事务回滚：无 settle 行、无成功事件、预留仍在。
+        # 必须先 flush：autoflush=False 下到此为止没有任何 SQL 发出，不 flush 的探针
+        # 实际测的是"一条 SQL 都没发就被杀"，与"flush 成功、commit 失败"不是同一窗口。
+        await session.flush()
         crash(
             "W3_settle_flushed_before_commit",
             run_id=str(run_id),
@@ -1007,14 +1224,19 @@ async def release_budget(
         run = await lock_run(
             session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
         )
-        # 落库需要在释放前的真实数值：先按库内行状态计算，幂等过滤后再推进内存状态
+        # 落库需要在释放前的真实数值：先按库内行状态计算，幂等过滤后再推进内存状态。
+        # 注意：rollback() 会过期会话里的 ORM 实例，之后再读 run.budget_snapshot 会触发
+        # 懒加载并在异步会话里炸 MissingGreenlet —— 必须先取快照再回滚。
+        snapshot = dict(run.budget_snapshot)
         before = await _outstanding_by_dimension(session, run_id, ref)
         if not before:
-            return dict(run.budget_snapshot)
+            await session.rollback()
+            return snapshot
         state = await _load_budget_state(session, run)
         pending = await _pending_writes(session, run.run_id, ref, LedgerOp.RELEASE, before)
         if not pending:
-            return dict(run.budget_snapshot)
+            await session.rollback()
+            return snapshot
         for dimension, amount in pending.items():
             state.apply(LedgerEntry(dimension, LedgerOp.RELEASE, amount, ref))
         for dimension, amount in pending.items():
@@ -1233,8 +1455,15 @@ async def _blocking_steps(session: AsyncSession, run_id: uuid.UUID) -> list[str]
 
 
 async def _converge_run(session: AsyncSession, run: Run) -> None:
-    """全部步骤 succeeded 且全部预留闭合 → run succeeded（同事务）。"""
+    """全部步骤 succeeded 且全部预留闭合 → run succeeded（同事务）。
+
+    已请求取消的 run **不在此收敛**：取消意图是持久事实，最后一个在途步骤成功时
+    也必须由 `finish_canceled` 收敛成 canceled。否则用户请求取消后对外看到
+    succeeded，而 `_finish` 又因终态早退，取消永久失效（实测复现）。
+    """
     if run.status in TERMINAL_RUN:
+        return
+    if run.cancel_requested_at is not None:
         return
     await session.flush()  # 收敛判断必须看到本事务刚提交的步骤状态变更
     blocking = await _blocking_steps(session, run.run_id)
@@ -1355,5 +1584,35 @@ def _reject_cancel_and_failure(run: Run) -> None:
         raise InvalidTransitionError("run 已失败，不发起新调用")
 
 
+async def _attempt_has_intent(
+    session: AsyncSession, run_id: uuid.UUID, step_id: uuid.UUID, attempt: int
+) -> bool:
+    """该 attempt 是否已提交 dispatch_intent（存在即按"可能已发送"处理，D4）。"""
+    row = await session.scalar(
+        text(
+            """
+            SELECT 1 FROM run_events
+            WHERE run_id = :run_id
+              AND type = 'dispatch_intent'
+              AND payload->>'step_id' = :step_id
+              AND (payload->>'attempt')::int = :attempt
+            LIMIT 1
+            """
+        ),
+        {"run_id": run_id, "step_id": str(step_id), "attempt": attempt},
+    )
+    return row is not None
+
+
+async def _db_now(session: AsyncSession) -> datetime:
+    """数据库时间（D3：所有时间判断用数据库时间，不用应用时钟）。"""
+    return cast("datetime", await session.scalar(text("SELECT clock_timestamp()")))
+
+
 def _now() -> datetime:
+    """应用时钟：只用于**不参与任何判定**的展示时间戳（started_at/finished_at）。
+
+    lease 到期、取消与预算判定一律走 `_db_now()`（D3：now() 固定为事务开始时间，
+    锁等待后可能过时，到期判断必须用 clock_timestamp()）。
+    """
     return datetime.now(UTC)

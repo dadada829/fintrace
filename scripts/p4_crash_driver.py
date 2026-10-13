@@ -67,6 +67,9 @@ async def main() -> int:
         heartbeat_interval_s=max(1.0, lease_ttl_s / 3),
         scanner_poll_s=0.05,
         max_attempts=3,
+        # 矩阵驱动是测试装置：故障注入必须可用（生产 worker 默认关闭，
+        # 公开 POST /runs 不能借 canonical_args.test_inject 绕过供应商幂等）。
+        allow_test_inject=True,
     )
     del provider  # 仅用于上面二选一；实际 provider 由 worker 按 run 自建
     deadline = time.monotonic() + float(os.environ.get("P4_CLAIM_TIMEOUT_S", "180"))

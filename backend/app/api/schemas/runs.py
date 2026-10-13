@@ -10,7 +10,6 @@
 from __future__ import annotations
 
 import uuid
-from decimal import Decimal
 from typing import Any
 
 from pydantic import BaseModel, Field, field_validator
@@ -26,11 +25,16 @@ class PlanStepRequest(BaseModel):
     canonical_args: dict[str, Any] = Field(default_factory=dict)
 
 
+#: 单请求最大步骤数。ADR D2 要求"非空、**有限**计划"：创建事务一次性写 run + N 步骤 +
+#: N+1 事件，无上界时一个超大 plan 能长时间占着连接与 run 行锁。
+MAX_PLAN_STEPS = 500
+
+
 class CreateRunRequest(BaseModel):
     """POST /runs 请求体。"""
 
     kind: str = Field(default="linear_audit", max_length=64)
-    plan: list[PlanStepRequest] = Field(min_length=1)
+    plan: list[PlanStepRequest] = Field(min_length=1, max_length=MAX_PLAN_STEPS)
     budget_limits: dict[str, Any]
 
     @field_validator("budget_limits")
@@ -42,13 +46,23 @@ class CreateRunRequest(BaseModel):
             raw = value[dimension.value]
             if isinstance(raw, bool):
                 raise ValueError(f"budget_limits[{dimension.value}] 不能是布尔")
-            try:
-                amount = Decimal(str(raw))
-            except Exception as exc:
-                raise ValueError(f"budget_limits[{dimension.value}] 不是十进制数：{raw!r}") from exc
-            if amount < 0 or amount != amount.to_integral_value():
-                raise ValueError(f"budget_limits[{dimension.value}] 必须是非负整数：{raw!r}")
-            value[dimension.value] = str(amount)
+            if isinstance(raw, float):
+                # JSON 数字 100.0/1e2 会被解析成 float：Decimal(str(raw)) 保留 ".0"，
+                # 数值比较又认为它等于 100，于是放行后在 INSERT 时撞
+                # ck_runs_budget_limits_dims 的 ^[0-9]+$ —— 调用方自己就能修好的
+                # 输入错误被报成 500 而不是 422（实测复现）。
+                raise ValueError(
+                    f"budget_limits[{dimension.value}] 必须是整数字符串或整数，"
+                    f"不接受 float：{raw!r}"
+                )
+            text = str(raw) if isinstance(raw, int) else raw
+            if not isinstance(text, str) or not text.isdigit():
+                # isdigit 同时排除 "1.0" / "1e3" / "-1" / " 1" / "Infinity" / "NaN"
+                raise ValueError(
+                    f"budget_limits[{dimension.value}] 必须是非负整数字符串：{raw!r}"
+                    "（不接受小数位、科学计数法、前后空白、前导符号或非有限值）"
+                )
+            value[dimension.value] = text
         return value
 
     @field_validator("kind")
@@ -79,7 +93,9 @@ class RunView(BaseModel):
     last_event_id: int
     budget_limits: dict[str, Any]
     budget_snapshot: dict[str, Any]
-    lease_owner: str | None = None
+    # lease_owner（hostname:pid:uuid8）是内部归属凭据，不对外：与 P1 job_info 不暴露
+    # owner_token 同口径。只暴露"是否被持有"，排障细节走日志。
+    lease_held: bool = False
     lease_expires_at: str | None = None
     fencing_token: int
     cancel_requested_at: str | None = None

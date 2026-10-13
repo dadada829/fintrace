@@ -98,18 +98,32 @@ class FakeProvider:
         return receipt
 
     def query(self, request_fingerprint: str) -> Receipt | None:
-        """对账：按请求指纹取回执；文件不存在/没有匹配 → None。"""
+        """对账：按请求指纹取回执；文件不存在/没有匹配 → None。
+
+        返回**最新**的回执；若最新回执缺用量而更早的回执带完整用量，则返回后者 ——
+        否则“首次 usage_missing、重试后补发带用量回执”的变体会被永久卡在 unknown，
+        “外部不确定性”门对一个本可收敛的 run 无法收敛（实测复现）。
+        """
         if not self._path.exists():
             return None
+        latest: Receipt | None = None
+        latest_with_usage: Receipt | None = None
         with self._path.open("r", encoding="utf-8") as handle:
             for line in handle:
                 line = line.strip()
                 if not line:
                     continue
-                raw = json.loads(line)
-                if raw.get("request_fingerprint") == request_fingerprint:
-                    return Receipt.from_json(raw)
-        return None
+                try:
+                    raw = json.loads(line)
+                except (json.JSONDecodeError, UnicodeDecodeError):
+                    continue  # 单行损坏不应中断整个对账路径
+                if raw.get("request_fingerprint") != request_fingerprint:
+                    continue
+                receipt = Receipt.from_json(raw)
+                latest = receipt
+                if receipt.usage is not None:
+                    latest_with_usage = receipt
+        return latest_with_usage or latest
 
     def count(self) -> int:
         if not self._path.exists():

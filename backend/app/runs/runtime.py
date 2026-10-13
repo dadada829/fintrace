@@ -39,7 +39,9 @@ class RunsRuntime:
         self.registry = registry or ActionRegistry()
         # worker 按 run 在 provider_root 下建独立回执文件（崩溃矩阵隔离）
         self.provider_root = config.fake_provider_dir
-        self.provider = provider or FakeProvider(config.fake_provider_dir)
+        # 不预先构造共享 receipts.jsonl 的 provider：指纹已含 run_id，且该字段无人读取，
+        # 留着就是一个"跨 run 串回执"的陷阱。
+        self.provider = provider
         self._worker: RunWorker | None = None
         self._worker_task: asyncio.Task[None] | None = None
         self._closed = False
@@ -56,6 +58,8 @@ class RunsRuntime:
             heartbeat_interval_s=self.config.heartbeat_interval_s,
             scanner_poll_s=self.config.scanner_poll_s,
             max_attempts=self.config.max_attempts,
+            suspect_after_missed_heartbeats=self.config.suspect_after_missed_heartbeats,
+            allow_test_inject=self.config.allow_test_inject,
         )
         self._worker_task = asyncio.create_task(self._worker.serve(), name="p4-runs-worker")
         _logger.info("p4 inline worker 已启动", extra={"instance": self._worker.instance_id})

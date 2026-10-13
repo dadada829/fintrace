@@ -34,11 +34,13 @@ import signal
 import socket
 import uuid
 from collections.abc import Callable
+from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.db.models.runs import RunStep
+from app.db.models.runs import BudgetDimension, RunStep
 from app.errors import RunBudgetExhaustedError, ValidationError
 from app.observability.logging import get_logger
 from app.runs import repository
@@ -52,7 +54,7 @@ from app.runs.actions import (
 )
 from app.runs.budget import BudgetError
 from app.runs.crash_hook import crash
-from app.runs.fake_provider import FakeProvider
+from app.runs.fake_provider import FakeProvider, Receipt
 from app.runs.recovery import reconcile_orphaned_steps, reconcile_unknown_steps
 
 Factory = async_sessionmaker[AsyncSession]
@@ -66,6 +68,73 @@ def worker_instance_id() -> str:
     不能只用可复用的 PID（重启后同一 PID 会被别的进程占用，lease 归属会错）。
     """
     return f"{socket.gethostname()}:{os.getpid()}:{uuid.uuid4().hex[:8]}"
+
+
+def _receipt_usage(receipt: Receipt) -> dict[BudgetDimension, Decimal] | None:
+    """回执 usage → 结算用量；缺字段返回 None（不能当 0，ADR-0034 D2）。"""
+    if receipt.usage is None:
+        return None
+    usage: dict[BudgetDimension, Decimal] = {}
+    for dimension in (BudgetDimension.TOKENS, BudgetDimension.TOOL_CALLS):
+        if dimension.value not in receipt.usage:
+            return None
+        usage[dimension] = Decimal(str(receipt.usage[dimension.value]))
+    return usage
+
+
+def _frozen_params(
+    execution_config: dict[str, Any],
+    *,
+    defaults: tuple[int, float, int, int],
+    run_id: uuid.UUID,
+) -> tuple[int, float, int, int]:
+    """从 `execution_config` 读回创建时冻结的 lease/重试参数（D2/D3）。
+
+    冻结值缺失或非法时**不静默回落到进程配置**：告警并保留默认值，
+    也不能让"恢复用原版本"变成一句空话。
+    """
+    lease_ttl, heartbeat, max_attempts, suspect = defaults
+    # (键, 是否取整)；lease_ttl_s / max_attempts / suspect 是整数，heartbeat 是秒数
+    spec: tuple[tuple[str, bool], ...] = (
+        ("lease_ttl_s", True),
+        ("heartbeat_interval_s", False),
+        ("max_attempts", True),
+        ("suspect_after_missed_heartbeats", True),
+    )
+    for key, integral in spec:
+        if key not in execution_config:
+            continue
+        raw = execution_config[key]
+        if isinstance(raw, bool) or not isinstance(raw, (int, float, str)):
+            _logger.warning(
+                "execution_config 参数类型非法，回落到进程配置",
+                extra={"run_id": str(run_id), "key": key, "value": raw},
+            )
+            continue
+        try:
+            value = float(raw)
+        except (TypeError, ValueError):
+            _logger.warning(
+                "execution_config 参数无法解析，回落到进程配置",
+                extra={"run_id": str(run_id), "key": key, "value": raw},
+            )
+            continue
+        if value <= 0:
+            _logger.warning(
+                "execution_config 参数非正，回落到进程配置",
+                extra={"run_id": str(run_id), "key": key, "value": raw},
+            )
+            continue
+        resolved: int | float = int(value) if integral else value
+        if key == "lease_ttl_s":
+            lease_ttl = int(resolved)
+        elif key == "heartbeat_interval_s":
+            heartbeat = float(resolved)
+        elif key == "max_attempts":
+            max_attempts = int(resolved)
+        else:
+            suspect = int(resolved)
+    return lease_ttl, heartbeat, max_attempts, suspect
 
 
 class RunWorker:
@@ -82,6 +151,8 @@ class RunWorker:
         heartbeat_interval_s: float = 20.0,
         scanner_poll_s: float = 5.0,
         max_attempts: int = 3,
+        suspect_after_missed_heartbeats: int = 2,
+        allow_test_inject: bool = False,
         instance_id: str | None = None,
     ) -> None:
         self._factory = factory
@@ -96,10 +167,17 @@ class RunWorker:
         self._heartbeat_interval_s = heartbeat_interval_s
         self._scanner_poll_s = scanner_poll_s
         self._max_attempts = max_attempts
+        self._suspect_after_missed_heartbeats = suspect_after_missed_heartbeats
+        # 故障注入（force_new_send / usage_missing / drop_response）默认关闭：
+        # canonical_args 是参与 hash 的业务参数，公开的 POST /runs 一旦能带 test_inject
+        # 就可以绕过供应商幂等、制造第二次真实外发并双扣预算（ADR-0034 D2/D4）。
+        self._allow_test_inject = allow_test_inject
         self._instance = instance_id or worker_instance_id()
         self._stopping = asyncio.Event()
         self._wake = asyncio.Event()
         self._inflight: set[asyncio.Task[None]] = set()
+        #: 本进程正在执行的 run（scanner 跳过，避免自己接管自己的在途任务）
+        self._active: dict[uuid.UUID, asyncio.Task[None]] = {}
 
     @property
     def instance_id(self) -> str:
@@ -138,6 +216,11 @@ class RunWorker:
         for run_id in await repository.list_claimable_run_ids(self._factory):
             if self._stopping.is_set():
                 break
+            # 自我竞争防护：lease 过期而 execute_run 仍在飞时，同一进程的 scanner 会
+            # 以新 fencing token 再领同一个 run，两个执行者互相把对方判成 W3 unknown。
+            # fencing 本身没错，但结果质量会退化（本可 succeeded 的 run 卡死）。
+            if run_id in self._active:
+                continue
             outcome = await repository.claim_run(
                 self._factory,
                 run_id,
@@ -149,9 +232,18 @@ class RunWorker:
             fencing_token, _expires = outcome
             task = asyncio.create_task(self._run_guarded(run_id, fencing_token))
             self._inflight.add(task)
-            task.add_done_callback(self._inflight.discard)
+            self._active[run_id] = task
+            task.add_done_callback(self._forget_run)
             claimed += 1
         return claimed
+
+    def _forget_run(self, task: asyncio.Task[None]) -> None:
+        """任务收尾：从在飞集合摘除（按 run_id 反查，_active 用于防自我竞争）。"""
+        self._inflight.discard(task)
+        for run_id, active in list(self._active.items()):
+            if active is task:
+                self._active.pop(run_id, None)
+                break
 
     async def _run_guarded(self, run_id: uuid.UUID, fencing_token: int) -> None:
         """单个 run 的执行守卫：失权/异常不外抛，只记录（不阻塞其他 run）。"""
@@ -163,8 +255,27 @@ class RunWorker:
             _logger.exception("run 执行异常", extra={"run_id": str(run_id)})
 
     async def execute_run(self, run_id: uuid.UUID, fencing_token: int) -> None:
+        # D2/D3：恢复用创建时冻结的 lease/重试参数，不用进程级 config ——
+        # 否则运营改 config.yaml 重启 worker 后，在飞 run 的 TTL/心跳/重试上限被静默替换。
+        run = await repository.get_run(self._factory, run_id)
+        lease_ttl_s, heartbeat_interval_s, max_attempts, suspect_after = _frozen_params(
+            run.execution_config,
+            defaults=(
+                self._lease_ttl_s,
+                self._heartbeat_interval_s,
+                self._max_attempts,
+                self._suspect_after_missed_heartbeats,
+            ),
+            run_id=run_id,
+        )
         heartbeat_task = asyncio.create_task(
-            self._heartbeat_loop(run_id, fencing_token),
+            self._heartbeat_loop(
+                run_id,
+                fencing_token,
+                suspect_after=suspect_after,
+                lease_ttl_s=lease_ttl_s,
+                heartbeat_interval_s=heartbeat_interval_s,
+            ),
             name=f"p4-heartbeat-{run_id.hex[:8]}",
         )
         try:
@@ -172,15 +283,39 @@ class RunWorker:
             # 其遗留 running 步骤按 W1/W2/W3 规则处置；unknown 步骤尝试供应商对账。
             await self._reconcile(run_id, fencing_token)
             while not self._stopping.is_set():
-                step = await repository.get_next_step(
-                    self._factory,
-                    run_id,
-                    worker_instance=self._instance,
-                    fencing_token=fencing_token,
-                )
+                try:
+                    step = await repository.get_next_step(
+                        self._factory,
+                        run_id,
+                        worker_instance=self._instance,
+                        fencing_token=fencing_token,
+                    )
+                except repository.LeaseLostError:
+                    _logger.info("run 执行中失权，放弃", extra={"run_id": str(run_id)})
+                    return
                 if step is None:
                     break
-                await self._execute_step(run_id, fencing_token, step)
+                try:
+                    await self._execute_step(
+                        run_id,
+                        fencing_token,
+                        step,
+                        max_attempts=max_attempts,
+                    )
+                except repository.StepRejectedError:
+                    # 步骤已按协议拒绝（参数复核失败：denied + run failed + 事件已落）
+                    return
+                except repository.InvalidTransitionError as exc:
+                    # 单步状态迁移被拒（取消/失败落在 get_next_step 与 start_step 之间）：
+                    # 只放弃这个 run 的推进并走 _finish 收敛，不把异常吞掉后无声卡死。
+                    _logger.info(
+                        "步骤迁移被拒，停止推进并收敛",
+                        extra={"run_id": str(run_id), "reason": str(exc)},
+                    )
+                    break
+                except repository.LeaseLostError:
+                    _logger.info("run 执行中失权，放弃", extra={"run_id": str(run_id)})
+                    return
             await self._finish(run_id, fencing_token)
         finally:
             heartbeat_task.cancel()
@@ -223,32 +358,65 @@ class RunWorker:
                 },
             )
 
-    async def _heartbeat_loop(self, run_id: uuid.UUID, fencing_token: int) -> None:
-        """独立续租：外调期间也必须持续（不能等外调结束才 heartbeat）。"""
+    async def _heartbeat_loop(
+        self,
+        run_id: uuid.UUID,
+        fencing_token: int,
+        *,
+        suspect_after: int,
+        lease_ttl_s: int,
+        heartbeat_interval_s: float,
+    ) -> None:
+        """独立续租：外调期间也必须持续（不能等外调结束才 heartbeat）。
+
+        续租失败**不立即停**：一次瞬时抖动（连接池重连、DB 短暂不可用、锁等待超时）
+        就永久停止续租，等于把偶发故障放大成必然丢租约 —— lease 到期后被接管、
+        在途执行者的结果永远无法结算，run 卡死在 unknown + 未闭合预留。
+
+        连续失败累计到 `suspect_after`（OQ5 预登记 2）才判定疑似失权：只告警并停止
+        新发送，不抢占（接管只以 PG 中 lease 实际到期为准，D3）。
+        """
         missed = 0
         while True:
-            await asyncio.sleep(self._heartbeat_interval_s)
+            await asyncio.sleep(heartbeat_interval_s)
             try:
                 ok = await repository.heartbeat(
                     self._factory,
                     run_id,
                     worker_instance=self._instance,
                     fencing_token=fencing_token,
-                    lease_ttl_s=self._lease_ttl_s,
+                    lease_ttl_s=lease_ttl_s,
                 )
-            except Exception:  # noqa: BLE001 - 续租失败一律按失权处理（保守）
+            except Exception:  # noqa: BLE001 - 续租失败按疑似失权累计，不立即放弃
                 ok = False
-            if not ok:
-                missed += 1
-                if missed >= 2:
-                    _logger.warning(
-                        "heartbeat 连续失败，疑似失权（仅告警，不自动抢占）",
-                        extra={"run_id": str(run_id), "missed": missed},
-                    )
-                return  # 失权即停：后续写入会被 lock_run 拒绝
-            missed = 0
+            if ok:
+                missed = 0
+                continue
+            missed += 1
+            if missed < suspect_after:
+                _logger.warning(
+                    "heartbeat 失败，继续重试（未达疑似失权阈值）",
+                    extra={
+                        "run_id": str(run_id),
+                        "missed": missed,
+                        "threshold": suspect_after,
+                    },
+                )
+                continue
+            _logger.warning(
+                "heartbeat 连续失败，疑似失权（仅告警，不自动抢占；后续写入会被拒绝）",
+                extra={"run_id": str(run_id), "missed": missed},
+            )
+            return  # 停止新发送：后续写入会被 lock_run 拒绝
 
-    async def _execute_step(self, run_id: uuid.UUID, fencing_token: int, step: RunStep) -> None:
+    async def _execute_step(
+        self,
+        run_id: uuid.UUID,
+        fencing_token: int,
+        step: RunStep,
+        *,
+        max_attempts: int,
+    ) -> None:
         run = await repository.get_run(self._factory, run_id)
         # 1) 能力预检：动作必须已注册，且版本与创建时冻结的一致
         try:
@@ -311,6 +479,8 @@ class RunWorker:
             attempt=started.attempt,
         )
         fingerprint = request_fingerprint(
+            run_id=str(run_id),
+            logical_step_id=started.logical_step_id,
             operation=started.operation,
             canonical_args=started.canonical_args,
             canonicalization_version=started.canonicalization_version,
@@ -363,7 +533,10 @@ class RunWorker:
             ref=ref,
             request_fingerprint={"sha256": fingerprint, "operation": started.operation},
         )
-        # 6) 外调（不持数据库事务/行锁）；inject 来自 canonical_args.test_inject（仅测试）
+        # 6) 外调（不持数据库事务/行锁）。故障注入默认关闭：canonical_args 参与 hash 与
+        # 动作身份，公开的 POST /runs 一旦能带 test_inject 就可绕过供应商幂等、制造
+        # 第二次真实外发并双扣预算。只有显式开启 allow_test_inject 的 worker（测试/
+        # 崩溃矩阵驱动）才读取它。
         crash(
             "INTENT_committed_before_send",
             run_id=str(run_id),
@@ -372,7 +545,8 @@ class RunWorker:
             ref=ref,
             fingerprint=fingerprint,
         )
-        inject = started.canonical_args.get("test_inject")
+        raw_inject = started.canonical_args.get("test_inject") if self._allow_test_inject else None
+        inject = raw_inject if isinstance(raw_inject, dict) else None
         provider = self._make_provider(run_id)
         outcome = await action.execute(
             canonical_args=started.canonical_args,
@@ -399,6 +573,7 @@ class RunWorker:
             fingerprint=fingerprint,
             outcome=outcome,
             provider=provider,
+            max_attempts=max_attempts,
         )
 
     async def _apply_outcome(
@@ -412,16 +587,31 @@ class RunWorker:
         fingerprint: str,
         outcome: ActionOutcome,
         provider: FakeProvider,
+        max_attempts: int,
     ) -> None:
         if outcome.kind is OutcomeKind.SUCCEEDED:
+            # 结算 + 标记成功 + run 收敛 + 事件必须同一个事务（ADR-0034 D2）：
+            # 分成两个 commit 会留下"预算已结算、步骤仍 running"的中间态，恢复时
+            # 还会二次 settle 并往审计流写用量为空的假结算记录。
+            receipt: dict[str, Any] | None = None
+            queried = provider.query(fingerprint)
+            if queried is not None:
+                receipt = {
+                    "call_id": queried.call_id,
+                    "request_fingerprint": queried.request_fingerprint,
+                    "sent_at": queried.sent_at,
+                }
             try:
-                await repository.settle_budget(
+                await repository.settle_and_succeed(
                     self._factory,
                     run_id,
+                    step.step_id,
                     worker_instance=self._instance,
                     fencing_token=fencing_token,
                     ref=ref,
                     usage=outcome.usage,
+                    result=outcome.result,
+                    receipt=receipt,
                     detail={
                         "step_id": str(step.step_id),
                         "attempt": step.attempt,
@@ -440,14 +630,6 @@ class RunWorker:
                     reason=f"结算异常，保持待对账：{exc}",
                 )
                 return
-            await repository.mark_step_succeeded(
-                self._factory,
-                run_id,
-                step.step_id,
-                worker_instance=self._instance,
-                fencing_token=fencing_token,
-                result=outcome.result,
-            )
             crash(
                 "W4_step_succeeded_committed",
                 run_id=str(run_id),
@@ -469,7 +651,7 @@ class RunWorker:
             )
             return
         if outcome.kind is OutcomeKind.RETRYABLE:
-            can_retry = action.safe_replay and step.attempt < self._max_attempts
+            can_retry = action.safe_replay and step.attempt < max_attempts
             if not can_retry:
                 await repository.fail_step(
                     self._factory,
@@ -480,8 +662,13 @@ class RunWorker:
                     error=outcome.error or "不可重试的故障",
                 )
                 return
-            # 仅「未发送或对账确认可安全重试」时才释放预留（provider 无回执 = 协议内未发送）
-            if provider.query(fingerprint) is None:
+            # D2 迁移规则：「未发出请求，**或**对账确认调用已结束且可安全重试」才允许
+            # attempt + 1。两种情况下旧预留都必须闭合：只按"无回执"释放时，调用确实
+            # 已结束的重试会把旧 ref 永久挂账（前缀换成 N+1 后再也匹配不到），
+            # _converge_run 的 open_refs 永远非空 → run 永不 succeeded。
+            receipt_for_retry = provider.query(fingerprint)
+            if receipt_for_retry is None:
+                # 协议内确认未发送：全额释放
                 await repository.release_attempt_reservations(
                     self._factory,
                     run_id,
@@ -490,6 +677,53 @@ class RunWorker:
                     prefix=f"{step.step_id}:{step.attempt}:",
                     detail={"reason": "协议内确认未发送"},
                 )
+            else:
+                # 对账确认调用已结束：按回执真实用量结算（缺用量/超额 → unknown，不伪造）
+                usage = _receipt_usage(receipt_for_retry)
+                if usage is None:
+                    await repository.mark_step_unknown(
+                        self._factory,
+                        run_id,
+                        step.step_id,
+                        worker_instance=self._instance,
+                        fencing_token=fencing_token,
+                        reason="重试前对账：回执缺用量或字段不完整，保持待对账",
+                    )
+                    return
+                try:
+                    await repository.settle_and_succeed(
+                        self._factory,
+                        run_id,
+                        step.step_id,
+                        worker_instance=self._instance,
+                        fencing_token=fencing_token,
+                        ref=ref,
+                        usage=usage,
+                        result=dict(receipt_for_retry.result),
+                        receipt={
+                            "call_id": receipt_for_retry.call_id,
+                            "request_fingerprint": receipt_for_retry.request_fingerprint,
+                            "sent_at": receipt_for_retry.sent_at,
+                        },
+                        detail={
+                            "step_id": str(step.step_id),
+                            "attempt": step.attempt,
+                            "request_fingerprint": fingerprint,
+                            "source": "retry_reconcile",
+                            "usage_schema_version": "fake-v1",
+                        },
+                    )
+                except Exception as exc:  # noqa: BLE001
+                    await repository.mark_step_unknown(
+                        self._factory,
+                        run_id,
+                        step.step_id,
+                        worker_instance=self._instance,
+                        fencing_token=fencing_token,
+                        reason=f"重试前对账结算异常，保持待对账：{exc}",
+                    )
+                    return
+                return  # 对账已成功：不需要重试
             await repository.schedule_step_retry(
                 self._factory,
                 run_id,
@@ -537,6 +771,8 @@ async def serve(
     heartbeat_interval_s: float = 20.0,
     scanner_poll_s: float = 5.0,
     max_attempts: int = 3,
+    suspect_after_missed_heartbeats: int = 2,
+    allow_test_inject: bool = False,
 ) -> None:
     """独立进程入口：`python -m app.runs.worker`。"""
     worker = RunWorker(
@@ -546,6 +782,8 @@ async def serve(
         heartbeat_interval_s=heartbeat_interval_s,
         scanner_poll_s=scanner_poll_s,
         max_attempts=max_attempts,
+        suspect_after_missed_heartbeats=suspect_after_missed_heartbeats,
+        allow_test_inject=allow_test_inject,
     )
     loop = asyncio.get_running_loop()
     for sig in (signal.SIGINT, signal.SIGTERM):
@@ -574,6 +812,8 @@ def _main() -> None:
             heartbeat_interval_s=runs.heartbeat_interval_s,
             scanner_poll_s=runs.scanner_poll_s,
             max_attempts=runs.max_attempts,
+            suspect_after_missed_heartbeats=runs.suspect_after_missed_heartbeats,
+            allow_test_inject=runs.allow_test_inject,
         )
     )
 
