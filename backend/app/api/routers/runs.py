@@ -61,6 +61,13 @@ async def create_run(request: Request, body: CreateRunRequest) -> RunView:
     # （把可预防的输入错误变成一次真实的失败运行，污染失败率与"非法迁移 0 例"门禁）。
     for item in body.plan:
         runtime.registry.get(item.operation)
+    # 故障注入只在显式开启时接受（生产默认关闭）。注入走进程内侧信道，不落库、
+    # 不进 canonical_args（不参与 hash 与动作身份，也不进 digest）。
+    if body.inject is not None and not runtime.config.allow_test_inject:
+        raise ValidationError(
+            "当前部署未开启故障注入（runs.allow_test_inject=false）",
+            details={"hint": "注入仅供测试装置与崩溃矩阵驱动使用"},
+        )
     # 创建时冻结：动作注册表版本 + 生效的 lease/重试参数（恢复用原版本，D2/D3）
     execution_config = {
         "action_registry_version": registry_version(runtime.registry),
@@ -76,6 +83,10 @@ async def create_run(request: Request, body: CreateRunRequest) -> RunView:
         execution_config=execution_config,
         trace_id=get_trace_id(),
     )
+    # 注入登记必须在唤醒 worker **之前**：worker 被唤醒后才登记会竞态（步骤已执行）。
+    # 侧信道不落库，run 终态后由 worker/运行时清理（InjectionRegistry.forget）。
+    if body.inject:
+        runtime.register_injection(run.run_id, body.inject)
     runtime.wake_worker(run.run_id)
     return await _run_view(runtime, run.run_id)
 

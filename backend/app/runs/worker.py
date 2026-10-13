@@ -55,6 +55,7 @@ from app.runs.actions import (
 from app.runs.budget import BudgetError
 from app.runs.crash_hook import crash
 from app.runs.fake_provider import FakeProvider, Receipt
+from app.runs.injection import InjectionRegistry
 from app.runs.recovery import reconcile_orphaned_steps, reconcile_unknown_steps
 
 Factory = async_sessionmaker[AsyncSession]
@@ -152,7 +153,7 @@ class RunWorker:
         scanner_poll_s: float = 5.0,
         max_attempts: int = 3,
         suspect_after_missed_heartbeats: int = 2,
-        allow_test_inject: bool = False,
+        injections: InjectionRegistry | None = None,
         instance_id: str | None = None,
     ) -> None:
         self._factory = factory
@@ -168,10 +169,11 @@ class RunWorker:
         self._scanner_poll_s = scanner_poll_s
         self._max_attempts = max_attempts
         self._suspect_after_missed_heartbeats = suspect_after_missed_heartbeats
-        # 故障注入（force_new_send / usage_missing / drop_response）默认关闭：
-        # canonical_args 是参与 hash 的业务参数，公开的 POST /runs 一旦能带 test_inject
-        # 就可以绕过供应商幂等、制造第二次真实外发并双扣预算（ADR-0034 D2/D4）。
-        self._allow_test_inject = allow_test_inject
+        # 故障注入走进程内侧信道：默认 None（生产 worker 不构造它，等于完全不注入）。
+        # 不再读 canonical_args.test_inject —— 那是参与 hash 与动作身份的可恢复业务
+        # 参数，掺注入键会污染身份、让公开 POST /runs 能绕过供应商幂等并双扣预算，
+        # 还会通过 result echo 改变业务 digest。
+        self._injections = injections
         self._instance = instance_id or worker_instance_id()
         self._stopping = asyncio.Event()
         self._wake = asyncio.Event()
@@ -533,10 +535,10 @@ class RunWorker:
             ref=ref,
             request_fingerprint={"sha256": fingerprint, "operation": started.operation},
         )
-        # 6) 外调（不持数据库事务/行锁）。故障注入默认关闭：canonical_args 参与 hash 与
-        # 动作身份，公开的 POST /runs 一旦能带 test_inject 就可绕过供应商幂等、制造
-        # 第二次真实外发并双扣预算。只有显式开启 allow_test_inject 的 worker（测试/
-        # 崩溃矩阵驱动）才读取它。
+        # 6) 外调（不持数据库事务/行锁）。故障注入走进程内侧信道
+        # （InjectionRegistry），**不读 canonical_args**：那是参与 hash 与动作身份的
+        # 可恢复业务参数，掺 test_inject 会污染身份、让公开 POST /runs 能绕过供应商
+        # 幂等并双扣预算，还会通过 result echo 改变业务 digest。
         crash(
             "INTENT_committed_before_send",
             run_id=str(run_id),
@@ -545,14 +547,17 @@ class RunWorker:
             ref=ref,
             fingerprint=fingerprint,
         )
-        raw_inject = started.canonical_args.get("test_inject") if self._allow_test_inject else None
-        inject = raw_inject if isinstance(raw_inject, dict) else None
+        injection = (
+            self._injections.for_step(run_id, started.logical_step_id)
+            if self._injections is not None
+            else None
+        )
         provider = self._make_provider(run_id)
         outcome = await action.execute(
             canonical_args=started.canonical_args,
             fingerprint=fingerprint,
             provider=provider,
-            inject=inject if isinstance(inject, dict) else None,
+            inject=injection.as_options() if injection is not None else None,
         )
         crash(
             "W3_send_done_before_settle",
@@ -772,7 +777,7 @@ async def serve(
     scanner_poll_s: float = 5.0,
     max_attempts: int = 3,
     suspect_after_missed_heartbeats: int = 2,
-    allow_test_inject: bool = False,
+    injections: InjectionRegistry | None = None,
 ) -> None:
     """独立进程入口：`python -m app.runs.worker`。"""
     worker = RunWorker(
@@ -783,7 +788,7 @@ async def serve(
         scanner_poll_s=scanner_poll_s,
         max_attempts=max_attempts,
         suspect_after_missed_heartbeats=suspect_after_missed_heartbeats,
-        allow_test_inject=allow_test_inject,
+        injections=injections,
     )
     loop = asyncio.get_running_loop()
     for sig in (signal.SIGINT, signal.SIGTERM):
@@ -804,6 +809,7 @@ def _main() -> None:
     config = load_config_file(_config_path())
     runs = config.runs
     init_engine(settings.database_url)
+    # 独立进程默认不接注入侧信道（生产部署）；矩阵驱动显式传 InjectionRegistry。
     asyncio.run(
         serve(
             get_session_factory(),
@@ -813,7 +819,6 @@ def _main() -> None:
             scanner_poll_s=runs.scanner_poll_s,
             max_attempts=runs.max_attempts,
             suspect_after_missed_heartbeats=runs.suspect_after_missed_heartbeats,
-            allow_test_inject=runs.allow_test_inject,
         )
     )
 

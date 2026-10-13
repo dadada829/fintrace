@@ -36,6 +36,13 @@ class CreateRunRequest(BaseModel):
     kind: str = Field(default="linear_audit", max_length=64)
     plan: list[PlanStepRequest] = Field(min_length=1, max_length=MAX_PLAN_STEPS)
     budget_limits: dict[str, Any]
+    #: 故障注入（测试装置/崩溃矩阵专用）：
+    #: `{logical_step_id: {force_new_send|usage_missing|drop_response: bool}}`。
+    #: **故意不放在 `canonical_args` 里**：那是参与 hash 与动作身份的可恢复业务参数，
+    #: 掺注入键会污染身份、让调用方绕过供应商幂等并双扣预算，还会通过 result echo
+    #: 改变业务 digest。注入走进程内侧信道，不落库、不进 digest。
+    #: 仅当 `runs.allow_test_inject=true` 时被接受，否则 422（生产默认关闭）。
+    inject: dict[str, dict[str, bool]] | None = None
 
     @field_validator("budget_limits")
     @classmethod

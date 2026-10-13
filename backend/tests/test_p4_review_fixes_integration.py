@@ -19,6 +19,7 @@ from app.config.settings import EnvSettings
 from app.db.base import Base
 from app.db.models.runs import BudgetDimension, BudgetLedger, Run, RunStatus, StepStatus
 from app.runs import repository
+from app.runs.actions import OutcomeKind
 from app.runs.fake_provider import FakeProvider
 from app.runs.repository import PlanStep, StepRejectedError
 
@@ -696,17 +697,21 @@ async def test_worker_reads_frozen_execution_config(factory, tmp_path) -> None:
     assert max_attempts == 7
 
 
-async def test_test_inject_ignored_unless_enabled(factory, tmp_path) -> None:
-    """修复前公开的 POST /runs 可以带 canonical_args.test_inject 绕过供应商幂等、
-    制造第二次真实外发并双扣预算。默认关闭时注入必须被忽略。"""
+async def test_test_inject_in_canonical_args_is_just_a_business_param(tmp_path) -> None:
+    """`canonical_args.test_inject` 现在**只是普通业务参数**，没有任何注入语义。
+
+    修复前 worker 会读它并据此绕过供应商幂等、制造第二次真实外发；现在注入只走
+    进程内侧信道（InjectionRegistry），canonical_args 里的同名键不产生任何效果。
+    """
     from app.runs.actions import NoopAction, request_fingerprint
     from app.runs.canonical import prepare_canonical_args
 
     provider_dir = tmp_path / "provider"
+    # 带 test_inject 键的参数：照常参与 hash 与身份，但不触发任何故障
     storable, _text, digest = prepare_canonical_args(
         {"max_tokens": 5, "test_inject": {"force_new_send": True}}
     )
-    assert isinstance(storable, dict)  # prepare_canonical_args 保证顶层是对象
+    assert isinstance(storable, dict)
     fingerprint = request_fingerprint(
         run_id=str(uuid.uuid4()),
         logical_step_id="s1",
@@ -715,20 +720,97 @@ async def test_test_inject_ignored_unless_enabled(factory, tmp_path) -> None:
         canonicalization_version="2",
         canonical_args_sha256=digest,
     )
-    # 开关关闭：NoopAction 仍会重放既有回执（不产生新发送）
     provider = FakeProvider(provider_dir, run_id=uuid.uuid4())
     first = await NoopAction().execute(
-        canonical_args=storable,
-        fingerprint=fingerprint,
-        provider=provider,
-        inject=None,  # 开关关闭 → worker 传 None
+        canonical_args=storable, fingerprint=fingerprint, provider=provider
     )
     assert provider.count() == 1
+    # 相同身份重放：走 NoopAction 的既有回执分支，不产生第二次外发
     second = await NoopAction().execute(
-        canonical_args=storable,
-        fingerprint=fingerprint,
-        provider=provider,
-        inject=None,
+        canonical_args=storable, fingerprint=fingerprint, provider=provider
     )
-    assert provider.count() == 1, "注入被忽略时不得产生第二次外发"
+    assert provider.count() == 1, "canonical_args.test_inject 不得触发 force_new_send"
     assert first.usage == second.usage
+
+
+async def test_injection_registry_drives_injection(tmp_path) -> None:
+    """侧信道才是有注入效果的地方：登记了才注入，没登记就正常执行。"""
+    from app.runs.actions import NoopAction
+    from app.runs.injection import Injection, InjectionRegistry, parse_injection
+
+    run_id = uuid.uuid4()
+    registry = InjectionRegistry()
+    registry.register(run_id, "step-0", Injection(usage_missing=True))
+
+    assert registry.for_step(run_id, "step-0") == Injection(usage_missing=True)
+    assert registry.for_step(run_id, "step-1") is None  # 未登记：正常执行
+    assert registry.for_step(uuid.uuid4(), "step-0") is None  # 跨 run 隔离
+    registered = registry.for_step(run_id, "step-0")
+    assert registered is not None
+
+    provider = FakeProvider(tmp_path / "p1", run_id=uuid.uuid4())
+    outcome = await NoopAction().execute(
+        canonical_args={},
+        fingerprint="fp-reg",
+        provider=provider,
+        inject=registered.as_options(),
+    )
+    assert outcome.kind is OutcomeKind.UNCONFIRMABLE
+    assert provider.count() == 1  # 回执已落盘（缺用量）
+
+    # 非法键/非布尔值一律拒绝：拼错时立刻失败，而不是静默不注入
+    with pytest.raises(ValueError):
+        parse_injection({"usage_missing": "yes"})
+    with pytest.raises(ValueError):
+        parse_injection({"no_such_key": True})
+    registry.forget(run_id)
+    assert registry.for_step(run_id, "step-0") is None
+
+
+async def test_api_rejects_inject_field_when_disabled(factory, tmp_path) -> None:
+    """`inject` 字段只在 runs.allow_test_inject=true 时被接受（生产默认关闭）。"""
+    import httpx
+
+    from app.config.manager import ConfigManager
+    from app.config.models import RunsSection
+    from app.main import create_app
+    from tests.conftest import make_config_file
+
+    config_file = make_config_file(
+        tmp_path,
+        runs=RunsSection(
+            inline_worker=False,
+            scanner_poll_s=0.05,
+            fake_provider_dir=str(tmp_path / "provider"),
+            allow_test_inject=False,  # 默认关闭
+        ).model_dump(),
+    )
+    app = create_app(
+        EnvSettings(),
+        config=ConfigManager(EnvSettings(), file_config=config_file),
+        configure_logging=False,
+        load_db_overrides=False,
+        runs_session_factory=factory,
+    )
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://fixture") as client,
+    ):
+        response = await client.post(
+            "/api/v1/runs",
+            json={
+                "plan": [
+                    {
+                        "logical_step_id": "s1",
+                        "operation": "fake.noop@1",
+                        "canonical_args": {"max_tokens": 5},
+                    }
+                ],
+                "budget_limits": LIMITS,
+                "inject": {"s1": {"usage_missing": True}},
+            },
+        )
+        assert response.status_code == 422, "未开启注入时必须 422 拒绝"
+    async with factory() as session:
+        count = await session.scalar(text("SELECT count(*) FROM runs"))
+    assert count == 0, "拒绝的创建不能留下任何 run"

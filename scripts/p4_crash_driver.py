@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import sys
 import time
@@ -28,6 +29,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from app.runs import repository
 from app.runs.actions import ActionRegistry
 from app.runs.fake_provider import FakeProvider
+from app.runs.injection import InjectionRegistry
 from app.runs.worker import RunWorker
 
 
@@ -58,6 +60,18 @@ async def main() -> int:
         else FakeProvider(provider_root, run_id=run_id)
     )
     provider_factory = NoQueryProvider if os.environ.get("P4_NO_QUERY") == "1" else FakeProvider
+    # 故障注入走进程内侧信道（InjectionRegistry）：矩阵用 P4_INJECT 把注入意图传给
+    # 驱动进程，形如 '{"step-0":{"usage_missing":true}}'。**不读 canonical_args** ——
+    # 那是参与 hash 与动作身份的可恢复业务参数，掺注入键会污染身份、让公开 POST /runs
+    # 能绕过供应商幂等并双扣预算，还会通过 result echo 改变业务 digest。
+    injections = InjectionRegistry()
+    raw_inject = os.environ.get("P4_INJECT")
+    if raw_inject:
+        try:
+            injections.register_many(run_id, json.loads(raw_inject))
+        except ValueError as exc:
+            print(f"P4_INJECT 解析失败：{exc}", flush=True)
+            return 4
     worker = RunWorker(
         factory,
         registry=ActionRegistry(),
@@ -67,9 +81,7 @@ async def main() -> int:
         heartbeat_interval_s=max(1.0, lease_ttl_s / 3),
         scanner_poll_s=0.05,
         max_attempts=3,
-        # 矩阵驱动是测试装置：故障注入必须可用（生产 worker 默认关闭，
-        # 公开 POST /runs 不能借 canonical_args.test_inject 绕过供应商幂等）。
-        allow_test_inject=True,
+        injections=injections,
     )
     del provider  # 仅用于上面二选一；实际 provider 由 worker 按 run 自建
     deadline = time.monotonic() + float(os.environ.get("P4_CLAIM_TIMEOUT_S", "180"))

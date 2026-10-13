@@ -148,16 +148,17 @@ async def teardown_schema(dsn: str, schema: str) -> None:
 
 
 async def create_matrix_run(factory, *, provider_dir: Path, usage_missing: bool = False) -> str:
+    # 故障注入走进程内侧信道（P4_INJECT → 驱动进程的 InjectionRegistry），
+    # **不掺进 canonical_args**：那是参与 hash 与动作身份的可恢复业务参数，
+    # 掺注入键会让同一逻辑动作的身份随测试探针变化，还会通过 result echo
+    # 改变业务 digest。用法：'{"step-0":{"usage_missing":true}}'。
     plan = PLAN
     if usage_missing:
         plan = [
             PlanStep(
                 logical_step_id=step.logical_step_id,
                 operation=step.operation,
-                canonical_args={
-                    **step.canonical_args,
-                    "test_inject": {"usage_missing": True},
-                },
+                canonical_args=step.canonical_args,
             )
             for step in PLAN
         ]
@@ -291,6 +292,7 @@ def spawn_driver(
     crash_point: str | None,
     lease_ttl_s: int,
     no_query: bool = False,
+    inject: dict[str, dict[str, bool]] | None = None,
 ) -> subprocess.Popen:
     env = dict(os.environ)
     env.update(
@@ -313,6 +315,11 @@ def spawn_driver(
         env["P4_NO_QUERY"] = "1"
     else:
         env.pop("P4_NO_QUERY", None)
+    # 故障注入走侧信道：不掺 canonical_args（不参与 hash/动作身份，也不进 digest）
+    if inject:
+        env["P4_INJECT"] = json.dumps(inject, ensure_ascii=False)
+    else:
+        env.pop("P4_INJECT", None)
     return subprocess.Popen(
         [sys.executable, str(DRIVER)],
         cwd=str(BACKEND),
@@ -596,6 +603,12 @@ async def run_matrix(args: argparse.Namespace) -> int:
             run_id = await create_matrix_run(
                 factory, provider_dir=provider_root, usage_missing=usage_missing
             )
+            # 注入走侧信道：按逻辑步骤登记，不掺 canonical_args（不参与 hash/动作身份）
+            inject = (
+                {step.logical_step_id: {"usage_missing": True} for step in PLAN}
+                if usage_missing
+                else None
+            )
             process = spawn_driver(
                 run_id=run_id,
                 dsn=dsn,
@@ -605,6 +618,7 @@ async def run_matrix(args: argparse.Namespace) -> int:
                 crash_point=spec["point"],
                 lease_ttl_s=lease_ttl_s,
                 no_query=bool(spec.get("no_query")),
+                inject=inject,
             )
             code, out = wait_process(process, timeout_s=120)
             await asyncio.sleep(0.8)
@@ -626,6 +640,7 @@ async def run_matrix(args: argparse.Namespace) -> int:
                 crash_point=None,
                 lease_ttl_s=lease_ttl_s,
                 no_query=bool(spec.get("no_query")),
+                inject=inject,
             )
             code, out = wait_process(process, timeout_s=lease_ttl_s + 150)
             final = await snapshot_run(factory, run_id)

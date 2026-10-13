@@ -278,7 +278,7 @@ async def test_inline_worker_unknown_when_usage_missing(factory, tmp_path) -> No
         {
             "logical_step_id": "fetch-1",
             "operation": "fake.noop@1",
-            "canonical_args": {"max_tokens": 10, "test_inject": {"usage_missing": True}},
+            "canonical_args": {"max_tokens": 10},
         }
     ]
     async with (
@@ -286,7 +286,15 @@ async def test_inline_worker_unknown_when_usage_missing(factory, tmp_path) -> No
         httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://fixture") as client,
     ):
         run_id = (
-            await client.post("/api/v1/runs", json={"plan": plan, "budget_limits": LIMITS})
+            await client.post(
+                "/api/v1/runs",
+                json={
+                    "plan": plan,
+                    "budget_limits": LIMITS,
+                    # 注入走顶层侧信道，不掺 canonical_args（不参与 hash/动作身份，也不进 digest）
+                    "inject": {"fetch-1": {"usage_missing": True}},
+                },
+            )
         ).json()["data"]["run_id"]
         # 缺用量 → unknown：run 不终态、步骤 unknown、预留不释放（不能当 0）
         async with asyncio.timeout(10):
@@ -308,7 +316,7 @@ async def test_inline_worker_retries_until_success(factory, tmp_path) -> None:
         {
             "logical_step_id": "fetch-1",
             "operation": "fake.noop@1",
-            "canonical_args": {"max_tokens": 10, "test_inject": {"drop_response": True}},
+            "canonical_args": {"max_tokens": 10},
         }
     ]
     async with (
@@ -316,7 +324,14 @@ async def test_inline_worker_retries_until_success(factory, tmp_path) -> None:
         httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://fixture") as client,
     ):
         run_id = (
-            await client.post("/api/v1/runs", json={"plan": plan, "budget_limits": LIMITS})
+            await client.post(
+                "/api/v1/runs",
+                json={
+                    "plan": plan,
+                    "budget_limits": LIMITS,
+                    "inject": {"fetch-1": {"drop_response": True}},
+                },
+            )
         ).json()["data"]["run_id"]
         async with asyncio.timeout(10):
             while True:

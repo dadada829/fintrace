@@ -13,10 +13,11 @@
 并补 41 项回归测试（23 单测 + 18 集成）。
 
 **遗留事项**：崩溃矩阵（40/40）与三道规模门已于 2026-10-13 修复后重跑并通过（证据
-`docs/review/2026-10-13-p4-crash-matrix/`），未破坏恢复语义与规模阈值；剩余为 3 项非阻塞项
-（`test_inject` 未彻底移出 `canonical_args`、digest 字段集未含 `step.error`、
-`_load_ledger_state` 前缀模式只过滤 outstanding）。token/真实计量与 P3 边界两门仍待 OQ9
-适配器（ADR 已登记，非本轮范围）。
+`docs/review/2026-10-13-p4-crash-matrix/`），未破坏恢复语义与规模阈值；`test_inject`
+已移出 `canonical_args`（改走进程内侧信道，矩阵重跑 40/40 + 4 变体全通过、基线 digest
+不变）。剩余为 2 项非阻塞项（digest 字段集未含 `step.error`、`_load_ledger_state`
+前缀模式只过滤 outstanding）。token/真实计量与 P3 边界两门仍待 OQ9 适配器
+（ADR 已登记，非本轮范围）。
 
 ## 实测结果
 
@@ -26,9 +27,9 @@
 | P4 集成测试 | 48 passed / 0 failed | 含本轮新增 18 项回归；真库随机 schema 隔离 |
 | 崩溃矩阵（ADR-0034 D4） | **40/40 + 4 变体全通过** | 修复后重跑，四窗口各 10 次独立进程 SIGKILL，恢复后与无崩溃基线同状态同 digest（`46d97bdae093…`）；证据 `docs/review/2026-10-13-p4-crash-matrix/` |
 | 三道规模门 | 3 passed（116s） | 50 轮 lease 抢占、1,000 次预算操作、1,000 事件 20 断点 SSE 重放；修复后重跑 |
-| 全量单测 | 3181 passed / 0 failed，159 个集成用例被筛除 | 无既有测试被破坏 |
-| Ruff lint / format | 全范围通过（465 文件） | 含新增测试与脚本 |
-| mypy | 287 个源文件无错误 | 修复过程中新引入 3 处，已清零 |
+| 全量单测 | 3181 passed / 0 failed，161 个集成用例被筛除 | 无既有测试被破坏 |
+| Ruff lint / format | 全范围通过（466 文件） | 含新增测试与脚本 |
+| mypy | 288 个源文件无错误 | 修复过程中新引入 3 处，已清零 |
 | alembic | `upgrade`/`downgrade` 往返通过；`alembic check` 无漂移 | 新迁移 `20261013_1330_p4_ledger_finite` |
 
 ## 缺陷清单
@@ -129,9 +130,12 @@ cd backend
    表现为"进程正常结束、未被硬杀"的假通过。已在 `settle_and_succeed` 的
    flush 之后、commit 之前补上同一注入点。教训：**重构调用路径后必须核对崩溃探针的可达性**，
    否则矩阵会在缺失的格子上给出绿色。
-3. **`test_inject` 迁移的历史包袱**：崩溃矩阵与两个 API 集成用例仍在用
-   `canonical_args.test_inject`，只是改由 `allow_test_inject` 开关控制。彻底方案是把注入
-   移出 `canonical_args`（独立注入通道，不进 hash 与动作身份），需同步改矩阵脚本与驱动。
+3. ~~**`test_inject` 迁移的历史包袱**~~ —— **已修复**：新增 `app/runs/injection.py`
+   的进程内侧信道（`InjectionRegistry`，按 (run_id, logical_step_id) 索引，不落库、
+   不进 hash、不进动作身份、不进 digest）。`canonical_args.test_inject` 现在只是普通
+   业务参数，无任何注入语义；`POST /runs` 改为接受顶层 `inject` 字段（仅当
+   `runs.allow_test_inject=true`，否则 422）；崩溃矩阵经 `P4_INJECT` 环境变量把注入
+   意图传给驱动进程。矩阵重跑 40/40 + 4 变体全通过，基线 digest 不变。
 4. **digest 字段集未含 `step.error`**（ADR 冻结的字段集）：两种完全不同的失败会得到同一
    digest。变更需升 `DIGEST_VERSION` 并重跑崩溃矩阵，本轮未动。
 5. **`_load_ledger_state` 前缀模式只过滤 outstanding**，`spent`/`released` 仍是全 run 汇总：

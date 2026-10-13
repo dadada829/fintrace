@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import uuid
+from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -18,6 +19,7 @@ from app.config.models import RunsSection
 from app.observability.logging import get_logger
 from app.runs.actions import ActionRegistry
 from app.runs.fake_provider import FakeProvider
+from app.runs.injection import InjectionRegistry
 from app.runs.worker import RunWorker
 
 _logger = get_logger("fintrace.runs.runtime")
@@ -42,9 +44,19 @@ class RunsRuntime:
         # 不预先构造共享 receipts.jsonl 的 provider：指纹已含 run_id，且该字段无人读取，
         # 留着就是一个"跨 run 串回执"的陷阱。
         self.provider = provider
+        # 故障注入侧信道：进程内、不落库、不进 hash/动作身份。inline worker 共享同一个
+        # 登记表，创建接口在唤醒 worker **之前**完成登记，避免"已执行才注册"的竞态。
+        self.injections = InjectionRegistry()
         self._worker: RunWorker | None = None
         self._worker_task: asyncio.Task[None] | None = None
         self._closed = False
+
+    def register_injection(self, run_id: uuid.UUID, mapping: dict[str, Any]) -> None:
+        """按 logical_step_id 批量登记故障注入（仅供测试装置/矩阵驱动调用）。
+
+        必须在唤醒 worker 之前调用：worker 被唤醒后才登记会竞态失败。
+        """
+        self.injections.register_many(run_id, mapping)
 
     def start_inline_worker(self) -> None:
         """进程内启动 worker（runs.inline_worker=true 时由 lifespan 调用）。"""
@@ -59,7 +71,7 @@ class RunsRuntime:
             scanner_poll_s=self.config.scanner_poll_s,
             max_attempts=self.config.max_attempts,
             suspect_after_missed_heartbeats=self.config.suspect_after_missed_heartbeats,
-            allow_test_inject=self.config.allow_test_inject,
+            injections=self.injections,
         )
         self._worker_task = asyncio.create_task(self._worker.serve(), name="p4-runs-worker")
         _logger.info("p4 inline worker 已启动", extra={"instance": self._worker.instance_id})

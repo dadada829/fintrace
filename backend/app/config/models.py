@@ -161,10 +161,11 @@ class RunsSection(_Section):
     fake_provider_dir: str = "./var/p4-fake-provider"
     # 是否随 API 进程内启动 worker（False 时由独立进程 python -m app.runs.worker 承担）。
     inline_worker: bool = False
-    # 是否允许 worker 读取 canonical_args.test_inject 故障注入（force_new_send /
-    # usage_missing / drop_response）。**默认 False**：canonical_args 参与 hash 与动作
-    # 身份，公开的 POST /runs 一旦能带 test_inject 就可绕过供应商幂等、制造第二次
-    # 真实外发并双扣预算（ADR-0034 D2/D4）。只有测试/崩溃矩阵驱动显式开启。
+    # 是否允许公开的 POST /runs 接受 `inject` 故障注入字段（force_new_send /
+    # usage_missing / drop_response）。**默认 False**：注入仅供测试装置与崩溃矩阵
+    # 驱动使用。注入本身走进程内侧信道（InjectionRegistry，不落库、不进 hash/动作
+    # 身份、不进 digest）；此开关只决定"是否允许从 HTTP 请求体传入"。
+    # 独立进程 worker 与崩溃矩阵驱动不经此开关（它们直接构造 InjectionRegistry）。
     allow_test_inject: bool = False
     # SSE 轮询与心跳间隔（与 P1 ingest 同构）。SSE 心跳不复用 lease 心跳间隔：
     # 后者是 lease 参数，改它必须重跑 lease/崩溃门，不应顺带改变 SSE 节奏。
