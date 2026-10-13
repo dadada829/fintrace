@@ -25,7 +25,7 @@ import uuid
 from collections.abc import AsyncIterator, Collection
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, cast
 
 from sqlalchemy import Float, Select, func, select, text
 from sqlalchemy.exc import DBAPIError
@@ -33,6 +33,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.chunks import Chunk
 from app.observability.logging import get_logger
+from app.rag.lexical_score import unique_or_score_query
 from app.rag.models import NARRATIVE_DEFAULT_LIMIT, TABLE_DEFAULT_LIMIT
 from app.rag.vector import EvidenceSpace
 
@@ -50,7 +51,7 @@ _HAS_DIGIT_RE = re.compile(r"[0-9]")
 
 _logger = get_logger(__name__)
 # 先物化调用方的设置，再设置 LOCAL；不能依赖 SELECT 两个表达式的求值顺序。
-# 此 CTE 只负责设置，不改写检索 SQL 的 tsquery/过滤/分值/严格排序。
+# 原查询构造与 LOCAL 设置可在同一往返完成；过滤仍使用数据库原始 tsquery。
 _ENTER_CUSTOM_PLAN = text(
     "WITH previous AS MATERIALIZED "
     "(SELECT current_setting('plan_cache_mode') AS mode) "
@@ -61,7 +62,9 @@ _RESTORE_PLAN = text("SELECT set_config('plan_cache_mode', :previous_mode, true)
 
 
 @asynccontextmanager
-async def _custom_lexical_plan(session: AsyncSession) -> AsyncIterator[None]:
+async def _custom_lexical_plan(
+    session: AsyncSession, *, candidate_tsq: str | None = None, query: str | None = None
+) -> AsyncIterator[str | None]:
     """只在这次词法 SQL 使用 custom plan，退出后恢复调用方原设置。
 
     asyncpg 缓存的预备语句在 auto 下可于第六次转 generic，导致 tsquery
@@ -70,9 +73,22 @@ async def _custom_lexical_plan(session: AsyncSession) -> AsyncIterator[None]:
     不向已坏事务追加恢复 SQL，由调用方结束事务/驱动断连恢复设置。
     本函数不提交或回滚调用方的事务。
     """
-    previous = (await session.execute(_ENTER_CUSTOM_PLAN)).scalar_one()
+    if candidate_tsq is None:
+        previous = (await session.execute(_ENTER_CUSTOM_PLAN)).scalar_one()
+        prepared = None
+    else:
+        # candidate_tsq 只来自本模块 SQL 骨架，用户值经 :query 绑定。
+        enter = text(
+            _ENTER_CUSTOM_PLAN.text.replace(
+                " FROM previous",
+                f", CAST({candidate_tsq} AS text) AS candidate_tsquery FROM previous",
+            )
+        )
+        previous, _mode, prepared = (await session.execute(enter, {"query": query})).one()
     try:
-        yield
+        if candidate_tsq is not None and not isinstance(prepared, str):
+            raise TypeError("database candidate_tsquery must be text")
+        yield prepared
     except (DBAPIError, asyncio.CancelledError):
         raise
     except BaseException:
@@ -147,7 +163,7 @@ def build_candidate_tsquery(query: str) -> tuple[bool, bool, str | None]:
     """严格查询与正文 OR 的候选并集；不由其他切片是否命中决定来源资格。
 
     纯数字仍保留原严格规则。文本问句的严格命中也全部保留；扩大后的
-    同一 tsquery 用于过滤和 ts_rank，不增加各空间 Top-K 或放宽文档范围。
+    原 tsquery 用于过滤；评分允许等分值词项压缩，不增加 Top-K 或放宽文档范围。
     """
     has_text, has_digit, strict = build_tsquery(query)
     if strict is None or not has_text:
@@ -165,11 +181,12 @@ def build_lexical_stmt(
     space: EvidenceSpace,
     limit: int,
     tsq: str,
+    score_tsq: str | None = None,
 ) -> Select:
     """词法查询语句（纯函数：拆出来为了能编译断言，见 tests/test_rag_lexical.py）。
 
-    `tsq` 是 `build_tsquery` 的组合骨架（只含本模块常量与 `:query`
-    绑定点）；语句经 `session.execute(stmt, {"query": ...})` 执行。
+    tsq/score_tsq 只接受模块生成的 SQL 骨架；所有查询值参数化绑定。
+    score_tsq 可指定等分值的评分输入，不能替换候选过滤 tsq。
     """
     if not allowed_doc_ids:
         raise ValueError("allowed_doc_ids 为空：空集合不是全库（方案 F-01）")
@@ -180,7 +197,9 @@ def build_lexical_stmt(
     # 裸 text("... AS score") 虽能生成 SQL，但不登记 ORM 结果列；非空命中时
     # AsyncSession 的 row.score 会 AttributeError。显式类型与 label 保留列映射，
     # tsquery 中的 :query 仍由 text() 注册绑定，排序/分支规则不变。
-    score = func.ts_rank(Chunk.content_tsv, text(tsq), type_=Float()).label("score")
+    score = func.ts_rank(
+        Chunk.content_tsv, text(score_tsq if score_tsq is not None else tsq), type_=Float()
+    ).label("score")
     return (
         select(Chunk.chunk_id, Chunk.text, score)
         .where(
@@ -229,11 +248,31 @@ async def retrieve_lexical_channel(
             numeric_branch=False,
             shortfall_reason=None,
         )
-    stmt = build_lexical_stmt(
-        allowed_doc_ids=frozenset(allowed_doc_ids), space=space, limit=limit, tsq=tsq
-    )
-    async with _custom_lexical_plan(session):
-        rows = (await session.execute(stmt, {"query": query})).all()
+    # Narrative 通用压缩未稳定改善三轮尾延迟，保留 ADR-0037 原查询。
+    # Table 三轮重复/混合尾延迟均改善，只在已验证空间使用等分值压缩。
+    if space is EvidenceSpace.NARRATIVE:
+        stmt = build_lexical_stmt(
+            allowed_doc_ids=frozenset(allowed_doc_ids), space=space, limit=limit, tsq=tsq
+        )
+        async with _custom_lexical_plan(session):
+            rows = (await session.execute(stmt, {"query": query})).all()
+    else:
+        # 所有范围检查在 LOCAL 设置前完成；冻住调用方可变集合。
+        docs = frozenset(allowed_doc_ids)
+        stmt = build_lexical_stmt(
+            allowed_doc_ids=docs,
+            space=space,
+            limit=limit,
+            tsq="CAST(:prepared_tsquery AS tsquery)",
+            score_tsq="CAST(:score_tsquery AS tsquery)",
+        )
+        async with _custom_lexical_plan(session, candidate_tsq=tsq, query=query) as prepared:
+            score_query = unique_or_score_query(cast(str, prepared))
+            rows = (
+                await session.execute(
+                    stmt, {"prepared_tsquery": prepared, "score_tsquery": score_query.value}
+                )
+            ).all()
     candidates = tuple(
         LexicalCandidate(
             chunk_id=row.chunk_id,

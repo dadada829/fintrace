@@ -20,7 +20,14 @@ CHUNK = uuid.UUID(int=2)
 class PlanSession:
     """模拟已复现的第六次转 generic，记录每次查询实际见到的设置。"""
 
-    def __init__(self, mode="auto", error=None, restore_error=None):
+    def __init__(
+        self,
+        mode="auto",
+        error=None,
+        restore_error=None,
+        prepared="'regulatory' & '2025' | 'regulatory'",
+    ):
+        self.prepared = prepared
         self.mode = mode
         self.error = error
         self.restore_error = restore_error
@@ -38,29 +45,36 @@ class PlanSession:
             self.plans.append("custom" if custom else "generic")
             if self.error is not None:
                 raise self.error
-            assert params == {"query": "regulatory jurisdictions 2025"}
+            assert params in (
+                {"query": "regulatory jurisdictions 2025"},
+                {"prepared_tsquery": self.prepared, "score_tsquery": "'2025' | 'regulatory'"},
+            )
             return SimpleNamespace(all=lambda: self.rows)
         sql = str(stmt)
         assert "set_config('plan_cache_mode'" in sql
         assert ", true)" in sql  # 只能事务局部设置，不能污染池内连接。
-        if params is None:
+        if "current_setting" in sql:
             assert "MATERIALIZED" in sql and "current_setting('plan_cache_mode')" in sql
             previous = self.mode
             self.previous_modes.append(previous)
             self.mode = "force_custom_plan"
-            return SimpleNamespace(scalar_one=lambda: previous)
+            if params is None:
+                return SimpleNamespace(scalar_one=lambda: previous)
+            assert params == {"query": "regulatory jurisdictions 2025"}
+            assert "CAST(" in sql and "plainto_tsquery" in sql
+            return SimpleNamespace(one=lambda: (previous, "force_custom_plan", self.prepared))
         if self.restore_error is not None:
             raise self.restore_error
         self.mode = params["previous_mode"]
         return SimpleNamespace()
 
 
-async def retrieve(session):
+async def retrieve(session, space=EvidenceSpace.NARRATIVE):
     return await retrieve_lexical_channel(
         session,
         "regulatory jurisdictions 2025",
         allowed_doc_ids={DOC},
-        space=EvidenceSpace.NARRATIVE,
+        space=space,
     )
 
 
@@ -78,11 +92,12 @@ async def test_eight_repetitions_never_switch_to_generic_and_restore_caller_sett
 
 
 @pytest.mark.asyncio
-async def test_python_error_restores_setting_and_preserves_error():
+@pytest.mark.parametrize("space", list(EvidenceSpace))
+async def test_python_error_restores_setting_and_preserves_error(space):
     error = RuntimeError("row adaptation failed")
     session = PlanSession(error=error)
     with pytest.raises(RuntimeError) as caught:
-        await retrieve(session)
+        await retrieve(session, space)
     assert caught.value is error
     assert session.mode == "auto"
 
@@ -91,29 +106,32 @@ async def test_python_error_restores_setting_and_preserves_error():
 @pytest.mark.parametrize(
     "error", [DBAPIError("query", {}, ValueError("SQL error")), asyncio.CancelledError()]
 )
-async def test_database_failure_or_cancel_does_not_issue_sql_in_broken_transaction(error):
+@pytest.mark.parametrize("space", list(EvidenceSpace))
+async def test_database_failure_or_cancel_does_not_issue_sql_in_broken_transaction(error, space):
     session = PlanSession(error=error)
     with pytest.raises(type(error)) as caught:
-        await retrieve(session)
+        await retrieve(session, space)
     assert caught.value is error
     assert len(session.calls) == 2  # 由调用方事务结束/驱动断连恢复 LOCAL 设置。
 
 
 @pytest.mark.asyncio
-async def test_cleanup_error_does_not_hide_query_error_and_is_logged(caplog):
+@pytest.mark.parametrize("space", list(EvidenceSpace))
+async def test_cleanup_error_does_not_hide_query_error_and_is_logged(caplog, space):
     error = RuntimeError("row adaptation failed")
     session = PlanSession(error=error, restore_error=RuntimeError("restore failed"))
     with pytest.raises(RuntimeError) as caught:
-        await retrieve(session)
+        await retrieve(session, space)
     assert caught.value is error
     assert "lexical_plan_restore_failed" in caplog.text
 
 
 @pytest.mark.asyncio
-async def test_restore_failure_after_success_is_not_reported_as_success():
+@pytest.mark.parametrize("space", list(EvidenceSpace))
+async def test_restore_failure_after_success_is_not_reported_as_success(space):
     session = PlanSession(restore_error=RuntimeError("restore failed"))
     with pytest.raises(RuntimeError, match="restore failed"):
-        await retrieve(session)
+        await retrieve(session, space)
 
 
 @pytest.mark.asyncio
@@ -124,3 +142,44 @@ async def test_invalid_doc_scope_does_not_change_plan_setting():
             session, "scope", allowed_doc_ids=set(), space=EvidenceSpace.TABLE
         )
     assert session.calls == []
+
+
+@pytest.mark.asyncio
+async def test_preparation_and_setting_share_one_roundtrip_and_preserve_filter():
+    session = PlanSession()
+    await retrieve(session, EvidenceSpace.TABLE)
+    assert len(session.calls) == 3
+    sql = str(session.calls[1][0])
+    assert "chunks.content_tsv @@ CAST(:prepared_tsquery AS tsquery)" in sql
+    assert "ts_rank(chunks.content_tsv, CAST(:score_tsquery AS tsquery))" in sql
+    assert "ORDER BY score DESC, chunks.chunk_id ASC" in sql
+    assert session.calls[0][1] == {"query": "regulatory jurisdictions 2025"}
+
+
+@pytest.mark.asyncio
+async def test_invalid_database_preparation_restores_setting_before_raising():
+    session = PlanSession(prepared=None)
+    with pytest.raises(TypeError, match="candidate_tsquery"):
+        await retrieve(session, EvidenceSpace.TABLE)
+    assert session.mode == "auto"
+    assert len(session.calls) == 2 and session.plans == []
+
+
+@pytest.mark.asyncio
+async def test_narrative_keeps_original_sql_without_preparing_or_compressing():
+    session = PlanSession()
+    await retrieve(session)
+    assert len(session.calls) == 3 and session.calls[0][1] is None
+    assert session.calls[1][1] == {"query": "regulatory jurisdictions 2025"}
+    assert " || " in str(session.calls[1][0]) and "replace(plainto_tsquery" in str(
+        session.calls[1][0]
+    )
+    assert "prepared_tsquery" not in str(session.calls[1][0])
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("mode", ["auto", "force_generic_plan", "force_custom_plan"])
+async def test_table_preparation_restores_all_caller_modes(mode):
+    session = PlanSession(mode)
+    await retrieve(session, EvidenceSpace.TABLE)
+    assert session.plans == ["custom"] and session.mode == mode

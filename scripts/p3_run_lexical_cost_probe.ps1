@@ -1,7 +1,7 @@
 ﻿# 从普通工程用户运行；子进程输出写文件，避免控制台选择暂停测量。
 param(
     [string]$OutputDirectory = '',
-    [ValidateSet('cost', 'late_text')][string]$Stage = 'cost',
+    [ValidateSet('cost', 'late_text', 'score_unique', 'score_production')][string]$Stage = 'cost',
     [switch]$KeepSession
 )
 $ErrorActionPreference = 'Stop'
@@ -28,8 +28,10 @@ $env:FINTRACE_P3_PUBLIC_RUNTIME = 'public-v4-complete-source-20261011'
 $env:FINTRACE_P3_PUBLIC_METADATA_SSH_KEY = $engineeringKey
 $env:UV_CACHE_DIR = Join-Path $repository 'backend\var\uv-cache'
 $env:UV_PYTHON_INSTALL_DIR = Join-Path $repository 'backend\var\python-runtime'
+$probeScript = 'scripts/p3_lexical_cost_probe.py'
+if ($Stage -eq 'score_unique' -or $Stage -eq 'score_production') { $probeScript = 'scripts/p3_lexical_score_probe.py' }
 $arguments = @(
-    '-u', 'scripts/p3_lexical_cost_probe.py',
+    '-u', $probeScript,
     '--manifest', 'backend/var/p3-phase-a-task567-v1/manifest-v5/manifest.json',
     '--binding', 'backend/var/p3-public-rebuild-v4/binding',
     '--historical-queries', 'backend/var/p3-lexical-plan-historical/queries',
