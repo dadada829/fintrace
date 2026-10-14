@@ -33,6 +33,7 @@ from scripts.p3_public_fullchain_perf import (
     observe_model_http,
     performance_config,
 )
+from scripts.p3_public_negative_reviews import REMAINING_REVIEW
 from scripts.p3_public_negatives import PROPOSALS
 from scripts.p3_public_negatives import validate as validate_negatives
 from scripts.p3_public_preaccept import candidate_code
@@ -249,6 +250,7 @@ async def run(ctx: Any, args: Any, gates: Any) -> dict:
             validate_negatives,
             args.output / "negative-preconditions",
             ROOT / "docs/review/2026-10-11-p3-five-negative-semantic-evidence",
+            REMAINING_REVIEW,
         )
         deps = env.model_dependencies()
         # 与 HTTP 生产入口使用相同原件读取器，不缓存整次模型响应。

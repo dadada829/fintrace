@@ -25,6 +25,11 @@ from scripts.p3_evidence_match import SourceCatalog
 from scripts.p3_gold_contract import FactTruth, NegativeControl, canonical_sha256, content_sha256
 from scripts.p3_public_binding import LiveSources
 from scripts.p3_public_corpus import inventory, runtime_dsn, snapshot
+from scripts.p3_public_negative_reviews import (
+    combine_reviews,
+    load_remaining_review,
+    verify_current_review,
+)
 from scripts.p3_split_gold import write_new
 
 PROPOSALS = ROOT / "docs/evaluation/p3/remaining-annotation-plan-v1/public-negative-proposals.json"
@@ -167,13 +172,21 @@ def predicate(
     raise ValueError("unsupported_public_negative_category")
 
 
-def validate(output: Path, semantic_review: Path | None = None) -> dict[str, Any]:
+def validate(
+    output: Path,
+    semantic_review: Path | None = None,
+    remaining_semantic_review: Path | None = None,
+) -> dict[str, Any]:
     sources, plan = inventory()
     raw = PROPOSALS.read_bytes()
     proposals = json.loads(raw)["proposals"]
     if len(proposals) != 42:
         raise ValueError("public_negative_fixed_denominator_changed")
-    reviewed = load_semantic_review(semantic_review, proposals)
+    reviewed = combine_reviews(
+        load_semantic_review(semantic_review, proposals),
+        load_remaining_review(remaining_semantic_review, proposals),
+        proposals,
+    )
     p2_raw = (ROOT / "docs/reviews/p2-core-labels-v5/manifest.json").read_bytes()
     if content_sha256(p2_raw) != P2_HASH:
         raise ValueError("approved_p2_seed_manifest_drift")
@@ -242,13 +255,22 @@ def validate(output: Path, semantic_review: Path | None = None) -> dict[str, Any
             )
             semantic = reviewed.get(control.control_id)
             if semantic:
-                if (
-                    semantic["source_sha256"] != doc["file_hash"]
-                    or details["all_source_year_mentions"] != semantic["year_mention_records"]
-                ):
-                    raise ValueError("reviewed_negative_current_corpus_year_context_drift")
-                passed = True
-                details["semantic_absence_basis"] = "owner_review_of_all_original_year_contexts"
+                if "approved_predicate" in semantic:
+                    verify_current_review(
+                        semantic,
+                        source_sha=doc["file_hash"],
+                        corpus_sha=before["corpus_sha256"],
+                        passed=good and passed,
+                        details=details,
+                    )
+                else:
+                    if (
+                        semantic["source_sha256"] != doc["file_hash"]
+                        or details["all_source_year_mentions"] != semantic["year_mention_records"]
+                    ):
+                        raise ValueError("reviewed_negative_current_corpus_year_context_drift")
+                    passed = True
+                    details["semantic_absence_basis"] = "owner_review_of_all_original_year_contexts"
                 details.update(semantic)
             record = {
                 "control_id": control.control_id,
@@ -306,10 +328,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--semantic-review", type=Path)
+    parser.add_argument("--remaining-semantic-review", type=Path)
     args = parser.parse_args()
     try:
         args.output.mkdir(parents=True, exist_ok=False)
-        result = validate(args.output, args.semantic_review)
+        result = validate(args.output, args.semantic_review, args.remaining_semantic_review)
     except Exception as exc:  # noqa: BLE001 — 不回显数据库凭证。
         print(
             json.dumps(
