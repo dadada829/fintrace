@@ -84,21 +84,39 @@ class TestCandidateUnion:
 
         # 此 stub 仅钉控制流，实际招商银行失败原文另由实库探针验证。
         rows = [
-            SimpleNamespace(chunk_id=uuid.uuid4(), text="strict result", score=0.2),
-            SimpleNamespace(chunk_id=uuid.uuid4(), text="partial text result", score=0.1),
+            SimpleNamespace(
+                chunk_id=uuid.uuid4(), text="strict result", score=0.2, restored_mode="auto"
+            ),
+            SimpleNamespace(
+                chunk_id=uuid.uuid4(), text="partial text result", score=0.1, restored_mode="auto"
+            ),
         ]
 
         class Session:
             calls = 0
 
             async def execute(self, statement, params=None):
+                if "current_setting('plan_cache_mode')" in str(statement):
+                    sql = str(statement)
+                    assert " || " in sql and "replace(plainto_tsquery" in sql
+                    assert params == {"query": "source disclosure"}
+                    return SimpleNamespace(
+                        one=lambda: (
+                            "auto",
+                            "force_custom_plan",
+                            "'source' & 'disclosure' | 'source' | 'disclosure'",
+                        )
+                    )
                 if "set_config('plan_cache_mode'" in str(statement):
                     return SimpleNamespace(scalar_one=lambda: "auto")
                 self.calls += 1
                 sql = str(statement.compile(dialect=postgresql.dialect()))
-                assert " || " in sql and "replace(plainto_tsquery" in sql
                 assert "doc_id IN" in sql and "chunk_type IN" in sql
-                assert params == {"query": "source disclosure"}
+                assert params == {
+                    "previous_mode": "auto",
+                    "prepared_tsquery": "'disclosure' | 'source'",
+                    "score_tsquery": "'disclosure' | 'source'",
+                }
                 return SimpleNamespace(all=lambda: rows)
 
         session = Session()

@@ -3,6 +3,7 @@
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from uuid import UUID
 
 import pytest
@@ -32,6 +33,67 @@ def test_expired_context_cannot_open_a_retrieval_engine():
     ctx.active = False
     with pytest.raises(guard.CorpusInvalidError, match="expired"):
         ctx.async_engine()
+
+
+@pytest.mark.parametrize("mode", ["separate", "driver"])
+def test_snapshot_import_preserves_lifetime_and_readonly_isolation(monkeypatch, mode):
+    created, callbacks, sql = [], [], []
+
+    def create(_dsn, **kwargs):
+        created.append(kwargs)
+        return SimpleNamespace(sync_engine=object())
+
+    def listens_for(_engine, name):
+        assert name == "begin"
+
+        def register(callback):
+            callbacks.append(callback)
+            return callback
+
+        return register
+
+    monkeypatch.setattr(guard, "create_async_engine", create)
+    monkeypatch.setattr(
+        guard, "runtime_dsn", lambda role: "registered_reader" if role == "reader" else None
+    )
+    monkeypatch.setattr(guard, "event", SimpleNamespace(listens_for=listens_for))
+    ctx = object.__new__(guard.ValidatedCorpus)
+    ctx.active, ctx.snapshot = True, "0000AB-0000CD-1"
+    ctx.async_engine(transaction_start=mode)
+    callbacks[0](SimpleNamespace(exec_driver_sql=sql.append))
+    snapshot_sql = "SET TRANSACTION SNAPSHOT '0000AB-0000CD-1'"
+    if mode == "driver":
+        assert created == [
+            {
+                "isolation_level": "REPEATABLE READ",
+                "connect_args": {
+                    "timeout": 10,
+                    "server_settings": {"default_transaction_read_only": "on"},
+                },
+            }
+        ]
+        assert sql == [snapshot_sql]
+    else:
+        assert created == [{"connect_args": {"timeout": 10}}]
+        assert sql == ["SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY", snapshot_sql]
+    ctx.active = False
+    with pytest.raises(guard.CorpusInvalidError, match="expired"):
+        callbacks[0](SimpleNamespace(exec_driver_sql=sql.append))
+
+
+@pytest.mark.parametrize(
+    "snapshot,mode", [("bad'; SELECT private", "driver"), ("0000AB-0000CD-1", "unknown")]
+)
+def test_bad_snapshot_or_transaction_mode_cannot_create_an_engine(monkeypatch, snapshot, mode):
+    created = []
+    monkeypatch.setattr(
+        guard, "create_async_engine", lambda *_args, **_kwargs: created.append(True)
+    )
+    ctx = object.__new__(guard.ValidatedCorpus)
+    ctx.active, ctx.snapshot = True, snapshot
+    with pytest.raises(guard.CorpusInvalidError):
+        ctx.async_engine(transaction_start=mode)
+    assert created == []
 
 
 def test_rehashed_same_count_corpus_is_still_rejected_against_actual_frozen_content():
@@ -187,8 +249,9 @@ def test_actual_pdf_table_body_text_members_are_not_lost_by_old_row_binding():
 
 
 @pytest.mark.parametrize("changed", [False, True])
+@pytest.mark.parametrize("original_store_changed", [False, True])
 def test_guard_persists_real_before_after_values_even_when_after_check_fails(
-    monkeypatch, tmp_path, changed
+    monkeypatch, tmp_path, changed, original_store_changed
 ):
     manifest = CorpusManifest.model_validate_json(
         (ROOT / "docs/review/2026-10-12-p3-corpus-manifest-evidence/manifest.json").read_bytes()
@@ -217,27 +280,48 @@ def test_guard_persists_real_before_after_values_even_when_after_check_fails(
     monkeypatch.setattr(guard, "public_connection", Connection)
     monkeypatch.setattr(guard, "container_snapshot", lambda: None)
     monkeypatch.setattr(guard, "capture_corpus", lambda *args: next(captures))
+    from scripts.p3_build_corpus_manifest import RowInventory
 
-    if changed:
+    inventories = iter(
+        [
+            RowInventory(rows=24, row_content_sha256="1" * 64),
+            RowInventory(rows=120, row_content_sha256="2" * 64),
+            RowInventory(rows=24, row_content_sha256=("0" if original_store_changed else "1") * 64),
+            RowInventory(rows=120, row_content_sha256="2" * 64),
+        ]
+    )
+    monkeypatch.setattr(guard, "row_inventory", lambda *args: next(inventories))
+
+    if changed or original_store_changed:
         with (
             pytest.raises(guard.CorpusInvalidError, match="live_corpus_or_environment_changed"),
             guard.corpus_guard(
-                tmp_path / "manifest", tmp_path / "binding", audit_directory=tmp_path / "audit"
+                tmp_path / "manifest",
+                tmp_path / "binding",
+                audit_directory=tmp_path / "audit",
+                guard_original_store=True,
             ) as ctx,
         ):
             assert ctx.active
         assert ctx.receipt is None
     else:
         with guard.corpus_guard(
-            tmp_path / "manifest", tmp_path / "binding", audit_directory=tmp_path / "audit"
+            tmp_path / "manifest",
+            tmp_path / "binding",
+            audit_directory=tmp_path / "audit",
+            guard_original_store=True,
         ) as ctx:
             assert ctx.active
         assert ctx.receipt["before_after_equal"]
+        assert ctx.receipt["original_store_before_after_equal"]
     assert not ctx.active
     assert json.loads((tmp_path / "audit/before.json").read_bytes()) == manifest.corpus.model_dump(
         mode="json"
     )
     assert json.loads((tmp_path / "audit/after.json").read_bytes()) == after
+    originals_before = json.loads((tmp_path / "audit/original-store-before.json").read_bytes())
+    originals_after = json.loads((tmp_path / "audit/original-store-after.json").read_bytes())
+    assert (originals_before != originals_after) == original_store_changed
 
 
 @pytest.mark.parametrize("original_context,expected_type", [(True, "narrative"), (False, "table")])

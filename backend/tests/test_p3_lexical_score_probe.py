@@ -94,6 +94,16 @@ def test_two_arm_order_switches_first_position_between_rounds():
         ("cost", "p3_lexical_cost_probe.py"),
         ("score_unique", "p3_lexical_score_probe.py"),
         ("score_production", "p3_lexical_score_probe.py"),
+        ("scope", "p3_lexical_score_probe.py"),
+        ("filter", "p3_lexical_score_probe.py"),
+        ("fullchain", "p3_public_fullchain_perf.py"),
+        ("session", "p3_lexical_session_probe.py"),
+        ("transaction", "p3_lexical_session_probe.py"),
+        ("restore", "p3_lexical_session_probe.py"),
+        ("native_once", "p3_lexical_session_probe.py"),
+        ("native_scope", "p3_lexical_session_probe.py"),
+        ("server", "p3_lexical_session_probe.py"),
+        ("table_filter", "p3_lexical_session_probe.py"),
     ],
 )
 def test_windows_powershell_launcher_routes_each_stage_to_the_correct_probe(stage, expected):
@@ -117,3 +127,72 @@ def test_windows_powershell_launcher_routes_each_stage_to_the_correct_probe(stag
         creationflags=subprocess.CREATE_NO_WINDOW,
     )
     assert result.stdout.strip() == "scripts/" + expected
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows PowerShell 5.1 参数路由")
+@pytest.mark.parametrize(
+    "stage",
+    [
+        "filter",
+        "fullchain",
+        "session",
+        "transaction",
+        "restore",
+        "native_once",
+        "native_scope",
+        "server",
+    ],
+)
+def test_launcher_arguments_match_actual_cli(stage):
+    import json
+
+    launcher = (
+        Path(__file__).resolve().parents[2] / "scripts/p3_run_lexical_cost_probe.ps1"
+    ).read_text(encoding="utf-8-sig")
+    fragment = (
+        "$probeScript ="
+        + launcher.split("$probeScript =", 1)[1].split("Write-Output ('开始工程身份测量", 1)[0]
+    )
+    command = (
+        f"$Stage='{stage}'\n$OutputDirectory='D:/output with space'\n$OriginalProvider='http'\n"
+        + fragment
+        + "\nConvertTo-Json -InputObject $arguments -Compress\n"
+    )
+    result = subprocess.run(  # noqa: S603 固定仓库参数构造片段，不启动实测
+        [
+            str(Path(os.environ["SYSTEMROOT"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"),
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "-",
+        ],
+        input=command,
+        capture_output=True,
+        text=True,
+        check=True,
+        creationflags=subprocess.CREATE_NO_WINDOW,
+    )
+    args = json.loads(result.stdout)
+    assert args[:2] == [
+        "-u",
+        "scripts/p3_public_fullchain_perf.py"
+        if stage == "fullchain"
+        else "scripts/p3_lexical_session_probe.py"
+        if stage
+        in {
+            "session",
+            "transaction",
+            "restore",
+            "native_once",
+            "native_scope",
+            "server",
+            "table_filter",
+        }
+        else "scripts/p3_lexical_score_probe.py",
+    ]
+    assert args[args.index("--output") + 1] == '"D:/output with space"'
+    if stage == "fullchain":
+        assert "--stage" not in args and "--historical-queries" not in args
+        assert args[-2:] == ["--original-provider", "http"]
+    else:
+        assert args[-2:] == ["--stage", stage]

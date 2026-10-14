@@ -45,10 +45,12 @@ def observed(function: Callable, name: str, *, capture: bool = False) -> Callabl
         trace = CURRENT.get()
         if trace is None:
             return await function(*args, **kwargs)
-        started, error_type = time.perf_counter(), None
+        started, error_type, result_status = time.perf_counter(), None, None
         stage = name + ("_" + kwargs["space"].value if "space" in kwargs else "")
         try:
             result = await function(*args, **kwargs)
+            # fanout 单路异常转换成 failed 返回值；只看抛异常会漏掉降级。
+            result_status = getattr(result, "status", None)
             if capture:
                 trace.retrieval = result
             return result
@@ -61,6 +63,7 @@ def observed(function: Callable, name: str, *, capture: bool = False) -> Callabl
                     "stage": stage,
                     "elapsed_ms": (time.perf_counter() - started) * 1000,
                     "error_type": error_type,
+                    "result_status": result_status,
                 }
             )
 

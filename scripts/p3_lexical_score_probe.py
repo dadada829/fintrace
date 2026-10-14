@@ -22,7 +22,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.db.models.chunks import Chunk
 from app.observability.redaction import redact_text
 from app.rag.lexical import _custom_lexical_plan
+from app.rag.lexical_filter import absorbed_or_filter
 from app.rag.vector import EvidenceSpace
+from scripts import p3_lexical_scope_probe as scope_probe
 from scripts.p3_corpus_guard import ValidatedCorpus, corpus_guard
 from scripts.p3_gold_contract import canonical_sha256, content_sha256
 from scripts.p3_lexical_cost_probe import (
@@ -39,6 +41,12 @@ from scripts.p3_public_rank_experiment import percentile
 from scripts.p3_split_gold import write_new
 
 ARMS = ("baseline", "bound_custom", "bound_unique_custom")
+_FULL_FILTER_CHECK = text(
+    "SELECT count(*) AS scoped_rows, count(*) FILTER (WHERE "
+    "(content_tsv @@ CAST(:original AS tsquery)) IS DISTINCT FROM "
+    "(content_tsv @@ CAST(:filtered AS tsquery))) AS different_matches "
+    "FROM chunks WHERE doc_id = ANY(:docs) AND chunk_type = ANY(:types)"
+)
 PRODUCTION_ARMS = ("legacy", "production")
 _FULL_SCORE_CHECK = text(
     "SELECT count(*) AS matching_rows, count(*) FILTER (WHERE "
@@ -69,6 +77,8 @@ async def score_statement(session: Any, item: dict[str, Any]) -> tuple[Any, dict
 
 
 async def measured_rows(session: TimedSession, item: dict[str, Any], arm: str) -> list[tuple]:
+    if arm in {*scope_probe.ARMS[1:], "absorbed_filter"}:
+        return await scope_probe.rows(session, item, arm)
     if arm in {"legacy", "baseline"}:
         # 显式保留 ADR-0037 原始 SQL，避免生产更新后旧基线随之变化。
         stmt, parameters = await experimental_statement(session, item, "baseline")
@@ -101,7 +111,12 @@ def summary_rows(samples: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 async def probe(
-    ctx: ValidatedCorpus, output: Path, queries: list[dict[str, Any]], arms: tuple[str, ...] = ARMS
+    ctx: ValidatedCorpus,
+    output: Path,
+    queries: list[dict[str, Any]],
+    arms: tuple[str, ...] = ARMS,
+    *,
+    warmup: int = 0,
 ) -> dict[str, Any]:
     samples: list[dict[str, Any]] = []
     reference: dict[str, list[tuple]] = {}
@@ -113,6 +128,25 @@ async def probe(
                 for arm, e in engines.items()
             }
             try:
+                # 固定首十个输入；冷启动在第一项内保留，不能作为静默排除的失败。
+                for arm in arms:
+                    for wi, item in enumerate(schedule[:warmup]):
+                        start = time.perf_counter()
+                        record = {"round": round_no, "phase": phase, "arm": arm, **item}
+                        async with sessions[arm]() as session:
+                            timed = TimedSession(session)
+                            try:
+                                async with asyncio.timeout(60):
+                                    await measured_rows(timed, item, arm)
+                                record["status"] = "ok"
+                            except Exception as exc:  # noqa: BLE001 预热失败也留痕
+                                record.update(status="failed", error=redact_text(str(exc)))
+                        record.update(
+                            elapsed_ms=(time.perf_counter() - start) * 1000, stages=timed.stages
+                        )
+                        write_new(output / "warmup" / f"{round_no}-{phase}-{arm}-{wi}.json", record)
+                        if record["status"] != "ok":
+                            raise ValueError("scope_probe_warmup_failed")
                 for index, item in enumerate(schedule):
                     # 各池独立复用连接，依次执行；每个输入轮转先后次序，平衡顺序偏差。
                     order = arm_order(index, round_no, arms)
@@ -214,6 +248,15 @@ async def probe(
     engine = ctx.async_engine()
     audit_sessions = async_sessionmaker(engine, expire_on_commit=False, autoflush=False)
     try:
+        if arms in (scope_probe.ARMS, scope_probe.FILTER_ARMS):
+            for index, item in enumerate(queries):
+                for arm in arms[1:]:
+                    async with audit_sessions() as session, asyncio.timeout(60):
+                        plan = await scope_probe.explain(session, item, arm)
+                    write_new(
+                        output / "plans" / f"{index:03d}-{arm}.json",
+                        {"item": item, "arm": arm, "plan": plan},
+                    )
         # 全部计时结束后核验全匹配集合，避免额外扫描影响某一臂的缓存/次序。
         for index, item in enumerate(queries):
             audit = {"index": index, **item}
@@ -245,6 +288,30 @@ async def probe(
                         reason=score_query.reason,
                         status="ok" if row["different_scores"] == 0 else "failed",
                     )
+                    if arms == scope_probe.FILTER_ARMS:
+                        filtered = absorbed_or_filter(parameters["prepared_tsquery"])
+                        async with _custom_lexical_plan(session):
+                            matches = (
+                                (
+                                    await session.execute(
+                                        _FULL_FILTER_CHECK,
+                                        {
+                                            "docs": [UUID(d) for d in item["docs"]],
+                                            "types": list(EvidenceSpace(item["space"]).chunk_types),
+                                            "original": parameters["prepared_tsquery"],
+                                            "filtered": filtered,
+                                        },
+                                    )
+                                )
+                                .mappings()
+                                .one()
+                            )
+                        audit.update(
+                            **dict(matches),
+                            filter_changed=filtered != parameters["prepared_tsquery"],
+                        )
+                        if matches["different_matches"]:
+                            audit["status"] = "failed"
             except Exception as exc:  # noqa: BLE001 等价核验失败不得伪装为计时成功
                 audit.update(status="failed", error=redact_text(str(exc)))
             audits.append(audit)
@@ -262,10 +329,13 @@ async def probe(
         "failed_score_audits": failed_audits,
         "all_matching_rows_score_checked": sum(r.get("matching_rows", 0) for r in audits),
         "different_scores": sum(r.get("different_scores", 0) for r in audits),
+        "all_scoped_rows_filter_checked": sum(r.get("scoped_rows", 0) for r in audits),
+        "different_matches": sum(r.get("different_matches", 0) for r in audits),
         "compared_queries": len(reference),
         "queries_sha256": canonical_sha256(queries),
         "summary": summary_rows(samples),
         "rounds": 3,
+        "warmup_per_pool": warmup,
         "timing_includes_construction_normalization_setup_and_restore": True,
         "connection_start": "new_pool_per_round_phase_arm; buffers_not_flushed",
         "arm_order": "rotate_per_input_and_round; all_calls_sequential",
@@ -279,10 +349,16 @@ def main() -> int:
     for name in ("manifest", "binding", "historical-queries", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument(
-        "--stage", choices=("score_unique", "score_production"), default="score_unique"
+        "--stage",
+        choices=("score_unique", "score_production", "scope", "filter"),
+        default="score_unique",
     )
     args = parser.parse_args()
     arms = PRODUCTION_ARMS if args.stage == "score_production" else ARMS
+    if args.stage == "scope":
+        arms = scope_probe.ARMS
+    elif args.stage == "filter":
+        arms = scope_probe.FILTER_ARMS
     identity = engineering_identity()
     args.output.mkdir(parents=True, exist_ok=False)
     try:
@@ -295,7 +371,15 @@ def main() -> int:
         with corpus_guard(
             args.manifest, args.binding, audit_directory=args.output / "guard"
         ) as ctx:
-            result = asyncio.run(probe(ctx, args.output, queries, arms))
+            result = asyncio.run(
+                probe(
+                    ctx,
+                    args.output,
+                    queries,
+                    arms,
+                    warmup=10 if args.stage in {"scope", "filter"} else 0,
+                )
+            )
         if any(
             content_sha256((ROOT / row["path"]).read_bytes()) != row["sha256"]
             for row in source_index

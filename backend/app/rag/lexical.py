@@ -22,17 +22,18 @@ from __future__ import annotations
 import asyncio
 import re
 import uuid
-from collections.abc import AsyncIterator, Collection
+from collections.abc import AsyncIterator, Collection, Sequence
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from typing import Literal, cast
+from typing import Any, Literal
 
-from sqlalchemy import Float, Select, func, select, text
+from sqlalchemy import Float, Select, bindparam, func, select, text, true
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.chunks import Chunk
 from app.observability.logging import get_logger
+from app.rag.lexical_filter import absorbed_or_filter
 from app.rag.lexical_score import unique_or_score_query
 from app.rag.models import NARRATIVE_DEFAULT_LIMIT, TABLE_DEFAULT_LIMIT
 from app.rag.vector import EvidenceSpace
@@ -163,7 +164,7 @@ def build_candidate_tsquery(query: str) -> tuple[bool, bool, str | None]:
     """严格查询与正文 OR 的候选并集；不由其他切片是否命中决定来源资格。
 
     纯数字仍保留原严格规则。文本问句的严格命中也全部保留；扩大后的
-    原 tsquery 用于过滤；评分允许等分值词项压缩，不增加 Top-K 或放宽文档范围。
+    原 tsquery 保留为权威骨架；过滤仅允许集合等价简化，评分仅允许等分值压缩。
     """
     has_text, has_digit, strict = build_tsquery(query)
     if strict is None or not has_text:
@@ -217,6 +218,72 @@ def default_limit_for(space: EvidenceSpace) -> int:
     return TABLE_DEFAULT_LIMIT if space is EvidenceSpace.TABLE else NARRATIVE_DEFAULT_LIMIT
 
 
+def _build_restoring_stmt(
+    *, allowed_doc_ids: Collection[uuid.UUID], space: EvidenceSpace, limit: int
+) -> Select:
+    """恢复与查询共用一次往返；零命中仍返回一行恢复凭据。"""
+    restored = (
+        select(
+            func.set_config("plan_cache_mode", bindparam("previous_mode"), True).label(
+                "restored_mode"
+            )
+        )
+        .cte("restored")
+        .prefix_with("MATERIALIZED")
+    )
+    ranked = build_lexical_stmt(
+        allowed_doc_ids=allowed_doc_ids,
+        space=space,
+        limit=limit,
+        tsq="CAST(:prepared_tsquery AS tsquery)",
+        score_tsq="CAST(:score_tsquery AS tsquery)",
+    ).lateral("ranked")
+    return (
+        select(ranked.c.chunk_id, ranked.c.text, ranked.c.score, restored.c.restored_mode)
+        .select_from(restored.outerjoin(ranked, true()))
+        .order_by(ranked.c.score.desc(), ranked.c.chunk_id.asc())
+    )
+
+
+async def _retrieve_restored_rows(
+    session: AsyncSession, stmt: Select, *, tsq: str, query: str
+) -> Sequence[Any]:
+    enter = text(
+        _ENTER_CUSTOM_PLAN.text.replace(
+            " FROM previous", f", CAST({tsq} AS text) AS candidate_tsquery FROM previous"
+        )
+    )
+    previous, _mode, original = (await session.execute(enter, {"query": query})).one()
+    try:
+        if not isinstance(original, str):
+            raise TypeError("database candidate_tsquery must be text")
+        # 两空间仅做集合等价过滤吸收；评分始终从原查询独立构造，保留数字词项。
+        filtered = absorbed_or_filter(original)
+        rows = (
+            await session.execute(
+                stmt,
+                {
+                    "previous_mode": previous,
+                    "prepared_tsquery": filtered,
+                    "score_tsquery": unique_or_score_query(original).value,
+                },
+            )
+        ).all()
+        if not rows or any(row.restored_mode != previous for row in rows):
+            raise ValueError("lexical_plan_restore_not_verified")
+    except (DBAPIError, asyncio.CancelledError):
+        # 失败事务/取消连接交给调用方结束；不能向坏事务追加 SQL。
+        raise
+    except BaseException:
+        try:
+            await session.execute(_RESTORE_PLAN, {"previous_mode": previous})
+        except Exception:
+            _logger.warning("lexical_plan_restore_failed", exc_info=True)
+        raise
+    # 恢复凭据已验证，之后 Python 转换失败也不会遗留 force_custom_plan。
+    return rows
+
+
 async def retrieve_lexical_channel(
     session: AsyncSession,
     query: str,
@@ -248,31 +315,14 @@ async def retrieve_lexical_channel(
             numeric_branch=False,
             shortfall_reason=None,
         )
-    # Narrative 通用压缩未稳定改善三轮尾延迟，保留 ADR-0037 原查询。
-    # Table 三轮重复/混合尾延迟均改善，只在已验证空间使用等分值压缩。
-    if space is EvidenceSpace.NARRATIVE:
-        stmt = build_lexical_stmt(
-            allowed_doc_ids=frozenset(allowed_doc_ids), space=space, limit=limit, tsq=tsq
-        )
-        async with _custom_lexical_plan(session):
-            rows = (await session.execute(stmt, {"query": query})).all()
-    else:
-        # 所有范围检查在 LOCAL 设置前完成；冻住调用方可变集合。
-        docs = frozenset(allowed_doc_ids)
-        stmt = build_lexical_stmt(
-            allowed_doc_ids=docs,
-            space=space,
-            limit=limit,
-            tsq="CAST(:prepared_tsquery AS tsquery)",
-            score_tsq="CAST(:score_tsquery AS tsquery)",
-        )
-        async with _custom_lexical_plan(session, candidate_tsq=tsq, query=query) as prepared:
-            score_query = unique_or_score_query(cast(str, prepared))
-            rows = (
-                await session.execute(
-                    stmt, {"prepared_tsquery": prepared, "score_tsquery": score_query.value}
-                )
-            ).all()
+    # 范围检查在 LOCAL 设置前完成；冻结调用方可变集合。
+    docs = frozenset(allowed_doc_ids)
+    stmt = _build_restoring_stmt(
+        allowed_doc_ids=docs,
+        space=space,
+        limit=limit,
+    )
+    rows = await _retrieve_restored_rows(session, stmt, tsq=tsq, query=query)
     candidates = tuple(
         LexicalCandidate(
             chunk_id=row.chunk_id,
@@ -281,6 +331,7 @@ async def retrieve_lexical_channel(
             channel=channel_name(space),
         )
         for row in rows
+        if row.chunk_id is not None  # LEFT JOIN 的零命中恢复凭据不属于候选。
     )
     return LexicalChannelResult(
         channel=channel_name(space),

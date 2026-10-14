@@ -10,7 +10,7 @@ import subprocess
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
@@ -23,6 +23,7 @@ from scripts.p3_build_corpus_manifest import (
     binding_inputs,
     capture_corpus,
     public_connection,
+    row_inventory,
 )
 from scripts.p3_gold_contract import canonical_sha256, content_sha256
 from scripts.p3_public_corpus import runtime_dsn
@@ -112,16 +113,35 @@ class ValidatedCorpus:
         if not self.active:
             raise CorpusInvalidError("validated_context_expired")
 
-    def async_engine(self) -> AsyncEngine:
+    def async_engine(
+        self, *, transaction_start: Literal["separate", "driver"] = "separate"
+    ) -> AsyncEngine:
         self.require_active()
         if not re.fullmatch(r"[0-9A-Fa-f]+-[0-9A-Fa-f]+-[0-9]+", self.snapshot):
             raise CorpusInvalidError("database_snapshot_identifier_invalid")
-        engine = create_async_engine(runtime_dsn("reader"), connect_args={"timeout": 10})
+        if transaction_start not in {"separate", "driver"}:
+            raise CorpusInvalidError("database_transaction_start_invalid")
+        if transaction_start == "driver":
+            # 启动包钉只读默认值；驱动 BEGIN 自带隔离级别，省去独立 SET。
+            # 只用于当前只读评测引擎；仍在第一次查询前导入同一个快照。
+            engine = create_async_engine(
+                runtime_dsn("reader"),
+                isolation_level="REPEATABLE READ",
+                connect_args={
+                    "timeout": 10,
+                    "server_settings": {"default_transaction_read_only": "on"},
+                },
+            )
+        else:
+            engine = create_async_engine(runtime_dsn("reader"), connect_args={"timeout": 10})
 
         @event.listens_for(engine.sync_engine, "begin")
         def import_snapshot(connection: Any) -> None:
             self.require_active()
-            connection.exec_driver_sql("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+            if transaction_start == "separate":
+                connection.exec_driver_sql(
+                    "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY"
+                )
             connection.exec_driver_sql("SET TRANSACTION SNAPSHOT '" + self.snapshot + "'")
 
         return engine
@@ -129,7 +149,11 @@ class ValidatedCorpus:
 
 @contextmanager
 def corpus_guard(
-    manifest_path: Path, binding: Path, *, audit_directory: Path | None = None
+    manifest_path: Path,
+    binding: Path,
+    *,
+    audit_directory: Path | None = None,
+    guard_original_store: bool = False,
 ) -> Iterator[ValidatedCorpus]:
     manifest = load_manifest(manifest_path)
     recipe, hashes = binding_inputs(binding)
@@ -145,8 +169,18 @@ def corpus_guard(
     with public_connection() as conn:
         conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
         before = capture_corpus(conn, recipe, container_snapshot())
+        originals_before = (
+            {
+                name: row_inventory(conn, name).model_dump(mode="json")
+                for name in ("ingest_jobs", "ingest_events")
+            }
+            if guard_original_store
+            else None
+        )
         if audit_directory is not None:
             write_new(audit_directory / "before.json", before.model_dump(mode="json"))
+            if originals_before is not None:
+                write_new(audit_directory / "original-store-before.json", originals_before)
         require_same(manifest.corpus, before)
         row = conn.execute("SELECT pg_export_snapshot() AS snapshot").fetchone()
         if row is None:
@@ -159,9 +193,20 @@ def corpus_guard(
             with public_connection() as after_conn:
                 after_conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
                 after = capture_corpus(after_conn, recipe, container_snapshot())
+                originals_after = (
+                    {
+                        name: row_inventory(after_conn, name).model_dump(mode="json")
+                        for name in ("ingest_jobs", "ingest_events")
+                    }
+                    if guard_original_store
+                    else None
+                )
             if audit_directory is not None:
                 write_new(audit_directory / "after.json", after.model_dump(mode="json"))
+                if originals_after is not None:
+                    write_new(audit_directory / "original-store-after.json", originals_after)
             require_same(before, after)
+            require_same(originals_before, originals_after)
             require_same(hashes, binding_inputs(binding)[1])
             require_same(candidate, candidate_code(recipe))
             require_same(config_sha, canonical_sha256(ConfigManager().file.model_dump(mode="json")))
@@ -193,5 +238,8 @@ def corpus_guard(
                 "private_holdout_read": False,
                 "formal_acceptance": False,
             }
+            if originals_before is not None:
+                context.receipt["original_store_before_after_equal"] = True
+                context.receipt["original_store_sha256"] = canonical_sha256(originals_before)
         finally:
             context.active = False

@@ -1,0 +1,389 @@
+{
+  "samples": 504,
+  "failed": 0,
+  "compared_queries": 84,
+  "summary": [
+    {
+      "round": 1,
+      "arm": "production",
+      "space": "narrative",
+      "calls": 42,
+      "failed": 0,
+      "call_p95_ms": 74.57309999995232,
+      "inner_p95_ms": 68.65429999993466,
+      "session_exit_p95_ms": 9.802799999988565,
+      "sql_stages": {
+        "enter_custom": {
+          "calls": 42,
+          "p95_ms": 9.970599999860497
+        },
+        "retrieve_restore_sql": {
+          "calls": 42,
+          "p95_ms": 52.845599999955084
+        },
+        "snapshot_import": {
+          "calls": 42,
+          "p95_ms": 7.214500000145563
+        },
+        "transaction_isolation": {
+          "calls": 42,
+          "p95_ms": 10.843499999964479
+        }
+      }
+    },
+    {
+      "round": 1,
+      "arm": "production",
+      "space": "table",
+      "calls": 42,
+      "failed": 0,
+      "call_p95_ms": 84.6976000000268,
+      "inner_p95_ms": 79.26610000004075,
+      "session_exit_p95_ms": 7.713599999988219,
+      "sql_stages": {
+        "enter_custom": {
+          "calls": 42,
+          "p95_ms": 9.1663000000608
+        },
+        "retrieve_restore_sql": {
+          "calls": 42,
+          "p95_ms": 70.26650000011614
+        },
+        "snapshot_import": {
+          "calls": 42,
+          "p95_ms": 7.491500000014639
+        },
+        "transaction_isolation": {
+          "calls": 42,
+          "p95_ms": 13.269900000068446
+        }
+      }
+    },
+    {
+      "round": 1,
+      "arm": "server",
+      "space": "narrative",
+      "calls": 42,
+      "failed": 0,
+      "call_p95_ms": 73.28329999995731,
+      "inner_p95_ms": 69.96299999991606,
+      "session_exit_p95_ms": 12.175599999864062,
+      "sql_stages": {
+        "enter_custom": {
+          "calls": 42,
+          "p95_ms": 7.013300000153322
+        },
+        "server_retrieve_sql": {
+          "calls": 42,
+          "p95_ms": 51.89329999984693,
+          "server_observed_calls": 42,
+          "server_observed_p95_ms": 46.47,
+          "unobserved_remainder_p95_ms": 12.375900000107256
+        },
+        "snapshot_import": {
+          "calls": 42,
+          "p95_ms": 6.251700000120763
+        },
+        "transaction_isolation": {
+          "calls": 42,
+          "p95_ms": 17.247199999928853
+        }
+      }
+    },
+    {
+      "round": 1,
+      "arm": "server",
+      "space": "table",
+      "calls": 42,
+      "failed": 0,
+      "call_p95_ms": 85.77549999995426,
+      "inner_p95_ms": 81.63339999987329,
+      "session_exit_p95_ms": 8.68239999999787,
+      "sql_stages": {
+        "enter_custom": {
+          "calls": 42,
+          "p95_ms": 8.234299999912764
+        },
+        "server_retrieve_sql": {
+          "calls": 42,
+          "p95_ms": 58.45679999993081,
+          "server_observed_calls": 42,
+          "server_observed_p95_ms": 50.017,
+          "unobserved_remainder_p95_ms": 10.600200000010547
+        },
+        "snapshot_import": {
+          "calls": 42,
+          "p95_ms": 8.017599999902814
+        },
+        "transaction_isolation": {
+          "calls": 42,
+          "p95_ms": 14.728899999909117
+        }
+      }
+    },
+    {
+      "round": 2,
+      "arm": "production",
+      "space": "narrative",
+      "calls": 42,
+      "failed": 0,
+      "call_p95_ms": 81.68860000000677,
+      "inner_p95_ms": 71.4044000001195,
+      "session_exit_p95_ms": 11.89499999986765,
+      "sql_stages": {
+        "enter_custom": {
+          "calls": 42,
+          "p95_ms": 6.57550000005358
+        },
+        "retrieve_restore_sql": {
+          "calls": 42,
+          "p95_ms": 53.93039999989924
+        },
+        "snapshot_import": {
+          "calls": 42,
+          "p95_ms": 5.018800000016199
+        },
+        "transaction_isolation": {
+          "calls": 42,
+          "p95_ms": 9.61579999989226
+        }
+      }
+    },
+    {
+      "round": 2,
+      "arm": "production",
+      "space": "table",
+      "calls": 42,
+      "failed": 0,
+      "call_p95_ms": 91.29910000001473,
+      "inner_p95_ms": 88.6735999999928,
+      "session_exit_p95_ms": 9.001300000136325,
+      "sql_stages": {
+        "enter_custom": {
+          "calls": 42,
+          "p95_ms": 8.904900000061389
+        },
+        "retrieve_restore_sql": {
+          "calls": 42,
+          "p95_ms": 76.72550000006595
+        },
+        "snapshot_import": {
+          "calls": 42,
+          "p95_ms": 7.695799999964947
+        },
+        "transaction_isolation": {
+          "calls": 42,
+          "p95_ms": 8.947300000045288
+        }
+      }
+    },
+    {
+      "round": 2,
+      "arm": "server",
+      "space": "narrative",
+      "calls": 42,
+      "failed": 0,
+      "call_p95_ms": 68.3761999998751,
+      "inner_p95_ms": 65.10630000002493,
+      "session_exit_p95_ms": 9.024000000181331,
+      "sql_stages": {
+        "enter_custom": {
+          "calls": 42,
+          "p95_ms": 6.765999999970518
+        },
+        "server_retrieve_sql": {
+          "calls": 42,
+          "p95_ms": 56.841699999949924,
+          "server_observed_calls": 42,
+          "server_observed_p95_ms": 52.794,
+          "unobserved_remainder_p95_ms": 9.505999999845532
+        },
+        "snapshot_import": {
+          "calls": 42,
+          "p95_ms": 6.201400000009016
+        },
+        "transaction_isolation": {
+          "calls": 42,
+          "p95_ms": 8.288600000014412
+        }
+      }
+    },
+    {
+      "round": 2,
+      "arm": "server",
+      "space": "table",
+      "calls": 42,
+      "failed": 0,
+      "call_p95_ms": 98.5705999999027,
+      "inner_p95_ms": 96.77209999995284,
+      "session_exit_p95_ms": 8.472600000004604,
+      "sql_stages": {
+        "enter_custom": {
+          "calls": 42,
+          "p95_ms": 9.393499999987398
+        },
+        "server_retrieve_sql": {
+          "calls": 42,
+          "p95_ms": 83.52770000010423,
+          "server_observed_calls": 42,
+          "server_observed_p95_ms": 74.588,
+          "unobserved_remainder_p95_ms": 14.2320999998631
+        },
+        "snapshot_import": {
+          "calls": 42,
+          "p95_ms": 9.60110000005443
+        },
+        "transaction_isolation": {
+          "calls": 42,
+          "p95_ms": 8.231099999875369
+        }
+      }
+    },
+    {
+      "round": 3,
+      "arm": "production",
+      "space": "narrative",
+      "calls": 42,
+      "failed": 0,
+      "call_p95_ms": 76.58080000010159,
+      "inner_p95_ms": 71.24399999997877,
+      "session_exit_p95_ms": 9.836499999892112,
+      "sql_stages": {
+        "enter_custom": {
+          "calls": 42,
+          "p95_ms": 6.462199999987206
+        },
+        "retrieve_restore_sql": {
+          "calls": 42,
+          "p95_ms": 59.256900000036694
+        },
+        "snapshot_import": {
+          "calls": 42,
+          "p95_ms": 7.305499999802123
+        },
+        "transaction_isolation": {
+          "calls": 42,
+          "p95_ms": 9.896400000116046
+        }
+      }
+    },
+    {
+      "round": 3,
+      "arm": "production",
+      "space": "table",
+      "calls": 42,
+      "failed": 0,
+      "call_p95_ms": 102.25900000000365,
+      "inner_p95_ms": 93.55189999996583,
+      "session_exit_p95_ms": 10.142299999870374,
+      "sql_stages": {
+        "enter_custom": {
+          "calls": 42,
+          "p95_ms": 12.995199999977558
+        },
+        "retrieve_restore_sql": {
+          "calls": 42,
+          "p95_ms": 72.92489999986174
+        },
+        "snapshot_import": {
+          "calls": 42,
+          "p95_ms": 5.461100000047736
+        },
+        "transaction_isolation": {
+          "calls": 42,
+          "p95_ms": 11.436099999855287
+        }
+      }
+    },
+    {
+      "round": 3,
+      "arm": "server",
+      "space": "narrative",
+      "calls": 42,
+      "failed": 0,
+      "call_p95_ms": 86.41800000009425,
+      "inner_p95_ms": 73.75639999986561,
+      "session_exit_p95_ms": 12.619999999969878,
+      "sql_stages": {
+        "enter_custom": {
+          "calls": 42,
+          "p95_ms": 9.079100000008111
+        },
+        "server_retrieve_sql": {
+          "calls": 42,
+          "p95_ms": 61.88779999979488,
+          "server_observed_calls": 42,
+          "server_observed_p95_ms": 59.762,
+          "unobserved_remainder_p95_ms": 9.307300000030502
+        },
+        "snapshot_import": {
+          "calls": 42,
+          "p95_ms": 5.8989999999994325
+        },
+        "transaction_isolation": {
+          "calls": 42,
+          "p95_ms": 8.897700000034092
+        }
+      }
+    },
+    {
+      "round": 3,
+      "arm": "server",
+      "space": "table",
+      "calls": 42,
+      "failed": 0,
+      "call_p95_ms": 96.16170000003876,
+      "inner_p95_ms": 91.1303999998836,
+      "session_exit_p95_ms": 8.768200000076831,
+      "sql_stages": {
+        "enter_custom": {
+          "calls": 42,
+          "p95_ms": 11.64510000012342
+        },
+        "server_retrieve_sql": {
+          "calls": 42,
+          "p95_ms": 71.07870000004368,
+          "server_observed_calls": 42,
+          "server_observed_p95_ms": 65.338,
+          "unobserved_remainder_p95_ms": 11.283499999982894
+        },
+        "snapshot_import": {
+          "calls": 42,
+          "p95_ms": 3.728799999862531
+        },
+        "transaction_isolation": {
+          "calls": 42,
+          "p95_ms": 10.251700000026176
+        }
+      }
+    }
+  ],
+  "rounds": 3,
+  "arms": [
+    "production",
+    "server"
+  ],
+  "arm_order": "rotate_per_pair_and_round",
+  "queries_sha256": "2d0c0169b50c603110695f5503ef0f8653f4e2a0f7ddd9cb8a0f519e8842339a",
+  "warmup_pairs_per_round": 10,
+  "lexical_spaces_parallel": true,
+  "vector_and_model_calls": false,
+  "sql_events_exclude_fetch_and_python_adaptation": true,
+  "nested_stage_quantiles_not_additive": true,
+  "formal_performance_replacement": false,
+  "private_holdout_read": false,
+  "guard": {
+    "schema_version": "p3-live-corpus-guard-receipt-v1",
+    "corpus_sha256": "4d28a23b3f1bb0182c4ced5b6d3809aa4e3b9e1e204a55df0f97f993330983d8",
+    "candidate_code_sha256": "4d0904b602797884e1fc60d085542c4177d191719da185c982483f1aac53d7c9",
+    "evaluator_code_sha256": "60a4fb32974af36365384615eef2d878f61e1edb34905e2e892600b0a2b9825e",
+    "model_config_sha256": "27ed90cfc3fa867fc95175f911f0b44b23c1f42a4f55565f5b669f44d930b4e3",
+    "public_metadata_role": "fintrace-engineer",
+    "public_metadata_helper_sha256": "8c5b557c3a56b5414d2b6e06049066899c084a75d80eaaf22389ff454f3bd975",
+    "before_after_equal": true,
+    "database_snapshot_shared": true,
+    "private_holdout_read": false,
+    "formal_acceptance": false
+  },
+  "engineering_identity": "wyh\\fintrace-engineering"
+}

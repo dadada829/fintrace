@@ -1,0 +1,18 @@
+{
+  "source": "registered_public_v4_readonly_native_tsquery",
+  "rule_version": "v3_strict_union_any_text",
+  "cases": [
+    {
+      "query": "How does JPMorgan Chase describe its regulatory jurisdictions and the possible effects of legal challenges to regulations?",
+      "native_tsquery": "' ' & ' ' & 'jpmorgan' & ' ' & 'chase' & ' ' & ' ' & ' ' & 'regulatory' & ' ' & 'jurisdictions' & ' ' & ' ' & ' ' & 'possible' & ' ' & 'effects' & ' ' & ' ' & 'legal' & ' ' & 'challenges' & ' ' & ' ' & 'regulations' | ' ' | ' ' | 'jpmorgan' | ' ' | 'chase' | ' ' | ' ' | ' ' | 'regulatory' | ' ' | 'jurisdictions' | ' ' | ' ' | ' ' | 'possible' | ' ' | 'effects' | ' ' | ' ' | 'legal' | ' ' | 'challenges' | ' ' | ' ' | 'regulations'",
+      "filter_tsquery": "' ' | 'challenges' | 'chase' | 'effects' | 'jpmorgan' | 'jurisdictions' | 'legal' | 'possible' | 'regulations' | 'regulatory'",
+      "score_tsquery": "' ' | 'challenges' | 'chase' | 'effects' | 'jpmorgan' | 'jurisdictions' | 'legal' | 'possible' | 'regulations' | 'regulatory'"
+    },
+    {
+      "query": "regulatory jurisdictions",
+      "native_tsquery": "'regulatory' & ' ' & 'jurisdictions' | 'regulatory' | ' ' | 'jurisdictions'",
+      "filter_tsquery": "' ' | 'jurisdictions' | 'regulatory'",
+      "score_tsquery": "' ' | 'jurisdictions' | 'regulatory'"
+    }
+  ]
+}

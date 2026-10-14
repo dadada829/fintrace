@@ -26,8 +26,10 @@ class PlanSession:
         error=None,
         restore_error=None,
         prepared="'regulatory' & '2025' | 'regulatory'",
+        expected_parameters=None,
     ):
         self.prepared = prepared
+        self.expected_parameters = expected_parameters
         self.mode = mode
         self.error = error
         self.restore_error = restore_error
@@ -45,10 +47,19 @@ class PlanSession:
             self.plans.append("custom" if custom else "generic")
             if self.error is not None:
                 raise self.error
-            assert params in (
+            assert params["previous_mode"] == self.previous_modes[-1]
+            parameters = {k: v for k, v in params.items() if k != "previous_mode"}
+            assert parameters in (
                 {"query": "regulatory jurisdictions 2025"},
                 {"prepared_tsquery": self.prepared, "score_tsquery": "'2025' | 'regulatory'"},
+                {"prepared_tsquery": "'regulatory'", "score_tsquery": "'2025' | 'regulatory'"},
+                self.expected_parameters,
             )
+            if self.restore_error is not None:
+                raise self.restore_error
+            self.mode = params["previous_mode"]
+            for row in self.rows:
+                row.restored_mode = self.mode
             return SimpleNamespace(all=lambda: self.rows)
         sql = str(stmt)
         assert "set_config('plan_cache_mode'" in sql
@@ -80,9 +91,10 @@ async def retrieve(session, space=EvidenceSpace.NARRATIVE):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("mode", ["auto", "force_generic_plan", "force_custom_plan"])
-async def test_eight_repetitions_never_switch_to_generic_and_restore_caller_setting(mode):
+@pytest.mark.parametrize("space", list(EvidenceSpace))
+async def test_eight_repetitions_never_switch_to_generic_and_restore_caller_setting(mode, space):
     session = PlanSession(mode)
-    results = [await retrieve(session) for _ in range(8)]
+    results = [await retrieve(session, space) for _ in range(8)]
     assert session.plans == ["custom"] * 8
     assert session.previous_modes == [mode] * 8
     assert session.mode == mode
@@ -135,46 +147,57 @@ async def test_restore_failure_after_success_is_not_reported_as_success(space):
 
 
 @pytest.mark.asyncio
-async def test_invalid_doc_scope_does_not_change_plan_setting():
+@pytest.mark.parametrize("space", list(EvidenceSpace))
+async def test_invalid_doc_scope_does_not_change_plan_setting(space):
     session = PlanSession()
     with pytest.raises(ValueError, match="allowed_doc_ids"):
-        await retrieve_lexical_channel(
-            session, "scope", allowed_doc_ids=set(), space=EvidenceSpace.TABLE
-        )
+        await retrieve_lexical_channel(session, "scope", allowed_doc_ids=set(), space=space)
     assert session.calls == []
 
 
 @pytest.mark.asyncio
-async def test_preparation_and_setting_share_one_roundtrip_and_preserve_filter():
+async def test_preparation_and_setting_share_one_roundtrip_and_use_equivalent_filter():
     session = PlanSession()
     await retrieve(session, EvidenceSpace.TABLE)
-    assert len(session.calls) == 3
+    assert len(session.calls) == 2
     sql = str(session.calls[1][0])
     assert "chunks.content_tsv @@ CAST(:prepared_tsquery AS tsquery)" in sql
     assert "ts_rank(chunks.content_tsv, CAST(:score_tsquery AS tsquery))" in sql
     assert "ORDER BY score DESC, chunks.chunk_id ASC" in sql
     assert session.calls[0][1] == {"query": "regulatory jurisdictions 2025"}
+    assert session.calls[1][1] == {
+        "previous_mode": "auto",
+        "prepared_tsquery": "'regulatory'",
+        "score_tsquery": "'2025' | 'regulatory'",
+    }
 
 
 @pytest.mark.asyncio
-async def test_invalid_database_preparation_restores_setting_before_raising():
+@pytest.mark.parametrize("space", list(EvidenceSpace))
+async def test_invalid_database_preparation_restores_setting_before_raising(space):
     session = PlanSession(prepared=None)
     with pytest.raises(TypeError, match="candidate_tsquery"):
-        await retrieve(session, EvidenceSpace.TABLE)
+        await retrieve(session, space)
     assert session.mode == "auto"
     assert len(session.calls) == 2 and session.plans == []
 
 
 @pytest.mark.asyncio
-async def test_narrative_keeps_original_sql_without_preparing_or_compressing():
+@pytest.mark.parametrize("space", list(EvidenceSpace))
+async def test_both_spaces_absorb_filter_but_retain_numeric_score_operand(space):
     session = PlanSession()
-    await retrieve(session)
-    assert len(session.calls) == 3 and session.calls[0][1] is None
-    assert session.calls[1][1] == {"query": "regulatory jurisdictions 2025"}
-    assert " || " in str(session.calls[1][0]) and "replace(plainto_tsquery" in str(
-        session.calls[1][0]
+    await retrieve(session, space)
+    assert len(session.calls) == 2
+    assert session.calls[0][1] == {"query": "regulatory jurisdictions 2025"}
+    assert session.calls[1][1] == {
+        "previous_mode": "auto",
+        "prepared_tsquery": "'regulatory'",
+        "score_tsquery": "'2025' | 'regulatory'",
+    }
+    assert " || " in str(session.calls[0][0]) and "replace(plainto_tsquery" in str(
+        session.calls[0][0]
     )
-    assert "prepared_tsquery" not in str(session.calls[1][0])
+    assert "chunks.content_tsv @@ CAST(:prepared_tsquery AS tsquery)" in str(session.calls[1][0])
 
 
 @pytest.mark.asyncio
@@ -183,3 +206,20 @@ async def test_table_preparation_restores_all_caller_modes(mode):
     session = PlanSession(mode)
     await retrieve(session, EvidenceSpace.TABLE)
     assert session.plans == ["custom"] and session.mode == mode
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "value",
+    [
+        "'regulatory':* | 'regulatory'",
+        "!'regulatory' | 'regulatory'",
+        "'regulatory' <-> '2025'",
+        "'regulatory' & '2025'",
+    ],
+)
+async def test_narrative_unsupported_native_query_preserves_filter_and_score(value):
+    expected = {"prepared_tsquery": value, "score_tsquery": value}
+    session = PlanSession(prepared=value, expected_parameters=expected)
+    await retrieve(session)
+    assert session.calls[1][1] == {"previous_mode": "auto", **expected} and session.mode == "auto"

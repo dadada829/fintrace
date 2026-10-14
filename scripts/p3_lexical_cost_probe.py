@@ -41,7 +41,9 @@ LATE_ARMS = ("baseline", "bound_custom", "late_custom", "bound_late_custom")
 _COUNTERS = text(
     "SELECT name,generic_plans,custom_plans FROM pg_prepared_statements "
     "WHERE statement LIKE 'SELECT chunks.chunk_id, chunks.text, ts_rank(%' "
-    "OR statement LIKE 'SELECT ranked.chunk_id, chunks.text, ranked.score%' ORDER BY name"
+    "OR statement LIKE 'SELECT ranked.chunk_id, chunks.text, ranked.score%' "
+    "OR statement LIKE 'SELECT document_chunks.chunk_id, document_chunks.text, ts_rank(%' "
+    "ORDER BY name"
 )
 
 
