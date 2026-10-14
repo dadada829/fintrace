@@ -1,5 +1,7 @@
 # FinTrace —— TODO
 
+> 2026-10-14 公开准确性批次完成：[完整结果已封存](docs/implementation/2026-10-14-p3-accuracy-preaccept.md)。202/202 执行、0 失败/评分错误/降级；160/160 来源完整、203/203 必需组命中，Single-hop/Table/切片/路由观察门通过；数值答案 48/48、辅助事实 32/32 精确匹配，负例 42/42 状态正确且无数值答案。112 正例因 score_uncalibrated 仍 insufficient，质量整体验收未通过。新 37 条 owner 批准已绑定，与原 5 条合并 42/42；每路带分值负例 Train 9/Dev 9，至少缺 11/1，其他三路实际出口及四路校准待补。全链观察 p95 67.531s、词法观察 56.5394/58.6813ms，不替代正式三轮；正式 P3 仍开放。
+
 > 2026-10-14 负例批准：[负责人明确批准剩余 37 条语义复核](docs/evaluation/p3/public-negative-semantic-remaining-reviewed-v1/owner-approval.json)，与原 5 条无交集合并覆盖 42/42，原包与收据保持。当前运行批次仍按启动时 5/42 留痕，不重写历史；新收据运行消费与四路校准待接入，正式 P3 未关闭。
 
 > 2026-10-14 负例复核准备：[37 条公开负例独立复核册](docs/evaluation/p3/public-negative-semantic-remaining-v1/review.md)已准备并核验全部 control ID 和原件摘要，候选响应不入复核包；新增批准 0/37，原 5 条收据保持。公开准确性批次继续运行，正式校准与 P3 验收仍未关闭。
