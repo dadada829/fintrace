@@ -1,5 +1,6 @@
 """全链达标门保留失败与降级分母；原件在请求内真实读取。"""
 
+import asyncio
 import json
 import logging
 import sys
@@ -15,6 +16,8 @@ from scripts import p3_public_fullchain_perf as probe
 from scripts.p3_gold_contract import content_sha256
 from scripts.p3_retrieval_trace import RetrievalTrace, activate, observed
 
+from app.embed.client import EmbeddingClient
+from app.embed.constants import EMBEDDING_DIM
 from app.rerank.client import RerankClient
 
 PERFORMANCE = SimpleNamespace(
@@ -152,8 +155,13 @@ async def test_real_rerank_retries_keep_reason_without_changing_requests(failure
         backoff_base_s=0,
         transport=httpx.MockTransport(respond),
     )
+    trace = RetrievalTrace()
     try:
-        with probe.observe_rerank_retries():
+        with (
+            activate(trace),
+            probe.observe_rerank_retries(),
+            probe.observe_model_http(SimpleNamespace(embedding=None, rerank=client)),
+        ):
             result = await client.rerank("fixture query", ["fixture document"], top_n=1)
     finally:
         await client.close()
@@ -165,6 +173,10 @@ async def test_real_rerank_retries_keep_reason_without_changing_requests(failure
     assert metadata["reason"] == failure and metadata["event"] == "rerank_retry"
     assert metadata["attempt"] == metadata["max_retries"] == 1 and metadata["delay_s"] == 0
     assert set(metadata) == {"ts", "event", "reason", "attempt", "max_retries", "delay_s"}
+    assert len(trace.events) == 2
+    assert all(s["stage"] == "model_http_rerank" for s in trace.events)
+    assert all(s["input_count"] == 1 and s["input_chars"] == 16 for s in trace.events)
+    assert trace.events[-1]["status_code"] == 200
 
 
 def test_retry_metadata_ignores_unknown_reason_and_untrusted_extra(capsys):
@@ -204,3 +216,207 @@ def test_retry_observer_keeps_unrelated_warnings_visible(capsys):
     with probe.observe_rerank_retries():
         logger.warning("fixture unrelated warning")
     assert capsys.readouterr().err.strip() == "fixture unrelated warning"
+
+
+@pytest.mark.parametrize("failure", ["ReadTimeout", "HTTP 429", "HTTP 503"])
+async def test_embedding_retry_and_http_attempts_preserve_real_client_contract(failure, capsys):
+    requests = []
+
+    async def respond(request):
+        requests.append(json.loads(request.content))
+        callback = request.extensions["trace"]
+        info = {"headers": {"Authorization": "fixture private authorization"}}
+        await callback("http11.receive_response_headers.started", info)
+        await asyncio.sleep(0)
+        await callback("http11.receive_response_headers.complete", info)
+        if len(requests) == 1:
+            if failure == "ReadTimeout":
+                raise httpx.ReadTimeout("fixture transport failure", request=request)
+            return httpx.Response(int(failure.split()[1]))
+        return httpx.Response(
+            200, json={"data": [{"index": 0, "embedding": [0.25] * EMBEDDING_DIM}]}
+        )
+
+    client = EmbeddingClient(
+        base_url="https://example.com/v1",
+        api_key="sk-fixtureRetryMetadata123",
+        model="fixture-model",
+        max_retries=1,
+        backoff_base_s=0,
+        transport=httpx.MockTransport(respond),
+    )
+    trace = RetrievalTrace()
+    deps = SimpleNamespace(embedding=client, rerank=None)
+    try:
+        with (
+            activate(trace),
+            probe.observe_client_retries("fintrace.embed"),
+            probe.observe_model_http(deps),
+        ):
+            result = await client.embed_query("fixture query")
+        assert "get" not in vars(client._http)
+        assert "post" not in vars(await client._http.get())
+    finally:
+        await client.close()
+    assert result == [0.25] * EMBEDDING_DIM
+    assert len(requests) == 2 and requests[0] == requests[1]
+    assert requests[0]["input"] == ["fixture query"]
+    metadata = json.loads(capsys.readouterr().err.strip())
+    assert metadata["event"] == "embedding_retry" and metadata["reason"] == failure
+    assert metadata["attempt"] == metadata["max_retries"] == 1
+    assert metadata["delay_s"] == 0
+    assert [s["error_type"] for s in trace.events] == (
+        ["ReadTimeout", None] if failure == "ReadTimeout" else [None, None]
+    )
+    assert [s["status_code"] for s in trace.events] == (
+        [None, 200] if failure == "ReadTimeout" else [int(failure.split()[1]), 200]
+    )
+    assert all(s["stage"] == "model_http_embedding" for s in trace.events)
+    assert all(s["input_count"] == 1 and s["input_chars"] == 13 for s in trace.events)
+    assert all(s["http_phases_ms"]["http11.receive_response_headers"] > 0 for s in trace.events)
+    assert "private" not in json.dumps(trace.events)
+
+
+@pytest.mark.parametrize(
+    "event,logger_name",
+    [("rerank_retry", "fintrace.rerank"), ("embedding_retry", "fintrace.embed")],
+)
+def test_both_retry_loggers_hide_untrusted_values_and_restore_levels(
+    event, logger_name, capsys, monkeypatch
+):
+    logger = logging.getLogger(logger_name)
+    monkeypatch.setattr(logger, "level", logging.ERROR)
+    handlers = list(logger.handlers)
+    with pytest.raises(RuntimeError), probe.observe_client_retries(logger_name):
+        logger.warning(
+            event,
+            extra={
+                "reason": "fixture private reason",
+                "delay_s": float("inf"),
+                "model": "fixture private model",
+            },
+        )
+        raise RuntimeError("fixture failure")
+    assert logger.level == logging.ERROR and logger.handlers == handlers
+    metadata = json.loads(capsys.readouterr().err.strip())
+    assert metadata["event"] == event and metadata["reason"] == "unknown_retry_reason"
+    assert set(metadata) == {"ts", "event", "reason"}
+
+
+async def test_model_http_cancellation_restores_lazy_client_and_records_failure():
+    async def respond(request):
+        raise asyncio.CancelledError
+
+    client = RerankClient(
+        base_url="https://example.com/v1",
+        api_key="sk-fixtureRetryMetadata123",
+        model="fixture-model",
+        transport=httpx.MockTransport(respond),
+    )
+    trace = RetrievalTrace()
+    deps = SimpleNamespace(embedding=None, rerank=client)
+    try:
+        with pytest.raises(asyncio.CancelledError), activate(trace), probe.observe_model_http(deps):
+            assert not client._http.created
+            await client.rerank("fixture query", ["fixture document"], top_n=1)
+        assert "get" not in vars(client._http)
+        assert "post" not in vars(await client._http.get())
+    finally:
+        await client.close()
+    assert len(trace.events) == 1
+    assert trace.events[0]["stage"] == "model_http_rerank"
+    assert trace.events[0]["error_type"] == "CancelledError"
+    assert trace.events[0]["status_code"] is None
+
+
+async def test_model_http_observer_records_real_httpcore_phases_and_preserves_existing_trace():
+    received, prior_events = [], []
+
+    async def respond(reader, writer):
+        try:
+            headers = await reader.readuntil(b"\r\n\r\n")
+            length = next(
+                int(line.split(b":", 1)[1])
+                for line in headers.split(b"\r\n")
+                if line.lower().startswith(b"content-length:")
+            )
+            received.append(json.loads(await reader.readexactly(length)))
+            body = b'{"results":[{"index":0,"relevance_score":0.7}]}'
+            writer.write(
+                b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: "
+                + str(len(body)).encode()
+                + b"\r\nConnection: close\r\n\r\n"
+                + body
+            )
+            await writer.drain()
+        finally:
+            writer.close()
+            await writer.wait_closed()
+
+    async def prior_trace(name, info):
+        prior_events.append(name)
+
+    server = await asyncio.start_server(respond, "127.0.0.1", 0)
+    port = server.sockets[0].getsockname()[1]
+    client = RerankClient(
+        base_url=f"http://127.0.0.1:{port}/v1",
+        api_key="sk-fixtureRetryMetadata123",
+        model="fixture-model",
+    )
+    trace = RetrievalTrace()
+    try:
+        async with server:
+            http = await client._http.get()
+            # 本机端口不依赖调用环境的代理配置，直接使用标准 HTTP 传输。
+            await http.aclose()
+            client._http._client = httpx.AsyncClient(trust_env=False)
+            with (
+                activate(trace),
+                probe.observe_model_http(SimpleNamespace(embedding=None, rerank=client)),
+            ):
+                http = await client._http.get()
+                response = await http.post(
+                    f"{client.base_url}/rerank",
+                    json={"query": "fixture query", "documents": ["fixture document"], "top_n": 1},
+                    extensions={"trace": prior_trace},
+                )
+            assert response.json()["results"][0]["relevance_score"] == 0.7
+    finally:
+        await client.close()
+        server.close()
+        await server.wait_closed()
+    assert received == [{"query": "fixture query", "documents": ["fixture document"], "top_n": 1}]
+    assert "http11.receive_response_headers.complete" in prior_events
+    assert trace.events[0]["status_code"] == 200
+    assert set(trace.events[0]["http_phases_ms"]) == {
+        "connection.connect_tcp",
+        "http11.send_request_headers",
+        "http11.send_request_body",
+        "http11.receive_response_headers",
+        "http11.receive_response_body",
+    }
+    assert all(value >= 0 for value in trace.events[0]["http_phases_ms"].values())
+
+
+def test_model_diagnostics_separates_model_wait_from_combined_cost_without_adding_p95s():
+    rows = [row(i, elapsed) for i, elapsed in enumerate((13000, 13001, 14000))]
+    rows[1]["durations_ms"].update(embedding_wall=13000, rerank_wall=0)
+    rows[2]["durations_ms"].update(embedding_wall=400, rerank_wall=13500)
+    attempt = {
+        "stage": "model_http_rerank",
+        "elapsed_ms": 13490,
+        "status_code": 200,
+        "error_type": None,
+        "http_phases_ms": {"http11.receive_response_headers": 13400},
+    }
+    rows[2]["spans"].append(attempt)
+    report = probe.model_http_diagnostics(rows, 13000)
+    assert report["over_budget_requests"] == 2
+    assert report["model_stage_alone_over_budget_requests"] == 1
+    assert report["http_attempts"] == 1 and report["http_phase_observation_available"]
+    assert report["non_200_attempts"] == report["transport_error_attempts"] == 0
+    assert report["over_budget"][1]["http_attempts"] == [attempt]
+    assert report["response_header_wait_is_not_pure_model_compute"]
+    assert report["nested_and_parallel_spans_are_not_additive"]
+    legacy = probe.model_http_diagnostics(rows[:2], 13000)
+    assert not legacy["http_phase_observation_available"] and legacy["http_attempts"] == 0

@@ -1,0 +1,104 @@
+{
+  "schema_version": "p3-fullchain-independent-audit-v1",
+  "engineering_identity": "wyh\\fintrace-engineering",
+  "rounds": [
+    {
+      "round": 1,
+      "requests": 120,
+      "failed": 0,
+      "degraded": 0,
+      "whole_p95_ms": 24515.99999999962,
+      "lexical": {
+        "lexical_wall_narrative": {
+          "calls": 84,
+          "failed": 0,
+          "missing": 0,
+          "p95_ms": 46.73030000049039,
+          "passed": true
+        },
+        "lexical_wall_table": {
+          "calls": 84,
+          "failed": 0,
+          "missing": 0,
+          "p95_ms": 47.12709999876097,
+          "passed": true
+        }
+      },
+      "original_io_calls": 144,
+      "original_io_failed": 0,
+      "source_complete": 120,
+      "passed": false
+    },
+    {
+      "round": 2,
+      "requests": 120,
+      "failed": 0,
+      "degraded": 0,
+      "whole_p95_ms": 9782.000000002881,
+      "lexical": {
+        "lexical_wall_narrative": {
+          "calls": 84,
+          "failed": 0,
+          "missing": 0,
+          "p95_ms": 44.896900002640905,
+          "passed": true
+        },
+        "lexical_wall_table": {
+          "calls": 84,
+          "failed": 0,
+          "missing": 0,
+          "p95_ms": 42.31749999962631,
+          "passed": true
+        }
+      },
+      "original_io_calls": 144,
+      "original_io_failed": 0,
+      "source_complete": 120,
+      "passed": true
+    },
+    {
+      "round": 3,
+      "requests": 120,
+      "failed": 0,
+      "degraded": 0,
+      "whole_p95_ms": 8906.999999999243,
+      "lexical": {
+        "lexical_wall_narrative": {
+          "calls": 84,
+          "failed": 0,
+          "missing": 0,
+          "p95_ms": 42.02860000077635,
+          "passed": true
+        },
+        "lexical_wall_table": {
+          "calls": 84,
+          "failed": 0,
+          "missing": 0,
+          "p95_ms": 42.29990000021644,
+          "passed": true
+        }
+      },
+      "original_io_calls": 144,
+      "original_io_failed": 0,
+      "source_complete": 120,
+      "passed": true
+    }
+  ],
+  "guard_bytes_equal": true,
+  "original_store_guard_bytes_equal": true,
+  "source_files_checked": 219,
+  "performance_gates_passed": false,
+  "formal_performance_qualified": false,
+  "formal_missing_bindings": [
+    "数据绑定缺项：bindings.source_roster_sha256",
+    "数据绑定缺项：bindings.split_sha256",
+    "数据绑定缺项：bindings.train_dev_corpus_sha256",
+    "数据绑定缺项：bindings.sealed_input_manifest_sha256",
+    "数据绑定缺项：bindings.candidate_matrix_sha256",
+    "数据绑定缺项：bindings.producer_model_config_sha256",
+    "数据绑定缺项：bindings.p2_approval_integrity_consumption_sha256",
+    "数据绑定缺项：bindings.isolation_roles_logs_and_consumption_entry_sha256"
+  ],
+  "formal_acceptance": false,
+  "private_holdout_read": false
+}

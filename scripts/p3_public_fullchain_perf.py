@@ -12,7 +12,7 @@ import re
 import sys
 import time
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -50,7 +50,7 @@ class _RetryMetadataFormatter(logging.Formatter):
     """保留重试分类和次数；不序列化请求、响应或任意附加字段。"""
 
     def format(self, record: logging.LogRecord) -> str:
-        if record.msg != "rerank_retry":
+        if record.msg not in ("rerank_retry", "embedding_retry"):
             return redact_text(record.getMessage())
         reason = getattr(record, "reason", None)
         known_reason = isinstance(reason, str) and (
@@ -58,7 +58,7 @@ class _RetryMetadataFormatter(logging.Formatter):
         )
         metadata: dict[str, Any] = {
             "ts": datetime.fromtimestamp(record.created, UTC).isoformat(timespec="milliseconds"),
-            "event": "rerank_retry",
+            "event": record.msg,
             "reason": reason if known_reason else "unknown_retry_reason",
         }
         for name in ("attempt", "max_retries", "delay_s"):
@@ -74,9 +74,9 @@ class _RetryMetadataFormatter(logging.Formatter):
 
 
 @contextmanager
-def observe_rerank_retries() -> Iterator[None]:
+def observe_client_retries(logger_name: str) -> Iterator[None]:
     """只给真实客户端重试日志添加元数据输出，退出时恢复 logger。"""
-    logger = logging.getLogger("fintrace.rerank")
+    logger = logging.getLogger(logger_name)
     handler = logging.StreamHandler(sys.stderr)
     handler.setFormatter(_RetryMetadataFormatter())
     handler.setLevel(logging.WARNING)
@@ -89,6 +89,125 @@ def observe_rerank_retries() -> Iterator[None]:
         logger.removeHandler(handler)
         logger.setLevel(previous_level)
         handler.close()
+
+
+@contextmanager
+def observe_rerank_retries() -> Iterator[None]:
+    with observe_client_retries("fintrace.rerank"):
+        yield
+
+
+@contextmanager
+def observe_model_http(deps: RetrievalDeps) -> Iterator[None]:
+    """懒加载仍在原位置；逐次 POST 观察等待区间，不读取正文或响应头。"""
+    saved: list[tuple[Any, str, Any, bool]] = []
+
+    def patch(target: Any, name: str, replacement: Any) -> None:
+        saved.append((target, name, getattr(target, name), name in vars(target)))
+        setattr(target, name, replacement)
+
+    def wrap_post(post: Any, stage: str) -> Any:
+        async def call(*args: Any, **kwargs: Any) -> Any:
+            trace = CURRENT.get()
+            if trace is None:
+                return await post(*args, **kwargs)
+            started = time.perf_counter()
+            spans: dict[str, float] = {}
+            pending: dict[str, float] = {}
+            status, error_type = None, None
+            extensions = dict(kwargs.get("extensions") or {})
+            original_trace = extensions.get("trace")
+
+            async def http_trace(name: str, info: dict[str, Any]) -> None:
+                # info 可能包含鉴权头、完整请求与连接对象，禁止落盘。
+                phase, _, event = name.rpartition(".")
+                if phase in HTTP_PHASES:
+                    if event == "started":
+                        pending[phase] = time.perf_counter()
+                    elif event in ("complete", "failed") and phase in pending:
+                        elapsed = (time.perf_counter() - pending.pop(phase)) * 1000
+                        spans[phase] = spans.get(phase, 0) + elapsed
+                if original_trace is not None:
+                    await original_trace(name, info)
+
+            extensions["trace"] = http_trace
+            kwargs["extensions"] = extensions
+            try:
+                response = await post(*args, **kwargs)
+                status = response.status_code
+                return response
+            except BaseException as exc:
+                error_type = type(exc).__name__
+                raise
+            finally:
+                body = kwargs.get("json") or {}
+                documents = body.get("documents") or body.get("input") or []
+                trace.events.append(
+                    {
+                        "stage": stage,
+                        "elapsed_ms": (time.perf_counter() - started) * 1000,
+                        "error_type": error_type,
+                        "status_code": status,
+                        "input_count": len(documents),
+                        "input_chars": sum(len(doc) for doc in documents),
+                        "http_phases_ms": spans,
+                    }
+                )
+
+        return call
+
+    def wrap_get(get: Any, stage: str) -> Any:
+        patched: set[int] = set()
+
+        async def get_client() -> Any:
+            client = await get()
+            if id(client) not in patched:
+                patch(client, "post", wrap_post(client.post, stage))
+                patched.add(id(client))
+            return client
+
+        return get_client
+
+    try:
+        for name in ("embedding", "rerank"):
+            model = getattr(deps, name)
+            if model is not None:
+                holder = model._http
+                patch(holder, "get", wrap_get(holder.get, "model_http_" + name))
+        yield
+    finally:
+        for target, name, original, was_instance_attr in reversed(saved):
+            if was_instance_attr:
+                setattr(target, name, original)
+            else:
+                delattr(target, name)
+
+
+HTTP_PHASES = frozenset(
+    f"{protocol}.{phase}"
+    for protocol, phases in (
+        ("connection", ("connect_tcp", "start_tls")),
+        (
+            "http11",
+            (
+                "send_request_headers",
+                "send_request_body",
+                "receive_response_headers",
+                "receive_response_body",
+            ),
+        ),
+        (
+            "http2",
+            (
+                "send_request_headers",
+                "send_request_body",
+                "receive_response_headers",
+                "receive_response_body",
+            ),
+        ),
+    )
+    for phase in phases
+)
 
 
 def cycle_cases(cases: list[Any], count: int, seed: int) -> list[Any]:
@@ -170,6 +289,56 @@ def judge_round(rows: list[dict[str, Any]], performance: Any) -> dict[str, Any]:
         "original_io_calls": len(original_spans),
         "original_io_failed": original_failed,
         "passed": whole_pass and not original_failed and all(v["passed"] for v in lexical.values()),
+    }
+
+
+def model_http_diagnostics(rows: list[dict[str, Any]], budget_ms: float) -> dict[str, Any]:
+    """逐请求定位长尾；HTTP 等待包含传输和供应商处理，不能当作纯模型计算。"""
+    attempts = [s for row in rows for s in row["spans"] if s["stage"].startswith("model_http_")]
+    slow = []
+    for row in rows:
+        if row["elapsed_ms"] <= budget_ms:
+            continue
+        model_spans = [s for s in row["spans"] if s["stage"].startswith("model_http_")]
+        durations = row["durations_ms"]
+        slow.append(
+            {
+                "gold_id": row["gold_id"],
+                "index": row.get("index"),
+                "elapsed_ms": row["elapsed_ms"],
+                "embedding_ms": durations.get("embedding_wall"),
+                "rerank_ms": durations.get("rerank_wall"),
+                "a_model_stage_exceeds_whole_budget": any(
+                    durations.get(stage, 0) > budget_ms
+                    for stage in ("embedding_wall", "rerank_wall")
+                ),
+                "http_attempts": model_spans,
+                "local_stages_ms": {
+                    stage: durations[stage]
+                    for stage in (
+                        "structured_probe",
+                        "fanout_wall",
+                        "hydrate_ranking_wall",
+                        "hydrate_structured_wall",
+                        "original_source_io",
+                    )
+                    if stage in durations
+                },
+            }
+        )
+    return {
+        "requests": len(rows),
+        "over_budget_requests": len(slow),
+        "model_stage_alone_over_budget_requests": sum(
+            s["a_model_stage_exceeds_whole_budget"] for s in slow
+        ),
+        "http_attempts": len(attempts),
+        "transport_error_attempts": sum(s["error_type"] is not None for s in attempts),
+        "non_200_attempts": sum(s["status_code"] not in (None, 200) for s in attempts),
+        "http_phase_observation_available": bool(attempts),
+        "nested_and_parallel_spans_are_not_additive": True,
+        "response_header_wait_is_not_pure_model_compute": True,
+        "over_budget": slow,
     }
 
 
@@ -280,7 +449,11 @@ async def run(ctx: Any, args: Any, gates: Any) -> dict[str, Any]:
         )
         deadline = float(env.config.file.http.request_timeout_s)
         rounds = []
-        with observe_production(), observe_rerank_retries():
+        with ExitStack() as observers:
+            observers.enter_context(observe_production())
+            observers.enter_context(observe_rerank_retries())
+            observers.enter_context(observe_client_retries("fintrace.embed"))
+            observers.enter_context(observe_model_http(deps))
             for round_no in range(1, p.rounds + 1):
                 warmup_failed = 0
                 for i in range(p.load_profile.warmup_requests):
@@ -329,6 +502,9 @@ async def run(ctx: Any, args: Any, gates: Any) -> dict[str, Any]:
                     source_cases=len(rows),
                     source_scoring_failed=sum("error_type" in r["full_score"] for r in rows),
                     warmup_failed=warmup_failed,
+                    model_http_diagnostics=model_http_diagnostics(
+                        rows, p.whole_retrieval_p95_abs_max_ms
+                    ),
                 )
                 summary["passed"] = summary["passed"] and warmup_failed == 0
                 write_new(args.output / f"round-{round_no}" / "summary.json", summary)

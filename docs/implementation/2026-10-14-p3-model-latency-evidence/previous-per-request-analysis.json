@@ -1,0 +1,301 @@
+{
+  "source_run": "p3-lexical-cost-probe-fullchain-20261014-142515",
+  "rounds": [
+    {
+      "requests": 120,
+      "over_budget_requests": 8,
+      "model_stage_alone_over_budget_requests": 8,
+      "http_attempts": 0,
+      "transport_error_attempts": 0,
+      "non_200_attempts": 0,
+      "http_phase_observation_available": false,
+      "nested_and_parallel_spans_are_not_additive": true,
+      "response_header_wait_is_not_pure_model_compute": true,
+      "over_budget": [
+        {
+          "gold_id": "public160-narrative-ashare-600519-2024-2",
+          "index": 0,
+          "elapsed_ms": 14421.999999998661,
+          "embedding_ms": 182.38890000066021,
+          "rerank_ms": 13829.56650000051,
+          "a_model_stage_exceeds_whole_budget": true,
+          "http_attempts": [],
+          "local_stages_ms": {
+            "structured_probe": 0.0928999979805667,
+            "fanout_wall": 312.5051999995776,
+            "hydrate_ranking_wall": 267.4693000008119,
+            "hydrate_structured_wall": 0.0024999972083605826,
+            "original_source_io": 217.35199999966426
+          }
+        },
+        {
+          "gold_id": "public160-table_single_hop-ashare-002594-2024-accounts_receivable_net-2024",
+          "index": 4,
+          "elapsed_ms": 21796.99999999866,
+          "embedding_ms": 304.8942999994324,
+          "rerank_ms": 20288.70199999801,
+          "a_model_stage_exceeds_whole_budget": true,
+          "http_attempts": [],
+          "local_stages_ms": {
+            "structured_probe": 0.07299999924725853,
+            "fanout_wall": 811.824100001104,
+            "hydrate_ranking_wall": 663.5238000017125,
+            "hydrate_structured_wall": 0.00419999923906289,
+            "original_source_io": 625.778800000262
+          }
+        },
+        {
+          "gold_id": "public160-table_single_hop-adbe-2024-accounts_payable-2024-11-29",
+          "index": 5,
+          "elapsed_ms": 14359.000000000378,
+          "embedding_ms": 561.309100001381,
+          "rerank_ms": 13404.770799999824,
+          "a_model_stage_exceeds_whole_budget": true,
+          "http_attempts": [],
+          "local_stages_ms": {
+            "structured_probe": 0.10739999925135635,
+            "fanout_wall": 685.2982000018528,
+            "hydrate_ranking_wall": 248.35280000115745,
+            "hydrate_structured_wall": 0.0017999991541728377,
+            "original_source_io": 219.3636999982118
+          }
+        },
+        {
+          "gold_id": "public160-narrative-meta-2024-2",
+          "index": 58,
+          "elapsed_ms": 17344.00000000096,
+          "embedding_ms": 316.2158000013733,
+          "rerank_ms": 16732.906400000502,
+          "a_model_stage_exceeds_whole_budget": true,
+          "http_attempts": [],
+          "local_stages_ms": {
+            "structured_probe": 0.09940000018104911,
+            "fanout_wall": 426.6267999992124,
+            "hydrate_ranking_wall": 155.05000000121072,
+            "hydrate_structured_wall": 0.0021999985619913787,
+            "original_source_io": 109.39589999907184
+          }
+        },
+        {
+          "gold_id": "public160-diagnostic-ashare-002594-2024-deferred_tax_assets-2024",
+          "index": 61,
+          "elapsed_ms": 15795.999999998457,
+          "embedding_ms": 190.13840000116033,
+          "rerank_ms": 13329.718799999682,
+          "a_model_stage_exceeds_whole_budget": true,
+          "http_attempts": [],
+          "local_stages_ms": {
+            "structured_probe": 5.859500000951812,
+            "fanout_wall": 303.62439999953494,
+            "hydrate_ranking_wall": 456.8972999986727,
+            "hydrate_structured_wall": 1686.3626000013028,
+            "original_source_io": 928.4062000006088
+          }
+        },
+        {
+          "gold_id": "public160-diagnostic-adbe-2024-accounts_receivable_net-2024-11-29",
+          "index": 69,
+          "elapsed_ms": 32186.99999999808,
+          "embedding_ms": 146.70090000072378,
+          "rerank_ms": 30420.438100001775,
+          "a_model_stage_exceeds_whole_budget": true,
+          "http_attempts": [],
+          "local_stages_ms": {
+            "structured_probe": 8.767199997237185,
+            "fanout_wall": 254.8272000021825,
+            "hydrate_ranking_wall": 247.952499998064,
+            "hydrate_structured_wall": 1229.634299997997,
+            "original_source_io": 307.49629999991157
+          }
+        },
+        {
+          "gold_id": "public160-table_single_hop-ashare-002594-2024-contract_assets-2024",
+          "index": 80,
+          "elapsed_ms": 19219.00000000096,
+          "embedding_ms": 263.9324999981909,
+          "rerank_ms": 17997.897199998988,
+          "a_model_stage_exceeds_whole_budget": true,
+          "http_attempts": [],
+          "local_stages_ms": {
+            "structured_probe": 0.08339999840245582,
+            "fanout_wall": 574.4002000028559,
+            "hydrate_ranking_wall": 624.3274000007659,
+            "hydrate_structured_wall": 0.0018999999156221747,
+            "original_source_io": 569.0767999985837
+          }
+        },
+        {
+          "gold_id": "public160-diagnostic-msft-2025-accounts_payable-2025-06-30",
+          "index": 83,
+          "elapsed_ms": 69265.99999999962,
+          "embedding_ms": 61400.20569999979,
+          "rerank_ms": 5492.151799997373,
+          "a_model_stage_exceeds_whole_budget": true,
+          "http_attempts": [],
+          "local_stages_ms": {
+            "structured_probe": 8.28650000039488,
+            "fanout_wall": 61502.91859999925,
+            "hydrate_ranking_wall": 455.2765000007639,
+            "hydrate_structured_wall": 1790.0537000023178,
+            "original_source_io": 799.9653000006219
+          }
+        }
+      ]
+    },
+    {
+      "requests": 120,
+      "over_budget_requests": 6,
+      "model_stage_alone_over_budget_requests": 6,
+      "http_attempts": 0,
+      "transport_error_attempts": 0,
+      "non_200_attempts": 0,
+      "http_phase_observation_available": false,
+      "nested_and_parallel_spans_are_not_additive": true,
+      "response_header_wait_is_not_pure_model_compute": true,
+      "over_budget": [
+        {
+          "gold_id": "public160-table_single_hop-meta-2024-total_liabilities-2024-12-31",
+          "index": 59,
+          "elapsed_ms": 30061.99999999808,
+          "embedding_ms": 150.80739999757498,
+          "rerank_ms": 29520.29240000047,
+          "a_model_stage_exceeds_whole_budget": true,
+          "http_attempts": [],
+          "local_stages_ms": {
+            "structured_probe": 0.14860000010230578,
+            "fanout_wall": 269.47369999834336,
+            "hydrate_ranking_wall": 243.5124999974505,
+            "hydrate_structured_wall": 0.0017000020307023078,
+            "original_source_io": 192.99300000056974
+          }
+        },
+        {
+          "gold_id": "public160-table_single_hop-jpm-2025-cff_financing-2025-12-31",
+          "index": 66,
+          "elapsed_ms": 23687.999999998283,
+          "embedding_ms": 217.91679999660118,
+          "rerank_ms": 22400.584800001525,
+          "a_model_stage_exceeds_whole_budget": true,
+          "http_attempts": [],
+          "local_stages_ms": {
+            "structured_probe": 0.0914999982342124,
+            "fanout_wall": 448.9616000028036,
+            "hydrate_ranking_wall": 804.2691999980889,
+            "hydrate_structured_wall": 0.0020000006770715117,
+            "original_source_io": 754.0515000000596
+          }
+        },
+        {
+          "gold_id": "public160-table_single_hop-msft-2025-inventories-2025-06-30",
+          "index": 71,
+          "elapsed_ms": 52469.00000000096,
+          "embedding_ms": 375.11559999984456,
+          "rerank_ms": 51554.66359999991,
+          "a_model_stage_exceeds_whole_budget": true,
+          "http_attempts": [],
+          "local_stages_ms": {
+            "structured_probe": 0.08180000077118166,
+            "fanout_wall": 427.46100000294973,
+            "hydrate_ranking_wall": 465.7237999999779,
+            "hydrate_structured_wall": 0.0017000020307023078,
+            "original_source_io": 403.32589999889024
+          }
+        },
+        {
+          "gold_id": "public160-narrative-ashare-600519-2024-1",
+          "index": 75,
+          "elapsed_ms": 21436.99999999808,
+          "embedding_ms": 546.4203000010457,
+          "rerank_ms": 20467.189200000576,
+          "a_model_stage_exceeds_whole_budget": true,
+          "http_attempts": [],
+          "local_stages_ms": {
+            "structured_probe": 0.1725999973132275,
+            "fanout_wall": 685.2644999999029,
+            "hydrate_ranking_wall": 265.3948999977729,
+            "hydrate_structured_wall": 0.0018000027921516448,
+            "original_source_io": 201.9371999995201
+          }
+        },
+        {
+          "gold_id": "public160-table_single_hop-jpm-2025-basic_eps-2025-12-31",
+          "index": 76,
+          "elapsed_ms": 15328.000000001339,
+          "embedding_ms": 643.7029000007897,
+          "rerank_ms": 13497.198400000343,
+          "a_model_stage_exceeds_whole_budget": true,
+          "http_attempts": [],
+          "local_stages_ms": {
+            "structured_probe": 0.08149999848683365,
+            "fanout_wall": 790.9591999996337,
+            "hydrate_ranking_wall": 1027.5342999993882,
+            "hydrate_structured_wall": 0.0018999999156221747,
+            "original_source_io": 962.4261999997543
+          }
+        },
+        {
+          "gold_id": "public160-table_single_hop-ashare-600519-legacy-107",
+          "index": 89,
+          "elapsed_ms": 18734.00000000038,
+          "embedding_ms": 222.44259999934002,
+          "rerank_ms": 18140.40810000006,
+          "a_model_stage_exceeds_whole_budget": true,
+          "http_attempts": [],
+          "local_stages_ms": {
+            "structured_probe": 0.0805000017862767,
+            "fanout_wall": 351.8122999994375,
+            "hydrate_ranking_wall": 232.87530000015977,
+            "hydrate_structured_wall": 0.0031000017770566046,
+            "original_source_io": 204.03210000222316
+          }
+        }
+      ]
+    },
+    {
+      "requests": 120,
+      "over_budget_requests": 2,
+      "model_stage_alone_over_budget_requests": 2,
+      "http_attempts": 0,
+      "transport_error_attempts": 0,
+      "non_200_attempts": 0,
+      "http_phase_observation_available": false,
+      "nested_and_parallel_spans_are_not_additive": true,
+      "response_header_wait_is_not_pure_model_compute": true,
+      "over_budget": [
+        {
+          "gold_id": "public160-diagnostic-ashare-600036-2024-deferred_tax_assets-2024",
+          "index": 107,
+          "elapsed_ms": 39421.99999999866,
+          "embedding_ms": 523.8082999967446,
+          "rerank_ms": 36719.49360000144,
+          "a_model_stage_exceeds_whole_budget": true,
+          "http_attempts": [],
+          "local_stages_ms": {
+            "structured_probe": 5.859500000951812,
+            "fanout_wall": 675.8774999980233,
+            "hydrate_ranking_wall": 573.7478999981249,
+            "hydrate_structured_wall": 1437.616600000183,
+            "original_source_io": 618.8278000008722
+          }
+        },
+        {
+          "gold_id": "public160-diagnostic-meta-2024-additional_paid_in_capital-2024-12-31",
+          "index": 109,
+          "elapsed_ms": 34514.99999999942,
+          "embedding_ms": 290.70470000078785,
+          "rerank_ms": 32353.200900000957,
+          "a_model_stage_exceeds_whole_budget": true,
+          "http_attempts": [],
+          "local_stages_ms": {
+            "structured_probe": 6.891000000905478,
+            "fanout_wall": 429.9542000007932,
+            "hydrate_ranking_wall": 266.4976999985811,
+            "hydrate_structured_wall": 1427.2108000004664,
+            "original_source_io": 396.91529999981867
+          }
+        }
+      ]
+    }
+  ],
+  "private_holdout_read": false
+}

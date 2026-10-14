@@ -1,0 +1,56 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "pairs": 42,
+      "arms": {
+        "single": {
+          "failed": 0,
+          "p95_ms": 10242.529099999956
+        },
+        "parallel": {
+          "failed": 1,
+          "p95_ms": 12368.055599999934
+        }
+      },
+      "exact_equal": 0,
+      "baseline_repeat_controls": 42,
+      "baseline_repeat_exact_equal": 0
+    },
+    {
+      "round": 2,
+      "pairs": 42,
+      "arms": {
+        "single": {
+          "failed": 0,
+          "p95_ms": 44496.65119999918
+        },
+        "parallel": {
+          "failed": 0,
+          "p95_ms": 47566.60250000277
+        }
+      },
+      "exact_equal": 1,
+      "baseline_repeat_controls": 41,
+      "baseline_repeat_exact_equal": 0
+    }
+  ],
+  "source_files_verified": 219,
+  "prototype_source_verified": [
+    {
+      "path": "parallel_rerank_prototype.py",
+      "sha256": "66499dc4e7714bf7b0bc5002621969ea8c4a4ac402cfc3b4e404ffca39e879cd",
+      "size": 2051
+    },
+    {
+      "path": "run_parallel_rerank_probe.py",
+      "sha256": "09a80a3acf14d2e748ffb9cccc8b90778d0d42e61d61e21fd6493cfe8839e727",
+      "size": 11485
+    }
+  ],
+  "input_pairs_verified": 84,
+  "guard_bytes_equal": true,
+  "whole_chain_measurement": false,
+  "production_default_changed": false,
+  "private_holdout_read": false
+}
