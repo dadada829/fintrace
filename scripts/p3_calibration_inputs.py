@@ -24,6 +24,14 @@ PACKET = ROOT / "docs/evaluation/p3/public-calibration-negative-supplement-v1"
 APPROVAL = ROOT / "docs/evaluation/p3/public-calibration-negative-supplement-reviewed-v1"
 REQUEST_SHA = "d6592e7b41f401a31e2191dd977c87861d24b051c3d52966945d8f04e3ac7975"
 APPROVAL_SHA = "05b1e94453ff55af889d7e3b3b3e84f5531c9391798c75ada11d18b007994b78"
+ELIGIBILITY_PACKET = (
+    ROOT / "docs/evaluation/p3/public-calibration-eligibility-negative-supplement-v1"
+)
+ELIGIBILITY_APPROVAL = (
+    ROOT / "docs/evaluation/p3/public-calibration-eligibility-negative-supplement-reviewed-v1"
+)
+ELIGIBILITY_REQUEST_SHA = "c167efe9854732879f1bf88b93da7c096e36a35f34ae699aa4d066494cf3bd5c"
+ELIGIBILITY_APPROVAL_SHA = "177e5c8aa425b7c336fb863446b1c33d6f1a5ed491d8371bdef0fe064b8ec7c2"
 PROBABILISTIC_NEGATIVE_CATEGORIES = frozenset({"no_evidence", "missing_fact", "unknown_metric"})
 
 
@@ -65,9 +73,23 @@ def verify_positive_annotation(env: Any) -> dict[str, Any]:
 
 
 def load_supplement(packet: Path = PACKET, approval: Path = APPROVAL) -> list[dict[str, Any]]:
+    return _load_reviewed_packet(packet, approval, REQUEST_SHA, APPROVAL_SHA, 12)
+
+
+def load_eligibility_supplement(
+    packet: Path = ELIGIBILITY_PACKET, approval: Path = ELIGIBILITY_APPROVAL
+) -> list[dict[str, Any]]:
+    return _load_reviewed_packet(
+        packet, approval, ELIGIBILITY_REQUEST_SHA, ELIGIBILITY_APPROVAL_SHA, 6
+    )
+
+
+def _load_reviewed_packet(
+    packet: Path, approval: Path, request_sha: str, approval_sha: str, population: int
+) -> list[dict[str, Any]]:
     request_raw = (packet / "review-request.json").read_bytes()
     approval_raw = (approval / "owner-approval.json").read_bytes()
-    if content_sha256(request_raw) != REQUEST_SHA or content_sha256(approval_raw) != APPROVAL_SHA:
+    if content_sha256(request_raw) != request_sha or content_sha256(approval_raw) != approval_sha:
         raise ValueError("calibration_supplement_review_drift")
     request, receipt = json.loads(request_raw), json.loads(approval_raw)
     for name, digest in request["files"].items():
@@ -78,15 +100,16 @@ def load_supplement(packet: Path = PACKET, approval: Path = APPROVAL) -> list[di
         or receipt["reviewer_role"] != "owner"
         or receipt["actual_user_response"] != "通过"
         or receipt["authorization_source"] != "current_user_instruction"
-        or receipt["review_request_sha256"] != REQUEST_SHA
+        or receipt["review_request_sha256"] != request_sha
         or receipt["package_sha256"] != canonical_sha256(request["files"])
         or receipt["candidate_outputs_included"] is not False
         or receipt["calibration_thresholds_approved"] is not False
+        or receipt["independent_review_complete"] != population
     ):
         raise ValueError("calibration_supplement_review_scope_invalid")
     rows = json.loads((packet / "controls-and-original-contexts.json").read_bytes())
     keys = {r["control"]["control_id"] for r in rows}
-    if len(rows) != 12 or len(keys) != 12 or set(receipt["controls"]) != keys:
+    if len(rows) != population or len(keys) != population or set(receipt["controls"]) != keys:
         raise ValueError("calibration_supplement_fixed_population_drift")
     for row in rows:
         control = NegativeControl.model_validate(row["control"])
@@ -105,7 +128,9 @@ def load_supplement(packet: Path = PACKET, approval: Path = APPROVAL) -> list[di
     return rows
 
 
-def verify_supplement_sources(env: Any, rows: list[dict[str, Any]]) -> dict[str, Any]:
+def verify_supplement_sources(
+    env: Any, rows: list[dict[str, Any]], *, owner_receipt_sha256: str = APPROVAL_SHA
+) -> dict[str, Any]:
     """逐条对照原件摘要和实库全部年份上下文；语义结论来自负责人收据。"""
     sources, _ = inventory()
     index = {s.document.document_id: s for s in sources}
@@ -162,7 +187,7 @@ def verify_supplement_sources(env: Any, rows: list[dict[str, Any]]) -> dict[str,
         "controls_verified": len(matched),
         "original_contexts_verified": sum(r["contexts"] for r in matched),
         "records": matched,
-        "owner_receipt_sha256": APPROVAL_SHA,
+        "owner_receipt_sha256": owner_receipt_sha256,
         "private_holdout_read": False,
         "formal_acceptance": False,
     }

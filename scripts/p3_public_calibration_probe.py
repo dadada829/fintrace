@@ -24,8 +24,12 @@ from app.api.routers.retrieve import _deps
 from scripts.p3_adopted_protocol import load_adopted
 from scripts.p3_calibration_inputs import (
     APPROVAL,
+    ELIGIBILITY_APPROVAL,
+    ELIGIBILITY_APPROVAL_SHA,
+    ELIGIBILITY_PACKET,
     PACKET,
     PROBABILISTIC_NEGATIVE_CATEGORIES,
+    load_eligibility_supplement,
     load_supplement,
     supplement_request,
     verify_positive_annotation,
@@ -54,6 +58,9 @@ from scripts.p3_public_rank_experiment import execute, timing_summary
 from scripts.p3_retrieval_trace import observe_production
 from scripts.p3_score_calibration import PATHS, fit_train, validate_dev
 from scripts.p3_split_gold import write_new
+
+EXPECTED_CASES = 220
+EXPECTED_CALLS = EXPECTED_CASES * len(PATHS)
 
 
 async def injected_lexical_outage(*args: Any, **kwargs: Any) -> None:
@@ -157,6 +164,8 @@ def archive_reviews(output: Path) -> None:
     directories = [
         PACKET,
         APPROVAL,
+        ELIGIBILITY_PACKET,
+        ELIGIBILITY_APPROVAL,
         REMAINING_REVIEW,
         ROOT / "docs/evaluation/p3/public-negative-semantic-remaining-v1",
         ROOT / "docs/review/2026-10-11-p3-five-negative-semantic-evidence",
@@ -183,6 +192,7 @@ async def run(ctx: Any, args: Any, gates: Any) -> dict:
         proposals = json.loads(PROPOSALS.read_bytes())["proposals"]
         validate_population(env.gold.cases, proposals)
         supplement = load_supplement()
+        eligibility_supplement = load_eligibility_supplement()
         positive_validation = verify_positive_annotation(env)
         validation = await asyncio.to_thread(
             validate_negatives,
@@ -191,6 +201,9 @@ async def run(ctx: Any, args: Any, gates: Any) -> dict:
             REMAINING_REVIEW,
         )
         extra_validation = verify_supplement_sources(env, supplement)
+        eligibility_validation = verify_supplement_sources(
+            env, eligibility_supplement, owner_receipt_sha256=ELIGIBILITY_APPROVAL_SHA
+        )
         config = model_config(env)
         if canonical_sha256(performance_config(env)) != gates.performance.effective_config_sha256:
             raise ValueError("calibration_real_model_config_changed")
@@ -207,7 +220,7 @@ async def run(ctx: Any, args: Any, gates: Any) -> dict:
                     c["category"] in PROBABILISTIC_NEGATIVE_CATEGORIES,
                 )
             )
-        for row in supplement:
+        for row in [*supplement, *eligibility_supplement]:
             c = row["control"]
             plans.append(
                 (
@@ -217,7 +230,10 @@ async def run(ctx: Any, args: Any, gates: Any) -> dict:
                     True,
                 )
             )
-        if len(plans) != 214 or len({c.gold_id for c, _, _, _ in plans}) != 214:
+        if (
+            len(plans) != EXPECTED_CASES
+            or len({c.gold_id for c, _, _, _ in plans}) != EXPECTED_CASES
+        ):
             raise ValueError("calibration_fixed_population_invalid")
         random.Random(20261014).shuffle(plans)  # noqa: S311 固定评测顺序
         documents = {
@@ -238,8 +254,8 @@ async def run(ctx: Any, args: Any, gates: Any) -> dict:
                     for c, request, positive, applicable in plans
                 ],
                 "paths": list(PATHS),
-                "case_denominator": 214,
-                "planned_calls": 856,
+                "case_denominator": EXPECTED_CASES,
+                "planned_calls": EXPECTED_CALLS,
                 "normal_candidate_limits_preserved": True,
                 "response_cache": False,
                 "probabilistic_negative_categories": sorted(PROBABILISTIC_NEGATIVE_CATEGORIES),
@@ -260,8 +276,9 @@ async def run(ctx: Any, args: Any, gates: Any) -> dict:
             "positive_annotation": positive_validation,
             "negative_preconditions": validation,
             "supplement_preconditions": extra_validation,
-            "case_denominator": 214,
-            "planned_calls": 856,
+            "eligibility_supplement_preconditions": eligibility_validation,
+            "case_denominator": EXPECTED_CASES,
+            "planned_calls": EXPECTED_CALLS,
             "private_holdout_read": False,
             "formal_acceptance": False,
         }
@@ -356,7 +373,7 @@ async def run(ctx: Any, args: Any, gates: Any) -> dict:
                                     {
                                         "stage": "public_calibration",
                                         "completed": len(rows),
-                                        "total": 856,
+                                        "total": EXPECTED_CALLS,
                                         "split": split,
                                         "path": path,
                                         "status": row["status"],

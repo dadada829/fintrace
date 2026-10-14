@@ -10,7 +10,14 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from scripts.p3_calibration_inputs import APPROVAL, PACKET, load_supplement
+from scripts.p3_calibration_inputs import (
+    APPROVAL,
+    ELIGIBILITY_APPROVAL,
+    ELIGIBILITY_PACKET,
+    PACKET,
+    load_eligibility_supplement,
+    load_supplement,
+)
 from scripts.p3_public_calibration_probe import (
     calibration_score,
     delivered_score,
@@ -27,6 +34,43 @@ def test_actual_12_controls_bind_the_current_owner_response_and_frozen_packet():
     assert sum(r["control"]["split"] == "train" for r in rows) == 11
     assert sum(r["control"]["split"] == "dev" for r in rows) == 1
     assert all(r["control"]["expected_sufficiency"] == "insufficient" for r in rows)
+
+
+def test_actual_new_six_approvals_are_distinct_and_have_fixed_public_splits():
+    rows = load_eligibility_supplement()
+    assert len(rows) == 6
+    assert sum(r["control"]["split"] == "train" for r in rows) == 3
+    assert sum(r["control"]["split"] == "dev" for r in rows) == 3
+    assert all(r["control"]["expected_sufficiency"] == "insufficient" for r in rows)
+    previous = {r["control"]["control_id"] for r in load_supplement()}
+    assert not previous & {r["control"]["control_id"] for r in rows}
+
+
+@pytest.mark.parametrize("target", ["receipt", "original", "request"])
+def test_changed_new_six_approvals_or_frozen_packet_is_rejected(tmp_path, target):
+    shutil.copytree(ELIGIBILITY_PACKET, tmp_path / "packet")
+    shutil.copytree(ELIGIBILITY_APPROVAL, tmp_path / "approval")
+    paths = {
+        "receipt": tmp_path / "approval/owner-approval.json",
+        "original": tmp_path / "packet/controls-and-original-contexts.json",
+        "request": tmp_path / "packet/review-request.json",
+    }
+    path = paths[target]
+    data = json.loads(path.read_bytes())
+    if target == "receipt":
+        data["actual_user_response"] = "not_approved"
+    elif target == "original":
+        data[0]["control"]["query"] = "changed"
+    else:
+        data["package_sha256"] = "0" * 64
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match=r"review_drift|original_packet_drift"):
+        load_eligibility_supplement(tmp_path / "packet", tmp_path / "approval")
+
+
+def test_previous_twelve_approvals_cannot_authorize_new_six_questions():
+    with pytest.raises(ValueError, match="review_drift"):
+        load_eligibility_supplement(ELIGIBILITY_PACKET, APPROVAL)
 
 
 @pytest.mark.parametrize("target", ["receipt", "original", "request"])
