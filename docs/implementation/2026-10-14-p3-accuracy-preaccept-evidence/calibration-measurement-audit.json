@@ -1,0 +1,84 @@
+{
+  "status": "complete_public_calibration_independently_audited",
+  "calls": 856,
+  "source_files_verified": 228,
+  "status_counts": {
+    "executed": 856
+  },
+  "profile_calls": {
+    "rerank": 214,
+    "rrf": 214,
+    "lexical": 214,
+    "vector": 214
+  },
+  "source_complete": {
+    "rerank/train": 100,
+    "rrf/train": 93,
+    "lexical/train": 96,
+    "vector/train": 89,
+    "rerank/dev": 60,
+    "rrf/dev": 58,
+    "lexical/dev": 53,
+    "vector/dev": 54
+  },
+  "numeric_slots_matched": 192,
+  "numeric_slots_expected": 192,
+  "auxiliary_facts_matched": 128,
+  "auxiliary_facts_expected": 128,
+  "numeric_or_auxiliary_errors": [],
+  "source_fragment_integrity_checks": 95970,
+  "negative_status_matches": 216,
+  "negative_no_numeric_answer": 216,
+  "negative_cases": 216,
+  "calibration_eligible_cases": 568,
+  "thresholds_and_dev_metrics_recomputed": true,
+  "metrics": {
+    "rerank": {
+      "train_threshold": 0.9837489128112793,
+      "dev_positive": 42,
+      "dev_negative": 10,
+      "dev_tp": 39,
+      "dev_fp": 2,
+      "dev_tpr": 0.9285714285714286,
+      "dev_fpr": 0.2,
+      "passed": false
+    },
+    "rrf": {
+      "train_threshold": null,
+      "dev_positive": 40,
+      "dev_negative": 12,
+      "dev_tp": 0,
+      "dev_fp": 0,
+      "dev_tpr": 0.0,
+      "dev_fpr": 0.0,
+      "passed": false
+    },
+    "lexical": {
+      "train_threshold": 0.055498674511909485,
+      "dev_positive": 35,
+      "dev_negative": 17,
+      "dev_tp": 26,
+      "dev_fp": 5,
+      "dev_tpr": 0.7428571428571429,
+      "dev_fpr": 0.29411764705882354,
+      "passed": false
+    },
+    "vector": {
+      "train_threshold": 0.2915423512458801,
+      "dev_positive": 36,
+      "dev_negative": 16,
+      "dev_tp": 18,
+      "dev_fp": 2,
+      "dev_tpr": 0.5,
+      "dev_fpr": 0.125,
+      "passed": false
+    }
+  },
+  "guard_raw_bytes_equal": true,
+  "top10_coverage_replayed_from_database": false,
+  "source_labels_replayed_from_database": false,
+  "source_label_records_and_fragments_checked": true,
+  "production_thresholds_registered": false,
+  "private_holdout_read": false,
+  "formal_acceptance": false
+}

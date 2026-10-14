@@ -21,6 +21,7 @@
 | 源码/配置原件 | 228 个文件逐项摘要一致，协议与批准包归档一致 |
 | 前后守卫 | 13 表及原件库前后原始字节相同，退出码 0 |
 | 相关回归 | Python 3.13 和 3.11 各 61 项通过，失败/跳过 0 |
+| 全量单元 | 常规提交质量门 3,474 项通过，失败/跳过 0；集成测试未运行 |
 
 应用代码摘要仍为 `3f8d732c597fad3e1438688b067d08b8fc79e823740137f6d2bca6a5adfb6720`。
 FastAPI/Starlette 已知第三方弃用告警保留。
@@ -30,6 +31,8 @@ FastAPI/Starlette 已知第三方弃用告警保留。
 [预检摘要](./2026-10-14-p3-accuracy-preaccept-evidence/calibration-runtime-preflight-summary.json)、
 [独立审计](./2026-10-14-p3-accuracy-preaccept-evidence/calibration-runtime-preflight-audit.json)及
 [完整原件/回归索引](./2026-10-14-p3-accuracy-preaccept-evidence/calibration-runtime-preflight-index.json)单独封存。
+实现及预检提交为 `abae912`，未推送；[提交质量原件索引](./2026-10-14-p3-accuracy-preaccept-evidence/calibration-runtime-final-quality-index.json)
+保留常规提交钩子结果及完整单元 XML。
 
 ## 事先固定的测量与阈值规则
 

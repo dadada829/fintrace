@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from scripts.p3_calibration_inputs import APPROVAL, PACKET, load_supplement
 from scripts.p3_public_calibration_probe import (
+    calibration_score,
     delivered_score,
     injected_lexical_outage,
     scoring_profile,
@@ -89,3 +90,54 @@ def test_delivered_score_matches_vector_distance_and_lexical_score_directions():
     empty = copy.deepcopy(bundle)
     empty["items"][0]["source_type"] = "fact"
     assert delivered_score(empty, "vector") is None
+
+
+def test_high_relevance_of_ambiguous_numeric_cell_is_not_a_calibration_score():
+    bundle = {
+        "intent": "fact_query",
+        "route": "table_fallback",
+        "requirements": [{"kind": "numeric_value", "satisfied": False}],
+        "items": [
+            {
+                "source_type": "table",
+                "table_kind": "row",
+                "value_source_tier": None,
+                "rerank_score": 0.9906291365623474,
+            }
+        ],
+    }
+    # 来自本次 Dev missing_fact-2 的分值与生产唯一答案格拒绝分支。
+    assert delivered_score(bundle, "rerank") == 0.9906291365623474
+    assert calibration_score(bundle, "rerank") is None
+
+
+def test_numeric_requirement_uses_only_eligible_table_values():
+    bundle = {
+        "intent": "fact_query",
+        "route": "table_fallback",
+        "requirements": [{"kind": "numeric_value", "satisfied": False}],
+        "items": [
+            {"source_type": "narrative", "rerank_score": 0.99},
+            {
+                "source_type": "table",
+                "table_kind": "row",
+                "value_source_tier": "probabilistic_table",
+                "rerank_score": 0.7,
+            },
+        ],
+    }
+    assert calibration_score(bundle, "rerank") == 0.7
+    bundle["intent"] = "compute"
+    assert calibration_score(bundle, "rerank") is None
+
+
+def test_text_support_keeps_real_score_and_deterministic_fact_has_no_probability_score():
+    bundle = {
+        "intent": "text_query",
+        "route": "text_retrieval",
+        "requirements": [{"kind": "text_support", "satisfied": False}],
+        "items": [{"source_type": "narrative", "rerank_score": 0.8}],
+    }
+    assert calibration_score(bundle, "rerank") == 0.8
+    bundle.update(route="facts", requirements=[{"kind": "numeric_value", "satisfied": True}])
+    assert calibration_score(bundle, "rerank") is None

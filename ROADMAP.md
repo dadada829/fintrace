@@ -1,5 +1,7 @@
 # FinTrace 路线图
 
+> 2026-10-14 校准实测收尾：[四路 856/856 完成并完整封存](docs/implementation/2026-10-14-p3-calibration-results.md)，192/192 数值槽、128/128 辅助事实精确匹配，216/216 负例状态正确且无数值答案，校准 0/4 通过。修复答案格资格采样后冻结原件重放，正常重排有效负例 Train 17/Dev 7；双环境各 83 回归通过。[新增 Train 3/Dev 3 复核册](docs/evaluation/p3/public-calibration-eligibility-negative-supplement-v1/review.md)准备完成，独立批准 0/6；原 54 条批准不覆盖新问句。生产阈值未登记，正式 P3 仍开放。
+
 > 2026-10-14 四路校准：[新增 12 条负责人批准已登记并通过工程身份预检](docs/implementation/2026-10-14-p3-calibration-runtime.md)，合计 54 条负例独立批准。160 正例审批、原 42/42 及新 12/12 前提、107 原文上下文、228 文件同源和守卫通过；双环境各 61 回归通过。214 输入×四路的 856 调用已启动，尚未判定，生产阈值未登记；原阶段快照保持，正式 P3 仍开放。
 
 > 2026-10-14 校准准备：[原 42 条公开负例批准已接入并经工程身份实库核验](docs/implementation/2026-10-14-p3-calibration-preparation.md)，42/42 前提与复核消费通过，守卫保持，双环境各 46 回归、3,459 单元通过。[补充 12 条复核册](docs/evaluation/p3/public-calibration-negative-supplement-v1/review.md)已准备（Train 11、Dev 1），独立批准 0/12、有效分值 0/12、校准 0/4；原批次不重写，正式 P3 仍开放。

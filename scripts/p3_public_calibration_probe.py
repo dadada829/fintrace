@@ -98,6 +98,46 @@ def delivered_score(bundle: dict, path: str) -> float | None:
     return min(values) if path == "vector" else max(values)
 
 
+def calibration_score(bundle: dict, path: str) -> float | None:
+    """只采集生产子需求会使用的概率分值，不能把确定性前提拒绝当作低分。
+
+    与 _check_numeric 的唯一答案格前提相同。每个概率子需求先取本路
+    最佳分值，再取所有子需求的最弱者；任何必需前提未满足仍为 None。
+    """
+    required_scores = []
+    for requirement in bundle["requirements"]:
+        kind = requirement["kind"]
+        if kind == "text_support":
+            score = delivered_score(bundle, path)
+        elif kind == "numeric_value":
+            if bundle["route"] in {"facts", "calculation"}:
+                if not requirement["satisfied"]:
+                    return None
+                continue
+            if bundle["intent"] == "compute":
+                return None  # 未经计算的表格原值不作计算结果。
+            items = [
+                i
+                for i in bundle["items"]
+                if i["source_type"] == "table"
+                and i["table_kind"] == "row"
+                and i["value_source_tier"] is not None
+            ]
+            score = delivered_score({"items": items}, path)
+        elif kind == "calc_inputs":
+            if not requirement["satisfied"]:
+                return None
+            continue
+        else:
+            raise ValueError("calibration_unknown_requirement_kind")
+        if score is None:
+            return None
+        required_scores.append(score)
+    if not required_scores:
+        return None
+    return max(required_scores) if path == "vector" else min(required_scores)
+
+
 def verify_delivery_scope(bundle: dict, request: Any, documents: dict[str, str]) -> None:
     allowed = {str(d) for d in request.allowed_doc_ids}
     if set(bundle["constraints"]["allowed_doc_ids"]) != allowed:
@@ -212,6 +252,7 @@ async def run(ctx: Any, args: Any, gates: Any) -> dict:
                 "gold_sha256": env.gold_sha,
                 "model_config": config,
                 "source_label_contract": gates.calibration.sufficiency_label_contract,
+                "score_contract": "production_requirement_eligible_scores_v2",
                 "formal_acceptance": False,
             },
         )
@@ -287,7 +328,7 @@ async def run(ctx: Any, args: Any, gates: Any) -> dict:
                                     )
                                     if row["actual_path"] not in {path, "none"}:
                                         raise ValueError("calibration_unplanned_fallback_path")
-                                    row["score"] = delivered_score(bundle, path)
+                                    row["score"] = calibration_score(bundle, path)
                                     if positive:
                                         row["full_source_score"] = env.adapter.score(case, bundle)
                                         row["support_label"] = int(
