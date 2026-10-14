@@ -1,5 +1,7 @@
 # FinTrace 路线图
 
+> 2026-10-14 负例批准：[负责人明确批准剩余 37 条语义复核](docs/evaluation/p3/public-negative-semantic-remaining-reviewed-v1/owner-approval.json)，与原 5 条无交集合并覆盖 42/42，原包与收据保持。当前运行批次仍按启动时 5/42 留痕，不重写历史；新收据运行消费与四路校准待接入，正式 P3 未关闭。
+
 > 2026-10-14 负例复核准备：[37 条公开负例独立复核册](docs/evaluation/p3/public-negative-semantic-remaining-v1/review.md)已准备并核验全部 control ID 和原件摘要，候选响应不入复核包；新增批准 0/37，原 5 条收据保持。公开准确性批次继续运行，正式校准与 P3 验收仍未关闭。
 
 > 2026-10-14 准确性预验收：[协议 v2 已采纳并落实](docs/implementation/2026-10-14-p3-accuracy-preaccept.md)，仅将全链 13s 改为必须报告的目标；原质量、校准、50ms、可靠性、相对性能和正式八项绑定保留。工程真实库预检通过，160/42 固定输入、42/42 负例前提、5/42 独立复核；双环境各 153 相关回归通过。202 个公开请求的准确性批次已自动启动，结果待完整核验；不读私有、不宣布 P3 关闭。
