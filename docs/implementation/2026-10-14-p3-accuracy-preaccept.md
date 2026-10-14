@@ -54,3 +54,15 @@
 及 Dev 验证产物，状态保持 `insufficient_score_uncalibrated`。
 本轮没有三轮正式性能判定、P2 810 条兼容、私有生产/封存或候选消费。
 Nacos 仍按先前授权暂时停止；不据此宣称并发或竞争负载能力。
+
+## 剩余公开负例独立复核准备
+
+已形成[37 条负责人复核册](../evaluation/p3/public-negative-semantic-remaining-v1/review.md)，
+逐条绑定预登记问句、标签、冻结原件、批准财务输入及实库前提。
+37/37 control ID 去重及条目数核验、3/3 原件摘要核验通过；新增批准仍为 **0/37**，
+原 5 条已批准收据保持。包摘要和批准边界见
+[复核请求](../evaluation/p3/public-negative-semantic-remaining-v1/review-request.json)。
+
+复核册不展示候选响应或匹配成绩，避免用系统有没有答对选择标签。
+日期字面扫描不能证明原件不存在事实，复核册明确要求核对精确审计身份和原文。
+负责人批准前保持 pending，不用“42/42 实库前提成立”代签语义复核。
