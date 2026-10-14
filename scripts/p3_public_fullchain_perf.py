@@ -32,6 +32,7 @@ from scripts.p3_corpus_guard import corpus_guard, file_sha
 from scripts.p3_gold_contract import canonical_sha256, content_sha256
 from scripts.p3_lexical_cost_probe import archive_source
 from scripts.p3_lexical_plan_probe import engineering_identity
+from scripts.p3_protocol_contract import AccuracyFirstPerformance
 from scripts.p3_public_corpus import inventory, verified_bytes
 from scripts.p3_public_rank_env import PublicRankEnvironment
 from scripts.p3_public_rank_experiment import execute, percentile, timing_summary
@@ -248,7 +249,9 @@ class DiskOriginalSource:
                 )
 
 
-def judge_round(rows: list[dict[str, Any]], performance: Any) -> dict[str, Any]:
+def judge_round(
+    rows: list[dict[str, Any]], performance: Any, reliability: Any = None
+) -> dict[str, Any]:
     summary = timing_summary(rows)
     lexical = {}
     for stage in LEXICAL_STAGES:
@@ -281,6 +284,21 @@ def judge_round(rows: list[dict[str, Any]], performance: Any) -> dict[str, Any]:
     )
     original_spans = [s for row in rows for s in row["spans"] if s["stage"] == "original_source_io"]
     original_failed = sum(s.get("error_type") is not None for s in original_spans)
+    accuracy_first = isinstance(performance, AccuracyFirstPerformance)
+    if accuracy_first and reliability is None:
+        raise ValueError("accuracy_first_reliability_policy_missing")
+    sufficient_load = summary["requests"] >= performance.load_profile.formal_requests_per_round_min
+    reliable = (
+        sufficient_load
+        and summary["failed"] == 0
+        and summary["degraded"] / summary["requests"]
+        <= (reliability.degraded_ratio_max if accuracy_first else 0)
+        and not original_failed
+    )
+    target_met = summary["p95_ms"] is not None and (
+        summary["p95_ms"] <= performance.whole_retrieval_p95_abs_max_ms
+    )
+    lexical_passed = all(v["passed"] for v in lexical.values())
     # 缺失某路不能当作该路 0ms。两路正常执行才接受全链性能结果。
     return {
         "timing": summary,
@@ -288,7 +306,14 @@ def judge_round(rows: list[dict[str, Any]], performance: Any) -> dict[str, Any]:
         "whole_passed": whole_pass,
         "original_io_calls": len(original_spans),
         "original_io_failed": original_failed,
-        "passed": whole_pass and not original_failed and all(v["passed"] for v in lexical.values()),
+        "whole_latency_policy": "report_target" if accuracy_first else "blocking",
+        "whole_latency_target_met": target_met,
+        "latency_status": "target_met" if target_met else "latency_target_missed",
+        "lexical_budget_passed": lexical_passed,
+        "reliability_passed": reliable,
+        "passed": reliable and lexical_passed
+        if accuracy_first
+        else (whole_pass and not original_failed and lexical_passed),
     }
 
 
@@ -495,7 +520,7 @@ async def run(ctx: Any, args: Any, gates: Any) -> dict[str, Any]:
                         json.dumps({k: row[k] for k in ("round", "index", "status", "elapsed_ms")}),
                         flush=True,
                     )
-                summary = judge_round(rows, p)
+                summary = judge_round(rows, p, gates.dev_winner)
                 summary.update(
                     round=round_no,
                     source_complete=sum(r["full_score"]["complete"] for r in rows),
@@ -517,6 +542,15 @@ async def run(ctx: Any, args: Any, gates: Any) -> dict[str, Any]:
             "schema_version": "p3-public-fullchain-performance-v1",
             "rounds": rounds,
             "performance_gates_passed": perf_pass,
+            "protocol_version": gates.protocol,
+            "whole_latency_policy": "report_target"
+            if isinstance(p, AccuracyFirstPerformance)
+            else "blocking",
+            "whole_latency_target_met": all(r["whole_latency_target_met"] for r in rounds),
+            "lexical_budget_passed": all(r["lexical_budget_passed"] for r in rounds),
+            "reliability_passed": all(r["reliability_passed"] for r in rounds),
+            "quality_acceptance_passed": None,
+            "formal_qualification_ready": not missing,
             "all_public_cases_source_complete": all(
                 r["source_complete"] == r["source_cases"] and r["source_scoring_failed"] == 0
                 for r in rounds
@@ -555,9 +589,12 @@ def main() -> int:
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--requests-per-round", type=int, default=120)
     parser.add_argument("--original-provider", choices=("http", "public_files"), default="http")
+    parser.add_argument(
+        "--gates", type=Path, default=ROOT / "docs/evaluation/p3/protocol-adopted-v2/gates.json"
+    )
     args = parser.parse_args()
     identity = engineering_identity()
-    gates_path = ROOT / "docs/evaluation/p3/protocol-adopted-v1/gates.json"
+    gates_path = args.gates
     gates = load_adopted(gates_path)
     args.output.mkdir(parents=True, exist_ok=False)
     try:

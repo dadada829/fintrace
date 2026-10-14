@@ -440,6 +440,25 @@ class ProtocolGates(StrictModel):
         return failures
 
 
+class AccuracyFirstPerformance(Performance):
+    """只在新协议中声明报告目标；v1 不接受这个字段。"""
+
+    whole_latency_policy: Literal["report_target"]
+
+
+class AccuracyFirstGates(ProtocolGates):
+    protocol: Literal["lexical-ab-gates-v2-accuracy-first"]  # type: ignore[assignment]
+    performance: AccuracyFirstPerformance
+
+
+def validate_gates(data: object) -> ProtocolGates | AccuracyFirstGates:
+    if not isinstance(data, dict):
+        raise ValueError("protocol_payload_requires_object")
+    if data.get("protocol") == "lexical-ab-gates-v2-accuracy-first":
+        return AccuracyFirstGates.model_validate(data)
+    return ProtocolGates.model_validate(data)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("gates", type=Path)
@@ -447,7 +466,7 @@ def main() -> int:
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     try:
-        gates = ProtocolGates.model_validate(read_json(args.gates.read_bytes()))
+        gates = validate_gates(read_json(args.gates.read_bytes()))
         incomplete = gates.readiness(require_bindings=args.require_bindings)
         result = {
             "status": "protocol_incomplete" if incomplete else "protocol_ready",

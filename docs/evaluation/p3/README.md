@@ -1,5 +1,12 @@
 # P3 评测准备产物
 
+2026-10-14 当前采纳政策：[准确性优先协议 v2](./protocol-adopted-v2/protocol.md)，
+授权原话及政策摘要见[采纳收据](./protocol-adopted-v2/adoption.json)。全链 13s 为
+必须报告的目标，其余质量、校准、可靠性、50ms 和正式资格门保留；正式八项绑定仍缺 8。
+公开准确性预验收采用 `scripts/p3_public_accuracy_preaccept.py`，固定 160 正例及
+42 负例草案，独立语义复核未完成的负例不冒充正式 Gold；本入口不消费 Holdout。
+原 v1、原草案和历史失败保留，旧结果不重判。
+
 当前 Task 0/1 工具与来源/角色准备已交付，Task 2 统一证据覆盖契约及真实来源 golden
 已完成，Task 3 已冻结现有引用规范与代码摘要/golden；正式 P3 验收尚未启动。
 Task 4 已实现家族切分、私有入口与持久化账本，公开验证通过；[正式密封未齐](../../implementation/2026-10-09-p3-task4-split-seal.md)，

@@ -59,6 +59,8 @@ def archive_source(output: Path) -> list[dict[str, Any]]:
             *(ROOT / "scripts").glob("p3_*.py"),
             ROOT / "scripts/p3_public_container_snapshot.sh",
             ROOT / "scripts/p3_run_lexical_cost_probe.ps1",
+            ROOT / "scripts/p3_run_public_accuracy_preaccept.ps1",
+            ROOT / "scripts/p3_engineering_console_command.ps1",
             ROOT / "backend/uv.lock",
             ROOT / "backend/pyproject.toml",
             ROOT / "backend/config.yaml",

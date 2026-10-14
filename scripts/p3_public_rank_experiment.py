@@ -12,7 +12,7 @@ import sys
 import time
 import traceback
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 from uuid import UUID
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -186,8 +186,12 @@ def ranked_limit(space: EvidenceSpace) -> int:
     return 40 if space is EvidenceSpace.NARRATIVE else 30
 
 
+class RequestEnvironment(Protocol):
+    def request(self, case: Any) -> Any: ...
+
+
 async def execute(
-    env: PublicRankEnvironment, deps: Any, case: Any, deadline_s: float
+    env: RequestEnvironment, deps: Any, case: Any, deadline_s: float
 ) -> tuple[dict, Any]:
     trace = RetrievalTrace()
     started = time.monotonic()

@@ -1,0 +1,53 @@
+# P3：准确性优先协议采纳与公开预验收
+
+2026-10-14，用户指示“采纳你的草案然后开始公开准确性预验收”。
+[ADR-0047](../adr/0047-p3-accuracy-first-protocol.md)已采纳，
+[协议 v2](../evaluation/p3/protocol-adopted-v2/protocol.md)及实际授权收据已生成。
+原草案字节、v1 四文件和原 13s 失败均保留，旧轮不重判。
+
+## 已完成的政策与准备核验
+
+| 项目 | 最终准备结果 |
+| --- | --- |
+| 新政策 | 唯一变化是将全链 13,000ms 从阻断门改为必须报告的目标；未改质量、校准、50ms、可靠性、相对性能或模型/候选预算 |
+| 原包 | v1 gates、收据、索引及文本与 `1a7b77b` 逐字一致 |
+| 新协议就绪 | 政策缺项 0；正式实际产物绑定缺项仍为 8，不签正式通过 |
+| 实际工程预检 | `wyh\fintrace-engineering` 自身 SSH 密钥、公开只读库；160 正例/42 负例草案，模型调用 0 |
+| 负例实库前提 | 42/42；独立语义复核 5/42，待复核 37，不能把机器前提检查当作独立标注批准 |
+| 守卫 | 13 表及原件库前后完全相等；共享只读快照；私有读取 0 |
+| 相关回归 | Python 3.13 与 3.11 各 153 通过，失败/错误/跳过均为 0 |
+| 静态检查 | 全范围 Ruff 通过，467 文件格式检查通过；5 个协议/评测脚本 Mypy 通过 |
+
+实际准备证据见[核验摘要](./2026-10-14-p3-accuracy-preaccept-evidence/adoption-preflight-audit.json)、
+[工程预检摘要](./2026-10-14-p3-accuracy-preaccept-evidence/preflight-summary.json)及
+[原件索引](./2026-10-14-p3-accuracy-preaccept-evidence/preflight-results-index.json)。
+预检源码版本独立封存；之后的测量入口补齐政策原件归档与运行后摘要校验，
+因此预检不冒充最终测量版本的准确性成绩。Starlette/httpx 第三方弃用警告保留。
+
+## 改动与回归
+
+| 位置 | 改动、原因与验证 |
+| --- | --- |
+| `p3_protocol_contract.py` / `p3_adopted_protocol.py` | v2 使用独立契约及真实收据；只接受本次授权的政策差异，重签后降低质量、50ms、可靠性或伪造绑定仍拒绝；v1 不接受 v2 字段 |
+| `p3_adopt_accuracy_first.py` | 只创建新版本，绑定已批准提案、父协议和政策摘要；不覆盖原包、不填假绑定 |
+| `p3_public_fullchain_perf.py` | 新运行默认 v2，支持显式 `--gates` 重放 v1；13s 目标独立输出，原 13s 超标样例在 v1 仍失败，v2 只免除该目标的阻断；失败、原件错误、缺通道及超限降级仍拒绝 |
+| `p3_public_accuracy_preaccept.py` | 固定全部 160/42 输入，当前真实模型/HTTP 原件、并发 1、配置原超时；同次 Top10/Top8、来源和切片评分在完整请求计时外进行；失败留分母/记零，空切片拒绝，未独立标注不拟合校准 |
+| `p3_engineering_console_command.ps1` | Windows 读取函数不补 NUL，旧启动助手把封送缓冲尾字误判为用户输入；按实际读取数截取，并保存原长度。真实收据显示读取 264 字、封送 265 字，未清除用户输入；本机原生 PowerShell/C# 回归固定尾字 ⑰ 和越界拒绝 |
+
+## 已启动的公开准确性测量
+
+已自动从现有工程身份窗口启动：
+
+```powershell
+& 'D:\fintrace-engineering\scripts\p3_run_public_accuracy_preaccept.ps1' -OutputDirectory 'D:\fintrace-engineering\backend\var\p3-public-accuracy-measurement-v1'
+```
+
+注册范围为公开 Train/Dev，160 正例与 42 负例草案，使用已采纳 v2。
+工程程序在新目录保存注册、源码、协议原件及索引、原始响应、分层评分和守卫。
+本节记录的是已启动的批次，**准确性成绩仍须等该批次完整结束和核验**；
+退出码 0 仅表示有效采样完成，不等于质量或 P3 正式通过。
+
+四路原生分值仅作为校准观察数据：尚未产生独立充分性标签、Train 拟合阈值
+及 Dev 验证产物，状态保持 `insufficient_score_uncalibrated`。
+本轮没有三轮正式性能判定、P2 810 条兼容、私有生产/封存或候选消费。
+Nacos 仍按先前授权暂时停止；不据此宣称并发或竞争负载能力。
