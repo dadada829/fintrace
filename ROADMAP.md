@@ -1,5 +1,7 @@
 # FinTrace 路线图
 
+> 2026-10-15 支撑核验已采纳：[ADR-0049 已绑定负责人确认](docs/evaluation/p3/support-verification-adopted-v1/adoption.json)，[Train 隔离试验](docs/implementation/2026-10-15-p3-support-verification-train.md)已实现并启动，双环境各 600 回归通过。固定 360 文本判定及 12 数值旁路，模型输入无标签/评分，完整引文与同组原生阈值校验；真实结果未完成，未改生产或协议 v2，不登记阈值、不读 Dev 标签或 Holdout，P3 验收开放。
+
 > 2026-10-15 支撑核验提案：[全部 Train 输入统计完成](docs/implementation/2026-10-15-p3-support-verification-proposal.md)，540 条输出中有 372 个概率窗口，360 个文本支撑窗口、12 个数值旁路；最大完整引文 61,481 字符。新增模型调用 0，未读 Dev 标签或 Holdout。[ADR-0049](docs/adr/0049-p3-quoted-support-verification.md) 提议保留原生分值并增加带原文依据的支撑条件，待负责人采纳；未改生产或已采纳协议，四路校准和 P3 验收保持开放。
 
 > 2026-10-15 期间解析修复：[来源标识年度不再覆盖问题正文](docs/implementation/2026-10-15-p3-source-scope-period.md)。工程身份实库核验 135/135 Train 请求，仅 6 条负例期间从 2024 纠正为 2028；100/100 正例约束、93/93 真实重排输入保持，233 文件和前后守卫通过。双环境各 577 回归、3,522 全量单元通过，不调用模型或读取 Dev 标签；新版本准确性仍待复测，四路校准失败及正式 P3 开放状态保持。
