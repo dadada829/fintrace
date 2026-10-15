@@ -1,0 +1,72 @@
+{
+  "source_commit": "9b1908c391b701a8fd17043b4c780baeb7e2d57b",
+  "source_files_equal_commit": 241,
+  "model_calls": 58,
+  "registered_calls": 58,
+  "registered_pairs": 29,
+  "comparison": {
+    "registered_pairs": 29,
+    "improved": 8,
+    "regressed": 5,
+    "unchanged": 14,
+    "incomparable_failure": 2,
+    "thresholds_fitted": 0,
+    "full_train_or_dev_acceptance": false
+  },
+  "arms": {
+    "old": {
+      "registered": 29,
+      "valid": 27,
+      "failed_or_not_executed": 2,
+      "usage_responses": 39,
+      "total_tokens": 731843,
+      "tp": 11,
+      "unknown": 3,
+      "fn": 7,
+      "tn": 4,
+      "fp": 5,
+      "logical_http_seconds_median": 3.5513093000008666,
+      "logical_http_seconds_p95": 8.409376500003418
+    },
+    "new": {
+      "registered": 29,
+      "valid": 29,
+      "failed_or_not_executed": 0,
+      "usage_responses": 30,
+      "total_tokens": 775215,
+      "tp": 17,
+      "unknown": 0,
+      "fn": 3,
+      "fp": 6,
+      "tn": 3,
+      "logical_http_seconds_median": 3.4343244999981835,
+      "logical_http_seconds_p95": 8.50837959999626
+    }
+  },
+  "http_status_counts": {
+    "400": 58,
+    "200": 69
+  },
+  "observed_models_by_arm": {
+    "old": {
+      "deepseek-flash": 39
+    },
+    "new": {
+      "deepseek-flash": 30
+    }
+  },
+  "format_repair_http_attempts": 11,
+  "recovered_protocol_errors": 6,
+  "same_requested_endpoint_and_model": true,
+  "corpus_and_original_store_equal": true,
+  "quality": {
+    "full": 3604,
+    "owner": 82,
+    "engineering": 82
+  },
+  "selection_bias_all_original_disagreements": true,
+  "thresholds_fitted": 0,
+  "full_train_or_dev_acceptance": false,
+  "private_holdout_read": false,
+  "formal_acceptance": false
+}
