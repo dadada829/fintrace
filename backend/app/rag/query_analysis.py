@@ -40,6 +40,12 @@ from app.rag.numeric_requests import parse_numeric_request
 # ---- 确定性规则的形态常量 ----------------------------------------------------
 
 _YEAR_RE = re.compile(r"(?<![0-9])((?:19|20)\d{2})(?![0-9])")
+# 来源范围是元数据，不是所问期间；原始问句仍保留给检索与可追溯记录。
+_SOURCE_SCOPE_PREFIX_RE = re.compile(
+    r"^\s*(?:Using\s+only\s+the\s+frozen\s+[A-Za-z0-9_.-]+\s+report\s*[,，]\s*"
+    r"|仅使用冻结的\s*[A-Za-z0-9_.-]+\s*报告\s*[，,]\s*)",
+    re.IGNORECASE,
+)
 # 2024年12月31日 / 2024-12-31 / 2024.12.31
 _DATE_RE = re.compile(
     r"((?:19|20)\d{2})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})(?!\d)(?!\s*月)\s*日?"
@@ -434,6 +440,12 @@ def _is_point_in_time(text: str, declared_type: PeriodType | None) -> bool:
     return _PERIOD_END_RE.search(text) is not None
 
 
+def _period_analysis_text(text: str) -> str:
+    """只忽略明确来源前缀中的期间词，不从文件名猜测问题未声明的期间。"""
+    match = _SOURCE_SCOPE_PREFIX_RE.match(text)
+    return text[match.end() :] if match is not None else text
+
+
 def _parse_period(
     text: str, metric_code: str | None, *, period_type: PeriodType | None = None
 ) -> tuple[PeriodWindow | None, int | None]:
@@ -659,7 +671,8 @@ def analyze(
         else ResolutionSource.MISSING
     )
 
-    rule_period, _year = _parse_period(text, metric_code, period_type=explicit.period_type)
+    period_text = _period_analysis_text(text)
+    rule_period, _year = _parse_period(period_text, metric_code, period_type=explicit.period_type)
     if explicit.period_end is not None:
         metric = by_code(metric_code) if metric_code else None
         period_type = explicit.period_type or (metric.period_type if metric else None)
@@ -675,10 +688,10 @@ def analyze(
             ):
                 conflict = True  # 部分显式输入不能将明确季度/区间改成另一窗口
         elif start is None and (
-            has_sub_annual_period(text)
-            or has_month_range_period(text)
-            or _DATE_RE.search(text)
-            or _DATE_LIKE_RE.search(text)
+            has_sub_annual_period(period_text)
+            or has_month_range_period(period_text)
+            or _DATE_RE.search(period_text)
+            or _DATE_LIKE_RE.search(period_text)
         ):
             conflict = True  # 显式期末不足以解决问句尚未确定的起止身份
         if period_type is PeriodType.POINT_IN_TIME and explicit.period_start is None:
@@ -700,10 +713,10 @@ def analyze(
             ResolutionSource.RULE
             if period is not None
             else ResolutionSource.AMBIGUOUS
-            if has_sub_annual_period(text)
-            or has_month_range_period(text)
-            or _DATE_RE.search(text)
-            or _DATE_LIKE_RE.search(text)
+            if has_sub_annual_period(period_text)
+            or has_month_range_period(period_text)
+            or _DATE_RE.search(period_text)
+            or _DATE_LIKE_RE.search(period_text)
             or explicit.period_start is not None
             else ResolutionSource.MISSING
         )
@@ -722,7 +735,7 @@ def analyze(
         )
 
     # 比较基期必须由最终合并后的期间推导，不能沿用覆盖之前的规则窗口。
-    comparison = _parse_comparison(text, period)
+    comparison = _parse_comparison(period_text, period)
     looks_numeric = bool(
         _NUMERIC_RE.search(text) or (metric_code and _DIRECT_VALUE_RE.search(text))
     )
