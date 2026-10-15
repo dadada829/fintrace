@@ -1,0 +1,271 @@
+{
+  "schema_version": "p3-support-native-selection-continuation-v2",
+  "authorization_basis": {
+    "owner_model_permission_receipt_sha256": "72d2786efa74c8dfb8bfea77daf05699a5fc2ef4cd44448a6418beff9c01afe7",
+    "owner_followup_request_verbatim": "继续修",
+    "engineering_selected_continuation": true
+  },
+  "prior_run": "backend/var/p3-support-contract-repair-v1",
+  "prior_manifest_sha256": "2d16829e75138d59602828ae483a2521f0073938281496837aec77ba29a5a04a",
+  "prior_actual_http_requests": 2,
+  "new_http_limit": 30,
+  "cumulative_http_limit": 32,
+  "format_repairs": 0,
+  "network_retries": 0,
+  "previously_called_windows_retried": 0,
+  "offline_projection_indices": [
+    0,
+    1
+  ],
+  "model": "deepseek-v4-pro",
+  "base_url": "https://tokenflux.dev/v1",
+  "system_sha256": "da16cc8cb51795135887fa95f0c63642d98b6ec9954dcb4f6d53224baded33b9",
+  "source_code": {
+    "scripts/p3_support_selection.py": "801efcf598671a784410bc4eb58ee817eb4e6fed59b445e5957f9bbcb01b351e",
+    "scripts/p3_support_selection_probe.py": "73d59bd5087895341dee8bce738fe892396bba01b5fef6e8b0356bf4e8e9e330",
+    "scripts/p3_support_contract.py": "bc3577d71b285f8d17d6a8f37cdf5d3e3515ca11668f12909b8744b4af6720bd",
+    "scripts/p3_support_relations.py": "c706d408fd083c3cd81519e23d917235abd787f18405d16367236794c6f7e304"
+  },
+  "cases": [
+    {
+      "index": 0,
+      "prior_contract_index": 2,
+      "query_id": "proposal-train-no_evidence-1",
+      "path": "rerank",
+      "cohort": "negative_control",
+      "input_sha256": "b9b797b373e3a33b32538d30b9aacc61abc3c6bebb859f3e831f68f375bd6cb5"
+    },
+    {
+      "index": 1,
+      "prior_contract_index": 3,
+      "query_id": "calibration-train-no_evidence-ashare-600031-2024",
+      "path": "rerank",
+      "cohort": "negative_control",
+      "input_sha256": "8f214dac94ddcb2ce87e3224d614bf7f9a8a40ae89abe69ae8c7c0604de326cb"
+    },
+    {
+      "index": 2,
+      "prior_contract_index": 4,
+      "query_id": "guide50-table_single_hop-aapl-2025-accounts_payable-2025-09-27",
+      "path": "rrf",
+      "cohort": "positive_control",
+      "input_sha256": "792ec7baa2b93698acfdc8e87b86a2ec85e392dadd01495e727ddd3b69cfb16f"
+    },
+    {
+      "index": 3,
+      "prior_contract_index": 5,
+      "query_id": "public160-diagnostic-ashare-601318-legacy-147",
+      "path": "rrf",
+      "cohort": "positive_control",
+      "input_sha256": "96c735f2cf40ccf7c042fddd3a4dc3741308ab0e087ca510e80e77ff1af0c9a0"
+    },
+    {
+      "index": 4,
+      "prior_contract_index": 6,
+      "query_id": "proposal-train-no_evidence-1",
+      "path": "rrf",
+      "cohort": "negative_control",
+      "input_sha256": "3e7c2882f688d3ee7fe89ad40048a8a5fee4038b2f44ad5990a9268663066023"
+    },
+    {
+      "index": 5,
+      "prior_contract_index": 7,
+      "query_id": "calibration-train-no_evidence-ashare-600031-2024",
+      "path": "rrf",
+      "cohort": "negative_control",
+      "input_sha256": "1c4d5dc6bf2653f9cbd13b5418a4aac98bf2bdc2c56cae29c59e3100c1d2f46a"
+    },
+    {
+      "index": 6,
+      "prior_contract_index": 8,
+      "query_id": "guide50-table_single_hop-aapl-2025-accounts_payable-2025-09-27",
+      "path": "lexical",
+      "cohort": "positive_control",
+      "input_sha256": "568ac3a1db066c43e11cd85a3b653b87e947a4037730e75442e515bc93657778"
+    },
+    {
+      "index": 7,
+      "prior_contract_index": 9,
+      "query_id": "public160-diagnostic-ashare-601318-legacy-147",
+      "path": "lexical",
+      "cohort": "positive_control",
+      "input_sha256": "4f8385a64d4cf5a2078874ffd511a9eff9e02cabf055178d61be0a5aa92d1555"
+    },
+    {
+      "index": 8,
+      "prior_contract_index": 10,
+      "query_id": "proposal-train-no_evidence-1",
+      "path": "lexical",
+      "cohort": "negative_control",
+      "input_sha256": "5d1571a819ffab2a72af1d04bc0a15e03230b256f9e00028be30d30661ef0e7a"
+    },
+    {
+      "index": 9,
+      "prior_contract_index": 11,
+      "query_id": "calibration-train-no_evidence-ashare-600031-2024",
+      "path": "lexical",
+      "cohort": "negative_control",
+      "input_sha256": "020b56b9d02c26e28cb9a034822112e31329dc30f3d129685cbd59b4e1d24f6f"
+    },
+    {
+      "index": 10,
+      "prior_contract_index": 12,
+      "query_id": "guide50-table_single_hop-aapl-2025-accounts_payable-2025-09-27",
+      "path": "vector",
+      "cohort": "positive_control",
+      "input_sha256": "4f94fd22d5ec3f6091ceb215354f8d6ec8da4df041362b7f0bfbd08705f1e9f3"
+    },
+    {
+      "index": 11,
+      "prior_contract_index": 13,
+      "query_id": "public160-diagnostic-ashare-601318-legacy-147",
+      "path": "vector",
+      "cohort": "positive_control",
+      "input_sha256": "874d880997b60ce3c8f841ace61eca615a6c454d748525147a17ea89aa8b19c4"
+    },
+    {
+      "index": 12,
+      "prior_contract_index": 14,
+      "query_id": "proposal-train-no_evidence-1",
+      "path": "vector",
+      "cohort": "negative_control",
+      "input_sha256": "3c57950cd3173723d68db3661693b2c7c3b699eef5a196a686eb97886c45d15a"
+    },
+    {
+      "index": 13,
+      "prior_contract_index": 15,
+      "query_id": "calibration-train-no_evidence-ashare-600031-2024",
+      "path": "vector",
+      "cohort": "negative_control",
+      "input_sha256": "e9d74cc5c58b8869f64b865debc1c2f8b2c48919f9be4a28a82f29bab9b2622a"
+    },
+    {
+      "index": 14,
+      "prior_contract_index": 16,
+      "query_id": "guide50-diagnostic-ashare-000333-2024-intangible_assets-2024",
+      "path": "lexical",
+      "cohort": "repair",
+      "input_sha256": "44027a3240707bb4f9c4cab9678ff3e2bd0f3ecbeefaf732061496bed99b334c"
+    },
+    {
+      "index": 15,
+      "prior_contract_index": 17,
+      "query_id": "public160-table_single_hop-gs-2025-additional_paid_in_capital-2025-12-31",
+      "path": "lexical",
+      "cohort": "repair",
+      "input_sha256": "f59b69d3007e3efdfc8b1681891b242da6ce65921f2117171e30bff327b5e15c"
+    },
+    {
+      "index": 16,
+      "prior_contract_index": 18,
+      "query_id": "public160-table_single_hop-amzn-2025-accounts_payable-2025-12-31",
+      "path": "lexical",
+      "cohort": "repair",
+      "input_sha256": "b359a19227e3d3df6a88cd72cd6d4db35a860d471f92168fe0ec2d0fca906d95"
+    },
+    {
+      "index": 17,
+      "prior_contract_index": 19,
+      "query_id": "public160-narrative-intc-2024-1",
+      "path": "vector",
+      "cohort": "repair",
+      "input_sha256": "758329f8db1b6c68e6e1259a36f4a7cafd9af08e30e32ac9724f3a9bbcc13dab"
+    },
+    {
+      "index": 18,
+      "prior_contract_index": 20,
+      "query_id": "guide50-diagnostic-aapl-2025-cfi_investing-2025-09-27",
+      "path": "vector",
+      "cohort": "repair",
+      "input_sha256": "acfbb36957e990152b96ec18cd155a44ab01f206a4575a311b261b48073fee0b"
+    },
+    {
+      "index": 19,
+      "prior_contract_index": 21,
+      "query_id": "public160-diagnostic-intc-2024-basic_eps-2024-12-28",
+      "path": "vector",
+      "cohort": "repair",
+      "input_sha256": "b0c104583be4d0e2667a7364e344073fda4cec0095bdde462d62a947081a60e9"
+    },
+    {
+      "index": 20,
+      "prior_contract_index": 22,
+      "query_id": "guide50-narrative-ashare-000001-2024-3",
+      "path": "vector",
+      "cohort": "repair",
+      "input_sha256": "aad876a6352f8d7ff0373994778074a94426d8584f3ce18d7e9d60ef8ca6eaa4"
+    },
+    {
+      "index": 21,
+      "prior_contract_index": 23,
+      "query_id": "guide50-narrative-ashare-000001-2024-3",
+      "path": "rrf",
+      "cohort": "repair",
+      "input_sha256": "f944c13effd266ed4707adde42cb828d20f301608fed83646dc7955623a2ad36"
+    },
+    {
+      "index": 22,
+      "prior_contract_index": 24,
+      "query_id": "public160-narrative-ashare-601318-2024-2",
+      "path": "vector",
+      "cohort": "repair",
+      "input_sha256": "454529fe0c240a4882cbb3164454eef61091ef0900d4c0db7235d6e32a2d71ee"
+    },
+    {
+      "index": 23,
+      "prior_contract_index": 25,
+      "query_id": "public160-narrative-intc-2024-1",
+      "path": "rerank",
+      "cohort": "incoming_control",
+      "input_sha256": "c206a85431773bb32483c2e95a7f1057203915482de99edb33bc78492ee171a5"
+    },
+    {
+      "index": 24,
+      "prior_contract_index": 26,
+      "query_id": "public160-diagnostic-intc-2024-basic_eps-2024-12-28",
+      "path": "rerank",
+      "cohort": "incoming_control",
+      "input_sha256": "8c7dedbad1968ab53291d97789947cb4f66b52bc44121ef2edcfe0d17dfe9b72"
+    },
+    {
+      "index": 25,
+      "prior_contract_index": 27,
+      "query_id": "public160-narrative-intc-2024-1",
+      "path": "rrf",
+      "cohort": "incoming_control",
+      "input_sha256": "f2b2b7e28122f2af7eb16639167296ceefcc703a664841943b7c9ab35bf19a11"
+    },
+    {
+      "index": 26,
+      "prior_contract_index": 28,
+      "query_id": "public160-diagnostic-intc-2024-basic_eps-2024-12-28",
+      "path": "rrf",
+      "cohort": "incoming_control",
+      "input_sha256": "15e67e56eb84b5da3794fc7223fb4fc3f5c7acf3210ac6406e73ce3c2a2a693f"
+    },
+    {
+      "index": 27,
+      "prior_contract_index": 29,
+      "query_id": "public160-narrative-intc-2024-1",
+      "path": "lexical",
+      "cohort": "incoming_control",
+      "input_sha256": "1d1221e80a5f0bd6223ac7a0884c0037ad227f9adbd62ee4629461d478a56b1b"
+    },
+    {
+      "index": 28,
+      "prior_contract_index": 30,
+      "query_id": "public160-diagnostic-intc-2024-basic_eps-2024-12-28",
+      "path": "lexical",
+      "cohort": "incoming_control",
+      "input_sha256": "db336844392d5da11d07342505500e8b144f99ad3d3b251b13ad3a09dd768d08"
+    },
+    {
+      "index": 29,
+      "prior_contract_index": 31,
+      "query_id": "guide50-narrative-ashare-000001-2024-3",
+      "path": "rerank",
+      "cohort": "project_control",
+      "input_sha256": "910bfe4e410acabd0eb71ff92623f299a78bb1540310b03221d6a4220feb934c"
+    }
+  ]
+}
