@@ -212,6 +212,35 @@ def test_actual_composite_question_retains_core_context_and_only_checks_text_req
     assert all(i["source_type"] in {"table", "narrative"} for i in payload["items"])
 
 
+def test_actual_source_positions_are_kept_without_scores_or_inferred_table_relationships(bundle):
+    before = copy.deepcopy(bundle)
+    request = next(
+        r["request"]
+        for r in frozen("run/inputs.json")["cases"]
+        if r["query_id"] == "calibration-train-no_evidence-ashare-600276-2024"
+    )
+    payload = model_input(bundle, _parse(RetrieveRequest.model_validate(request)))
+    assert bundle == before
+    assert payload["task_scope"] == {
+        "intent": bundle["intent"],
+        "route": bundle["route"],
+        "kind": "text_support",
+        "numeric_answers_handled_by_existing_kernel": True,
+    }
+    for item in payload["items"]:
+        original = bundle["items"][item["item_index"]]
+        assert item["table_kind"] == original["table_kind"]
+        for fragment in item["fragments"]:
+            expected = original["source_fragments"][fragment["fragment_index"]]
+            assert fragment["quote"] == expected["quote"]
+            assert fragment["locators"] == [
+                {k: v for k, v in loc.items() if v is not None} for loc in expected["locators"]
+            ]
+            assert len(fragment["locators"]) == len(expected["locators"])
+    payload["items"][0]["fragments"][0]["locators"].clear()
+    assert bundle == before
+
+
 @pytest.mark.parametrize("damage", ["missing_key", "different_model", "different_host"])
 def test_dependency_configuration_rejected_before_corpus_or_model_calls(damage):
     config = SimpleNamespace(

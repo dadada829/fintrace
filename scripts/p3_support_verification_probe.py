@@ -53,6 +53,12 @@ def model_input(bundle: dict, parsed) -> dict:
     return {
         "query": bundle["query"],
         "constraints": _constraints_view(parsed),
+        "task_scope": {
+            "intent": bundle["intent"],
+            "route": bundle["route"],
+            "kind": "text_support",
+            "numeric_answers_handled_by_existing_kernel": True,
+        },
         "requirements": [r["kind"] for r in bundle["requirements"] if r["kind"] == "text_support"],
         "deterministic_context": [
             {
@@ -75,12 +81,17 @@ def model_input(bundle: dict, parsed) -> dict:
                 "item_index": index,
                 "source_type": item["source_type"],
                 "label": item.get("label"),
+                "table_kind": item.get("table_kind"),
                 "fragments": [
                     {
                         "fragment_index": fi,
                         "doc_id": fragment["doc_id"],
                         "document_hash": fragment["document_hash"],
                         "quote": fragment["quote"],
+                        "locators": [
+                            {k: v for k, v in loc.items() if v is not None}
+                            for loc in fragment["locators"]
+                        ],
                     }
                     for fi, fragment in enumerate(item["source_fragments"])
                 ],
