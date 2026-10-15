@@ -8,7 +8,7 @@
 
 ## 什么情况需要写 ADR
 
-最新采纳：[0051 原45窗口新型号有界试验](./0051-p3-support-model-capability-trial.md)：来源复核完成后负责人明确允许deepseek-v4-pro；同一TokenFlux端点、最多45HTTP、零重试/格式修复，原完整定位输入及提示保持，不直接切生产。[0050](./0050-p3-frozen-question-conditions.md)已有失败方案及原ADR-0049绑定字节保持。
+最新采纳：[0051 原45窗口新型号有界试验](./0051-p3-support-model-capability-trial.md)：负责人明确允许deepseek-v4-pro；[45次实测](../implementation/2026-10-16-p3-support-model-pro.md)35有效/10失败，零调用恢复2项后仍有Intel误放行及8失败，拒绝推广。原完整定位输入及提示保持，不切生产。[0050](./0050-p3-frozen-question-conditions.md)已有失败方案及原ADR-0049绑定字节保持。
 
 最近实测：[0048 重排问句范围前缀对照](./0048-p3-rerank-scope-prefix.md)：186 调用完成，去前缀方案训练命中较低，拒绝推广，生产保持。
 
@@ -23,7 +23,7 @@
 
 | 编号 | 决策 | 状态 | 关联阶段 |
 |---|---|---|---|
-| [0051](./0051-p3-support-model-capability-trial.md) | 停止叠加失效审查；另一可用型号仅试原45窗口，不切生产 | 已采纳用于deepseek-v4-pro有界实测；生产保持 | P3 |
+| [0051](./0051-p3-support-model-capability-trial.md) | 停止叠加失效审查；另一可用型号仅试原45窗口，不切生产 | 45次完成；方向误放行及契约失败仍在，拒绝推广，生产保持 | P3 |
 | [0050](./0050-p3-frozen-question-conditions.md) | 问题条件独立冻结、原文核验不得改写条件；先验证定向缺陷与独立控制 | 两个定向方案实测未通过，不推广 | P3 |
 | [0049](./0049-p3-quoted-support-verification.md) | 概率证据增加带原文依据的支撑核验，保留原生评分与准确性门 | 已采纳（2026-10-15），Train 隔离试验执行中 | P3 |
 | [0033](./0033-p3-public-corpus-rebuild.md) | 新版公开语料独立重建与严格目标登记 | 已采纳 | P3 |
