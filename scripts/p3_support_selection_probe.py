@@ -28,10 +28,9 @@ from scripts.p3_support_relations import qualify_foundry_direction, qualify_proj
 from scripts.p3_support_selection import (
     SYSTEM,
     native_input,
-    native_schema,
-    parse_selection,
     project_v1_selection,
 )
+from scripts.p3_support_selection_encoding import compatible_schema, decode_selection
 from scripts.p3_support_semantic_audit import original_train_row
 from scripts.p3_support_verification_probe import project_model_input
 
@@ -41,6 +40,7 @@ CODE = [
     "scripts/p3_support_selection_probe.py",
     "scripts/p3_support_contract.py",
     "scripts/p3_support_relations.py",
+    "scripts/p3_support_selection_encoding.py",
 ]
 
 
@@ -133,7 +133,7 @@ async def measure(cases: list[dict], output: Path, config, *, transport=None) ->
                 payload = native_input(
                     project_model_input(p["bundle"], p["model_input"]["constraints"])
                 )
-                schema = native_schema(payload)
+                schema = compatible_schema(payload)
                 write_new(output / "inputs" / f"{index:03d}.json", payload)
                 attempt = {}
                 row["http_attempts"].append(attempt)
@@ -175,7 +175,7 @@ async def measure(cases: list[dict], output: Path, config, *, transport=None) ->
                             "support_contract_probe_response_model_or_completion_invalid"
                         )
                     value = json.loads(body["choices"][0]["message"]["content"])
-                    raw, extraction = parse_selection(p["bundle"], payload, value)
+                    raw, extraction = decode_selection(p["bundle"], payload, value)
                     directional, direction = qualify_foundry_direction(
                         payload["query"], p["bundle"], raw
                     )
