@@ -10,6 +10,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from scripts.p3_support_position_probe import compare, paired_schedule
 from scripts.p3_support_semantic_audit import classify, original_train_row
 
 FIXTURE = Path(__file__).parent / "fixtures/p3/support-semantic-train-v1.zip"
@@ -76,3 +77,43 @@ def test_window_identity_mismatch_is_rejected():
     record["row"]["query_id"] = "different-window"
     with pytest.raises(ValueError, match="window_identity_mismatch"):
         classify(record["plan"], record["row"], record["original"])
+
+
+def test_actual_pair_projection_keeps_all_original_fields_and_alternates_order():
+    plans = [case(i)["plan"] for i in [6, 52]]
+    before = copy.deepcopy(plans)
+    schedule = paired_schedule(plans)
+    assert plans == before
+    assert [p["arm"] for p in schedule] == ["old", "new", "new", "old"]
+    for old, new in [(schedule[0], schedule[1]), (schedule[3], schedule[2])]:
+        assert old["query_id"] == new["query_id"]
+        assert old["model_input"]["constraints"] == new["model_input"]["constraints"]
+        assert "task_scope" not in old["model_input"]
+        assert new["model_input"]["task_scope"]["kind"] == "text_support"
+        assert all(
+            "locators" in f for item in new["model_input"]["items"] for f in item["fragments"]
+        )
+
+
+@pytest.mark.parametrize("failure", [False, True])
+def test_pair_comparison_preserves_failure_and_reports_no_threshold_fit(failure):
+    record = case(6)
+    schedule = paired_schedule([record["plan"]])
+    old = record["row"]
+    new = {**copy.deepcopy(old), "verification": "supported"}
+    if failure:
+        new.update(status="measurement_error", verification="failed")
+    result = compare(schedule, [old, new])
+    assert result["registered_pairs"] == 1 and result["thresholds_fitted"] == 0
+    assert result["incomparable_failure"] == int(failure)
+    assert result["improved"] == int(not failure)
+
+
+def test_pair_comparison_rejects_missing_arm_and_changed_identity():
+    record = case(6)
+    schedule = paired_schedule([record["plan"]])
+    with pytest.raises(ValueError, match="denominator_changed"):
+        compare(schedule, [record["row"]])
+    changed = {**record["row"], "query_id": "different"}
+    with pytest.raises(ValueError, match="identity_changed"):
+        compare(schedule, [record["row"], changed])

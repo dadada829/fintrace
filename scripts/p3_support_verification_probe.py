@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import copy
 import json
 import sys
 import time
@@ -50,9 +51,14 @@ ADOPTION = ROOT / "docs/evaluation/p3/support-verification-adopted-v1/adoption.j
 
 def model_input(bundle: dict, parsed) -> dict:
     """模型只看真实问题与原文，不看评分、标签、题号或 Gold。"""
+    return project_model_input(bundle, _constraints_view(parsed))
+
+
+def project_model_input(bundle: dict, constraints: dict) -> dict:
+    """按真实 Bundle 投影；允许对照回读已冻结约束，不重解析问题。"""
     return {
         "query": bundle["query"],
-        "constraints": _constraints_view(parsed),
+        "constraints": copy.deepcopy(constraints),
         "task_scope": {
             "intent": bundle["intent"],
             "route": bundle["route"],
