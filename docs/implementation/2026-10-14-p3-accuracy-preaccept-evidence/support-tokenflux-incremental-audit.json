@@ -1,0 +1,115 @@
+{
+  "source_commit": "e437f02c3a8d65d05f00c2c26a8fe728825afdfe",
+  "source_files_equal_commit": 237,
+  "registered": 40,
+  "model_calls": 40,
+  "status_counts": {
+    "executed": 37,
+    "measurement_error": 3
+  },
+  "verification_counts": {
+    "supported": 34,
+    "failed": 3,
+    "unsupported": 3
+  },
+  "http_status_counts": {
+    "400": 40,
+    "200": 52
+  },
+  "remaining_invalid_windows": [
+    {
+      "incremental_index": 3,
+      "original_window_index": 34,
+      "query_id": "public160-diagnostic-amzn-2025-accounts_receivable_net-2025-12-31",
+      "path": "rerank",
+      "error_type": "ValueError",
+      "attempts": [
+        {
+          "http_status": 400,
+          "error_type": null
+        },
+        {
+          "http_status": 200,
+          "error_type": null,
+          "validation_error": "support_quote_not_in_original"
+        },
+        {
+          "http_status": 200,
+          "error_type": "ValueError",
+          "validation_error": "support_negative_decision_contradicts_conditions"
+        },
+        {
+          "http_status": 200,
+          "error_type": "ValueError",
+          "validation_error": "support_quote_not_in_original"
+        }
+      ]
+    },
+    {
+      "incremental_index": 13,
+      "original_window_index": 126,
+      "query_id": "public160-diagnostic-ashare-600276-2024-inventories-2024",
+      "path": "rrf",
+      "error_type": "JSONDecodeError",
+      "attempts": [
+        {
+          "http_status": 400,
+          "error_type": null
+        },
+        {
+          "http_status": 200,
+          "error_type": null,
+          "validation_error": "Expecting ',' delimiter: line 1 column 1330 (char 1329)"
+        }
+      ]
+    },
+    {
+      "incremental_index": 39,
+      "original_window_index": 370,
+      "query_id": "guide50-narrative-ashare-000333-2024-2",
+      "path": "vector",
+      "error_type": "ValueError",
+      "attempts": [
+        {
+          "http_status": 400,
+          "error_type": null
+        },
+        {
+          "http_status": 200,
+          "error_type": null,
+          "validation_error": "support_quote_not_in_original"
+        },
+        {
+          "http_status": 200,
+          "error_type": "ValueError",
+          "validation_error": "support_quote_not_in_original"
+        },
+        {
+          "http_status": 200,
+          "error_type": "ValueError",
+          "validation_error": "support_quote_not_in_original"
+        }
+      ]
+    }
+  ],
+  "initial_protocol_errors": 10,
+  "recovered_protocol_errors": 8,
+  "format_repair_http_attempts": 12,
+  "usage_available_responses": 52,
+  "total_tokens": 1471837,
+  "logical_http_seconds_median": 4.269161050000548,
+  "selection_exactly_matches_original_40_failures": true,
+  "previous_valid_text_preserved": 320,
+  "previous_numeric_bypass_preserved": 12,
+  "previous_unknown_requeried": 0,
+  "corpus_and_original_store_equal": true,
+  "cross_endpoint_thresholds_fitted": 0,
+  "full_unit_tests": 3568,
+  "focused_tests": {
+    "owner": 46,
+    "engineering": 46
+  },
+  "dev_labels_read": false,
+  "private_holdout_read": false,
+  "formal_acceptance": false
+}
