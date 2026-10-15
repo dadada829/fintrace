@@ -9,7 +9,6 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path
-from urllib.parse import urlsplit
 
 import httpx
 
@@ -40,18 +39,13 @@ from scripts.p3_support_certificates import (
     fit_combined_train,
     validate_certificate,
 )
+from scripts.p3_support_response_repair import (
+    MAX_FORMAT_REPAIRS,
+    repair_one,
+    validate_model_configuration,
+)
 
 ADOPTION = ROOT / "docs/evaluation/p3/support-verification-adopted-v1/adoption.json"
-
-
-def validate_model_configuration(config) -> None:
-    if not config.llm_api_key:
-        raise ValueError("support_probe_llm_not_configured")
-    if (
-        config.llm_model != "deepseek-flash"
-        or urlsplit(config.llm_base_url).hostname != "api.deepseek.com"
-    ):
-        raise ValueError("support_probe_adopted_model_changed")
 
 
 def model_input(bundle: dict, parsed) -> dict:
@@ -154,8 +148,7 @@ def build_plan(ctx) -> tuple[list[dict], dict]:
 
 async def invoke(client, config, payload, attempts) -> tuple[dict, dict | None]:
     model, base = config.llm_model, config.llm_base_url.rstrip("/")
-    if model != "deepseek-flash" or urlsplit(base).hostname != "api.deepseek.com":
-        raise ValueError("support_probe_adopted_model_changed")
+    validate_model_configuration(config)
     request = {
         "model": model,
         "messages": [
@@ -219,7 +212,7 @@ async def invoke(client, config, payload, attempts) -> tuple[dict, dict | None]:
     raise ValueError("support_probe_no_complete_response")
 
 
-async def measure(plans, output, calibration) -> dict:
+async def measure(plans, output, calibration, *, fit_diagnostic: bool = True) -> dict:
     config = ConfigManager()
     validate_model_configuration(config)
     write_new(
@@ -232,10 +225,12 @@ async def measure(plans, output, calibration) -> dict:
             "schema": SupportResponse.model_json_schema(),
             "system_sha256": content_sha256(SUPPORT_SYSTEM.encode()),
             "schema_sha256": canonical_sha256(SupportResponse.model_json_schema()),
-            "logical_calls_planned": 360,
+            "logical_calls_planned": sum(bool(p["model_input"]["requirements"]) for p in plans),
             "concurrency": 1,
             "transient_retries": 0,
             "schema_fallback_max": 1,
+            "max_format_repairs": MAX_FORMAT_REPAIRS,
+            "format_repair_cannot_upgrade_original_negative": True,
         },
     )
     rows, calls, readiness_failed = [], 0, False
@@ -255,6 +250,7 @@ async def measure(plans, output, calibration) -> dict:
             }
             row.update(status="executed", certificate_score=None, verification="not_applicable")
             row["native_status"] = "executed"
+            row["repair_attempts"] = []
             attempts = []
             if plan["model_input"]["requirements"]:
                 if readiness_failed:
@@ -263,7 +259,23 @@ async def measure(plans, output, calibration) -> dict:
                     calls += 1
                     try:
                         value, usage = await invoke(client, config, plan["model_input"], attempts)
-                        result = validate_certificate(plan["bundle"], value)
+                        try:
+                            result = validate_certificate(plan["bundle"], value)
+                        except ValueError as invalid:
+                            row["initial_response"] = value
+                            row["initial_validation_error_type"] = type(invalid).__name__
+                            result, repairs = await repair_one(
+                                client,
+                                config,
+                                plan["model_input"],
+                                plan["bundle"],
+                                {"http_attempts": attempts},
+                            )
+                            row["repair_attempts"] = repairs
+                            if result is None:
+                                raise ValueError(
+                                    "support_probe_format_repair_exhausted"
+                                ) from invalid
                         row.update(
                             verification=result.decision,
                             certificate_score=certificate_score(
@@ -287,21 +299,30 @@ async def measure(plans, output, calibration) -> dict:
                 json.dumps(
                     {
                         "completed": len(rows),
-                        "registered": 372,
+                        "registered": len(plans),
                         "model_calls": calls,
                         "status": row["status"],
                     }
                 ),
                 flush=True,
             )
-    fitted = fit_combined_train(rows, calibration)
+    fitted = (
+        fit_combined_train(rows, calibration)
+        if fit_diagnostic
+        else {"not_fitted": "incremental_cross_endpoint_protocol_measurement_only"}
+    )
     return {
         "status": "train_support_probe_complete"
         if not readiness_failed
         else "train_support_probe_readiness_failed",
         "registered": len(rows),
         "model_calls": calls,
-        "http_attempts": sum(len(r["http_attempts"]) for r in rows),
+        "http_attempts": sum(len(r["http_attempts"]) + len(r["repair_attempts"]) for r in rows),
+        "initial_protocol_errors": sum("initial_response" in r for r in rows),
+        "recovered_protocol_errors": sum(
+            "initial_response" in r and r["status"] == "executed" for r in rows
+        ),
+        "format_repair_http_attempts": sum(len(r["repair_attempts"]) for r in rows),
         "verification_counts": dict(Counter(r["verification"] for r in rows)),
         "failed_or_not_executed": sum(r["status"] != "executed" for r in rows),
         "train_fit": fitted,

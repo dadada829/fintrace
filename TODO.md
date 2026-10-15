@@ -1,5 +1,7 @@
 # FinTrace —— TODO
 
+> 2026-10-15 原文支撑缺口补测：[原 Train 批次结果和 TokenFlux 增量入口](docs/implementation/2026-10-15-p3-support-tokenflux-incremental.md)。360 个文本窗口中 320 有效（含 4 个 unknown）、40 校验失败，另有 12 数值旁路；完整原件已封存。按负责人指示仅补失败的 40 个，不重跑已有有效窗口，不跨端点拟合阈值；双环境各 46 相关回归通过。工程补测已启动，最终结果待完成；生产及四路校准、正式 P3 开放状态保持。
+
 > 2026-10-15 支撑试验边界修复：[早期两次尝试及全部未执行行已封存](docs/implementation/2026-10-15-p3-support-readiness-fix.md)。第一次配置缺口 0 调用；第二次 3 调用后因复合问题输入缺少确定性上下文及不合规局部证书停止，不能作为准确性结果。新增真实回归，双环境各 604 通过；已修复输入边界、提前依赖检查并启动 v3 全部 360 文本窗口。结果未完成，生产/协议 v2/阈值保持，P3 开放。
 
 > 2026-10-15 支撑核验已采纳：[ADR-0049 已绑定负责人确认](docs/evaluation/p3/support-verification-adopted-v1/adoption.json)，[Train 隔离试验](docs/implementation/2026-10-15-p3-support-verification-train.md)已实现并启动，双环境各 600 回归通过。固定 360 文本判定及 12 数值旁路，模型输入无标签/评分，完整引文与同组原生阈值校验；真实结果未完成，未改生产或协议 v2，不登记阈值、不读 Dev 标签或 Holdout，P3 验收开放。
