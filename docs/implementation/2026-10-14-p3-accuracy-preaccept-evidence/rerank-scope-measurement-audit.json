@@ -1,0 +1,49 @@
+{
+  "status": "complete_train_fixed_window_probe_independently_verified",
+  "pairs": 93,
+  "client_calls": 186,
+  "arm_errors": 0,
+  "source_files_verified": 233,
+  "formatting_only_source_differences": [
+    {
+      "path": "scripts/p3_rerank_scope_probe.py",
+      "executed_sha256": "dc9551e9204ab599ff907e61fb83b94bbda1b8c36bafdeece6c1323706ac1936",
+      "formatted_sha256": "86a30634a6efe8bd9ce9ad9c4a02bdd1e858679348a623f4bc6cc5258112eda8",
+      "ast_equal_ignoring_locations": true
+    }
+  ],
+  "all_original_text_windows_verified": 93,
+  "dev_label_rows_parsed": 0,
+  "derived_wrapped_queries": 79,
+  "all_response_indexes_and_eligible_scores_verified": true,
+  "train_thresholds_independently_recomputed": true,
+  "guard_raw_bytes_equal": true,
+  "results": {
+    "wrapped": {
+      "threshold": 0.9108472466468811,
+      "tp": 67,
+      "fp": 1,
+      "positive": 70,
+      "negative": 23,
+      "valid_scored_counts": {
+        "positive": 70,
+        "negative": 20
+      }
+    },
+    "focused": {
+      "threshold": 0.7974578738212585,
+      "tp": 57,
+      "fp": 1,
+      "positive": 70,
+      "negative": 23,
+      "valid_scored_counts": {
+        "positive": 70,
+        "negative": 20
+      }
+    }
+  },
+  "decision": "reject_scope_prefix_removal_promotion",
+  "formal_acceptance": false,
+  "production_behavior_changed": false,
+  "private_holdout_read": false
+}
