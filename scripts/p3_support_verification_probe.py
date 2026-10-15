@@ -44,12 +44,38 @@ from scripts.p3_support_certificates import (
 ADOPTION = ROOT / "docs/evaluation/p3/support-verification-adopted-v1/adoption.json"
 
 
+def validate_model_configuration(config) -> None:
+    if not config.llm_api_key:
+        raise ValueError("support_probe_llm_not_configured")
+    if (
+        config.llm_model != "deepseek-flash"
+        or urlsplit(config.llm_base_url).hostname != "api.deepseek.com"
+    ):
+        raise ValueError("support_probe_adopted_model_changed")
+
+
 def model_input(bundle: dict, parsed) -> dict:
     """模型只看真实问题与原文，不看评分、标签、题号或 Gold。"""
     return {
         "query": bundle["query"],
         "constraints": _constraints_view(parsed),
         "requirements": [r["kind"] for r in bundle["requirements"] if r["kind"] == "text_support"],
+        "deterministic_context": [
+            {
+                k: item.get(k)
+                for k in (
+                    "source_type",
+                    "label",
+                    "metric_code",
+                    "period_start",
+                    "period_end",
+                    "scope",
+                    "value_source_tier",
+                )
+            }
+            for item in bundle["items"]
+            if item["source_type"] in {"fact", "calc"}
+        ],
         "items": [
             {
                 "item_index": index,
@@ -195,8 +221,7 @@ async def invoke(client, config, payload, attempts) -> tuple[dict, dict | None]:
 
 async def measure(plans, output, calibration) -> dict:
     config = ConfigManager()
-    if not config.llm_api_key:
-        raise ValueError("support_probe_llm_not_configured")
+    validate_model_configuration(config)
     write_new(
         output / "model-contract.json",
         {
@@ -303,7 +328,20 @@ def main() -> int:
     gates_path = ROOT / "docs/evaluation/p3/protocol-adopted-v2/gates.json"
     gates = load_adopted(gates_path)
     args.output.mkdir(parents=True, exist_ok=False)
+    phase = "dependency_configuration"
     try:
+        runtime = ConfigManager()
+        validate_model_configuration(runtime)
+        write_new(
+            args.output / "runtime-preflight.json",
+            {
+                "configured": True,
+                "model": runtime.llm_model,
+                "base_url": runtime.llm_base_url,
+                "network_health_verified": False,
+            },
+        )
+        phase = "source_archive"
         code = archive_source(args.output)
         policy = archive_policy(gates_path, args.output)
         archive_reviews(args.output)
@@ -312,12 +350,14 @@ def main() -> int:
             target = args.output / "adopted" / record["path"]
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes((ROOT / record["path"]).read_bytes())
+        phase = "corpus_before_guard"
         with corpus_guard(
             ROOT / "backend/var/p3-phase-a-task567-v1/manifest-v5/manifest.json",
             ROOT / "backend/var/p3-public-rebuild-v4/binding",
             audit_directory=args.output / "guard",
             guard_original_store=True,
         ) as ctx:
+            phase = "fixed_train_plan"
             plans, metadata = build_plan(ctx)
             write_new(
                 args.output / "plan.json",
@@ -327,7 +367,10 @@ def main() -> int:
                     "dev_label_rows_parsed": 0,
                 },
             )
+            phase = "model_measurement"
             result = asyncio.run(measure(plans, args.output, gates.calibration))
+            phase = "corpus_after_guard"
+        phase = "post_run_source_validation"
         reviews = json.loads((args.output / "reviews-index.json").read_bytes())["files"]
         for record in [*code, *policy, *reviews, *adopted_files]:
             if file_sha(ROOT / record["path"]) != record["sha256"]:
@@ -346,7 +389,11 @@ def main() -> int:
         )
         return 0
     except Exception as exc:  # noqa: BLE001 错误原件保留，防止输出凭证
-        write_new(args.output / "invalid.json", {"valid": False, "error_type": type(exc).__name__})
+        code = str(exc) if str(exc).startswith("support_probe_") and len(str(exc)) < 160 else None
+        write_new(
+            args.output / "invalid.json",
+            {"valid": False, "error_type": type(exc).__name__, "phase": phase, "reason_code": code},
+        )
         return 1
 
 

@@ -1,5 +1,7 @@
 # FinTrace —— TODO
 
+> 2026-10-15 支撑试验边界修复：[早期两次尝试及全部未执行行已封存](docs/implementation/2026-10-15-p3-support-readiness-fix.md)。第一次配置缺口 0 调用；第二次 3 调用后因复合问题输入缺少确定性上下文及不合规局部证书停止，不能作为准确性结果。新增真实回归，双环境各 604 通过；已修复输入边界、提前依赖检查并启动 v3 全部 360 文本窗口。结果未完成，生产/协议 v2/阈值保持，P3 开放。
+
 > 2026-10-15 支撑核验已采纳：[ADR-0049 已绑定负责人确认](docs/evaluation/p3/support-verification-adopted-v1/adoption.json)，[Train 隔离试验](docs/implementation/2026-10-15-p3-support-verification-train.md)已实现并启动，双环境各 600 回归通过。固定 360 文本判定及 12 数值旁路，模型输入无标签/评分，完整引文与同组原生阈值校验；真实结果未完成，未改生产或协议 v2，不登记阈值、不读 Dev 标签或 Holdout，P3 验收开放。
 
 > 2026-10-15 支撑核验提案：[全部 Train 输入统计完成](docs/implementation/2026-10-15-p3-support-verification-proposal.md)，540 条输出中有 372 个概率窗口，360 个文本支撑窗口、12 个数值旁路；最大完整引文 61,481 字符。新增模型调用 0，未读 Dev 标签或 Holdout。[ADR-0049](docs/adr/0049-p3-quoted-support-verification.md) 提议保留原生分值并增加带原文依据的支撑条件，待负责人采纳；未改生产或已采纳协议，四路校准和 P3 验收保持开放。

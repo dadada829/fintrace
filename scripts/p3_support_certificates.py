@@ -23,7 +23,12 @@ supported 时给出完整证据组 certificates，每组都要覆盖全部条件
 并在 condition_indexes 中列出它支持的条件下标（从 0 开始）。引用要包含有意义的完整依据。
 unsupported 或 unknown 时 certificates 必须为空；条件无法确定时用 unknown。
 不输出财务答案数值，不计算、不猜测缺失内容，不提供自报置信度。
-引文里的数字可以原样引用，它们不成为你生成的答案。"""
+引文里的数字可以原样引用，它们不成为你生成的答案。
+本次 requirements 只有 text_support：仅核验问题中的文字说明/关系子需求。
+deterministic_context 是既有内核处理的 fact/calc 元数据，金额与计算条件由内核独立负责。
+复合问句中的这些金额/计算条件不要再次列入本次 conditions；不要因文本片段不含金额而拒绝文字支撑。
+不要把确定性事实元数据本身当作文字关系已成立的证据；文字支撑仍须引用 items 中的完整原文。
+最终 decision 不是 supported 时，certificates 必须严格为 []，不得输出局部支持证书。"""
 
 
 class ClosedModel(BaseModel):

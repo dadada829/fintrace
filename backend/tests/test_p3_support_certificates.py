@@ -194,6 +194,41 @@ def test_actual_model_input_excludes_labels_scores_and_gold_and_keeps_requested_
     }
 
 
+def test_actual_composite_question_retains_core_context_and_only_checks_text_requirement():
+    row = frozen("run/samples/007.json")
+    request = next(
+        r["request"] for r in frozen("run/inputs.json")["cases"] if r["query_id"] == row["query_id"]
+    )
+    payload = model_input(row["bundle"], _parse(RetrieveRequest.model_validate(request)))
+    assert payload["requirements"] == ["text_support"]
+    assert "负债合计是多少" in payload["query"]
+    assert len(payload["deterministic_context"]) == 1
+    fact = payload["deterministic_context"][0]
+    assert (
+        fact["metric_code"] == "total_liabilities" and fact["value_source_tier"] == "committed_fact"
+    )
+    assert "value" not in fact and "score" not in fact
+    assert "不要再次列入本次 conditions" in probe.SUPPORT_SYSTEM
+    assert all(i["source_type"] in {"table", "narrative"} for i in payload["items"])
+
+
+@pytest.mark.parametrize("damage", ["missing_key", "different_model", "different_host"])
+def test_dependency_configuration_rejected_before_corpus_or_model_calls(damage):
+    config = SimpleNamespace(
+        llm_api_key="test-placeholder",
+        llm_model="deepseek-flash",
+        llm_base_url="https://api.deepseek.com/v1",
+    )
+    if damage == "missing_key":
+        config.llm_api_key = None
+    elif damage == "different_model":
+        config.llm_model = "different-model"
+    else:
+        config.llm_base_url = "https://example.invalid/v1"
+    with pytest.raises(ValueError, match="support_probe_"):
+        probe.validate_model_configuration(config)
+
+
 def test_combined_fit_keeps_native_negative_scores_and_failure_denominator():
     rows = []
     for path in ("rerank", "rrf", "lexical", "vector"):
