@@ -1,0 +1,247 @@
+{
+  "cases": [
+    {
+      "gold_id": "guide50-narrative-aapl-2025-3",
+      "kind": "narrative_single_hop",
+      "annotation_stage": "acceptance_ready",
+      "query": "What uncertainty does Apple disclose about obtaining or renewing third-party intellectual property licences?",
+      "query_family": "56678aacff617e873f69e9e36224592d98501f46f10250c3e0d874d26ee3899f",
+      "split": "train",
+      "document_ids": [
+        "aapl-2025"
+      ],
+      "allowed_document_ids": [
+        "aapl-2025"
+      ],
+      "intent": "text_evidence",
+      "route": "text_retrieval",
+      "requirements": [
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "html_anchor",
+                "source_anchor": "html[1]>body[1]>div[126]#1",
+                "page": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "In addition to Company-owned intellectual property, many of the Company’s products and services include technology or intellectual property that must be licensed from third parties. It may be necessary in the future to seek or renew licenses relating to various aspects of the Company’s products, processes and services. While the Company has generally been able to obtain such licenses on commercially reasonable terms in the past, there is no guarantee that such licenses could be obtained in the future on reasonable terms or at all.",
+              "quote_sha256": "41adbf3edbe7fc816558b60b65a6ca7167db1afa3909a0fbe8487c61eac4a067",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            },
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "html_anchor",
+                "source_anchor": "html[1]>body[1]>div[191]#1",
+                "page": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "The Company’s products and services include technology or intellectual property that must be licensed from third parties. In addition, because of technological changes in the industries in which the Company currently competes or in the future may compete, current extensive intellectual property coverage and the rapid rate of new intellectual property rights generation, the Company’s products and services may be alleged to infringe existing intellectual property rights of others. This risk may be exacerbated by the use of new and emerging technologies, including machine learning and artificial intelligence, which can involve, among other things, the acquisition and use of copyrighted materials for training as well as the potential reproduction of copyrighted materials in their outputs.From time to time, the Company has been notified that it may be infringing certain intellectual property rights of third parties. The Company is not always able to obtain all necessary licenses to third-party intellectual property rights on commercially reasonable terms or at all. Failure to obtain the right to use third-party intellectual property, or to use such intellectual property on commercially reasonable terms, can require the Company to modify certain products, services or features or preclude the Company from selling certain products or services and expose the Company to significant licensing costs, all of which can materially adversely affect the Company’s business, reputation, results of operations, financial condition and stock price.",
+              "quote_sha256": "3a25c3e7f2cbeaaec2b82e58b74973e9b92c2141811139c5a46245eb9d334d1e",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [],
+      "binding": {
+        "state": "bound",
+        "corpus_sha256": "f79cb7cd813349a7162dda9aa57877251e61053080982e5630a5ba2d88d0d762",
+        "current_chunk_ids": [
+          "b637d5fd-8e34-4eb3-a055-faffe48b3837"
+        ],
+        "current_fact_ids": [],
+        "current_cell_ids": []
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    },
+    {
+      "gold_id": "guide50-diagnostic-aapl-2025-cfo_operating-2025-09-27",
+      "kind": "diagnostic",
+      "annotation_stage": "acceptance_ready",
+      "query": "What is Apple's consolidated Cash generated by operating activities for 2025-09-27, in the report's original units? Also provide the source disclosure answering: What uncertainty does Apple disclose about obtaining or renewing third-party intellectual property licences?",
+      "query_family": "e53b445973588f9525bb1d0ff9c04d95dd672e8e33bb0f9b4960cbe9b5eb81f2",
+      "split": "train",
+      "document_ids": [
+        "aapl-2025"
+      ],
+      "allowed_document_ids": [
+        "aapl-2025"
+      ],
+      "intent": "diagnostic",
+      "route": "composite",
+      "requirements": [
+        "numeric",
+        "text"
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "amount",
+          "space": "fact",
+          "alternatives": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "table_cell",
+                "source_anchor": null,
+                "page": null,
+                "bbox": null,
+                "table_ordinal": 26,
+                "row": 18,
+                "col": 3
+              },
+              "quote": "111,482",
+              "quote_sha256": "6e0659dcaed8437cea445a341869299e271664b30d72f19e1f315bb95fbcb390",
+              "normalization_version": "quote-norm-v1",
+              "row_label": "Cash generated by operating activities",
+              "period_header": "September 27,2025"
+            }
+          ]
+        },
+        {
+          "group_id": "disclosure",
+          "space": "narrative",
+          "alternatives": [
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "html_anchor",
+                "source_anchor": "html[1]>body[1]>div[126]#1",
+                "page": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "In addition to Company-owned intellectual property, many of the Company’s products and services include technology or intellectual property that must be licensed from third parties. It may be necessary in the future to seek or renew licenses relating to various aspects of the Company’s products, processes and services. While the Company has generally been able to obtain such licenses on commercially reasonable terms in the past, there is no guarantee that such licenses could be obtained in the future on reasonable terms or at all.",
+              "quote_sha256": "41adbf3edbe7fc816558b60b65a6ca7167db1afa3909a0fbe8487c61eac4a067",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            },
+            {
+              "document_id": "aapl-2025",
+              "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+              "locator": {
+                "kind": "html_anchor",
+                "source_anchor": "html[1]>body[1]>div[191]#1",
+                "page": null,
+                "bbox": null,
+                "table_ordinal": null,
+                "row": null,
+                "col": null
+              },
+              "quote": "The Company’s products and services include technology or intellectual property that must be licensed from third parties. In addition, because of technological changes in the industries in which the Company currently competes or in the future may compete, current extensive intellectual property coverage and the rapid rate of new intellectual property rights generation, the Company’s products and services may be alleged to infringe existing intellectual property rights of others. This risk may be exacerbated by the use of new and emerging technologies, including machine learning and artificial intelligence, which can involve, among other things, the acquisition and use of copyrighted materials for training as well as the potential reproduction of copyrighted materials in their outputs.From time to time, the Company has been notified that it may be infringing certain intellectual property rights of third parties. The Company is not always able to obtain all necessary licenses to third-party intellectual property rights on commercially reasonable terms or at all. Failure to obtain the right to use third-party intellectual property, or to use such intellectual property on commercially reasonable terms, can require the Company to modify certain products, services or features or preclude the Company from selling certain products or services and expose the Company to significant licensing costs, all of which can materially adversely affect the Company’s business, reputation, results of operations, financial condition and stock price.",
+              "quote_sha256": "3a25c3e7f2cbeaaec2b82e58b74973e9b92c2141811139c5a46245eb9d334d1e",
+              "normalization_version": "quote-norm-v1",
+              "row_label": null,
+              "period_header": null
+            }
+          ]
+        }
+      ],
+      "financial_identities": [
+        {
+          "document_id": "aapl-2025",
+          "entity_key": "320193",
+          "metric_code": "cfo_operating",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2024-09-29",
+          "period_end": "2025-09-27",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "authority": "statement"
+        }
+      ],
+      "binding": {
+        "state": "bound",
+        "corpus_sha256": "f79cb7cd813349a7162dda9aa57877251e61053080982e5630a5ba2d88d0d762",
+        "current_chunk_ids": [
+          "b637d5fd-8e34-4eb3-a055-faffe48b3837",
+          "c5035a55-0a00-485d-8c0b-a036c676e6db"
+        ],
+        "current_fact_ids": [
+          "0004145e-bc9e-422b-a531-3cf538cf67f3"
+        ],
+        "current_cell_ids": [
+          "af7c047f-ea36-4679-9900-505306500618"
+        ]
+      },
+      "expected_sufficiency": "sufficient",
+      "answer_slots": [
+        {
+          "slot_id": "amount",
+          "carrier": "committed_fact",
+          "value": "111482",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "fact": {
+            "identity": {
+              "document_id": "aapl-2025",
+              "entity_key": "320193",
+              "metric_code": "cfo_operating",
+              "scope": "consolidated",
+              "period_type": "duration",
+              "period_start": "2024-09-29",
+              "period_end": "2025-09-27",
+              "unit": "million",
+              "scale": 1000000,
+              "currency": "USD",
+              "authority": "statement"
+            },
+            "value": "111482",
+            "sources": [
+              {
+                "document_id": "aapl-2025",
+                "source_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+                "locator": {
+                  "kind": "table_cell",
+                  "source_anchor": null,
+                  "page": null,
+                  "bbox": null,
+                  "table_ordinal": 26,
+                  "row": 18,
+                  "col": 3
+                },
+                "quote": "111,482",
+                "quote_sha256": "6e0659dcaed8437cea445a341869299e271664b30d72f19e1f315bb95fbcb390",
+                "normalization_version": "quote-norm-v1",
+                "row_label": "Cash generated by operating activities",
+                "period_header": "September 27,2025"
+              }
+            ]
+          },
+          "calculation": null,
+          "cell_source": null
+        }
+      ],
+      "annotation_origin": "P2 v5 已批准真值；独立原文 DOM/原生 PDF 字层回读；新 P3 题目待独立复核。"
+    }
+  ]
+}
