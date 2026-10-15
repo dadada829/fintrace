@@ -1,0 +1,97 @@
+{
+  "scope": "offline_score_separability_diagnostic_not_acceptance_or_threshold_selection",
+  "original_calls": 880,
+  "new_model_calls": 0,
+  "dev_oracle_used_only_to_estimate_separability": true,
+  "production_thresholds_registered": false,
+  "rows": [
+    {
+      "split": "train",
+      "path": "rerank",
+      "maximum_tpr_at_fpr_5_percent": 0.9428571428571428,
+      "tp": 66,
+      "fp": 1,
+      "positive": 70,
+      "negative": 23,
+      "possible_tpr_80_percent": true,
+      "oracle_cutoff_not_for_acceptance": 0.9439706206321716
+    },
+    {
+      "split": "train",
+      "path": "rrf",
+      "maximum_tpr_at_fpr_5_percent": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "positive": 63,
+      "negative": 30,
+      "possible_tpr_80_percent": false,
+      "oracle_cutoff_not_for_acceptance": null
+    },
+    {
+      "split": "train",
+      "path": "lexical",
+      "maximum_tpr_at_fpr_5_percent": 0.6818181818181818,
+      "tp": 45,
+      "fp": 0,
+      "positive": 66,
+      "negative": 27,
+      "possible_tpr_80_percent": false,
+      "oracle_cutoff_not_for_acceptance": 0.055498674511909485
+    },
+    {
+      "split": "train",
+      "path": "vector",
+      "maximum_tpr_at_fpr_5_percent": 0.3389830508474576,
+      "tp": 20,
+      "fp": 0,
+      "positive": 59,
+      "negative": 34,
+      "possible_tpr_80_percent": false,
+      "oracle_cutoff_not_for_acceptance": 0.29181690763335744
+    },
+    {
+      "split": "dev",
+      "path": "rerank",
+      "maximum_tpr_at_fpr_5_percent": 0.9761904761904762,
+      "tp": 41,
+      "fp": 0,
+      "positive": 42,
+      "negative": 13,
+      "possible_tpr_80_percent": true,
+      "oracle_cutoff_not_for_acceptance": 0.9658161997795105
+    },
+    {
+      "split": "dev",
+      "path": "rrf",
+      "maximum_tpr_at_fpr_5_percent": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "positive": 40,
+      "negative": 15,
+      "possible_tpr_80_percent": false,
+      "oracle_cutoff_not_for_acceptance": null
+    },
+    {
+      "split": "dev",
+      "path": "lexical",
+      "maximum_tpr_at_fpr_5_percent": 0.6857142857142857,
+      "tp": 24,
+      "fp": 1,
+      "positive": 35,
+      "negative": 20,
+      "possible_tpr_80_percent": false,
+      "oracle_cutoff_not_for_acceptance": 0.059785984456539154
+    },
+    {
+      "split": "dev",
+      "path": "vector",
+      "maximum_tpr_at_fpr_5_percent": 0.3333333333333333,
+      "tp": 12,
+      "fp": 0,
+      "positive": 36,
+      "negative": 19,
+      "possible_tpr_80_percent": false,
+      "oracle_cutoff_not_for_acceptance": 0.2650474528954163
+    }
+  ]
+}
