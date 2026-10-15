@@ -1,0 +1,675 @@
+{
+  "source_commit": "7a98cfdd2858dbb6312db7c3257e51b94b97a3df",
+  "source_files_equal_commit": 249,
+  "registered_windows": 45,
+  "outcomes": {
+    "repair": {
+      "registered": 29,
+      "valid": 26,
+      "tp": 19,
+      "unknown": 1,
+      "fn": 4,
+      "failed_or_not_executed": 3,
+      "fp": 1,
+      "tn": 2
+    },
+    "positive_control": {
+      "registered": 8,
+      "valid": 8,
+      "tp": 6,
+      "unknown": 0,
+      "fn": 2
+    },
+    "negative_control": {
+      "registered": 8,
+      "valid": 8,
+      "tn": 8,
+      "unknown": 0
+    }
+  },
+  "raw_model_outcomes": {
+    "repair": {
+      "registered": 29,
+      "valid": 26,
+      "tp": 19,
+      "unknown": 1,
+      "fn": 4,
+      "failed_or_not_executed": 3,
+      "fp": 1,
+      "tn": 2
+    },
+    "positive_control": {
+      "registered": 8,
+      "valid": 8,
+      "tp": 6,
+      "unknown": 0,
+      "fn": 2
+    },
+    "negative_control": {
+      "registered": 8,
+      "valid": 8,
+      "tn": 8,
+      "unknown": 0
+    }
+  },
+  "source_overlay_manifest_sha256": "21b1949792536fb1c1e91b6def058c0ee350d23b6000d3f076a14827ed2de278",
+  "labels_changed": 5,
+  "http": {
+    "requests": 57,
+    "status_200": 57,
+    "usage_responses": 57,
+    "total_tokens": 1418861
+  },
+  "observed_models": {
+    "deepseek-flash": 57
+  },
+  "validation_errors": {
+    "support_certificate_does_not_cover_all_conditions": 11,
+    "support_item_index_invalid": 1,
+    "support_negative_decision_contradicts_conditions": 3
+  },
+  "http_seconds_median": 3.81258820000221,
+  "http_seconds_p95": 10.555301399996097,
+  "failed_windows": [
+    {
+      "index": 12,
+      "query_id": "public160-table_single_hop-gs-2025-additional_paid_in_capital-2025-12-31",
+      "path": "lexical",
+      "support_label": 1,
+      "reasons": [
+        "support_certificate_does_not_cover_all_conditions",
+        "support_certificate_does_not_cover_all_conditions",
+        "support_certificate_does_not_cover_all_conditions"
+      ]
+    },
+    {
+      "index": 25,
+      "query_id": "guide50-narrative-aapl-2025-3",
+      "path": "vector",
+      "support_label": 1,
+      "reasons": [
+        "support_certificate_does_not_cover_all_conditions",
+        "support_certificate_does_not_cover_all_conditions",
+        "support_certificate_does_not_cover_all_conditions"
+      ]
+    },
+    {
+      "index": 27,
+      "query_id": "guide50-narrative-ashare-000001-2024-3",
+      "path": "rrf",
+      "support_label": 0,
+      "reasons": [
+        "support_certificate_does_not_cover_all_conditions",
+        "support_certificate_does_not_cover_all_conditions",
+        "support_certificate_does_not_cover_all_conditions"
+      ]
+    }
+  ],
+  "comparison_counts": {
+    "repair:unchanged": 16,
+    "repair:improved": 5,
+    "repair:regressed": 5,
+    "repair:incomparable_failure": 3,
+    "positive_control:unchanged": 6,
+    "positive_control:regressed": 2,
+    "negative_control:unchanged": 8
+  },
+  "comparisons": [
+    {
+      "index": 0,
+      "cohort": "repair",
+      "query_id": "guide50-diagnostic-tsla-2024-basic_eps-2024-12-31",
+      "path": "rerank",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 1,
+      "cohort": "repair",
+      "query_id": "guide50-table_single_hop-aapl-2025-basic_eps-2025-09-27",
+      "path": "rerank",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 2,
+      "cohort": "repair",
+      "query_id": "public160-table_single_hop-amzn-2025-accounts_payable-2025-12-31",
+      "path": "rerank",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "unsupported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "improved"
+    },
+    {
+      "index": 3,
+      "cohort": "repair",
+      "query_id": "public160-table_single_hop-gs-2025-additional_paid_in_capital-2025-12-31",
+      "path": "rrf",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 4,
+      "cohort": "repair",
+      "query_id": "guide50-table_single_hop-aapl-2025-basic_eps-2025-09-27",
+      "path": "rrf",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 5,
+      "cohort": "repair",
+      "query_id": "guide50-diagnostic-aapl-2025-cfo_operating-2025-09-27",
+      "path": "rrf",
+      "base_support_label": 0,
+      "support_label": 1,
+      "before": "supported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 6,
+      "cohort": "repair",
+      "query_id": "guide50-narrative-aapl-2025-3",
+      "path": "rrf",
+      "base_support_label": 0,
+      "support_label": 1,
+      "before": "supported",
+      "after": "unknown",
+      "after_status": "executed",
+      "change": "regressed"
+    },
+    {
+      "index": 7,
+      "cohort": "repair",
+      "query_id": "guide50-table_single_hop-aapl-2025-inventories-2025-09-27",
+      "path": "rrf",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "unsupported",
+      "after_status": "executed",
+      "change": "regressed"
+    },
+    {
+      "index": 8,
+      "cohort": "repair",
+      "query_id": "public160-table_single_hop-wmt-2025-inventories-2025-01-31",
+      "path": "rrf",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 9,
+      "cohort": "repair",
+      "query_id": "guide50-diagnostic-tsla-2024-basic_eps-2024-12-31",
+      "path": "lexical",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 10,
+      "cohort": "repair",
+      "query_id": "guide50-narrative-tsla-2024-1",
+      "path": "lexical",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 11,
+      "cohort": "repair",
+      "query_id": "guide50-diagnostic-ashare-000333-2024-intangible_assets-2024",
+      "path": "lexical",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 12,
+      "cohort": "repair",
+      "query_id": "public160-table_single_hop-gs-2025-additional_paid_in_capital-2025-12-31",
+      "path": "lexical",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "failed",
+      "after_status": "measurement_error",
+      "change": "incomparable_failure"
+    },
+    {
+      "index": 13,
+      "cohort": "repair",
+      "query_id": "public160-table_single_hop-gs-2025-total_liabilities-2025-12-31",
+      "path": "lexical",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "unsupported",
+      "after_status": "executed",
+      "change": "regressed"
+    },
+    {
+      "index": 14,
+      "cohort": "repair",
+      "query_id": "guide50-diagnostic-aapl-2025-cfo_operating-2025-09-27",
+      "path": "lexical",
+      "base_support_label": 0,
+      "support_label": 1,
+      "before": "unsupported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "improved"
+    },
+    {
+      "index": 15,
+      "cohort": "repair",
+      "query_id": "public160-table_single_hop-wmt-2025-accounts_payable-2025-01-31",
+      "path": "lexical",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 16,
+      "cohort": "repair",
+      "query_id": "guide50-narrative-aapl-2025-3",
+      "path": "lexical",
+      "base_support_label": 0,
+      "support_label": 1,
+      "before": "supported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 17,
+      "cohort": "repair",
+      "query_id": "public160-table_single_hop-amzn-2025-accounts_payable-2025-12-31",
+      "path": "lexical",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "unsupported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "improved"
+    },
+    {
+      "index": 18,
+      "cohort": "repair",
+      "query_id": "public160-narrative-intc-2024-1",
+      "path": "vector",
+      "base_support_label": 0,
+      "support_label": 0,
+      "before": "unsupported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "regressed"
+    },
+    {
+      "index": 19,
+      "cohort": "repair",
+      "query_id": "guide50-diagnostic-aapl-2025-cfi_investing-2025-09-27",
+      "path": "vector",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 20,
+      "cohort": "repair",
+      "query_id": "guide50-diagnostic-tsla-2024-cfi_investing-2024-12-31",
+      "path": "vector",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 21,
+      "cohort": "repair",
+      "query_id": "guide50-diagnostic-aapl-2025-cff_financing-2025-09-27",
+      "path": "vector",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "unsupported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "improved"
+    },
+    {
+      "index": 22,
+      "cohort": "repair",
+      "query_id": "public160-diagnostic-intc-2024-basic_eps-2024-12-28",
+      "path": "vector",
+      "base_support_label": 0,
+      "support_label": 0,
+      "before": "supported",
+      "after": "unsupported",
+      "after_status": "executed",
+      "change": "improved"
+    },
+    {
+      "index": 23,
+      "cohort": "repair",
+      "query_id": "guide50-table_single_hop-ashare-000333-2024-deferred_tax_assets-2024",
+      "path": "vector",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 24,
+      "cohort": "repair",
+      "query_id": "guide50-narrative-ashare-000001-2024-3",
+      "path": "vector",
+      "base_support_label": 0,
+      "support_label": 0,
+      "before": "unsupported",
+      "after": "unsupported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 25,
+      "cohort": "repair",
+      "query_id": "guide50-narrative-aapl-2025-3",
+      "path": "vector",
+      "base_support_label": 0,
+      "support_label": 1,
+      "before": "supported",
+      "after": "failed",
+      "after_status": "measurement_error",
+      "change": "incomparable_failure"
+    },
+    {
+      "index": 26,
+      "cohort": "repair",
+      "query_id": "public160-table_single_hop-wmt-2025-inventories-2025-01-31",
+      "path": "vector",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 27,
+      "cohort": "repair",
+      "query_id": "guide50-narrative-ashare-000001-2024-3",
+      "path": "rrf",
+      "base_support_label": 0,
+      "support_label": 0,
+      "before": "supported",
+      "after": "failed",
+      "after_status": "measurement_error",
+      "change": "incomparable_failure"
+    },
+    {
+      "index": 28,
+      "cohort": "repair",
+      "query_id": "public160-narrative-ashare-601318-2024-2",
+      "path": "vector",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "unsupported",
+      "after_status": "executed",
+      "change": "regressed"
+    },
+    {
+      "index": 29,
+      "cohort": "positive_control",
+      "query_id": "guide50-table_single_hop-aapl-2025-accounts_payable-2025-09-27",
+      "path": "rerank",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 30,
+      "cohort": "positive_control",
+      "query_id": "public160-diagnostic-ashare-601318-legacy-147",
+      "path": "rerank",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "unsupported",
+      "after_status": "executed",
+      "change": "regressed"
+    },
+    {
+      "index": 31,
+      "cohort": "negative_control",
+      "query_id": "proposal-train-no_evidence-1",
+      "path": "rerank",
+      "base_support_label": 0,
+      "support_label": 0,
+      "before": "unsupported",
+      "after": "unsupported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 32,
+      "cohort": "negative_control",
+      "query_id": "calibration-train-no_evidence-ashare-600031-2024",
+      "path": "rerank",
+      "base_support_label": 0,
+      "support_label": 0,
+      "before": "unsupported",
+      "after": "unsupported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 33,
+      "cohort": "positive_control",
+      "query_id": "guide50-table_single_hop-aapl-2025-accounts_payable-2025-09-27",
+      "path": "rrf",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "unsupported",
+      "after_status": "executed",
+      "change": "regressed"
+    },
+    {
+      "index": 34,
+      "cohort": "positive_control",
+      "query_id": "public160-diagnostic-ashare-601318-legacy-147",
+      "path": "rrf",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 35,
+      "cohort": "negative_control",
+      "query_id": "proposal-train-no_evidence-1",
+      "path": "rrf",
+      "base_support_label": 0,
+      "support_label": 0,
+      "before": "unsupported",
+      "after": "unsupported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 36,
+      "cohort": "negative_control",
+      "query_id": "calibration-train-no_evidence-ashare-600031-2024",
+      "path": "rrf",
+      "base_support_label": 0,
+      "support_label": 0,
+      "before": "unsupported",
+      "after": "unsupported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 37,
+      "cohort": "positive_control",
+      "query_id": "guide50-table_single_hop-aapl-2025-accounts_payable-2025-09-27",
+      "path": "lexical",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 38,
+      "cohort": "positive_control",
+      "query_id": "public160-diagnostic-ashare-601318-legacy-147",
+      "path": "lexical",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 39,
+      "cohort": "negative_control",
+      "query_id": "proposal-train-no_evidence-1",
+      "path": "lexical",
+      "base_support_label": 0,
+      "support_label": 0,
+      "before": "unsupported",
+      "after": "unsupported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 40,
+      "cohort": "negative_control",
+      "query_id": "calibration-train-no_evidence-ashare-600031-2024",
+      "path": "lexical",
+      "base_support_label": 0,
+      "support_label": 0,
+      "before": "unsupported",
+      "after": "unsupported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 41,
+      "cohort": "positive_control",
+      "query_id": "guide50-table_single_hop-aapl-2025-accounts_payable-2025-09-27",
+      "path": "vector",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 42,
+      "cohort": "positive_control",
+      "query_id": "public160-diagnostic-ashare-601318-legacy-147",
+      "path": "vector",
+      "base_support_label": 1,
+      "support_label": 1,
+      "before": "supported",
+      "after": "supported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 43,
+      "cohort": "negative_control",
+      "query_id": "proposal-train-no_evidence-1",
+      "path": "vector",
+      "base_support_label": 0,
+      "support_label": 0,
+      "before": "unsupported",
+      "after": "unsupported",
+      "after_status": "executed",
+      "change": "unchanged"
+    },
+    {
+      "index": 44,
+      "cohort": "negative_control",
+      "query_id": "calibration-train-no_evidence-ashare-600031-2024",
+      "path": "vector",
+      "base_support_label": 0,
+      "support_label": 0,
+      "before": "unsupported",
+      "after": "unsupported",
+      "after_status": "executed",
+      "change": "unchanged"
+    }
+  ],
+  "quality": {
+    "owner": 231,
+    "engineering": 231,
+    "full_workspace": 3784,
+    "untracked_parallel_private_checklist_tests_not_part_of_commit": 31,
+    "tracked_phase_unit_tests": 3753
+  },
+  "qualification_applied_valid_windows": 0,
+  "frozen_source_before_after_verified": true,
+  "fresh_live_corpus_or_fullchain": false,
+  "semantic_efficacy_accepted": false,
+  "reason": "positive_controls_regressed_new_false_rejections_and_certificate_failures",
+  "thresholds_fitted": 0,
+  "dev_labels_read": false,
+  "private_holdout_read": false,
+  "formal_acceptance": false
+}

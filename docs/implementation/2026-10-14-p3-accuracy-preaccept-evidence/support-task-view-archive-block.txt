@@ -1,0 +1,28 @@
+logical=[];physical=[]
+for name,raw in entries:
+ chunks=[]
+ if len(zlib.compress(raw))+len(name.encode())*2+256>=1800000:
+  for index,start in enumerate(range(0,len(raw),1500000)):
+   partname=f'large/{name}/{index:04d}.bin';chunk=raw[start:start+1500000];physical.append((partname,chunk));chunks.append(partname)
+ else:physical.append((name,raw));chunks=[name]
+ logical.append({'path':name,'bytes':len(raw),'sha256':sha(raw),'chunks':chunks})
+groups=[];current=[];size=0
+for name,raw in physical:
+ estimate=len(zlib.compress(raw))+len(name.encode())*2+256
+ if current and size+estimate>1800000:groups.append(current);current=[];size=0
+ current.append((name,raw));size+=estimate
+if current:groups.append(current)
+parts=[];members=[];restored={}
+for index,group in enumerate(groups,1):
+ path=out/f'support-task-view-part-{index:02d}.zip'
+ with zipfile.ZipFile(path,'x',compression=zipfile.ZIP_DEFLATED)as archive:
+  for name,raw in group:archive.writestr(name,raw);members.append({'part':path.name,'path':name,'bytes':len(raw),'sha256':sha(raw)})
+ assert path.stat().st_size<2*1024*1024
+ with zipfile.ZipFile(path)as archive:
+  for name,raw in group:assert archive.read(name)==raw;restored[name]=archive.read(name)
+ parts.append({'file':path.name,'bytes':path.stat().st_size,'sha256':sha(path.read_bytes())})
+for record in logical:assert sha(b''.join(restored[c]for c in record['chunks']))==record['sha256']
+index={'schema_version':'p3-probe-split-archive-v1','parts':parts,'members':members,'logical_files':logical,'all_logical_files_reassembled_and_digest_verified':True,
+       'logical_model_calls_retained':45,'failed_rows_retained':3,'credentials_recorded':False,'formal_acceptance':False}
+with(out/'support-task-view-index.json').open('xb')as f:f.write((json.dumps(index,ensure_ascii=False,indent=2)+'\n').encode())
+print(json.dumps({'logical_files':len(logical),'physical_members':len(members),'parts':len(parts),'bytes':sum(p['bytes']for p in parts),'audit':audit},ensure_ascii=False))
