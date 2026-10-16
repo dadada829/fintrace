@@ -1,0 +1,145 @@
+{
+  "schema_version": "p3-basic-rag-delivery-independent-audit-v1",
+  "candidate_id": "711b2f58ae3080aa080346232b551cb44ed7c940cf4fb936396ba9f6eba327d3",
+  "runtime_base_commit": "f9143d1ed4275765e79bddb7efdbd2d09f78e736",
+  "offline_code_commit": "42220cc081004ce3ae5451f46f7b4c0fc1b09596",
+  "source_files_equal_commit": 175,
+  "source_zip_sha256": "dcb19a3b12d0abf644a79e1961fdbd0b2d4205dd7b26260e2593f127a13cc63a",
+  "runtime_app_files": 121,
+  "run_manifests": {
+    "owner": "56e4cd1b12c449f2b4ef82fa6ef96bff17fc8728a913f504d9da972b1884abaa",
+    "py311": "56e4cd1b12c449f2b4ef82fa6ef96bff17fc8728a913f504d9da972b1884abaa",
+    "source-view": "f866796930169252581d10f8e54b0690f60bc62850159d6e6e134ffbaf643054"
+  },
+  "cross_python_equal_files": [
+    {
+      "path": "approved-source-overlay.json",
+      "sha256": "6e33932b415264dbddeeb361f92ff33b485052cdc4a97c0feb4dd89c39eec068"
+    },
+    {
+      "path": "experimental-response-replay.json",
+      "sha256": "2ea621793a2fea3ec4284725a3605db307113312a29e915cc3aa19d2012bde1a"
+    },
+    {
+      "path": "files.sha256.json",
+      "sha256": "56e4cd1b12c449f2b4ef82fa6ef96bff17fc8728a913f504d9da972b1884abaa"
+    },
+    {
+      "path": "historical-calibration-replay.json",
+      "sha256": "8c89dde7f864af0e3b68c45af2ddac7dbaf41232c9d6eb27ae76da8398456797"
+    },
+    {
+      "path": "originals.json",
+      "sha256": "044cc8362eddeb12edb4ed226df4e9b703e508399ba9b0dd942ee1e861276de6"
+    },
+    {
+      "path": "parser-replay.json",
+      "sha256": "6177cf26390a7cba4971062363969c1de4260916aae6dcb6c9e9ccab7ba682dd"
+    },
+    {
+      "path": "replay-code.json",
+      "sha256": "e0ebaad1aafb220c71ee2c3531b5188a4d5d41f255314d6f75fc6a09b7e43cbb"
+    },
+    {
+      "path": "summary.json",
+      "sha256": "a76e42c19c462ce2f8271e4cbaa38acc9509599c3af899b9765d6154d8a47fae"
+    }
+  ],
+  "quality": {
+    "owner": 252,
+    "py311": 252,
+    "full": 3952,
+    "parallel_untracked_private_tests_not_in_commit": 31,
+    "tracked_phase_unit_tests": 3921
+  },
+  "replay_summary": {
+    "schema_version": "p3-basic-rag-offline-replay-v1",
+    "sealed_evidence": {
+      "archive_parts": 20,
+      "archive_members": 1786,
+      "run_files": 1779,
+      "index_sha256": "bf34e34ac976337b649508e0286da4402a581616998db658a74a012fd1bbcd92",
+      "run_manifest_sha256": "3c541a063497b67026e92c58965193e2e405e782112622a27a5d02ba61a48169"
+    },
+    "historical_rows": 880,
+    "public_queries": 220,
+    "counts": {
+      "fragments": 98587,
+      "locators": 134096,
+      "historical_normal": 436,
+      "historical_failed_channels": 296,
+      "numeric_slots": 192,
+      "negative": 240,
+      "auxiliary_facts": 128,
+      "historical_degraded": 444
+    },
+    "source_complete_historical": {
+      "rerank/train": 100,
+      "rrf/train": 93,
+      "lexical/train": 96,
+      "vector/train": 89,
+      "rerank/dev": 60,
+      "rrf/dev": 58,
+      "lexical/dev": 53,
+      "vector/dev": 54
+    },
+    "historical_sufficiency": {
+      "insufficient": 664,
+      "sufficient": 192,
+      "ambiguous": 24
+    },
+    "runtime_app_files_compared": 121,
+    "runtime_differences_from_generation": [
+      "backend/app/rag/query_analysis.py"
+    ],
+    "generation_source_files": 230,
+    "original_documents_reloaded": 24,
+    "parser_changed_queries": 7,
+    "historical_calibration_paths_passed": 0,
+    "new_paid_model_calls": 0,
+    "new_database_connections": 0,
+    "online_requests_executed": 0,
+    "production_global_calibrations_registered": false,
+    "private_holdout_read": false,
+    "scope_quote_normalization_and_hash_verified": true,
+    "all_quote_characters_independently_realigned_to_original": false,
+    "fresh_train_dev_or_fullchain_acceptance": false,
+    "formal_p3_acceptance": false,
+    "approved_source_overlay": {
+      "approved_question_ids": [
+        "guide50-narrative-aapl-2025-3",
+        "guide50-diagnostic-aapl-2025-cfo_operating-2025-09-27"
+      ],
+      "registered_windows": 8,
+      "labels_changed_in_separate_reference": 6,
+      "overlay_manifest_sha256": "21b1949792536fb1c1e91b6def058c0ee350d23b6000d3f076a14827ed2de278",
+      "historical_labels_rewritten": false,
+      "new_threshold_fit": false
+    },
+    "experimental_replay": {
+      "registered": 30,
+      "preserved_valid": 19,
+      "lossless_encoding_recovered": 11,
+      "raw_supported_qualified_unknown": 4,
+      "new_paid_model_calls": 0
+    },
+    "replay_code_sha256": "79c382a14adb862f5cd170c7a03c3b6f3908b55d312f9c4cb964e9ea94b930ea",
+    "replay_code_unchanged": true
+  },
+  "current_parser_changed_questions": [
+    "calibration-train-no_evidence-ashare-600031-2024",
+    "calibration-train-no_evidence-ashare-000001-2024",
+    "calibration-train-no_evidence-ashare-600276-2024",
+    "eligibility-train-no_evidence-ashare-601318-2024",
+    "calibration-train-no_evidence-ashare-000333-2024",
+    "calibration-train-no_evidence-ashare-600585-2024",
+    "eligibility-dev-no_evidence-ashare-600519-2024"
+  ],
+  "new_paid_model_calls": 0,
+  "new_database_connections": 0,
+  "pro_required_by_basic_retrieval": false,
+  "online_gaps_price_and_token_budget_ready": false,
+  "online_smoke_executed": false,
+  "historical_failures_rewritten": false,
+  "formal_p3_closed": false
+}

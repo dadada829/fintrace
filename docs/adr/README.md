@@ -27,6 +27,7 @@
 
 | 编号 | 决策 | 状态 | 关联阶段 |
 |---|---|---|---|
+| [0052](./0052-p3-basic-rag-delivery-scope.md) | 基础 RAG 优先交付，完整旧数据离线回归，必要缺口另列预算 | [基础模块已交付](../implementation/2026-10-16-p3-basic-rag-delivery.md)，新增付费0；严格P3资格继续单独跟踪 | P3 |
 | [0051](./0051-p3-support-model-capability-trial.md) | 停止叠加失效审查；另一可用型号仅试原45窗口，不切生产 | 45次完成；方向误放行及契约失败仍在，拒绝推广，生产保持 | P3 |
 | [0050](./0050-p3-frozen-question-conditions.md) | 条件锚定与原生来源选择，限定方向/工程资格；保留失败及原生分值 | [新契约定向回归通过](../implementation/2026-10-16-p3-native-support-contract-repair.md)，4模型错误支持由程序转未知；完整Train、Dev及生产验证待做 | P3 |
 | [0049](./0049-p3-quoted-support-verification.md) | 概率证据增加带原文依据的支撑核验，保留原生评分与准确性门 | 已采纳（2026-10-15），Train 隔离试验执行中 | P3 |

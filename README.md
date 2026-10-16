@@ -8,13 +8,14 @@
 > 数字与规则由确定性代码负责，LLM 只做解释与归因；状态机负责可恢复的长程执行。
 > RAG 只是其中一块拼图（详见 [ROADMAP.md §1 能力价值矩阵](./ROADMAP.md)）。
 
-**当前进度（2026-10-10）：P0、P1 已验收关闭；P2 的 SEC/A 股年度主表核心已正式验收关闭；P3 检索工程已实现，正在准备正式业务验收。**
+**当前进度（2026-10-16）：P0、P1 已验收关闭；P2 的 SEC/A 股年度主表核心已正式验收关闭；P3 基础 RAG 模块已交付，严格 P3 验收单独开放。**
 P0 已提交依赖锁，同一候选在两套干净 Python 3.11 环境通过完整质量门、迁移往返与真实 HTTP 启停；
 过程与边界见 [P0 关闭记录](./docs/reviews/2026-09-30-p0-closure.md)。
 P2 的 PDF 结构防线、续表、口径事实查询、权威度版本链、独立校验和确定性计算已接入；
 年度核心的完整金标准、人工审批及首次未见验收已完成，依据 [v5 正式验收](./docs/reviews/2026-10-04-p2-core-v5-first-run.md)。
 季度、港股、附注及更广覆盖的官方来源核验仍是独立扩展任务，见 [TODO](./TODO.md)。
 P3 已提供结构化优先、四路混合检索、融合、重排、原文回查及 `POST /api/v1/retrieve`；
+[基础 RAG 交付说明](./docs/implementation/2026-10-16-p3-basic-rag-delivery.md)包含冻结候选、完整已有数据离线回归、原件回读入口及限制；文本证据未校准时仍保守拒答，pro 不作为每次检索的必经步骤。
 [Task 0/1 准备交付](./docs/implementation/2026-10-06-p3-task01-bootstrap.md)和 [F-01 预检修复](./docs/implementation/2026-10-09-p3-f01-protocol-fix.md)已有记录。
 [Task 2 证据匹配](./docs/implementation/2026-10-09-p3-task2-evidence-match.md)已完成公开来源重放与回归；
 [Task 3 引用契约](./docs/implementation/2026-10-09-p3-task3-quote-contract.md)已冻结现有规范、代码摘要与固定样例。
