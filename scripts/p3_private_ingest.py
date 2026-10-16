@@ -470,7 +470,7 @@ async def embed(
                         .limit(options.batch_size * 3)
                     )
                 ).all()
-                total = await session.scalar(select(func.count()).select_from(Chunk))
+                total = await session.scalar(select(func.count()).select_from(Chunk)) or 0
                 covered = await session.scalar(select(func.count()).select_from(ChunkEmbedding))
             if not missing:
                 if len(actual) == len(documents) and total == covered and total > 0:
