@@ -8,6 +8,8 @@
 
 ## 什么情况需要写 ADR
 
+当前执行范围：[0052 基础 RAG 优先交付](./0052-p3-basic-rag-delivery-scope.md)已按负责人费用反馈收敛：先复用完整已有数据做离线回归，pro 仅用于必要缺口的有界补测；暂缓全量 pro Train/Dev 及重复三轮全链。当前修订和离线阶段新增付费调用上限 0，后续补测先明确单价与费用上限。原严格 P3 协议和历史结果保持，基础工程交付单独记录。
+
 最新采纳：[0051 原45窗口新型号有界试验](./0051-p3-support-model-capability-trial.md)：负责人明确允许deepseek-v4-pro；[45次实测](../implementation/2026-10-16-p3-support-model-pro.md)35有效/10失败，零调用恢复2项后仍有Intel误放行及8失败，拒绝推广。原完整定位输入及提示保持，不切生产。[0050](./0050-p3-frozen-question-conditions.md)已有失败方案及原ADR-0049绑定字节保持。
 
 最新修复：[0050 原生来源选择与资格核验](./0050-p3-frozen-question-conditions.md)已完成[32调用内的定向回归](../implementation/2026-10-16-p3-native-support-contract-repair.md)：30新生成经无损解码均有效，4模型错误支持由程序转未知；未切生产，完整Train、冻结Dev和正式验收待做。原失败快照及ADR-0049/0051绑定字节保持。
