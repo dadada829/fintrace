@@ -289,8 +289,10 @@ P1 后的维护任务（不替代上面的退出门）：
 ### P4 尽调任务编排与恢复
 
 文档上传、任务状态、表格查询、`/ingest-events/{job_id}` SSE 和摄取恢复已在 P1 交付。
-P4 待实现的是尽调 `runs/run_steps/run_events`、单 worker lease、Plan/Cursor、预算账本与 run 恢复；
-摄取任务恢复不替代尽调运行状态机，具体门见 [ROADMAP P4](ROADMAP.md#phase-4--langgraph-编排内核双层动态-dag)。
+P4-A 的尽调 `runs/run_steps/run_events`、单 worker lease、Plan/Cursor、预算账本与 run 恢复已实现并合入
+main（2026-10-16，merge `704cec7`；崩溃矩阵 40/40、三道规模门通过，token/真实计量与 P3 边界两门待 OQ9）。
+P4-B 的动态图并行/重规划与 MCP 网关待实施；摄取任务恢复不替代尽调运行状态机，具体门见
+[ROADMAP P4](ROADMAP.md#phase-4--langgraph-编排内核双层动态-dag)。
 
 ### 3. SSE / 长连接超时契约
 
