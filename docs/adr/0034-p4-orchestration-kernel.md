@@ -1,9 +1,60 @@
 # ADR-0034：P4 编排内核——持久线性内核先行，检索语义透传
 
 - 日期：2026-10-11；最近修订：2026-10-12（补齐动作恢复、lease、预算与崩溃验收契约）
-- 状态：**已采纳（2026-10-12 拍板）**。拍板不等于实现完成：P4-A/P4-B 均未实施，验收以文末验证计划与
-  ROADMAP §Phase 4 退出门为准；OQ2/OQ6 沿用原稿已登记的决定。
+- 状态：**已采纳（2026-10-12 拍板）**。2026-10-12 补记：P4-A 已实现，退出门九门已有真库证据
+  （崩溃矩阵 40/40、三道规模门、30 例集成测试）；token/真实计量与 P3 边界两门待 OQ9 适配器
+  （见验证计划执行状态）；P4-B 未实施。OQ2/OQ6 沿用原稿已登记的决定。
   本次拍板已同步 `docs/adr/README.md` 的决策索引。
+- 最近修订：2026-10-13（P4-A 审查修复轮）。本轮为**实现侧修订**，不改变任何已拍板决策与
+  退出门数值：修复 20 项已复现缺陷，涉及参数规范化协议升版（v1 → v2）、账本金额 CHECK
+  补非有限值排除、`canonicalization_version` 列改 Text、`execution_config` 补 DB 级形状
+  CHECK、新增 `runs.allow_test_inject` / `sse_poll_s` / `sse_heartbeat_s` 三个结构性配置。
+  逐项证据与复现命令见 [审查报告](../review/2026-10-13-p4-code-review.md)。
+
+## 实施修订记录（2026-10-13 审查修复轮）
+
+本轮修订只落在实现侧，**未修改** D1~D6 的决策内容、OQ1~OQ9 拍板结果与 ROADMAP 退出门数值。
+
+### 协议与契约变更（需重新过对应门）
+
+| 变更 | 位置 | 理由 |
+|---|---|---|
+| 参数规范化协议 **v1 → v2** | `app/runs/canonical.py` | v1 按**表示**而非**值**散列 Decimal：`Decimal("1.10")` 与 `Decimal("1.1")`、`-0` 与 `0` 数值相等却得到不同 hash → 同一逻辑动作被物化成两行、外调两次、预算双记。v2 归一到值的唯一文本表示。按协议自身规则"变更必须升版本并重跑验收"，已同步升版并重跑规范化/预算门。 |
+| 协议版本进入 `verify_canonical_args` | 同上 | v1 只复核 hash：升版后旧行会被按新规则重算，或在新旧规则恰好一致的语料上静默通过。现在版本不被当前内核实现即拒绝执行。 |
+| `budget_ledger.amount` 补 `amount_finite` CHECK | 迁移 `20261013_1330_p4_ledger_finite` | ADR D2 要求"CHECK 排除 NaN/Infinity"，但 PG 14+ 的 numeric 支持 NaN/Infinity 且 `'NaN'::numeric >= 0` 为真（PG 16.15 实测），原有两条 CHECK 挡不住毒值。 |
+| `run_steps.canonicalization_version` 改 Text | 同上 | 对齐 ADR D2 登记的 `text`（原为 VARCHAR(64)，无意义长度上限）。 |
+| `runs.execution_config` 补 `execution_config_shape` CHECK | 同上 | ADR D2「JSON schema 校验三维上限和**冻结配置**」的后半句此前只在应用层 create_run，绕过它的写入可落残缺配置。 |
+| digest 字段集 **v1 → v2**（步骤加 `error`） | `app/runs/digest.py` | D4 冻结的字段集只有 `status` 一个失败信号："预算不足"与"动作未注册"会得到同一 digest，崩溃矩阵无法区分"恢复成同一失败"与"改成了别种失败"。`error` 在写入时已统一 `redact_value` 脱敏（`start_step` 的拒绝路径此前是裸 `str(exc)`，已一并对齐）。按 D4「字段集合/规范化版本先冻结」，变更即升版本，已重跑崩溃矩阵确认同状态同 digest 仍成立。 |
+
+### 行为修正（不改变契约，修复与契约相悖的实现）
+
+按 ADR-0034 D2/D3/D4 逐条核对后修复的实现缺陷共 20 项，其中影响收敛性与身份的有：
+
+- **settle 余款释放覆盖全部维度**（D2）：此前只释放 `usage` 里出现过的维度，供应商没报的那个维度永久 outstanding → `mark_step_succeeded` 永远抛「存在未闭合预留」、run 永不 succeeded（真实库实测）。
+- **`schedule_step_retry` 前置校验**（D2/D4）：此前不校验旧预留是否闭合、是否已提交 `dispatch_intent`，造成孤儿预留与"有 intent 却盲重试"。
+- **`_converge_run` 尊重 `cancel_requested_at`**（D2）：此前取消中 run 的最后一个步骤成功会收敛成 `succeeded`，取消永久失效。
+- **供应商指纹纳入 `run_id` + `logical_step_id`**（D2）：此前同 run 内两个不同逻辑步骤用相同 operation + 相同参数会共享供应商幂等键，第二个步骤直接拿到第一个的回执、被标记成功却从未外调。
+- **注册表版本绑定行为**（D3）：此前只散列操作名集合（退化成 `{"fake.noop@1": "fake.noop@1"}`），改 `safe_replay` / `risk_level` 不换版本号。
+- **heartbeat 阈值化**（D3/OQ5）：此前一次续租失败即永久停止续租（`missed >= 2` 分支不可达、`suspect_after_missed_heartbeats` 无读取点），一次瞬时抖动被放大成必然丢租约。
+- **worker 读回 `execution_config` 冻结参数**（D2/D3）：此前只用进程级 config，运营改配置重启后在飞 run 的 TTL/心跳/重试上限被静默替换。
+- **结算与标记成功合入同一事务**（D2）：新增 `settle_and_succeed`，消除"预算已结算、步骤仍 running/unknown"的中间态与二次 settle 写出的空用量假结算记录。
+- **参数复核失败走 `denied` + 事件**（D2）：此前抛裸 `CanonicalizationError` 逃出 worker，run 永久卡 running 且无事件、scanner 反复重领。
+
+### 新增结构性配置（ADR-0004）
+
+`runs.allow_test_inject`（默认 false，故障注入不再可由公开 `POST /runs` 经 `canonical_args.test_inject`
+触发）、`runs.sse_poll_s`、`runs.sse_heartbeat_s`（SSE 心跳不再复用 lease 心跳间隔）。
+均不进 dynamic_config 白名单。另加 `heartbeat_interval_s * 2 < lease_ttl_s` 启动校验，
+避免"合法配置却必然被持续接管"。
+
+### 验证
+
+本轮重跑：P4 专项单测 79 passed、P4 集成测试 48 passed（含本轮新增 41 例回归：
+23 单测 + 18 集成）、全量单测 3181 passed / 0 failed、`ruff check` 与 `ruff format --check` 全绿、
+`mypy app tests` 287 文件无错误、`alembic upgrade/downgrade` 往返与 `alembic check` 无漂移。
+崩溃矩阵 40/40 与三道规模门（3 passed）已在修复后重跑，证据与当前代码同源，
+见 `docs/review/2026-10-13-p4-crash-matrix/` 与审查报告的"执行状态（2026-10-13）"。
+
 - 关联阶段：P4（边界关联 P1 摄取编排、P3 检索评测线）
 - 关联决策：
   [ADR-0026](./0026-durable-workflow-semantics.md)（PG 为恢复唯一真相、lease/fencing、预算账本）、
@@ -159,15 +210,18 @@ P4-A 不提供终态 run 原地重试；P4-B 的 resume 也须遵守此边界。
 
 状态与相关事件同事务。允许 heartbeat/诊断等不改变 status 的事件，不能用事件总数等于状态迁移数代替验证。
 按动作/尝试身份检查每次迁移都有事件，并验证回滚时状态、事件和预算一起回滚。
-P4-A 保留全部事件，应用角色禁止 UPDATE/DELETE；`event_seq = max(event_id) = count(*)`，
-从 1 起连续且不因恢复重置。
+P4-A 保留全部事件；`event_seq = max(event_id) = count(*)`，从 1 起连续且不因恢复重置。
+**偏差登记（2026-10-12）**：原稿“应用角色禁止 UPDATE/DELETE”未以数据库角色实现——应用当前以库
+owner 连接（owner 无法对自己 REVOKE），硬禁止需要独立应用角色 + DSN 调整，列为生产加固项，
+不在 P4-A 代码范围。P4-A 的实际防线是应用层只 INSERT（仓库层无任何 UPDATE/DELETE 路径），
+由集成测试核验事件连续性约束。
 
 #### `budget_ledger`（append-only）
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `entry_id` | bigserial PK | 跨 run 顺序不作为业务身份 |
-| `run_id` | uuid FK → runs | 不级联删除账本；应用角色禁止 UPDATE/DELETE，授权管理/迁移另行处理 |
+| `run_id` | uuid FK → runs | 不级联删除账本；应用层只 INSERT（角色级禁止同 run_events 的偏差登记），授权管理/迁移另行处理 |
 | `dimension` | enum | tokens/tool_calls/replans |
 | `op` | enum | reserve/settle/release |
 | `amount` | numeric | 非负整数；CHECK 排除 NaN/Infinity、要求 amount >= 0 且 amount = trunc(amount)，不以定标舍入代替拒绝小数 |
@@ -379,21 +433,42 @@ P4-A 保留 unknown 状态和诊断，不表示已交付人工裁决流程。
 
 重复次数、事件数和并发规模唯一来源为 ROADMAP §Phase 4 退出标准；本表补判定口径，不缩小原门。
 证据按 ADR-0027 绑定同一候选、环境、配置、manifest 与完整分母。
-**下列均为待实现验收，文档修订不代表这些测试已执行。**
+
+**执行状态（2026-10-12）**：迁移、恢复状态、同事务事件、lease/fencing、四窗口崩溃、外部不确定性、
+原子预算、SSE、HTTP 配置九门已有真库证据——崩溃矩阵 40/40（四窗口各 10 次独立进程 SIGKILL，
+恢复后与无崩溃基线同状态同 digest）、三道规模门（50 轮 lease 抢占、1,000 次预算操作、
+1,000 事件 20 断点 SSE 重放）、30 例集成测试；证据见 `docs/review/2026-10-12-p4-crash-matrix/`
+与 `backend/tests/test_p4_runs_*_integration.py`。token/真实计量与 P3 边界两门待 OQ9 适配器
+（行内标注）。下表仍是完整口径，不因部分通过而缩小。
+
+**执行状态（2026-10-13 审查修复后重跑）**：本轮 20 项修复覆盖 worker/预算/恢复路径，
+按 ADR-0027「同源候选」要求重跑了两项涉时序门，证据与当前代码同源：
+
+- **崩溃矩阵 40/40 + 4 变体全通过**：四窗口各 10 次独立进程 SIGKILL，恢复后与无崩溃基线
+  同状态同 digest（基线 digest `768ed5030c04…`、spent tokens=93、回执 3 张）；
+  变体 INTENT_before_send / W3_no_protocol / W3_usage_missing 停在 unknown，
+  W3_settle_flushed 整事务回滚后按回执对账成功。证据见
+  `docs/review/2026-10-13-p4-crash-matrix/`。
+- **三道规模门 3 passed**（116s）：50 轮 lease 抢占、1,000 次预算操作、
+  1,000 事件 20 断点 SSE 重放，`backend/tests/test_p4_runs_scale_gates_integration.py`。
+- 重跑中抓到一个**探针失效**并已修：`settle_budget` 与 `mark_step_succeeded` 合入同一事务
+  （新 `settle_and_succeed`）后，`W3_settle_flushed_before_commit` 注入点只留在仅被测试调用的
+  `settle_budget` 里，该变体永远不会触发——表现为"进程正常结束、未被硬杀"的假通过。
+  探针已补到生产路径的 flush 之后、commit 之前（见审查报告遗留事项 2）。
 
 | 门 | 必须覆盖的断言 |
 |---|---|
-| 迁移 | 干净库/开发库副本 upgrade/downgrade 往返、alembic check；revision 合法、VARCHAR+CHECK、FK/唯一性/非空/default、账本应用角色禁止 UPDATE/DELETE |
+| 迁移 | 干净库/开发库副本 upgrade/downgrade 往返、alembic check；revision 合法、VARCHAR+CHECK、FK/唯一性/非空/default；账本/事件只增不改（应用层无 UPDATE/DELETE 路径，角色级禁止见 D2 偏差登记） |
 | 恢复状态 | 空计划拒绝且创建失败无残留；参数 hash 重算一致；重试不改 step_seq/动作键、attempt 增加且历史在；终态不回退，unknown 阻断后续 |
 | 同事务事件 | 按动作/attempt 重放核对状态和结果；每次迁移有事件；强制回滚三者均回滚；event_seq/max/count 连续一致，不能只对总数 |
 | lease/fencing | 首次 NULL lease 可领取；到期竞争唯一胜者；终态不领取；过期 heartbeat 被拒；旧 owner 写步骤/ledger/events 全拒；覆盖校验/接管竞争、锁等待及长外调续租 |
 | 四窗口崩溃 | D4 W1～W4 对可查询供应商逐窗口满足原分母；同基线最终状态/digest；在途/无协议/事务中断补充矩阵独立报告 |
 | 外部不确定性 | intent 存在无回执时 unknown；可查询先对账不重复副作用；无协议高风险动作不重放；unknown/取消不提前释放预算 |
 | 原子预算 | 并发不超上限，多维 reserve 全成或全败；重复 settle/release 不双扣/双退，内容冲突报错；每 ref 的 R-S-L 非负，重放与 snapshot 一致 |
-| token/真实计量 | 字段包含关系去重，reserve/release 不伪造拆分；缺 usage 保留预留；内部重试/fallback 逐次受限记账；超预留不能截断或伪称通过 |
-| SSE | HTTP 断连重放、严格递增；非法/越界游标拒绝；耗尽终态事件才关闭；Redis 断开时 PG 轮询补齐并记录降级；断连后 session/任务清理 |
+| token/真实计量 | 字段包含关系去重，reserve/release 不伪造拆分；缺 usage 保留预留；内部重试/fallback 逐次受限记账；超预留不能截断或伪称通过。**待 OQ9**：真实有费检索适配器完成前不验收；当前以持久假供应商路径验证（回执缺用量 → unknown、超预留报冲突不截断） |
+| SSE | HTTP 断连重放、严格递增；非法/越界游标拒绝；耗尽终态事件才关闭；断连后 session/任务清理。**实现说明（2026-10-12）**：P4-A 的 SSE 直接 PG 轮询、不经 Redis，"Redis 断开降级"条目不适用；worker 唤醒同为 scanner 轮询（ROADMAP 任务里的 Redis Pub/Sub 唤醒未实现，唤醒延迟 ≤ `scanner_poll_s`，引入时机沿用备选方案"消息队列"条的判据） |
 | HTTP 配置 | SSE 路径纳入 http.request_timeout_skip_paths；统一错误信封、trace_id、已有 SSE 脱敏；共享辅助变动须过 P1 SSE 回归 |
-| P3 边界 | canonical_args 内 allowed_doc_ids/manifest.parser_version 明确；schema 版本拒绝测试；语义仍透传；DSN 身份与只读指纹核验，禁止评测写入 |
+| P3 边界 | canonical_args 内 allowed_doc_ids/manifest.parser_version 明确；schema 版本拒绝测试；语义仍透传；DSN 身份与只读指纹核验，禁止评测写入。**待 OQ9**：canonical_args 结构已就位；schema 拒绝与 DSN 指纹测试随真实检索接入补齐（D5 边界本身已遵守：未改 app/rag/、app/facts/） |
 
 ## 拍板点与已登记决定
 
