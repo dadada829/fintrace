@@ -1,0 +1,273 @@
+{
+  "kind": "isolated_framework_probe",
+  "production_p4b_enabled": false,
+  "real_model_calls": 0,
+  "python": "3.13.12 | packaged by Anaconda, Inc. | (main, Feb 24 2026, 16:05:56) [MSC v.1942 64 bit (AMD64)]",
+  "event_loop": "_WindowsSelectorEventLoop",
+  "schema_cleaned": "p4b_framework_a794a662979a4676a7c1b3d1156e32b3",
+  "results": [
+    {
+      "engine": "native",
+      "scenario": "serial",
+      "passed": true,
+      "digest": "eb9cf254dfb9de055bc3ae0ea92d38d413a71a402a4a5f14137780430680751c",
+      "provider_sends": 3,
+      "spent_tokens": "6",
+      "spent_tool_calls": "3",
+      "node_entries": {
+        "a": 1,
+        "b": 1,
+        "join": 1
+      },
+      "checkpoint_rows": 0,
+      "parallel_barrier_members": [],
+      "elapsed_ms": 703.187
+    },
+    {
+      "engine": "langgraph_only",
+      "scenario": "serial",
+      "passed": true,
+      "digest": "eb9cf254dfb9de055bc3ae0ea92d38d413a71a402a4a5f14137780430680751c",
+      "provider_sends": 3,
+      "spent_tokens": "6",
+      "spent_tool_calls": "3",
+      "node_entries": {
+        "a": 1,
+        "b": 1,
+        "join": 1
+      },
+      "checkpoint_rows": 0,
+      "parallel_barrier_members": [],
+      "elapsed_ms": 2531.12
+    },
+    {
+      "engine": "langgraph_pg",
+      "scenario": "serial",
+      "passed": true,
+      "digest": "eb9cf254dfb9de055bc3ae0ea92d38d413a71a402a4a5f14137780430680751c",
+      "provider_sends": 3,
+      "spent_tokens": "6",
+      "spent_tool_calls": "3",
+      "node_entries": {
+        "a": 1,
+        "b": 1,
+        "join": 1
+      },
+      "checkpoint_rows": 5,
+      "parallel_barrier_members": [],
+      "elapsed_ms": 961.655
+    },
+    {
+      "engine": "native",
+      "scenario": "parallel_join",
+      "passed": true,
+      "digest": "eb9cf254dfb9de055bc3ae0ea92d38d413a71a402a4a5f14137780430680751c",
+      "provider_sends": 3,
+      "spent_tokens": "6",
+      "spent_tool_calls": "3",
+      "node_entries": {
+        "a": 1,
+        "b": 1,
+        "join": 1
+      },
+      "checkpoint_rows": 0,
+      "parallel_barrier_members": [
+        "a",
+        "b"
+      ],
+      "elapsed_ms": 465.166
+    },
+    {
+      "engine": "langgraph_only",
+      "scenario": "parallel_join",
+      "passed": true,
+      "digest": "eb9cf254dfb9de055bc3ae0ea92d38d413a71a402a4a5f14137780430680751c",
+      "provider_sends": 3,
+      "spent_tokens": "6",
+      "spent_tool_calls": "3",
+      "node_entries": {
+        "a": 1,
+        "b": 1,
+        "join": 1
+      },
+      "checkpoint_rows": 0,
+      "parallel_barrier_members": [
+        "a",
+        "b"
+      ],
+      "elapsed_ms": 451.009
+    },
+    {
+      "engine": "langgraph_pg",
+      "scenario": "parallel_join",
+      "passed": true,
+      "digest": "eb9cf254dfb9de055bc3ae0ea92d38d413a71a402a4a5f14137780430680751c",
+      "provider_sends": 3,
+      "spent_tokens": "6",
+      "spent_tool_calls": "3",
+      "node_entries": {
+        "a": 1,
+        "b": 1,
+        "join": 1
+      },
+      "checkpoint_rows": 4,
+      "parallel_barrier_members": [
+        "a",
+        "b"
+      ],
+      "elapsed_ms": 504.295
+    },
+    {
+      "engine": "native",
+      "scenario": "commit_then_node_failure",
+      "passed": true,
+      "digest": "eb9cf254dfb9de055bc3ae0ea92d38d413a71a402a4a5f14137780430680751c",
+      "provider_sends": 3,
+      "spent_tokens": "6",
+      "spent_tool_calls": "3",
+      "node_entries": {
+        "a": 1,
+        "b": 1,
+        "join": 1
+      },
+      "checkpoint_rows": 0,
+      "parallel_barrier_members": [],
+      "elapsed_ms": 454.252
+    },
+    {
+      "engine": "langgraph_only",
+      "scenario": "commit_then_node_failure",
+      "passed": true,
+      "digest": "eb9cf254dfb9de055bc3ae0ea92d38d413a71a402a4a5f14137780430680751c",
+      "provider_sends": 3,
+      "spent_tokens": "6",
+      "spent_tool_calls": "3",
+      "node_entries": {
+        "a": 2,
+        "b": 1,
+        "join": 1
+      },
+      "checkpoint_rows": 0,
+      "parallel_barrier_members": [],
+      "elapsed_ms": 651.596
+    },
+    {
+      "engine": "langgraph_pg",
+      "scenario": "commit_then_node_failure",
+      "passed": true,
+      "digest": "eb9cf254dfb9de055bc3ae0ea92d38d413a71a402a4a5f14137780430680751c",
+      "provider_sends": 3,
+      "spent_tokens": "6",
+      "spent_tool_calls": "3",
+      "node_entries": {
+        "a": 2,
+        "b": 1,
+        "join": 1
+      },
+      "checkpoint_rows": 5,
+      "parallel_barrier_members": [],
+      "elapsed_ms": 610.985
+    }
+  ],
+  "zero_reserve_diagnostic": {
+    "reproduced": true,
+    "error": "[RUN_4002] settle 找不到对应 reserve：4fd8d54b-208d-4297-9d5e-74a3b3b9eaba:1:6138013cf64b4864af263789dc8a5b6e"
+  },
+  "isolated_packages": {
+    "annotated-types": "0.8.0",
+    "anyio": "4.15.1",
+    "certifi": "2026.7.22",
+    "charset-normalizer": "3.5.2",
+    "distro": "1.9.0",
+    "h11": "0.16.0",
+    "httpcore": "1.0.9",
+    "httpcore2": "2.13.1",
+    "httpx": "0.28.1",
+    "httpx2": "2.13.1",
+    "idna": "3.20",
+    "jsonpatch": "1.35",
+    "jsonpointer": "3.2.1",
+    "langchain-core": "1.6.11",
+    "langchain-protocol": "0.0.19",
+    "langgraph": "1.2.15",
+    "langgraph-checkpoint": "4.3.0",
+    "langgraph-checkpoint-postgres": "3.2.0",
+    "langgraph-prebuilt": "1.1.1",
+    "langgraph-sdk": "0.4.7",
+    "langsmith": "0.14.9",
+    "orjson": "3.13.0",
+    "ormsgpack": "1.13.0",
+    "packaging": "26.3",
+    "psycopg": "3.3.6",
+    "psycopg-binary": "3.3.6",
+    "psycopg-pool": "3.3.3",
+    "pydantic": "2.14.1",
+    "pydantic-core": "2.50.1",
+    "pyyaml": "6.0.3",
+    "requests": "2.34.2",
+    "requests-toolbelt": "1.0.0",
+    "sniffio": "1.3.1",
+    "tenacity": "9.2.1",
+    "truststore": "0.10.5",
+    "typing-extensions": "4.16.0",
+    "typing-inspection": "0.4.4",
+    "tzdata": "2026.5",
+    "urllib3": "2.8.0",
+    "uuid-utils": "0.17.1",
+    "websockets": "16.1.1",
+    "xxhash": "4.0.1",
+    "zstandard": "0.25.0"
+  },
+  "not_in_project_environment": [
+    "distro",
+    "httpcore2",
+    "httpx2",
+    "jsonpatch",
+    "jsonpointer",
+    "langchain-core",
+    "langchain-protocol",
+    "langgraph",
+    "langgraph-checkpoint",
+    "langgraph-checkpoint-postgres",
+    "langgraph-prebuilt",
+    "langgraph-sdk",
+    "langsmith",
+    "orjson",
+    "ormsgpack",
+    "psycopg-pool",
+    "requests-toolbelt",
+    "sniffio",
+    "tenacity",
+    "truststore",
+    "uuid-utils",
+    "xxhash",
+    "zstandard"
+  ],
+  "different_versions": {
+    "charset-normalizer": {
+      "project": "3.5.1",
+      "isolated": "3.5.2"
+    },
+    "pydantic": {
+      "project": "2.13.5",
+      "isolated": "2.14.1"
+    },
+    "pydantic-core": {
+      "project": "2.46.5",
+      "isolated": "2.50.1"
+    },
+    "tzdata": {
+      "project": "2026.4",
+      "isolated": "2026.5"
+    },
+    "websockets": {
+      "project": "17.1",
+      "isolated": "16.1.1"
+    }
+  },
+  "limits": [
+    "每种引擎每种场景仅一次，不据此排名性能",
+    "异常注入不替代真实进程终止",
+    "未实现完整 P4-B、审批或计量适配"
+  ]
+}

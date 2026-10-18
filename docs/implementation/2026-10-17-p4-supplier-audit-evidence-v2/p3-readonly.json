@@ -1,0 +1,560 @@
+{
+  "schema_version": "p4-registered-p3-readonly-probe-v1",
+  "captured_at_utc": "2026-10-16T16:22:59.645887+00:00",
+  "scope": "registered public P3 identity and permission metadata only",
+  "results": [
+    {
+      "registration": "legacy-v1",
+      "configuration": "backend/var/p3-eval/runtime.env",
+      "status": "passed",
+      "identity": {
+        "database": "fintrace_eval",
+        "role": "fintrace_eval_readonly",
+        "transaction_read_only": "on"
+      },
+      "role_flags": {
+        "rolsuper": false,
+        "rolcreatedb": false,
+        "rolcreaterole": false,
+        "rolreplication": false,
+        "rolbypassrls": false
+      },
+      "privileges": {
+        "schema_create": false,
+        "database_create": false
+      },
+      "tables": [
+        {
+          "name": "alembic_version",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "blocks",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "chunk_embeddings",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "chunks",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "concept_map",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "documents",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "dynamic_config",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "entities",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "fact_gaps",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "facts",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "ingest_events",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "ingest_jobs",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "metric_dict",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "pages",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "table_cells",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "tables",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "xbrl_facts",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        }
+      ],
+      "migration_revisions": [
+        "20261005_1200_p3_blocks_anchor"
+      ],
+      "checks": {
+        "actual_identity": true,
+        "unprivileged_role": true,
+        "no_create_permission": true,
+        "registered_migration": true,
+        "all_public_tables_readable": true,
+        "no_public_table_write_permission": true,
+        "no_rls_hiding_rows": true
+      }
+    },
+    {
+      "registration": "public-v2-20261011",
+      "configuration": "backend/var/p3-eval-v2/runtime.env",
+      "status": "passed",
+      "identity": {
+        "database": "fintrace_eval_20261011_v2",
+        "role": "fintrace_eval_v2_readonly",
+        "transaction_read_only": "on"
+      },
+      "role_flags": {
+        "rolsuper": false,
+        "rolcreatedb": false,
+        "rolcreaterole": false,
+        "rolreplication": false,
+        "rolbypassrls": false
+      },
+      "privileges": {
+        "schema_create": false,
+        "database_create": false
+      },
+      "tables": [
+        {
+          "name": "alembic_version",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "blocks",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "chunk_embeddings",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "chunks",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "concept_map",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "documents",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "dynamic_config",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "entities",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "fact_gaps",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "facts",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "ingest_events",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "ingest_jobs",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "metric_dict",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "pages",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "table_cells",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "tables",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "xbrl_facts",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        }
+      ],
+      "migration_revisions": [
+        "20261011_0200_p3_drop_dup_idx"
+      ],
+      "checks": {
+        "actual_identity": true,
+        "unprivileged_role": true,
+        "no_create_permission": true,
+        "registered_migration": true,
+        "all_public_tables_readable": true,
+        "no_public_table_write_permission": true,
+        "no_rls_hiding_rows": true
+      }
+    },
+    {
+      "registration": "public-v3-sourcefix-20261011",
+      "configuration": "backend/var/p3-eval-v3/runtime.env",
+      "status": "passed",
+      "identity": {
+        "database": "fintrace_eval_20261011_v3",
+        "role": "fintrace_eval_v3_readonly",
+        "transaction_read_only": "on"
+      },
+      "role_flags": {
+        "rolsuper": false,
+        "rolcreatedb": false,
+        "rolcreaterole": false,
+        "rolreplication": false,
+        "rolbypassrls": false
+      },
+      "privileges": {
+        "schema_create": false,
+        "database_create": false
+      },
+      "tables": [
+        {
+          "name": "alembic_version",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "blocks",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "chunk_embeddings",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "chunks",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "concept_map",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "documents",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "dynamic_config",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "entities",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "fact_gaps",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "facts",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "ingest_events",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "ingest_jobs",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "metric_dict",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "pages",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "table_cells",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "tables",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "xbrl_facts",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        }
+      ],
+      "migration_revisions": [
+        "20261011_0200_p3_drop_dup_idx"
+      ],
+      "checks": {
+        "actual_identity": true,
+        "unprivileged_role": true,
+        "no_create_permission": true,
+        "registered_migration": true,
+        "all_public_tables_readable": true,
+        "no_public_table_write_permission": true,
+        "no_rls_hiding_rows": true
+      }
+    },
+    {
+      "registration": "public-v4-complete-source-20261011",
+      "configuration": "backend/var/p3-eval-v4/runtime.env",
+      "status": "passed",
+      "identity": {
+        "database": "fintrace_eval_20261011_v4",
+        "role": "fintrace_eval_v4_readonly",
+        "transaction_read_only": "on"
+      },
+      "role_flags": {
+        "rolsuper": false,
+        "rolcreatedb": false,
+        "rolcreaterole": false,
+        "rolreplication": false,
+        "rolbypassrls": false
+      },
+      "privileges": {
+        "schema_create": false,
+        "database_create": false
+      },
+      "tables": [
+        {
+          "name": "alembic_version",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "blocks",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "chunk_embeddings",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "chunks",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "concept_map",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "documents",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "dynamic_config",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "entities",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "fact_gaps",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "facts",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "ingest_events",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "ingest_jobs",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "metric_dict",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "pages",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "table_cells",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "tables",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        },
+        {
+          "name": "xbrl_facts",
+          "rls": false,
+          "can_read": true,
+          "can_write": false
+        }
+      ],
+      "migration_revisions": [
+        "20261011_0200_p3_drop_dup_idx"
+      ],
+      "checks": {
+        "actual_identity": true,
+        "unprivileged_role": true,
+        "no_create_permission": true,
+        "registered_migration": true,
+        "all_public_tables_readable": true,
+        "no_public_table_write_permission": true,
+        "no_rls_hiding_rows": true
+      }
+    }
+  ],
+  "passed": 4,
+  "total": 4,
+  "p3_content_fingerprints_verified": false,
+  "private_holdout_accessed": false,
+  "p4_retrieval_enabled": false
+}

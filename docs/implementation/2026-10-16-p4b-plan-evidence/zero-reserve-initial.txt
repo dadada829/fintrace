@@ -1,0 +1,29 @@
+Traceback (most recent call last):
+  File "C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p4b_framework_probe.py", line 315, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p4b_framework_probe.py", line 300, in main
+    result = asyncio.run(compare(args, original))
+  File "D:\develop\Miniconda3\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "D:\develop\Miniconda3\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "D:\develop\Miniconda3\Lib\asyncio\base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p4b_framework_probe.py", line 244, in compare
+    results.append(await run_case(factory, schema, dsn, args.workdir, mode, scenario))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p4b_framework_probe.py", line 134, in run_case
+    await native()
+  File "C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p4b_framework_probe.py", line 128, in native
+    await execute(name)
+  File "C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p4b_framework_probe.py", line 104, in execute
+    await repo.settle_and_succeed(
+    ...<7 lines>...
+    )
+  File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\app\runs\repository.py", line 677, in settle_and_succeed
+    raise RunStateConflictError(str(exc), details={"ref": ref}) from None
+app.errors.exceptions.RunStateConflictError: [RUN_4002] settle �Ҳ�����Ӧ reserve��becfaacb-dad1-4ec7-90c1-a7f4f109855b:1:befb1cfe7f0d482a935cd54d7defda54

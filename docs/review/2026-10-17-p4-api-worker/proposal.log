@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p4_oq9_full_chain_proposal.py", line 195, in <module>
+    result = asyncio.run(proposal(args.copy, args.audit, args.out))
+  File "D:\develop\Miniconda3\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "D:\develop\Miniconda3\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "D:\develop\Miniconda3\Lib\asyncio\base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p4_oq9_full_chain_proposal.py", line 86, in proposal
+    if structured.decision.route.value != "text_retrieval":
+       ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'StructuredOutcome' object has no attribute 'decision'

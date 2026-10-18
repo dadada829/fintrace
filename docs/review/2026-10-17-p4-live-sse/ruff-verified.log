@@ -1,0 +1,33 @@
+I001 [*] Import block is un-sorted or un-formatted
+  --> scripts\p4_live_sse_acceptance.py:27:1
+   |
+25 |   sys.path.insert(0, str(ROOT / "backend"))
+26 |
+27 | / from app.config.settings import EnvSettings
+28 | | from app.db.models.runs import Run
+29 | | from app.runs import repository
+30 | | from app.runs.usage import receipt_json
+31 | | from scripts.p4_oq9_api_acceptance import (
+32 | |     Child,
+33 | |     child_environment,
+34 | |     model_spy,
+35 | |     require,
+36 | |     stop_api,
+37 | |     terminal,
+38 | |     wait_api,
+39 | | )
+40 | | from scripts.p4_oq9_fixture import OQ9Fixture, oq9_fixture
+41 | | from scripts.p4_oq9_p3_protection import write_new
+   | |__________________________________________________^
+42 |
+43 |   TOTAL = 1000
+   |
+help: Organize imports
+   |
+30 | from app.runs.usage import receipt_json
+31 +
+32 | from scripts.p4_oq9_api_acceptance import (
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

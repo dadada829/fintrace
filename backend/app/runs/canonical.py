@@ -45,15 +45,15 @@ class CanonicalizationError(ValueError):
 def _decimal_text(value: Decimal) -> str:
     """Decimal → 值唯一的十进制字符串（协议规则 1）。
 
-    `normalize()` 去掉尾零并把 `-0` 归一成 `0`，但会把 `100` 变成 `1E+2`，
-    所以最后仍走 `format(..., "f")` 固定成普通十进制文本。
+    直接格式化再去掉小数尾零；不能调用 normalize()，它会按当前 Decimal
+    context.prec 舍入，导致不同的高精度参数丢失有效位并共享动作身份。
     """
     if not value.is_finite():
         raise CanonicalizationError(f"Decimal 必须有限：{value!r}")
-    if value == 0:
-        value = abs(value)  # -0 与 0 是同一个值，必须同一身份
-    normalized = value.normalize()
-    return format(normalized, "f")
+    if value.is_zero():
+        return "0"
+    text = format(value, "f")
+    return text.rstrip("0").rstrip(".") if "." in text else text
 
 
 def to_storable(value: Any) -> Any:
@@ -86,21 +86,30 @@ def to_storable(value: Any) -> Any:
 
 
 def canonical_json(value: Any) -> str:
-    """协议 v1 的规范化 JSON 文本（键排序、无空格、NFC、UTF-8）。"""
+    """协议 v2 的规范化 JSON 文本（键排序、无空格、NFC、UTF-8）。"""
     if isinstance(value, float):
         raise CanonicalizationError(f"float 不允许进入规范化：{value!r}")
     if isinstance(value, Decimal):
         raise CanonicalizationError("canonical_json 只接受 to_storable 的产物；Decimal 请先转换")
     if isinstance(value, dict):
-        items = sorted(value.items(), key=lambda kv: unicodedata.normalize("NFC", str(kv[0])))
+        normalized: dict[str, Any] = {}
+        for key, item in value.items():
+            if not isinstance(key, str):
+                raise CanonicalizationError("对象键必须是字符串")
+            key = unicodedata.normalize("NFC", key)
+            if key in normalized:
+                raise CanonicalizationError(f"对象键经 NFC 归一化后重复：{key!r}")
+            normalized[key] = item
         pairs = []
-        for key, item in items:
-            key_text = json.dumps(unicodedata.normalize("NFC", str(key)), ensure_ascii=False)
+        for key, item in sorted(normalized.items()):
+            key_text = canonical_json(key)
             pairs.append(key_text + ":" + canonical_json(item))
         return "{" + ",".join(pairs) + "}"
     if isinstance(value, (list, tuple)):
         return "[" + ",".join(canonical_json(item) for item in value) + "]"
     if isinstance(value, str):
+        if "\x00" in value:
+            raise CanonicalizationError("动作参数不能包含 PostgreSQL JSONB 不支持的 NUL 字符")
         return json.dumps(unicodedata.normalize("NFC", value), ensure_ascii=False)
     if value is True:
         return "true"

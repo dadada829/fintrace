@@ -1,0 +1,14 @@
+RUF005 Consider iterable unpacking instead of concatenation
+   --> C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p4_oq9_api_acceptance.py:208:15
+    |
+206 |     await asyncio.to_thread(out.mkdir, parents=True, exist_ok=False)
+207 |     await asyncio.to_thread((out / "storage").mkdir)
+208 |     sources = sorted((ROOT / "backend/app").rglob("*.py")) + [Path(__file__)]
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+209 |     write_new(
+210 |         out / "candidate.json",
+    |
+help: Replace with iterable unpacking
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

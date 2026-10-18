@@ -1,0 +1,34 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+______ test_http_cancel_persists_intent_and_preserves_terminal_conflict _______
+
+factory = async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x000001926158AFD0>, autoflush=False, expire_on_commit=False)
+tmp_path = WindowsPath('C:/Users/wyh30/AppData/Local/Temp/pytest-of-wyh30/pytest-1141/test_http_cancel_persists_inte0')
+
+    async def test_http_cancel_persists_intent_and_preserves_terminal_conflict(factory, tmp_path):
+        app = _app(factory, tmp_path, inline_worker=False)
+        async with (
+            app.router.lifespan_context(app),
+            httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://fixture") as client,
+        ):
+            run_id = (
+                await client.post("/api/v1/runs", json={"plan": PLAN, "budget_limits": LIMITS})
+            ).json()["data"]["run_id"]
+            response = await client.post(f"/api/v1/runs/{run_id}/cancel")
+>           assert response.status_code == 202
+E           assert 404 == 202
+E            +  where 404 = <Response [404 Not Found]>.status_code
+
+tests\test_p4_runs_api_integration.py:175: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  fintrace.redis:redis.py:90 redis_connect_failed
+WARNING  fintrace.access:trace.py:147 request
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_p4_runs_api_integration.py::test_http_cancel_persists_intent_and_preserves_terminal_conflict
+1 failed, 8 deselected, 1 warning in 5.60s

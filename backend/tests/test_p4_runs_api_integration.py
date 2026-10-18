@@ -162,6 +162,40 @@ async def test_get_unknown_run_is_404(factory, tmp_path) -> None:
         assert response.json()["code"] == "RUN_4001"
 
 
+async def test_http_cancel_persists_intent_and_preserves_terminal_conflict(factory, tmp_path):
+    app = _app(factory, tmp_path, inline_worker=False)
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://fixture") as client,
+    ):
+        run_id = (
+            await client.post("/api/v1/runs", json={"plan": PLAN, "budget_limits": LIMITS})
+        ).json()["data"]["run_id"]
+        response = await client.post(f"/api/v1/runs/{run_id}/cancel")
+        assert response.status_code == 202
+        assert response.json()["data"]["cancel_requested_at"] is not None
+        assert response.json()["data"]["status"] == "pending"
+        events = await repository.list_events(factory, uuid.UUID(run_id), after=0)
+        assert events[-1].type == "cancel_requested"
+        missing = await client.post(f"/api/v1/runs/{uuid.uuid4()}/cancel")
+        assert missing.status_code == 404
+        assert missing.json()["code"] == "RUN_4001"
+        from app.runs.worker import RunWorker
+
+        worker = RunWorker(factory)
+        claim = await repository.claim_run(
+            factory, uuid.UUID(run_id), worker_instance=worker.instance_id, lease_ttl_s=60
+        )
+        assert claim is not None
+        await worker.execute_run(uuid.UUID(run_id), claim[0])
+        final = (await client.get(f"/api/v1/runs/{run_id}")).json()["data"]
+        assert final["status"] == "canceled"
+        assert final["budget_snapshot"]["tool_calls"]["spent"] == "0"
+        conflict = await client.post(f"/api/v1/runs/{run_id}/cancel")
+        assert conflict.status_code == 409
+        assert conflict.json()["code"] == "RUN_4002"
+
+
 # ---------------------------------------------------------------------------
 # SSE
 # ---------------------------------------------------------------------------
@@ -305,6 +339,14 @@ async def test_inline_worker_unknown_when_usage_missing(factory, tmp_path) -> No
                 await asyncio.sleep(0.05)
         assert body["status"] == "running"
         assert body["budget_snapshot"]["tokens"]["reserved"] == "10"
+        cancel = await client.post(f"/api/v1/runs/{run_id}/cancel")
+        assert cancel.status_code == 202
+        assert cancel.json()["data"]["cancel_requested_at"] is not None
+        await asyncio.sleep(0.1)
+        after_cancel = (await client.get(f"/api/v1/runs/{run_id}")).json()["data"]
+        assert after_cancel["status"] == "running"
+        assert after_cancel["steps"][0]["status"] == "unknown"
+        assert after_cancel["budget_snapshot"]["tokens"]["reserved"] == "10"
 
 
 async def test_inline_worker_retries_until_success(factory, tmp_path) -> None:

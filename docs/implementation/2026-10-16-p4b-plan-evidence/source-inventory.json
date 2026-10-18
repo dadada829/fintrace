@@ -1,0 +1,44 @@
+{
+  "date": "2026-10-16",
+  "timezone": "Asia/Shanghai",
+  "head": "8dce8ffd00b4556fb46b493cdd1e258f5f3b391c",
+  "previous_p4_source_manifest": "../../review/2026-10-16-p4-evidence/source-fingerprint.json",
+  "previous_p4_source_files_checked": 32,
+  "previous_p4_source_files_changed": [],
+  "baseline_has_uncommitted_p4_review_fixes": true,
+  "project_dependency_files_changed": false,
+  "isolated_dependency_target": "backend/var/p4b-framework-probe/packages",
+  "framework_comparison_cases": 9,
+  "zero_reserve_diagnostic_reproduced": true,
+  "framework_dependency_versions": {
+    "langgraph": "1.2.15",
+    "langgraph-checkpoint": "4.3.0",
+    "langgraph-checkpoint-postgres": "3.2.0",
+    "psycopg": "3.3.6"
+  },
+  "real_model_calls": 0,
+  "source_sha256": {
+    "ROADMAP.md": "8041a6fd9e1664aa208aa634fd713a64957087caabdbe30219e24f1f4dcad62d",
+    "ARCHITECTURE.md": "c6c1c0912d2e4a4594941f7072da4b6dc20568e8b8a81f5e119abd5820c0a525",
+    "docs/adr/0010-dynamic-dag-plan-cursor.md": "ba77cdbe8c37a4929497d3c8d4f36d8cb45b6a9240777f54444c99a09f30822c",
+    "docs/adr/0026-durable-workflow-semantics.md": "b204d49d67f4dc83fb2916d0e649de213e7c2807caee1830a4e7f83ce9fc50c6",
+    "docs/adr/0034-p4-orchestration-kernel.md": "aea9a4c69afb32acd75fa2a6ea70e8fd8d71f621b0d13c5be2fe7bce109fc634",
+    "backend/app/runs/repository.py": "17779b347a4318160fef714dc53d9b54ceb3644daf03dbbb24ded82ca0bd55fe",
+    "backend/app/runs/worker.py": "e42bd4fda017c534f5edde5286757c2e8eadbcc90e8fe1db7dabe5ea512356c6",
+    "backend/app/runs/actions.py": "eb8f59627b4d2053e0013c7e4b04158084032f9aa72fcb9885089c9812475e93",
+    "backend/app/runs/recovery.py": "30a1a894b149b86343392b2ee5efb689b1d743b39e92b99972fe9f70b351ac51",
+    "backend/app/api/schemas/runs.py": "5fb27d5a474762166c6b96b7a39b3b029942977ad481700285d474a0744ee7d8",
+    "backend/app/db/models/runs.py": "c65a8a1d851ee9e03e85e88b05e4eed8d4d6b8172133f90236682c93c86aff67",
+    "backend/app/llm/client.py": "21ac5675a0bedef1c8daf5fba7b126cd2a0b4559f2c17e2e3d2f24aa926acfba",
+    "backend/pyproject.toml": "c4bf5158bdb7320a3b7dda041680dcc2f6f312c9785a57fad45aba8fc4cd76b2",
+    "backend/uv.lock": "209e66358b21d73bc1b4ea41285a0db71c3100b49cf0bdd1ddb6d8b04143c03a",
+    "scripts/p4b_framework_probe.py": "79e0833a3cde04a8f37dbda99750d3a1ddee71ae80c959b3b29cd090b5e7ad2f"
+  },
+  "not_tested": [
+    "完整 P4-B 实现",
+    "真实进程强制终止",
+    "真实审批和付费计量",
+    "Linux/Python3.11 的本轮探针兼容性",
+    "统计性能比较"
+  ]
+}

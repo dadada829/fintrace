@@ -1,0 +1,19 @@
+[04:13:18] 基线：无崩溃完整执行
+[04:13:23] 基线 digest=768ed5030c04 status=succeeded receipts=3
+[04:13:23] 窗口 W1（注入点 W1_claim_committed，10 次并发 SIGKILL）
+[04:14:30] 窗口 W1：10/10 通过
+[04:14:30] 窗口 W2（注入点 W2_reserve_committed，10 次并发 SIGKILL）
+[04:15:34] 窗口 W2：10/10 通过
+[04:15:34] 窗口 W3（注入点 W3_send_done_before_settle，10 次并发 SIGKILL）
+[04:16:39] 窗口 W3：10/10 通过
+[04:16:39] 窗口 W4（注入点 W4_step_succeeded_committed，10 次并发 SIGKILL）
+[04:17:46] 窗口 W4：10/10 通过
+[04:17:46] 变体 INTENT_before_send（注入点 INTENT_committed_before_send，期望 unknown）
+[04:18:47] 变体 INTENT_before_send：通过
+[04:18:47] 变体 W3_no_protocol（注入点 W3_send_done_before_settle，期望 unknown）
+[04:19:49] 变体 W3_no_protocol：通过
+[04:19:49] 变体 W3_usage_missing（注入点 W3_send_done_before_settle，期望 unknown）
+[04:20:50] 变体 W3_usage_missing：通过
+[04:20:50] 变体 W3_settle_flushed（注入点 W3_settle_flushed_before_commit，期望 recovered）
+[04:21:52] 变体 W3_settle_flushed：通过
+[04:21:52] 矩阵完成：全部通过

@@ -1,0 +1,977 @@
+{
+  "$defs": {
+    "AnalysisPeriod": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/PeriodType"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Start"
+        },
+        "end": {
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "start",
+        "end"
+      ],
+      "title": "AnalysisPeriod",
+      "type": "object"
+    },
+    "CellSource": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "table_cell",
+          "default": "table_cell",
+          "title": "Kind",
+          "type": "string"
+        },
+        "doc_id": {
+          "format": "uuid",
+          "title": "Doc Id",
+          "type": "string"
+        },
+        "file_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "File Sha256",
+          "type": "string"
+        },
+        "table_id": {
+          "format": "uuid",
+          "title": "Table Id",
+          "type": "string"
+        },
+        "table_ordinal": {
+          "minimum": 0,
+          "title": "Table Ordinal",
+          "type": "integer"
+        },
+        "cell_id": {
+          "format": "uuid",
+          "title": "Cell Id",
+          "type": "string"
+        },
+        "row": {
+          "minimum": 0,
+          "title": "Row",
+          "type": "integer"
+        },
+        "col": {
+          "minimum": 0,
+          "title": "Col",
+          "type": "integer"
+        },
+        "chunk_id": {
+          "format": "uuid",
+          "title": "Chunk Id",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "bbox": {
+          "anyOf": [
+            {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bbox"
+        },
+        "raw_text": {
+          "minLength": 1,
+          "title": "Raw Text",
+          "type": "string"
+        },
+        "raw_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Raw Sha256",
+          "type": "string"
+        },
+        "header_path": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Header Path",
+          "type": "array"
+        },
+        "cell_value": {
+          "title": "Cell Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "doc_id",
+        "file_sha256",
+        "table_id",
+        "table_ordinal",
+        "cell_id",
+        "row",
+        "col",
+        "chunk_id",
+        "raw_text",
+        "raw_sha256",
+        "header_path",
+        "cell_value"
+      ],
+      "title": "CellSource",
+      "type": "object"
+    },
+    "Citation": {
+      "additionalProperties": false,
+      "properties": {
+        "citation_id": {
+          "format": "uuid",
+          "title": "Citation Id",
+          "type": "string"
+        },
+        "source": {
+          "discriminator": {
+            "mapping": {
+              "narrative": "#/$defs/NarrativeSource",
+              "table_cell": "#/$defs/CellSource"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/CellSource"
+            },
+            {
+              "$ref": "#/$defs/NarrativeSource"
+            }
+          ],
+          "title": "Source"
+        },
+        "claim_ids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Claim Ids",
+          "type": "array"
+        },
+        "supports": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Supports",
+          "type": "string"
+        }
+      },
+      "required": [
+        "citation_id",
+        "source",
+        "claim_ids",
+        "supports"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
+    "EvidenceLink": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_id": {
+          "format": "uuid",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "hypothesis_id": {
+          "format": "uuid",
+          "title": "Hypothesis Id",
+          "type": "string"
+        },
+        "polarity": {
+          "enum": [
+            "supports",
+            "refutes"
+          ],
+          "title": "Polarity",
+          "type": "string"
+        },
+        "source_id": {
+          "format": "uuid",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "source_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Sha256",
+          "type": "string"
+        },
+        "source_kind": {
+          "enum": [
+            "fact",
+            "table_cell",
+            "narrative",
+            "calculation",
+            "peer_stat"
+          ],
+          "title": "Source Kind",
+          "type": "string"
+        },
+        "citation_ids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Citation Ids",
+          "type": "array"
+        },
+        "judgment": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Judgment",
+          "type": "string"
+        },
+        "judge_id": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Judge Id",
+          "type": "string"
+        },
+        "qualification_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Qualification Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "hypothesis_id",
+        "polarity",
+        "source_id",
+        "source_sha256",
+        "source_kind",
+        "citation_ids",
+        "judgment",
+        "judge_id",
+        "qualification_sha256"
+      ],
+      "title": "EvidenceLink",
+      "type": "object"
+    },
+    "FormulaInput": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Role",
+          "type": "string"
+        },
+        "fact_id": {
+          "format": "uuid",
+          "title": "Fact Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "fact_id"
+      ],
+      "title": "FormulaInput",
+      "type": "object"
+    },
+    "Hypothesis": {
+      "additionalProperties": false,
+      "properties": {
+        "hypothesis_id": {
+          "format": "uuid",
+          "title": "Hypothesis Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "predecessor_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Predecessor Sha256"
+        },
+        "kind": {
+          "enum": [
+            "observation",
+            "cause"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "statement": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Statement",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/HypothesisStatus"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceLink"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "reason": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hypothesis_id",
+        "revision",
+        "predecessor_sha256",
+        "kind",
+        "statement",
+        "status",
+        "evidence",
+        "reason"
+      ],
+      "title": "Hypothesis",
+      "type": "object"
+    },
+    "HypothesisStatus": {
+      "enum": [
+        "open",
+        "low_confidence",
+        "confirmed",
+        "rejected"
+      ],
+      "title": "HypothesisStatus",
+      "type": "string"
+    },
+    "Measure": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "currency",
+            "ratio",
+            "days"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/FormulaInput"
+          },
+          "title": "Inputs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "value",
+        "unit",
+        "inputs"
+      ],
+      "title": "Measure",
+      "type": "object"
+    },
+    "NarrativeSource": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "narrative",
+          "default": "narrative",
+          "title": "Kind",
+          "type": "string"
+        },
+        "doc_id": {
+          "format": "uuid",
+          "title": "Doc Id",
+          "type": "string"
+        },
+        "file_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "File Sha256",
+          "type": "string"
+        },
+        "chunk_id": {
+          "format": "uuid",
+          "title": "Chunk Id",
+          "type": "string"
+        },
+        "block_ids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Block Ids",
+          "type": "array"
+        },
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "exclusiveMinimum": 0,
+          "title": "End",
+          "type": "integer"
+        },
+        "raw_text": {
+          "minLength": 1,
+          "title": "Raw Text",
+          "type": "string"
+        },
+        "raw_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Raw Sha256",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "source_anchor": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "pattern": ".*\\S.*",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source Anchor"
+        }
+      },
+      "required": [
+        "doc_id",
+        "file_sha256",
+        "chunk_id",
+        "block_ids",
+        "start",
+        "end",
+        "raw_text",
+        "raw_sha256",
+        "source_anchor"
+      ],
+      "title": "NarrativeSource",
+      "type": "object"
+    },
+    "NumericClaim": {
+      "additionalProperties": false,
+      "properties": {
+        "claim_id": {
+          "format": "uuid",
+          "title": "Claim Id",
+          "type": "string"
+        },
+        "snapshot_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Snapshot Sha256",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "unit": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Unit",
+          "type": "string"
+        },
+        "scale": {
+          "exclusiveMinimum": 0,
+          "title": "Scale",
+          "type": "integer"
+        },
+        "currency": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Currency",
+          "type": "string"
+        },
+        "entity_id": {
+          "format": "uuid",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "period": {
+          "$ref": "#/$defs/AnalysisPeriod"
+        },
+        "source_kind": {
+          "enum": [
+            "fact",
+            "table_cell",
+            "calculation"
+          ],
+          "title": "Source Kind",
+          "type": "string"
+        },
+        "source_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source Id"
+        },
+        "formula_id": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "pattern": ".*\\S.*",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Formula Id"
+        },
+        "formula_version": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "pattern": ".*\\S.*",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Formula Version"
+        },
+        "inputs": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/FormulaInput"
+          },
+          "title": "Inputs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "claim_id",
+        "snapshot_sha256",
+        "value",
+        "unit",
+        "scale",
+        "currency",
+        "entity_id",
+        "scope",
+        "period",
+        "source_kind",
+        "source_id",
+        "formula_id",
+        "formula_version"
+      ],
+      "title": "NumericClaim",
+      "type": "object"
+    },
+    "PeerComparison": {
+      "additionalProperties": false,
+      "properties": {
+        "period": {
+          "$ref": "#/$defs/AnalysisPeriod"
+        },
+        "values": {
+          "items": {
+            "$ref": "#/$defs/PeerValue"
+          },
+          "title": "Values",
+          "type": "array"
+        },
+        "exclusions": {
+          "items": {
+            "$ref": "#/$defs/PeerExclusion"
+          },
+          "title": "Exclusions",
+          "type": "array"
+        },
+        "q1": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Q1"
+        },
+        "q3": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Q3"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "pattern": ".*\\S.*",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "period",
+        "values",
+        "exclusions",
+        "q1",
+        "q3",
+        "reason"
+      ],
+      "title": "PeerComparison",
+      "type": "object"
+    },
+    "PeerExclusion": {
+      "additionalProperties": false,
+      "properties": {
+        "entity_id": {
+          "format": "uuid",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "snapshot_sha256": {
+          "title": "Snapshot Sha256",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entity_id",
+        "snapshot_sha256",
+        "reason"
+      ],
+      "title": "PeerExclusion",
+      "type": "object"
+    },
+    "PeerValue": {
+      "additionalProperties": false,
+      "properties": {
+        "entity_id": {
+          "format": "uuid",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "economic_group": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Economic Group",
+          "type": "string"
+        },
+        "snapshot_sha256": {
+          "title": "Snapshot Sha256",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/FormulaInput"
+          },
+          "title": "Inputs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "entity_id",
+        "economic_group",
+        "snapshot_sha256",
+        "value",
+        "inputs"
+      ],
+      "title": "PeerValue",
+      "type": "object"
+    },
+    "PeriodType": {
+      "description": "期间类型。区分\"期末余额\"与\"期间发生额\"是勾稽校验的前提（P2 任务清单）。",
+      "enum": [
+        "point_in_time",
+        "duration",
+        "average"
+      ],
+      "title": "PeriodType",
+      "type": "string"
+    },
+    "RuleOutcome": {
+      "enum": [
+        "triggered",
+        "clear",
+        "not_applicable",
+        "unassessed"
+      ],
+      "title": "RuleOutcome",
+      "type": "string"
+    },
+    "RuleResult": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Code",
+          "type": "string"
+        },
+        "version": {
+          "const": "2",
+          "default": "2",
+          "title": "Version",
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/AnalysisPeriod"
+        },
+        "input_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Input Sha256",
+          "type": "string"
+        },
+        "policy_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Policy Sha256",
+          "type": "string"
+        },
+        "outcome": {
+          "$ref": "#/$defs/RuleOutcome"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "pattern": ".*\\S.*",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        },
+        "explanation": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Explanation",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/FormulaInput"
+          },
+          "title": "Inputs",
+          "type": "array"
+        },
+        "measures": {
+          "items": {
+            "$ref": "#/$defs/Measure"
+          },
+          "title": "Measures",
+          "type": "array"
+        },
+        "qualification_hashes": {
+          "default": [],
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Qualification Hashes",
+          "type": "array"
+        },
+        "peer_comparison": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PeerComparison"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "code",
+        "period",
+        "input_sha256",
+        "policy_sha256",
+        "outcome",
+        "reason",
+        "explanation",
+        "inputs",
+        "measures"
+      ],
+      "title": "RuleResult",
+      "type": "object"
+    },
+    "Scope": {
+      "description": "合并 / 母公司。ADR-0012 与 ARCHITECTURE §5.3 的两值口径。\n\n为什么值得单列一个枚举：2026-09-20 的多样本检索实测抓到\"公司对、报表错\"——\nGS 的母公司单体报表片排第 27，而合并口径的正确答案排 404。\n数字是真的，口径是错的，检索层治不了，只能在事实层隔离。",
+      "enum": [
+        "consolidated",
+        "parent"
+      ],
+      "title": "Scope",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "input_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Input Sha256",
+      "type": "string"
+    },
+    "rules": {
+      "items": {
+        "$ref": "#/$defs/RuleResult"
+      },
+      "title": "Rules",
+      "type": "array"
+    },
+    "claims": {
+      "items": {
+        "$ref": "#/$defs/NumericClaim"
+      },
+      "title": "Claims",
+      "type": "array"
+    },
+    "citations": {
+      "items": {
+        "$ref": "#/$defs/Citation"
+      },
+      "title": "Citations",
+      "type": "array"
+    },
+    "hypotheses": {
+      "items": {
+        "$ref": "#/$defs/Hypothesis"
+      },
+      "title": "Hypotheses",
+      "type": "array"
+    }
+  },
+  "required": [
+    "input_sha256",
+    "rules",
+    "claims",
+    "citations",
+    "hypotheses"
+  ],
+  "title": "BusinessDraft",
+  "type": "object"
+}

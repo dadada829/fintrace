@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="5.579" timestamp="2026-10-17T08:46:35.878481+08:00" hostname="wyh"><testcase classname="tests.test_p4_runs_api_integration" name="test_http_cancel_persists_intent_and_preserves_terminal_conflict" time="5.108"><failure message="assert 404 == 202&#10; +  where 404 = &lt;Response [404 Not Found]&gt;.status_code">factory = async_sessionmaker(class_='AsyncSession', bind=&lt;sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x000001926158AFD0&gt;, autoflush=False, expire_on_commit=False)
+tmp_path = WindowsPath('C:/Users/wyh30/AppData/Local/Temp/pytest-of-wyh30/pytest-1141/test_http_cancel_persists_inte0')
+
+    async def test_http_cancel_persists_intent_and_preserves_terminal_conflict(factory, tmp_path):
+        app = _app(factory, tmp_path, inline_worker=False)
+        async with (
+            app.router.lifespan_context(app),
+            httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://fixture") as client,
+        ):
+            run_id = (
+                await client.post("/api/v1/runs", json={"plan": PLAN, "budget_limits": LIMITS})
+            ).json()["data"]["run_id"]
+            response = await client.post(f"/api/v1/runs/{run_id}/cancel")
+&gt;           assert response.status_code == 202
+E           assert 404 == 202
+E            +  where 404 = &lt;Response [404 Not Found]&gt;.status_code
+
+tests\test_p4_runs_api_integration.py:175: AssertionError</failure></testcase></testsuite></testsuites>

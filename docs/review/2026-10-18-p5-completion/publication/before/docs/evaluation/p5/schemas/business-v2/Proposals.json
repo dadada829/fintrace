@@ -1,0 +1,46 @@
+{
+  "$defs": {
+    "Proposal": {
+      "additionalProperties": false,
+      "properties": {
+        "hypothesis_id": {
+          "format": "uuid",
+          "title": "Hypothesis Id",
+          "type": "string"
+        },
+        "source_ids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Source Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "hypothesis_id",
+        "source_ids"
+      ],
+      "title": "Proposal",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "proposals": {
+      "items": {
+        "$ref": "#/$defs/Proposal"
+      },
+      "maxItems": 128,
+      "title": "Proposals",
+      "type": "array"
+    }
+  },
+  "required": [
+    "proposals"
+  ],
+  "title": "Proposals",
+  "type": "object"
+}

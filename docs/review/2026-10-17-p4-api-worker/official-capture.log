@@ -1,0 +1,107 @@
+{
+  "schema_version": "p4-supplier-public-audit-v1",
+  "audit_script_sha256": "8acc5d206fe65e8eaf311f0981d74f4643e19563259fcdb41e0156a9bf1c07b6",
+  "sources": {
+    "pricing": {
+      "url": "https://www.siliconflow.cn/pricing",
+      "file": "pricing.html",
+      "sha256": "b2ef3354389fdc474dce8de230f263a7515558deb6476f6cc83c0f43526cab46",
+      "bytes": 829397,
+      "captured_at_utc": "2026-10-16T17:41:39.620046+00:00"
+    },
+    "embedding": {
+      "url": "https://docs.siliconflow.cn/docs/api/embeddings-post",
+      "file": "embedding.html",
+      "sha256": "496897ad7c3677141cad78a68e0a35ebb56d11fb73ae4e9ba657547b07f1b370",
+      "bytes": 321253,
+      "captured_at_utc": "2026-10-16T17:41:39.987241+00:00"
+    },
+    "rerank": {
+      "url": "https://docs.siliconflow.cn/docs/api/rerank-post",
+      "file": "rerank.html",
+      "sha256": "e11bf0840f47b39485d9fa6d429658b677cdd1b52bcf3605febbf67cbbedbca5",
+      "bytes": 362015,
+      "captured_at_utc": "2026-10-16T17:41:40.182387+00:00"
+    },
+    "finance": {
+      "url": "https://docs.siliconflow.cn/docs/userguide/faqs/misc_finance",
+      "file": "finance.html",
+      "sha256": "c9b4dabb2c4b3f81339ea1672ef026fb777590a9cff4f9c93d2279c851cd2146",
+      "bytes": 146545,
+      "captured_at_utc": "2026-10-16T17:41:40.263945+00:00"
+    },
+    "rate-limits": {
+      "url": "https://docs.siliconflow.cn/docs/userguide/faqs/rate-limit-and-upgradation",
+      "file": "rate-limits.html",
+      "sha256": "118eec161f7fe7e729bea75f9ec15359822fd249857792e62e17335e13edcfde",
+      "bytes": 170569,
+      "captured_at_utc": "2026-10-16T17:41:40.336634+00:00"
+    },
+    "errors": {
+      "url": "https://docs.siliconflow.cn/docs/userguide/faqs/error-code",
+      "file": "errors.html",
+      "sha256": "d17388e0c11fffef07552414f8451ffdf5c71a64a0070e0cb24386ef18f98895",
+      "bytes": 132803,
+      "captured_at_utc": "2026-10-16T17:41:40.453206+00:00"
+    },
+    "terms": {
+      "url": "https://docs.siliconflow.cn/docs/legals/terms-of-service",
+      "file": "terms.html",
+      "sha256": "94050d0830ba4da76358ef4c7b23dc1ef6c4a21c6af9b70790f14a02db509864",
+      "bytes": 212802,
+      "captured_at_utc": "2026-10-16T17:41:40.537412+00:00"
+    },
+    "release-notes": {
+      "url": "https://docs.siliconflow.cn/docs/release-notes/overview",
+      "file": "release-notes.html",
+      "sha256": "e1bd1ee69625c26d401a89641aee8a43727f530cc2cfe37b7c6a13748e8f8669",
+      "bytes": 302066,
+      "captured_at_utc": "2026-10-16T17:41:40.671142+00:00"
+    }
+  },
+  "local_config": {
+    "scope": "env+config.yaml; database dynamic overrides not loaded",
+    "embedding": {
+      "expected_endpoint_matches": true,
+      "expected_model_matches": true,
+      "credentials_present": true,
+      "configured_max_retries": 3
+    },
+    "rerank": {
+      "expected_endpoint_matches": true,
+      "expected_model_matches": true,
+      "credentials_present": true,
+      "configured_max_retries": 3
+    },
+    "workflow_enabled": false,
+    "retrieval_manifest_configured": false,
+    "retrieval_readonly_dsn_present": false,
+    "protected_audit_dsn_present": false
+  },
+  "prices": {
+    "BAAI/bge-m3": {
+      "model": "BAAI/bge-m3",
+      "currency": "CNY",
+      "unit_tokens": 1000000,
+      "input_price": "0",
+      "output_price": "0",
+      "advertised_context_tokens": 8192,
+      "hard_total_billable_bound_verified": false
+    },
+    "Qwen/Qwen3-Reranker-8B": {
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "currency": "CNY",
+      "unit_tokens": 1000000,
+      "input_price": "0.28",
+      "output_price": "0",
+      "advertised_context_tokens": 32768,
+      "hard_total_billable_bound_verified": false
+    }
+  },
+  "model_api_calls": 0,
+  "database_connections": 0,
+  "capability_status": "unverified_no_runtime_profile_generated",
+  "live_usage_verified": false,
+  "error_billing_verified": false,
+  "synchronous_receipt_lookup_verified": false
+}

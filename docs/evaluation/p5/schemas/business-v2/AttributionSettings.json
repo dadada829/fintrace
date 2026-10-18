@@ -1,0 +1,191 @@
+{
+  "$defs": {
+    "ProviderProfile": {
+      "additionalProperties": false,
+      "description": "服务端批准的能力声明；上界是供应商硬限制的总额，不是字符估算。",
+      "properties": {
+        "schema_version": {
+          "const": "provider-capabilities-v1",
+          "default": "provider-capabilities-v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "provider": {
+          "minLength": 1,
+          "title": "Provider",
+          "type": "string"
+        },
+        "base_url": {
+          "minLength": 1,
+          "title": "Base Url",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "embedding",
+            "rerank",
+            "lookup",
+            "attribution"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "model": {
+          "minLength": 1,
+          "title": "Model",
+          "type": "string"
+        },
+        "usage_schema": {
+          "enum": [
+            "embedding-usage-v1",
+            "rerank-meta-v1",
+            "completion-usage-v1"
+          ],
+          "title": "Usage Schema",
+          "type": "string"
+        },
+        "tokens_per_input": {
+          "maximum": 100000000,
+          "minimum": 0,
+          "title": "Tokens Per Input",
+          "type": "integer"
+        },
+        "max_inputs": {
+          "default": 100,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Max Inputs",
+          "type": "integer"
+        },
+        "max_input_bytes": {
+          "default": 131072,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Max Input Bytes",
+          "type": "integer"
+        },
+        "max_attempts": {
+          "default": 1,
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Max Attempts",
+          "type": "integer"
+        },
+        "max_response_bytes": {
+          "default": 1048576,
+          "maximum": 4194304,
+          "minimum": 256,
+          "title": "Max Response Bytes",
+          "type": "integer"
+        },
+        "reasoning_in_completion": {
+          "default": true,
+          "title": "Reasoning In Completion",
+          "type": "boolean"
+        },
+        "request_id_header": {
+          "anyOf": [
+            {
+              "const": "X-Trace-Id",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Request Id Header"
+        },
+        "lookup_max_queries": {
+          "default": 1,
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Lookup Max Queries",
+          "type": "integer"
+        },
+        "verified": {
+          "default": false,
+          "title": "Verified",
+          "type": "boolean"
+        },
+        "test_only": {
+          "default": false,
+          "title": "Test Only",
+          "type": "boolean"
+        },
+        "evidence_url": {
+          "minLength": 1,
+          "title": "Evidence Url",
+          "type": "string"
+        },
+        "evidence_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Evidence Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "base_url",
+        "kind",
+        "model",
+        "usage_schema",
+        "tokens_per_input",
+        "evidence_url",
+        "evidence_sha256"
+      ],
+      "title": "ProviderProfile",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "profile": {
+      "$ref": "#/$defs/ProviderProfile"
+    },
+    "max_output_tokens": {
+      "minimum": 1,
+      "title": "Max Output Tokens",
+      "type": "integer"
+    },
+    "max_proposals": {
+      "maximum": 128,
+      "minimum": 1,
+      "title": "Max Proposals",
+      "type": "integer"
+    },
+    "timeout_s": {
+      "maximum": 300,
+      "minimum": 1,
+      "title": "Timeout S",
+      "type": "integer"
+    },
+    "currency": {
+      "maxLength": 500,
+      "minLength": 1,
+      "pattern": ".*\\S.*",
+      "title": "Currency",
+      "type": "string"
+    },
+    "price_per_million_total_tokens": {
+      "title": "Price Per Million Total Tokens",
+      "type": "string"
+    },
+    "price_basis_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Price Basis Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "profile",
+    "max_output_tokens",
+    "max_proposals",
+    "timeout_s",
+    "currency",
+    "price_per_million_total_tokens",
+    "price_basis_sha256"
+  ],
+  "title": "AttributionSettings",
+  "type": "object"
+}

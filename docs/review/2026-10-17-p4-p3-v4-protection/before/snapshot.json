@@ -1,0 +1,4885 @@
+{
+  "schema_version": "p4-protected-p3-snapshot-v1",
+  "runtime": {
+    "name": "public-v4-complete-source-20261011",
+    "target": [
+      "192.168.100.128",
+      15432,
+      "fintrace_eval_20261011_v4"
+    ],
+    "revision": "20261011_0200_p3_drop_dup_idx",
+    "writer": "fintrace_eval_v4_ingest",
+    "reader": "fintrace_eval_v4_readonly"
+  },
+  "identity": {
+    "database": "fintrace_eval_20261011_v4",
+    "role": "fintrace_eval_v4_readonly",
+    "readonly": "on",
+    "default_readonly": "on",
+    "search_path": "\"$user\", public",
+    "timezone": "Etc/UTC",
+    "datestyle": "ISO, MDY",
+    "extra_float_digits": "1"
+  },
+  "role_flags": {
+    "rolsuper": false,
+    "rolcreatedb": false,
+    "rolcreaterole": false,
+    "rolreplication": false,
+    "rolbypassrls": false,
+    "database_create": false
+  },
+  "schemas": [
+    {
+      "name": "fts",
+      "acl": "{fintrace_eval=UC/fintrace_eval,fintrace_eval_v4_ingest=U/fintrace_eval,fintrace_eval_v4_readonly=U/fintrace_eval}",
+      "can_create": false
+    },
+    {
+      "name": "public",
+      "acl": "{pg_database_owner=UC/pg_database_owner,fintrace_eval_v4_ingest=U/pg_database_owner,fintrace_eval_v4_readonly=U/pg_database_owner}",
+      "can_create": false
+    }
+  ],
+  "schema_definitions": {
+    "fts": [
+      [],
+      [],
+      [],
+      [],
+      [
+        [
+          "ft_norm_numbers_v1",
+          "CREATE OR REPLACE FUNCTION fts.ft_norm_numbers_v1(p_input text)\n RETURNS text\n LANGUAGE sql\n IMMUTABLE PARALLEL SAFE\nAS $function$\n    SELECT coalesce(string_agg(DISTINCT m.token, ' '), '')\n    FROM regexp_matches(\n            coalesce(p_input, ''),\n            '[0-9][0-9,]*(?:\\.[0-9]+)?',\n            'g'\n         ) AS g(match),\n         LATERAL (\n            SELECT regexp_replace(g.match[1], ',', '', 'g') AS norm\n         ) AS n,\n         LATERAL (\n            SELECT unnest(string_to_array(replace(n.norm, '.', ' '), ' ')) AS token\n         ) AS m\n    WHERE m.token <> ''\n$function$\n"
+        ]
+      ],
+      [],
+      [],
+      []
+    ],
+    "public": [
+      [
+        [
+          "alembic_version",
+          "r",
+          false
+        ],
+        [
+          "alembic_version_pkc",
+          "i",
+          false
+        ],
+        [
+          "blocks",
+          "r",
+          false
+        ],
+        [
+          "chunk_embeddings",
+          "r",
+          false
+        ],
+        [
+          "chunks",
+          "r",
+          false
+        ],
+        [
+          "concept_map",
+          "r",
+          false
+        ],
+        [
+          "documents",
+          "r",
+          false
+        ],
+        [
+          "dynamic_config",
+          "r",
+          false
+        ],
+        [
+          "entities",
+          "r",
+          false
+        ],
+        [
+          "fact_gaps",
+          "r",
+          false
+        ],
+        [
+          "facts",
+          "r",
+          false
+        ],
+        [
+          "ingest_events",
+          "r",
+          false
+        ],
+        [
+          "ingest_jobs",
+          "r",
+          false
+        ],
+        [
+          "ix_chunk_embeddings_embedding_hnsw",
+          "i",
+          false
+        ],
+        [
+          "ix_chunk_embeddings_model",
+          "i",
+          false
+        ],
+        [
+          "ix_chunks_content_tsv",
+          "i",
+          false
+        ],
+        [
+          "ix_chunks_created_id",
+          "i",
+          false
+        ],
+        [
+          "ix_chunks_doc_id",
+          "i",
+          false
+        ],
+        [
+          "ix_chunks_table_id",
+          "i",
+          false
+        ],
+        [
+          "ix_dynamic_config_is_active",
+          "i",
+          false
+        ],
+        [
+          "ix_entities_name",
+          "i",
+          false
+        ],
+        [
+          "ix_fact_gaps_entity_metric",
+          "i",
+          false
+        ],
+        [
+          "ix_facts_lookup",
+          "i",
+          false
+        ],
+        [
+          "ix_ingest_jobs_status_created_at",
+          "i",
+          false
+        ],
+        [
+          "ix_metric_dict_aliases",
+          "i",
+          false
+        ],
+        [
+          "ix_table_cells_table_id_value_type",
+          "i",
+          false
+        ],
+        [
+          "ix_tables_doc_id_ordinal",
+          "i",
+          false
+        ],
+        [
+          "ix_tables_doc_id_statement_kind",
+          "i",
+          false
+        ],
+        [
+          "metric_dict",
+          "r",
+          false
+        ],
+        [
+          "pages",
+          "r",
+          false
+        ],
+        [
+          "pk_blocks",
+          "i",
+          false
+        ],
+        [
+          "pk_chunk_embeddings",
+          "i",
+          false
+        ],
+        [
+          "pk_chunks",
+          "i",
+          false
+        ],
+        [
+          "pk_concept_map",
+          "i",
+          false
+        ],
+        [
+          "pk_documents",
+          "i",
+          false
+        ],
+        [
+          "pk_dynamic_config",
+          "i",
+          false
+        ],
+        [
+          "pk_entities",
+          "i",
+          false
+        ],
+        [
+          "pk_fact_gaps",
+          "i",
+          false
+        ],
+        [
+          "pk_facts",
+          "i",
+          false
+        ],
+        [
+          "pk_ingest_events",
+          "i",
+          false
+        ],
+        [
+          "pk_ingest_jobs",
+          "i",
+          false
+        ],
+        [
+          "pk_metric_dict",
+          "i",
+          false
+        ],
+        [
+          "pk_pages",
+          "i",
+          false
+        ],
+        [
+          "pk_table_cells",
+          "i",
+          false
+        ],
+        [
+          "pk_tables",
+          "i",
+          false
+        ],
+        [
+          "pk_xbrl_facts",
+          "i",
+          false
+        ],
+        [
+          "table_cells",
+          "r",
+          false
+        ],
+        [
+          "tables",
+          "r",
+          false
+        ],
+        [
+          "uq_blocks_doc_order",
+          "i",
+          false
+        ],
+        [
+          "uq_chunks_table_id_chunk_type_row_idx",
+          "i",
+          false
+        ],
+        [
+          "uq_chunks_table_intro",
+          "i",
+          false
+        ],
+        [
+          "uq_documents_file_hash",
+          "i",
+          false
+        ],
+        [
+          "uq_entities_cik",
+          "i",
+          false
+        ],
+        [
+          "uq_facts_identity",
+          "i",
+          false
+        ],
+        [
+          "uq_ingest_jobs_active_file_hash",
+          "i",
+          false
+        ],
+        [
+          "uq_table_cells_table_id_row_idx_col_idx",
+          "i",
+          false
+        ],
+        [
+          "uq_xbrl_facts_identity",
+          "i",
+          false
+        ],
+        [
+          "xbrl_facts",
+          "r",
+          false
+        ]
+      ],
+      [
+        [
+          "alembic_version",
+          1,
+          "version_num",
+          "character varying(32)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "alembic_version_pkc",
+          1,
+          "version_num",
+          "character varying(32)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "blocks",
+          1,
+          "block_id",
+          "uuid",
+          true,
+          "",
+          "",
+          "gen_random_uuid()"
+        ],
+        [
+          "blocks",
+          2,
+          "doc_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "blocks",
+          3,
+          "page_no",
+          "integer",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "blocks",
+          4,
+          "block_type",
+          "character varying(32)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "blocks",
+          5,
+          "bbox",
+          "jsonb",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "blocks",
+          6,
+          "order_index",
+          "integer",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "blocks",
+          7,
+          "parent_block_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "blocks",
+          8,
+          "text",
+          "text",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "blocks",
+          9,
+          "source_table_ordinal",
+          "integer",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "blocks",
+          10,
+          "source_anchor",
+          "text",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "chunk_embeddings",
+          1,
+          "chunk_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "chunk_embeddings",
+          2,
+          "model",
+          "character varying(100)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "chunk_embeddings",
+          3,
+          "embedding",
+          "vector(1024)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "chunk_embeddings",
+          4,
+          "created_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "now()"
+        ],
+        [
+          "chunks",
+          1,
+          "chunk_id",
+          "uuid",
+          true,
+          "",
+          "",
+          "gen_random_uuid()"
+        ],
+        [
+          "chunks",
+          2,
+          "doc_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "chunks",
+          3,
+          "table_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "chunks",
+          4,
+          "block_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "chunks",
+          5,
+          "chunk_type",
+          "character varying(32)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "chunks",
+          6,
+          "text",
+          "text",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "chunks",
+          7,
+          "row_idx",
+          "integer",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "chunks",
+          8,
+          "has_header_path",
+          "boolean",
+          true,
+          "",
+          "",
+          "true"
+        ],
+        [
+          "chunks",
+          9,
+          "created_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "now()"
+        ],
+        [
+          "chunks",
+          10,
+          "min_block_order",
+          "integer",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "chunks",
+          11,
+          "max_block_order",
+          "integer",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "chunks",
+          12,
+          "content_tsv",
+          "tsvector",
+          false,
+          "",
+          "s",
+          "(to_tsvector('jiebacfg'::regconfig, text) || to_tsvector('simple'::regconfig, fts.ft_norm_numbers_v1(text)))"
+        ],
+        [
+          "concept_map",
+          1,
+          "concept",
+          "character varying(256)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "concept_map",
+          2,
+          "metric_code",
+          "character varying(64)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "concept_map",
+          3,
+          "mapping",
+          "character varying(16)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "concept_map",
+          4,
+          "note",
+          "text",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "documents",
+          1,
+          "doc_id",
+          "uuid",
+          true,
+          "",
+          "",
+          "gen_random_uuid()"
+        ],
+        [
+          "documents",
+          2,
+          "file_hash",
+          "character varying(64)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "documents",
+          3,
+          "filename",
+          "character varying(300)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "documents",
+          4,
+          "byte_size",
+          "integer",
+          true,
+          "",
+          "",
+          "0"
+        ],
+        [
+          "documents",
+          5,
+          "source_kind",
+          "character varying(32)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "documents",
+          6,
+          "page_count",
+          "integer",
+          true,
+          "",
+          "",
+          "0"
+        ],
+        [
+          "documents",
+          7,
+          "extractor",
+          "character varying(32)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "documents",
+          8,
+          "version",
+          "integer",
+          true,
+          "",
+          "",
+          "1"
+        ],
+        [
+          "documents",
+          9,
+          "supersedes_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "documents",
+          10,
+          "parse_warnings",
+          "jsonb",
+          true,
+          "",
+          "",
+          "'[]'::jsonb"
+        ],
+        [
+          "documents",
+          11,
+          "created_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "now()"
+        ],
+        [
+          "dynamic_config",
+          1,
+          "key",
+          "character varying(200)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "dynamic_config",
+          2,
+          "value",
+          "jsonb",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "dynamic_config",
+          3,
+          "description",
+          "character varying(500)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "dynamic_config",
+          4,
+          "is_active",
+          "boolean",
+          true,
+          "",
+          "",
+          "true"
+        ],
+        [
+          "dynamic_config",
+          5,
+          "version",
+          "integer",
+          true,
+          "",
+          "",
+          "1"
+        ],
+        [
+          "dynamic_config",
+          6,
+          "updated_by",
+          "character varying(100)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "dynamic_config",
+          7,
+          "created_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "now()"
+        ],
+        [
+          "dynamic_config",
+          8,
+          "updated_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "now()"
+        ],
+        [
+          "entities",
+          1,
+          "entity_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "entities",
+          2,
+          "name",
+          "character varying(256)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "entities",
+          3,
+          "cik",
+          "character varying(32)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "entities",
+          4,
+          "ticker",
+          "character varying(32)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "entities",
+          5,
+          "market",
+          "character varying(8)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "entities",
+          6,
+          "reporting_currency",
+          "character varying(10)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "entities",
+          7,
+          "created_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "now()"
+        ],
+        [
+          "fact_gaps",
+          1,
+          "gap_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "fact_gaps",
+          2,
+          "entity_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "fact_gaps",
+          3,
+          "document_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "fact_gaps",
+          4,
+          "metric_code",
+          "character varying(64)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "fact_gaps",
+          5,
+          "label",
+          "text",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "fact_gaps",
+          6,
+          "reason",
+          "text",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "fact_gaps",
+          7,
+          "missing_fields",
+          "text[]",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "fact_gaps",
+          8,
+          "source_table_ordinal",
+          "integer",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "fact_gaps",
+          9,
+          "source_row",
+          "integer",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "fact_gaps",
+          10,
+          "created_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "now()"
+        ],
+        [
+          "facts",
+          1,
+          "fact_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          2,
+          "entity_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          3,
+          "metric_code",
+          "character varying(64)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          4,
+          "scope",
+          "character varying(16)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          5,
+          "period_type",
+          "character varying(16)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          6,
+          "period_end",
+          "date",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          7,
+          "period_start",
+          "date",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          8,
+          "unit",
+          "character varying(50)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          9,
+          "scale",
+          "integer",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          10,
+          "currency",
+          "character varying(10)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          11,
+          "value_num",
+          "numeric",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          12,
+          "source_cell_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          13,
+          "source_chunk_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          14,
+          "source_table_ordinal",
+          "integer",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          15,
+          "source_row",
+          "integer",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          16,
+          "source_col",
+          "integer",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          17,
+          "label",
+          "text",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          18,
+          "extractor",
+          "character varying(16)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          19,
+          "confidence",
+          "numeric(3,2)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          20,
+          "unit_source",
+          "character varying(32)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          21,
+          "period_precision",
+          "character varying(32)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          22,
+          "xbrl_agreement",
+          "character varying(32)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          23,
+          "superseded_by",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          24,
+          "chosen_reason",
+          "text",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          25,
+          "source_authority",
+          "character varying(16)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "facts",
+          26,
+          "source_format",
+          "character varying(16)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "ingest_events",
+          1,
+          "job_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "ingest_events",
+          2,
+          "event_id",
+          "integer",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "ingest_events",
+          3,
+          "event_type",
+          "character varying(64)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "ingest_events",
+          4,
+          "payload",
+          "jsonb",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "ingest_events",
+          5,
+          "created_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "now()"
+        ],
+        [
+          "ingest_jobs",
+          1,
+          "job_id",
+          "uuid",
+          true,
+          "",
+          "",
+          "gen_random_uuid()"
+        ],
+        [
+          "ingest_jobs",
+          2,
+          "file_hash",
+          "character varying(64)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "ingest_jobs",
+          3,
+          "doc_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ingest_jobs",
+          4,
+          "status",
+          "character varying(32)",
+          true,
+          "",
+          "",
+          "'pending'::character varying"
+        ],
+        [
+          "ingest_jobs",
+          5,
+          "stage",
+          "character varying(32)",
+          true,
+          "",
+          "",
+          "'parse'::character varying"
+        ],
+        [
+          "ingest_jobs",
+          6,
+          "progress",
+          "jsonb",
+          true,
+          "",
+          "",
+          "'{}'::jsonb"
+        ],
+        [
+          "ingest_jobs",
+          7,
+          "attempt",
+          "integer",
+          true,
+          "",
+          "",
+          "1"
+        ],
+        [
+          "ingest_jobs",
+          8,
+          "error",
+          "text",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ingest_jobs",
+          9,
+          "created_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "now()"
+        ],
+        [
+          "ingest_jobs",
+          10,
+          "updated_at",
+          "timestamp with time zone",
+          true,
+          "",
+          "",
+          "now()"
+        ],
+        [
+          "ingest_jobs",
+          11,
+          "finished_at",
+          "timestamp with time zone",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ingest_jobs",
+          12,
+          "filename",
+          "character varying(300)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ingest_jobs",
+          13,
+          "source_data",
+          "bytea",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ingest_jobs",
+          14,
+          "embed_requested",
+          "boolean",
+          true,
+          "",
+          "",
+          "false"
+        ],
+        [
+          "ingest_jobs",
+          15,
+          "event_seq",
+          "integer",
+          true,
+          "",
+          "",
+          "0"
+        ],
+        [
+          "ingest_jobs",
+          16,
+          "trace_id",
+          "character varying(128)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ingest_jobs",
+          17,
+          "owner_token",
+          "character varying(36)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_chunk_embeddings_embedding_hnsw",
+          1,
+          "embedding",
+          "vector(1024)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_chunk_embeddings_model",
+          1,
+          "model",
+          "character varying(100)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_chunks_content_tsv",
+          1,
+          "content_tsv",
+          "text",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_chunks_created_id",
+          1,
+          "created_at",
+          "timestamp with time zone",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_chunks_created_id",
+          2,
+          "chunk_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_chunks_doc_id",
+          1,
+          "doc_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_chunks_table_id",
+          1,
+          "table_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_dynamic_config_is_active",
+          1,
+          "is_active",
+          "boolean",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_entities_name",
+          1,
+          "name",
+          "character varying(256)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_fact_gaps_entity_metric",
+          1,
+          "entity_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_fact_gaps_entity_metric",
+          2,
+          "metric_code",
+          "character varying(64)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_facts_lookup",
+          1,
+          "entity_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_facts_lookup",
+          2,
+          "metric_code",
+          "character varying(64)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_facts_lookup",
+          3,
+          "period_end",
+          "date",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_facts_lookup",
+          4,
+          "scope",
+          "character varying(16)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_ingest_jobs_status_created_at",
+          1,
+          "status",
+          "character varying(32)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_ingest_jobs_status_created_at",
+          2,
+          "created_at",
+          "timestamp with time zone",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_metric_dict_aliases",
+          1,
+          "aliases",
+          "text",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_table_cells_table_id_value_type",
+          1,
+          "table_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_table_cells_table_id_value_type",
+          2,
+          "value_type",
+          "character varying(32)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_tables_doc_id_ordinal",
+          1,
+          "doc_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_tables_doc_id_ordinal",
+          2,
+          "ordinal",
+          "integer",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_tables_doc_id_statement_kind",
+          1,
+          "doc_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "ix_tables_doc_id_statement_kind",
+          2,
+          "statement_kind",
+          "character varying(32)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "metric_dict",
+          1,
+          "code",
+          "character varying(64)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "metric_dict",
+          2,
+          "name_cn",
+          "character varying(128)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "metric_dict",
+          3,
+          "name_en",
+          "character varying(256)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "metric_dict",
+          4,
+          "statement",
+          "character varying(32)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "metric_dict",
+          5,
+          "period_type",
+          "character varying(32)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "metric_dict",
+          6,
+          "aliases",
+          "text[]",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "metric_dict",
+          7,
+          "is_computed",
+          "boolean",
+          true,
+          "",
+          "",
+          "false"
+        ],
+        [
+          "metric_dict",
+          8,
+          "calc_formula",
+          "text",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "pages",
+          1,
+          "doc_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "pages",
+          2,
+          "page_no",
+          "integer",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "pages",
+          3,
+          "width",
+          "numeric(12,2)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "pages",
+          4,
+          "height",
+          "numeric(12,2)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "pages",
+          5,
+          "text_layer_ok",
+          "boolean",
+          true,
+          "",
+          "",
+          "true"
+        ],
+        [
+          "pages",
+          6,
+          "render_key",
+          "character varying(500)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "pk_blocks",
+          1,
+          "block_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "pk_chunk_embeddings",
+          1,
+          "chunk_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "pk_chunks",
+          1,
+          "chunk_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "pk_concept_map",
+          1,
+          "concept",
+          "character varying(256)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "pk_concept_map",
+          2,
+          "metric_code",
+          "character varying(64)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "pk_documents",
+          1,
+          "doc_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "pk_dynamic_config",
+          1,
+          "key",
+          "character varying(200)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "pk_entities",
+          1,
+          "entity_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "pk_fact_gaps",
+          1,
+          "gap_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "pk_facts",
+          1,
+          "fact_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "pk_ingest_events",
+          1,
+          "job_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "pk_ingest_events",
+          2,
+          "event_id",
+          "integer",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "pk_ingest_jobs",
+          1,
+          "job_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "pk_metric_dict",
+          1,
+          "code",
+          "character varying(64)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "pk_pages",
+          1,
+          "doc_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "pk_pages",
+          2,
+          "page_no",
+          "integer",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "pk_table_cells",
+          1,
+          "cell_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "pk_tables",
+          1,
+          "table_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "pk_xbrl_facts",
+          1,
+          "xbrl_fact_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "table_cells",
+          1,
+          "cell_id",
+          "uuid",
+          true,
+          "",
+          "",
+          "gen_random_uuid()"
+        ],
+        [
+          "table_cells",
+          2,
+          "table_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "table_cells",
+          3,
+          "row_idx",
+          "integer",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "table_cells",
+          4,
+          "col_idx",
+          "integer",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "table_cells",
+          5,
+          "row_span",
+          "integer",
+          true,
+          "",
+          "",
+          "1"
+        ],
+        [
+          "table_cells",
+          6,
+          "col_span",
+          "integer",
+          true,
+          "",
+          "",
+          "1"
+        ],
+        [
+          "table_cells",
+          7,
+          "header_path",
+          "text[]",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "table_cells",
+          8,
+          "raw_text",
+          "text",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "table_cells",
+          9,
+          "norm_text",
+          "text",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "table_cells",
+          10,
+          "value_num",
+          "numeric",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "table_cells",
+          11,
+          "value_type",
+          "character varying(32)",
+          true,
+          "",
+          "",
+          "'empty'::character varying"
+        ],
+        [
+          "table_cells",
+          12,
+          "is_header",
+          "boolean",
+          true,
+          "",
+          "",
+          "false"
+        ],
+        [
+          "table_cells",
+          13,
+          "bbox",
+          "jsonb",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "table_cells",
+          14,
+          "page_no",
+          "integer",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "tables",
+          1,
+          "table_id",
+          "uuid",
+          true,
+          "",
+          "",
+          "gen_random_uuid()"
+        ],
+        [
+          "tables",
+          2,
+          "doc_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "tables",
+          3,
+          "page_no",
+          "integer",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "tables",
+          4,
+          "ordinal",
+          "integer",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "tables",
+          5,
+          "title",
+          "text",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "tables",
+          6,
+          "n_rows",
+          "integer",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "tables",
+          7,
+          "n_cols",
+          "integer",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "tables",
+          8,
+          "header_rows",
+          "integer",
+          true,
+          "",
+          "",
+          "0"
+        ],
+        [
+          "tables",
+          9,
+          "data_col_start",
+          "integer",
+          true,
+          "",
+          "",
+          "0"
+        ],
+        [
+          "tables",
+          10,
+          "data_col_end",
+          "integer",
+          true,
+          "",
+          "",
+          "0"
+        ],
+        [
+          "tables",
+          11,
+          "statement_kind",
+          "character varying(32)",
+          true,
+          "",
+          "",
+          "'other'::character varying"
+        ],
+        [
+          "tables",
+          12,
+          "extractor",
+          "character varying(32)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "tables",
+          13,
+          "extract_quality",
+          "jsonb",
+          true,
+          "",
+          "",
+          "'{}'::jsonb"
+        ],
+        [
+          "tables",
+          14,
+          "unit",
+          "character varying(50)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "tables",
+          15,
+          "scale",
+          "integer",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "tables",
+          16,
+          "currency",
+          "character varying(10)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "tables",
+          17,
+          "period_hint",
+          "character varying(100)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "tables",
+          18,
+          "spans_pages",
+          "integer[]",
+          true,
+          "",
+          "",
+          "'{}'::integer[]"
+        ],
+        [
+          "tables",
+          19,
+          "source_pages",
+          "jsonb",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_blocks_doc_order",
+          1,
+          "doc_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_blocks_doc_order",
+          2,
+          "order_index",
+          "integer",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_chunks_table_id_chunk_type_row_idx",
+          1,
+          "table_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_chunks_table_id_chunk_type_row_idx",
+          2,
+          "chunk_type",
+          "character varying(32)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_chunks_table_id_chunk_type_row_idx",
+          3,
+          "row_idx",
+          "integer",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_chunks_table_intro",
+          1,
+          "table_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_documents_file_hash",
+          1,
+          "file_hash",
+          "character varying(64)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_entities_cik",
+          1,
+          "cik",
+          "character varying(32)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_facts_identity",
+          1,
+          "entity_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_facts_identity",
+          2,
+          "metric_code",
+          "character varying(64)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_facts_identity",
+          3,
+          "period_end",
+          "date",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_facts_identity",
+          4,
+          "scope",
+          "character varying(16)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_facts_identity",
+          5,
+          "unit",
+          "character varying(50)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_facts_identity",
+          6,
+          "scale",
+          "integer",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_facts_identity",
+          7,
+          "period_type",
+          "character varying(16)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_facts_identity",
+          8,
+          "period_start",
+          "date",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_facts_identity",
+          9,
+          "currency",
+          "character varying(10)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_ingest_jobs_active_file_hash",
+          1,
+          "file_hash",
+          "character varying(64)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_table_cells_table_id_row_idx_col_idx",
+          1,
+          "table_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_table_cells_table_id_row_idx_col_idx",
+          2,
+          "row_idx",
+          "integer",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_table_cells_table_id_row_idx_col_idx",
+          3,
+          "col_idx",
+          "integer",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_xbrl_facts_identity",
+          1,
+          "entity_id",
+          "uuid",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_xbrl_facts_identity",
+          2,
+          "concept",
+          "character varying(256)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_xbrl_facts_identity",
+          3,
+          "period_end",
+          "date",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_xbrl_facts_identity",
+          4,
+          "period_start",
+          "date",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_xbrl_facts_identity",
+          5,
+          "unit",
+          "character varying(50)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_xbrl_facts_identity",
+          6,
+          "scale",
+          "integer",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_xbrl_facts_identity",
+          7,
+          "currency",
+          "character varying(10)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "uq_xbrl_facts_identity",
+          8,
+          "accession",
+          "character varying(64)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "xbrl_facts",
+          1,
+          "xbrl_fact_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "xbrl_facts",
+          2,
+          "entity_id",
+          "uuid",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "xbrl_facts",
+          3,
+          "concept",
+          "character varying(256)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "xbrl_facts",
+          4,
+          "period_end",
+          "date",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "xbrl_facts",
+          5,
+          "period_start",
+          "date",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "xbrl_facts",
+          6,
+          "value_num",
+          "numeric",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "xbrl_facts",
+          7,
+          "unit",
+          "character varying(50)",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "xbrl_facts",
+          8,
+          "scale",
+          "integer",
+          true,
+          "",
+          "",
+          null
+        ],
+        [
+          "xbrl_facts",
+          9,
+          "currency",
+          "character varying(10)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "xbrl_facts",
+          10,
+          "fiscal_year",
+          "integer",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "xbrl_facts",
+          11,
+          "fiscal_period",
+          "character varying(8)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "xbrl_facts",
+          12,
+          "form",
+          "character varying(16)",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "xbrl_facts",
+          13,
+          "filed_at",
+          "date",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "xbrl_facts",
+          14,
+          "raw",
+          "jsonb",
+          false,
+          "",
+          "",
+          null
+        ],
+        [
+          "xbrl_facts",
+          15,
+          "accession",
+          "character varying(64)",
+          true,
+          "",
+          "",
+          null
+        ]
+      ],
+      [
+        [
+          "alembic_version",
+          "alembic_version_pkc",
+          "CREATE UNIQUE INDEX alembic_version_pkc ON public.alembic_version USING btree (version_num)"
+        ],
+        [
+          "blocks",
+          "pk_blocks",
+          "CREATE UNIQUE INDEX pk_blocks ON public.blocks USING btree (block_id)"
+        ],
+        [
+          "blocks",
+          "uq_blocks_doc_order",
+          "CREATE UNIQUE INDEX uq_blocks_doc_order ON public.blocks USING btree (doc_id, order_index)"
+        ],
+        [
+          "chunk_embeddings",
+          "ix_chunk_embeddings_embedding_hnsw",
+          "CREATE INDEX ix_chunk_embeddings_embedding_hnsw ON public.chunk_embeddings USING hnsw (embedding vector_cosine_ops) WITH (m='16', ef_construction='64')"
+        ],
+        [
+          "chunk_embeddings",
+          "ix_chunk_embeddings_model",
+          "CREATE INDEX ix_chunk_embeddings_model ON public.chunk_embeddings USING btree (model)"
+        ],
+        [
+          "chunk_embeddings",
+          "pk_chunk_embeddings",
+          "CREATE UNIQUE INDEX pk_chunk_embeddings ON public.chunk_embeddings USING btree (chunk_id)"
+        ],
+        [
+          "chunks",
+          "ix_chunks_content_tsv",
+          "CREATE INDEX ix_chunks_content_tsv ON public.chunks USING gin (content_tsv)"
+        ],
+        [
+          "chunks",
+          "ix_chunks_created_id",
+          "CREATE INDEX ix_chunks_created_id ON public.chunks USING btree (created_at, chunk_id)"
+        ],
+        [
+          "chunks",
+          "ix_chunks_doc_id",
+          "CREATE INDEX ix_chunks_doc_id ON public.chunks USING btree (doc_id)"
+        ],
+        [
+          "chunks",
+          "ix_chunks_table_id",
+          "CREATE INDEX ix_chunks_table_id ON public.chunks USING btree (table_id)"
+        ],
+        [
+          "chunks",
+          "pk_chunks",
+          "CREATE UNIQUE INDEX pk_chunks ON public.chunks USING btree (chunk_id)"
+        ],
+        [
+          "chunks",
+          "uq_chunks_table_id_chunk_type_row_idx",
+          "CREATE UNIQUE INDEX uq_chunks_table_id_chunk_type_row_idx ON public.chunks USING btree (table_id, chunk_type, row_idx)"
+        ],
+        [
+          "chunks",
+          "uq_chunks_table_intro",
+          "CREATE UNIQUE INDEX uq_chunks_table_intro ON public.chunks USING btree (table_id) WHERE (((chunk_type)::text = 'intro'::text) AND (table_id IS NOT NULL))"
+        ],
+        [
+          "concept_map",
+          "pk_concept_map",
+          "CREATE UNIQUE INDEX pk_concept_map ON public.concept_map USING btree (concept, metric_code)"
+        ],
+        [
+          "documents",
+          "pk_documents",
+          "CREATE UNIQUE INDEX pk_documents ON public.documents USING btree (doc_id)"
+        ],
+        [
+          "documents",
+          "uq_documents_file_hash",
+          "CREATE UNIQUE INDEX uq_documents_file_hash ON public.documents USING btree (file_hash)"
+        ],
+        [
+          "dynamic_config",
+          "ix_dynamic_config_is_active",
+          "CREATE INDEX ix_dynamic_config_is_active ON public.dynamic_config USING btree (is_active)"
+        ],
+        [
+          "dynamic_config",
+          "pk_dynamic_config",
+          "CREATE UNIQUE INDEX pk_dynamic_config ON public.dynamic_config USING btree (key)"
+        ],
+        [
+          "entities",
+          "ix_entities_name",
+          "CREATE INDEX ix_entities_name ON public.entities USING btree (name)"
+        ],
+        [
+          "entities",
+          "pk_entities",
+          "CREATE UNIQUE INDEX pk_entities ON public.entities USING btree (entity_id)"
+        ],
+        [
+          "entities",
+          "uq_entities_cik",
+          "CREATE UNIQUE INDEX uq_entities_cik ON public.entities USING btree (cik)"
+        ],
+        [
+          "fact_gaps",
+          "ix_fact_gaps_entity_metric",
+          "CREATE INDEX ix_fact_gaps_entity_metric ON public.fact_gaps USING btree (entity_id, metric_code)"
+        ],
+        [
+          "fact_gaps",
+          "pk_fact_gaps",
+          "CREATE UNIQUE INDEX pk_fact_gaps ON public.fact_gaps USING btree (gap_id)"
+        ],
+        [
+          "facts",
+          "ix_facts_lookup",
+          "CREATE INDEX ix_facts_lookup ON public.facts USING btree (entity_id, metric_code, period_end, scope)"
+        ],
+        [
+          "facts",
+          "pk_facts",
+          "CREATE UNIQUE INDEX pk_facts ON public.facts USING btree (fact_id)"
+        ],
+        [
+          "facts",
+          "uq_facts_identity",
+          "CREATE UNIQUE INDEX uq_facts_identity ON public.facts USING btree (entity_id, metric_code, period_end, scope, unit, scale, period_type, period_start, currency) NULLS NOT DISTINCT WHERE (superseded_by IS NULL)"
+        ],
+        [
+          "ingest_events",
+          "pk_ingest_events",
+          "CREATE UNIQUE INDEX pk_ingest_events ON public.ingest_events USING btree (job_id, event_id)"
+        ],
+        [
+          "ingest_jobs",
+          "ix_ingest_jobs_status_created_at",
+          "CREATE INDEX ix_ingest_jobs_status_created_at ON public.ingest_jobs USING btree (status, created_at)"
+        ],
+        [
+          "ingest_jobs",
+          "pk_ingest_jobs",
+          "CREATE UNIQUE INDEX pk_ingest_jobs ON public.ingest_jobs USING btree (job_id)"
+        ],
+        [
+          "ingest_jobs",
+          "uq_ingest_jobs_active_file_hash",
+          "CREATE UNIQUE INDEX uq_ingest_jobs_active_file_hash ON public.ingest_jobs USING btree (file_hash) WHERE ((status)::text = ANY ((ARRAY['pending'::character varying, 'running'::character varying])::text[]))"
+        ],
+        [
+          "metric_dict",
+          "ix_metric_dict_aliases",
+          "CREATE INDEX ix_metric_dict_aliases ON public.metric_dict USING gin (aliases)"
+        ],
+        [
+          "metric_dict",
+          "pk_metric_dict",
+          "CREATE UNIQUE INDEX pk_metric_dict ON public.metric_dict USING btree (code)"
+        ],
+        [
+          "pages",
+          "pk_pages",
+          "CREATE UNIQUE INDEX pk_pages ON public.pages USING btree (doc_id, page_no)"
+        ],
+        [
+          "table_cells",
+          "ix_table_cells_table_id_value_type",
+          "CREATE INDEX ix_table_cells_table_id_value_type ON public.table_cells USING btree (table_id, value_type)"
+        ],
+        [
+          "table_cells",
+          "pk_table_cells",
+          "CREATE UNIQUE INDEX pk_table_cells ON public.table_cells USING btree (cell_id)"
+        ],
+        [
+          "table_cells",
+          "uq_table_cells_table_id_row_idx_col_idx",
+          "CREATE UNIQUE INDEX uq_table_cells_table_id_row_idx_col_idx ON public.table_cells USING btree (table_id, row_idx, col_idx)"
+        ],
+        [
+          "tables",
+          "ix_tables_doc_id_ordinal",
+          "CREATE UNIQUE INDEX ix_tables_doc_id_ordinal ON public.tables USING btree (doc_id, ordinal)"
+        ],
+        [
+          "tables",
+          "ix_tables_doc_id_statement_kind",
+          "CREATE INDEX ix_tables_doc_id_statement_kind ON public.tables USING btree (doc_id, statement_kind)"
+        ],
+        [
+          "tables",
+          "pk_tables",
+          "CREATE UNIQUE INDEX pk_tables ON public.tables USING btree (table_id)"
+        ],
+        [
+          "xbrl_facts",
+          "pk_xbrl_facts",
+          "CREATE UNIQUE INDEX pk_xbrl_facts ON public.xbrl_facts USING btree (xbrl_fact_id)"
+        ],
+        [
+          "xbrl_facts",
+          "uq_xbrl_facts_identity",
+          "CREATE UNIQUE INDEX uq_xbrl_facts_identity ON public.xbrl_facts USING btree (entity_id, concept, period_end, period_start, unit, scale, currency, accession) NULLS NOT DISTINCT"
+        ]
+      ],
+      [
+        [
+          "alembic_version",
+          "alembic_version_pkc",
+          "PRIMARY KEY (version_num)"
+        ],
+        [
+          "blocks",
+          "ck_blocks_block_kind",
+          "CHECK (((block_type)::text = ANY ((ARRAY['title'::character varying, 'para'::character varying, 'table'::character varying, 'figure'::character varying, 'footnote'::character varying, 'header'::character varying, 'footer'::character varying])::text[])))"
+        ],
+        [
+          "blocks",
+          "fk_blocks_doc_id_documents",
+          "FOREIGN KEY (doc_id) REFERENCES documents(doc_id) ON DELETE CASCADE"
+        ],
+        [
+          "blocks",
+          "fk_blocks_parent_block_id_blocks",
+          "FOREIGN KEY (parent_block_id) REFERENCES blocks(block_id) ON DELETE SET NULL"
+        ],
+        [
+          "blocks",
+          "pk_blocks",
+          "PRIMARY KEY (block_id)"
+        ],
+        [
+          "chunk_embeddings",
+          "fk_chunk_embeddings_chunk_id_chunks",
+          "FOREIGN KEY (chunk_id) REFERENCES chunks(chunk_id) ON DELETE CASCADE"
+        ],
+        [
+          "chunk_embeddings",
+          "pk_chunk_embeddings",
+          "PRIMARY KEY (chunk_id)"
+        ],
+        [
+          "chunks",
+          "ck_chunks_chunk_type",
+          "CHECK (((chunk_type)::text = ANY ((ARRAY['row'::character varying, 'intro'::character varying, 'text'::character varying])::text[])))"
+        ],
+        [
+          "chunks",
+          "fk_chunks_block_id_blocks",
+          "FOREIGN KEY (block_id) REFERENCES blocks(block_id) ON DELETE CASCADE"
+        ],
+        [
+          "chunks",
+          "fk_chunks_doc_id_documents",
+          "FOREIGN KEY (doc_id) REFERENCES documents(doc_id) ON DELETE CASCADE"
+        ],
+        [
+          "chunks",
+          "fk_chunks_table_id_tables",
+          "FOREIGN KEY (table_id) REFERENCES tables(table_id) ON DELETE CASCADE"
+        ],
+        [
+          "chunks",
+          "pk_chunks",
+          "PRIMARY KEY (chunk_id)"
+        ],
+        [
+          "chunks",
+          "uq_chunks_table_id_chunk_type_row_idx",
+          "UNIQUE (table_id, chunk_type, row_idx)"
+        ],
+        [
+          "concept_map",
+          "fk_concept_map_metric_code_metric_dict",
+          "FOREIGN KEY (metric_code) REFERENCES metric_dict(code)"
+        ],
+        [
+          "concept_map",
+          "pk_concept_map",
+          "PRIMARY KEY (concept, metric_code)"
+        ],
+        [
+          "documents",
+          "ck_documents_extractor",
+          "CHECK (((extractor)::text = ANY ((ARRAY['html_table'::character varying, 'pdf_lines'::character varying, 'pdf_text'::character varying, 'rapidocr'::character varying])::text[])))"
+        ],
+        [
+          "documents",
+          "ck_documents_source_kind",
+          "CHECK (((source_kind)::text = ANY ((ARRAY['html_filing'::character varying, 'native_pdf'::character varying, 'unknown'::character varying, 'scanned_pdf'::character varying])::text[])))"
+        ],
+        [
+          "documents",
+          "fk_documents_supersedes_id_documents",
+          "FOREIGN KEY (supersedes_id) REFERENCES documents(doc_id) ON DELETE SET NULL"
+        ],
+        [
+          "documents",
+          "pk_documents",
+          "PRIMARY KEY (doc_id)"
+        ],
+        [
+          "documents",
+          "uq_documents_file_hash",
+          "UNIQUE (file_hash)"
+        ],
+        [
+          "dynamic_config",
+          "pk_dynamic_config",
+          "PRIMARY KEY (key)"
+        ],
+        [
+          "entities",
+          "pk_entities",
+          "PRIMARY KEY (entity_id)"
+        ],
+        [
+          "entities",
+          "uq_entities_cik",
+          "UNIQUE (cik)"
+        ],
+        [
+          "fact_gaps",
+          "fk_fact_gaps_document_id_documents",
+          "FOREIGN KEY (document_id) REFERENCES documents(doc_id)"
+        ],
+        [
+          "fact_gaps",
+          "fk_fact_gaps_entity_id_entities",
+          "FOREIGN KEY (entity_id) REFERENCES entities(entity_id)"
+        ],
+        [
+          "fact_gaps",
+          "pk_fact_gaps",
+          "PRIMARY KEY (gap_id)"
+        ],
+        [
+          "facts",
+          "ck_facts_ck_facts_confidence",
+          "CHECK (((confidence >= (0)::numeric) AND (confidence <= (1)::numeric)))"
+        ],
+        [
+          "facts",
+          "ck_facts_ck_facts_finite_value",
+          "CHECK ((value_num <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])))"
+        ],
+        [
+          "facts",
+          "ck_facts_ck_facts_period_start",
+          "CHECK (((period_start IS NULL) OR ((period_start <= period_end) AND ((period_type)::text <> 'point_in_time'::text))))"
+        ],
+        [
+          "facts",
+          "ck_facts_ck_facts_positive_scale",
+          "CHECK ((scale > 0))"
+        ],
+        [
+          "facts",
+          "ck_facts_period_precision",
+          "CHECK (((period_precision)::text = ANY ((ARRAY['exact'::character varying, 'year'::character varying])::text[])))"
+        ],
+        [
+          "facts",
+          "ck_facts_unit_source",
+          "CHECK (((unit_source)::text = ANY ((ARRAY['table'::character varying, 'inherited'::character varying])::text[])))"
+        ],
+        [
+          "facts",
+          "ck_facts_xbrl_agreement",
+          "CHECK (((xbrl_agreement)::text = ANY ((ARRAY['match'::character varying, 'mismatch'::character varying, 'rounding_diff'::character varying, 'no_data'::character varying])::text[])))"
+        ],
+        [
+          "facts",
+          "fk_facts_entity_id_entities",
+          "FOREIGN KEY (entity_id) REFERENCES entities(entity_id)"
+        ],
+        [
+          "facts",
+          "fk_facts_metric_code_metric_dict",
+          "FOREIGN KEY (metric_code) REFERENCES metric_dict(code)"
+        ],
+        [
+          "facts",
+          "fk_facts_source_cell_id_table_cells",
+          "FOREIGN KEY (source_cell_id) REFERENCES table_cells(cell_id)"
+        ],
+        [
+          "facts",
+          "fk_facts_source_chunk_id_chunks",
+          "FOREIGN KEY (source_chunk_id) REFERENCES chunks(chunk_id)"
+        ],
+        [
+          "facts",
+          "fk_facts_superseded_by_facts",
+          "FOREIGN KEY (superseded_by) REFERENCES facts(fact_id)"
+        ],
+        [
+          "facts",
+          "pk_facts",
+          "PRIMARY KEY (fact_id)"
+        ],
+        [
+          "ingest_events",
+          "fk_ingest_events_job_id_ingest_jobs",
+          "FOREIGN KEY (job_id) REFERENCES ingest_jobs(job_id) ON DELETE CASCADE"
+        ],
+        [
+          "ingest_events",
+          "pk_ingest_events",
+          "PRIMARY KEY (job_id, event_id)"
+        ],
+        [
+          "ingest_jobs",
+          "ck_ingest_jobs_job_stage",
+          "CHECK (((stage)::text = ANY ((ARRAY['parse'::character varying, 'chunk'::character varying, 'embed'::character varying])::text[])))"
+        ],
+        [
+          "ingest_jobs",
+          "ck_ingest_jobs_job_status",
+          "CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'running'::character varying, 'succeeded'::character varying, 'failed'::character varying, 'canceled'::character varying])::text[])))"
+        ],
+        [
+          "ingest_jobs",
+          "fk_ingest_jobs_doc_id_documents",
+          "FOREIGN KEY (doc_id) REFERENCES documents(doc_id) ON DELETE CASCADE"
+        ],
+        [
+          "ingest_jobs",
+          "pk_ingest_jobs",
+          "PRIMARY KEY (job_id)"
+        ],
+        [
+          "metric_dict",
+          "pk_metric_dict",
+          "PRIMARY KEY (code)"
+        ],
+        [
+          "pages",
+          "fk_pages_doc_id_documents",
+          "FOREIGN KEY (doc_id) REFERENCES documents(doc_id) ON DELETE CASCADE"
+        ],
+        [
+          "pages",
+          "pk_pages",
+          "PRIMARY KEY (doc_id, page_no)"
+        ],
+        [
+          "table_cells",
+          "ck_table_cells_cell_kind",
+          "CHECK (((value_type)::text = ANY ((ARRAY['number'::character varying, 'text'::character varying, 'date'::character varying, 'percent'::character varying, 'empty'::character varying, 'covered'::character varying])::text[])))"
+        ],
+        [
+          "table_cells",
+          "fk_table_cells_table_id_tables",
+          "FOREIGN KEY (table_id) REFERENCES tables(table_id) ON DELETE CASCADE"
+        ],
+        [
+          "table_cells",
+          "pk_table_cells",
+          "PRIMARY KEY (cell_id)"
+        ],
+        [
+          "table_cells",
+          "uq_table_cells_table_id_row_idx_col_idx",
+          "UNIQUE (table_id, row_idx, col_idx)"
+        ],
+        [
+          "tables",
+          "ck_tables_extractor",
+          "CHECK (((extractor)::text = ANY ((ARRAY['html_table'::character varying, 'pdf_lines'::character varying, 'pdf_text'::character varying, 'rapidocr'::character varying])::text[])))"
+        ],
+        [
+          "tables",
+          "ck_tables_statement_kind",
+          "CHECK (((statement_kind)::text = ANY ((ARRAY['balance_sheet'::character varying, 'income_statement'::character varying, 'cash_flow'::character varying, 'other'::character varying])::text[])))"
+        ],
+        [
+          "tables",
+          "fk_tables_doc_id_documents",
+          "FOREIGN KEY (doc_id) REFERENCES documents(doc_id) ON DELETE CASCADE"
+        ],
+        [
+          "tables",
+          "pk_tables",
+          "PRIMARY KEY (table_id)"
+        ],
+        [
+          "xbrl_facts",
+          "fk_xbrl_facts_entity_id_entities",
+          "FOREIGN KEY (entity_id) REFERENCES entities(entity_id)"
+        ],
+        [
+          "xbrl_facts",
+          "pk_xbrl_facts",
+          "PRIMARY KEY (xbrl_fact_id)"
+        ]
+      ],
+      [
+        [
+          "array_to_halfvec",
+          "CREATE OR REPLACE FUNCTION public.array_to_halfvec(double precision[], integer, boolean)\n RETURNS halfvec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$array_to_halfvec$function$\n"
+        ],
+        [
+          "array_to_halfvec",
+          "CREATE OR REPLACE FUNCTION public.array_to_halfvec(integer[], integer, boolean)\n RETURNS halfvec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$array_to_halfvec$function$\n"
+        ],
+        [
+          "array_to_halfvec",
+          "CREATE OR REPLACE FUNCTION public.array_to_halfvec(numeric[], integer, boolean)\n RETURNS halfvec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$array_to_halfvec$function$\n"
+        ],
+        [
+          "array_to_halfvec",
+          "CREATE OR REPLACE FUNCTION public.array_to_halfvec(real[], integer, boolean)\n RETURNS halfvec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$array_to_halfvec$function$\n"
+        ],
+        [
+          "array_to_sparsevec",
+          "CREATE OR REPLACE FUNCTION public.array_to_sparsevec(double precision[], integer, boolean)\n RETURNS sparsevec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$array_to_sparsevec$function$\n"
+        ],
+        [
+          "array_to_sparsevec",
+          "CREATE OR REPLACE FUNCTION public.array_to_sparsevec(integer[], integer, boolean)\n RETURNS sparsevec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$array_to_sparsevec$function$\n"
+        ],
+        [
+          "array_to_sparsevec",
+          "CREATE OR REPLACE FUNCTION public.array_to_sparsevec(numeric[], integer, boolean)\n RETURNS sparsevec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$array_to_sparsevec$function$\n"
+        ],
+        [
+          "array_to_sparsevec",
+          "CREATE OR REPLACE FUNCTION public.array_to_sparsevec(real[], integer, boolean)\n RETURNS sparsevec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$array_to_sparsevec$function$\n"
+        ],
+        [
+          "array_to_vector",
+          "CREATE OR REPLACE FUNCTION public.array_to_vector(double precision[], integer, boolean)\n RETURNS vector\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$array_to_vector$function$\n"
+        ],
+        [
+          "array_to_vector",
+          "CREATE OR REPLACE FUNCTION public.array_to_vector(integer[], integer, boolean)\n RETURNS vector\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$array_to_vector$function$\n"
+        ],
+        [
+          "array_to_vector",
+          "CREATE OR REPLACE FUNCTION public.array_to_vector(numeric[], integer, boolean)\n RETURNS vector\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$array_to_vector$function$\n"
+        ],
+        [
+          "array_to_vector",
+          "CREATE OR REPLACE FUNCTION public.array_to_vector(real[], integer, boolean)\n RETURNS vector\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$array_to_vector$function$\n"
+        ],
+        [
+          "binary_quantize",
+          "CREATE OR REPLACE FUNCTION public.binary_quantize(halfvec)\n RETURNS bit\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_binary_quantize$function$\n"
+        ],
+        [
+          "binary_quantize",
+          "CREATE OR REPLACE FUNCTION public.binary_quantize(vector)\n RETURNS bit\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$binary_quantize$function$\n"
+        ],
+        [
+          "cosine_distance",
+          "CREATE OR REPLACE FUNCTION public.cosine_distance(halfvec, halfvec)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_cosine_distance$function$\n"
+        ],
+        [
+          "cosine_distance",
+          "CREATE OR REPLACE FUNCTION public.cosine_distance(sparsevec, sparsevec)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$sparsevec_cosine_distance$function$\n"
+        ],
+        [
+          "cosine_distance",
+          "CREATE OR REPLACE FUNCTION public.cosine_distance(vector, vector)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$cosine_distance$function$\n"
+        ],
+        [
+          "gin_extract_query_trgm",
+          "CREATE OR REPLACE FUNCTION public.gin_extract_query_trgm(text, internal, smallint, internal, internal, internal, internal)\n RETURNS internal\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gin_extract_query_trgm$function$\n"
+        ],
+        [
+          "gin_extract_value_trgm",
+          "CREATE OR REPLACE FUNCTION public.gin_extract_value_trgm(text, internal)\n RETURNS internal\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gin_extract_value_trgm$function$\n"
+        ],
+        [
+          "gin_trgm_consistent",
+          "CREATE OR REPLACE FUNCTION public.gin_trgm_consistent(internal, smallint, text, integer, internal, internal, internal, internal)\n RETURNS boolean\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gin_trgm_consistent$function$\n"
+        ],
+        [
+          "gin_trgm_triconsistent",
+          "CREATE OR REPLACE FUNCTION public.gin_trgm_triconsistent(internal, smallint, text, integer, internal, internal, internal)\n RETURNS \"char\"\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gin_trgm_triconsistent$function$\n"
+        ],
+        [
+          "gtrgm_compress",
+          "CREATE OR REPLACE FUNCTION public.gtrgm_compress(internal)\n RETURNS internal\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gtrgm_compress$function$\n"
+        ],
+        [
+          "gtrgm_consistent",
+          "CREATE OR REPLACE FUNCTION public.gtrgm_consistent(internal, text, smallint, oid, internal)\n RETURNS boolean\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gtrgm_consistent$function$\n"
+        ],
+        [
+          "gtrgm_decompress",
+          "CREATE OR REPLACE FUNCTION public.gtrgm_decompress(internal)\n RETURNS internal\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gtrgm_decompress$function$\n"
+        ],
+        [
+          "gtrgm_distance",
+          "CREATE OR REPLACE FUNCTION public.gtrgm_distance(internal, text, smallint, oid, internal)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gtrgm_distance$function$\n"
+        ],
+        [
+          "gtrgm_in",
+          "CREATE OR REPLACE FUNCTION public.gtrgm_in(cstring)\n RETURNS gtrgm\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gtrgm_in$function$\n"
+        ],
+        [
+          "gtrgm_options",
+          "CREATE OR REPLACE FUNCTION public.gtrgm_options(internal)\n RETURNS void\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE\nAS '$libdir/pg_trgm', $function$gtrgm_options$function$\n"
+        ],
+        [
+          "gtrgm_out",
+          "CREATE OR REPLACE FUNCTION public.gtrgm_out(gtrgm)\n RETURNS cstring\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gtrgm_out$function$\n"
+        ],
+        [
+          "gtrgm_penalty",
+          "CREATE OR REPLACE FUNCTION public.gtrgm_penalty(internal, internal, internal)\n RETURNS internal\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gtrgm_penalty$function$\n"
+        ],
+        [
+          "gtrgm_picksplit",
+          "CREATE OR REPLACE FUNCTION public.gtrgm_picksplit(internal, internal)\n RETURNS internal\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gtrgm_picksplit$function$\n"
+        ],
+        [
+          "gtrgm_same",
+          "CREATE OR REPLACE FUNCTION public.gtrgm_same(gtrgm, gtrgm, internal)\n RETURNS internal\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gtrgm_same$function$\n"
+        ],
+        [
+          "gtrgm_union",
+          "CREATE OR REPLACE FUNCTION public.gtrgm_union(internal, internal)\n RETURNS gtrgm\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$gtrgm_union$function$\n"
+        ],
+        [
+          "halfvec",
+          "CREATE OR REPLACE FUNCTION public.halfvec(halfvec, integer, boolean)\n RETURNS halfvec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec$function$\n"
+        ],
+        [
+          "halfvec_accum",
+          "CREATE OR REPLACE FUNCTION public.halfvec_accum(double precision[], halfvec)\n RETURNS double precision[]\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_accum$function$\n"
+        ],
+        [
+          "halfvec_add",
+          "CREATE OR REPLACE FUNCTION public.halfvec_add(halfvec, halfvec)\n RETURNS halfvec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_add$function$\n"
+        ],
+        [
+          "halfvec_avg",
+          "CREATE OR REPLACE FUNCTION public.halfvec_avg(double precision[])\n RETURNS halfvec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_avg$function$\n"
+        ],
+        [
+          "halfvec_cmp",
+          "CREATE OR REPLACE FUNCTION public.halfvec_cmp(halfvec, halfvec)\n RETURNS integer\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_cmp$function$\n"
+        ],
+        [
+          "halfvec_combine",
+          "CREATE OR REPLACE FUNCTION public.halfvec_combine(double precision[], double precision[])\n RETURNS double precision[]\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_combine$function$\n"
+        ],
+        [
+          "halfvec_concat",
+          "CREATE OR REPLACE FUNCTION public.halfvec_concat(halfvec, halfvec)\n RETURNS halfvec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_concat$function$\n"
+        ],
+        [
+          "halfvec_eq",
+          "CREATE OR REPLACE FUNCTION public.halfvec_eq(halfvec, halfvec)\n RETURNS boolean\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_eq$function$\n"
+        ],
+        [
+          "halfvec_ge",
+          "CREATE OR REPLACE FUNCTION public.halfvec_ge(halfvec, halfvec)\n RETURNS boolean\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_ge$function$\n"
+        ],
+        [
+          "halfvec_gt",
+          "CREATE OR REPLACE FUNCTION public.halfvec_gt(halfvec, halfvec)\n RETURNS boolean\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_gt$function$\n"
+        ],
+        [
+          "halfvec_in",
+          "CREATE OR REPLACE FUNCTION public.halfvec_in(cstring, oid, integer)\n RETURNS halfvec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_in$function$\n"
+        ],
+        [
+          "halfvec_l2_squared_distance",
+          "CREATE OR REPLACE FUNCTION public.halfvec_l2_squared_distance(halfvec, halfvec)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_l2_squared_distance$function$\n"
+        ],
+        [
+          "halfvec_le",
+          "CREATE OR REPLACE FUNCTION public.halfvec_le(halfvec, halfvec)\n RETURNS boolean\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_le$function$\n"
+        ],
+        [
+          "halfvec_lt",
+          "CREATE OR REPLACE FUNCTION public.halfvec_lt(halfvec, halfvec)\n RETURNS boolean\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_lt$function$\n"
+        ],
+        [
+          "halfvec_mul",
+          "CREATE OR REPLACE FUNCTION public.halfvec_mul(halfvec, halfvec)\n RETURNS halfvec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_mul$function$\n"
+        ],
+        [
+          "halfvec_ne",
+          "CREATE OR REPLACE FUNCTION public.halfvec_ne(halfvec, halfvec)\n RETURNS boolean\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_ne$function$\n"
+        ],
+        [
+          "halfvec_negative_inner_product",
+          "CREATE OR REPLACE FUNCTION public.halfvec_negative_inner_product(halfvec, halfvec)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_negative_inner_product$function$\n"
+        ],
+        [
+          "halfvec_out",
+          "CREATE OR REPLACE FUNCTION public.halfvec_out(halfvec)\n RETURNS cstring\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_out$function$\n"
+        ],
+        [
+          "halfvec_recv",
+          "CREATE OR REPLACE FUNCTION public.halfvec_recv(internal, oid, integer)\n RETURNS halfvec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_recv$function$\n"
+        ],
+        [
+          "halfvec_send",
+          "CREATE OR REPLACE FUNCTION public.halfvec_send(halfvec)\n RETURNS bytea\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_send$function$\n"
+        ],
+        [
+          "halfvec_spherical_distance",
+          "CREATE OR REPLACE FUNCTION public.halfvec_spherical_distance(halfvec, halfvec)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_spherical_distance$function$\n"
+        ],
+        [
+          "halfvec_sub",
+          "CREATE OR REPLACE FUNCTION public.halfvec_sub(halfvec, halfvec)\n RETURNS halfvec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_sub$function$\n"
+        ],
+        [
+          "halfvec_to_float4",
+          "CREATE OR REPLACE FUNCTION public.halfvec_to_float4(halfvec, integer, boolean)\n RETURNS real[]\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_to_float4$function$\n"
+        ],
+        [
+          "halfvec_to_sparsevec",
+          "CREATE OR REPLACE FUNCTION public.halfvec_to_sparsevec(halfvec, integer, boolean)\n RETURNS sparsevec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_to_sparsevec$function$\n"
+        ],
+        [
+          "halfvec_to_vector",
+          "CREATE OR REPLACE FUNCTION public.halfvec_to_vector(halfvec, integer, boolean)\n RETURNS vector\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_to_vector$function$\n"
+        ],
+        [
+          "halfvec_typmod_in",
+          "CREATE OR REPLACE FUNCTION public.halfvec_typmod_in(cstring[])\n RETURNS integer\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_typmod_in$function$\n"
+        ],
+        [
+          "hamming_distance",
+          "CREATE OR REPLACE FUNCTION public.hamming_distance(bit, bit)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$hamming_distance$function$\n"
+        ],
+        [
+          "hnsw_bit_support",
+          "CREATE OR REPLACE FUNCTION public.hnsw_bit_support(internal)\n RETURNS internal\n LANGUAGE c\nAS '$libdir/vector', $function$hnsw_bit_support$function$\n"
+        ],
+        [
+          "hnsw_halfvec_support",
+          "CREATE OR REPLACE FUNCTION public.hnsw_halfvec_support(internal)\n RETURNS internal\n LANGUAGE c\nAS '$libdir/vector', $function$hnsw_halfvec_support$function$\n"
+        ],
+        [
+          "hnsw_sparsevec_support",
+          "CREATE OR REPLACE FUNCTION public.hnsw_sparsevec_support(internal)\n RETURNS internal\n LANGUAGE c\nAS '$libdir/vector', $function$hnsw_sparsevec_support$function$\n"
+        ],
+        [
+          "hnswhandler",
+          "CREATE OR REPLACE FUNCTION public.hnswhandler(internal)\n RETURNS index_am_handler\n LANGUAGE c\nAS '$libdir/vector', $function$hnswhandler$function$\n"
+        ],
+        [
+          "inner_product",
+          "CREATE OR REPLACE FUNCTION public.inner_product(halfvec, halfvec)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_inner_product$function$\n"
+        ],
+        [
+          "inner_product",
+          "CREATE OR REPLACE FUNCTION public.inner_product(sparsevec, sparsevec)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$sparsevec_inner_product$function$\n"
+        ],
+        [
+          "inner_product",
+          "CREATE OR REPLACE FUNCTION public.inner_product(vector, vector)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$inner_product$function$\n"
+        ],
+        [
+          "ivfflat_bit_support",
+          "CREATE OR REPLACE FUNCTION public.ivfflat_bit_support(internal)\n RETURNS internal\n LANGUAGE c\nAS '$libdir/vector', $function$ivfflat_bit_support$function$\n"
+        ],
+        [
+          "ivfflat_halfvec_support",
+          "CREATE OR REPLACE FUNCTION public.ivfflat_halfvec_support(internal)\n RETURNS internal\n LANGUAGE c\nAS '$libdir/vector', $function$ivfflat_halfvec_support$function$\n"
+        ],
+        [
+          "ivfflathandler",
+          "CREATE OR REPLACE FUNCTION public.ivfflathandler(internal)\n RETURNS index_am_handler\n LANGUAGE c\nAS '$libdir/vector', $function$ivfflathandler$function$\n"
+        ],
+        [
+          "jaccard_distance",
+          "CREATE OR REPLACE FUNCTION public.jaccard_distance(bit, bit)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$jaccard_distance$function$\n"
+        ],
+        [
+          "jieba_end",
+          "CREATE OR REPLACE FUNCTION public.jieba_end(internal)\n RETURNS void\n LANGUAGE c\n STRICT\nAS '$libdir/pg_jieba', $function$jieba_end$function$\n"
+        ],
+        [
+          "jieba_gettoken",
+          "CREATE OR REPLACE FUNCTION public.jieba_gettoken(internal, internal, internal)\n RETURNS internal\n LANGUAGE c\n STRICT\nAS '$libdir/pg_jieba', $function$jieba_gettoken$function$\n"
+        ],
+        [
+          "jieba_hmm_start",
+          "CREATE OR REPLACE FUNCTION public.jieba_hmm_start(internal, integer)\n RETURNS internal\n LANGUAGE c\n STRICT\nAS '$libdir/pg_jieba', $function$jieba_hmm_start$function$\n"
+        ],
+        [
+          "jieba_lextype",
+          "CREATE OR REPLACE FUNCTION public.jieba_lextype(internal)\n RETURNS internal\n LANGUAGE c\n STRICT\nAS '$libdir/pg_jieba', $function$jieba_lextype$function$\n"
+        ],
+        [
+          "jieba_mp_start",
+          "CREATE OR REPLACE FUNCTION public.jieba_mp_start(internal, integer)\n RETURNS internal\n LANGUAGE c\n STRICT\nAS '$libdir/pg_jieba', $function$jieba_mp_start$function$\n"
+        ],
+        [
+          "jieba_query_start",
+          "CREATE OR REPLACE FUNCTION public.jieba_query_start(internal, integer)\n RETURNS internal\n LANGUAGE c\n STRICT\nAS '$libdir/pg_jieba', $function$jieba_query_start$function$\n"
+        ],
+        [
+          "jieba_reload_dict",
+          "CREATE OR REPLACE FUNCTION public.jieba_reload_dict()\n RETURNS void\n LANGUAGE c\n STRICT\nAS '$libdir/pg_jieba', $function$jieba_reload_dict$function$\n"
+        ],
+        [
+          "jieba_start",
+          "CREATE OR REPLACE FUNCTION public.jieba_start(internal, integer)\n RETURNS internal\n LANGUAGE c\n STRICT\nAS '$libdir/pg_jieba', $function$jieba_start$function$\n"
+        ],
+        [
+          "l1_distance",
+          "CREATE OR REPLACE FUNCTION public.l1_distance(halfvec, halfvec)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_l1_distance$function$\n"
+        ],
+        [
+          "l1_distance",
+          "CREATE OR REPLACE FUNCTION public.l1_distance(sparsevec, sparsevec)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$sparsevec_l1_distance$function$\n"
+        ],
+        [
+          "l1_distance",
+          "CREATE OR REPLACE FUNCTION public.l1_distance(vector, vector)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$l1_distance$function$\n"
+        ],
+        [
+          "l2_distance",
+          "CREATE OR REPLACE FUNCTION public.l2_distance(halfvec, halfvec)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_l2_distance$function$\n"
+        ],
+        [
+          "l2_distance",
+          "CREATE OR REPLACE FUNCTION public.l2_distance(sparsevec, sparsevec)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$sparsevec_l2_distance$function$\n"
+        ],
+        [
+          "l2_distance",
+          "CREATE OR REPLACE FUNCTION public.l2_distance(vector, vector)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$l2_distance$function$\n"
+        ],
+        [
+          "l2_norm",
+          "CREATE OR REPLACE FUNCTION public.l2_norm(halfvec)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_l2_norm$function$\n"
+        ],
+        [
+          "l2_norm",
+          "CREATE OR REPLACE FUNCTION public.l2_norm(sparsevec)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$sparsevec_l2_norm$function$\n"
+        ],
+        [
+          "l2_normalize",
+          "CREATE OR REPLACE FUNCTION public.l2_normalize(halfvec)\n RETURNS halfvec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_l2_normalize$function$\n"
+        ],
+        [
+          "l2_normalize",
+          "CREATE OR REPLACE FUNCTION public.l2_normalize(sparsevec)\n RETURNS sparsevec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$sparsevec_l2_normalize$function$\n"
+        ],
+        [
+          "l2_normalize",
+          "CREATE OR REPLACE FUNCTION public.l2_normalize(vector)\n RETURNS vector\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$l2_normalize$function$\n"
+        ],
+        [
+          "set_limit",
+          "CREATE OR REPLACE FUNCTION public.set_limit(real)\n RETURNS real\n LANGUAGE c\n STRICT\nAS '$libdir/pg_trgm', $function$set_limit$function$\n"
+        ],
+        [
+          "show_limit",
+          "CREATE OR REPLACE FUNCTION public.show_limit()\n RETURNS real\n LANGUAGE c\n STABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$show_limit$function$\n"
+        ],
+        [
+          "show_trgm",
+          "CREATE OR REPLACE FUNCTION public.show_trgm(text)\n RETURNS text[]\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$show_trgm$function$\n"
+        ],
+        [
+          "similarity",
+          "CREATE OR REPLACE FUNCTION public.similarity(text, text)\n RETURNS real\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$similarity$function$\n"
+        ],
+        [
+          "similarity_dist",
+          "CREATE OR REPLACE FUNCTION public.similarity_dist(text, text)\n RETURNS real\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$similarity_dist$function$\n"
+        ],
+        [
+          "similarity_op",
+          "CREATE OR REPLACE FUNCTION public.similarity_op(text, text)\n RETURNS boolean\n LANGUAGE c\n STABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$similarity_op$function$\n"
+        ],
+        [
+          "sparsevec",
+          "CREATE OR REPLACE FUNCTION public.sparsevec(sparsevec, integer, boolean)\n RETURNS sparsevec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$sparsevec$function$\n"
+        ],
+        [
+          "sparsevec_cmp",
+          "CREATE OR REPLACE FUNCTION public.sparsevec_cmp(sparsevec, sparsevec)\n RETURNS integer\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$sparsevec_cmp$function$\n"
+        ],
+        [
+          "sparsevec_eq",
+          "CREATE OR REPLACE FUNCTION public.sparsevec_eq(sparsevec, sparsevec)\n RETURNS boolean\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$sparsevec_eq$function$\n"
+        ],
+        [
+          "sparsevec_ge",
+          "CREATE OR REPLACE FUNCTION public.sparsevec_ge(sparsevec, sparsevec)\n RETURNS boolean\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$sparsevec_ge$function$\n"
+        ],
+        [
+          "sparsevec_gt",
+          "CREATE OR REPLACE FUNCTION public.sparsevec_gt(sparsevec, sparsevec)\n RETURNS boolean\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$sparsevec_gt$function$\n"
+        ],
+        [
+          "sparsevec_in",
+          "CREATE OR REPLACE FUNCTION public.sparsevec_in(cstring, oid, integer)\n RETURNS sparsevec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$sparsevec_in$function$\n"
+        ],
+        [
+          "sparsevec_l2_squared_distance",
+          "CREATE OR REPLACE FUNCTION public.sparsevec_l2_squared_distance(sparsevec, sparsevec)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$sparsevec_l2_squared_distance$function$\n"
+        ],
+        [
+          "sparsevec_le",
+          "CREATE OR REPLACE FUNCTION public.sparsevec_le(sparsevec, sparsevec)\n RETURNS boolean\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$sparsevec_le$function$\n"
+        ],
+        [
+          "sparsevec_lt",
+          "CREATE OR REPLACE FUNCTION public.sparsevec_lt(sparsevec, sparsevec)\n RETURNS boolean\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$sparsevec_lt$function$\n"
+        ],
+        [
+          "sparsevec_ne",
+          "CREATE OR REPLACE FUNCTION public.sparsevec_ne(sparsevec, sparsevec)\n RETURNS boolean\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$sparsevec_ne$function$\n"
+        ],
+        [
+          "sparsevec_negative_inner_product",
+          "CREATE OR REPLACE FUNCTION public.sparsevec_negative_inner_product(sparsevec, sparsevec)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$sparsevec_negative_inner_product$function$\n"
+        ],
+        [
+          "sparsevec_out",
+          "CREATE OR REPLACE FUNCTION public.sparsevec_out(sparsevec)\n RETURNS cstring\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$sparsevec_out$function$\n"
+        ],
+        [
+          "sparsevec_recv",
+          "CREATE OR REPLACE FUNCTION public.sparsevec_recv(internal, oid, integer)\n RETURNS sparsevec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$sparsevec_recv$function$\n"
+        ],
+        [
+          "sparsevec_send",
+          "CREATE OR REPLACE FUNCTION public.sparsevec_send(sparsevec)\n RETURNS bytea\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$sparsevec_send$function$\n"
+        ],
+        [
+          "sparsevec_to_halfvec",
+          "CREATE OR REPLACE FUNCTION public.sparsevec_to_halfvec(sparsevec, integer, boolean)\n RETURNS halfvec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$sparsevec_to_halfvec$function$\n"
+        ],
+        [
+          "sparsevec_to_vector",
+          "CREATE OR REPLACE FUNCTION public.sparsevec_to_vector(sparsevec, integer, boolean)\n RETURNS vector\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$sparsevec_to_vector$function$\n"
+        ],
+        [
+          "sparsevec_typmod_in",
+          "CREATE OR REPLACE FUNCTION public.sparsevec_typmod_in(cstring[])\n RETURNS integer\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$sparsevec_typmod_in$function$\n"
+        ],
+        [
+          "strict_word_similarity",
+          "CREATE OR REPLACE FUNCTION public.strict_word_similarity(text, text)\n RETURNS real\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$strict_word_similarity$function$\n"
+        ],
+        [
+          "strict_word_similarity_commutator_op",
+          "CREATE OR REPLACE FUNCTION public.strict_word_similarity_commutator_op(text, text)\n RETURNS boolean\n LANGUAGE c\n STABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$strict_word_similarity_commutator_op$function$\n"
+        ],
+        [
+          "strict_word_similarity_dist_commutator_op",
+          "CREATE OR REPLACE FUNCTION public.strict_word_similarity_dist_commutator_op(text, text)\n RETURNS real\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$strict_word_similarity_dist_commutator_op$function$\n"
+        ],
+        [
+          "strict_word_similarity_dist_op",
+          "CREATE OR REPLACE FUNCTION public.strict_word_similarity_dist_op(text, text)\n RETURNS real\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$strict_word_similarity_dist_op$function$\n"
+        ],
+        [
+          "strict_word_similarity_op",
+          "CREATE OR REPLACE FUNCTION public.strict_word_similarity_op(text, text)\n RETURNS boolean\n LANGUAGE c\n STABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$strict_word_similarity_op$function$\n"
+        ],
+        [
+          "subvector",
+          "CREATE OR REPLACE FUNCTION public.subvector(halfvec, integer, integer)\n RETURNS halfvec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_subvector$function$\n"
+        ],
+        [
+          "subvector",
+          "CREATE OR REPLACE FUNCTION public.subvector(vector, integer, integer)\n RETURNS vector\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$subvector$function$\n"
+        ],
+        [
+          "vector",
+          "CREATE OR REPLACE FUNCTION public.vector(vector, integer, boolean)\n RETURNS vector\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector$function$\n"
+        ],
+        [
+          "vector_accum",
+          "CREATE OR REPLACE FUNCTION public.vector_accum(double precision[], vector)\n RETURNS double precision[]\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_accum$function$\n"
+        ],
+        [
+          "vector_add",
+          "CREATE OR REPLACE FUNCTION public.vector_add(vector, vector)\n RETURNS vector\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_add$function$\n"
+        ],
+        [
+          "vector_avg",
+          "CREATE OR REPLACE FUNCTION public.vector_avg(double precision[])\n RETURNS vector\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_avg$function$\n"
+        ],
+        [
+          "vector_cmp",
+          "CREATE OR REPLACE FUNCTION public.vector_cmp(vector, vector)\n RETURNS integer\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_cmp$function$\n"
+        ],
+        [
+          "vector_combine",
+          "CREATE OR REPLACE FUNCTION public.vector_combine(double precision[], double precision[])\n RETURNS double precision[]\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_combine$function$\n"
+        ],
+        [
+          "vector_concat",
+          "CREATE OR REPLACE FUNCTION public.vector_concat(vector, vector)\n RETURNS vector\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_concat$function$\n"
+        ],
+        [
+          "vector_dims",
+          "CREATE OR REPLACE FUNCTION public.vector_dims(halfvec)\n RETURNS integer\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$halfvec_vector_dims$function$\n"
+        ],
+        [
+          "vector_dims",
+          "CREATE OR REPLACE FUNCTION public.vector_dims(vector)\n RETURNS integer\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_dims$function$\n"
+        ],
+        [
+          "vector_eq",
+          "CREATE OR REPLACE FUNCTION public.vector_eq(vector, vector)\n RETURNS boolean\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_eq$function$\n"
+        ],
+        [
+          "vector_ge",
+          "CREATE OR REPLACE FUNCTION public.vector_ge(vector, vector)\n RETURNS boolean\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_ge$function$\n"
+        ],
+        [
+          "vector_gt",
+          "CREATE OR REPLACE FUNCTION public.vector_gt(vector, vector)\n RETURNS boolean\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_gt$function$\n"
+        ],
+        [
+          "vector_in",
+          "CREATE OR REPLACE FUNCTION public.vector_in(cstring, oid, integer)\n RETURNS vector\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_in$function$\n"
+        ],
+        [
+          "vector_l2_squared_distance",
+          "CREATE OR REPLACE FUNCTION public.vector_l2_squared_distance(vector, vector)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_l2_squared_distance$function$\n"
+        ],
+        [
+          "vector_le",
+          "CREATE OR REPLACE FUNCTION public.vector_le(vector, vector)\n RETURNS boolean\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_le$function$\n"
+        ],
+        [
+          "vector_lt",
+          "CREATE OR REPLACE FUNCTION public.vector_lt(vector, vector)\n RETURNS boolean\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_lt$function$\n"
+        ],
+        [
+          "vector_mul",
+          "CREATE OR REPLACE FUNCTION public.vector_mul(vector, vector)\n RETURNS vector\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_mul$function$\n"
+        ],
+        [
+          "vector_ne",
+          "CREATE OR REPLACE FUNCTION public.vector_ne(vector, vector)\n RETURNS boolean\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_ne$function$\n"
+        ],
+        [
+          "vector_negative_inner_product",
+          "CREATE OR REPLACE FUNCTION public.vector_negative_inner_product(vector, vector)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_negative_inner_product$function$\n"
+        ],
+        [
+          "vector_norm",
+          "CREATE OR REPLACE FUNCTION public.vector_norm(vector)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_norm$function$\n"
+        ],
+        [
+          "vector_out",
+          "CREATE OR REPLACE FUNCTION public.vector_out(vector)\n RETURNS cstring\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_out$function$\n"
+        ],
+        [
+          "vector_recv",
+          "CREATE OR REPLACE FUNCTION public.vector_recv(internal, oid, integer)\n RETURNS vector\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_recv$function$\n"
+        ],
+        [
+          "vector_send",
+          "CREATE OR REPLACE FUNCTION public.vector_send(vector)\n RETURNS bytea\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_send$function$\n"
+        ],
+        [
+          "vector_spherical_distance",
+          "CREATE OR REPLACE FUNCTION public.vector_spherical_distance(vector, vector)\n RETURNS double precision\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_spherical_distance$function$\n"
+        ],
+        [
+          "vector_sub",
+          "CREATE OR REPLACE FUNCTION public.vector_sub(vector, vector)\n RETURNS vector\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_sub$function$\n"
+        ],
+        [
+          "vector_to_float4",
+          "CREATE OR REPLACE FUNCTION public.vector_to_float4(vector, integer, boolean)\n RETURNS real[]\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_to_float4$function$\n"
+        ],
+        [
+          "vector_to_halfvec",
+          "CREATE OR REPLACE FUNCTION public.vector_to_halfvec(vector, integer, boolean)\n RETURNS halfvec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_to_halfvec$function$\n"
+        ],
+        [
+          "vector_to_sparsevec",
+          "CREATE OR REPLACE FUNCTION public.vector_to_sparsevec(vector, integer, boolean)\n RETURNS sparsevec\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_to_sparsevec$function$\n"
+        ],
+        [
+          "vector_typmod_in",
+          "CREATE OR REPLACE FUNCTION public.vector_typmod_in(cstring[])\n RETURNS integer\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/vector', $function$vector_typmod_in$function$\n"
+        ],
+        [
+          "word_similarity",
+          "CREATE OR REPLACE FUNCTION public.word_similarity(text, text)\n RETURNS real\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$word_similarity$function$\n"
+        ],
+        [
+          "word_similarity_commutator_op",
+          "CREATE OR REPLACE FUNCTION public.word_similarity_commutator_op(text, text)\n RETURNS boolean\n LANGUAGE c\n STABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$word_similarity_commutator_op$function$\n"
+        ],
+        [
+          "word_similarity_dist_commutator_op",
+          "CREATE OR REPLACE FUNCTION public.word_similarity_dist_commutator_op(text, text)\n RETURNS real\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$word_similarity_dist_commutator_op$function$\n"
+        ],
+        [
+          "word_similarity_dist_op",
+          "CREATE OR REPLACE FUNCTION public.word_similarity_dist_op(text, text)\n RETURNS real\n LANGUAGE c\n IMMUTABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$word_similarity_dist_op$function$\n"
+        ],
+        [
+          "word_similarity_op",
+          "CREATE OR REPLACE FUNCTION public.word_similarity_op(text, text)\n RETURNS boolean\n LANGUAGE c\n STABLE PARALLEL SAFE STRICT\nAS '$libdir/pg_trgm', $function$word_similarity_op$function$\n"
+        ]
+      ],
+      [],
+      [],
+      []
+    ]
+  },
+  "schema_sha256": "46ed6edb694d7d3a4cf856fa830fa931869b23ae94ca0679ffc1bef6abebd336",
+  "tables": {
+    "public.alembic_version": {
+      "rows": 1,
+      "row_content_sha256": "e803216eb6a8e935bbec1bb046a4e5a1b0039c661ad41d9af7636f82accc0106",
+      "p4_table_sha256": "dc7362b3fe1188fa4967216f59f5913bc3fdcae7f1c01d7dab2ede13b439138a"
+    },
+    "public.blocks": {
+      "rows": 61209,
+      "row_content_sha256": "4be6f18943018e03e75661658b9ec1c28f018601f80cd81819ee4bb8f738882d",
+      "p4_table_sha256": "759031f7bf05e7e2de58f870204df4e6050284769bc70a28167ad1ebbff90227"
+    },
+    "public.chunk_embeddings": {
+      "rows": 72630,
+      "row_content_sha256": "e8d8c719f3471ca01be5cfd03b448be9201d73d528bb026441ddc259d6bec095",
+      "p4_table_sha256": "7d04a84313e8db8ac495528a9818d2a9e42829f9676180711b23228f83ae161d"
+    },
+    "public.chunks": {
+      "rows": 72630,
+      "row_content_sha256": "a4eb815d3d8137466ea62129cd60aaadcfd9c1a3b9ff32d3f5c29702a50969ff",
+      "p4_table_sha256": "a168861390b0b0425f02c1b8f178481536a38c9cc4e621df143a0a0ef1a70607"
+    },
+    "public.concept_map": {
+      "rows": 0,
+      "row_content_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "p4_table_sha256": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7"
+    },
+    "public.documents": {
+      "rows": 24,
+      "row_content_sha256": "53cc361929387018c940cceb0ac6341cda8ca7b1603a0c46b59255b9d29b0c1b",
+      "p4_table_sha256": "40001e81d9e4373512902f4daf9fe2540c5f7319c88fe3ea3a4c8a82ed9cead2"
+    },
+    "public.dynamic_config": {
+      "rows": 0,
+      "row_content_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "p4_table_sha256": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7"
+    },
+    "public.entities": {
+      "rows": 24,
+      "row_content_sha256": "bea470a9e28c351c9130f23d02e1513ed345381e444dd79f3a4f8ad4fa8bf467",
+      "p4_table_sha256": "1777f172b9bee351e9ab78e483583d8bffaa391814a2a7f9963beb179e78f9f1"
+    },
+    "public.fact_gaps": {
+      "rows": 12012,
+      "row_content_sha256": "d6c1430d42807fb07961e40af833126a1edf4ce18f930d0652e8223dc2dfaefe",
+      "p4_table_sha256": "396df07f982da1d4f442dee0fb75882962ccf6425e506658f94a72fea0bd84f4"
+    },
+    "public.facts": {
+      "rows": 2670,
+      "row_content_sha256": "ffa0c9d52f4f0ca9576c683ce3400fbbf36b84a3ffc7876637f4b9129166a2fc",
+      "p4_table_sha256": "729a178a81c1166343324f0744a7bccfcb0efcc73f0249867633f89aa68406f2"
+    },
+    "public.ingest_events": {
+      "rows": 120,
+      "row_content_sha256": "3514737c4b5b68b3ad8a870d38b878f000e52f4364747100617ac13d400358e1",
+      "p4_table_sha256": "dee96cf38d726e09d2f60b95a5d5e121c2efe5994f57174cf9450c636a4bad5a"
+    },
+    "public.ingest_jobs": {
+      "rows": 24,
+      "row_content_sha256": "bfc8d1fd0f320e33d2a04abff91bacd4842a3a10c938baf4a55e8606ca9a2915",
+      "p4_table_sha256": "92a909285b97dfce692239dba8a4a598b48db58914807f74ae06b855abdb7410"
+    },
+    "public.metric_dict": {
+      "rows": 83,
+      "row_content_sha256": "983a0e3555f9321fa0df2230b55ded356b9942358d45bff0b7eba9c1b0cf98cd",
+      "p4_table_sha256": "3cac786e2eb2c1dc92c6f7c30c69ec409c1291cc3b542fd01ae7829a37433d95"
+    },
+    "public.pages": {
+      "rows": 3431,
+      "row_content_sha256": "0f42e1f5a0b23d00d960598c2df82bb333bbc405214dce8b598240422e88ebbd",
+      "p4_table_sha256": "8a959f2f77b3b808f43f13bfdecc064fbffb870d9a5800b4cc95efe4fb370704"
+    },
+    "public.table_cells": {
+      "rows": 1300169,
+      "row_content_sha256": "4340c234a2e1d5bac07e5ad6dd52db2aea3c7b49b4bf515f979d9333011e8e6b",
+      "p4_table_sha256": "e52eb3f4be2e5cf1ccc1897428844d8b1662d8d4f413ea64d7817b46768cef6f"
+    },
+    "public.tables": {
+      "rows": 6947,
+      "row_content_sha256": "225d01a129461ade2dc287231ac59975fbffbecefc451f89d4d1fd2a0fb4678c",
+      "p4_table_sha256": "39f3162dad326de12255d992c113659f69d19feea478ea620a9fbd4e219a00c1"
+    },
+    "public.xbrl_facts": {
+      "rows": 0,
+      "row_content_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "p4_table_sha256": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7"
+    }
+  },
+  "migration_revisions": [
+    "20261011_0200_p3_drop_dup_idx"
+  ],
+  "dependencies": {
+    "server": {
+      "server_version": "16.15 (Debian 16.15-1.pgdg12+2)",
+      "encoding": "UTF8",
+      "datcollate": "C",
+      "datctype": "C"
+    },
+    "extensions": [
+      {
+        "extname": "pg_jieba",
+        "extversion": "1.1.1"
+      },
+      {
+        "extname": "pg_trgm",
+        "extversion": "1.6"
+      },
+      {
+        "extname": "plpgsql",
+        "extversion": "1.0"
+      },
+      {
+        "extname": "vector",
+        "extversion": "0.8.7"
+      }
+    ],
+    "functions": [
+      {
+        "schema": "fts",
+        "proname": "ft_norm_numbers_v1",
+        "args": "p_input text",
+        "definition": "CREATE OR REPLACE FUNCTION fts.ft_norm_numbers_v1(p_input text)\n RETURNS text\n LANGUAGE sql\n IMMUTABLE PARALLEL SAFE\nAS $function$\n    SELECT coalesce(string_agg(DISTINCT m.token, ' '), '')\n    FROM regexp_matches(\n            coalesce(p_input, ''),\n            '[0-9][0-9,]*(?:\\.[0-9]+)?',\n            'g'\n         ) AS g(match),\n         LATERAL (\n            SELECT regexp_replace(g.match[1], ',', '', 'g') AS norm\n         ) AS n,\n         LATERAL (\n            SELECT unnest(string_to_array(replace(n.norm, '.', ' '), ' ')) AS token\n         ) AS m\n    WHERE m.token <> ''\n$function$\n",
+        "provolatile": "i",
+        "proparallel": "s"
+      }
+    ],
+    "generated_fts": {
+      "attgenerated": "s",
+      "expression": "(to_tsvector('jiebacfg'::regconfig, text) || to_tsvector('simple'::regconfig, fts.ft_norm_numbers_v1(text)))"
+    },
+    "fts_configurations": [
+      {
+        "schema": "pg_catalog",
+        "cfgname": "simple",
+        "prsname": "default",
+        "maptokentype": 1,
+        "mapseqno": 1,
+        "dictname": "simple",
+        "dictinitoption": null
+      },
+      {
+        "schema": "pg_catalog",
+        "cfgname": "simple",
+        "prsname": "default",
+        "maptokentype": 2,
+        "mapseqno": 1,
+        "dictname": "simple",
+        "dictinitoption": null
+      },
+      {
+        "schema": "pg_catalog",
+        "cfgname": "simple",
+        "prsname": "default",
+        "maptokentype": 3,
+        "mapseqno": 1,
+        "dictname": "simple",
+        "dictinitoption": null
+      },
+      {
+        "schema": "pg_catalog",
+        "cfgname": "simple",
+        "prsname": "default",
+        "maptokentype": 4,
+        "mapseqno": 1,
+        "dictname": "simple",
+        "dictinitoption": null
+      },
+      {
+        "schema": "pg_catalog",
+        "cfgname": "simple",
+        "prsname": "default",
+        "maptokentype": 5,
+        "mapseqno": 1,
+        "dictname": "simple",
+        "dictinitoption": null
+      },
+      {
+        "schema": "pg_catalog",
+        "cfgname": "simple",
+        "prsname": "default",
+        "maptokentype": 6,
+        "mapseqno": 1,
+        "dictname": "simple",
+        "dictinitoption": null
+      },
+      {
+        "schema": "pg_catalog",
+        "cfgname": "simple",
+        "prsname": "default",
+        "maptokentype": 7,
+        "mapseqno": 1,
+        "dictname": "simple",
+        "dictinitoption": null
+      },
+      {
+        "schema": "pg_catalog",
+        "cfgname": "simple",
+        "prsname": "default",
+        "maptokentype": 8,
+        "mapseqno": 1,
+        "dictname": "simple",
+        "dictinitoption": null
+      },
+      {
+        "schema": "pg_catalog",
+        "cfgname": "simple",
+        "prsname": "default",
+        "maptokentype": 9,
+        "mapseqno": 1,
+        "dictname": "simple",
+        "dictinitoption": null
+      },
+      {
+        "schema": "pg_catalog",
+        "cfgname": "simple",
+        "prsname": "default",
+        "maptokentype": 10,
+        "mapseqno": 1,
+        "dictname": "simple",
+        "dictinitoption": null
+      },
+      {
+        "schema": "pg_catalog",
+        "cfgname": "simple",
+        "prsname": "default",
+        "maptokentype": 11,
+        "mapseqno": 1,
+        "dictname": "simple",
+        "dictinitoption": null
+      },
+      {
+        "schema": "pg_catalog",
+        "cfgname": "simple",
+        "prsname": "default",
+        "maptokentype": 15,
+        "mapseqno": 1,
+        "dictname": "simple",
+        "dictinitoption": null
+      },
+      {
+        "schema": "pg_catalog",
+        "cfgname": "simple",
+        "prsname": "default",
+        "maptokentype": 16,
+        "mapseqno": 1,
+        "dictname": "simple",
+        "dictinitoption": null
+      },
+      {
+        "schema": "pg_catalog",
+        "cfgname": "simple",
+        "prsname": "default",
+        "maptokentype": 17,
+        "mapseqno": 1,
+        "dictname": "simple",
+        "dictinitoption": null
+      },
+      {
+        "schema": "pg_catalog",
+        "cfgname": "simple",
+        "prsname": "default",
+        "maptokentype": 18,
+        "mapseqno": 1,
+        "dictname": "simple",
+        "dictinitoption": null
+      },
+      {
+        "schema": "pg_catalog",
+        "cfgname": "simple",
+        "prsname": "default",
+        "maptokentype": 19,
+        "mapseqno": 1,
+        "dictname": "simple",
+        "dictinitoption": null
+      },
+      {
+        "schema": "pg_catalog",
+        "cfgname": "simple",
+        "prsname": "default",
+        "maptokentype": 20,
+        "mapseqno": 1,
+        "dictname": "simple",
+        "dictinitoption": null
+      },
+      {
+        "schema": "pg_catalog",
+        "cfgname": "simple",
+        "prsname": "default",
+        "maptokentype": 21,
+        "mapseqno": 1,
+        "dictname": "simple",
+        "dictinitoption": null
+      },
+      {
+        "schema": "pg_catalog",
+        "cfgname": "simple",
+        "prsname": "default",
+        "maptokentype": 22,
+        "mapseqno": 1,
+        "dictname": "simple",
+        "dictinitoption": null
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 1,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 2,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 3,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 4,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 5,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 6,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 7,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 8,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 9,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 10,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 11,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 12,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 13,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 14,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 15,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 16,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 17,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 18,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 19,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 20,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 21,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 22,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 23,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 24,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 25,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 26,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 27,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 28,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 29,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 30,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 31,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 32,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 33,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 34,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 35,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 36,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 37,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 38,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 39,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 40,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 41,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 42,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 43,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 44,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 45,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 46,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 47,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 48,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 49,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 50,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 51,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 52,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 53,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 54,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 55,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      },
+      {
+        "schema": "public",
+        "cfgname": "jiebacfg",
+        "prsname": "jieba",
+        "maptokentype": 56,
+        "mapseqno": 1,
+        "dictname": "jieba_stem",
+        "dictinitoption": "stopwords = 'jieba'"
+      }
+    ],
+    "indexes": [
+      {
+        "indexname": "ix_chunk_embeddings_embedding_hnsw",
+        "indexdef": "CREATE INDEX ix_chunk_embeddings_embedding_hnsw ON public.chunk_embeddings USING hnsw (embedding vector_cosine_ops) WITH (m='16', ef_construction='64')"
+      },
+      {
+        "indexname": "ix_chunk_embeddings_model",
+        "indexdef": "CREATE INDEX ix_chunk_embeddings_model ON public.chunk_embeddings USING btree (model)"
+      },
+      {
+        "indexname": "ix_chunks_content_tsv",
+        "indexdef": "CREATE INDEX ix_chunks_content_tsv ON public.chunks USING gin (content_tsv)"
+      },
+      {
+        "indexname": "ix_chunks_created_id",
+        "indexdef": "CREATE INDEX ix_chunks_created_id ON public.chunks USING btree (created_at, chunk_id)"
+      },
+      {
+        "indexname": "ix_chunks_doc_id",
+        "indexdef": "CREATE INDEX ix_chunks_doc_id ON public.chunks USING btree (doc_id)"
+      },
+      {
+        "indexname": "ix_chunks_table_id",
+        "indexdef": "CREATE INDEX ix_chunks_table_id ON public.chunks USING btree (table_id)"
+      },
+      {
+        "indexname": "pk_chunk_embeddings",
+        "indexdef": "CREATE UNIQUE INDEX pk_chunk_embeddings ON public.chunk_embeddings USING btree (chunk_id)"
+      },
+      {
+        "indexname": "pk_chunks",
+        "indexdef": "CREATE UNIQUE INDEX pk_chunks ON public.chunks USING btree (chunk_id)"
+      },
+      {
+        "indexname": "uq_chunks_table_id_chunk_type_row_idx",
+        "indexdef": "CREATE UNIQUE INDEX uq_chunks_table_id_chunk_type_row_idx ON public.chunks USING btree (table_id, chunk_type, row_idx)"
+      },
+      {
+        "indexname": "uq_chunks_table_intro",
+        "indexdef": "CREATE UNIQUE INDEX uq_chunks_table_intro ON public.chunks USING btree (table_id) WHERE (((chunk_type)::text = 'intro'::text) AND (table_id IS NOT NULL))"
+      }
+    ],
+    "container": {
+      "schema_version": "p3-public-container-evidence-v1",
+      "host": "192.168.100.128",
+      "target_port": 15432,
+      "container_id": "244aa2fd09f1dd3c69307a3dbcc541028140a2b96883171bcaf7513dd813c575",
+      "container_name": "/fintrace-eval-postgres",
+      "image_id": "sha256:cee69fb97b78d036930a7e22b40e8f6a5c86a1333a2604866e92e7cf5626eb77",
+      "port_bindings": {
+        "5432/tcp": [
+          {
+            "HostIp": "",
+            "HostPort": "15432"
+          }
+        ]
+      },
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "/root/fintrace-eval/init",
+          "Destination": "/docker-entrypoint-initdb.d",
+          "RW": false
+        },
+        {
+          "Type": "volume",
+          "Source": "/var/lib/docker/volumes/fintrace_eval_pgdata/_data",
+          "Destination": "/var/lib/postgresql/data",
+          "RW": true
+        }
+      ]
+    }
+  },
+  "dependency_sha256": "e1d41590b88764c6eef641a0d8485fdea1418c9846bcfee43a2d3ff2ed2fa1d6",
+  "container": {
+    "schema_version": "p3-public-container-evidence-v1",
+    "host": "192.168.100.128",
+    "target_port": 15432,
+    "container_id": "244aa2fd09f1dd3c69307a3dbcc541028140a2b96883171bcaf7513dd813c575",
+    "container_name": "/fintrace-eval-postgres",
+    "image_id": "sha256:cee69fb97b78d036930a7e22b40e8f6a5c86a1333a2604866e92e7cf5626eb77",
+    "port_bindings": {
+      "5432/tcp": [
+        {
+          "HostIp": "",
+          "HostPort": "15432"
+        }
+      ]
+    },
+    "mounts": [
+      {
+        "Type": "bind",
+        "Source": "/root/fintrace-eval/init",
+        "Destination": "/docker-entrypoint-initdb.d",
+        "RW": false
+      },
+      {
+        "Type": "volume",
+        "Source": "/var/lib/docker/volumes/fintrace_eval_pgdata/_data",
+        "Destination": "/var/lib/postgresql/data",
+        "RW": true
+      }
+    ]
+  },
+  "max_rows_per_table": 2000000
+}

@@ -1,0 +1,713 @@
+S101 Use of `assert` detected
+  --> backend\tests\test_p4b_workflow_integration.py:66:5
+   |
+64 |         include_workflows=True,
+65 |     )
+66 |     assert claim
+   |     ^^^^^^
+67 |     return run, worker, claim[0]
+   |
+
+S101 Use of `assert` detected
+  --> backend\tests\test_p4b_workflow_integration.py:80:5
+   |
+78 |     await worker.execute_run(run.run_id, token)
+79 |     final = await core.get_run(factory, run.run_id)
+80 |     assert final.status is RunStatus.SUCCEEDED
+   |     ^^^^^^
+81 |     assert final.goal_sha256 == goal().fingerprint
+82 |     assert final.budget_snapshot["tokens"]["spent"] == tokens
+   |
+
+S101 Use of `assert` detected
+  --> backend\tests\test_p4b_workflow_integration.py:81:5
+   |
+79 |     final = await core.get_run(factory, run.run_id)
+80 |     assert final.status is RunStatus.SUCCEEDED
+81 |     assert final.goal_sha256 == goal().fingerprint
+   |     ^^^^^^
+82 |     assert final.budget_snapshot["tokens"]["spent"] == tokens
+83 |     assert final.budget_snapshot["tool_calls"]["spent"] == tools
+   |
+
+S101 Use of `assert` detected
+  --> backend\tests\test_p4b_workflow_integration.py:82:5
+   |
+80 |     assert final.status is RunStatus.SUCCEEDED
+81 |     assert final.goal_sha256 == goal().fingerprint
+82 |     assert final.budget_snapshot["tokens"]["spent"] == tokens
+   |     ^^^^^^
+83 |     assert final.budget_snapshot["tool_calls"]["spent"] == tools
+84 |     assert final.budget_snapshot["replans"]["spent"] == replans
+   |
+
+S101 Use of `assert` detected
+  --> backend\tests\test_p4b_workflow_integration.py:83:5
+   |
+81 |     assert final.goal_sha256 == goal().fingerprint
+82 |     assert final.budget_snapshot["tokens"]["spent"] == tokens
+83 |     assert final.budget_snapshot["tool_calls"]["spent"] == tools
+   |     ^^^^^^
+84 |     assert final.budget_snapshot["replans"]["spent"] == replans
+85 |     progress = await repository.load_progress(factory, run.run_id)
+   |
+
+S101 Use of `assert` detected
+  --> backend\tests\test_p4b_workflow_integration.py:84:5
+   |
+82 |     assert final.budget_snapshot["tokens"]["spent"] == tokens
+83 |     assert final.budget_snapshot["tool_calls"]["spent"] == tools
+84 |     assert final.budget_snapshot["replans"]["spent"] == replans
+   |     ^^^^^^
+85 |     progress = await repository.load_progress(factory, run.run_id)
+86 |     assert progress["phase"] == "done" and progress["summary"]["financial_conclusion"] is None
+   |
+
+S101 Use of `assert` detected
+  --> backend\tests\test_p4b_workflow_integration.py:86:5
+   |
+84 |     assert final.budget_snapshot["replans"]["spent"] == replans
+85 |     progress = await repository.load_progress(factory, run.run_id)
+86 |     assert progress["phase"] == "done" and progress["summary"]["financial_conclusion"] is None
+   |     ^^^^^^
+87 |     events = await core.list_events(factory, run.run_id, after=0)
+88 |     assert [e.event_id for e in events] == list(range(1, final.event_seq + 1))
+   |
+
+S101 Use of `assert` detected
+  --> backend\tests\test_p4b_workflow_integration.py:88:5
+   |
+86 |     assert progress["phase"] == "done" and progress["summary"]["financial_conclusion"] is None
+87 |     events = await core.list_events(factory, run.run_id, after=0)
+88 |     assert [e.event_id for e in events] == list(range(1, final.event_seq + 1))
+   |     ^^^^^^
+89 |     assert FakeProvider(str(tmp_path), run_id=run.run_id).count() == int(tools)
+   |
+
+S101 Use of `assert` detected
+  --> backend\tests\test_p4b_workflow_integration.py:89:5
+   |
+87 |     events = await core.list_events(factory, run.run_id, after=0)
+88 |     assert [e.event_id for e in events] == list(range(1, final.event_seq + 1))
+89 |     assert FakeProvider(str(tmp_path), run_id=run.run_id).count() == int(tools)
+   |     ^^^^^^
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:105:5
+    |
+103 |             break
+104 |     final = await core.get_run(factory, run.run_id)
+105 |     assert final.status is RunStatus.FAILED
+    |     ^^^^^^
+106 |     assert final.consumption_stopped
+107 |     assert all(value["reserved"] == "0" for value in final.budget_snapshot.values())
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:106:5
+    |
+104 |     final = await core.get_run(factory, run.run_id)
+105 |     assert final.status is RunStatus.FAILED
+106 |     assert final.consumption_stopped
+    |     ^^^^^^
+107 |     assert all(value["reserved"] == "0" for value in final.budget_snapshot.values())
+108 |     progress = await repository.load_progress(factory, run.run_id)
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:107:5
+    |
+105 |     assert final.status is RunStatus.FAILED
+106 |     assert final.consumption_stopped
+107 |     assert all(value["reserved"] == "0" for value in final.budget_snapshot.values())
+    |     ^^^^^^
+108 |     progress = await repository.load_progress(factory, run.run_id)
+109 |     assert progress["summary"]["completed"] is False
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:109:5
+    |
+107 |     assert all(value["reserved"] == "0" for value in final.budget_snapshot.values())
+108 |     progress = await repository.load_progress(factory, run.run_id)
+109 |     assert progress["summary"]["completed"] is False
+    |     ^^^^^^
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:138:5
+    |
+136 |         await worker.execute_run(run.run_id, token)
+137 |     await worker.execute_run(run.run_id, token)
+138 |     assert (await core.get_run(factory, run.run_id)).status is RunStatus.SUCCEEDED
+    |     ^^^^^^
+139 |     assert FakeProvider(str(tmp_path), run_id=run.run_id).count() == 2
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:139:5
+    |
+137 |     await worker.execute_run(run.run_id, token)
+138 |     assert (await core.get_run(factory, run.run_id)).status is RunStatus.SUCCEEDED
+139 |     assert FakeProvider(str(tmp_path), run_id=run.run_id).count() == 2
+    |     ^^^^^^
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:167:5
+    |
+165 |     await worker.execute_run(run.run_id, token)
+166 |     progress = await repository.load_progress(factory, run.run_id)
+167 |     assert progress["phase"] == "suspended" and progress["block_reason"] == "approval_required"
+    |     ^^^^^^
+168 |     assert (await core.get_run(factory, run.run_id)).lease_owner is None
+169 |     assert run.run_id not in await core.list_claimable_run_ids(factory, include_workflows=True)
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:168:5
+    |
+166 |     progress = await repository.load_progress(factory, run.run_id)
+167 |     assert progress["phase"] == "suspended" and progress["block_reason"] == "approval_required"
+168 |     assert (await core.get_run(factory, run.run_id)).lease_owner is None
+    |     ^^^^^^
+169 |     assert run.run_id not in await core.list_claimable_run_ids(factory, include_workflows=True)
+170 |     with pytest.raises(RunStateConflictError):
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:169:5
+    |
+167 |     assert progress["phase"] == "suspended" and progress["block_reason"] == "approval_required"
+168 |     assert (await core.get_run(factory, run.run_id)).lease_owner is None
+169 |     assert run.run_id not in await core.list_claimable_run_ids(factory, include_workflows=True)
+    |     ^^^^^^
+170 |     with pytest.raises(RunStateConflictError):
+171 |         await repository.resume(
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:184:5
+    |
+182 |         include_workflows=True,
+183 |     )
+184 |     assert claim
+    |     ^^^^^^
+185 |     await worker.execute_run(run.run_id, claim[0])
+186 |     assert (await core.get_run(factory, run.run_id)).status is RunStatus.SUCCEEDED
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:186:5
+    |
+184 |     assert claim
+185 |     await worker.execute_run(run.run_id, claim[0])
+186 |     assert (await core.get_run(factory, run.run_id)).status is RunStatus.SUCCEEDED
+    |     ^^^^^^
+187 |     assert FakeProvider(str(tmp_path), run_id=run.run_id).count() == 2
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:187:5
+    |
+185 |     await worker.execute_run(run.run_id, claim[0])
+186 |     assert (await core.get_run(factory, run.run_id)).status is RunStatus.SUCCEEDED
+187 |     assert FakeProvider(str(tmp_path), run_id=run.run_id).count() == 2
+    |     ^^^^^^
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:201:9
+    |
+199 |     if suspension:
+200 |         await worker.execute_run(run.run_id, token)
+201 |         assert (await repository.load_progress(factory, run.run_id))["phase"] == "suspended"
+    |         ^^^^^^
+202 |         if suspension in ("engine", "registry"):
+203 |             async with factory() as session:
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:205:17
+    |
+203 |             async with factory() as session:
+204 |                 current = await session.get(core.Run, run.run_id)
+205 |                 assert current is not None
+    |                 ^^^^^^
+206 |                 config = dict(current.execution_config)
+207 |                 key = (
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:222:9
+    |
+220 |     ):
+221 |         accepted = await client.post(f"/api/v1/runs/{run.run_id}/cancel")
+222 |         assert accepted.status_code == 202
+    |         ^^^^^^
+223 |         if suspension:
+224 |             assert run.run_id in await core.list_claimable_run_ids(factory, include_workflows=True)
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:224:13
+    |
+222 |         assert accepted.status_code == 202
+223 |         if suspension:
+224 |             assert run.run_id in await core.list_claimable_run_ids(factory, include_workflows=True)
+    |             ^^^^^^
+225 |             claim = await core.claim_run(
+226 |                 factory,
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:232:13
+    |
+230 |                 include_workflows=True,
+231 |             )
+232 |             assert claim is not None
+    |             ^^^^^^
+233 |             token = claim[0]
+234 |         await worker.execute_run(run.run_id, token)
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:236:9
+    |
+234 |         await worker.execute_run(run.run_id, token)
+235 |         view = (await client.get(f"/api/v1/runs/{run.run_id}")).json()["data"]
+236 |         assert view["status"] == "canceled"
+    |         ^^^^^^
+237 |         assert view["workflow"]["phase"] == "done"
+238 |         assert view["workflow"]["summary"]["reason"] == "canceled"
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:237:9
+    |
+235 |         view = (await client.get(f"/api/v1/runs/{run.run_id}")).json()["data"]
+236 |         assert view["status"] == "canceled"
+237 |         assert view["workflow"]["phase"] == "done"
+    |         ^^^^^^
+238 |         assert view["workflow"]["summary"]["reason"] == "canceled"
+239 |         assert FakeProvider(str(tmp_path), run_id=run.run_id).count() == count_before
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:238:9
+    |
+236 |         assert view["status"] == "canceled"
+237 |         assert view["workflow"]["phase"] == "done"
+238 |         assert view["workflow"]["summary"]["reason"] == "canceled"
+    |         ^^^^^^
+239 |         assert FakeProvider(str(tmp_path), run_id=run.run_id).count() == count_before
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:239:9
+    |
+237 |         assert view["workflow"]["phase"] == "done"
+238 |         assert view["workflow"]["summary"]["reason"] == "canceled"
+239 |         assert FakeProvider(str(tmp_path), run_id=run.run_id).count() == count_before
+    |         ^^^^^^
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:263:5
+    |
+261 |         factory, run.run_id, worker_instance=worker.instance_id, fencing_token=token
+262 |     )
+263 |     assert all(
+    |     ^^^^^^
+264 |         step.status.value != "running" for step in await core.list_steps(factory, run.run_id)
+265 |     )
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:267:5
+    |
+265 |     )
+266 |     before = await core.get_run(factory, run.run_id)
+267 |     assert int(before.budget_snapshot["tokens"]["reserved"]) > 0
+    |     ^^^^^^
+268 |     await repository.suspend_unavailable_registry(
+269 |         factory, run.run_id, owner={"worker_instance": worker.instance_id, "fencing_token": token}
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:280:9
+    |
+278 |         httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://fixture") as client,
+279 |     ):
+280 |         assert (await client.post(f"/api/v1/runs/{run.run_id}/cancel")).status_code == 202
+    |         ^^^^^^
+281 |         assert run.run_id in await core.list_claimable_run_ids(factory, include_workflows=True)
+282 |         claim = await core.claim_run(
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:281:9
+    |
+279 |     ):
+280 |         assert (await client.post(f"/api/v1/runs/{run.run_id}/cancel")).status_code == 202
+281 |         assert run.run_id in await core.list_claimable_run_ids(factory, include_workflows=True)
+    |         ^^^^^^
+282 |         claim = await core.claim_run(
+283 |             factory,
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:289:9
+    |
+287 |             include_workflows=True,
+288 |         )
+289 |         assert claim is not None
+    |         ^^^^^^
+290 |         await worker.execute_run(run.run_id, claim[0])
+291 |         final = await core.get_run(factory, run.run_id)
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:292:9
+    |
+290 |         await worker.execute_run(run.run_id, claim[0])
+291 |         final = await core.get_run(factory, run.run_id)
+292 |         assert final.status is RunStatus.RUNNING
+    |         ^^^^^^
+293 |         assert final.budget_snapshot == before.budget_snapshot
+294 |         assert run.run_id not in await core.list_claimable_run_ids(factory, include_workflows=True)
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:293:9
+    |
+291 |         final = await core.get_run(factory, run.run_id)
+292 |         assert final.status is RunStatus.RUNNING
+293 |         assert final.budget_snapshot == before.budget_snapshot
+    |         ^^^^^^
+294 |         assert run.run_id not in await core.list_claimable_run_ids(factory, include_workflows=True)
+295 |         assert any(
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:294:9
+    |
+292 |         assert final.status is RunStatus.RUNNING
+293 |         assert final.budget_snapshot == before.budget_snapshot
+294 |         assert run.run_id not in await core.list_claimable_run_ids(factory, include_workflows=True)
+    |         ^^^^^^
+295 |         assert any(
+296 |             step.status.value == "unknown" for step in await core.list_steps(factory, run.run_id)
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:295:9
+    |
+293 |         assert final.budget_snapshot == before.budget_snapshot
+294 |         assert run.run_id not in await core.list_claimable_run_ids(factory, include_workflows=True)
+295 |         assert any(
+    |         ^^^^^^
+296 |             step.status.value == "unknown" for step in await core.list_steps(factory, run.run_id)
+297 |         )
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:298:9
+    |
+296 |             step.status.value == "unknown" for step in await core.list_steps(factory, run.run_id)
+297 |         )
+298 |         assert FakeProvider(str(tmp_path), run_id=run.run_id).count() == count_before
+    |         ^^^^^^
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:322:13
+    |
+320 |                 },
+321 |             )
+322 |             assert created.status_code == 202, created.text
+    |             ^^^^^^
+323 |             run_id = uuid.UUID(created.json()["data"]["run_id"])
+324 |             endpoint = f"/api/v1/runs/{run_id}/resume"
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:326:13
+    |
+324 |             endpoint = f"/api/v1/runs/{run_id}/resume"
+325 |             body = {"request_id": str(uuid.uuid4()), "expected_version": 0}
+326 |             assert (await client.post(endpoint, json={**body, "approved": True})).status_code == 422
+    |             ^^^^^^
+327 |             accepted = await client.post(endpoint, json=body)
+328 |             assert accepted.status_code == 202, accepted.text
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:328:13
+    |
+326 |             assert (await client.post(endpoint, json={**body, "approved": True})).status_code == 422
+327 |             accepted = await client.post(endpoint, json=body)
+328 |             assert accepted.status_code == 202, accepted.text
+    |             ^^^^^^
+329 |             assert (await client.post(endpoint, json=body)).json()["data"] == accepted.json()[
+330 |                 "data"
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:329:13
+    |
+327 |             accepted = await client.post(endpoint, json=body)
+328 |             assert accepted.status_code == 202, accepted.text
+329 |             assert (await client.post(endpoint, json=body)).json()["data"] == accepted.json()[
+    |             ^^^^^^
+330 |                 "data"
+331 |             ]
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:332:13
+    |
+330 |                 "data"
+331 |             ]
+332 |             assert (
+    |             ^^^^^^
+333 |                 await client.post(endpoint, json={**body, "expected_version": 1})
+334 |             ).status_code == 409
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:342:13
+    |
+340 |                 include_workflows=True,
+341 |             )
+342 |             assert claim
+    |             ^^^^^^
+343 |             assert (
+344 |                 await client.post(
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:343:13
+    |
+341 |             )
+342 |             assert claim
+343 |             assert (
+    |             ^^^^^^
+344 |                 await client.post(
+345 |                     endpoint, json={"request_id": str(uuid.uuid4()), "expected_version": 1}
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:366:5
+    |
+364 |         await worker.execute_run(run.run_id, token)
+365 |     snapshot = await core.get_run(factory, run.run_id)
+366 |     assert snapshot.goal_locked_at is None and snapshot.goal_sha256 is None
+    |     ^^^^^^
+367 |     assert (await repository.load_progress(factory, run.run_id))["phase"] == "goal_lock"
+368 |     monkeypatch.setattr(repository, "crash", original)
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:367:5
+    |
+365 |     snapshot = await core.get_run(factory, run.run_id)
+366 |     assert snapshot.goal_locked_at is None and snapshot.goal_sha256 is None
+367 |     assert (await repository.load_progress(factory, run.run_id))["phase"] == "goal_lock"
+    |     ^^^^^^
+368 |     monkeypatch.setattr(repository, "crash", original)
+369 |     await worker.execute_run(run.run_id, token)
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:370:5
+    |
+368 |     monkeypatch.setattr(repository, "crash", original)
+369 |     await worker.execute_run(run.run_id, token)
+370 |     assert (await core.get_run(factory, run.run_id)).status is RunStatus.SUCCEEDED
+    |     ^^^^^^
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:383:5
+    |
+381 |             expected_version=0,
+382 |         )
+383 |     assert (await repository.load_progress(factory, run.run_id))["version"] == 0
+    |     ^^^^^^
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:403:5
+    |
+401 |     monkeypatch.setattr(action, "execute", concurrent)
+402 |     await worker.execute_run(run.run_id, token)
+403 |     assert len(set(arrivals)) == 2
+    |     ^^^^^^
+404 |     assert (await core.get_run(factory, run.run_id)).status is RunStatus.SUCCEEDED
+405 |     events = await core.list_events(factory, run.run_id, after=0)
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:404:5
+    |
+402 |     await worker.execute_run(run.run_id, token)
+403 |     assert len(set(arrivals)) == 2
+404 |     assert (await core.get_run(factory, run.run_id)).status is RunStatus.SUCCEEDED
+    |     ^^^^^^
+405 |     events = await core.list_events(factory, run.run_id, after=0)
+406 |     assert sum(event.type == "parallel_group_registered" for event in events) == 1
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:406:5
+    |
+404 |     assert (await core.get_run(factory, run.run_id)).status is RunStatus.SUCCEEDED
+405 |     events = await core.list_events(factory, run.run_id, after=0)
+406 |     assert sum(event.type == "parallel_group_registered" for event in events) == 1
+    |     ^^^^^^
+407 |     assert sum(event.type == "parallel_group_joined" for event in events) == 1
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:407:5
+    |
+405 |     events = await core.list_events(factory, run.run_id, after=0)
+406 |     assert sum(event.type == "parallel_group_registered" for event in events) == 1
+407 |     assert sum(event.type == "parallel_group_joined" for event in events) == 1
+    |     ^^^^^^
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:420:5
+    |
+418 |         if final.status in core.TERMINAL_RUN:
+419 |             break
+420 |     assert final.status is RunStatus.FAILED
+    |     ^^^^^^
+421 |     assert final.budget_snapshot["tool_calls"]["spent"] in ("0", "1")
+422 |     assert all(value["reserved"] == "0" for value in final.budget_snapshot.values())
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:421:5
+    |
+419 |             break
+420 |     assert final.status is RunStatus.FAILED
+421 |     assert final.budget_snapshot["tool_calls"]["spent"] in ("0", "1")
+    |     ^^^^^^
+422 |     assert all(value["reserved"] == "0" for value in final.budget_snapshot.values())
+423 |     assert FakeProvider(str(tmp_path), run_id=run.run_id).count() <= 1
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:422:5
+    |
+420 |     assert final.status is RunStatus.FAILED
+421 |     assert final.budget_snapshot["tool_calls"]["spent"] in ("0", "1")
+422 |     assert all(value["reserved"] == "0" for value in final.budget_snapshot.values())
+    |     ^^^^^^
+423 |     assert FakeProvider(str(tmp_path), run_id=run.run_id).count() <= 1
+    |
+
+S101 Use of `assert` detected
+   --> backend\tests\test_p4b_workflow_integration.py:423:5
+    |
+421 |     assert final.budget_snapshot["tool_calls"]["spent"] in ("0", "1")
+422 |     assert all(value["reserved"] == "0" for value in final.budget_snapshot.values())
+423 |     assert FakeProvider(str(tmp_path), run_id=run.run_id).count() <= 1
+    |     ^^^^^^
+
+E402 Module level import not at top of file
+  --> scripts\p4_live_sse_acceptance.py:27:1
+   |
+25 | sys.path.insert(0, str(ROOT / "backend"))
+26 |
+27 | from app.config.settings import EnvSettings
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+28 | from app.db.models.runs import Run
+29 | from app.runs import repository
+   |
+help: Move module level imports to top of file
+
+E402 Module level import not at top of file
+  --> scripts\p4_live_sse_acceptance.py:28:1
+   |
+27 | from app.config.settings import EnvSettings
+28 | from app.db.models.runs import Run
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+29 | from app.runs import repository
+30 | from app.runs.usage import receipt_json
+   |
+help: Move module level imports to top of file
+
+E402 Module level import not at top of file
+  --> scripts\p4_live_sse_acceptance.py:29:1
+   |
+27 | from app.config.settings import EnvSettings
+28 | from app.db.models.runs import Run
+29 | from app.runs import repository
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+30 | from app.runs.usage import receipt_json
+31 | from scripts.p4_oq9_api_acceptance import (
+   |
+help: Move module level imports to top of file
+
+E402 Module level import not at top of file
+  --> scripts\p4_live_sse_acceptance.py:30:1
+   |
+28 | from app.db.models.runs import Run
+29 | from app.runs import repository
+30 | from app.runs.usage import receipt_json
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+31 | from scripts.p4_oq9_api_acceptance import (
+32 |     Child,
+   |
+help: Move module level imports to top of file
+
+E402 Module level import not at top of file
+  --> scripts\p4_live_sse_acceptance.py:31:1
+   |
+29 |   from app.runs import repository
+30 |   from app.runs.usage import receipt_json
+31 | / from scripts.p4_oq9_api_acceptance import (
+32 | |     Child,
+33 | |     child_environment,
+34 | |     model_spy,
+35 | |     require,
+36 | |     stop_api,
+37 | |     terminal,
+38 | |     wait_api,
+39 | | )
+   | |_^
+40 |   from scripts.p4_oq9_fixture import OQ9Fixture, oq9_fixture
+41 |   from scripts.p4_oq9_p3_protection import write_new
+   |
+help: Move module level imports to top of file
+
+E402 Module level import not at top of file
+  --> scripts\p4_live_sse_acceptance.py:40:1
+   |
+38 |     wait_api,
+39 | )
+40 | from scripts.p4_oq9_fixture import OQ9Fixture, oq9_fixture
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+41 | from scripts.p4_oq9_p3_protection import write_new
+   |
+help: Move module level imports to top of file
+
+E402 Module level import not at top of file
+  --> scripts\p4_live_sse_acceptance.py:41:1
+   |
+39 | )
+40 | from scripts.p4_oq9_fixture import OQ9Fixture, oq9_fixture
+41 | from scripts.p4_oq9_p3_protection import write_new
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+42 |
+43 | TOTAL = 1000
+   |
+help: Move module level imports to top of file
+
+T201 `print` found
+   --> scripts\p4_live_sse_acceptance.py:362:5
+    |
+360 |     parser.add_argument("--out", type=Path, required=True)
+361 |     args = parser.parse_args()
+362 |     print(json.dumps(asyncio.run(acceptance(args.out)), ensure_ascii=False, indent=2))
+    |     ^^^^^
+help: Remove `print`
+
+Found 67 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

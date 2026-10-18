@@ -54,9 +54,17 @@ async def factory():
         yield async_sessionmaker(engine, expire_on_commit=False, autoflush=False)
     finally:
         await engine.dispose()
-        with admin.begin() as connection:
-            connection.execute(text(f'DROP SCHEMA "{schema}" CASCADE'))
-        admin.dispose()
+
+        def drop_schema() -> None:
+            with admin.begin() as connection:
+                connection.execute(text("SET LOCAL lock_timeout = '5s'"))
+                connection.execute(text(f'DROP SCHEMA "{schema}" CASCADE'))
+
+        try:
+            # 清理不能同步阻塞事件循环：残余连接需要在同一循环里完成 rollback。
+            await asyncio.to_thread(drop_schema)
+        finally:
+            admin.dispose()
 
 
 async def _create_run(factory, steps: int = 1) -> uuid.UUID:
@@ -178,9 +186,34 @@ async def test_budget_1000_ops_concurrent(factory) -> None:
             usage={BudgetDimension.TOKENS: Decimal(20), BudgetDimension.TOOL_CALLS: Decimal(1)},
         )
 
-    # 10 个并发 worker × 100 次 = 1,000 次完整 reserve/settle 周期
-    for batch in range(10):
-        await asyncio.gather(*(one_op(batch * 100 + index) for index in range(100)))
+    stop_heartbeat = asyncio.Event()
+
+    async def renew_lease() -> None:
+        # 规模门验证预算协议，不能把总耗时暗含为租约上限。按生产协议独立续租，
+        # 仍校验真实 owner/token/PG 到期时间，续租失败必须使门禁失败。
+        while not stop_heartbeat.is_set():
+            try:
+                await asyncio.wait_for(stop_heartbeat.wait(), timeout=20)
+            except TimeoutError:
+                assert await repository.heartbeat(
+                    factory,
+                    run_id,
+                    worker_instance="budget-owner",
+                    fencing_token=token,
+                    lease_ttl_s=120,
+                ), "规模门执行中丢失 lease"
+
+    async with asyncio.TaskGroup() as workers:
+        workers.create_task(renew_lease())
+        try:
+            # 10 批 × 100 个并发周期 = 1,000 次完整 reserve/settle 周期。
+            # 任一操作失败，先取消并等待同批任务释放连接，再进入 fixture 的 schema 清理。
+            for batch in range(10):
+                async with asyncio.TaskGroup() as operations:
+                    for index in range(100):
+                        operations.create_task(one_op(batch * 100 + index))
+        finally:
+            stop_heartbeat.set()
 
     async with factory() as session:
         run = await session.get(Run, run_id)

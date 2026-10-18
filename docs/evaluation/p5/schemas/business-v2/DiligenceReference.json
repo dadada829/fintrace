@@ -1,0 +1,21 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "create_request_id": {
+      "format": "uuid",
+      "title": "Create Request Id",
+      "type": "string"
+    },
+    "input_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Input Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "create_request_id",
+    "input_sha256"
+  ],
+  "title": "DiligenceReference",
+  "type": "object"
+}

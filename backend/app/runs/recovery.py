@@ -104,6 +104,7 @@ async def reconcile_orphaned_steps(
     *,
     worker_instance: str,
     fencing_token: int,
+    exclude_operations: tuple[str, ...] = (),
 ) -> ReconcileReport:
     """接管后处置上一任 owner 遗留的 running 步骤（W1/W2/W3 规则）。"""
     report = ReconcileReport(run_id=run_id)
@@ -115,7 +116,11 @@ async def reconcile_orphaned_steps(
             (
                 await session.execute(
                     select(RunStep)
-                    .where(RunStep.run_id == run_id, RunStep.status == StepStatus.RUNNING)
+                    .where(
+                        RunStep.run_id == run_id,
+                        RunStep.status == StepStatus.RUNNING,
+                        RunStep.operation.not_in(exclude_operations),
+                    )
                     .order_by(RunStep.step_seq)
                 )
             ).scalars()
@@ -239,6 +244,7 @@ async def reconcile_unknown_steps(
     worker_instance: str,
     fencing_token: int,
     provider: Any,
+    exclude_operations: tuple[str, ...] = (),
 ) -> list[UnknownResolution]:
     """对 unknown 步骤做供应商对账（可查询时先对账，不重复副作用）。
 
@@ -251,7 +257,11 @@ async def reconcile_unknown_steps(
             (
                 await session.execute(
                     select(RunStep)
-                    .where(RunStep.run_id == run_id, RunStep.status == StepStatus.UNKNOWN)
+                    .where(
+                        RunStep.run_id == run_id,
+                        RunStep.status == StepStatus.UNKNOWN,
+                        RunStep.operation.not_in(exclude_operations),
+                    )
                     .order_by(RunStep.step_seq)
                 )
             ).scalars()

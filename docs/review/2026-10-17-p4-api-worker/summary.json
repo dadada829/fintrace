@@ -1,0 +1,206 @@
+{
+  "schema_version": "p4-api-worker-delivery-v1",
+  "head": "8dce8ffd00b4556fb46b493cdd1e258f5f3b391c",
+  "unit": {
+    "tests": 58,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 58
+  },
+  "integration": {
+    "tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 10
+  },
+  "acceptance": {
+    "schema_version": "p4-api-worker-zero-model-v1",
+    "reader_database": "fintrace_p4_reader_8282849ba7694a60",
+    "checks": {
+      "http_ready": true,
+      "create_query_real_fact": true,
+      "live_sse_disconnect_reconnect": true,
+      "terminal_sse_replays": 20,
+      "cancel_and_conflict": true,
+      "natural_lease_crash_recovery": true,
+      "completed_step_not_reexecuted": true,
+      "api_restart_persistence": true,
+      "reader_before_after_equal": true
+    },
+    "run_ids": [
+      "73ebd80a-1036-4c0e-a64e-e374eedf21c8",
+      "12fde6b6-0d98-4b79-9e3f-a903a362fc5a",
+      "f5aeaa09-c3ec-4342-8309-713e649e2678"
+    ],
+    "model_http_attempts": 0,
+    "real_supplier_calls": 0,
+    "real_supplier_verified": false,
+    "ledger_setup": "random_owned_schema_orm_create_all",
+    "workflow_enabled": false,
+    "ready": {
+      "code": "OK",
+      "message": "readiness=ok",
+      "data": {
+        "status": "ok",
+        "service": "FinTrace",
+        "version": "0.1.0",
+        "env": "test",
+        "uptime_s": 3.481,
+        "checks": [
+          {
+            "name": "database",
+            "status": "ok",
+            "critical": true,
+            "latency_ms": 22.39,
+            "message": "ok",
+            "details": null
+          },
+          {
+            "name": "redis",
+            "status": "skipped",
+            "critical": false,
+            "latency_ms": 0.04,
+            "message": "已禁用，不参与就绪判定",
+            "details": {
+              "enabled": false
+            }
+          },
+          {
+            "name": "llm",
+            "status": "ok",
+            "critical": false,
+            "latency_ms": 0.02,
+            "message": "配置就绪（未开启探活）",
+            "details": {
+              "model": "deepseek-flash",
+              "probe": false
+            }
+          },
+          {
+            "name": "embedding",
+            "status": "ok",
+            "critical": false,
+            "latency_ms": 0.01,
+            "message": "配置就绪（未开启探活）",
+            "details": {
+              "model": "BAAI/bge-m3",
+              "dim": 1024,
+              "probe": false
+            }
+          },
+          {
+            "name": "rerank",
+            "status": "ok",
+            "critical": false,
+            "latency_ms": 0.01,
+            "message": "配置就绪（未开启探活）",
+            "details": {
+              "model": "Qwen/Qwen3-Reranker-8B",
+              "probe": false
+            }
+          },
+          {
+            "name": "disk",
+            "status": "ok",
+            "critical": true,
+            "latency_ms": 1.11,
+            "message": "ok",
+            "details": {
+              "path": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\review\\2026-10-17-p4-api-worker\\acceptance-verified\\storage",
+              "min_free_mb": 512,
+              "free_mb": 32852,
+              "total_mb": 307200
+            }
+          }
+        ]
+      },
+      "trace_id": "8481dc99ef5fb4d37528e1368840666e",
+      "details": null
+    }
+  },
+  "cleanup": {
+    "children": [
+      {
+        "name": "api-restarted",
+        "pid": 21140,
+        "exit_code": 3
+      },
+      {
+        "name": "worker-recovered",
+        "pid": 15404,
+        "exit_code": 0
+      },
+      {
+        "name": "worker-crash",
+        "pid": 22000,
+        "exit_code": 9
+      },
+      {
+        "name": "worker-2",
+        "pid": 6432,
+        "exit_code": 0
+      },
+      {
+        "name": "worker-1",
+        "pid": 15372,
+        "exit_code": 0
+      },
+      {
+        "name": "api-1",
+        "pid": 26564,
+        "exit_code": 3
+      }
+    ],
+    "writer_role_removed": true,
+    "fixture_context_exited": true,
+    "remaining_owned_schemas": 0,
+    "remaining_owned_roles": 0,
+    "remaining_owned_connections": 0
+  },
+  "protection": {
+    "tables": 17,
+    "rows": 1531974,
+    "before_after_equal": true,
+    "historical_comparison": {
+      "historical_tables": 13,
+      "table_changes": [],
+      "historical_dependency_groups": 7,
+      "dependency_changes": [],
+      "passed": true,
+      "historical_full_schema_and_control_table_baseline_available": false
+    }
+  },
+  "official_sources": 8,
+  "trial": {
+    "status": "blocked_not_executable",
+    "observed_zero_model_route": "text_retrieval",
+    "max_physical_http_attempts": 2,
+    "max_retries": 0,
+    "conditional_rerank_cost_cny": "0.917504",
+    "verified_worst_case_cost_cny": null
+  },
+  "delivery_checks": {
+    "scanned_files": 124,
+    "credential_files_checked": 3,
+    "leaks": [],
+    "baseline_files": 188,
+    "baseline_changed": [
+      "backend/app/api/routers/runs.py",
+      "backend/app/runs/worker.py"
+    ],
+    "baseline_unchanged": 186
+  },
+  "frozen_files": 193,
+  "runtime_snapshot_files_verified": 152,
+  "executed_driver_source_sha256": "4a04f5832e0985b059f89d2e7e151ddb56dcbf933eefea50a4c06335af55a04c",
+  "current_driver_source_sha256": "d00a57d1ec43dd42d6890a815054f804685f273661cee0a972a4adc9c15d7ccf",
+  "driver_post_execution_change": "equivalent_list_unpacking_lint_only; executed source archived",
+  "real_supplier_gate_closed": false,
+  "full_real_provider_gate_closed": false,
+  "global_activation_performed": false,
+  "model_api_calls": 0,
+  "commit_performed": false,
+  "push_performed": false
+}

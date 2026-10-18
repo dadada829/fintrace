@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="7.886" timestamp="2026-10-17T10:23:31.956064+08:00" hostname="wyh"><testcase classname="tests.test_p4b_workflow_integration" name="test_cancel_suspended_workflow_preserves_unconfirmed_spend" time="7.466"><failure message="AssertionError: assert UUID('d001f295-17af-4f16-b0fd-0ce8302e57d8') in []&#10; +  where UUID('d001f295-17af-4f16-b0fd-0ce8302e57d8') = &lt;app.db.models.runs.Run object at 0x0000022E47B467B0&gt;.run_id">workflow_factory = async_sessionmaker(class_='AsyncSession', bind=&lt;sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x0000022E47698D10&gt;, autoflush=False, expire_on_commit=False)
+tmp_path = WindowsPath('C:/Users/wyh30/AppData/Local/Temp/pytest-of-wyh30/pytest-1150/test_cancel_suspended_workflow0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000022E47B1C950&gt;
+
+    async def test_cancel_suspended_workflow_preserves_unconfirmed_spend(
+        workflow_factory, tmp_path, monkeypatch
+    ):
+        from tests.test_p4_runs_api_integration import _app
+    
+        factory = workflow_factory
+        run, worker, token = await create(factory, tmp_path)
+        real_send = FakeProvider.send
+    
+        def missing_usage(self, **kwargs):
+            kwargs["usage_missing"] = True
+            return real_send(self, **kwargs)
+    
+        monkeypatch.setattr(FakeProvider, "send", missing_usage)
+        await worker.execute_run(run.run_id, token)
+        before = await core.get_run(factory, run.run_id)
+        assert int(before.budget_snapshot["tokens"]["reserved"]) &gt; 0
+        await repository.suspend_unavailable_registry(
+            factory, run.run_id, owner={"worker_instance": worker.instance_id, "fencing_token": token}
+        )
+        await repository.yield_suspended_lease(
+            factory, run.run_id, owner={"worker_instance": worker.instance_id, "fencing_token": token}
+        )
+        count_before = FakeProvider(str(tmp_path), run_id=run.run_id).count()
+        app = _app(factory, tmp_path, inline_worker=False)
+        async with (
+            app.router.lifespan_context(app),
+            httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://fixture") as client,
+        ):
+            assert (await client.post(f"/api/v1/runs/{run.run_id}/cancel")).status_code == 202
+&gt;           assert run.run_id in await core.list_claimable_run_ids(factory, include_workflows=True)
+E           AssertionError: assert UUID('d001f295-17af-4f16-b0fd-0ce8302e57d8') in []
+E            +  where UUID('d001f295-17af-4f16-b0fd-0ce8302e57d8') = &lt;app.db.models.runs.Run object at 0x0000022E47B467B0&gt;.run_id
+
+backend\tests\test_p4b_workflow_integration.py:265: AssertionError</failure></testcase></testsuite></testsuites>

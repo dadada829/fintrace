@@ -83,14 +83,13 @@ class BudgetState:
                 "必须在应用层先拒绝，不能等 DB CHECK 报 IntegrityError）"
             )
 
-    def apply(self, entry: LedgerEntry) -> None:
-        """应用一行账本；重复 op / 金额冲突 / 负 outstanding 直接报错。"""
+    def _validate_entry(self, entry: LedgerEntry) -> None:
+        """只校验、不修改状态，供多维操作在落账前统一预检。"""
         self._check_amount(entry)
-        state = self.dimension(entry.dimension)
+        state = self.dimensions.get(entry.dimension, DimensionState())
         if entry.op is LedgerOp.RESERVE:
             if entry.ref in state.outstanding_by_ref:
                 raise BudgetError(f"同一 ref 重复 reserve：{entry.ref}")
-            state.outstanding_by_ref[entry.ref] = entry.amount
         elif entry.op is LedgerOp.SETTLE:
             if entry.ref in state.settled_refs:
                 raise BudgetError(f"同一 ref 重复 settle（只允许一次最终结算）：{entry.ref}")
@@ -102,10 +101,6 @@ class BudgetState:
                     f"settle 用量 {entry.amount} 超过预留 {outstanding}：{entry.ref}"
                     "（记真实异常并保持 unknown，不能截断伪造通过）"
                 )
-            state.settled += entry.amount
-            state.settled_refs.add(entry.ref)
-            # 结算后该预留剩余部分即释放：outstanding = R - S
-            state.outstanding_by_ref[entry.ref] = outstanding - entry.amount
         elif entry.op is LedgerOp.RELEASE:
             if entry.ref in state.released_refs:
                 raise BudgetError(f"同一 ref 重复 release（只允许一次最终释放）：{entry.ref}")
@@ -114,11 +109,30 @@ class BudgetState:
                 raise BudgetError(f"release 找不到对应 reserve：{entry.ref}")
             if entry.amount > outstanding:
                 raise BudgetError(f"release {entry.amount} 超过未结预留 {outstanding}：{entry.ref}")
-            state.released += entry.amount
-            state.released_refs.add(entry.ref)
-            state.outstanding_by_ref[entry.ref] = outstanding - entry.amount
         else:  # pragma: no cover - 枚举封闭
             raise BudgetError(f"未知账本操作：{entry.op}")
+
+    def apply(self, entry: LedgerEntry) -> None:
+        """应用一行账本；重复 op / 金额冲突 / 负 outstanding 直接报错。"""
+        self._validate_entry(entry)
+        state = self.dimension(entry.dimension)
+        if entry.op is LedgerOp.RESERVE:
+            state.outstanding_by_ref[entry.ref] = entry.amount
+        elif entry.op is LedgerOp.SETTLE:
+            state.settled += entry.amount
+            state.settled_refs.add(entry.ref)
+            state.outstanding_by_ref[entry.ref] -= entry.amount
+        else:
+            state.released += entry.amount
+            state.released_refs.add(entry.ref)
+            state.outstanding_by_ref[entry.ref] -= entry.amount
+
+    def _apply_entries(self, entries: list[LedgerEntry]) -> None:
+        """一批操作每维最多一行；任一行非法时全部维持原样。"""
+        for entry in entries:
+            self._validate_entry(entry)
+        for entry in entries:
+            self.apply(entry)
 
     def replay(self, entries: list[LedgerEntry]) -> None:
         """按 created_at/entry_id 顺序重放；乱序调用方负责先排序。"""
@@ -132,7 +146,7 @@ class BudgetState:
         return self.dimension(dimension).reserved_total
 
     def available(self, dimension: BudgetDimension) -> Decimal:
-        state = self.dimension(dimension)
+        state = self.dimensions.get(dimension, DimensionState())
         available = self.limits[dimension] - state.spent - state.reserved_total
         if available < ZERO:
             raise BudgetError(f"{dimension} 维度可用额为负：{available}（账本与上限不一致）")
@@ -141,8 +155,8 @@ class BudgetState:
     def can_reserve(self, reservations: dict[BudgetDimension, Decimal]) -> bool:
         """多维一起校验：任一维度不足则整体回滚（原子协议）。"""
         for dimension, amount in reservations.items():
-            if amount < ZERO:
-                raise BudgetError(f"预留金额必须非负：{dimension}={amount}")
+            self._check_amount(LedgerEntry(dimension, LedgerOp.RESERVE, amount, "预检"))
+        for dimension, amount in reservations.items():
             if amount > self.available(dimension):
                 return False
         return True
@@ -159,8 +173,12 @@ class BudgetState:
                 if amount > self.available(dimension)
             }
             raise BudgetError(f"预算不足，拒绝预留：{insufficient}")
-        for dimension, amount in reservations.items():
-            self.apply(LedgerEntry(dimension, LedgerOp.RESERVE, amount, ref))
+        self._apply_entries(
+            [
+                LedgerEntry(dimension, LedgerOp.RESERVE, amount, ref)
+                for dimension, amount in reservations.items()
+            ]
+        )
 
     def settle(self, ref: str, usage: dict[BudgetDimension, Decimal]) -> None:
         """按真实用量结算；任一维度超额即抛错（记真实异常，不截断伪造通过）。
@@ -168,17 +186,12 @@ class BudgetState:
         与 reserve 一样先做全维度预检：边算边落账会在第 2 个维度抛错时留下
         "第 1 个维度已推进" 的中间态（DB 事务能兜住，但内存态/重放路径不会）。
         """
-        outstanding = {
-            dimension: self.dimension(dimension).outstanding_by_ref.get(ref) for dimension in usage
-        }
-        for dimension, amount in usage.items():
-            if amount > (outstanding[dimension] or ZERO):
-                raise BudgetError(
-                    f"settle 用量 {amount} 超过预留 {outstanding[dimension]}：{ref}"
-                    "（记真实异常并保持 unknown，不能截断伪造通过）"
-                )
-        for dimension, amount in usage.items():
-            self.apply(LedgerEntry(dimension, LedgerOp.SETTLE, amount, ref))
+        self._apply_entries(
+            [
+                LedgerEntry(dimension, LedgerOp.SETTLE, amount, ref)
+                for dimension, amount in usage.items()
+            ]
+        )
 
     def release(self, ref: str) -> None:
         """释放该 ref 全部未结预留（未发送/收尾）。
@@ -186,11 +199,13 @@ class BudgetState:
         覆盖**所有维度**：只释放 usage 里出现过的维度会让其余维度永久挂账，
         run 永远无法收敛成 succeeded（实测：tool_calls 预留一直 outstanding）。
         """
-        for dimension in list(self.dimensions):
+        entries = []
+        for dimension in self.dimensions:
             outstanding = self.dimensions[dimension].outstanding_by_ref.get(ref)
             if outstanding is None or outstanding <= ZERO:
                 continue
-            self.apply(LedgerEntry(dimension, LedgerOp.RELEASE, outstanding, ref))
+            entries.append(LedgerEntry(dimension, LedgerOp.RELEASE, outstanding, ref))
+        self._apply_entries(entries)
 
     def remainder(self, ref: str) -> dict[BudgetDimension, Decimal]:
         """该 ref 在每个维度上的未结预留（供 settle 后同事务释放余款）。"""
@@ -243,7 +258,7 @@ def parse_limits(raw: dict[str, object]) -> dict[BudgetDimension, Decimal]:
             text = value
         else:
             raise BudgetError(f"budget_limits[{dimension.value}] 类型非法：{type(value).__name__}")
-        if not text.isdigit():
+        if not text.isascii() or not text.isdigit():
             raise BudgetError(
                 f"budget_limits[{dimension.value}] 必须是非负整数字符串：{value!r}"
                 "（不接受小数位、科学计数法、前后空白或前导符号）"

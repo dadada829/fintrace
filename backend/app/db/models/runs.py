@@ -30,6 +30,7 @@ from typing import Any
 import sqlalchemy as sa
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -127,6 +128,11 @@ class Run(Base):
         nullable=True,
         comment="P4-A 建列且 CHECK 为 NULL（OQ7 已拍板）；goal_lock 在 P4-B 生效",
     )
+    goal_locked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    goal_sha256: Mapped[str | None] = mapped_column(String(64))
+    consumption_stopped: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=sa.text("false")
+    )
     execution_config: Mapped[dict[str, Any]] = mapped_column(
         JSONB,
         nullable=False,
@@ -206,7 +212,13 @@ class Run(Base):
             name="execution_config_shape",
         ),
         # OQ7（2026-10-12 拍板）：P4-A goal 恒为 NULL；P4-B 定义 goal_lock 时替换本约束
-        CheckConstraint("goal IS NULL", name="goal_null"),
+        CheckConstraint(
+            "(kind = 'linear_audit' AND goal IS NULL "
+            "AND goal_locked_at IS NULL AND goal_sha256 IS NULL)"
+            " OR (kind = 'due_diligence' AND goal IS NOT NULL AND jsonb_typeof(goal) = 'object')",
+            name="goal_by_kind",
+        ),
+        CheckConstraint("(goal_locked_at IS NULL) = (goal_sha256 IS NULL)", name="goal_lock_pair"),
     )
 
 
@@ -291,6 +303,7 @@ class RunStep(Base):
         ),
         # 展示/执行顺序唯一；(run_id, step_seq) 已提供完整 B-tree 索引，游标查询先复用
         UniqueConstraint("run_id", "step_seq", name="uq_run_steps_run_id_step_seq"),
+        UniqueConstraint("run_id", "step_id", name="uq_run_steps_run_id_step_id"),
         CheckConstraint("step_seq >= 0", name="step_seq_nonneg"),
         CheckConstraint("attempt >= 1", name="attempt_min1"),
     )

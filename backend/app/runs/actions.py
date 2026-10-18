@@ -47,6 +47,8 @@ class ActionOutcome:
     usage: dict[BudgetDimension, Decimal] = field(default_factory=dict)
     error: str | None = None
     reason: str | None = None
+    #: 适配器明确确认本次没有发送；仅凭缺回执或 safe_replay 不能置为 True。
+    confirmed_not_sent: bool = False
 
 
 def request_fingerprint(
@@ -240,6 +242,12 @@ class ActionRegistry:
         """operation → 结构化描述（版本指纹的唯一来源）。"""
         return {name: _descriptor(action) for name, action in sorted(self._actions.items())}
 
+    async def close(self) -> None:
+        for action in self._actions.values():
+            close = getattr(action, "close", None)
+            if close is not None:
+                await close()
+
 
 def _descriptor(action: Action) -> dict[str, Any]:
     """动作的结构化描述：**行为**必须进指纹，不能只散列操作名。
@@ -248,11 +256,15 @@ def _descriptor(action: Action) -> dict[str, Any]:
     映射退化成 `{"fake.noop@1": "fake.noop@1"}` —— 改 safe_replay / risk_level /
     最坏用量上界都不换版本号，ADR-0034 D3「恢复不能换成新版本实现」形同虚设。
     """
-    return {
+    descriptor = {
         "operation": action.operation,
         "safe_replay": bool(action.safe_replay),
         "risk_level": str(action.risk_level),
     }
+    frozen = getattr(action, "execution_fingerprint", None)
+    if frozen is not None:
+        descriptor["execution_fingerprint"] = frozen
+    return descriptor
 
 
 def registry_version(registry: ActionRegistry) -> str:

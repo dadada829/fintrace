@@ -64,6 +64,7 @@ from app.llm.client import LLMClient, get_llm_or_none, init_llm, reset_llm
 from app.observability.logging import get_logger, setup_logging
 from app.rerank.client import RerankClient, get_rerank_or_none, init_rerank, reset_rerank
 from app.runs.runtime import RunsRuntime
+from app.runs.wiring import build_action_registry
 
 _logger = get_logger("fintrace.app")
 
@@ -214,6 +215,7 @@ def create_app(
                 runs_session_factory
                 or async_sessionmaker(engine, expire_on_commit=False, autoflush=False),
                 manager.file.runs,
+                registry=await build_action_registry(settings, manager),
             )
             if engine is not None
             else None

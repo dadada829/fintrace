@@ -1,0 +1,105 @@
+{
+  "schema_version": "p4-api-worker-zero-model-v1",
+  "reader_database": "fintrace_p4_reader_8282849ba7694a60",
+  "checks": {
+    "http_ready": true,
+    "create_query_real_fact": true,
+    "live_sse_disconnect_reconnect": true,
+    "terminal_sse_replays": 20,
+    "cancel_and_conflict": true,
+    "natural_lease_crash_recovery": true,
+    "completed_step_not_reexecuted": true,
+    "api_restart_persistence": true,
+    "reader_before_after_equal": true
+  },
+  "run_ids": [
+    "6d898234-263e-4c8d-a748-331f9b208c3c",
+    "091d377e-3672-4175-8368-b880be5b7d58",
+    "cc1a4533-66cd-4b99-b562-5df725c712bb"
+  ],
+  "model_http_attempts": 0,
+  "real_supplier_calls": 0,
+  "real_supplier_verified": false,
+  "ledger_setup": "random_owned_schema_orm_create_all",
+  "workflow_enabled": false,
+  "ready": {
+    "code": "OK",
+    "message": "readiness=ok",
+    "data": {
+      "status": "ok",
+      "service": "FinTrace",
+      "version": "0.1.0",
+      "env": "test",
+      "uptime_s": 3.985,
+      "checks": [
+        {
+          "name": "database",
+          "status": "ok",
+          "critical": true,
+          "latency_ms": 8.62,
+          "message": "ok",
+          "details": null
+        },
+        {
+          "name": "redis",
+          "status": "skipped",
+          "critical": false,
+          "latency_ms": 0.03,
+          "message": "已禁用，不参与就绪判定",
+          "details": {
+            "enabled": false
+          }
+        },
+        {
+          "name": "llm",
+          "status": "ok",
+          "critical": false,
+          "latency_ms": 0.02,
+          "message": "配置就绪（未开启探活）",
+          "details": {
+            "model": "deepseek-flash",
+            "probe": false
+          }
+        },
+        {
+          "name": "embedding",
+          "status": "ok",
+          "critical": false,
+          "latency_ms": 0.01,
+          "message": "配置就绪（未开启探活）",
+          "details": {
+            "model": "BAAI/bge-m3",
+            "dim": 1024,
+            "probe": false
+          }
+        },
+        {
+          "name": "rerank",
+          "status": "ok",
+          "critical": false,
+          "latency_ms": 0.01,
+          "message": "配置就绪（未开启探活）",
+          "details": {
+            "model": "Qwen/Qwen3-Reranker-8B",
+            "probe": false
+          }
+        },
+        {
+          "name": "disk",
+          "status": "ok",
+          "critical": true,
+          "latency_ms": 1.13,
+          "message": "ok",
+          "details": {
+            "path": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\review\\2026-10-17-p4-api-worker\\acceptance-final\\storage",
+            "min_free_mb": 512,
+            "free_mb": 32784,
+            "total_mb": 307200
+          }
+        }
+      ]
+    },
+    "trace_id": "637f3dd62e458eb4e17ae6a16e869929",
+    "details": null
+  }
+}

@@ -1,0 +1,508 @@
+FFFFF..F.FFFF                                                            [100%]
+================================== FAILURES ===================================
+_ test_zero_reservation_settles_and_replays_without_duplicate_ledger[tokens] __
+
+factory = async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x00000169ACFABF50>, autoflush=False, expire_on_commit=False)
+usage = {<BudgetDimension.TOKENS: 'tokens'>: Decimal('0')}
+
+    @pytest.mark.parametrize(
+        "usage",
+        [
+            *({dimension: ZERO} for dimension in BudgetDimension),
+            {TOKENS: ZERO, TOOLS: ONE},
+            dict.fromkeys(BudgetDimension, ZERO),
+        ],
+        ids=["tokens", "tool_calls", "replans", "mixed", "all_zero"],
+    )
+    async def test_zero_reservation_settles_and_replays_without_duplicate_ledger(factory, usage):
+        run, owner = await _claimed(factory)
+        await repository.reserve_budget(factory, run.run_id, **owner, reservations=usage)
+>       snapshot = await repository.settle_budget(factory, run.run_id, **owner, usage=usage)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p4_zero_budget_integration.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+factory = async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x00000169ACFABF50>, autoflush=False, expire_on_commit=False)
+run_id = UUID('2c8c72c9-aa7d-48a3-a191-cc212d35a826')
+worker_instance = 'zero-budget-review', fencing_token = 1, ref = 'zero-ref'
+usage = {<BudgetDimension.TOKENS: 'tokens'>: Decimal('0')}, detail = None
+
+    async def settle_budget(
+        factory: Factory,
+        run_id: uuid.UUID,
+        *,
+        worker_instance: str,
+        fencing_token: int,
+        ref: str,
+        usage: dict[BudgetDimension, Decimal],
+        detail: dict[str, Any] | None = None,
+    ) -> dict[str, dict[str, str]]:
+        """����Ӧ����ʵ�������㣨S����usage ����Ԥ������ʵ�쳣���״������ض�α��ͨ����"""
+        async with factory() as session:
+            run = await lock_run(
+                session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
+            )
+            state = await _load_budget_state(session, run)
+            # �ݵȹ��� + ��У�����⣺�������κ�һ�����ǰ����ع������ض�α��ͨ����
+            to_settle = await _pending_writes(session, run.run_id, ref, LedgerOp.SETTLE, usage)
+            try:
+                for dimension, amount in to_settle.items():
+                    state.apply(LedgerEntry(dimension, LedgerOp.SETTLE, amount, ref))
+            except BudgetError as exc:
+>               raise RunStateConflictError(str(exc), details={"ref": ref}) from None
+E               app.errors.exceptions.RunStateConflictError: [RUN_4002] settle �Ҳ�����Ӧ reserve��zero-ref
+
+app\runs\repository.py:1169: RunStateConflictError
+_ test_zero_reservation_settles_and_replays_without_duplicate_ledger[tool_calls] _
+
+factory = async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x00000169AD10B110>, autoflush=False, expire_on_commit=False)
+usage = {<BudgetDimension.TOOL_CALLS: 'tool_calls'>: Decimal('0')}
+
+    @pytest.mark.parametrize(
+        "usage",
+        [
+            *({dimension: ZERO} for dimension in BudgetDimension),
+            {TOKENS: ZERO, TOOLS: ONE},
+            dict.fromkeys(BudgetDimension, ZERO),
+        ],
+        ids=["tokens", "tool_calls", "replans", "mixed", "all_zero"],
+    )
+    async def test_zero_reservation_settles_and_replays_without_duplicate_ledger(factory, usage):
+        run, owner = await _claimed(factory)
+        await repository.reserve_budget(factory, run.run_id, **owner, reservations=usage)
+>       snapshot = await repository.settle_budget(factory, run.run_id, **owner, usage=usage)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p4_zero_budget_integration.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+factory = async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x00000169AD10B110>, autoflush=False, expire_on_commit=False)
+run_id = UUID('ce1f960c-9fad-411d-8c21-f5d41d37067c')
+worker_instance = 'zero-budget-review', fencing_token = 1, ref = 'zero-ref'
+usage = {<BudgetDimension.TOOL_CALLS: 'tool_calls'>: Decimal('0')}
+detail = None
+
+    async def settle_budget(
+        factory: Factory,
+        run_id: uuid.UUID,
+        *,
+        worker_instance: str,
+        fencing_token: int,
+        ref: str,
+        usage: dict[BudgetDimension, Decimal],
+        detail: dict[str, Any] | None = None,
+    ) -> dict[str, dict[str, str]]:
+        """����Ӧ����ʵ�������㣨S����usage ����Ԥ������ʵ�쳣���״������ض�α��ͨ����"""
+        async with factory() as session:
+            run = await lock_run(
+                session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
+            )
+            state = await _load_budget_state(session, run)
+            # �ݵȹ��� + ��У�����⣺�������κ�һ�����ǰ����ع������ض�α��ͨ����
+            to_settle = await _pending_writes(session, run.run_id, ref, LedgerOp.SETTLE, usage)
+            try:
+                for dimension, amount in to_settle.items():
+                    state.apply(LedgerEntry(dimension, LedgerOp.SETTLE, amount, ref))
+            except BudgetError as exc:
+>               raise RunStateConflictError(str(exc), details={"ref": ref}) from None
+E               app.errors.exceptions.RunStateConflictError: [RUN_4002] settle �Ҳ�����Ӧ reserve��zero-ref
+
+app\runs\repository.py:1169: RunStateConflictError
+_ test_zero_reservation_settles_and_replays_without_duplicate_ledger[replans] _
+
+factory = async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x00000169AD11C290>, autoflush=False, expire_on_commit=False)
+usage = {<BudgetDimension.REPLANS: 'replans'>: Decimal('0')}
+
+    @pytest.mark.parametrize(
+        "usage",
+        [
+            *({dimension: ZERO} for dimension in BudgetDimension),
+            {TOKENS: ZERO, TOOLS: ONE},
+            dict.fromkeys(BudgetDimension, ZERO),
+        ],
+        ids=["tokens", "tool_calls", "replans", "mixed", "all_zero"],
+    )
+    async def test_zero_reservation_settles_and_replays_without_duplicate_ledger(factory, usage):
+        run, owner = await _claimed(factory)
+        await repository.reserve_budget(factory, run.run_id, **owner, reservations=usage)
+>       snapshot = await repository.settle_budget(factory, run.run_id, **owner, usage=usage)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p4_zero_budget_integration.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+factory = async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x00000169AD11C290>, autoflush=False, expire_on_commit=False)
+run_id = UUID('fc740832-1557-434d-9434-2833fefae4fb')
+worker_instance = 'zero-budget-review', fencing_token = 1, ref = 'zero-ref'
+usage = {<BudgetDimension.REPLANS: 'replans'>: Decimal('0')}, detail = None
+
+    async def settle_budget(
+        factory: Factory,
+        run_id: uuid.UUID,
+        *,
+        worker_instance: str,
+        fencing_token: int,
+        ref: str,
+        usage: dict[BudgetDimension, Decimal],
+        detail: dict[str, Any] | None = None,
+    ) -> dict[str, dict[str, str]]:
+        """����Ӧ����ʵ�������㣨S����usage ����Ԥ������ʵ�쳣���״������ض�α��ͨ����"""
+        async with factory() as session:
+            run = await lock_run(
+                session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
+            )
+            state = await _load_budget_state(session, run)
+            # �ݵȹ��� + ��У�����⣺�������κ�һ�����ǰ����ع������ض�α��ͨ����
+            to_settle = await _pending_writes(session, run.run_id, ref, LedgerOp.SETTLE, usage)
+            try:
+                for dimension, amount in to_settle.items():
+                    state.apply(LedgerEntry(dimension, LedgerOp.SETTLE, amount, ref))
+            except BudgetError as exc:
+>               raise RunStateConflictError(str(exc), details={"ref": ref}) from None
+E               app.errors.exceptions.RunStateConflictError: [RUN_4002] settle �Ҳ�����Ӧ reserve��zero-ref
+
+app\runs\repository.py:1169: RunStateConflictError
+__ test_zero_reservation_settles_and_replays_without_duplicate_ledger[mixed] __
+
+factory = async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x00000169AD31E410>, autoflush=False, expire_on_commit=False)
+usage = {<BudgetDimension.TOKENS: 'tokens'>: Decimal('0'), <BudgetDimension.TOOL_CALLS: 'tool_calls'>: Decimal('1')}
+
+    @pytest.mark.parametrize(
+        "usage",
+        [
+            *({dimension: ZERO} for dimension in BudgetDimension),
+            {TOKENS: ZERO, TOOLS: ONE},
+            dict.fromkeys(BudgetDimension, ZERO),
+        ],
+        ids=["tokens", "tool_calls", "replans", "mixed", "all_zero"],
+    )
+    async def test_zero_reservation_settles_and_replays_without_duplicate_ledger(factory, usage):
+        run, owner = await _claimed(factory)
+        await repository.reserve_budget(factory, run.run_id, **owner, reservations=usage)
+>       snapshot = await repository.settle_budget(factory, run.run_id, **owner, usage=usage)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p4_zero_budget_integration.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+factory = async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x00000169AD31E410>, autoflush=False, expire_on_commit=False)
+run_id = UUID('82023b88-14f3-429e-81a2-951c0b91b453')
+worker_instance = 'zero-budget-review', fencing_token = 1, ref = 'zero-ref'
+usage = {<BudgetDimension.TOKENS: 'tokens'>: Decimal('0'), <BudgetDimension.TOOL_CALLS: 'tool_calls'>: Decimal('1')}
+detail = None
+
+    async def settle_budget(
+        factory: Factory,
+        run_id: uuid.UUID,
+        *,
+        worker_instance: str,
+        fencing_token: int,
+        ref: str,
+        usage: dict[BudgetDimension, Decimal],
+        detail: dict[str, Any] | None = None,
+    ) -> dict[str, dict[str, str]]:
+        """����Ӧ����ʵ�������㣨S����usage ����Ԥ������ʵ�쳣���״������ض�α��ͨ����"""
+        async with factory() as session:
+            run = await lock_run(
+                session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
+            )
+            state = await _load_budget_state(session, run)
+            # �ݵȹ��� + ��У�����⣺�������κ�һ�����ǰ����ع������ض�α��ͨ����
+            to_settle = await _pending_writes(session, run.run_id, ref, LedgerOp.SETTLE, usage)
+            try:
+                for dimension, amount in to_settle.items():
+                    state.apply(LedgerEntry(dimension, LedgerOp.SETTLE, amount, ref))
+            except BudgetError as exc:
+>               raise RunStateConflictError(str(exc), details={"ref": ref}) from None
+E               app.errors.exceptions.RunStateConflictError: [RUN_4002] settle �Ҳ�����Ӧ reserve��zero-ref
+
+app\runs\repository.py:1169: RunStateConflictError
+_ test_zero_reservation_settles_and_replays_without_duplicate_ledger[all_zero] _
+
+factory = async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x00000169AD311C90>, autoflush=False, expire_on_commit=False)
+usage = {<BudgetDimension.TOKENS: 'tokens'>: Decimal('0'), <BudgetDimension.TOOL_CALLS: 'tool_calls'>: Decimal('0'), <BudgetDimension.REPLANS: 'replans'>: Decimal('0')}
+
+    @pytest.mark.parametrize(
+        "usage",
+        [
+            *({dimension: ZERO} for dimension in BudgetDimension),
+            {TOKENS: ZERO, TOOLS: ONE},
+            dict.fromkeys(BudgetDimension, ZERO),
+        ],
+        ids=["tokens", "tool_calls", "replans", "mixed", "all_zero"],
+    )
+    async def test_zero_reservation_settles_and_replays_without_duplicate_ledger(factory, usage):
+        run, owner = await _claimed(factory)
+        await repository.reserve_budget(factory, run.run_id, **owner, reservations=usage)
+>       snapshot = await repository.settle_budget(factory, run.run_id, **owner, usage=usage)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p4_zero_budget_integration.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+factory = async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x00000169AD311C90>, autoflush=False, expire_on_commit=False)
+run_id = UUID('1ac72c7d-b821-4720-a09e-d4c7488c7828')
+worker_instance = 'zero-budget-review', fencing_token = 1, ref = 'zero-ref'
+usage = {<BudgetDimension.TOKENS: 'tokens'>: Decimal('0'), <BudgetDimension.TOOL_CALLS: 'tool_calls'>: Decimal('0'), <BudgetDimension.REPLANS: 'replans'>: Decimal('0')}
+detail = None
+
+    async def settle_budget(
+        factory: Factory,
+        run_id: uuid.UUID,
+        *,
+        worker_instance: str,
+        fencing_token: int,
+        ref: str,
+        usage: dict[BudgetDimension, Decimal],
+        detail: dict[str, Any] | None = None,
+    ) -> dict[str, dict[str, str]]:
+        """����Ӧ����ʵ�������㣨S����usage ����Ԥ������ʵ�쳣���״������ض�α��ͨ����"""
+        async with factory() as session:
+            run = await lock_run(
+                session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
+            )
+            state = await _load_budget_state(session, run)
+            # �ݵȹ��� + ��У�����⣺�������κ�һ�����ǰ����ع������ض�α��ͨ����
+            to_settle = await _pending_writes(session, run.run_id, ref, LedgerOp.SETTLE, usage)
+            try:
+                for dimension, amount in to_settle.items():
+                    state.apply(LedgerEntry(dimension, LedgerOp.SETTLE, amount, ref))
+            except BudgetError as exc:
+>               raise RunStateConflictError(str(exc), details={"ref": ref}) from None
+E               app.errors.exceptions.RunStateConflictError: [RUN_4002] settle �Ҳ�����Ӧ reserve��zero-ref
+
+app\runs\repository.py:1169: RunStateConflictError
+_____ test_positive_usage_over_zero_reservation_rolls_back_all_dimensions _____
+
+factory = async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x00000169AD27AD50>, autoflush=False, expire_on_commit=False)
+
+    async def test_positive_usage_over_zero_reservation_rolls_back_all_dimensions(factory):
+        run, owner = await _claimed(factory)
+        snapshot = await repository.reserve_budget(
+            factory, run.run_id, **owner, reservations={TOKENS: ZERO, TOOLS: ONE}
+        )
+        ledger = await _ledger(factory, run.run_id)
+>       with pytest.raises(repository.RunStateConflictError, match="����Ԥ�� 0"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: '����Ԥ�� 0'
+E         Actual message: '[RUN_4002] settle �Ҳ�����Ӧ reserve��zero-ref'
+
+tests\test_p4_zero_budget_integration.py:143: AssertionError
+__ test_all_zero_settlement_commits_step_run_and_events_atomically[running] ___
+
+factory = async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x00000169AD5BDD50>, autoflush=False, expire_on_commit=False)
+unknown = False
+
+    @pytest.mark.parametrize("unknown", [False, True], ids=["running", "unknown"])
+    async def test_all_zero_settlement_commits_step_run_and_events_atomically(factory, unknown):
+        run, owner = await _claimed(factory)
+        step = (await repository.list_steps(factory, run.run_id))[0]
+        lease = {key: value for key, value in owner.items() if key != "ref"}
+        await repository.start_step(factory, run.run_id, step.step_id, **lease)
+        ref = repository.ref_prefix(step.step_id, step.attempt) + "control"
+        usage = dict.fromkeys(BudgetDimension, ZERO)
+        await repository.reserve_budget(factory, run.run_id, **lease, ref=ref, reservations=usage)
+        if unknown:
+            await repository.mark_step_unknown(
+                factory, run.run_id, step.step_id, **lease, reason="��������ִ������"
+            )
+>       await repository.settle_and_succeed(
+            factory, run.run_id, step.step_id, **lease, ref=ref, usage=usage, result={"ok": True}
+        )
+
+tests\test_p4_zero_budget_integration.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+factory = async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x00000169AD5BDD50>, autoflush=False, expire_on_commit=False)
+run_id = UUID('bb272421-eb63-4cb4-8f33-9b70b53e96ce')
+step_id = UUID('d8867a43-bd4a-433d-bd0f-12aa1de4a673')
+worker_instance = 'zero-budget-review', fencing_token = 1
+ref = 'd8867a43-bd4a-433d-bd0f-12aa1de4a673:1:control'
+usage = {<BudgetDimension.TOKENS: 'tokens'>: Decimal('0'), <BudgetDimension.TOOL_CALLS: 'tool_calls'>: Decimal('0'), <BudgetDimension.REPLANS: 'replans'>: Decimal('0')}
+result = {'ok': True}, receipt = None, detail = None
+
+    async def settle_and_succeed(
+        factory: Factory,
+        run_id: uuid.UUID,
+        step_id: uuid.UUID,
+        *,
+        worker_instance: str,
+        fencing_token: int,
+        ref: str,
+        usage: dict[BudgetDimension, Decimal],
+        result: dict[str, Any],
+        receipt: dict[str, Any] | None = None,
+        detail: dict[str, Any] | None = None,
+    ) -> dict[str, dict[str, str]]:
+        """���� + ��ǳɹ� + run ���� + �¼���**ͬһ������**��ADR-0034 D2����
+    
+        settle_budget �� mark_step_succeeded �ֳ���������ʱ������ commit ֮�䱻ɱ������
+        "Ԥ���ѽ��㡢������ running/unknown" ���м�̬ ���� �������� W1~W4 �κ�һ�����ڣ�
+        �ָ�������ν��� settle ���������дһ������Ϊ�յļٽ����¼��
+        """
+        async with factory() as session:
+            run = await lock_run(
+                session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
+            )
+            step = await session.get(RunStep, step_id, with_for_update=True)
+            if step is None or step.run_id != run_id:
+                raise RunNotFoundError("���費����", details={"step_id": str(step_id)})
+            if step.status not in (StepStatus.RUNNING, StepStatus.UNKNOWN):
+                raise InvalidTransitionError(f"����״̬ {step.status.value} ���ɱ�ǳɹ�")
+            state = await _load_budget_state(session, run)
+            to_settle = await _pending_writes(session, run_id, ref, LedgerOp.SETTLE, usage)
+            try:
+                for dimension, amount in to_settle.items():
+                    state.apply(LedgerEntry(dimension, LedgerOp.SETTLE, amount, ref))
+            except BudgetError as exc:
+>               raise RunStateConflictError(str(exc), details={"ref": ref}) from None
+E               app.errors.exceptions.RunStateConflictError: [RUN_4002] settle �Ҳ�����Ӧ reserve��d8867a43-bd4a-433d-bd0f-12aa1de4a673:1:control
+
+app\runs\repository.py:677: RunStateConflictError
+__ test_all_zero_settlement_commits_step_run_and_events_atomically[unknown] ___
+
+factory = async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x00000169AD4C8850>, autoflush=False, expire_on_commit=False)
+unknown = True
+
+    @pytest.mark.parametrize("unknown", [False, True], ids=["running", "unknown"])
+    async def test_all_zero_settlement_commits_step_run_and_events_atomically(factory, unknown):
+        run, owner = await _claimed(factory)
+        step = (await repository.list_steps(factory, run.run_id))[0]
+        lease = {key: value for key, value in owner.items() if key != "ref"}
+        await repository.start_step(factory, run.run_id, step.step_id, **lease)
+        ref = repository.ref_prefix(step.step_id, step.attempt) + "control"
+        usage = dict.fromkeys(BudgetDimension, ZERO)
+        await repository.reserve_budget(factory, run.run_id, **lease, ref=ref, reservations=usage)
+        if unknown:
+            await repository.mark_step_unknown(
+                factory, run.run_id, step.step_id, **lease, reason="��������ִ������"
+            )
+>       await repository.settle_and_succeed(
+            factory, run.run_id, step.step_id, **lease, ref=ref, usage=usage, result={"ok": True}
+        )
+
+tests\test_p4_zero_budget_integration.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+factory = async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x00000169AD4C8850>, autoflush=False, expire_on_commit=False)
+run_id = UUID('82c793d5-6a79-46ab-b366-c9705ae11954')
+step_id = UUID('fe4b6151-41e6-41b0-ab94-2f81a217786d')
+worker_instance = 'zero-budget-review', fencing_token = 1
+ref = 'fe4b6151-41e6-41b0-ab94-2f81a217786d:1:control'
+usage = {<BudgetDimension.TOKENS: 'tokens'>: Decimal('0'), <BudgetDimension.TOOL_CALLS: 'tool_calls'>: Decimal('0'), <BudgetDimension.REPLANS: 'replans'>: Decimal('0')}
+result = {'ok': True}, receipt = None, detail = None
+
+    async def settle_and_succeed(
+        factory: Factory,
+        run_id: uuid.UUID,
+        step_id: uuid.UUID,
+        *,
+        worker_instance: str,
+        fencing_token: int,
+        ref: str,
+        usage: dict[BudgetDimension, Decimal],
+        result: dict[str, Any],
+        receipt: dict[str, Any] | None = None,
+        detail: dict[str, Any] | None = None,
+    ) -> dict[str, dict[str, str]]:
+        """���� + ��ǳɹ� + run ���� + �¼���**ͬһ������**��ADR-0034 D2����
+    
+        settle_budget �� mark_step_succeeded �ֳ���������ʱ������ commit ֮�䱻ɱ������
+        "Ԥ���ѽ��㡢������ running/unknown" ���м�̬ ���� �������� W1~W4 �κ�һ�����ڣ�
+        �ָ�������ν��� settle ���������дһ������Ϊ�յļٽ����¼��
+        """
+        async with factory() as session:
+            run = await lock_run(
+                session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
+            )
+            step = await session.get(RunStep, step_id, with_for_update=True)
+            if step is None or step.run_id != run_id:
+                raise RunNotFoundError("���費����", details={"step_id": str(step_id)})
+            if step.status not in (StepStatus.RUNNING, StepStatus.UNKNOWN):
+                raise InvalidTransitionError(f"����״̬ {step.status.value} ���ɱ�ǳɹ�")
+            state = await _load_budget_state(session, run)
+            to_settle = await _pending_writes(session, run_id, ref, LedgerOp.SETTLE, usage)
+            try:
+                for dimension, amount in to_settle.items():
+                    state.apply(LedgerEntry(dimension, LedgerOp.SETTLE, amount, ref))
+            except BudgetError as exc:
+>               raise RunStateConflictError(str(exc), details={"ref": ref}) from None
+E               app.errors.exceptions.RunStateConflictError: [RUN_4002] settle �Ҳ�����Ӧ reserve��fe4b6151-41e6-41b0-ab94-2f81a217786d:1:control
+
+app\runs\repository.py:677: RunStateConflictError
+_ test_worker_finishes_zero_token_call_once_with_or_without_response[direct] __
+
+factory = async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x00000169AD746F10>, autoflush=False, expire_on_commit=False)
+tmp_path = WindowsPath('C:/Users/wyh30/AppData/Local/Temp/pytest-of-wyh30/pytest-1119/test_worker_finishes_zero_toke0')
+drop_response = False
+
+    @pytest.mark.parametrize("drop_response", [False, True], ids=["direct", "receipt_recovery"])
+    async def test_worker_finishes_zero_token_call_once_with_or_without_response(
+        factory, tmp_path, drop_response
+    ):
+        run = await _create(factory)
+        action = _ZeroAction(drop_response)
+        worker = RunWorker(factory, registry=ActionRegistry([action]), provider_root=str(tmp_path))
+        claimed = await repository.claim_run(
+            factory, run.run_id, worker_instance=worker.instance_id, lease_ttl_s=60
+        )
+        assert claimed is not None
+        await worker.execute_run(run.run_id, claimed[0])
+        if drop_response:
+            assert (await repository.list_steps(factory, run.run_id))[0].status is StepStatus.UNKNOWN
+            await worker.execute_run(run.run_id, claimed[0])
+        final = await repository.get_run(factory, run.run_id)
+>       assert final.status is RunStatus.SUCCEEDED
+E       AssertionError: assert <RunStatus.RUNNING: 'running'> is <RunStatus.SUCCEEDED: 'succeeded'>
+E        +  where <RunStatus.RUNNING: 'running'> = <app.db.models.runs.Run object at 0x00000169AD656350>.status
+E        +  and   <RunStatus.SUCCEEDED: 'succeeded'> = RunStatus.SUCCEEDED
+
+tests\test_p4_zero_budget_integration.py:220: AssertionError
+_ test_worker_finishes_zero_token_call_once_with_or_without_response[receipt_recovery] _
+
+factory = async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x00000169AD2841D0>, autoflush=False, expire_on_commit=False)
+tmp_path = WindowsPath('C:/Users/wyh30/AppData/Local/Temp/pytest-of-wyh30/pytest-1119/test_worker_finishes_zero_toke1')
+drop_response = True
+
+    @pytest.mark.parametrize("drop_response", [False, True], ids=["direct", "receipt_recovery"])
+    async def test_worker_finishes_zero_token_call_once_with_or_without_response(
+        factory, tmp_path, drop_response
+    ):
+        run = await _create(factory)
+        action = _ZeroAction(drop_response)
+        worker = RunWorker(factory, registry=ActionRegistry([action]), provider_root=str(tmp_path))
+        claimed = await repository.claim_run(
+            factory, run.run_id, worker_instance=worker.instance_id, lease_ttl_s=60
+        )
+        assert claimed is not None
+        await worker.execute_run(run.run_id, claimed[0])
+        if drop_response:
+            assert (await repository.list_steps(factory, run.run_id))[0].status is StepStatus.UNKNOWN
+            await worker.execute_run(run.run_id, claimed[0])
+        final = await repository.get_run(factory, run.run_id)
+>       assert final.status is RunStatus.SUCCEEDED
+E       AssertionError: assert <RunStatus.RUNNING: 'running'> is <RunStatus.SUCCEEDED: 'succeeded'>
+E        +  where <RunStatus.RUNNING: 'running'> = <app.db.models.runs.Run object at 0x00000169AD5F3850>.status
+E        +  and   <RunStatus.SUCCEEDED: 'succeeded'> = RunStatus.SUCCEEDED
+
+tests\test_p4_zero_budget_integration.py:220: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_p4_zero_budget_integration.py::test_zero_reservation_settles_and_replays_without_duplicate_ledger[tokens]
+FAILED tests/test_p4_zero_budget_integration.py::test_zero_reservation_settles_and_replays_without_duplicate_ledger[tool_calls]
+FAILED tests/test_p4_zero_budget_integration.py::test_zero_reservation_settles_and_replays_without_duplicate_ledger[replans]
+FAILED tests/test_p4_zero_budget_integration.py::test_zero_reservation_settles_and_replays_without_duplicate_ledger[mixed]
+FAILED tests/test_p4_zero_budget_integration.py::test_zero_reservation_settles_and_replays_without_duplicate_ledger[all_zero]
+FAILED tests/test_p4_zero_budget_integration.py::test_positive_usage_over_zero_reservation_rolls_back_all_dimensions
+FAILED tests/test_p4_zero_budget_integration.py::test_all_zero_settlement_commits_step_run_and_events_atomically[running]
+FAILED tests/test_p4_zero_budget_integration.py::test_all_zero_settlement_commits_step_run_and_events_atomically[unknown]
+FAILED tests/test_p4_zero_budget_integration.py::test_worker_finishes_zero_token_call_once_with_or_without_response[direct]
+FAILED tests/test_p4_zero_budget_integration.py::test_worker_finishes_zero_token_call_once_with_or_without_response[receipt_recovery]
+10 failed, 3 passed, 1 warning in 29.12s

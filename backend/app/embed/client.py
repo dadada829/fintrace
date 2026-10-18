@@ -34,6 +34,7 @@ from app.errors import EmbeddingError, EmbeddingUnavailableError, RateLimitedErr
 from app.observability.logging import get_logger
 from app.observability.redaction import redact_text
 from app.utils.http_pool import SharedHttpClient
+from app.utils.model_request import ModelRequestSender
 
 _logger = get_logger("fintrace.embed")
 
@@ -88,6 +89,7 @@ class EmbeddingClient:
         max_retries: int = 3,
         backoff_base_s: float = _BACKOFF_BASE_S,
         transport: httpx.AsyncBaseTransport | None = None,
+        request_sender: ModelRequestSender | None = None,
     ) -> None:
         self._base_url = base_url.rstrip("/")
         self._api_key = api_key
@@ -100,6 +102,7 @@ class EmbeddingClient:
         # 连接池按需创建、跨调用复用（O-11 第 2 步）：此前每次调用都新建一个
         # AsyncClient，实测建连 38.4 ms/次，检索路径每查询白付两次。
         self._http = SharedHttpClient(timeout_s=timeout_s, transport=transport)
+        self._request_sender = request_sender
 
     # ---- 只读属性 ----
 
@@ -284,12 +287,16 @@ class EmbeddingClient:
         # "请求不可达：RuntimeError" —— 一个配置问题伪装成网络问题，日志还会
         # 显示三次重试，排查方向直接跑偏（这条是测试先发现、再修的）。
         headers = self._headers()
+        url = f"{self._base_url}/embeddings"
+        bound = self._request_sender.bind(url, body) if self._request_sender else None
         attempt = 0
         while True:
             attempt += 1
             try:
-                response = await client.post(
-                    f"{self._base_url}/embeddings", headers=headers, json=body
+                response = (
+                    await bound(client, headers=headers)
+                    if bound is not None
+                    else await client.post(url, headers=headers, json=body)
                 )
             except httpx.TransportError as exc:
                 # 网络/DNS/TLS/超时：换一个时间点大概率能成，所以可重试

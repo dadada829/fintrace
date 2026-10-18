@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from app.chunking.tables import ChunkType
 from app.db.base import Base
+from app.db.models import diligence as diligence
 from app.db.models.chunk_embeddings import ChunkEmbedding
 from app.db.models.chunks import Chunk
 from app.db.models.dynamic_config import DynamicConfig
@@ -33,6 +34,7 @@ from app.db.models.runs import (
     RunStep,
     StepStatus,
 )
+from app.db.models.workflow import PromptTemplate, RunPlanRevision, RunState, RunWorkflow
 
 __all__ = [
     "Agreement",
@@ -56,10 +58,14 @@ __all__ = [
     "MetricDict",
     "Page",
     "PeriodPrecision",
+    "PromptTemplate",
     "Run",
     "RunEvent",
+    "RunPlanRevision",
+    "RunState",
     "RunStatus",
     "RunStep",
+    "RunWorkflow",
     "StepStatus",
     "Table",
     "TableCell",

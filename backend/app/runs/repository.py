@@ -26,11 +26,12 @@ W4 提交后     结果/结算/事件均已提交                 → 恢复：�
 
 from __future__ import annotations
 
+import copy
 import uuid
-from collections.abc import Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from datetime import UTC, datetime
 from decimal import Decimal
-from typing import Any, cast
+from typing import Any, TypedDict, cast
 
 from sqlalchemy import CursorResult, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -61,8 +62,15 @@ from app.runs.canonical import (
     verify_canonical_args,
 )
 from app.runs.crash_hook import crash
+from app.runs.usage import receipt_json
 
 Factory = async_sessionmaker[AsyncSession]
+
+
+class LeaseOwner(TypedDict):
+    worker_instance: str
+    fencing_token: int
+
 
 TERMINAL_RUN = {RunStatus.SUCCEEDED, RunStatus.FAILED, RunStatus.CANCELED}
 #: run 可被领取/接管的状态（终态永不领取）
@@ -138,6 +146,8 @@ async def create_run(
     budget_limits: dict[str, Any],
     execution_config: dict[str, Any],
     trace_id: str | None = None,
+    workflow_request: dict[str, Any] | None = None,
+    create_request: tuple[str, uuid.UUID, str] | None = None,
 ) -> Run:
     """创建事务：先校验，再一次性写 run + 全部步骤 + 事件，同事务提交。
 
@@ -149,6 +159,10 @@ async def create_run(
         raise ValidationError("计划不能为空：拒绝创建零步骤 run")
     if not kind:
         raise ValidationError("kind 不能为空")
+    if kind == "due_diligence" and workflow_request is None:
+        raise ValidationError("尽调 run 必须通过工作流创建入口初始化")
+    if workflow_request is not None and kind != "due_diligence":
+        raise ValidationError("线性 run 不能带工作流目标")
     if not execution_config.get("action_registry_version"):
         raise ValidationError("execution_config.action_registry_version 不能为空")
     # 预算上限/参数规范化的协议违规是**调用方输入错误**，必须转成 ValidationError（422），
@@ -183,7 +197,7 @@ async def create_run(
         run_id=uuid.uuid4(),
         kind=kind,
         status=RunStatus.PENDING,
-        goal=None,
+        goal=workflow_request["goal"] if workflow_request else None,
         execution_config=dict(execution_config),
         budget_limits={dimension.value: str(amount) for dimension, amount in limits.items()},
         # 初始快照带固定上限（真相是上限 + ledger，快照只是可重建缓存）。
@@ -193,6 +207,12 @@ async def create_run(
         trace_id=trace_id,
     )
     async with factory() as session:
+        if create_request is not None:
+            from app.diligence.creation import existing_request
+
+            existing = await existing_request(session, *create_request)
+            if existing is not None:
+                return existing
         session.add(run)
         await session.flush()  # 先拿 run_id 供步骤/事件引用
         for step_seq, (step, storable, digest, canon_version) in enumerate(prepared):
@@ -222,6 +242,22 @@ async def create_run(
                     "operation": step.operation,
                     "canonical_args_sha256": digest,
                 },
+            )
+        if workflow_request is not None:
+            from app.workflow.repository import initialize_locked
+
+            await initialize_locked(session, run, workflow_request)
+        if create_request is not None:
+            from app.db.models.diligence import DiligenceCreateRequest
+
+            namespace, request_id, request_sha = create_request
+            session.add(
+                DiligenceCreateRequest(
+                    namespace=namespace,
+                    request_id=request_id,
+                    request_sha256=request_sha,
+                    run_id=run.run_id,
+                )
             )
         await session.commit()
     _logger.info("run 已创建", extra={"run_id": str(run.run_id), "steps": len(prepared)})
@@ -305,17 +341,38 @@ async def list_events(
         )
 
 
-async def list_claimable_run_ids(factory: Factory, *, limit: int = 16) -> list[uuid.UUID]:
+async def list_claimable_run_ids(
+    factory: Factory,
+    *,
+    limit: int = 16,
+    exclude: Sequence[uuid.UUID] = (),
+    include_workflows: bool = False,
+) -> list[uuid.UUID]:
     """scanner 候选：未领取（pending）或 lease 已过期的 run；终态永不领取。
 
     只按 PG 时间判断到期；疑似死亡只告警，不在此抢占（D3）。
     """
     async with factory() as session:
+        condition = Run.kind != "due_diligence"
+        if include_workflows:
+            from app.db.models.workflow import RunWorkflow
+
+            condition = (
+                condition
+                | select(RunWorkflow.run_id)
+                .where(
+                    RunWorkflow.run_id == Run.run_id,
+                    (RunWorkflow.phase != "suspended") | Run.cancel_requested_at.is_not(None),
+                )
+                .exists()
+            )
         rows = (
             await session.execute(
                 select(Run.run_id)
                 .where(
                     Run.status.in_(CLAIMABLE_RUN),
+                    condition,
+                    Run.run_id.not_in(exclude),
                     (Run.lease_expires_at.is_(None))
                     | (Run.lease_expires_at <= func.clock_timestamp()),
                 )
@@ -360,6 +417,7 @@ async def claim_run(
     *,
     worker_instance: str,
     lease_ttl_s: int,
+    include_workflows: bool = False,
 ) -> tuple[int, datetime] | None:
     """首次领取与到期接管共用同一 CAS；只有提交成功者才可执行。
 
@@ -367,6 +425,19 @@ async def claim_run(
     疑似死亡只告警，接管以 PG 中 lease 到期为准（D3）。
     """
     async with factory() as session:
+        # 新 kind 先持相同父锁核对挂起状态；HTTP resume 不能借领取绕过审批。
+        kind = await session.scalar(select(Run.kind).where(Run.run_id == run_id))
+        if kind == "due_diligence":
+            if not include_workflows:
+                return None
+            from app.db.models.workflow import RunWorkflow
+
+            locked_run = await session.get(Run, run_id, with_for_update=True)
+            workflow = await session.get(RunWorkflow, run_id)
+            if locked_run is None or workflow is None:
+                return None
+            if workflow.phase == "suspended" and locked_run.cancel_requested_at is None:
+                return None
         row = (
             await session.execute(
                 _CLAIM_SQL,
@@ -527,11 +598,17 @@ async def start_step(
                     "reason": f"canonical_args 复核拒绝执行：{exc}",
                 },
             )
-            run.status = RunStatus.FAILED
-            run.finished_at = _now()
-            append_event(
-                session, run, "run_failed", {"reason": "step_denied", "step_id": str(step.step_id)}
-            )
+            if run.kind == "due_diligence":
+                await _stop_workflow_consumption(session, run, "invalid_action", str(exc))
+            else:
+                run.status = RunStatus.FAILED
+                run.finished_at = _now()
+                append_event(
+                    session,
+                    run,
+                    "run_failed",
+                    {"reason": "step_denied", "step_id": str(step.step_id)},
+                )
             await session.commit()
             raise StepRejectedError(str(exc), details={"step_id": str(step.step_id)}) from exc
         step.status = StepStatus.RUNNING
@@ -613,6 +690,8 @@ async def mark_step_succeeded(
             raise RunNotFoundError("步骤不存在", details={"step_id": str(step_id)})
         if step.status not in (StepStatus.RUNNING, StepStatus.UNKNOWN):
             raise InvalidTransitionError(f"步骤状态 {step.status.value} 不可标记成功")
+        if pending_model_calls(step):
+            raise InvalidTransitionError("存在未确认模型发送，不能标记成功")
         open_refs = await _open_refs_with_prefix(
             session, run_id, ref_prefix(step.step_id, step.attempt)
         )
@@ -621,20 +700,88 @@ async def mark_step_succeeded(
                 "存在未闭合预留，不能标记成功（先对账结算）",
                 details={"open_refs": sorted(open_refs)},
             )
-        step.status = StepStatus.SUCCEEDED
-        step.result = result
-        if receipt is not None:
-            step.receipt = receipt
-        step.error = None
-        step.finished_at = _now()
-        append_event(
-            session,
-            run,
-            "step_succeeded",
-            {"step_id": str(step.step_id), "step_seq": step.step_seq, "attempt": step.attempt},
+        await _save_step_success_locked(session, run, step, result, receipt)
+        await session.flush()
+        crash(
+            "OQ9_parent_flushed_before_commit",
+            run_id=str(run_id),
+            step_id=str(step_id),
+            stage="parent",
         )
-        await _converge_run(session, run)
         await session.commit()
+
+
+async def _save_step_success_locked(
+    session: AsyncSession,
+    run: Run,
+    step: RunStep,
+    result: dict[str, Any],
+    receipt: dict[str, Any] | None = None,
+) -> None:
+    """调用方已校验 owner、步骤及预留；不提交，由外层控制完整事务。"""
+    step.status = StepStatus.SUCCEEDED
+    step.result = result
+    if receipt is not None:
+        step.receipt = receipt
+    step.error = None
+    step.finished_at = _now()
+    append_event(
+        session,
+        run,
+        "step_succeeded",
+        {"step_id": str(step.step_id), "step_seq": step.step_seq, "attempt": step.attempt},
+    )
+    await _converge_run(session, run)
+
+
+async def commit_local_step(
+    factory: Factory,
+    run_id: uuid.UUID,
+    step_id: uuid.UUID,
+    *,
+    worker_instance: str,
+    fencing_token: int,
+    write_result: Callable[[AsyncSession, Run, RunStep], Awaitable[dict[str, Any]]],
+) -> None:
+    """本地结果写入、步骤成功及事件一次提交；无供应商回执或虚构用量。
+
+    write_result 只执行短事务内的版本核对/领域写入，计算及读取必须事先完成。
+    回调不能自行 commit/rollback。unknown 不可通过本地提交绕过对账。
+    """
+    async with factory() as session, session.begin():
+        run = await lock_run(
+            session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
+        )
+        _reject_cancel_and_failure(run)
+        step = await session.get(RunStep, step_id, with_for_update=True)
+        if step is None or step.run_id != run_id:
+            raise RunNotFoundError("步骤不存在", details={"step_id": str(step_id)})
+        if step.status != StepStatus.RUNNING or step.receipt is not None:
+            raise InvalidTransitionError("本地提交只接受无外调回执的 running 步骤")
+        verify_canonical_args(
+            step.canonical_args,
+            step.canonical_args_sha256,
+            canonicalization_version=step.canonicalization_version,
+        )
+        if await _open_refs_with_prefix(session, run_id, ref_prefix(step.step_id, step.attempt)):
+            raise InvalidTransitionError("本地提交不能带供应商预留")
+        if (
+            await session.scalar(
+                select(RunEvent.event_id)
+                .where(
+                    RunEvent.run_id == run_id,
+                    RunEvent.type == "dispatch_intent",
+                    RunEvent.payload["step_id"].astext == str(step_id),
+                )
+                .limit(1)
+            )
+            is not None
+        ):
+            raise InvalidTransitionError("存在发送意图的步骤不能冒充本地计算")
+        result = await write_result(session, run, step)
+        await _save_step_success_locked(session, run, step, result)
+        await session.flush()
+        crash("P5_local_flushed_before_commit", run_id=str(run_id), step_id=str(step_id))
 
 
 async def settle_and_succeed(
@@ -755,6 +902,7 @@ async def schedule_step_retry(
     worker_instance: str,
     fencing_token: int,
     error: str,
+    confirmed_not_sent: bool = False,
 ) -> None:
     """可重试故障：旧预留闭合、attempt +1、步骤回 pending；run 不先终态再复活。
 
@@ -770,6 +918,8 @@ async def schedule_step_retry(
             raise RunNotFoundError("步骤不存在", details={"step_id": str(step_id)})
         if step.status not in (StepStatus.RUNNING, StepStatus.UNKNOWN):
             raise InvalidTransitionError(f"步骤状态 {step.status.value} 不可调度重试")
+        if confirmed_not_sent:
+            await _close_unsent_attempt(session, run, step, reason=error)
         # ADR D2 迁移规则：「未发出请求，**或**对账确认调用已结束且可安全重试」才
         # 允许转 pending + attempt + 1。旧预留未闭合或已提交 dispatch_intent 时重试，
         # 等于把未确认花费永久挂账（_converge_run 的 open_refs 永远非空，run 永不
@@ -782,7 +932,9 @@ async def schedule_step_retry(
                 "旧尝试预留未闭合，不能调度重试（先 release 或对账 settle）",
                 details={"open_refs": sorted(open_refs)},
             )
-        if await _attempt_has_intent(session, run_id, step.step_id, step.attempt):
+        if not confirmed_not_sent and await _attempt_has_intent(
+            session, run_id, step.step_id, step.attempt
+        ):
             raise InvalidTransitionError(
                 "该尝试已提交 dispatch_intent，一律按可能已发送处理："
                 "禁止盲重试，先按 W3 转 unknown 对账"
@@ -813,6 +965,8 @@ async def fail_step(
     worker_instance: str,
     fencing_token: int,
     error: str,
+    confirmed_not_sent: bool = False,
+    reason_code: str = "step_failed",
 ) -> None:
     """重试次数耗尽或确定不可恢复：步骤 failed、run failed；后续 pending 保留但不执行。"""
     async with factory() as session:
@@ -827,7 +981,9 @@ async def fail_step(
         # 协议内未发送（无 dispatch_intent）时，旧预留必须同事务闭合：否则终态 run 带
         # outstanding>0 的账本行，available 被永久占用且不可重建回收。
         # 已提交 intent 的尝试保留预留（未确认花费只能人工/对账处理）。
-        if not await _attempt_has_intent(session, run_id, step.step_id, step.attempt):
+        if confirmed_not_sent:
+            await _close_unsent_attempt(session, run, step, reason=error)
+        elif not await _attempt_has_intent(session, run_id, step.step_id, step.attempt):
             await release_refs_locked(
                 session,
                 run,
@@ -848,11 +1004,14 @@ async def fail_step(
                 "error": error,
             },
         )
-        run.status = RunStatus.FAILED
-        run.finished_at = _now()
-        append_event(
-            session, run, "run_failed", {"reason": "step_failed", "step_id": str(step.step_id)}
-        )
+        if run.kind == "due_diligence":
+            await _stop_workflow_consumption(session, run, reason_code, error)
+        else:
+            run.status = RunStatus.FAILED
+            run.finished_at = _now()
+            append_event(
+                session, run, "run_failed", {"reason": "step_failed", "step_id": str(step.step_id)}
+            )
         await session.commit()
 
 
@@ -864,6 +1023,7 @@ async def deny_step(
     worker_instance: str,
     fencing_token: int,
     reason: str,
+    reason_code: str = "step_denied",
 ) -> None:
     """授权/预算/动作能力检查拒绝：步骤 denied、run failed，不发起调用。"""
     async with factory() as session:
@@ -884,11 +1044,14 @@ async def deny_step(
             "step_denied",
             {"step_id": str(step.step_id), "step_seq": step.step_seq, "reason": reason},
         )
-        run.status = RunStatus.FAILED
-        run.finished_at = _now()
-        append_event(
-            session, run, "run_failed", {"reason": "step_denied", "step_id": str(step.step_id)}
-        )
+        if run.kind == "due_diligence":
+            await _stop_workflow_consumption(session, run, reason_code, reason)
+        else:
+            run.status = RunStatus.FAILED
+            run.finished_at = _now()
+            append_event(
+                session, run, "run_failed", {"reason": "step_denied", "step_id": str(step.step_id)}
+            )
         await session.commit()
 
 
@@ -950,6 +1113,37 @@ async def request_cancel(factory: Factory, run_id: uuid.UUID) -> None:
         if run.cancel_requested_at is None:
             run.cancel_requested_at = await _db_now(session)
         append_event(session, run, "cancel_requested", {})
+        await session.commit()
+
+
+async def record_recovery_blocked(
+    factory: Factory,
+    run_id: uuid.UUID,
+    step_id: uuid.UUID,
+    *,
+    worker_instance: str,
+    fencing_token: int,
+    reason: str,
+) -> None:
+    """恢复能力/版本不符：保留费用与 unknown，并对新的阻塞原因单独留诊断。"""
+    async with factory() as session:
+        run = await lock_run(
+            session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
+        )
+        step = await session.get(RunStep, step_id, with_for_update=True)
+        if (
+            step is None
+            or step.run_id != run_id
+            or step.status not in (StepStatus.RUNNING, StepStatus.UNKNOWN)
+        ):
+            raise InvalidTransitionError("步骤不处于可恢复状态")
+        safe_reason = cast(str, redact_value(reason))[:1000]
+        if step.status is StepStatus.UNKNOWN and step.error == safe_reason:
+            return
+        step.status, step.error, step.finished_at = StepStatus.UNKNOWN, safe_reason, None
+        append_event(
+            session, run, "step_recovery_blocked", {"step_id": str(step_id), "reason": safe_reason}
+        )
         await session.commit()
 
 
@@ -1264,9 +1458,317 @@ async def release_budget(
         return dict(run.budget_snapshot)
 
 
-# 账本聚合 SQL（替代全量逐行重放）。数学等价性：每个 ref 的 R-S-L >= 0 由
-# 唯一键 + BudgetState.apply 校验保证，因此 Σreserve - Σsettle - Σrelease
-# 对求和仍成立；outstanding(ref, dim) 即该 ref 三类操作的带符号和。
+def _model_receipts(step: RunStep) -> dict[str, Any]:
+    receipt = copy.deepcopy(step.receipt or {})
+    section = receipt.setdefault("metered_retrieval", {"version": 1, "calls": {}})
+    if not isinstance(section, dict) or section.get("version") != 1:
+        raise RunStateConflictError("模型回执版本不兼容")
+    if not isinstance(section.get("calls"), dict):
+        raise RunStateConflictError("模型回执 calls 非对象")
+    return receipt
+
+
+def pending_model_calls(step: RunStep) -> list[dict[str, Any]]:
+    """未决发送独立于金额；零额 intent 也会阻止父步骤成功。"""
+    calls = _model_receipts(step)["metered_retrieval"]["calls"]
+    return [
+        {
+            **attempt,
+            "request_key": key,
+            "request_hash": call["request_hash"],
+            "profile_hash": call["profile_hash"],
+        }
+        for key, call in calls.items()
+        for attempt in call["attempts"]
+        if attempt["state"] not in ("settled", "not_sent")
+    ]
+
+
+async def _lock_model_step(session: AsyncSession, run_id: uuid.UUID, step_id: uuid.UUID) -> RunStep:
+    step = await session.get(RunStep, step_id, with_for_update=True)
+    if step is None or step.run_id != run_id:
+        raise RunNotFoundError("模型调用步骤不存在")
+    if step.status not in (StepStatus.RUNNING, StepStatus.UNKNOWN):
+        raise InvalidTransitionError("模型调用需要 running/unknown 步骤")
+    return step
+
+
+def _save_model_receipts(step: RunStep, receipt: dict[str, Any]) -> None:
+    if len(receipt_json(receipt).encode("utf-8")) > 8 * 1024 * 1024:
+        raise RunStateConflictError("步骤模型回执超过 8 MiB 上限")
+    step.receipt = receipt
+
+
+async def begin_model_call(
+    factory: Factory,
+    run_id: uuid.UUID,
+    step_id: uuid.UUID,
+    *,
+    worker_instance: str,
+    fencing_token: int,
+    request_key: str,
+    request_hash: str,
+    profile_hash: str,
+    attempt_index: int,
+    reservations: dict[BudgetDimension, Decimal],
+    detail: dict[str, Any],
+    reconciliation_for: str | None = None,
+) -> dict[str, Any]:
+    """复用已持久尝试，或原子提交新尝试的预留、子身份和发送意图。"""
+    async with factory() as session:
+        run = await lock_run(
+            session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
+        )
+        step = await _lock_model_step(session, run_id, step_id)
+        receipt = _model_receipts(step)
+        calls = receipt["metered_retrieval"]["calls"]
+        call = calls.get(request_key)
+        if call is not None:
+            if call["request_hash"] != request_hash or call["profile_hash"] != profile_hash:
+                raise RunStateConflictError("稳定模型子身份对应的请求或能力已变化")
+            if 0 <= attempt_index < len(call["attempts"]):
+                return {**copy.deepcopy(call["attempts"][attempt_index]), "existing": True}
+        pending_calls = pending_model_calls(step)
+        if run.consumption_stopped:
+            raise InvalidTransitionError("run 已停止新消耗，不发起模型或远程对账调用")
+        if reconciliation_for is not None:
+            if not pending_calls or any(
+                item["ref"] != reconciliation_for for item in pending_calls
+            ):
+                raise InvalidTransitionError("对账只能查询唯一未决的原调用")
+        elif pending_calls:
+            raise InvalidTransitionError("存在未确认模型调用，禁止新发送")
+        if reconciliation_for is None:
+            _reject_cancel_and_failure(run)
+        if call is None:
+            if len(calls) >= 64:
+                raise RunStateConflictError("单步骤逻辑模型请求超过 64 个")
+            call = {
+                "request_hash": request_hash,
+                "profile_hash": profile_hash,
+                "attempts": [],
+                "reconciliation_for": reconciliation_for,
+            }
+            calls[request_key] = call
+        if attempt_index != len(call["attempts"]) or not 0 <= attempt_index < 10:
+            raise RunStateConflictError("模型尝试序号不连续或超过上限")
+        state = await _load_budget_state(session, run)
+        ref = make_ref(step.step_id, step.attempt, uuid.uuid4().hex)
+        try:
+            state.reserve(ref, reservations)
+        except BudgetError as exc:
+            raise RunBudgetExhaustedError(str(exc)) from None
+        for dimension, amount in reservations.items():
+            await _write_ledger(
+                session,
+                run,
+                dimension=dimension,
+                op=LedgerOp.RESERVE,
+                amount=amount,
+                ref=ref,
+                detail=detail,
+            )
+        attempt = {"ref": ref, "state": "intent", "attempt_index": attempt_index}
+        call["attempts"].append(attempt)
+        _save_model_receipts(step, receipt)
+        _refresh_snapshot(session, run, state)
+        append_event(session, run, "budget_reserved", {"ref": ref, "model_call": True})
+        append_event(
+            session,
+            run,
+            "dispatch_intent",
+            {
+                "step_id": str(step_id),
+                "attempt": step.attempt,
+                "ref": ref,
+                "request_fingerprint": {"sha256": request_key},
+                "request_hash": request_hash,
+                "profile_sha256": profile_hash,
+                "model_call": True,
+                "attempt_index": attempt_index,
+            },
+        )
+        await session.commit()
+        return copy.deepcopy(attempt)
+
+
+async def finish_model_call(
+    factory: Factory,
+    run_id: uuid.UUID,
+    step_id: uuid.UUID,
+    *,
+    worker_instance: str,
+    fencing_token: int,
+    request_key: str,
+    attempt_index: int,
+    usage: dict[BudgetDimension, Decimal],
+    response: dict[str, Any],
+    detail: dict[str, Any],
+) -> None:
+    """真实用量、可重放响应、调用完成标记与事件同事务；父步骤可继续下一子调用。"""
+    async with factory() as session:
+        run = await lock_run(
+            session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
+        )
+        step = await _lock_model_step(session, run_id, step_id)
+        receipt = _model_receipts(step)
+        attempt = receipt["metered_retrieval"]["calls"][request_key]["attempts"][attempt_index]
+        usage_json = {key.value: str(value) for key, value in usage.items()}
+        if attempt["state"] == "settled":
+            if attempt["response"] != response or attempt["usage"] != usage_json:
+                raise RunStateConflictError("同一模型回执重放内容不同")
+            return
+        if attempt["state"] == "not_sent":
+            raise RunStateConflictError("已确认未发送的尝试不能结算")
+        ref = attempt["ref"]
+        state = await _load_budget_state(session, run)
+        pending = await _pending_writes(session, run_id, ref, LedgerOp.SETTLE, usage)
+        try:
+            for dimension, amount in pending.items():
+                state.apply(LedgerEntry(dimension, LedgerOp.SETTLE, amount, ref))
+        except BudgetError as exc:
+            raise RunStateConflictError(str(exc)) from None
+        remainder = state.remainder(ref)
+        for dimension, amount in remainder.items():
+            state.apply(LedgerEntry(dimension, LedgerOp.RELEASE, amount, ref))
+        for op, amounts in ((LedgerOp.SETTLE, pending), (LedgerOp.RELEASE, remainder)):
+            for dimension, amount in amounts.items():
+                await _write_ledger(
+                    session, run, dimension=dimension, op=op, amount=amount, ref=ref, detail=detail
+                )
+        attempt.update(state="settled", response=response, usage=usage_json)
+        _save_model_receipts(step, receipt)
+        _refresh_snapshot(session, run, state)
+        append_event(session, run, "budget_settled", {"ref": ref, "usage": usage_json})
+        append_event(
+            session,
+            run,
+            "model_call_settled",
+            {
+                "step_id": str(step_id),
+                "ref": ref,
+                "request_key": request_key,
+                "attempt_index": attempt_index,
+            },
+        )
+        await session.flush()
+        crash(
+            "OQ9_call_settle_flushed_before_commit",
+            run_id=str(run_id),
+            ref=ref,
+            stage=detail.get("stage"),
+        )
+        await session.commit()
+
+
+async def interrupt_model_call(
+    factory: Factory,
+    run_id: uuid.UUID,
+    step_id: uuid.UUID,
+    *,
+    worker_instance: str,
+    fencing_token: int,
+    request_key: str,
+    attempt_index: int,
+    reason: str,
+    confirmed_not_sent: bool = False,
+    observation: dict[str, Any] | None = None,
+) -> None:
+    """可信未发送释放；其余不确定性与步骤 unknown 同事务持久化。"""
+    async with factory() as session:
+        run = await lock_run(
+            session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
+        )
+        step = await _lock_model_step(session, run_id, step_id)
+        receipt = _model_receipts(step)
+        attempt = receipt["metered_retrieval"]["calls"][request_key]["attempts"][attempt_index]
+        if attempt["state"] in ("settled", "not_sent"):
+            return
+        safe_reason = cast(str, redact_value(reason))[:1000]
+        if observation is not None:
+            attempt["observation"] = observation
+        if confirmed_not_sent:
+            state = await _load_budget_state(session, run)
+            remainder = state.remainder(attempt["ref"])
+            for dimension, amount in remainder.items():
+                state.apply(LedgerEntry(dimension, LedgerOp.RELEASE, amount, attempt["ref"]))
+                await _write_ledger(
+                    session,
+                    run,
+                    dimension=dimension,
+                    op=LedgerOp.RELEASE,
+                    amount=amount,
+                    ref=attempt["ref"],
+                    detail={"reason": "模型发送器确认未发送"},
+                )
+            _refresh_snapshot(session, run, state)
+            attempt.update(state="not_sent", reason=safe_reason)
+            event = "dispatch_not_sent"
+        else:
+            attempt.update(state="unknown", reason=safe_reason)
+            step.status = StepStatus.UNKNOWN
+            step.error = safe_reason
+            step.finished_at = None
+            event = "step_unknown"
+        _save_model_receipts(step, receipt)
+        append_event(
+            session,
+            run,
+            event,
+            {
+                "step_id": str(step_id),
+                "ref": attempt["ref"],
+                "reason": safe_reason,
+                "model_call": True,
+                "attempt_index": attempt_index,
+            },
+        )
+        await session.commit()
+
+
+async def cancel_confirmed_retrieval(
+    factory: Factory,
+    run_id: uuid.UUID,
+    step_id: uuid.UUID,
+    *,
+    worker_instance: str,
+    fencing_token: int,
+) -> bool:
+    """已取消且全部子调用费用已确认时封存部分进度；未决调用仍阻止取消收敛。"""
+    async with factory() as session:
+        run = await lock_run(
+            session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
+        )
+        if run.cancel_requested_at is None:
+            return False
+        step = await _lock_model_step(session, run_id, step_id)
+        if pending_model_calls(step) or await _open_refs(session, run_id):
+            return False
+        other = await session.scalar(
+            select(RunStep.step_id)
+            .where(
+                RunStep.run_id == run_id,
+                RunStep.step_id != step_id,
+                RunStep.status.in_((StepStatus.RUNNING, StepStatus.UNKNOWN)),
+            )
+            .limit(1)
+        )
+        if other is not None:
+            return False
+        # 父检索未完成；保留其子回执，与其他未执行步骤一起封存在 canceled run 中。
+        step.status = StepStatus.PENDING
+        step.started_at = None
+        step.finished_at = None
+        append_event(session, run, "step_stopped_for_cancel", {"step_id": str(step_id)})
+        run.status = RunStatus.CANCELED
+        run.finished_at = _now()
+        append_event(session, run, "run_canceled", {})
+        await session.commit()
+        return True
+
+
+# 账本聚合 SQL（替代全量逐行重放）。每个 ref 的 R-S-L >= 0 由唯一键及
+# BudgetState.apply 保证；outstanding(ref, dim) 为三类操作的带符号和。
 _LEDGER_TOTALS_SQL = text(
     """
     SELECT dimension,
@@ -1293,6 +1795,7 @@ _LEDGER_OUTSTANDING_SQL = text(
                  WHEN 'settle' THEN -amount
                  WHEN 'release' THEN -amount
                END) > 0
+        OR BOOL_AND(op = 'reserve')
     ORDER BY ref
     """
 )
@@ -1326,8 +1829,10 @@ async def _load_ledger_state(
 
     为什么用聚合而不是逐行重放：逐行重放单笔 O(行数)，1,000 次预算操作就是
     O(n²)（实测单笔从 56ms 劣化到 120ms，ROADMAP 的 1,000 次门直接跑爆）。
-    outstanding = 0 的 ref 不出现在结果里 —— reserve 查重由唯一键 +
-    _pending_writes 先行保证，open_refs 判定本就要 > 0，均不受影响。
+    保留 outstanding > 0 的项，以及尚无 settle/release 的 reserve（包括零额）。
+    零额预留也必须允许按真实用量结算 0，不能与「从未 reserve」混同；已有结算或
+    释放且 outstanding = 0 的项仍不加载。reserve 查重与结算重放由唯一键 +
+    _pending_writes 先行保证，open_refs 仍只认 outstanding > 0。
 
     **前缀模式的不变量**：传入 `ref_prefix` 时，`spent` / `released` /
     `outstanding_by_ref` **三者都按同一前缀范围汇总**。此前只有 outstanding 按前缀
@@ -1471,6 +1976,8 @@ async def _converge_run(session: AsyncSession, run: Run) -> None:
     也必须由 `finish_canceled` 收敛成 canceled。否则用户请求取消后对外看到
     succeeded，而 `_finish` 又因终态早退，取消永久失效（实测复现）。
     """
+    if run.kind == "due_diligence":
+        return  # 固定工作流只在 final_verify/report_generation 之后收敛。
     if run.status in TERMINAL_RUN:
         return
     if run.cancel_requested_at is not None:
@@ -1586,12 +2093,51 @@ async def release_attempt_reservations(
 # ---------------------------------------------------------------------------
 
 
+async def _close_unsent_attempt(
+    session: AsyncSession, run: Run, step: RunStep, *, reason: str
+) -> None:
+    """可信适配器确认未发送：证明、释放与重试/失败必须在同一事务提交。"""
+    released = await release_refs_locked(
+        session,
+        run,
+        prefix=ref_prefix(step.step_id, step.attempt),
+        detail={"reason": "适配器确认未发送"},
+    )
+    append_event(
+        session,
+        run,
+        "dispatch_not_sent",
+        {
+            "step_id": str(step.step_id),
+            "attempt": step.attempt,
+            "reason": reason,
+            "released_refs": sorted(released),
+        },
+    )
+
+
+async def _stop_workflow_consumption(
+    session: AsyncSession, run: Run, code: str, diagnostic: str
+) -> None:
+    from app.db.models.workflow import RunWorkflow
+
+    run.consumption_stopped = True
+    workflow = await session.get(RunWorkflow, run.run_id, with_for_update=True)
+    if workflow is not None:
+        workflow.block_reason = code
+        if workflow.termination_reason is None:
+            workflow.termination_reason = code
+    append_event(session, run, "consumption_stopped", {"reason": code, "diagnostic": diagnostic})
+
+
 def _reject_cancel_and_failure(run: Run) -> None:
     """已请求取消或已有失败步骤时，不发起新业务调用。"""
     if run.cancel_requested_at is not None:
         raise InvalidTransitionError("run 已请求取消，不发起新调用")
     if run.status is RunStatus.FAILED:
         raise InvalidTransitionError("run 已失败，不发起新调用")
+    if run.consumption_stopped:
+        raise InvalidTransitionError("run 已停止新消耗")
 
 
 async def _attempt_has_intent(

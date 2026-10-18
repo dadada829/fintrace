@@ -1,0 +1,83 @@
+{
+  "schema_version": "p4-p3-v4-protection-summary-v1",
+  "runtime": {
+    "name": "public-v4-complete-source-20261011",
+    "target": [
+      "192.168.100.128",
+      15432,
+      "fintrace_eval_20261011_v4"
+    ],
+    "revision": "20261011_0200_p3_drop_dup_idx",
+    "writer": "fintrace_eval_v4_ingest",
+    "reader": "fintrace_eval_v4_readonly"
+  },
+  "tables": {
+    "public.alembic_version": 1,
+    "public.blocks": 61209,
+    "public.chunk_embeddings": 72630,
+    "public.chunks": 72630,
+    "public.concept_map": 0,
+    "public.documents": 24,
+    "public.dynamic_config": 0,
+    "public.entities": 24,
+    "public.fact_gaps": 12012,
+    "public.facts": 2670,
+    "public.ingest_events": 120,
+    "public.ingest_jobs": 24,
+    "public.metric_dict": 83,
+    "public.pages": 3431,
+    "public.table_cells": 1300169,
+    "public.tables": 6947,
+    "public.xbrl_facts": 0
+  },
+  "table_count": 17,
+  "total_rows": 1531974,
+  "schemas": [
+    "fts",
+    "public"
+  ],
+  "historical_comparison": {
+    "historical_tables": 13,
+    "table_changes": [],
+    "historical_dependency_groups": 7,
+    "dependency_changes": [],
+    "passed": true,
+    "historical_full_schema_and_control_table_baseline_available": false
+  },
+  "before_after_snapshot_identical": true,
+  "snapshot_sha256": "4b7123486d2b62b214d070b55b2d1edcf906a484cef1695abdf9367b0ab5b7de",
+  "oq9_crash": {
+    "passed": true,
+    "forced_terminations": 24,
+    "expected_unknown": 4,
+    "duration_s": 266.05,
+    "real_model_calls": 0,
+    "corpus_fingerprint_unchanged": true
+  },
+  "unit": {
+    "tests": 70,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 70
+  },
+  "integration": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 1
+  },
+  "runtime_source_files_unchanged": 188,
+  "audit_source_sha256": {
+    "scripts/p4_oq9_p3_protection.py": "f76db81a8f715cf4f831d3981557f5fcf6d9a58a521265f1b3ff22a47880e9a3",
+    "backend/tests/test_p4_oq9_p3_protection.py": "5fde0d622484cec2829bbd2445c2cd4111dbc3f394e98cc16221253452e12e89",
+    "backend/tests/test_p4_oq9_p3_protection_integration.py": "a4b4e83e53a354e33e8ce57b2d3d4d7678bdfb505d814fd4dee47fc1bf28f93e"
+  },
+  "cleanup_verified": true,
+  "model_api_calls": 0,
+  "private_holdout_read": false,
+  "current_v4_before_after_protection_check_passed": true,
+  "full_p4_isolation_gate_closed": false,
+  "supplier_gate_closed": false
+}

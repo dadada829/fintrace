@@ -1,0 +1,193 @@
+{
+  "scope": "document_review_and_read_only_source_inspection",
+  "before_sha256": "de2898ad3075d11ea022387f7891d1e5e0ab20533c7af8ae2fe8becb21eab49a",
+  "findings": {
+    "F-01": [
+      {
+        "line": 110,
+        "text": "| WP08 | P5.4 | L4 表、不可变产物、事务和业务去重 | WP02/06/07 契约稳定 | 隔离迁移/回退、源库隔离、原子结果提交 |"
+      },
+      {
+        "line": 111,
+        "text": "| WP09 | P5.4 | 真实八 State、动作/模板版本、API/CLI/SSE 接线 | WP08 | 真实确定性执行与离线证据的隔离完整链 |"
+      },
+      {
+        "line": 112,
+        "text": "| WP10 | P5.4 | 新业务崩溃、取消、竞争、旧版本和回放验收 | WP09 | 独立进程故障矩阵及资源清理证据 |"
+      },
+      {
+        "line": 124,
+        "text": "**退出**：真实样本能从快照回到同一源对象；歧义和跨口径输入被明确拒绝；schema、canonical hash、golden 和数据切分协议齐全。此时仍只完成契约准备。"
+      }
+    ],
+    "F-02": [
+      {
+        "line": 120,
+        "text": "按文档及近重复家族先切分，再抽取样本和调政策。至少十份完整未见年报且文档留出比例至少 20%；具体清单要实地盘点后冻结。已被工程人员用于开发、看过内容或校过阈值的报告进入开发集，不改名充当未见；不得消费原 P3 私有 Holdout。规则评测的开发/留出标签分别登记，最终同规则至少五正五负的测试标签也须独立冻结。"
+      },
+      {
+        "line": 159,
+        "text": "**退出**：十二条规则均有可评估的真实输入和 gold，不能用缺输入返回值代替；同业统计可重放，至少十 confirmed/十 rejected gold 的判定和历史正确；完整报告及全部拒绝出口有 golden。此处是离线领域能力完成，最终 F1、真实在线和未见文档门仍留到后续阶段。"
+      },
+      {
+        "line": 211,
+        "text": "| 规则质量 | 十二条各至少五正五负，至少 120 判断；宏 P≥0.85、R≥0.75、F1≥0.80，每条 F1≥0.65 | 公布逐规则 TP/FP/FN 和未评估；不只报 micro 或开发集成绩 |"
+      },
+      {
+        "line": 222,
+        "text": "规则适用性、gold 和分母先冻结。正例 unassessed 计 FN，负例 unassessed 不计 TN；必测样例缺有效判断阻断规则验收，不从分母删掉。真正不适用与拒绝输入测试另组，不挤占五正五负。LLM-as-judge 只能筛查，不能独立裁决真值。"
+      }
+    ],
+    "F-03": [
+      {
+        "line": 62,
+        "text": "                  |  缺证据 -> 有界补证 -> 评估；达到上限 -> 留缺口"
+      },
+      {
+        "line": 153,
+        "text": "补证以 hypothesis/requirement/请求摘要标识具体缺口，先查已完成结果，再由 P4 登记新动作。最多两个并行动作、两次 replan，且受现有 32 State/128 action 上限约束；WP09 前冻结单 run 的假设、候选来源、响应字节、tokens、发送及费用上限。超限有明确缺口或创建前拒绝，不截断成“全部完成”。第一版先用冻结真实证据回放验证判定，WP11 再验证线上获取。"
+      }
+    ],
+    "F-04": [
+      {
+        "line": 81,
+        "text": "| S8 | 从同一结构化结果生成报告，逐项校验数字、引用和章节覆盖后发布 | completed/degraded 报告；重大无依据断言拒绝进入最终报告 |"
+      },
+      {
+        "line": 83,
+        "text": "业务状态不等于技术状态：报告 `completed/degraded` 描述覆盖；run `succeeded/failed/canceled` 描述执行。`unknown` 是调用/步骤待对账，run 仍 running、预留保留；可存中间报告，但不能强行关闭 run。"
+      },
+      {
+        "line": 177,
+        "text": "| 拟新增 `GET /runs/{run_id}/report` | 获取已发布 JSON 或 Markdown，同一报告版本/hash；处理中有明确响应，不返回假空报告 |"
+      }
+    ],
+    "F-05": [
+      {
+        "line": 175,
+        "text": "| 现有 `POST /runs` | 扩展版本化 due_diligence 请求，锁定目标与输入；仍返回 run 引用 |"
+      }
+    ],
+    "F-06": [
+      {
+        "line": 213,
+        "text": "| 数字锚定 | 已验证财务数字 100% 可追溯；派生值完整输入链 | 未绑定仅入 UNVERIFIED，重大断言禁止未验证数字 |"
+      },
+      {
+        "line": 214,
+        "text": "| 结论与引用 | 重大 finding 证据覆盖 100%、无依据重大断言 0；人工核对至少 100 citation、正确率≥95% | 定位有效和语义支持分别核对；重复引用不扩充分母，抽样规范预冻结 |"
+      }
+    ],
+    "F-07": [
+      {
+        "line": 120,
+        "text": "按文档及近重复家族先切分，再抽取样本和调政策。至少十份完整未见年报且文档留出比例至少 20%；具体清单要实地盘点后冻结。已被工程人员用于开发、看过内容或校过阈值的报告进入开发集，不改名充当未见；不得消费原 P3 私有 Holdout。规则评测的开发/留出标签分别登记，最终同规则至少五正五负的测试标签也须独立冻结。"
+      },
+      {
+        "line": 147,
+        "text": "**WP05：同业和文本规则。** 先冻结同行业/规模/商业模式的候选选择政策，再取得许可明确的公开报表并走原生产流程。run 创建时锁定 peer 文档集合；运行内只能按冻结可比性政策排除，记录保留/剔除及理由，不临时挑更有利的 peer。冻结会计口径、期间、币种、样本量、异常值和分位数插值政策；输出每个 peer 的输入和统计链。样本不足保留 gap，不让模型补数字。"
+      }
+    ],
+    "F-08": [
+      {
+        "line": 122,
+        "text": "WP02 冻结 AnalysisScope/FactsSnapshot、RuleDefinition/RuleEvaluation、NumericClaim、Hypothesis/EvidenceLink、Finding/Citation、AnalysisReport。Pydantic 拒绝未知字段，Decimal 以十进制字符串序列化；范围、版本、来源、拒绝原因必须可表达。快照在源端一致只读事务中读取，并绑定文档 hash、源环境和资格版本。"
+      },
+      {
+        "line": 153,
+        "text": "补证以 hypothesis/requirement/请求摘要标识具体缺口，先查已完成结果，再由 P4 登记新动作。最多两个并行动作、两次 replan，且受现有 32 State/128 action 上限约束；WP09 前冻结单 run 的假设、候选来源、响应字节、tokens、发送及费用上限。超限有明确缺口或创建前拒绝，不截断成“全部完成”。第一版先用冻结真实证据回放验证判定，WP11 再验证线上获取。"
+      }
+    ]
+  },
+  "sources": {
+    "backend/app/workflow/domain.py": {
+      "sha256": "a980a080f48aa6bdab3d8dd21cd7771ba86256f4514e62188ee9917e056ea3b7",
+      "locations": [
+        {
+          "line": 16,
+          "text": "MAX_STATES = 32"
+        },
+        {
+          "line": 17,
+          "text": "MAX_ACTIONS = 128"
+        },
+        {
+          "line": 18,
+          "text": "MAX_REPLANS = 2"
+        },
+        {
+          "line": 134,
+          "text": "    if index is None or new.states[: index + 1] != old.states[: index + 1]:"
+        },
+        {
+          "line": 146,
+          "text": "        raise ValueError(\"保留的 State 必须保持身份、参数与依赖\")"
+        }
+      ]
+    },
+    "backend/app/workflow/repository.py": {
+      "sha256": "adeb65904eb2a79e6f9784bb49a1ad507caf127ea6908d2001d310482be9f67e",
+      "locations": [
+        {
+          "line": 515,
+          "text": "            wf.current_state_id, wf.phase = plan.states[index + 1].state_id, Phase.CURSOR"
+        },
+        {
+          "line": 536,
+          "text": "            raise RunStateConflictError(\"final_verify 发现未结预留\")"
+        },
+        {
+          "line": 549,
+          "text": "        wf.phase, run.status, run.finished_at = Phase.DONE, RunStatus.SUCCEEDED, core._now()"
+        }
+      ]
+    },
+    "backend/app/runs/executor.py": {
+      "sha256": "7ae1703146a75d9d1559abc4de1e8bc1149e583acd9209a01422bdefc2f13f26",
+      "locations": [
+        {
+          "line": 93,
+          "text": "        if isinstance(action, RetrievalAction):"
+        },
+        {
+          "line": 270,
+          "text": "                await repository.settle_and_succeed("
+        },
+        {
+          "line": 371,
+          "text": "                    await repository.settle_and_succeed("
+        }
+      ]
+    },
+    "backend/app/api/routers/runs.py": {
+      "sha256": "8d7a2ee9b225729c276b87f0549f1fd80043b863eac302e2f0c66fdeceecfca8",
+      "locations": [
+        {
+          "line": 51,
+          "text": "async def create_run(request: Request, body: CreateRunRequest) -> RunView:"
+        },
+        {
+          "line": 60,
+          "text": "        run = await create_workflow("
+        }
+      ]
+    },
+    "backend/app/api/schemas/runs.py": {
+      "sha256": "1539d84f38d53b7a31088e8ba5002ae6ad6f25f133bde631a2f7415cd8cece44",
+      "locations": [
+        {
+          "line": 34,
+          "text": "class CreateRunRequest(BaseModel):"
+        },
+        {
+          "line": 76,
+          "text": "class ResumeRunRequest(BaseModel):"
+        },
+        {
+          "line": 78,
+          "text": "    request_id: uuid.UUID = Field(strict=False)"
+        }
+      ]
+    }
+  }
+}

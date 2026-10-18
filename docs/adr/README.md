@@ -8,6 +8,10 @@
 
 ## 什么情况需要写 ADR
 
+当前 P5 决策：[0055 完整尽调业务架构与总体实施方案](./0055-p5-deterministic-diligence-foundation.md)及[完整实施分解](../implementation/2026-10-17-p5-overall-implementation-plan.md)。用户已授权并交付[P5.1 基础](../implementation/2026-10-18-p5-foundation.md)和[P5.2 首链](../implementation/2026-10-18-p5-first-chain.md)；后续[完整业务代码和八 State 工程](../implementation/2026-10-18-p5-business-delivery.md)已交付；真实在线及 M5 总验收仍开放。
+
+P5 [方案自审与优化](../review/2026-10-17-p5-plan-review.md)保留原稿及八项修订：早期真实接线/标签验证、不可变补证输入、原子发布、创建去重、全分母统计及 peer/重放/资源边界；完整验收标准保持。
+
 当前执行范围：[0052 基础 RAG 优先交付](./0052-p3-basic-rag-delivery-scope.md)已按负责人费用反馈收敛：先复用完整已有数据做离线回归，pro 仅用于必要缺口的有界补测；暂缓全量 pro Train/Dev 及重复三轮全链。当前修订和离线阶段新增付费调用上限 0，后续补测先明确单价与费用上限。原严格 P3 协议和历史结果保持，基础工程交付单独记录。
 
 最新采纳：[0051 原45窗口新型号有界试验](./0051-p3-support-model-capability-trial.md)：负责人明确允许deepseek-v4-pro；[45次实测](../implementation/2026-10-16-p3-support-model-pro.md)35有效/10失败，零调用恢复2项后仍有Intel误放行及8失败，拒绝推广。原完整定位输入及提示保持，不切生产。[0050](./0050-p3-frozen-question-conditions.md)已有失败方案及原ADR-0049绑定字节保持。
@@ -27,6 +31,9 @@
 
 | 编号 | 决策 | 状态 | 关联阶段 |
 |---|---|---|---|
+| [0055](./0055-p5-deterministic-diligence-foundation.md) | P5 完整架构与总体实施：十二规则、同业/假设/报告、持久八 State、独立生成计量、十二工作包与完整验收 | 业务/持久流程/受控出口/评测工具代码已交付；真实在线/M5 开放 | P5 |
+| [0054](./0054-p4a-metered-retrieval.md) | P4-A OQ9 逐次发送守卫、真实用量、复合调用回执及 P3 降级后的计量复核 | 已采纳；代码与 HTTP 故障协议落地，真实供应商/P3 保护环境两门开放 | P4-A |
+| [0053](./0053-p4b-workflow-engine-choice.md) | P4-B 三种编排方式比较；沿用 PG 内核和 asyncio，暂不接 LangGraph | 已采纳用于代码实现；双层原生流程落地，生产默认关闭 | P4-B |
 | [0052](./0052-p3-basic-rag-delivery-scope.md) | 基础 RAG 优先交付，完整旧数据离线回归，必要缺口另列预算 | [基础模块已交付](../implementation/2026-10-16-p3-basic-rag-delivery.md)，新增付费0；严格P3资格继续单独跟踪 | P3 |
 | [0051](./0051-p3-support-model-capability-trial.md) | 停止叠加失效审查；另一可用型号仅试原45窗口，不切生产 | 45次完成；方向误放行及契约失败仍在，拒绝推广，生产保持 | P3 |
 | [0050](./0050-p3-frozen-question-conditions.md) | 条件锚定与原生来源选择，限定方向/工程资格；保留失败及原生分值 | [新契约定向回归通过](../implementation/2026-10-16-p3-native-support-contract-repair.md)，4模型错误支持由程序转未知；完整Train、Dev及生产验证待做 | P3 |

@@ -1,0 +1,81 @@
+{
+  "date": "2026-10-16",
+  "finding_fixed": "F-11",
+  "candidate": "candidate.json",
+  "source_fingerprints_verified": 34,
+  "checks": {
+    "before": {
+      "summary": "10 failed, 3 passed, 1 warning in 29.12s",
+      "failed": 10,
+      "passed": 3,
+      "warning": 1,
+      "duration_s": 29.12,
+      "log": "before.txt"
+    },
+    "after": {
+      "summary": "13 passed, 1 warning in 24.00s",
+      "passed": 13,
+      "warning": 1,
+      "failed": 0,
+      "duration_s": 24.0,
+      "log": "after.txt"
+    },
+    "p4_unit": {
+      "summary": "113 passed, 75 deselected, 1 warning in 2.59s",
+      "passed": 113,
+      "deselected": 75,
+      "warning": 1,
+      "failed": 0,
+      "duration_s": 2.59,
+      "log": "p4-unit.txt"
+    },
+    "p4_integration": {
+      "summary": "75 passed, 113 deselected, 1 warning in 312.66s (0:05:12)",
+      "passed": 75,
+      "deselected": 113,
+      "warning": 1,
+      "failed": 0,
+      "duration_s": 312.66,
+      "log": "p4-integration.txt"
+    }
+  },
+  "scale_gates": {
+    "passed": 3,
+    "tests": [
+      "test_lease_contention_50_rounds",
+      "test_budget_1000_ops_concurrent",
+      "test_sse_replay_1000_events_20_breakpoints"
+    ],
+    "evidence": "p4-integration.xml"
+  },
+  "crash_matrix": {
+    "passed_per_window": {
+      "W1": 10,
+      "W2": 10,
+      "W3": 10,
+      "W4": 10
+    },
+    "variants_passed": 4,
+    "failures": [],
+    "completed": true,
+    "evidence": "../2026-10-16-p4-zero-budget-crash-matrix/evidence.json"
+  },
+  "framework_probe": {
+    "passed": 9,
+    "zero_reserve_reproduced": false,
+    "evidence": "framework-probe-after.json"
+  },
+  "quality": {
+    "ruff_check": "All checks passed!",
+    "ruff_format": "557 files already formatted",
+    "mypy_focused": "Success: no issues found in 15 source files"
+  },
+  "real_model_calls": 0,
+  "not_validated_this_round": [
+    "全项目单测",
+    "全项目 mypy",
+    "覆盖率",
+    "OQ9 真实供应商计量与 P3 接入边界",
+    "P4-B 实现"
+  ]
+}

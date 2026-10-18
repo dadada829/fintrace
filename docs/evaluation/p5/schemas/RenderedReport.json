@@ -1,0 +1,100 @@
+{
+  "$defs": {
+    "NumericOccurrence": {
+      "additionalProperties": false,
+      "properties": {
+        "claim_id": {
+          "format": "uuid",
+          "title": "Claim Id",
+          "type": "string"
+        },
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "exclusiveMinimum": 0,
+          "title": "End",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "claim_id",
+        "start",
+        "end"
+      ],
+      "title": "NumericOccurrence",
+      "type": "object"
+    },
+    "RenderPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "p5-markdown-v1",
+          "default": "p5-markdown-v1",
+          "title": "Version",
+          "type": "string"
+        },
+        "decimal_places": {
+          "anyOf": [
+            {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decimal Places"
+        }
+      },
+      "title": "RenderPolicy",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "markdown": {
+      "title": "Markdown",
+      "type": "string"
+    },
+    "policy": {
+      "$ref": "#/$defs/RenderPolicy"
+    },
+    "occurrences": {
+      "items": {
+        "$ref": "#/$defs/NumericOccurrence"
+      },
+      "title": "Occurrences",
+      "type": "array"
+    },
+    "unique_claims": {
+      "minimum": 0,
+      "title": "Unique Claims",
+      "type": "integer"
+    },
+    "financial_occurrences": {
+      "minimum": 0,
+      "title": "Financial Occurrences",
+      "type": "integer"
+    },
+    "unbound_occurrences": {
+      "const": 0,
+      "default": 0,
+      "title": "Unbound Occurrences",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "markdown",
+    "policy",
+    "occurrences",
+    "unique_claims",
+    "financial_occurrences"
+  ],
+  "title": "RenderedReport",
+  "type": "object"
+}

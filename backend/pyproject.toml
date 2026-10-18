@@ -28,6 +28,8 @@ dependencies = [
     "pymupdf>=1.24",
     # pgvector 的 SQLAlchemy 类型（Vector(1024)，ADR-0019）；纯 Python 无编译依赖
     "pgvector>=0.3",
+    # P4-B：严格变量模板，不二次解释用户文档内容。
+    "jinja2>=3.1.6,<4",
 ]
 
 [project.optional-dependencies]

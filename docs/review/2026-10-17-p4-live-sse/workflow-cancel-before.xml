@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="4" time="31.754" timestamp="2026-10-17T10:22:19.163102+08:00" hostname="wyh"><testcase classname="tests.test_p4b_workflow_integration" name="test_http_cancel_can_drain_suspended_workflow_without_new_business[None]" time="5.132" /><testcase classname="tests.test_p4b_workflow_integration" name="test_http_cancel_can_drain_suspended_workflow_without_new_business[approval]" time="8.126"><failure message="AssertionError: assert UUID('fb45d5f2-f65c-4d41-bbdd-c2aa49956763') in []&#10; +  where UUID('fb45d5f2-f65c-4d41-bbdd-c2aa49956763') = &lt;app.db.models.runs.Run object at 0x000001B31C465C50&gt;.run_id">workflow_factory = async_sessionmaker(class_='AsyncSession', bind=&lt;sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x000001B31DEF38D0&gt;, autoflush=False, expire_on_commit=False)
+tmp_path = WindowsPath('C:/Users/wyh30/AppData/Local/Temp/pytest-of-wyh30/pytest-1149/test_http_cancel_can_drain_sus1')
+suspension = 'approval'
+
+    @pytest.mark.parametrize("suspension", [None, "approval", "engine", "registry"])
+    async def test_http_cancel_can_drain_suspended_workflow_without_new_business(
+        workflow_factory, tmp_path, suspension
+    ):
+        from tests.test_p4_runs_api_integration import _app
+    
+        factory = workflow_factory
+        scenario = "approval" if suspension else "pass"
+        run, worker, token = await create(factory, tmp_path, scenario=scenario)
+        if suspension:
+            await worker.execute_run(run.run_id, token)
+            assert (await repository.load_progress(factory, run.run_id))["phase"] == "suspended"
+            if suspension in ("engine", "registry"):
+                async with factory() as session:
+                    current = await session.get(core.Run, run.run_id)
+                    assert current is not None
+                    config = dict(current.execution_config)
+                    key = "workflow_engine_version" if suspension == "engine" else "action_registry_version"
+                    config[key] = "fixture-unavailable-version"
+                    current.execution_config = config
+                    await session.commit()
+        count_before = FakeProvider(str(tmp_path), run_id=run.run_id).count()
+        app = _app(factory, tmp_path, inline_worker=False)
+        async with (
+            app.router.lifespan_context(app),
+            httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://fixture") as client,
+        ):
+            accepted = await client.post(f"/api/v1/runs/{run.run_id}/cancel")
+            assert accepted.status_code == 202
+            if suspension:
+&gt;               assert run.run_id in await core.list_claimable_run_ids(factory, include_workflows=True)
+E               AssertionError: assert UUID('fb45d5f2-f65c-4d41-bbdd-c2aa49956763') in []
+E                +  where UUID('fb45d5f2-f65c-4d41-bbdd-c2aa49956763') = &lt;app.db.models.runs.Run object at 0x000001B31C465C50&gt;.run_id
+
+backend\tests\test_p4b_workflow_integration.py:220: AssertionError</failure></testcase><testcase classname="tests.test_p4b_workflow_integration" name="test_http_cancel_can_drain_suspended_workflow_without_new_business[engine]" time="7.752"><failure message="AssertionError: assert UUID('c81b3450-3eaa-495a-9092-90c83ec0daac') in []&#10; +  where UUID('c81b3450-3eaa-495a-9092-90c83ec0daac') = &lt;app.db.models.runs.Run object at 0x000001B31C523D50&gt;.run_id">workflow_factory = async_sessionmaker(class_='AsyncSession', bind=&lt;sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x000001B31DFF07D0&gt;, autoflush=False, expire_on_commit=False)
+tmp_path = WindowsPath('C:/Users/wyh30/AppData/Local/Temp/pytest-of-wyh30/pytest-1149/test_http_cancel_can_drain_sus2')
+suspension = 'engine'
+
+    @pytest.mark.parametrize("suspension", [None, "approval", "engine", "registry"])
+    async def test_http_cancel_can_drain_suspended_workflow_without_new_business(
+        workflow_factory, tmp_path, suspension
+    ):
+        from tests.test_p4_runs_api_integration import _app
+    
+        factory = workflow_factory
+        scenario = "approval" if suspension else "pass"
+        run, worker, token = await create(factory, tmp_path, scenario=scenario)
+        if suspension:
+            await worker.execute_run(run.run_id, token)
+            assert (await repository.load_progress(factory, run.run_id))["phase"] == "suspended"
+            if suspension in ("engine", "registry"):
+                async with factory() as session:
+                    current = await session.get(core.Run, run.run_id)
+                    assert current is not None
+                    config = dict(current.execution_config)
+                    key = "workflow_engine_version" if suspension == "engine" else "action_registry_version"
+                    config[key] = "fixture-unavailable-version"
+                    current.execution_config = config
+                    await session.commit()
+        count_before = FakeProvider(str(tmp_path), run_id=run.run_id).count()
+        app = _app(factory, tmp_path, inline_worker=False)
+        async with (
+            app.router.lifespan_context(app),
+            httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://fixture") as client,
+        ):
+            accepted = await client.post(f"/api/v1/runs/{run.run_id}/cancel")
+            assert accepted.status_code == 202
+            if suspension:
+&gt;               assert run.run_id in await core.list_claimable_run_ids(factory, include_workflows=True)
+E               AssertionError: assert UUID('c81b3450-3eaa-495a-9092-90c83ec0daac') in []
+E                +  where UUID('c81b3450-3eaa-495a-9092-90c83ec0daac') = &lt;app.db.models.runs.Run object at 0x000001B31C523D50&gt;.run_id
+
+backend\tests\test_p4b_workflow_integration.py:220: AssertionError</failure></testcase><testcase classname="tests.test_p4b_workflow_integration" name="test_http_cancel_can_drain_suspended_workflow_without_new_business[registry]" time="10.143"><failure message="AssertionError: assert UUID('ba6fcc64-efed-4798-8f92-3bcef2e1e934') in []&#10; +  where UUID('ba6fcc64-efed-4798-8f92-3bcef2e1e934') = &lt;app.db.models.runs.Run object at 0x000001B31DFF6D50&gt;.run_id">workflow_factory = async_sessionmaker(class_='AsyncSession', bind=&lt;sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x000001B31E03C490&gt;, autoflush=False, expire_on_commit=False)
+tmp_path = WindowsPath('C:/Users/wyh30/AppData/Local/Temp/pytest-of-wyh30/pytest-1149/test_http_cancel_can_drain_sus3')
+suspension = 'registry'
+
+    @pytest.mark.parametrize("suspension", [None, "approval", "engine", "registry"])
+    async def test_http_cancel_can_drain_suspended_workflow_without_new_business(
+        workflow_factory, tmp_path, suspension
+    ):
+        from tests.test_p4_runs_api_integration import _app
+    
+        factory = workflow_factory
+        scenario = "approval" if suspension else "pass"
+        run, worker, token = await create(factory, tmp_path, scenario=scenario)
+        if suspension:
+            await worker.execute_run(run.run_id, token)
+            assert (await repository.load_progress(factory, run.run_id))["phase"] == "suspended"
+            if suspension in ("engine", "registry"):
+                async with factory() as session:
+                    current = await session.get(core.Run, run.run_id)
+                    assert current is not None
+                    config = dict(current.execution_config)
+                    key = "workflow_engine_version" if suspension == "engine" else "action_registry_version"
+                    config[key] = "fixture-unavailable-version"
+                    current.execution_config = config
+                    await session.commit()
+        count_before = FakeProvider(str(tmp_path), run_id=run.run_id).count()
+        app = _app(factory, tmp_path, inline_worker=False)
+        async with (
+            app.router.lifespan_context(app),
+            httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://fixture") as client,
+        ):
+            accepted = await client.post(f"/api/v1/runs/{run.run_id}/cancel")
+            assert accepted.status_code == 202
+            if suspension:
+&gt;               assert run.run_id in await core.list_claimable_run_ids(factory, include_workflows=True)
+E               AssertionError: assert UUID('ba6fcc64-efed-4798-8f92-3bcef2e1e934') in []
+E                +  where UUID('ba6fcc64-efed-4798-8f92-3bcef2e1e934') = &lt;app.db.models.runs.Run object at 0x000001B31DFF6D50&gt;.run_id
+
+backend\tests\test_p4b_workflow_integration.py:220: AssertionError</failure></testcase></testsuite></testsuites>

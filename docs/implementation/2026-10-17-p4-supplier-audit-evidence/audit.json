@@ -1,0 +1,78 @@
+{
+  "schema_version": "p4-supplier-public-audit-v1",
+  "sources": {
+    "pricing": {
+      "url": "https://www.siliconflow.cn/pricing",
+      "file": "pricing.html",
+      "sha256": "65f47462da94ed68c2aff61684b27409cd3cc01bb27b72d85ae2f174f818fcd0",
+      "bytes": 829397,
+      "captured_at_utc": "2026-10-16T16:18:40.831429+00:00"
+    },
+    "embedding": {
+      "url": "https://docs.siliconflow.cn/docs/api/embeddings-post",
+      "file": "embedding.html",
+      "sha256": "496897ad7c3677141cad78a68e0a35ebb56d11fb73ae4e9ba657547b07f1b370",
+      "bytes": 321253,
+      "captured_at_utc": "2026-10-16T16:18:41.306899+00:00"
+    },
+    "rerank": {
+      "url": "https://docs.siliconflow.cn/docs/api/rerank-post",
+      "file": "rerank.html",
+      "sha256": "e11bf0840f47b39485d9fa6d429658b677cdd1b52bcf3605febbf67cbbedbca5",
+      "bytes": 362015,
+      "captured_at_utc": "2026-10-16T16:18:41.484604+00:00"
+    },
+    "finance": {
+      "url": "https://api-docs.siliconflow.cn/docs/userguide/faqs/misc_finance",
+      "file": "finance.html",
+      "sha256": "c9b4dabb2c4b3f81339ea1672ef026fb777590a9cff4f9c93d2279c851cd2146",
+      "bytes": 146545,
+      "captured_at_utc": "2026-10-16T16:18:41.740892+00:00"
+    }
+  },
+  "local_config": {
+    "scope": "env+config.yaml; database dynamic overrides not loaded",
+    "embedding": {
+      "expected_endpoint_matches": true,
+      "expected_model_matches": true,
+      "credentials_present": true,
+      "configured_max_retries": 3
+    },
+    "rerank": {
+      "expected_endpoint_matches": true,
+      "expected_model_matches": true,
+      "credentials_present": true,
+      "configured_max_retries": 3
+    },
+    "workflow_enabled": false,
+    "retrieval_manifest_configured": false,
+    "retrieval_readonly_dsn_present": false,
+    "protected_audit_dsn_present": false
+  },
+  "prices": {
+    "BAAI/bge-m3": {
+      "model": "BAAI/bge-m3",
+      "currency": "CNY",
+      "unit_tokens": 1000000,
+      "input_price": "0",
+      "output_price": "0",
+      "advertised_context_tokens": 8192,
+      "hard_total_billable_bound_verified": false
+    },
+    "Qwen/Qwen3-Reranker-8B": {
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "currency": "CNY",
+      "unit_tokens": 1000000,
+      "input_price": "0.28",
+      "output_price": "0",
+      "advertised_context_tokens": 32768,
+      "hard_total_billable_bound_verified": false
+    }
+  },
+  "model_api_calls": 0,
+  "database_connections": 0,
+  "capability_status": "unverified_no_runtime_profile_generated",
+  "live_usage_verified": false,
+  "error_billing_verified": false,
+  "synchronous_receipt_lookup_verified": false
+}

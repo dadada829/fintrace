@@ -4,6 +4,7 @@
 - **日期**：2026-09-17
 - **关联阶段**：P4
 - **相关代码**：`app/workflow/dd/`（待实现）
+- **后续修订（2026-10-17）**：[ADR-0053](0053-p4b-workflow-engine-choice.md) 已采纳原生 PG＋asyncio 固定流程；双层 Plan/Cursor 原则保留，本文件中强制使用 LangGraph、Redis checkpoint 或序号幂等键的历史实现描述以 ADR-0026/0053 为准。当前模块为 `app/workflow/`。
 - **借鉴来源**：`reference/Luna-AI/backend/ai-service/app/workflow/dag/engine.py`
 
 ## 背景

@@ -1,0 +1,211 @@
+{
+  "$defs": {
+    "AnalysisPeriod": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/PeriodType"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Start"
+        },
+        "end": {
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "start",
+        "end"
+      ],
+      "title": "AnalysisPeriod",
+      "type": "object"
+    },
+    "GapReason": {
+      "enum": [
+        "missing_input",
+        "ambiguous",
+        "source_conflict",
+        "scope_mismatch",
+        "period_incomparable",
+        "source_mismatch",
+        "source_unavailable",
+        "policy_unconfigured",
+        "resource_limit",
+        "execution_error"
+      ],
+      "title": "GapReason",
+      "type": "string"
+    },
+    "PeriodType": {
+      "description": "期间类型。区分\"期末余额\"与\"期间发生额\"是勾稽校验的前提（P2 任务清单）。",
+      "enum": [
+        "point_in_time",
+        "duration",
+        "average"
+      ],
+      "title": "PeriodType",
+      "type": "string"
+    },
+    "RuleEvaluation": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_code": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Rule Code",
+          "type": "string"
+        },
+        "rule_version": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Rule Version",
+          "type": "string"
+        },
+        "snapshot_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Snapshot Sha256",
+          "type": "string"
+        },
+        "outcome": {
+          "$ref": "#/$defs/RuleOutcome"
+        },
+        "input_fact_ids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Input Fact Ids",
+          "type": "array"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GapReason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "explanation": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Explanation",
+          "type": "string"
+        },
+        "policy_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Policy Sha256"
+        }
+      },
+      "required": [
+        "rule_code",
+        "rule_version",
+        "snapshot_sha256",
+        "outcome",
+        "input_fact_ids",
+        "reason",
+        "explanation",
+        "policy_sha256"
+      ],
+      "title": "RuleEvaluation",
+      "type": "object"
+    },
+    "RuleOutcome": {
+      "enum": [
+        "triggered",
+        "clear",
+        "not_applicable",
+        "unassessed"
+      ],
+      "title": "RuleOutcome",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "period": {
+      "$ref": "#/$defs/AnalysisPeriod"
+    },
+    "evaluation": {
+      "$ref": "#/$defs/RuleEvaluation"
+    },
+    "input_roles": {
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "maxLength": 500,
+            "minLength": 1,
+            "pattern": ".*\\S.*",
+            "type": "string"
+          },
+          {
+            "format": "uuid",
+            "type": "string"
+          }
+        ],
+        "type": "array"
+      },
+      "title": "Input Roles",
+      "type": "array"
+    },
+    "residual_claim_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Residual Claim Id"
+    },
+    "tolerance_claim_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Tolerance Claim Id"
+    }
+  },
+  "required": [
+    "period",
+    "evaluation",
+    "input_roles",
+    "residual_claim_id",
+    "tolerance_claim_id"
+  ],
+  "title": "EquationResult",
+  "type": "object"
+}

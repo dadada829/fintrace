@@ -1,0 +1,64 @@
+{
+  "review_date": "2026-10-16",
+  "timezone": "Asia/Shanghai",
+  "baseline_commit": "8dce8ffd00b4556fb46b493cdd1e258f5f3b391c",
+  "findings_fixed": 10,
+  "new_regressions": 39,
+  "checks": {
+    "baseline_new_regressions": {
+      "summary": "36 failed, 3 passed, 1 warning in 22.41s",
+      "passed": 3,
+      "failed": 36,
+      "log": "before-final-tests.txt"
+    },
+    "new_regressions": {
+      "summary": "39 passed, 1 warning in 27.91s",
+      "passed": 39,
+      "failed": 0,
+      "log": "new-regressions.txt"
+    },
+    "p4_unit": {
+      "summary": "113 passed, 62 deselected, 1 warning in 1.91s",
+      "passed": 113,
+      "failed": 0,
+      "log": "p4-unit.txt"
+    },
+    "p4_integration_excluding_scale": {
+      "summary": "59 passed, 113 deselected, 1 warning in 128.45s (0:02:08)",
+      "passed": 59,
+      "failed": 0,
+      "log": "p4-integration-final.txt"
+    },
+    "scale_gates": {
+      "summary": "3 passed, 1 warning in 129.84s (0:02:09)",
+      "passed": 3,
+      "failed": 0,
+      "log": "scale-gates-final.txt"
+    },
+    "all_unit": {
+      "summary": "4065 passed, 170 deselected, 1 warning in 273.70s (0:04:33)",
+      "passed": 4065,
+      "failed": 0,
+      "log": "all-unit.txt"
+    }
+  },
+  "crash_matrix": {
+    "windows_passed": 40,
+    "variants_passed": 4,
+    "completed": true,
+    "failures": [],
+    "evidence": "../2026-10-16-p4-crash-matrix/evidence.json"
+  },
+  "mypy_comparison": {
+    "baseline_errors": 126,
+    "current_errors": 126,
+    "added_errors": [],
+    "removed_errors": []
+  },
+  "source_fingerprints": 32,
+  "not_validated": [
+    "OQ9 真实有费检索适配器",
+    "P4-B",
+    "覆盖率"
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "schema_version": "p5-engineering-verification-v1",
+  "candidate_sha256": "e8c814069afee8f556e6973c5d77a40e2ac45432048fe469258a0b2c53af1b5c",
+  "source_files_verified": 247,
+  "source_mismatches": [],
+  "checks": {
+    "unit-final": {
+      "tests": 342,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 25.577,
+      "classes": {
+        "tests.test_facts_calculations": 9,
+        "tests.test_p4_actions_and_provider": 21,
+        "tests.test_p4_budget_math": 16,
+        "tests.test_p4_canonical": 14,
+        "tests.test_p4_oq9_p3_protection": 14,
+        "tests.test_p4_oq9_prepare_reader": 12,
+        "tests.test_p4_oq9_supplier_audit": 15,
+        "tests.test_p4_oq9_usage": 36,
+        "tests.test_p4_oq9_wiring": 5,
+        "tests.test_p4_review_20261016": 31,
+        "tests.test_p4_review_fixes": 26,
+        "tests.test_p4_runs_config": 5,
+        "tests.test_p4_worker_entrypoint": 2,
+        "tests.test_p4b_domain": 7,
+        "tests.test_p5_foundation": 52,
+        "tests.test_p5_first_chain": 29,
+        "tests.test_p5_business": 15,
+        "tests.test_p5_evidence": 10,
+        "tests.test_p5_peers": 3,
+        "tests.test_p5_quality_online": 4,
+        "tests.test_p5_calculation_edges": 7,
+        "tests.test_rag_facts_scope.TestProbeBudgetGuard": 2,
+        "tests.test_rag_facts_scope.TestScopedFactQuery": 6,
+        "tests.test_rag_facts_scope.TestScopedFactView": 1
+      }
+    },
+    "postgres": {
+      "tests": 100,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 529.543,
+      "classes": {
+        "tests.test_p4_oq9_retrieval_integration": 22,
+        "tests.test_p4_runs_repository_integration": 22,
+        "tests.test_p4_zero_budget_integration": 13,
+        "tests.test_p4b_workflow_integration": 18,
+        "tests.test_p5_local_integration": 9,
+        "tests.test_p5_workflow_integration": 12,
+        "tests.test_p5_migration_integration": 1,
+        "tests.test_p5_api_integration": 1,
+        "tests.test_p5_attribution_integration": 2
+      }
+    }
+  },
+  "static_checks": {
+    "ruff": "pass",
+    "mypy": "pass: 37 source files",
+    "format": "pass: 55 files"
+  },
+  "postgres_candidate_delta": {
+    "files": [
+      "backend/app/diligence/evaluation.py",
+      "backend/tests/test_p5_quality_online.py"
+    ],
+    "reason": "Citation proof denominator check and its new unit test were tightened while the PG matrix was running; no PG/runtime dependency changed. Final 342-unit suite rerun after this change. This engineering record does not close the M5 same-candidate quality gate."
+  },
+  "offline": {
+    "tcp_forbidden": true,
+    "input_sha256": "06e9d1d149a44e466e25eadd3ce295fc9fbb7beaf430c4730b507d88c83d16f3",
+    "snapshot_sha256": "fe4fcbae7ba9e5212a2bbf0b1f34a88690b8781c0fafd578b8c9001e4a2af247",
+    "report_sha256": "870c312ed38e2ac43361c035da3831f6ed4da2841aeffa6cd187feb0c87de2d2",
+    "facts": 88,
+    "rules": 12,
+    "evaluations": 32,
+    "claims": 41,
+    "financial_occurrences": 41,
+    "unbound_occurrences": 0,
+    "status": "degraded",
+    "real_model_send_attempts": 0
+  },
+  "quality": {
+    "status": "blocked",
+    "blockers": 23,
+    "observed_quality_failures": 0,
+    "real_financial_gold": 0,
+    "unseen_reports": 0,
+    "online_development_reports": 0
+  },
+  "owned_schema_cleanup": {
+    "remaining": [],
+    "scope": "P5 owned transient schemas only; no protected source credentials or source database migrations used"
+  },
+  "crash_records": [
+    "P4B_progress_committed-report_generation.json",
+    "P4B_progress_flushed_before_commit-report_generation.json",
+    "P5_business_after_commit-evidence.json",
+    "P5_business_before_commit-evidence.json",
+    "P5_business_binding_committed-rank.json"
+  ],
+  "limitations": [
+    "No real supplier calls or production activation. Mock metering is protocol evidence only.",
+    "No financial gold/holdout/citation or hypothesis quality claim.",
+    "Attribution v1 requires a verified total per-request billing bound and uniform total-token price."
+  ],
+  "evidence_files": {
+    "candidate-final.json": "35015c73e3d464e2d45a0171272f0a3631b4cdeef3fe4f47dffb2e299ebbe7dc",
+    "candidate.json": "663218431370d6039569f540a1edcef7317368b3c90a177dbb407f049fc1e2f7",
+    "checks/collection-postgres.log": "04aacb298822e6d99e1e0bf9f4b32e7054f8559447f147a5ebf2bb1cdc28b91d",
+    "checks/collection-postgres.xml": "e356e244a09d752739a3a377829f91021b8b066fda7dc0cf38b07ca98b734df5",
+    "checks/collection-unit.log": "947cc3ebd55d10e33f82d744f3ab69c5fa040902f9dec6d5da79c79cffd150a8",
+    "checks/collection-unit.xml": "81e4163ba3d09aaed478e8513e51561c28ee0c30c760f90ece74dd17dc7ba31e",
+    "checks/format.log": "7350bbf88f3ace9731fe1bcc2f16f22ad24b1af17081e4023f68fab84bd8004c",
+    "checks/mypy.log": "86cf30a173a598471ebb99edb38401dac42bfbe2476840a01997a65d42e55174",
+    "checks/postgres.log": "8b16dbfb6158b34f3d4dac20eb75e7ff54d4392c4001a4cb4ff04b748a1537a6",
+    "checks/postgres.xml": "bab1a4621b807eb2956df2b2f62755268cd7859b1c28b22d918a9c23b852acf6",
+    "checks/quality-final.xml": "1cf5adb67b37a13ac35573ad03761583ed5be674c4bab9f26b43b420422d5c4d",
+    "checks/ruff.log": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+    "checks/unit-final.log": "2c6b0f888ec80ef38cbab43c663cfadabc90a3c40d0059a57d3ae2a21a5ff325",
+    "checks/unit-final.xml": "cd37b581591a266426923e3176cc254e07368ef1ae131d2e40af3e917f67155b",
+    "checks/unit.log": "60c2781ca9844223f0fd14d1a48a0d9d574f49a5b8527a5bfd56b9234cd74c0a",
+    "checks/unit.xml": "e8039ca73326e35facea421da7fe7d0c1f10a27651c17bd1c2561688cb40d0b9",
+    "crashes/P4B_progress_committed-report_generation.json": "7ad55bcf350c4d8def8d55e74ee22fc0bcd976b431f4a670cc8af9d9cd8b9941",
+    "crashes/P4B_progress_flushed_before_commit-report_generation.json": "b97051e00612b968e1055e6f65f587af3d50ac5bb3ee898abb5ee21ad1401db7",
+    "crashes/P5_business_after_commit-evidence.json": "94e67fb489e645fe8fece0f27d386e839605163ced312247f3e7d7977279ea46",
+    "crashes/P5_business_before_commit-evidence.json": "e855932f1a617bed34a3a94f8dbede13db3f0e6a59abb356edd8570314b04315",
+    "crashes/P5_business_binding_committed-rank.json": "dc100c05fc4b73d478712677af54a9775dc1bde8d5c7a9925d780b62e8993ce4",
+    "gold-empty.json": "6a69e0b19ff3b8e49c7c52f3a002657c4de9b579eecb855d2fe6774c0e887973",
+    "offline/grounding.json": "05d0cf762d7752ba2650ee843495c26afede8d7fb614ef19514a015c0802d19a",
+    "offline/inputs.json": "2f1db0a691d0f011d50ebcb7612828b0c2f28be5cbe457ec2979b898f1edcdac",
+    "offline/manifest.json": "c6da094625b34054f06152df329294f3c6c33d7b58e97c1cc94e8ab20799187b",
+    "offline/report.json": "f12cbe919e5286137a44d14fd6dd5aafeddbfe5a2b2409876c43a4565070b9bc",
+    "offline/report.md": "3de400a02595a944a8a4c7f64e28e4101b001de7e4ce424bfe75174102e7e402",
+    "quality/inputs.json": "e300bdccdc64591bb683ee418dae39f87dba64d815d4d92f4b7c5ddeaa94c2e9",
+    "quality/result.json": "7e6bf114ce72c4275b494b53895a4dd4115a261d3848a28dc9bf19d9bcbbc808",
+    "quality-final/inputs.json": "3710edbd1c19aaf80c74d38d7ea2ad53d91d70ade35d34f32935feab8806c918",
+    "quality-final/result.json": "b8041dff46f836af11a3c6d51c056621365b8c690d2f2de743c6e3ed8d4b1c4c",
+    "quality-inputs-final.json": "3710edbd1c19aaf80c74d38d7ea2ad53d91d70ade35d34f32935feab8806c918",
+    "quality-inputs.json": "e300bdccdc64591bb683ee418dae39f87dba64d815d4d92f4b7c5ddeaa94c2e9"
+  }
+}

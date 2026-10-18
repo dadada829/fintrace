@@ -1,0 +1,74 @@
+"""ORM 模型的导入汇总点。
+
+Alembic 的 autogenerate 通过导入 Base.metadata 来发现表，所以新增模型
+必须在这里 import 一次，否则迁移脚本会"看不到"新表。
+"""
+
+from __future__ import annotations
+
+from app.chunking.tables import ChunkType
+from app.db.base import Base
+from app.db.models.chunk_embeddings import ChunkEmbedding
+from app.db.models.chunks import Chunk
+from app.db.models.dynamic_config import DynamicConfig
+from app.db.models.facts import (
+    Agreement,
+    ConceptMap,
+    Fact,
+    FactGap,
+    MetricDict,
+    PeriodPrecision,
+    UnitSource,
+    XbrlFact,
+)
+from app.db.models.ingest import Block, Document, Page, Table, TableCell
+from app.db.models.jobs import IngestEvent, IngestJob, JobStage, JobStatus
+from app.db.models.runs import (
+    BudgetDimension,
+    BudgetLedger,
+    LedgerOp,
+    Run,
+    RunEvent,
+    RunStatus,
+    RunStep,
+    StepStatus,
+)
+from app.db.models.workflow import PromptTemplate, RunPlanRevision, RunState, RunWorkflow
+from app.db.models import diligence as diligence
+
+__all__ = [
+    "Agreement",
+    "Base",
+    "Block",
+    "BudgetDimension",
+    "BudgetLedger",
+    "Chunk",
+    "ChunkEmbedding",
+    "ChunkType",
+    "ConceptMap",
+    "Document",
+    "DynamicConfig",
+    "Fact",
+    "FactGap",
+    "IngestEvent",
+    "IngestJob",
+    "JobStage",
+    "JobStatus",
+    "LedgerOp",
+    "MetricDict",
+    "Page",
+    "PeriodPrecision",
+    "PromptTemplate",
+    "Run",
+    "RunEvent",
+    "RunPlanRevision",
+    "RunState",
+    "RunStatus",
+    "RunStep",
+    "RunWorkflow",
+    "StepStatus",
+    "Table",
+    "TableCell",
+    "UnitSource",
+    "XbrlFact",
+]

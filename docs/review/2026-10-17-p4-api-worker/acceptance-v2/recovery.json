@@ -1,0 +1,133 @@
+{
+  "before": {
+    "run_id": "922629d0-b7e3-4f39-87eb-5ec0a2932a44",
+    "kind": "linear_audit",
+    "status": "running",
+    "trace_id": "aad486c109b21c447d9b8255405f5763",
+    "last_event_id": 6,
+    "budget_limits": {
+      "tokens": "0",
+      "replans": "0",
+      "tool_calls": "0"
+    },
+    "budget_snapshot": {
+      "tokens": {
+        "limit": "0",
+        "spent": "0",
+        "released": "0",
+        "reserved": "0",
+        "available": "0"
+      },
+      "replans": {
+        "limit": "0",
+        "spent": "0",
+        "released": "0",
+        "reserved": "0",
+        "available": "0"
+      },
+      "tool_calls": {
+        "limit": "0",
+        "spent": "0",
+        "released": "0",
+        "reserved": "0",
+        "available": "0"
+      }
+    },
+    "lease_held": true,
+    "lease_expires_at": "2026-10-17T00:53:38.547360+00:00",
+    "fencing_token": 1,
+    "cancel_requested_at": null,
+    "finished_at": null,
+    "steps": [
+      {
+        "step_id": "dd6f2d81-c074-4ead-9fed-5abd3ac1ee7b",
+        "step_seq": 0,
+        "logical_step_id": "fact-0",
+        "operation": "p3.retrieve@1",
+        "status": "succeeded",
+        "attempt": 1,
+        "error": null
+      },
+      {
+        "step_id": "ea01d33f-a838-48cf-adfd-d4b6a4d4a3cb",
+        "step_seq": 1,
+        "logical_step_id": "fact-1",
+        "operation": "p3.retrieve@1",
+        "status": "pending",
+        "attempt": 1,
+        "error": null
+      }
+    ],
+    "workflow": null,
+    "goal": null,
+    "goal_sha256": null,
+    "goal_locked_at": null
+  },
+  "after": {
+    "run_id": "922629d0-b7e3-4f39-87eb-5ec0a2932a44",
+    "kind": "linear_audit",
+    "status": "succeeded",
+    "trace_id": "aad486c109b21c447d9b8255405f5763",
+    "last_event_id": 10,
+    "budget_limits": {
+      "tokens": "0",
+      "replans": "0",
+      "tool_calls": "0"
+    },
+    "budget_snapshot": {
+      "tokens": {
+        "limit": "0",
+        "spent": "0",
+        "released": "0",
+        "reserved": "0",
+        "available": "0"
+      },
+      "replans": {
+        "limit": "0",
+        "spent": "0",
+        "released": "0",
+        "reserved": "0",
+        "available": "0"
+      },
+      "tool_calls": {
+        "limit": "0",
+        "spent": "0",
+        "released": "0",
+        "reserved": "0",
+        "available": "0"
+      }
+    },
+    "lease_held": true,
+    "lease_expires_at": "2026-10-17T00:53:50.962873+00:00",
+    "fencing_token": 2,
+    "cancel_requested_at": null,
+    "finished_at": "2026-10-17T00:53:46.761467+00:00",
+    "steps": [
+      {
+        "step_id": "dd6f2d81-c074-4ead-9fed-5abd3ac1ee7b",
+        "step_seq": 0,
+        "logical_step_id": "fact-0",
+        "operation": "p3.retrieve@1",
+        "status": "succeeded",
+        "attempt": 1,
+        "error": null
+      },
+      {
+        "step_id": "ea01d33f-a838-48cf-adfd-d4b6a4d4a3cb",
+        "step_seq": 1,
+        "logical_step_id": "fact-1",
+        "operation": "p3.retrieve@1",
+        "status": "succeeded",
+        "attempt": 1,
+        "error": null
+      }
+    ],
+    "workflow": null,
+    "goal": null,
+    "goal_sha256": null,
+    "goal_locked_at": null
+  },
+  "crash_exit_code": 9,
+  "elapsed_s": 13.538536099999988,
+  "completed_result_preserved": true
+}

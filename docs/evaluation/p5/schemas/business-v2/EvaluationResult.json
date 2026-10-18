@@ -1,0 +1,155 @@
+{
+  "$defs": {
+    "RuleScore": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_code": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Rule Code",
+          "type": "string"
+        },
+        "positive_gold": {
+          "title": "Positive Gold",
+          "type": "integer"
+        },
+        "negative_gold": {
+          "title": "Negative Gold",
+          "type": "integer"
+        },
+        "tp": {
+          "title": "Tp",
+          "type": "integer"
+        },
+        "fp": {
+          "title": "Fp",
+          "type": "integer"
+        },
+        "fn": {
+          "title": "Fn",
+          "type": "integer"
+        },
+        "tn": {
+          "title": "Tn",
+          "type": "integer"
+        },
+        "unassessed": {
+          "title": "Unassessed",
+          "type": "integer"
+        },
+        "missing": {
+          "title": "Missing",
+          "type": "integer"
+        },
+        "precision": {
+          "title": "Precision",
+          "type": "string"
+        },
+        "recall": {
+          "title": "Recall",
+          "type": "string"
+        },
+        "f1": {
+          "title": "F1",
+          "type": "string"
+        },
+        "ready": {
+          "title": "Ready",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "rule_code",
+        "positive_gold",
+        "negative_gold",
+        "tp",
+        "fp",
+        "fn",
+        "tn",
+        "unassessed",
+        "missing",
+        "precision",
+        "recall",
+        "f1",
+        "ready"
+      ],
+      "title": "RuleScore",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "candidate_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Candidate Sha256",
+      "type": "string"
+    },
+    "input_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Input Sha256",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "pass",
+        "fail",
+        "blocked"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "rules": {
+      "items": {
+        "$ref": "#/$defs/RuleScore"
+      },
+      "title": "Rules",
+      "type": "array"
+    },
+    "macro_precision": {
+      "title": "Macro Precision",
+      "type": "string"
+    },
+    "macro_recall": {
+      "title": "Macro Recall",
+      "type": "string"
+    },
+    "macro_f1": {
+      "title": "Macro F1",
+      "type": "string"
+    },
+    "blockers": {
+      "items": {
+        "maxLength": 500,
+        "minLength": 1,
+        "pattern": ".*\\S.*",
+        "type": "string"
+      },
+      "title": "Blockers",
+      "type": "array"
+    },
+    "failures": {
+      "items": {
+        "maxLength": 500,
+        "minLength": 1,
+        "pattern": ".*\\S.*",
+        "type": "string"
+      },
+      "title": "Failures",
+      "type": "array"
+    }
+  },
+  "required": [
+    "candidate_sha256",
+    "input_sha256",
+    "status",
+    "rules",
+    "macro_precision",
+    "macro_recall",
+    "macro_f1",
+    "blockers",
+    "failures"
+  ],
+  "title": "EvaluationResult",
+  "type": "object"
+}

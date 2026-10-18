@@ -1,0 +1,2616 @@
+{
+  "completed": true,
+  "passed": true,
+  "problems": [],
+  "duration_s": 266.05,
+  "real_model_calls": 0,
+  "forced_terminations": 24,
+  "expected_unknown": 4,
+  "baselines": {
+    "normal": {
+      "run_id": "15a9cab8-7d95-4b40-906b-2f7a8209601e",
+      "status": "succeeded",
+      "step_status": "succeeded",
+      "digest": "87c265ae60c1d118984972198193b306a6916bd5c96362e04b9d9eb9ede418cf",
+      "budget": {
+        "tokens": {
+          "limit": "1000",
+          "spent": "7",
+          "released": "13",
+          "reserved": "0",
+          "available": "993"
+        },
+        "replans": {
+          "limit": "0",
+          "spent": "0",
+          "released": "0",
+          "reserved": "0",
+          "available": "0"
+        },
+        "tool_calls": {
+          "limit": "10",
+          "spent": "2",
+          "released": "0",
+          "reserved": "0",
+          "available": "8"
+        }
+      },
+      "ledger_replay_matches": true,
+      "event_continuity": true,
+      "refs": [
+        "81eb3705-1f58-4a4f-9402-67dd09d3aa6e:1:0caed7f60b9d49a5b80c47c4c457f490",
+        "81eb3705-1f58-4a4f-9402-67dd09d3aa6e:1:1d78387126aa44f39f4faed3b6bca5fc"
+      ],
+      "ledger_rows": 10,
+      "pending_calls": []
+    },
+    "with_lookup": {
+      "run_id": "bde71f7d-eb4a-4141-82ac-ae3d57b95832",
+      "status": "succeeded",
+      "step_status": "succeeded",
+      "digest": "ee99355772ad4ec2638acdf72d78d62f2020fc204f7871fe48f45b0d738d1763",
+      "budget": {
+        "tokens": {
+          "limit": "1000",
+          "spent": "7",
+          "released": "13",
+          "reserved": "0",
+          "available": "993"
+        },
+        "replans": {
+          "limit": "0",
+          "spent": "0",
+          "released": "0",
+          "reserved": "0",
+          "available": "0"
+        },
+        "tool_calls": {
+          "limit": "10",
+          "spent": "3",
+          "released": "0",
+          "reserved": "0",
+          "available": "7"
+        }
+      },
+      "ledger_replay_matches": true,
+      "event_continuity": true,
+      "refs": [
+        "2529a920-6360-4ecf-bb6b-d0425552fb93:1:06e26822237740d2939708cfbbc1cbc3",
+        "2529a920-6360-4ecf-bb6b-d0425552fb93:1:6640c9316f4f49549f6b1944bde5acab",
+        "2529a920-6360-4ecf-bb6b-d0425552fb93:1:c9625cc9d3e645cab18013bcb7e01add"
+      ],
+      "ledger_rows": 14,
+      "pending_calls": []
+    }
+  },
+  "records": [
+    {
+      "index": 0,
+      "point": "OQ9_before_send",
+      "stage": "embedding",
+      "repeat": 0,
+      "drop": false,
+      "killed": {
+        "launcher_pid": 41720,
+        "pid": 17904,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 36976,
+        "pid": 9328,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "167c7b91-368f-4bff-ba1b-856ddaa6d57a",
+        "status": "running",
+        "step_status": "running",
+        "digest": "b6009e706e75796906ef2ab21c45469457ae55ffee3d8d0874b92d26213617b8",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "0",
+            "released": "0",
+            "reserved": "10",
+            "available": "990"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "0",
+            "released": "0",
+            "reserved": "1",
+            "available": "9"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "2479a810-49b8-41d7-9ad8-2ac0bed42185:1:03ff90c8099c49b1babfb3f558a64770"
+        ],
+        "ledger_rows": 2,
+        "pending_calls": [
+          {
+            "ref": "2479a810-49b8-41d7-9ad8-2ac0bed42185:1:03ff90c8099c49b1babfb3f558a64770",
+            "state": "intent",
+            "attempt_index": 0,
+            "request_key": "4a8784629065c4d894e61a3f31c7c7d45d878c216aeb7947c961409284a7b363",
+            "request_hash": "d1bf787be63ff9ce6ee1e8cc82f63cb02574c9a320135ec1baf3baafcd11c37d",
+            "profile_hash": "1ca7d5ce980f105cf9e29ee96d1a44ae13e132c3b0895a8fd19fe99da4d9570a"
+          }
+        ]
+      },
+      "final": {
+        "run_id": "167c7b91-368f-4bff-ba1b-856ddaa6d57a",
+        "status": "running",
+        "step_status": "unknown",
+        "digest": "7a153411784282902615f1969d2d3797267e69d6c0f6c9e9e011c85c33cbc32e",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "0",
+            "released": "0",
+            "reserved": "10",
+            "available": "990"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "1",
+            "released": "0",
+            "reserved": "1",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "2479a810-49b8-41d7-9ad8-2ac0bed42185:1:03ff90c8099c49b1babfb3f558a64770",
+          "2479a810-49b8-41d7-9ad8-2ac0bed42185:1:b5c6a371a25f4ccb97e4ace4153edd81"
+        ],
+        "ledger_rows": 6,
+        "pending_calls": [
+          {
+            "ref": "2479a810-49b8-41d7-9ad8-2ac0bed42185:1:03ff90c8099c49b1babfb3f558a64770",
+            "state": "intent",
+            "attempt_index": 0,
+            "request_key": "4a8784629065c4d894e61a3f31c7c7d45d878c216aeb7947c961409284a7b363",
+            "request_hash": "d1bf787be63ff9ce6ee1e8cc82f63cb02574c9a320135ec1baf3baafcd11c37d",
+            "profile_hash": "1ca7d5ce980f105cf9e29ee96d1a44ae13e132c3b0895a8fd19fe99da4d9570a"
+          }
+        ]
+      },
+      "wire_counts": {
+        "/v1/receipts": 1
+      },
+      "passed": true
+    },
+    {
+      "index": 1,
+      "point": "OQ9_response_before_settle",
+      "stage": "embedding",
+      "repeat": 0,
+      "drop": false,
+      "killed": {
+        "launcher_pid": 33208,
+        "pid": 30548,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 14148,
+        "pid": 10216,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "5797f24e-83a9-4526-8445-7f341c180dda",
+        "status": "running",
+        "step_status": "running",
+        "digest": "b6009e706e75796906ef2ab21c45469457ae55ffee3d8d0874b92d26213617b8",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "0",
+            "released": "0",
+            "reserved": "10",
+            "available": "990"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "0",
+            "released": "0",
+            "reserved": "1",
+            "available": "9"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "2a71c379-2001-42e1-bf00-0affcbce8867:1:68fdc5a718cb4067803f54a407166623"
+        ],
+        "ledger_rows": 2,
+        "pending_calls": [
+          {
+            "ref": "2a71c379-2001-42e1-bf00-0affcbce8867:1:68fdc5a718cb4067803f54a407166623",
+            "state": "intent",
+            "attempt_index": 0,
+            "request_key": "ddb0b99ae71752124bc6d374cced83fa699c5147825a0623a3072f28145bc362",
+            "request_hash": "d1bf787be63ff9ce6ee1e8cc82f63cb02574c9a320135ec1baf3baafcd11c37d",
+            "profile_hash": "1ca7d5ce980f105cf9e29ee96d1a44ae13e132c3b0895a8fd19fe99da4d9570a"
+          }
+        ]
+      },
+      "final": {
+        "run_id": "5797f24e-83a9-4526-8445-7f341c180dda",
+        "status": "succeeded",
+        "step_status": "succeeded",
+        "digest": "ee99355772ad4ec2638acdf72d78d62f2020fc204f7871fe48f45b0d738d1763",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "3",
+            "released": "0",
+            "reserved": "0",
+            "available": "7"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "2a71c379-2001-42e1-bf00-0affcbce8867:1:56b7223a2a284c278e70f8a4afbbe5a3",
+          "2a71c379-2001-42e1-bf00-0affcbce8867:1:68fdc5a718cb4067803f54a407166623",
+          "2a71c379-2001-42e1-bf00-0affcbce8867:1:ab84d76a048042c3805ef70fe9a94f30"
+        ],
+        "ledger_rows": 14,
+        "pending_calls": []
+      },
+      "wire_counts": {
+        "/v1/embeddings": 1,
+        "/v1/receipts": 1,
+        "/v1/rerank": 1
+      },
+      "passed": true
+    },
+    {
+      "index": 2,
+      "point": "OQ9_call_settle_flushed_before_commit",
+      "stage": "embedding",
+      "repeat": 0,
+      "drop": false,
+      "killed": {
+        "launcher_pid": 41108,
+        "pid": 22472,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 31300,
+        "pid": 35388,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "429ca059-df4b-4686-b517-bd60b053f751",
+        "status": "running",
+        "step_status": "running",
+        "digest": "b6009e706e75796906ef2ab21c45469457ae55ffee3d8d0874b92d26213617b8",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "0",
+            "released": "0",
+            "reserved": "10",
+            "available": "990"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "0",
+            "released": "0",
+            "reserved": "1",
+            "available": "9"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "6997db01-88e9-4412-81ce-2f7ca12ca63e:1:8faeef678fe14610abdefbfef742827e"
+        ],
+        "ledger_rows": 2,
+        "pending_calls": [
+          {
+            "ref": "6997db01-88e9-4412-81ce-2f7ca12ca63e:1:8faeef678fe14610abdefbfef742827e",
+            "state": "intent",
+            "attempt_index": 0,
+            "request_key": "da67b48a964d82fa04674c8047d0af850cfcf0f29201269e0fe47551a1e372ca",
+            "request_hash": "d1bf787be63ff9ce6ee1e8cc82f63cb02574c9a320135ec1baf3baafcd11c37d",
+            "profile_hash": "1ca7d5ce980f105cf9e29ee96d1a44ae13e132c3b0895a8fd19fe99da4d9570a"
+          }
+        ]
+      },
+      "final": {
+        "run_id": "429ca059-df4b-4686-b517-bd60b053f751",
+        "status": "succeeded",
+        "step_status": "succeeded",
+        "digest": "ee99355772ad4ec2638acdf72d78d62f2020fc204f7871fe48f45b0d738d1763",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "3",
+            "released": "0",
+            "reserved": "0",
+            "available": "7"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "6997db01-88e9-4412-81ce-2f7ca12ca63e:1:36f8b21f2010450fadd80915d1cd20ec",
+          "6997db01-88e9-4412-81ce-2f7ca12ca63e:1:8faeef678fe14610abdefbfef742827e",
+          "6997db01-88e9-4412-81ce-2f7ca12ca63e:1:91e5381acd0c4956aa5cdeedb05da668"
+        ],
+        "ledger_rows": 14,
+        "pending_calls": []
+      },
+      "wire_counts": {
+        "/v1/embeddings": 1,
+        "/v1/receipts": 1,
+        "/v1/rerank": 1
+      },
+      "passed": true
+    },
+    {
+      "index": 3,
+      "point": "OQ9_call_completed",
+      "stage": "embedding",
+      "repeat": 0,
+      "drop": false,
+      "killed": {
+        "launcher_pid": 40340,
+        "pid": 23252,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 23684,
+        "pid": 40800,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "e2463807-ff63-4e32-b212-e6f6c440a79c",
+        "status": "running",
+        "step_status": "running",
+        "digest": "f6898a55f12a88b8f35637517024528b2f44f02b03430334b723ed562ca94715",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "2",
+            "released": "8",
+            "reserved": "0",
+            "available": "998"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "1",
+            "released": "0",
+            "reserved": "0",
+            "available": "9"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "c982178e-344c-48c8-8e7a-c071e8a272a3:1:602f10570cc3409ab38fe2ca0572905f"
+        ],
+        "ledger_rows": 5,
+        "pending_calls": []
+      },
+      "final": {
+        "run_id": "e2463807-ff63-4e32-b212-e6f6c440a79c",
+        "status": "succeeded",
+        "step_status": "succeeded",
+        "digest": "87c265ae60c1d118984972198193b306a6916bd5c96362e04b9d9eb9ede418cf",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "2",
+            "released": "0",
+            "reserved": "0",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "c982178e-344c-48c8-8e7a-c071e8a272a3:1:602f10570cc3409ab38fe2ca0572905f",
+          "c982178e-344c-48c8-8e7a-c071e8a272a3:1:7a84eb0c176944dcbf28672595d13729"
+        ],
+        "ledger_rows": 10,
+        "pending_calls": []
+      },
+      "wire_counts": {
+        "/v1/embeddings": 1,
+        "/v1/rerank": 1
+      },
+      "passed": true
+    },
+    {
+      "index": 4,
+      "point": "OQ9_before_send",
+      "stage": "rerank",
+      "repeat": 0,
+      "drop": false,
+      "killed": {
+        "launcher_pid": 6268,
+        "pid": 31240,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 38472,
+        "pid": 12512,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "34645257-b869-4d45-9a5e-5f1cfa9d4d5e",
+        "status": "running",
+        "step_status": "running",
+        "digest": "f6898a55f12a88b8f35637517024528b2f44f02b03430334b723ed562ca94715",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "2",
+            "released": "8",
+            "reserved": "10",
+            "available": "988"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "1",
+            "released": "0",
+            "reserved": "1",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "9477d976-a6ad-4dce-b3b1-f2f3091f47ca:1:26bf5cb21ca3475291e26a84b4f0839c",
+          "9477d976-a6ad-4dce-b3b1-f2f3091f47ca:1:c9248546167d48768abf02649dc980a2"
+        ],
+        "ledger_rows": 7,
+        "pending_calls": [
+          {
+            "ref": "9477d976-a6ad-4dce-b3b1-f2f3091f47ca:1:c9248546167d48768abf02649dc980a2",
+            "state": "intent",
+            "attempt_index": 0,
+            "request_key": "195dc58fad5bb5115b5c729379ef32bbf74d09e215d2de040c7d717e3712b207",
+            "request_hash": "5edf6f3d678cd572eb692cebd6a41e1575ac15de6dbdca1aca7f0b747bcbeffc",
+            "profile_hash": "e6d7bd0c2ea67baa7512ab1314526e00a6685f27cf3e9cc4d3f48558ea404a64"
+          }
+        ]
+      },
+      "final": {
+        "run_id": "34645257-b869-4d45-9a5e-5f1cfa9d4d5e",
+        "status": "running",
+        "step_status": "unknown",
+        "digest": "d9012579ecb3e90bb40de7508fa7a24f3c6fa90a4aad4081a096fb100e12bc94",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "2",
+            "released": "8",
+            "reserved": "10",
+            "available": "988"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "2",
+            "released": "0",
+            "reserved": "1",
+            "available": "7"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "9477d976-a6ad-4dce-b3b1-f2f3091f47ca:1:26bf5cb21ca3475291e26a84b4f0839c",
+          "9477d976-a6ad-4dce-b3b1-f2f3091f47ca:1:b54dfe0f0d544e8b8dcb9a574acf7075",
+          "9477d976-a6ad-4dce-b3b1-f2f3091f47ca:1:c9248546167d48768abf02649dc980a2"
+        ],
+        "ledger_rows": 11,
+        "pending_calls": [
+          {
+            "ref": "9477d976-a6ad-4dce-b3b1-f2f3091f47ca:1:c9248546167d48768abf02649dc980a2",
+            "state": "intent",
+            "attempt_index": 0,
+            "request_key": "195dc58fad5bb5115b5c729379ef32bbf74d09e215d2de040c7d717e3712b207",
+            "request_hash": "5edf6f3d678cd572eb692cebd6a41e1575ac15de6dbdca1aca7f0b747bcbeffc",
+            "profile_hash": "e6d7bd0c2ea67baa7512ab1314526e00a6685f27cf3e9cc4d3f48558ea404a64"
+          }
+        ]
+      },
+      "wire_counts": {
+        "/v1/embeddings": 1,
+        "/v1/receipts": 1
+      },
+      "passed": true
+    },
+    {
+      "index": 5,
+      "point": "OQ9_response_before_settle",
+      "stage": "rerank",
+      "repeat": 0,
+      "drop": false,
+      "killed": {
+        "launcher_pid": 39724,
+        "pid": 38152,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 9536,
+        "pid": 27132,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "950bab16-1665-4a44-bb9c-4cc02965b3c2",
+        "status": "running",
+        "step_status": "running",
+        "digest": "f6898a55f12a88b8f35637517024528b2f44f02b03430334b723ed562ca94715",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "2",
+            "released": "8",
+            "reserved": "10",
+            "available": "988"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "1",
+            "released": "0",
+            "reserved": "1",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "cfb270b2-50e9-47de-90ca-12b4cb8d7ec9:1:20e32a94fe754ca6aa846cc4a679fab3",
+          "cfb270b2-50e9-47de-90ca-12b4cb8d7ec9:1:eb8ab44b98664911a5b058cffb40cc50"
+        ],
+        "ledger_rows": 7,
+        "pending_calls": [
+          {
+            "ref": "cfb270b2-50e9-47de-90ca-12b4cb8d7ec9:1:eb8ab44b98664911a5b058cffb40cc50",
+            "state": "intent",
+            "attempt_index": 0,
+            "request_key": "48186ef70c7d017cb906a2b58b03e67a80b10033411705027c0a5da133c15562",
+            "request_hash": "5edf6f3d678cd572eb692cebd6a41e1575ac15de6dbdca1aca7f0b747bcbeffc",
+            "profile_hash": "e6d7bd0c2ea67baa7512ab1314526e00a6685f27cf3e9cc4d3f48558ea404a64"
+          }
+        ]
+      },
+      "final": {
+        "run_id": "950bab16-1665-4a44-bb9c-4cc02965b3c2",
+        "status": "succeeded",
+        "step_status": "succeeded",
+        "digest": "ee99355772ad4ec2638acdf72d78d62f2020fc204f7871fe48f45b0d738d1763",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "3",
+            "released": "0",
+            "reserved": "0",
+            "available": "7"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "cfb270b2-50e9-47de-90ca-12b4cb8d7ec9:1:20e32a94fe754ca6aa846cc4a679fab3",
+          "cfb270b2-50e9-47de-90ca-12b4cb8d7ec9:1:83dc069cc42143b89d3e6ba50e747a8b",
+          "cfb270b2-50e9-47de-90ca-12b4cb8d7ec9:1:eb8ab44b98664911a5b058cffb40cc50"
+        ],
+        "ledger_rows": 14,
+        "pending_calls": []
+      },
+      "wire_counts": {
+        "/v1/embeddings": 1,
+        "/v1/rerank": 1,
+        "/v1/receipts": 1
+      },
+      "passed": true
+    },
+    {
+      "index": 6,
+      "point": "OQ9_call_settle_flushed_before_commit",
+      "stage": "rerank",
+      "repeat": 0,
+      "drop": false,
+      "killed": {
+        "launcher_pid": 39644,
+        "pid": 31892,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 37460,
+        "pid": 12712,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "9230b1c7-8710-42fb-ad25-21aaf50ae12f",
+        "status": "running",
+        "step_status": "running",
+        "digest": "f6898a55f12a88b8f35637517024528b2f44f02b03430334b723ed562ca94715",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "2",
+            "released": "8",
+            "reserved": "10",
+            "available": "988"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "1",
+            "released": "0",
+            "reserved": "1",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "a853a6cc-39ab-4d80-b8aa-ae03530e111e:1:a43728fe90a143d79f4699bbfdbb8373",
+          "a853a6cc-39ab-4d80-b8aa-ae03530e111e:1:e27ca4e64f784b5f8f8d8d6a27df9f56"
+        ],
+        "ledger_rows": 7,
+        "pending_calls": [
+          {
+            "ref": "a853a6cc-39ab-4d80-b8aa-ae03530e111e:1:a43728fe90a143d79f4699bbfdbb8373",
+            "state": "intent",
+            "attempt_index": 0,
+            "request_key": "9827dda40570d4cb43c1bc204cdec385210d957d12dc05858d0eb78f5cf9e358",
+            "request_hash": "5edf6f3d678cd572eb692cebd6a41e1575ac15de6dbdca1aca7f0b747bcbeffc",
+            "profile_hash": "e6d7bd0c2ea67baa7512ab1314526e00a6685f27cf3e9cc4d3f48558ea404a64"
+          }
+        ]
+      },
+      "final": {
+        "run_id": "9230b1c7-8710-42fb-ad25-21aaf50ae12f",
+        "status": "succeeded",
+        "step_status": "succeeded",
+        "digest": "ee99355772ad4ec2638acdf72d78d62f2020fc204f7871fe48f45b0d738d1763",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "3",
+            "released": "0",
+            "reserved": "0",
+            "available": "7"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "a853a6cc-39ab-4d80-b8aa-ae03530e111e:1:a43728fe90a143d79f4699bbfdbb8373",
+          "a853a6cc-39ab-4d80-b8aa-ae03530e111e:1:e27ca4e64f784b5f8f8d8d6a27df9f56",
+          "a853a6cc-39ab-4d80-b8aa-ae03530e111e:1:ed2a25fd3a0241be9e9cdc21ab9f3e76"
+        ],
+        "ledger_rows": 14,
+        "pending_calls": []
+      },
+      "wire_counts": {
+        "/v1/embeddings": 1,
+        "/v1/rerank": 1,
+        "/v1/receipts": 1
+      },
+      "passed": true
+    },
+    {
+      "index": 7,
+      "point": "OQ9_call_completed",
+      "stage": "rerank",
+      "repeat": 0,
+      "drop": false,
+      "killed": {
+        "launcher_pid": 24172,
+        "pid": 37684,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 25588,
+        "pid": 23144,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "a56ac48c-2e7b-4ce5-9b20-a6b702f6d89e",
+        "status": "running",
+        "step_status": "running",
+        "digest": "6ec93351de3e25889ba0debc834d1fbe4fa13d85fabe5a3d0d16598818d246e4",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "2",
+            "released": "0",
+            "reserved": "0",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "64b86ce4-cc1b-44bb-9851-cd5e21b166d4:1:264235fe8d1e42adb28f7202af2aa7be",
+          "64b86ce4-cc1b-44bb-9851-cd5e21b166d4:1:6a552ddcc4a64e78b7f46f406951a831"
+        ],
+        "ledger_rows": 10,
+        "pending_calls": []
+      },
+      "final": {
+        "run_id": "a56ac48c-2e7b-4ce5-9b20-a6b702f6d89e",
+        "status": "succeeded",
+        "step_status": "succeeded",
+        "digest": "87c265ae60c1d118984972198193b306a6916bd5c96362e04b9d9eb9ede418cf",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "2",
+            "released": "0",
+            "reserved": "0",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "64b86ce4-cc1b-44bb-9851-cd5e21b166d4:1:264235fe8d1e42adb28f7202af2aa7be",
+          "64b86ce4-cc1b-44bb-9851-cd5e21b166d4:1:6a552ddcc4a64e78b7f46f406951a831"
+        ],
+        "ledger_rows": 10,
+        "pending_calls": []
+      },
+      "wire_counts": {
+        "/v1/embeddings": 1,
+        "/v1/rerank": 1
+      },
+      "passed": true
+    },
+    {
+      "index": 8,
+      "point": "OQ9_before_send",
+      "stage": "embedding",
+      "repeat": 1,
+      "drop": false,
+      "killed": {
+        "launcher_pid": 28708,
+        "pid": 13916,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 41856,
+        "pid": 16260,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "0123f2bd-3171-43c6-90dd-e909e27c01a5",
+        "status": "running",
+        "step_status": "running",
+        "digest": "b6009e706e75796906ef2ab21c45469457ae55ffee3d8d0874b92d26213617b8",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "0",
+            "released": "0",
+            "reserved": "10",
+            "available": "990"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "0",
+            "released": "0",
+            "reserved": "1",
+            "available": "9"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "78409f0a-5d35-4d64-9e26-6f878686ebbc:1:7ebe483d00bc49949b2df4df72b225c1"
+        ],
+        "ledger_rows": 2,
+        "pending_calls": [
+          {
+            "ref": "78409f0a-5d35-4d64-9e26-6f878686ebbc:1:7ebe483d00bc49949b2df4df72b225c1",
+            "state": "intent",
+            "attempt_index": 0,
+            "request_key": "9fd4cad3972eb29597f6234b07188f7e3c77807f9f0e5068e129c76f68b30f40",
+            "request_hash": "d1bf787be63ff9ce6ee1e8cc82f63cb02574c9a320135ec1baf3baafcd11c37d",
+            "profile_hash": "1ca7d5ce980f105cf9e29ee96d1a44ae13e132c3b0895a8fd19fe99da4d9570a"
+          }
+        ]
+      },
+      "final": {
+        "run_id": "0123f2bd-3171-43c6-90dd-e909e27c01a5",
+        "status": "running",
+        "step_status": "unknown",
+        "digest": "7a153411784282902615f1969d2d3797267e69d6c0f6c9e9e011c85c33cbc32e",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "0",
+            "released": "0",
+            "reserved": "10",
+            "available": "990"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "1",
+            "released": "0",
+            "reserved": "1",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "78409f0a-5d35-4d64-9e26-6f878686ebbc:1:7ebe483d00bc49949b2df4df72b225c1",
+          "78409f0a-5d35-4d64-9e26-6f878686ebbc:1:b267532e688343ec84fe85a2d78326f1"
+        ],
+        "ledger_rows": 6,
+        "pending_calls": [
+          {
+            "ref": "78409f0a-5d35-4d64-9e26-6f878686ebbc:1:7ebe483d00bc49949b2df4df72b225c1",
+            "state": "intent",
+            "attempt_index": 0,
+            "request_key": "9fd4cad3972eb29597f6234b07188f7e3c77807f9f0e5068e129c76f68b30f40",
+            "request_hash": "d1bf787be63ff9ce6ee1e8cc82f63cb02574c9a320135ec1baf3baafcd11c37d",
+            "profile_hash": "1ca7d5ce980f105cf9e29ee96d1a44ae13e132c3b0895a8fd19fe99da4d9570a"
+          }
+        ]
+      },
+      "wire_counts": {
+        "/v1/receipts": 1
+      },
+      "passed": true
+    },
+    {
+      "index": 9,
+      "point": "OQ9_response_before_settle",
+      "stage": "embedding",
+      "repeat": 1,
+      "drop": false,
+      "killed": {
+        "launcher_pid": 17012,
+        "pid": 4008,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 37004,
+        "pid": 9608,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "ea69ace8-854a-4ca3-9491-93c267c46b45",
+        "status": "running",
+        "step_status": "running",
+        "digest": "b6009e706e75796906ef2ab21c45469457ae55ffee3d8d0874b92d26213617b8",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "0",
+            "released": "0",
+            "reserved": "10",
+            "available": "990"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "0",
+            "released": "0",
+            "reserved": "1",
+            "available": "9"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "4e939138-60c7-406a-9292-d3b51009b504:1:fa7f97befa7a41e2bc4bac6c5d199e80"
+        ],
+        "ledger_rows": 2,
+        "pending_calls": [
+          {
+            "ref": "4e939138-60c7-406a-9292-d3b51009b504:1:fa7f97befa7a41e2bc4bac6c5d199e80",
+            "state": "intent",
+            "attempt_index": 0,
+            "request_key": "3254c679ca32796d6b7d291fdc29047359a3a6ba8fe9d3b7fe17b839ec597ac5",
+            "request_hash": "d1bf787be63ff9ce6ee1e8cc82f63cb02574c9a320135ec1baf3baafcd11c37d",
+            "profile_hash": "1ca7d5ce980f105cf9e29ee96d1a44ae13e132c3b0895a8fd19fe99da4d9570a"
+          }
+        ]
+      },
+      "final": {
+        "run_id": "ea69ace8-854a-4ca3-9491-93c267c46b45",
+        "status": "succeeded",
+        "step_status": "succeeded",
+        "digest": "ee99355772ad4ec2638acdf72d78d62f2020fc204f7871fe48f45b0d738d1763",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "3",
+            "released": "0",
+            "reserved": "0",
+            "available": "7"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "4e939138-60c7-406a-9292-d3b51009b504:1:0b7e537900bd47859fd56b006796e6de",
+          "4e939138-60c7-406a-9292-d3b51009b504:1:cd265d3b121646818408ce190fc8e52e",
+          "4e939138-60c7-406a-9292-d3b51009b504:1:fa7f97befa7a41e2bc4bac6c5d199e80"
+        ],
+        "ledger_rows": 14,
+        "pending_calls": []
+      },
+      "wire_counts": {
+        "/v1/embeddings": 1,
+        "/v1/receipts": 1,
+        "/v1/rerank": 1
+      },
+      "passed": true
+    },
+    {
+      "index": 10,
+      "point": "OQ9_call_settle_flushed_before_commit",
+      "stage": "embedding",
+      "repeat": 1,
+      "drop": false,
+      "killed": {
+        "launcher_pid": 37616,
+        "pid": 41368,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 35020,
+        "pid": 19808,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "b8329f49-afb9-4cc9-9339-7a8261a21247",
+        "status": "running",
+        "step_status": "running",
+        "digest": "b6009e706e75796906ef2ab21c45469457ae55ffee3d8d0874b92d26213617b8",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "0",
+            "released": "0",
+            "reserved": "10",
+            "available": "990"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "0",
+            "released": "0",
+            "reserved": "1",
+            "available": "9"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "474c29ac-6652-4dad-add0-815b8afe2e3b:1:c00f5400fad14de1a2fe7722d14f331e"
+        ],
+        "ledger_rows": 2,
+        "pending_calls": [
+          {
+            "ref": "474c29ac-6652-4dad-add0-815b8afe2e3b:1:c00f5400fad14de1a2fe7722d14f331e",
+            "state": "intent",
+            "attempt_index": 0,
+            "request_key": "76d4c9c1868ef81d4e1b58add8a56e5d09b53c9723bfa4fe05f01e2f2f303745",
+            "request_hash": "d1bf787be63ff9ce6ee1e8cc82f63cb02574c9a320135ec1baf3baafcd11c37d",
+            "profile_hash": "1ca7d5ce980f105cf9e29ee96d1a44ae13e132c3b0895a8fd19fe99da4d9570a"
+          }
+        ]
+      },
+      "final": {
+        "run_id": "b8329f49-afb9-4cc9-9339-7a8261a21247",
+        "status": "succeeded",
+        "step_status": "succeeded",
+        "digest": "ee99355772ad4ec2638acdf72d78d62f2020fc204f7871fe48f45b0d738d1763",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "3",
+            "released": "0",
+            "reserved": "0",
+            "available": "7"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "474c29ac-6652-4dad-add0-815b8afe2e3b:1:8b89e72ff4214e1db3c8a3b36ce7a33e",
+          "474c29ac-6652-4dad-add0-815b8afe2e3b:1:9640582bcad74b2cb99505f743de6fd6",
+          "474c29ac-6652-4dad-add0-815b8afe2e3b:1:c00f5400fad14de1a2fe7722d14f331e"
+        ],
+        "ledger_rows": 14,
+        "pending_calls": []
+      },
+      "wire_counts": {
+        "/v1/embeddings": 1,
+        "/v1/receipts": 1,
+        "/v1/rerank": 1
+      },
+      "passed": true
+    },
+    {
+      "index": 11,
+      "point": "OQ9_call_completed",
+      "stage": "embedding",
+      "repeat": 1,
+      "drop": false,
+      "killed": {
+        "launcher_pid": 41104,
+        "pid": 40856,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 12256,
+        "pid": 36916,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "32d950f5-9c20-484f-9777-27bf5537c5f6",
+        "status": "running",
+        "step_status": "running",
+        "digest": "f6898a55f12a88b8f35637517024528b2f44f02b03430334b723ed562ca94715",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "2",
+            "released": "8",
+            "reserved": "0",
+            "available": "998"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "1",
+            "released": "0",
+            "reserved": "0",
+            "available": "9"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "a4a98d41-9d03-421f-a481-5972cfc73d06:1:356a06870a8544bcbdbb9b20d7abcfd8"
+        ],
+        "ledger_rows": 5,
+        "pending_calls": []
+      },
+      "final": {
+        "run_id": "32d950f5-9c20-484f-9777-27bf5537c5f6",
+        "status": "succeeded",
+        "step_status": "succeeded",
+        "digest": "87c265ae60c1d118984972198193b306a6916bd5c96362e04b9d9eb9ede418cf",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "2",
+            "released": "0",
+            "reserved": "0",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "a4a98d41-9d03-421f-a481-5972cfc73d06:1:356a06870a8544bcbdbb9b20d7abcfd8",
+          "a4a98d41-9d03-421f-a481-5972cfc73d06:1:f753a235e95e4e518db586b3abd33154"
+        ],
+        "ledger_rows": 10,
+        "pending_calls": []
+      },
+      "wire_counts": {
+        "/v1/embeddings": 1,
+        "/v1/rerank": 1
+      },
+      "passed": true
+    },
+    {
+      "index": 12,
+      "point": "OQ9_before_send",
+      "stage": "rerank",
+      "repeat": 1,
+      "drop": false,
+      "killed": {
+        "launcher_pid": 13320,
+        "pid": 31240,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 35948,
+        "pid": 4076,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "8c3937bc-1386-4f3c-9e23-a9722b7122df",
+        "status": "running",
+        "step_status": "running",
+        "digest": "f6898a55f12a88b8f35637517024528b2f44f02b03430334b723ed562ca94715",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "2",
+            "released": "8",
+            "reserved": "10",
+            "available": "988"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "1",
+            "released": "0",
+            "reserved": "1",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "a2dde4bc-963a-4ff6-addf-e4a78656557a:1:42bf2c658604432da72799b505208cbb",
+          "a2dde4bc-963a-4ff6-addf-e4a78656557a:1:511345b244104a878add6bf8a2c45117"
+        ],
+        "ledger_rows": 7,
+        "pending_calls": [
+          {
+            "ref": "a2dde4bc-963a-4ff6-addf-e4a78656557a:1:511345b244104a878add6bf8a2c45117",
+            "state": "intent",
+            "attempt_index": 0,
+            "request_key": "bb8ed3a07d06f34121a0928f95283f61c510c36fa376275030f3d6a333e520fb",
+            "request_hash": "5edf6f3d678cd572eb692cebd6a41e1575ac15de6dbdca1aca7f0b747bcbeffc",
+            "profile_hash": "e6d7bd0c2ea67baa7512ab1314526e00a6685f27cf3e9cc4d3f48558ea404a64"
+          }
+        ]
+      },
+      "final": {
+        "run_id": "8c3937bc-1386-4f3c-9e23-a9722b7122df",
+        "status": "running",
+        "step_status": "unknown",
+        "digest": "d9012579ecb3e90bb40de7508fa7a24f3c6fa90a4aad4081a096fb100e12bc94",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "2",
+            "released": "8",
+            "reserved": "10",
+            "available": "988"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "2",
+            "released": "0",
+            "reserved": "1",
+            "available": "7"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "a2dde4bc-963a-4ff6-addf-e4a78656557a:1:42bf2c658604432da72799b505208cbb",
+          "a2dde4bc-963a-4ff6-addf-e4a78656557a:1:511345b244104a878add6bf8a2c45117",
+          "a2dde4bc-963a-4ff6-addf-e4a78656557a:1:fa94a69264854da69c5dfdc6f6b1cf96"
+        ],
+        "ledger_rows": 11,
+        "pending_calls": [
+          {
+            "ref": "a2dde4bc-963a-4ff6-addf-e4a78656557a:1:511345b244104a878add6bf8a2c45117",
+            "state": "intent",
+            "attempt_index": 0,
+            "request_key": "bb8ed3a07d06f34121a0928f95283f61c510c36fa376275030f3d6a333e520fb",
+            "request_hash": "5edf6f3d678cd572eb692cebd6a41e1575ac15de6dbdca1aca7f0b747bcbeffc",
+            "profile_hash": "e6d7bd0c2ea67baa7512ab1314526e00a6685f27cf3e9cc4d3f48558ea404a64"
+          }
+        ]
+      },
+      "wire_counts": {
+        "/v1/embeddings": 1,
+        "/v1/receipts": 1
+      },
+      "passed": true
+    },
+    {
+      "index": 13,
+      "point": "OQ9_response_before_settle",
+      "stage": "rerank",
+      "repeat": 1,
+      "drop": false,
+      "killed": {
+        "launcher_pid": 20648,
+        "pid": 32892,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 19032,
+        "pid": 4544,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "aee73660-2b8f-4c2d-948a-4fd6239e95f5",
+        "status": "running",
+        "step_status": "running",
+        "digest": "f6898a55f12a88b8f35637517024528b2f44f02b03430334b723ed562ca94715",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "2",
+            "released": "8",
+            "reserved": "10",
+            "available": "988"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "1",
+            "released": "0",
+            "reserved": "1",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "e20e52d7-82f3-4382-b3c9-56c5269f82df:1:03a253e9ca2840d5919fdd985c84575a",
+          "e20e52d7-82f3-4382-b3c9-56c5269f82df:1:667c426991284274bb1c10e63e0aaef8"
+        ],
+        "ledger_rows": 7,
+        "pending_calls": [
+          {
+            "ref": "e20e52d7-82f3-4382-b3c9-56c5269f82df:1:667c426991284274bb1c10e63e0aaef8",
+            "state": "intent",
+            "attempt_index": 0,
+            "request_key": "ae4eb096d55cf2082c00812e5f6f3a472ff3be7bdf59ba1d0ff1004e6a312b56",
+            "request_hash": "5edf6f3d678cd572eb692cebd6a41e1575ac15de6dbdca1aca7f0b747bcbeffc",
+            "profile_hash": "e6d7bd0c2ea67baa7512ab1314526e00a6685f27cf3e9cc4d3f48558ea404a64"
+          }
+        ]
+      },
+      "final": {
+        "run_id": "aee73660-2b8f-4c2d-948a-4fd6239e95f5",
+        "status": "succeeded",
+        "step_status": "succeeded",
+        "digest": "ee99355772ad4ec2638acdf72d78d62f2020fc204f7871fe48f45b0d738d1763",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "3",
+            "released": "0",
+            "reserved": "0",
+            "available": "7"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "e20e52d7-82f3-4382-b3c9-56c5269f82df:1:03a253e9ca2840d5919fdd985c84575a",
+          "e20e52d7-82f3-4382-b3c9-56c5269f82df:1:667c426991284274bb1c10e63e0aaef8",
+          "e20e52d7-82f3-4382-b3c9-56c5269f82df:1:e955d0d2f4644667856d44bd572718c4"
+        ],
+        "ledger_rows": 14,
+        "pending_calls": []
+      },
+      "wire_counts": {
+        "/v1/embeddings": 1,
+        "/v1/rerank": 1,
+        "/v1/receipts": 1
+      },
+      "passed": true
+    },
+    {
+      "index": 14,
+      "point": "OQ9_call_settle_flushed_before_commit",
+      "stage": "rerank",
+      "repeat": 1,
+      "drop": false,
+      "killed": {
+        "launcher_pid": 4536,
+        "pid": 41840,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 18324,
+        "pid": 34768,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "f26c29a0-3dbe-4509-93d2-f807e62c388a",
+        "status": "running",
+        "step_status": "running",
+        "digest": "f6898a55f12a88b8f35637517024528b2f44f02b03430334b723ed562ca94715",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "2",
+            "released": "8",
+            "reserved": "10",
+            "available": "988"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "1",
+            "released": "0",
+            "reserved": "1",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "8629d21b-e0e8-48a1-acc9-eb964397732c:1:626443f5150d4f94bd8b15d836cc51b3",
+          "8629d21b-e0e8-48a1-acc9-eb964397732c:1:f5e9d82f1c954e98a2707e0269577052"
+        ],
+        "ledger_rows": 7,
+        "pending_calls": [
+          {
+            "ref": "8629d21b-e0e8-48a1-acc9-eb964397732c:1:f5e9d82f1c954e98a2707e0269577052",
+            "state": "intent",
+            "attempt_index": 0,
+            "request_key": "d8f23c62e24ebf43e22d20fc525c70815590ff5a707be12f4201133efdc3e9da",
+            "request_hash": "5edf6f3d678cd572eb692cebd6a41e1575ac15de6dbdca1aca7f0b747bcbeffc",
+            "profile_hash": "e6d7bd0c2ea67baa7512ab1314526e00a6685f27cf3e9cc4d3f48558ea404a64"
+          }
+        ]
+      },
+      "final": {
+        "run_id": "f26c29a0-3dbe-4509-93d2-f807e62c388a",
+        "status": "succeeded",
+        "step_status": "succeeded",
+        "digest": "ee99355772ad4ec2638acdf72d78d62f2020fc204f7871fe48f45b0d738d1763",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "3",
+            "released": "0",
+            "reserved": "0",
+            "available": "7"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "8629d21b-e0e8-48a1-acc9-eb964397732c:1:07328b5a05f2433cb38a097a354843f2",
+          "8629d21b-e0e8-48a1-acc9-eb964397732c:1:626443f5150d4f94bd8b15d836cc51b3",
+          "8629d21b-e0e8-48a1-acc9-eb964397732c:1:f5e9d82f1c954e98a2707e0269577052"
+        ],
+        "ledger_rows": 14,
+        "pending_calls": []
+      },
+      "wire_counts": {
+        "/v1/embeddings": 1,
+        "/v1/rerank": 1,
+        "/v1/receipts": 1
+      },
+      "passed": true
+    },
+    {
+      "index": 15,
+      "point": "OQ9_call_completed",
+      "stage": "rerank",
+      "repeat": 1,
+      "drop": false,
+      "killed": {
+        "launcher_pid": 3236,
+        "pid": 35856,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 14828,
+        "pid": 8820,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "fcf9f319-a360-4c4e-87dd-5ffe67d1d839",
+        "status": "running",
+        "step_status": "running",
+        "digest": "6ec93351de3e25889ba0debc834d1fbe4fa13d85fabe5a3d0d16598818d246e4",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "2",
+            "released": "0",
+            "reserved": "0",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "5b99785d-fe06-4751-804e-24ff0e59e3c4:1:f602ef6b3490461e933ff3647edff658",
+          "5b99785d-fe06-4751-804e-24ff0e59e3c4:1:fc2896a98b114ce3ab99a51247f87cad"
+        ],
+        "ledger_rows": 10,
+        "pending_calls": []
+      },
+      "final": {
+        "run_id": "fcf9f319-a360-4c4e-87dd-5ffe67d1d839",
+        "status": "succeeded",
+        "step_status": "succeeded",
+        "digest": "87c265ae60c1d118984972198193b306a6916bd5c96362e04b9d9eb9ede418cf",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "2",
+            "released": "0",
+            "reserved": "0",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "5b99785d-fe06-4751-804e-24ff0e59e3c4:1:f602ef6b3490461e933ff3647edff658",
+          "5b99785d-fe06-4751-804e-24ff0e59e3c4:1:fc2896a98b114ce3ab99a51247f87cad"
+        ],
+        "ledger_rows": 10,
+        "pending_calls": []
+      },
+      "wire_counts": {
+        "/v1/embeddings": 1,
+        "/v1/rerank": 1
+      },
+      "passed": true
+    },
+    {
+      "index": 16,
+      "point": "OQ9_parent_before_commit",
+      "stage": "parent",
+      "repeat": 0,
+      "drop": false,
+      "killed": {
+        "launcher_pid": 35428,
+        "pid": 7336,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 41748,
+        "pid": 3128,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "47a3d914-9c58-4c28-acdb-3e6fb1835fdf",
+        "status": "running",
+        "step_status": "running",
+        "digest": "6ec93351de3e25889ba0debc834d1fbe4fa13d85fabe5a3d0d16598818d246e4",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "2",
+            "released": "0",
+            "reserved": "0",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "14fcf6a8-624d-459e-8f31-39ddd2239956:1:695053d3c52449af9a3c80010f9d83a7",
+          "14fcf6a8-624d-459e-8f31-39ddd2239956:1:bedd996172ce4c7299d3316b51869fb9"
+        ],
+        "ledger_rows": 10,
+        "pending_calls": []
+      },
+      "final": {
+        "run_id": "47a3d914-9c58-4c28-acdb-3e6fb1835fdf",
+        "status": "succeeded",
+        "step_status": "succeeded",
+        "digest": "87c265ae60c1d118984972198193b306a6916bd5c96362e04b9d9eb9ede418cf",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "2",
+            "released": "0",
+            "reserved": "0",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "14fcf6a8-624d-459e-8f31-39ddd2239956:1:695053d3c52449af9a3c80010f9d83a7",
+          "14fcf6a8-624d-459e-8f31-39ddd2239956:1:bedd996172ce4c7299d3316b51869fb9"
+        ],
+        "ledger_rows": 10,
+        "pending_calls": []
+      },
+      "wire_counts": {
+        "/v1/embeddings": 1,
+        "/v1/rerank": 1
+      },
+      "passed": true
+    },
+    {
+      "index": 17,
+      "point": "OQ9_parent_flushed_before_commit",
+      "stage": "parent",
+      "repeat": 0,
+      "drop": false,
+      "killed": {
+        "launcher_pid": 12976,
+        "pid": 26552,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 12488,
+        "pid": 23728,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "42213ef4-b598-40cf-96bb-2c1c9fa783d6",
+        "status": "running",
+        "step_status": "running",
+        "digest": "6ec93351de3e25889ba0debc834d1fbe4fa13d85fabe5a3d0d16598818d246e4",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "2",
+            "released": "0",
+            "reserved": "0",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "fb89fb1e-0c36-4f08-b8f1-95795d754b66:1:befa5368088645e48d17f2569173b636",
+          "fb89fb1e-0c36-4f08-b8f1-95795d754b66:1:de4cf1f1e94348a39d04e0ae6336fbac"
+        ],
+        "ledger_rows": 10,
+        "pending_calls": []
+      },
+      "final": {
+        "run_id": "42213ef4-b598-40cf-96bb-2c1c9fa783d6",
+        "status": "succeeded",
+        "step_status": "succeeded",
+        "digest": "87c265ae60c1d118984972198193b306a6916bd5c96362e04b9d9eb9ede418cf",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "2",
+            "released": "0",
+            "reserved": "0",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "fb89fb1e-0c36-4f08-b8f1-95795d754b66:1:befa5368088645e48d17f2569173b636",
+          "fb89fb1e-0c36-4f08-b8f1-95795d754b66:1:de4cf1f1e94348a39d04e0ae6336fbac"
+        ],
+        "ledger_rows": 10,
+        "pending_calls": []
+      },
+      "wire_counts": {
+        "/v1/embeddings": 1,
+        "/v1/rerank": 1
+      },
+      "passed": true
+    },
+    {
+      "index": 18,
+      "point": "OQ9_parent_committed",
+      "stage": "parent",
+      "repeat": 0,
+      "drop": false,
+      "killed": {
+        "launcher_pid": 38060,
+        "pid": 22444,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 41840,
+        "pid": 35280,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "72bbb0ae-1278-4dda-a03e-39e6e886f04e",
+        "status": "succeeded",
+        "step_status": "succeeded",
+        "digest": "87c265ae60c1d118984972198193b306a6916bd5c96362e04b9d9eb9ede418cf",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "2",
+            "released": "0",
+            "reserved": "0",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "15d7cc80-46a2-4482-8511-0848748291d0:1:ca94a7deea174bddb2b7b4497f8dfef3",
+          "15d7cc80-46a2-4482-8511-0848748291d0:1:fe20f406741c49ddb449b6ee19b9ea93"
+        ],
+        "ledger_rows": 10,
+        "pending_calls": []
+      },
+      "final": {
+        "run_id": "72bbb0ae-1278-4dda-a03e-39e6e886f04e",
+        "status": "succeeded",
+        "step_status": "succeeded",
+        "digest": "87c265ae60c1d118984972198193b306a6916bd5c96362e04b9d9eb9ede418cf",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "2",
+            "released": "0",
+            "reserved": "0",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "15d7cc80-46a2-4482-8511-0848748291d0:1:ca94a7deea174bddb2b7b4497f8dfef3",
+          "15d7cc80-46a2-4482-8511-0848748291d0:1:fe20f406741c49ddb449b6ee19b9ea93"
+        ],
+        "ledger_rows": 10,
+        "pending_calls": []
+      },
+      "wire_counts": {
+        "/v1/embeddings": 1,
+        "/v1/rerank": 1
+      },
+      "passed": true
+    },
+    {
+      "index": 19,
+      "point": "OQ9_parent_before_commit",
+      "stage": "parent",
+      "repeat": 1,
+      "drop": false,
+      "killed": {
+        "launcher_pid": 15628,
+        "pid": 16784,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 9092,
+        "pid": 13100,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "36faabde-1465-4fea-8b29-8207151d7560",
+        "status": "running",
+        "step_status": "running",
+        "digest": "6ec93351de3e25889ba0debc834d1fbe4fa13d85fabe5a3d0d16598818d246e4",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "2",
+            "released": "0",
+            "reserved": "0",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "6e2fda52-dd4e-4299-acf4-45c5636a9ff0:1:9ad926a610bc46aeb88c130f3a70118f",
+          "6e2fda52-dd4e-4299-acf4-45c5636a9ff0:1:d9585fb64683464d892423125872b291"
+        ],
+        "ledger_rows": 10,
+        "pending_calls": []
+      },
+      "final": {
+        "run_id": "36faabde-1465-4fea-8b29-8207151d7560",
+        "status": "succeeded",
+        "step_status": "succeeded",
+        "digest": "87c265ae60c1d118984972198193b306a6916bd5c96362e04b9d9eb9ede418cf",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "2",
+            "released": "0",
+            "reserved": "0",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "6e2fda52-dd4e-4299-acf4-45c5636a9ff0:1:9ad926a610bc46aeb88c130f3a70118f",
+          "6e2fda52-dd4e-4299-acf4-45c5636a9ff0:1:d9585fb64683464d892423125872b291"
+        ],
+        "ledger_rows": 10,
+        "pending_calls": []
+      },
+      "wire_counts": {
+        "/v1/embeddings": 1,
+        "/v1/rerank": 1
+      },
+      "passed": true
+    },
+    {
+      "index": 20,
+      "point": "OQ9_parent_flushed_before_commit",
+      "stage": "parent",
+      "repeat": 1,
+      "drop": false,
+      "killed": {
+        "launcher_pid": 19040,
+        "pid": 41884,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 36932,
+        "pid": 37196,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "e80bde4f-0de4-4e20-835d-84475aac0f26",
+        "status": "running",
+        "step_status": "running",
+        "digest": "6ec93351de3e25889ba0debc834d1fbe4fa13d85fabe5a3d0d16598818d246e4",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "2",
+            "released": "0",
+            "reserved": "0",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "8937e2c0-cbb6-4456-ba8d-ab732ad02f51:1:52018c40ecd34d889e20037a4663efff",
+          "8937e2c0-cbb6-4456-ba8d-ab732ad02f51:1:54ff715cf8194d04a418d5e30ef20e80"
+        ],
+        "ledger_rows": 10,
+        "pending_calls": []
+      },
+      "final": {
+        "run_id": "e80bde4f-0de4-4e20-835d-84475aac0f26",
+        "status": "succeeded",
+        "step_status": "succeeded",
+        "digest": "87c265ae60c1d118984972198193b306a6916bd5c96362e04b9d9eb9ede418cf",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "2",
+            "released": "0",
+            "reserved": "0",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "8937e2c0-cbb6-4456-ba8d-ab732ad02f51:1:52018c40ecd34d889e20037a4663efff",
+          "8937e2c0-cbb6-4456-ba8d-ab732ad02f51:1:54ff715cf8194d04a418d5e30ef20e80"
+        ],
+        "ledger_rows": 10,
+        "pending_calls": []
+      },
+      "wire_counts": {
+        "/v1/embeddings": 1,
+        "/v1/rerank": 1
+      },
+      "passed": true
+    },
+    {
+      "index": 21,
+      "point": "OQ9_parent_committed",
+      "stage": "parent",
+      "repeat": 1,
+      "drop": false,
+      "killed": {
+        "launcher_pid": 22668,
+        "pid": 37968,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 41516,
+        "pid": 24340,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "f7684f7f-ebe4-455b-a988-7ba28476781d",
+        "status": "succeeded",
+        "step_status": "succeeded",
+        "digest": "87c265ae60c1d118984972198193b306a6916bd5c96362e04b9d9eb9ede418cf",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "2",
+            "released": "0",
+            "reserved": "0",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "faad6e97-1d7f-4979-a80e-00fbb43f3cd8:1:83c2213147254f7a89a701809c18748e",
+          "faad6e97-1d7f-4979-a80e-00fbb43f3cd8:1:b8460431ae10435d8d7b8b921a3df15e"
+        ],
+        "ledger_rows": 10,
+        "pending_calls": []
+      },
+      "final": {
+        "run_id": "f7684f7f-ebe4-455b-a988-7ba28476781d",
+        "status": "succeeded",
+        "step_status": "succeeded",
+        "digest": "87c265ae60c1d118984972198193b306a6916bd5c96362e04b9d9eb9ede418cf",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "2",
+            "released": "0",
+            "reserved": "0",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "faad6e97-1d7f-4979-a80e-00fbb43f3cd8:1:83c2213147254f7a89a701809c18748e",
+          "faad6e97-1d7f-4979-a80e-00fbb43f3cd8:1:b8460431ae10435d8d7b8b921a3df15e"
+        ],
+        "ledger_rows": 10,
+        "pending_calls": []
+      },
+      "wire_counts": {
+        "/v1/embeddings": 1,
+        "/v1/rerank": 1
+      },
+      "passed": true
+    },
+    {
+      "index": 22,
+      "point": "OQ9_lookup_completed",
+      "stage": "embedding",
+      "repeat": 0,
+      "drop": true,
+      "killed": {
+        "launcher_pid": 38144,
+        "pid": 3236,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 29328,
+        "pid": 20660,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "77f4e2a7-84ac-48d0-9b22-9b6a71d7fb16",
+        "status": "running",
+        "step_status": "unknown",
+        "digest": "6939c6613fba1c983580ed91b110af92134481c33a5b0e1e8b9f5d8a078122cb",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "0",
+            "released": "0",
+            "reserved": "10",
+            "available": "990"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "1",
+            "released": "0",
+            "reserved": "1",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "1b9fd960-3ba5-4bbb-a0eb-512e5411b372:1:2b63f5fa55a54500a9ffb890875c72b8",
+          "1b9fd960-3ba5-4bbb-a0eb-512e5411b372:1:f0f83fb607d94916868e5ce055fd9e68"
+        ],
+        "ledger_rows": 6,
+        "pending_calls": [
+          {
+            "ref": "1b9fd960-3ba5-4bbb-a0eb-512e5411b372:1:2b63f5fa55a54500a9ffb890875c72b8",
+            "state": "unknown",
+            "reason": "模型调用待对账：RemoteProtocolError: Server disconnected without sending a response.",
+            "attempt_index": 0,
+            "request_key": "0640b189fcc66a14da361c8f318e17e1f6dc26258cb846266cab46658fcb13de",
+            "request_hash": "d1bf787be63ff9ce6ee1e8cc82f63cb02574c9a320135ec1baf3baafcd11c37d",
+            "profile_hash": "1ca7d5ce980f105cf9e29ee96d1a44ae13e132c3b0895a8fd19fe99da4d9570a"
+          }
+        ]
+      },
+      "final": {
+        "run_id": "77f4e2a7-84ac-48d0-9b22-9b6a71d7fb16",
+        "status": "succeeded",
+        "step_status": "succeeded",
+        "digest": "ee99355772ad4ec2638acdf72d78d62f2020fc204f7871fe48f45b0d738d1763",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "3",
+            "released": "0",
+            "reserved": "0",
+            "available": "7"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "1b9fd960-3ba5-4bbb-a0eb-512e5411b372:1:2b63f5fa55a54500a9ffb890875c72b8",
+          "1b9fd960-3ba5-4bbb-a0eb-512e5411b372:1:51d053cdda2540718818222e3d1c858a",
+          "1b9fd960-3ba5-4bbb-a0eb-512e5411b372:1:f0f83fb607d94916868e5ce055fd9e68"
+        ],
+        "ledger_rows": 14,
+        "pending_calls": []
+      },
+      "wire_counts": {
+        "/v1/embeddings": 1,
+        "/v1/receipts": 1,
+        "/v1/rerank": 1
+      },
+      "passed": true
+    },
+    {
+      "index": 23,
+      "point": "OQ9_lookup_completed",
+      "stage": "embedding",
+      "repeat": 1,
+      "drop": true,
+      "killed": {
+        "launcher_pid": 3760,
+        "pid": 19280,
+        "exit_code": 9
+      },
+      "resumed": {
+        "launcher_pid": 29544,
+        "pid": 39664,
+        "exit_code": 0
+      },
+      "at_crash": {
+        "run_id": "b459be7a-7b71-4e05-996d-476a012b6326",
+        "status": "running",
+        "step_status": "unknown",
+        "digest": "6939c6613fba1c983580ed91b110af92134481c33a5b0e1e8b9f5d8a078122cb",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "0",
+            "released": "0",
+            "reserved": "10",
+            "available": "990"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "1",
+            "released": "0",
+            "reserved": "1",
+            "available": "8"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "c79c096b-9999-4392-9912-f13f8726dddc:1:9ce76a4abc10498e90af4265ebf43fb8",
+          "c79c096b-9999-4392-9912-f13f8726dddc:1:dcbb5019a5da49e697676642edec899c"
+        ],
+        "ledger_rows": 6,
+        "pending_calls": [
+          {
+            "ref": "c79c096b-9999-4392-9912-f13f8726dddc:1:9ce76a4abc10498e90af4265ebf43fb8",
+            "state": "unknown",
+            "reason": "模型调用待对账：RemoteProtocolError: Server disconnected without sending a response.",
+            "attempt_index": 0,
+            "request_key": "46c368b63c0dddbf54f4e0f707828a07dada3e0c11613540c54765fafc9351e3",
+            "request_hash": "d1bf787be63ff9ce6ee1e8cc82f63cb02574c9a320135ec1baf3baafcd11c37d",
+            "profile_hash": "1ca7d5ce980f105cf9e29ee96d1a44ae13e132c3b0895a8fd19fe99da4d9570a"
+          }
+        ]
+      },
+      "final": {
+        "run_id": "b459be7a-7b71-4e05-996d-476a012b6326",
+        "status": "succeeded",
+        "step_status": "succeeded",
+        "digest": "ee99355772ad4ec2638acdf72d78d62f2020fc204f7871fe48f45b0d738d1763",
+        "budget": {
+          "tokens": {
+            "limit": "1000",
+            "spent": "7",
+            "released": "13",
+            "reserved": "0",
+            "available": "993"
+          },
+          "replans": {
+            "limit": "0",
+            "spent": "0",
+            "released": "0",
+            "reserved": "0",
+            "available": "0"
+          },
+          "tool_calls": {
+            "limit": "10",
+            "spent": "3",
+            "released": "0",
+            "reserved": "0",
+            "available": "7"
+          }
+        },
+        "ledger_replay_matches": true,
+        "event_continuity": true,
+        "refs": [
+          "c79c096b-9999-4392-9912-f13f8726dddc:1:9ce76a4abc10498e90af4265ebf43fb8",
+          "c79c096b-9999-4392-9912-f13f8726dddc:1:cbce8e6b3b5d4152acc1804dd037b7b8",
+          "c79c096b-9999-4392-9912-f13f8726dddc:1:dcbb5019a5da49e697676642edec899c"
+        ],
+        "ledger_rows": 14,
+        "pending_calls": []
+      },
+      "wire_counts": {
+        "/v1/embeddings": 1,
+        "/v1/receipts": 1,
+        "/v1/rerank": 1
+      },
+      "passed": true
+    }
+  ],
+  "corpus_fingerprint_unchanged": true,
+  "corpus": {
+    "host": "192.168.100.128",
+    "port": 5432,
+    "database": "postgres",
+    "role": "p4_oq9_ro_aedc780e35c84d858d147cdb8584a236",
+    "schema_name": "p4_oq9_read_aedc780e35c84d858d147cdb8584a236",
+    "search_path": [
+      "p4_oq9_read_aedc780e35c84d858d147cdb8584a236",
+      "public"
+    ],
+    "schema_sha256": "afc3060a54ade614a6582624d4f43de5c279dc0f6d5121d54aba523e5b0da057",
+    "tables": {
+      "alembic_version": "8cb21453d0e01c1539495ce99224701ffe6d7a9cb2db81047dd178aeda577a2f",
+      "blocks": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "budget_ledger": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "chunk_embeddings": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "chunks": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "concept_map": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "documents": "8882ab897e3db42504a4a9b9d64b85d46252360a0c7bdaf970ca33d746ed9344",
+      "dynamic_config": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "entities": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "fact_gaps": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "facts": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "ingest_events": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "ingest_jobs": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "metric_dict": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "pages": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "prompt_templates": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "run_events": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "run_plan_revisions": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "run_states": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "run_steps": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "run_workflows": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "runs": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "table_cells": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "tables": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "xbrl_facts": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7"
+    },
+    "migration_revisions": [
+      "oq9-fixture-v1"
+    ]
+  },
+  "production_oq9_gates_closed": false,
+  "remaining": [
+    "真实供应商能力及有界付费验证",
+    "P3 登记保护环境的独立只读前后指纹"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "$defs": {
+    "DecimalPolicy": {
+      "additionalProperties": false,
+      "description": "计算用例必须显式应用此 context；存储规范化本身不舍入。",
+      "properties": {
+        "precision": {
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Precision",
+          "type": "integer"
+        },
+        "rounding": {
+          "enum": [
+            "ROUND_HALF_EVEN",
+            "ROUND_HALF_UP",
+            "ROUND_DOWN"
+          ],
+          "title": "Rounding",
+          "type": "string"
+        },
+        "version": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "precision",
+        "rounding",
+        "version"
+      ],
+      "title": "DecimalPolicy",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "p5-equation-policy-v1",
+      "default": "p5-equation-policy-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "calculation_version": {
+      "const": "p2-check-equation-relative-1e-6-v1",
+      "default": "p2-check-equation-relative-1e-6-v1",
+      "title": "Calculation Version",
+      "type": "string"
+    },
+    "decimal": {
+      "$ref": "#/$defs/DecimalPolicy"
+    },
+    "monetary_units": {
+      "items": {
+        "maxLength": 500,
+        "minLength": 1,
+        "pattern": ".*\\S.*",
+        "type": "string"
+      },
+      "title": "Monetary Units",
+      "type": "array"
+    },
+    "basis": {
+      "maxLength": 500,
+      "minLength": 1,
+      "pattern": ".*\\S.*",
+      "title": "Basis",
+      "type": "string"
+    }
+  },
+  "required": [
+    "decimal",
+    "monetary_units",
+    "basis"
+  ],
+  "title": "EquationPolicy",
+  "type": "object"
+}

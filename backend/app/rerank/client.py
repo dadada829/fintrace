@@ -30,6 +30,7 @@ from app.errors import RateLimitedError, RerankError, RerankUnavailableError
 from app.observability.logging import get_logger
 from app.observability.redaction import redact_text
 from app.utils.http_pool import SharedHttpClient
+from app.utils.model_request import ModelRequestSender
 
 _logger = get_logger("fintrace.rerank")
 
@@ -66,6 +67,7 @@ class RerankClient:
         max_retries: int = 3,
         backoff_base_s: float = _BACKOFF_BASE_S,
         transport: httpx.AsyncBaseTransport | None = None,
+        request_sender: ModelRequestSender | None = None,
     ) -> None:
         self._base_url = base_url.rstrip("/")
         self._api_key = api_key
@@ -77,6 +79,7 @@ class RerankClient:
         # 连接池按需创建、跨调用复用（O-11 第 2 步）：检索路径每个查询要
         # embed_query + rerank 各建一次连接，实测 38.4 ms/次直接叠在交互延迟上。
         self._http = SharedHttpClient(timeout_s=timeout_s, transport=transport)
+        self._request_sender = request_sender
 
     # ---- 只读属性 ----
 
@@ -233,12 +236,16 @@ class RerankClient:
         # 鉴权头在循环外构造：缺 key 是配置错误，必须立刻抛出（同 EmbeddingClient 的教训：
         # 放在重试循环里会被"网络异常"分支吞掉，配置问题伪装成网络问题）
         headers = self._headers()
+        url = f"{self._base_url}/rerank"
+        bound = self._request_sender.bind(url, body) if self._request_sender else None
         attempt = 0
         while True:
             attempt += 1
             try:
-                response = await client.post(
-                    f"{self._base_url}/rerank", headers=headers, json=dict(body)
+                response = (
+                    await bound(client, headers=headers)
+                    if bound is not None
+                    else await client.post(url, headers=headers, json=dict(body))
                 )
             except httpx.TransportError as exc:
                 if attempt > self._max_retries:

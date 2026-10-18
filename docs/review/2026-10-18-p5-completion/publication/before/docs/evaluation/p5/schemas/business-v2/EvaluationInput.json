@@ -1,0 +1,409 @@
+{
+  "$defs": {
+    "DatasetDocument": {
+      "additionalProperties": false,
+      "properties": {
+        "doc_id": {
+          "format": "uuid",
+          "title": "Doc Id",
+          "type": "string"
+        },
+        "file_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "File Sha256",
+          "type": "string"
+        },
+        "family": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Family",
+          "type": "string"
+        },
+        "split": {
+          "enum": [
+            "train",
+            "dev",
+            "holdout"
+          ],
+          "title": "Split",
+          "type": "string"
+        },
+        "roles": {
+          "items": {
+            "enum": [
+              "target",
+              "peer",
+              "annotation",
+              "rule_test",
+              "report_holdout"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Roles",
+          "type": "array"
+        },
+        "content_exposed": {
+          "title": "Content Exposed",
+          "type": "boolean"
+        },
+        "public_source_url": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Public Source Url",
+          "type": "string"
+        },
+        "license_basis": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "License Basis",
+          "type": "string"
+        },
+        "dependency_keys": {
+          "items": {
+            "maxLength": 500,
+            "minLength": 1,
+            "pattern": ".*\\S.*",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Dependency Keys",
+          "type": "array"
+        },
+        "derived_from": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Derived From",
+          "type": "array"
+        }
+      },
+      "required": [
+        "doc_id",
+        "file_sha256",
+        "family",
+        "split",
+        "roles",
+        "content_exposed",
+        "public_source_url",
+        "license_basis",
+        "dependency_keys"
+      ],
+      "title": "DatasetDocument",
+      "type": "object"
+    },
+    "DatasetManifest": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "p5-dataset-manifest-v1",
+          "default": "p5-dataset-manifest-v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "documents": {
+          "items": {
+            "$ref": "#/$defs/DatasetDocument"
+          },
+          "title": "Documents",
+          "type": "array"
+        }
+      },
+      "required": [
+        "documents"
+      ],
+      "title": "DatasetManifest",
+      "type": "object"
+    },
+    "FrozenGold": {
+      "additionalProperties": false,
+      "properties": {
+        "dataset": {
+          "$ref": "#/$defs/DatasetManifest"
+        },
+        "rules": {
+          "items": {
+            "$ref": "#/$defs/RuleGold"
+          },
+          "title": "Rules",
+          "type": "array"
+        },
+        "policy_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Policy Sha256",
+          "type": "string"
+        },
+        "protocol_version": {
+          "const": "p5-full-gates-v1",
+          "default": "p5-full-gates-v1",
+          "title": "Protocol Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dataset",
+        "rules",
+        "policy_sha256"
+      ],
+      "title": "FrozenGold",
+      "type": "object"
+    },
+    "GateEvidence": {
+      "additionalProperties": false,
+      "description": "Hashes refer to an external raw proof manifest, not an asserted PASS bit.",
+      "properties": {
+        "gate": {
+          "enum": [
+            "determinism",
+            "grounding",
+            "citations",
+            "hypotheses",
+            "repairs",
+            "persistence",
+            "performance",
+            "online_development"
+          ],
+          "title": "Gate",
+          "type": "string"
+        },
+        "candidate_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Candidate Sha256",
+          "type": "string"
+        },
+        "raw_manifest_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Raw Manifest Sha256",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "not_run",
+            "blocked"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "detail": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Detail",
+          "type": "string"
+        },
+        "metrics": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "title": "Metrics",
+          "type": "object"
+        },
+        "checks": {
+          "default": [],
+          "items": {
+            "maxLength": 500,
+            "minLength": 1,
+            "pattern": ".*\\S.*",
+            "type": "string"
+          },
+          "title": "Checks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "gate",
+        "candidate_sha256",
+        "raw_manifest_sha256",
+        "status",
+        "detail"
+      ],
+      "title": "GateEvidence",
+      "type": "object"
+    },
+    "RuleGold": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "doc_id": {
+          "format": "uuid",
+          "title": "Doc Id",
+          "type": "string"
+        },
+        "rule_code": {
+          "enum": [
+            "R01",
+            "R02",
+            "R03",
+            "R04",
+            "R05",
+            "R06",
+            "R07",
+            "R08",
+            "R09",
+            "R10",
+            "R11",
+            "R12"
+          ],
+          "title": "Rule Code",
+          "type": "string"
+        },
+        "triggered": {
+          "title": "Triggered",
+          "type": "boolean"
+        },
+        "source_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Sha256",
+          "type": "string"
+        },
+        "annotation_actor": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Annotation Actor",
+          "type": "string"
+        },
+        "review_actor": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Review Actor",
+          "type": "string"
+        },
+        "review_receipt_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Review Receipt Sha256",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "real_financial",
+            "engineering_fixture"
+          ],
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "case_id",
+        "doc_id",
+        "rule_code",
+        "triggered",
+        "source_sha256",
+        "annotation_actor",
+        "review_actor",
+        "review_receipt_sha256",
+        "kind"
+      ],
+      "title": "RuleGold",
+      "type": "object"
+    },
+    "RulePrediction": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "outcome": {
+          "enum": [
+            "triggered",
+            "clear",
+            "unassessed",
+            "technical_failure"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "result_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Result Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "case_id",
+        "outcome",
+        "result_sha256"
+      ],
+      "title": "RulePrediction",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "candidate_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Candidate Sha256",
+      "type": "string"
+    },
+    "gold_sha256_before_prediction": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Gold Sha256 Before Prediction",
+      "type": "string"
+    },
+    "gold": {
+      "$ref": "#/$defs/FrozenGold"
+    },
+    "predictions": {
+      "items": {
+        "$ref": "#/$defs/RulePrediction"
+      },
+      "title": "Predictions",
+      "type": "array"
+    },
+    "holdout_reports": {
+      "default": [],
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "format": "uuid",
+            "type": "string"
+          },
+          {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          }
+        ],
+        "type": "array"
+      },
+      "title": "Holdout Reports",
+      "type": "array"
+    },
+    "evidence": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/GateEvidence"
+      },
+      "title": "Evidence",
+      "type": "array"
+    }
+  },
+  "required": [
+    "candidate_sha256",
+    "gold_sha256_before_prediction",
+    "gold",
+    "predictions"
+  ],
+  "title": "EvaluationInput",
+  "type": "object"
+}

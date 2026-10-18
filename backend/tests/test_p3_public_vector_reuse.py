@@ -104,3 +104,26 @@ def test_request_protocol_drift_cannot_reuse_old_vectors():
     assert changed != old
     with pytest.raises(ValueError, match="encoding_protocol_changed"):
         compatible(descriptor(), descriptor(), old, changed)
+
+
+@pytest.mark.parametrize(
+    "before,after",
+    [
+        (b'"encoding_format": "float"', b'"encoding_format": "base64"'),
+        (b"if bound is not None", b"if bound is None"),
+        (b"self._request_sender = request_sender", b"self._request_sender = None"),
+        (b"if self._request_sender else None", b"if True else None"),
+        (
+            b"request_sender: ModelRequestSender | None = None",
+            b"request_sender: ModelRequestSender | None = True",
+        ),
+        (b"_is_retryable_status(status)", b"_is_retryable_status(200)"),
+    ],
+)
+def test_unused_sender_projection_does_not_hide_wire_or_control_changes(before, after):
+    old = (FIXTURES / "legacy-embedding-client-v1.snapshot.txt").read_bytes()
+    current = (ROOT / "backend/app/embed/client.py").read_bytes()
+    changed = current.replace(before, after)
+    assert changed != current
+    with pytest.raises(ValueError, match="encoding_protocol_changed"):
+        compatible(descriptor(), descriptor(), old, changed)

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.482" timestamp="2026-10-17T01:43:08.012018+08:00" hostname="wyh"><testcase classname="tests.test_p4_worker_entrypoint" name="test_worker_uses_selected_config_and_disposes_engine[False]" time="0.021"><failure message="assert 5.0 == 0.125">tmp_path = WindowsPath('C:/Users/wyh30/AppData/Local/Temp/pytest-of-wyh30/pytest-1140/test_worker_uses_selected_conf0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000022AAE10F100&gt;
+assembly_fails = False
+
+    @pytest.mark.parametrize("assembly_fails", [False, True])
+    def test_worker_uses_selected_config_and_disposes_engine(tmp_path, monkeypatch, assembly_fails):
+        path = tmp_path / "isolated.yaml"
+        path.write_text("runs:\n  scanner_poll_s: 0.125\n  max_attempts: 1\n", encoding="utf-8")
+        settings = EnvSettings(_env_file=None, env="test", config_file=str(path))
+        monkeypatch.setattr("app.config.settings.EnvSettings", lambda: settings)
+        engine, factory = object(), object()
+        closed = []
+        observed = {}
+        monkeypatch.setattr("app.db.session.init_engine", lambda *args, **kwargs: engine)
+        monkeypatch.setattr("app.db.session.get_session_factory", lambda: factory)
+    
+        class Registry:
+            async def close(self):
+                closed.append("registry")
+    
+        async def assemble(env, config):
+            observed["path"] = config.config_path
+            if assembly_fails:
+                raise RuntimeError("fixture-assembly-failed")
+            return Registry()
+    
+        async def serve(selected_factory, **kwargs):
+            assert selected_factory is factory
+            observed.update(kwargs)
+    
+        async def dispose(selected_engine):
+            assert selected_engine is engine
+            closed.append("engine")
+    
+        monkeypatch.setattr("app.runs.wiring.build_action_registry", assemble)
+        monkeypatch.setattr(worker, "serve", serve)
+        monkeypatch.setattr("app.db.session.dispose_engine", dispose)
+        if assembly_fails:
+            with pytest.raises(RuntimeError, match="fixture-assembly-failed"):
+                worker._main()
+            assert closed == ["engine"]
+        else:
+            worker._main()
+&gt;           assert observed["scanner_poll_s"] == 0.125
+E           assert 5.0 == 0.125
+
+tests\test_p4_worker_entrypoint.py:48: AssertionError</failure></testcase><testcase classname="tests.test_p4_worker_entrypoint" name="test_worker_uses_selected_config_and_disposes_engine[True]" time="0.016"><failure message="AssertionError: assert [] == ['engine']&#10;  &#10;  Right contains one more item: 'engine'&#10;  Use -v to get more diff">tmp_path = WindowsPath('C:/Users/wyh30/AppData/Local/Temp/pytest-of-wyh30/pytest-1140/test_worker_uses_selected_conf1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000022AAE10EFD0&gt;
+assembly_fails = True
+
+    @pytest.mark.parametrize("assembly_fails", [False, True])
+    def test_worker_uses_selected_config_and_disposes_engine(tmp_path, monkeypatch, assembly_fails):
+        path = tmp_path / "isolated.yaml"
+        path.write_text("runs:\n  scanner_poll_s: 0.125\n  max_attempts: 1\n", encoding="utf-8")
+        settings = EnvSettings(_env_file=None, env="test", config_file=str(path))
+        monkeypatch.setattr("app.config.settings.EnvSettings", lambda: settings)
+        engine, factory = object(), object()
+        closed = []
+        observed = {}
+        monkeypatch.setattr("app.db.session.init_engine", lambda *args, **kwargs: engine)
+        monkeypatch.setattr("app.db.session.get_session_factory", lambda: factory)
+    
+        class Registry:
+            async def close(self):
+                closed.append("registry")
+    
+        async def assemble(env, config):
+            observed["path"] = config.config_path
+            if assembly_fails:
+                raise RuntimeError("fixture-assembly-failed")
+            return Registry()
+    
+        async def serve(selected_factory, **kwargs):
+            assert selected_factory is factory
+            observed.update(kwargs)
+    
+        async def dispose(selected_engine):
+            assert selected_engine is engine
+            closed.append("engine")
+    
+        monkeypatch.setattr("app.runs.wiring.build_action_registry", assemble)
+        monkeypatch.setattr(worker, "serve", serve)
+        monkeypatch.setattr("app.db.session.dispose_engine", dispose)
+        if assembly_fails:
+            with pytest.raises(RuntimeError, match="fixture-assembly-failed"):
+                worker._main()
+&gt;           assert closed == ["engine"]
+E           AssertionError: assert [] == ['engine']
+E             
+E             Right contains one more item: 'engine'
+E             Use -v to get more diff
+
+tests\test_p4_worker_entrypoint.py:45: AssertionError</failure></testcase></testsuite></testsuites>

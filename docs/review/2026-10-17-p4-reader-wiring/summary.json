@@ -1,0 +1,77 @@
+{
+  "schema_version": "p4-reader-wiring-summary-v1",
+  "source_runtime": "public-v4-complete-source-20261011",
+  "source_document": "aapl-2025",
+  "copy_database": "fintrace_p4_reader_8282849ba7694a60",
+  "copy_table_count": 17,
+  "copy_rows": 15999,
+  "all_selected_rows_and_generated_fts_match": true,
+  "readonly_preflight": {
+    "schema_version": "p4-reader-preflight-v1",
+    "database": "fintrace_p4_reader_8282849ba7694a60",
+    "role": "p4_reader_ro_8282849ba7694a60",
+    "readonly": "on",
+    "write_denied": true,
+    "original_bytes_match": true,
+    "lexical_matching_chunks": 18,
+    "run_status": "succeeded",
+    "delivered_fact_matches": true,
+    "budget_snapshot": {
+      "tokens": {
+        "limit": "0",
+        "spent": "0",
+        "released": "0",
+        "reserved": "0",
+        "available": "0"
+      },
+      "replans": {
+        "limit": "0",
+        "spent": "0",
+        "released": "0",
+        "reserved": "0",
+        "available": "0"
+      },
+      "tool_calls": {
+        "limit": "0",
+        "spent": "0",
+        "released": "0",
+        "reserved": "0",
+        "available": "0"
+      }
+    },
+    "model_http_attempts": 0,
+    "model_api_calls": 0,
+    "reader_before_after_equal": true,
+    "unverified_capability_rejected": true,
+    "real_supplier_verified": false,
+    "fixture_profile_only": true
+  },
+  "copied_reader_cannot_connect_source": true,
+  "protected_v4_unchanged": true,
+  "historical_v4_comparison": {
+    "historical_tables": 13,
+    "table_changes": [],
+    "historical_dependency_groups": 7,
+    "dependency_changes": [],
+    "passed": true,
+    "historical_full_schema_and_control_table_baseline_available": false
+  },
+  "official_sources_archived": 10,
+  "credential_leaks": [],
+  "unit_tests": {
+    "tests": 82,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 82
+  },
+  "runtime_files_verified_unchanged": 188,
+  "new_source_sha256": {
+    "scripts/p4_oq9_prepare_reader.py": "ba7ca5f0a4b1e6b40a008ea3c06152ece7cc08abcfca1271517aa260fbcbb89b",
+    "scripts/p4_oq9_reader_preflight.py": "f4ddcc265a370f5bb580d6e64d6c89f1220eaf66409b17df7d6bea8f3bdcd36a",
+    "backend/tests/test_p4_oq9_prepare_reader.py": "55dbeb9970ce1e540667a39c9ca937754a012a575787b35f516b88fc19421b0a"
+  },
+  "real_supplier_gate_closed": false,
+  "full_real_provider_wiring_gate_closed": false,
+  "global_activation_performed": false
+}

@@ -1,0 +1,1830 @@
+{
+  "$defs": {
+    "Agreement": {
+      "description": "与独立来源（XBRL / 官方数据）比对的结果。ARCHITECTURE §5.3 的四值。",
+      "enum": [
+        "match",
+        "mismatch",
+        "rounding_diff",
+        "no_data"
+      ],
+      "title": "Agreement",
+      "type": "string"
+    },
+    "AnalysisPeriod": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/PeriodType"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Start"
+        },
+        "end": {
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "start",
+        "end"
+      ],
+      "title": "AnalysisPeriod",
+      "type": "object"
+    },
+    "AnalysisScope": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "p5-analysis-scope-v1",
+          "default": "p5-analysis-scope-v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "entity_id": {
+          "format": "uuid",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "currency": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Currency",
+          "type": "string"
+        },
+        "periods": {
+          "items": {
+            "$ref": "#/$defs/AnalysisPeriod"
+          },
+          "minItems": 1,
+          "title": "Periods",
+          "type": "array"
+        },
+        "documents": {
+          "items": {
+            "$ref": "#/$defs/DocumentRef"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Documents",
+          "type": "array"
+        }
+      },
+      "required": [
+        "entity_id",
+        "scope",
+        "currency",
+        "periods",
+        "documents"
+      ],
+      "title": "AnalysisScope",
+      "type": "object"
+    },
+    "AttributionSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "$ref": "#/$defs/ProviderProfile"
+        },
+        "max_output_tokens": {
+          "minimum": 1,
+          "title": "Max Output Tokens",
+          "type": "integer"
+        },
+        "max_proposals": {
+          "maximum": 128,
+          "minimum": 1,
+          "title": "Max Proposals",
+          "type": "integer"
+        },
+        "timeout_s": {
+          "maximum": 300,
+          "minimum": 1,
+          "title": "Timeout S",
+          "type": "integer"
+        },
+        "currency": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Currency",
+          "type": "string"
+        },
+        "price_per_million_total_tokens": {
+          "title": "Price Per Million Total Tokens",
+          "type": "string"
+        },
+        "price_basis_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Price Basis Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile",
+        "max_output_tokens",
+        "max_proposals",
+        "timeout_s",
+        "currency",
+        "price_per_million_total_tokens",
+        "price_basis_sha256"
+      ],
+      "title": "AttributionSettings",
+      "type": "object"
+    },
+    "BusinessPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "p5-business-policy-v1",
+          "default": "p5-business-policy-v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "equations": {
+          "$ref": "#/$defs/EquationPolicy"
+        },
+        "revenue_metric": {
+          "anyOf": [
+            {
+              "enum": [
+                "total_revenue",
+                "net_sales",
+                "total_operating_revenue"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Revenue Metric"
+        },
+        "max_period_day_difference": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Period Day Difference"
+        },
+        "divergence_threshold": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Divergence Threshold"
+        },
+        "receivable_days_increase": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Receivable Days Increase"
+        },
+        "inventory_days_increase": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Inventory Days Increase"
+        },
+        "goodwill_equity_threshold": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Goodwill Equity Threshold"
+        },
+        "peer_minimum": {
+          "anyOf": [
+            {
+              "maximum": 20,
+              "minimum": 2,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Peer Minimum"
+        },
+        "peer_iqr_multiplier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Peer Iqr Multiplier"
+        },
+        "peer_interpolation": {
+          "const": "linear-n-minus-one",
+          "default": "linear-n-minus-one",
+          "title": "Peer Interpolation",
+          "type": "string"
+        },
+        "information_cutoff": {
+          "format": "date",
+          "title": "Information Cutoff",
+          "type": "string"
+        },
+        "qualification_hashes": {
+          "default": [],
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Qualification Hashes",
+          "type": "array"
+        },
+        "severity_by_rule": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "pattern": ".*\\S.*",
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "critical"
+                ],
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Severity By Rule",
+          "type": "array"
+        },
+        "impact_by_rule": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "pattern": ".*\\S.*",
+                "type": "string"
+              },
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Impact By Rule",
+          "type": "array"
+        },
+        "threshold_basis": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Threshold Basis",
+          "type": "string"
+        }
+      },
+      "required": [
+        "equations",
+        "revenue_metric",
+        "information_cutoff",
+        "severity_by_rule",
+        "impact_by_rule",
+        "threshold_basis"
+      ],
+      "title": "BusinessPolicy",
+      "type": "object"
+    },
+    "CashComposition": {
+      "additionalProperties": false,
+      "properties": {
+        "period": {
+          "$ref": "#/$defs/AnalysisPeriod"
+        },
+        "component_metrics": {
+          "items": {
+            "maxLength": 500,
+            "minLength": 1,
+            "pattern": ".*\\S.*",
+            "type": "string"
+          },
+          "minItems": 4,
+          "title": "Component Metrics",
+          "type": "array"
+        },
+        "source": {
+          "$ref": "#/$defs/NarrativeSource"
+        },
+        "receipt": {
+          "$ref": "#/$defs/ReviewReceipt"
+        }
+      },
+      "required": [
+        "period",
+        "component_metrics",
+        "source",
+        "receipt"
+      ],
+      "title": "CashComposition",
+      "type": "object"
+    },
+    "CauseCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "observation_id": {
+          "format": "uuid",
+          "title": "Observation Id",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "revenue_timing",
+            "working_capital",
+            "reporting_scope",
+            "cash_classification",
+            "accounting_change"
+          ],
+          "title": "Category",
+          "type": "string"
+        }
+      },
+      "required": [
+        "observation_id",
+        "category"
+      ],
+      "title": "CauseCandidate",
+      "type": "object"
+    },
+    "CellSource": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "table_cell",
+          "default": "table_cell",
+          "title": "Kind",
+          "type": "string"
+        },
+        "doc_id": {
+          "format": "uuid",
+          "title": "Doc Id",
+          "type": "string"
+        },
+        "file_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "File Sha256",
+          "type": "string"
+        },
+        "table_id": {
+          "format": "uuid",
+          "title": "Table Id",
+          "type": "string"
+        },
+        "table_ordinal": {
+          "minimum": 0,
+          "title": "Table Ordinal",
+          "type": "integer"
+        },
+        "cell_id": {
+          "format": "uuid",
+          "title": "Cell Id",
+          "type": "string"
+        },
+        "row": {
+          "minimum": 0,
+          "title": "Row",
+          "type": "integer"
+        },
+        "col": {
+          "minimum": 0,
+          "title": "Col",
+          "type": "integer"
+        },
+        "chunk_id": {
+          "format": "uuid",
+          "title": "Chunk Id",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "bbox": {
+          "anyOf": [
+            {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bbox"
+        },
+        "raw_text": {
+          "minLength": 1,
+          "title": "Raw Text",
+          "type": "string"
+        },
+        "raw_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Raw Sha256",
+          "type": "string"
+        },
+        "header_path": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Header Path",
+          "type": "array"
+        },
+        "cell_value": {
+          "title": "Cell Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "doc_id",
+        "file_sha256",
+        "table_id",
+        "table_ordinal",
+        "cell_id",
+        "row",
+        "col",
+        "chunk_id",
+        "raw_text",
+        "raw_sha256",
+        "header_path",
+        "cell_value"
+      ],
+      "title": "CellSource",
+      "type": "object"
+    },
+    "DecimalPolicy": {
+      "additionalProperties": false,
+      "description": "计算用例必须显式应用此 context；存储规范化本身不舍入。",
+      "properties": {
+        "precision": {
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Precision",
+          "type": "integer"
+        },
+        "rounding": {
+          "enum": [
+            "ROUND_HALF_EVEN",
+            "ROUND_HALF_UP",
+            "ROUND_DOWN"
+          ],
+          "title": "Rounding",
+          "type": "string"
+        },
+        "version": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "precision",
+        "rounding",
+        "version"
+      ],
+      "title": "DecimalPolicy",
+      "type": "object"
+    },
+    "Disclosure": {
+      "additionalProperties": false,
+      "properties": {
+        "entity_id": {
+          "format": "uuid",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/AnalysisPeriod"
+        },
+        "rule_code": {
+          "enum": [
+            "R11",
+            "R12"
+          ],
+          "title": "Rule Code",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/NarrativeSource"
+        },
+        "classification": {
+          "enum": [
+            "unmodified",
+            "qualified",
+            "adverse",
+            "disclaimer",
+            "going_concern",
+            "policy_changed",
+            "policy_unchanged"
+          ],
+          "title": "Classification",
+          "type": "string"
+        },
+        "material": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Material"
+        },
+        "receipt": {
+          "$ref": "#/$defs/ReviewReceipt"
+        }
+      },
+      "required": [
+        "entity_id",
+        "period",
+        "rule_code",
+        "source",
+        "classification",
+        "material",
+        "receipt"
+      ],
+      "title": "Disclosure",
+      "type": "object"
+    },
+    "DocumentRef": {
+      "additionalProperties": false,
+      "properties": {
+        "doc_id": {
+          "format": "uuid",
+          "title": "Doc Id",
+          "type": "string"
+        },
+        "file_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "File Sha256",
+          "type": "string"
+        },
+        "version": {
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        },
+        "source_kind": {
+          "enum": [
+            "html_filing",
+            "native_pdf",
+            "scanned_pdf"
+          ],
+          "title": "Source Kind",
+          "type": "string"
+        },
+        "original_bytes": {
+          "minimum": 1,
+          "title": "Original Bytes",
+          "type": "integer"
+        },
+        "parser_version": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Parser Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "doc_id",
+        "file_sha256",
+        "version",
+        "source_kind",
+        "original_bytes",
+        "parser_version"
+      ],
+      "title": "DocumentRef",
+      "type": "object"
+    },
+    "EquationPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "p5-equation-policy-v1",
+          "default": "p5-equation-policy-v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "calculation_version": {
+          "const": "p2-check-equation-relative-1e-6-v1",
+          "default": "p2-check-equation-relative-1e-6-v1",
+          "title": "Calculation Version",
+          "type": "string"
+        },
+        "decimal": {
+          "$ref": "#/$defs/DecimalPolicy"
+        },
+        "monetary_units": {
+          "items": {
+            "maxLength": 500,
+            "minLength": 1,
+            "pattern": ".*\\S.*",
+            "type": "string"
+          },
+          "title": "Monetary Units",
+          "type": "array"
+        },
+        "basis": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Basis",
+          "type": "string"
+        }
+      },
+      "required": [
+        "decimal",
+        "monetary_units",
+        "basis"
+      ],
+      "title": "EquationPolicy",
+      "type": "object"
+    },
+    "EvidenceRevision": {
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "maximum": 2,
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "evidence": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PropositionEvidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "failures": {
+          "default": [],
+          "items": {
+            "maxLength": 500,
+            "minLength": 1,
+            "pattern": ".*\\S.*",
+            "type": "string"
+          },
+          "title": "Failures",
+          "type": "array"
+        },
+        "retrieval_requests": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/FrozenRetrieval"
+          },
+          "maxItems": 2,
+          "title": "Retrieval Requests",
+          "type": "array"
+        }
+      },
+      "required": [
+        "revision"
+      ],
+      "title": "EvidenceRevision",
+      "type": "object"
+    },
+    "FactsSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "p5-facts-snapshot-v1",
+          "default": "p5-facts-snapshot-v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "analysis": {
+          "$ref": "#/$defs/AnalysisScope"
+        },
+        "environment": {
+          "$ref": "#/$defs/SourceEnvironment"
+        },
+        "decimal_policy": {
+          "$ref": "#/$defs/DecimalPolicy"
+        },
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/SnapshotFact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "gaps": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/InputGap"
+          },
+          "title": "Gaps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "analysis",
+        "environment",
+        "decimal_policy",
+        "facts"
+      ],
+      "title": "FactsSnapshot",
+      "type": "object"
+    },
+    "FrozenRetrieval": {
+      "additionalProperties": false,
+      "properties": {
+        "hypothesis_id": {
+          "format": "uuid",
+          "title": "Hypothesis Id",
+          "type": "string"
+        },
+        "requirement": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Requirement",
+          "type": "string"
+        },
+        "specification_version": {
+          "const": "p5-retrieval-requirement-v1",
+          "default": "p5-retrieval-requirement-v1",
+          "title": "Specification Version",
+          "type": "string"
+        },
+        "args_json": {
+          "maxLength": 65536,
+          "minLength": 1,
+          "title": "Args Json",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hypothesis_id",
+        "requirement",
+        "args_json"
+      ],
+      "title": "FrozenRetrieval",
+      "type": "object"
+    },
+    "GapReason": {
+      "enum": [
+        "missing_input",
+        "ambiguous",
+        "source_conflict",
+        "scope_mismatch",
+        "period_incomparable",
+        "source_mismatch",
+        "source_unavailable",
+        "policy_unconfigured",
+        "resource_limit",
+        "execution_error"
+      ],
+      "title": "GapReason",
+      "type": "string"
+    },
+    "InputGap": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "$ref": "#/$defs/GapReason"
+        },
+        "detail": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Detail",
+          "type": "string"
+        },
+        "fact_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fact Id"
+        }
+      },
+      "required": [
+        "reason",
+        "detail"
+      ],
+      "title": "InputGap",
+      "type": "object"
+    },
+    "NarrativeSource": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "narrative",
+          "default": "narrative",
+          "title": "Kind",
+          "type": "string"
+        },
+        "doc_id": {
+          "format": "uuid",
+          "title": "Doc Id",
+          "type": "string"
+        },
+        "file_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "File Sha256",
+          "type": "string"
+        },
+        "chunk_id": {
+          "format": "uuid",
+          "title": "Chunk Id",
+          "type": "string"
+        },
+        "block_ids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Block Ids",
+          "type": "array"
+        },
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "exclusiveMinimum": 0,
+          "title": "End",
+          "type": "integer"
+        },
+        "raw_text": {
+          "minLength": 1,
+          "title": "Raw Text",
+          "type": "string"
+        },
+        "raw_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Raw Sha256",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "source_anchor": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "pattern": ".*\\S.*",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source Anchor"
+        }
+      },
+      "required": [
+        "doc_id",
+        "file_sha256",
+        "chunk_id",
+        "block_ids",
+        "start",
+        "end",
+        "raw_text",
+        "raw_sha256",
+        "source_anchor"
+      ],
+      "title": "NarrativeSource",
+      "type": "object"
+    },
+    "PeerCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "snapshot": {
+          "$ref": "#/$defs/SnapshotArtifact"
+        },
+        "profile": {
+          "$ref": "#/$defs/ReportingProfile"
+        }
+      },
+      "required": [
+        "snapshot",
+        "profile"
+      ],
+      "title": "PeerCandidate",
+      "type": "object"
+    },
+    "PeriodType": {
+      "description": "期间类型。区分\"期末余额\"与\"期间发生额\"是勾稽校验的前提（P2 任务清单）。",
+      "enum": [
+        "point_in_time",
+        "duration",
+        "average"
+      ],
+      "title": "PeriodType",
+      "type": "string"
+    },
+    "PropositionEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "hypothesis_id": {
+          "format": "uuid",
+          "title": "Hypothesis Id",
+          "type": "string"
+        },
+        "proposition_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Proposition Sha256",
+          "type": "string"
+        },
+        "polarity": {
+          "enum": [
+            "supports",
+            "refutes"
+          ],
+          "title": "Polarity",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/NarrativeSource"
+        },
+        "receipt": {
+          "$ref": "#/$defs/ReviewReceipt"
+        },
+        "corrective": {
+          "default": false,
+          "title": "Corrective",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "hypothesis_id",
+        "proposition_sha256",
+        "polarity",
+        "source",
+        "receipt"
+      ],
+      "title": "PropositionEvidence",
+      "type": "object"
+    },
+    "ProviderProfile": {
+      "additionalProperties": false,
+      "description": "服务端批准的能力声明；上界是供应商硬限制的总额，不是字符估算。",
+      "properties": {
+        "schema_version": {
+          "const": "provider-capabilities-v1",
+          "default": "provider-capabilities-v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "provider": {
+          "minLength": 1,
+          "title": "Provider",
+          "type": "string"
+        },
+        "base_url": {
+          "minLength": 1,
+          "title": "Base Url",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "embedding",
+            "rerank",
+            "lookup",
+            "attribution"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "model": {
+          "minLength": 1,
+          "title": "Model",
+          "type": "string"
+        },
+        "usage_schema": {
+          "enum": [
+            "embedding-usage-v1",
+            "rerank-meta-v1",
+            "completion-usage-v1"
+          ],
+          "title": "Usage Schema",
+          "type": "string"
+        },
+        "tokens_per_input": {
+          "maximum": 100000000,
+          "minimum": 0,
+          "title": "Tokens Per Input",
+          "type": "integer"
+        },
+        "max_inputs": {
+          "default": 100,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Max Inputs",
+          "type": "integer"
+        },
+        "max_input_bytes": {
+          "default": 131072,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Max Input Bytes",
+          "type": "integer"
+        },
+        "max_attempts": {
+          "default": 1,
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Max Attempts",
+          "type": "integer"
+        },
+        "max_response_bytes": {
+          "default": 1048576,
+          "maximum": 4194304,
+          "minimum": 256,
+          "title": "Max Response Bytes",
+          "type": "integer"
+        },
+        "reasoning_in_completion": {
+          "default": true,
+          "title": "Reasoning In Completion",
+          "type": "boolean"
+        },
+        "request_id_header": {
+          "anyOf": [
+            {
+              "const": "X-Trace-Id",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Request Id Header"
+        },
+        "lookup_max_queries": {
+          "default": 1,
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Lookup Max Queries",
+          "type": "integer"
+        },
+        "verified": {
+          "default": false,
+          "title": "Verified",
+          "type": "boolean"
+        },
+        "test_only": {
+          "default": false,
+          "title": "Test Only",
+          "type": "boolean"
+        },
+        "evidence_url": {
+          "minLength": 1,
+          "title": "Evidence Url",
+          "type": "string"
+        },
+        "evidence_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Evidence Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "base_url",
+        "kind",
+        "model",
+        "usage_schema",
+        "tokens_per_input",
+        "evidence_url",
+        "evidence_sha256"
+      ],
+      "title": "ProviderProfile",
+      "type": "object"
+    },
+    "ReportingProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "economic_group": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Economic Group",
+          "type": "string"
+        },
+        "industry": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Industry",
+          "type": "string"
+        },
+        "industry_version": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Industry Version",
+          "type": "string"
+        },
+        "accounting_standard": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Accounting Standard",
+          "type": "string"
+        },
+        "business_model": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Business Model",
+          "type": "string"
+        },
+        "available_on": {
+          "format": "date",
+          "title": "Available On",
+          "type": "string"
+        },
+        "size_band": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "pattern": ".*\\S.*",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Size Band"
+        },
+        "receipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReviewReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "economic_group",
+        "industry",
+        "industry_version",
+        "accounting_standard",
+        "business_model",
+        "available_on"
+      ],
+      "title": "ReportingProfile",
+      "type": "object"
+    },
+    "ResourcePolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "p5-resource-policy-v1",
+          "default": "p5-resource-policy-v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "profile": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Profile",
+          "type": "string"
+        },
+        "basis": {
+          "items": {
+            "maxLength": 500,
+            "minLength": 1,
+            "pattern": ".*\\S.*",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Basis",
+          "type": "array"
+        },
+        "max_documents": {
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Max Documents",
+          "type": "integer"
+        },
+        "max_peer_documents": {
+          "maximum": 20,
+          "minimum": 0,
+          "title": "Max Peer Documents",
+          "type": "integer"
+        },
+        "max_facts": {
+          "minimum": 1,
+          "title": "Max Facts",
+          "type": "integer"
+        },
+        "max_original_bytes": {
+          "minimum": 1,
+          "title": "Max Original Bytes",
+          "type": "integer"
+        },
+        "max_text_bytes": {
+          "minimum": 1,
+          "title": "Max Text Bytes",
+          "type": "integer"
+        },
+        "max_snapshot_bytes": {
+          "minimum": 1,
+          "title": "Max Snapshot Bytes",
+          "type": "integer"
+        },
+        "max_report_bytes": {
+          "minimum": 1,
+          "title": "Max Report Bytes",
+          "type": "integer"
+        },
+        "max_hypotheses": {
+          "minimum": 1,
+          "title": "Max Hypotheses",
+          "type": "integer"
+        },
+        "max_states": {
+          "maximum": 32,
+          "minimum": 1,
+          "title": "Max States",
+          "type": "integer"
+        },
+        "max_actions": {
+          "maximum": 128,
+          "minimum": 1,
+          "title": "Max Actions",
+          "type": "integer"
+        },
+        "max_repairs": {
+          "maximum": 2,
+          "minimum": 0,
+          "title": "Max Repairs",
+          "type": "integer"
+        },
+        "sql_timeout_ms": {
+          "minimum": 1,
+          "title": "Sql Timeout Ms",
+          "type": "integer"
+        },
+        "compute_timeout_ms": {
+          "minimum": 1,
+          "title": "Compute Timeout Ms",
+          "type": "integer"
+        },
+        "cancellation_batch": {
+          "minimum": 1,
+          "title": "Cancellation Batch",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "profile",
+        "basis",
+        "max_documents",
+        "max_peer_documents",
+        "max_facts",
+        "max_original_bytes",
+        "max_text_bytes",
+        "max_snapshot_bytes",
+        "max_report_bytes",
+        "max_hypotheses",
+        "max_states",
+        "max_actions",
+        "max_repairs",
+        "sql_timeout_ms",
+        "compute_timeout_ms",
+        "cancellation_batch"
+      ],
+      "title": "ResourcePolicy",
+      "type": "object"
+    },
+    "ReviewReceipt": {
+      "additionalProperties": false,
+      "properties": {
+        "source_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Sha256",
+          "type": "string"
+        },
+        "proposition_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Proposition Sha256",
+          "type": "string"
+        },
+        "actor": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Actor",
+          "type": "string"
+        },
+        "version": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Version",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "human_verified",
+            "qualified_automatic"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_sha256",
+        "proposition_sha256",
+        "actor",
+        "version",
+        "mode",
+        "reason"
+      ],
+      "title": "ReviewReceipt",
+      "type": "object"
+    },
+    "Scope": {
+      "description": "合并 / 母公司。ADR-0012 与 ARCHITECTURE §5.3 的两值口径。\n\n为什么值得单列一个枚举：2026-09-20 的多样本检索实测抓到\"公司对、报表错\"——\nGS 的母公司单体报表片排第 27，而合并口径的正确答案排 404。\n数字是真的，口径是错的，检索层治不了，只能在事实层隔离。",
+      "enum": [
+        "consolidated",
+        "parent"
+      ],
+      "title": "Scope",
+      "type": "string"
+    },
+    "SnapshotArtifact": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "p5-snapshot-artifact-v1",
+          "default": "p5-snapshot-artifact-v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "snapshot_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Snapshot Sha256",
+          "type": "string"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/FactsSnapshot"
+        }
+      },
+      "required": [
+        "snapshot_sha256",
+        "snapshot"
+      ],
+      "title": "SnapshotArtifact",
+      "type": "object"
+    },
+    "SnapshotFact": {
+      "additionalProperties": false,
+      "properties": {
+        "fact_id": {
+          "format": "uuid",
+          "title": "Fact Id",
+          "type": "string"
+        },
+        "entity_id": {
+          "format": "uuid",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "metric_code": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Metric Code",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "period": {
+          "$ref": "#/$defs/AnalysisPeriod"
+        },
+        "unit": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Unit",
+          "type": "string"
+        },
+        "scale": {
+          "exclusiveMinimum": 0,
+          "title": "Scale",
+          "type": "integer"
+        },
+        "currency": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Currency",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "extractor": {
+          "enum": [
+            "rule",
+            "llm",
+            "xbrl"
+          ],
+          "title": "Extractor",
+          "type": "string"
+        },
+        "confidence": {
+          "title": "Confidence",
+          "type": "string"
+        },
+        "unit_source": {
+          "enum": [
+            "table",
+            "inherited"
+          ],
+          "title": "Unit Source",
+          "type": "string"
+        },
+        "period_precision": {
+          "const": "exact",
+          "title": "Period Precision",
+          "type": "string"
+        },
+        "xbrl_agreement": {
+          "$ref": "#/$defs/Agreement"
+        },
+        "source_authority": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Source Authority",
+          "type": "string"
+        },
+        "source_format": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Source Format",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/CellSource"
+        }
+      },
+      "required": [
+        "fact_id",
+        "entity_id",
+        "metric_code",
+        "scope",
+        "period",
+        "unit",
+        "scale",
+        "currency",
+        "value",
+        "label",
+        "extractor",
+        "confidence",
+        "unit_source",
+        "period_precision",
+        "xbrl_agreement",
+        "source_authority",
+        "source_format",
+        "source"
+      ],
+      "title": "SnapshotFact",
+      "type": "object"
+    },
+    "SourceEnvironment": {
+      "additionalProperties": false,
+      "properties": {
+        "binding_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Binding Sha256",
+          "type": "string"
+        },
+        "schema_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Schema Sha256",
+          "type": "string"
+        },
+        "migration_revisions": {
+          "items": {
+            "maxLength": 500,
+            "minLength": 1,
+            "pattern": ".*\\S.*",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Migration Revisions",
+          "type": "array"
+        },
+        "validation_version": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Validation Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "binding_sha256",
+        "schema_sha256",
+        "migration_revisions",
+        "validation_version"
+      ],
+      "title": "SourceEnvironment",
+      "type": "object"
+    },
+    "TextNumber": {
+      "additionalProperties": false,
+      "properties": {
+        "source_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Sha256",
+          "type": "string"
+        },
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "exclusiveMinimum": 0,
+          "title": "End",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "financial",
+            "date",
+            "page"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "fact_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fact Id"
+        }
+      },
+      "required": [
+        "source_sha256",
+        "start",
+        "end",
+        "kind"
+      ],
+      "title": "TextNumber",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "p5-diligence-inputs-v1",
+      "default": "p5-diligence-inputs-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "target": {
+      "$ref": "#/$defs/SnapshotArtifact"
+    },
+    "attribution": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AttributionSettings"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "retrieval_manifest_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Retrieval Manifest Sha256"
+    },
+    "target_profile": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReportingProfile"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "peers": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/PeerCandidate"
+      },
+      "title": "Peers",
+      "type": "array"
+    },
+    "disclosures": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Disclosure"
+      },
+      "title": "Disclosures",
+      "type": "array"
+    },
+    "cash_compositions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/CashComposition"
+      },
+      "title": "Cash Compositions",
+      "type": "array"
+    },
+    "evidence_revisions": {
+      "default": [
+        {
+          "revision": 0,
+          "evidence": [],
+          "failures": [],
+          "retrieval_requests": []
+        }
+      ],
+      "items": {
+        "$ref": "#/$defs/EvidenceRevision"
+      },
+      "title": "Evidence Revisions",
+      "type": "array"
+    },
+    "candidate_causes": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/CauseCandidate"
+      },
+      "title": "Candidate Causes",
+      "type": "array"
+    },
+    "text_numbers": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/TextNumber"
+      },
+      "title": "Text Numbers",
+      "type": "array"
+    },
+    "policy": {
+      "$ref": "#/$defs/BusinessPolicy"
+    },
+    "resources": {
+      "$ref": "#/$defs/ResourcePolicy"
+    }
+  },
+  "required": [
+    "target",
+    "policy",
+    "resources"
+  ],
+  "title": "DiligenceInputs",
+  "type": "object"
+}

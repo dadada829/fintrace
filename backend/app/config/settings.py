@@ -96,6 +96,8 @@ class EnvSettings(BaseSettings):
     log_format: Literal["json", "console"] | None = None
 
     database_url: str = DEFAULT_DATABASE_URL
+    # P4 检索专用只读角色；未配置时禁止回退到主写库。
+    runs_retrieval_database_url: str | None = None
     db_echo: bool = False
     db_pool_size: int = Field(default=10, ge=1)
     db_pool_max_overflow: int = Field(default=5, ge=0)

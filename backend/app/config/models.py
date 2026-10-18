@@ -167,6 +167,13 @@ class RunsSection(_Section):
     # 身份、不进 digest）；此开关只决定"是否允许从 HTTP 请求体传入"。
     # 独立进程 worker 与崩溃矩阵驱动不经此开关（它们直接构造 InjectionRegistry）。
     allow_test_inject: bool = False
+    # OQ9 能力/语料/环境 manifest；显式配置才注册真实检索动作，不进入动态白名单。
+    retrieval_manifest_path: str | None = None
+    # P4-B 仅供受控开发环境；两阶段验收完成前禁止生产启用。
+    workflow_enabled: bool = False
+    diligence_enabled: bool = False
+    diligence_attribution_enabled: bool = False
+    diligence_namespace: str = Field(default="local", min_length=1, max_length=200)
     # SSE 轮询与心跳间隔（与 P1 ingest 同构）。SSE 心跳不复用 lease 心跳间隔：
     # 后者是 lease 参数，改它必须重跑 lease/崩溃门，不应顺带改变 SSE 节奏。
     sse_poll_s: float = Field(default=1.0, gt=0, le=60)

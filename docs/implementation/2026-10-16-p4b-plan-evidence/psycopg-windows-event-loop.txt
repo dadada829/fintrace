@@ -1,0 +1,29 @@
+Traceback (most recent call last):
+  File "C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p4b_framework_probe.py", line 335, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p4b_framework_probe.py", line 320, in main
+    result = asyncio.run(compare(args, original))
+  File "D:\develop\Miniconda3\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "D:\develop\Miniconda3\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "D:\develop\Miniconda3\Lib\asyncio\base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p4b_framework_probe.py", line 264, in compare
+    results.append(await run_case(factory, schema, dsn, args.workdir, mode, scenario))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p4b_framework_probe.py", line 196, in run_case
+    async with await psycopg.AsyncConnection.connect(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    ) as connection:
+    ^
+  File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p4b-framework-probe\packages\psycopg\connection_async.py", line 107, in connect
+    raise e.InterfaceError(
+    ...<3 lines>...
+    )
+psycopg.InterfaceError: Psycopg cannot use the 'ProactorEventLoop' to run in async mode. Please use a compatible event loop, for instance by running 'asyncio.run(..., loop_factory=asyncio.SelectorEventLoop(selectors.SelectSelector()))'

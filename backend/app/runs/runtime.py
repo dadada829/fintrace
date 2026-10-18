@@ -10,6 +10,7 @@ API 只依赖本运行时做创建/查询/SSE，不直接碰 worker 内部状态
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import uuid
 from typing import Any
 
@@ -72,6 +73,7 @@ class RunsRuntime:
             max_attempts=self.config.max_attempts,
             suspect_after_missed_heartbeats=self.config.suspect_after_missed_heartbeats,
             injections=self.injections,
+            workflow_enabled=self.config.workflow_enabled,
         )
         self._worker_task = asyncio.create_task(self._worker.serve(), name="p4-runs-worker")
         _logger.info("p4 inline worker 已启动", extra={"instance": self._worker.instance_id})
@@ -91,10 +93,13 @@ class RunsRuntime:
                 await asyncio.wait_for(task, timeout=10.0)
             except TimeoutError:
                 task.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await task
             except asyncio.CancelledError:
                 pass
         self._worker = None
         self._worker_task = None
+        await self.registry.close()
 
 
 __all__ = ["RunsRuntime"]

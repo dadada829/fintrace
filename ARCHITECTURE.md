@@ -1,36 +1,28 @@
 # FinTrace 架构设计
 
-> 本文档描述 FinTrace 的完整架构：分层、数据模型、LangGraph 图拓扑、状态机、数值锚定机制、工具治理，以及**与 Luna-AI 的逐条借鉴映射**。
+> 本文档描述 FinTrace 的完整架构：分层、数据模型、原生 Plan/Cursor 与框架历史示意、状态机、数值锚定机制、工具治理，以及**与 Luna-AI 的逐条借鉴映射**。
 >
 > 配套文档：[`ROADMAP.md`](./ROADMAP.md)（分阶段实施路线）
 
-## 文档口径与当前快照（2026-10-09）
+## 文档口径与当前快照（2026-10-18）
 
-本文同时保存**当前实现**和**目标架构**。没有状态标签的未来模块曾容易被误读成已经存在，
-因此从本次审查起使用以下口径：
+本文区分当前实现和目标架构；已有代码不等于完整业务、正式阶段退出或生产启用。阶段状态与退出门统一见 [ROADMAP](ROADMAP.md)，执行任务见 [TODO](TODO.md)。本轮补齐 P5 十二规则、持久八 State、受控出口与评测工具；没有真实模型发送或生产启用。
 
-| 状态 | 含义 |
+| 状态 | 当前边界 |
 |---|---|
-| **已实现** | 仓库中已有生产代码、迁移和相应测试 |
-| **部分实现** | 已有可独立验证的原语，但尚未形成阶段级产品链路 |
-| **规划** | 设计输入，尚不能作为项目现有能力对外表述 |
+| 已实现并正式关闭 | P0/P1 及 P2 SEC/A 股年度主表核心；扩展范围不自动继承关闭 |
+| 已交付，严格验收开放 | P3 基础检索；原校准、最终候选/私有封存及一次消费仍待闭合 |
+| 已实现并有工程证据，真实接入开放 | P4-A/OQ9/B；原生 PG＋asyncio、预算/恢复/事件、API/worker/SSE；B 默认关闭，假业务不证明真实财务或供应商 |
+| 完整业务代码与隔离工程已实现 | P5 十二规则、同业/披露资格、假设修订、完整报告、十一表持久化、八 State/API/原子发布及受控出口；真实质量及在线门开放 |
+| 规划 | P6 真实授权/治理、P7 回放/上下文/UI、P8 统一收尾；部分上游原语已有 |
 
-当前状态：P0 运行底座已按 ADR-0027 完成验收关闭，
-[ADR-0028](./docs/adr/0028-uv-lockfile-reproducibility.md) 规定的依赖锁、离线锁门与双干净环境复现已落地，
-完整质量门、真实迁移和 HTTP 启停证据见 [P0 关闭记录](./docs/reviews/2026-09-30-p0-closure.md)；
-P1 的解析、落库、切片、扫描页 OCR、HTTP 摄取与持久 SSE/恢复已实现，
-全部退出门已按同一候选通过验收并关闭，见 [P1 关闭记录](./docs/reviews/2026-09-30-p1-full-closure.md)；
-P2 的事实模型、规则抽取、提交器、独立校验与确定性计算已实现，年度主表核心已通过
-[v5 正式验收](./docs/reviews/2026-10-04-p2-core-v5-first-run.md)；季度、港股、附注扩展仍开放。
-P3 的 `rag/`、结构化优先、四路混合检索、RRF、重排、原文回查与 `POST /retrieve` 已实现，
-正式题集、数据冻结、校准和密封验收尚未完成，见 [Task 0/1 交付](./docs/implementation/2026-10-06-p3-task01-bootstrap.md)。
-P4～P8 仍规划中。迁移已定义 L1～L3、动态配置及摄取任务/事件，§5 中的 L4/治理表属于目标模型。
-本次同步核对仓库代码与封存记录，在线数据库部署和历史业务成绩未复测。
+证据入口：[P0](docs/reviews/2026-09-30-p0-closure.md)、[P1](docs/reviews/2026-09-30-p1-full-closure.md)、[P2](docs/reviews/2026-10-04-p2-core-v5-first-run.md)、[P3 基础交付](docs/implementation/2026-10-16-p3-basic-rag-delivery.md)、[P4 最新工程验收](docs/implementation/2026-10-17-p4-cancel-and-live-sse.md)、[P5 方案](docs/implementation/2026-10-17-p5-overall-implementation-plan.md)。历史失败和候选保留，不拼成当前全项目成绩。
 
-架构变更由 [ADR-0025](./docs/adr/0025-review-boundaries-and-source-contract.md)、
-[ADR-0026](./docs/adr/0026-durable-workflow-semantics.md) 与
-[ADR-0027](./docs/adr/0027-stage-acceptance-evidence-contract.md) 记录。阶段完成按版本化评测集、
-固定分母、holdout 和零容忍硬门裁决，详细阈值只在 `ROADMAP.md` 维护，避免两份数字漂移。
+当前 P4 选型依据 [ADR-0053](docs/adr/0053-p4b-workflow-engine-choice.md)，真实计量依据 [ADR-0054](docs/adr/0054-p4a-metered-retrieval.md)，LangGraph/Saver 仅保留历史比较和未来重评条件。L1～L3、运行四表、工作流进度/计划及模板表均已在仓库迁移定义；P5 十一表业务迁移已定义并隔离验证，P6 治理表仍为目标，不推定所有在线实例已升级。
+
+[Windows 宿主身份隔离](docs/review/2026-10-12-host-isolation.md)已留证；私有最终生产绑定、收据和 CentOS 三方 Boundary/密封仍待完成。不能把历史恢复 root SSH 的记录覆盖此后的宿主隔离结论。
+
+架构原则沿用 ADR-0025/0026/0027 的来源、恢复和同候选验收契约；具体门槛由 ROADMAP 及已采纳协议维护，本轮同步依据见[记录](docs/implementation/2026-10-17-progress-docs-sync.md)。
 
 ---
 
@@ -41,7 +33,7 @@ P4～P8 仍规划中。迁移已定义 L1～L3、动态配置及摄取任务/事
 - [3. 控制面与数据面分离](#3-控制面与数据面分离)
 - [4. 目录结构](#4-目录结构)
 - [5. 数据模型](#5-数据模型)
-- [6. LangGraph 编排内核](#6-langgraph-编排内核)
+- [6. 持久编排内核与历史图示](#6-持久编排内核与历史图示)
 - [7. 检索子系统](#7-检索子系统)
 - [8. 数值锚定层（核心）](#8-数值锚定层核心)
 - [9. 口径模型](#9-口径模型)
@@ -104,7 +96,7 @@ FinTrace 是一个**面向财报尽调的高可靠 Agent 系统**：输入一份
 │                    ★ Python 控制面（唯一权威 / SSOT）★                     │
 │                                                                           │
 │  ┌─────────────────────────────────────────────────────────────────┐     │
-│  │              LangGraph 编排内核（双层动态 DAG）                    │     │
+│  │              原生持久编排（双层 Plan/Cursor）                    │     │
 │  │   固定主图 + Plan 列表 + Cursor 指针                              │     │
 │  │   └─ StateExecutor 子图：固定子图 + Step 列表 + StepCursor        │     │
 │  │   PostgreSQL 持久 checkpoint/run_steps · Budget Ledger · Replan   │     │
@@ -175,7 +167,7 @@ flowchart TD
 
 | 职责 | 归属 | 说明 |
 |---|---|---|
-| 状态流转决策 | 控制面 | LangGraph 路由函数是纯函数，可单测 |
+| 状态流转决策 | 控制面 | 领域校验/决策与受控持久迁移分离，纯逻辑可独立单测 |
 | 工具调用执行 | 控制面（网关） | 模型输出"想调什么 + 参数"，网关决定"能不能调" |
 | 数字计算 | 控制面（确定性代码） | 比率、分位数、同比全部用代码算 |
 | 事实落盘 | 控制面（Facts Committer） | **模型不能想写就写** |
@@ -193,21 +185,21 @@ flowchart TD
 本节把**当前文件**和**目标增量**分开。当前树只列仓库中真实存在的模块；完整文件清单以
 `rg --files backend/app` 为准。目标模块不再用 ✅/★ 伪装成目录存在性断言。
 
-### 4.1 当前后端（2026-10-09）
+### 4.1 当前后端关键模块（2026-10-18）
 
 ```text
 backend/app/
 ├── api/
 │   ├── envelope.py
 │   ├── middleware/{errors,timeout,trace}.py
-│   ├── routers/{health,meta,documents,retrieve}.py
-│   └── schemas/{response,retrieve}.py
+│   ├── routers/{health,meta,documents,retrieve,runs}.py
+│   └── schemas/{response,retrieve,runs}.py
 ├── cache/redis.py
 ├── chunking/{tables,text}.py
 ├── config/{loader,manager,models,settings,store}.py
 ├── db/
 │   ├── {base,session}.py
-│   └── models/{chunk_embeddings,chunks,dynamic_config,facts,ingest,jobs}.py
+│   └── models/{chunk_embeddings,chunks,dynamic_config,facts,ingest,jobs,runs,workflow}.py
 ├── embed/{client,constants,store}.py
 ├── errors/{codes,exceptions}.py
 ├── facts/
@@ -228,7 +220,11 @@ backend/app/
 │   ├── {lexical,vector,fanout,rrf,rerank_stage}.py
 │   └── {hydration,evaluation}.py
 ├── rerank/client.py
-├── utils/{clock,http_pool,ids,paths}.py
+├── runs/{actions,budget,canonical,executor,repository,runtime,worker}.py
+├── runs/{isolation,metering,recovery,retrieval,usage,wiring}.py
+├── workflow/{domain,engine,nodes,repository}.py
+├── prompts/registry.py
+├── utils/{clock,http_pool,ids,paths,model_request}.py
 └── main.py
 ```
 
@@ -240,12 +236,12 @@ backend/app/
 
 | 阶段 | 尚待交付的主要模块/工具 |
 |---|---|
-| P3 | `rag/` 单跳工程、[Task 2 evidence-match](./docs/evaluation/p3/evidence-match-v1.md)、[Task 3 quote-norm-v1](./docs/evaluation/p3/quote-normalization-v1.md) 与 [Task 4 split/seal 工具](./docs/evaluation/p3/split-v1.md) 已交付；[VM 内工程访问](./docs/implementation/2026-10-09-p3-vm-access-isolation.md)保留历史修复快照；后续按用户要求[恢复 root SSH](./docs/implementation/2026-10-09-p3-root-ssh-restore.md)，工程管理员隔离不成立，宿主机隔离及正式角色/消费验收仍开放；正式切分/私有密封仍待资格与完整题集，manifest/guard/ceiling、对照评测和校准待完成；多跳为条件性增强 |
-| P4 | `workflow/`：runs/run_steps/run_events、线性执行器、Plan/Cursor、预算账本与恢复接口 |
-| P5 | `grounding/`、`rules/` 与尽调报告生成服务 |
-| P6 | `mcp/` 工具网关、`gating/` 审批与治理表 |
-| P7 | `context/`、prompt 版本治理及 `frontend/` 四个 MVP 页面 |
-| P8 | `eval/` manifest、指标、消融与版本化报告 |
+| P3 | 基础 rag/、公开工具、对照及校准测量已交付；余下严格支持资格、最终候选兼容/性能、私有绑定/封存及一次消费；多跳和通用编码防护为未完成/条件性增强 |
+| P4 | runs/workflow/prompts 及 API/worker 已实现并有零模型工程验收；余下正式供应商、真实向量/重排全链及整体退出，默认生产关闭 |
+| P5 | 十二规则、同业/披露资格、假设修订与完整报告、十一表及持久八 State/API/发布、受控在线出口和评测工具已实现；真实在线及 M5 总门开放 |
+| P6 | mcp/gating、真实授权/HITL、治理及防篡改审计；不能以 P4 resume/假审批替代 |
+| P7 | context、完整 Trace 回放读模型与 frontend 四页面；复用已交付的事件/SSE、账本和 prompt 注册 |
+| P8 | 统一 eval/消融/跨阶段复现与报告；已有阶段评测工具不是统一阶段完成 |
 
 新增模块时先更新实际树或由脚本生成清单，再更新目标表；不能只改注释标记阶段完成。
 
@@ -255,7 +251,7 @@ backend/app/
 
 ### 5.1 当前已实现表与目标模型
 
-截至 2026-10-09，仓库迁移定义的业务表如下；各在线实例是否已迁移须由环境探针核验：
+截至 2026-10-18，仓库迁移定义的主要表如下；P4 在自有隔离 schema 已验，各在线实例是否已迁移仍须单独核验：
 
 | 范围 | 当前表 |
 |---|---|
@@ -263,6 +259,8 @@ backend/app/
 | L1 原始层 | `documents`、`pages`、`blocks`、`tables`、`table_cells` |
 | L2 检索层 | `chunks`、`chunk_embeddings` |
 | L3 事实层 | `entities`、`metric_dict`、`facts`、`fact_gaps`、`xbrl_facts`、`concept_map` |
+| P4 运行 | `runs`、`run_steps`、`run_events`、`budget_ledger` |
+| P4 流程/模板 | `run_workflows`、`run_plan_revisions`、`run_states`、`prompt_templates` |
 
 P3 迁移已增加 `chunks.content_tsv` generated column/GIN 与 `blocks.source_anchor`；
 FTS 通过现有 chunks 表承载，没有独立 `chunk_fts` 表。
@@ -272,8 +270,7 @@ FTS 通过现有 chunks 表承载，没有独立 `chunk_fts` 表。
 置信度、期间与有限数值受数据库约束；一个 chunk/model 当前只保留一条向量。若将来要求同模型的
 多版本向量并存，再以 `embedding_revision` 扩展复合键，不能在配置层假装已经支持。
 
-下面的 ER 图是**目标模型**。其中 `runs`、`run_steps`、`run_events`、预算账本、推理层和治理层表
-均要到 P4～P6 通过迁移落地后才算已实现。
+下面的 ER 图是**目标业务关系总览**；运行/流程表已实现，hypotheses/evidence/findings/citations 及治理表仍待 P5/P6。不能把目标图当作全部已迁移部署。
 
 ### 5.2 目标 ER 总览
 
@@ -310,7 +307,8 @@ erDiagram
 | **L1 原始层** | `documents` `pages` `blocks` `tables` `table_cells` | 忠实还原 PDF | 一次写入，不可变 |
 | **L2 检索层** | `chunks`（含 `content_tsv`/GIN）`chunk_embeddings` | 支持词法与向量召回 | 随切分策略版本重建 |
 | **L3 事实层** | `facts` `metric_dict` `concept_map` `xbrl_facts` | **可信数字** | append-only + 版本化 |
-| **L4 推理层（规划）** | `runs` `run_steps` `run_events` `hypotheses` `evidence` `findings` `citations` | 推理与结论 | 状态行受控更新，事件 append-only |
+| **L4 运行（已实现）** | `runs` `run_steps` `run_events` `budget_ledger` 及流程/计划/模板表 | 受控执行与恢复 | 状态行受控更新，事件 append-only |
+| **L4 业务（P5 已实现）** | `hypotheses` `evidence` `findings` `citations`、输入/产物/绑定/发布及关联表 | 不可变命题、来源与报告 | 十一表迁移与隔离工程验证；真实质量门开放 |
 | **治理层（规划）** | `tool_calls` `approvals` `audit_logs` `prompt_templates` `budget_ledger` | 审计与治理 | 状态机受控更新，日志/账本 append-only |
 
 > 摄取编排使用 `ingest_jobs` 和 `ingest_events`，不属于上述业务分层，遵循
@@ -468,7 +466,13 @@ erDiagram
 
 ---
 
-## 6. LangGraph 编排内核
+<a id="6-langgraph-编排内核"></a>
+
+## 6. 持久编排内核与历史图示
+
+> 2026-10-17 实现更新：依 [ADR-0053](docs/adr/0053-p4b-workflow-engine-choice.md)，首版使用 PostgreSQL＋asyncio 显式迁移与 TaskGroup。
+> 下文固定外层/内层与 Plan/Cursor 的架构原则保留；LangGraph 图接线为历史设计，不代表已安装或启用。
+> 实际进度与代码边界见 [P4-B 交付记录](docs/implementation/2026-10-17-p4b-native-delivery.md)；不建设通用 worker pool。
 
 ### 6.1 核心公式：双层动态 DAG
 
@@ -605,45 +609,32 @@ flowchart TD
 
 ### 6.5 状态机定义
 
-#### Run 级状态
+#### Run 级状态（当前实现）
+
+`RunStatus` 仅含 pending/running/succeeded/failed/canceled；审批等待、重规划和版本挂起是工作流/State 状态，unknown 是步骤/调用状态，completed/degraded 是 P5 报告覆盖状态；当前首链报告为 degraded。它们不能混成一张 run 枚举。
 
 ```mermaid
 stateDiagram-v2
-    [*] --> PENDING: 创建 Run
-    PENDING --> RUNNING: worker 领取
-    RUNNING --> WAITING_APPROVAL: 命中 L2/L3 工具
-    WAITING_APPROVAL --> RUNNING: 审批通过 resume
-    WAITING_APPROVAL --> FAILED: 审批被拒
-    RUNNING --> PAUSED: 用户暂停 / 进程崩溃
-    PAUSED --> RUNNING: resume(checkpoint)
-    RUNNING --> REPLANNING: state_evaluate = fail
-    REPLANNING --> RUNNING: 修补步骤入队
-    RUNNING --> DEGRADED: 预算耗尽
-    DEGRADED --> SUCCEEDED: 降级产出报告
-    RUNNING --> SUCCEEDED: final_verify + grounding_check 通过
-    RUNNING --> FAILED: 不可恢复错误
-    SUCCEEDED --> [*]
-    FAILED --> [*]
+    [*] --> pending: 创建运行
+    pending --> running: worker 领取
+    running --> succeeded: 最终校验及全部适用完成条件满足
+    running --> failed: 已确认不可恢复且可安全收敛
+    running --> canceled: 取消已请求且对账/预留可收敛
+    succeeded --> [*]
+    failed --> [*]
+    canceled --> [*]
 ```
 
-**非法迁移（需断言拦截）**：
-- `SUCCEEDED` / `FAILED` 是终态，不可再迁移（保证结果不可变）
-- `WAITING_APPROVAL` 不允许直接 `SUCCEEDED`（必须经过 RUNNING）
-- `PENDING → SUCCEEDED`（跳过执行）
+上图描述常见主路径；精确迁移以 `runs/repository.py` 及 DB 约束为准。三个终态不可由公开 resume 复活。
 
-#### 迁移表
-
-| 当前 | 事件 | 下一状态 | 副作用 |
-|---|---|---|---|
-| PENDING | worker 领取 | RUNNING | 写 `run_steps` |
-| RUNNING | 工具风险 ≥ L2 | WAITING_APPROVAL | 写 `approvals(pending)` + checkpoint |
-| WAITING_APPROVAL | 批准 | RUNNING | 写 `audit_logs` + resume |
-| WAITING_APPROVAL | 拒绝 | FAILED | 写 `audit_logs`；该工具进 run 级拒绝黑名单 |
-| RUNNING | state_evaluate=fail | REPLANNING | 调 `plan_replan`（消耗重规划预算） |
-| REPLANNING | 生成修补步骤 | RUNNING | plan 中插入步骤，cursor 不后退 |
-| RUNNING | 预算耗尽 | DEGRADED | 标记未完成 State，继续到报告 |
-| RUNNING | 进程崩溃 | PAUSED | （由重启后检测孤儿 run 触发） |
-| PAUSED | resume | RUNNING | 加载 checkpoint，按幂等键跳过已完成步骤 |
+| 情况 | 当前持久语义 | 恢复/推进规则 |
+|---|---|---|
+| 进程中断 | run 不新增 paused 状态，lease 留在 PG | 过期后由 worker CAS/fencing 接管，先核对 running/unknown 调用 |
+| 审批/版本挂起 | run 保持 running，workflow.phase=suspended，有明确 block_reason | 公开 resume 校验请求/版本，不构成业务授权；真实 grant 留 P6 |
+| 需要修补 | workflow 进入 replan，当前及已完成前缀不改 | 后缀新修订按稳定身份安装，最多两次 replan |
+| 用量或结果未知 | step/call=unknown，保留预算预留，run 不能终态 | 先对账；没有证明不能盲重发、释放或记 0 |
+| 取消已请求 | 持久化意图，包括挂起/旧版本流程的安全 drain | 不发新业务；unknown/未结预留仍阻止终态 |
+| 业务缺口 | 由业务评估/拟议报告表达 | 不自动改成 run 的 degraded 状态；技术失败不得伪装为正常缺口 |
 
 ### 6.6 预算与防死循环
 
@@ -664,11 +655,11 @@ flowchart LR
 
 **防死循环三道闸**：
 
-1. **硬预算**：任一维度耗尽即拒绝新的消耗型操作，走降级而非报错。检查与扣减必须是
+1. **硬预算**：任一维度耗尽即拒绝新的消耗型操作，按冻结协议停止/收敛；不能保证所有技术失败都有降级报告。检查与扣减必须是
    PostgreSQL 中的一次原子预留（条件更新或锁定账本行），不能“先检查、调用后再扣”，否则并行
    worker 会同时看到余额充足而超支。调用结束后按真实 token/费用结算，释放未使用预留；结果未知时
    保留预留直到对账或人工裁决
-2. **进展断言**：`plan_replan` 生成的新步骤必须与已有步骤不重复（按 `rule_code + target` 去重）；重复即判定无进展，直接降级
+2. **进展断言**：现有 P4 通过稳定动作、progress_key 和计划保护防止无进展重复；P5 的 hypothesis/requirement/来源版本去重仍按提案实现，不把简单关键词判等当作业务新证据
 3. **重规划上限**：Plan 级 replan 次数 ≤ 2（超过说明计划本身有问题，应降级产出而非继续烧钱）
 
 预算变化写入 append-only `budget_ledger`（reserve/settle/release），`runs` 上的余额只是可重建快照。
@@ -676,41 +667,26 @@ flowchart LR
 
 ### 6.7 Checkpoint 与恢复
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant W as workflow 节点
-    participant DB as PostgreSQL
-    participant R as Redis<br/>可丢通知
-    participant API as resume 接口
+当前恢复权威是 PG 的 runs/run_steps、run_workflows/run_states 与 run_plan_revisions；不使用 LangGraph Saver。每个 run 同时只有一个有效 owner，恢复由 worker 扫描/领取，resume 接口仅登记适用的控制请求，不直接抢占 lease。
 
-    W->>DB: 事务：领取 step lease + 预算 reserve
-    W->>DB: 事务：run_steps(succeeded) + checkpoint + run_event + budget settle
-    DB-->>R: 提交后发布 event_id（仅唤醒）
+```text
+worker -> PG：领取/开始步骤、预算 reserve、发送 intent 分别持久化
+worker -> supplier：事务外发送或查询
+worker -> PG：核对 owner/fencing，结算+步骤结果+事件同事务
 
-    Note over W,DB: ── 进程崩溃 ──
-
-    API->>DB: 查过期 lease 与最新已提交 checkpoint/run_steps
-    API->>DB: CAS 领取新 lease；核对 running/unknown 外部调用
-    API->>W: 从第一个未确认步骤恢复
-    W->>DB: 写 run_event(resumed)
-    API->>DB: Last-Event-ID 后重放 run_events
-    R-->>API: 后续新事件仅作低延迟唤醒
+进程中断 -> 自然 lease 到期 -> 新 worker CAS 接管
+         -> 先对账 running/unknown -> 复用已提交结果/安全继续
+SSE -> PG：按 Last-Event-ID 查询已提交事件
 ```
 
-**持久化分工**：
-
-| 数据 | 唯一权威存储 | 作用 |
+| 数据 | 唯一权威存储 | 当前作用 |
 |---|---|---|
-| 图状态/checkpoint | PostgreSQL | 恢复 cursor、稳定 state 与版本 |
-| `run_steps` | PostgreSQL | 记录步骤状态、lease、输入/输出摘要与尝试次数 |
-| `run_events` | PostgreSQL append-only | SSE 按 `event_id` 重放；与状态更新同事务写入 |
-| Redis | 无 | 缓存、Pub/Sub 唤醒和跨实例通知；丢失后从 PostgreSQL 补放 |
+| run/工作流/计划/State | PostgreSQL | owner、冻结版本、进度与活动计划修订 |
+| run_steps | PostgreSQL | 稳定身份、规范化输入及摘要、结果/回执、attempt/时间 |
+| run_events / budget_ledger | PostgreSQL | 状态事件与用量账本，均可重放核对 |
+| Redis | 无恢复权威 | 可选通知，P4 首版唤醒/跨实例 Pub/Sub 暂缓；当前 PG 轮询 |
 
-LangGraph saver 可以作为 checkpoint 的序列化实现，但不能成为第二套相互竞争的运行真相。
-若采用它，saver 记录与 `runs/run_steps/run_events` 必须共用 PostgreSQL，并明确单一恢复游标。
-第一版先实现**线性、单 worker、可恢复**的最小工作流，通过 `kill -9` 后再增加并行分支；
-并行不是恢复能力的前置条件。
+未来引入 Saver 仍须按 ADR-0053 重评，并保持单一恢复权威；不因为早期图示出现 Redis 或框架名称就视为已实现。P4-A 后续已有有限并行/计划修补代码及假业务验证，真实业务与费用接入仍开放。
 
 **稳定动作身份**：
 
@@ -1116,7 +1092,7 @@ Luna 的 gating 只作用于"工具调用"。财务场景里，**最危险的输
 ```mermaid
 sequenceDiagram
     autonumber
-    participant WF as LangGraph 引擎
+    participant WF as 原生工作流引擎
     participant GW as MCP Gateway
     participant DB as PostgreSQL
     participant API as FastAPI
@@ -1170,7 +1146,7 @@ sequenceDiagram
 ```
 HTTP 请求 → 生成 trace_id（或透传）
    → 日志（结构化 JSON，每条带 trace_id）
-   → LangGraph state（trace_id 存入 state）
+   → run/workflow 上下文与持久事件（trace_id 随运行传递）
    → run_steps（每个节点/步骤一行，带 trace_id）
    → tool_calls（每次工具调用带 trace_id）
    → LLM 调用（记录 prompt hash、tokens、latency、ttft）
@@ -1255,22 +1231,16 @@ class CompressionAudit(BaseModel):
 
 ### 12.3 Prompt 版本化
 
-```sql
-CREATE TABLE prompt_templates (
-    template_id   text NOT NULL,     -- 如 'dag/state_evaluation'
-    version       int  NOT NULL,
-    content       text NOT NULL,
-    content_hash  text NOT NULL,     -- 内容 hash，用于评测归因
-    variables     jsonb NOT NULL,    -- 声明的变量清单
-    created_at    timestamptz DEFAULT now(),
-    is_active     bool DEFAULT false,
-    PRIMARY KEY (template_id, version)
-);
-```
+当前已在 P4 实现，模型见 `db/models/workflow.py::PromptTemplate`，登记/严格渲染/激活见 `prompts/registry.py`：
 
-- 渲染时使用 `template_id + is_active`
-- **每次 LLM 调用记录 `content_hash`** → 可以回答"这个指标下降是不是因为改了 prompt"
-- 启动时校验模板声明的变量与实际传入是否一致（fail-fast）
+| 字段/契约 | 当前语义 |
+|---|---|
+| template_id + version | 复合身份；同版本内容/变量冲突拒绝 |
+| content / content_sha256 / variables | 内容、摘要和声明变量共同校验，StrictUndefined 拒绝缺失/额外变量 |
+| active | 每个 template_id 至多一个 active；新登记不自动激活 |
+| run 内模板快照 | 创建流程时冻结版本、内容、hash 和变量，恢复不重新读取当前 active |
+
+当前默认模板服务于 P4 协议夹具，不等于真实归因模型已接入。P5 将真实提示/输出及每次发送计量绑定到冻结版本；P7 的上下文治理继续复用已有注册表，不再重复建模板表。
 
 ---
 
@@ -1335,8 +1305,8 @@ Luna-AI 有完整的三层记忆（短期/情节/长期）。**财务尽调场�
 | **情绪状态机（ESM）** | 双轨状态机（WSM/ESM）是为"陪伴体验"服务。尽调场景引入情绪状态是纯粹复杂度，且在面试中会被质疑"为什么要做这个" |
 | **Live2D / TTS / 多模态表现** | 产品体验层，与"高可靠尽调"主线无关。投入产出比极低 |
 | **Electron 桌面端** | Next.js + SSE 能用 1/3 的时间达到同等演示效果。桌面端唯一优势（本地文件访问）在 Web 端用上传即可解决 |
-| **多 Agent 协作（Phase 15）** | Luna 自己也未完成。单人项目做多 Agent 容易沦为一堆互相调用的玩具，不如把单条链路做深。**替代方案**：用 LangGraph 并行分支实现"多 hypothesis 并行归因"，既有并行度又不引入多 Agent 的上下文治理复杂度 |
-| **自研 Worker Pool 调度器** | `worker_pool.py` + `ready_queue.py` 是自研调度。MVP 直接用 LangGraph 原生并行分支 + `state_join`。自研调度留作可选增强（只在前面都做完时才考虑） |
+| **多 Agent 协作（Phase 15）** | Luna 自己也未完成。单人项目做多 Agent 容易沦为一堆互相调用的玩具，不如把单条链路做深。**替代方案**：用 P4 有限动作组/TaskGroup 实现"多 hypothesis 并行归因"，既有并行度又不引入多 Agent 的上下文治理复杂度 |
+| **自研 Worker Pool 调度器** | `worker_pool.py` + `ready_queue.py` 是自研调度。MVP 复用已实现的有限动作组、TaskGroup 和确定性 join。自研调度留作可选增强（只在前面都做完时才考虑） |
 | **Qdrant 独立向量库** | pgvector 够用，且"一个 PostgreSQL 同时承载关系/向量/全文/审计"在简历上是**更强的加分点**（体现技术选型的克制） |
 | **OS Keychain 密钥管理** | 桌面端特有能力。服务端用环境变量 + 启动 fail-fast 即可 |
 | **主动感知与后台任务（Phase 16）** | 与本项目场景不符（尽调是用户主动发起的一次性任务） |
@@ -1368,7 +1338,7 @@ Luna-AI 有完整的三层记忆（短期/情节/长期）。**财务尽调场�
 | ADR-07 | **PDF 解析选 PyMuPDF (fitz)** | pypdfium2 + pdfplumber（两者 MIT/BSD） | 本项目为**个人非商业项目，AGPL 可接受**；PyMuPDF 覆盖文本层抽取、版面 block、页面渲染，能力与性能均优于组合方案；**表格结构改由结构化申报源提供**（见 ADR-13 行） | **AGPL 是传染性许可**：若未来需闭源分发或商用，必须替换。因此 `ingest/parser.py` 必须保持为可替换的接口层（返回统一的 `PageData`/`TableData` 结构），回退方案已记录在案 → 详见 [ADR-0008](./docs/adr/0008-pdf-parsing-pymupdf.md) |
 | ADR-13 | **表格抽取以结构化数据源为主路径** | ①PDF-only；②PDF + `pymupdf-layout` 布局模型；③TATR 结构识别；④视觉模型直读 | 5 份真实年报实测：三大表**没有线框**，`find_tables(strategy="lines")` 把行背景斑马纹当分隔线（三大表命中 0/5，JPMorgan 误报 5275 张表）；结构化表格解析命中 **14~15/15** | 需维护锚点词表与两类输入路径；PDF/扫描件只能 best-effort → 详见 [ADR-0014](./docs/adr/0014-structured-table-extraction-first.md) |
 | ADR-08 | **图表由代码生成配置，数字由 facts 提供** | 让 LLM 生成图表代码/图片 | LLM 只产出"画什么"的配置，数字仍走锚定层 → 图表不会成为数字泄漏的后门 | 图表类型受限（需预置模板） |
-| ADR-09 | **不做多 Agent 协作** | Planner/Executor/Critic 多 Agent 架构 | 单人项目下多 Agent 的上下文治理成本会吞掉全部工期，且容易变成"互相调用的玩具"；用 LangGraph 并行分支可获得并行度而不引入该复杂度 | 失去"多 Agent"这个简历关键词（但可用"并行证据收集 + 计划-执行-评估循环"替代表述，反而更实在） |
+| ADR-09 | **不做多 Agent 协作** | Planner/Executor/Critic 多 Agent 架构 | 单人项目下多 Agent 的上下文治理成本会吞掉全部工期，且容易变成"互相调用的玩具"；用现有有限动作组可获得并行度而不引入该复杂度 | 失去"多 Agent"这个简历关键词（但可用"并行证据收集 + 计划-执行-评估循环"替代表述，反而更实在） |
 | ADR-10 | **审批拒绝后进入 run 级黑名单** | 允许重规划再次提议 | 防止"换个说法再试一次"绕过人工否决；这是安全语义而非实现细节 | 某些合法场景下用户改主意后需新建 run |
 | ADR-11 | **审计日志用 hash chain + 外部签名链头** | 普通 append-only 表 / 仅 hash chain | 链内修改、尾部截断和整链替换都有独立校验材料 | 写入需串行，且要维护独立锚点与密钥轮换 |
 | ADR-12 | **数字与事实不参与上下文压缩** | 统一压缩全部上下文 | 压缩会破坏数值精确性；叙述可压缩，数字不可 | 上下文体积下降幅度受限 |
@@ -1399,7 +1369,9 @@ flowchart LR
 
 ### MVP 边界（最小可演示版本）
 
-如果时间紧张，**MVP 必须包含**（这些是项目成立的最小集合）：
+以下是早期演示裁剪设想，不能替代现行阶段退出门；尤其 P5 的完整提案和 ROADMAP 要求不因“少数 State/规则演示”自动完成。若以后实际裁剪范围，须明确版本和交付边界，不能改签旧成绩。
+
+如果时间紧张，早期设想的演示集合包括：
 
 - P0 全部
 - P1 的**结构化申报源表格路线**（放弃原生 PDF 与扫描件的高质量还原，

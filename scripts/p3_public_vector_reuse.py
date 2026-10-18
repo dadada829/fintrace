@@ -54,9 +54,100 @@ def validate_pair(source: str, target: str) -> None:
         raise ValueError("vector_reuse_source_target_pair_not_registered")
 
 
+def _project_unused_sender(tree: ast.Module) -> None:
+    """仅折叠已登记、默认 None 的 OQ9 扩展；任何额外差异仍进入整树比较。
+
+    公开生产器直接构造普通客户端且未传 request_sender。这里要求六处新增语法精确
+    匹配，而不是忽略整个请求函数，因此 endpoint/body/重试/解码变化仍会拒绝复用。
+    """
+
+    def dump(node: ast.AST) -> str:
+        return ast.dump(node, include_attributes=False)
+
+    imported = ast.parse("from app.utils.model_request import ModelRequestSender").body[0]
+    if not any(dump(node) == dump(imported) for node in tree.body):
+        return
+    classes = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.ClassDef) and node.name == "EmbeddingClient"
+    ]
+    if len(classes) != 1:
+        raise ValueError("legacy_vector_encoding_protocol_changed")
+    client = classes[0]
+    initializers = [
+        node
+        for node in client.body
+        if isinstance(node, ast.FunctionDef) and node.name == "__init__"
+    ]
+    if len(initializers) != 1:
+        raise ValueError("legacy_vector_encoding_protocol_changed")
+    initializer = initializers[0]
+    expected_function = ast.parse(
+        "def f(*, request_sender: ModelRequestSender | None = None): pass"
+    ).body[0]
+    if not isinstance(expected_function, ast.FunctionDef):
+        raise ValueError("legacy_vector_encoding_protocol_changed")
+    expected_arg = expected_function.args.kwonlyargs[0]
+    indices = [
+        index
+        for index, arg in enumerate(initializer.args.kwonlyargs)
+        if arg.arg == "request_sender"
+    ]
+    if len(indices) != 1:
+        raise ValueError("legacy_vector_encoding_protocol_changed")
+    index = indices[0]
+    default = initializer.args.kw_defaults[index]
+    if (
+        dump(initializer.args.kwonlyargs[index]) != dump(expected_arg)
+        or not isinstance(default, ast.Constant)
+        or default.value is not None
+    ):
+        raise ValueError("legacy_vector_encoding_protocol_changed")
+    del initializer.args.kwonlyargs[index]
+    del initializer.args.kw_defaults[index]
+    expected = {
+        "attribute": ast.parse("self._request_sender = request_sender").body[0],
+        "url": ast.parse('url = f"{self._base_url}/embeddings"').body[0],
+        "bind": ast.parse(
+            "bound = self._request_sender.bind(url, body) if self._request_sender else None"
+        ).body[0],
+        "response": ast.parse(
+            "response = await bound(client, headers=headers) if bound is not None "
+            "else await client.post(url, headers=headers, json=body)"
+        ).body[0],
+    }
+    counts = dict.fromkeys(expected, 0)
+
+    class Projection(ast.NodeTransformer):
+        def visit_Assign(self, node: ast.Assign) -> ast.AST | None:
+            for key, registered_node in expected.items():
+                if dump(node) != dump(registered_node):
+                    continue
+                counts[key] += 1
+                if key == "response":
+                    return ast.parse(
+                        'response = await client.post(f"{self._base_url}/embeddings", '
+                        "headers=headers, json=body)"
+                    ).body[0]
+                return None
+            return self.generic_visit(node)
+
+    for method in client.body:
+        if isinstance(method, (ast.FunctionDef, ast.AsyncFunctionDef)) and method.name in (
+            "__init__",
+            "_request_batch",
+        ):
+            Projection().visit(method)
+    if any(count != 1 for count in counts.values()):
+        raise ValueError("legacy_vector_encoding_protocol_changed")
+    tree.body = [node for node in tree.body if dump(node) != dump(imported)]
+
+
 def protocol_tree(raw: bytes) -> str:
-    """原公开向量生产直接构造客户端；只忽略未调用的两个配置入口变化。"""
+    """直接构造公开客户端时的有效协议；精确投影未使用的配置及默认计量入口。"""
     tree = ast.parse(raw)
+    _project_unused_sender(tree)
     tree.body = [
         n for n in tree.body if not isinstance(n, ast.FunctionDef) or n.name != "init_embedding"
     ]
@@ -82,7 +173,11 @@ def compatible(
         "old_client_sha256": content_sha256(old_client),
         "current_client_sha256": content_sha256(current_client),
         "encoding_and_response_protocol_ast_identical": True,
-        "excluded_unused_entries": ["EmbeddingClient.reconfigure", "init_embedding"],
+        "excluded_unused_entries": [
+            "EmbeddingClient.reconfigure",
+            "init_embedding",
+            "EmbeddingClient.request_sender(default=None)",
+        ],
         "descriptor": current,
     }
 

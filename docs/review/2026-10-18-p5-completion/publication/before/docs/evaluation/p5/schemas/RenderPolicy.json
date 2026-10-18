@@ -1,0 +1,27 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "p5-markdown-v1",
+      "default": "p5-markdown-v1",
+      "title": "Version",
+      "type": "string"
+    },
+    "decimal_places": {
+      "anyOf": [
+        {
+          "maximum": 10,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Decimal Places"
+    }
+  },
+  "title": "RenderPolicy",
+  "type": "object"
+}

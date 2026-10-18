@@ -96,6 +96,9 @@ storage:
   min_free_mb: 512
 
 runs:
+  # OQ9：显式登记供应商能力、冻结语料与独立只读连接后才启用；默认不注册真实检索动作。
+  retrieval_manifest_path: null
+  workflow_enabled: false
   # P4 编排内核（ADR-0034 D3；OQ5 于 2026-10-12 拍板预登记）。
   # 结构性配置：不进 dynamic_config 白名单；每个 run 创建时冻结进 execution_config，
   # 改这里的默认值不影响已有 run，新值须重新通过 lease 与崩溃门。

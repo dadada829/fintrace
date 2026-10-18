@@ -1,0 +1,305 @@
+FFFFFFFFFFFFFFFFFF.FFFFFF.FFFF.FFFF                                      [100%]
+================================== FAILURES ===================================
+___________ test_budget_text_rejects_non_ascii_digits[\uff11\uff12] ___________
+tests\test_p4_review_20261016.py:23: in test_budget_text_rejects_non_ascii_digits
+    with pytest.raises(BudgetError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BudgetError
+___________ test_budget_text_rejects_non_ascii_digits[\u0661\u0662] ___________
+tests\test_p4_review_20261016.py:23: in test_budget_text_rejects_non_ascii_digits
+    with pytest.raises(BudgetError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BudgetError
+_______________ test_budget_text_rejects_non_ascii_digits[\xb2] _______________
+tests\test_p4_review_20261016.py:24: in test_budget_text_rejects_non_ascii_digits
+    parse_limits(limits)
+app\runs\budget.py:251: in parse_limits
+    limits[dimension] = Decimal(text)
+                        ^^^^^^^^^^^^^
+E   decimal.InvalidOperation: [<class 'decimal.ConversionSyntax'>]
+______________ test_budget_text_rejects_non_ascii_digits[\u2460] ______________
+tests\test_p4_review_20261016.py:24: in test_budget_text_rejects_non_ascii_digits
+    parse_limits(limits)
+app\runs\budget.py:251: in parse_limits
+    limits[dimension] = Decimal(text)
+                        ^^^^^^^^^^^^^
+E   decimal.InvalidOperation: [<class 'decimal.ConversionSyntax'>]
+_____________ test_decimal_canonicalization_keeps_every_digit[6] ______________
+tests\test_p4_review_20261016.py:37: in test_decimal_canonicalization_keeps_every_digit
+    assert storable == {"amount": "1234567890123456789012345678.1234567890123456789"}
+E   AssertionError: assert {'amount': '1...000000000000'} == {'amount': '1...890123456789'}
+E     
+E     Differing items:
+E     {'amount': '1234570000000000000000000000'} != {'amount': '1234567890123456789012345678.1234567890123456789'}
+E     Use -v to get more diff
+_____________ test_decimal_canonicalization_keeps_every_digit[28] _____________
+tests\test_p4_review_20261016.py:37: in test_decimal_canonicalization_keeps_every_digit
+    assert storable == {"amount": "1234567890123456789012345678.1234567890123456789"}
+E   AssertionError: assert {'amount': '1...789012345678'} == {'amount': '1...890123456789'}
+E     
+E     Differing items:
+E     {'amount': '1234567890123456789012345678'} != {'amount': '1234567890123456789012345678.1234567890123456789'}
+E     Use -v to get more diff
+________ test_canonicalization_rejects_keys_colliding_after_nfc[args0] ________
+tests\test_p4_review_20261016.py:44: in test_canonicalization_rejects_keys_colliding_after_nfc
+    with pytest.raises(CanonicalizationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE CanonicalizationError
+________ test_canonicalization_rejects_keys_colliding_after_nfc[args1] ________
+tests\test_p4_review_20261016.py:44: in test_canonicalization_rejects_keys_colliding_after_nfc
+    with pytest.raises(CanonicalizationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE CanonicalizationError
+_______________ test_canonicalization_rejects_jsonb_nul[args0] ________________
+tests\test_p4_review_20261016.py:50: in test_canonicalization_rejects_jsonb_nul
+    with pytest.raises(CanonicalizationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE CanonicalizationError
+_______________ test_canonicalization_rejects_jsonb_nul[args1] ________________
+tests\test_p4_review_20261016.py:50: in test_canonicalization_rejects_jsonb_nul
+    with pytest.raises(CanonicalizationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE CanonicalizationError
+_______________ test_canonicalization_rejects_jsonb_nul[args2] ________________
+tests\test_p4_review_20261016.py:50: in test_canonicalization_rejects_jsonb_nul
+    with pytest.raises(CanonicalizationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE CanonicalizationError
+_ test_invalid_second_dimension_does_not_partially_change_budget[reserve-bad0] _
+tests\test_p4_review_20261016.py:67: in test_invalid_second_dimension_does_not_partially_change_budget
+    assert state == before
+E   AssertionError: assert BudgetState(l..._refs=set())}) == BudgetState(l...dimensions={})
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['dimensions']
+E     
+E     Drill down into differing attribute dimensions:
+E       dimensions: {<BudgetDimension.TOKENS: 'tokens'>: DimensionState(reserved=Decimal('0'), settled=Decimal('0'), released=Decimal('0'), outstanding_by_ref={'r': Decimal('5')}, settled_refs=set(), released_refs=set()), <BudgetDimension.TOOL_CALLS: 'tool_calls'>: DimensionState(reserved=Decimal('0'), settled=Decimal('0'), released=Decimal('0'), outstanding_by_ref={}, settled_refs=set(), released_refs=set())} != {}...
+E     
+E     ...Full output truncated (14 lines hidden), use '-vv' to show
+_ test_invalid_second_dimension_does_not_partially_change_budget[reserve-bad1] _
+tests\test_p4_review_20261016.py:67: in test_invalid_second_dimension_does_not_partially_change_budget
+    assert state == before
+E   AssertionError: assert BudgetState(l..._refs=set())}) == BudgetState(l...dimensions={})
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['dimensions']
+E     
+E     Drill down into differing attribute dimensions:
+E       dimensions: {<BudgetDimension.TOKENS: 'tokens'>: DimensionState(reserved=Decimal('0'), settled=Decimal('0'), released=Decimal('0'), outstanding_by_ref={}, settled_refs=set(), released_refs=set())} != {}...
+E     
+E     ...Full output truncated (8 lines hidden), use '-vv' to show
+_ test_invalid_second_dimension_does_not_partially_change_budget[reserve-bad2] _
+tests\test_p4_review_20261016.py:66: in test_invalid_second_dimension_does_not_partially_change_budget
+    getattr(state, operation)("r", {D.TOKENS: Decimal(5), D.TOOL_CALLS: bad})
+app\runs\budget.py:155: in reserve
+    if not self.can_reserve(reservations):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\runs\budget.py:144: in can_reserve
+    if amount < ZERO:
+       ^^^^^^^^^^^^^
+E   decimal.InvalidOperation: [<class 'decimal.InvalidOperation'>]
+_ test_invalid_second_dimension_does_not_partially_change_budget[reserve-bad3] _
+tests\test_p4_review_20261016.py:67: in test_invalid_second_dimension_does_not_partially_change_budget
+    assert state == before
+E   AssertionError: assert BudgetState(l..._refs=set())}) == BudgetState(l...dimensions={})
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['dimensions']
+E     
+E     Drill down into differing attribute dimensions:
+E       dimensions: {<BudgetDimension.TOKENS: 'tokens'>: DimensionState(reserved=Decimal('0'), settled=Decimal('0'), released=Decimal('0'), outstanding_by_ref={}, settled_refs=set(), released_refs=set()), <BudgetDimension.TOOL_CALLS: 'tool_calls'>: DimensionState(reserved=Decimal('0'), settled=Decimal('0'), released=Decimal('0'), outstanding_by_ref={}, settled_refs=set(), released_refs=set())} != {}...
+E     
+E     ...Full output truncated (14 lines hidden), use '-vv' to show
+_ test_invalid_second_dimension_does_not_partially_change_budget[settle-bad0] _
+tests\test_p4_review_20261016.py:67: in test_invalid_second_dimension_does_not_partially_change_budget
+    assert state == before
+E   AssertionError: assert BudgetState(l..._refs=set())}) == BudgetState(l..._refs=set())})
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['dimensions']
+E     
+E     Drill down into differing attribute dimensions:
+E       dimensions: {<BudgetDimension.TOKENS: 'tokens'>: DimensionState(reserved=Decimal('0'), settled=Decimal('5'), released=Decimal('0'), outstanding_by_ref={'r': Decimal('5')}, settled_refs={'r'}, released_refs=set()), <BudgetDimension.TOOL_CALLS: 'tool_calls'>: DimensionState(reserved=Decimal('0'), settled=Decimal('0'), released=Decimal('0'), outstanding_by_ref={'r': Decimal('2')}, settled_refs=set(), released_refs=set())} != {<BudgetDimension.TOKEN...
+E     
+E     ...Full output truncated (5 lines hidden), use '-vv' to show
+_ test_invalid_second_dimension_does_not_partially_change_budget[settle-bad1] _
+tests\test_p4_review_20261016.py:67: in test_invalid_second_dimension_does_not_partially_change_budget
+    assert state == before
+E   AssertionError: assert BudgetState(l..._refs=set())}) == BudgetState(l..._refs=set())})
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['dimensions']
+E     
+E     Drill down into differing attribute dimensions:
+E       dimensions: {<BudgetDimension.TOKENS: 'tokens'>: DimensionState(reserved=Decimal('0'), settled=Decimal('5'), released=Decimal('0'), outstanding_by_ref={'r': Decimal('5')}, settled_refs={'r'}, released_refs=set()), <BudgetDimension.TOOL_CALLS: 'tool_calls'>: DimensionState(reserved=Decimal('0'), settled=Decimal('0'), released=Decimal('0'), outstanding_by_ref={'r': Decimal('2')}, settled_refs=set(), released_refs=set())} != {<BudgetDimension.TOKEN...
+E     
+E     ...Full output truncated (5 lines hidden), use '-vv' to show
+_ test_invalid_second_dimension_does_not_partially_change_budget[settle-bad2] _
+tests\test_p4_review_20261016.py:66: in test_invalid_second_dimension_does_not_partially_change_budget
+    getattr(state, operation)("r", {D.TOKENS: Decimal(5), D.TOOL_CALLS: bad})
+app\runs\budget.py:175: in settle
+    if amount > (outstanding[dimension] or ZERO):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   decimal.InvalidOperation: [<class 'decimal.InvalidOperation'>]
+__ test_duplicate_second_dimension_does_not_partially_change_budget[reserve] __
+tests\test_p4_review_20261016.py:80: in test_duplicate_second_dimension_does_not_partially_change_budget
+    assert state == before
+E   AssertionError: assert BudgetState(l..._refs=set())}) == BudgetState(l..._refs=set())})
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['dimensions']
+E     
+E     Drill down into differing attribute dimensions:
+E       dimensions: {<BudgetDimension.TOOL_CALLS: 'tool_calls'>: DimensionState(reserved=Decimal('0'), settled=Decimal('0'), released=Decimal('0'), outstanding_by_ref={'r': Decimal('2')}, settled_refs=set(), released_refs=set()), <BudgetDimension.TOKENS: 'tokens'>: DimensionState(reserved=Decimal('0'), settled=Decimal('0'), released=Decimal('0'), outstanding_by_ref={'r': Decimal('5')}, settled_refs=set(), released_refs=set())} != {<BudgetDimension.TOOL_...
+E     
+E     ...Full output truncated (10 lines hidden), use '-vv' to show
+__ test_duplicate_second_dimension_does_not_partially_change_budget[settle] ___
+tests\test_p4_review_20261016.py:80: in test_duplicate_second_dimension_does_not_partially_change_budget
+    assert state == before
+E   AssertionError: assert BudgetState(l..._refs=set())}) == BudgetState(l..._refs=set())})
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['dimensions']
+E     
+E     Drill down into differing attribute dimensions:
+E       dimensions: {<BudgetDimension.TOOL_CALLS: 'tool_calls'>: DimensionState(reserved=Decimal('0'), settled=Decimal('1'), released=Decimal('0'), outstanding_by_ref={'r': Decimal('1')}, settled_refs={'r'}, released_refs=set()), <BudgetDimension.TOKENS: 'tokens'>: DimensionState(reserved=Decimal('0'), settled=Decimal('5'), released=Decimal('0'), outstanding_by_ref={'r': Decimal('5')}, settled_refs={'r'}, released_refs=set())} != {<BudgetDimension.TOOL_...
+E     
+E     ...Full output truncated (5 lines hidden), use '-vv' to show
+________ test_missing_reserve_for_zero_usage_does_not_partially_settle ________
+tests\test_p4_review_20261016.py:89: in test_missing_reserve_for_zero_usage_does_not_partially_settle
+    assert state == before
+E   AssertionError: assert BudgetState(l..._refs=set())}) == BudgetState(l..._refs=set())})
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['dimensions']
+E     
+E     Drill down into differing attribute dimensions:
+E       dimensions: {<BudgetDimension.TOKENS: 'tokens'>: DimensionState(reserved=Decimal('0'), settled=Decimal('5'), released=Decimal('0'), outstanding_by_ref={'r': Decimal('5')}, settled_refs={'r'}, released_refs=set()), <BudgetDimension.TOOL_CALLS: 'tool_calls'>: DimensionState(reserved=Decimal('0'), settled=Decimal('0'), released=Decimal('0'), outstanding_by_ref={}, settled_refs=set(), released_refs=set())} != {<BudgetDimension.TOKENS: 'tokens'>: Dim...
+E     
+E     ...Full output truncated (11 lines hidden), use '-vv' to show
+______________________ test_release_validation_is_atomic ______________________
+tests\test_p4_review_20261016.py:99: in test_release_validation_is_atomic
+    assert state == before
+E   AssertionError: assert BudgetState(l..._refs={'r'})}) == BudgetState(l..._refs={'r'})})
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['dimensions']
+E     
+E     Drill down into differing attribute dimensions:
+E       dimensions: {<BudgetDimension.TOKENS: 'tokens'>: DimensionState(reserved=Decimal('0'), settled=Decimal('0'), released=Decimal('10'), outstanding_by_ref={'r': Decimal('0')}, settled_refs=set(), released_refs={'r'}), <BudgetDimension.TOOL_CALLS: 'tool_calls'>: DimensionState(reserved=Decimal('0'), settled=Decimal('0'), released=Decimal('1'), outstanding_by_ref={'r': Decimal('1')}, settled_refs=set(), released_refs={'r'})} != {<BudgetDimension.TOKE...
+E     
+E     ...Full output truncated (5 lines hidden), use '-vv' to show
+_______________ test_invalid_frozen_integer_keeps_default[NaN] ________________
+tests\test_p4_review_20261016.py:104: in test_invalid_frozen_integer_keeps_default
+    resolved = _frozen_params(
+app\runs\worker.py:129: in _frozen_params
+    resolved: int | float = int(value) if integral else value
+                            ^^^^^^^^^^
+E   ValueError: cannot convert float NaN to integer
+_____________ test_invalid_frozen_integer_keeps_default[Infinity] _____________
+tests\test_p4_review_20261016.py:104: in test_invalid_frozen_integer_keeps_default
+    resolved = _frozen_params(
+app\runs\worker.py:129: in _frozen_params
+    resolved: int | float = int(value) if integral else value
+                            ^^^^^^^^^^
+E   OverflowError: cannot convert float infinity to integer
+_______________ test_invalid_frozen_integer_keeps_default[0.5] ________________
+tests\test_p4_review_20261016.py:107: in test_invalid_frozen_integer_keeps_default
+    assert resolved == (60, 20.0, 3, 2)
+E   assert (0, 20.0, 3, 2) == (60, 20.0, 3, 2)
+E     
+E     At index 0 diff: 0 != 60
+E     Use -v to get more diff
+_______________ test_invalid_frozen_integer_keeps_default[1.5] ________________
+tests\test_p4_review_20261016.py:107: in test_invalid_frozen_integer_keeps_default
+    assert resolved == (60, 20.0, 3, 2)
+E   assert (1, 20.0, 3, 2) == (60, 20.0, 3, 2)
+E     
+E     At index 0 diff: 1 != 60
+E     Use -v to get more diff
+_____________ test_non_finite_frozen_heartbeat_keeps_default[NaN] _____________
+tests\test_p4_review_20261016.py:115: in test_non_finite_frozen_heartbeat_keeps_default
+    assert resolved == (60, 20.0, 3, 2)
+E   assert (60, nan, 3, 2) == (60, 20.0, 3, 2)
+E     
+E     At index 1 diff: nan != 20.0
+E     Use -v to get more diff
+__________ test_non_finite_frozen_heartbeat_keeps_default[Infinity] ___________
+tests\test_p4_review_20261016.py:115: in test_non_finite_frozen_heartbeat_keeps_default
+    assert resolved == (60, 20.0, 3, 2)
+E   assert (60, inf, 3, 2) == (60, 20.0, 3, 2)
+E     
+E     At index 1 diff: inf != 20.0
+E     Use -v to get more diff
+_____ test_api_rejects_invalid_inputs_without_residue_and_freezes_suspect _____
+tests\test_p4_review_20261016_integration.py:81: in test_api_rejects_invalid_inputs_without_residue_and_freezes_suspect
+    assert response.status_code == 422
+E   assert 202 == 422
+E    +  where 202 = <Response [202 Accepted]>.status_code
+------------------------------ Captured log call ------------------------------
+WARNING  fintrace.redis:redis.py:90 redis_connect_failed
+_____ test_scanner_does_not_starve_pending_run_after_sixteen_active_runs ______
+tests\test_p4_review_20261016_integration.py:106: in test_scanner_does_not_starve_pending_run_after_sixteen_active_runs
+    assert await worker._scan_and_claim() == 1
+E   assert 0 == 1
+_____________________ test_scanner_claims_with_frozen_ttl _____________________
+tests\test_p4_review_20261016_integration.py:124: in test_scanner_claims_with_frozen_ttl
+    assert Decimal(55) < ttl <= Decimal(60)
+E   AssertionError: assert Decimal('55') < Decimal('4.965235')
+E    +  where Decimal('55') = Decimal(55)
+_______ test_retry_without_send_confirmation_keeps_reservation_unknown ________
+tests\test_p4_review_20261016_integration.py:144: in test_retry_without_send_confirmation_keeps_reservation_unknown
+    assert step.status is StepStatus.UNKNOWN
+E   AssertionError: assert <StepStatus.RUNNING: 'running'> is <StepStatus.UNKNOWN: 'unknown'>
+E    +  where <StepStatus.RUNNING: 'running'> = <app.db.models.runs.RunStep object at 0x00000181EFD1A0B0>.status
+E    +  and   <StepStatus.UNKNOWN: 'unknown'> = StepStatus.UNKNOWN
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_p4_review_20261016.py::test_budget_text_rejects_non_ascii_digits[\uff11\uff12]
+FAILED tests/test_p4_review_20261016.py::test_budget_text_rejects_non_ascii_digits[\u0661\u0662]
+FAILED tests/test_p4_review_20261016.py::test_budget_text_rejects_non_ascii_digits[\xb2]
+FAILED tests/test_p4_review_20261016.py::test_budget_text_rejects_non_ascii_digits[\u2460]
+FAILED tests/test_p4_review_20261016.py::test_decimal_canonicalization_keeps_every_digit[6]
+FAILED tests/test_p4_review_20261016.py::test_decimal_canonicalization_keeps_every_digit[28]
+FAILED tests/test_p4_review_20261016.py::test_canonicalization_rejects_keys_colliding_after_nfc[args0]
+FAILED tests/test_p4_review_20261016.py::test_canonicalization_rejects_keys_colliding_after_nfc[args1]
+FAILED tests/test_p4_review_20261016.py::test_canonicalization_rejects_jsonb_nul[args0]
+FAILED tests/test_p4_review_20261016.py::test_canonicalization_rejects_jsonb_nul[args1]
+FAILED tests/test_p4_review_20261016.py::test_canonicalization_rejects_jsonb_nul[args2]
+FAILED tests/test_p4_review_20261016.py::test_invalid_second_dimension_does_not_partially_change_budget[reserve-bad0]
+FAILED tests/test_p4_review_20261016.py::test_invalid_second_dimension_does_not_partially_change_budget[reserve-bad1]
+FAILED tests/test_p4_review_20261016.py::test_invalid_second_dimension_does_not_partially_change_budget[reserve-bad2]
+FAILED tests/test_p4_review_20261016.py::test_invalid_second_dimension_does_not_partially_change_budget[reserve-bad3]
+FAILED tests/test_p4_review_20261016.py::test_invalid_second_dimension_does_not_partially_change_budget[settle-bad0]
+FAILED tests/test_p4_review_20261016.py::test_invalid_second_dimension_does_not_partially_change_budget[settle-bad1]
+FAILED tests/test_p4_review_20261016.py::test_invalid_second_dimension_does_not_partially_change_budget[settle-bad2]
+FAILED tests/test_p4_review_20261016.py::test_duplicate_second_dimension_does_not_partially_change_budget[reserve]
+FAILED tests/test_p4_review_20261016.py::test_duplicate_second_dimension_does_not_partially_change_budget[settle]
+FAILED tests/test_p4_review_20261016.py::test_missing_reserve_for_zero_usage_does_not_partially_settle
+FAILED tests/test_p4_review_20261016.py::test_release_validation_is_atomic - ...
+FAILED tests/test_p4_review_20261016.py::test_invalid_frozen_integer_keeps_default[NaN]
+FAILED tests/test_p4_review_20261016.py::test_invalid_frozen_integer_keeps_default[Infinity]
+FAILED tests/test_p4_review_20261016.py::test_invalid_frozen_integer_keeps_default[0.5]
+FAILED tests/test_p4_review_20261016.py::test_invalid_frozen_integer_keeps_default[1.5]
+FAILED tests/test_p4_review_20261016.py::test_non_finite_frozen_heartbeat_keeps_default[NaN]
+FAILED tests/test_p4_review_20261016.py::test_non_finite_frozen_heartbeat_keeps_default[Infinity]
+FAILED tests/test_p4_review_20261016_integration.py::test_api_rejects_invalid_inputs_without_residue_and_freezes_suspect
+FAILED tests/test_p4_review_20261016_integration.py::test_scanner_does_not_starve_pending_run_after_sixteen_active_runs
+FAILED tests/test_p4_review_20261016_integration.py::test_scanner_claims_with_frozen_ttl
+FAILED tests/test_p4_review_20261016_integration.py::test_retry_without_send_confirmation_keeps_reservation_unknown
+32 failed, 3 passed, 1 warning in 12.18s

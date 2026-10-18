@@ -1,0 +1,356 @@
+{
+  "$defs": {
+    "AnalysisPeriod": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/PeriodType"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Start"
+        },
+        "end": {
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "start",
+        "end"
+      ],
+      "title": "AnalysisPeriod",
+      "type": "object"
+    },
+    "FormulaInput": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Role",
+          "type": "string"
+        },
+        "fact_id": {
+          "format": "uuid",
+          "title": "Fact Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "fact_id"
+      ],
+      "title": "FormulaInput",
+      "type": "object"
+    },
+    "Measure": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "currency",
+            "ratio",
+            "days"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/FormulaInput"
+          },
+          "title": "Inputs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "value",
+        "unit",
+        "inputs"
+      ],
+      "title": "Measure",
+      "type": "object"
+    },
+    "PeerComparison": {
+      "additionalProperties": false,
+      "properties": {
+        "period": {
+          "$ref": "#/$defs/AnalysisPeriod"
+        },
+        "values": {
+          "items": {
+            "$ref": "#/$defs/PeerValue"
+          },
+          "title": "Values",
+          "type": "array"
+        },
+        "exclusions": {
+          "items": {
+            "$ref": "#/$defs/PeerExclusion"
+          },
+          "title": "Exclusions",
+          "type": "array"
+        },
+        "q1": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Q1"
+        },
+        "q3": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Q3"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "pattern": ".*\\S.*",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "period",
+        "values",
+        "exclusions",
+        "q1",
+        "q3",
+        "reason"
+      ],
+      "title": "PeerComparison",
+      "type": "object"
+    },
+    "PeerExclusion": {
+      "additionalProperties": false,
+      "properties": {
+        "entity_id": {
+          "format": "uuid",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "snapshot_sha256": {
+          "title": "Snapshot Sha256",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entity_id",
+        "snapshot_sha256",
+        "reason"
+      ],
+      "title": "PeerExclusion",
+      "type": "object"
+    },
+    "PeerValue": {
+      "additionalProperties": false,
+      "properties": {
+        "entity_id": {
+          "format": "uuid",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "economic_group": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "title": "Economic Group",
+          "type": "string"
+        },
+        "snapshot_sha256": {
+          "title": "Snapshot Sha256",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/FormulaInput"
+          },
+          "title": "Inputs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "entity_id",
+        "economic_group",
+        "snapshot_sha256",
+        "value",
+        "inputs"
+      ],
+      "title": "PeerValue",
+      "type": "object"
+    },
+    "PeriodType": {
+      "description": "期间类型。区分\"期末余额\"与\"期间发生额\"是勾稽校验的前提（P2 任务清单）。",
+      "enum": [
+        "point_in_time",
+        "duration",
+        "average"
+      ],
+      "title": "PeriodType",
+      "type": "string"
+    },
+    "RuleOutcome": {
+      "enum": [
+        "triggered",
+        "clear",
+        "not_applicable",
+        "unassessed"
+      ],
+      "title": "RuleOutcome",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "code": {
+      "maxLength": 500,
+      "minLength": 1,
+      "pattern": ".*\\S.*",
+      "title": "Code",
+      "type": "string"
+    },
+    "version": {
+      "const": "2",
+      "default": "2",
+      "title": "Version",
+      "type": "string"
+    },
+    "period": {
+      "$ref": "#/$defs/AnalysisPeriod"
+    },
+    "input_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Input Sha256",
+      "type": "string"
+    },
+    "policy_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Policy Sha256",
+      "type": "string"
+    },
+    "outcome": {
+      "$ref": "#/$defs/RuleOutcome"
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": ".*\\S.*",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Reason"
+    },
+    "explanation": {
+      "maxLength": 500,
+      "minLength": 1,
+      "pattern": ".*\\S.*",
+      "title": "Explanation",
+      "type": "string"
+    },
+    "inputs": {
+      "items": {
+        "$ref": "#/$defs/FormulaInput"
+      },
+      "title": "Inputs",
+      "type": "array"
+    },
+    "measures": {
+      "items": {
+        "$ref": "#/$defs/Measure"
+      },
+      "title": "Measures",
+      "type": "array"
+    },
+    "qualification_hashes": {
+      "default": [],
+      "items": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "title": "Qualification Hashes",
+      "type": "array"
+    },
+    "peer_comparison": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PeerComparison"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "code",
+    "period",
+    "input_sha256",
+    "policy_sha256",
+    "outcome",
+    "reason",
+    "explanation",
+    "inputs",
+    "measures"
+  ],
+  "title": "RuleResult",
+  "type": "object"
+}

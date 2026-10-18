@@ -2,6 +2,7 @@
 
 - `POST /runs`：提交计划创建 run（同事务写 run+步骤+事件），唤醒 worker；
 - `GET /runs/{id}`：run 视图 + 步骤列表；
+- `POST /runs/{id}/cancel`：持久取消意图，由 worker 对账并收敛；
 - `GET /runs/{id}/events`：持久 SSE 与断线重放（复用 `app/observability/sse.py`，
   游标校验/Last-Event-ID/心跳/终态收敛与 P1 ingest-events 同构）。
 
@@ -17,17 +18,18 @@ from collections.abc import AsyncIterator
 from typing import Any
 
 from fastapi import Header, Query, Request
-from sqlalchemy import select
+from sqlalchemy import select, text
 from starlette.responses import StreamingResponse
 
 from app.api.envelope import make_router
-from app.api.schemas.runs import CreateRunRequest, RunView
+from app.api.schemas.runs import CreateRunRequest, ResumeRunRequest, RunView
 from app.db.models.runs import Run, RunEvent, RunStep
 from app.errors import DatabaseUnavailableError, NotFoundError, ValidationError
 from app.observability.context import get_trace_id
 from app.observability.sse import SSE_MEDIA_TYPE, format_comment, format_sse
 from app.runs import repository
 from app.runs.actions import registry_version
+from app.runs.retrieval import RetrievalAction
 from app.runs.runtime import RunsRuntime
 
 router = make_router(tags=["runs"])
@@ -48,6 +50,66 @@ def _runtime(request: Request) -> RunsRuntime:
 @router.post("/runs", status_code=202, summary="提交计划创建编排 run")
 async def create_run(request: Request, body: CreateRunRequest) -> RunView:
     runtime = _runtime(request)
+    if body.kind == "due_diligence":
+        if not runtime.config.workflow_enabled:
+            raise ValidationError("P4-B 当前未启用")
+        if body.workflow is None and body.diligence is None:
+            raise ValidationError("尽调请求缺少 workflow")
+        from app.workflow.repository import create_workflow
+
+        execution_config = {
+            "action_registry_version": registry_version(runtime.registry),
+            "lease_ttl_s": runtime.config.lease_ttl_s,
+            "heartbeat_interval_s": runtime.config.heartbeat_interval_s,
+            "max_attempts": runtime.config.max_attempts,
+            "suspect_after_missed_heartbeats": runtime.config.suspect_after_missed_heartbeats,
+        }
+        if body.diligence is not None:
+            if not runtime.config.diligence_enabled:
+                raise ValidationError("P5 尽调能力当前未启用")
+            from app.diligence.creation import create_diligence
+            from app.diligence.store import load_inputs
+
+            async with runtime.factory() as session:
+                prepared = await load_inputs(session, body.diligence.input_sha256)
+            if (
+                prepared.attribution is not None
+                and not runtime.config.diligence_attribution_enabled
+            ):
+                raise ValidationError("该输入包需要尚未启用的在线归因出口")
+            if prepared.retrieval_manifest_sha256 is not None:
+                retrieval = runtime.registry.get("p3.retrieve@1")
+                if (
+                    not isinstance(retrieval, RetrievalAction)
+                    or retrieval.manifest.fingerprint != prepared.retrieval_manifest_sha256
+                ):
+                    raise ValidationError("检索运行时与冻结输入不一致")
+                for revision in prepared.evidence_revisions:
+                    for query in revision.retrieval_requests:
+                        retrieval.validate_args(query.request().model_dump(mode="json"))
+                execution_config.update(retrieval.frozen_config())
+
+            run = await create_diligence(
+                runtime.factory,
+                input_sha256=body.diligence.input_sha256,
+                request_id=body.diligence.create_request_id,
+                namespace=runtime.config.diligence_namespace,
+                budget_limits=body.budget_limits,
+                execution_config=execution_config,
+                trace_id=get_trace_id(),
+            )
+        else:
+            if body.workflow is None:
+                raise ValidationError("缺少工作流请求")
+            run = await create_workflow(
+                runtime.factory,
+                body.workflow,
+                budget_limits=body.budget_limits,
+                execution_config=execution_config,
+                trace_id=get_trace_id(),
+            )
+        runtime.wake_worker(run.run_id)
+        return await _run_view(runtime, run.run_id)
     plan = [
         repository.PlanStep(
             logical_step_id=item.logical_step_id,
@@ -60,7 +122,11 @@ async def create_run(request: Request, body: CreateRunRequest) -> RunView:
     # 必须在创建时 422 拒绝，而不是物化出一个 pending run、执行期再判 denied → run failed
     # （把可预防的输入错误变成一次真实的失败运行，污染失败率与"非法迁移 0 例"门禁）。
     for item in body.plan:
-        runtime.registry.get(item.operation)
+        if item.operation.startswith("p5."):
+            raise ValidationError("P5 业务动作只能由服务端尽调计划生成")
+        action = runtime.registry.get(item.operation)
+        if isinstance(action, RetrievalAction):
+            action.validate_args(item.canonical_args)
     # 故障注入只在显式开启时接受（生产默认关闭）。注入走进程内侧信道，不落库、
     # 不进 canonical_args（不参与 hash 与动作身份，也不进 digest）。
     if body.inject is not None and not runtime.config.allow_test_inject:
@@ -74,7 +140,12 @@ async def create_run(request: Request, body: CreateRunRequest) -> RunView:
         "lease_ttl_s": runtime.config.lease_ttl_s,
         "heartbeat_interval_s": runtime.config.heartbeat_interval_s,
         "max_attempts": runtime.config.max_attempts,
+        "suspect_after_missed_heartbeats": runtime.config.suspect_after_missed_heartbeats,
     }
+    for item in body.plan:
+        action = runtime.registry.get(item.operation)
+        if isinstance(action, RetrievalAction):
+            execution_config.update(action.frozen_config())
     run = await repository.create_run(
         runtime.factory,
         kind=body.kind,
@@ -89,6 +160,66 @@ async def create_run(request: Request, body: CreateRunRequest) -> RunView:
         runtime.register_injection(run.run_id, body.inject)
     runtime.wake_worker(run.run_id)
     return await _run_view(runtime, run.run_id)
+
+
+@router.get("/runs/{run_id}/report", summary="读取同一版本的最终报告与渲染")
+async def diligence_report(request: Request, run_id: uuid.UUID) -> dict[str, Any]:
+    from app.diligence.store import published_report
+
+    async with _runtime(request).factory() as session:
+        return await published_report(session, run_id)
+
+
+@router.get("/runs/{run_id}/findings", summary="读取已发布报告的稳定风险次序")
+async def diligence_findings(
+    request: Request,
+    run_id: uuid.UUID,
+    offset: int = Query(default=0, ge=0),
+    limit: int = Query(default=50, ge=1, le=100),
+) -> dict[str, Any]:
+    result = await diligence_report(request, run_id)
+    findings = result["report"]["findings"]
+    return {
+        "sha256": result["sha256"],
+        "total": len(findings),
+        "offset": offset,
+        "items": findings[offset : offset + limit],
+    }
+
+
+@router.get("/runs/{run_id}/citations/{citation_id}", summary="读取当前报告内的完整来源定位")
+async def diligence_citation(
+    request: Request, run_id: uuid.UUID, citation_id: uuid.UUID
+) -> dict[str, Any]:
+    result = await diligence_report(request, run_id)
+    citation = next(
+        (c for c in result["report"]["citations"] if c["citation_id"] == str(citation_id)), None
+    )
+    if citation is None:
+        raise NotFoundError("引用不属于该 run 的已发布报告")
+    return {"sha256": result["sha256"], "citation": citation}
+
+
+@router.post("/runs/{run_id}/resume", status_code=202, summary="登记工作流恢复意图")
+async def resume_run(request: Request, run_id: uuid.UUID, body: ResumeRunRequest) -> dict[str, Any]:
+    runtime = _runtime(request)
+    if not runtime.config.workflow_enabled:
+        raise ValidationError("P4-B 当前未启用")
+    from app.workflow.repository import resume
+
+    result = await resume(
+        runtime.factory, run_id, request_id=body.request_id, expected_version=body.expected_version
+    )
+    runtime.wake_worker(run_id)
+    return result
+
+
+@router.post("/runs/{run_id}/cancel", status_code=202, summary="登记编排取消意图")
+async def cancel_run(request: Request, run_id: uuid.UUID) -> RunView:
+    runtime = _runtime(request)
+    await repository.request_cancel(runtime.factory, run_id)
+    runtime.wake_worker(run_id)
+    return await _run_view(runtime, run_id)
 
 
 @router.get("/runs/{run_id}", summary="查询 run 状态与步骤")
@@ -173,6 +304,7 @@ async def _event_batch(
 
 async def _run_view(runtime: RunsRuntime, run_id: uuid.UUID) -> RunView:
     async with runtime.factory() as session:
+        await session.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"))
         run = await session.get(Run, run_id)
         if run is None:
             raise NotFoundError("任务不存在", details={"run_id": str(run_id)})
@@ -184,6 +316,15 @@ async def _run_view(runtime: RunsRuntime, run_id: uuid.UUID) -> RunView:
             ).all()
         )
         info: dict[str, Any] = repository.run_info(run)
+        if run.kind == "due_diligence":
+            from app.workflow.repository import read_progress
+
+            info["workflow"] = await read_progress(session, run_id)
+            info.update(
+                goal=run.goal,
+                goal_sha256=run.goal_sha256,
+                goal_locked_at=run.goal_locked_at.isoformat() if run.goal_locked_at else None,
+            )
         return RunView(
             **info,
             steps=[

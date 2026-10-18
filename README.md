@@ -8,29 +8,20 @@
 > 数字与规则由确定性代码负责，LLM 只做解释与归因；状态机负责可恢复的长程执行。
 > RAG 只是其中一块拼图（详见 [ROADMAP.md §1 能力价值矩阵](./ROADMAP.md)）。
 
-**当前进度（2026-10-16）：P0、P1 已验收关闭；P2 的 SEC/A 股年度主表核心已正式验收关闭；P3 基础 RAG 模块已交付，严格 P3 验收单独开放。**
-P0 已提交依赖锁，同一候选在两套干净 Python 3.11 环境通过完整质量门、迁移往返与真实 HTTP 启停；
-过程与边界见 [P0 关闭记录](./docs/reviews/2026-09-30-p0-closure.md)。
-P2 的 PDF 结构防线、续表、口径事实查询、权威度版本链、独立校验和确定性计算已接入；
-年度核心的完整金标准、人工审批及首次未见验收已完成，依据 [v5 正式验收](./docs/reviews/2026-10-04-p2-core-v5-first-run.md)。
-季度、港股、附注及更广覆盖的官方来源核验仍是独立扩展任务，见 [TODO](./TODO.md)。
-P3 已提供结构化优先、四路混合检索、融合、重排、原文回查及 `POST /api/v1/retrieve`；
-[基础 RAG 交付说明](./docs/implementation/2026-10-16-p3-basic-rag-delivery.md)包含冻结候选、完整已有数据离线回归、原件回读入口及限制；文本证据未校准时仍保守拒答，pro 不作为每次检索的必经步骤。
-[Task 0/1 准备交付](./docs/implementation/2026-10-06-p3-task01-bootstrap.md)和 [F-01 预检修复](./docs/implementation/2026-10-09-p3-f01-protocol-fix.md)已有记录。
-[Task 2 证据匹配](./docs/implementation/2026-10-09-p3-task2-evidence-match.md)已完成公开来源重放与回归；
-[Task 3 引用契约](./docs/implementation/2026-10-09-p3-task3-quote-contract.md)已冻结现有规范、代码摘要与固定样例。
-[Task 4 切分与密封工具](./docs/implementation/2026-10-09-p3-task4-split-seal.md)已交付公开重放与持久化账本；
-[VM 内工程访问修复](./docs/implementation/2026-10-09-p3-vm-access-isolation.md)保留此前拒绝路径快照；随后已按用户要求[恢复 root SSH](./docs/implementation/2026-10-09-p3-root-ssh-restore.md)，当前工程管理员隔离不成立；宿主机仍由工程与负责人共用。
-[Task 4 公开角色部署验收](./docs/implementation/2026-10-09-p3-task4-role-pilot-acceptance.md)已在 VM 通过：实际 runner/scorer 输入隔离、公开消费账本与固定代码镜像核对通过；正式隔离仍未齐。
-[50 题标注指南试点](./docs/implementation/2026-10-09-p3-guideline-pilot-50.md)的 65/65 来源组核验通过；负责人已复核通过，[指南 v1 与收据已冻结](./docs/implementation/2026-10-09-p3-guideline-freeze.md)。
-[六份私有报告及资格元数据](./docs/implementation/2026-10-09-p3-six-holdout-inventory.md)已核验：来源摘要 6/6 一致，负责人家族复核通过，资格声明 6/6，原切分保留。
-[公开 Train/Dev 160 题](./docs/implementation/2026-10-09-p3-public-train-dev.md)已完成 203/203 来源组核验；[新增 110 题及跨页补充已独立复核并冻结](./docs/implementation/2026-10-09-p3-public-annotation-freeze.md)，运行 binding 仍开放。
-[剩余标注准备](./docs/implementation/2026-10-09-p3-remaining-annotation.md)已交付 42 个公开负例草案和 40 正例/21 负例的私有分配；实际负例核验及私有标注继续开放。
-[来源摘要补齐](./docs/implementation/2026-10-09-p3-public-source-completion.md)已完成四份公开原件核验，30/30 来源摘要绑定，原 14/10/6 切分与已复核题目保持。
-[负责人标注工作区](./docs/implementation/2026-10-09-p3-owner-annotation-workspace.md)已在 CentOS 建立；[私有 40 正例及 21 负例草案已补齐](./docs/implementation/2026-10-10-p3-ibm-annotation-completion.md)，405/405 原件单元和 48/48 必需组核验通过，已有 55 项与原六份报告保持原字节。公开 160 题及私有 40 题的正例内容已齐，私有独立复核、附件资格及完整 corpus 前提仍待完成。
-正式密封仍待完整隔离、正式标注/负例核验、运行 binding 与协议采纳。随后完成 manifest/实库 guard/ceiling、数据冻结，再开展对照评测、校准和密封验收。
-HTTP 上传目前完成解析、切片及可选向量化；Facts 流水线尚未接入上传任务，文本证据路径默认未校准。
-完整尽调编排和报告生成仍属于 P4/P5 后续工作，具体退出门见 [路线图](./ROADMAP.md)。
+**当前进度（2026-10-18）**：P0/P1 正式关闭，P2 年度核心正式关闭；P3 基础 RAG 已交付、严格验收开放；P4 原生编排和零模型工程验收已交付、真实接入开放；P5 完整业务代码与持久八 State 已实现，真实在线和总体验收开放；P6～P8 尚未形成阶段级交付。
+
+| 当前能力 | 范围与依据 |
+|---|---|
+| 摄取和可信事实 | HTML/PDF、扫描页 OCR、来源/持久进度与 P2 年度主表核心，见 [P1 关闭](docs/reviews/2026-09-30-p1-full-closure.md)、[P2 正式验收](docs/reviews/2026-10-04-p2-core-v5-first-run.md)；季度/港股/附注扩展仍开放 |
+| 基础检索 | 结构化优先、四路混合检索、融合/重排及原文回查，见[基础交付](docs/implementation/2026-10-16-p3-basic-rag-delivery.md)；未校准文本保守拒答，pro 不作为每次请求的必经步骤 |
+| 可恢复编排 | PG＋asyncio 双层 Plan/Cursor、预算/unknown、API/独立 worker、SSE/取消/重启工程验收，见[最新记录](docs/implementation/2026-10-17-p4-cancel-and-live-sse.md)；工作流默认关闭，真实向量/重排及费用门未闭合 |
+| 尽调业务 | [P5.1 基础](docs/implementation/2026-10-18-p5-foundation.md)与[P5.2 首链](docs/implementation/2026-10-18-p5-first-chain.md)：冻结快照、十二规则输入目录、R01～R03、数字重算/引用、离线 JSON/Markdown 和最小事务恢复；后续已补齐十二规则、同业/假设、持久八 State/API、受控在线出口和评测工具，见[本轮交付](docs/implementation/2026-10-18-p5-business-delivery.md)；真实数据/在线总验收仍开放 |
+
+当前执行任务和所有剩余门统一维护在 [TODO](TODO.md) 与 [ROADMAP 当前状态](ROADMAP.md#当前实施状态2026-10-18)。历史标注、部分绑定和试验过程留在交付记录，不能继续作为当前“未开始”状态。
+
+私有摄入/向量化及内容复核已有记录，[Windows 宿主隔离](docs/review/2026-10-12-host-isolation.md)已验证；私有最终来源绑定、前提/Gold 收据衔接、CentOS 三方 Boundary 及正式密封仍未闭合。P3 性能按已采纳协议 v2 将 13s 作为报告目标，其余质量/词法 50ms/可靠性等硬门保留。
+
+HTTP 上传仍以解析、切片及可选向量化为交付范围；Facts 生产和既有已提交数据读取须按各自入口执行。首链报告通过离线 CLI 获取；当前不提供完整尽调报告产品、前端或真实工具授权。本轮未启用线上业务、付费模型或生产迁移；过程与复现命令见[P5.2 记录](docs/implementation/2026-10-18-p5-first-chain.md)。
 
 ---
 
@@ -319,15 +310,15 @@ GET /api/v1/meta/config        # 生效值（密钥只显示 configured/missing�
 
 ## 质量门
 
-下表保留 P0 关闭时的同源质量门快照。最近一次离线工程检查见
-[2026-10-09 F-01 修复记录](./docs/implementation/2026-10-09-p3-f01-protocol-fix.md)；
-本次文档同步没有重跑历史业务评测或数据库集成。
+下表是 2026-09-30 P0 关闭时的同源快照，不是当前工作树的全量测试成绩。后续限定范围结果分别见
+[P3 基础离线交付](docs/implementation/2026-10-16-p3-basic-rag-delivery.md)和[P4 最新工程验收](docs/implementation/2026-10-17-p4-cancel-and-live-sse.md)；
+不能相加或拼成新的全项目通过结论。本次文档同步仅做静态/证据核对，不重跑业务或数据库验收。
 
 ```bash
 python scripts/dev.py check
 ```
 
-| 门 | 工具 | 当前状态 |
+| 门 | 工具 | P0 关闭快照（2026-09-30） |
 |---|---|---|
 | 依赖锁 | `uv lock --check --offline`，通过后 frozen sync | 2026-09-30：双干净环境通过；过期/缺失锁的真实负向回归通过 |
 | Lint | Ruff（含 `S` 安全规则、`ASYNC` 异步规则） | 2026-09-30：双环境均 `All checks passed!` |
@@ -396,7 +387,7 @@ fintrace/
 │   ├── app/
 │   │   ├── api/                    # 路由、信封、中间件
 │   │   │   ├── envelope.py         #   ★ EnvelopeAPIRoute（自动信封化）
-│   │   │   ├── routers/            #   health / meta / documents / retrieve
+│   │   │   ├── routers/            #   health / meta / documents / retrieve / runs
 │   │   │   └── middleware/         #   trace / timeout（纯 ASGI）/ errors（异常处理器）
 │   │   ├── config/                 # 三层配置 + 动态覆盖白名单
 │   │   ├── errors/                 # 错误码枚举 + 异常体系
@@ -409,6 +400,9 @@ fintrace/
 │   │   ├── ingest/                 # 解析（HTML/PDF 表格、版面块）+ L1/L2 落库
 │   │   ├── facts/                  # 事实抽取、口径查询、来源校验和确定性计算
 │   │   ├── rag/                    # 结构化优先 + 四路检索 + 融合/重排/原文回查
+│   │   ├── runs/                   # lease/fencing、预算、动作计量、恢复与 worker
+│   │   ├── workflow/               # 原生双层 Plan/Cursor、有限并行与持久进度
+│   │   ├── prompts/                # 模板/变量校验、版本登记与冻结
 │   │   ├── embed/                  # 云端 embedding 客户端 + chunk_embeddings 近邻
 │   │   ├── rerank/                 # 云端 rerank 客户端（cross-encoder 重排）
 │   │   └── utils/                  # ID、时钟
@@ -430,6 +424,7 @@ fintrace/
 │   ├── adr/                        # 架构决策记录（为什么这么设计）
 │   ├── evaluation/                 # 冻结评测契约与数据准备
 │   ├── implementation/             # 实现、修复及验证记录
+│   ├── review/                     # 当前审查记录
 │   └── reviews/                    # 历史代码审查及验收记录
 ├── Makefile
 ├── ROADMAP.md                      # 分阶段实施路线图
@@ -471,7 +466,7 @@ P0 就建立的几条底线，均有测试覆盖：
 | 文档 | 内容 |
 |---|---|
 | [ROADMAP.md](./ROADMAP.md) | 九个阶段的详细路线图、能力价值矩阵、评测体系、风险登记册、简历包装模板 |
-| [ARCHITECTURE.md](./ARCHITECTURE.md) | 分层与不变量、数据模型、LangGraph 图拓扑、数值锚定层、MCP 网关与 HITL、与 Luna-AI 的逐条借鉴映射、关键决策 |
+| [ARCHITECTURE.md](./ARCHITECTURE.md) | 当前原生 Plan/Cursor、分层/数据模型、目标 Grounding/治理、框架历史示意与关键决策 |
 | [全量审查报告](./review.md) | 2026-09-29 全仓代码与架构发现、重构结果、验证证据和剩余风险 |
 | [阶段验收标准重构](./docs/reviews/2026-09-30-stage-acceptance-redesign.md) | P0～P8 的版本化评测集、固定分母、holdout、硬错误与通过线 |
 | [ADR 索引](./docs/adr/README.md) | 全部决策及状态，新增 ADR 同步登记 |
@@ -479,7 +474,7 @@ P0 就建立的几条底线，均有测试覆盖：
 | [ADR-0023](./docs/adr/0023-p2-authority-history-and-calculation.md) | P2 权威度、历史来源、版本链与确定性计算 |
 | [ADR-0024](./docs/adr/0024-p2-external-validation-and-llm-channel.md) | P2 独立数据校验、发生额期间身份与 LLM 补充抽取 |
 | [实现记录索引](./docs/implementation/README.md) | 实现阶段、质量门、真实样本结果和剩余问题 |
-| [审查记录索引](./docs/reviews/README.md) | 用户明确要求 review 时的代码审查记录 |
+| [当前审查索引](./docs/review/README.md) | 新审查、自审和证据记录；[历史索引](./docs/reviews/README.md)保留原结果 |
 | [P0 关闭记录](./docs/reviews/2026-09-30-p0-closure.md) | 分阶段提交、冻结安装、双干净环境完整质量门与失败/复跑证据 |
 | [P2 总体验收记录](./docs/reviews/2026-09-29-p2-total-acceptance.md) | P2 完整质量门、真实样本证据与尚未关闭的退出标准 |
 | [P2 本轮代码续做记录](./docs/reviews/2026-09-29-p2-code-continuation.md) | 20 份 A 股年报、Q1/Q3 季报、港股试解析及更新后的质量门 |

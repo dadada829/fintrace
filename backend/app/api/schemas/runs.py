@@ -12,9 +12,10 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from app.db.models.runs import BudgetDimension
+from app.runs.budget import BudgetError, parse_limits
+from app.workflow.domain import WorkflowRequest
 
 
 class PlanStepRequest(BaseModel):
@@ -30,11 +31,21 @@ class PlanStepRequest(BaseModel):
 MAX_PLAN_STEPS = 500
 
 
+class DiligenceReference(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    create_request_id: uuid.UUID
+    input_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
 class CreateRunRequest(BaseModel):
     """POST /runs 请求体。"""
 
+    model_config = ConfigDict(extra="forbid")
+
     kind: str = Field(default="linear_audit", max_length=64)
-    plan: list[PlanStepRequest] = Field(min_length=1, max_length=MAX_PLAN_STEPS)
+    plan: list[PlanStepRequest] = Field(default_factory=list, max_length=MAX_PLAN_STEPS)
+    workflow: WorkflowRequest | None = None
+    diligence: DiligenceReference | None = None
     budget_limits: dict[str, Any]
     #: 故障注入（测试装置/崩溃矩阵专用）：
     #: `{logical_step_id: {force_new_send|usage_missing|drop_response: bool}}`。
@@ -47,37 +58,40 @@ class CreateRunRequest(BaseModel):
     @field_validator("budget_limits")
     @classmethod
     def _check_limits(cls, value: dict[str, Any]) -> dict[str, Any]:
-        for dimension in BudgetDimension:
-            if dimension.value not in value:
-                raise ValueError(f"budget_limits 缺少维度：{dimension.value}")
-            raw = value[dimension.value]
-            if isinstance(raw, bool):
-                raise ValueError(f"budget_limits[{dimension.value}] 不能是布尔")
-            if isinstance(raw, float):
-                # JSON 数字 100.0/1e2 会被解析成 float：Decimal(str(raw)) 保留 ".0"，
-                # 数值比较又认为它等于 100，于是放行后在 INSERT 时撞
-                # ck_runs_budget_limits_dims 的 ^[0-9]+$ —— 调用方自己就能修好的
-                # 输入错误被报成 500 而不是 422（实测复现）。
-                raise ValueError(
-                    f"budget_limits[{dimension.value}] 必须是整数字符串或整数，"
-                    f"不接受 float：{raw!r}"
-                )
-            text = str(raw) if isinstance(raw, int) else raw
-            if not isinstance(text, str) or not text.isdigit():
-                # isdigit 同时排除 "1.0" / "1e3" / "-1" / " 1" / "Infinity" / "NaN"
-                raise ValueError(
-                    f"budget_limits[{dimension.value}] 必须是非负整数字符串：{raw!r}"
-                    "（不接受小数位、科学计数法、前后空白、前导符号或非有限值）"
-                )
-            value[dimension.value] = text
-        return value
+        try:
+            limits = parse_limits(value)
+        except BudgetError as exc:
+            raise ValueError(str(exc)) from exc
+        return {**value, **{dimension.value: str(amount) for dimension, amount in limits.items()}}
 
     @field_validator("kind")
     @classmethod
     def _check_kind(cls, value: str) -> str:
-        if value != "linear_audit":
-            raise ValueError("P4-A 仅支持 linear_audit（P4-B 扩展 due_diligence）")
+        if value not in ("linear_audit", "due_diligence"):
+            raise ValueError("不支持的 run kind")
         return value
+
+    @model_validator(mode="after")
+    def _check_request_kind(self) -> CreateRunRequest:
+        if self.workflow is not None and self.workflow.diligence_input_sha256 is not None:
+            raise ValueError("公开 workflow 不能携带业务输入；请使用服务端登记的 diligence 引用")
+        if self.kind == "linear_audit" and (
+            not self.plan or self.workflow is not None or self.diligence is not None
+        ):
+            raise ValueError("线性 run 需要非空 plan，不能携带 workflow")
+        if self.kind == "due_diligence" and (
+            self.plan
+            or (self.workflow is None) == (self.diligence is None)
+            or self.inject is not None
+        ):
+            raise ValueError("尽调 run 只能携带 workflow，不接受调用方 plan 或故障注入")
+        return self
+
+
+class ResumeRunRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    request_id: uuid.UUID = Field(strict=False)
+    expected_version: int = Field(ge=0)
 
 
 class RunStepView(BaseModel):
@@ -108,6 +122,10 @@ class RunView(BaseModel):
     cancel_requested_at: str | None = None
     finished_at: str | None = None
     steps: list[RunStepView] = Field(default_factory=list)
+    workflow: dict[str, Any] | None = None
+    goal: dict[str, Any] | None = None
+    goal_sha256: str | None = None
+    goal_locked_at: str | None = None
 
 
 __all__ = ["CreateRunRequest", "PlanStepRequest", "RunStepView", "RunView"]

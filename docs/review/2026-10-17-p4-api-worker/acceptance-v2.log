@@ -1,0 +1,102 @@
+{
+  "schema_version": "p4-api-worker-zero-model-v1",
+  "reader_database": "fintrace_p4_reader_8282849ba7694a60",
+  "checks": {
+    "http_ready": true,
+    "create_query_real_fact": true,
+    "live_sse_disconnect_reconnect": true,
+    "terminal_sse_replays": 20,
+    "cancel_and_conflict": true,
+    "natural_lease_crash_recovery": true,
+    "completed_step_not_reexecuted": true,
+    "api_restart_persistence": true,
+    "reader_before_after_equal": true
+  },
+  "run_ids": [
+    "6f4bb478-bedf-404f-8b43-e6012fb177b9",
+    "d01064cc-6337-46d4-9b42-77c9f8a0c906",
+    "922629d0-b7e3-4f39-87eb-5ec0a2932a44"
+  ],
+  "model_http_attempts": 0,
+  "real_supplier_calls": 0,
+  "real_supplier_verified": false,
+  "ledger_setup": "random_owned_schema_orm_create_all",
+  "workflow_enabled": false,
+  "ready": {
+    "code": "OK",
+    "message": "readiness=degraded",
+    "data": {
+      "status": "degraded",
+      "service": "FinTrace",
+      "version": "0.1.0",
+      "env": "test",
+      "uptime_s": 3.893,
+      "checks": [
+        {
+          "name": "database",
+          "status": "ok",
+          "critical": true,
+          "latency_ms": 12.64,
+          "message": "ok",
+          "details": null
+        },
+        {
+          "name": "redis",
+          "status": "skipped",
+          "critical": false,
+          "latency_ms": 0.04,
+          "message": "已禁用，不参与就绪判定",
+          "details": {
+            "enabled": false
+          }
+        },
+        {
+          "name": "llm",
+          "status": "ok",
+          "critical": false,
+          "latency_ms": 0.02,
+          "message": "配置就绪（未开启探活）",
+          "details": {
+            "model": "deepseek-flash",
+            "probe": false
+          }
+        },
+        {
+          "name": "embedding",
+          "status": "ok",
+          "critical": false,
+          "latency_ms": 0.01,
+          "message": "配置就绪（未开启探活）",
+          "details": {
+            "model": "BAAI/bge-m3",
+            "dim": 1024,
+            "probe": false
+          }
+        },
+        {
+          "name": "rerank",
+          "status": "ok",
+          "critical": false,
+          "latency_ms": 0.01,
+          "message": "配置就绪（未开启探活）",
+          "details": {
+            "model": "Qwen/Qwen3-Reranker-8B",
+            "probe": false
+          }
+        },
+        {
+          "name": "disk",
+          "status": "degraded",
+          "critical": true,
+          "latency_ms": 1.03,
+          "message": "数据目录不存在：C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\review\\2026-10-17-p4-api-worker\\acceptance-v2\\storage（请先创建；本探针不会代为创建）",
+          "details": {
+            "path": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\review\\2026-10-17-p4-api-worker\\acceptance-v2\\storage"
+          }
+        }
+      ]
+    },
+    "trace_id": "b4d27baec3c78cedeedca667f17f7837",
+    "details": null
+  }
+}

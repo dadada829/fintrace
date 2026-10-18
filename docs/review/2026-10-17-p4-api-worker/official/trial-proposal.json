@@ -1,0 +1,103 @@
+{
+  "schema_version": "p4-supplier-trial-proposal-v1",
+  "status": "blocked_not_executable",
+  "is_runtime_manifest": false,
+  "approval": "not_requested",
+  "purpose": "供应商计量协议小样本；非 P3 质量或端到端验收",
+  "sample_origin": "本脚本人工合成的公开普通句；不读取语料或评测库",
+  "max_http_attempts": 4,
+  "concurrency": 1,
+  "max_retries": 0,
+  "timeout_s": 30,
+  "max_text_utf8_bytes": 256,
+  "proposed_spend_ceiling_cny": "0.05",
+  "verified_worst_case_cost_cny": null,
+  "conditional_cost_cny": "0.02752512",
+  "conditional_assumptions": {
+    "total_billable_tokens_per_input_including_all_overhead": {
+      "BAAI/bge-m3": 8192,
+      "Qwen/Qwen3-Reranker-8B": 32768
+    },
+    "same_price_unit_for_entire_usage_and_no_other_fees": true,
+    "verified": false
+  },
+  "receipt_lookups": {},
+  "stop_on": [
+    "unknown",
+    "missing_or_invalid_usage",
+    "bound_exceeded",
+    "any_http_error"
+  ],
+  "requests": [
+    {
+      "name": "embedding-single",
+      "endpoint": "https://api.siliconflow.cn/v1/embeddings",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "营业收入同比增长。"
+        ]
+      },
+      "body_sha256": "04de0a4434749135165a676a1c7d7aa8f4ed6687fc4954bbf727d678fbd883da",
+      "max_physical_attempts": 1,
+      "conditional_tokens": 8192,
+      "conditional_cost_cny": "0"
+    },
+    {
+      "name": "embedding-batch",
+      "endpoint": "https://api.siliconflow.cn/v1/embeddings",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "经营现金流增加。",
+          "研发费用增加。"
+        ]
+      },
+      "body_sha256": "2ae4074701a3a200a860ace6dcc9ad61899959615f48329afe44372715b8325d",
+      "max_physical_attempts": 1,
+      "conditional_tokens": 16384,
+      "conditional_cost_cny": "0"
+    },
+    {
+      "name": "rerank-single",
+      "endpoint": "https://api.siliconflow.cn/v1/rerank",
+      "body": {
+        "model": "Qwen/Qwen3-Reranker-8B",
+        "query": "营业收入如何变化？",
+        "documents": [
+          "营业收入同比增长。"
+        ],
+        "top_n": 1,
+        "return_documents": false
+      },
+      "body_sha256": "cb61a76ddda12bd138aefd8416776a0423bdffd825234561862a9caf47056cc8",
+      "max_physical_attempts": 1,
+      "conditional_tokens": 32768,
+      "conditional_cost_cny": "0.00917504"
+    },
+    {
+      "name": "rerank-pair",
+      "endpoint": "https://api.siliconflow.cn/v1/rerank",
+      "body": {
+        "model": "Qwen/Qwen3-Reranker-8B",
+        "query": "经营现金流如何变化？",
+        "documents": [
+          "经营现金流增加。",
+          "研发费用增加。"
+        ],
+        "top_n": 2,
+        "return_documents": false
+      },
+      "body_sha256": "4d3e1d6994626a654665268b3be8aaa117b8f52ef41dd719720cd49c97dbeae4",
+      "max_physical_attempts": 1,
+      "conditional_tokens": 65536,
+      "conditional_cost_cny": "0.01835008"
+    }
+  ],
+  "execution_blockers": [
+    "确认 rerank 每个 query-document 对（含模板/特殊符号/output）总计费硬上界",
+    "确认正常及错误响应的计费项、最低收费与失败收费规则",
+    "真实回执和账单须按同一试跑身份核对；当前尚未采样",
+    "冻结能力及费用后，再提交明确付费授权；本草案不能触发模型发送"
+  ]
+}

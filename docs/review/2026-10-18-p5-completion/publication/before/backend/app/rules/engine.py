@@ -1,0 +1,451 @@
+"""十二规则确定性核心。只有已定义的数据缺口会降级，代码/算术异常向外传播。"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import timedelta
+from decimal import Decimal, localcontext
+from typing import Literal
+
+from app.diligence.contracts import (
+    AnalysisPeriod,
+    FinancialDecimal,
+    FormulaInput,
+    FrozenContract,
+    Name,
+    RuleOutcome,
+    Sha256,
+    SnapshotFact,
+)
+from app.diligence.inputs import DiligenceInputs
+from app.diligence.peers import PeerComparison, compare_peers
+from app.diligence.protocol import ComputationGuard
+from app.facts.calculations import check_equation
+from app.grounding.text import verify_text_numbers
+from app.rules.catalog import RULES
+from app.rules.equations import as_fact_view, compute_equation, decimal_context
+
+
+class InputUnavailableError(ValueError):
+    def __init__(self, reason: str, detail: str, peers: PeerComparison | None = None) -> None:
+        self.reason, self.detail = reason, detail
+        self.peers = peers
+        super().__init__(detail)
+
+
+class Measure(FrozenContract):
+    name: Name
+    value: FinancialDecimal
+    unit: Literal["currency", "ratio", "days"]
+    inputs: tuple[FormulaInput, ...]
+
+
+class RuleResult(FrozenContract):
+    code: Name
+    version: Literal["2"] = "2"
+    period: AnalysisPeriod
+    input_sha256: Sha256
+    policy_sha256: Sha256
+    outcome: RuleOutcome
+    reason: Name | None
+    explanation: Name
+    inputs: tuple[FormulaInput, ...]
+    measures: tuple[Measure, ...]
+    qualification_hashes: tuple[Sha256, ...] = ()
+    peer_comparison: PeerComparison | None = None
+
+
+@dataclass
+class Selection:
+    bundle: DiligenceInputs
+    period: AnalysisPeriod
+    selected: list[FormulaInput]
+
+    def fact(self, role: str, code: str, period: AnalysisPeriod | None = None) -> SnapshotFact:
+        period = period or self.period
+        matches = [
+            f
+            for f in self.bundle.target.snapshot.facts
+            if f.metric_code == code and f.period == period
+        ]
+        if len(matches) != 1:
+            raise InputUnavailableError(
+                "ambiguous" if matches else "missing_input", f"{role} 缺失或有多个口径"
+            )
+        fact = matches[0]
+        if fact.unit not in self.bundle.policy.equations.monetary_units:
+            raise InputUnavailableError("unit_mismatch", f"{role} 不属于冻结货币单位")
+        self.selected.append(FormulaInput(role=role, fact_id=fact.fact_id))
+        return fact
+
+    def value(self, role: str, code: str, period: AnalysisPeriod | None = None) -> Decimal:
+        fact = self.fact(role, code, period)
+        return fact.value * fact.scale
+
+    def revenue(self, role: str, period: AnalysisPeriod | None = None) -> Decimal:
+        code = self.bundle.policy.revenue_metric
+        if code is None:
+            raise InputUnavailableError("policy_unconfigured", "未冻结唯一收入口径")
+        return self.value(role, code, period)
+
+    def previous(self) -> AnalysisPeriod:
+        maximum = self.bundle.policy.max_period_day_difference
+        if maximum is None:
+            raise InputUnavailableError("policy_unconfigured", "未冻结跨期天数比较政策")
+        previous = [
+            p
+            for p in self.bundle.target.snapshot.analysis.periods
+            if p.kind == "duration" and p.end < self.period.end
+        ]
+        if not previous or self.period.start is None:
+            raise InputUnavailableError("missing_input", "缺少上一完整可比期间")
+        prior = max(previous, key=lambda p: p.end)
+        if prior.end != self.period.start - timedelta(days=1) or prior.start is None:
+            raise InputUnavailableError("period_incomparable", "比较期间不连续")
+        if (
+            abs((self.period.end - self.period.start).days - (prior.end - prior.start).days)
+            > maximum
+        ):
+            raise InputUnavailableError("period_incomparable", "比较期间天数差超过冻结政策")
+        return prior
+
+    def measure(self, name: str, value: Decimal, unit: str) -> Measure:
+        return Measure.model_validate(
+            {"name": name, "value": value, "unit": unit, "inputs": tuple(self.selected)}
+        )
+
+
+def _threshold(value: Decimal | None) -> Decimal:
+    if value is None:
+        raise InputUnavailableError("policy_unconfigured", "未冻结此规则阈值")
+    return value
+
+
+def _positive(value: Decimal) -> Decimal:
+    if value <= 0:
+        raise InputUnavailableError(
+            "nonpositive_denominator", "分母必须为正，未以零或负分母生成比率"
+        )
+    return value
+
+
+def _turnover(
+    select: Selection, period: AnalysisPeriod, *, balance: str, denominator: str, prefix: str
+) -> Decimal:
+    if period.start is None:
+        raise InputUnavailableError("period_incomparable", "周转计算缺实际期间起点")
+    opening_period = AnalysisPeriod(
+        kind="point_in_time", start=None, end=period.start - timedelta(days=1)
+    )
+    ending_period = AnalysisPeriod(kind="point_in_time", start=None, end=period.end)
+    opening = select.value(f"{prefix}_opening", balance, opening_period)
+    closing = select.value(f"{prefix}_closing", balance, ending_period)
+    amount = (
+        select.revenue(f"{prefix}_revenue", period)
+        if denominator == "revenue"
+        else select.value(f"{prefix}_cost", denominator, period)
+    )
+    if opening < 0 or closing < 0:
+        raise InputUnavailableError("negative_balance", "周转余额为负，未按普通周转政策处理")
+    return (
+        ((opening + closing) / 2)
+        / _positive(amount)
+        * Decimal((period.end - period.start).days + 1)
+    )
+
+
+def _numeric(
+    select: Selection, code: str, peer_cache: dict[str, PeerComparison] | None = None
+) -> tuple[bool, tuple[Measure, ...], tuple[str, ...], PeerComparison | None]:
+    policy, period = select.bundle.policy, select.period
+    qualifications: tuple[str, ...] = ()
+    peers = None
+    if code in ("R01", "R02", "R03"):
+        equation = compute_equation(
+            select.bundle.target.snapshot, policy.equations, rule_code=code, period=period
+        )
+        select.selected.extend(FormulaInput(role=r, fact_id=i) for r, i in equation.input_roles)
+        if equation.residual is None or equation.tolerance is None:
+            raise InputUnavailableError(
+                equation.evaluation.reason.value if equation.evaluation.reason else "missing_input",
+                equation.evaluation.explanation,
+            )
+        return (
+            equation.evaluation.outcome == RuleOutcome.TRIGGERED,
+            (
+                select.measure("residual", equation.residual, "currency"),
+                select.measure("tolerance", equation.tolerance, "currency"),
+            ),
+            (),
+            None,
+        )
+    if code in ("R04", "R05"):
+        if code == "R04":
+            select.revenue("revenue")
+            select.fact("cost", "cost_of_revenue")
+            select.fact("gross_profit", "gross_profit")
+            ids = {f.fact_id: f for f in select.bundle.target.snapshot.facts}
+            revenue_view, cost_view, gross_view = [
+                as_fact_view(ids[i.fact_id]) for i in select.selected
+            ]
+            result = check_equation(code, revenue_view, [cost_view, gross_view], expected_parts=2)
+        else:
+            compositions = [
+                c
+                for c in select.bundle.cash_compositions
+                if c.period == period and select.bundle.admits(c.receipt)
+            ]
+            if len(compositions) != 1:
+                raise InputUnavailableError(
+                    "unqualified_evidence", "现金完整组成项尚无唯一合格核验记录"
+                )
+            composition = compositions[0]
+            try:
+                verify_text_numbers(composition.source, select.bundle)
+            except ValueError as exc:
+                raise InputUnavailableError("unclassified_quote_number", str(exc)) from exc
+            close = select.fact("closing", "cash_at_end_of_period")
+            parts = [
+                select.fact(f"component_{metric}", metric)
+                for metric in composition.component_metrics
+            ]
+            result = check_equation(
+                code,
+                as_fact_view(close),
+                [as_fact_view(f) for f in parts],
+                expected_parts=len(parts),
+            )
+            qualifications = (composition.receipt.sha256,)
+        if result.residual is None or result.tolerance is None:
+            raise InputUnavailableError("period_incomparable", result.reason or "P2 拒绝勾稽")
+        return (
+            result.status == "mismatch",
+            (
+                select.measure("residual", result.residual, "currency"),
+                select.measure("tolerance", result.tolerance, "currency"),
+            ),
+            qualifications,
+            None,
+        )
+    if code == "R06":
+        threshold = _threshold(policy.divergence_threshold)
+        previous_period = select.previous()
+        current_revenue, old_revenue = (
+            select.revenue("current_revenue"),
+            select.revenue("prior_revenue", previous_period),
+        )
+        current_cash, old_cash = (
+            select.value("current_cfo", "cfo_operating"),
+            select.value("prior_cfo", "cfo_operating", previous_period),
+        )
+        revenue_growth = (current_revenue - old_revenue) / _positive(old_revenue)
+        cash_growth = (current_cash - old_cash) / _positive(old_cash)
+        gap = revenue_growth - cash_growth
+        return (
+            gap > threshold,
+            (
+                select.measure("revenue_growth", revenue_growth, "ratio"),
+                select.measure("cfo_growth", cash_growth, "ratio"),
+                select.measure("growth_divergence", gap, "ratio"),
+            ),
+            (),
+            None,
+        )
+    if code in ("R07", "R08"):
+        threshold = _threshold(
+            policy.receivable_days_increase if code == "R07" else policy.inventory_days_increase
+        )
+        prior = select.previous()
+        balance, denominator = (
+            ("accounts_receivable_net", "revenue")
+            if code == "R07"
+            else ("inventories", "cost_of_revenue")
+        )
+        current = _turnover(
+            select, period, balance=balance, denominator=denominator, prefix="current"
+        )
+        previous = _turnover(
+            select, prior, balance=balance, denominator=denominator, prefix="prior"
+        )
+        difference = current - previous
+        return (
+            difference > threshold,
+            (
+                select.measure("current_days", current, "days"),
+                select.measure("prior_days", previous, "days"),
+                select.measure("days_increase", difference, "days"),
+            ),
+            (),
+            None,
+        )
+    if code == "R09":
+        threshold = _threshold(policy.goodwill_equity_threshold)
+        goodwill = select.value("goodwill", "goodwill")
+        if goodwill < 0:
+            raise InputUnavailableError("negative_balance", "商誉为负，须独立政策处理")
+        equity = select.value("equity", "total_equity")
+        ratio = goodwill / _positive(equity)
+        return (
+            ratio > threshold,
+            (select.measure("goodwill_equity_ratio", ratio, "ratio"),),
+            (),
+            None,
+        )
+    if code == "R10":
+        if policy.peer_minimum is None or policy.peer_iqr_multiplier is None:
+            raise InputUnavailableError("policy_unconfigured", "同业样本量及离群政策尚未冻结")
+        revenue = select.revenue("target_revenue")
+        gross = select.value("target_gross_profit", "gross_profit")
+        margin = gross / _positive(revenue)
+        peers = (
+            peer_cache[period.sha256]
+            if peer_cache is not None
+            else compare_peers(select.bundle, period)
+        )
+        if peers.reason or peers.q1 is None or peers.q3 is None:
+            raise InputUnavailableError(
+                peers.reason or "insufficient_peers", "没有足够可比独立同业", peers
+            )
+        for peer in peers.values:
+            select.selected.extend(
+                FormulaInput(role=f"peer_{peer.entity_id}_{i.role}", fact_id=i.fact_id)
+                for i in peer.inputs
+            )
+        iqr = peers.q3 - peers.q1
+        if iqr == 0:
+            raise InputUnavailableError(
+                "zero_peer_iqr", "同业四分位距为零，未添加任意 epsilon", peers
+            )
+        lower, upper = (
+            peers.q1 - policy.peer_iqr_multiplier * iqr,
+            peers.q3 + policy.peer_iqr_multiplier * iqr,
+        )
+        return (
+            not lower <= margin <= upper,
+            (
+                select.measure("target_margin", margin, "ratio"),
+                select.measure("peer_q1", peers.q1, "ratio"),
+                select.measure("peer_q3", peers.q3, "ratio"),
+                select.measure("lower_fence", lower, "ratio"),
+                select.measure("upper_fence", upper, "ratio"),
+            ),
+            (),
+            peers,
+        )
+    raise ValueError("未注册的数值规则")
+
+
+def evaluate_rules(
+    inputs: DiligenceInputs,
+    *,
+    cancelled: Callable[[], bool] = lambda: False,
+    codes: tuple[str, ...] | None = None,
+    peer_cache: dict[str, PeerComparison] | None = None,
+) -> tuple[RuleResult, ...]:
+    if codes is not None and (
+        not codes or len(set(codes)) != len(codes) or not set(codes) <= {r.code for r in RULES}
+    ):
+        raise ValueError("规则选择为空、重复或未登记")
+    guard = ComputationGuard(inputs.resources, cancelled)
+    input_sha, policy_sha = inputs.sha256, inputs.policy.sha256
+    results = []
+    with localcontext(decimal_context(inputs.policy.equations.decimal)):
+        for definition in RULES:
+            if codes is not None and definition.code not in codes:
+                continue
+            kind = (
+                "point_in_time" if definition.code in ("R01", "R02", "R03", "R09") else "duration"
+            )
+            periods = sorted(
+                (p for p in inputs.target.snapshot.analysis.periods if p.kind == kind),
+                key=lambda p: p.end,
+            )
+            if not periods:
+                period = inputs.target.snapshot.analysis.periods[0]
+                results.append(
+                    RuleResult(
+                        code=definition.code,
+                        period=period,
+                        input_sha256=input_sha,
+                        policy_sha256=policy_sha,
+                        outcome=RuleOutcome.UNASSESSED,
+                        reason="missing_period",
+                        explanation="目标范围不包含此规则所需期间类型",
+                        inputs=(),
+                        measures=(),
+                    )
+                )
+                continue
+            for period in periods:
+                guard.checkpoint()
+                select = Selection(inputs, period, [])
+                reason = None
+                measures: tuple[Measure, ...] = ()
+                qualifications: tuple[str, ...] = ()
+                peers = None
+                try:
+                    if definition.code in ("R11", "R12"):
+                        disclosures = [
+                            d
+                            for d in inputs.disclosures
+                            if d.rule_code == definition.code
+                            and d.period == period
+                            and inputs.admits(d.receipt)
+                        ]
+                        if not disclosures:
+                            raise InputUnavailableError(
+                                "unqualified_evidence", "没有针对该期间和命题的合格文本核验"
+                            )
+                        for disclosure in disclosures:
+                            try:
+                                verify_text_numbers(disclosure.source, inputs)
+                            except ValueError as exc:
+                                raise InputUnavailableError(
+                                    "unclassified_quote_number", str(exc)
+                                ) from exc
+                        if len({(d.classification, d.material) for d in disclosures}) != 1:
+                            raise InputUnavailableError(
+                                "source_conflict", "同一披露有相互冲突的核验判断"
+                            )
+                        disclosure = disclosures[0]
+                        if definition.code == "R12" and disclosure.material is None:
+                            raise InputUnavailableError(
+                                "policy_unconfigured", "政策变更尚无明确重大性核验"
+                            )
+                        triggered = (
+                            disclosure.classification != "unmodified"
+                            if definition.code == "R11"
+                            else disclosure.classification == "policy_changed"
+                            and disclosure.material is True
+                        )
+                        qualifications = tuple(sorted({d.receipt.sha256 for d in disclosures}))
+                    else:
+                        triggered, measures, qualifications, peers = _numeric(
+                            select, definition.code, peer_cache
+                        )
+                    outcome = RuleOutcome.TRIGGERED if triggered else RuleOutcome.CLEAR
+                    explanation = (
+                        "确定性检查产生异常观察，成因需单独核验"
+                        if triggered
+                        else "在冻结政策和合格输入范围内未触发此规则"
+                    )
+                except InputUnavailableError as exc:
+                    outcome, reason, explanation = RuleOutcome.UNASSESSED, exc.reason, exc.detail
+                    peers = exc.peers
+                results.append(
+                    RuleResult(
+                        code=definition.code,
+                        period=period,
+                        input_sha256=input_sha,
+                        policy_sha256=policy_sha,
+                        outcome=outcome,
+                        reason=reason,
+                        explanation=explanation,
+                        inputs=tuple(select.selected),
+                        measures=measures,
+                        qualification_hashes=qualifications,
+                        peer_comparison=peers,
+                    )
+                )
+    return tuple(results)

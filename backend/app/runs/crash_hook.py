@@ -23,6 +23,9 @@ def crash(point: str, **facts: Any) -> None:
     """在 `point` 处硬杀本进程（仅当 P4_CRASH_POINT 命中）。"""
     if os.environ.get("P4_CRASH_POINT") != point:
         return
+    stage = os.environ.get("P4_CRASH_STAGE")
+    if stage is not None and facts.get("stage") != stage:
+        return
     probe = os.environ.get("P4_PROBE")
     if probe:
         record = {
