@@ -166,13 +166,16 @@ Write-Output 'BoundedConsoleTailPassed'
 """
     )
     script.write_bytes(text.encode("utf-8-sig"))
-    # 固定系统 PowerShell；脚本仅由受跟踪 C# 源码和本测试字面量生成。
+    # 固定系统 PowerShell；命令仅由受跟踪 C# 源码和本测试字面量生成。
+    # 临时文件保留供失败诊断；用命令参数执行，使 AllSigned 环境也能运行，
+    # 不修改机器执行策略。Stop 保证编译或任何断言失败都会使子进程失败。
     result = subprocess.run(  # noqa: S603
         [
             "C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe",
             "-NoProfile",
-            "-File",
-            str(script),
+            "-NonInteractive",
+            "-Command",
+            "$ErrorActionPreference='Stop';\n" + text,
         ],
         capture_output=True,
         text=True,
