@@ -1,0 +1,99 @@
+{
+  "scope": "proposal_review_only",
+  "rounds": 6,
+  "findings": 16,
+  "document_contracts": {
+    "F-01": true,
+    "F-02": true,
+    "F-03": true,
+    "F-04": true,
+    "F-05": true,
+    "F-06": true,
+    "F-07": true,
+    "F-08": true,
+    "F-09": true,
+    "F-10": true,
+    "F-11": true,
+    "F-12": true,
+    "F-13": true,
+    "F-14": true,
+    "F-15": true,
+    "F-16": true
+  },
+  "document_contracts_passed": 16,
+  "implementation_files_verified": 704,
+  "changed_implementation_files": [],
+  "local_document_links_checked": 21,
+  "missing_links": [],
+  "checks": {
+    "document_contracts": true,
+    "adr_sections": true,
+    "decisions": true,
+    "work_packages": true,
+    "findings_accounted": true,
+    "last_round_no_new_findings": true,
+    "proposal_status": true,
+    "original_snapshots_unchanged": true,
+    "round_snapshots_unchanged": true,
+    "implementation_unchanged": true,
+    "local_links": true,
+    "inspection_replays": true,
+    "protocol_witnesses_replay": true,
+    "text_format": true,
+    "quality_commands": false
+  },
+  "commands": [
+    {
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\review\\2026-10-19-p6-plan-review\\protocol_witnesses.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"scope\": \"abstract_protocol_witnesses_only\",\n  \"audit_extension\": {\n    \"sequence_only_accepts_rewritten_history\": true,\n    \"trusted_prefix_check_rejects\": true\n  },\n  \"resource_serialization\": {\n    \"run_locks_only_counterexample\": [\n      [\n        \"check_delete\",\n        \"create_pin\",\n        \"commit_delete\"\n      ]\n    ],\n    \"resource_lock_orders\": [\n      {\n        \"order\": [\n          \"pin_transaction\",\n          \"delete_transaction\"\n        ],\n        \"resource_exists\": true,\n        \"pin\": true\n      },\n      {\n        \"order\": [\n          \"delete_transaction\",\n          \"pin_transaction\"\n        ],\n        \"resource_exists\": false,\n        \"pin\": false\n      }\n    ]\n  },\n  \"denial_lineage\": {\n    \"immediate_parent_only_misses_rejected_sibling\": true,\n    \"server_authority_scope_blocks\": true\n  },\n  \"p6_runtime_executed\": false,\n  \"model_send_attempts\": 0\n}",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "backend/pyproject.toml",
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\review\\2026-10-19-p6-plan-review"
+      ],
+      "exit_code": 1,
+      "stdout": "S101 Use of `assert` detected\n  --> docs\\review\\2026-10-19-p6-plan-review\\inspect_plan.py:68:5\n   |\n66 |         for name in (\"deny_step\", \"settle_and_succeed\", \"begin_model_call\")\n67 |     ]\n68 |     assert all(item[\"owns_session\"] and item[\"commits\"] for item in transactions)\n   |     ^^^^^^\n69 |     code_evidence = {\n70 |         \"transactions\": transactions,\n   |\n\nT201 `print` found\n   --> docs\\review\\2026-10-19-p6-plan-review\\inspect_plan.py:144:5\n    |\n143 | if __name__ == \"__main__\":\n144 |     print(json.dumps(inspect(), ensure_ascii=False, indent=2))\n    |     ^^^^^\nhelp: Remove `print`\n\nS101 Use of `assert` detected\n  --> docs\\review\\2026-10-19-p6-plan-review\\protocol_witnesses.py:24:5\n   |\n22 |     monotonic_accepts = len(replacement) - 1 > old_seq\n23 |     extension_accepts = monotonic_accepts and replacement[old_seq] == original[-1]\n24 |     assert monotonic_accepts and not extension_accepts\n   |     ^^^^^^\n25 |     return {\n26 |         \"sequence_only_accepts_rewritten_history\": monotonic_accepts,\n   |\n\nS101 Use of `assert` detected\n  --> docs\\review\\2026-10-19-p6-plan-review\\protocol_witnesses.py:47:5\n   |\n45 |         if pin and not exists:\n46 |             unsafe.append(order)\n47 |     assert unsafe == [(\"check_delete\", \"create_pin\", \"commit_delete\")]\n   |     ^^^^^^\n48 |     outcomes = []\n49 |     # 共享资源锁将两个操作串行化：先 pin 则拒删，先删则拒 pin。\n   |\n\nS101 Use of `assert` detected\n  --> docs\\review\\2026-10-19-p6-plan-review\\protocol_witnesses.py:57:9\n   |\n55 |             elif not pin:\n56 |                 exists = False\n57 |         assert not (pin and not exists)\n   |         ^^^^^^\n58 |         outcomes.append({\"order\": order, \"resource_exists\": exists, \"pin\": pin})\n59 |     return {\"run_locks_only_counterexample\": unsafe, \"resource_lock_orders\": outcomes}\n   |\n\nS101 Use of `assert` detected\n  --> docs\\review\\2026-10-19-p6-plan-review\\protocol_witnesses.py:73:5\n   |\n71 |     inherited_denials = {(authority[rejected_child], \"report-delivery\")}\n72 |     authority_blocked = (authority[sibling], \"report-delivery\") in inherited_denials\n73 |     assert not parent_only_blocked and authority_blocked\n   |     ^^^^^^\n74 |     return {\n75 |         \"immediate_parent_only_misses_rejected_sibling\": not parent_only_blocked,\n   |\n\nT201 `print` found\n  --> docs\\review\\2026-10-19-p6-plan-review\\protocol_witnesses.py:81:5\n   |\n80 | if __name__ == \"__main__\":\n81 |     print(\n   |     ^^^^^\n82 |         json.dumps(\n83 |             {\n   |\nhelp: Remove `print`\n\nS603 `subprocess` call: check for execution of untrusted input\n  --> docs\\review\\2026-10-19-p6-plan-review\\verify_review.py:27:17\n   |\n26 | def run(command: list[str]) -> dict:\n27 |     completed = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, encoding=\"utf-8\")\n   |                 ^^^^^^^^^^^^^^\n28 |     return {\n29 |         \"command\": command,\n   |\n\nT201 `print` found\n   --> docs\\review\\2026-10-19-p6-plan-review\\verify_review.py:174:5\n    |\n172 | if __name__ == \"__main__\":\n173 |     result = verify()\n174 |     print(json.dumps(result, ensure_ascii=False, indent=2))\n    |     ^^^^^\n175 |     raise SystemExit(0 if result[\"passed\"] else 1)\n    |\nhelp: Remove `print`\n\nFound 9 errors.\nNo fixes available (3 hidden fixes can be enabled with the `--unsafe-fixes` option).",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "backend/pyproject.toml",
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\review\\2026-10-19-p6-plan-review"
+      ],
+      "exit_code": 0,
+      "stdout": "12 files already formatted",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "--",
+        "docs/adr/README.md",
+        "docs/review/README.md"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "business_tests_executed": false,
+  "p6_runtime_executed": false,
+  "database_executed": false,
+  "model_send_attempts": 0,
+  "passed": false
+}

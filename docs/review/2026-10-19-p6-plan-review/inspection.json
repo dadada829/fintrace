@@ -1,0 +1,251 @@
+{
+  "scope": "document_and_existing_source_only",
+  "original_document": "docs/review/2026-10-19-p6-plan-review/before/docs/adr/0057-p6-tool-governance-and-human-approval.md",
+  "original_findings": {
+    "F-01": [
+      {
+        "line": 128,
+        "text": "6. **完成**：工具状态、步骤状态、结算、结果摘要、事件与审计同事务提交。失败前确认未发送才可释放预留；已发送但结果/用量缺失进入 unknown。"
+      }
+    ],
+    "F-02": [
+      {
+        "line": 123,
+        "text": "1. **申请**：锁定 run 与相关步骤，校验版本/权限/拒绝约束；同事务写 `tool_calls(pending)`、`approvals(pending)`、`run_event` 和审计，并持久挂起及释放执行 lease。不持有锁等待人类，也不在等待期间占用模型预留。"
+      }
+    ],
+    "F-03": [
+      {
+        "line": 127,
+        "text": "5. **拒绝/超时/取消**：未发送动作禁止外调，写明确结果及拒绝约束；仅在既有计划允许时转入其他合法步骤或重规划，不能伪造工具成功。取消与发送的胜负以持久发送边界解释，已发送不能声称撤回。"
+      }
+    ],
+    "F-04": [
+      {
+        "line": 171,
+        "text": "P5 业务 run 已终结时，创建独立的 `governed_tools` 执行 run，引用原报告 run/版本；不得恢复或改写已经 succeeded 的业务 run。模型在未终结工作流内发起工具意图时，才挂起其当前执行 run。首包须同时定义这两类入口及其动作身份。"
+      }
+    ],
+    "F-05": [
+      {
+        "line": 100,
+        "text": "首版服务于本项目的单用户本地使用：受信任启动配置提供不可猜测的独立操作者令牌及权限映射，FastAPI 认证依赖生成 `Principal`。令牌不进入模型上下文、数据库动作参数、URL、SSE 或日志；不从请求正文中的 `actor`、`approved=true` 或模型文本推导审批者。"
+      },
+      {
+        "line": 175,
+        "text": "P6 自身交付一个由 FastAPI 提供的最小本地审批页面：展示工具、风险、目标/产物版本、脱敏参数、影响范围、有效期与批准/拒绝控件；消费持久 run SSE 并在刷新后回读待办。使用带认证 header 的请求/流，凭据不放查询字符串，不在浏览器持久存储；限制来源并验证跨来源请求拒绝。模型不能取得审批凭据。"
+      }
+    ],
+    "F-06": [
+      {
+        "line": 129,
+        "text": "7. **unknown**：先按稳定指纹查询/对账；可证明已完成则补交结果，可证明未发送才按政策安排同一动作的有限重试。无查询能力的 L2/L3 保持 unknown，转人工核对。人工“批准”本身不是“未发送”的证据，不能解除盲重放禁令。"
+      }
+    ],
+    "F-07": [
+      {
+        "line": 169,
+        "text": "报告外发审批绑定**已经发布的不可变报告**及其 hash、来源业务 run、目标、格式和披露范围。P5 数字锚定、引用和结论资格在发送前必须仍通过；“批准发送”不能替代证据核验，也不能把 `unassessed` 变成已验证。历史架构中的证据充分性提醒仅作提示，不新增未经验证的财务阈值。"
+      },
+      {
+        "line": 92,
+        "text": "| L3 | 删除文档、清理运行业务数据 | 在 L2 基础上要求破坏性权限和明确目标确认；原始审计与锚点不能随清理删除 |"
+      }
+    ],
+    "F-08": [
+      {
+        "line": 161,
+        "text": "- 按显式间隔发布签名链头，在总验收封存点强制发布最终链头。独立锚点保存单调序号及最新收据，校验器使用可信的链 ID/公钥及最新收据，不能由被查数据库自己指定“最新锚点”。发布失败保留持久待办和 degraded 原因，不伪报已锚定。"
+      }
+    ],
+    "F-09": [
+      {
+        "line": 201,
+        "text": "| 决策并发与拒绝 | 50 轮批准/拒绝/重复提交竞态，每审批仅一个终态；拒绝后 20 次重规划均不能借同工具、别名、等价能力或新步骤再次提议 |"
+      },
+      {
+        "line": 198,
+        "text": "| 工具与调用覆盖 | 每个 L0～L3 至少两个工具，覆盖 API/workflow/replan/resume/replay；未注册、未知风险及 L2/L3 授权绕过执行数均为 0 |"
+      }
+    ]
+  },
+  "later_round_findings": {
+    "F-10": [
+      {
+        "line": 163,
+        "text": "治理事务依次锁 run、step、tool call、approval，再锁审计链头；所有入口遵循同一顺序，减少决策/取消/worker 的死锁。关联使用 FK/唯一约束，并验证 run/step/call/approval 的组合归属，不能只检查单独 ID 存在。"
+      }
+    ],
+    "F-11": [
+      {
+        "line": 144,
+        "text": "许可绑定的是一个逻辑动作：首次 dispatch 记录消费引用；有合格未执行证明时，有限重试仍绑定同一许可/动作，并增加可审计的发送尝试，不能创建第二个许可。超过许可有效期/尝试上限则重新确认且保留原动作身份。人工对账使用独立的 `reconcile:decide` 权限，提交原始凭证摘要、判断者和证据范围；approved 不等于已执行，人工意向也不等于未执行证明。"
+      },
+      {
+        "line": 116,
+        "text": "动作参数、产物、收件范围或工具版本发生改变，原批准即不能覆盖，须通过新审批处理。批准不能增加冻结预算或使技术/业务不变量失效。有效期和资源上限必须来自显式配置，无默认“无限有效”。"
+      }
+    ],
+    "F-12": [
+      {
+        "line": 146,
+        "text": "使用当前 `RunWorkflow.phase=SUSPENDED`、挂起原因与版本表达等待，不另创一套相矛盾的 run 终态。线性治理 run 也需有持久等待原因及可领取条件；公开 resume 不接受绕过审批。夹具 `grant_fixture_approval` 只保留在测试可达路径。"
+      }
+    ],
+    "F-13": [
+      {
+        "line": 107,
+        "text": "首版服务于本项目的单用户本地使用：操作者持有不可猜测的独立令牌，服务端只配置令牌摘要及主体/权限/版本映射，使用恒时比较验证，由 FastAPI 认证依赖生成 `Principal`。明文令牌不写入共享启动配置、模型上下文、数据库动作参数、URL、SSE 或日志；worker/MCP 服务既不持有操作者明文令牌，也没有审批权限。不能从请求正文中的 `actor`、`approved=true` 或模型文本推导审批者。"
+      }
+    ],
+    "F-14": [
+      {
+        "line": 127,
+        "text": "模型不能通过新建子 run 洗掉拒绝或 unknown：派生执行继承来源 run 的拒绝约束和未决意图关联。确需另开一次相同业务动作，须由受信任操作者提出新的显式请求；旧意图结果仍未知时先对账，新的批准不能证明旧动作未发生。"
+      },
+      {
+        "line": 168,
+        "text": "| `run_denials` | run＋能力族唯一拒绝约束、来源审批及意图摘要；重规划不能覆盖或删除 |"
+      }
+    ],
+    "F-15": [
+      {
+        "line": 164,
+        "text": "许可绑定的是一个逻辑动作：首次 dispatch 记录消费引用；有合格未执行证明时，有限重试仍绑定同一许可/动作，并增加可审计的发送尝试。只有内容不变且旧尝试全部确定未执行/未发送，才可先失效旧许可，再以新的 `approval_request_id`、预期 call 版本和递增代次请求重新确认；不增加原动作的累计尝试上限。存在在途/unknown 时不得创建新的可执行许可，到期/撤权也不抹掉该未决记录。原创建请求重试继续回读原请求，不能暗中触发续批。"
+      },
+      {
+        "line": 170,
+        "text": "待批 run 不由普通可领取扫描反复领取；另有有界的过期扫描器按 `approvals.status/expires_at` 找候选，再按统一锁顺序检查状态/版本并原子过期。它不依赖浏览器、SSE 或业务 worker 正在持有 lease，重启后会补扫。有效期、lease 和竞态统一以 PG 时间为准。只对已确认无发送意图的过期等待收尾及释放 pin；有 dispatch/unknown 的许可到期仍进入对账。过期只使本次等待关闭，不自动续批；操作者的明确拒绝才写永久能力族拒绝，安全策略拒绝继续 fail-stop。"
+      }
+    ],
+    "F-16": [
+      {
+        "line": 158,
+        "text": "7. **unknown**：只使用预登记的回执查询能力，按原动作/发送指纹对账；查询也校验权限、最坏预算、有限次数并独立计量。原动作的 outstanding 预留不因开始查询而释放，预检应同时覆盖正向执行和允许的查询上界；预算不足、凭据失效或 `consumption_stopped` 时不豁免 P4 守卫，保持 unknown 并转人工。可证明已完成则补交结果；仅有权威的最终“未执行”证明才允许按冻结政策有限重试，普通 `not_found`、延迟可见、断连或无本地回执均不足以证明未发送。"
+      },
+      {
+        "line": 160,
+        "text": "许可只消费一次；重复请求回读同一许可及已有结果。它不会妨碍同一动作的结果对账，也不允许产生第二个未受控副作用。DB lease/fencing 约束本地领取和提交，不能撤销已经在途的外部请求；供应商幂等/查询能力必须逐项说明，禁止宣称外部副作用 exactly-once。"
+      }
+    ]
+  },
+  "existing_source_evidence": {
+    "transactions": [
+      {
+        "path": "backend/app/runs/repository.py",
+        "function": "deny_step",
+        "line": 1018,
+        "parameters": [
+          "factory",
+          "run_id",
+          "step_id"
+        ],
+        "owns_session": true,
+        "commits": true
+      },
+      {
+        "path": "backend/app/runs/repository.py",
+        "function": "settle_and_succeed",
+        "line": 787,
+        "parameters": [
+          "factory",
+          "run_id",
+          "step_id"
+        ],
+        "owns_session": true,
+        "commits": true
+      },
+      {
+        "path": "backend/app/runs/repository.py",
+        "function": "begin_model_call",
+        "line": 1502,
+        "parameters": [
+          "factory",
+          "run_id",
+          "step_id"
+        ],
+        "owns_session": true,
+        "commits": true
+      }
+    ],
+    "denial": [
+      {
+        "line": 1048,
+        "text": "await _stop_workflow_consumption(session, run, reason_code, reason)"
+      },
+      {
+        "line": 2124,
+        "text": "run.consumption_stopped = True"
+      }
+    ],
+    "parallel_group": [
+      {
+        "line": 96,
+        "text": "async with asyncio.TaskGroup() as group:"
+      },
+      {
+        "line": 70,
+        "text": "raise MemberFailedError(\"成员尚未完成恢复\")"
+      },
+      {
+        "line": 80,
+        "text": "raise MemberFailedError(str(exc)) from exc"
+      },
+      {
+        "line": 87,
+        "text": "raise MemberFailedError(\"成员失败或待对账，停止本组其余协程\")"
+      }
+    ],
+    "join": [
+      {
+        "line": 480,
+        "text": "run.consumption_stopped = True"
+      },
+      {
+        "line": 698,
+        "text": "run.consumption_stopped = True"
+      },
+      {
+        "line": 722,
+        "text": "raise RunStateConflictError(\"join 尚未齐备\")"
+      }
+    ],
+    "lookup": [
+      {
+        "line": 1533,
+        "text": "raise InvalidTransitionError(\"run 已停止新消耗，不发起模型或远程对账调用\")"
+      }
+    ],
+    "create_request": [
+      {
+        "line": 150,
+        "text": "create_request: tuple[str, uuid.UUID, str] | None = None,"
+      }
+    ],
+    "replans": [
+      {
+        "line": 18,
+        "text": "MAX_REPLANS = 2"
+      }
+    ],
+    "workflow_kind": [
+      {
+        "line": 164,
+        "text": "if workflow_request is not None and kind != \"due_diligence\":"
+      }
+    ],
+    "worker_kind": [
+      {
+        "line": 313,
+        "text": "if run.kind == \"due_diligence\":"
+      },
+      {
+        "line": 366,
+        "text": "if run.kind == \"due_diligence\":"
+      }
+    ]
+  },
+  "p6_runtime_executed": false,
+  "database_executed": false,
+  "model_send_attempts": 0
+}

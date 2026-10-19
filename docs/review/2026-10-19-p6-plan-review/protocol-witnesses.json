@@ -1,0 +1,40 @@
+{
+  "scope": "abstract_protocol_witnesses_only",
+  "audit_extension": {
+    "sequence_only_accepts_rewritten_history": true,
+    "trusted_prefix_check_rejects": true
+  },
+  "resource_serialization": {
+    "run_locks_only_counterexample": [
+      [
+        "check_delete",
+        "create_pin",
+        "commit_delete"
+      ]
+    ],
+    "resource_lock_orders": [
+      {
+        "order": [
+          "pin_transaction",
+          "delete_transaction"
+        ],
+        "resource_exists": true,
+        "pin": true
+      },
+      {
+        "order": [
+          "delete_transaction",
+          "pin_transaction"
+        ],
+        "resource_exists": false,
+        "pin": false
+      }
+    ]
+  },
+  "denial_lineage": {
+    "immediate_parent_only_misses_rejected_sibling": true,
+    "server_authority_scope_blocks": true
+  },
+  "p6_runtime_executed": false,
+  "model_send_attempts": 0
+}
