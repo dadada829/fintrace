@@ -1,0 +1,72 @@
+{
+  "date_local": "2026-10-19",
+  "unique_tests_passed": 80,
+  "new_unit_tests_passed": 29,
+  "affected_unit_tests_passed": 50,
+  "real_pg_integration_tests_passed": 1,
+  "failed": 0,
+  "skipped_in_completed_scopes": 0,
+  "full_suite_run": false,
+  "junit_receipts": {
+    "new-tests.xml": {
+      "sha256": "ad7a039f8f8e47e02456bf34ec33a30bc01280dd978a521c73675a1357253f4e",
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "affected-tests.xml": {
+      "sha256": "0a52322d53f28a8cfc0d1a5a07910af1733a1511cec164198e1786ad2b321715",
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "edge-and-evidence-tests.xml": {
+      "sha256": "c3fe50f29751d14a552dac43292a8318a3eeed4ea492a940fd6b92568bfdd9ad",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "workflow-final-tests.xml": {
+      "sha256": "c015119c2a277c410e7b3477c7fafbcce1e01099d8e70cce31415d0773814fe9",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "code_sha256": {
+    "backend/app/diligence/inputs.py": "5d362710b9210a3684a1f35fc7b04b064fddddbb71913571bfbc8f7b484ab8e6",
+    "backend/app/diligence/narrative.py": "51f38ca9bb5be72a359b24903236ebbb995d3e8927a3cf18bd6cbf70260953b4",
+    "backend/app/diligence/analysis.py": "1bb316bb0971a98798f9ec444efe061e613aa3a0a1be2e6f624eb8870c16c93d",
+    "backend/app/grounding/text.py": "14bf71df7e02cdd2782d58e44955ddd7d99d61c76700c873e3533c5435e0e993",
+    "backend/app/rules/engine.py": "d16513e93273446c5d90f7c2789b43be85c15b533376b3daed6690361e6be7a0",
+    "backend/tests/test_p5_policy_timing.py": "8803a0fbc0154662d531247561952222454e6ba5400506a1fe3c23e7eac993df",
+    "backend/tests/test_p5_policy_negative_scope.py": "9ff7415b4235c6e82ee2db67c9d061a1200c32994e3ce2d7282de4cf8bb31170",
+    "backend/tests/test_p5_policy_timing_decision.py": "6ac49adac2915cf16e800a36c961d45fdd898ec4035c3f6310599bbf1f9b98d9",
+    "backend/tests/test_p5_policy_workflow_integration.py": "c7de88b8c29e77868de7e729273a6545b3441acbfbda48578819672b5511616f",
+    "scripts/p5_prepare_policy_negatives.py": "69b701228280d947625d24ccea274cdb3232396daffab4634e34d621771780a7",
+    "scripts/p5_apply_policy_timing.py": "66ab3cca3f501d84cb5ba44ed2030c215046be0cdf20e95654c5483743f7d1e8"
+  },
+  "current_reports_replayed": 6,
+  "all_current_report_markdown_byte_equal": true,
+  "unbound_occurrences": 0,
+  "owned_schema_eight_states_passed": 8,
+  "owned_schema_publications": 1,
+  "supplier_budget_ledger_rows": 0,
+  "supplier_receipt_rows": 0,
+  "model_send_attempts": 0,
+  "independent_gold_added": 0,
+  "business_runtime_inputs_migrated": 0,
+  "warnings": [
+    "existing Starlette/httpx deprecation"
+  ],
+  "scope_notes": [
+    "29 new unit cases = 28 in new-tests.xml plus one new realized-period guard in edge-and-evidence-tests.xml; other ten in that file are affected evidence regressions.",
+    "40 legacy cases passed before adding the final guard that only applies to typed realized contexts; all legacy fixtures lack change_context and their branch is unchanged. The new guard passed with a dedicated mutation and actual-source context.",
+    "Earlier exploratory runs and the earlier workflow receipt are preserved but are not added to the unique count. J/K/L/M/N unaffected source preparation results reused; no full suite.",
+    "Engineering samples use real selected source text and explicitly scoped automatic engineering receipts, not independent review or business admission."
+  ]
+}

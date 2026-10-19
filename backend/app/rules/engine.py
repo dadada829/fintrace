@@ -404,7 +404,32 @@ def evaluate_rules(
                                 raise InputUnavailableError(
                                     "unclassified_quote_number", str(exc)
                                 ) from exc
-                        if len({(d.classification, d.material) for d in disclosures}) != 1:
+                        contextual = (
+                            definition.code == "R12"
+                            and inputs.policy.policy_change_scope == "current_and_announced_future"
+                            and all(d.change_context is not None for d in disclosures)
+                        )
+                        if contextual:
+                            by_event: dict[str, tuple[bool | None, AnalysisPeriod, str]] = {}
+                            for d in disclosures:
+                                context = d.change_context
+                                if context is None:
+                                    raise ValueError("变更事件缺少时点")
+                                key = context.event_key
+                                judgment = (d.material, context.effective_period, context.timing)
+                                if key in by_event and by_event[key] != judgment:
+                                    raise InputUnavailableError(
+                                        "source_conflict", "同一变更事件有相互冲突的核验判断"
+                                    )
+                                by_event[key] = judgment
+                            positives = [d for d in disclosures if d.material is True]
+                            if positives:
+                                disclosures = positives
+                            elif any(d.material is None for d in disclosures):
+                                raise InputUnavailableError(
+                                    "policy_unconfigured", "变更事件尚无明确重大性核验"
+                                )
+                        elif len({(d.classification, d.material) for d in disclosures}) != 1:
                             raise InputUnavailableError(
                                 "source_conflict", "同一披露有相互冲突的核验判断"
                             )

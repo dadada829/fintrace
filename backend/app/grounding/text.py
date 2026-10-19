@@ -1,12 +1,9 @@
 """原文中的数字也须分类；核验文本不提供绕过财务数字锚定的通道。"""
 
-import re
-
 from app.diligence.contracts import NarrativeSource
 from app.diligence.inputs import DiligenceInputs
+from app.diligence.narrative import NUMBER, NarrativeAmount
 from app.ingest.normalize import parse_number
-
-NUMBER = re.compile(r"[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?%?")
 
 
 def verify_text_numbers(source: NarrativeSource, inputs: DiligenceInputs) -> tuple:
@@ -17,6 +14,11 @@ def verify_text_numbers(source: NarrativeSource, inputs: DiligenceInputs) -> tup
     }:
         raise ValueError("原文数字未逐个分类或标注区间不正确")
     facts = inputs.facts()
+    measurements = {
+        d.change_context.impact_measurement
+        for d in inputs.disclosures
+        if d.source == source and d.change_context is not None
+    }
     for span in spans:
         if span.sha256 not in inputs.policy.qualification_hashes:
             raise ValueError("文本数字分类尚无冻结的核验资格")
@@ -28,6 +30,21 @@ def verify_text_numbers(source: NarrativeSource, inputs: DiligenceInputs) -> tup
                 or value != fact.value
                 or fact.source.doc_id != source.doc_id
                 or fact.source.file_sha256 != source.file_sha256
+                or (
+                    measurements
+                    and (
+                        not isinstance(fact, NarrativeAmount)
+                        or measurements != {fact.impact_measurement}
+                    )
+                )
+                or (
+                    isinstance(fact, NarrativeAmount)
+                    and (
+                        fact.source != source
+                        or (fact.start, fact.end) != (span.start, span.end)
+                        or fact.sha256 not in inputs.policy.qualification_hashes
+                    )
+                )
             ):
                 raise ValueError("原文财务数字不匹配同一文档的已冻结事实")
     return tuple(spans)

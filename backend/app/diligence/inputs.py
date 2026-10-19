@@ -19,6 +19,7 @@ from app.diligence.contracts import (
     SnapshotArtifact,
     SnapshotFact,
 )
+from app.diligence.narrative import NarrativeAmount
 from app.diligence.online import AttributionSettings
 from app.diligence.protocol import ResourcePolicy
 from app.rules.equations import EquationPolicy
@@ -55,6 +56,28 @@ class ReviewReceipt(FrozenContract):
     reason: Name
 
 
+class PolicyChangeContext(FrozenContract):
+    """已核验的事件身份、时点及影响性质；原文位置相对披露片段。"""
+
+    event_key: Name
+    timing: Literal["effective_in_period", "announced_future"]
+    effective_period: AnalysisPeriod
+    impact_measurement: Literal["realized", "forecast"]
+    disclosed_on: date
+    source_start: int = Field(ge=0, strict=True)
+    source_end: int = Field(gt=0, strict=True)
+    annotation_actor: Name
+    annotation_version: Name
+
+    @model_validator(mode="after")
+    def valid_context(self) -> Self:
+        if self.effective_period.kind != "duration" or self.source_start >= self.source_end:
+            raise ValueError("变更时点必须有生效期间及有效原文区间")
+        if self.timing == "announced_future" and self.impact_measurement != "forecast":
+            raise ValueError("已宣布未来变更的影响必须标为预测")
+        return self
+
+
 class Disclosure(FrozenContract):
     entity_id: UUID
     period: AnalysisPeriod
@@ -70,6 +93,9 @@ class Disclosure(FrozenContract):
         "policy_unchanged",
     ]
     material: bool | None = Field(strict=True)
+    change_context: PolicyChangeContext | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     receipt: ReviewReceipt
 
     @property
@@ -86,6 +112,30 @@ class Disclosure(FrozenContract):
             raise ValueError("披露核验回执与命题不一致")
         if (self.rule_code == "R12") != self.classification.startswith("policy_"):
             raise ValueError("披露类型与规则不一致")
+        context = self.change_context
+        if context is not None:
+            if self.rule_code != "R12" or self.classification != "policy_changed":
+                raise ValueError("变更时点仅用于 R12 实际或已宣布的变更")
+            if (
+                context.source_end > len(self.source.raw_text)
+                or not self.source.raw_text[context.source_start : context.source_end].strip()
+            ):
+                raise ValueError("变更时点超出原文")
+            start = context.effective_period.start
+            if self.period.kind != "duration" or self.period.start is None or start is None:
+                raise ValueError("变更及报告必须使用完整期间")
+            if context.disclosed_on < self.period.end:
+                raise ValueError("年报披露日期不能早于报告期末")
+            if context.timing == "announced_future":
+                if start <= self.period.end:
+                    raise ValueError("未来变更生效期间必须在报告期间之后")
+            elif not self.period.start <= start <= self.period.end:
+                raise ValueError("当期生效变更的生效起点必须在报告期间内")
+            elif (
+                context.impact_measurement == "realized"
+                and context.effective_period.end > self.period.end
+            ):
+                raise ValueError("已实现影响不能覆盖尚未结束的未来期间")
         return self
 
 
@@ -137,6 +187,9 @@ class BusinessPolicy(FrozenContract):
     peer_iqr_multiplier: FinancialDecimal | None = None
     peer_interpolation: Literal["linear-n-minus-one"] = "linear-n-minus-one"
     information_cutoff: date
+    policy_change_scope: Literal["current_and_announced_future"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     qualification_hashes: tuple[Sha256, ...] = ()
     severity_by_rule: tuple[tuple[Name, Literal["low", "medium", "high", "critical"]], ...]
     impact_by_rule: tuple[tuple[Name, Annotated[int, Field(strict=True, gt=0)]], ...]
@@ -266,6 +319,9 @@ class DiligenceInputs(FrozenContract):
     evidence_revisions: tuple[EvidenceRevision, ...] = (EvidenceRevision(revision=0),)
     candidate_causes: tuple[CauseCandidate, ...] = ()
     text_numbers: tuple[TextNumber, ...] = ()
+    narrative_amounts: tuple[NarrativeAmount, ...] = Field(
+        default=(), exclude_if=lambda amounts: not amounts
+    )
     policy: BusinessPolicy
     resources: ResourcePolicy
 
@@ -276,7 +332,7 @@ class DiligenceInputs(FrozenContract):
             raise ValueError("全部快照必须使用同一冻结 Decimal 政策")
         if len(self.peers) > 20:
             raise ValueError("peer 候选超过 Goal 上限")
-        facts = [f for s in snapshots for f in s.snapshot.facts]
+        facts = [f for s in snapshots for f in s.snapshot.facts] + list(self.narrative_amounts)
         if len({f.fact_id for f in facts}) != len(facts):
             raise ValueError("跨快照重复 fact_id；同一来源不能作为多个 peer")
         docs = {d.doc_id: d.file_sha256 for s in snapshots for d in s.snapshot.analysis.documents}
@@ -286,10 +342,44 @@ class DiligenceInputs(FrozenContract):
             raise ValueError("同一原件不能通过更换文档或主体身份充当多个独立来源")
         sources = [d.source for d in self.disclosures] + [c.source for c in self.cash_compositions]
         sources += [e.source for r in self.evidence_revisions for e in r.evidence]
+        sources += [a.source for a in self.narrative_amounts]
         for source in sources:
             if docs.get(source.doc_id) != source.file_sha256:
                 raise ValueError("核验文本超出冻结文档/hash")
         target = self.target.snapshot.analysis
+        target_docs = {d.doc_id: d.file_sha256 for d in target.documents}
+        if len({(a.source.sha256, a.start, a.end) for a in self.narrative_amounts}) != len(
+            self.narrative_amounts
+        ):
+            raise ValueError("同一段落数字不能重复登记为多个金额事实")
+        for amount in self.narrative_amounts:
+            disclosures = [d for d in self.disclosures if d.source == amount.source]
+            periods = {
+                d.change_context.effective_period if d.change_context else d.period
+                for d in disclosures
+            }
+            measurements = {
+                d.change_context.impact_measurement for d in disclosures if d.change_context
+            }
+            bindings = [
+                n
+                for n in self.text_numbers
+                if n.fact_id == amount.fact_id
+                and n.kind == "financial"
+                and n.source_sha256 == amount.source.raw_sha256
+                and (n.start, n.end) == (amount.start, amount.end)
+            ]
+            if (
+                target_docs.get(amount.source.doc_id) != amount.source.file_sha256
+                or (amount.entity_id, amount.scope, amount.currency)
+                != (target.entity_id, target.scope, target.currency)
+                or amount.period not in periods
+                or (measurements and measurements != {amount.impact_measurement})
+                or (not measurements and amount.impact_measurement is not None)
+                or len(bindings) != 1
+                or amount.sha256 not in self.policy.qualification_hashes
+            ):
+                raise ValueError("段落金额超出冻结目标、期间或尚无核验资格")
         queries = [q for r in self.evidence_revisions for q in r.retrieval_requests]
         if bool(queries) != (self.retrieval_manifest_sha256 is not None):
             raise ValueError("在线检索请求与运行时 manifest 必须一同冻结")
@@ -327,6 +417,20 @@ class DiligenceInputs(FrozenContract):
         for disclosure in self.disclosures:
             if disclosure.entity_id != target.entity_id or disclosure.period not in target.periods:
                 raise ValueError("披露主体/期间超出目标范围")
+            context = disclosure.change_context
+            if context is not None and (
+                self.policy.policy_change_scope != "current_and_announced_future"
+                or context.disclosed_on > self.policy.information_cutoff
+                or (self.target_profile and context.disclosed_on < self.target_profile.available_on)
+            ):
+                raise ValueError("变更时点缺少已采纳政策或超出信息截止/报告可得日期")
+            if (
+                self.policy.policy_change_scope == "current_and_announced_future"
+                and disclosure.rule_code == "R12"
+                and disclosure.classification == "policy_changed"
+                and context is None
+            ):
+                raise ValueError("新口径的 R12 变更必须明确生效期间和影响性质")
         if tuple(r.revision for r in self.evidence_revisions) != tuple(
             range(len(self.evidence_revisions))
         ):
@@ -344,7 +448,7 @@ class DiligenceInputs(FrozenContract):
         )
         self.resources.check(
             "text_bytes",
-            sum(len(f.source.raw_text.encode()) for f in facts)
+            sum(len(f.source.raw_text.encode()) for s in snapshots for f in s.snapshot.facts)
             + sum(len(s.raw_text.encode()) for s in sources)
             + sum(len(q.args_json.encode()) for q in queries),
         )
@@ -352,12 +456,12 @@ class DiligenceInputs(FrozenContract):
         self.resources.check("repairs", len(self.evidence_revisions) - 1)
         return self
 
-    def facts(self) -> dict[UUID, SnapshotFact]:
+    def facts(self) -> dict[UUID, SnapshotFact | NarrativeAmount]:
         return {
             f.fact_id: f
             for s in (self.target, *(p.snapshot for p in self.peers))
             for f in s.snapshot.facts
-        }
+        } | {a.fact_id: a for a in self.narrative_amounts}
 
     def admits(self, receipt: ReviewReceipt) -> bool:
         return receipt.sha256 in self.policy.qualification_hashes

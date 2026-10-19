@@ -1,0 +1,41 @@
+{
+  "schema_version": "p5-online-development-budget-draft-v1",
+  "is_runtime_manifest": false,
+  "status": "blocked_not_executable",
+  "targets": ["aapl-2025", "msft-2025", "amzn-2025"],
+  "scenario_only": {
+    "evidence_revisions_per_report": 3,
+    "max_repairs_per_report": 2,
+    "retrieval_requests_per_revision": 2,
+    "retrieval_requests_all_reports": 18,
+    "query_embedding_sends_per_retrieval": 1,
+    "rerank_sends_per_retrieval": 1,
+    "attribution_sends_per_report": 1,
+    "maximum_client_model_sends": 39,
+    "concurrency": 1,
+    "client_retries": 0,
+    "rerank_max_documents": 100,
+    "query_max_utf8_bytes": 256,
+    "document_max_utf8_bytes": 4096,
+    "serialized_model_input_max_bytes": 131072,
+    "oversize_behavior": "reject_before_send_no_silent_truncation",
+    "note": "This proposed finite client-send envelope is not a provider billing guarantee or a frozen execution plan. Actual queries, inputs and attribution model remain to be frozen after source/gold/policy review."
+  },
+  "supplier_total_billable_tokens_per_embedding_input": null,
+  "supplier_total_billable_tokens_per_rerank_pair": null,
+  "supplier_total_billable_tokens_per_attribution_request": null,
+  "verified_worst_case_cost_cny": null,
+  "proposed_spend_ceiling_cny": null,
+  "fee_authorization_for_this_plan": "not_obtained",
+  "currently_allowed_model_sends": 0,
+  "actual_model_sends": 0,
+  "execution_blockers": [
+    "Independent development gold and calibrated/frozen business policies remain incomplete",
+    "Peer profile and fiscal-period comparability are not admitted",
+    "P3 automatic support qualification or proposition-specific human source review is not established",
+    "Supplier inquiry has no incoming reply and no verified all-inclusive billing bounds",
+    "Attribution model, applicable pricing version and per-send payloads are not frozen",
+    "A finite verified monetary budget and corresponding authorization remain unavailable"
+  ],
+  "stop_on": ["unknown_usage", "missing_receipt", "model_mismatch", "any_unreserved_send", "any_unverified_capability"]
+}

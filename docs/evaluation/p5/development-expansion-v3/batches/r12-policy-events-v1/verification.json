@@ -1,0 +1,42 @@
+{
+  "date_local": "2026-10-19",
+  "unique_tests_passed": 22,
+  "test_executions": 24,
+  "failed": 0,
+  "skipped": 0,
+  "full_suite_run": false,
+  "ruff_passed": true,
+  "diff_check_passed": true,
+  "code_sha256": {
+    "scripts/p5_prepare_policy_events.py": "c430604c08d87e5022ea9296cd8c5aa2f27b2dd64e332b5a6115cbe13ea019a6",
+    "backend/tests/test_p5_policy_events.py": "9966a7d5ebc3acadc230c22991d0c90c3383c806d90176029eab9d2e09db7deb"
+  },
+  "test_receipts": [
+    {
+      "path": "backend/var/p5-policy-events-tests.xml",
+      "sha256": "b62d449e81566c7e76b1023d0a8c3d058f79bf2b3d9e0fa3a75685f914fc3c51",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "backend/var/p5-policy-events-readiness-tests.xml",
+      "sha256": "8f781a8d1a9e6a98995a7ce747c3c8a39a380c910c70392b0d5bd259ddce3e4b",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "backend/var/p5-policy-events-dependency-tests.xml",
+      "sha256": "22d828a9db84f67cdc2a20582c21d050396c92c2a369023a447ac63229e6a7f2",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "notes": "首批二十项通过，随后新增标签条件及事件依赖各一项，并分别补跑受影响的整包回放；未受影响结果复用。生产代码及既有运行报告未改。",
+  "model_send_attempts": 0
+}

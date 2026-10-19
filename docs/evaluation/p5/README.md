@@ -1,12 +1,26 @@
 # P5 输入与真值准备协议 v1
 
-当前只登记已实际使用的 AAPL FY2025 公开开发样例，不把 P3 私有材料或其他尚未重新核验的数据算入 P5 来源分母。[文档切分](development-dataset-v1.json)、[分析范围](aapl-2025-scope.json)、[工程资源](aapl-2025-resources.json)、[Decimal 政策](decimal-policy-v1.json)、[三规则政策](equation-policy-v1.json)均有独立摘要。
+当前开发目标已扩展为 AAPL/MSFT/AMZN，合计 290 条表格事实（初始 266 条，F 批后新增 24 条现金事实），R12 后继另有 4 条段落金额；ADBE/ORCL/WMT 为尚未获业务准入的同业来源候选。当前数据和复核入口见 [v3 准备包](development-expansion-v3/REVIEW.md)及[实施记录](../../implementation/2026-10-18-p5-development-and-gold-preparation.md)。192 条原开发候选已有 14 条独立复核正例（R12/R06 各两条、R09 十条）、38 条 R01～R05/R11 负例，其余 136 条尚未独立复核；完整未见年报 0/10。不能把已用于开发的材料或 P3 私有 Holdout 加入新未见分母。
+
+[白话复核卡及 A～G](development-expansion-v3/REVIEW-CARDS.md)已完成，结果见[累计复核目录](development-expansion-v3/reviews/README.md)。五条 R11 披露、九组 R05 现金输入和两条 R12 披露已完成离线准入，并保留[完整年度期间政策](../../review/2026-10-18-p5-development-expansion/period-policy-v1/README.md)；三份目标当前为 26 clear/1 triggered/69 unassessed。共复核 56 项，其中四项 G 批提醒意见因期间或规则方向限制尚未投射为规则标签；可用规则 gold 为 52 条，待取得规则标签的分母为 140 项。
+
+历史补证见 [K 批](development-expansion-v3/batches/r07-r08-history-v1/README.md)：再补九份历史年报及十一项核对，J/K 共 36 个原案例中已有十九项完整算式，十七项保留期间/口径缺口。三项既有应收增幅的指定披露检查未建立重大性结论，诊断阈值未写运行配置。[H](development-expansion-v3/reviews/round-012/README.md)、[I](development-expansion-v3/reviews/assisted/round-001/README.md)、[J](development-expansion-v3/batches/r07-r08-turnover-v1/README.md)均保留历史快照。当前共 78 项有核对记录（56 独立/22 助手）、114 项尚无任何核对；独立 gold 不增加，业务阈值未配置。最新[合并消费清单](development-expansion-v3/batches/r08-retailer-incidents-v1/dataset-with-retailers.json)为 33 份文件、32 个报告家族，另列 Sonos、Target 及 M 批网页曝光，主体依赖均须从未见验收排除。
+
+另列 [L1：Target 库存处置业务候选](development-expansion-v3/batches/r08-inventory-incident-v1/README.md)及 [M 批三个零售库存候选](development-expansion-v3/batches/r08-retailer-incidents-v1/README.md)，四项当期披露与算式已绑定，两项周转天数增加、两项未增加；业务问题不自动转为 R08 正例，规则 gold 标签仍为空。四项均在原 192 项外单列，不改变上面的 78/114 分母。
+
+[R12 逐数字准备](../../review/2026-10-18-p5-development-expansion/r12-number-readiness-v1/README.md)之后已完成[两条 R12 离线准入](../../review/2026-10-18-p5-development-expansion/r12-admission-v1/README.md)：五个文字金额进入独立冻结账册，十八处数字全部分类，两项 R12 转为触发。六份报告当前为 38 clear/2 triggered/152 unassessed；表格事实 575 条，另有段落金额 5 条，独立 gold 不增加。
+
+[N 批真实估计变更及未来范围](development-expansion-v3/batches/r12-policy-events-v1/README.md)复用五份已消费原件，新增三个有实际影响的业务候选及六个未来范围对照；六个范围不作为整年报负例。补充候选共七个（R08 四个/R12 三个）。独立标签重算仍为 52 条，0/12 规则达到既定正负例最低计数，当前阈值未选择。
+
+[O 批范围及政策后继](../../review/2026-10-18-p5-development-expansion/r12-timing-policy-v1/README.md)再整理两个负例草案、两项暂缓及 Oracle 反证。用户已采纳 [ADR-0058](../../adr/0058-p5-policy-change-timing.md)：当期及已宣布未来重大变更均提示，区分生效期间及预测/已实现；类型和报告出口已实现，80 项增量检查通过。Microsoft FY2022 是与 N1 同一事件的未来正例来源视图，不新增独立事件。补充事件/期间候选累计九个，独立 gold、现行六份报告及阈值状态不变。
+
+下方逐规则表保留初版 AAPL 样例的可行性基线；[文档切分](development-dataset-v1.json)、[分析范围](aapl-2025-scope.json)、[工程资源](aapl-2025-resources.json)、[Decimal 政策](decimal-policy-v1.json)、[三规则政策](equation-policy-v1.json)均保留原摘要。新增来源使用各自实测后的资源政策，不直接套用 AAPL 的单文档上限。
 
 完整原件保留在[内容寻址副本](../../review/2026-10-18-p5-foundation/accepted/sources/)，原始申报为 SEC 公开材料。公开可读取不等于另行发布许可证明；P5 当前只做本地工程验证。复制出的原件和数据不得被视为新的未见样本。
 
 ## 逐规则真实标签可行性
 
-下表反映本次实际冻结的数据。全部规则已独立复核的真实正例、负例均为 **0**，未见完整年报 **0/10**。已有输入或规则计算返回 clear 不直接变成人工 gold；初次工程标签/独立财务复核责任均尚未指定，不冒用用户或他人签名。
+下表反映初版 AAPL 冻结数据，新增来源的缺口以当前准备包为准。当前独立复核开发标签为 **14 正/38 负**，见[实际复核记录](development-expansion-v3/reviews/README.md)；未见完整年报 **0/10**。已有输入或规则计算返回 clear 不直接变成 gold，开发标签也不替代运行时原文数字资格。
 
 | 规则 | 当前真实候选池 | 尚缺数据/资格 | 后续补齐路径 |
 |---|---|---|---|
@@ -31,7 +45,7 @@
 
 先按文件/家族/重叠事实和修订依赖切分，再读取内容与调参。相同文件 hash、家族、重叠依赖和派生关系不能跨 split。所有已用于开发、peer、阈值讨论或人工核验的文件均视为已消费；留出不得在开发时被间接读取。P3 私有 Holdout 不属于本授权范围。
 
-最终至少十份完整未见年报、文档留出比例至少 20%，同时单列目标报告和 peer 数量。当前只有一个已消费开发文档，不声称数据集已满足这一条件。
+最终至少十份完整未见年报、文档留出比例至少 20%，同时单列目标报告和 peer 数量。原包六份来源连同后续原件，合并为十份已消费文件、九个报告家族；另有 Sonos 已浏览家族单列。必须使用补充清单一并排除开发消费，不能将十份开发文件当作十份独立未见年报。
 
 ## 准入、资源与接线
 
@@ -40,4 +54,4 @@
 资源 JSON 是当前单份样例的工程边界，其他规模须显式提供新的有依据政策。计算在线程中并检查取消/时限；写事务仅核对版本及落库，不能在事务里调用模型或做长计算。快照、候选报告、补证封存与最终发布各有独立身份；P5.2 只证明候选结果的最小同事务提交，后续[完整业务交付](../../implementation/2026-10-18-p5-business-delivery.md)已实现后缀补证、固定证据绑定及最终原子发布。
 
 
-`business-policy-v1.json` 是完整规则执行的示例政策，新增阈值保持空值，严重度/影响面只是有声明依据的工程中性示例。`schemas/business-v2/` 保存完整业务、在线候选、公开引用请求及总验收输入/输出的十份序列化 schema；财务值使用十进制字符串。真实 gold 仍为零，工程合成数据不得加入真实质量分母。
+`business-policy-v1.json` 是完整规则执行的示例政策，新增阈值保持空值，严重度/影响面只是有声明依据的工程中性示例。`schemas/business-v2/` 保存完整业务、在线候选、公开引用请求及总验收输入/输出的十份序列化 schema；财务值使用十进制字符串。当前真实开发 gold 为 52 条，正式未见集 gold 尚未冻结；工程合成数据不得加入真实质量分母。

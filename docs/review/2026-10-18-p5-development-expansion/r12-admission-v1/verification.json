@@ -1,0 +1,60 @@
+{
+  "date_local": "2026-10-19",
+  "new_unit_tests_passed": 25,
+  "new_unit_batch_pass_counts": [
+    23,
+    2
+  ],
+  "affected_unit_tests_passed": 39,
+  "real_pg_integration_tests_passed": 1,
+  "unique_tests_passed": 65,
+  "failed": 0,
+  "skipped_in_completed_scopes": 0,
+  "full_suite_run": false,
+  "model_send_attempts": 0,
+  "source_database_writes": 0,
+  "owned_schema_eight_states_passed": 8,
+  "owned_schema_publications": 1,
+  "supplier_budget_ledger_rows": 0,
+  "supplier_receipt_rows": 0,
+  "ruff_passed": true,
+  "diff_check_passed": true,
+  "junit_receipts": {
+    "p5-r12-affected-tests.xml": {
+      "sha256": "7fc4b1f39ab1815b04e5c019f9e348c8a26da96a0ad2fee2302b9ae711bd65b6",
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "p5-r12-unit-edge-tests.xml": {
+      "sha256": "6307782c26dda2f49683dfbcf511fa81fdfb7939820f2d2f55d07e2399a8962b",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "p5-r12-workflow-tests.xml": {
+      "sha256": "88d88c0e2bc48e465df4e7009a6b155c2b8446b367b2bc2dc5eb429d182a3860",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "code_sha256": {
+    "backend/app/diligence/narrative.py": "8254eead4261c1ff49adf041a10765d1e44474bd22f224c883569f1725559f4e",
+    "backend/app/diligence/inputs.py": "4eb981cdaf80a6efd7f405bdeb5cc914a4147c939c1f53a3bbf521c50a2da279",
+    "backend/app/diligence/analysis.py": "98d02fa7183a56bc5007c33fcd4f04d10ec260d28f3507ba98dd081103cc8997",
+    "backend/app/grounding/text.py": "79ef9022acacc6323e0c9ec628ecb184542d757d59d1196ee709798b71efcdbd",
+    "scripts/p5_export_policy_sources.py": "b266294742eee8602b3efdd5d837bcb70ea0fd7d6ab3822002a23f9b236a0e26",
+    "scripts/p5_admit_reviewed_policies.py": "98524a80d2dde7e13b2121fda1f748d943a14b99a65781b658a7fe47a4e07ab9",
+    "scripts/p5_verify_policy_admission.py": "7c054b22f3fc62c73d7a0002b0c2ec2e9902d86e17c823aa6a075b495fca893c",
+    "backend/tests/test_p5_reviewed_policies.py": "28f18d657686137a7b7800283d4f197d9ac9a9856046905ebc054aefe5673928",
+    "backend/tests/test_p5_policy_workflow_integration.py": "7fc73336eadee8126412d840eaf9c508d2c3759f2ff06783fbf554c76cbafe6b"
+  },
+  "warnings": [
+    "existing Starlette/httpx deprecation"
+  ],
+  "notes": "新增单元核心批次 23 项通过，随后补两项单位拒绝路径；受影响回归 39 项和显式 integration 选择的一项真实 PG 用例通过。未受影响的 J/K/L/M 样本核对复用已有结果，未跑全量。"
+}

@@ -142,6 +142,13 @@ plugins = ["pydantic.mypy"]
 # 任何 `redis.*` 的 import 语句，会直接报 unused section。删掉（R-07）。
 
 [[tool.mypy.overrides]]
+# 与上面的范围说明一致：scripts/ 只在 Ruff 范围，不在 mypy 范围。
+# 测试会 import 部分脚本，若不显式忽略，mypy 会顺着 import 把
+# scripts/ 的 CLI 代码也当检查目标，导致声明范围与实际范围不一致。
+module = ["scripts", "scripts.*"]
+ignore_errors = true
+
+[[tool.mypy.overrides]]
 # 测试里大量使用 pytest 夹具（tmp_path / client / echo_router ...），
 # 强制给每个夹具参数写类型注解只会增加噪声而几乎没有收益。
 # 注意两个开关都要关：只关 disallow_untyped_defs 时，

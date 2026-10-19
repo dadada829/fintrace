@@ -10,6 +10,7 @@ from uuid import NAMESPACE_URL, UUID, uuid5
 from pydantic import Field
 
 from app.diligence.contracts import (
+    AnalysisPeriod,
     AnalysisScope,
     Citation,
     EvidenceLink,
@@ -30,7 +31,13 @@ from app.diligence.evidence import (
     HypothesisRevision,
     apply_evidence_revision,
 )
-from app.diligence.inputs import CashComposition, DiligenceInputs, Disclosure, observation_id
+from app.diligence.inputs import (
+    CashComposition,
+    DiligenceInputs,
+    Disclosure,
+    PolicyChangeContext,
+    observation_id,
+)
 from app.diligence.report import NumericOccurrence, RenderedReport, RenderPolicy, display_value
 from app.grounding.text import verify_text_numbers
 from app.rules.engine import RuleResult, evaluate_rules
@@ -79,6 +86,16 @@ class RiskRank(FrozenContract):
     reason: Name
 
 
+class PolicyChangeNotice(FrozenContract):
+    disclosure_sha256: Sha256
+    source_sha256: Sha256
+    reporting_period: AnalysisPeriod
+    material: bool | None
+    context: PolicyChangeContext
+    dependency_key: Name
+    claim_ids: tuple[UUID, ...]
+
+
 class DiligenceAnalysis(FrozenContract):
     schema_version: Literal["p5-diligence-report-v2"] = "p5-diligence-report-v2"
     input_sha256: Sha256
@@ -98,6 +115,9 @@ class DiligenceAnalysis(FrozenContract):
     evidence_sha256: Sha256
     gaps: tuple[Name, ...]
     external_failures: tuple[Name, ...]
+    policy_changes: tuple[PolicyChangeNotice, ...] = Field(
+        default=(), exclude_if=lambda values: not values
+    )
 
 
 def prepare_draft(inputs: DiligenceInputs, rules: tuple[RuleResult, ...]) -> BusinessDraft:
@@ -314,7 +334,11 @@ def assemble_report(
                     citation_id=cell_id,
                     source=fact.source,
                     claim_ids=(claim_id,),
-                    supports="原文财务数字对应的冻结事实源格",
+                    supports=(
+                        "原文财务数字对应的冻结段落及数字区间"
+                        if fact.source.kind == "narrative"
+                        else "原文财务数字对应的冻结事实源格"
+                    ),
                 )
         citations[citation.citation_id] = Citation(
             citation_id=citation.citation_id,
@@ -428,6 +452,30 @@ def assemble_report(
         evidence_sha256=evidence.sha256,
         gaps=tuple(gaps),
         external_failures=evidence.failures,
+        policy_changes=tuple(
+            PolicyChangeNotice(
+                disclosure_sha256=d.sha256,
+                source_sha256=d.source.raw_sha256,
+                reporting_period=d.period,
+                material=d.material,
+                context=d.change_context,
+                dependency_key=f"{d.entity_id}:R12:{d.change_context.event_key}",
+                claim_ids=tuple(
+                    sorted(
+                        {
+                            claim_id
+                            for c in citations.values()
+                            if c.source == d.source
+                            for claim_id in c.claim_ids
+                        },
+                        key=str,
+                    )
+                ),
+            )
+            for d in inputs.disclosures
+            if d.change_context is not None
+            and any(d.receipt.sha256 in r.qualification_hashes for r in draft.rules)
+        ),
     )
     inputs.resources.check("report_bytes", len(result.model_dump_json().encode()))
     return result
@@ -471,10 +519,10 @@ def verify_diligence(report: DiligenceAnalysis, inputs: DiligenceInputs) -> None
         required_ids = {i for i in required if i is not None}
         covered: set[UUID] = set()
         for c in report.citations:
-            if claim.claim_id in c.claim_ids and c.source.kind == "table_cell":
+            if claim.claim_id in c.claim_ids:
                 covered.update(i for i in required_ids if facts[i].source == c.source)
         if covered != required_ids:
-            raise ValueError("数字声明缺少完整原始输入的源格引用")
+            raise ValueError("数字声明缺少完整原始输入的源格或段落金额引用")
     for finding in report.findings:
         if (
             not set(finding.claim_ids) <= claims.keys()
@@ -512,13 +560,41 @@ def render_diligence(
                         f"- {rule.code} / `{rule.period.end}`：{rule.outcome.value}；"
                         f"{rule.explanation}"
                     )
+            if section.name == "治理披露":
+                for notice in report.policy_changes:
+                    context = notice.context
+                    timing = (
+                        ("已宣布未来重大变更" if notice.material else "已宣布未来变更")
+                        if context.timing == "announced_future"
+                        else "当期生效变更"
+                    )
+                    measurement = (
+                        "预测影响，尚未实现"
+                        if context.impact_measurement == "forecast"
+                        else "已实现影响"
+                    )
+                    lines.append(
+                        f"- {timing}；报告期末 `{notice.reporting_period.end}`；"
+                        f"生效期间 `{context.effective_period.start}` 至 "
+                        f"`{context.effective_period.end}`；{measurement}。"
+                    )
         elif section.name == "数字与引用清单":
             for claim in report.claims:
+                measurement = next(
+                    (
+                        "；预测影响，尚未实现"
+                        if n.context.impact_measurement == "forecast"
+                        else "；已实现影响"
+                        for n in report.policy_changes
+                        if claim.claim_id in n.claim_ids
+                    ),
+                    "",
+                )
                 lines.extend(
                     [
                         f'<a id="claim-{claim.claim_id}"></a>',
                         f"- [{display_value(claim, policy)}](#claim-{claim.claim_id}) "
-                        f"{claim.unit}；声明 `{claim.claim_id}`",
+                        f"{claim.unit}{measurement}；声明 `{claim.claim_id}`",
                     ]
                 )
                 for citation in report.citations:
@@ -578,6 +654,8 @@ def render_diligence(
         *(str(c.source.doc_id) for c in report.citations),
         *(c.source.file_sha256 for c in report.citations),
         *(str(r.period.end) for r in report.rules),
+        *(str(n.context.effective_period.start) for n in report.policy_changes),
+        *(str(n.context.effective_period.end) for n in report.policy_changes),
         *report.gaps,
     }
     if any(code not in metadata for code in re.findall(r"`([^`]*)`", remainder)):

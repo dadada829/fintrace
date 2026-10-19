@@ -1,0 +1,90 @@
+{
+  "schema_version": "p4-retrieval-draft-v1",
+  "is_runtime_manifest": false,
+  "parser_version": "p3-public-production-23c38e9caf2dd19a",
+  "allowed_doc_ids": [
+    "3a560b2f-a73d-454f-8571-c05ee04cb823"
+  ],
+  "reader": {
+    "purpose": "p4-retrieval-readonly",
+    "host": "192.168.100.128",
+    "port": 15432,
+    "database": "fintrace_p4_reader_1b3d82f480014284",
+    "role": "p4_reader_ro_1b3d82f480014284",
+    "schema_name": "public",
+    "search_path": [
+      "public",
+      "fts"
+    ],
+    "forbidden_databases": [
+      "fintrace_eval",
+      "fintrace_eval_20261011_v2",
+      "fintrace_eval_20261011_v3",
+      "fintrace_eval_20261011_v4"
+    ],
+    "schema_sha256": "d06a06d31cd3fa4cc5d583e72860ec36ba82cfa9107318f83e986b8d1fe42c43",
+    "tables": {
+      "alembic_version": "dc7362b3fe1188fa4967216f59f5913bc3fdcae7f1c01d7dab2ede13b439138a",
+      "blocks": "9778073063e28360e6eb8289070fa8d43b230312811742d756985387f419fdb5",
+      "chunk_embeddings": "3c3cd47c7c12c81ac5b51c49ad745898561d5bd724b22a58482dc15fda2bb95c",
+      "chunks": "362dbc639bd3ebaadf0ca67b5d39d6e391b537a9724cba037716669d7b4fa3ff",
+      "concept_map": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "documents": "04225ce32ccf28d4ccdf89c5f79535d363e4b8306eda3da28ad4d4ced32d6c13",
+      "dynamic_config": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "entities": "1777f172b9bee351e9ab78e483583d8bffaa391814a2a7f9963beb179e78f9f1",
+      "fact_gaps": "cd453e5e4f8db25234c16c3680c493c6b3d7939684cd09c70081afd9ad279bf2",
+      "facts": "59dcb4eea351d8f81e58cf7366164fc0e1382b5a795ba951494aad348e80f7ab",
+      "ingest_events": "aa4e94951cf218825473a688baea1ca372d6983f71c76e6cd0e5643bec00a5a9",
+      "ingest_jobs": "0a26b5558a3ce69cbd16ce996959a04464529da2359047306f430a6eddc7bda4",
+      "metric_dict": "3cac786e2eb2c1dc92c6f7c30c69ec409c1291cc3b542fd01ae7829a37433d95",
+      "pages": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7",
+      "table_cells": "1bcf5d4957be323eccf419078df87d4284f221f43a3bbdbd3f45fa55eb166315",
+      "tables": "fabdefc683754fd3e8777bf1b688f082a083d2bb812b172d4875a6bc4d352cd9",
+      "xbrl_facts": "7d6ff461de7f98ac80c62e71ed2e393f8fdf7c902e778cfd8a63567a68729dc7"
+    },
+    "migration_revisions": [
+      "20261011_0200_p3_drop_dup_idx"
+    ],
+    "max_rows_per_table": 1000000
+  },
+  "embedding": {
+    "schema_version": "provider-capabilities-v1",
+    "provider": "siliconflow",
+    "base_url": "https://api.siliconflow.cn/v1",
+    "kind": "embedding",
+    "model": "BAAI/bge-m3",
+    "usage_schema": "embedding-usage-v1",
+    "tokens_per_input": 8192,
+    "max_inputs": 100,
+    "max_input_bytes": 131072,
+    "max_attempts": 1,
+    "max_response_bytes": 1048576,
+    "reasoning_in_completion": true,
+    "request_id_header": null,
+    "lookup_max_queries": 1,
+    "verified": false,
+    "test_only": false,
+    "evidence_url": "https://docs.siliconflow.cn/docs/api/embeddings-post",
+    "evidence_sha256": "496897ad7c3677141cad78a68e0a35ebb56d11fb73ae4e9ba657547b07f1b370"
+  },
+  "rerank": {
+    "schema_version": "provider-capabilities-v1",
+    "provider": "siliconflow",
+    "base_url": "https://api.siliconflow.cn/v1",
+    "kind": "rerank",
+    "model": "Qwen/Qwen3-Reranker-8B",
+    "usage_schema": "rerank-meta-v1",
+    "tokens_per_input": null,
+    "max_inputs": 100,
+    "max_input_bytes": 131072,
+    "max_attempts": 1,
+    "max_response_bytes": 1048576,
+    "reasoning_in_completion": true,
+    "request_id_header": null,
+    "lookup_max_queries": 1,
+    "verified": false,
+    "test_only": false,
+    "evidence_url": "https://docs.siliconflow.cn/docs/api/rerank-post",
+    "evidence_sha256": "e11bf0840f47b39485d9fa6d429658b677cdd1b52bcf3605febbf67cbbedbca5"
+  }
+}

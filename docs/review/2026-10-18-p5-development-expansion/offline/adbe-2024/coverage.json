@@ -1,0 +1,662 @@
+[
+  {
+    "rule_code": "R01",
+    "definition_sha256": "8db395f16117a0d88a17167bcb48ea8e72963930033eba6b9804d09ba125dd93",
+    "snapshot_sha256": "a78866bb10725f7170962ad161a3d3b88a1f2c82187338eb55f7ae52fbd076bc",
+    "inputs": [
+      {
+        "role": "assets",
+        "accepted_metric_codes": [
+          "total_assets"
+        ],
+        "periods_required": 1,
+        "periods_found": 2,
+        "fact_ids": [
+          "8d286896-a2c1-4c59-be98-9dfb9252b153",
+          "dba820dd-03a7-4561-87ed-e6ff3d12b658"
+        ],
+        "ready": true,
+        "reason": null
+      },
+      {
+        "role": "liabilities",
+        "accepted_metric_codes": [
+          "total_liabilities"
+        ],
+        "periods_required": 1,
+        "periods_found": 2,
+        "fact_ids": [
+          "3ba14f0e-9e6c-4064-a840-6a1ea110daf2",
+          "8fba9a55-fd09-4454-8827-18b637615412"
+        ],
+        "ready": true,
+        "reason": null
+      },
+      {
+        "role": "equity",
+        "accepted_metric_codes": [
+          "total_equity"
+        ],
+        "periods_required": 1,
+        "periods_found": 2,
+        "fact_ids": [
+          "04a44872-2625-4ec0-9198-cfd97f5d623e",
+          "9b297b7b-99eb-4bac-8872-a9ce5cfef4bf"
+        ],
+        "ready": true,
+        "reason": null
+      }
+    ],
+    "evidence_gaps": [],
+    "policy_gaps": [
+      "equation_tolerance"
+    ],
+    "comparison_gaps": [],
+    "label_gaps": [
+      "真实正例 0/5",
+      "真实负例 0/5",
+      "尚无独立复核 gold"
+    ],
+    "implementation": "contract_only",
+    "input_ready": true,
+    "evaluation_ready": false
+  },
+  {
+    "rule_code": "R02",
+    "definition_sha256": "ba4c6b847742141f6e53c12f26b229b1c1f583bde139112a2415de57f0b092fe",
+    "snapshot_sha256": "a78866bb10725f7170962ad161a3d3b88a1f2c82187338eb55f7ae52fbd076bc",
+    "inputs": [
+      {
+        "role": "assets",
+        "accepted_metric_codes": [
+          "total_assets"
+        ],
+        "periods_required": 1,
+        "periods_found": 2,
+        "fact_ids": [
+          "8d286896-a2c1-4c59-be98-9dfb9252b153",
+          "dba820dd-03a7-4561-87ed-e6ff3d12b658"
+        ],
+        "ready": true,
+        "reason": null
+      },
+      {
+        "role": "current",
+        "accepted_metric_codes": [
+          "total_current_assets"
+        ],
+        "periods_required": 1,
+        "periods_found": 2,
+        "fact_ids": [
+          "78ecc190-901d-4106-9730-f9fa577215c7",
+          "9df268ee-9450-41f5-966c-4fbe42e6fc60"
+        ],
+        "ready": true,
+        "reason": null
+      },
+      {
+        "role": "noncurrent",
+        "accepted_metric_codes": [
+          "total_noncurrent_assets"
+        ],
+        "periods_required": 1,
+        "periods_found": 0,
+        "fact_ids": [],
+        "ready": false,
+        "reason": "missing_input"
+      }
+    ],
+    "evidence_gaps": [],
+    "policy_gaps": [
+      "equation_tolerance"
+    ],
+    "comparison_gaps": [
+      "point_in_time: 共同期间不足，不能混用不同年末或期间"
+    ],
+    "label_gaps": [
+      "真实正例 0/5",
+      "真实负例 0/5",
+      "尚无独立复核 gold"
+    ],
+    "implementation": "contract_only",
+    "input_ready": false,
+    "evaluation_ready": false
+  },
+  {
+    "rule_code": "R03",
+    "definition_sha256": "6f8e8c94f15f9693129e6274a981f5a91f2bdfd2db6b1e4359681d94572c1dc8",
+    "snapshot_sha256": "a78866bb10725f7170962ad161a3d3b88a1f2c82187338eb55f7ae52fbd076bc",
+    "inputs": [
+      {
+        "role": "liabilities",
+        "accepted_metric_codes": [
+          "total_liabilities"
+        ],
+        "periods_required": 1,
+        "periods_found": 2,
+        "fact_ids": [
+          "3ba14f0e-9e6c-4064-a840-6a1ea110daf2",
+          "8fba9a55-fd09-4454-8827-18b637615412"
+        ],
+        "ready": true,
+        "reason": null
+      },
+      {
+        "role": "current",
+        "accepted_metric_codes": [
+          "total_current_liabilities"
+        ],
+        "periods_required": 1,
+        "periods_found": 2,
+        "fact_ids": [
+          "72613490-cc53-4095-b150-2e1a89e1b639",
+          "942c872b-4dbb-4a68-b019-33842917e976"
+        ],
+        "ready": true,
+        "reason": null
+      },
+      {
+        "role": "noncurrent",
+        "accepted_metric_codes": [
+          "total_noncurrent_liabilities"
+        ],
+        "periods_required": 1,
+        "periods_found": 0,
+        "fact_ids": [],
+        "ready": false,
+        "reason": "missing_input"
+      }
+    ],
+    "evidence_gaps": [],
+    "policy_gaps": [
+      "equation_tolerance"
+    ],
+    "comparison_gaps": [
+      "point_in_time: 共同期间不足，不能混用不同年末或期间"
+    ],
+    "label_gaps": [
+      "真实正例 0/5",
+      "真实负例 0/5",
+      "尚无独立复核 gold"
+    ],
+    "implementation": "contract_only",
+    "input_ready": false,
+    "evaluation_ready": false
+  },
+  {
+    "rule_code": "R04",
+    "definition_sha256": "3a2e954badb0c865ad60581638ebda5f61a3a8e40c15e27ae10e249913ecf60c",
+    "snapshot_sha256": "a78866bb10725f7170962ad161a3d3b88a1f2c82187338eb55f7ae52fbd076bc",
+    "inputs": [
+      {
+        "role": "revenue",
+        "accepted_metric_codes": [
+          "total_revenue",
+          "net_sales",
+          "total_operating_revenue"
+        ],
+        "periods_required": 1,
+        "periods_found": 3,
+        "fact_ids": [
+          "71fa0681-5a64-4ec7-b2bb-488b0275b11e",
+          "a87c6b35-4179-47f6-a234-a136a7cd455a",
+          "d107d941-b63a-498f-aa55-d219e9232d22"
+        ],
+        "ready": true,
+        "reason": null
+      },
+      {
+        "role": "cost",
+        "accepted_metric_codes": [
+          "cost_of_revenue"
+        ],
+        "periods_required": 1,
+        "periods_found": 3,
+        "fact_ids": [
+          "63020e17-1f02-44ad-a305-a8c673e78891",
+          "7e175411-8a8f-4e57-b7c9-0ae586335665",
+          "e7f68051-f2b6-45b2-90ef-0151b1f88f0b"
+        ],
+        "ready": true,
+        "reason": null
+      },
+      {
+        "role": "gross_profit",
+        "accepted_metric_codes": [
+          "gross_profit"
+        ],
+        "periods_required": 1,
+        "periods_found": 3,
+        "fact_ids": [
+          "1e048ab4-5bb3-48f6-a6b5-e4126fa688fa",
+          "28fa8868-ffaa-42b9-9817-92dcd4a5214e",
+          "c941b2bf-537b-4038-8a4d-75fc199fc513"
+        ],
+        "ready": true,
+        "reason": null
+      }
+    ],
+    "evidence_gaps": [],
+    "policy_gaps": [
+      "equation_tolerance",
+      "revenue_basis"
+    ],
+    "comparison_gaps": [],
+    "label_gaps": [
+      "真实正例 0/5",
+      "真实负例 0/5",
+      "尚无独立复核 gold"
+    ],
+    "implementation": "contract_only",
+    "input_ready": true,
+    "evaluation_ready": false
+  },
+  {
+    "rule_code": "R05",
+    "definition_sha256": "06093ca50747a3d3885804d101376a2de26b52c7e96923a7cd90b3d8e1e89b1d",
+    "snapshot_sha256": "a78866bb10725f7170962ad161a3d3b88a1f2c82187338eb55f7ae52fbd076bc",
+    "inputs": [
+      {
+        "role": "opening",
+        "accepted_metric_codes": [
+          "cash_at_beginning_of_period"
+        ],
+        "periods_required": 1,
+        "periods_found": 0,
+        "fact_ids": [],
+        "ready": false,
+        "reason": "missing_input"
+      },
+      {
+        "role": "closing",
+        "accepted_metric_codes": [
+          "cash_at_end_of_period"
+        ],
+        "periods_required": 1,
+        "periods_found": 0,
+        "fact_ids": [],
+        "ready": false,
+        "reason": "missing_input"
+      },
+      {
+        "role": "operating",
+        "accepted_metric_codes": [
+          "cfo_operating"
+        ],
+        "periods_required": 1,
+        "periods_found": 3,
+        "fact_ids": [
+          "0793d94b-2337-490e-9d54-ed841c7fd4d9",
+          "0dffc8eb-0b8a-4c84-8609-4bec500dd83f",
+          "5c192467-4844-4ab4-91a7-cfdb953237a5"
+        ],
+        "ready": true,
+        "reason": null
+      },
+      {
+        "role": "investing",
+        "accepted_metric_codes": [
+          "cfi_investing"
+        ],
+        "periods_required": 1,
+        "periods_found": 3,
+        "fact_ids": [
+          "23dcc8ba-9756-44e2-add6-060bef49f6fb",
+          "5c864229-8610-4134-9fb4-f07087f006a0",
+          "8a7a6946-94f8-468c-9ca8-148212c1f033"
+        ],
+        "ready": true,
+        "reason": null
+      },
+      {
+        "role": "financing",
+        "accepted_metric_codes": [
+          "cff_financing"
+        ],
+        "periods_required": 1,
+        "periods_found": 3,
+        "fact_ids": [
+          "395b0703-444f-4d37-824c-f28a9a43828e",
+          "683627f8-dec7-4ce7-a367-1e9e7d572bb4",
+          "9723c4a1-8ac1-45f0-aa72-1a4e96e76b31"
+        ],
+        "ready": true,
+        "reason": null
+      },
+      {
+        "role": "fx",
+        "accepted_metric_codes": [
+          "fx_effect_on_cash"
+        ],
+        "periods_required": 1,
+        "periods_found": 0,
+        "fact_ids": [],
+        "ready": false,
+        "reason": "missing_input"
+      }
+    ],
+    "evidence_gaps": [
+      "cash_reconciliation_complete_components"
+    ],
+    "policy_gaps": [
+      "equation_tolerance",
+      "cash_components"
+    ],
+    "comparison_gaps": [
+      "duration: 共同期间不足，不能混用不同年末或期间"
+    ],
+    "label_gaps": [
+      "真实正例 0/5",
+      "真实负例 0/5",
+      "尚无独立复核 gold"
+    ],
+    "implementation": "contract_only",
+    "input_ready": false,
+    "evaluation_ready": false
+  },
+  {
+    "rule_code": "R06",
+    "definition_sha256": "309cc6d17fbdbed5a9691c50faa3fc411037fae9eea15fd2ddd9533bd5de67c8",
+    "snapshot_sha256": "a78866bb10725f7170962ad161a3d3b88a1f2c82187338eb55f7ae52fbd076bc",
+    "inputs": [
+      {
+        "role": "revenue",
+        "accepted_metric_codes": [
+          "total_revenue",
+          "net_sales",
+          "total_operating_revenue"
+        ],
+        "periods_required": 2,
+        "periods_found": 3,
+        "fact_ids": [
+          "71fa0681-5a64-4ec7-b2bb-488b0275b11e",
+          "a87c6b35-4179-47f6-a234-a136a7cd455a",
+          "d107d941-b63a-498f-aa55-d219e9232d22"
+        ],
+        "ready": true,
+        "reason": null
+      },
+      {
+        "role": "operating",
+        "accepted_metric_codes": [
+          "cfo_operating"
+        ],
+        "periods_required": 2,
+        "periods_found": 3,
+        "fact_ids": [
+          "0793d94b-2337-490e-9d54-ed841c7fd4d9",
+          "0dffc8eb-0b8a-4c84-8609-4bec500dd83f",
+          "5c192467-4844-4ab4-91a7-cfdb953237a5"
+        ],
+        "ready": true,
+        "reason": null
+      }
+    ],
+    "evidence_gaps": [],
+    "policy_gaps": [
+      "revenue_basis",
+      "period_comparison",
+      "divergence_threshold"
+    ],
+    "comparison_gaps": [],
+    "label_gaps": [
+      "真实正例 0/5",
+      "真实负例 0/5",
+      "尚无独立复核 gold"
+    ],
+    "implementation": "contract_only",
+    "input_ready": true,
+    "evaluation_ready": false
+  },
+  {
+    "rule_code": "R07",
+    "definition_sha256": "c5afddc470348b7b02eb5b71068e2e081acc39572931245b3d5623178c58aeca",
+    "snapshot_sha256": "a78866bb10725f7170962ad161a3d3b88a1f2c82187338eb55f7ae52fbd076bc",
+    "inputs": [
+      {
+        "role": "receivables",
+        "accepted_metric_codes": [
+          "accounts_receivable_net"
+        ],
+        "periods_required": 3,
+        "periods_found": 2,
+        "fact_ids": [
+          "51c76c51-d579-4e5f-85b3-0c1128b8980a",
+          "8c596451-87d9-4986-a7ea-82d57627ba12"
+        ],
+        "ready": false,
+        "reason": "missing_input"
+      },
+      {
+        "role": "revenue",
+        "accepted_metric_codes": [
+          "total_revenue",
+          "net_sales",
+          "total_operating_revenue"
+        ],
+        "periods_required": 2,
+        "periods_found": 3,
+        "fact_ids": [
+          "71fa0681-5a64-4ec7-b2bb-488b0275b11e",
+          "a87c6b35-4179-47f6-a234-a136a7cd455a",
+          "d107d941-b63a-498f-aa55-d219e9232d22"
+        ],
+        "ready": true,
+        "reason": null
+      }
+    ],
+    "evidence_gaps": [],
+    "policy_gaps": [
+      "revenue_basis",
+      "period_comparison",
+      "turnover_threshold"
+    ],
+    "comparison_gaps": [
+      "point_in_time: 共同期间不足，不能混用不同年末或期间"
+    ],
+    "label_gaps": [
+      "真实正例 0/5",
+      "真实负例 0/5",
+      "尚无独立复核 gold"
+    ],
+    "implementation": "contract_only",
+    "input_ready": false,
+    "evaluation_ready": false
+  },
+  {
+    "rule_code": "R08",
+    "definition_sha256": "769781b6f4b8267c5b35e2d3c897242df4c1f1e2c84e1f29401a9efd8f541369",
+    "snapshot_sha256": "a78866bb10725f7170962ad161a3d3b88a1f2c82187338eb55f7ae52fbd076bc",
+    "inputs": [
+      {
+        "role": "inventory",
+        "accepted_metric_codes": [
+          "inventories"
+        ],
+        "periods_required": 3,
+        "periods_found": 0,
+        "fact_ids": [],
+        "ready": false,
+        "reason": "missing_input"
+      },
+      {
+        "role": "cost",
+        "accepted_metric_codes": [
+          "cost_of_revenue"
+        ],
+        "periods_required": 2,
+        "periods_found": 3,
+        "fact_ids": [
+          "63020e17-1f02-44ad-a305-a8c673e78891",
+          "7e175411-8a8f-4e57-b7c9-0ae586335665",
+          "e7f68051-f2b6-45b2-90ef-0151b1f88f0b"
+        ],
+        "ready": true,
+        "reason": null
+      }
+    ],
+    "evidence_gaps": [],
+    "policy_gaps": [
+      "period_comparison",
+      "turnover_threshold"
+    ],
+    "comparison_gaps": [
+      "point_in_time: 共同期间不足，不能混用不同年末或期间"
+    ],
+    "label_gaps": [
+      "真实正例 0/5",
+      "真实负例 0/5",
+      "尚无独立复核 gold"
+    ],
+    "implementation": "contract_only",
+    "input_ready": false,
+    "evaluation_ready": false
+  },
+  {
+    "rule_code": "R09",
+    "definition_sha256": "334b21665caad08fd76e6369488d7e4b7df5a760c3cb91cf4321abf1a80a6658",
+    "snapshot_sha256": "a78866bb10725f7170962ad161a3d3b88a1f2c82187338eb55f7ae52fbd076bc",
+    "inputs": [
+      {
+        "role": "goodwill",
+        "accepted_metric_codes": [
+          "goodwill"
+        ],
+        "periods_required": 1,
+        "periods_found": 2,
+        "fact_ids": [
+          "addace68-7884-4270-94b6-a96304fe3336",
+          "f358bbe3-b806-4a40-8688-34bc45a67613"
+        ],
+        "ready": true,
+        "reason": null
+      },
+      {
+        "role": "equity",
+        "accepted_metric_codes": [
+          "total_equity"
+        ],
+        "periods_required": 1,
+        "periods_found": 2,
+        "fact_ids": [
+          "04a44872-2625-4ec0-9198-cfd97f5d623e",
+          "9b297b7b-99eb-4bac-8872-a9ce5cfef4bf"
+        ],
+        "ready": true,
+        "reason": null
+      }
+    ],
+    "evidence_gaps": [],
+    "policy_gaps": [
+      "goodwill_threshold",
+      "nonpositive_equity"
+    ],
+    "comparison_gaps": [],
+    "label_gaps": [
+      "真实正例 0/5",
+      "真实负例 0/5",
+      "尚无独立复核 gold"
+    ],
+    "implementation": "contract_only",
+    "input_ready": true,
+    "evaluation_ready": false
+  },
+  {
+    "rule_code": "R10",
+    "definition_sha256": "284b3b6c701fe283e024ca15034985a97e05d8ac655b1afa514c3ad16ffac602",
+    "snapshot_sha256": "a78866bb10725f7170962ad161a3d3b88a1f2c82187338eb55f7ae52fbd076bc",
+    "inputs": [
+      {
+        "role": "revenue",
+        "accepted_metric_codes": [
+          "total_revenue",
+          "net_sales",
+          "total_operating_revenue"
+        ],
+        "periods_required": 1,
+        "periods_found": 3,
+        "fact_ids": [
+          "71fa0681-5a64-4ec7-b2bb-488b0275b11e",
+          "a87c6b35-4179-47f6-a234-a136a7cd455a",
+          "d107d941-b63a-498f-aa55-d219e9232d22"
+        ],
+        "ready": true,
+        "reason": null
+      },
+      {
+        "role": "gross_profit",
+        "accepted_metric_codes": [
+          "gross_profit"
+        ],
+        "periods_required": 1,
+        "periods_found": 3,
+        "fact_ids": [
+          "1e048ab4-5bb3-48f6-a6b5-e4126fa688fa",
+          "28fa8868-ffaa-42b9-9817-92dcd4a5214e",
+          "c941b2bf-537b-4038-8a4d-75fc199fc513"
+        ],
+        "ready": true,
+        "reason": null
+      }
+    ],
+    "evidence_gaps": [
+      "qualified_peer_snapshot"
+    ],
+    "policy_gaps": [
+      "revenue_basis",
+      "peer_comparability",
+      "peer_outlier_threshold"
+    ],
+    "comparison_gaps": [],
+    "label_gaps": [
+      "真实正例 0/5",
+      "真实负例 0/5",
+      "尚无独立复核 gold"
+    ],
+    "implementation": "contract_only",
+    "input_ready": false,
+    "evaluation_ready": false
+  },
+  {
+    "rule_code": "R11",
+    "definition_sha256": "57bb31a23cb21ac55e2713d0e7924f2b968d0a45508b8df83be3fb64fe77a418",
+    "snapshot_sha256": "a78866bb10725f7170962ad161a3d3b88a1f2c82187338eb55f7ae52fbd076bc",
+    "inputs": [],
+    "evidence_gaps": [
+      "verified_audit_opinion_text"
+    ],
+    "policy_gaps": [
+      "audit_opinion_classification"
+    ],
+    "comparison_gaps": [],
+    "label_gaps": [
+      "真实正例 0/5",
+      "真实负例 0/5",
+      "尚无独立复核 gold"
+    ],
+    "implementation": "contract_only",
+    "input_ready": false,
+    "evaluation_ready": false
+  },
+  {
+    "rule_code": "R12",
+    "definition_sha256": "c37bacce677449892004def38f050cac75d5194f922d5e959e47cbf3e0a0009f",
+    "snapshot_sha256": "a78866bb10725f7170962ad161a3d3b88a1f2c82187338eb55f7ae52fbd076bc",
+    "inputs": [],
+    "evidence_gaps": [
+      "verified_accounting_policy_change_text"
+    ],
+    "policy_gaps": [
+      "policy_change_materiality"
+    ],
+    "comparison_gaps": [],
+    "label_gaps": [
+      "真实正例 0/5",
+      "真实负例 0/5",
+      "尚无独立复核 gold"
+    ],
+    "implementation": "contract_only",
+    "input_ready": false,
+    "evaluation_ready": false
+  }
+]

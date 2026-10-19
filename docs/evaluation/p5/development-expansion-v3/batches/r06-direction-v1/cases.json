@@ -1,0 +1,659 @@
+[
+  {
+    "display_id": "I1",
+    "case_id": "dev:orcl-2024:R06:duration:2023-05-31",
+    "rule_code": "R06",
+    "source_id": "orcl-2024",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017024075605/orcl-20240531.htm",
+    "source_sha256": "1e8622fd043404e95bdb1c3bca616ea8f67dbf0f230b9fda236d46b30bd14e12",
+    "candidate_sha256": "2e80000888d7cf7ce1e52b76b03158047ea571aeb49911a8b275d8f2b5411c6c",
+    "input_sha256": "d41e545b0b5ca0a9bf0359eb07a07415f6f8ab30b8088ab9a4f0a75c61aa67ce",
+    "input_file_sha256": "ab7844191b245c58bfb937030e69434e3b6362f5bbf0fd1e363c4c9e4b6ce467",
+    "period": {
+      "kind": "duration",
+      "start": "2022-06-01",
+      "end": "2023-05-31"
+    },
+    "prior_period": {
+      "kind": "duration",
+      "start": "2021-06-01",
+      "end": "2022-05-31"
+    },
+    "prior_days": 365,
+    "current_days": 365,
+    "day_count_difference": 0,
+    "revenue_metric": "total_revenue",
+    "facts": {
+      "prior_revenue": {
+        "fact_id": "3ddb9297-e527-4fb8-be1e-0e2000ef06c2",
+        "entity_id": "e591d1de-ef03-4109-a910-abe98ef83052",
+        "metric_code": "total_revenue",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2021-06-01",
+          "end": "2022-05-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "42440",
+        "label": "Total revenues",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "unknown",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "bee215ae-48fc-4e84-b97f-1d1cf0b39f18",
+          "file_sha256": "1e8622fd043404e95bdb1c3bca616ea8f67dbf0f230b9fda236d46b30bd14e12",
+          "table_id": "10f5033d-2994-4d21-a74f-fd471d402878",
+          "table_ordinal": 35,
+          "cell_id": "a051cdf9-3983-481d-a025-4458342e0d04",
+          "row": 8,
+          "col": 11,
+          "chunk_id": "3b8f17a4-4c43-4391-9702-5adacabcc313",
+          "page": null,
+          "bbox": null,
+          "raw_text": "42,440",
+          "raw_sha256": "b3d97561591cc2ad8a6a0fbc0a1943f304aca0617c7e56c65edf3e6d31b174bc",
+          "header_path": [
+            "Year Ended May 31,",
+            "2022"
+          ],
+          "cell_value": "42440"
+        }
+      },
+      "current_revenue": {
+        "fact_id": "45d1575e-4043-4caa-9fe9-84893738b52c",
+        "entity_id": "e591d1de-ef03-4109-a910-abe98ef83052",
+        "metric_code": "total_revenue",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2022-06-01",
+          "end": "2023-05-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "49954",
+        "label": "Total revenues",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "unknown",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "bee215ae-48fc-4e84-b97f-1d1cf0b39f18",
+          "file_sha256": "1e8622fd043404e95bdb1c3bca616ea8f67dbf0f230b9fda236d46b30bd14e12",
+          "table_id": "10f5033d-2994-4d21-a74f-fd471d402878",
+          "table_ordinal": 35,
+          "cell_id": "d5f19c82-c89e-467b-be54-cd121649511f",
+          "row": 8,
+          "col": 7,
+          "chunk_id": "3b8f17a4-4c43-4391-9702-5adacabcc313",
+          "page": null,
+          "bbox": null,
+          "raw_text": "49,954",
+          "raw_sha256": "9ea8c614827fe61e9e1b5eb4f170abf029b35898e8b2d97513b2f4aa7676c300",
+          "header_path": [
+            "Year Ended May 31,",
+            "2023"
+          ],
+          "cell_value": "49954"
+        }
+      },
+      "prior_cfo": {
+        "fact_id": "2a92104b-a715-4bef-9c27-8f408ff60685",
+        "entity_id": "e591d1de-ef03-4109-a910-abe98ef83052",
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2021-06-01",
+          "end": "2022-05-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "9539",
+        "label": "Net cash provided by operating activities",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "bee215ae-48fc-4e84-b97f-1d1cf0b39f18",
+          "file_sha256": "1e8622fd043404e95bdb1c3bca616ea8f67dbf0f230b9fda236d46b30bd14e12",
+          "table_id": "3618bcef-7d01-46c5-913f-63d56df428ba",
+          "table_ordinal": 38,
+          "cell_id": "0bba9c3f-590d-4d42-b929-774671ddbe2d",
+          "row": 17,
+          "col": 11,
+          "chunk_id": "a6bfc91e-dc3e-458c-b513-ece31b03e981",
+          "page": null,
+          "bbox": null,
+          "raw_text": "9,539",
+          "raw_sha256": "c71e00541f41df005c753d6898595238403eeb2d281a62ca324fd5cd8fa1fc29",
+          "header_path": [
+            "Year Ended May 31,",
+            "2022"
+          ],
+          "cell_value": "9539"
+        }
+      },
+      "current_cfo": {
+        "fact_id": "25609568-a76d-4d90-894f-4f78a8076d18",
+        "entity_id": "e591d1de-ef03-4109-a910-abe98ef83052",
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2022-06-01",
+          "end": "2023-05-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "17165",
+        "label": "Net cash provided by operating activities",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "bee215ae-48fc-4e84-b97f-1d1cf0b39f18",
+          "file_sha256": "1e8622fd043404e95bdb1c3bca616ea8f67dbf0f230b9fda236d46b30bd14e12",
+          "table_id": "3618bcef-7d01-46c5-913f-63d56df428ba",
+          "table_ordinal": 38,
+          "cell_id": "a1b77f79-d2f6-434d-811e-b195de352d63",
+          "row": 17,
+          "col": 7,
+          "chunk_id": "a6bfc91e-dc3e-458c-b513-ece31b03e981",
+          "page": null,
+          "bbox": null,
+          "raw_text": "17,165",
+          "raw_sha256": "a8327a1308bd4469543b2966156f88b9481d0fd8b5f45ab98bac8c956433cecc",
+          "header_path": [
+            "Year Ended May 31,",
+            "2023"
+          ],
+          "cell_value": "17165"
+        }
+      }
+    },
+    "decimal_policy": {
+      "precision": 28,
+      "rounding": "ROUND_HALF_EVEN",
+      "version": "p5-decimal-v1-p2-default-context"
+    },
+    "revenue_growth": "0.1770499528746465598491988690",
+    "cfo_growth": "0.7994548694831743369325925149",
+    "growth_difference": "-0.6224049166085277770833936459",
+    "display": {
+      "revenue_growth_percent": "17.70",
+      "cfo_growth_percent": "79.95",
+      "difference_percentage_points": "-62.24"
+    },
+    "directional_condition": "revenue_growth_exceeds_cfo_growth",
+    "source_consistency_review": null,
+    "directional_judgment": null,
+    "reviewed_label": null,
+    "is_gold": false,
+    "threshold": null,
+    "runtime_period_policy_admitted": false
+  },
+  {
+    "display_id": "I2",
+    "case_id": "dev:orcl-2024:R06:duration:2024-05-31",
+    "rule_code": "R06",
+    "source_id": "orcl-2024",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017024075605/orcl-20240531.htm",
+    "source_sha256": "1e8622fd043404e95bdb1c3bca616ea8f67dbf0f230b9fda236d46b30bd14e12",
+    "candidate_sha256": "55109d741a4b71f15d9baf3bb37d93a256dd89ff85b19c4a16c5a239e4d6dacf",
+    "input_sha256": "d41e545b0b5ca0a9bf0359eb07a07415f6f8ab30b8088ab9a4f0a75c61aa67ce",
+    "input_file_sha256": "ab7844191b245c58bfb937030e69434e3b6362f5bbf0fd1e363c4c9e4b6ce467",
+    "period": {
+      "kind": "duration",
+      "start": "2023-06-01",
+      "end": "2024-05-31"
+    },
+    "prior_period": {
+      "kind": "duration",
+      "start": "2022-06-01",
+      "end": "2023-05-31"
+    },
+    "prior_days": 365,
+    "current_days": 366,
+    "day_count_difference": 1,
+    "revenue_metric": "total_revenue",
+    "facts": {
+      "prior_revenue": {
+        "fact_id": "45d1575e-4043-4caa-9fe9-84893738b52c",
+        "entity_id": "e591d1de-ef03-4109-a910-abe98ef83052",
+        "metric_code": "total_revenue",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2022-06-01",
+          "end": "2023-05-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "49954",
+        "label": "Total revenues",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "unknown",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "bee215ae-48fc-4e84-b97f-1d1cf0b39f18",
+          "file_sha256": "1e8622fd043404e95bdb1c3bca616ea8f67dbf0f230b9fda236d46b30bd14e12",
+          "table_id": "10f5033d-2994-4d21-a74f-fd471d402878",
+          "table_ordinal": 35,
+          "cell_id": "d5f19c82-c89e-467b-be54-cd121649511f",
+          "row": 8,
+          "col": 7,
+          "chunk_id": "3b8f17a4-4c43-4391-9702-5adacabcc313",
+          "page": null,
+          "bbox": null,
+          "raw_text": "49,954",
+          "raw_sha256": "9ea8c614827fe61e9e1b5eb4f170abf029b35898e8b2d97513b2f4aa7676c300",
+          "header_path": [
+            "Year Ended May 31,",
+            "2023"
+          ],
+          "cell_value": "49954"
+        }
+      },
+      "current_revenue": {
+        "fact_id": "2accb308-5d57-4b22-9bad-ea69b4be0472",
+        "entity_id": "e591d1de-ef03-4109-a910-abe98ef83052",
+        "metric_code": "total_revenue",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2023-06-01",
+          "end": "2024-05-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "52961",
+        "label": "Total revenues",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "unknown",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "bee215ae-48fc-4e84-b97f-1d1cf0b39f18",
+          "file_sha256": "1e8622fd043404e95bdb1c3bca616ea8f67dbf0f230b9fda236d46b30bd14e12",
+          "table_id": "10f5033d-2994-4d21-a74f-fd471d402878",
+          "table_ordinal": 35,
+          "cell_id": "8d5e0eb9-9a50-45de-abf9-8ca861a275e4",
+          "row": 8,
+          "col": 3,
+          "chunk_id": "3b8f17a4-4c43-4391-9702-5adacabcc313",
+          "page": null,
+          "bbox": null,
+          "raw_text": "52,961",
+          "raw_sha256": "ced60df17db30ff7c4947571582e9828c2ec721e8f86cbc4b9477ec94f40941f",
+          "header_path": [
+            "Year Ended May 31,",
+            "2024"
+          ],
+          "cell_value": "52961"
+        }
+      },
+      "prior_cfo": {
+        "fact_id": "25609568-a76d-4d90-894f-4f78a8076d18",
+        "entity_id": "e591d1de-ef03-4109-a910-abe98ef83052",
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2022-06-01",
+          "end": "2023-05-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "17165",
+        "label": "Net cash provided by operating activities",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "bee215ae-48fc-4e84-b97f-1d1cf0b39f18",
+          "file_sha256": "1e8622fd043404e95bdb1c3bca616ea8f67dbf0f230b9fda236d46b30bd14e12",
+          "table_id": "3618bcef-7d01-46c5-913f-63d56df428ba",
+          "table_ordinal": 38,
+          "cell_id": "a1b77f79-d2f6-434d-811e-b195de352d63",
+          "row": 17,
+          "col": 7,
+          "chunk_id": "a6bfc91e-dc3e-458c-b513-ece31b03e981",
+          "page": null,
+          "bbox": null,
+          "raw_text": "17,165",
+          "raw_sha256": "a8327a1308bd4469543b2966156f88b9481d0fd8b5f45ab98bac8c956433cecc",
+          "header_path": [
+            "Year Ended May 31,",
+            "2023"
+          ],
+          "cell_value": "17165"
+        }
+      },
+      "current_cfo": {
+        "fact_id": "c7e70d03-127b-49d6-916e-88105352ac86",
+        "entity_id": "e591d1de-ef03-4109-a910-abe98ef83052",
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2023-06-01",
+          "end": "2024-05-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "18673",
+        "label": "Net cash provided by operating activities",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "bee215ae-48fc-4e84-b97f-1d1cf0b39f18",
+          "file_sha256": "1e8622fd043404e95bdb1c3bca616ea8f67dbf0f230b9fda236d46b30bd14e12",
+          "table_id": "3618bcef-7d01-46c5-913f-63d56df428ba",
+          "table_ordinal": 38,
+          "cell_id": "7f84765b-59f5-4edf-aeef-9b2de60c47db",
+          "row": 17,
+          "col": 3,
+          "chunk_id": "a6bfc91e-dc3e-458c-b513-ece31b03e981",
+          "page": null,
+          "bbox": null,
+          "raw_text": "18,673",
+          "raw_sha256": "fe5d301971334190c24a1eaa916783dbb47478e56db82b500a3483f76bed5bb9",
+          "header_path": [
+            "Year Ended May 31,",
+            "2024"
+          ],
+          "cell_value": "18673"
+        }
+      }
+    },
+    "decimal_policy": {
+      "precision": 28,
+      "rounding": "ROUND_HALF_EVEN",
+      "version": "p5-decimal-v1-p2-default-context"
+    },
+    "revenue_growth": "0.06019537974936941986627697482",
+    "cfo_growth": "0.08785318963006117098747451209",
+    "growth_difference": "-0.02765780988069175112119753727",
+    "display": {
+      "revenue_growth_percent": "6.02",
+      "cfo_growth_percent": "8.79",
+      "difference_percentage_points": "-2.77"
+    },
+    "directional_condition": "revenue_growth_exceeds_cfo_growth",
+    "source_consistency_review": null,
+    "directional_judgment": null,
+    "reviewed_label": null,
+    "is_gold": false,
+    "threshold": null,
+    "runtime_period_policy_admitted": false
+  },
+  {
+    "display_id": "I3",
+    "case_id": "dev:wmt-2025:R06:duration:2024-01-31",
+    "rule_code": "R06",
+    "source_id": "wmt-2025",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/104169/000010416925000021/wmt-20250131.htm",
+    "source_sha256": "9a0aac48b456f1f2d9738950dfed6430b188ef69c4fade73bea4e3f891fcd893",
+    "candidate_sha256": "c9fe1a81a66187c4a02b63218f6f225fcfd030a06d1993937262469b654e4f34",
+    "input_sha256": "ed675c6ebe8532c5af634d9357593218c9c6107f2278717739fffe4b43ad77b5",
+    "input_file_sha256": "3d2707c2413e24ceb9f0f2701affa16c445352e65c845b790aab4f3c13264c7a",
+    "period": {
+      "kind": "duration",
+      "start": "2023-02-01",
+      "end": "2024-01-31"
+    },
+    "prior_period": {
+      "kind": "duration",
+      "start": "2022-02-01",
+      "end": "2023-01-31"
+    },
+    "prior_days": 365,
+    "current_days": 365,
+    "day_count_difference": 0,
+    "revenue_metric": "net_sales",
+    "facts": {
+      "prior_revenue": {
+        "fact_id": "e24bc122-5073-448e-b394-249c767dd258",
+        "entity_id": "fcf841e5-7fda-46af-a51f-1fb51e8bd04d",
+        "metric_code": "net_sales",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2022-02-01",
+          "end": "2023-01-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "605881",
+        "label": "Net sales",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "e7a9f157-f545-480a-a045-b04f07ef3d99",
+          "file_sha256": "9a0aac48b456f1f2d9738950dfed6430b188ef69c4fade73bea4e3f891fcd893",
+          "table_id": "54d66c39-0bd7-4c28-9dd2-24a343f36d5c",
+          "table_ordinal": 49,
+          "cell_id": "c200ff78-2b48-4e8c-9f8b-81131667f1ca",
+          "row": 4,
+          "col": 19,
+          "chunk_id": "7398ea31-cd7d-4b4e-98c7-3c123a6ed01a",
+          "page": null,
+          "bbox": null,
+          "raw_text": "605,881 ",
+          "raw_sha256": "22c79ec2d8c03ce839aaf89b18a28d8c72e75cf58536498f5ae79e4322fc4021",
+          "header_path": [
+            "Fiscal Years Ended January 31,",
+            "2023"
+          ],
+          "cell_value": "605881"
+        }
+      },
+      "current_revenue": {
+        "fact_id": "900dd92c-e2a0-4a51-b09f-6513de75aeaa",
+        "entity_id": "fcf841e5-7fda-46af-a51f-1fb51e8bd04d",
+        "metric_code": "net_sales",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2023-02-01",
+          "end": "2024-01-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "642637",
+        "label": "Net sales",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "e7a9f157-f545-480a-a045-b04f07ef3d99",
+          "file_sha256": "9a0aac48b456f1f2d9738950dfed6430b188ef69c4fade73bea4e3f891fcd893",
+          "table_id": "54d66c39-0bd7-4c28-9dd2-24a343f36d5c",
+          "table_ordinal": 49,
+          "cell_id": "6a8e968b-16cd-47e1-b2b3-7bd71c504268",
+          "row": 4,
+          "col": 13,
+          "chunk_id": "7398ea31-cd7d-4b4e-98c7-3c123a6ed01a",
+          "page": null,
+          "bbox": null,
+          "raw_text": "642,637 ",
+          "raw_sha256": "40c8c5465ae4e5983bbc1c8ac78a51d6cc83a28b56c9f972d899e6107ef1000b",
+          "header_path": [
+            "Fiscal Years Ended January 31,",
+            "2024"
+          ],
+          "cell_value": "642637"
+        }
+      },
+      "prior_cfo": {
+        "fact_id": "72b3200f-39ac-4ad9-a011-c8414fdce413",
+        "entity_id": "fcf841e5-7fda-46af-a51f-1fb51e8bd04d",
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2022-02-01",
+          "end": "2023-01-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "28841",
+        "label": "Net cash provided by operating activities",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "e7a9f157-f545-480a-a045-b04f07ef3d99",
+          "file_sha256": "9a0aac48b456f1f2d9738950dfed6430b188ef69c4fade73bea4e3f891fcd893",
+          "table_id": "fdc3ae4f-31d1-4634-8b3a-797bf8a2b491",
+          "table_ordinal": 53,
+          "cell_id": "e54b91a5-57cd-4213-90cc-c4cc3606aa72",
+          "row": 18,
+          "col": 18,
+          "chunk_id": "1e386999-54dc-412f-96b4-c2ef34ea4269",
+          "page": null,
+          "bbox": null,
+          "raw_text": "28,841 ",
+          "raw_sha256": "7c9485fe98be9e4d5d2ecf8e4f3d19f240a811dc7ea2a3ac81b995e665805450",
+          "header_path": [
+            "Fiscal Years Ended January 31,",
+            "2023"
+          ],
+          "cell_value": "28841"
+        }
+      },
+      "current_cfo": {
+        "fact_id": "59e7f32a-1bbd-4cc5-87a8-62c483725a07",
+        "entity_id": "fcf841e5-7fda-46af-a51f-1fb51e8bd04d",
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2023-02-01",
+          "end": "2024-01-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "35726",
+        "label": "Net cash provided by operating activities",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "e7a9f157-f545-480a-a045-b04f07ef3d99",
+          "file_sha256": "9a0aac48b456f1f2d9738950dfed6430b188ef69c4fade73bea4e3f891fcd893",
+          "table_id": "fdc3ae4f-31d1-4634-8b3a-797bf8a2b491",
+          "table_ordinal": 53,
+          "cell_id": "4dc7b38c-7750-45e0-ada1-bbc36d7c1279",
+          "row": 18,
+          "col": 12,
+          "chunk_id": "1e386999-54dc-412f-96b4-c2ef34ea4269",
+          "page": null,
+          "bbox": null,
+          "raw_text": "35,726 ",
+          "raw_sha256": "da2a12151ed8dc8893cb49c97962c544095aab54492eaa9da9b7d7bfac762c46",
+          "header_path": [
+            "Fiscal Years Ended January 31,",
+            "2024"
+          ],
+          "cell_value": "35726"
+        }
+      }
+    },
+    "decimal_policy": {
+      "precision": 28,
+      "rounding": "ROUND_HALF_EVEN",
+      "version": "p5-decimal-v1-p2-default-context"
+    },
+    "revenue_growth": "0.06066537818482507291035698429",
+    "cfo_growth": "0.2387226517804514406573974550",
+    "growth_difference": "-0.1780572735956263677470404707",
+    "display": {
+      "revenue_growth_percent": "6.07",
+      "cfo_growth_percent": "23.87",
+      "difference_percentage_points": "-17.81"
+    },
+    "directional_condition": "revenue_growth_exceeds_cfo_growth",
+    "source_consistency_review": null,
+    "directional_judgment": null,
+    "reviewed_label": null,
+    "is_gold": false,
+    "threshold": null,
+    "runtime_period_policy_admitted": false
+  }
+]
