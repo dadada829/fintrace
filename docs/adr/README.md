@@ -8,7 +8,13 @@
 
 ## 什么情况需要写 ADR
 
+P6 已采纳方案：[0057 工具治理、人工审批与可核验审计](./0057-p6-tool-governance-and-human-approval.md)，包含阶段准入判断、MCP/真实身份、P4 执行接线、拒绝与 unknown、外部锚定、最小审批页及六个工作包。WP01～WP05 代码与定向回归已交付，WP06 冻结和 `p6-gateway-v1` 总验收未完成；见[代码交付记录](../implementation/2026-10-19-p6-governance-delivery.md)。
+
+P6 [六轮复审与优化](../review/2026-10-19-p6-plan-review.md)补齐十六项契约缺口：事务接线、并行/拒绝路由、请求与派生去重、许可/撤权/过期、跨 run 资源互斥、可信锚点延伸和旧 owner 迟发。原稿与各轮快照保留；本轮已落实其中已实现代码的接线与回归，40 单元矩阵、30 次 P6 进程终止、100 组秘密夹具及工作流内联挂起仍待实施。
+
 当前 P5 决策：[0055 完整尽调业务架构与总体实施方案](./0055-p5-deterministic-diligence-foundation.md)及[完整实施分解](../implementation/2026-10-17-p5-overall-implementation-plan.md)。用户已授权并交付[P5.1 基础](../implementation/2026-10-18-p5-foundation.md)和[P5.2 首链](../implementation/2026-10-18-p5-first-chain.md)；后续[完整业务代码和八 State 工程](../implementation/2026-10-18-p5-business-delivery.md)已交付；真实在线及 M5 总验收仍开放。
+
+2026-10-19 在 ADR-0055 补充段落金额来源的实现细化：独立冻结账册、完整原文/数字位置和单位核验、旧输入身份兼容；[两条 R12 准入与 65 项增量验证](../review/2026-10-18-p5-development-expansion/r12-admission-v1/README.md)已完成，未新增独立 gold 或业务阈值。
 
 P5 [方案自审与优化](../review/2026-10-17-p5-plan-review.md)保留原稿及八项修订：早期真实接线/标签验证、不可变补证输入、原子发布、创建去重、全分母统计及 peer/重放/资源边界；完整验收标准保持。
 
@@ -31,6 +37,9 @@ P5 [方案自审与优化](../review/2026-10-17-p5-plan-review.md)保留原稿�
 
 | 编号 | 决策 | 状态 | 关联阶段 |
 |---|---|---|---|
+| [0058](./0058-p5-policy-change-timing.md) | R12 提示当期及已宣布未来重大变更，区分报告期、生效期间、预测/实际，关联同一事件 | 用户已采纳；类型及报告出口已实现，个案资格/独立 gold 另验 | P5 |
+| [0057](./0057-p6-tool-governance-and-human-approval.md) | P6 总体方案：MCP/真实授权、P4 持久执行、拒绝与 unknown、签名锚点、最小审批页及完整验收 | 已采纳；WP01～WP05 代码交付，WP06 总验收开放 | P6 |
+| [0056](./0056-p5-annual-period-comparability.md) | 已核验完整年度接受一天长度差；53/52 周标注并排除直接校准 | 用户已采纳；仅三个开发目标的离线政策，业务阈值仍开放 | P5 |
 | [0055](./0055-p5-deterministic-diligence-foundation.md) | P5 完整架构与总体实施：十二规则、同业/假设/报告、持久八 State、独立生成计量、十二工作包与完整验收 | 业务/持久流程/受控出口/评测工具代码已交付；真实在线/M5 开放 | P5 |
 | [0054](./0054-p4a-metered-retrieval.md) | P4-A OQ9 逐次发送守卫、真实用量、复合调用回执及 P3 降级后的计量复核 | 已采纳；代码与 HTTP 故障协议落地，真实供应商/P3 保护环境两门开放 | P4-A |
 | [0053](./0053-p4b-workflow-engine-choice.md) | P4-B 三种编排方式比较；沿用 PG 内核和 asyncio，暂不接 LangGraph | 已采纳用于代码实现；双层原生流程落地，生产默认关闭 | P4-B |

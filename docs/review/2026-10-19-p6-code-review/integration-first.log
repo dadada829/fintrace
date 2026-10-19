@@ -1,0 +1,20 @@
+...............F.........................                                [100%]
+================================== FAILURES ===================================
+__________ test_l3_requires_destructive_permission_and_exact_target ___________
+backend\tests\test_p6_governance_flow_integration.py:199: in test_l3_requires_destructive_permission_and_exact_target
+    assert (await decide_with("decider-only-token-0123456789abcdef", None)).status_code == 403
+E   assert 404 == 403
+E    +  where 404 = <Response [404 Not Found]>.status_code
+------------------------------ Captured log call ------------------------------
+WARNING  fintrace.redis:redis.py:90 redis_connect_failed
+WARNING  fintrace.error:errors.py:127 app_error
+WARNING  fintrace.access:trace.py:147 request
+============================== warnings summary ===============================
+backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED backend\tests\test_p6_governance_flow_integration.py::test_l3_requires_destructive_permission_and_exact_target
+1 failed, 40 passed, 44 deselected, 1 warning in 256.89s (0:04:16)

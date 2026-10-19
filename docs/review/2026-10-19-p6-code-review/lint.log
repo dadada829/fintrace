@@ -1,0 +1,14 @@
+S608 Possible SQL injection vector through string-based query construction
+   --> tests\test_p6_code_review.py:217:21
+    |
+215 |               await session.execute(
+216 |                   text(
+217 | /                     f"UPDATE audit_logs SET {field} = {replacement} "
+218 | |                     f"WHERE {field} IS NOT NULL AND seq > 0"
+    | |____________________________________________________________^
+219 |                   )
+220 |               )
+    |
+
+Found 1 error.
+$ C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Scripts\python.exe -m ruff check app tests migrations ../scripts

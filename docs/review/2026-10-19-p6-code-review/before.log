@@ -1,0 +1,191 @@
+FFFFFFFFFFFFFFFFFFF                                                      [100%]
+================================== FAILURES ===================================
+________ test_other_principal_cannot_decide_pending_approval[approve] _________
+backend\tests\test_p6_code_review.py:46: in test_other_principal_cannot_decide_pending_approval
+    assert response.status_code == 404, response.text
+E   AssertionError: {"code":"OK","message":"success","data":{"approval_id":"f6b55a43-94a6-4ce8-a7d7-395ea4d07ddd","run_id":"7e15dbd4-a2ed-4ba8-9ff4-5cc34254b64a","call_id":"0b8c6edc-c9ed-440a-980d-27b997828ce8","status":"approved","tool":"export_report","risk":"L2","generation":1,"intent_sha256":"1e08df1d852595c303fe09c683eab5700ee6f531a0af4ab29e0b1ef337865520","impact_summary":"�������� report-reg �� exports/report-reg.pdf��pdf�����ռ���Χ 0 ��","resource_scope":{"id":"report-reg","kind":"report","content_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"target_scope":{},"budget_scope":{"tokens":"0","replans":"0","tool_calls":"1"},"expires_at":"2026-10-19T12:00:53.465471+00:00","expected_version":1,"renewal_count":0,"decided_by":"other-reviewer","decided_at":"2026-10-19T11:45:53.796211+00:00","reason":"regression fixture","grant":{"grant_id":"f6b06d82-9163-43bc-9c1b-9080cd9451d0","status":"available","expires_at":"2026-10-19T11:50:53.796211+00:00","attempts":0}},"trace_id":"e06d6eb5a6659764889c78ba1951ca11","details":null}
+E   assert 200 == 404
+E    +  where 200 = <Response [200 OK]>.status_code
+------------------------------ Captured log call ------------------------------
+WARNING  fintrace.redis:redis.py:90 redis_connect_failed
+__________ test_other_principal_cannot_decide_pending_approval[deny] __________
+backend\tests\test_p6_code_review.py:46: in test_other_principal_cannot_decide_pending_approval
+    assert response.status_code == 404, response.text
+E   AssertionError: {"code":"OK","message":"success","data":{"approval_id":"c7e12a73-e4de-4edf-8a38-d470986c29f6","run_id":"b0ff35ef-0430-4a27-975c-ba2532c162b2","call_id":"6ca4ce55-4c6d-4669-b7a2-2a444ee19cb6","status":"denied","tool":"export_report","risk":"L2","generation":1,"intent_sha256":"1e08df1d852595c303fe09c683eab5700ee6f531a0af4ab29e0b1ef337865520","impact_summary":"�������� report-reg �� exports/report-reg.pdf��pdf�����ռ���Χ 0 ��","resource_scope":{"id":"report-reg","kind":"report","content_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"target_scope":{},"budget_scope":{"tokens":"0","replans":"0","tool_calls":"1"},"expires_at":"2026-10-19T12:00:59.913496+00:00","expected_version":1,"renewal_count":0,"decided_by":"other-reviewer","decided_at":"2026-10-19T11:46:00.110030+00:00","reason":"regression fixture","grant":null},"trace_id":"6a72f842569f0132a70bed7a9b1e6630","details":null}
+E   assert 200 == 404
+E    +  where 200 = <Response [200 OK]>.status_code
+------------------------------ Captured log call ------------------------------
+WARNING  fintrace.redis:redis.py:90 redis_connect_failed
+_____________ test_other_principal_cannot_reconcile_unknown_call ______________
+backend\tests\test_p6_code_review.py:79: in test_other_principal_cannot_reconcile_unknown_call
+    assert response.status_code == 404, response.text
+E   AssertionError: {"code":"OK","message":"success","data":{"reconciliation_id":"c4f62d13-49b7-4def-9f0b-e708e0c06080","call_id":"40731369-32c1-4728-a318-00b0865ee712","decision":"not_executed","settled":true,"status":"denied"},"trace_id":"090ece0d5fd8921afaee038636ac4ad4","details":null}
+E   assert 200 == 404
+E    +  where 200 = <Response [200 OK]>.status_code
+------------------------------ Captured log call ------------------------------
+WARNING  fintrace.redis:redis.py:90 redis_connect_failed
+______ test_internal_creation_requires_current_submit_permission[False] _______
+backend\tests\test_p6_code_review.py:95: in test_internal_creation_requires_current_submit_permission
+    with pytest.raises(ForbiddenError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ForbiddenError
+------------------------------ Captured log call ------------------------------
+WARNING  fintrace.redis:redis.py:90 redis_connect_failed
+_______ test_internal_creation_requires_current_submit_permission[True] _______
+backend\tests\test_p6_code_review.py:95: in test_internal_creation_requires_current_submit_permission
+    with pytest.raises(ForbiddenError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ForbiddenError
+------------------------------ Captured log call ------------------------------
+WARNING  fintrace.redis:redis.py:90 redis_connect_failed
+_ test_revoked_requester_cannot_dispatch_low_risk_tool[query_facts-tool_input0] _
+backend\tests\test_p6_code_review.py:125: in test_revoked_requester_cannot_dispatch_low_risk_tool
+    assert final["steps"][0]["status"] == "denied", final
+E   AssertionError: {'run_id': 'a23ab46f-e43c-44a6-b0ff-38018eb2aece', 'kind': 'governed_tools', 'status': 'succeeded', 'trace_id': '4af5b68080ff33f6f9faccf02ea87388', ...}
+E   assert 'succeeded' == 'denied'
+E     
+E     - denied
+E     + succeeded
+------------------------------ Captured log call ------------------------------
+WARNING  fintrace.redis:redis.py:90 redis_connect_failed
+_ test_revoked_requester_cannot_dispatch_low_risk_tool[fetch_sec_xbrl-tool_input1] _
+backend\tests\test_p6_code_review.py:125: in test_revoked_requester_cannot_dispatch_low_risk_tool
+    assert final["steps"][0]["status"] == "denied", final
+E   AssertionError: {'run_id': '4ac14d74-6119-4947-9d11-51f22060f2e4', 'kind': 'governed_tools', 'status': 'succeeded', 'trace_id': '40b6918930e2d4cb0ff78880cc51be2a', ...}
+E   assert 'succeeded' == 'denied'
+E     
+E     - denied
+E     + succeeded
+------------------------------ Captured log call ------------------------------
+WARNING  fintrace.redis:redis.py:90 redis_connect_failed
+_________ test_pending_limit_does_not_block_idempotent_retry_or_reads _________
+backend\tests\test_p6_code_review.py:144: in test_pending_limit_does_not_block_idempotent_retry_or_reads
+    assert retry.status_code == 202, retry.text
+E   AssertionError: {"code":"RUN_4002","message":"�����������ﵽ����","data":null,"trace_id":"c646eddf91e110b4e80a6579bb4aa10a","details":null}
+E   assert 409 == 202
+E    +  where 409 = <Response [409 Conflict]>.status_code
+------------------------------ Captured log call ------------------------------
+WARNING  fintrace.redis:redis.py:90 redis_connect_failed
+WARNING  fintrace.error:errors.py:127 app_error
+WARNING  fintrace.access:trace.py:147 request
+___________ test_unverified_tool_response_cannot_settle_success[ok] ___________
+backend\tests\test_p6_code_review.py:192: in test_unverified_tool_response_cannot_settle_success
+    assert calls[0]["status"] == "unknown", calls
+E   AssertionError: [{'call_id': '8838b173-b10b-444f-8c29-b787a4e820d1', 'run_id': '46a74634-fbfb-4c89-b14d-1a0dbe3a5da0', 'step_id': '51f2a057-7c93-4a71-bcad-e96c5488de69', 'tool': 'export_report', ...}]
+E   assert 'succeeded' == 'unknown'
+E     
+E     - unknown
+E     + succeeded
+------------------------------ Captured log call ------------------------------
+WARNING  fintrace.redis:redis.py:90 redis_connect_failed
+__________ test_unverified_tool_response_cannot_settle_success[tool] __________
+backend\tests\test_p6_code_review.py:192: in test_unverified_tool_response_cannot_settle_success
+    assert calls[0]["status"] == "unknown", calls
+E   AssertionError: [{'call_id': 'e29cb803-dddd-4aa5-b8c3-d1451690c085', 'run_id': 'bccdfd23-2d5f-425c-935e-d5a0f3a23ad3', 'step_id': 'd06d83a5-0a7d-4f84-a855-52d155ba00c4', 'tool': 'export_report', ...}]
+E   assert 'succeeded' == 'unknown'
+E     
+E     - unknown
+E     + succeeded
+------------------------------ Captured log call ------------------------------
+WARNING  fintrace.redis:redis.py:90 redis_connect_failed
+______ test_unverified_tool_response_cannot_settle_success[fingerprint] _______
+backend\tests\test_p6_code_review.py:192: in test_unverified_tool_response_cannot_settle_success
+    assert calls[0]["status"] == "unknown", calls
+E   AssertionError: [{'call_id': '4a4c7c68-6fb5-4118-bbe7-6a227cf49d87', 'run_id': '6c56c280-4b12-4328-bd8f-7edf41238db0', 'step_id': 'b32c07c4-f34d-462a-90b6-cf194c42ddf3', 'tool': 'export_report', ...}]
+E   assert 'succeeded' == 'unknown'
+E     
+E     - unknown
+E     + succeeded
+------------------------------ Captured log call ------------------------------
+WARNING  fintrace.redis:redis.py:90 redis_connect_failed
+________ test_unverified_tool_response_cannot_settle_success[receipt] _________
+backend\tests\test_p6_code_review.py:192: in test_unverified_tool_response_cannot_settle_success
+    assert calls[0]["status"] == "unknown", calls
+E   AssertionError: [{'call_id': 'ec950185-31d2-4ca0-bd80-e1c8e2021a2c', 'run_id': '57865dca-96ce-4590-8483-d3e029388ec5', 'step_id': '9dd2014c-13c8-411b-95bd-3830baaa754f', 'tool': 'export_report', ...}]
+E   assert 'succeeded' == 'unknown'
+E     
+E     - unknown
+E     + succeeded
+------------------------------ Captured log call ------------------------------
+WARNING  fintrace.redis:redis.py:90 redis_connect_failed
+_________ test_unverified_tool_response_cannot_settle_success[usage] __________
+backend\tests\test_p6_code_review.py:192: in test_unverified_tool_response_cannot_settle_success
+    assert calls[0]["status"] == "unknown", calls
+E   AssertionError: [{'call_id': '4a8bc92c-b592-4760-a36c-8c7c849303d0', 'run_id': '46e774be-c41c-4925-8fe2-cfc482a01c80', 'step_id': 'cdd43b9e-5be1-427f-869c-a4c9db16f4f5', 'tool': 'export_report', ...}]
+E   assert 'succeeded' == 'unknown'
+E     
+E     - unknown
+E     + succeeded
+------------------------------ Captured log call ------------------------------
+WARNING  fintrace.redis:redis.py:90 redis_connect_failed
+_____________ test_partial_write_failure_is_not_confirmed_unsent ______________
+backend\tests\test_p6_mcp_protocol.py:137: in test_partial_write_failure_is_not_confirmed_unsent
+    with pytest.raises(McpError) as raised:
+E   AssertionError: assert not True
+E    +  where True = isinstance(McpNotSentError('MCP д��ʧ�ܣ�����δ����'), McpNotSentError)
+E    +    where McpNotSentError('MCP д��ʧ�ܣ�����δ����') = <ExceptionInfo McpNotSentError('MCP д��ʧ�ܣ�����δ����') tblen=2>.value
+______________ test_short_pipe_writes_are_completed_before_flush ______________
+backend\tests\test_p6_mcp_protocol.py:155: in test_short_pipe_writes_are_completed_before_flush
+    payload = b'{"jsonrpc":"2.0"}\n'
+E   assert b'{"j' == b'{"jsonrpc":"2.0"}\n'
+E     
+E     Use -v to get more diff
+_______ test_signed_chain_detects_modified_event_identity[principal_id] _______
+backend\tests\test_p6_audit_chain.py:134: in test_signed_chain_detects_modified_event_identity
+    assert result.status == "failed", result.as_dict()
+E   AssertionError: {'status': 'complete', 'verified_events': 3, 'anchored_seq': 2, 'head_seq': 2, ...}
+E   assert 'complete' == 'failed'
+E     
+E     - failed
+E     + complete
+__________ test_signed_chain_detects_modified_event_identity[run_id] __________
+backend\tests\test_p6_audit_chain.py:134: in test_signed_chain_detects_modified_event_identity
+    assert result.status == "failed", result.as_dict()
+E   AssertionError: {'status': 'complete', 'verified_events': 3, 'anchored_seq': 2, 'head_seq': 2, ...}
+E   assert 'complete' == 'failed'
+E     
+E     - failed
+E     + complete
+_________ test_signed_chain_detects_modified_event_identity[call_id] __________
+backend\tests\test_p6_audit_chain.py:134: in test_signed_chain_detects_modified_event_identity
+    assert result.status == "failed", result.as_dict()
+E   AssertionError: {'status': 'complete', 'verified_events': 3, 'anchored_seq': 2, 'head_seq': 2, ...}
+E   assert 'complete' == 'failed'
+E     
+E     - failed
+E     + complete
+_______ test_signed_chain_detects_modified_event_identity[approval_id] ________
+backend\tests\test_p6_audit_chain.py:134: in test_signed_chain_detects_modified_event_identity
+    assert result.status == "failed", result.as_dict()
+E   AssertionError: {'status': 'complete', 'verified_events': 3, 'anchored_seq': 2, 'head_seq': 2, ...}
+E   assert 'complete' == 'failed'
+E     
+E     - failed
+E     + complete
+============================== warnings summary ===============================
+backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED backend\tests\test_p6_code_review.py::test_other_principal_cannot_decide_pending_approval[approve]
+FAILED backend\tests\test_p6_code_review.py::test_other_principal_cannot_decide_pending_approval[deny]
+FAILED backend\tests\test_p6_code_review.py::test_other_principal_cannot_reconcile_unknown_call
+FAILED backend\tests\test_p6_code_review.py::test_internal_creation_requires_current_submit_permission[False]
+FAILED backend\tests\test_p6_code_review.py::test_internal_creation_requires_current_submit_permission[True]
+FAILED backend\tests\test_p6_code_review.py::test_revoked_requester_cannot_dispatch_low_risk_tool[query_facts-tool_input0]
+FAILED backend\tests\test_p6_code_review.py::test_revoked_requester_cannot_dispatch_low_risk_tool[fetch_sec_xbrl-tool_input1]
+FAILED backend\tests\test_p6_code_review.py::test_pending_limit_does_not_block_idempotent_retry_or_reads
+FAILED backend\tests\test_p6_code_review.py::test_unverified_tool_response_cannot_settle_success[ok]
+FAILED backend\tests\test_p6_code_review.py::test_unverified_tool_response_cannot_settle_success[tool]
+FAILED backend\tests\test_p6_code_review.py::test_unverified_tool_response_cannot_settle_success[fingerprint]
+FAILED backend\tests\test_p6_code_review.py::test_unverified_tool_response_cannot_settle_success[receipt]
+FAILED backend\tests\test_p6_code_review.py::test_unverified_tool_response_cannot_settle_success[usage]
+FAILED backend\tests\test_p6_mcp_protocol.py::test_partial_write_failure_is_not_confirmed_unsent
+FAILED backend\tests\test_p6_mcp_protocol.py::test_short_pipe_writes_are_completed_before_flush
+FAILED backend\tests\test_p6_audit_chain.py::test_signed_chain_detects_modified_event_identity[principal_id]
+FAILED backend\tests\test_p6_audit_chain.py::test_signed_chain_detects_modified_event_identity[run_id]
+FAILED backend\tests\test_p6_audit_chain.py::test_signed_chain_detects_modified_event_identity[call_id]
+FAILED backend\tests\test_p6_audit_chain.py::test_signed_chain_detects_modified_event_identity[approval_id]
+19 failed, 17 deselected, 1 warning in 86.67s (0:01:26)

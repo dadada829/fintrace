@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="1.327" timestamp="2026-10-19T19:49:51.332919+08:00" hostname="wyh"><testcase classname="tests.test_p6_gateway_review" name="test_policy_change_preserves_inflight_reconciliation[unknown]" time="0.010"><failure message="AssertionError: Expected mock to not have been awaited. Awaited 1 times.">backend\tests\test_p6_gateway_review.py:46: in test_policy_change_preserves_inflight_reconciliation
+    deny.assert_not_awaited()
+D:\develop\Miniconda3\Lib\unittest\mock.py:2459: in assert_not_awaited
+    raise AssertionError(msg)
+E   AssertionError: Expected mock to not have been awaited. Awaited 1 times.</failure></testcase><testcase classname="tests.test_p6_gateway_review" name="test_policy_change_preserves_inflight_reconciliation[running]" time="0.009"><failure message="AssertionError: Expected mock to not have been awaited. Awaited 1 times.">backend\tests\test_p6_gateway_review.py:46: in test_policy_change_preserves_inflight_reconciliation
+    deny.assert_not_awaited()
+D:\develop\Miniconda3\Lib\unittest\mock.py:2459: in assert_not_awaited
+    raise AssertionError(msg)
+E   AssertionError: Expected mock to not have been awaited. Awaited 1 times.</failure></testcase><testcase classname="tests.test_p6_gateway_review" name="test_governance_event_stream_closes_after_revocation" time="1.004"><failure message="assert ['event: appr...unt&quot;: 1}\n\n'] == []&#10;  &#10;  Left contains one more item: 'event: approvals\ndata: {&quot;approvals&quot;: [{&quot;approval_id&quot;: &quot;23bd7e1d-83c1-4535-b428-3c82884283b7&quot;, &quot;expires_at&quot;: &quot;future&quot;, &quot;status&quot;: &quot;pending&quot;}], &quot;count&quot;: 1}\n\n'&#10;  Use -v to get more diff">backend\tests\test_p6_gateway_review.py:68: in test_governance_event_stream_closes_after_revocation
+    assert messages == []
+E   assert ['event: appr...unt": 1}\n\n'] == []
+E     
+E     Left contains one more item: 'event: approvals\ndata: {"approvals": [{"approval_id": "23bd7e1d-83c1-4535-b428-3c82884283b7", "expires_at": "future", "status": "pending"}], "count": 1}\n\n'
+E     Use -v to get more diff</failure></testcase></testsuite></testsuites>

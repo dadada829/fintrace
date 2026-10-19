@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.247" timestamp="2026-10-19T19:46:50.438226+08:00" hostname="wyh"><testcase classname="tests.test_p6_mcp_protocol" name="test_request_timeout_also_bounds_stdin_write" time="0.504"><failure message="TimeoutError">backend\tests\test_p6_mcp_protocol.py:170: in test_request_timeout_also_bounds_stdin_write
+    await client._request("tools/call", {}, timeout_s=0.01)
+backend\app\mcp\client.py:320: in _request
+    await self._write(message)
+backend\tests\test_p6_mcp_protocol.py:165: in blocked_write
+    await asyncio.Event().wait()
+D:\develop\Miniconda3\Lib\asyncio\locks.py:213: in wait
+    await fut
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+backend\tests\test_p6_mcp_protocol.py:168: in test_request_timeout_also_bounds_stdin_write
+    async with asyncio.timeout(0.5):
+               ^^^^^^^^^^^^^^^^^^^^
+D:\develop\Miniconda3\Lib\asyncio\timeouts.py:116: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError</failure></testcase></testsuite></testsuites>
