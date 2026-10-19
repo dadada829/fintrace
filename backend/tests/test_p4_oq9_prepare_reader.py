@@ -2,6 +2,7 @@
 
 import re
 import uuid
+from types import SimpleNamespace
 
 import pytest
 from scripts import p4_oq9_prepare_reader as copy
@@ -29,6 +30,28 @@ def test_copy_refuses_unregistered_instance(host, port):
 def test_unknown_table_has_no_implicit_copy_scope():
     with pytest.raises(ValueError, match="unregistered_copy_table"):
         copy.selection("private_holdout", uuid.UUID(int=1))
+
+
+@pytest.mark.parametrize("split,exposure", [("holdout", "seen"), ("dev", "unseen")])
+def test_development_source_refuses_holdout_or_unseen_even_with_dev_enabled(
+    monkeypatch, split, exposure
+):
+    source = SimpleNamespace(
+        document=SimpleNamespace(document_id="candidate", split=split, exposure=exposure)
+    )
+    monkeypatch.setattr(copy, "inventory", lambda: ([source], None))
+    with pytest.raises(ValueError, match="approved_public_train_source_missing"):
+        copy.development_source("candidate", include_dev=True)
+
+
+def test_seen_dev_requires_explicit_opt_in(monkeypatch):
+    source = SimpleNamespace(
+        document=SimpleNamespace(document_id="candidate", split="dev", exposure="seen")
+    )
+    monkeypatch.setattr(copy, "inventory", lambda: ([source], None))
+    with pytest.raises(ValueError, match="approved_public_train_source_missing"):
+        copy.development_source("candidate")
+    assert copy.development_source("candidate", include_dev=True) is source
 
 
 @pytest.mark.parametrize("name", ["documents", "chunks", "ingest_jobs", "table_cells", "facts"])

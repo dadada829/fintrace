@@ -1,4 +1,4 @@
-"""从最新 P3 v4 的已见 Train 文档建立独立只读验收副本；不激活模型。"""
+"""从最新 P3 v4 的已见公开文档建立独立只读副本；默认 Train，可显式启用 Dev。"""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 from app.runs.isolation import EnvironmentBinding, snapshot_environment
 from app.runs.usage import ProviderProfile
-from scripts.p3_public_corpus import inventory
+from scripts.p3_public_corpus import PublicSource, inventory
 from scripts.p3_public_runtime import REGISTRATIONS
 from scripts.p4_oq9_p3_protection import RUNTIME, digest_rows, historical_manifest, write_new
 
@@ -221,15 +221,25 @@ def copy_data(
     return observations
 
 
-def prepare(out: Path) -> dict[str, Any]:
-    history = historical_manifest()
+def development_source(sample: str, *, include_dev: bool = False) -> PublicSource:
+    """仅选择已登记且已消费的公开来源；Dev 需显式启用，不读取 Holdout 正文。"""
     sources, _ = inventory()
+    allowed = {"train", "dev"} if include_dev else {"train"}
     candidates = [
-        s for s in sources if s.document.document_id == SAMPLE and s.document.split == "train"
+        s
+        for s in sources
+        if s.document.document_id == sample
+        and s.document.split in allowed
+        and s.document.exposure == "seen"
     ]
     if len(candidates) != 1:
         raise ValueError("approved_public_train_source_missing")
-    chosen = candidates[0].document
+    return candidates[0]
+
+
+def prepare(out: Path, sample: str = SAMPLE, *, include_dev: bool = False) -> dict[str, Any]:
+    chosen = development_source(sample, include_dev=include_dev).document
+    history = historical_manifest()
     read_dsn = dotenv_values(ROOT / RUNTIME.private_directory / "runtime.env").get(
         "FINTRACE_P3_READ_DATABASE_URL"
     )
@@ -386,7 +396,8 @@ def prepare(out: Path) -> dict[str, Any]:
     result = {
         "schema_version": "p4-reader-copy-v1",
         "source_runtime": RUNTIME.describe(),
-        "source_document": SAMPLE,
+        "source_document": sample,
+        "source_split": chosen.split,
         "source_sha256": chosen.source_sha256,
         "doc_id": str(doc_id),
         "database": database,
@@ -406,9 +417,11 @@ def prepare(out: Path) -> dict[str, Any]:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--sample", default=SAMPLE)
+    parser.add_argument("--include-dev", action="store_true", help="允许已登记且已消费的公开 Dev")
     args = parser.parse_args()
     try:
-        result = prepare(args.out)
+        result = prepare(args.out, args.sample, include_dev=args.include_dev)
         print(json.dumps(result, ensure_ascii=False, indent=2))
     except (psycopg.Error, OSError, ValueError, KeyError) as exc:
         reason = str(exc) if re.fullmatch(r"[a-z_]+", str(exc)) else None
