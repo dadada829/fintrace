@@ -113,7 +113,21 @@ class Run(Base):
         String(128), nullable=True, comment="对齐 P1；恢复时绑定原 run 的观测上下文"
     )
     kind: Mapped[str] = mapped_column(
-        Text, nullable=False, comment="P4-A 固定 linear_audit；P4-B 扩展 due_diligence"
+        Text,
+        nullable=False,
+        comment="linear_audit / due_diligence；P6 增加专用 governed_tools",
+    )
+    principal_id: Mapped[str | None] = mapped_column(
+        Text,
+        ForeignKey("governance_principals.principal_id"),
+        nullable=True,
+        comment="P6 治理动作的所属主体；历史 P4 run 为 NULL，不能冒认为当前用户",
+    )
+    authority_run_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("runs.run_id"),
+        nullable=True,
+        comment="服务端固定的拒绝/未决效果继承范围；模型不能自报 parent/authority",
     )
     status: Mapped[RunStatus] = mapped_column(
         enum_column(RunStatus, "run_status"),
@@ -211,14 +225,22 @@ class Run(Base):
             " AND execution_config ? 'action_registry_version'",
             name="execution_config_shape",
         ),
-        # OQ7（2026-10-12 拍板）：P4-A goal 恒为 NULL；P4-B 定义 goal_lock 时替换本约束
+        # OQ7（2026-10-12 拍板）：P4-A goal 恒为 NULL；P4-B 定义 goal_lock 时替换本约束。
+        # P6 的 governed_tools run 是“专用单工具组模板”，不冒充 P5 八 State，也不带
+        # 业务 goal；它也必须与 linear_audit 一样保持 goal 三列全 NULL。
         CheckConstraint(
-            "(kind = 'linear_audit' AND goal IS NULL "
+            "(kind IN ('linear_audit', 'governed_tools') AND goal IS NULL "
             "AND goal_locked_at IS NULL AND goal_sha256 IS NULL)"
             " OR (kind = 'due_diligence' AND goal IS NOT NULL AND jsonb_typeof(goal) = 'object')",
             name="goal_by_kind",
         ),
         CheckConstraint("(goal_locked_at IS NULL) = (goal_sha256 IS NULL)", name="goal_lock_pair"),
+        # 只有 P6 governed_tools run 可以绑定操作者主体；历史 P4/P5 run 保持 NULL，
+        # 不能被自动冒认为当前用户，也不能领取新的治理动作。
+        CheckConstraint(
+            "principal_id IS NULL OR kind = 'governed_tools'",
+            name="principal_only_governed",
+        ),
     )
 
 

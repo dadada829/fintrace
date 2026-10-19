@@ -135,6 +135,64 @@ class EmbeddingSection(_Section):
     probe_on_ready: bool = False
 
 
+class GovernanceSection(_Section):
+    """P6 工具治理（ADR-0057）。默认关闭：生产接入必须逐工具另行验收。
+
+    所有值都是结构性配置，不进 dynamic_config 白名单：改审批/许可期限或
+    MCP 命令必须重新通过治理验收，而不是在运行期静默放宽。
+    """
+
+    enabled: bool = False
+    # 治理请求去重命名空间；与客户端 create_request_id 一起构成唯一键。
+    namespace: str = Field(default="local", min_length=1, max_length=200)
+    # 服务端冻结的工具/风险政策版本；工具定义变化必须提升版本并新建请求。
+    policy_version: str = Field(default="p6-gateway-v1", min_length=1, max_length=100)
+    audit_chain_id: str = Field(default="governance", min_length=1, max_length=100)
+    # 首版只运行经过审查的本地 stdio 假服务；不开放任意 URL/动态安装。
+    mcp_enabled: bool = True
+    mcp_command: list[str] = Field(
+        default_factory=lambda: ["python", "-m", "app.mcp.fake_server"],
+        min_length=1,
+        max_length=16,
+    )
+    mcp_cwd: str | None = None
+    mcp_handshake_timeout_s: float = Field(default=10.0, gt=0, le=120)
+    mcp_call_timeout_s: float = Field(default=15.0, gt=0, le=300)
+    # 传输字节上限必须在 JSON 解析/整体缓冲前执行；StreamReader 的 limit 用同一值。
+    mcp_max_message_bytes: int = Field(default=1_048_576, ge=4096, le=16_777_216)
+    mcp_max_tools: int = Field(default=64, ge=1, le=512)
+    mcp_max_pages: int = Field(default=8, ge=1, le=64)
+    mcp_stderr_limit_bytes: int = Field(default=65_536, ge=1024, le=1_048_576)
+    # 审批与许可期限；严格到期即不再接受批准/续批/新发送（以 PG 时间为准）。
+    approval_ttl_s: int = Field(default=900, ge=30, le=86_400)
+    approval_max_ttl_s: int = Field(default=3_600, ge=30, le=604_800)
+    grant_ttl_s: int = Field(default=300, ge=10, le=86_400)
+    call_deadline_s: int = Field(default=1_800, ge=60, le=604_800)
+    approval_max_pending: int = Field(default=100, ge=1, le=10_000)
+    approval_max_renewals: int = Field(default=3, ge=0, le=20)
+    max_request_bytes: int = Field(default=262_144, ge=1024, le=4_194_304)
+    # 独立锚点目录；应用只读，签名私钥只允许锚定进程访问。
+    audit_anchor_dir: str = "./var/p6-anchor"
+    audit_public_key_file: str | None = None
+    audit_anchor_interval_s: float = Field(default=60.0, gt=0, le=3600)
+    audit_verify_max_events: int = Field(default=10_000, ge=1, le=100_000)
+    # 独立有界过期扫描器；不依赖页面/SSE/worker 正在持有 lease。
+    expiry_scan_enabled: bool = True
+    expiry_scan_poll_s: float = Field(default=5.0, gt=0, le=300)
+    # 最小本地审批页；关闭时治理 API 仍可用，但不能把“无页面”当作完整人工闭环。
+    page_enabled: bool = True
+
+    @model_validator(mode="after")
+    def _check_windows(self) -> GovernanceSection:
+        if self.approval_ttl_s > self.approval_max_ttl_s:
+            raise ValueError("governance.approval_ttl_s 不能大于 approval_max_ttl_s")
+        if self.grant_ttl_s > self.call_deadline_s:
+            raise ValueError("governance.grant_ttl_s 不能大于 call_deadline_s")
+        if self.mcp_enabled and any(not part for part in self.mcp_command):
+            raise ValueError("governance.mcp_command 不能包含空参数")
+        return self
+
+
 class RunsSection(_Section):
     """P4 编排内核（ADR-0034 D3，OQ5 已于 2026-10-12 拍板预登记）。
 
@@ -234,6 +292,7 @@ class ConfigFile(BaseModel):
     storage: StorageSection = Field(default_factory=StorageSection)
     ingest: IngestSection = Field(default_factory=IngestSection)
     runs: RunsSection = Field(default_factory=RunsSection)
+    governance: GovernanceSection = Field(default_factory=GovernanceSection)
     llm: LLMSection = Field(default_factory=LLMSection)
     embedding: EmbeddingSection = Field(default_factory=EmbeddingSection)
     rerank: RerankSection = Field(default_factory=RerankSection)

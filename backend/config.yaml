@@ -126,6 +126,47 @@ runs:
   sse_poll_s: 1.0
   sse_heartbeat_s: 10.0
 
+governance:
+  # P6 工具治理（ADR-0057）。默认关闭：打开前必须完成治理验收；
+  # 真实 L2/L3 适配器仍需各自的接入/费用/回执政策，假服务不替代生产启用。
+  enabled: false
+  namespace: local
+  policy_version: p6-gateway-v1
+  audit_chain_id: governance
+  # 首版只运行经过审查的本地 stdio 假 MCP 服务；不开放任意 URL/动态安装。
+  mcp_enabled: true
+  # "python" 会被解析成当前解释器；cwd 默认 backend/。
+  mcp_command:
+    - python
+    - -m
+    - app.mcp.fake_server
+  mcp_cwd: null
+  mcp_handshake_timeout_s: 10.0
+  mcp_call_timeout_s: 15.0
+  # 传输字节上限在 JSON 解析/整体缓冲前执行。
+  mcp_max_message_bytes: 1048576
+  mcp_max_tools: 64
+  mcp_max_pages: 8
+  mcp_stderr_limit_bytes: 65536
+  # 审批/许可期限（秒）；严格到期即不再接受批准/续批/新发送。
+  approval_ttl_s: 900
+  approval_max_ttl_s: 3600
+  grant_ttl_s: 300
+  call_deadline_s: 1800
+  approval_max_pending: 100
+  approval_max_renewals: 3
+  max_request_bytes: 262144
+  # 独立锚点目录：应用只读；签名私钥只允许锚定进程访问。
+  audit_anchor_dir: ./var/p6-anchor
+  audit_public_key_file: null
+  audit_anchor_interval_s: 60.0
+  audit_verify_max_events: 10000
+  # 独立有界过期扫描器：不依赖页面/SSE/worker 正在持有 lease。
+  expiry_scan_enabled: true
+  expiry_scan_poll_s: 5.0
+  # 最小本地审批页（P7 才建设完整工作台）。
+  page_enabled: true
+
 llm:
   # 这三项都会被 .env 覆盖（.env 优先级更高）。
   # 这里保留的默认值只是"没有 .env 时也能构造出合法配置"的兜底。
