@@ -14,11 +14,12 @@
 | 已交付，严格验收开放 | P3 基础检索；原校准、最终候选/私有封存及一次消费仍待闭合 |
 | 已实现并有工程证据，真实接入开放 | P4-A/OQ9/B；原生 PG＋asyncio、预算/恢复/事件、API/worker/SSE；B 默认关闭，假业务不证明真实财务或供应商 |
 | 完整业务代码与隔离工程已实现 | P5 十二规则、同业/披露资格、假设修订、完整报告、十一表持久化、八 State/API/原子发布及受控出口；真实质量及在线门开放 |
-| 规划 | P6 真实授权/治理、P7 回放/上下文/UI、P8 统一收尾；部分上游原语已有 |
+| 代码已交付，阶段验收开放 | P6 MCP 网关、L0～L3、真实令牌授权/HITL、许可/拒绝/unknown、审计链与独立锚点及最小审批页；40 单元矩阵、30 次进程终止和真实 L2/L3 仍开放 |
+| 规划 | P7 回放/上下文/UI、P8 统一收尾；部分上游原语已有 |
 
-证据入口：[P0](docs/reviews/2026-09-30-p0-closure.md)、[P1](docs/reviews/2026-09-30-p1-full-closure.md)、[P2](docs/reviews/2026-10-04-p2-core-v5-first-run.md)、[P3 基础交付](docs/implementation/2026-10-16-p3-basic-rag-delivery.md)、[P4 最新工程验收](docs/implementation/2026-10-17-p4-cancel-and-live-sse.md)、[P5 方案](docs/implementation/2026-10-17-p5-overall-implementation-plan.md)。历史失败和候选保留，不拼成当前全项目成绩。
+证据入口：[P0](docs/reviews/2026-09-30-p0-closure.md)、[P1](docs/reviews/2026-09-30-p1-full-closure.md)、[P2](docs/reviews/2026-10-04-p2-core-v5-first-run.md)、[P3 基础交付](docs/implementation/2026-10-16-p3-basic-rag-delivery.md)、[P4 最新工程验收](docs/implementation/2026-10-17-p4-cancel-and-live-sse.md)、[P5 方案](docs/implementation/2026-10-17-p5-overall-implementation-plan.md)、[P6 代码交付](docs/implementation/2026-10-19-p6-governance-delivery.md)。历史失败和候选保留，不拼成当前全项目成绩。
 
-当前 P4 选型依据 [ADR-0053](docs/adr/0053-p4b-workflow-engine-choice.md)，真实计量依据 [ADR-0054](docs/adr/0054-p4a-metered-retrieval.md)，LangGraph/Saver 仅保留历史比较和未来重评条件。L1～L3、运行四表、工作流进度/计划及模板表均已在仓库迁移定义；P5 十一表业务迁移已定义并隔离验证，P6 治理表仍为目标，不推定所有在线实例已升级。
+当前 P4 选型依据 [ADR-0053](docs/adr/0053-p4b-workflow-engine-choice.md)，真实计量依据 [ADR-0054](docs/adr/0054-p4a-metered-retrieval.md)，LangGraph/Saver 仅保留历史比较和未来重评条件。L1～L3、运行四表、工作流进度/计划及模板表均已在仓库迁移定义；P5 十一表业务迁移及 P6 十三张治理/审计表已定义并隔离验证，P6 阶段验收未关闭，不推定所有在线实例已升级。
 
 [Windows 宿主身份隔离](docs/review/2026-10-12-host-isolation.md)已留证；私有最终生产绑定、收据和 CentOS 三方 Boundary/密封仍待完成。不能把历史恢复 root SSH 的记录覆盖此后的宿主隔离结论。
 
@@ -239,7 +240,7 @@ backend/app/
 | P3 | 基础 rag/、公开工具、对照及校准测量已交付；余下严格支持资格、最终候选兼容/性能、私有绑定/封存及一次消费；多跳和通用编码防护为未完成/条件性增强 |
 | P4 | runs/workflow/prompts 及 API/worker 已实现并有零模型工程验收；余下正式供应商、真实向量/重排全链及整体退出，默认生产关闭 |
 | P5 | 十二规则、同业/披露资格、假设修订与完整报告、十一表及持久八 State/API/发布、受控在线出口和评测工具已实现；真实在线及 M5 总门开放 |
-| P6 | mcp/gating、真实授权/HITL、治理及防篡改审计；不能以 P4 resume/假审批替代 |
+| P6 | mcp/gating、令牌授权/HITL、拒绝/许可/unknown、治理及防篡改审计、最小审批页已实现；40 单元矩阵、30 次 P6 进程终止、100 组秘密夹具、工作流内联挂起和真实 L2/L3 适配器仍开放 |
 | P7 | context、完整 Trace 回放读模型与 frontend 四页面；复用已交付的事件/SSE、账本和 prompt 注册 |
 | P8 | 统一 eval/消融/跨阶段复现与报告；已有阶段评测工具不是统一阶段完成 |
 

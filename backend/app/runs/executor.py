@@ -12,6 +12,7 @@ from app.db.models.runs import BudgetDimension, RunStep
 from app.diligence.action import DiligenceAction
 from app.diligence.online import AttributionAction
 from app.errors import RunBudgetExhaustedError, ValidationError
+from app.gating.gateway import GovernedToolAction
 from app.runs import repository
 from app.runs.actions import (
     Action,
@@ -83,6 +84,23 @@ class ActionExecutor:
             None,
             registry_version(self._registry),
         ):
+            if isinstance(action, GovernedToolAction):
+                if step.status in (repository.StepStatus.RUNNING, repository.StepStatus.UNKNOWN):
+                    await action.gateway.block_recovery(
+                        run,
+                        step,
+                        owner={"worker_instance": self._instance, "fencing_token": fencing_token},
+                        reason="治理动作注册表版本已变化，保留在途调用待对账",
+                    )
+                else:
+                    await action.gateway.deny_step(
+                        run,
+                        step,
+                        owner={"worker_instance": self._instance, "fencing_token": fencing_token},
+                        reason="动作注册表版本与创建时冻结的不一致",
+                        code="registry_version_unavailable",
+                    )
+                return
             await repository.deny_step(
                 self._factory,
                 run_id,
@@ -90,6 +108,16 @@ class ActionExecutor:
                 worker_instance=self._instance,
                 fencing_token=fencing_token,
                 reason="动作注册表版本与创建时冻结的不一致",
+            )
+            return
+        if isinstance(action, GovernedToolAction):
+            await action.execute_step(
+                self._factory,
+                run,
+                step,
+                worker_instance=self._instance,
+                fencing_token=fencing_token,
+                lease_uncertain=lease_uncertain,
             )
             return
         if isinstance(action, (DiligenceAction, AttributionAction)):

@@ -38,7 +38,7 @@ from app import __version__
 from app.api.middleware.errors import register_exception_handlers
 from app.api.middleware.timeout import RequestTimeoutMiddleware
 from app.api.middleware.trace import TraceIdMiddleware
-from app.api.routers import documents, health, meta, retrieve, runs
+from app.api.routers import documents, governance, health, meta, retrieve, runs
 from app.cache.redis import RedisClient, get_redis_or_none, init_redis, reset_redis
 from app.config.manager import (
     ConfigManager,
@@ -56,6 +56,7 @@ from app.embed.client import (
     init_embedding,
     reset_embedding,
 )
+from app.gating.runtime import GovernanceRuntime
 from app.health.checks import build_default_registry
 from app.health.registry import CheckRegistry
 from app.health.service import HealthService
@@ -210,16 +211,39 @@ def create_app(
         )
         # P4 编排运行时（ADR-0034 D1）。inline_worker 默认 false：worker 走独立进程
         # `python -m app.runs.worker`，同进程部署只是少起一个进程的便利选项。
+        action_registry = (
+            await build_action_registry(settings, manager) if engine is not None else None
+        )
+        governance_runtime: GovernanceRuntime | None = None
+        if engine is not None and manager.file.governance.enabled:
+            governance_runtime = GovernanceRuntime(
+                runs_session_factory
+                or async_sessionmaker(engine, expire_on_commit=False, autoflush=False),
+                manager.file.governance,
+                manager.file.runs,
+            )
+            if action_registry is not None:
+                action_registry.register(governance_runtime.action)
+                governance_runtime.bind_action_registry(action_registry)
+            await governance_runtime.start()
+            app.state.governance = governance_runtime
+        else:
+            app.state.governance = None
         app.state.runs = (
             RunsRuntime(
                 runs_session_factory
                 or async_sessionmaker(engine, expire_on_commit=False, autoflush=False),
                 manager.file.runs,
-                registry=await build_action_registry(settings, manager),
+                registry=action_registry,
+                worker_workflow_enabled=(
+                    manager.file.runs.workflow_enabled or (governance_runtime is not None)
+                ),
             )
             if engine is not None
             else None
         )
+        if governance_runtime is not None and app.state.runs is not None:
+            governance_runtime.set_waker(app.state.runs.wake_worker)
         if app.state.runs is not None and manager.file.runs.inline_worker:
             app.state.runs.start_inline_worker()
         _logger.info("app_started", extra={"health_checks": registry.names()})
@@ -229,6 +253,9 @@ def create_app(
         finally:
             if app.state.ingest is not None:
                 await app.state.ingest.close()
+            # 先停治理扫描器/MCP 客户端，再停 worker，避免关闭期间仍产生唤醒。
+            if getattr(app.state, "governance", None) is not None:
+                await app.state.governance.close()
             if getattr(app.state, "runs", None) is not None:
                 await app.state.runs.close()
             manager.unregister_reload_hook(reload_resources)
@@ -423,6 +450,7 @@ def _register_routes(app: FastAPI, manager: ConfigManager) -> None:
     app.include_router(documents.router, prefix=prefix)
     app.include_router(retrieve.router, prefix=prefix)
     app.include_router(runs.router, prefix=prefix)
+    app.include_router(governance.router, prefix=prefix)
 
 
 def get_app_config() -> ConfigManager:

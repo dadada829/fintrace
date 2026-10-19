@@ -36,10 +36,16 @@ class RunsRuntime:
         *,
         registry: ActionRegistry | None = None,
         provider: FakeProvider | None = None,
+        worker_workflow_enabled: bool | None = None,
     ) -> None:
         self.factory = factory
         self.config = config
         self.registry = registry or ActionRegistry()
+        # P6 的 governed_tools 也走原生 RunWorkflow，但不必因此开放 P4-B
+        # due_diligence 的 API 入口；允许调用方单独覆盖 worker 的工作流开关。
+        self.worker_workflow_enabled = (
+            config.workflow_enabled if worker_workflow_enabled is None else worker_workflow_enabled
+        )
         # worker 按 run 在 provider_root 下建独立回执文件（崩溃矩阵隔离）
         self.provider_root = config.fake_provider_dir
         # 不预先构造共享 receipts.jsonl 的 provider：指纹已含 run_id，且该字段无人读取，
@@ -73,7 +79,7 @@ class RunsRuntime:
             max_attempts=self.config.max_attempts,
             suspect_after_missed_heartbeats=self.config.suspect_after_missed_heartbeats,
             injections=self.injections,
-            workflow_enabled=self.config.workflow_enabled,
+            workflow_enabled=self.worker_workflow_enabled,
         )
         self._worker_task = asyncio.create_task(self._worker.serve(), name="p4-runs-worker")
         _logger.info("p4 inline worker 已启动", extra={"instance": self._worker.instance_id})

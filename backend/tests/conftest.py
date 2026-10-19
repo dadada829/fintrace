@@ -26,6 +26,10 @@ from app.config.settings import EnvSettings
 from app.health.registry import CheckFn, CheckOutcome, CheckRegistry
 from app.main import create_app
 
+# P6 的隔离 schema 夹具集中定义在 p6_support，显式注册为插件，
+# 否则集成测试会因找不到 p6_factory 而只在真实库运行时失败。
+pytest_plugins = ["tests.p6_support"]
+
 # 全部指向必然连不上的端口：任何"忘了用桩"的测试都会立刻失败，
 # 而不是碰巧连上了本机在跑的服务而表现不一致。
 UNREACHABLE_PG = "postgresql+asyncpg://tester:secret@127.0.0.1:1/none"

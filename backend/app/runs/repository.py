@@ -33,7 +33,8 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any, TypedDict, cast
 
-from sqlalchemy import CursorResult, func, select, text
+from sqlalchemy import ColumnElement, CursorResult, func, select, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.db.models.runs import (
@@ -65,6 +66,8 @@ from app.runs.crash_hook import crash
 from app.runs.usage import receipt_json
 
 Factory = async_sessionmaker[AsyncSession]
+#: P6 治理记录/审计与步骤状态必须在同一事务提交；回调不得自行 commit/rollback。
+AuditHook = Callable[[AsyncSession, Run, RunStep], Awaitable[None]]
 
 
 class LeaseOwner(TypedDict):
@@ -148,12 +151,21 @@ async def create_run(
     trace_id: str | None = None,
     workflow_request: dict[str, Any] | None = None,
     create_request: tuple[str, uuid.UUID, str] | None = None,
+    existing_request: Callable[[AsyncSession], Awaitable[Run | None]] | None = None,
+    on_create: Callable[[AsyncSession, Run], Awaitable[None]] | None = None,
 ) -> Run:
     """创建事务：先校验，再一次性写 run + 全部步骤 + 事件，同事务提交。
 
     - 空计划拒绝，失败不能留下零步骤 run；
     - P4-A（`kind = linear_audit`）的 replans 上限必须为 0（无动态重规划）；
     - `execution_config` 创建时冻结：内核/动作注册表版本、lease 参数与有限重试策略。
+
+    P6 的两个可选钩子必须与创建同事务：
+
+    - `existing_request`：先查服务端请求去重表；并发丢响应时返回原 run，而不是
+      再建一个治理 run/审批/外发；
+    - `on_create`：在 run/steps flush 之后、commit 之前写治理请求、审批、资源 pin、
+      效果占位与审计。任何一步失败（含审计/FK）都整体回滚。
     """
     if not plan:
         raise ValidationError("计划不能为空：拒绝创建零步骤 run")
@@ -171,8 +183,8 @@ async def create_run(
         limits = parse_limits(budget_limits)
     except BudgetError as exc:
         raise ValidationError(str(exc), details={"field": "budget_limits"}) from exc
-    if kind == "linear_audit" and limits[BudgetDimension.REPLANS] != 0:
-        raise ValidationError("P4-A 线性内核的 replans 上限必须为 0")
+    if kind in ("linear_audit", "governed_tools") and limits[BudgetDimension.REPLANS] != 0:
+        raise ValidationError("该内核的 replans 上限必须为 0")
 
     prepared: list[tuple[PlanStep, dict[str, Any] | list[Any], str, str]] = []
     seen: set[tuple[str, str, str]] = set()
@@ -207,10 +219,14 @@ async def create_run(
         trace_id=trace_id,
     )
     async with factory() as session:
+        if existing_request is not None:
+            existing = await existing_request(session)
+            if existing is not None:
+                return existing
         if create_request is not None:
-            from app.diligence.creation import existing_request
+            from app.diligence.creation import existing_request as diligence_existing
 
-            existing = await existing_request(session, *create_request)
+            existing = await diligence_existing(session, *create_request)
             if existing is not None:
                 return existing
         session.add(run)
@@ -247,6 +263,9 @@ async def create_run(
             from app.workflow.repository import initialize_locked
 
             await initialize_locked(session, run, workflow_request)
+        await session.flush()
+        if on_create is not None:
+            await on_create(session, run)
         if create_request is not None:
             from app.db.models.diligence import DiligenceCreateRequest
 
@@ -259,7 +278,18 @@ async def create_run(
                     run_id=run.run_id,
                 )
             )
-        await session.commit()
+        try:
+            await session.commit()
+        except IntegrityError:
+            # 并发同 create_request_id：唯一约束竞争失败的一方回读原 run。
+            # 只吞“确实已有同请求”的情况；其他完整性错误（含审计/FK）必须回滚上抛。
+            await session.rollback()
+            if existing_request is None:
+                raise
+            existing = await existing_request(session)
+            if existing is None:
+                raise
+            return existing
     _logger.info("run 已创建", extra={"run_id": str(run.run_id), "steps": len(prepared)})
     return run
 
@@ -353,7 +383,9 @@ async def list_claimable_run_ids(
     只按 PG 时间判断到期；疑似死亡只告警，不在此抢占（D3）。
     """
     async with factory() as session:
-        condition = Run.kind != "due_diligence"
+        # 普通线性 run 直接按 runs 表领取；带工作流的 kind 必须看 phase：
+        # suspended（等审批/待对账/不可用版本）不得被普通扫描反复领取。
+        condition: ColumnElement[bool] = Run.kind.not_in(("due_diligence", "governed_tools"))
         if include_workflows:
             from app.db.models.workflow import RunWorkflow
 
@@ -427,7 +459,7 @@ async def claim_run(
     async with factory() as session:
         # 新 kind 先持相同父锁核对挂起状态；HTTP resume 不能借领取绕过审批。
         kind = await session.scalar(select(Run.kind).where(Run.run_id == run_id))
-        if kind == "due_diligence":
+        if kind in ("due_diligence", "governed_tools"):
             if not include_workflows:
                 return None
             from app.db.models.workflow import RunWorkflow
@@ -640,17 +672,24 @@ async def record_dispatch_intent(
     attempt: int,
     ref: str,
     request_fingerprint: dict[str, Any],
+    finalizer: AuditHook | None = None,
 ) -> None:
     """W2 之后、外调之前：持久化发送意图（D4）。
 
     只有有效 lease、完成 reserve 并提交该事件后才能网络发送。存在 intent 且缺结果提交，
     一律按可能已发送处理 —— 不能从缺少回执推导「供应商没有执行」。
+
+    P6 的许可消费/治理记录与 intent 必须在同一事务（`finalizer`）：分两次 commit
+    会留下“已发送但许可仍 available”或“许可已绑定但无发送意图”的不可解释状态。
     """
     async with factory() as session:
         run = await lock_run(
             session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
         )
         _reject_cancel_and_failure(run)
+        step = await session.get(RunStep, step_id, with_for_update=True)
+        if step is None or step.run_id != run_id:
+            raise RunNotFoundError("步骤不存在", details={"step_id": str(step_id)})
         append_event(
             session,
             run,
@@ -662,6 +701,8 @@ async def record_dispatch_intent(
                 "request_fingerprint": request_fingerprint,
             },
         )
+        if finalizer is not None:
+            await finalizer(session, run, step)
         await session.commit()
 
 
@@ -796,6 +837,7 @@ async def settle_and_succeed(
     result: dict[str, Any],
     receipt: dict[str, Any] | None = None,
     detail: dict[str, Any] | None = None,
+    finalizer: AuditHook | None = None,
 ) -> dict[str, dict[str, str]]:
     """结算 + 标记成功 + run 收敛 + 事件，**同一个事务**（ADR-0034 D2）。
 
@@ -869,6 +911,8 @@ async def settle_and_succeed(
             step.receipt = receipt
         step.error = None
         step.finished_at = _now()
+        if finalizer is not None:
+            await finalizer(session, run, step)
         append_event(
             session,
             run,
@@ -967,6 +1011,7 @@ async def fail_step(
     error: str,
     confirmed_not_sent: bool = False,
     reason_code: str = "step_failed",
+    finalizer: AuditHook | None = None,
 ) -> None:
     """重试次数耗尽或确定不可恢复：步骤 failed、run failed；后续 pending 保留但不执行。"""
     async with factory() as session:
@@ -993,6 +1038,8 @@ async def fail_step(
         step.status = StepStatus.FAILED
         step.error = redact_value(error) if isinstance(error, str) else error
         step.finished_at = _now()
+        if finalizer is not None:
+            await finalizer(session, run, step)
         append_event(
             session,
             run,
@@ -1024,6 +1071,8 @@ async def deny_step(
     fencing_token: int,
     reason: str,
     reason_code: str = "step_denied",
+    confirmed_not_sent: bool = False,
+    finalizer: AuditHook | None = None,
 ) -> None:
     """授权/预算/动作能力检查拒绝：步骤 denied、run failed，不发起调用。"""
     async with factory() as session:
@@ -1033,11 +1082,21 @@ async def deny_step(
         step = await session.get(RunStep, step_id, with_for_update=True)
         if step is None or step.run_id != run_id:
             raise RunNotFoundError("步骤不存在", details={"step_id": str(step_id)})
-        if step.status is not StepStatus.PENDING:
+        if step.status not in (StepStatus.PENDING, StepStatus.RUNNING):
             raise InvalidTransitionError(f"步骤状态 {step.status.value} 不可拒绝")
+        if step.status is StepStatus.PENDING and confirmed_not_sent:
+            # pending 步骤通常没有预留；若存在（例如调用方先 reserve 后拒绝），
+            # 同事务释放，避免终态 run 带 outstanding 预留。
+            await _close_unsent_attempt(session, run, step, reason=reason)
+        if step.status is StepStatus.RUNNING:
+            if not confirmed_not_sent:
+                raise InvalidTransitionError("running 步骤只有确认未发送时才能拒绝")
+            await _close_unsent_attempt(session, run, step, reason=reason)
         step.status = StepStatus.DENIED
         step.error = redact_value(reason) if isinstance(reason, str) else reason
         step.finished_at = _now()
+        if finalizer is not None:
+            await finalizer(session, run, step)
         append_event(
             session,
             run,
@@ -1063,6 +1122,7 @@ async def mark_step_unknown(
     worker_instance: str,
     fencing_token: int,
     reason: str,
+    finalizer: AuditHook | None = None,
 ) -> None:
     """W3：intent 存在但结果/用量不可确认 → unknown；run 保持 running、停止推进。
 
@@ -1085,6 +1145,8 @@ async def mark_step_unknown(
         step.status = StepStatus.UNKNOWN
         step.error = redact_value(reason) if isinstance(reason, str) else reason
         step.finished_at = None
+        if finalizer is not None:
+            await finalizer(session, run, step)
         append_event(
             session,
             run,

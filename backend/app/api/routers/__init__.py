@@ -5,6 +5,6 @@
 
 from __future__ import annotations
 
-from app.api.routers import health, meta
+from app.api.routers import governance, health, meta
 
-__all__ = ["health", "meta"]
+__all__ = ["governance", "health", "meta"]

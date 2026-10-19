@@ -42,6 +42,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.diligence.online import OPERATION as ATTRIBUTION_OPERATION
 from app.diligence.online import AttributionAction
 from app.errors import ValidationError
+from app.gating.constants import GOVERNED_KIND, GOVERNED_OPERATION
+from app.gating.gateway import GovernedToolAction
 from app.observability.logging import get_logger
 from app.runs import repository
 from app.runs.actions import (
@@ -268,7 +270,7 @@ class RunWorker:
         # D2/D3：恢复用创建时冻结的 lease/重试参数，不用进程级 config ——
         # 否则运营改 config.yaml 重启 worker 后，在飞 run 的 TTL/心跳/重试上限被静默替换。
         run = await repository.get_run(self._factory, run_id)
-        if run.kind == "due_diligence" and not self._workflow_enabled:
+        if run.kind in ("due_diligence", GOVERNED_KIND) and not self._workflow_enabled:
             return
         lease_ttl_s, heartbeat_interval_s, max_attempts, suspect_after = _frozen_params(
             run.execution_config,
@@ -310,6 +312,17 @@ class RunWorker:
                 return
             # 其遗留 running 步骤按 W1/W2/W3 规则处置；unknown 步骤尝试供应商对账。
             await self._reconcile(run_id, fencing_token, lease_uncertain=lease_uncertain)
+            if run.kind == GOVERNED_KIND:
+                from app.gating.engine import GovernedRunEngine
+
+                await GovernedRunEngine(self._factory, self._executor).run(
+                    run_id,
+                    owner={"worker_instance": self._instance, "fencing_token": fencing_token},
+                    max_attempts=max_attempts,
+                    lease_uncertain=lease_uncertain,
+                    stopping=self._stopping,
+                )
+                return
             if run.kind == "due_diligence":
                 if not self._workflow_enabled:
                     return
@@ -363,7 +376,7 @@ class RunWorker:
             heartbeat_task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await heartbeat_task
-            if run.kind == "due_diligence":
+            if run.kind in ("due_diligence", GOVERNED_KIND):
                 from app.workflow.repository import yield_suspended_lease
 
                 with contextlib.suppress(repository.LeaseLostError):
@@ -387,6 +400,7 @@ class RunWorker:
             if step.operation not in (
                 RETRIEVAL_OPERATION,
                 ATTRIBUTION_OPERATION,
+                GOVERNED_OPERATION,
             ) or step.status not in (
                 repository.StepStatus.RUNNING,
                 repository.StepStatus.UNKNOWN,
@@ -396,14 +410,14 @@ class RunWorker:
                 action = self._registry.get(step.operation)
             except ValidationError:
                 action = None
-            if not isinstance(action, (RetrievalAction, AttributionAction)):
+            if not isinstance(action, (RetrievalAction, AttributionAction, GovernedToolAction)):
                 await repository.record_recovery_blocked(
                     self._factory,
                     run_id,
                     step.step_id,
                     worker_instance=self._instance,
                     fencing_token=fencing_token,
-                    reason="复合检索恢复能力不可用，保留待对账",
+                    reason="复合检索/治理恢复能力不可用，保留待对账",
                 )
                 continue
             run = await repository.get_run(self._factory, run_id)
@@ -411,7 +425,14 @@ class RunWorker:
                 self._registry
             ):
                 # 恢复入口也必须遵守创建时的动作版本，不能在普通执行检查之前先发对账请求。
-                if repository.pending_model_calls(step):
+                if isinstance(action, GovernedToolAction):
+                    await action.gateway.block_recovery(
+                        run,
+                        step,
+                        owner={"worker_instance": self._instance, "fencing_token": fencing_token},
+                        reason="治理动作注册表版本已变化，保留在途调用/效果占位待对账",
+                    )
+                elif repository.pending_model_calls(step):
                     await repository.record_recovery_blocked(
                         self._factory,
                         run_id,
@@ -447,7 +468,7 @@ class RunWorker:
             run_id,
             worker_instance=self._instance,
             fencing_token=fencing_token,
-            exclude_operations=(RETRIEVAL_OPERATION, ATTRIBUTION_OPERATION),
+            exclude_operations=(RETRIEVAL_OPERATION, ATTRIBUTION_OPERATION, GOVERNED_OPERATION),
         )
         resolutions = await reconcile_unknown_steps(
             self._factory,
@@ -455,7 +476,7 @@ class RunWorker:
             worker_instance=self._instance,
             fencing_token=fencing_token,
             provider=provider,
-            exclude_operations=(RETRIEVAL_OPERATION, ATTRIBUTION_OPERATION),
+            exclude_operations=(RETRIEVAL_OPERATION, ATTRIBUTION_OPERATION, GOVERNED_OPERATION),
         )
         if report.decisions or resolutions:
             _logger.info(
@@ -601,6 +622,7 @@ def _main() -> None:
     from app.config.manager import ConfigManager
     from app.config.settings import EnvSettings
     from app.db.session import dispose_engine, get_session_factory, init_engine
+    from app.gating.runtime import GovernanceRuntime
     from app.observability.logging import setup_logging
     from app.runs.wiring import build_action_registry
 
@@ -620,8 +642,14 @@ def _main() -> None:
             pool_timeout_s=settings.db_pool_timeout_s,
         )
         registry = None
+        governance: GovernanceRuntime | None = None
         try:
             registry = await build_action_registry(settings, config)
+            if config.file.governance.enabled:
+                governance = GovernanceRuntime(get_session_factory(), config.file.governance, runs)
+                registry.register(governance.action)
+                governance.bind_action_registry(registry)
+                await governance.start()
             await serve(
                 get_session_factory(),
                 registry=registry,
@@ -631,14 +659,18 @@ def _main() -> None:
                 scanner_poll_s=runs.scanner_poll_s,
                 max_attempts=runs.max_attempts,
                 suspect_after_missed_heartbeats=runs.suspect_after_missed_heartbeats,
-                workflow_enabled=runs.workflow_enabled,
+                workflow_enabled=runs.workflow_enabled or governance is not None,
             )
         finally:
             try:
-                if registry is not None:
-                    await registry.close()
+                if governance is not None:
+                    await governance.close()
             finally:
-                await dispose_engine(engine)
+                try:
+                    if registry is not None:
+                        await registry.close()
+                finally:
+                    await dispose_engine(engine)
 
     asyncio.run(run_worker())
 

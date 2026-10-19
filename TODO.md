@@ -1,6 +1,6 @@
 # FinTrace —— TODO
 
-更新日期：2026-10-18（Asia/Shanghai）。本文件维护当前可执行任务；阶段目标和门槛见 [ROADMAP](ROADMAP.md)，历史过程见[实现索引](docs/implementation/README.md)。P5 已获继续完成代码的明确授权，当前状态按代码及实际验证更新；此前文档同步的原稿与逐项迁移记录见[同步记录](docs/implementation/2026-10-17-progress-docs-sync.md)。
+更新日期：2026-10-19（Asia/Shanghai）。本文件维护当前可执行任务；阶段目标和门槛见 [ROADMAP](ROADMAP.md)，历史过程见[实现索引](docs/implementation/README.md)。P5 主体代码已交付，P6 WP01～WP05 代码与定向回归已交付；当前状态按代码及实际验证更新，此前文档同步的原稿与逐项迁移记录见[同步记录](docs/implementation/2026-10-17-progress-docs-sync.md)。
 
 ## 当前状态与推进顺序
 
@@ -11,16 +11,17 @@
 | P3 | 基础 RAG 已交付；严格验收开放 | 校准/支持资格、最终候选性能与兼容、私有绑定/封存及一次消费 |
 | P4 | A 已合入；OQ9/B 代码与零模型工程验收完成 | 真实供应商计量、实际向量/重排全链及整体退出；生产默认关闭 |
 | P5 | 十二规则、持久八 State、受控在线出口和验收工具已实现 | [代码交付](docs/implementation/2026-10-18-p5-business-delivery.md)；真实 gold、在线三份开发报告和未见集/M5 仍开放 |
-| P6 / P7 / P8 | 未实施阶段级交付 | 复用已有执行/事件/评测原语，分别完成治理、前端/回放及统一评测 |
+| P6 | WP01～WP05 代码已交付；WP06 总验收开放 | [交付记录](docs/implementation/2026-10-19-p6-governance-delivery.md)；40 单元矩阵、30 次进程终止、100 组秘密夹具、工作流内联挂起及真实 L2/L3 未完成 |
+| P7 / P8 | 未实施阶段级交付 | 复用已有执行/事件/评测原语，分别完成前端/回放及统一评测 |
 
-当前安排：归档并评估供应商正式答复；P5 业务/持久代码已补齐，接下来落实真实 gold、合格来源及在线检索/生成的资格和具体预算。P5.1/P5.2 不再列作未开始；Gmail 连接也不再作为阻断。
+当前安排按用户指定顺序：补开发数据 → 真实 gold/阈值 → 在线条件 → 正式验收。已补 MSFT/AMZN 并核验三份目标的实际离线覆盖；192 条候选已独立复核 14 条正例（R12/R06 各两条、R09 十条）、38 条 R01～R05/R11 负例，136 条尚未独立复核，同业准入及具体金额预算未闭合。2026-10-18 已回读询证线程，仍无供应商正式答复。见[当前准备记录](docs/implementation/2026-10-18-p5-development-and-gold-preparation.md)。
 
 ## P4：工程已验，真实接入待闭合
 
 依据：[最新工程交付](docs/implementation/2026-10-17-p4-cancel-and-live-sse.md)、[ADR-0053](docs/adr/0053-p4b-workflow-engine-choice.md)、[ADR-0054](docs/adr/0054-p4a-metered-retrieval.md)。
 
 - [x] P4-A 持久内核已合入 main（merge `704cec7`）；PG 状态/事件、lease/fencing、稳定动作、预算与 unknown 对账已实现。
-- [x] OQ9 逐次发送计量、只读边界、API/独立 worker 及 P4-B 原生双层流程已在当前工作树实现；后续改动尚未提交。
+- [x] OQ9 逐次发送计量、只读边界、API/独立 worker 及 P4-B 原生双层流程已实现，并随 `b033dd5` 提交推送；本轮数据准备的后续改动另计。
 - [x] 公开 Train 独立只读副本、真实 facts 路径及源绑定核验已交付；副本有意保留，保护源不作写目标。
 - [x] 最新同运行候选的工程回归、四窗口/计量变体、OQ9 本地 HTTP 和 B 假业务进程恢复、活动 SSE、取消及 API 重启已验。精确结果与各自作用域见交付记录；不当作真实供应商或财务业务通过。
 - [x] 挂起流程取消已修复；未知费用仍保留预留和 running/unknown，不新发业务，不强行终态化。
@@ -32,14 +33,42 @@
 
 当前实现采用 PostgreSQL + asyncio/TaskGroup，未接入 LangGraph/Saver，也未建设通用 worker pool。持久事件经 PG 轮询重放；Redis 唤醒按 ADR-0053 暂缓，不是已交付功能。`workflow_enabled=false`、检索 manifest 未激活，实际配置以仓库配置及冻结候选为准。
 
-## P5：基础与首链已实现，完整业务仍开放
+## P5：主体代码已交付，真实数据与整体验收开放
 
 [总体实施方案](docs/implementation/2026-10-17-p5-overall-implementation-plan.md)、[ADR-0055](docs/adr/0055-p5-deterministic-diligence-foundation.md)及[自审八项修订](docs/review/2026-10-17-p5-plan-review.md)是设计入口。用户已明确授权连续完成 P5 代码；交付见[基础](docs/implementation/2026-10-18-p5-foundation.md)和[首链](docs/implementation/2026-10-18-p5-first-chain.md)。
 
 - [x] 完成完整 P5 方案与自审：六阶段、十二工作包、五里程碑；早期接线/标签可行性、不可变补证输入、原子发布、创建去重及完整统计分母已写入方案。
 - [x] P5.1 / WP01～02：十二规则输入/标签可行性、文档依赖切分、冻结快照及领域/接线/资源契约；真实 88 条输入离线重放，标签缺口明确登记。
 - [x] P5.2 / WP03：R01～R03、数字锚定、真实 JSON/Markdown 和最小隔离原子提交/进程恢复（M1）；仅候选产物，不等于完整八 State 或最终发布 API。
-- [ ] P5 数据总验收前置：补齐各规则独立复核的真实五正五负、至少十份未见完整年报及合格同业/文本来源；当前标签 0、未见年报 0/10，不用人工改值变体凑财务异常。
+- [x] 开发目标扩展：AAPL、MSFT FY2025、AMZN FY2025 当前共 290 条表格事实、另 4 条段落金额；R12 后继三份目标 96 次评估为 26 clear/1 triggered/69 unassessed；未绑定数字为 0，不解释为业务质量通过。
+- [x] 初始复核材料：[当前 v3 入口](docs/evaluation/p5/development-expansion-v3/REVIEW.md)含 192 条开发候选、原文定位、CSV 和盲审文件；用户已承担独立复核。
+- [x] 保存首批独立复核：AMZN FY2025、ORCL FY2023 的 R12 共 2 条开发正例，原始答复和来源摘要已绑定，补充理由未提供，不代写；[累计进度](docs/evaluation/p5/development-expansion-v3/reviews/README.md)。
+- [x] [批次 C](docs/evaluation/p5/development-expansion-v3/batches/r01-equation-v1/README.md)列出 AAPL/MSFT/ADBE 的六项 R01 原始日期、数值和来源，6/6 算式平衡；用户明确整体复核，已保存六条开发负例，不改写冻结展示材料。
+- [x] 复核批次 D：五份原件的 18 项 R02/R03/R04 已获用户明确整体复核，十八条开发负例已保存，见[结果记录](docs/evaluation/p5/development-expansion-v3/reviews/round-004/README.md)。
+- [x] 批次 E 已获用户“复核通过”，五条 R11 开发负例已保存；见[结果记录](docs/evaluation/p5/development-expansion-v3/reviews/round-005/README.md)，无需重复复核。
+- [x] 五条已复核 R11 披露完成独立离线输入准入，26 个数值均为已核验日历日期；五份后继报告回读通过，未绑定数字 0；新增 9 项定向测试通过，见[准入证据](docs/review/2026-10-18-p5-development-expansion/r11-admission-v1/README.md)。
+- [x] [复核批次 F](docs/evaluation/p5/development-expansion-v3/batches/r05-cash-v1/STATUS.md)九项已获用户明确确认原文/现金范围一致、组成项完整且未发现不平衡；九条开发负例已保存，无需重复复核。
+- [x] [R05 离线准入](docs/review/2026-10-18-p5-development-expansion/r05-admission-v1/README.md)：51 个源格绑定真实行片，新增 24 条现金事实及 9 条完整性回执，9/9 从未评估转为 clear，新增 14 项定向测试通过；原报告保留。
+- [x] 新增[批次 G](docs/evaluation/p5/development-expansion-v3/batches/r06-growth-v1/README.md)：六个既有 R06 案例的原始金额、增速、期间天数及逐项判断材料已备好，未预填标签或阈值。
+- [x] G1～G6 已全部获用户确认原文一致、值得提醒；六项原始意见保存，G2/G4 形成 R06 正例，另四项因期间或规则方向限制保留意见、暂不投射标签，见[结果记录](docs/evaluation/p5/development-expansion-v3/reviews/round-007/README.md)。累计独立复核 56 项、可用规则 gold 52 条、四项标签暂缓、136 项尚未独立复核。
+- [x] 用户采纳的完整年度一天容差已写入 [ADR-0056](docs/adr/0056-p5-annual-period-comparability.md) 并落实离线后继输入；五组接受、G1 排除直接比较，新增 14 项定向测试通过；所有业务阈值仍未配置。
+- [x] [批次 H](docs/evaluation/p5/development-expansion-v3/batches/r09-goodwill-v1/STATUS.md)十项已全部保存为 R09 开发正例；H9/H10 的四项定向补测通过，旧结果复用。独立复核完成，不代表阈值已校准，负例仍为 0/5。
+- [x] [批次 I](docs/evaluation/p5/development-expansion-v3/batches/r06-direction-v1/STATUS.md)：用户授权助手复核并采用三条“未出现”负例结论；已绑定原年报金额行、候选和算式。实际核对者为助手，独立 gold 不增加，不改这两份来源的运行期间政策。
+- [x] [J 批 R07/R08](docs/evaluation/p5/development-expansion-v3/batches/r07-r08-turnover-v1/README.md)：补六份历史年报并核对重叠余额，检查 36 个原案例，八项助手核对完成（五项未增加/三项增加但风险标签暂缓），28 项保留缺口；14 项定向测试、离线原件重算和 Ruff 通过，未跑全量。J 批完成时共 67 项有核对记录（56 独立/11 助手），125 项尚无任何核对；当轮消费清单为 16 文件/15 家族，另列 Sonos 已浏览家族。
+- [x] [K 批历史补证](docs/evaluation/p5/development-expansion-v3/batches/r07-r08-history-v1/README.md)：新增九份历史年报、十一项核对（九项未增加/两项增加但风险标签暂缓）；J/K 共十九项完整算式。三项既有应收增幅的相关披露未建立重大性结论，试验阈值未写运行配置。16 项数据/拒绝路径用例及随后一项诊断边界用例通过，旧 J 结果复用。K 批完成时原池累计 78 项有核对记录（56 独立/22 助手）、114 项尚无任何核对；当轮消费清单 25 文件/24 家族，另列 Sonos。
+- [ ] R07/R08 后续：补有明确收款恶化/积压依据的真实开发正例及独立复核资格；处理剩余五项 53/52 周、三项混合应收及九项缺合格余额指标。现有材料的可比历史余额已补到十九项完整算式，不继续把普通负例堆积当阈值校准；新余额仍未准入运行快照。
+- [x] 继续筛查实际库存事件：[L1：Target FY2022](docs/evaluation/p5/development-expansion-v3/batches/r08-inventory-incident-v1/README.md)明确披露库存处置/减值影响，周转天数增加约 1.03 天；仅记为助手提出的业务正例候选，R08 规则 gold 标签为空。新增两份原件及三项定向测试、离线回读通过。L 批的 27 文件/26 家族是历史快照，最新清单见下一项。
+- [x] [M 批零售库存事件](docs/evaluation/p5/development-expansion-v3/batches/r08-retailer-incidents-v1/README.md)：新增六份年报、Nordstrom/Kohl’s/Dollar General 三个业务候选；仅 Kohl’s 周转天数增加约 9.36 天，其余下降约 4.03/5.58 天。12 项新增定向测试、离线原件重算通过。L/M 合计四个补充候选单列，原 192 项仍为 78 已核对/114 未核对；最新本地消费清单 33 文件/32 家族，网页曝光单列并排除未见资格。未新增独立 gold 或选择运行阈值。
+- [x] 后续复核材料：补四份公开原件（三个家族）、两段完整 R12 披露和九组现金算式；[白话复核卡](docs/evaluation/p5/development-expansion-v3/REVIEW-CARDS.md)分开解释实际变更与影响判断。九组现金已完成独立复核及离线准入；新增同业来源仍未正式准入。
+- [ ] 补齐可正式准入的 peers：原 ADBE/ORCL/WMT 财年不匹配；新增 Atlassian/OpenText/Wayfair 仅期末日期匹配且收入规模相差约 54～58 倍，完整期间/画像/政策未批准；AAPL 仅有未获原件的 Sonos 已浏览线索。
+- [x] 将本批九组现金源格补充准入离线运行快照：用户已确认完整现金定义及组成项，期初/期末和实际单列汇率源格完成映射及独立回执；未写源库，不代表 R05 全部质量门通过。
+- [ ] 完成开发 gold 实质复核并校准阈值：当前独立规则 gold 14 正/38 负；四项 G 批提醒意见暂不投射规则标签，136 项尚未独立复核，待取得独立规则标签共 140 项。R06 两正/零负、R09 十正/零负，均不足以校准；I 批三条助手负例已获用户授权采用，独立 gold 资格未闭合，不再要求用户重复核算。
+- [x] [R12 逐数字准入准备](docs/review/2026-10-18-p5-development-expansion/r12-number-readiness-v1/README.md)：两条已复核完整披露逐字回读，18 处数字（13 日期/5 财务）完成候选分类，量级、每股口径和期间分别保存；13 项新增定向测试通过。当时的零准入结果保留历史快照，后继见下一项。
+- [x] [两条 R12 离线准入](docs/review/2026-10-18-p5-development-expansion/r12-admission-v1/README.md)：新增冻结段落金额账册及引用/报告出口校验，五个金额、十八处数字及原用户判断完成绑定，R12 两项从未评估转为触发，其余规则不变；25 项新增单元检查、39 项受影响回归和一项真实 PG 八阶段发布通过。六份当前报告为 38 clear/2 triggered/152 unassessed，575 条表格事实另加 5 条段落金额。独立 gold 和原池分母不增加，业务阈值未校准。
+- [x] [N 批真实估计变更](docs/evaluation/p5/development-expansion-v3/batches/r12-policy-events-v1/README.md)：复用五份原件，整理 Microsoft FY2023、Amazon FY2022/FY2024 三个实际变更业务候选及十一处实际影响；另列六个未来生效范围对照，未冒充整年报负例。22 项新增定向检查通过，未跑全量。补充来源候选累计七个，两个与原池同一事件的依赖已关联、不得重复计独立标签；原池仍为 78/114，独立 gold 仍为 52 条。
+- [x] [O 批范围及 R12 未来变更政策](docs/review/2026-10-18-p5-development-expansion/r12-timing-policy-v1/README.md)：用户已采纳 ADR-0058，时点/预测金额及报告出口契约已实现，80 项增量检查通过（含一项真实 PG 八阶段发布），未跑全量。O1/O2 为负例草案，Adobe 两项继续暂缓，Oracle 负例被实际变更否决；O5 改为未来正例候选，与 N1 同事件，不重复计独立标签。补充事件/期间候选累计九个，现行六份报告、独立 gold 和阈值状态不变。
+- [ ] 补齐独立标签的规则配额：[当前真实标签重算](docs/review/2026-10-18-p5-development-expansion/r12-timing-policy-v1/threshold-readiness.json)为 0/12 规则达到五正五负最低计数，各规则配额合计缺 51 正/34 负；R12 缺 3 正/5 负。继续逐规则补证和独立复核；R12 同时覆盖当期及已宣布未来重大变更，区分生效期间、预测/已实现及事件依赖，不用影响未知或范围有限的片段凑负例或提前选阈值。
+- [ ] P5 数据总验收前置：补齐各规则独立复核的真实五正五负、至少十份未见完整年报及合格同业/文本来源；当前开发标签 14 正/38 负、未见年报 0/10，最终评测 gold 未冻结，不用人工改值变体凑财务异常。
 - [x] P5.3 / WP04～07 业务代码：R04～R12、同业/文本资格、假设/反证、分级及完整报告；真实逐规则 gold 仍待验。
 - [x] P5.4 / WP08～10 工程代码：十一表迁移、持久八 State/API、不可变补证、原子发布、进程恢复及取消/去重；见本轮验证清单。
 - [x] P5.5 出口代码：冻结检索请求复用 P3/P4；受控归因走逐次计量、候选/资格分离、unknown 不盲发。
@@ -88,11 +117,13 @@ P5 后续离线/隔离工作可在供应商等待期间推进。已授权的 P5 
 
 ## P6 / P7 / P8：后续阶段
 
-- [ ] P6：MCP 外部副作用网关、真实工具授权/HITL、append-only 事件上的 hash-chain 与外部锚定及治理验收。P4 resume/假审批不等于授权，现有 unknown 保护继续复用。
+- [x] P6 代码：MCP stdio/受控假服务、L0～L3 风险政策、真实令牌身份、审批/许可/拒绝约束、unknown 对账、资源 pin、append-only hash-chain、Ed25519 独立锚点、最小审批页及治理迁移已落地。见[交付记录](docs/implementation/2026-10-19-p6-governance-delivery.md)。
+- [ ] P6 总验收：同一冻结候选完成 `p6-gateway-v1` 的 40 个具名矩阵单元、外调前/后/提交后各 10 次真实进程终止、100 组嵌套凭据/大结果夹具、已锚定范围三类各 30 变体、恢复一致性和性能基线；当前只完成定向回归，不能据此关闭 P6。
+- [ ] P6 业务接线：把来源 P5 工作流的工具意图挂起到同一持久审批，而不是只派生受治理子 run；真实 L2/L3 适配器、真实报告签核和供应商幂等/对账能力仍需逐工具接入验收。
 - [ ] P7：Trace 回放读模型、上下文治理、任务/报告/审批/回放 UI、引用导航及成本面板。run SSE、步骤时间/尝试、预算账本和 prompt 注册已在 P4，先盘点并复用，不重复建表。
 - [ ] P8：统一 eval 入口、跨阶段同候选复现、消融及可对外使用的成绩；阶段评测原语已有，不代表统一 P8 已完成。
 
-依赖与门槛见 [路线图 P6～P8](ROADMAP.md)。上述业务、前端和统一验收当前均未实施；P5 的总体方案不自动包含生产启用、外发或付费授权。
+依赖与门槛见 [路线图 P6～P8](ROADMAP.md)。P6 代码通过不等于生产启用；上述业务、前端和统一验收当前均未完成，P5 的总体方案不自动包含生产启用、外发或付费授权。
 
 ## 长尾缺口、优化与维护
 

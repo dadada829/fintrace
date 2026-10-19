@@ -325,6 +325,19 @@ async def _run_view(runtime: RunsRuntime, run_id: uuid.UUID) -> RunView:
                 goal_sha256=run.goal_sha256,
                 goal_locked_at=run.goal_locked_at.isoformat() if run.goal_locked_at else None,
             )
+        elif run.kind == "governed_tools":
+            from app.db.models.workflow import RunWorkflow
+
+            workflow = await session.get(RunWorkflow, run_id)
+            info["workflow"] = (
+                {
+                    "phase": workflow.phase,
+                    "block_reason": workflow.block_reason,
+                    "version": workflow.version,
+                }
+                if workflow is not None
+                else None
+            )
         return RunView(
             **info,
             steps=[

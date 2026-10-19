@@ -1,12 +1,12 @@
 # FinTrace 路线图
 
-更新日期：2026-10-18（Asia/Shanghai）。本文件维护当前阶段状态、目标与退出门；具体执行任务见 [TODO](TODO.md)。当前包含 P5 完整业务代码、八 State 工程与受控出口/评测工具的实际结果。此前文档同步的原稿与迁移依据见[同步记录](docs/implementation/2026-10-17-progress-docs-sync.md)；各历史候选实测保持原结论。
+更新日期：2026-10-19（Asia/Shanghai）。本文件维护当前阶段状态、目标与退出门；具体执行任务见 [TODO](TODO.md)。当前包含 P5 完整业务代码、八 State 工程与受控出口/评测工具的实际结果。此前文档同步的原稿与迁移依据见[同步记录](docs/implementation/2026-10-17-progress-docs-sync.md)；各历史候选实测保持原结论。
 
 > **一句话定义**：FinTrace 是一个面向财报尽调场景的**高可靠 Agent 系统**——输入一份年报 / 招股书 / 监管问询函，输出**每个数字都可锚定、每条结论都可回溯到原文坐标**的风险清单与财务异常报告。
 
 **不要把它定位成"RAG 项目"。** 它真正的差异化在于"高可靠"三个字：确定性内核负责数字与规则，LLM 负责解释与归因，状态机负责可恢复的长程执行。RAG 只是其中一块拼图（见 §1 能力价值矩阵）。
 
-## 当前实施状态（2026-10-18）
+## 当前实施状态（2026-10-19）
 
 勾选项表示对应代码、工具或限定范围验收已完成；阶段关闭必须满足该阶段全部适用退出门。历史日期的业务结果只对应其冻结候选，不拼接成当前工作树全量成绩。
 
@@ -18,11 +18,11 @@
 | P3 | 基础 RAG 已交付；严格验收开放 | 结构化优先/四路检索/原文回查、公开工具和基础离线交付，见[交付记录](docs/implementation/2026-10-16-p3-basic-rag-delivery.md) | 支撑/校准、最终候选兼容/性能、私有绑定/封存及一次消费；基础补测另需有界预算 |
 | P4 | A 已合入，OQ9/B 代码及零模型工程验收完成 | 原生 PG＋asyncio、预算/恢复、API/独立 worker、挂起取消和活动 SSE，见[最新记录](docs/implementation/2026-10-17-p4-cancel-and-live-sse.md) | 正式供应商能力、真实向量/重排与整体退出；生产默认关闭 |
 | P5 | 完整业务代码与持久八 State 已交付 | [十二规则/假设/报告、数据库/API/恢复、在线出口及评测工具](docs/implementation/2026-10-18-p5-business-delivery.md) | 真实 gold、P3/供应商资格、三份在线开发报告及未见集/M5 仍开放 |
-| P6 | 未实施 | 复用 P4 执行和 unknown 协议，尚无真实网关/授权产品 | MCP/HITL/审计及阶段治理验收 |
+| P6 | WP01～WP05 代码已交付，WP06 开放 | MCP stdio/受控假服务、L0～L3、HITL、许可/拒绝/unknown、审计链与独立锚点、迁移/API/页面；见[代码交付记录](docs/implementation/2026-10-19-p6-governance-delivery.md) | 同候选完成 `p6-gateway-v1` 40 单元矩阵、30 次进程终止、100 组秘密夹具及阶段治理验收 |
 | P7 | 未实施阶段级交付 | Trace、run SSE、步骤/账本和模板原语已在 P0/P4 | 上下文、完整回放、前端/引用高亮和成本视图 |
 | P8 | 未实施统一收尾 | 阶段级评测/冻结工具已存在 | 统一 eval、消融、跨阶段可复现成绩 |
 
-当前推进按两条线登记：P4 等正式计量说明及真实接入条件；P5 已完成不依赖模型的基础及三规则首链，后续按总体方案推进完整业务。Gmail 询证已发送并回读确认，不再等待连接；仓库尚未归档供应商正式答复。
+当前推进按三条线登记：P4 等正式计量说明及真实接入条件；P5 主体业务代码已交付，按“开发数据 → gold/阈值 → 在线条件 → 正式验收”推进剩余业务验证；P6 WP01～WP05 代码及定向回归已交付，WP06 统一治理矩阵仍开放。Gmail 询证已发送并回读确认，不再等待连接；仓库尚未归档供应商正式答复。
 
 P3 的现行政策为 [ADR-0052 基础优先交付](docs/adr/0052-p3-basic-rag-delivery-scope.md)及 [ADR-0047/协议 v2](docs/adr/0047-p3-accuracy-first-protocol.md)：13s 是报告目标，不是当前阻断门；质量、校准、词法 50ms、可靠性、相对性能及正式资格仍保留。P4 的现行选型为 [ADR-0053 原生编排](docs/adr/0053-p4b-workflow-engine-choice.md)，LangGraph/Saver 不在当前运行依赖中。
 
@@ -572,6 +572,16 @@ P4-A 已经合入 main；OQ9、P4-B 及后续修复在工作树实现，最新�
 
 [方案自审](docs/review/2026-10-17-p5-plan-review.md)已将真实标签/接线/资源检查前移。当前十二规则、同业/披露资格、假设修订、完整报告、持久八 State、后缀补证、S7 固定绑定、原子发布和请求去重已接线；在线候选出口默认关闭。工程样例不计独立财务 gold。
 
+[开发数据与 gold 准备](docs/implementation/2026-10-18-p5-development-and-gold-preparation.md)已扩展到 AAPL/MSFT/AMZN，三份目标当前有 290 条表格事实、另 4 条段落金额，96 次评估为 26 clear/1 triggered/69 unassessed。192 条原候选已有用户独立复核的 14 条开发正例（R12/R06 各两条、R09 十条）、38 条 R01～R05/R11 负例，其他 136 条尚未独立复核；五条 R11 披露、九组 R05 现金及[两条 R12 披露](docs/review/2026-10-18-p5-development-expansion/r12-admission-v1/README.md)完成离线准入。六份报告共 575 条表格事实及 5 条段落金额，38 clear/2 triggered/152 unassessed。三个原 peer 来源候选未通过财年/画像准入，最终评测 gold 及阈值未冻结；三份在线开发报告 0/3、正式未见集 0/10，不能把离线覆盖检查当成 M4/M5 通过。
+
+原 192 项已核对 78 项（56 独立/22 助手），114 项尚无核对；可用独立规则 gold 52 条（14 正/38 负），待取得独立规则标签 140 项。[J/K 周转补证](docs/evaluation/p5/development-expansion-v3/batches/r07-r08-history-v1/README.md)已形成十九项完整算式，十七项期间/口径缺口保留。三项既有应收增幅的指定披露未建立重大性结论，阈值诊断未写运行政策。
+
+另列 [L1：Target 库存处置业务候选](docs/evaluation/p5/development-expansion-v3/batches/r08-inventory-incident-v1/README.md)及 [M 批三个零售库存候选](docs/evaluation/p5/development-expansion-v3/batches/r08-retailer-incidents-v1/README.md)。四项均有当期问题披露，但仅两项周转天数增加；规则 gold 标签未闭合，不混入原 192 项分母。最新本地消费清单 33 文件/32 家族，Sonos、Target 及 M 批搜索摘要/申报元数据曝光另列，主体依赖均从未见验收排除。同业尚未正式准入，开发消费材料不充当新的未见材料。
+
+[N 批](docs/evaluation/p5/development-expansion-v3/batches/r12-policy-events-v1/README.md)复用五份旧原件，再整理三个有已实现损益影响的 R12 来源候选及六个未来范围对照；L/M/N 补充来源案例共七个，两项与原池同一事件的依赖已关联、防止重复计标签，原池和独立 gold 不变。逐条重算十二规则独立标签，达到正负例最低计数为 0/12，按规则配额仍缺 51 正/34 负，五项当前数值阈值继续未配置。
+
+[O 批及政策后继](docs/review/2026-10-18-p5-development-expansion/r12-timing-policy-v1/README.md)再准备两个负例草案、两项暂缓及 Oracle 反证；用户已采纳 [ADR-0058](docs/adr/0058-p5-policy-change-timing.md)，R12 同时提示当期及已宣布未来重大变更，明确生效期间和预测/已实现性质，相关契约及报告出口已实现。80 项增量检查通过，含真实 PG 八阶段发布；旧六份报告逐字回放保持。Microsoft FY2022 的未来正例来源与 N1 共用事件依赖，补充事件/期间候选累计九个，独立 gold 仍为 52；没有将口径选择算作逐案独立复核或业务验收。
+
 **档位**：**S + B**（S 的"确定性内核"在这里落地，B 的财务深度在这里体现）
 **预估**：原 1.5 周为早期估算；完整范围按总体方案里程碑推进，完成数据盘点及首链后依据实际缺口更新工期，当前不作为交付承诺。
 **前置**：P2 + P3 + P4
@@ -668,9 +678,9 @@ LLM-as-judge 只能作为错误筛查，不能单独决定通过。规则标签�
 
 #### 任务清单
 
-- [ ] **MCP 网关作为模型外部副作用唯一入口**：注册 → schema 校验 → 风险分级 →
+- [x] **MCP 网关作为模型外部副作用唯一入口**：注册 → schema 校验 → 风险分级 →
   稳定动作身份 → 授权与预算预留 → 执行/对账 → 结果序列化（借鉴 Luna `mcp/gateway.py`）
-- [ ] **工具清单与风险分级**：
+- [x] **工具清单与风险分级**：
 
 | 风险 | 工具 | 策略 |
 |:---:|---|---|
@@ -679,23 +689,30 @@ LLM-as-judge 只能作为错误筛查，不能单独决定通过。规则标签�
 | L2 | `export_report`（外发/写盘）、`import_document`（入库占存储）、`recompute_all_facts`（重跑批处理） | **需人工确认** |
 | L3 | `delete_document`、`purge_run_data` | **需显式授权**；`execute_sql_write` 默认不注册 |
 
-- [ ] `tool_calls` 状态表：参数脱敏、结果摘要（**存 digest 不存全文**）、耗时、
+- [x] `tool_calls` 状态表：参数脱敏、结果摘要（**存 digest 不存全文**）、耗时、
   稳定动作键、`pending/running/succeeded/failed/unknown/denied`、lease/fencing 与供应商回执
-- [ ] **HITL 流程**：
+- [x] **HITL 流程**：
   1. 命中 L2/L3 → 写 `approvals(status=pending)` + `tool_calls(status=pending)`
-  2. 持久化原生工作流的 suspended 状态与待授权意图（P6 待实现真实授权）
+  2. 持久化原生工作流的 suspended 状态与待授权意图（当前 `governed_tools` 已落库；P5 工作流内联挂起待接线）
   3. SSE 推 `EVT_APPROVAL_REQUIRED` 到前端
   4. 用户批准/拒绝 → 更新 `approvals`
   5. 授权服务校验 approval_id、作用域和版本后，再按 P4 resume 契约恢复；公开 resume 自身不授予权限
-- [ ] **拒绝后的硬约束**：被拒绝的工具在本次 run 内不允许被 `plan_replan` 再次提议（防止"换个说法再试一次"）
-- [ ] 幂等与防重放：本地唯一索引防重复领取；供应商支持时透传同一幂等键；
+- [x] **拒绝后的硬约束**：被拒绝的工具在本次 run 内不允许被 `plan_replan` 再次提议（防止"换个说法再试一次"）
+- [x] 幂等与防重放：本地唯一索引防重复领取；供应商支持时透传同一幂等键；
   “外部成功/本地未提交”进入 `unknown`，先查询/对账，无法确认的 L2/L3 转 HITL
-- [ ] `audit_logs`：应用角色 append-only + hash chain + 周期性签名链头外部锚定；
+- [x] `audit_logs`：应用角色 append-only + hash chain + 周期性签名链头外部锚定；
   校验脚本覆盖内容修改、尾部截断和整链替换
+
+**当前证据（2026-10-19）**：[代码交付记录](docs/implementation/2026-10-19-p6-governance-delivery.md)
+登记了 33 项单元 + 28 项真实 PostgreSQL 集成通过、P4 122 项与 P5 110 项受影响回归。
+勾选表示代码与定向回归完成，不表示下表任何一条退出硬门已经通过。工作流内工具意图当前以
+共享 authority 的受治理子 run 实现，尚未把来源 P5 工作流本身挂起在同一审批上；40 单元矩阵、
+30 次 P6 进程终止、100 组秘密夹具和真实 L2/L3 适配器仍开放。
 
 #### 交付物
 
 审批流可跑通：触发 L2 工具 → 前端弹卡片 → 拒绝/批准 → 图正确挂起与恢复。
+当前已有受控假服务的申请/批准/拒绝/恢复、刷新回读和到期收尾代码；真实内容签核与完整矩阵仍待退出验收。
 
 #### 退出标准
 

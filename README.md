@@ -8,7 +8,7 @@
 > 数字与规则由确定性代码负责，LLM 只做解释与归因；状态机负责可恢复的长程执行。
 > RAG 只是其中一块拼图（详见 [ROADMAP.md §1 能力价值矩阵](./ROADMAP.md)）。
 
-**当前进度（2026-10-18）**：P0/P1 正式关闭，P2 年度核心正式关闭；P3 基础 RAG 已交付、严格验收开放；P4 原生编排和零模型工程验收已交付、真实接入开放；P5 完整业务代码与持久八 State 已实现，真实在线和总体验收开放；P6～P8 尚未形成阶段级交付。
+**当前进度（2026-10-19）**：P0/P1 正式关闭，P2 年度核心正式关闭；P3 基础 RAG 已交付、严格验收开放；P4 原生编排和零模型工程验收已交付、真实接入开放；P5 完整业务代码与持久八 State 已实现，真实在线和总体验收开放；P6 WP01～WP05 代码与定向回归已交付、WP06 总验收开放；P7/P8 尚未形成阶段级交付。
 
 | 当前能力 | 范围与依据 |
 |---|---|
@@ -444,7 +444,7 @@ P0 就建立的几条底线，均有测试覆盖：
 | 校验 `X-Trace-Id` 字符集与长度 | CRLF 日志注入、超长值撑爆日志存储 | `tests/test_trace.py` |
 | 校验失败**不回显 input** | 参数校验错误变成信息泄露通道 | `tests/test_envelope.py` |
 | 500 不回显堆栈 / 连接串 | 内部实现信息被用于下一步攻击 | `tests/test_envelope.py` |
-| 审计 append-only（P6 加 hash chain） | 事后被篡改 | 规划中 |
+| 审计 append-only + hash chain + 外部锚点（P6） | 事后被篡改 | `tests/test_p6_audit_chain.py`、`tests/test_p6_migration_integration.py` |
 | `detect-private-key` 提交钩子（**已安装**：`python scripts/dev.py precommit`） | 密钥被推到远端（历史永久留存） | `.pre-commit-config.yaml` + `.git/hooks/pre-commit` |
 
 > **已修复（2026-09-18 代码审查的 R-02 / R-08）**：这张表上一版本曾把第一行标为"已知缺口"——
