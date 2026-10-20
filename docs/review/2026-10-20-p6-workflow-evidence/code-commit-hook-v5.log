@@ -1,0 +1,23 @@
+[WARNING] Unstaged files detected.
+[INFO] Stashing unstaged files to C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p6-workflow-20261020\precommit-cache\patch1792497737-31468.
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check yaml...........................................(no files to check)Skipped
+check toml...........................................(no files to check)Skipped
+check json...........................................(no files to check)Skipped
+check for merge conflicts................................................Passed
+check for added large files..............................................Passed
+detect private key.......................................................Passed
+mixed line ending........................................................Passed
+uv 依赖锁一致性（离线，不更新锁）........................................Passed
+ruff 检查（与 make lint 同目录同参数）...................................Passed
+ruff 格式检查（与 make lint 同目录同参数）...............................Passed
+backend 快速测试（仅单元测试，不连外部依赖）.............................Passed
+[INFO] Restored changes from C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p6-workflow-20261020\precommit-cache\patch1792497737-31468.
+[main 5191b68] feat(p6): 在来源流程内持久审批并计量回执恢复
+ 20 files changed, 1598 insertions(+), 331 deletions(-)
+ create mode 100644 backend/app/gating/receipt_query.py
+ create mode 100644 backend/app/gating/workflow.py
+ create mode 100644 backend/migrations/versions/20261020_1930_p6_workflow_tools.py
+ create mode 100644 backend/tests/test_p6_workflow_contract.py
+ create mode 100644 backend/tests/test_p6_workflow_integration.py

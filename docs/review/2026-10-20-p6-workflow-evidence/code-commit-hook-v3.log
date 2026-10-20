@@ -1,0 +1,70 @@
+[WARNING] Unstaged files detected.
+[INFO] Stashing unstaged files to C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p6-workflow-20261020\precommit-cache\patch1792497422-13316.
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check yaml...........................................(no files to check)Skipped
+check toml...........................................(no files to check)Skipped
+check json...........................................(no files to check)Skipped
+check for merge conflicts................................................Passed
+check for added large files..............................................Passed
+detect private key.......................................................Passed
+mixed line ending........................................................Failed
+- hook id: mixed-line-ending
+- exit code: 1
+
+backend/app/gating/approvals.py: fixed mixed line endings
+backend/app/gating/gateway.py: fixed mixed line endings
+backend/tests/test_p6_migration_integration.py: fixed mixed line endings
+backend/app/gating/repository.py: fixed mixed line endings
+
+uv 依赖锁一致性（离线，不更新锁）........................................Failed
+- hook id: uv-lock-check
+- exit code: 2
+
+error: Failed to initialize cache at `C:\Users\wyh30\AppData\Local\uv\cache`
+  cause: failed to open file `C:\Users\wyh30\AppData\Local\uv\cache\sdists-v9\.git`: 拒绝访问。 (os error 5)
+$ C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Scripts\uv.exe lock --check --offline
+
+ruff 检查（与 make lint 同目录同参数）...................................Passed
+ruff 格式检查（与 make lint 同目录同参数）...............................Passed
+backend 快速测试（仅单元测试，不连外部依赖）.............................Failed
+- hook id: backend-pytest-fast
+- exit code: 1
+
+....................................................................F
+================================== FAILURES ===================================
+____ test_real_uv_rejects_changed_declaration_or_missing_lock[dependency] _____
+
+tmp_path = WindowsPath('C:/Users/wyh30/.zcode/workspace/default/fintrace/backend/pytest-of-wyh30/pytest-15/test_real_uv_rejects_changed_d0')
+change = 'dependency'
+
+    @pytest.mark.parametrize("change", ["dependency", "missing_lock"])
+    def test_real_uv_rejects_changed_declaration_or_missing_lock(tmp_path, change):
+        # 先证明真实的 uv 对相同清单会通过，再引入失败样例；不是断言自己的桩。
+        executable = dev.uv_executable()
+        assert executable is not None, "dev extra 必须安装锁定版本的 uv"
+        for name in ("pyproject.toml", "uv.lock", "README.md"):
+            shutil.copyfile(dev.BACKEND / name, tmp_path / name)
+    
+        command = [executable, "lock", "--check", "--offline", "--project", str(tmp_path)]
+        # 参数只有项目工具路径、硬编码检查选项和 pytest 临时目录，无外部输入。
+        valid = subprocess.run(command, capture_output=True, text=True, check=False)  # noqa: S603
+>       assert valid.returncode == 0, valid.stderr
+E       AssertionError: error: Failed to initialize cache at `C:\Users\wyh30\AppData\Local\uv\cache`
+E           cause: failed to open file `C:\Users\wyh30\AppData\Local\uv\cache\sdists-v9\.git`: 拒绝访问。 (os error 5)
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\uv.exe', 'loc...e`\n  cause: failed to open file `C:\\Users\\wyh30\\AppData\\Local\\uv\\cache\\sdists-v9\\.git`: 拒绝访问。 (os error 5)\n').returncode
+
+tests\test_dependency_lock.py:102: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_dependency_lock.py::test_real_uv_rejects_changed_declaration_or_missing_lock[dependency]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+
+[INFO] Restored changes from C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p6-workflow-20261020\precommit-cache\patch1792497422-13316.

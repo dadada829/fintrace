@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="5" time="56.314" timestamp="2026-10-20T19:22:22.302534+08:00" hostname="wyh"><testcase classname="tests.test_p6_workflow_integration" name="test_parent_workflow_waits_and_restart_continues_same_approval" time="20.222" /><testcase classname="tests.test_p6_workflow_integration" name="test_pending_approval_stop_paths_never_send_or_continue[deny]" time="9.872" /><testcase classname="tests.test_p6_workflow_integration" name="test_pending_approval_stop_paths_never_send_or_continue[cancel]" time="9.295" /><testcase classname="tests.test_p6_workflow_integration" name="test_pending_approval_stop_paths_never_send_or_continue[expire]" time="9.078" /><testcase classname="tests.test_p6_workflow_integration" name="test_pending_approval_stop_paths_never_send_or_continue[revoke]" time="6.912"><failure message="AssertionError: assert 'running' == 'failed'&#10;  &#10;  - failed&#10;  + running">tests\test_p6_workflow_integration.py:219: in test_pending_approval_stop_paths_never_send_or_continue
+    assert final.status.value == ("canceled" if outcome == "cancel" else "failed")
+E   AssertionError: assert 'running' == 'failed'
+E     
+E     - failed
+E     + running</failure></testcase></testsuite></testsuites>

@@ -693,7 +693,7 @@ LLM-as-judge 只能作为错误筛查，不能单独决定通过。规则标签�
   稳定动作键、`pending/running/succeeded/failed/unknown/denied`、lease/fencing 与供应商回执
 - [x] **HITL 流程**：
   1. 命中 L2/L3 → 写 `approvals(status=pending)` + `tool_calls(status=pending)`
-  2. 持久化原生工作流的 suspended 状态与待授权意图（当前 `governed_tools` 已落库；P5 工作流内联挂起待接线）
+  2. 持久化原生工作流的 suspended 状态与待授权意图（独立 `governed_tools` 和显式冻结工具计划的 P5 来源 run 均已接线）
   3. SSE 推 `EVT_APPROVAL_REQUIRED` 到前端
   4. 用户批准/拒绝 → 更新 `approvals`
   5. 授权服务校验 approval_id、作用域和版本后，再按 P4 resume 契约恢复；公开 resume 自身不授予权限
@@ -703,11 +703,11 @@ LLM-as-judge 只能作为错误筛查，不能单独决定通过。规则标签�
 - [x] `audit_logs`：应用角色 append-only + hash chain + 周期性签名链头外部锚定；
   校验脚本覆盖内容修改、尾部截断和整链替换
 
-**当前证据（2026-10-19）**：[代码交付记录](docs/implementation/2026-10-19-p6-governance-delivery.md)
-登记了 33 项单元 + 28 项真实 PostgreSQL 集成通过、P4 122 项与 P5 110 项受影响回归。
-勾选表示代码与定向回归完成，不表示下表任何一条退出硬门已经通过。工作流内工具意图当前以
-共享 authority 的受治理子 run 实现，尚未把来源 P5 工作流本身挂起在同一审批上；40 单元矩阵、
-30 次 P6 进程终止、100 组秘密夹具和真实 L2/L3 适配器仍开放。
+**当前证据（2026-10-20）**：[初始代码交付](docs/implementation/2026-10-19-p6-governance-delivery.md)
+和[流程内审批接线](docs/implementation/2026-10-20-p6-workflow-approval.md)分别保留实际范围及成绩。
+P5 来源流程现在可在同一 run/step 挂起并从同一审批恢复；回执查询复用 P4 账本独立计量。
+勾选表示代码与定向回归完成，不表示下表退出硬门已经通过；40 单元矩阵、30 次 P6 真实进程终止、
+100 组秘密夹具、实际权限隔离及真实 L2/L3 适配器仍开放。
 
 #### 交付物
 
