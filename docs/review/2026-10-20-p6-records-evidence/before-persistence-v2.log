@@ -1,0 +1,34 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+____________ test_raw_persistence_does_not_contain_fixture_secret _____________
+
+acceptance = namespace(factory=async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at ... max_states=32, max_actions=128, max_repairs=2, sql_timeout_ms=60000, compute_timeout_ms=60000, cancellation_batch=1)))
+tmp_path = WindowsPath('C:/Users/wyh30/.zcode/workspace/default/fintrace/backend/pytest-of-wyh30/pytest-26/test_raw_persistence_does_not_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000196BE2CB360>
+
+    async def test_raw_persistence_does_not_contain_fixture_secret(acceptance, tmp_path, monkeypatch):
+        ctx = acceptance
+        secret = "fixture-before-result-password"
+        path = tmp_path / "output.json"
+        path.write_text(json.dumps({"result": {"password": secret}}), encoding="utf-8")
+        monkeypatch.setenv("P6_FAKE_OUTPUT_FILE", str(path))
+        await ctx.runtime.client.close()
+        run = await create_workflow(ctx, "query_facts")
+        await execute(ctx, run)
+        async with ctx.factory() as session:
+            stored = (await session.scalars(text("SELECT row_to_json(t)::text FROM run_steps t WHERE run_id=:run"), {"run":run.run_id})).all()
+>       assert secret not in "\n".join(stored), "原始 run_steps 行含明文夹具密码"
+E       AssertionError: 原始 run_steps 行含明文夹具密码
+E       assert 'fixture-bef...ult-password' not in '{"step_id":...1967+00:00"}'
+E         
+E         'fixture-before-result-password' is contained here:
+E           ssword": "fixture-before-result-password"},"receipt":{"call_id": "b4ee606f-fad6-4823-bf39-1958700d5a13", "sent_at": "2026-10-20T21:23:12+0800", "request_fingerprint": "9429257bc55af13dbfb02b27e494393e9198722c06a2794bebfe500db8448ad6"},"error":null,"started_at":"2026-10-20T13:23:12.191185+00:00","finished_at":"2026-10-20T13:23:12.419459+00:00"}
+E         ?           ++++++++++++++++++++++++++++++
+E           {"step_id":"9623263b-a330-5bae-aa72-8160f0dc2fb2","run_id":"5d695d00-0d7b-41fb-bd8d-1a1557894f06","step_seq":4,"logical_step_id":"work...
+E         
+E         ...Full output truncated (10 lines hidden), use '-vv' to show
+
+var\p6-records-20261020\before_records_probe.py:20: AssertionError
+=========================== short test summary info ===========================
+FAILED var/p6-records-20261020/before_records_probe.py::test_raw_persistence_does_not_contain_fixture_secret
+1 failed in 18.69s

@@ -1,0 +1,83 @@
+E                                                                        [100%]
+=================================== ERRORS ====================================
+___ ERROR at setup of test_raw_persistence_does_not_contain_fixture_secret ____
+file C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p6-records-20261020\before_records_probe.py, line 9
+  async def test_raw_persistence_does_not_contain_fixture_secret(acceptance, tmp_path, monkeypatch):
+      ctx = acceptance
+      secret = "fixture-before-result-password"
+      path = tmp_path / "output.json"
+      path.write_text(json.dumps({"result": {"password": secret}}), encoding="utf-8")
+      monkeypatch.setenv("P6_FAKE_OUTPUT_FILE", str(path))
+      await ctx.runtime.client.close()
+      run = await create_workflow(ctx, "query_facts")
+      await execute(ctx, run)
+      async with ctx.factory() as session:
+          stored = (await session.scalars(text("SELECT row_to_json(t)::text FROM run_steps t WHERE run_id=:run"), {"run":run.run_id})).all()
+      assert secret not in "\n".join(stored), "原始 run_steps 行含明文夹具密码"
+file C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\p6_acceptance_support.py, line 146
+  @pytest_asyncio.fixture
+  async def acceptance(p6_factory, tmp_path, monkeypatch):
+      await seed_principal(p6_factory)
+      plain, repaired = inputs(), repaired_inputs(polarity="refutes")
+      async with p6_factory() as session:
+          schema = await session.scalar(text("SELECT current_schema()"))
+          for ddl in GUARD_DDL:
+              await session.execute(text(ddl))
+          session.add(
+              PromptTemplate(
+                  template_id=DEFAULT_TEMPLATE_ID,
+                  version=1,
+                  content=DEFAULT_TEMPLATE,
+                  content_sha256=hashlib.sha256(DEFAULT_TEMPLATE.encode()).hexdigest(),
+                  variables=["task", "subject", "periods", "documents"],
+                  active=True,
+              )
+          )
+          for value in (plain, repaired):
+              await register_inputs(session, value, prepared_by="p6-protocol-fixture-not-gold")
+          await session.commit()
+      monkeypatch.setenv("P6_FAKE_JOURNAL", str(tmp_path / "journal.jsonl"))
+      runtime = GovernanceRuntime(
+          p6_factory,
+          GovernanceSection(enabled=True, expiry_scan_enabled=False),
+          RunsSection(lease_ttl_s=6, heartbeat_interval_s=1),
+      )
+      registry = ActionRegistry([DiligenceAction(), runtime.action])
+      runtime.bind_action_registry(registry)
+      await runtime.start()
+      app = make_p6_app(p6_factory, make_p6_config(tmp_path, inline_worker=False))
+      # API 与实际 worker 共享同一已启动运行时；不启动第二个应用 scanner。
+      app.state.governance = runtime
+      async with httpx.AsyncClient(
+          transport=httpx.ASGITransport(app),
+          base_url="http://fixture",
+          headers={"Authorization": f"Bearer {P6_TOKEN}"},
+      ) as client:
+          try:
+              yield SimpleNamespace(
+                  factory=p6_factory,
+                  schema=schema,
+                  runtime=runtime,
+                  registry=registry,
+                  worker=RunWorker(
+                      p6_factory,
+                      registry=registry,
+                      provider_root=str(tmp_path / "provider"),
+                      workflow_enabled=True,
+                  ),
+                  principal=await runtime.principal_for_token(P6_TOKEN),
+                  journal=tmp_path / "journal.jsonl",
+                  client=client,
+                  inputs=plain,
+                  repaired=repaired,
+              )
+          finally:
+              await runtime.close()
+E       fixture 'p6_factory' not found
+>       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, acceptance, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, doctest_namespace, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\p6_acceptance_support.py:146
+=========================== short test summary info ===========================
+ERROR var/p6-records-20261020/before_records_probe.py::test_raw_persistence_does_not_contain_fixture_secret
+1 error in 2.00s
