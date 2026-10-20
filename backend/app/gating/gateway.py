@@ -15,7 +15,6 @@ checkpoint，也不在持锁时调用网络。
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import uuid
 from collections.abc import Awaitable, Callable
 from datetime import datetime
@@ -64,6 +63,14 @@ from app.gating.repository import (
     db_now,
     register_governed_step_locked,
 )
+from app.gating.results import (
+    load_result,
+    minimal_receipt,
+    prepare_result,
+    result_digest,
+    safe_value,
+    save_prepared,
+)
 from app.mcp.client import (
     McpClientPool,
     McpError,
@@ -74,25 +81,9 @@ from app.mcp.types import ToolRegistry, ToolSpec, ToolUsage
 from app.observability.redaction import redact_value
 from app.runs import repository as core
 from app.runs.actions import ActionOutcome, request_fingerprint
-from app.runs.canonical import canonical_json, verify_canonical_args
+from app.runs.canonical import verify_canonical_args
 from app.runs.crash_hook import crash
 from app.runs.fake_provider import FakeProvider
-
-_MAX_RESULT_PREVIEW_BYTES = 8192
-
-
-def _digest(value: Any) -> str:
-    return hashlib.sha256(canonical_json(value).encode("utf-8")).hexdigest()
-
-
-def _bounded_preview(value: Any) -> dict[str, Any] | None:
-    if not isinstance(value, dict):
-        return None
-    safe = redact_value(value)
-    encoded = canonical_json(safe).encode("utf-8")
-    if len(encoded) <= _MAX_RESULT_PREVIEW_BYTES:
-        return cast(dict[str, Any], safe)
-    return {"truncated": True, "sha256": hashlib.sha256(encoded).hexdigest(), "bytes": len(encoded)}
 
 
 class Gateway:
@@ -659,12 +650,17 @@ class Gateway:
         if call.status not in (ToolCallStatus.RUNNING, ToolCallStatus.UNKNOWN):
             raise RunStateConflictError(f"调用状态 {call.status.value} 不能转成功")
         now = await db_now(session)
-        result = step.result or {}
+        result = await load_result(session, run.run_id, step.step_id, step.result or {})
+        prepared = prepare_result(run.run_id, step.step_id, result)
+        step.result = prepared.projection
+        await save_prepared(session, prepared)
         call.status = ToolCallStatus.SUCCEEDED
-        call.result_digest = _digest(result)
-        call.result_summary = _bounded_preview(result)
+        call.result_digest = result_digest(safe_value(result))
+        call.result_summary = prepared.projection
         if step.receipt is not None:
-            call.receipt = {**(call.receipt or {}), **step.receipt}
+            call.receipt = {**(call.receipt or {}), **minimal_receipt(step.receipt)}
+            if step.receipt.get("source") == "mcp_receipt_lookup":
+                call.receipt["source"] = "mcp_receipt_lookup"
         call.error = None
         call.finished_at = now
         call.version += 1
@@ -1274,11 +1270,11 @@ class Gateway:
                 fencing_token=owner["fencing_token"],
                 ref=ref,
                 usage=usage,
-                result=output.result,
+                result=safe_value(output.result),
                 receipt={
                     "call_id": str(call_id),
                     "request_fingerprint": fingerprint,
-                    **output.receipt,
+                    **minimal_receipt(output.receipt),
                 },
                 detail={
                     "call_id": str(call_id),
@@ -1302,7 +1298,7 @@ class Gateway:
                 started.step_id,
                 worker_instance=owner["worker_instance"],
                 fencing_token=owner["fencing_token"],
-                reason=f"结算异常，保持待对账：{exc}",
+                reason=f"结算异常，保持待对账：{type(exc).__name__}",
                 finalizer=self._finalizer_unknown(
                     call_id=call_id, reason=f"结算异常：{type(exc).__name__}"
                 ),

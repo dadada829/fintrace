@@ -14,9 +14,9 @@ from app.db.models.runs import BudgetDimension, Run, RunStep
 from app.errors import ForbiddenError, RunStateConflictError
 from app.gating.identity import Permission, load_current_principal
 from app.gating.repository import append_audit
+from app.gating.results import minimal_receipt, prepare_result, save_prepared
 from app.mcp.client import McpClientPool, McpError, McpNotSentError
 from app.mcp.types import ToolOutput, ToolRegistry
-from app.observability.redaction import redact_value
 from app.runs import repository as core
 from app.runs.canonical import canonical_json
 
@@ -40,6 +40,28 @@ def verified_output(
 
 def digest(value: Any) -> str:
     return hashlib.sha256(canonical_json(value).encode("utf-8")).hexdigest()
+
+
+def verified_original(body: dict[str, Any], call: ToolCall) -> ToolOutput | None:
+    """查询的业务回执先验证身份和用量，再进入持久缓存；拒绝无 schema 的扩展。"""
+    if body.get("found") is not True or body.get("is_error") is not False:
+        return None
+    try:
+        return verified_output(
+            {
+                "ok": True,
+                "tool": call.tool,
+                "request_fingerprint": body.get("request_fingerprint"),
+                "result": body.get("original_result"),
+                "usage": body.get("usage"),
+                "receipt": body.get("receipt"),
+            },
+            tool=call.tool,
+            fingerprint=call.action_fingerprint,
+            call_id=call.call_id,
+        )
+    except (ValueError, McpError):
+        return None
 
 
 async def query_receipt(
@@ -142,8 +164,38 @@ async def query_receipt(
         output = verified_output(
             response.structured, tool="get_tool_receipt", fingerprint=fingerprint, call_id=query_id
         )
-        # 缓存同样属于持久记录；回放使用同一份脱敏响应，不能在结算后旁路保存凭据。
-        output = ToolOutput.model_validate(redact_value(output.model_dump(mode="json")))
+        # 不对协议外壳做深度裁剪，身份与用量保持可验证；业务结果单独脱敏和受管。
+        original = verified_original(output.result, call)
+        body: dict[str, Any] = {"found": False, "request_fingerprint": call.action_fingerprint}
+        prepared = None
+        if original is not None:
+            try:
+                prepared = prepare_result(run.run_id, step.step_id, original.result)
+            except (ValueError, RunStateConflictError):
+                # 业务结果不可入库不抹掉查询自身已核实的费用；仅存失败标记。
+                body["result_blocked"] = True
+            else:
+                body.update(
+                    found=True,
+                    is_error=False,
+                    original_result=prepared.projection,
+                    receipt=minimal_receipt(original.receipt),
+                    usage=original.usage.model_dump(),
+                )
+        elif output.result.get("found") is not False:
+            body["invalid_receipt"] = True
+        output = output.model_copy(
+            update={
+                "result": body,
+                "receipt": minimal_receipt(output.receipt),
+            }
+        )
+
+        async def persist(session: AsyncSession, locked: Run, locked_step: RunStep) -> None:
+            if prepared is not None:
+                await save_prepared(session, prepared)
+            await audit("settled")(session, locked, locked_step)
+
         await core.finish_model_call(
             factory,
             run.run_id,
@@ -157,7 +209,7 @@ async def query_receipt(
             },
             response=output.model_dump(mode="json"),
             detail={"stage": "p6_receipt_query"},
-            finalizer=audit("settled"),
+            finalizer=persist,
         )
         return output.result
     except BaseException as exc:

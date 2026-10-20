@@ -192,11 +192,7 @@ def _execute(tool: str, arguments: dict[str, Any], meta: dict[str, Any]) -> dict
                     "result": {
                         "found": True,
                         "request_fingerprint": wanted,
-                        "receipt": {
-                            "call_id": record.get("call_id"),
-                            "request_fingerprint": wanted,
-                            "sent_at": record.get("sent_at"),
-                        },
+                        "receipt": result.get("receipt"),
                         "original_result": result.get("result"),
                         "usage": result.get("usage"),
                         "is_error": bool(record.get("is_error")),
@@ -229,6 +225,12 @@ def _execute(tool: str, arguments: dict[str, Any], meta: dict[str, Any]) -> dict
         raise RuntimeError("fixture tool failure")
 
     output = _result_for(tool, args, request_fingerprint, call_id)
+    # 仅受控假服务读取夹具侧通道；业务工具 schema/规范参数不接受此路径。
+    fixture_path = os.environ.get("P6_FAKE_OUTPUT_FILE")
+    fixture = json.loads(Path(fixture_path).read_text(encoding="utf-8")) if fixture_path else {}
+    if fixture:
+        output["result"].update(fixture.get("result", {}))
+        output["receipt"].update(fixture.get("receipt_extra", {}))
     record = {
         "request_fingerprint": request_fingerprint,
         "call_id": call_id,
@@ -239,7 +241,7 @@ def _execute(tool: str, arguments: dict[str, Any], meta: dict[str, Any]) -> dict
         "is_error": False,
     }
     _append_journal(journal, record)
-    if os.environ.get("P6_FAKE_DROP_RESPONSE") == "1":
+    if os.environ.get("P6_FAKE_DROP_RESPONSE") == "1" or fixture.get("drop_response") is True:
         # 模拟“外部已执行、响应丢失/进程被杀”：回执先 fsync，随后不返回响应。
         os._exit(17)
     return {"structured": output, "is_error": False, "replayed": False}
