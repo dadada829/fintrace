@@ -75,6 +75,7 @@ from app.observability.redaction import redact_value
 from app.runs import repository as core
 from app.runs.actions import ActionOutcome, request_fingerprint
 from app.runs.canonical import canonical_json, verify_canonical_args
+from app.runs.crash_hook import crash
 from app.runs.fake_provider import FakeProvider
 
 _MAX_RESULT_PREVIEW_BYTES = 8192
@@ -1179,12 +1180,28 @@ class Gateway:
 
         if lease_uncertain.is_set():
             raise core.LeaseLostError("heartbeat 连续失败，停止新发送")
+        crash(
+            "P6_before_send",
+            run_id=str(run.run_id),
+            step_id=str(started.step_id),
+            call_id=str(call_id),
+            stage=spec.name,
+            fingerprint=fingerprint,
+        )
         try:
             result = await self.client.call_tool(
                 spec.name,
                 args,
                 request_fingerprint=fingerprint,
                 call_id=str(call_id),
+            )
+            crash(
+                "P6_after_response",
+                run_id=str(run.run_id),
+                step_id=str(started.step_id),
+                call_id=str(call_id),
+                stage=spec.name,
+                fingerprint=fingerprint,
             )
         except McpNotSentError as exc:
             await core.fail_step(
@@ -1269,6 +1286,14 @@ class Gateway:
                     "usage_schema_version": "mcp-fake-v1",
                 },
                 finalizer=self._finalizer_success(call_id=call_id),
+            )
+            crash(
+                "P6_after_commit",
+                run_id=str(run.run_id),
+                step_id=str(started.step_id),
+                call_id=str(call_id),
+                stage=spec.name,
+                fingerprint=fingerprint,
             )
         except Exception as exc:  # noqa: BLE001 - 结算异常保持 unknown 对账
             await core.mark_step_unknown(
