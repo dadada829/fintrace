@@ -142,7 +142,7 @@ class GovernancePrincipal(Base):
 
 
 class GovernanceRequest(Base):
-    """一次人类/工作流派生的工具意图；同事务创建唯一执行 run。"""
+    """一次人类/工作流工具意图；独立 run 或来源 run 内的唯一步骤。"""
 
     __tablename__ = "governance_requests"
 
@@ -166,7 +166,7 @@ class GovernanceRequest(Base):
     effect_key: Mapped[str | None] = mapped_column(Text, nullable=True)
     status: Mapped[str] = mapped_column(Text, nullable=False, server_default=sa.text("'created'"))
     run_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("runs.run_id"), nullable=False, unique=True
+        UUID(as_uuid=True), ForeignKey("runs.run_id"), nullable=False
     )
     authority_run_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("runs.run_id"), nullable=False
@@ -184,6 +184,7 @@ class GovernanceRequest(Base):
         CheckConstraint("schema_sha256 ~ '^[0-9a-f]{64}$'", name="schema_sha256_format"),
         CheckConstraint("jsonb_typeof(intent_preview) = 'object'", name="intent_preview_object"),
         Index("ix_governance_requests_authority", "authority_run_id", "capability_family"),
+        Index("ix_governance_requests_run", "run_id"),
     )
 
 

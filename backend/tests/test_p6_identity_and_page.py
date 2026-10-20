@@ -73,7 +73,7 @@ def test_page_nonce_is_escaped() -> None:
 
 
 def test_gateway_is_only_module_that_calls_mcp_tool() -> None:
-    """静态入口检查：MCP 客户端只允许被 Gateway/运行时装配，不被业务绕过。"""
+    """业务发送只经 Gateway；其计量恢复模块只能查询原动作回执。"""
     root = Path(__file__).resolve().parents[1] / "app"
     offenders: list[str] = []
     for path in root.rglob("*.py"):
@@ -81,6 +81,19 @@ def test_gateway_is_only_module_that_calls_mcp_tool() -> None:
         if relative.startswith(("mcp/", "gating/gateway.py", "gating/runtime.py")):
             continue
         text = path.read_text(encoding="utf-8")
+        if relative == "gating/receipt_query.py":
+            calls = [
+                node
+                for node in ast.walk(ast.parse(text))
+                if isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "call_tool"
+            ]
+            assert len(calls) == 1
+            assert calls[0].args and isinstance(calls[0].args[0], ast.Constant)
+            assert calls[0].args[0].value == "get_tool_receipt"
+            assert "StdioMcpClient(" not in text
+            continue
         if "call_tool(" in text or "StdioMcpClient(" in text:
             offenders.append(relative)
     assert offenders == []

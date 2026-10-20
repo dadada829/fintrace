@@ -16,6 +16,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.config.models import GovernanceSection, RunsSection
+from app.db.models.runs import Run
 from app.gating.approvals import (
     decide_approval,
     expire_due,
@@ -35,6 +36,7 @@ from app.mcp.client import McpClientPool
 from app.mcp.types import build_default_registry
 from app.observability.logging import get_logger
 from app.runs.actions import ActionRegistry, registry_version
+from app.runs.repository import LeaseOwner
 
 _logger = get_logger("fintrace.gating.runtime")
 
@@ -187,6 +189,8 @@ class GovernanceRuntime:
         tool_input: dict[str, Any],
         budget_limits: dict[str, Any],
         trace_id: str | None,
+        step_id: UUID | None = None,
+        owner: LeaseOwner | None = None,
     ) -> GovernedRequestResult:
         """供既有工作流步骤调用；不能由模型自报 authority。
 
@@ -197,15 +201,75 @@ class GovernanceRuntime:
             principal,
             run_id=run_id,
             create_request_id=create_request_id,
-            namespace=self.config.namespace,
+            namespace=f"{self.config.namespace}:inline" if step_id else self.config.namespace,
             tool=tool,
             tool_input=tool_input,
             budget_limits=budget_limits,
             execution_config=self.execution_config(),
             trace_id=trace_id,
+            step_id=step_id,
+            owner=owner,
         )
         self.wake(result.run.run_id)
         return result
+
+    async def create_diligence(
+        self,
+        principal: Principal,
+        *,
+        input_sha256: str,
+        request_id: UUID,
+        intents: list[dict[str, Any]],
+        budget_limits: dict[str, Any],
+        trace_id: str | None = None,
+    ) -> Run:
+        """受信任业务接线：冻结已准备输入和工具意图，身份来自认证，不来自模型。"""
+        from app.diligence.creation import create_diligence
+        from app.gating.workflow import WorkflowToolIntent
+
+        if not 1 <= len(intents) <= 16:
+            from app.errors import ValidationError
+
+            raise ValidationError("流程工具意图数量必须为 1～16")
+        parsed = [WorkflowToolIntent.model_validate(v) for v in intents]
+        for intent in parsed:
+            self.registry.get(intent.tool).validate_input(intent.input)
+        # 在创建事务之前校验业务资源限额和阶段接线，失败不留下挂起任务。
+        from app.diligence.plan import initial_plan
+        from app.diligence.store import load_inputs
+        from app.gating.workflow import install_intents
+
+        async with self.factory() as session:
+            prepared = await load_inputs(session, input_sha256)
+        install_intents(
+            initial_plan(UUID(int=0), prepared, extra_actions=len(parsed)),
+            [v.model_dump(mode="json") for v in parsed],
+        )
+        run = await create_diligence(
+            self.factory,
+            input_sha256=input_sha256,
+            request_id=request_id,
+            namespace=f"{self.config.namespace}:workflow:{principal.principal_id}",
+            budget_limits=budget_limits,
+            execution_config={
+                **self.execution_config(),
+                "workflow_governance": {
+                    "schema_version": "p6-workflow-intents-v1",
+                    "principal_id": principal.principal_id,
+                    "authorization_version": principal.authorization_version,
+                    "policy_version": self.registry.policy_version,
+                    "chain_id": self.config.audit_chain_id,
+                    "namespace": f"{self.config.namespace}:inline",
+                    "max_pending_approvals": self.config.approval_max_pending,
+                    "approval_ttl_s": self.config.approval_ttl_s,
+                    "call_deadline_s": self.config.call_deadline_s,
+                    "intents": [v.model_dump(mode="json") for v in parsed],
+                },
+            },
+            trace_id=trace_id,
+        )
+        self.wake(run.run_id)
+        return run
 
     async def decide(
         self,

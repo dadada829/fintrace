@@ -82,7 +82,7 @@ def state(
     return result
 
 
-def initial_plan(run_id: UUID, inputs: DiligenceInputs) -> Plan:
+def initial_plan(run_id: UUID, inputs: DiligenceInputs, *, extra_actions: int = 0) -> Plan:
     states: list[StateSpec] = []
     for stage in STAGES:
         states.append(
@@ -107,7 +107,8 @@ def initial_plan(run_id: UUID, inputs: DiligenceInputs) -> Plan:
         + len(states)
         + 2 * inputs.resources.max_repairs
         + int(inputs.attribution is not None)
-        + sum(len(r.retrieval_requests) for r in inputs.evidence_revisions),
+        + sum(len(r.retrieval_requests) for r in inputs.evidence_revisions)
+        + extra_actions,
     )
     return Plan(states=tuple(states))
 

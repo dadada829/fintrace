@@ -51,6 +51,7 @@ def _upgrade_all(connection) -> None:
         migration("20261018_1200_p5_business.py").upgrade()
         migration("20261019_1200_p6_governance.py").upgrade()
         migration("20261019_1800_p6_audit_identity.py").upgrade()
+        migration("20261020_1930_p6_workflow_tools.py").upgrade()
 
 
 def test_p6_migration_matches_orm_and_guards_audit() -> None:
@@ -157,6 +158,7 @@ def test_p6_migration_matches_orm_and_guards_audit() -> None:
                 text("TRUNCATE " + ", ".join(sorted(GOVERNANCE_TABLES)) + " CASCADE")
             )
             with migration_ops():
+                migration("20261020_1930_p6_workflow_tools.py").downgrade()
                 migration("20261019_1800_p6_audit_identity.py").downgrade()
                 migration("20261019_1200_p6_governance.py").downgrade()
             after = set(inspect(connection).get_table_names(schema=schema))
@@ -167,6 +169,7 @@ def test_p6_migration_matches_orm_and_guards_audit() -> None:
             with migration_ops():
                 migration("20261019_1200_p6_governance.py").upgrade()
                 migration("20261019_1800_p6_audit_identity.py").upgrade()
+                migration("20261020_1930_p6_workflow_tools.py").upgrade()
             assert set(inspect(connection).get_table_names(schema=schema)) >= GOVERNANCE_TABLES
     finally:
         with engine.begin() as connection:

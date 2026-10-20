@@ -36,13 +36,14 @@ IMPORT_INPUT = {
 DELETE_INPUT = {"document_id": "doc-pin", "confirm_name": "doc-pin"}
 
 
-async def _create(client: httpx.AsyncClient, tool: str, tool_input: dict):
+async def _create(client: httpx.AsyncClient, tool: str, tool_input: dict, *, budget_limits=None):
     return await client.post(
         "/api/v1/governance/requests",
         json={
             "create_request_id": str(uuid.uuid4()),
             "tool": tool,
             "input": tool_input,
+            **({"budget_limits": budget_limits} if budget_limits is not None else {}),
         },
     )
 
@@ -334,7 +335,12 @@ async def test_unknown_is_reconciled_from_receipt_without_resend(
             headers={"Authorization": f"Bearer {P6_TOKEN}"},
         ) as client,
     ):
-        created = await _create(client, "export_report", EXPORT_INPUT)
+        created = await _create(
+            client,
+            "export_report",
+            EXPORT_INPUT,
+            budget_limits={"tokens": "0", "tool_calls": "2", "replans": "0"},
+        )
         run_id = created.json()["data"]["run_id"]
         approval = (await client.get("/api/v1/approvals")).json()["data"][0]
         assert (await _approve(client, approval)).status_code == 200
@@ -359,6 +365,7 @@ async def test_unknown_is_reconciled_from_receipt_without_resend(
         app.state.runs.wake_worker(uuid.UUID(run_id))
         final = await _wait_run(client, run_id)
         assert final["status"] == "succeeded", final
+        assert final["budget_snapshot"]["tool_calls"]["spent"] == "2"
         calls = (await client.get(f"/api/v1/runs/{run_id}/tool-calls")).json()["data"]["items"]
         assert calls[0]["status"] == "succeeded"
         records = [line for line in journal.read_text(encoding="utf-8").splitlines() if line]

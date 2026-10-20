@@ -558,7 +558,12 @@ async def decide_approval(
         )
         if request is not None:
             request.status = c.REQUEST_APPROVED
-        wf.phase = c.PHASE_PENDING
+        if run.kind == "due_diligence":
+            if wf.resume_phase != "state_executor":
+                raise RunStateConflictError("来源流程缺少审批恢复阶段")
+            wf.phase = wf.resume_phase
+        else:
+            wf.phase = c.PHASE_PENDING
         wf.block_reason = None
         wf.resume_phase = None
         wf.version += 1

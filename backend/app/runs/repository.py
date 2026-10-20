@@ -1186,6 +1186,7 @@ async def record_recovery_blocked(
     worker_instance: str,
     fencing_token: int,
     reason: str,
+    finalizer: AuditHook | None = None,
 ) -> None:
     """恢复能力/版本不符：保留费用与 unknown，并对新的阻塞原因单独留诊断。"""
     async with factory() as session:
@@ -1200,9 +1201,11 @@ async def record_recovery_blocked(
         ):
             raise InvalidTransitionError("步骤不处于可恢复状态")
         safe_reason = cast(str, redact_value(reason))[:1000]
-        if step.status is StepStatus.UNKNOWN and step.error == safe_reason:
+        if step.status is StepStatus.UNKNOWN and step.error == safe_reason and finalizer is None:
             return
         step.status, step.error, step.finished_at = StepStatus.UNKNOWN, safe_reason, None
+        if finalizer is not None:
+            await finalizer(session, run, step)
         append_event(
             session, run, "step_recovery_blocked", {"step_id": str(step_id), "reason": safe_reason}
         )
@@ -1575,12 +1578,16 @@ async def begin_model_call(
     reservations: dict[BudgetDimension, Decimal],
     detail: dict[str, Any],
     reconciliation_for: str | None = None,
+    guard: Callable[[AsyncSession, Run], Awaitable[None]] | None = None,
+    finalizer: AuditHook | None = None,
 ) -> dict[str, Any]:
     """复用已持久尝试，或原子提交新尝试的预留、子身份和发送意图。"""
     async with factory() as session:
         run = await lock_run(
             session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
         )
+        if guard is not None:
+            await guard(session, run)
         step = await _lock_model_step(session, run_id, step_id)
         receipt = _model_receipts(step)
         calls = receipt["metered_retrieval"]["calls"]
@@ -1650,6 +1657,8 @@ async def begin_model_call(
                 "attempt_index": attempt_index,
             },
         )
+        if finalizer is not None:
+            await finalizer(session, run, step)
         await session.commit()
         return copy.deepcopy(attempt)
 
@@ -1666,6 +1675,7 @@ async def finish_model_call(
     usage: dict[BudgetDimension, Decimal],
     response: dict[str, Any],
     detail: dict[str, Any],
+    finalizer: AuditHook | None = None,
 ) -> None:
     """真实用量、可重放响应、调用完成标记与事件同事务；父步骤可继续下一子调用。"""
     async with factory() as session:
@@ -1713,6 +1723,8 @@ async def finish_model_call(
                 "attempt_index": attempt_index,
             },
         )
+        if finalizer is not None:
+            await finalizer(session, run, step)
         await session.flush()
         crash(
             "OQ9_call_settle_flushed_before_commit",
@@ -1735,6 +1747,7 @@ async def interrupt_model_call(
     reason: str,
     confirmed_not_sent: bool = False,
     observation: dict[str, Any] | None = None,
+    finalizer: AuditHook | None = None,
 ) -> None:
     """可信未发送释放；其余不确定性与步骤 unknown 同事务持久化。"""
     async with factory() as session:
@@ -1785,6 +1798,8 @@ async def interrupt_model_call(
                 "attempt_index": attempt_index,
             },
         )
+        if finalizer is not None:
+            await finalizer(session, run, step)
         await session.commit()
 
 

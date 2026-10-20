@@ -15,7 +15,7 @@ from app.db.models.runs import Run, RunStatus, RunStep, StepStatus
 from app.errors import UnauthorizedError
 from app.gating import api
 from app.gating.gateway import Gateway, GovernedToolAction
-from app.mcp.client import McpCallResult
+from app.mcp.client import McpCallResult, McpError
 from app.mcp.types import build_default_registry
 from app.runs.actions import ActionRegistry
 from app.runs.executor import ActionExecutor
@@ -128,9 +128,13 @@ async def test_unverified_reconciliation_keeps_unknown(monkeypatch, fault) -> No
     client = AsyncMock()
     client.call_tool.return_value = result
     gateway = Gateway(Mock(), registry=build_default_registry(), client=client)
+    query = AsyncMock(return_value=body)
+    if fault == "query_error":
+        query.side_effect = McpError("fixture query error")
+    monkeypatch.setattr("app.gating.gateway.query_receipt", query)
     mark_unknown = AsyncMock()
     settle = AsyncMock()
-    monkeypatch.setattr("app.gating.gateway.core.mark_step_unknown", mark_unknown)
+    monkeypatch.setattr("app.gating.gateway.core.record_recovery_blocked", mark_unknown)
     monkeypatch.setattr("app.gating.gateway.core.settle_and_succeed", settle)
     await gateway._reconcile_call(
         Run(run_id=uuid.uuid4()),

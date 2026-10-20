@@ -235,11 +235,13 @@ class Run(Base):
             name="goal_by_kind",
         ),
         CheckConstraint("(goal_locked_at IS NULL) = (goal_sha256 IS NULL)", name="goal_lock_pair"),
-        # 只有 P6 governed_tools run 可以绑定操作者主体；历史 P4/P5 run 保持 NULL，
-        # 不能被自动冒认为当前用户，也不能领取新的治理动作。
+        # 仅独立治理 run 和显式冻结治理上下文的业务流程可以绑定主体。
+        # 历史 P4/P5 run 保持 NULL，不能自动冒认为当前用户。
         CheckConstraint(
-            "principal_id IS NULL OR kind = 'governed_tools'",
-            name="principal_only_governed",
+            "principal_id IS NULL OR kind = 'governed_tools' OR "
+            "(kind = 'due_diligence' AND "
+            "coalesce(jsonb_typeof(execution_config->'workflow_governance'), '') = 'object')",
+            name="principal_requires_governance",
         ),
     )
 

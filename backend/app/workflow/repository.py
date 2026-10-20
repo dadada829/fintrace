@@ -21,6 +21,7 @@ from app.runs.canonical import CANONICALIZATION_VERSION, canonical_json, prepare
 from app.runs.crash_hook import crash
 from app.workflow.domain import (
     ENGINE_VERSION,
+    GOVERNED_WORKFLOW_ENGINE_VERSION,
     MAX_REPLANS,
     Goal,
     InnerPhase,
@@ -68,12 +69,41 @@ async def initialize_locked(session: AsyncSession, run: Run, request: dict[str, 
         "workflow_business_mode": "diligence-v2" if business else "fixture",
         **({"diligence_input_sha256": body.diligence_input_sha256} if business else {}),
     }
+    governance = run.execution_config.get("workflow_governance")
+    if governance is not None:
+        if not business:
+            raise ValidationError("流程内工具意图只支持已冻结的真实尽调输入")
+        from app.gating.identity import Permission, load_current_principal
+
+        principal = await load_current_principal(
+            session,
+            governance["principal_id"],
+            required_authorization_version=governance["authorization_version"],
+            required_permissions=(Permission.SUBMIT_INTENT,),
+        )
+        run.principal_id = principal.principal_id
+        run.authority_run_id = run.run_id
+        run.execution_config = {
+            **run.execution_config,
+            "workflow_engine_version": GOVERNED_WORKFLOW_ENGINE_VERSION,
+            "workflow_allowed_operations": [
+                *run.execution_config["workflow_allowed_operations"],
+                "p6.tool@1",
+            ],
+            "governance_policy_version": governance["policy_version"],
+            "governance_requester_authorization_version": principal.authorization_version,
+        }
     session.add(
         RunWorkflow(
             run_id=run.run_id, phase=Phase.INIT, version=0, progress_keys=[], resume_requests={}
         )
     )
-    core.append_event(session, run, "workflow_created", {"engine_version": ENGINE_VERSION})
+    core.append_event(
+        session,
+        run,
+        "workflow_created",
+        {"engine_version": run.execution_config["workflow_engine_version"]},
+    )
 
 
 async def create_workflow(
@@ -310,6 +340,10 @@ async def _stop_if_needed(session: AsyncSession, run: Run, wf: RunWorkflow) -> b
     steps = list((await session.scalars(select(RunStep).where(RunStep.run_id == run.run_id))).all())
     active = [step for step in steps if step.status in (StepStatus.RUNNING, StepStatus.UNKNOWN)]
     if run.cancel_requested_at is not None or run.consumption_stopped:
+        if run.execution_config.get("workflow_governance"):
+            from app.gating.repository import close_unsent_workflow_calls_locked
+
+            await close_unsent_workflow_calls_locked(session, run)
         if active or await core._open_refs(session, run.run_id):
             wf.block_reason = "unconfirmed_calls"
             return True
@@ -349,7 +383,11 @@ async def advance(
         # 取消只做对账/收敛，不依赖旧引擎业务实现，也不能借取消恢复业务执行。
         if run.cancel_requested_at is not None:
             await _stop_if_needed(session, run, wf)
-        elif run.execution_config.get("workflow_engine_version") != ENGINE_VERSION:
+        elif run.execution_config.get("workflow_engine_version") != (
+            GOVERNED_WORKFLOW_ENGINE_VERSION
+            if run.execution_config.get("workflow_governance")
+            else ENGINE_VERSION
+        ):
             wf.resume_phase = wf.phase
             wf.phase, wf.block_reason = Phase.SUSPENDED, "engine_version_unavailable"
         elif wf.phase != Phase.SUSPENDED:
@@ -450,11 +488,16 @@ async def _advance_locked(session: AsyncSession, run: Run, wf: RunWorkflow) -> D
             inputs = await store.load_inputs(
                 session, run.execution_config["diligence_input_sha256"]
             )
-            plan = diligence_plan.initial_plan(run.run_id, inputs)
+            intents = run.execution_config.get("workflow_governance", {}).get("intents", [])
+            plan = diligence_plan.initial_plan(run.run_id, inputs, extra_actions=len(intents))
         else:
             plan = initial_plan(
                 run.run_id, goal, template, run.execution_config["workflow_scenario"]
             )
+        if run.execution_config.get("workflow_governance"):
+            from app.gating.workflow import install_intents
+
+            plan = install_intents(plan, run.execution_config["workflow_governance"]["intents"])
         action = await _control(session, run, wf, {"plan_sha256": plan.fingerprint})
         await _install_plan(session, run, wf, plan, action.step_id)
         wf.current_state_id, wf.phase = plan.states[0].state_id, Phase.CURSOR
@@ -499,7 +542,18 @@ async def _advance_locked(session: AsyncSession, run: Run, wf: RunWorkflow) -> D
             results = list((row.merged or {}).values())
             if len(results) != sum(len(group) for group in spec.groups):
                 raise RunStateConflictError("尽调 State 已提交结果成员数不符")
-            decision = "repair" if any(r.get("repair_needed") for r in results) else "pass"
+            # 工具输出是数据；只有确定性业务动作可提出补证，不能让外部结果改流程。
+            local_ids = {
+                str(a.action_id)
+                for group in spec.groups
+                for a in group
+                if a.operation == "p5.local@2"
+            }
+            decision = (
+                "repair"
+                if any((row.merged or {})[key].get("repair_needed") for key in local_ids)
+                else "pass"
+            )
         if decision == "approval" and row.approval_grant is None:
             row.status = "awaiting_approval"
             wf.resume_phase, wf.phase, wf.block_reason = (

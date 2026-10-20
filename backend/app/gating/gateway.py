@@ -43,15 +43,18 @@ from app.db.models.governance import (
     ToolCallStatus,
 )
 from app.db.models.runs import BudgetDimension, Run, RunStep, StepStatus
-from app.db.models.workflow import RunWorkflow
+from app.db.models.workflow import RunState, RunWorkflow
 from app.errors import (
     ForbiddenError,
     NotFoundError,
     RunStateConflictError,
+    UnauthorizedError,
     ValidationError,
 )
 from app.gating import constants as c
 from app.gating.identity import Permission, Principal, load_current_principal
+from app.gating.receipt_query import query_receipt
+from app.gating.receipt_query import verified_output as _verified_output
 from app.gating.repository import (
     GovernedRequestResult,
     _close_effect_locked,
@@ -59,6 +62,7 @@ from app.gating.repository import (
     append_audit,
     create_governed_request,
     db_now,
+    register_governed_step_locked,
 )
 from app.mcp.client import (
     McpClientPool,
@@ -66,7 +70,7 @@ from app.mcp.client import (
     McpNotSentError,
     McpRegistryMismatch,
 )
-from app.mcp.types import ToolOutput, ToolRegistry, ToolSpec, ToolUsage
+from app.mcp.types import ToolRegistry, ToolSpec, ToolUsage
 from app.observability.redaction import redact_value
 from app.runs import repository as core
 from app.runs.actions import ActionOutcome, request_fingerprint
@@ -74,7 +78,6 @@ from app.runs.canonical import canonical_json, verify_canonical_args
 from app.runs.fake_provider import FakeProvider
 
 _MAX_RESULT_PREVIEW_BYTES = 8192
-_MAX_RECONCILE_ATTEMPTS = 5
 
 
 def _digest(value: Any) -> str:
@@ -89,22 +92,6 @@ def _bounded_preview(value: Any) -> dict[str, Any] | None:
     if len(encoded) <= _MAX_RESULT_PREVIEW_BYTES:
         return cast(dict[str, Any], safe)
     return {"truncated": True, "sha256": hashlib.sha256(encoded).hexdigest(), "bytes": len(encoded)}
-
-
-def _verified_output(
-    payload: dict[str, Any], *, tool: str, fingerprint: str, call_id: uuid.UUID
-) -> ToolOutput:
-    """发送后的响应只有完整匹配原动作身份和真实用量才能结算。"""
-    output = ToolOutput.model_validate(payload)
-    if (
-        not output.ok
-        or output.tool != tool
-        or output.request_fingerprint != fingerprint
-        or output.receipt.get("call_id") != str(call_id)
-        or output.receipt.get("request_fingerprint") != fingerprint
-    ):
-        raise McpError("工具响应成功标志/工具名/动作指纹/回执身份与请求不一致")
-    return output
 
 
 class Gateway:
@@ -141,20 +128,31 @@ class Gateway:
         budget_limits: dict[str, Any],
         execution_config: dict[str, Any],
         trace_id: str | None,
+        step_id: uuid.UUID | None = None,
+        owner: core.LeaseOwner | None = None,
     ) -> GovernedRequestResult:
-        """模型在既有工作流内发起工具意图的唯一服务端入口。
-
-        首版采用“派生受治理子 run”的接线：子 run 与来源 run 共享
-        `authority_run_id`，因此拒绝约束/未决效果跨 run 生效；来源 run 不被
-        改写为成功，也不能通过公开 resume 获得权限。真正的 P5 工作流在步骤
-        内调用本方法后仍应停止推进，直到审批/对账结束。
-        """
+        """业务流程工具绑定当前冻结步骤；非业务的旧派生入口保持兼容。"""
+        if step_id is not None:
+            if owner is None:
+                raise ForbiddenError("流程工具登记必须持有当前 lease")
+            return await self.register_workflow_step(
+                run_id,
+                step_id,
+                owner=owner,
+                principal=principal,
+                expected_tool=tool,
+                expected_input=tool_input,
+                create_request_id=create_request_id,
+                namespace=namespace,
+            )
         async with self.factory() as session:
             parent = await session.get(Run, run_id)
             if parent is None:
                 raise NotFoundError("来源 run 不存在")
             if parent.principal_id != principal.principal_id:
                 raise NotFoundError("来源 run 不存在")
+            if parent.kind == "due_diligence":
+                raise ValidationError("业务流程工具必须绑定冻结步骤，禁止派生子 run 绕过挂起")
             if parent.status in core.TERMINAL_RUN:
                 raise RunStateConflictError("已终结 run 不能发起新的工具意图")
         return await self.create_request(
@@ -169,6 +167,101 @@ class Gateway:
             authority_run_id=run_id,
             trusted_internal=True,
         )
+
+    async def register_workflow_step(
+        self,
+        run_id: uuid.UUID,
+        step_id: uuid.UUID,
+        *,
+        owner: core.LeaseOwner,
+        principal: Principal | None = None,
+        expected_tool: str | None = None,
+        expected_input: dict[str, Any] | None = None,
+        create_request_id: uuid.UUID | None = None,
+        namespace: str | None = None,
+    ) -> GovernedRequestResult:
+        """只为当前串行组的冻结工具步骤登记意图；等待与预算留在来源 run。"""
+        from app.workflow.domain import Phase
+
+        async with self.factory() as session:
+            run = await core.lock_run(session, run_id, **owner)
+            context = run.execution_config.get("workflow_governance")
+            if run.kind != "due_diligence" or not context or run.principal_id is None:
+                raise ForbiddenError("来源流程未冻结治理身份及工具计划")
+            if principal is not None and run.principal_id != principal.principal_id:
+                raise NotFoundError("来源 run 不存在")
+            if run.cancel_requested_at is not None or run.consumption_stopped:
+                raise RunStateConflictError("来源流程已取消或停止消耗")
+            if run.status in core.TERMINAL_RUN:
+                raise RunStateConflictError("来源流程已终结")
+            principal = await load_current_principal(
+                session,
+                run.principal_id,
+                required_authorization_version=context["authorization_version"],
+                required_permissions=(Permission.SUBMIT_INTENT,),
+            )
+            wf = await session.get(RunWorkflow, run_id, with_for_update=True)
+            state = await session.get(RunState, (run_id, wf.current_state_id)) if wf else None
+            if (
+                wf is None
+                or state is None
+                or state.group_manifest is None
+                or state.group_manifest["member_ids"] != [str(step_id)]
+                or wf.phase not in (Phase.EXECUTE, Phase.SUSPENDED)
+            ):
+                raise RunStateConflictError("工具不属于当前串行执行组")
+            step = await session.get(RunStep, step_id)
+            if step is None or step.run_id != run_id or step.operation != c.GOVERNED_OPERATION:
+                raise RunStateConflictError("来源工具步骤不存在")
+            spec, args = await self._spec_and_args(step)
+            if expected_tool is not None:
+                normalized = spec.validate_input(expected_input or {}).model_dump(mode="json")
+                if spec.name != expected_tool or args != normalized:
+                    raise RunStateConflictError("工具意图与冻结步骤不一致")
+            identity = uuid.uuid5(step_id, "governed-intent")
+            if create_request_id is not None and create_request_id != identity:
+                raise ValidationError("流程意图请求 ID 必须由稳定步骤身份派生")
+            scope = context["namespace"]
+            if namespace is not None and namespace != scope:
+                raise ValidationError("流程意图命名空间与冻结值不一致")
+            call = await self._call_for_step(session, run, step)
+            if call is None:
+                if wf.phase != Phase.EXECUTE or step.status is not StepStatus.PENDING:
+                    raise RunStateConflictError("只有当前待执行工具可以首次登记")
+                if context["policy_version"] != self.registry.policy_version:
+                    raise ForbiddenError("冻结工具政策版本已变化")
+                await register_governed_step_locked(
+                    session,
+                    run,
+                    step,
+                    registry=self.registry,
+                    principal=principal,
+                    namespace=scope,
+                    create_request_id=identity,
+                    authority_run_id=None,
+                    budget_limits=run.budget_limits,
+                    chain_id=self.chain_id,
+                    approval_ttl_s=context["approval_ttl_s"],
+                    call_deadline_s=context["call_deadline_s"],
+                    max_pending_approvals=context["max_pending_approvals"],
+                )
+                await session.flush()
+                call = await self._call_for_step(session, run, step)
+            if call is None:
+                raise RunStateConflictError("流程意图登记后不可见")
+            request = await session.get(
+                GovernanceRequest, (call.request_namespace, call.request_id)
+            )
+            if request is None:
+                raise RunStateConflictError("流程意图缺少请求记录")
+            approval = await session.scalar(
+                select(Approval)
+                .where(Approval.call_id == call.call_id)
+                .order_by(Approval.generation.desc())
+                .limit(1)
+            )
+            await session.commit()
+            return GovernedRequestResult(run=run, request=request, call=call, approval=approval)
 
     async def create_request(
         self,
@@ -611,7 +704,13 @@ class Gateway:
         )
         wf = await session.get(RunWorkflow, run.run_id, with_for_update=True)
         if wf is not None:
-            wf.phase = c.PHASE_DONE
+            if run.kind == "due_diligence":
+                if wf.phase == c.PHASE_SUSPENDED:
+                    if wf.resume_phase != "state_executor":
+                        raise RunStateConflictError("来源流程缺少有效恢复阶段")
+                    wf.phase, wf.resume_phase = wf.resume_phase, None
+            else:
+                wf.phase = c.PHASE_DONE
             wf.block_reason = None
             wf.termination_reason = None
             wf.version += 1
@@ -691,7 +790,6 @@ class Gateway:
             raise RunStateConflictError(f"调用已终态（{call.status.value}），不能转 unknown")
         call.status = ToolCallStatus.UNKNOWN
         call.error = redact_value(reason)
-        call.reconcile_attempts += 1
         call.version += 1
         request = await session.get(
             GovernanceRequest, (call.request_namespace, call.request_id), with_for_update=True
@@ -709,6 +807,8 @@ class Gateway:
         )
         wf = await session.get(RunWorkflow, run.run_id, with_for_update=True)
         if wf is not None:
+            if run.kind == "due_diligence" and wf.phase != c.PHASE_SUSPENDED:
+                wf.resume_phase = wf.phase
             wf.phase = c.PHASE_SUSPENDED
             wf.block_reason = "unconfirmed_calls"
             wf.version += 1
@@ -880,7 +980,13 @@ class Gateway:
             )
             wf = await session.get(RunWorkflow, run.run_id, with_for_update=True)
             if wf is not None:
-                wf.phase = c.PHASE_DONE
+                # 业务流程由其控制器收敛 failed/canceled；提前 done 会遗留 running run。
+                wf.phase = (
+                    (wf.resume_phase or "state_executor")
+                    if run.kind == "due_diligence"
+                    else c.PHASE_DONE
+                )
+                wf.resume_phase = None
                 wf.block_reason = "governed_denied"
                 wf.termination_reason = "governed_denied"
                 wf.version += 1
@@ -913,6 +1019,20 @@ class Gateway:
         max_attempts: int,
     ) -> None:
         call = await self._call_for_step_read(run.run_id, step.step_id)
+        if call is None and run.kind == "due_diligence":
+            try:
+                registered = await self.register_workflow_step(
+                    run.run_id, step.step_id, owner=owner
+                )
+                call = registered.call
+            except (
+                ForbiddenError,
+                UnauthorizedError,
+                ValidationError,
+                RunStateConflictError,
+            ) as exc:
+                await self.deny_step(run, step, owner=owner, reason=str(exc), code="governed_state")
+                return
         if call is None:
             await self.deny_step(
                 run, step, owner=owner, reason="治理调用记录缺失", code="governed_state"
@@ -1178,36 +1298,18 @@ class Gateway:
         owner: core.LeaseOwner,
     ) -> None:
         """只按原请求指纹查询回执；查不到/无查询能力保持 unknown，不重发。"""
-        if call.reconcile_attempts >= _MAX_RECONCILE_ATTEMPTS:
-            await core.mark_step_unknown(
-                self.factory,
-                run.run_id,
-                step.step_id,
-                worker_instance=owner["worker_instance"],
-                fencing_token=owner["fencing_token"],
-                reason="对账次数达到上限，仍待人工核对",
-                finalizer=self._finalizer_unknown(call_id=call.call_id, reason="对账次数达到上限"),
-            )
-            return
+        failure_reason = "供应商回执未找到或不可核实，保持 unknown"
         try:
-            receipt = await self.client.call_tool(
-                "get_tool_receipt",
-                {
-                    "request_fingerprint": call.action_fingerprint,
-                    "call_id": str(call.call_id),
-                },
-                request_fingerprint=call.action_fingerprint,
-                call_id=str(call.call_id),
+            body = await query_receipt(
+                self.factory,
+                registry=self.registry,
+                client=self.client,
+                chain_id=self.chain_id,
+                run=run,
+                step=step,
+                call=call,
+                owner=owner,
             )
-            if receipt.is_error:
-                raise McpError("回执查询返回错误，不能结算")
-            output = _verified_output(
-                receipt.structured,
-                tool="get_tool_receipt",
-                fingerprint=call.action_fingerprint,
-                call_id=call.call_id,
-            )
-            body = output.result
             if isinstance(body, dict):
                 if body.get("request_fingerprint") != call.action_fingerprint:
                     raise McpError("回执指纹与待对账动作不一致")
@@ -1218,7 +1320,8 @@ class Gateway:
                     or receipt_body.get("request_fingerprint") != call.action_fingerprint
                 ):
                     raise McpError("回执 call_id 与待对账调用不一致")
-        except Exception:  # noqa: BLE001 - 无对账能力即保持 unknown
+        except Exception as exc:  # noqa: BLE001 - 无对账能力即保持 unknown
+            failure_reason = f"回执查询受阻：{type(exc).__name__}"
             body = None
         if (
             not isinstance(body, dict)
@@ -1227,16 +1330,14 @@ class Gateway:
             or not isinstance(body.get("original_result"), dict)
             or not isinstance(body.get("usage"), dict)
         ):
-            await core.mark_step_unknown(
+            await core.record_recovery_blocked(
                 self.factory,
                 run.run_id,
                 step.step_id,
                 worker_instance=owner["worker_instance"],
                 fencing_token=owner["fencing_token"],
-                reason="供应商回执未找到或不可核实，保持 unknown",
-                finalizer=self._finalizer_unknown(
-                    call_id=call.call_id, reason="回执未找到或不可核实"
-                ),
+                reason=failure_reason,
+                finalizer=self._finalizer_unknown(call_id=call.call_id, reason=failure_reason),
             )
             return
         try:
@@ -1246,7 +1347,7 @@ class Gateway:
                 BudgetDimension.TOOL_CALLS: Decimal(measured.tool_calls),
             }
         except (KeyError, TypeError, ValueError):
-            await core.mark_step_unknown(
+            await core.record_recovery_blocked(
                 self.factory,
                 run.run_id,
                 step.step_id,
@@ -1258,7 +1359,7 @@ class Gateway:
             return
         ref = str((call.receipt or {}).get("ref") or "")
         if not ref:
-            await core.mark_step_unknown(
+            await core.record_recovery_blocked(
                 self.factory,
                 run.run_id,
                 step.step_id,
@@ -1269,6 +1370,9 @@ class Gateway:
             )
             return
         try:
+            async with self.factory() as session:
+                latest = await session.get(RunStep, step.step_id)
+                query_receipts = dict(latest.receipt or {}) if latest is not None else {}
             await core.settle_and_succeed(
                 self.factory,
                 run.run_id,
@@ -1279,6 +1383,7 @@ class Gateway:
                 usage=usage,
                 result=dict(body["original_result"]),
                 receipt={
+                    **query_receipts,
                     "call_id": str(call.call_id),
                     "request_fingerprint": call.action_fingerprint,
                     "source": "mcp_receipt_lookup",
@@ -1291,7 +1396,7 @@ class Gateway:
                 finalizer=self._finalizer_success(call_id=call.call_id),
             )
         except Exception:  # noqa: BLE001 - 结算失败保持 unknown
-            await core.mark_step_unknown(
+            await core.record_recovery_blocked(
                 self.factory,
                 run.run_id,
                 step.step_id,

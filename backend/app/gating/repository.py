@@ -23,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.governance import (
     Approval,
+    ApprovalGrant,
     ApprovalStatus,
     AuditAnchorJob,
     EffectStatus,
@@ -30,6 +31,7 @@ from app.db.models.governance import (
     GovernanceRequest,
     GovernanceResource,
     GovernanceResourcePin,
+    GrantStatus,
     PinStatus,
     ResourceStatus,
     RiskLevel,
@@ -179,6 +181,361 @@ async def _get_request(
     return await session.get(GovernanceRequest, (namespace, request_id))
 
 
+async def register_governed_step_locked(
+    session: AsyncSession,
+    run: Run,
+    step: RunStep,
+    *,
+    registry: ToolRegistry,
+    principal: Principal,
+    namespace: str,
+    create_request_id: uuid.UUID,
+    authority_run_id: uuid.UUID | None,
+    budget_limits: dict[str, Any],
+    chain_id: str,
+    approval_ttl_s: int,
+    call_deadline_s: int,
+    max_pending_approvals: int,
+) -> None:
+    """调用方持 run 锁；步骤、许可等待、pin 和审计同事务登记。"""
+    tool = step.canonical_args["tool"]
+    spec = registry.get(tool)
+    parsed = spec.validate_input(step.canonical_args["input"])
+    input_json = parsed.model_dump(mode="json")
+    digest = request_digest(tool=tool, tool_input=input_json, authority=authority_run_id)
+    intent_sha = intent_digest(tool=tool, tool_input=input_json)
+    now = await db_now(session)
+    # 事务内重新读取主体政策，并把待办上限的检查放进同一串行化边界，
+    # 避免并发创建时各自看到“未超限”而突破 approval_max_pending。
+    requester = await load_current_principal(
+        session,
+        principal.principal_id,
+        required_authorization_version=principal.authorization_version,
+        required_permissions=(Permission.SUBMIT_INTENT,),
+    )
+    if spec.risk in (RiskLevel.L2, RiskLevel.L3):
+        pending = await session.scalar(
+            select(func.count())
+            .select_from(Approval)
+            .where(
+                Approval.requester_principal_id == principal.principal_id,
+                Approval.status == ApprovalStatus.PENDING,
+            )
+        )
+        if int(pending or 0) >= max_pending_approvals:
+            raise RunStateConflictError("待审批数量达到上限")
+    effective_authority = run.run_id
+    if authority_run_id is not None:
+        parent = await session.get(Run, authority_run_id)
+        if parent is None or parent.principal_id != principal.principal_id:
+            raise ForbiddenError("authority run 不属于当前主体")
+        effective_authority = parent.authority_run_id or parent.run_id
+    run.principal_id = principal.principal_id
+    run.authority_run_id = effective_authority
+    denial = await session.get(RunDenial, (effective_authority, spec.capability_family))
+    if denial is not None:
+        raise ApprovalDeniedError(
+            "该能力族在本次 authority 范围内已被拒绝，禁止再次提议",
+            details={
+                "capability_family": spec.capability_family,
+                "approval_id": str(denial.approval_id) if denial.approval_id else None,
+            },
+        )
+    action_fp = request_fingerprint(
+        run_id=str(run.run_id),
+        logical_step_id=step.logical_step_id,
+        operation=step.operation,
+        canonical_args=step.canonical_args,
+        canonicalization_version=step.canonicalization_version,
+        canonical_args_sha256=step.canonical_args_sha256,
+    )
+    request = GovernanceRequest(
+        namespace=namespace,
+        request_id=create_request_id,
+        request_sha256=digest,
+        principal_id=principal.principal_id,
+        tool=tool,
+        risk=spec.risk,
+        capability_family=spec.capability_family,
+        policy_version=registry.policy_version,
+        schema_sha256=spec.schema_sha256,
+        intent_sha256=intent_sha,
+        intent_preview=redact_value(input_json),
+        effect_key=None,
+        status=c.REQUEST_CREATED,
+        run_id=run.run_id,
+        authority_run_id=effective_authority,
+    )
+    session.add(request)
+    call = ToolCall(
+        call_id=uuid.uuid4(),
+        run_id=run.run_id,
+        step_id=step.step_id,
+        request_namespace=namespace,
+        request_id=create_request_id,
+        principal_id=principal.principal_id,
+        tool=tool,
+        operation=c.GOVERNED_OPERATION,
+        capability_family=spec.capability_family,
+        risk=spec.risk,
+        policy_version=registry.policy_version,
+        schema_sha256=spec.schema_sha256,
+        action_fingerprint=action_fp,
+        intent_sha256=intent_sha,
+        args_preview=redact_value(input_json),
+        status=ToolCallStatus.PENDING,
+        attempt=1,
+        version=1,
+        deadline_at=now + timedelta(seconds=call_deadline_s),
+    )
+    session.add(call)
+    request.effect_key = effect_key_for(
+        principal_id=principal.principal_id,
+        tool=spec,
+        args=parsed,
+        authority_run_id=str(effective_authority),
+    )
+    await session.flush()
+
+    resource = resource_for(tool=spec, args=parsed)
+    if resource is not None:
+        await _pin_resource_locked(
+            session,
+            run=run,
+            call=call,
+            spec=spec,
+            resource=resource,
+            principal=principal,
+            chain_id=chain_id,
+        )
+    if request.effect_key is not None:
+        await _open_effect_locked(
+            session,
+            run=run,
+            call=call,
+            effect_key=request.effect_key,
+            spec=spec,
+            principal=principal,
+            chain_id=chain_id,
+        )
+
+    approval: Approval | None = None
+    if spec.risk in (RiskLevel.L2, RiskLevel.L3):
+        deadline_at = call.deadline_at
+        if deadline_at is None:  # pragma: no cover - 创建时必然写入
+            raise RunStateConflictError("治理调用缺少绝对截止时间")
+        expires_at = min(now + timedelta(seconds=approval_ttl_s), deadline_at)
+        approval = Approval(
+            approval_id=uuid.uuid4(),
+            call_id=call.call_id,
+            run_id=run.run_id,
+            generation=1,
+            requester_principal_id=principal.principal_id,
+            requester_authorization_version=requester.authorization_version,
+            status=ApprovalStatus.PENDING,
+            tool=tool,
+            risk=spec.risk,
+            policy_version=registry.policy_version,
+            schema_sha256=spec.schema_sha256,
+            intent_sha256=intent_sha,
+            action_fingerprint=action_fp,
+            impact_summary=impact_summary(tool=spec, args=parsed),
+            resource_scope=(
+                {
+                    "kind": resource[0],
+                    "id": resource[1],
+                    "content_sha256": resource[2],
+                }
+                if resource
+                else {}
+            ),
+            target_scope={"name": target_confirmation(tool=spec, args=parsed)}
+            if target_confirmation(tool=spec, args=parsed)
+            else {},
+            budget_scope={str(key): str(value) for key, value in budget_limits.items()},
+            expires_at=expires_at,
+            call_deadline_at=deadline_at,
+            expected_version=call.version,
+            renewal_count=0,
+        )
+        session.add(approval)
+        request.status = c.REQUEST_PENDING_APPROVAL
+        if run.kind == "due_diligence":
+            wf = await session.get(RunWorkflow, run.run_id, with_for_update=True)
+            if wf is None or wf.phase != "state_executor":
+                raise RunStateConflictError("来源流程不在工具步骤执行阶段")
+            wf.resume_phase = wf.phase
+            wf.phase, wf.block_reason = c.PHASE_SUSPENDED, "approval_required"
+            wf.version += 1
+        else:
+            session.add(
+                RunWorkflow(
+                    run_id=run.run_id,
+                    phase=c.PHASE_SUSPENDED,
+                    version=1,
+                    block_reason="approval_required",
+                    resume_phase=None,
+                    progress_keys=[],
+                    resume_requests={},
+                )
+            )
+        core.append_event(
+            session,
+            run,
+            "approval_required",
+            {
+                "run_id": str(run.run_id),
+                "call_id": str(call.call_id),
+                "approval_id": str(approval.approval_id),
+                "tool": tool,
+                "risk": str(spec.risk),
+                "expires_at": expires_at.isoformat(),
+            },
+        )
+        await append_audit(
+            session,
+            chain_id=chain_id,
+            event_type=c.AUDIT_EVENT_APPROVAL_REQUESTED,
+            principal_id=principal.principal_id,
+            run_id=run.run_id,
+            call_id=call.call_id,
+            approval_id=approval.approval_id,
+            payload={
+                "tool": tool,
+                "risk": str(spec.risk),
+                "intent_sha256": intent_sha,
+                "expires_at": expires_at.isoformat(),
+            },
+        )
+    else:
+        request.status = c.REQUEST_PENDING_EXECUTION
+        if run.kind != "due_diligence":
+            session.add(
+                RunWorkflow(
+                    run_id=run.run_id,
+                    phase=c.PHASE_PENDING,
+                    version=1,
+                    block_reason=None,
+                    resume_phase=None,
+                    progress_keys=[],
+                    resume_requests={},
+                )
+            )
+        core.append_event(
+            session,
+            run,
+            "tool_call_ready",
+            {"call_id": str(call.call_id), "tool": tool, "risk": str(spec.risk)},
+        )
+    await append_audit(
+        session,
+        chain_id=chain_id,
+        event_type=c.AUDIT_EVENT_REQUEST_CREATED,
+        principal_id=principal.principal_id,
+        run_id=run.run_id,
+        call_id=call.call_id,
+        approval_id=approval.approval_id if approval else None,
+        payload={
+            "request_id": str(create_request_id),
+            "tool": tool,
+            "risk": str(spec.risk),
+            "intent_sha256": intent_sha,
+            "authority_run_id": str(effective_authority),
+            "effect_key": request.effect_key,
+        },
+    )
+    await append_audit(
+        session,
+        chain_id=chain_id,
+        event_type=c.AUDIT_EVENT_CALL_CREATED,
+        principal_id=principal.principal_id,
+        run_id=run.run_id,
+        call_id=call.call_id,
+        payload={
+            "tool": tool,
+            "operation": c.GOVERNED_OPERATION,
+            "action_fingerprint": action_fp,
+            "schema_sha256": spec.schema_sha256,
+        },
+    )
+
+
+async def close_unsent_workflow_calls_locked(session: AsyncSession, run: Run) -> None:
+    """来源 run 持锁后关闭未发送意图；在途及 unknown 的预留/pin 完整保留。"""
+    context = run.execution_config.get("workflow_governance")
+    if not context:
+        return
+    now = await db_now(session)
+    calls = (
+        await session.scalars(
+            select(ToolCall).where(
+                ToolCall.run_id == run.run_id, ToolCall.status == ToolCallStatus.PENDING
+            )
+        )
+    ).all()
+    for call in calls:
+        step = await session.get(RunStep, call.step_id)
+        if step is None or step.status is not core.StepStatus.PENDING:
+            continue
+        grants = (
+            await session.scalars(
+                select(ApprovalGrant).where(
+                    ApprovalGrant.call_id == call.call_id,
+                    ApprovalGrant.status.in_((GrantStatus.AVAILABLE, GrantStatus.BOUND)),
+                )
+            )
+        ).all()
+        if any(g.status is GrantStatus.BOUND for g in grants):
+            raise RunStateConflictError("已绑定许可不能当作未发送取消")
+        reason = "workflow_canceled" if run.cancel_requested_at else "workflow_stopped"
+        step.status, step.error, step.finished_at = core.StepStatus.DENIED, reason, now
+        call.status, call.error, call.finished_at = ToolCallStatus.DENIED, reason, now
+        call.version += 1
+        request = await session.get(GovernanceRequest, (call.request_namespace, call.request_id))
+        if request is not None:
+            request.status = c.REQUEST_DENIED
+        approvals = (
+            await session.scalars(
+                select(Approval).where(
+                    Approval.call_id == call.call_id, Approval.status == ApprovalStatus.PENDING
+                )
+            )
+        ).all()
+        for approval in approvals:
+            approval.status, approval.reason = ApprovalStatus.INVALIDATED, reason
+        for grant in grants:
+            grant.status, grant.closed_at = GrantStatus.INVALIDATED, now
+        await _close_effect_locked(
+            session,
+            run_id=run.run_id,
+            call_id=call.call_id,
+            status=EffectStatus.NOT_EXECUTED,
+            chain_id=context["chain_id"],
+            principal_id=call.principal_id,
+            reason=reason,
+        )
+        await _release_pins_locked(
+            session,
+            run_id=run.run_id,
+            call_id=call.call_id,
+            chain_id=context["chain_id"],
+            principal_id=call.principal_id,
+            reason=reason,
+        )
+        core.append_event(
+            session, run, "tool_call_denied", {"call_id": str(call.call_id), "reason": reason}
+        )
+        await append_audit(
+            session,
+            chain_id=context["chain_id"],
+            event_type=c.AUDIT_EVENT_DENIED,
+            principal_id=call.principal_id,
+            run_id=run.run_id,
+            call_id=call.call_id,
+            payload={"reason": reason, "confirmed_not_sent": True},
+        )
+
+
 async def create_governed_request(
     factory: core.Factory,
     *,
@@ -233,36 +590,6 @@ async def create_governed_request(
         return await session.get(Run, row.run_id)
 
     async def _on_create(session: AsyncSession, run: Run) -> None:
-        now = await db_now(session)
-        if await _get_request(session, namespace, create_request_id) is not None:
-            raise RunStateConflictError("治理请求已存在")
-        # 事务内重新读取主体政策，并把待办上限的检查放进同一串行化边界，
-        # 避免并发创建时各自看到“未超限”而突破 approval_max_pending。
-        requester = await load_current_principal(
-            session,
-            principal.principal_id,
-            required_authorization_version=principal.authorization_version,
-            required_permissions=(Permission.SUBMIT_INTENT,),
-        )
-        if spec.risk in (RiskLevel.L2, RiskLevel.L3):
-            pending = await session.scalar(
-                select(func.count())
-                .select_from(Approval)
-                .where(
-                    Approval.requester_principal_id == principal.principal_id,
-                    Approval.status == ApprovalStatus.PENDING,
-                )
-            )
-            if int(pending or 0) >= max_pending_approvals:
-                raise RunStateConflictError("待审批数量达到上限")
-        effective_authority = run.run_id
-        if authority_run_id is not None:
-            parent = await session.get(Run, authority_run_id)
-            if parent is None or parent.principal_id != principal.principal_id:
-                raise ForbiddenError("authority run 不属于当前主体")
-            effective_authority = parent.authority_run_id or parent.run_id
-        run.principal_id = principal.principal_id
-        run.authority_run_id = effective_authority
         step = await session.scalar(
             select(RunStep).where(
                 RunStep.run_id == run.run_id, RunStep.logical_step_id == logical_step_id
@@ -270,222 +597,20 @@ async def create_governed_request(
         )
         if step is None:
             raise RunStateConflictError("治理步骤未物化")
-        denial = await session.get(RunDenial, (effective_authority, spec.capability_family))
-        if denial is not None:
-            raise ApprovalDeniedError(
-                "该能力族在本次 authority 范围内已被拒绝，禁止再次提议",
-                details={
-                    "capability_family": spec.capability_family,
-                    "approval_id": str(denial.approval_id) if denial.approval_id else None,
-                },
-            )
-        action_fp = request_fingerprint(
-            run_id=str(run.run_id),
-            logical_step_id=step.logical_step_id,
-            operation=step.operation,
-            canonical_args=step.canonical_args,
-            canonicalization_version=step.canonicalization_version,
-            canonical_args_sha256=step.canonical_args_sha256,
-        )
-        request = GovernanceRequest(
+        await register_governed_step_locked(
+            session,
+            run,
+            step,
+            registry=registry,
+            principal=principal,
             namespace=namespace,
-            request_id=create_request_id,
-            request_sha256=digest,
-            principal_id=principal.principal_id,
-            tool=tool,
-            risk=spec.risk,
-            capability_family=spec.capability_family,
-            policy_version=registry.policy_version,
-            schema_sha256=spec.schema_sha256,
-            intent_sha256=intent_sha,
-            intent_preview=redact_value(input_json),
-            effect_key=None,
-            status=c.REQUEST_CREATED,
-            run_id=run.run_id,
-            authority_run_id=effective_authority,
-        )
-        session.add(request)
-        call = ToolCall(
-            call_id=uuid.uuid4(),
-            run_id=run.run_id,
-            step_id=step.step_id,
-            request_namespace=namespace,
-            request_id=create_request_id,
-            principal_id=principal.principal_id,
-            tool=tool,
-            operation=c.GOVERNED_OPERATION,
-            capability_family=spec.capability_family,
-            risk=spec.risk,
-            policy_version=registry.policy_version,
-            schema_sha256=spec.schema_sha256,
-            action_fingerprint=action_fp,
-            intent_sha256=intent_sha,
-            args_preview=redact_value(input_json),
-            status=ToolCallStatus.PENDING,
-            attempt=1,
-            version=1,
-            deadline_at=now + timedelta(seconds=call_deadline_s),
-        )
-        session.add(call)
-        request.effect_key = effect_key_for(
-            principal_id=principal.principal_id,
-            tool=spec,
-            args=parsed,
-            authority_run_id=str(effective_authority),
-        )
-        await session.flush()
-
-        resource = resource_for(tool=spec, args=parsed)
-        if resource is not None:
-            await _pin_resource_locked(
-                session,
-                run=run,
-                call=call,
-                spec=spec,
-                resource=resource,
-                principal=principal,
-                chain_id=chain_id,
-            )
-        if request.effect_key is not None:
-            await _open_effect_locked(
-                session,
-                run=run,
-                call=call,
-                effect_key=request.effect_key,
-                spec=spec,
-                principal=principal,
-                chain_id=chain_id,
-            )
-
-        approval: Approval | None = None
-        if spec.risk in (RiskLevel.L2, RiskLevel.L3):
-            deadline_at = call.deadline_at
-            if deadline_at is None:  # pragma: no cover - 创建时必然写入
-                raise RunStateConflictError("治理调用缺少绝对截止时间")
-            expires_at = min(now + timedelta(seconds=approval_ttl_s), deadline_at)
-            approval = Approval(
-                approval_id=uuid.uuid4(),
-                call_id=call.call_id,
-                run_id=run.run_id,
-                generation=1,
-                requester_principal_id=principal.principal_id,
-                requester_authorization_version=requester.authorization_version,
-                status=ApprovalStatus.PENDING,
-                tool=tool,
-                risk=spec.risk,
-                policy_version=registry.policy_version,
-                schema_sha256=spec.schema_sha256,
-                intent_sha256=intent_sha,
-                action_fingerprint=action_fp,
-                impact_summary=impact_summary(tool=spec, args=parsed),
-                resource_scope=(
-                    {
-                        "kind": resource[0],
-                        "id": resource[1],
-                        "content_sha256": resource[2],
-                    }
-                    if resource
-                    else {}
-                ),
-                target_scope={"name": target_confirmation(tool=spec, args=parsed)}
-                if target_confirmation(tool=spec, args=parsed)
-                else {},
-                budget_scope={str(key): str(value) for key, value in budget_limits.items()},
-                expires_at=expires_at,
-                call_deadline_at=deadline_at,
-                expected_version=call.version,
-                renewal_count=0,
-            )
-            session.add(approval)
-            request.status = c.REQUEST_PENDING_APPROVAL
-            session.add(
-                RunWorkflow(
-                    run_id=run.run_id,
-                    phase=c.PHASE_SUSPENDED,
-                    version=1,
-                    block_reason="approval_required",
-                    resume_phase=None,
-                    progress_keys=[],
-                    resume_requests={},
-                )
-            )
-            core.append_event(
-                session,
-                run,
-                "approval_required",
-                {
-                    "run_id": str(run.run_id),
-                    "call_id": str(call.call_id),
-                    "approval_id": str(approval.approval_id),
-                    "tool": tool,
-                    "risk": str(spec.risk),
-                    "expires_at": expires_at.isoformat(),
-                },
-            )
-            await append_audit(
-                session,
-                chain_id=chain_id,
-                event_type=c.AUDIT_EVENT_APPROVAL_REQUESTED,
-                principal_id=principal.principal_id,
-                run_id=run.run_id,
-                call_id=call.call_id,
-                approval_id=approval.approval_id,
-                payload={
-                    "tool": tool,
-                    "risk": str(spec.risk),
-                    "intent_sha256": intent_sha,
-                    "expires_at": expires_at.isoformat(),
-                },
-            )
-        else:
-            request.status = c.REQUEST_PENDING_EXECUTION
-            session.add(
-                RunWorkflow(
-                    run_id=run.run_id,
-                    phase=c.PHASE_PENDING,
-                    version=1,
-                    block_reason=None,
-                    resume_phase=None,
-                    progress_keys=[],
-                    resume_requests={},
-                )
-            )
-            core.append_event(
-                session,
-                run,
-                "tool_call_ready",
-                {"call_id": str(call.call_id), "tool": tool, "risk": str(spec.risk)},
-            )
-        await append_audit(
-            session,
+            create_request_id=create_request_id,
+            authority_run_id=authority_run_id,
+            budget_limits=budget_limits,
             chain_id=chain_id,
-            event_type=c.AUDIT_EVENT_REQUEST_CREATED,
-            principal_id=principal.principal_id,
-            run_id=run.run_id,
-            call_id=call.call_id,
-            approval_id=approval.approval_id if approval else None,
-            payload={
-                "request_id": str(create_request_id),
-                "tool": tool,
-                "risk": str(spec.risk),
-                "intent_sha256": intent_sha,
-                "authority_run_id": str(effective_authority),
-                "effect_key": request.effect_key,
-            },
-        )
-        await append_audit(
-            session,
-            chain_id=chain_id,
-            event_type=c.AUDIT_EVENT_CALL_CREATED,
-            principal_id=principal.principal_id,
-            run_id=run.run_id,
-            call_id=call.call_id,
-            payload={
-                "tool": tool,
-                "operation": c.GOVERNED_OPERATION,
-                "action_fingerprint": action_fp,
-                "schema_sha256": spec.schema_sha256,
-            },
+            approval_ttl_s=approval_ttl_s,
+            call_deadline_s=call_deadline_s,
+            max_pending_approvals=max_pending_approvals,
         )
 
     if not execution_config.get("action_registry_version"):

@@ -13,6 +13,7 @@ from app.runs.canonical import canonical_json, prepare_canonical_args
 from app.runs.usage import receipt_json
 
 ENGINE_VERSION = "native-workflow-v1"
+GOVERNED_WORKFLOW_ENGINE_VERSION = "native-workflow-p6-v1"
 MAX_STATES = 32
 MAX_ACTIONS = 128
 MAX_REPLANS = 2
@@ -76,7 +77,7 @@ class InnerPhase(StrEnum):
 
 class ActionSpec(FrozenModel):
     action_id: uuid.UUID
-    operation: Literal["fake.noop@1", "p3.retrieve@1", "p5.local@2", "p5.attribute@1"]
+    operation: Literal["fake.noop@1", "p3.retrieve@1", "p5.local@2", "p5.attribute@1", "p6.tool@1"]
     canonical_args: dict[str, Any]
 
     @model_validator(mode="after")
@@ -97,6 +98,11 @@ class StateSpec(FrozenModel):
     def validate_groups(self) -> StateSpec:
         if any(not 1 <= len(group) <= 2 for group in self.groups):
             raise ValueError("每组必须有 1～2 个动作")
+        if any(
+            len(group) > 1 and any(a.operation == "p6.tool@1" for a in group)
+            for group in self.groups
+        ):
+            raise ValueError("治理工具必须独占串行组，不能混入并行成员")
         if len(set(self.depends_on)) != len(self.depends_on):
             raise ValueError("重复 State 依赖")
         return self

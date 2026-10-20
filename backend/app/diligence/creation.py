@@ -60,6 +60,11 @@ async def create_diligence(
         {
             "input_sha256": input_sha256,
             "budget_limits": {d.value: str(a) for d, a in parse_limits(budget_limits).items()},
+            **(
+                {"workflow_governance": execution_config["workflow_governance"]}
+                if execution_config.get("workflow_governance") is not None
+                else {}
+            ),
         }
     )
     return await core.create_run(
