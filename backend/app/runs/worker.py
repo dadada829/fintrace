@@ -295,7 +295,7 @@ class RunWorker:
             name=f"p4-heartbeat-{run_id.hex[:8]}",
         )
         try:
-            # 接管后对账：上一任 owner 已死（lease 过期才可被接管），
+            # 接管后对账：旧 lease 到期不代表旧进程已经停止，不能据此重发。
             if (
                 run.kind == "due_diligence"
                 and run.cancel_requested_at is None
