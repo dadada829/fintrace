@@ -1,0 +1,52 @@
+[
+  {
+    "name": "ruff",
+    "command": [
+      "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "app/gating/gateway.py",
+      "tests/p6_acceptance_support.py",
+      "tests/test_p6_call_matrix_integration.py",
+      "tests/test_p6_process_crash_integration.py",
+      "../scripts/p6_workflow_probe.py",
+      "tests/test_p6_workflow_probe.py"
+    ],
+    "returncode": 0,
+    "log": "ruff-final.log"
+  },
+  {
+    "name": "format",
+    "command": [
+      "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "app/gating/gateway.py",
+      "tests/p6_acceptance_support.py",
+      "tests/test_p6_call_matrix_integration.py",
+      "tests/test_p6_process_crash_integration.py",
+      "../scripts/p6_workflow_probe.py",
+      "tests/test_p6_workflow_probe.py"
+    ],
+    "returncode": 0,
+    "log": "format-final.log"
+  },
+  {
+    "name": "mypy",
+    "command": [
+      "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "mypy",
+      "app/gating/gateway.py",
+      "tests/p6_acceptance_support.py",
+      "tests/test_p6_call_matrix_integration.py",
+      "tests/test_p6_process_crash_integration.py",
+      "tests/test_p6_workflow_probe.py"
+    ],
+    "returncode": 0,
+    "log": "mypy-final.log"
+  }
+]

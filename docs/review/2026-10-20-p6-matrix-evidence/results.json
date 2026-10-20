@@ -1,0 +1,97 @@
+{
+  "stage": "P6 工程增量；非 WP06 完整冻结总验收",
+  "tests": 76,
+  "passed": 76,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "matrix": {
+    "cases": 40,
+    "tools": 8,
+    "paths": 5,
+    "replay_new_sends": 0,
+    "result": "matrix-final-v1.xml"
+  },
+  "crashes": {
+    "cases": 30,
+    "windows": 3,
+    "per_window": 10,
+    "succeeded": 20,
+    "expected_unknown": 10,
+    "blind_business_resends": 0,
+    "result": [
+      "crash-guarded-a.xml",
+      "crash-guarded-b.xml"
+    ]
+  },
+  "probe_guard": {
+    "cases": 6,
+    "result": "probe-guard-final-v2.xml"
+  },
+  "suites": {
+    "matrix-final-v1.xml": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "40",
+      "time": "776.124",
+      "timestamp": "2026-10-20T20:20:09.052797+08:00",
+      "hostname": "wyh"
+    },
+    "crash-guarded-a.xml": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "15",
+      "time": "380.106",
+      "timestamp": "2026-10-20T20:39:24.840700+08:00",
+      "hostname": "wyh"
+    },
+    "crash-guarded-b.xml": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "15",
+      "time": "377.357",
+      "timestamp": "2026-10-20T20:39:33.734592+08:00",
+      "hostname": "wyh"
+    },
+    "probe-guard-final-v2.xml": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "6",
+      "time": "0.165",
+      "timestamp": "2026-10-20T20:38:56.689642+08:00",
+      "hostname": "wyh"
+    }
+  },
+  "reuse": "40 格矩阵不调用独立进程探针；修订仅影响探针及其边界检查，运行时及矩阵依赖摘要相同。三十次终止采用修订后完整重跑的两组互斥编号，不采用首轮三十次。",
+  "model_calls": 0,
+  "fees_cny": "0",
+  "overall_acceptance": "open",
+  "implementation_commit": "0fe27c8e026d672cbdbeb9a4aba07fba097e8793",
+  "unit_hook": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "4626",
+    "time": "349.570",
+    "timestamp": "2026-10-20T20:46:50.837299+08:00",
+    "hostname": "wyh",
+    "passed": 4626,
+    "evidence": "unit-hook.xml",
+    "scope": "本次工作区；包括既有未提交 P3 测试，不是干净发布包分母；包含六项探针边界，不重复相加。"
+  },
+  "hooks": {
+    "status": "passed",
+    "evidence": "code-commit-hook.log",
+    "configuration_changed": false,
+    "report_only_addopts": "--junitxml=..."
+  }
+}

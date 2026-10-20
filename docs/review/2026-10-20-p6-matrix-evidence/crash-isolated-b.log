@@ -1,0 +1,480 @@
+F
+================================== FAILURES ===================================
+_____ test_real_worker_termination_three_windows[P6_before_send-trial-06] _____
+tests\test_p6_process_crash_integration.py:79: in test_real_worker_termination_three_windows
+    assert process.returncode != 0 and proof.exists(), stderr.decode(errors="replace")
+E   AssertionError:   + Exception Group Traceback (most recent call last):
+
+E       |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p6_workflow_probe.py", line 85, in <module>
+
+E       |     main()
+
+E       |     ~~~~^^
+
+E       |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p6_workflow_probe.py", line 81, in main
+
+E       |     asyncio.run(execute(parser.parse_args()))
+
+E       |     ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+E       |   File "D:\develop\Miniconda3\Lib\asyncio\runners.py", line 195, in run
+
+E       |     return runner.run(main)
+
+E       |            ~~~~~~~~~~^^^^^^
+
+E       |   File "D:\develop\Miniconda3\Lib\asyncio\runners.py", line 118, in run
+
+E       |     return self._loop.run_until_complete(task)
+
+E       |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+
+E       |   File "D:\develop\Miniconda3\Lib\asyncio\base_events.py", line 725, in run_until_complete
+
+E       |     return future.result()
+
+E       |            ~~~~~~~~~~~~~^^
+
+E       |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p6_workflow_probe.py", line 70, in execute
+
+E       |     await worker.execute_run(run.run_id, claimed[0])
+
+E       |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\app\runs\worker.py", line 331, in execute_run
+
+E       |     await WorkflowEngine(self._factory, self._executor).run(
+
+E       |     ...<5 lines>...
+
+E       |     )
+
+E       |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\app\workflow\engine.py", line 96, in run
+
+E       |     async with asyncio.TaskGroup() as group:
+
+E       |                ~~~~~~~~~~~~~~~~~^^
+
+E       |   File "D:\develop\Miniconda3\Lib\asyncio\taskgroups.py", line 71, in __aexit__
+
+E       |     return await self._aexit(et, exc)
+
+E       |            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+E       |   File "D:\develop\Miniconda3\Lib\asyncio\taskgroups.py", line 173, in _aexit
+
+E       |     raise BaseExceptionGroup(
+
+E       |     ...<2 lines>...
+
+E       |     ) from None
+
+E       | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+
+E       +-+---------------- 1 ----------------
+
+E         | Traceback (most recent call last):
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 550, in _prepare_and_execute
+
+E         |     self._rows = deque(await prepared_stmt.fetch(*parameters))
+
+E         |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\asyncpg\prepared_stmt.py", line 177, in fetch
+
+E         |     data = await self.__bind_execute(args, 0, timeout)
+
+E         |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\asyncpg\prepared_stmt.py", line 268, in __bind_execute
+
+E         |     data, status, _ = await self.__do_execute(
+
+E         |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+
+E         |         lambda protocol: protocol.bind_execute(
+
+E         |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+E         |             self._state, args, '', limit, True, timeout))
+
+E         |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\asyncpg\prepared_stmt.py", line 257, in __do_execute
+
+E         |     return await executor(protocol)
+
+E         |            ^^^^^^^^^^^^^^^^^^^^^^^^
+
+E         |   File "asyncpg/protocol/protocol.pyx", line 205, in bind_execute
+
+E         | asyncpg.exceptions.UndefinedFunctionError: function digest(bytea, unknown) does not exist
+
+E         | HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+E         | 
+
+E         | The above exception was the direct cause of the following exception:
+
+E         | 
+
+E         | Traceback (most recent call last):
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1969, in _exec_single_context
+
+E         |     self.dialect.do_execute(
+
+E         |     ~~~~~~~~~~~~~~~~~~~~~~~^
+
+E         |         cursor, str_statement, effective_parameters, context
+
+E         |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+E         |     )
+
+E         |     ^
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\engine\default.py", line 952, in do_execute
+
+E         |     cursor.execute(statement, parameters)
+
+E         |     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 585, in execute
+
+E         |     self._adapt_connection.await_(
+
+E         |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+
+E         |         self._prepare_and_execute(operation, parameters)
+
+E         |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+E         |     )
+
+E         |     ^
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 132, in await_only
+
+E         |     return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+
+E         |            ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 196, in greenlet_spawn
+
+E         |     value = await result
+
+E         |             ^^^^^^^^^^^^
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 563, in _prepare_and_execute
+
+E         |     self._handle_exception(error)
+
+E         |     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 513, in _handle_exception
+
+E         |     self._adapt_connection._handle_exception(error)
+
+E         |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 797, in _handle_exception
+
+E         |     raise translated_error from error
+
+E         | sqlalchemy.dialects.postgresql.asyncpg.AsyncAdapt_asyncpg_dbapi.ProgrammingError: <class 'asyncpg.exceptions.UndefinedFunctionError'>: function digest(bytea, unknown) does not exist
+
+E         | HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+E         | 
+
+E         | The above exception was the direct cause of the following exception:
+
+E         | 
+
+E         | Traceback (most recent call last):
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\app\workflow\engine.py", line 72, in execute_member
+
+E         |     await self.executor.execute(
+
+E         |     ...<5 lines>...
+
+E         |     )
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\app\runs\executor.py", line 114, in execute
+
+E         |     await action.execute_step(
+
+E         |     ...<6 lines>...
+
+E         |     )
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\app\gating\gateway.py", line 1490, in execute_step
+
+E         |     await self.gateway.execute_step(
+
+E         |         run, step, owner=owner, lease_uncertain=lease_uncertain, max_attempts=3
+
+E         |     )
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\app\gating\gateway.py", line 1168, in execute_step
+
+E         |     await core.deny_step(
+
+E         |     ...<9 lines>...
+
+E         |     )
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\app\runs\repository.py", line 1099, in deny_step
+
+E         |     await finalizer(session, run, step)
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\app\gating\gateway.py", line 965, in finalize
+
+E         |     await _close_effect_locked(
+
+E         |     ...<7 lines>...
+
+E         |     )
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\app\gating\repository.py", line 876, in _close_effect_locked
+
+E         |     await append_audit(
+
+E         |     ...<7 lines>...
+
+E         |     )
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\app\gating\repository.py", line 133, in append_audit
+
+E         |     await session.execute(
+
+E         |     ...<11 lines>...
+
+E         |     )
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\ext\asyncio\session.py", line 449, in execute
+
+E         |     result = await greenlet_spawn(
+
+E         |              ^^^^^^^^^^^^^^^^^^^^^
+
+E         |     ...<6 lines>...
+
+E         |     )
+
+E         |     ^
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 201, in greenlet_spawn
+
+E         |     result = context.throw(*sys.exc_info())
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\orm\session.py", line 2373, in execute
+
+E         |     return self._execute_internal(
+
+E         |            ~~~~~~~~~~~~~~~~~~~~~~^
+
+E         |         statement,
+
+E         |         ^^^^^^^^^^
+
+E         |     ...<4 lines>...
+
+E         |         _add_event=_add_event,
+
+E         |         ^^^^^^^^^^^^^^^^^^^^^^
+
+E         |     )
+
+E         |     ^
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\orm\session.py", line 2280, in _execute_internal
+
+E         |     result = conn.execute(
+
+E         |         statement, params or {}, execution_options=execution_options
+
+E         |     )
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1421, in execute
+
+E         |     return meth(
+
+E         |         self,
+
+E         |         distilled_parameters,
+
+E         |         execution_options or NO_OPTIONS,
+
+E         |     )
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\sql\elements.py", line 526, in _execute_on_connection
+
+E         |     return connection._execute_clauseelement(
+
+E         |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+
+E         |         self, distilled_params, execution_options
+
+E         |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+E         |     )
+
+E         |     ^
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1643, in _execute_clauseelement
+
+E         |     ret = self._execute_context(
+
+E         |         dialect,
+
+E         |     ...<8 lines>...
+
+E         |         cache_hit=cache_hit,
+
+E         |     )
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1848, in _execute_context
+
+E         |     return self._exec_single_context(
+
+E         |            ~~~~~~~~~~~~~~~~~~~~~~~~~^
+
+E         |         dialect, context, statement, parameters
+
+E         |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+E         |     )
+
+E         |     ^
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1988, in _exec_single_context
+
+E         |     self._handle_dbapi_exception(
+
+E         |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+
+E         |         e, str_statement, effective_parameters, cursor, context
+
+E         |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+E         |     )
+
+E         |     ^
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\engine\base.py", line 2365, in _handle_dbapi_exception
+
+E         |     raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1969, in _exec_single_context
+
+E         |     self.dialect.do_execute(
+
+E         |     ~~~~~~~~~~~~~~~~~~~~~~~^
+
+E         |         cursor, str_statement, effective_parameters, context
+
+E         |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+E         |     )
+
+E         |     ^
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\engine\default.py", line 952, in do_execute
+
+E         |     cursor.execute(statement, parameters)
+
+E         |     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 585, in execute
+
+E         |     self._adapt_connection.await_(
+
+E         |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+
+E         |         self._prepare_and_execute(operation, parameters)
+
+E         |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+E         |     )
+
+E         |     ^
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 132, in await_only
+
+E         |     return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+
+E         |            ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 196, in greenlet_spawn
+
+E         |     value = await result
+
+E         |             ^^^^^^^^^^^^
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 563, in _prepare_and_execute
+
+E         |     self._handle_exception(error)
+
+E         |     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 513, in _handle_exception
+
+E         |     self._adapt_connection._handle_exception(error)
+
+E         |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+
+E         |   File "C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 797, in _handle_exception
+
+E         |     raise translated_error from error
+
+E         | sqlalchemy.exc.ProgrammingError: (sqlalchemy.dialects.postgresql.asyncpg.ProgrammingError) <class 'asyncpg.exceptions.UndefinedFunctionError'>: function digest(bytea, unknown) does not exist
+
+E         | HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+E         | [SQL: 
+
+E         |         SELECT out_seq, out_hash
+
+E         |           FROM ft_audit_append(
+
+E         |               $1, $2,
+
+E         |               CAST($3 AS text),
+
+E         |               CAST($4 AS uuid),
+
+E         |               CAST($5 AS uuid),
+
+E         |               CAST($6 AS uuid),
+
+E         |               CAST($7 AS jsonb),
+
+E         |               $8
+
+E         |           )
+
+E         |         ]
+
+E         | [parameters: ('governance', 'governance.effect_closed', 'local-operator', '1222f346-321e-476c-a6d2-3054d7ce3515', '75d5db5a-bda5-4fc2-986e-363be9c45984', None, '{"effect_key":"f09f78b9fe061011f054524bebeda8d582b4b41adc5ac459129af68d9f978b5b","reason":"(sqlalchemy.dialects.postgresql.asyncpg.ProgrammingError)  ... (967 characters truncated) ... 3cf8d0c3af57481fb26c6b7419ce5531\\"}\', \'audit-canon-v1\')]\\n(Background on this error at: https://sqlalche.me/e/20/f405)","status":"not_executed"}', 'audit-canon-v1')]
+
+E         | (Background on this error at: https://sqlalche.me/e/20/f405)
+
+E         +------------------------------------
+
+E     
+E   assert (1 != 0 and False)
+E    +  where 1 = <Process 30260>.returncode
+E    +  and   False = exists()
+E    +    where exists = WindowsPath('C:/Users/wyh30/.zcode/workspace/default/fintrace/backend/pytest-of-wyh30/pytest-22/test_real_worker_termination_t0/crash.jsonl').exists
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_p6_process_crash_integration.py::test_real_worker_termination_three_windows[P6_before_send-trial-06]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 15 deselected, 1 warning in 12.70s

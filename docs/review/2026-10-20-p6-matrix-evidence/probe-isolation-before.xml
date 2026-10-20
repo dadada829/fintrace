@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.270" timestamp="2026-10-20T20:36:07.743291+08:00" hostname="wyh"><testcase classname="tests.test_p6_workflow_probe" name="test_valid_schema_cannot_fall_back_to_public" time="0.007"><failure message="AssertionError: assert 'p6_test_cccc...cccccc,public' == 'p6_test_cccc...ccccccccccccc'&#10;  &#10;  - p6_test_cccccccccccccccccccccccccccccccc&#10;  + p6_test_cccccccccccccccccccccccccccccccc,public&#10;  ?                                         +++++++">tests\test_p6_workflow_probe.py:33: in test_valid_schema_cannot_fall_back_to_public
+    assert observed["search_path"] == schema
+E   AssertionError: assert 'p6_test_cccc...cccccc,public' == 'p6_test_cccc...ccccccccccccc'
+E     
+E     - p6_test_cccccccccccccccccccccccccccccccc
+E     + p6_test_cccccccccccccccccccccccccccccccc,public
+E     ?                                         +++++++</failure></testcase></testsuite></testsuites>

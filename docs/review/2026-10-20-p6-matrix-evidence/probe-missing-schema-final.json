@@ -1,0 +1,8 @@
+{
+  "schema": "p6_test_96b863e9e6e0464c9f1d4151b6adb23f",
+  "returncode": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\scripts\\p6_workflow_probe.py\", line 119, in <module>\n    main()\n    ~~~~^^\n  File \"C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\scripts\\p6_workflow_probe.py\", line 115, in main\n    asyncio.run(execute(parser.parse_args()))\n    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\develop\\Miniconda3\\Lib\\asyncio\\runners.py\", line 195, in run\n    return runner.run(main)\n           ~~~~~~~~~~^^^^^^\n  File \"D:\\develop\\Miniconda3\\Lib\\asyncio\\runners.py\", line 118, in run\n    return self._loop.run_until_complete(task)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\n  File \"D:\\develop\\Miniconda3\\Lib\\asyncio\\base_events.py\", line 725, in run_until_complete\n    return future.result()\n           ~~~~~~~~~~~~~^^\n  File \"C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\scripts\\p6_workflow_probe.py\", line 76, in execute\n    await require_owned_schema(factory, args.schema)\n  File \"C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\scripts\\p6_workflow_probe.py\", line 32, in require_owned_schema\n    raise ValueError(\"测试 schema 不存在或未成为当前命名空间\")\nValueError: 测试 schema 不存在或未成为当前命名空间\n",
+  "provider_directory_created": false,
+  "scope": "namespace metadata only"
+}
