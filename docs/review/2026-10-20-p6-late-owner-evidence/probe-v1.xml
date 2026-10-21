@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="20.330" timestamp="2026-10-20T22:50:22.648802+08:00" hostname="wyh"><testcase classname="tests.test_p6_late_owner_integration" name="test_living_owner_cannot_turn_temporary_absence_into_business_retry[not_found-export_report]" time="19.863"><failure message="app.errors.exceptions.ValidationError: [SYS_1001] 该内核的 replans 上限必须为 0">acceptance = namespace(factory=async_sessionmaker(class_='AsyncSession', bind=&lt;sqlalchemy.ext.asyncio.engine.AsyncEngine object at ... max_states=32, max_actions=128, max_repairs=2, sql_timeout_ms=60000, compute_timeout_ms=60000, cancellation_batch=1)))
+tmp_path = WindowsPath('C:/Users/wyh30/.zcode/workspace/default/fintrace/backend/pytest-of-wyh30/pytest-38/test_living_owner_cannot_turn_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001FB6E3BE060&gt;
+mode = 'not_found', tool = 'export_report'
+
+    @pytest.mark.parametrize("mode,tool", SCENARIOS, ids=[f"{mode}-{tool}" for mode, tool in SCENARIOS])
+    async def test_living_owner_cannot_turn_temporary_absence_into_business_retry(
+        acceptance, tmp_path, monkeypatch, mode, tool
+    ):
+        ctx = acceptance
+        monkeypatch.setenv("P6_FAKE_NO_IDEMPOTENCY", "1")
+        if mode == "no_receipt":
+            monkeypatch.setenv("P6_FAKE_RECEIPT_QUERY", "disabled")
+        await ctx.runtime.client.close()
+        suffix = uuid.uuid4().hex
+        run = await create_workflow(ctx, tool, suffix=suffix)
+        await execute(ctx, run)
+        approval = await approval_for(ctx, run)
+        await decide(ctx, approval)
+        original = await call_for(ctx, run)
+        point = "P6_after_response" if mode == "already_received" else "P6_before_send"
+        control = tmp_path / "control"
+        nonce = uuid.uuid4()
+        env = {
+            k: v
+            for k, v in os.environ.items()
+            if k
+            not in (
+                "P4_CRASH_POINT",
+                "P4_CRASH_STAGE",
+                "P4_PROBE",
+            )
+        }
+        process = await asyncio.create_subprocess_exec(
+            sys.executable,
+            str(ROOT / "scripts/p6_late_owner_probe.py"),
+            "--schema",
+            ctx.schema,
+            "--run-id",
+            str(run.run_id),
+            "--provider-root",
+            str(tmp_path / "provider"),
+            "--pause-point",
+            point,
+            "--tool",
+            tool,
+            "--control-dir",
+            str(control),
+            "--release-token",
+            str(nonce),
+            env={**env, "PYTHONIOENCODING": "utf-8"},
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        try:
+            async with asyncio.timeout(20):
+                while True:
+                    assert process.returncode is None, "旧 worker 提前退出，不能算存活暂停"
+                    try:
+                        proof = [
+                            json.loads(line)
+                            for line in (control / "events.jsonl")
+                            .read_text(encoding="utf-8")
+                            .splitlines()
+                        ]
+                    except (FileNotFoundError, json.JSONDecodeError):
+                        proof = []
+                    if proof:
+                        break
+                    await asyncio.sleep(0.05)
+            paused = proof[0]
+            assert paused["event"] == "paused" and paused["pid"] != os.getpid()
+            assert paused["mode"] == "blocking_main_thread" and paused["point"] == point
+            assert paused["run_id"] == str(run.run_id) and paused["call_id"] == str(original.call_id)
+            assert paused["step_id"] == str(original.step_id)
+            assert paused["fingerprint"] == original.action_fingerprint
+            before = await core.get_run(ctx.factory, run.run_id)
+            assert before.budget_snapshot["tool_calls"]["reserved"] == "1"
+            assert len(journal(ctx)) == (1 if mode == "already_received" else 0)
+            assert (
+                await core.claim_run(
+                    ctx.factory,
+                    run.run_id,
+                    worker_instance="p6-early-contender",
+                    lease_ttl_s=6,
+                    include_workflows=True,
+                )
+                is None
+            )
+            # 只等 PG 自然 lease 到期；不更新 owner、过期时间或 fencing。
+            fencing = await execute(ctx, run, natural_wait=True)
+            assert fencing &gt; before.fencing_token and process.returncode is None
+            assert (await call_for(ctx, run)).status.value == "unknown"
+            # 暂停中的未决效果也不能通过新请求 ID/独立 run/新审批洗掉。
+            with pytest.raises(RunStateConflictError, match="未决占位"):
+&gt;               await ctx.runtime.create_request(
+                    ctx.principal,
+                    create_request_id=uuid.uuid4(),
+                    tool=tool,
+                    tool_input=tool_input(tool, suffix),
+                    budget_limits=BUDGET,
+                    trace_id=None,
+                )
+
+tests\test_p6_late_owner_integration.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+app\gating\runtime.py:166: in create_request
+    result = await self.gateway.create_request(
+app\gating\gateway.py:273: in create_request
+    return await create_governed_request(
+app\gating\repository.py:630: in create_governed_request
+    run = await core.create_run(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+factory = async_sessionmaker(class_='AsyncSession', bind=&lt;sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x000001FB6E2BADD0&gt;, autoflush=False, expire_on_commit=False)
+kind = 'governed_tools'
+plan = [&lt;app.runs.repository.PlanStep object at 0x000001FB6E347840&gt;]
+budget_limits = {'tokens': '0', 'tool_calls': '8', 'replans': '2'}
+execution_config = {'action_registry_version': 'registry-d9b424cca84a654b', 'lease_ttl_s': 6, 'heartbeat_interval_s': 1.0, 'max_attempts': 3, ...}
+trace_id = None, workflow_request = None, create_request = None
+existing_request = &lt;function create_governed_request.&lt;locals&gt;._existing at 0x000001FB6ECB3CE0&gt;
+on_create = &lt;function create_governed_request.&lt;locals&gt;._on_create at 0x000001FB6ECB36A0&gt;
+
+    async def create_run(
+        factory: Factory,
+        *,
+        kind: str,
+        plan: Sequence[PlanStep],
+        budget_limits: dict[str, Any],
+        execution_config: dict[str, Any],
+        trace_id: str | None = None,
+        workflow_request: dict[str, Any] | None = None,
+        create_request: tuple[str, uuid.UUID, str] | None = None,
+        existing_request: Callable[[AsyncSession], Awaitable[Run | None]] | None = None,
+        on_create: Callable[[AsyncSession, Run], Awaitable[None]] | None = None,
+    ) -&gt; Run:
+        """创建事务：先校验，再一次性写 run + 全部步骤 + 事件，同事务提交。
+    
+        - 空计划拒绝，失败不能留下零步骤 run；
+        - P4-A（`kind = linear_audit`）的 replans 上限必须为 0（无动态重规划）；
+        - `execution_config` 创建时冻结：内核/动作注册表版本、lease 参数与有限重试策略。
+    
+        P6 的两个可选钩子必须与创建同事务：
+    
+        - `existing_request`：先查服务端请求去重表；并发丢响应时返回原 run，而不是
+          再建一个治理 run/审批/外发；
+        - `on_create`：在 run/steps flush 之后、commit 之前写治理请求、审批、资源 pin、
+          效果占位与审计。任何一步失败（含审计/FK）都整体回滚。
+        """
+        if not plan:
+            raise ValidationError("计划不能为空：拒绝创建零步骤 run")
+        if not kind:
+            raise ValidationError("kind 不能为空")
+        if kind == "due_diligence" and workflow_request is None:
+            raise ValidationError("尽调 run 必须通过工作流创建入口初始化")
+        if workflow_request is not None and kind != "due_diligence":
+            raise ValidationError("线性 run 不能带工作流目标")
+        if not execution_config.get("action_registry_version"):
+            raise ValidationError("execution_config.action_registry_version 不能为空")
+        # 预算上限/参数规范化的协议违规是**调用方输入错误**，必须转成 ValidationError（422），
+        # 不能让 BudgetError/CanonicalizationError（裸 ValueError）逃到 API 层变 500。
+        try:
+            limits = parse_limits(budget_limits)
+        except BudgetError as exc:
+            raise ValidationError(str(exc), details={"field": "budget_limits"}) from exc
+        if kind in ("linear_audit", "governed_tools") and limits[BudgetDimension.REPLANS] != 0:
+&gt;           raise ValidationError("该内核的 replans 上限必须为 0")
+E           app.errors.exceptions.ValidationError: [SYS_1001] 该内核的 replans 上限必须为 0
+
+app\runs\repository.py:187: ValidationError</failure></testcase></testsuite></testsuites>

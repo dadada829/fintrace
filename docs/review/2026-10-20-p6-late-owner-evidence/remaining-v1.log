@@ -1,0 +1,194 @@
+.F
+================================== FAILURES ===================================
+_ test_living_owner_cannot_turn_temporary_absence_into_business_retry[not_found-delete_document] _
+
+acceptance = namespace(factory=async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at ... max_states=32, max_actions=128, max_repairs=2, sql_timeout_ms=60000, compute_timeout_ms=60000, cancellation_batch=1)))
+tmp_path = WindowsPath('C:/Users/wyh30/.zcode/workspace/default/fintrace/backend/pytest-of-wyh30/pytest-43/test_living_owner_cannot_turn_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000210F70C3250>
+mode = 'not_found', tool = 'delete_document'
+
+    @pytest.mark.parametrize("mode,tool", SCENARIOS, ids=[f"{mode}-{tool}" for mode, tool in SCENARIOS])
+    async def test_living_owner_cannot_turn_temporary_absence_into_business_retry(
+        acceptance, tmp_path, monkeypatch, mode, tool
+    ):
+        ctx = acceptance
+        monkeypatch.setenv("P6_FAKE_NO_IDEMPOTENCY", "1")
+        if mode == "no_receipt":
+            monkeypatch.setenv("P6_FAKE_RECEIPT_QUERY", "disabled")
+        await ctx.runtime.client.close()
+        suffix = uuid.uuid4().hex
+        run = await create_workflow(ctx, tool, suffix=suffix)
+        await execute(ctx, run)
+        approval = await approval_for(ctx, run)
+        await decide(ctx, approval)
+        original = await call_for(ctx, run)
+        point = "P6_after_response" if mode == "already_received" else "P6_before_send"
+        control = tmp_path / "control"
+        nonce = uuid.uuid4()
+        env = {
+            k: v
+            for k, v in os.environ.items()
+            if k
+            not in (
+                "P4_CRASH_POINT",
+                "P4_CRASH_STAGE",
+                "P4_PROBE",
+            )
+        }
+        process = await asyncio.create_subprocess_exec(
+            sys.executable,
+            str(ROOT / "scripts/p6_late_owner_probe.py"),
+            "--schema",
+            ctx.schema,
+            "--run-id",
+            str(run.run_id),
+            "--provider-root",
+            str(tmp_path / "provider"),
+            "--pause-point",
+            point,
+            "--tool",
+            tool,
+            "--control-dir",
+            str(control),
+            "--release-token",
+            str(nonce),
+            env={**env, "PYTHONIOENCODING": "utf-8"},
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        try:
+            async with asyncio.timeout(20):
+                while True:
+                    assert process.returncode is None, "旧 worker 提前退出，不能算存活暂停"
+                    try:
+                        proof = [
+                            json.loads(line)
+                            for line in (control / "events.jsonl")
+                            .read_text(encoding="utf-8")
+                            .splitlines()
+                        ]
+                    except (FileNotFoundError, json.JSONDecodeError):
+                        proof = []
+                    if proof:
+                        break
+                    await asyncio.sleep(0.05)
+            paused = proof[0]
+            assert paused["event"] == "paused" and paused["pid"] != os.getpid()
+            assert paused["mode"] == "blocking_main_thread" and paused["point"] == point
+            assert paused["run_id"] == str(run.run_id) and paused["call_id"] == str(original.call_id)
+            assert paused["step_id"] == str(original.step_id)
+            assert paused["fingerprint"] == original.action_fingerprint
+            before = await core.get_run(ctx.factory, run.run_id)
+            assert before.budget_snapshot["tool_calls"]["reserved"] == "1"
+            assert len(journal(ctx)) == (1 if mode == "already_received" else 0)
+            assert (
+                await core.claim_run(
+                    ctx.factory,
+                    run.run_id,
+                    worker_instance="p6-early-contender",
+                    lease_ttl_s=6,
+                    include_workflows=True,
+                )
+                is None
+            )
+            # 只等 PG 自然 lease 到期；不更新 owner、过期时间或 fencing。
+            fencing = await execute(ctx, run, natural_wait=True)
+            assert fencing > before.fencing_token and process.returncode is None
+            assert (await call_for(ctx, run)).status.value == "unknown"
+            # 暂停中的未决效果也不能通过新请求 ID/独立 run/新审批洗掉。
+            with pytest.raises(RunStateConflictError, match="未决占位"):
+>               await ctx.runtime.create_request(
+                    ctx.principal,
+                    create_request_id=uuid.uuid4(),
+                    tool=tool,
+                    tool_input=tool_input(tool, suffix),
+                    budget_limits={**BUDGET, "replans": "0"},
+                    trace_id=None,
+                )
+
+tests\test_p6_late_owner_integration.py:188: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+app\gating\runtime.py:166: in create_request
+    result = await self.gateway.create_request(
+app\gating\gateway.py:273: in create_request
+    return await create_governed_request(
+app\gating\repository.py:630: in create_governed_request
+    run = await core.create_run(
+app\runs\repository.py:268: in create_run
+    await on_create(session, run)
+app\gating\repository.py:600: in _on_create
+    await register_governed_step_locked(
+app\gating\repository.py:302: in register_governed_step_locked
+    await _pin_resource_locked(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+session = <sqlalchemy.ext.asyncio.session.AsyncSession object at 0x00000210F7543590>
+run = <app.db.models.runs.Run object at 0x00000210F6FA4D10>
+call = <app.db.models.governance.ToolCall object at 0x00000210F74DA490>
+spec = ToolSpec(name='delete_document', version=1, risk=<RiskLevel.L3: 'L3'>, capability_family='document.delete', descriptio...l=<class 'app.mcp.types.ToolOutput'>, effect_mode='delete', resource_kind='document', destructive=True, timeout_s=15.0)
+resource = ('document', '84f05885336049ce9cc2b8dec8a8c3d8', None, '84f05885336049ce9cc2b8dec8a8c3d8')
+principal = Principal(principal_id='local-operator', display_name='P6 Fixture Operator', enabled=True, permissions=frozenset({'dec...al_version=1, authorization_version=1, token_sha256='b75e6e2f9e508bb24299f264251ab879127ef23b317f705cd663bb7afb55804f')
+chain_id = 'governance'
+
+    async def _pin_resource_locked(
+        session: AsyncSession,
+        *,
+        run: Run,
+        call: ToolCall,
+        spec: ToolSpec,
+        resource: tuple[str, str, str | None, str | None],
+        principal: Principal,
+        chain_id: str,
+    ) -> None:
+        kind, resource_id, content_sha, target_name = resource
+        row = await _lock_resource_locked(session, kind=kind, resource_id=resource_id)
+        if row.status is ResourceStatus.DELETED:
+            raise ApprovalDeniedError("资源已删除并保留墓碑，不能复用同一 ID 注册新内容")
+        if content_sha is not None:
+            if row.content_sha256 is None:
+                row.content_sha256 = content_sha
+            elif row.content_sha256 != content_sha:
+                if spec.name == "export_report":
+                    raise RunStateConflictError("报告内容已变化：必须绑定已发布的不可变版本")
+                active_other = await session.scalar(
+                    select(func.count())
+                    .select_from(GovernanceResourcePin)
+                    .where(
+                        GovernanceResourcePin.resource_kind == kind,
+                        GovernanceResourcePin.resource_id == resource_id,
+                        GovernanceResourcePin.status == PinStatus.ACTIVE,
+                    )
+                )
+                if int(active_other or 0) > 0:
+                    raise RunStateConflictError("资源存在活动 pin，不能替换内容")
+                row.content_sha256 = content_sha
+                row.resource_version += 1
+        if spec.effect_mode == "delete":
+            active_other = await session.scalar(
+                select(func.count())
+                .select_from(GovernanceResourcePin)
+                .where(
+                    GovernanceResourcePin.resource_kind == kind,
+                    GovernanceResourcePin.resource_id == resource_id,
+                    GovernanceResourcePin.status == PinStatus.ACTIVE,
+                    GovernanceResourcePin.call_id != call.call_id,
+                )
+            )
+            if int(active_other or 0) > 0:
+>               raise ApprovalDeniedError(
+                    "存在待批/在途/unknown 引用，拒绝物理删除",
+                    details={"resource_kind": kind, "resource_id": resource_id},
+                )
+E               app.errors.exceptions.ApprovalDeniedError: [GATE_5002] 存在待批/在途/unknown 引用，拒绝物理删除
+
+app\gating\repository.py:725: ApprovalDeniedError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_p6_late_owner_integration.py::test_living_owner_cannot_turn_temporary_absence_into_business_retry[not_found-delete_document]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 1 passed, 1 deselected, 1 warning in 44.47s

@@ -1,0 +1,121 @@
+{
+  "code_commit": "bb1d88c3f585c4f8131d2f7a9b8abffe786f2bfe",
+  "integration_cases": 14,
+  "new_unit_cases": 21,
+  "mandatory_worktree_unit_cases": 4770,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "succeeded": 8,
+  "expected_unknown": 6,
+  "new_owner_business_sends": 0,
+  "stale_local_writes": 0,
+  "supplier_idempotency": false,
+  "pause_mode": "独立真实 worker 主线程同步阻塞；业务协程和 heartbeat 同时停止，进程存活",
+  "lease_expiry": "natural",
+  "selected_test_sources": [
+    {
+      "junit": "probe-v4.xml",
+      "classname": "tests.test_p6_late_owner_integration",
+      "name": "test_living_owner_cannot_turn_temporary_absence_into_business_retry[not_found-export_report]",
+      "time": "30.954"
+    },
+    {
+      "junit": "remaining-v1.xml",
+      "classname": "tests.test_p6_late_owner_integration",
+      "name": "test_living_owner_cannot_turn_temporary_absence_into_business_retry[not_found-import_document]",
+      "time": "26.651"
+    },
+    {
+      "junit": "remaining-v2.xml",
+      "classname": "tests.test_p6_late_owner_integration",
+      "name": "test_living_owner_cannot_turn_temporary_absence_into_business_retry[not_found-delete_document]",
+      "time": "27.632"
+    },
+    {
+      "junit": "remaining-v2.xml",
+      "classname": "tests.test_p6_late_owner_integration",
+      "name": "test_living_owner_cannot_turn_temporary_absence_into_business_retry[not_found-purge_run_data]",
+      "time": "25.838"
+    },
+    {
+      "junit": "remaining-v2.xml",
+      "classname": "tests.test_p6_late_owner_integration",
+      "name": "test_living_owner_cannot_turn_temporary_absence_into_business_retry[already_received-export_report]",
+      "time": "29.244"
+    },
+    {
+      "junit": "remaining-v2.xml",
+      "classname": "tests.test_p6_late_owner_integration",
+      "name": "test_living_owner_cannot_turn_temporary_absence_into_business_retry[already_received-import_document]",
+      "time": "27.842"
+    },
+    {
+      "junit": "remaining-v2.xml",
+      "classname": "tests.test_p6_late_owner_integration",
+      "name": "test_living_owner_cannot_turn_temporary_absence_into_business_retry[already_received-delete_document]",
+      "time": "29.291"
+    },
+    {
+      "junit": "remaining-v2.xml",
+      "classname": "tests.test_p6_late_owner_integration",
+      "name": "test_living_owner_cannot_turn_temporary_absence_into_business_retry[already_received-purge_run_data]",
+      "time": "27.373"
+    },
+    {
+      "junit": "remaining-v2.xml",
+      "classname": "tests.test_p6_late_owner_integration",
+      "name": "test_living_owner_cannot_turn_temporary_absence_into_business_retry[no_receipt-export_report]",
+      "time": "20.188"
+    },
+    {
+      "junit": "remaining-v2.xml",
+      "classname": "tests.test_p6_late_owner_integration",
+      "name": "test_living_owner_cannot_turn_temporary_absence_into_business_retry[no_receipt-import_document]",
+      "time": "18.759"
+    },
+    {
+      "junit": "remaining-v2.xml",
+      "classname": "tests.test_p6_late_owner_integration",
+      "name": "test_living_owner_cannot_turn_temporary_absence_into_business_retry[no_receipt-delete_document]",
+      "time": "20.253"
+    },
+    {
+      "junit": "remaining-v2.xml",
+      "classname": "tests.test_p6_late_owner_integration",
+      "name": "test_living_owner_cannot_turn_temporary_absence_into_business_retry[no_receipt-purge_run_data]",
+      "time": "19.999"
+    },
+    {
+      "junit": "remaining-v2.xml",
+      "classname": "tests.test_p6_late_owner_integration",
+      "name": "test_living_owner_cannot_turn_temporary_absence_into_business_retry[revoked-export_report]",
+      "time": "19.997"
+    },
+    {
+      "junit": "remaining-v2.xml",
+      "classname": "tests.test_p6_late_owner_integration",
+      "name": "test_living_owner_cannot_turn_temporary_absence_into_business_retry[revoked-delete_document]",
+      "time": "20.209"
+    }
+  ],
+  "record_sources": [
+    "probe-v4/late-owner-not_found-export_report.json",
+    "remaining-v1/late-owner-not_found-import_document.json",
+    "remaining-v2/late-owner-already_received-delete_document.json",
+    "remaining-v2/late-owner-already_received-export_report.json",
+    "remaining-v2/late-owner-already_received-import_document.json",
+    "remaining-v2/late-owner-already_received-purge_run_data.json",
+    "remaining-v2/late-owner-no_receipt-delete_document.json",
+    "remaining-v2/late-owner-no_receipt-export_report.json",
+    "remaining-v2/late-owner-no_receipt-import_document.json",
+    "remaining-v2/late-owner-no_receipt-purge_run_data.json",
+    "remaining-v2/late-owner-not_found-delete_document.json",
+    "remaining-v2/late-owner-not_found-purge_run_data.json",
+    "remaining-v2/late-owner-revoked-delete_document.json",
+    "remaining-v2/late-owner-revoked-export_report.json"
+  ],
+  "cost_cny": "0",
+  "production_enabled": false,
+  "scope": "工程增量，非 WP06 全硬门统一冻结；仓库单元分母含既有未提交 P3 测试"
+}
