@@ -25,7 +25,6 @@ from app.db.models.governance import (
     Approval,
     ApprovalGrant,
     ApprovalStatus,
-    AuditAnchorJob,
     EffectStatus,
     GovernanceEffect,
     GovernanceRequest,
@@ -146,14 +145,13 @@ async def append_audit(
     ).one()
     seq = int(row.out_seq)
     digest = str(row.out_hash)
-    session.add(
-        AuditAnchorJob(
-            chain_id=chain_id,
-            seq=seq,
-            head_hash=digest,
-            status="pending",
-            idempotency_key=f"{chain_id}:{seq}:{digest}",
-        )
+    # 应用只可插入待办身份列；状态/回执/签名时间使用数据库默认值，不能写签名列。
+    await session.execute(
+        text(
+            "INSERT INTO audit_anchor_jobs(chain_id,seq,head_hash,idempotency_key) "
+            "VALUES (:chain,:seq,:hash,:key)"
+        ),
+        {"chain": chain_id, "seq": seq, "hash": digest, "key": f"{chain_id}:{seq}:{digest}"},
     )
     return seq, digest
 
