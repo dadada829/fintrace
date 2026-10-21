@@ -58,7 +58,16 @@ def _anchor_dir(config: ConfigManager) -> Path:
 
 
 def _key_path(config: ConfigManager) -> Path:
-    return _anchor_dir(config) / PRIVATE_KEY_FILE
+    configured = config.file.governance.audit_private_key_file
+    if not configured:
+        return _anchor_dir(config) / PRIVATE_KEY_FILE
+    private = Path(resolve_backend_path(configured)).resolve()
+    public = _anchor_dir(config).resolve()
+    if private.is_relative_to(public):
+        raise AnchorError("隔离私钥不能位于公开锚点目录内")
+    if private == _public_key_path(config).resolve():
+        raise AnchorError("隔离私钥不能覆盖可信公钥")
+    return private
 
 
 def _public_key_path(config: ConfigManager) -> Path:

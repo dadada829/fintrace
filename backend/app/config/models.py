@@ -173,6 +173,8 @@ class GovernanceSection(_Section):
     max_request_bytes: int = Field(default=262_144, ge=1024, le=4_194_304)
     # 独立锚点目录；应用只读，签名私钥只允许锚定进程访问。
     audit_anchor_dir: str = "./var/p6-anchor"
+    # 隔离部署使用公开目录之外的私有路径；None 仅兼容旧的单身份本地配置。
+    audit_private_key_file: str | None = Field(default=None, min_length=1)
     audit_public_key_file: str | None = None
     audit_anchor_interval_s: float = Field(default=60.0, gt=0, le=3600)
     audit_verify_max_events: int = Field(default=10_000, ge=1, le=100_000)
