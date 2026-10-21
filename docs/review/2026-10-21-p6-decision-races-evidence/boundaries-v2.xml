@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="4" time="29.044" timestamp="2026-10-21T11:48:53.933009+08:00" hostname="wyh"><testcase classname="tests.test_p6_dispatch_boundaries_integration" name="test_cancelled_standalone_call_releases_unsent_pin[False-False]" time="5.322" /><testcase classname="tests.test_p6_dispatch_boundaries_integration" name="test_cancelled_standalone_call_releases_unsent_pin[False-True]" time="2.525" /><testcase classname="tests.test_p6_dispatch_boundaries_integration" name="test_cancelled_standalone_call_releases_unsent_pin[True-False]" time="2.883" /><testcase classname="tests.test_p6_dispatch_boundaries_integration" name="test_dispatch_commit_is_the_send_authority_boundary[False-cancel]" time="17.771"><failure message="TimeoutError">tests\test_p6_dispatch_boundaries_integration.py:113: in test_dispatch_commit_is_the_send_authority_boundary
+    await reached.wait()
+D:\develop\Miniconda3\Lib\asyncio\locks.py:213: in wait
+    await fut
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests\test_p6_dispatch_boundaries_integration.py:112: in test_dispatch_commit_is_the_send_authority_boundary
+    async with asyncio.timeout(15):
+               ^^^^^^^^^^^^^^^^^^^
+D:\develop\Miniconda3\Lib\asyncio\timeouts.py:116: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError</failure></testcase></testsuite></testsuites>

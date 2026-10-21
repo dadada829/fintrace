@@ -1,0 +1,36 @@
+{
+  "definition": "nearest-rank; all samples; ns; no excluded warmup",
+  "rows": [
+    {
+      "operation": "create",
+      "samples": 50,
+      "min_ns": 71177100,
+      "p50_ns": 173126500,
+      "p95_ns": 225957400,
+      "max_ns": 299195500,
+      "p50_ms": "173.1265",
+      "p95_ms": "225.9574"
+    },
+    {
+      "operation": "approve",
+      "samples": 50,
+      "min_ns": 46012900,
+      "p50_ns": 121142800,
+      "p95_ns": 180843500,
+      "max_ns": 208571400,
+      "p50_ms": "121.1428",
+      "p95_ms": "180.8435"
+    },
+    {
+      "operation": "read",
+      "samples": 50,
+      "min_ns": 11013000,
+      "p50_ns": 27385000,
+      "p95_ns": 43897200,
+      "max_ns": 55241300,
+      "p50_ms": "27.385",
+      "p95_ms": "43.8972"
+    }
+  ],
+  "scope": "本机 ASGI + 真实 PostgreSQL；不含浏览器/HTTP 网络与人工等待"
+}

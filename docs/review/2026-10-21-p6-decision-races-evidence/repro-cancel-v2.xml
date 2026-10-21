@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="5.942" timestamp="2026-10-21T11:43:54.836120+08:00" hostname="wyh"><testcase classname="tests.test_p6_dispatch_boundaries_integration" name="test_cancelled_standalone_call_releases_unsent_pin[False]" time="5.454"><failure message="sqlalchemy.exc.NoResultFound: No row was found when one was required">tests\test_p6_dispatch_boundaries_integration.py:40: in test_cancelled_standalone_call_releases_unsent_pin
+    {"id":uuid.UUID(approval["call_id"])})).one()
+                                            ^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\result.py:1574: in one
+    return self._only_one_row(
+.venv\Lib\site-packages\sqlalchemy\engine\result.py:799: in _only_one_row
+    raise exc.NoResultFound(
+E   sqlalchemy.exc.NoResultFound: No row was found when one was required</failure></testcase></testsuite></testsuites>
