@@ -131,7 +131,7 @@ def public_hashes(root):
     }
 
 
-def prepare(root, prep):
+def prepare(root, prep, candidate_sha256=None, candidate_nonce=None):
     if identity()["sid"] != prep["anchor_sid"]:
         raise ValueError("必须由准备记录中的锚定身份执行")
     if (root / "private/state.json").exists():
@@ -215,6 +215,8 @@ def prepare(root, prep):
                 "initial_public_hashes": public_hashes(root),
                 "source_hashes": sources,
                 "actual_isolation_verified": False,
+                "candidate_sha256": candidate_sha256,
+                "candidate_nonce": candidate_nonce,
             },
         )
         write_json_atomic(
@@ -383,6 +385,8 @@ def application_probe(root, prep, timeout):
             {
                 "identity": actor,
                 "nonce": manifest["nonce"],
+                "candidate_sha256": manifest.get("candidate_sha256"),
+                "candidate_nonce": manifest.get("candidate_nonce"),
                 "denials": cases,
                 "child": child,
                 "initial_verification": initial.status,
@@ -409,6 +413,8 @@ def application_probe(root, prep, timeout):
                     {
                         "identity": actor,
                         "nonce": manifest["nonce"],
+                        "candidate_sha256": manifest.get("candidate_sha256"),
+                        "candidate_nonce": manifest.get("candidate_nonce"),
                         "final_verification": final.status,
                         "anchored_seq": 2,
                         "old_receipt_retained": (
@@ -474,7 +480,17 @@ def main():
     parser.add_argument("command", choices=("prepare", "application", "child", "finish", "cleanup"))
     parser.add_argument("--root", required=True)
     parser.add_argument("--timeout", type=float, default=300)
+    parser.add_argument("--candidate-sha256")
+    parser.add_argument("--candidate-nonce")
     args = parser.parse_args()
+    if (args.candidate_sha256 or args.candidate_nonce) and (
+        args.command != "prepare"
+        or not all(
+            re.fullmatch(r"[0-9a-f]{64}", value or "")
+            for value in (args.candidate_sha256, args.candidate_nonce)
+        )
+    ):
+        raise ValueError("候选绑定只允许 prepare 使用两个完整摘要")
     root, prep = controlled_root(args.root)
     if not 0 < args.timeout <= 600:
         raise ValueError("探针超时须为 0～600 秒内的有限值")
@@ -482,6 +498,9 @@ def main():
         result = application_probe(root, prep, args.timeout)
     elif args.command == "child":
         result = child_probe(root, prep)
+    elif args.command == "prepare":
+        prepare(root, prep, args.candidate_sha256, args.candidate_nonce)
+        result = {"status": "prepare-completed"}
     else:
         {"prepare": prepare, "finish": finish, "cleanup": cleanup}[args.command](root, prep)
         result = {"status": args.command + "-completed"}

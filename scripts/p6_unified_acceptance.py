@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import os
+import secrets
 import shutil
 import subprocess
 import sys
@@ -16,8 +17,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BACKEND = ROOT / "backend"
-EXTERNAL_GATES = ("windows_two_identities", "approval_page_browser")
+EXTERNAL_GATES = ("windows_two_identities", "isolated_latency")
 SPECIAL = {
+    "approval_page_browser": ("test_p6_browser_integration.py",),
     "matrix": ("test_p6_call_matrix_integration.py",),
     "crash": ("test_p6_process_crash_integration.py", "test_p6_no_receipt_process_integration.py"),
     "late_owner": ("test_p6_late_owner_integration.py",),
@@ -133,6 +135,8 @@ def load_candidate(directory):
 
 
 def freeze(directory):
+    from scripts.p6_windows_evidence import FILES
+
     directory.mkdir(parents=True, exist_ok=False)
     registry = groups()
     selected = sorted({p for files in registry.values() for p in files})
@@ -193,6 +197,15 @@ def freeze(directory):
         {p for p in tracked if p}
         | {str(Path(__file__).resolve().relative_to(ROOT)).replace("\\", "/")}
         | {"backend/" + p for p in selected}
+        | {
+            p.relative_to(ROOT).as_posix()
+            for p in (ROOT / "scripts").glob("p6_*")
+            if p.suffix in (".py", ".cjs", ".ps1")
+        }
+        | {
+            "docs/review/2026-10-21-p6-windows-isolation-evidence/" + name.replace("inbox/", "")
+            for name in FILES
+        }
     )
     candidate = {
         "schema": "p6-unified-candidate-v1",
@@ -203,6 +216,7 @@ def freeze(directory):
         "sources": [{"path": p, "sha256": digest(ROOT / p)} for p in sources],
         "groups": plans,
         "external_gates": list(EXTERNAL_GATES),
+        "external_nonce": secrets.token_hex(32),
     }
     write_json(directory / "candidate.json", candidate)
     (directory / "candidate.sha256").write_text(
@@ -227,6 +241,8 @@ def run_group(directory, name):
     attempt = parent / f"attempt-{number:03}"
     attempt.mkdir()
     env = child_environment()
+    env["P6_CANDIDATE_SHA256"] = fingerprint
+    env["P6_CANDIDATE_NONCE"] = candidate["external_nonce"]
     for key in (
         "P6_ACCEPTANCE_EVIDENCE_DIR",
         "P6_DECISION_EVIDENCE_DIR",
@@ -235,7 +251,7 @@ def run_group(directory, name):
     ):
         env.pop(key, None)
     evidence = attempt / "evidence"
-    if name in ("matrix", "crash", "late_owner", "records"):
+    if name in ("matrix", "crash", "late_owner", "records", "approval_page_browser"):
         env["P6_ACCEPTANCE_EVIDENCE_DIR"] = str(evidence)
     elif name == "audit_database":
         env["P6_AUDIT_SCALE_EVIDENCE_DIR"] = str(evidence)
@@ -278,6 +294,73 @@ def run_group(directory, name):
     return report
 
 
+def register_windows(directory, evidence):
+    from scripts.p6_windows_evidence import FILES, validate
+    from scripts.p6_windows_isolation_probe import controlled_root
+
+    candidate, fingerprint = load_candidate(directory)
+    if "windows_two_identities" not in candidate["external_gates"]:
+        raise ValueError("候选没有 Windows 门")
+    evidence, _ = controlled_root(str(evidence))
+    parent = directory / "external/windows_two_identities"
+    parent.mkdir(parents=True, exist_ok=True)
+    number = 1
+    while (parent / f"attempt-{number:03}").exists():
+        number += 1
+    attempt = parent / f"attempt-{number:03}"
+    attempt.mkdir()
+    validate(evidence, candidate, fingerprint)
+    for name in FILES:
+        source = evidence / name
+        if not source.resolve().is_relative_to(evidence.resolve()):
+            raise ValueError("Windows 证据路径越界")
+        target = attempt / "evidence" / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+    result = validate(attempt / "evidence", candidate, fingerprint)
+    load_candidate(directory)
+    result.update(
+        {
+            "candidate_sha256": fingerprint,
+            "candidate_nonce": candidate["external_nonce"],
+            "artifact_hashes": {name: digest(attempt / "evidence" / name) for name in FILES},
+        }
+    )
+    write_json(attempt / "receipt.json", result)
+    return result
+
+
+def external_status(directory, candidate, fingerprint):
+    from scripts.p6_windows_evidence import FILES, validate
+
+    result = {}
+    for gate in candidate["external_gates"]:
+        attempts = sorted((directory / "external" / gate).glob("attempt-*"))
+        result[gate] = {"passed": False, "status": "not_run"}
+        if gate != "windows_two_identities" or not attempts:
+            continue
+        latest = attempts[-1]
+        try:
+            receipt = json.loads((latest / "receipt.json").read_text(encoding="utf-8"))
+            valid = (
+                receipt.get("candidate_sha256") == fingerprint
+                and receipt.get("candidate_nonce") == candidate.get("external_nonce")
+                and set(receipt["artifact_hashes"]) == set(FILES)
+            )
+            if not valid or any(
+                receipt["artifact_hashes"][name] != digest(latest / "evidence" / name)
+                for name in FILES
+            ):
+                raise ValueError("外部回执摘要或候选不符")
+            result[gate] = {
+                **validate(latest / "evidence", candidate, fingerprint),
+                "attempt": latest.name,
+            }
+        except (OSError, ValueError, KeyError, TypeError):
+            result[gate] = {"passed": False, "status": "invalid_or_incomplete"}
+    return result
+
+
 def status(directory):
     candidate, fingerprint = load_candidate(directory)
     reports = {}
@@ -301,21 +384,26 @@ def status(directory):
             "tests": junit["tests"],
             "attempt": latest.name,
         }
-    # 两个真实外部门尚无同候选接入，历史专项报告不会被自动认可。
+    external = external_status(directory, candidate, fingerprint)
+    pending = [name for name, report in external.items() if not report["passed"]]
     return {
-        "status": "incomplete",
+        "status": "passed"
+        if not pending and all(r["passed"] for r in reports.values())
+        else "incomplete",
         "candidate_sha256": fingerprint,
         "groups": reports,
-        "external_pending": candidate["external_gates"],
+        "external_pending": pending,
+        "external": external,
         "production_enabled": False,
     }
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("freeze", "run", "status"))
+    parser.add_argument("command", choices=("freeze", "run", "status", "windows"))
     parser.add_argument("--candidate", required=True, type=Path)
     parser.add_argument("--group", choices=tuple(groups()))
+    parser.add_argument("--isolation-root", type=Path)
     args = parser.parse_args()
     directory = args.candidate.resolve()
     if not directory.is_relative_to((BACKEND / "var").resolve()):
@@ -327,13 +415,17 @@ def main():
             if args.group is None:
                 parser.error("run 必须指定 --group")
             result = run_group(directory, args.group)
+        elif args.command == "windows":
+            if args.isolation_root is None:
+                parser.error("windows 必须指定 --isolation-root")
+            result = register_windows(directory, args.isolation_root)
         else:
             result = status(directory)
     except (OSError, ValueError, KeyError, ET.ParseError) as exc:
         print(json.dumps({"status": "failed", "reason": str(exc)}, ensure_ascii=False))
         return 1
     print(json.dumps(result, ensure_ascii=False))
-    return 0 if result.get("status") == "frozen" or result.get("passed") else 2
+    return 0 if result.get("status") in ("frozen", "passed") or result.get("passed") else 2
 
 
 if __name__ == "__main__":

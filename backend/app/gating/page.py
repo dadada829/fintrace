@@ -57,6 +57,7 @@ button {{ padding: 8px 12px; cursor: pointer; }}
 const API = "/api/v1";
 let token = "";
 let controller = null;
+let listRequest = 0;
 
 function setStatus(text) {{
   document.getElementById("status").textContent = text;
@@ -146,12 +147,14 @@ async function decide(item, decision, reason, confirmTarget) {{
 }}
 
 async function loadApprovals() {{
+  const request = ++listRequest;
   if (!token) {{ setStatus("请先输入令牌"); return; }}
   setStatus("加载中…");
   const list = document.getElementById("list");
   list.replaceChildren();
   try {{
     const items = await api("/approvals?statuses=pending&limit=100");
+    if (request !== listRequest) return;
     if (!items.length) {{
       list.appendChild(el("p", "当前没有待审批项。", "empty"));
     }} else {{
@@ -159,6 +162,7 @@ async function loadApprovals() {{
     }}
     setStatus("共 " + items.length + " 项待办");
   }} catch (error) {{
+    if (request !== listRequest) return;
     setStatus("加载失败：" + error.message);
   }}
 }}

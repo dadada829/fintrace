@@ -1,0 +1,130 @@
+"""公开证据契约单元：历史签名仅作固定夹具，不作本轮 Windows 实测。"""
+
+import copy
+from pathlib import Path
+
+import pytest
+from scripts import p6_unified_acceptance as acceptance
+from scripts import p6_windows_evidence as proof
+
+GOLDEN = (
+    Path(__file__).resolve().parents[2] / "docs/review/2026-10-21-p6-windows-isolation-evidence"
+)
+FINGERPRINT = "a" * 64
+NONCE = "b" * 64
+
+
+@pytest.fixture
+def bundle(tmp_path):
+    for name in proof.FILES:
+        src = GOLDEN / name.replace("inbox/", "")
+        dest = tmp_path / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(src.read_bytes())
+    manifest = proof.read(tmp_path, "manifest.json")
+    candidate = {
+        "external_nonce": NONCE,
+        "sources": [{"path": p, "sha256": h} for p, h in manifest["source_hashes"].items()],
+    }
+    for name in ("manifest.json", "inbox/application-before.json", "inbox/application-after.json"):
+        row = proof.read(tmp_path, name)
+        row.update(candidate_sha256=FINGERPRINT, candidate_nonce=NONCE)
+        acceptance.write_json(tmp_path / name, row)
+    return tmp_path, candidate
+
+
+def test_signed_complete_public_bundle_matches_contract(bundle):
+    folder, candidate = bundle
+    assert proof.validate(folder, candidate, FINGERPRINT)["passed"]
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "candidate",
+        "nonce",
+        "same_sid",
+        "child_sid",
+        "same_pid",
+        "denial",
+        "duplicate",
+        "source",
+        "signature",
+        "latest",
+        "missing",
+        "subset_sources",
+    ],
+)
+def test_foreign_incomplete_or_tampered_windows_proof_fails(bundle, mutation):
+    folder, candidate = bundle
+    name = "inbox/application-before.json"
+    row = proof.read(folder, name)
+    if mutation == "candidate":
+        row["candidate_sha256"] = "c" * 64
+    elif mutation == "nonce":
+        row["candidate_nonce"] = "c" * 64
+    elif mutation == "same_sid":
+        name = "preparation.json"
+        row = proof.read(folder, name)
+        row["anchor_sid"] = row["application_sid"]
+    elif mutation == "child_sid":
+        row["child"]["identity"]["sid"] = "S-1-5-18"
+    elif mutation == "same_pid":
+        row["child"]["identity"]["pid"] = row["identity"]["pid"]
+    elif mutation == "denial":
+        row["denials"][0]["winerror"] = 2
+    elif mutation == "duplicate":
+        row["denials"][0] = copy.deepcopy(row["denials"][1])
+    elif mutation == "source":
+        name = "manifest.json"
+        row = proof.read(folder, name)
+        row["source_hashes"][next(iter(row["source_hashes"]))] = "0" * 64
+    elif mutation == "signature":
+        name = "public/receipts/00000000000000000001.json"
+        row = proof.read(folder, name)
+        row["signature_b64"] = "AAAA"
+    elif mutation == "latest":
+        name = "public/latest.json"
+        row = proof.read(folder, name)
+        row["chain_seq"] = 100
+    elif mutation == "missing":
+        (folder / "public/genesis.json").unlink()
+    elif mutation == "subset_sources":
+        candidate["sources"].pop()
+    acceptance.write_json(folder / name, row)
+    with pytest.raises((ValueError, OSError)):
+        proof.validate(folder, candidate, FINGERPRINT)
+
+
+@pytest.mark.parametrize("mutation", ["foreign", "artifact", "latest", "missing_hash"])
+def test_external_status_rechecks_candidate_artifacts_and_latest_attempt(bundle, mutation):
+    folder, candidate = bundle
+    candidate["external_gates"] = ["windows_two_identities", "isolated_latency"]
+    run = folder / "candidate"
+    attempt = run / "external/windows_two_identities/attempt-001"
+    target = attempt / "evidence"
+    for name in proof.FILES:
+        p = target / name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes((folder / name).read_bytes())
+    receipt = {
+        "candidate_sha256": FINGERPRINT,
+        "candidate_nonce": NONCE,
+        "artifact_hashes": {name: acceptance.digest(target / name) for name in proof.FILES},
+    }
+    acceptance.write_json(attempt / "receipt.json", receipt)
+    assert acceptance.external_status(run, candidate, FINGERPRINT)["windows_two_identities"][
+        "passed"
+    ]
+    if mutation == "foreign":
+        receipt["candidate_sha256"] = "c" * 64
+    elif mutation == "artifact":
+        (target / "manifest.json").write_text("{}", encoding="utf-8")
+    elif mutation == "latest":
+        (attempt.parent / "attempt-002").mkdir()
+    else:
+        receipt["artifact_hashes"].pop(next(iter(receipt["artifact_hashes"])))
+    acceptance.write_json(attempt / "receipt.json", receipt)
+    result = acceptance.external_status(run, candidate, FINGERPRINT)
+    assert not result["windows_two_identities"]["passed"]
+    assert not result["isolated_latency"]["passed"]
