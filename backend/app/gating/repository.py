@@ -587,6 +587,12 @@ async def create_governed_request(
                 raise ForbiddenError("authority run 不属于当前主体")
 
     async def _existing(session: AsyncSession) -> Run | None:
+        # 去重必须早于创建 run/资源及中途 flush；唯一冲突不一定发生在 commit。
+        # hash 碰撞只串行化无关请求，真实身份仍由 namespace/UUID 与主体校验确定。
+        await session.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+            {"key": f"p6:create:{namespace}:{create_request_id}"},
+        )
         row = await _get_request(session, namespace, create_request_id)
         if row is None:
             return None
