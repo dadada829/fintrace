@@ -1,0 +1,117 @@
+{
+  "early_probe": {
+    "started_at": "2026-10-21T08:02:58.342278+00:00",
+    "finished_at": "2026-10-21T08:02:58.365632+00:00",
+    "old_expiry": "2026-10-21T08:03:04.270410+00:00",
+    "acquired": false
+  },
+  "mode": "revoked",
+  "tool": "delete_document",
+  "point": "P6_before_send",
+  "status": "passed",
+  "run_id": "2258e650-8378-446e-95cd-775e9bc43366",
+  "call_id": "a30d5dba-e6cd-42ae-9864-5e091744eeb0",
+  "events": [
+    {
+      "point": "P6_before_send",
+      "run_id": "2258e650-8378-446e-95cd-775e9bc43366",
+      "step_id": "0b9c47fb-908a-5d47-aedd-e141884c076a",
+      "call_id": "a30d5dba-e6cd-42ae-9864-5e091744eeb0",
+      "stage": "delete_document",
+      "fingerprint": "4780fa1f14ca77466b28a110036b6aaa370996a0030a933132a00df66bbd063e",
+      "heartbeat_quiesced": true,
+      "heartbeat_inflight": 0,
+      "pg_pause_at": "2026-10-21T08:02:58.283000+00:00",
+      "lease_expires_at": "2026-10-21T08:03:04.270410+00:00",
+      "mode": "blocking_main_thread",
+      "timeout_s": 60,
+      "event": "paused",
+      "pid": 8972,
+      "at": "2026-10-21T08:02:59.096656+00:00"
+    },
+    {
+      "point": "P6_before_send",
+      "run_id": "2258e650-8378-446e-95cd-775e9bc43366",
+      "step_id": "0b9c47fb-908a-5d47-aedd-e141884c076a",
+      "call_id": "a30d5dba-e6cd-42ae-9864-5e091744eeb0",
+      "stage": "delete_document",
+      "fingerprint": "4780fa1f14ca77466b28a110036b6aaa370996a0030a933132a00df66bbd063e",
+      "heartbeat_quiesced": true,
+      "heartbeat_inflight": 0,
+      "pg_pause_at": "2026-10-21T08:02:58.283000+00:00",
+      "lease_expires_at": "2026-10-21T08:03:04.270410+00:00",
+      "event": "resumed",
+      "pid": 8972,
+      "at": "2026-10-21T08:03:06.133989+00:00"
+    },
+    {
+      "point": "P6_before_send",
+      "run_id": "2258e650-8378-446e-95cd-775e9bc43366",
+      "step_id": "0b9c47fb-908a-5d47-aedd-e141884c076a",
+      "call_id": "a30d5dba-e6cd-42ae-9864-5e091744eeb0",
+      "stage": "delete_document",
+      "fingerprint": "4780fa1f14ca77466b28a110036b6aaa370996a0030a933132a00df66bbd063e",
+      "heartbeat_quiesced": true,
+      "heartbeat_inflight": 0,
+      "pg_pause_at": "2026-10-21T08:02:58.283000+00:00",
+      "lease_expires_at": "2026-10-21T08:03:04.270410+00:00",
+      "fencing_token": 2,
+      "event": "stale_settlement_rejected",
+      "pid": 8972,
+      "at": "2026-10-21T08:03:06.158291+00:00"
+    },
+    {
+      "point": "P6_before_send",
+      "run_id": "2258e650-8378-446e-95cd-775e9bc43366",
+      "step_id": "0b9c47fb-908a-5d47-aedd-e141884c076a",
+      "call_id": "a30d5dba-e6cd-42ae-9864-5e091744eeb0",
+      "stage": "delete_document",
+      "fingerprint": "4780fa1f14ca77466b28a110036b6aaa370996a0030a933132a00df66bbd063e",
+      "heartbeat_quiesced": true,
+      "heartbeat_inflight": 0,
+      "pg_pause_at": "2026-10-21T08:02:58.283000+00:00",
+      "lease_expires_at": "2026-10-21T08:03:04.270410+00:00",
+      "event": "lease_lost",
+      "pid": 8972,
+      "at": "2026-10-21T08:03:06.215346+00:00"
+    }
+  ],
+  "fencing_before": 2,
+  "fencing_after": 3,
+  "lease_expiry": "natural",
+  "supplier_idempotency": false,
+  "old_owner_alive_during_takeover": true,
+  "business_sends": 1,
+  "new_owner_business_sends": 0,
+  "query_sends": [
+    "get_tool_receipt"
+  ],
+  "query_found": [
+    false
+  ],
+  "stale_local_writes": 0,
+  "final_call": "unknown",
+  "budget": {
+    "tokens": {
+      "limit": "0",
+      "spent": "0",
+      "released": "0",
+      "reserved": "0",
+      "available": "0"
+    },
+    "replans": {
+      "limit": "2",
+      "spent": "0",
+      "released": "0",
+      "reserved": "0",
+      "available": "2"
+    },
+    "tool_calls": {
+      "limit": "8",
+      "spent": "1",
+      "released": "0",
+      "reserved": "1",
+      "available": "6"
+    }
+  }
+}

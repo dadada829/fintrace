@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="14" time="427.098" timestamp="2026-10-21T15:31:48.626861+08:00" hostname="wyh"><testcase classname="tests.test_p6_late_owner_integration" name="test_living_owner_cannot_turn_temporary_absence_into_business_retry[not_found-export_report]" time="31.613" /><testcase classname="tests.test_p6_late_owner_integration" name="test_living_owner_cannot_turn_temporary_absence_into_business_retry[not_found-import_document]" time="32.910" /><testcase classname="tests.test_p6_late_owner_integration" name="test_living_owner_cannot_turn_temporary_absence_into_business_retry[not_found-delete_document]" time="74.284"><failure message="assert (3, datetime.datetime(2026, 10, 21, 7, 34, 11, 613861, tzinfo=datetime.timezone.utc)) is None">acceptance = namespace(factory=async_sessionmaker(class_='AsyncSession', bind=&lt;sqlalchemy.ext.asyncio.engine.AsyncEngine object at ... max_states=32, max_actions=128, max_repairs=2, sql_timeout_ms=60000, compute_timeout_ms=60000, cancellation_batch=1)))
+tmp_path = WindowsPath('C:/Users/wyh30/.zcode/workspace/default/fintrace/backend/pytest-of-wyh30/pytest-90/test_living_owner_cannot_turn_2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000002A3B8065FD0&gt;
+mode = 'not_found', tool = 'delete_document'
+
+    @pytest.mark.parametrize("mode,tool", SCENARIOS, ids=[f"{mode}-{tool}" for mode, tool in SCENARIOS])
+    async def test_living_owner_cannot_turn_temporary_absence_into_business_retry(
+        acceptance, tmp_path, monkeypatch, mode, tool
+    ):
+        ctx = acceptance
+        monkeypatch.setenv("P6_FAKE_NO_IDEMPOTENCY", "1")
+        if mode == "no_receipt":
+            monkeypatch.setenv("P6_FAKE_RECEIPT_QUERY", "disabled")
+        await ctx.runtime.client.close()
+        suffix = uuid.uuid4().hex
+        run = await create_workflow(ctx, tool, suffix=suffix)
+        await execute(ctx, run)
+        approval = await approval_for(ctx, run)
+        await decide(ctx, approval)
+        original = await call_for(ctx, run)
+        point = "P6_after_response" if mode == "already_received" else "P6_before_send"
+        control = tmp_path / "control"
+        nonce = uuid.uuid4()
+        env = {
+            k: v
+            for k, v in os.environ.items()
+            if k
+            not in (
+                "P4_CRASH_POINT",
+                "P4_CRASH_STAGE",
+                "P4_PROBE",
+            )
+        }
+        process = await asyncio.create_subprocess_exec(
+            sys.executable,
+            str(ROOT / "scripts/p6_late_owner_probe.py"),
+            "--schema",
+            ctx.schema,
+            "--run-id",
+            str(run.run_id),
+            "--provider-root",
+            str(tmp_path / "provider"),
+            "--pause-point",
+            point,
+            "--tool",
+            tool,
+            "--control-dir",
+            str(control),
+            "--release-token",
+            str(nonce),
+            env={**env, "PYTHONIOENCODING": "utf-8"},
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        try:
+            async with asyncio.timeout(20):
+                while True:
+                    assert process.returncode is None, "旧 worker 提前退出，不能算存活暂停"
+                    try:
+                        proof = [
+                            json.loads(line)
+                            for line in (control / "events.jsonl")
+                            .read_text(encoding="utf-8")
+                            .splitlines()
+                        ]
+                    except (FileNotFoundError, json.JSONDecodeError):
+                        proof = []
+                    if proof:
+                        break
+                    await asyncio.sleep(0.05)
+            paused = proof[0]
+            assert paused["event"] == "paused" and paused["pid"] != os.getpid()
+            assert paused["mode"] == "blocking_main_thread" and paused["point"] == point
+            assert paused["run_id"] == str(run.run_id) and paused["call_id"] == str(original.call_id)
+            assert paused["step_id"] == str(original.step_id)
+            assert paused["fingerprint"] == original.action_fingerprint
+            before = await core.get_run(ctx.factory, run.run_id)
+            assert before.budget_snapshot["tool_calls"]["reserved"] == "1"
+            assert len(journal(ctx)) == (1 if mode == "already_received" else 0)
+&gt;           assert (
+                await core.claim_run(
+                    ctx.factory,
+                    run.run_id,
+                    worker_instance="p6-early-contender",
+                    lease_ttl_s=6,
+                    include_workflows=True,
+                )
+                is None
+            )
+E           assert (3, datetime.datetime(2026, 10, 21, 7, 34, 11, 613861, tzinfo=datetime.timezone.utc)) is None
+
+tests\test_p6_late_owner_integration.py:172: AssertionError</failure></testcase><testcase classname="tests.test_p6_late_owner_integration" name="test_living_owner_cannot_turn_temporary_absence_into_business_retry[not_found-purge_run_data]" time="33.798" /><testcase classname="tests.test_p6_late_owner_integration" name="test_living_owner_cannot_turn_temporary_absence_into_business_retry[already_received-export_report]" time="32.722" /><testcase classname="tests.test_p6_late_owner_integration" name="test_living_owner_cannot_turn_temporary_absence_into_business_retry[already_received-import_document]" time="31.455" /><testcase classname="tests.test_p6_late_owner_integration" name="test_living_owner_cannot_turn_temporary_absence_into_business_retry[already_received-delete_document]" time="32.435" /><testcase classname="tests.test_p6_late_owner_integration" name="test_living_owner_cannot_turn_temporary_absence_into_business_retry[already_received-purge_run_data]" time="30.561" /><testcase classname="tests.test_p6_late_owner_integration" name="test_living_owner_cannot_turn_temporary_absence_into_business_retry[no_receipt-export_report]" time="21.707" /><testcase classname="tests.test_p6_late_owner_integration" name="test_living_owner_cannot_turn_temporary_absence_into_business_retry[no_receipt-import_document]" time="22.356" /><testcase classname="tests.test_p6_late_owner_integration" name="test_living_owner_cannot_turn_temporary_absence_into_business_retry[no_receipt-delete_document]" time="19.126" /><testcase classname="tests.test_p6_late_owner_integration" name="test_living_owner_cannot_turn_temporary_absence_into_business_retry[no_receipt-purge_run_data]" time="20.266" /><testcase classname="tests.test_p6_late_owner_integration" name="test_living_owner_cannot_turn_temporary_absence_into_business_retry[revoked-export_report]" time="21.707" /><testcase classname="tests.test_p6_late_owner_integration" name="test_living_owner_cannot_turn_temporary_absence_into_business_retry[revoked-delete_document]" time="21.821" /></testsuite></testsuites>

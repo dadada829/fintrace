@@ -1,0 +1,48 @@
+{
+  "before": [
+    {
+      "proname": "ft_audit_append",
+      "owner_execute": true
+    },
+    {
+      "proname": "ft_audit_genesis",
+      "owner_execute": true
+    },
+    {
+      "proname": "ft_audit_heads_guard",
+      "owner_execute": true
+    },
+    {
+      "proname": "ft_audit_logs_guard",
+      "owner_execute": true
+    },
+    {
+      "proname": "ft_audit_material",
+      "owner_execute": true
+    }
+  ],
+  "initial_append_seq": 1,
+  "after": [
+    {
+      "proname": "ft_audit_append",
+      "owner_execute": false
+    },
+    {
+      "proname": "ft_audit_genesis",
+      "owner_execute": false
+    },
+    {
+      "proname": "ft_audit_heads_guard",
+      "owner_execute": false
+    },
+    {
+      "proname": "ft_audit_logs_guard",
+      "owner_execute": false
+    },
+    {
+      "proname": "ft_audit_material",
+      "owner_execute": false
+    }
+  ],
+  "redeployed_append_sqlstate": "42501"
+}
