@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
 
-from sqlalchemy import Select, select
+from sqlalchemy import Select, select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -424,6 +424,12 @@ async def decide_approval(
         raise ValidationError("decision 必须是 approve 或 deny")
     async with factory() as session:
         await ensure_chain(session, chain_id)
+        # 请求去重先于 run 锁：重复请求等首次事务提交后回读原决定。
+        # hash 碰撞只串行化无关请求；真实身份仍由唯一 UUID 与审批绑定判定。
+        await session.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+            {"key": f"p6:approval-decision:{decision_request_id}"},
+        )
         existing = await session.scalar(
             select(Approval).where(Approval.decision_request_id == decision_request_id)
         )
@@ -433,6 +439,17 @@ async def decide_approval(
             if existing.requester_principal_id != principal.principal_id:
                 # 不向另一个主体确认该审批是否存在。
                 raise NotFoundError("审批不存在")
+            if (
+                existing.reason != reason
+                or existing.expected_version != expected_version
+                or existing.intent_sha256 != intent_sha256
+                or (
+                    existing.risk is RiskLevel.L3
+                    and decision == "approve"
+                    and confirm_target != str((existing.target_scope or {}).get("name") or "")
+                )
+            ):
+                raise RunStateConflictError("相同决策请求对应不同绑定内容")
             if existing.status is ApprovalStatus.APPROVED and decision == "approve":
                 view = await _approval_view(session, existing.approval_id)
                 return view.as_dict()

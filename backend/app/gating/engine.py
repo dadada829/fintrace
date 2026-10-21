@@ -11,9 +11,12 @@ import asyncio
 import uuid
 from typing import Protocol
 
+from sqlalchemy import select
+
 from app.db.models.runs import RunStep
 from app.db.models.workflow import RunWorkflow
 from app.gating import constants as c
+from app.gating.repository import close_unsent_workflow_calls_locked
 from app.runs import repository as core
 
 
@@ -53,7 +56,31 @@ class GovernedRunEngine:
                 phase = workflow.phase
             if phase == c.PHASE_DONE:
                 return
-            if phase == c.PHASE_SUSPENDED or run.cancel_requested_at is not None:
+            if run.cancel_requested_at is not None:
+                async with self.factory() as session:
+                    run = await core.lock_run(session, run_id, **owner)
+                    workflow = await session.get(RunWorkflow, run_id, with_for_update=True)
+                    if workflow is None:
+                        return
+                    await close_unsent_workflow_calls_locked(session, run)
+                    await session.flush()
+                    active = await session.scalar(
+                        select(RunStep.step_id)
+                        .where(
+                            RunStep.run_id == run_id,
+                            RunStep.status.in_((core.StepStatus.RUNNING, core.StepStatus.UNKNOWN)),
+                        )
+                        .limit(1)
+                    )
+                    if active is not None or await core._open_refs(session, run_id):
+                        workflow.block_reason = "unconfirmed_calls"
+                    else:
+                        run.status, run.finished_at = core.RunStatus.CANCELED, core._now()
+                        workflow.phase, workflow.block_reason = c.PHASE_DONE, "canceled"
+                        core.append_event(session, run, "run_canceled", {})
+                    await session.commit()
+                return
+            if phase == c.PHASE_SUSPENDED:
                 return
             try:
                 step = await core.get_next_step(

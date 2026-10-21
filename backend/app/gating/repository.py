@@ -25,6 +25,7 @@ from app.db.models.governance import (
     Approval,
     ApprovalGrant,
     ApprovalStatus,
+    AuditLog,
     EffectStatus,
     GovernanceEffect,
     GovernanceRequest,
@@ -459,10 +460,18 @@ async def register_governed_step_locked(
 
 
 async def close_unsent_workflow_calls_locked(session: AsyncSession, run: Run) -> None:
-    """来源 run 持锁后关闭未发送意图；在途及 unknown 的预留/pin 完整保留。"""
+    """run 持锁后关闭未发送意图；在途及 unknown 的预留/pin 完整保留。"""
     context = run.execution_config.get("workflow_governance")
-    if not context:
-        return
+    chain_id = context["chain_id"] if context else run.execution_config.get("governance_chain_id")
+    if chain_id is None:
+        if run.kind != c.GOVERNED_KIND:
+            return
+        # 兼容冻结链 ID 之前创建的独立请求；从实际审计记录确定，不能猜默认链。
+        chain_id = (
+            await session.execute(
+                select(AuditLog.chain_id).where(AuditLog.run_id == run.run_id).distinct()
+            )
+        ).scalar_one()
     now = await db_now(session)
     calls = (
         await session.scalars(
@@ -508,7 +517,7 @@ async def close_unsent_workflow_calls_locked(session: AsyncSession, run: Run) ->
             run_id=run.run_id,
             call_id=call.call_id,
             status=EffectStatus.NOT_EXECUTED,
-            chain_id=context["chain_id"],
+            chain_id=chain_id,
             principal_id=call.principal_id,
             reason=reason,
         )
@@ -516,7 +525,7 @@ async def close_unsent_workflow_calls_locked(session: AsyncSession, run: Run) ->
             session,
             run_id=run.run_id,
             call_id=call.call_id,
-            chain_id=context["chain_id"],
+            chain_id=chain_id,
             principal_id=call.principal_id,
             reason=reason,
         )
@@ -525,7 +534,7 @@ async def close_unsent_workflow_calls_locked(session: AsyncSession, run: Run) ->
         )
         await append_audit(
             session,
-            chain_id=context["chain_id"],
+            chain_id=chain_id,
             event_type=c.AUDIT_EVENT_DENIED,
             principal_id=call.principal_id,
             run_id=run.run_id,
@@ -619,6 +628,7 @@ async def create_governed_request(
         "workflow_schema_version": "governed-tools-v1",
         "workflow_business_mode": "governance",
         "governance_policy_version": registry.policy_version,
+        "governance_chain_id": chain_id,
         "governance_tool": tool,
         "governance_risk": str(spec.risk),
         "governance_schema_sha256": spec.schema_sha256,
