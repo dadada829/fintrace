@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.320" timestamp="2026-10-21T18:48:54.947426+08:00" hostname="wyh"><testcase classname="tests.test_p6_page_refresh" name="test_outdated_list_response_cannot_duplicate_cards_or_override_status[success]" time="0.057"><failure message="AssertionError: 旧响应不能重复追加卡片&#10;  &#10;  2 !== 1&#10;  &#10;  &#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['D:\\develop\\NodeJS\\node.EXE', 'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\scripts\\p6_probe_approval_refresh.cjs', 'success'], returncode=1, stdout='', stderr='旧响应不能重复追加卡片\n\n2 !== 1\n\n').returncode">old_response = 'success'
+
+    @pytest.mark.parametrize("old_response", ["success", "error"])
+    def test_outdated_list_response_cannot_duplicate_cards_or_override_status(old_response):
+        node = shutil.which("node")
+        assert node, "Node 不可用"
+        result = subprocess.run(
+            [node, str(Path(__file__).resolve().parents[2] / "scripts/p6_probe_approval_refresh.cjs"), old_response],
+            input=render_approval_page(nonce="fixture"), capture_output=True, text=True, timeout=10,
+        )
+&gt;       assert result.returncode == 0, result.stderr
+E       AssertionError: 旧响应不能重复追加卡片
+E         
+E         2 !== 1
+E         
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['D:\\develop\\NodeJS\\node.EXE', 'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\scripts\\p6_probe_approval_refresh.cjs', 'success'], returncode=1, stdout='', stderr='旧响应不能重复追加卡片\n\n2 !== 1\n\n').returncode
+
+tests\test_p6_page_refresh.py:20: AssertionError</failure></testcase><testcase classname="tests.test_p6_page_refresh" name="test_outdated_list_response_cannot_duplicate_cards_or_override_status[error]" time="0.054"><failure message="AssertionError: 旧错误不能覆盖新请求状态&#10;  + actual - expected&#10;  &#10;  + '加载失败：stale fixture error'&#10;  - '共 1 项待办'&#10;  &#10;  &#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['D:\\develop\\NodeJS\\node.EXE', 'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\scrip..., returncode=1, stdout='', stderr=&quot;旧错误不能覆盖新请求状态\n+ actual - expected\n\n+ '加载失败：stale fixture error'\n- '共 1 项待办'\n\n&quot;).returncode">old_response = 'error'
+
+    @pytest.mark.parametrize("old_response", ["success", "error"])
+    def test_outdated_list_response_cannot_duplicate_cards_or_override_status(old_response):
+        node = shutil.which("node")
+        assert node, "Node 不可用"
+        result = subprocess.run(
+            [node, str(Path(__file__).resolve().parents[2] / "scripts/p6_probe_approval_refresh.cjs"), old_response],
+            input=render_approval_page(nonce="fixture"), capture_output=True, text=True, timeout=10,
+        )
+&gt;       assert result.returncode == 0, result.stderr
+E       AssertionError: 旧错误不能覆盖新请求状态
+E         + actual - expected
+E         
+E         + '加载失败：stale fixture error'
+E         - '共 1 项待办'
+E         
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['D:\\develop\\NodeJS\\node.EXE', 'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\scrip..., returncode=1, stdout='', stderr="旧错误不能覆盖新请求状态\n+ actual - expected\n\n+ '加载失败：stale fixture error'\n- '共 1 项待办'\n\n").returncode
+
+tests\test_p6_page_refresh.py:20: AssertionError</failure></testcase></testsuite></testsuites>
