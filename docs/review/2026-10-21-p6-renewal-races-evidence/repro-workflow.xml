@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="2" failures="0" skipped="0" tests="2" time="0.229" timestamp="2026-10-21T13:26:51.188920+08:00" hostname="wyh"><testcase classname="tests.test_p6_renewal_races_integration" name="test_source_workflow_renewal_can_be_approved_and_resume_same_run[False]" time="0.001"><error message="failed on setup with &quot;file C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_p6_renewal_races_integration.py, line 348&#10;  @pytest.mark.parametrize(&quot;pause_before_start&quot;, [False, True])&#10;  async def test_source_workflow_renewal_can_be_approved_and_resume_same_run(&#10;      workflow_context, monkeypatch, pause_before_start&#10;  ):&#10;      ctx = workflow_context&#10;      run = await create_workflow(ctx)&#10;      old = await wait_approval(ctx, run)&#10;      await decide_workflow(ctx, old)&#10;      reached, release = asyncio.Event(), asyncio.Event()&#10;      original = core.start_step&#10;&#10;      async def boundary(*args, **kwargs):&#10;          reached.set()&#10;          await release.wait()&#10;          return await original(*args, **kwargs)&#10;&#10;      task = None&#10;      try:&#10;          if pause_before_start:&#10;              monkeypatch.setattr(core, &quot;start_step&quot;, boundary)&#10;              task = asyncio.create_task(run_worker(ctx, run))&#10;              async with asyncio.timeout(15):&#10;                  await reached.wait()&#10;          renewed = await ctx.runtime.renew(&#10;              ctx.principal,&#10;              call_id=old.call_id,&#10;              renewal_request_id=uuid.uuid4(),&#10;              expected_call_version=2,&#10;          )&#10;          if task is not None:&#10;              release.set()&#10;              async with asyncio.timeout(20):&#10;                  await task&#10;          assert not ctx.journal.exists()&#10;          async with ctx.factory() as session:&#10;              new = await session.get(Approval, uuid.UUID(renewed[&quot;approval_id&quot;]))&#10;          await decide_workflow(ctx, new)&#10;          await run_worker(ctx, run)&#10;          final = await core.get_run(ctx.factory, run.run_id)&#10;          evidence(&#10;              f&quot;renewal-workflow-{pause_before_start}&quot;,&#10;              {&quot;status&quot;: final.status.value, &quot;same_run&quot;: str(new.run_id) == str(run.run_id)},&#10;          )&#10;          assert final.status.value == &quot;succeeded&quot;&#10;          assert (&#10;              new.run_id == run.run_id&#10;              and len(ctx.journal.read_text(encoding=&quot;utf-8&quot;).splitlines()) == 1&#10;          )&#10;      finally:&#10;          release.set()&#10;          if task is not None:&#10;              if not task.done():&#10;                  task.cancel()&#10;              await asyncio.gather(task, return_exceptions=True)&#10;E       fixture 'workflow_context' not found&#10;&gt;       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, context, cov, degraded_client, doctest_namespace, echo_router, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, isolated, monkeypatch, no_cover, p6_factory, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, samples_html, subtests, tmp_app_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unready_client, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory&#10;&gt;       use 'pytest --fixtures [testpath]' for help on them.&#10;&#10;C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_p6_renewal_races_integration.py:348&quot;">file C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_p6_renewal_races_integration.py, line 348
+  @pytest.mark.parametrize("pause_before_start", [False, True])
+  async def test_source_workflow_renewal_can_be_approved_and_resume_same_run(
+      workflow_context, monkeypatch, pause_before_start
+  ):
+      ctx = workflow_context
+      run = await create_workflow(ctx)
+      old = await wait_approval(ctx, run)
+      await decide_workflow(ctx, old)
+      reached, release = asyncio.Event(), asyncio.Event()
+      original = core.start_step
+
+      async def boundary(*args, **kwargs):
+          reached.set()
+          await release.wait()
+          return await original(*args, **kwargs)
+
+      task = None
+      try:
+          if pause_before_start:
+              monkeypatch.setattr(core, "start_step", boundary)
+              task = asyncio.create_task(run_worker(ctx, run))
+              async with asyncio.timeout(15):
+                  await reached.wait()
+          renewed = await ctx.runtime.renew(
+              ctx.principal,
+              call_id=old.call_id,
+              renewal_request_id=uuid.uuid4(),
+              expected_call_version=2,
+          )
+          if task is not None:
+              release.set()
+              async with asyncio.timeout(20):
+                  await task
+          assert not ctx.journal.exists()
+          async with ctx.factory() as session:
+              new = await session.get(Approval, uuid.UUID(renewed["approval_id"]))
+          await decide_workflow(ctx, new)
+          await run_worker(ctx, run)
+          final = await core.get_run(ctx.factory, run.run_id)
+          evidence(
+              f"renewal-workflow-{pause_before_start}",
+              {"status": final.status.value, "same_run": str(new.run_id) == str(run.run_id)},
+          )
+          assert final.status.value == "succeeded"
+          assert (
+              new.run_id == run.run_id
+              and len(ctx.journal.read_text(encoding="utf-8").splitlines()) == 1
+          )
+      finally:
+          release.set()
+          if task is not None:
+              if not task.done():
+                  task.cancel()
+              await asyncio.gather(task, return_exceptions=True)
+E       fixture 'workflow_context' not found
+&gt;       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, context, cov, degraded_client, doctest_namespace, echo_router, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, isolated, monkeypatch, no_cover, p6_factory, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, samples_html, subtests, tmp_app_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unready_client, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory
+&gt;       use 'pytest --fixtures [testpath]' for help on them.
+
+C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_p6_renewal_races_integration.py:348</error></testcase><testcase classname="tests.test_p6_renewal_races_integration" name="test_source_workflow_renewal_can_be_approved_and_resume_same_run[True]" time="0.000"><error message="failed on setup with &quot;file C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_p6_renewal_races_integration.py, line 348&#10;  @pytest.mark.parametrize(&quot;pause_before_start&quot;, [False, True])&#10;  async def test_source_workflow_renewal_can_be_approved_and_resume_same_run(&#10;      workflow_context, monkeypatch, pause_before_start&#10;  ):&#10;      ctx = workflow_context&#10;      run = await create_workflow(ctx)&#10;      old = await wait_approval(ctx, run)&#10;      await decide_workflow(ctx, old)&#10;      reached, release = asyncio.Event(), asyncio.Event()&#10;      original = core.start_step&#10;&#10;      async def boundary(*args, **kwargs):&#10;          reached.set()&#10;          await release.wait()&#10;          return await original(*args, **kwargs)&#10;&#10;      task = None&#10;      try:&#10;          if pause_before_start:&#10;              monkeypatch.setattr(core, &quot;start_step&quot;, boundary)&#10;              task = asyncio.create_task(run_worker(ctx, run))&#10;              async with asyncio.timeout(15):&#10;                  await reached.wait()&#10;          renewed = await ctx.runtime.renew(&#10;              ctx.principal,&#10;              call_id=old.call_id,&#10;              renewal_request_id=uuid.uuid4(),&#10;              expected_call_version=2,&#10;          )&#10;          if task is not None:&#10;              release.set()&#10;              async with asyncio.timeout(20):&#10;                  await task&#10;          assert not ctx.journal.exists()&#10;          async with ctx.factory() as session:&#10;              new = await session.get(Approval, uuid.UUID(renewed[&quot;approval_id&quot;]))&#10;          await decide_workflow(ctx, new)&#10;          await run_worker(ctx, run)&#10;          final = await core.get_run(ctx.factory, run.run_id)&#10;          evidence(&#10;              f&quot;renewal-workflow-{pause_before_start}&quot;,&#10;              {&quot;status&quot;: final.status.value, &quot;same_run&quot;: str(new.run_id) == str(run.run_id)},&#10;          )&#10;          assert final.status.value == &quot;succeeded&quot;&#10;          assert (&#10;              new.run_id == run.run_id&#10;              and len(ctx.journal.read_text(encoding=&quot;utf-8&quot;).splitlines()) == 1&#10;          )&#10;      finally:&#10;          release.set()&#10;          if task is not None:&#10;              if not task.done():&#10;                  task.cancel()&#10;              await asyncio.gather(task, return_exceptions=True)&#10;E       fixture 'workflow_context' not found&#10;&gt;       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, context, cov, degraded_client, doctest_namespace, echo_router, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, isolated, monkeypatch, no_cover, p6_factory, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, samples_html, subtests, tmp_app_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unready_client, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory&#10;&gt;       use 'pytest --fixtures [testpath]' for help on them.&#10;&#10;C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_p6_renewal_races_integration.py:348&quot;">file C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_p6_renewal_races_integration.py, line 348
+  @pytest.mark.parametrize("pause_before_start", [False, True])
+  async def test_source_workflow_renewal_can_be_approved_and_resume_same_run(
+      workflow_context, monkeypatch, pause_before_start
+  ):
+      ctx = workflow_context
+      run = await create_workflow(ctx)
+      old = await wait_approval(ctx, run)
+      await decide_workflow(ctx, old)
+      reached, release = asyncio.Event(), asyncio.Event()
+      original = core.start_step
+
+      async def boundary(*args, **kwargs):
+          reached.set()
+          await release.wait()
+          return await original(*args, **kwargs)
+
+      task = None
+      try:
+          if pause_before_start:
+              monkeypatch.setattr(core, "start_step", boundary)
+              task = asyncio.create_task(run_worker(ctx, run))
+              async with asyncio.timeout(15):
+                  await reached.wait()
+          renewed = await ctx.runtime.renew(
+              ctx.principal,
+              call_id=old.call_id,
+              renewal_request_id=uuid.uuid4(),
+              expected_call_version=2,
+          )
+          if task is not None:
+              release.set()
+              async with asyncio.timeout(20):
+                  await task
+          assert not ctx.journal.exists()
+          async with ctx.factory() as session:
+              new = await session.get(Approval, uuid.UUID(renewed["approval_id"]))
+          await decide_workflow(ctx, new)
+          await run_worker(ctx, run)
+          final = await core.get_run(ctx.factory, run.run_id)
+          evidence(
+              f"renewal-workflow-{pause_before_start}",
+              {"status": final.status.value, "same_run": str(new.run_id) == str(run.run_id)},
+          )
+          assert final.status.value == "succeeded"
+          assert (
+              new.run_id == run.run_id
+              and len(ctx.journal.read_text(encoding="utf-8").splitlines()) == 1
+          )
+      finally:
+          release.set()
+          if task is not None:
+              if not task.done():
+                  task.cancel()
+              await asyncio.gather(task, return_exceptions=True)
+E       fixture 'workflow_context' not found
+&gt;       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, context, cov, degraded_client, doctest_namespace, echo_router, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, isolated, monkeypatch, no_cover, p6_factory, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, samples_html, subtests, tmp_app_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unready_client, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory
+&gt;       use 'pytest --fixtures [testpath]' for help on them.
+
+C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_p6_renewal_races_integration.py:348</error></testcase></testsuite></testsuites>

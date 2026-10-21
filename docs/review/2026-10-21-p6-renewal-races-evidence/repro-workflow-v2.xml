@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="19.590" timestamp="2026-10-21T13:27:07.546066+08:00" hostname="wyh"><testcase classname="tests.test_p6_renewal_races_integration" name="test_source_workflow_renewal_can_be_approved_and_resume_same_run[False]" time="10.043"><failure message="app.errors.exceptions.RunStateConflictError: [RUN_4002] 来源流程缺少审批恢复阶段">tests\test_p6_renewal_races_integration.py:385: in test_source_workflow_renewal_can_be_approved_and_resume_same_run
+    await decide_workflow(ctx, new)
+tests\test_p6_workflow_integration.py:146: in decide
+    return await ctx.runtime.decide(
+app\gating\runtime.py:286: in decide
+    result = await decide_approval(
+app\gating\approvals.py:580: in decide_approval
+    raise RunStateConflictError("来源流程缺少审批恢复阶段")
+E   app.errors.exceptions.RunStateConflictError: [RUN_4002] 来源流程缺少审批恢复阶段</failure></testcase><testcase classname="tests.test_p6_renewal_races_integration" name="test_source_workflow_renewal_can_be_approved_and_resume_same_run[True]" time="9.044"><failure message="app.errors.exceptions.RunStateConflictError: [RUN_4002] 来源流程缺少审批恢复阶段">tests\test_p6_renewal_races_integration.py:385: in test_source_workflow_renewal_can_be_approved_and_resume_same_run
+    await decide_workflow(ctx, new)
+tests\test_p6_workflow_integration.py:146: in decide
+    return await ctx.runtime.decide(
+app\gating\runtime.py:286: in decide
+    result = await decide_approval(
+app\gating\approvals.py:580: in decide_approval
+    raise RunStateConflictError("来源流程缺少审批恢复阶段")
+E   app.errors.exceptions.RunStateConflictError: [RUN_4002] 来源流程缺少审批恢复阶段</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,20 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+____ test_renewal_between_prepare_and_start_preserves_new_pending_approval ____
+tests\test_p6_renewal_races_integration.py:187: in test_renewal_between_prepare_and_start_preserves_new_pending_approval
+    assert row == ("pending", "pending", "pending", "suspended")
+E   AssertionError: assert ('denied', 'd...ding', 'done') == ('pending', '..., 'suspended')
+E     
+E     At index 0 diff: 'denied' != 'pending'
+E     Use -v to get more diff
+----------------------------- Captured log setup ------------------------------
+WARNING  fintrace.redis:redis.py:90 redis_connect_failed
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_p6_renewal_races_integration.py::test_renewal_between_prepare_and_start_preserves_new_pending_approval
+1 failed, 7 deselected, 1 warning in 7.47s

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="7" time="26.001" timestamp="2026-10-21T13:21:24.549677+08:00" hostname="wyh"><testcase classname="tests.test_p6_renewal_races_integration" name="test_concurrent_renewal_has_one_generation_and_idempotent_replay[True]" time="6.147"><failure message="assert [202, 409] == [202, 202]&#10;  &#10;  At index 1 diff: 409 != 202&#10;  Use -v to get more diff">tests\test_p6_renewal_races_integration.py:53: in test_concurrent_renewal_has_one_generation_and_idempotent_replay
+    assert sorted(statuses) == ([202, 202] if same_id else [202, 409])
+E   assert [202, 409] == [202, 202]
+E     
+E     At index 1 diff: 409 != 202
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.test_p6_renewal_races_integration" name="test_concurrent_renewal_has_one_generation_and_idempotent_replay[False]" time="3.123" /><testcase classname="tests.test_p6_renewal_races_integration" name="test_renewal_cannot_replace_a_started_attempt[False]" time="4.332"><failure message="assert 202 == 409&#10; +  where 202 = &lt;Response [202 Accepted]&gt;.status_code">tests\test_p6_renewal_races_integration.py:107: in test_renewal_cannot_replace_a_started_attempt
+    assert response.status_code == 409
+E   assert 202 == 409
+E    +  where 202 = &lt;Response [202 Accepted]&gt;.status_code</failure></testcase><testcase classname="tests.test_p6_renewal_races_integration" name="test_renewal_cannot_replace_a_started_attempt[True]" time="3.773" /><testcase classname="tests.test_p6_renewal_races_integration" name="test_renewal_rejects_stopped_run_without_new_approval[cancel]" time="2.437"><failure message="assert 202 == 409&#10; +  where 202 = &lt;Response [202 Accepted]&gt;.status_code">tests\test_p6_renewal_races_integration.py:129: in test_renewal_rejects_stopped_run_without_new_approval
+    assert response.status_code == 409
+E   assert 202 == 409
+E    +  where 202 = &lt;Response [202 Accepted]&gt;.status_code</failure></testcase><testcase classname="tests.test_p6_renewal_races_integration" name="test_renewal_rejects_stopped_run_without_new_approval[terminal]" time="2.609"><failure message="assert 202 == 409&#10; +  where 202 = &lt;Response [202 Accepted]&gt;.status_code">tests\test_p6_renewal_races_integration.py:129: in test_renewal_rejects_stopped_run_without_new_approval
+    assert response.status_code == 409
+E   assert 202 == 409
+E    +  where 202 = &lt;Response [202 Accepted]&gt;.status_code</failure></testcase><testcase classname="tests.test_p6_renewal_races_integration" name="test_renewal_rejects_stopped_run_without_new_approval[stopped]" time="3.113"><failure message="assert 202 == 409&#10; +  where 202 = &lt;Response [202 Accepted]&gt;.status_code">tests\test_p6_renewal_races_integration.py:129: in test_renewal_rejects_stopped_run_without_new_approval
+    assert response.status_code == 409
+E   assert 202 == 409
+E    +  where 202 = &lt;Response [202 Accepted]&gt;.status_code</failure></testcase></testsuite></testsuites>
