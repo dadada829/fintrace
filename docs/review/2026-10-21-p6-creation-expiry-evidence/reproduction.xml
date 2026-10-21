@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="3" time="11.807" timestamp="2026-10-21T18:05:47.863965+08:00" hostname="wyh"><testcase classname="tests.test_p6_creation_races_integration" name="test_concurrent_create_replays_or_rejects_changed_input[False]" time="5.492"><failure message="AssertionError: assert [202, 'IntegrityError'] == [202, 202]&#10;  &#10;  At index 1 diff: 'IntegrityError' != 202&#10;  Use -v to get more diff">context = namespace(factory=async_sessionmaker(class_='AsyncSession', bind=&lt;sqlalchemy.ext.asyncio.engine.AsyncEngine object at ...30/.zcode/workspace/default/fintrace/backend/pytest-of-wyh30/pytest-96/test_concurrent_create_replays0/journal.jsonl'))
+changed = False
+
+    @pytest.mark.parametrize("changed", [False, True])
+    async def test_concurrent_create_replays_or_rejects_changed_input(context, changed):
+        first = payload()
+        second = {**first, "input": {**first["input"], "report_sha256": "b" * 64}} if changed else first
+        before = await snapshot(context)
+        results, waits = await concurrent_create(context, [first, second])
+        statuses = [r.status_code if isinstance(r, httpx.Response) else type(r).__name__ for r in results]
+        evidence(f"create-race-{changed}", {"statuses": statuses, "waits": waits})
+&gt;       assert sorted(statuses, key=str) == ([202, 409] if changed else [202, 202])
+E       AssertionError: assert [202, 'IntegrityError'] == [202, 202]
+E         
+E         At index 1 diff: 'IntegrityError' != 202
+E         Use -v to get more diff
+
+tests\test_p6_creation_races_integration.py:84: AssertionError</failure></testcase><testcase classname="tests.test_p6_creation_races_integration" name="test_concurrent_create_replays_or_rejects_changed_input[True]" time="2.747"><failure message="AssertionError: assert [202, 'IntegrityError'] == [202, 409]&#10;  &#10;  At index 1 diff: 'IntegrityError' != 409&#10;  Use -v to get more diff">context = namespace(factory=async_sessionmaker(class_='AsyncSession', bind=&lt;sqlalchemy.ext.asyncio.engine.AsyncEngine object at ...30/.zcode/workspace/default/fintrace/backend/pytest-of-wyh30/pytest-96/test_concurrent_create_replays1/journal.jsonl'))
+changed = True
+
+    @pytest.mark.parametrize("changed", [False, True])
+    async def test_concurrent_create_replays_or_rejects_changed_input(context, changed):
+        first = payload()
+        second = {**first, "input": {**first["input"], "report_sha256": "b" * 64}} if changed else first
+        before = await snapshot(context)
+        results, waits = await concurrent_create(context, [first, second])
+        statuses = [r.status_code if isinstance(r, httpx.Response) else type(r).__name__ for r in results]
+        evidence(f"create-race-{changed}", {"statuses": statuses, "waits": waits})
+&gt;       assert sorted(statuses, key=str) == ([202, 409] if changed else [202, 202])
+E       AssertionError: assert [202, 'IntegrityError'] == [202, 409]
+E         
+E         At index 1 diff: 'IntegrityError' != 409
+E         Use -v to get more diff
+
+tests\test_p6_creation_races_integration.py:84: AssertionError</failure></testcase><testcase classname="tests.test_p6_creation_races_integration" name="test_lost_committed_response_replays_original_without_side_effects" time="3.031" /></testsuite></testsuites>

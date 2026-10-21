@@ -1,0 +1,181 @@
+[WARNING] Unstaged files detected.
+[INFO] Stashing unstaged files to C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p6-workflow-20261020\precommit-cache\patch1792577984-9532.
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check yaml...........................................(no files to check)Skipped
+check toml...........................................(no files to check)Skipped
+check json...........................................(no files to check)Skipped
+check for merge conflicts................................................Passed
+check for added large files..............................................Passed
+detect private key.......................................................Passed
+mixed line ending........................................................Passed
+uv 依赖锁一致性（离线，不更新锁）........................................Passed
+ruff 检查（与 make lint 同目录同参数）...................................Passed
+ruff 格式检查（与 make lint 同目录同参数）...............................Passed
+backend 快速测试（仅单元测试，不连外部依赖）.............................Failed
+- hook id: backend-pytest-fast
+- exit code: 1
+
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+...................................................................F
+================================== FAILURES ===================================
+___ test_native_console_helper_ignores_garbage_after_valid_character_count ____
+
+tmp_path = WindowsPath('C:/Users/wyh30/.zcode/workspace/default/fintrace/backend/pytest-of-wyh30/pytest-101/test_native_console_helper_ign0')
+
+    @pytest.mark.skipif(os.name != "nt", reason="Windows PowerShell 5.1 native console helper")
+    def test_native_console_helper_ignores_garbage_after_valid_character_count(tmp_path):
+        body = (ROOT / "scripts/p3_engineering_console_command.ps1").read_text("utf-8-sig")
+        source = body.split("$bridgeSource=@'", 1)[1].split("'@", 1)[0]
+        script = tmp_path / "console-buffer-test.ps1"
+        text = (
+            "$code=@'"
+            + source
+            + "'@\nAdd-Type -TypeDefinition $code\n"
+            + r"""
+    $valid='PS D:\fintrace-engineering> '
+    $buffer=New-Object System.Text.StringBuilder($valid + [char]9328)
+    $tail=[FintraceEngineeringConsole]::BoundedText($buffer,[uint32]$valid.Length)
+    if($tail -cne $valid){throw 'GarbageTailNotRemoved'}
+    $rejected=$false
+    try{[FintraceEngineeringConsole]::BoundedText($buffer,[uint32]($buffer.Length+1))}
+    catch{$rejected=$true}
+    if(-not $rejected){throw 'InvalidBufferBoundaryAccepted'}
+    Write-Output 'BoundedConsoleTailPassed'
+    """
+        )
+        script.write_bytes(text.encode("utf-8-sig"))
+        # 固定系统 PowerShell；命令仅由受跟踪 C# 源码和本测试字面量生成。
+        # 临时文件保留供失败诊断；用命令参数执行，使 AllSigned 环境也能运行，
+        # 不修改机器执行策略。Stop 保证编译或任何断言失败都会使子进程失败。
+>       result = subprocess.run(  # noqa: S603
+            [
+                "C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe",
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                "$ErrorActionPreference='Stop';\n" + text,
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=True,
+        )
+
+tests\test_p3_public_accuracy_preaccept.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+input = None, capture_output = True, timeout = 30, check = True
+popenargs = (['C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe', '-NoProfile', '-NonInteractive', '-Command', "$ErrorAct...jected=$true}\nif(-not $rejected){throw 'InvalidBufferBoundaryAccepted'}\nWrite-Output 'BoundedConsoleTailPassed'\n"],)
+kwargs = {'text': True, 'stdout': -1, 'stderr': -1}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe', '-NoProfile', '-NonInteractive', '-Command', '$ErrorActionPreference=\'Stop\';\n$code=@\'\nusing System;\nusing System.Runtime.InteropServices;\nusing System.Text;\npublic class FintraceEngineeringConsole {\n [DllImport("kernel32.dll",SetLastError=true)] static extern bool FreeConsole();\n [DllImport("kernel32.dll",SetLastError=true)] static extern bool AttachConsole(uint processId);\n [DllImport("kernel32.dll",SetLastError=true)] static extern IntPtr GetStdHandle(int kind);\n [DllImport("kernel32.dll",SetLastError=true)] static extern bool SetStdHandle(int kind,IntPtr handle);\n [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern IntPtr CreateFile(string name,uint access,uint share,IntPtr security,uint creation,uint flags,IntPtr template);\n [DllImport("kernel32.dll",SetLastError=true)] static extern bool CloseHandle(IntPtr handle);\n [StructLayout(LayoutKind.Sequential)] public struct Coord {public short X;public short Y;}\n [StructLayout(LayoutKind.Sequential)] public struct Rect {public short Left,Top,Right,Bottom;}\n [StructLayout(LayoutKind.Sequential)] public struct BufferInfo {public Coord Size,Cursor;public ushort Attributes;public Rect Window;public Coord Maximum;}\n [StructLayout(LayoutKind.Explicit,Size=20)] public struct InputRecord {\n  [FieldOffset(0)] public ushort EventType;\n  [FieldOffset(4)] public int KeyDown;\n  [FieldOffset(8)] public ushort RepeatCount;\n  [FieldOffset(10)] public ushort VirtualKey;\n  [FieldOffset(12)] public ushort ScanCode;\n  [FieldOffset(14)] public char Character;\n  [FieldOffset(16)] public uint ControlState;\n }\n [DllImport("kernel32.dll",SetLastError=true)] static extern bool GetConsoleScreenBufferInfo(IntPtr handle,out BufferInfo info);\n [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern bool ReadConsoleOutputCharacter(IntPtr handle,StringBuilder text,uint count,Coord start,out uint read);\n [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern bool PeekConsoleInput(IntPtr handle,[Out] InputRecord[] records,uint count,out uint read);\n [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern bool WriteConsoleInput(IntPtr handle,InputRecord[] records,uint count,out uint written);\n public class Result {public bool Attached;public int Error;public string PromptTail;public uint ReadCount;public int MarshalledLength;public uint EventsWritten;public string Status;}\n public static string BoundedText(StringBuilder text,uint count) {\n  if(count>text.Length)throw new ArgumentOutOfRangeException("count");\n  return text.ToString(0,(int)count);\n }\n public static Result Send(uint pid,string command,bool probeOnly) {\n  var result=new Result();var oldInput=GetStdHandle(-10);var oldOutput=GetStdHandle(-11);var oldError=GetStdHandle(-12);\n  FreeConsole();\n  if(!AttachConsole(pid)){result.Error=Marshal.GetLastWin32Error();result.Status="AttachFailed";return result;}\n  result.Attached=true;IntPtr input=new IntPtr(-1),output=new IntPtr(-1);\n  try {\n   output=CreateFile("CONOUT$",0x80000000,3,IntPtr.Zero,3,0,IntPtr.Zero);\n   input=CreateFile("CONIN$",0xC0000000,3,IntPtr.Zero,3,0,IntPtr.Zero);\n   BufferInfo info;if(!GetConsoleScreenBufferInfo(output,out info)){result.Error=Marshal.GetLastWin32Error();result.Status="ReadFailed";return result;}\n   short startY=(short)Math.Max(0,info.Cursor.Y-2);uint count=(uint)Math.Min(4096,(info.Cursor.Y-startY)*info.Size.X+info.Cursor.X);\n   var text=new StringBuilder((int)count);uint read;\n   if(!ReadConsoleOutputCharacter(output,text,count,new Coord{X=0,Y=startY},out read)){result.Error=Marshal.GetLastWin32Error();result.Status="ReadFailed";return result;}\n   // ReadConsoleOutputCharacter 不补 NUL；只取实际有效字符，忽略封送缓冲尾字。\n   result.ReadCount=read;result.MarshalledLength=text.Length;result.PromptTail=BoundedText(text,read);\n   if(!System.Text.RegularExpressions.Regex.IsMatch(result.PromptTail,@"PS [^>\\r\\n]+>\\s*$")){result.Status="NoIdlePrompt";return result;}\n   if(probeOnly){result.Status="IdlePrompt";return result;}\n   var pending=new InputRecord[256];uint pendingCount;\n   if(!PeekConsoleInput(input,pending,256,out pendingCount)){result.Error=Marshal.GetLastWin32Error();result.Status="PeekFailed";return result;}\n   for(int n=0;n<pendingCount;n++)if(pending[n].EventType==1 && pending[n].KeyDown!=0){result.Status="PendingUserKey";return result;}\n   string line=command+"\\r";var events=new InputRecord[line.Length*2];\n   for(int n=0;n<line.Length;n++){\n    var item=new InputRecord{EventType=1,KeyDown=1,RepeatCount=1,Character=line[n],VirtualKey=(ushort)(line[n]==\'\\r\'?13:0),ScanCode=(ushort)(line[n]==\'\\r\'?28:0)};\n    events[n*2]=item;item.KeyDown=0;events[n*2+1]=item;\n   }\n   uint written;if(!WriteConsoleInput(input,events,(uint)events.Length,out written)){result.Error=Marshal.GetLastWin32Error();result.Status="WriteFailed";return result;}\n   result.EventsWritten=written;result.Status=written==events.Length?"Submitted":"PartialWrite";return result;\n  } finally {if(input!=new IntPtr(-1))CloseHandle(input);if(output!=new IntPtr(-1))CloseHandle(output);FreeConsole();SetStdHandle(-10,oldInput);SetStdHandle(-11,oldOutput);SetStdHandle(-12,oldError);}\n }\n}\n\'@\nAdd-Type -TypeDefinition $code\n\n$valid=\'PS D:\\fintrace-engineering> \'\n$buffer=New-Object System.Text.StringBuilder($valid + [char]9328)\n$tail=[FintraceEngineeringConsole]::BoundedText($buffer,[uint32]$valid.Length)\nif($tail -cne $valid){throw \'GarbageTailNotRemoved\'}\n$rejected=$false\ntry{[FintraceEngineeringConsole]::BoundedText($buffer,[uint32]($buffer.Length+1))}\ncatch{$rejected=$true}\nif(-not $rejected){throw \'InvalidBufferBoundaryAccepted\'}\nWrite-Output \'BoundedConsoleTailPassed\'\n']' returned non-zero exit status 1.
+
+D:\develop\Miniconda3\Lib\subprocess.py:577: CalledProcessError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_p3_public_accuracy_preaccept.py::test_native_console_helper_ignores_garbage_after_valid_character_count
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+
+[INFO] Restored changes from C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p6-workflow-20261020\precommit-cache\patch1792577984-9532.
