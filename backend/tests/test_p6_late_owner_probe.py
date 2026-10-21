@@ -1,14 +1,62 @@
 """暂停探针的控制边界；不访问数据库或真实服务。"""
 
+import asyncio
 import json
 import sys
 import uuid
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
 from scripts import p6_late_owner_probe as probe
 
 from app.mcp.client import StdioMcpClient
+
+
+@pytest.mark.parametrize(
+    "acquired,start,end,valid",
+    [
+        (False, -2, -1, True),
+        (True, -1, 1, True),
+        (True, -2, -1, False),
+        (False, 0, 1, False),
+    ],
+)
+def test_claim_judgment_uses_database_time_window(acquired, start, end, valid):
+    expiry = datetime(2026, 10, 21, tzinfo=UTC)
+    if valid:
+        probe.validate_claim_window(
+            expiry, expiry + timedelta(seconds=start), expiry + timedelta(seconds=end), acquired
+        )
+    else:
+        with pytest.raises(AssertionError):
+            probe.validate_claim_window(
+                expiry, expiry + timedelta(seconds=start), expiry + timedelta(seconds=end), acquired
+            )
+
+
+async def test_pause_barrier_drains_heartbeat_and_blocks_new_transactions():
+    started, release = asyncio.Event(), asyncio.Event()
+    calls = []
+
+    async def heartbeat():
+        calls.append("entered")
+        started.set()
+        await release.wait()
+        calls.append("committed")
+        return True
+
+    barrier = probe.HeartbeatBarrier(heartbeat)
+    task = asyncio.create_task(barrier.heartbeat())
+    await started.wait()
+    draining = asyncio.create_task(barrier.stop())
+    await asyncio.sleep(0)
+    assert not draining.done() and barrier.active == 1
+    assert await barrier.heartbeat() is True and calls == ["entered"]
+    release.set()
+    await task
+    await draining
+    assert calls == ["entered", "committed"] and barrier.active == 0
 
 
 def arguments(tmp_path, **changes):
@@ -123,6 +171,9 @@ async def test_only_real_lease_loss_is_accepted_and_instrumentation_is_restored(
     monkeypatch.setattr(probe, "PauseGate", lambda args: gate)
     old_crash = probe.gateway.crash
     old_settle = probe.repository.settle_and_succeed
+    old_heartbeat = probe.repository.heartbeat
+    old_intent = probe.repository.record_dispatch_intent
+    old_call = probe.gateway.McpClientPool.call_tool
 
     async def run(args):
         error = probe.repository.LeaseLostError("fixture stale owner")
@@ -149,6 +200,9 @@ async def test_only_real_lease_loss_is_accepted_and_instrumentation_is_restored(
             await probe.execute(arguments(tmp_path))
     assert probe.gateway.crash is old_crash
     assert probe.repository.settle_and_succeed is old_settle
+    assert probe.repository.heartbeat is old_heartbeat
+    assert probe.repository.record_dispatch_intent is old_intent
+    assert probe.gateway.McpClientPool.call_tool is old_call
 
 
 async def test_disabled_supplier_idempotency_really_executes_duplicate_requests(

@@ -279,21 +279,54 @@ def test_deployment_is_repeatable_and_locks_function_paths(isolated):
         configure_audit_permissions(connection, schema=isolated["schema"], **args)
         rows = connection.execute(
             text(
-                "SELECT p.proname,p.prosecdef,p.proconfig,r.rolname,r.rolcanlogin "
+                "SELECT p.proname,p.prosecdef,p.proconfig,r.rolname,r.rolcanlogin, "
+                "has_function_privilege(r.rolname,p.oid,'EXECUTE') "
                 "FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace "
                 "JOIN pg_roles r ON r.oid=p.proowner WHERE n.nspname=:schema"
             ),
             {"schema": isolated["schema"]},
         ).all()
         assert len(rows) == 5
-        for name, definer, config, owner, can_login in rows:
+        for name, definer, config, owner, can_login, can_execute in rows:
             assert owner == args["owner"] and not can_login
+            assert can_execute
             assert definer == (name in ("ft_audit_genesis", "ft_audit_append"))
             assert len(config) == 1 and config[0].endswith(", public, pg_temp")
             assert isolated["schema"] in config[0] and config[0].startswith(
                 "search_path=pg_catalog,"
             )
     record("deployment-repeatable", functions=5, fixed_paths=True, owner_can_login=False)
+
+
+async def test_redeployment_keeps_owner_execution_and_repository_append(isolated):
+    engine = create_async_engine(
+        isolated["urls"]["application"].set(drivername="postgresql+asyncpg"),
+        connect_args={"server_settings": {"search_path": f"{isolated['schema']},public"}},
+    )
+    factory = async_sessionmaker(engine, expire_on_commit=False, autoflush=False)
+    args = {key: isolated["roles"][key] for key in ("owner", "application", "anchor")}
+    sequences = []
+    try:
+        for _ in range(3):
+            with isolated["admin"].begin() as connection:
+                configure_audit_permissions(connection, schema=isolated["schema"], **args)
+            async with factory() as session:
+                seq, _ = await append_audit(
+                    session, chain_id="governance", event_type="redeploy-proof"
+                )
+                await session.commit()
+                denied = await session.scalar(
+                    text(
+                        "SELECT has_table_privilege(current_user,'audit_logs',"
+                        "'INSERT,UPDATE,DELETE,TRUNCATE')"
+                    )
+                )
+                assert not denied
+                sequences.append(seq)
+        assert sequences == list(range(sequences[0], sequences[0] + 3))
+        record("redeploy-append", deployments=3, sequences=sequences, application_table_write=False)
+    finally:
+        await engine.dispose()
 
 
 @pytest.mark.parametrize("mode", ["login-owner", "privileged-app", "membership", "schema-owner"])

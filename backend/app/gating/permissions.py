@@ -165,6 +165,8 @@ def configure_audit_permissions(
             )
         )
         connection.execute(text(f"ALTER FUNCTION {function} OWNER TO {writer}"))
+        # 重部署时 owner 已是 writer；前面的 REVOKE 会撤销其自身 EXECUTE，必须显式恢复。
+        connection.execute(text(f"GRANT EXECUTE ON FUNCTION {function} TO {writer}"))
     for signature in FUNCTIONS[3:]:
         function = f"{target}.{signature}"
         connection.execute(text(f"ALTER FUNCTION {function} SECURITY DEFINER"))

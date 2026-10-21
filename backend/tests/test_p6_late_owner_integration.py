@@ -10,6 +10,7 @@ import uuid
 from pathlib import Path
 
 import pytest
+from scripts.p6_late_owner_probe import validate_claim_window
 from sqlalchemy import text
 
 from app.errors import ApprovalDeniedError, RunStateConflictError
@@ -163,21 +164,26 @@ async def test_living_owner_cannot_turn_temporary_absence_into_business_retry(
         paused = proof[0]
         assert paused["event"] == "paused" and paused["pid"] != os.getpid()
         assert paused["mode"] == "blocking_main_thread" and paused["point"] == point
+        assert paused["heartbeat_quiesced"] and paused["heartbeat_inflight"] == 0
         assert paused["run_id"] == str(run.run_id) and paused["call_id"] == str(original.call_id)
         assert paused["step_id"] == str(original.step_id)
         assert paused["fingerprint"] == original.action_fingerprint
         before = await core.get_run(ctx.factory, run.run_id)
         assert before.budget_snapshot["tool_calls"]["reserved"] == "1"
         assert len(journal(ctx)) == (1 if mode == "already_received" else 0)
-        assert (
-            await core.claim_run(
-                ctx.factory,
-                run.run_id,
-                worker_instance="p6-early-contender",
-                lease_ttl_s=6,
-                include_workflows=True,
-            )
-            is None
+        async with ctx.factory() as session:
+            probe_started = await session.scalar(text("SELECT clock_timestamp()"))
+        early = await core.claim_run(
+            ctx.factory,
+            run.run_id,
+            worker_instance="p6-early-contender",
+            lease_ttl_s=6,
+            include_workflows=True,
+        )
+        async with ctx.factory() as session:
+            probe_finished = await session.scalar(text("SELECT clock_timestamp()"))
+        validate_claim_window(
+            before.lease_expires_at, probe_started, probe_finished, early is not None
         )
         # 只等 PG 自然 lease 到期；不更新 owner、过期时间或 fencing。
         fencing = await execute(ctx, run, natural_wait=True)
@@ -286,6 +292,12 @@ async def test_living_owner_cannot_turn_temporary_absence_into_business_retry(
         evidence(
             f"late-owner-{mode}-{tool}",
             {
+                "early_probe": {
+                    "started_at": probe_started.isoformat(),
+                    "finished_at": probe_finished.isoformat(),
+                    "old_expiry": before.lease_expires_at.isoformat(),
+                    "acquired": early is not None,
+                },
                 "mode": mode,
                 "tool": tool,
                 "point": point,
