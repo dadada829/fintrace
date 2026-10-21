@@ -395,6 +395,14 @@ class Gateway:
                     return "suspended"
             return "dispatch"
 
+    async def _check_start_locked(self, session: AsyncSession, run: Run, step: RunStep) -> None:
+        """续批与领取以同一 run 锁仲裁，旧 prepare 不能启动新一代待批步骤。"""
+        from app.workflow.domain import Phase
+
+        wf = await session.get(RunWorkflow, run.run_id, with_for_update=True)
+        if wf is None or wf.phase not in (c.PHASE_PENDING, Phase.EXECUTE):
+            raise core.InvalidTransitionError("治理流程已暂停/结束，重新检查审批后再领取")
+
     async def deny_step(
         self,
         run: Run,
@@ -1096,6 +1104,7 @@ class Gateway:
             step.step_id,
             worker_instance=owner["worker_instance"],
             fencing_token=owner["fencing_token"],
+            precondition=self._check_start_locked,
         )
         fingerprint = request_fingerprint(
             run_id=str(run.run_id),

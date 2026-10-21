@@ -590,6 +590,7 @@ async def start_step(
     *,
     worker_instance: str,
     fencing_token: int,
+    precondition: AuditHook | None = None,
 ) -> RunStep:
     """W1：有效 worker 领取当前 pending 步骤（步骤 pending → running）。
 
@@ -606,6 +607,9 @@ async def start_step(
             raise RunNotFoundError("步骤不存在", details={"step_id": str(step_id)})
         if step.status is not StepStatus.PENDING:
             raise InvalidTransitionError(f"步骤状态 {step.status.value} 不可领取")
+        # 调用方的准入重验与 pending→running 共用父锁/事务，拒绝时不留下开始事件。
+        if precondition is not None:
+            await precondition(session, run, step)
         # 参数 hash 复核失败（或协议版本不被本内核支持）是**拒绝执行**，不是异常：
         # 走 denied + run failed + 事件（D2「授权/动作能力检查拒绝」行）。
         # 直接抛出会逃出 worker 主循环，run 永久卡 running 且没有任何事件，scanner 反复重领。

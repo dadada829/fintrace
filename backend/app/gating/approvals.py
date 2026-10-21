@@ -645,6 +645,10 @@ async def renew_approval(
     """仅允许内容不变、旧许可仍有效且完全未消费时续批；不重置尝试/绝对截止。"""
     async with factory() as session:
         await ensure_chain(session, chain_id)
+        await session.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+            {"key": f"p6:approval-renewal:{renewal_request_id}"},
+        )
         previous = await session.scalar(
             select(Approval).where(Approval.renewal_request_id == renewal_request_id)
         )
@@ -659,7 +663,7 @@ async def renew_approval(
                 raise NotFoundError("工具调用不存在")
             view = await _approval_view(session, previous.approval_id)
             return view.as_dict()
-        call, run, wf, _step, approval, grant = await _lock_call_rows(session, call_id)
+        call, run, wf, step, approval, grant = await _lock_call_rows(session, call_id)
         if call.principal_id != principal.principal_id:
             raise NotFoundError("工具调用不存在")
         await _check_principal_locked(
@@ -670,6 +674,14 @@ async def renew_approval(
         )
         if call.version != expected_call_version:
             raise RunStateConflictError("调用版本已变化，请刷新后重试")
+        if (
+            run.status in core.TERMINAL_RUN
+            or run.cancel_requested_at is not None
+            or run.consumption_stopped
+        ):
+            raise RunStateConflictError("run 已终结/取消/停止消耗，不能续批")
+        if step.status is not StepStatus.PENDING:
+            raise RunStateConflictError("执行尝试已开始，不能替换审批许可")
         if call.status is not ToolCallStatus.PENDING:
             raise RunStateConflictError("只有尚未执行且未终结的调用可以续批")
         if approval is None or approval.status is not ApprovalStatus.APPROVED:
@@ -717,6 +729,8 @@ async def renew_approval(
         )
         if request is not None:
             request.status = c.REQUEST_PENDING_APPROVAL
+        if run.kind == "due_diligence":
+            wf.resume_phase = wf.phase
         wf.phase = c.PHASE_SUSPENDED
         wf.block_reason = "approval_required"
         wf.version += 1
