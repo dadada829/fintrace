@@ -1,0 +1,20 @@
+F
+================================== FAILURES ===================================
+____ test_four_governed_workflows_run_without_audit_table_write_privilege _____
+tests\test_p6_audit_permissions_integration.py:392: in test_four_governed_workflows_run_without_audit_table_write_privilege
+    assert final.status.value == "succeeded", repr(diagnostics)
+E   AssertionError: [('076ac0b5-a22a-50b3-a712-1a3f96d77931', 'pending', None), ('workflow/plan_generation/4', 'succeeded', None), ('2c466c02-d203-5278-ab1e-0bfe28d1fcd2', 'pending', None), ('workflow/bootstrap', 'succeeded', None), ('3f16db9f-0e00-54c5-bade-bc713c55e3ba', 'pending', None), ('47a584c8-7828-58ff-bcdc-15d622e20264', 'pending', None), ('63cb0a32-eaa3-5656-a7a0-9aeef8feee7b', 'pending', None), ('82f69699-9b39-5ab0-bf53-d90a22688d6b', 'failed', '预算预留失败：(sqlalchemy.dialects.postgresql.asyncpg.ProgrammingError) <class \'asyncpg.exceptions.InsufficientPrivilegeError\'>: permission denied for seq ... (918 characters truncated) ... case"}\', \'82f69699-9b39-5ab0-bf53-d90a22688d6b:1:6d5cebe707e946e683b776cc9507c7c3\')]\n(Background on this error at: https://sqlalche.me/e/20/f405)'), ('workflow/ingest_gate/1', 'succeeded', None), ('e5cad6af-daa4-5347-9d83-2526330dd73e', 'succeeded', None), ('f26e6018-85d9-5c47-8987-b8a94f240899', 'succeeded', None), ('workflow/entity_resolve/2', 'succeeded', None), ('f8e380a6-55e4-5014-bef4-df24fa6d4c07', 'pending', None), ('workflow/goal_lock/3', 'succeeded', None)]
+E   assert 'running' == 'succeeded'
+E     
+E     - succeeded
+E     + running
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_p6_audit_permissions_integration.py::test_four_governed_workflows_run_without_audit_table_write_privilege
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 30 deselected, 1 warning in 10.02s

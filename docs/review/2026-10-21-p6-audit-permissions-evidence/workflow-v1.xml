@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="4.495" timestamp="2026-10-21T10:46:53.240848+08:00" hostname="wyh"><testcase classname="tests.test_p6_audit_permissions_integration" name="test_four_governed_workflows_run_without_audit_table_write_privilege" time="3.407"><failure message="sqlalchemy.exc.DBAPIError: (sqlalchemy.dialects.postgresql.asyncpg.Error) &lt;class 'asyncpg.exceptions.RaiseError'&gt;: diligence execution config is immutable&#10;[SQL: UPDATE runs SET principal_id=$1::VARCHAR, authority_run_id=$2::UUID, execution_config=$3::JSONB, event_seq=$4::BIGINT, updated_at=now() WHERE runs.run_id = $5::UUID]&#10;[parameters: ('local-operator', UUID('d52586e1-1483-4eab-953f-982a46d547a4'), '{&quot;action_registry_version&quot;: &quot;registry-d9b424cca84a654b&quot;, &quot;lease_ttl_s&quot;: 6, &quot;heartbeat_interval_s&quot;: 1.0, &quot;max_attempts&quot;: 3, &quot;suspect_after_missed_hear ... (1408 characters truncated) ... 5fc9fbb7beaf430c4730b507d88c83d16f3&quot;, &quot;governance_policy_version&quot;: &quot;p6-gateway-v1#abb1e629349e0fdf&quot;, &quot;governance_requester_authorization_version&quot;: 1}', 3, UUID('d52586e1-1483-4eab-953f-982a46d547a4'))]&#10;(Background on this error at: https://sqlalche.me/e/20/dbapi)">self = &lt;sqlalchemy.dialects.postgresql.asyncpg.AsyncAdapt_asyncpg_cursor object at 0x0000020942CC58A0&gt;
+operation = 'UPDATE runs SET principal_id=$1::VARCHAR, authority_run_id=$2::UUID, execution_config=$3::JSONB, event_seq=$4::BIGINT, updated_at=now() WHERE runs.run_id = $5::UUID'
+parameters = ('local-operator', UUID('d52586e1-1483-4eab-953f-982a46d547a4'), '{"action_registry_version": "registry-d9b424cca84a65...#abb1e629349e0fdf", "governance_requester_authorization_version": 1}', 3, UUID('d52586e1-1483-4eab-953f-982a46d547a4'))
+
+    async def _prepare_and_execute(self, operation, parameters):
+        adapt_connection = self._adapt_connection
+    
+        async with adapt_connection._execute_mutex:
+            if not adapt_connection._started:
+                await adapt_connection._start_transaction()
+    
+            if parameters is None:
+                parameters = ()
+    
+            try:
+                prepared_stmt, attributes = await adapt_connection._prepare(
+                    operation, self._invalidate_schema_cache_asof
+                )
+    
+                if attributes:
+                    self.description = [
+                        (
+                            attr.name,
+                            attr.type.oid,
+                            None,
+                            None,
+                            None,
+                            None,
+                            None,
+                        )
+                        for attr in attributes
+                    ]
+                else:
+                    self.description = None
+    
+                if self.server_side:
+                    self._cursor = await prepared_stmt.cursor(*parameters)
+                    self.rowcount = -1
+                else:
+&gt;                   self._rows = deque(await prepared_stmt.fetch(*parameters))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:550: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.venv\Lib\site-packages\asyncpg\prepared_stmt.py:177: in fetch
+    data = await self.__bind_execute(args, 0, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\asyncpg\prepared_stmt.py:268: in __bind_execute
+    data, status, _ = await self.__do_execute(
+.venv\Lib\site-packages\asyncpg\prepared_stmt.py:257: in __do_execute
+    return await executor(protocol)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+&gt;   ???
+E   asyncpg.exceptions.RaiseError: diligence execution config is immutable
+
+asyncpg/protocol/protocol.pyx:205: RaiseError
+
+The above exception was the direct cause of the following exception:
+
+self = &lt;sqlalchemy.engine.base.Connection object at 0x0000020942CBCBB0&gt;
+dialect = &lt;sqlalchemy.dialects.postgresql.asyncpg.PGDialect_asyncpg object at 0x00000209429C02F0&gt;
+context = &lt;sqlalchemy.dialects.postgresql.asyncpg.PGExecutionContext_asyncpg object at 0x0000020942D0C4D0&gt;
+statement = &lt;sqlalchemy.dialects.postgresql.asyncpg.PGCompiler_asyncpg object at 0x0000020942BAE5D0&gt;
+parameters = [('local-operator', UUID('d52586e1-1483-4eab-953f-982a46d547a4'), '{"action_registry_version": "registry-d9b424cca84a6...abb1e629349e0fdf", "governance_requester_authorization_version": 1}', 3, UUID('d52586e1-1483-4eab-953f-982a46d547a4'))]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -&gt; CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            if not self.engine.hide_parameters:
+                self._log_info(
+                    "[%s] %r",
+                    stats,
+                    sql_util._repr_params(
+                        effective_parameters,
+                        batches=10,
+                        ismulti=context.executemany,
+                    ),
+                )
+            else:
+                self._log_info(
+                    "[%s] [SQL parameters hidden due to hide_parameters=True]",
+                    stats,
+                )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+&gt;                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1969: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.venv\Lib\site-packages\sqlalchemy\engine\default.py:952: in do_execute
+    cursor.execute(statement, parameters)
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:585: in execute
+    self._adapt_connection.await_(
+.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py:132: in await_only
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py:196: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:563: in _prepare_and_execute
+    self._handle_exception(error)
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:513: in _handle_exception
+    self._adapt_connection._handle_exception(error)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;AdaptedConnection &lt;asyncpg.connection.Connection object at 0x00000209429FE6C0&gt;&gt;
+error = RaiseError('diligence execution config is immutable')
+
+    def _handle_exception(self, error):
+        if self._connection.is_closed():
+            self._transaction = None
+            self._started = False
+    
+        if not isinstance(error, AsyncAdapt_asyncpg_dbapi.Error):
+            exception_mapping = self.dbapi._asyncpg_error_translate
+    
+            for super_ in type(error).__mro__:
+                if super_ in exception_mapping:
+                    translated_error = exception_mapping[super_](
+                        "%s: %s" % (type(error), error)
+                    )
+                    translated_error.pgcode = translated_error.sqlstate = (
+                        getattr(error, "sqlstate", None)
+                    )
+&gt;                   raise translated_error from error
+E                   sqlalchemy.dialects.postgresql.asyncpg.AsyncAdapt_asyncpg_dbapi.Error: &lt;class 'asyncpg.exceptions.RaiseError'&gt;: diligence execution config is immutable
+
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:797: Error
+
+The above exception was the direct cause of the following exception:
+
+isolated = {'schema': 'p6_acl_15defd95d43c4af0981d483098b2b210', 'roles': {'owner': 'p6_owner_15defd95d43c4af0981d483098b2b210', ...er': Engine(postgresql+psycopg://p6_outsider_15defd95d43c4af0981d483098b2b210:[REDACTED_REVOKED_EPHEMERAL_CREDENTIAL]@192.168.100.128:5432/postgres)}, ...}
+tmp_path = WindowsPath('C:/Users/wyh30/.zcode/workspace/default/fintrace/backend/pytest-of-wyh30/pytest-49/test_four_governed_workflows_r0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000209427ADA70&gt;
+
+    async def test_four_governed_workflows_run_without_audit_table_write_privilege(
+        isolated, tmp_path, monkeypatch
+    ):
+        import hashlib
+    
+        # 业务表权限和 DDL 仍由部署者授予/安装；应用不拿 CREATE 权限。
+        schema, app = isolated["schema"], isolated["roles"]["application"]
+        with isolated["admin"].begin() as connection:
+            connection.execute(text(f'SET LOCAL search_path TO "{schema}",public'))
+            for table in Base.metadata.sorted_tables:
+                if table.name not in ("audit_logs", "audit_heads", "audit_anchor_jobs"):
+                    connection.execute(
+                        text(f'GRANT SELECT,INSERT,UPDATE,DELETE ON "{table.name}" TO "{app}"')
+                    )
+            for ddl in GUARD_DDL:
+                connection.execute(text(ddl))
+        engine = create_async_engine(
+            isolated["urls"]["application"].set(drivername="postgresql+asyncpg"),
+            connect_args={"server_settings": {"search_path": f"{schema},public"}},
+        )
+        factory = async_sessionmaker(engine, expire_on_commit=False)
+        monkeypatch.setenv("P6_FAKE_JOURNAL", str(tmp_path / "journal.jsonl"))
+        monkeypatch.setenv("P6_FAKE_NO_IDEMPOTENCY", "1")
+        runtime = GovernanceRuntime(
+            factory,
+            GovernanceSection(enabled=True, expiry_scan_enabled=False),
+            RunsSection(lease_ttl_s=6, heartbeat_interval_s=1),
+        )
+        try:
+            await seed_principal(factory)
+            value = inputs()
+            async with factory() as session:
+                session.add(
+                    PromptTemplate(
+                        template_id=DEFAULT_TEMPLATE_ID,
+                        version=1,
+                        content=DEFAULT_TEMPLATE,
+                        content_sha256=hashlib.sha256(DEFAULT_TEMPLATE.encode()).hexdigest(),
+                        variables=["task", "subject", "periods", "documents"],
+                        active=True,
+                    )
+                )
+                await register_inputs(session, value, prepared_by="p6-acl-fixture-not-gold")
+                await session.commit()
+            registry = ActionRegistry([DiligenceAction(), runtime.action])
+            runtime.bind_action_registry(registry)
+            await runtime.start()
+            ctx = SimpleNamespace(
+                factory=factory,
+                inputs=value,
+                runtime=runtime,
+                principal=await runtime.principal_for_token(P6_TOKEN),
+                journal=tmp_path / "journal.jsonl",
+                worker=RunWorker(
+                    factory,
+                    registry=registry,
+                    provider_root=str(tmp_path / "provider"),
+                    workflow_enabled=True,
+                ),
+            )
+            for tool in ("export_report", "import_document", "delete_document", "purge_run_data"):
+&gt;               run = await create_workflow(ctx, tool)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p6_audit_permissions_integration.py:381: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\p6_acceptance_support.py:131: in create_workflow
+    return await ctx.runtime.create_diligence(
+app\gating\runtime.py:248: in create_diligence
+    run = await create_diligence(
+app\diligence\creation.py:70: in create_diligence
+    return await core.create_run(
+app\runs\repository.py:266: in create_run
+    await session.flush()
+.venv\Lib\site-packages\sqlalchemy\ext\asyncio\session.py:787: in flush
+    await greenlet_spawn(self.sync_session.flush, objects=objects)
+.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py:203: in greenlet_spawn
+    result = context.switch(value)
+             ^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\orm\session.py:4353: in flush
+    self._flush(objects)
+.venv\Lib\site-packages\sqlalchemy\orm\session.py:4488: in _flush
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\util\langhelpers.py:122: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+.venv\Lib\site-packages\sqlalchemy\orm\session.py:4449: in _flush
+    flush_context.execute()
+.venv\Lib\site-packages\sqlalchemy\orm\unitofwork.py:465: in execute
+    rec.execute(self)
+.venv\Lib\site-packages\sqlalchemy\orm\unitofwork.py:641: in execute
+    util.preloaded.orm_persistence.save_obj(
+.venv\Lib\site-packages\sqlalchemy\orm\persistence.py:86: in save_obj
+    _emit_update_statements(
+.venv\Lib\site-packages\sqlalchemy\orm\persistence.py:913: in _emit_update_statements
+    c = connection.execute(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:526: in _execute_on_connection
+    return connection._execute_clauseelement(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1643: in _execute_clauseelement
+    ret = self._execute_context(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1848: in _execute_context
+    return self._exec_single_context(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1988: in _exec_single_context
+    self._handle_dbapi_exception(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2365: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1969: in _exec_single_context
+    self.dialect.do_execute(
+.venv\Lib\site-packages\sqlalchemy\engine\default.py:952: in do_execute
+    cursor.execute(statement, parameters)
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:585: in execute
+    self._adapt_connection.await_(
+.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py:132: in await_only
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py:196: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:563: in _prepare_and_execute
+    self._handle_exception(error)
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:513: in _handle_exception
+    self._adapt_connection._handle_exception(error)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;AdaptedConnection &lt;asyncpg.connection.Connection object at 0x00000209429FE6C0&gt;&gt;
+error = RaiseError('diligence execution config is immutable')
+
+    def _handle_exception(self, error):
+        if self._connection.is_closed():
+            self._transaction = None
+            self._started = False
+    
+        if not isinstance(error, AsyncAdapt_asyncpg_dbapi.Error):
+            exception_mapping = self.dbapi._asyncpg_error_translate
+    
+            for super_ in type(error).__mro__:
+                if super_ in exception_mapping:
+                    translated_error = exception_mapping[super_](
+                        "%s: %s" % (type(error), error)
+                    )
+                    translated_error.pgcode = translated_error.sqlstate = (
+                        getattr(error, "sqlstate", None)
+                    )
+&gt;                   raise translated_error from error
+E                   sqlalchemy.exc.DBAPIError: (sqlalchemy.dialects.postgresql.asyncpg.Error) &lt;class 'asyncpg.exceptions.RaiseError'&gt;: diligence execution config is immutable
+E                   [SQL: UPDATE runs SET principal_id=$1::VARCHAR, authority_run_id=$2::UUID, execution_config=$3::JSONB, event_seq=$4::BIGINT, updated_at=now() WHERE runs.run_id = $5::UUID]
+E                   [parameters: ('local-operator', UUID('d52586e1-1483-4eab-953f-982a46d547a4'), '{"action_registry_version": "registry-d9b424cca84a654b", "lease_ttl_s": 6, "heartbeat_interval_s": 1.0, "max_attempts": 3, "suspect_after_missed_hear ... (1408 characters truncated) ... 5fc9fbb7beaf430c4730b507d88c83d16f3", "governance_policy_version": "p6-gateway-v1#abb1e629349e0fdf", "governance_requester_authorization_version": 1}', 3, UUID('d52586e1-1483-4eab-953f-982a46d547a4'))]
+E                   (Background on this error at: https://sqlalche.me/e/20/dbapi)
+
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:797: DBAPIError</failure></testcase></testsuite></testsuites>

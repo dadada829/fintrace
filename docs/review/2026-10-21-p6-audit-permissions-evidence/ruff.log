@@ -1,0 +1,38 @@
+SIM117 [*] Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\test_p6_audit_permissions_integration.py:288:5
+    |
+286 |           "schema-owner": f'ALTER SCHEMA "{schema}" OWNER TO "{roles["application"]}"',
+287 |       }
+288 | /     with isolated["admin"].begin() as connection:
+289 | |         with connection.begin_nested() as boundary:
+    | |___________________________________________________^
+290 |               connection.execute(text(statements[mode]))
+291 |               with pytest.raises(ValueError):
+    |
+help: Combine `with` statements
+    |
+287 |     }
+    -     with isolated["admin"].begin() as connection:
+    -         with connection.begin_nested() as boundary:
+    -             connection.execute(text(statements[mode]))
+    -             with pytest.raises(ValueError):
+    -                 configure_audit_permissions(
+    -                     connection,
+    -                     schema=schema,
+    -                     **{k: roles[k] for k in ("owner", "application", "anchor")},
+    -                 )
+    -             boundary.rollback()
+288 +     with isolated["admin"].begin() as connection, connection.begin_nested() as boundary:
+289 +         connection.execute(text(statements[mode]))
+290 +         with pytest.raises(ValueError):
+291 +             configure_audit_permissions(
+292 +                 connection,
+293 +                 schema=schema,
+294 +                 **{k: roles[k] for k in ("owner", "application", "anchor")},
+295 +             )
+296 +         boundary.rollback()
+297 |     record(f"deploy-reject-{mode}", rejected=True, fixture_role_change_rolled_back=True)
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="3.566" timestamp="2026-10-21T10:43:18.217741+08:00" hostname="wyh"><testcase classname="tests.test_p6_audit_permissions_integration" name="test_forbidden_mutation_is_denied_even_with_internal_switches[application-insert-log]" time="3.103"><error message="failed on setup with &quot;sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation &quot;audit_heads&quot; does not exist&#10;LINE 1: EXISTS (SELECT 1 FROM audit_heads WHERE chain_id = p_chain_i...&#10;                              ^&#10;QUERY:  EXISTS (SELECT 1 FROM audit_heads WHERE chain_id = p_chain_id)&#10;CONTEXT:  PL/pgSQL function p6_acl_7683e08f5a4b495fa12728bdfe68673e.ft_audit_genesis(text) line 6 at IF&#10;[SQL: SELECT &quot;p6_acl_7683e08f5a4b495fa12728bdfe68673e&quot;.ft_audit_genesis('governance')]&#10;(Background on this error at: https://sqlalche.me/e/20/f405)&quot;">self = &lt;sqlalchemy.engine.base.Connection object at 0x0000023F050B1AE0&gt;
+dialect = &lt;sqlalchemy.dialects.postgresql.psycopg.PGDialect_psycopg object at 0x0000023F0505ACF0&gt;
+context = &lt;sqlalchemy.dialects.postgresql.psycopg.PGExecutionContext_psycopg object at 0x0000023F050B1BF0&gt;
+statement = &lt;sqlalchemy.dialects.postgresql.psycopg.PGCompiler_psycopg object at 0x0000023F051C8910&gt;
+parameters = [{}]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -&gt; CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            if not self.engine.hide_parameters:
+                self._log_info(
+                    "[%s] %r",
+                    stats,
+                    sql_util._repr_params(
+                        effective_parameters,
+                        batches=10,
+                        ismulti=context.executemany,
+                    ),
+                )
+            else:
+                self._log_info(
+                    "[%s] [SQL parameters hidden due to hide_parameters=True]",
+                    stats,
+                )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+&gt;                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1969: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.venv\Lib\site-packages\sqlalchemy\engine\default.py:952: in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;psycopg.Cursor [closed] [BAD] at 0x23f04f6fa10&gt;
+query = 'SELECT "p6_acl_7683e08f5a4b495fa12728bdfe68673e".ft_audit_genesis(\'governance\')'
+params = {}, prepare = None, binary = None
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -&gt; Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+&gt;           raise ex.with_traceback(None)
+E           psycopg.errors.UndefinedTable: relation "audit_heads" does not exist
+E           LINE 1: EXISTS (SELECT 1 FROM audit_heads WHERE chain_id = p_chain_i...
+E                                         ^
+E           QUERY:  EXISTS (SELECT 1 FROM audit_heads WHERE chain_id = p_chain_id)
+E           CONTEXT:  PL/pgSQL function p6_acl_7683e08f5a4b495fa12728bdfe68673e.ft_audit_genesis(text) line 6 at IF
+
+.venv\Lib\site-packages\psycopg\cursor.py:117: UndefinedTable
+
+The above exception was the direct cause of the following exception:
+
+    @pytest.fixture(scope="module")
+    def isolated():
+        suffix = uuid.uuid4().hex
+        schema = "p6_acl_" + suffix
+        roles = {key: f"p6_{key}_{suffix}" for key in ("owner", "application", "anchor", "outsider")}
+        url = make_url(EnvSettings().database_url.replace("+asyncpg", "+psycopg"))
+        admin = create_engine(url)
+        engines, urls = {}, {}
+        created = []
+        try:
+            with admin.begin() as connection:
+                connection.execute(text(f'CREATE SCHEMA "{schema}"'))
+                connection.execute(text(f'SET LOCAL search_path TO "{schema}",public'))
+                Base.metadata.create_all(connection, checkfirst=False)
+                for statement in AUDIT_DDL:
+                    connection.execute(text(statement))
+            for kind, name in roles.items():
+                password = secrets.token_urlsafe(32)
+                with admin.begin() as connection:
+                    statement = sql.SQL(
+                        "CREATE ROLE {} {} NOSUPERUSER NOCREATEDB NOCREATEROLE "
+                        "NOREPLICATION NOBYPASSRLS PASSWORD {}"
+                    ).format(
+                        sql.Identifier(name),
+                        sql.SQL("NOLOGIN" if kind == "owner" else "LOGIN"),
+                        sql.Literal(password),
+                    )
+                    connection.exec_driver_sql(statement.as_string())
+                created.append(name)
+                if kind != "owner":
+                    urls[kind] = url.set(username=name, password=password)
+                    engines[kind] = create_engine(
+                        urls[kind], connect_args={"options": f"-c search_path={schema},public"}
+                    )
+            # 反证：仅授予只读权限时，现有 invoker 函数不能追加。
+            with admin.begin() as connection:
+                connection.execute(
+                    text(f'GRANT USAGE ON SCHEMA "{schema}" TO "{roles["application"]}"')
+                )
+                connection.execute(
+                    text(f'GRANT SELECT ON ALL TABLES IN SCHEMA "{schema}" TO "{roles["application"]}"')
+                )
+&gt;               connection.execute(text(f"SELECT \"{schema}\".ft_audit_genesis('governance')"))
+
+tests\test_p6_audit_permissions_integration.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:526: in _execute_on_connection
+    return connection._execute_clauseelement(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1643: in _execute_clauseelement
+    ret = self._execute_context(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1848: in _execute_context
+    return self._exec_single_context(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1988: in _exec_single_context
+    self._handle_dbapi_exception(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2365: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1969: in _exec_single_context
+    self.dialect.do_execute(
+.venv\Lib\site-packages\sqlalchemy\engine\default.py:952: in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;psycopg.Cursor [closed] [BAD] at 0x23f04f6fa10&gt;
+query = 'SELECT "p6_acl_7683e08f5a4b495fa12728bdfe68673e".ft_audit_genesis(\'governance\')'
+params = {}, prepare = None, binary = None
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -&gt; Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+&gt;           raise ex.with_traceback(None)
+E           sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "audit_heads" does not exist
+E           LINE 1: EXISTS (SELECT 1 FROM audit_heads WHERE chain_id = p_chain_i...
+E                                         ^
+E           QUERY:  EXISTS (SELECT 1 FROM audit_heads WHERE chain_id = p_chain_id)
+E           CONTEXT:  PL/pgSQL function p6_acl_7683e08f5a4b495fa12728bdfe68673e.ft_audit_genesis(text) line 6 at IF
+E           [SQL: SELECT "p6_acl_7683e08f5a4b495fa12728bdfe68673e".ft_audit_genesis('governance')]
+E           (Background on this error at: https://sqlalche.me/e/20/f405)
+
+.venv\Lib\site-packages\psycopg\cursor.py:117: ProgrammingError</error></testcase></testsuite></testsuites>

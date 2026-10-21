@@ -1,0 +1,92 @@
+F
+================================== FAILURES ===================================
+____ test_four_governed_workflows_run_without_audit_table_write_privilege _____
+
+isolated = {'schema': 'p6_acl_05684832d28149b4bea73f035e3640e0', 'roles': {'owner': 'p6_owner_05684832d28149b4bea73f035e3640e0', ...er': Engine(postgresql+psycopg://p6_outsider_05684832d28149b4bea73f035e3640e0:[REDACTED_REVOKED_EPHEMERAL_CREDENTIAL]@192.168.100.128:5432/postgres)}, ...}
+tmp_path = WindowsPath('C:/Users/wyh30/.zcode/workspace/default/fintrace/backend/pytest-of-wyh30/pytest-50/test_four_governed_workflows_r0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000014D7A5FDA70>
+
+    async def test_four_governed_workflows_run_without_audit_table_write_privilege(
+        isolated, tmp_path, monkeypatch
+    ):
+        import hashlib
+    
+        # 业务表权限和 DDL 仍由部署者授予/安装；应用不拿 CREATE 权限。
+        schema, app = isolated["schema"], isolated["roles"]["application"]
+        with isolated["admin"].begin() as connection:
+            connection.execute(text(f'SET LOCAL search_path TO "{schema}",public'))
+            for table in Base.metadata.sorted_tables:
+                if table.name not in ("audit_logs", "audit_heads", "audit_anchor_jobs"):
+                    connection.execute(
+                        text(f'GRANT SELECT,INSERT,UPDATE,DELETE ON "{table.name}" TO "{app}"')
+                    )
+            for ddl in GUARD_DDL:
+                connection.execute(text(ddl))
+        engine = create_async_engine(
+            isolated["urls"]["application"].set(drivername="postgresql+asyncpg"),
+            connect_args={"server_settings": {"search_path": f"{schema},public"}},
+        )
+        factory = async_sessionmaker(engine, expire_on_commit=False, autoflush=False)
+        monkeypatch.setenv("P6_FAKE_JOURNAL", str(tmp_path / "journal.jsonl"))
+        monkeypatch.setenv("P6_FAKE_NO_IDEMPOTENCY", "1")
+        runtime = GovernanceRuntime(
+            factory,
+            GovernanceSection(enabled=True, expiry_scan_enabled=False),
+            RunsSection(lease_ttl_s=6, heartbeat_interval_s=1),
+        )
+        try:
+            await seed_principal(factory)
+            value = inputs()
+            async with factory() as session:
+                session.add(
+                    PromptTemplate(
+                        template_id=DEFAULT_TEMPLATE_ID,
+                        version=1,
+                        content=DEFAULT_TEMPLATE,
+                        content_sha256=hashlib.sha256(DEFAULT_TEMPLATE.encode()).hexdigest(),
+                        variables=["task", "subject", "periods", "documents"],
+                        active=True,
+                    )
+                )
+                await register_inputs(session, value, prepared_by="p6-acl-fixture-not-gold")
+                await session.commit()
+            registry = ActionRegistry([DiligenceAction(), runtime.action])
+            runtime.bind_action_registry(registry)
+            await runtime.start()
+            ctx = SimpleNamespace(
+                factory=factory,
+                inputs=value,
+                runtime=runtime,
+                principal=await runtime.principal_for_token(P6_TOKEN),
+                journal=tmp_path / "journal.jsonl",
+                worker=RunWorker(
+                    factory,
+                    registry=registry,
+                    provider_root=str(tmp_path / "provider"),
+                    workflow_enabled=True,
+                ),
+            )
+            for tool in ("export_report", "import_document", "delete_document", "purge_run_data"):
+                run = await create_workflow(ctx, tool)
+                await execute(ctx, run)
+                approval = await approval_for(ctx, run)
+                assert approval is not None
+                await decide(ctx, approval)
+                await execute(ctx, run)
+>               assert (await core.get_run(factory, run.run_id)).status.value == "succeeded"
+E               AssertionError: assert 'running' == 'succeeded'
+E                 
+E                 - succeeded
+E                 + running
+
+tests\test_p6_audit_permissions_integration.py:387: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_p6_audit_permissions_integration.py::test_four_governed_workflows_run_without_audit_table_write_privilege
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 30 deselected, 1 warning in 7.76s
