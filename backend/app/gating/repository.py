@@ -199,6 +199,11 @@ async def register_governed_step_locked(
     """调用方持 run 锁；步骤、许可等待、pin 和审计同事务登记。"""
     tool = step.canonical_args["tool"]
     spec = registry.get(tool)
+    if (
+        run.execution_config.get("report_export") is not None
+        and spec.capability_family != "reports.local-export"
+    ):
+        raise ValidationError("真实报告部署禁止执行假业务能力")
     parsed = spec.validate_input(step.canonical_args["input"])
     input_json = parsed.model_dump(mode="json")
     digest = request_digest(tool=tool, tool_input=input_json, authority=authority_run_id)

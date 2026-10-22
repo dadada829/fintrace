@@ -140,6 +140,11 @@ class GovernanceRuntime:
 
     def execution_config(self) -> dict[str, Any]:
         return {
+            **(
+                {"report_export": self.config.report_export.model_dump(mode="json")}
+                if self.config.report_export is not None
+                else {}
+            ),
             "action_registry_version": self.action_registry_version,
             "lease_ttl_s": self.runs_config.lease_ttl_s,
             "heartbeat_interval_s": self.runs_config.heartbeat_interval_s,

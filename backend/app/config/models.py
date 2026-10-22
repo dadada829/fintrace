@@ -135,6 +135,17 @@ class EmbeddingSection(_Section):
     probe_on_ready: bool = False
 
 
+class ReportExportSection(_Section):
+    """真实报告能力的显式部署清单；没有清单时保留旧假服务行为。"""
+
+    deployment_id: str = Field(pattern=r"^[0-9a-f]{32}$")
+    storage_id: str = Field(pattern=r"^[0-9a-f]{32}$")
+    database_file: str = Field(min_length=1)
+    max_storage_bytes: int = Field(strict=True, gt=0, le=1_099_511_627_776)
+    max_receipt_rows: int = Field(strict=True, gt=0, le=10_000_000)
+    call_timeout_s: float = Field(gt=0, le=300)
+
+
 class GovernanceSection(_Section):
     """P6 工具治理（ADR-0057）。默认关闭：生产接入必须逐工具另行验收。
 
@@ -143,6 +154,7 @@ class GovernanceSection(_Section):
     """
 
     enabled: bool = False
+    report_export: ReportExportSection | None = None
     # 治理请求去重命名空间；与客户端 create_request_id 一起构成唯一键。
     namespace: str = Field(default="local", min_length=1, max_length=200)
     # 服务端冻结的工具/风险政策版本；工具定义变化必须提升版本并新建请求。

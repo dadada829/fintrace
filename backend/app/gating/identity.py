@@ -33,6 +33,8 @@ _TOKEN_RE = re.compile(r"^[A-Za-z0-9_\-\.=+/]+$")
 
 
 class Permission(StrEnum):
+    VIEW_REPORT_CONTENT = "view_report_content"
+    SIGN_REPORT_CONTENT = "sign_report_content"
     VIEW = "view"
     SUBMIT_INTENT = "submit_intent"
     DECIDE_APPROVAL = "decide_approval"

@@ -337,6 +337,19 @@ async def approval_page(request: Request) -> HTMLResponse:
     )
 
 
+def _register_report_routes() -> None:
+    from app.gating.report_api import report_content, signoff
+    from app.gating.report_page import report_page
+
+    router.add_api_route(
+        "/governance/reports/ui", report_page, methods=["GET"], include_in_schema=False
+    )
+    router.add_api_route("/governance/reports/{run_id}", report_content, methods=["GET"])
+    router.add_api_route("/governance/reports/{run_id}/signoffs", signoff, methods=["POST"])
+
+
+_register_report_routes()
+
 __all__ = ["router"]
 
 

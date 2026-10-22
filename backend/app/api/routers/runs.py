@@ -165,7 +165,9 @@ async def create_run(request: Request, body: CreateRunRequest) -> RunView:
 @router.get("/runs/{run_id}/report", summary="读取同一版本的最终报告与渲染")
 async def diligence_report(request: Request, run_id: uuid.UUID) -> dict[str, Any]:
     from app.diligence.store import published_report
+    from app.gating.report_api import protect_legacy_report
 
+    await protect_legacy_report(request, run_id)
     async with _runtime(request).factory() as session:
         return await published_report(session, run_id)
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 from app.chunking.tables import ChunkType
 from app.db.base import Base
 from app.db.models import diligence as diligence
+from app.db.models import report_exports as report_exports
 from app.db.models.chunk_embeddings import ChunkEmbedding
 from app.db.models.chunks import Chunk
 from app.db.models.dynamic_config import DynamicConfig
