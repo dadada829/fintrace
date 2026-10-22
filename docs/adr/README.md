@@ -8,7 +8,7 @@
 
 ## 什么情况需要写 ADR
 
-P6 当前实施：[0061 已签核报告的本地受管导出](./0061-p6-published-report-local-export.md)已获负责人采纳。报告版本授权、不可变签核和受保护读取入口实施中；本地执行端、dispatch 最终绑定及新候选验收继续推进，生产默认关闭。
+P6 当前实施：[0061 已签核报告的本地受管导出](./0061-p6-published-report-local-export.md)已获负责人采纳；报告授权/内容签核和真实本地适配器前两阶段代码及工程专项已交付，见[实施与证据](../implementation/2026-10-22-p6-report-export.md)。新候选、实际导出 ACL/备份恢复、人工财务认可和生产资格仍开放，生产默认关闭。
 
 P6 已采纳方案：[0057 工具治理、人工审批与可核验审计](./0057-p6-tool-governance-and-human-approval.md)，包含阶段准入判断、MCP/真实身份、P4 执行接线、拒绝与 unknown、外部锚定、最小审批页及六个工作包。WP01～WP05 代码与定向回归已交付，WP06 冻结和 `p6-gateway-v1` 总验收未完成；见[代码交付记录](../implementation/2026-10-19-p6-governance-delivery.md)。
 
