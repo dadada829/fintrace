@@ -10,6 +10,7 @@ import secrets
 import shutil
 import subprocess
 import sys
+import time
 import xml.etree.ElementTree as ET
 from collections import Counter
 from importlib import metadata
@@ -66,6 +67,15 @@ def groups():
 def child_environment():
     value = dict(os.environ)
     value.pop("PYTEST_ADDOPTS", None)
+    for key in (
+        "P6_UNIFIED_COLLECTION",
+        "P6_UNIFIED_EXECUTION",
+        "P6_UNIFIED_RUN_ID",
+        "P6_UNIFIED_KIND",
+        "P6_CANDIDATE_SHA256",
+        "P6_CANDIDATE_NONCE",
+    ):
+        value.pop(key, None)
     value["PYTHONPATH"] = os.pathsep.join((str(ROOT), str(BACKEND)))
     value["PYTHONUTF8"] = "1"
     return value
@@ -74,7 +84,7 @@ def child_environment():
 def pytest_collection_finish(session):
     """仅 freeze 显式加载本模块为插件时，记录真实收集到的用例身份。"""
     target = os.environ.get("P6_UNIFIED_COLLECTION")
-    if target:
+    if target or hasattr(session.config, "_p6_execution"):
         rows = []
         for item in session.items:
             classname = item.module.__name__
@@ -88,7 +98,42 @@ def pytest_collection_finish(session):
                     "name": item.name,
                 }
             )
-        write_json(Path(target), rows)
+        if target:
+            write_json(Path(target), rows)
+        if hasattr(session.config, "_p6_execution"):
+            session.config._p6_execution["expected"] = rows
+
+
+def pytest_sessionstart(session):
+    """锁由实际 pytest 子进程持有，控制器中断不会提前解除隔离。"""
+    if not os.environ.get("P6_UNIFIED_EXECUTION"):
+        return
+    from scripts.p6_acceptance_execution import exclusive
+
+    lock = exclusive()
+    lock.__enter__()
+    session.config._p6_lock = lock
+    session.config._p6_execution = {
+        "candidate_sha256": os.environ["P6_CANDIDATE_SHA256"],
+        "candidate_nonce": os.environ["P6_CANDIDATE_NONCE"],
+        "run_id": os.environ["P6_UNIFIED_RUN_ID"],
+        "kind": os.environ["P6_UNIFIED_KIND"],
+        "exclusive": True,
+        "pid": os.getpid(),
+        "started_ns": time.time_ns(),
+    }
+
+
+def pytest_sessionfinish(session, exitstatus):
+    if hasattr(session.config, "_p6_execution"):
+        record = session.config._p6_execution
+        record.update({"finished_ns": time.time_ns(), "returncode": int(exitstatus)})
+        write_json(Path(os.environ["P6_UNIFIED_EXECUTION"]), record)
+
+
+def pytest_unconfigure(config):
+    if hasattr(config, "_p6_lock"):
+        config._p6_lock.__exit__(None, None, None)
 
 
 def read_junit(path, expected):
@@ -135,6 +180,7 @@ def load_candidate(directory):
 
 
 def freeze(directory):
+    from scripts.p6_latency_evidence import CONFIG, EXPECTED
     from scripts.p6_windows_evidence import FILES
 
     directory.mkdir(parents=True, exist_ok=False)
@@ -165,6 +211,8 @@ def freeze(directory):
     if result.returncode:
         raise ValueError("收集失败；没有冻结候选，检查 collection.log")
     collected = json.loads((directory / "collection.json").read_text(encoding="utf-8"))
+    if [r for r in collected if r["nodeid"] == EXPECTED[0]["nodeid"]] != EXPECTED:
+        raise ValueError("固定独立延迟用例收集不符")
     plans = {}
     for name, files in registry.items():
         expected = [r for r in collected if r["path"] in files]
@@ -206,6 +254,10 @@ def freeze(directory):
             "docs/review/2026-10-21-p6-windows-isolation-evidence/" + name.replace("inbox/", "")
             for name in FILES
         }
+        | {
+            "docs/review/2026-10-22-p6-unified-groups-evidence/latency/" + name
+            for name in ("evidence/baseline.json", "latency.json", "junit.xml", "pytest.log")
+        }
     )
     candidate = {
         "schema": "p6-unified-candidate-v1",
@@ -217,6 +269,7 @@ def freeze(directory):
         "groups": plans,
         "external_gates": list(EXTERNAL_GATES),
         "external_nonce": secrets.token_hex(32),
+        "isolated_latency": {"expected": EXPECTED, "config": CONFIG},
     }
     write_json(directory / "candidate.json", candidate)
     (directory / "candidate.sha256").write_text(
@@ -229,20 +282,35 @@ def freeze(directory):
     }
 
 
+def next_attempt(parent):
+    parent.mkdir(parents=True, exist_ok=True)
+    # mkdir 是竞争仲裁点，两个控制器不能覆盖彼此的尝试。
+    for number in range(1, 1_000_000):
+        attempt = parent / f"attempt-{number:06}"
+        try:
+            attempt.mkdir()
+            return attempt
+        except FileExistsError:
+            continue
+    raise ValueError("尝试数量超过上限")
+
+
+def prepare_execution(env, attempt, kind):
+    env.pop("P6_UNIFIED_COLLECTION", None)
+    env["P6_UNIFIED_EXECUTION"] = str(attempt / "execution.json")
+    env["P6_UNIFIED_RUN_ID"] = secrets.token_hex(32)
+    env["P6_UNIFIED_KIND"] = kind
+
+
 def run_group(directory, name):
     candidate, fingerprint = load_candidate(directory)
     if name not in candidate["groups"]:
         raise ValueError("未知验收组")
-    parent = directory / name
-    parent.mkdir(exist_ok=True)
-    number = 1
-    while (parent / f"attempt-{number:03}").exists():
-        number += 1
-    attempt = parent / f"attempt-{number:03}"
-    attempt.mkdir()
+    attempt = next_attempt(directory / name)
     env = child_environment()
     env["P6_CANDIDATE_SHA256"] = fingerprint
     env["P6_CANDIDATE_NONCE"] = candidate["external_nonce"]
+    prepare_execution(env, attempt, name)
     for key in (
         "P6_ACCEPTANCE_EVIDENCE_DIR",
         "P6_DECISION_EVIDENCE_DIR",
@@ -269,6 +337,8 @@ def run_group(directory, name):
                 "-o",
                 "addopts=",
                 "-q",
+                "-p",
+                "scripts.p6_unified_acceptance",
                 f"--junitxml={attempt / 'junit.xml'}",
                 *plan["files"],
             ],
@@ -292,6 +362,59 @@ def run_group(directory, name):
     report["log_sha256"] = digest(attempt / "pytest.log")
     write_json(attempt / "receipt.json", report)
     return report
+
+
+def run_latency(directory):
+    from scripts.p6_latency_evidence import FILES, NODE, read, summary, validate
+
+    candidate, fingerprint = load_candidate(directory)
+    if "isolated_latency" not in candidate["external_gates"]:
+        raise ValueError("候选没有独立延迟门")
+    attempt = next_attempt(directory / "external/isolated_latency")
+    env = child_environment()
+    env["P6_CANDIDATE_SHA256"] = fingerprint
+    env["P6_CANDIDATE_NONCE"] = candidate["external_nonce"]
+    prepare_execution(env, attempt, "isolated_latency")
+    env["P6_DECISION_EVIDENCE_DIR"] = str(attempt / "evidence")
+    with (attempt / "pytest.log").open("wb") as log:
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                "-o",
+                "addopts=",
+                "-q",
+                "-p",
+                "scripts.p6_unified_acceptance",
+                NODE,
+                f"--junitxml={attempt / 'junit.xml'}",
+            ],
+            cwd=BACKEND,
+            env=env,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            check=False,
+        )
+    load_candidate(directory)
+    receipt = {
+        "candidate_sha256": fingerprint,
+        "candidate_nonce": candidate["external_nonce"],
+        "returncode": result.returncode,
+        "passed": False,
+    }
+    try:
+        if result.returncode != 0:
+            raise ValueError("独立延迟子进程未成功退出")
+        write_json(attempt / "latency.json", summary(read(attempt / "evidence/baseline.json")))
+        receipt.update(validate(attempt, candidate, fingerprint))
+    except (OSError, ValueError, KeyError, TypeError, ET.ParseError) as exc:
+        receipt["reason"] = str(exc)
+    receipt["artifact_hashes"] = {
+        name: digest(attempt / name) for name in FILES if (attempt / name).is_file()
+    }
+    write_json(attempt / "receipt.json", receipt)
+    return receipt
 
 
 def register_windows(directory, evidence):
@@ -335,28 +458,48 @@ def external_status(directory, candidate, fingerprint):
 
     result = {}
     for gate in candidate["external_gates"]:
-        attempts = sorted((directory / "external" / gate).glob("attempt-*"))
+        attempts = sorted(
+            (directory / "external" / gate).glob("attempt-*"),
+            key=lambda path: int(path.name.removeprefix("attempt-")),
+        )
         result[gate] = {"passed": False, "status": "not_run"}
-        if gate != "windows_two_identities" or not attempts:
+        if not attempts:
             continue
         latest = attempts[-1]
         try:
             receipt = json.loads((latest / "receipt.json").read_text(encoding="utf-8"))
+            files, validator = FILES, validate
+            if gate == "isolated_latency":
+                from scripts.p6_latency_evidence import FILES as LATENCY_FILES
+                from scripts.p6_latency_evidence import validate as validate_latency
+
+                files, validator = LATENCY_FILES, validate_latency
+            elif gate != "windows_two_identities":
+                raise ValueError("未实现的外部门")
             valid = (
                 receipt.get("candidate_sha256") == fingerprint
                 and receipt.get("candidate_nonce") == candidate.get("external_nonce")
-                and set(receipt["artifact_hashes"]) == set(FILES)
+                and set(receipt["artifact_hashes"]) == set(files)
             )
             if not valid or any(
-                receipt["artifact_hashes"][name] != digest(latest / "evidence" / name)
-                for name in FILES
+                receipt["artifact_hashes"][name]
+                != digest((latest if gate == "isolated_latency" else latest / "evidence") / name)
+                for name in files
             ):
                 raise ValueError("外部回执摘要或候选不符")
-            result[gate] = {
-                **validate(latest / "evidence", candidate, fingerprint),
-                "attempt": latest.name,
-            }
-        except (OSError, ValueError, KeyError, TypeError):
+            if gate == "isolated_latency" and (
+                receipt.get("returncode") != 0 or type(receipt.get("returncode")) is not int
+            ):
+                raise ValueError("独立延迟子进程未成功退出")
+            verified = validator(
+                latest if gate == "isolated_latency" else latest / "evidence",
+                candidate,
+                fingerprint,
+            )
+            if gate == "isolated_latency" and any(receipt.get(k) != v for k, v in verified.items()):
+                raise ValueError("延迟回执与独立复核结果不符")
+            result[gate] = {**verified, "attempt": latest.name}
+        except (OSError, ValueError, KeyError, TypeError, ET.ParseError):
             result[gate] = {"passed": False, "status": "invalid_or_incomplete"}
     return result
 
@@ -365,7 +508,10 @@ def status(directory):
     candidate, fingerprint = load_candidate(directory)
     reports = {}
     for name, plan in candidate["groups"].items():
-        attempts = sorted((directory / name).glob("attempt-*"))
+        attempts = sorted(
+            (directory / name).glob("attempt-*"),
+            key=lambda path: int(path.name.removeprefix("attempt-")),
+        )
         if not attempts:
             reports[name] = {"passed": False, "status": "not_run"}
             continue
@@ -400,7 +546,7 @@ def status(directory):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("freeze", "run", "status", "windows"))
+    parser.add_argument("command", choices=("freeze", "run", "status", "windows", "latency"))
     parser.add_argument("--candidate", required=True, type=Path)
     parser.add_argument("--group", choices=tuple(groups()))
     parser.add_argument("--isolation-root", type=Path)
@@ -419,6 +565,8 @@ def main():
             if args.isolation_root is None:
                 parser.error("windows 必须指定 --isolation-root")
             result = register_windows(directory, args.isolation_root)
+        elif args.command == "latency":
+            result = run_latency(directory)
         else:
             result = status(directory)
     except (OSError, ValueError, KeyError, ET.ParseError) as exc:

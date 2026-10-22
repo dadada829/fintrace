@@ -325,6 +325,10 @@ async def test_fifty_uncontended_create_approve_read_baseline(context):
         "baseline",
         {
             "samples": records,
+            "candidate_sha256": os.environ.get("P6_CANDIDATE_SHA256"),
+            "candidate_nonce": os.environ.get("P6_CANDIDATE_NONCE"),
+            "run_id": os.environ.get("P6_UNIFIED_RUN_ID"),
+            "pid": os.getpid(),
             "warmup_excluded": 0,
             "concurrency": 1,
             "pool_size": 8,
