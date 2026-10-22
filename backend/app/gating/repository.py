@@ -206,6 +206,19 @@ async def register_governed_step_locked(
         raise ValidationError("真实报告部署禁止执行假业务能力")
     parsed = spec.validate_input(step.canonical_args["input"])
     input_json = parsed.model_dump(mode="json")
+    report_admission = None
+    if spec.capability_family == "reports.local-export":
+        from app.gating.report_execution import admit_report
+        from app.mcp.types import MAX_RECEIPT_QUERIES
+
+        if run.execution_config.get("report_export") is None:
+            raise ValidationError("真实报告能力缺少冻结部署清单")
+        if (
+            core.parse_limits(run.budget_limits).get(core.BudgetDimension.TOOL_CALLS, 0)
+            < 1 + MAX_RECEIPT_QUERIES
+        ):
+            raise ValidationError("真实报告需预留业务调用及五次独立对账额度")
+        report_admission = await admit_report(session, principal.principal_id, input_json)
     digest = request_digest(tool=tool, tool_input=input_json, authority=authority_run_id)
     intent_sha = intent_digest(tool=tool, tool_input=input_json)
     now = await db_now(session)
@@ -271,6 +284,12 @@ async def register_governed_step_locked(
         authority_run_id=effective_authority,
     )
     session.add(request)
+    if report_admission is not None:
+        from app.mcp.report_types import intent_preview
+
+        preview = intent_preview(input_json)
+    else:
+        preview = redact_value(input_json)
     call = ToolCall(
         call_id=uuid.uuid4(),
         run_id=run.run_id,
@@ -286,7 +305,7 @@ async def register_governed_step_locked(
         schema_sha256=spec.schema_sha256,
         action_fingerprint=action_fp,
         intent_sha256=intent_sha,
-        args_preview=redact_value(input_json),
+        args_preview=preview,
         status=ToolCallStatus.PENDING,
         attempt=1,
         version=1,
@@ -298,8 +317,13 @@ async def register_governed_step_locked(
         tool=spec,
         args=parsed,
         authority_run_id=str(effective_authority),
+        deployment_id=(run.execution_config.get("report_export") or {}).get("deployment_id"),
     )
     await session.flush()
+    if report_admission is not None:
+        from app.gating.report_execution import bind_report_call
+
+        bind_report_call(session, call.call_id, report_admission)
 
     resource = resource_for(tool=spec, args=parsed)
     if resource is not None:

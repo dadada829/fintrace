@@ -21,6 +21,7 @@ from app.runs.canonical import canonical_json
 
 POLICY_VERSION_PREFIX = "p6-gateway-v1"
 MAX_TOOL_INPUT_BYTES = 65_536
+MAX_RECEIPT_QUERIES = 5
 _HEX64 = r"^[0-9a-f]{64}$"
 
 
@@ -360,11 +361,22 @@ def build_default_registry(*, policy_prefix: str = POLICY_VERSION_PREFIX) -> Too
 
 
 def effect_key_for(
-    *, principal_id: str, tool: ToolSpec, args: BaseModel, authority_run_id: str
+    *,
+    principal_id: str,
+    tool: ToolSpec,
+    args: BaseModel,
+    authority_run_id: str,
+    deployment_id: str | None = None,
 ) -> str | None:
     """同一实际效果的稳定键；只读工具不占未决效果。"""
     if tool.effect_mode == "read":
         return None
+    if tool.capability_family == "reports.local-export":
+        from app.mcp.report_types import ReportExportIntent, effect_key
+
+        if deployment_id is None or not isinstance(args, ReportExportIntent):
+            raise ValidationError("真实报告效果缺少部署/类型绑定")
+        return effect_key(deployment_id, principal_id, args)
     if tool.name == "export_report":
         export_args = cast(ExportReportInput, args)
         scope: dict[str, Any] = {
@@ -430,6 +442,15 @@ def resource_for(
 
 
 def impact_summary(*, tool: ToolSpec, args: BaseModel) -> str:
+    if tool.capability_family == "reports.local-export":
+        from app.mcp.report_types import ReportExportIntent
+
+        report = cast(ReportExportIntent, args)
+        return (
+            f"导出已发布报告 {report.report_id} 到 {report.target}（json）；"
+            f"内容签核 {report.signoff_id} 版本 {report.signoff_version}；"
+            f"字节摘要 {report.bytes_sha256}"
+        )
     if tool.name == "export_report":
         export_args = cast(ExportReportInput, args)
         return (

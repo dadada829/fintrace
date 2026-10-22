@@ -677,6 +677,7 @@ async def record_dispatch_intent(
     ref: str,
     request_fingerprint: dict[str, Any],
     finalizer: AuditHook | None = None,
+    before_step: Callable[[AsyncSession, Run], Awaitable[None]] | None = None,
 ) -> None:
     """W2 之后、外调之前：持久化发送意图（D4）。
 
@@ -691,6 +692,8 @@ async def record_dispatch_intent(
             session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
         )
         _reject_cancel_and_failure(run)
+        if before_step is not None:
+            await before_step(session, run)
         step = await session.get(RunStep, step_id, with_for_update=True)
         if step is None or step.run_id != run_id:
             raise RunNotFoundError("步骤不存在", details={"step_id": str(step_id)})
@@ -843,12 +846,49 @@ async def settle_and_succeed(
     detail: dict[str, Any] | None = None,
     finalizer: AuditHook | None = None,
 ) -> dict[str, dict[str, str]]:
-    """结算 + 标记成功 + run 收敛 + 事件，**同一个事务**（ADR-0034 D2）。
+    return await settle_and_finish(
+        factory,
+        run_id,
+        step_id,
+        worker_instance=worker_instance,
+        fencing_token=fencing_token,
+        ref=ref,
+        usage=usage,
+        result=result,
+        receipt=receipt,
+        detail=detail,
+        finalizer=finalizer,
+    )
+
+
+async def settle_and_finish(
+    factory: Factory,
+    run_id: uuid.UUID,
+    step_id: uuid.UUID,
+    *,
+    worker_instance: str,
+    fencing_token: int,
+    ref: str,
+    usage: dict[BudgetDimension, Decimal],
+    result: dict[str, Any],
+    receipt: dict[str, Any] | None = None,
+    detail: dict[str, Any] | None = None,
+    finalizer: AuditHook | None = None,
+    terminal_status: StepStatus = StepStatus.SUCCEEDED,
+    terminal_error: str | None = None,
+) -> dict[str, dict[str, str]]:
+    """结算 + 步骤终态 + run 收敛 + 事件，**同一个事务**（ADR-0034 D2）。
 
     settle_budget 与 mark_step_succeeded 分成两个事务时，两个 commit 之间被杀会留下
     "预算已结算、步骤仍 running/unknown" 的中间态 —— 它不属于 W1~W4 任何一个窗口，
     恢复还会二次进入 settle 并往审计流写一条用量为空的假结算记录。
     """
+    if terminal_status not in (StepStatus.SUCCEEDED, StepStatus.FAILED):
+        raise InvalidTransitionError("结算只允许成功或已确认的失败终态")
+    if terminal_status is StepStatus.FAILED and not terminal_error:
+        raise InvalidTransitionError("失败结算缺少原因")
+    if terminal_status is StepStatus.SUCCEEDED and terminal_error is not None:
+        raise InvalidTransitionError("成功结算不能包含失败原因")
     async with factory() as session:
         run = await lock_run(
             session, run_id, worker_instance=worker_instance, fencing_token=fencing_token
@@ -909,20 +949,34 @@ async def settle_and_succeed(
                 "存在未闭合预留，不能标记成功（先对账结算）",
                 details={"open_refs": sorted(open_refs)},
             )
-        step.status = StepStatus.SUCCEEDED
+        step.status = terminal_status
         step.result = result
         if receipt is not None:
             step.receipt = receipt
-        step.error = None
+        step.error = terminal_error
         step.finished_at = _now()
         if finalizer is not None:
             await finalizer(session, run, step)
         append_event(
             session,
             run,
-            "step_succeeded",
+            "step_succeeded" if terminal_status is StepStatus.SUCCEEDED else "step_failed",
             {"step_id": str(step.step_id), "step_seq": step.step_seq, "attempt": step.attempt},
         )
+        if terminal_status is StepStatus.FAILED:
+            if run.kind == "due_diligence":
+                await _stop_workflow_consumption(
+                    session, run, "tool_rejected", terminal_error or ""
+                )
+            else:
+                run.status = RunStatus.FAILED
+                run.finished_at = _now()
+                append_event(
+                    session,
+                    run,
+                    "run_failed",
+                    {"reason": "step_failed", "step_id": str(step.step_id)},
+                )
         await _converge_run(session, run)
         # 测试探针：flush 之后、commit 之前硬杀（"结果事务提交期间被杀"）。
         # 恢复必须看到整事务回滚：无 settle 行、无成功事件、预留仍在。

@@ -98,6 +98,7 @@ class Gateway:
         grant_ttl_s: int = 300,
         call_deadline_s: int = 1800,
         max_renewals: int = 3,
+        report_manifest: dict[str, Any] | None = None,
     ) -> None:
         self.factory = factory
         self.registry = registry
@@ -107,6 +108,7 @@ class Gateway:
         self.grant_ttl_s = grant_ttl_s
         self.call_deadline_s = call_deadline_s
         self.max_renewals = max_renewals
+        self.report_manifest = report_manifest
 
     async def invoke(
         self,
@@ -186,6 +188,18 @@ class Gateway:
                 raise RunStateConflictError("来源流程已取消或停止消耗")
             if run.status in core.TERMINAL_RUN:
                 raise RunStateConflictError("来源流程已终结")
+            if run.execution_config.get("report_export") is not None:
+                # 首次登记先按主体排序锁报告授权。若先锁请求者，再锁另一位
+                # 签核者，会与签核/撤权事务形成反向锁序；既有调用恢复不重签核。
+                probe = await session.get(RunStep, step_id)
+                if probe is None or probe.run_id != run_id:
+                    raise RunStateConflictError("来源工具步骤不存在")
+                if await self._call_for_step(session, run, probe, lock=False) is None:
+                    from app.gating.report_execution import admit_report
+
+                    report_spec, report_args = await self._spec_and_args(probe)
+                    if report_spec.capability_family == "reports.local-export":
+                        await admit_report(session, run.principal_id, report_args)
             principal = await load_current_principal(
                 session,
                 run.principal_id,
@@ -459,12 +473,22 @@ class Gateway:
     # ------------------------------------------------------------------
 
     def _finalizer_dispatch(
-        self, *, call_id: uuid.UUID, ref: str, fingerprint: str
+        self,
+        *,
+        call_id: uuid.UUID,
+        ref: str,
+        fingerprint: str,
+        report_request_sha: str | None = None,
     ) -> Callable[[AsyncSession, Run, RunStep], Awaitable[None]]:
         async def finalize(session: AsyncSession, run: Run, step: RunStep) -> None:
             await self._dispatch_locked(
                 session, run=run, step=step, call_id=call_id, ref=ref, fingerprint=fingerprint
             )
+            if report_request_sha is not None:
+                call = await session.get(ToolCall, call_id)
+                if call is None:
+                    raise ForbiddenError("报告调用不存在")
+                call.receipt = {**(call.receipt or {}), "report_request_sha256": report_request_sha}
 
         return finalize
 
@@ -614,6 +638,71 @@ class Gateway:
             await self._success_locked(session, run=run, step=step, call_id=call_id)
 
         return finalize
+
+    def _report_prelock(self, call_id: uuid.UUID) -> Callable[[AsyncSession, Run], Awaitable[None]]:
+        async def lock(session: AsyncSession, run: Run) -> None:
+            from app.gating.report_execution import lock_bound_call
+
+            call = await session.get(ToolCall, call_id)
+            if call is None or call.run_id != run.run_id:
+                raise ForbiddenError("报告调用归属不一致")
+            await lock_bound_call(session, call)
+
+        return lock
+
+    async def _settle_report_rejected(
+        self,
+        run: Run,
+        step: RunStep,
+        call: ToolCall,
+        *,
+        owner: core.LeaseOwner,
+        ref: str,
+        usage: dict[BudgetDimension, Decimal],
+        result: dict[str, Any],
+        receipt: dict[str, Any],
+    ) -> None:
+        reason = "local_report_rejected:" + str(result["reason"])
+
+        async def finalize(session: AsyncSession, locked: Run, locked_step: RunStep) -> None:
+            await self._failed_locked(
+                session,
+                run=locked,
+                call_id=call.call_id,
+                error=reason,
+                confirmed_not_sent=False,
+                confirmed_not_executed=True,
+            )
+            current = await session.get(ToolCall, call.call_id)
+            if current is None:
+                raise ForbiddenError("报告调用不存在")
+            current.result_summary = result
+            current.result_digest = result_digest(result)
+            current.receipt = {**(current.receipt or {}), **minimal_receipt(receipt)}
+            await append_audit(
+                session,
+                chain_id=self.chain_id,
+                event_type="report.export_rejected",
+                run_id=locked.run_id,
+                call_id=call.call_id,
+                principal_id=call.principal_id,
+                payload=result,
+            )
+
+        await core.settle_and_finish(
+            self.factory,
+            run.run_id,
+            step.step_id,
+            **owner,
+            ref=ref,
+            usage=usage,
+            result=result,
+            receipt=receipt,
+            detail={"tool": "export_report", "usage_schema_version": "local-report-v1"},
+            finalizer=finalize,
+            terminal_status=StepStatus.FAILED,
+            terminal_error=reason,
+        )
 
     async def _recheck_delete_pins_locked(self, session: AsyncSession, *, call: ToolCall) -> None:
         """发送前在共享资源行锁下重验：任何其他活动 pin 都拒绝删除。"""
@@ -855,6 +944,7 @@ class Gateway:
         call_id: uuid.UUID,
         error: str,
         confirmed_not_sent: bool,
+        confirmed_not_executed: bool = False,
     ) -> None:
         call = await session.get(ToolCall, call_id, with_for_update=True)
         if call is None:
@@ -882,7 +972,7 @@ class Gateway:
         if grant is not None:
             grant.status = GrantStatus.CLOSED
             grant.closed_at = now
-        if confirmed_not_sent:
+        if confirmed_not_sent or confirmed_not_executed:
             await _close_effect_locked(
                 session,
                 run_id=run.run_id,
@@ -924,6 +1014,7 @@ class Gateway:
                 "call_id": str(call.call_id),
                 "error": error,
                 "confirmed_not_sent": confirmed_not_sent,
+                **({"confirmed_not_executed": True} if confirmed_not_executed else {}),
             },
         )
         await append_audit(
@@ -933,7 +1024,11 @@ class Gateway:
             principal_id=call.principal_id,
             run_id=run.run_id,
             call_id=call.call_id,
-            payload={"error": error, "confirmed_not_sent": confirmed_not_sent},
+            payload={
+                "error": error,
+                "confirmed_not_sent": confirmed_not_sent,
+                **({"confirmed_not_executed": True} if confirmed_not_executed else {}),
+            },
         )
 
     def _finalizer_denied(
@@ -1098,6 +1193,27 @@ class Gateway:
         if lease_uncertain.is_set():
             raise core.LeaseLostError("heartbeat 连续失败，停止新发送")
 
+        report_wire = None
+        report_request_sha = None
+        if spec.capability_family == "reports.local-export":
+            from app.gating.report_execution import prepare_wire
+            from app.mcp.report_types import request_sha256
+
+            try:
+                async with self.factory() as session:
+                    report_wire = await prepare_wire(session, call, step, run)
+                report_request_sha = request_sha256(
+                    report_wire, str(call.call_id), call.action_fingerprint
+                )
+            except Exception as exc:  # noqa: BLE001 - 正文/底层异常不进入治理日志
+                await self.deny_step(
+                    run,
+                    step,
+                    owner=owner,
+                    reason="报告装配未通过：" + type(exc).__name__,
+                    code="report_invalid",
+                )
+                return
         started = await core.start_step(
             self.factory,
             run.run_id,
@@ -1164,7 +1280,15 @@ class Gateway:
                 ref=ref,
                 request_fingerprint={"sha256": fingerprint, "operation": started.operation},
                 finalizer=self._finalizer_dispatch(
-                    call_id=call_id, ref=ref, fingerprint=fingerprint
+                    call_id=call_id,
+                    ref=ref,
+                    fingerprint=fingerprint,
+                    report_request_sha=report_request_sha,
+                ),
+                **(
+                    {"before_step": self._report_prelock(call_id)}
+                    if report_wire is not None
+                    else {}
                 ),
             )
         except core.LeaseLostError:
@@ -1196,7 +1320,7 @@ class Gateway:
         try:
             result = await self.client.call_tool(
                 spec.name,
-                args,
+                report_wire.model_dump(mode="json") if report_wire is not None else args,
                 request_fingerprint=fingerprint,
                 call_id=str(call_id),
             )
@@ -1253,6 +1377,14 @@ class Gateway:
             output = _verified_output(
                 result.structured, tool=spec.name, fingerprint=fingerprint, call_id=call_id
             )
+            if report_wire is not None:
+                from app.gating.report_execution import verified_result
+
+                verified_result(
+                    output.result, call=call, step=started, run=run, request_sha=report_request_sha
+                )
+                if output.usage.tokens != 0 or output.usage.tool_calls != 1:
+                    raise McpError("本地报告用量与冻结能力不一致")
         except Exception:  # noqa: BLE001 - 结构不合契约也是“已发送、结果不可用”
             await core.mark_step_unknown(
                 self.factory,
@@ -1271,6 +1403,18 @@ class Gateway:
             BudgetDimension.TOOL_CALLS: Decimal(output.usage.tool_calls),
         }
         try:
+            if report_wire is not None and output.result["outcome"] == "rejected_not_executed":
+                await self._settle_report_rejected(
+                    run,
+                    started,
+                    call,
+                    owner=owner,
+                    ref=ref,
+                    usage=usage,
+                    result=output.result,
+                    receipt=output.receipt,
+                )
+                return
             await core.settle_and_succeed(
                 self.factory,
                 run.run_id,
@@ -1288,7 +1432,9 @@ class Gateway:
                 detail={
                     "call_id": str(call_id),
                     "tool": spec.name,
-                    "usage_schema_version": "mcp-fake-v1",
+                    "usage_schema_version": (
+                        "local-report-v1" if report_wire is not None else "mcp-fake-v1"
+                    ),
                 },
                 finalizer=self._finalizer_success(call_id=call_id),
             )
@@ -1328,6 +1474,19 @@ class Gateway:
         owner: core.LeaseOwner,
     ) -> None:
         """只按原请求指纹查询回执；查不到/无查询能力保持 unknown，不重发。"""
+        if (
+            call.capability_family == "reports.local-export"
+            and self.report_manifest != run.execution_config.get("report_export")
+        ):
+            await core.record_recovery_blocked(
+                self.factory,
+                run.run_id,
+                step.step_id,
+                **owner,
+                reason="报告部署清单已变化，不向异源执行端查询或重发",
+                finalizer=self._finalizer_unknown(call_id=call.call_id, reason="报告部署清单变化"),
+            )
+            return
         failure_reason = "供应商回执未找到或不可核实，保持 unknown"
         try:
             body = await query_receipt(
@@ -1371,12 +1530,20 @@ class Gateway:
             )
             return
         try:
+            if call.capability_family == "reports.local-export":
+                from app.gating.report_execution import verified_result
+
+                verified_result(body["original_result"], call=call, step=step, run=run)
             measured = ToolUsage.model_validate(body["usage"])
+            if call.capability_family == "reports.local-export" and (
+                measured.tokens != 0 or measured.tool_calls != 1
+            ):
+                raise ValueError("本地报告原调用用量不一致")
             usage = {
                 BudgetDimension.TOKENS: Decimal(measured.tokens),
                 BudgetDimension.TOOL_CALLS: Decimal(measured.tool_calls),
             }
-        except (KeyError, TypeError, ValueError):
+        except (KeyError, TypeError, ValueError, RunStateConflictError):
             await core.record_recovery_blocked(
                 self.factory,
                 run.run_id,
@@ -1403,6 +1570,26 @@ class Gateway:
             async with self.factory() as session:
                 latest = await session.get(RunStep, step.step_id)
                 query_receipts = dict(latest.receipt or {}) if latest is not None else {}
+            if (
+                call.capability_family == "reports.local-export"
+                and body["original_result"]["outcome"] == "rejected_not_executed"
+            ):
+                await self._settle_report_rejected(
+                    run,
+                    step,
+                    call,
+                    owner=owner,
+                    ref=ref,
+                    usage=usage,
+                    result=body["original_result"],
+                    receipt={
+                        **query_receipts,
+                        "call_id": str(call.call_id),
+                        "request_fingerprint": call.action_fingerprint,
+                        "source": "mcp_receipt_lookup",
+                    },
+                )
+                return
             await core.settle_and_succeed(
                 self.factory,
                 run.run_id,
@@ -1421,7 +1608,11 @@ class Gateway:
                 detail={
                     "call_id": str(call.call_id),
                     "source": "mcp_receipt_lookup",
-                    "usage_schema_version": "mcp-fake-v1",
+                    "usage_schema_version": (
+                        "local-report-v1"
+                        if call.capability_family == "reports.local-export"
+                        else "mcp-fake-v1"
+                    ),
                 },
                 finalizer=self._finalizer_success(call_id=call.call_id),
             )

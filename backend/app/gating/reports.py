@@ -15,7 +15,13 @@ from app.db.models.report_exports import ReportAuthority, ReportGrant, ReportSig
 from app.db.models.runs import Run
 from app.diligence import store
 from app.diligence.analysis import DiligenceAnalysis, render_diligence, verify_diligence
-from app.errors import NotFoundError, RunStateConflictError, ValidationError
+from app.errors import (
+    ForbiddenError,
+    NotFoundError,
+    RunStateConflictError,
+    UnauthorizedError,
+    ValidationError,
+)
 from app.gating.identity import Permission, Principal, load_current_principal
 from app.gating.repository import _lock_resource_locked, append_audit
 from app.runs.canonical import canonical_json
@@ -112,12 +118,17 @@ async def read_authorized(
     session: AsyncSession, principal: Principal, run_id: uuid.UUID
 ) -> PublishedReport:
     head = await authority_for_run(session, run_id)
-    head, _, grants = await lock_report(
-        session,
-        head.report_key,
-        principals={principal.principal_id: (Permission.VIEW_REPORT_CONTENT,)},
-    )
-    require_rights(grants[principal.principal_id], "read")
+    try:
+        head, _, grants = await lock_report(
+            session,
+            head.report_key,
+            principals={principal.principal_id: (Permission.VIEW_REPORT_CONTENT,)},
+        )
+        require_rights(grants[principal.principal_id], "read")
+    except (ForbiddenError, UnauthorizedError) as exc:
+        # 入口认证仍返回 401；已认证但当前全局政策或报告授权不足时，
+        # 不用 403 区分已登记报告与不存在的报告。
+        raise NotFoundError("报告不存在") from exc
     report = await verified_publication(session, run_id)
     if report.artifact_id != head.artifact_id or report.published_sha256 != head.published_sha256:
         raise RunStateConflictError("已授权报告版本不一致")

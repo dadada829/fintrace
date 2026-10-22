@@ -102,7 +102,10 @@ class ApprovalView:
 
 
 async def _lock_approval_rows(
-    session: AsyncSession, approval_id: uuid.UUID
+    session: AsyncSession,
+    approval_id: uuid.UUID,
+    *,
+    report_approver: Principal | None = None,
 ) -> tuple[Approval, ToolCall, Run, RunWorkflow, RunStep, ApprovalGrant | None]:
     probe = await session.get(Approval, approval_id)
     if probe is None:
@@ -116,6 +119,10 @@ async def _lock_approval_rows(
     wf = await session.get(RunWorkflow, probe.run_id, with_for_update=True, populate_existing=True)
     if wf is None:
         raise RunStateConflictError("治理工作流进度不存在")
+    if report_approver is not None:
+        from app.gating.report_execution import lock_bound_call
+
+        await lock_bound_call(session, call_probe, approver=report_approver)
     step = await session.get(
         RunStep, call_probe.step_id, with_for_update=True, populate_existing=True
     )
@@ -458,7 +465,9 @@ async def decide_approval(
                 return view.as_dict()
             raise RunStateConflictError("相同决策请求对应不同决定")
 
-        approval, call, run, wf, step, grant = await _lock_approval_rows(session, approval_id)
+        approval, call, run, wf, step, grant = await _lock_approval_rows(
+            session, approval_id, report_approver=principal if decision == "approve" else None
+        )
         if approval.requester_principal_id != principal.principal_id:
             raise NotFoundError("审批不存在")
         decider_row = await _check_principal_locked(

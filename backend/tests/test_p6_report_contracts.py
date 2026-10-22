@@ -46,6 +46,7 @@ def test_real_report_export_remains_explicitly_disabled_by_default():
         ("max_receipt_rows", -1),
         ("max_receipt_rows", True),
         ("call_timeout_s", float("inf")),
+        ("call_timeout_s", True),
         ("database_file", ""),
     ],
 )
@@ -70,3 +71,18 @@ def test_deployment_refuses_unbounded_or_ambiguous_limits(field, value):
 def test_signoff_rejects_self_reported_trust_and_ambiguous_binding(field, value):
     with pytest.raises(ValidationError):
         SignoffRequest.model_validate({**decision(), field: value})
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"enabled": False},
+        {"mcp_enabled": False},
+        {"mcp_command": ["python", "-m", "app.mcp.report_server"]},
+    ],
+)
+def test_real_profile_requires_enabled_governance_and_managed_command(overrides):
+    with pytest.raises(ValidationError):
+        GovernanceSection.model_validate(
+            {"enabled": True, "report_export": deployment(), **overrides}
+        )

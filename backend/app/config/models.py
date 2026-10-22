@@ -143,7 +143,7 @@ class ReportExportSection(_Section):
     database_file: str = Field(min_length=1)
     max_storage_bytes: int = Field(strict=True, gt=0, le=1_099_511_627_776)
     max_receipt_rows: int = Field(strict=True, gt=0, le=10_000_000)
-    call_timeout_s: float = Field(gt=0, le=300)
+    call_timeout_s: float = Field(strict=True, gt=0, le=300)
 
 
 class GovernanceSection(_Section):
@@ -160,7 +160,7 @@ class GovernanceSection(_Section):
     # 服务端冻结的工具/风险政策版本；工具定义变化必须提升版本并新建请求。
     policy_version: str = Field(default="p6-gateway-v1", min_length=1, max_length=100)
     audit_chain_id: str = Field(default="governance", min_length=1, max_length=100)
-    # 首版只运行经过审查的本地 stdio 假服务；不开放任意 URL/动态安装。
+    # 默认为本地 stdio 假服务；真实报告清单改用专用受管命令，不开放动态安装。
     mcp_enabled: bool = True
     mcp_command: list[str] = Field(
         default_factory=lambda: ["python", "-m", "app.mcp.fake_server"],
@@ -198,6 +198,11 @@ class GovernanceSection(_Section):
 
     @model_validator(mode="after")
     def _check_windows(self) -> GovernanceSection:
+        if self.report_export is not None:
+            if not self.enabled or not self.mcp_enabled:
+                raise ValueError("真实报告清单要求显式启用治理和 MCP")
+            if self.mcp_command != ["python", "-m", "app.mcp.fake_server"]:
+                raise ValueError("真实报告使用受管执行端，不能覆盖 MCP 命令")
         if self.approval_ttl_s > self.approval_max_ttl_s:
             raise ValueError("governance.approval_ttl_s 不能大于 approval_max_ttl_s")
         if self.grant_ttl_s > self.call_deadline_s:

@@ -131,6 +131,11 @@ async def create_governance_request(
     _origin: None = Depends(same_origin),
 ) -> dict[str, Any]:
     runtime = _runtime(request)
+    budgets = body.budget_limits
+    if runtime.report_manifest is not None and "budget_limits" not in body.model_fields_set:
+        from app.mcp.types import MAX_RECEIPT_QUERIES
+
+        budgets = {"tokens": "0", "tool_calls": str(1 + MAX_RECEIPT_QUERIES), "replans": "0"}
     raw = canonical_json(body.model_dump(mode="json")).encode("utf-8")
     if len(raw) > runtime.config.max_request_bytes:
         raise ValidationError("请求体超过治理字节上限")
@@ -139,7 +144,7 @@ async def create_governance_request(
         create_request_id=body.create_request_id,
         tool=body.tool,
         tool_input=body.input,
-        budget_limits=body.budget_limits,
+        budget_limits=budgets,
         trace_id=get_trace_id(),
     )
     return result.public_view()
@@ -338,7 +343,7 @@ async def approval_page(request: Request) -> HTMLResponse:
 
 
 def _register_report_routes() -> None:
-    from app.gating.report_api import report_content, signoff
+    from app.gating.report_api import export_content, report_content, signoff
     from app.gating.report_page import report_page
 
     router.add_api_route(
@@ -346,6 +351,9 @@ def _register_report_routes() -> None:
     )
     router.add_api_route("/governance/reports/{run_id}", report_content, methods=["GET"])
     router.add_api_route("/governance/reports/{run_id}/signoffs", signoff, methods=["POST"])
+    router.add_api_route(
+        "/governance/reports/{run_id}/exports/{artifact_ref}", export_content, methods=["GET"]
+    )
 
 
 _register_report_routes()

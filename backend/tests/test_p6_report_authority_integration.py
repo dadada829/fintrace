@@ -270,13 +270,16 @@ async def test_report_api_and_legacy_aliases_share_authorization(report_context,
             "report_export": {
                 "deployment_id": "a" * 32,
                 "storage_id": "b" * 32,
-                "database_file": str(tmp_path / "report.sqlite3"),
+                "database_file": str(tmp_path / "exports" / "report.sqlite3"),
                 "max_storage_bytes": 1048576,
                 "max_receipt_rows": 100,
                 "call_timeout_s": 15,
             }
         },
     )
+    from app.mcp.report_store import initialize_store
+
+    initialize_store(config.governance.report_export.model_dump(mode="json"))
     app = make_p6_app(ctx.factory, config)
     async with (
         app.router.lifespan_context(app),

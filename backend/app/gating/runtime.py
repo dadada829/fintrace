@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import json
+import sys
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -62,14 +64,36 @@ class GovernanceRuntime:
         self.factory = factory
         self.config = config
         self.runs_config = runs_config
-        self.registry = build_default_registry(policy_prefix=config.policy_version)
+        report_config = config.report_export
+        self.report_manifest = report_config.model_dump(mode="json") if report_config else None
+        if report_config is not None and self.report_manifest is not None:
+            from app.mcp.report_types import MAX_WIRE_BYTES, build_report_registry
+
+            self.report_manifest["database_file"] = backend_path(
+                self.report_manifest["database_file"]
+            )
+            self.registry = build_report_registry(self.report_manifest)
+            command = [
+                sys.executable,
+                "-m",
+                "app.mcp.report_server",
+                "--manifest",
+                json.dumps(self.report_manifest),
+            ]
+            message_bytes = MAX_WIRE_BYTES
+            call_timeout = report_config.call_timeout_s
+        else:
+            self.registry = build_default_registry(policy_prefix=config.policy_version)
+            command = list(config.mcp_command)
+            message_bytes = config.mcp_max_message_bytes
+            call_timeout = config.mcp_call_timeout_s
         self.client = client or McpClientPool(
             registry=self.registry,
-            command=list(config.mcp_command),
+            command=command,
             cwd=backend_path(config.mcp_cwd),
             handshake_timeout_s=config.mcp_handshake_timeout_s,
-            call_timeout_s=config.mcp_call_timeout_s,
-            max_message_bytes=config.mcp_max_message_bytes,
+            call_timeout_s=call_timeout,
+            max_message_bytes=message_bytes,
             max_tools=config.mcp_max_tools,
             max_pages=config.mcp_max_pages,
             stderr_limit_bytes=config.mcp_stderr_limit_bytes,
@@ -84,6 +108,7 @@ class GovernanceRuntime:
             grant_ttl_s=config.grant_ttl_s,
             call_deadline_s=config.call_deadline_s,
             max_renewals=config.approval_max_renewals,
+            report_manifest=self.report_manifest,
         )
         self.action = GovernedToolAction(self.gateway)
         # 默认只含治理动作；装配方应调用 bind_action_registry(full_registry)，
@@ -104,6 +129,8 @@ class GovernanceRuntime:
             self._waker(run_id)
 
     async def start(self) -> None:
+        if self.report_manifest is not None:
+            await self.client.ensure()
         async with self.factory() as session:
             await ensure_chain(session, self.config.audit_chain_id)
             await session.commit()
@@ -140,11 +167,7 @@ class GovernanceRuntime:
 
     def execution_config(self) -> dict[str, Any]:
         return {
-            **(
-                {"report_export": self.config.report_export.model_dump(mode="json")}
-                if self.config.report_export is not None
-                else {}
-            ),
+            **({"report_export": self.report_manifest} if self.report_manifest is not None else {}),
             "action_registry_version": self.action_registry_version,
             "lease_ttl_s": self.runs_config.lease_ttl_s,
             "heartbeat_interval_s": self.runs_config.heartbeat_interval_s,

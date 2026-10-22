@@ -16,11 +16,9 @@ from app.gating.identity import Permission, load_current_principal
 from app.gating.repository import append_audit
 from app.gating.results import minimal_receipt, prepare_result, save_prepared
 from app.mcp.client import McpClientPool, McpError, McpNotSentError
-from app.mcp.types import ToolOutput, ToolRegistry
+from app.mcp.types import MAX_RECEIPT_QUERIES, ToolOutput, ToolRegistry
 from app.runs import repository as core
 from app.runs.canonical import canonical_json
-
-MAX_RECEIPT_QUERIES = 5
 
 
 def verified_output(
@@ -88,6 +86,9 @@ async def query_receipt(
         if core.pending_model_calls(current):
             raise RunStateConflictError("已有未确认回执查询，保留预留并转人工，不盲重发")
     args = {"request_fingerprint": call.action_fingerprint, "call_id": str(call.call_id)}
+    if call.capability_family == "reports.local-export":
+        manifest = run.execution_config["report_export"]
+        args.update(deployment_id=manifest["deployment_id"], storage_id=manifest["storage_id"])
     profile = digest(
         {
             "protocol": "p6-receipt-v1",
@@ -164,8 +165,22 @@ async def query_receipt(
         output = verified_output(
             response.structured, tool="get_tool_receipt", fingerprint=fingerprint, call_id=query_id
         )
+        if call.capability_family == "reports.local-export" and (
+            output.usage.tokens != 0 or output.usage.tool_calls != 1
+        ):
+            raise McpError("本地报告查询用量与冻结能力不一致")
         # 不对协议外壳做深度裁剪，身份与用量保持可验证；业务结果单独脱敏和受管。
         original = verified_original(output.result, call)
+        if original is not None and call.capability_family == "reports.local-export":
+            from app.gating.report_execution import verified_result
+
+            try:
+                verified_result(original.result, call=call, step=step, run=run)
+                if original.usage.tokens != 0 or original.usage.tool_calls != 1:
+                    raise ValueError("本地报告回执用量不匹配")
+            except (ValueError, RunStateConflictError):
+                # 查询自身的可信用量仍须结算；无效业务证明不能进入恢复缓存。
+                original = None
         body: dict[str, Any] = {"found": False, "request_fingerprint": call.action_fingerprint}
         prepared = None
         if original is not None:
