@@ -1,0 +1,28 @@
+[WARNING] Unstaged files detected.
+[INFO] Stashing unstaged files to C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p6-workflow-20261020\precommit-cache\patch1792644079-41980.
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check yaml...........................................(no files to check)Skipped
+check toml...........................................(no files to check)Skipped
+check json...........................................(no files to check)Skipped
+check for merge conflicts................................................Passed
+check for added large files..............................................Passed
+detect private key.......................................................Passed
+mixed line ending........................................................Passed
+uv 依赖锁一致性（离线，不更新锁）........................................Passed
+ruff 检查（与 make lint 同目录同参数）...................................Passed
+ruff 格式检查（与 make lint 同目录同参数）...............................Passed
+backend 快速测试（仅单元测试，不连外部依赖）.............................Passed
+[INFO] Restored changes from C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p6-workflow-20261020\precommit-cache\patch1792644079-41980.
+[main cbecb5b] feat(p6): 建立已发布报告授权与内容签核模块
+ 19 files changed, 1366 insertions(+), 4 deletions(-)
+ create mode 100644 backend/app/db/models/report_exports.py
+ create mode 100644 backend/app/db/report_guards.py
+ create mode 100644 backend/app/gating/report_api.py
+ create mode 100644 backend/app/gating/report_page.py
+ create mode 100644 backend/app/gating/reports.py
+ create mode 100644 backend/migrations/versions/20261022_1200_report_export.py
+ create mode 100644 backend/tests/test_p6_report_authority_integration.py
+ create mode 100644 backend/tests/test_p6_report_contracts.py
+ create mode 100644 backend/tests/test_p6_report_migration_integration.py
+ create mode 100644 scripts/p6_report_authorize.py

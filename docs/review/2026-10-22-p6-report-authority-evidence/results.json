@@ -1,0 +1,90 @@
+{
+  "code_commit": "cbecb5b3f9b217a049c9b1f314b43c23cc0745df",
+  "integration_unique": 15,
+  "authority_cases": 14,
+  "migration_cases": 1,
+  "hook_tests": 4903,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "candidate_frozen": false,
+  "production_enabled": false,
+  "scope": "报告授权/内容签核；导出执行端及 dispatch 最终绑定未交付",
+  "integration_cases": [
+    {
+      "classname": "tests.test_p6_report_authority_integration",
+      "name": "test_bad_content_hash_cannot_be_signed",
+      "source": "authority2-junit.xml"
+    },
+    {
+      "classname": "tests.test_p6_report_authority_integration",
+      "name": "test_cross_principal_cannot_read_or_signoff",
+      "source": "authority2-junit.xml"
+    },
+    {
+      "classname": "tests.test_p6_report_authority_integration",
+      "name": "test_database_rejects_mutating_history_or_resetting_versions[DELETE FROM report_grants]",
+      "source": "authority2-junit.xml"
+    },
+    {
+      "classname": "tests.test_p6_report_authority_integration",
+      "name": "test_database_rejects_mutating_history_or_resetting_versions[DELETE FROM report_signoffs]",
+      "source": "authority2-junit.xml"
+    },
+    {
+      "classname": "tests.test_p6_report_authority_integration",
+      "name": "test_database_rejects_mutating_history_or_resetting_versions[UPDATE report_authorities SET version=0]",
+      "source": "authority2-junit.xml"
+    },
+    {
+      "classname": "tests.test_p6_report_authority_integration",
+      "name": "test_database_rejects_mutating_history_or_resetting_versions[UPDATE report_grants SET version=1]",
+      "source": "authority2-junit.xml"
+    },
+    {
+      "classname": "tests.test_p6_report_authority_integration",
+      "name": "test_database_rejects_mutating_history_or_resetting_versions[UPDATE report_signoffs SET decision='approve']",
+      "source": "authority2-junit.xml"
+    },
+    {
+      "classname": "tests.test_p6_report_authority_integration",
+      "name": "test_explicit_version_grant_read_and_revoke",
+      "source": "authority2-junit.xml"
+    },
+    {
+      "classname": "tests.test_p6_report_authority_integration",
+      "name": "test_only_trusted_operator_path_can_withdraw_other_signer",
+      "source": "authority-followup-junit.xml"
+    },
+    {
+      "classname": "tests.test_p6_report_authority_integration",
+      "name": "test_report_api_and_legacy_aliases_share_authorization",
+      "source": "authority-followup-junit.xml"
+    },
+    {
+      "classname": "tests.test_p6_report_authority_integration",
+      "name": "test_signoff_idempotency_rejects_changed_reason",
+      "source": "authority-followup-junit.xml"
+    },
+    {
+      "classname": "tests.test_p6_report_authority_integration",
+      "name": "test_two_signoffs_compete_on_same_state_version",
+      "source": "authority2-junit.xml"
+    },
+    {
+      "classname": "tests.test_p6_report_authority_integration",
+      "name": "test_unowned_report_is_not_implicitly_current_user",
+      "source": "authority2-junit.xml"
+    },
+    {
+      "classname": "tests.test_p6_report_authority_integration",
+      "name": "test_withdraw_appends_new_decision_and_preserves_old",
+      "source": "authority2-junit.xml"
+    },
+    {
+      "classname": "tests.test_p6_report_migration_integration",
+      "name": "test_report_migration_roundtrip_on_owned_schema",
+      "source": "authority-api-migration-junit.xml"
+    }
+  ]
+}
