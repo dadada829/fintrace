@@ -1,0 +1,30 @@
+At C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p6_prepare_windows_isolation.ps1:5 char:1
++ )
++ ~
+Unexpected token ')' in expression or statement.
+At C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p6_prepare_windows_isolation.ps1:41 char:22
++ foreach ($name in @('private','public','tooling','inbox')) {
++                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Unexpected token 'private','public','tooling','inbox')) {
+    $path=Join-Path $absolute $name
+    New-Item -ItemType Directory -Path $path | Out-Null
+    $rights=if ($name -eq 'private') { '' } elseif ($name -eq 'inbox') { 'Modify' } else { 'ReadAndExecute' }
+    Set-PrivateDirectoryAcl $path $rights
+    & "$env:SYSTEMROOT\System32\icacls.exe" $path /setintegritylevel $integrity
+    if ($LASTEXITCODE -ne 0) { throw '璁剧疆鑷湁瀛愮洰褰曞畬鏁存€ф爣绛惧け璐?' in expression or statement.
+At C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p6_prepare_windows_isolation.ps1:48 char:1
++ }
++ ~
+Unexpected token '}' in expression or statement.
+At C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p6_prepare_windows_isolation.ps1:63 char:14
++ ... rite-Output '鑷湁鐩綍 ACL 宸插噯澶囷紱蹇呴』浠庡疄闄呭簲鐢ㄨ处鎴烽獙璇佹嫆缁濓紝涓嶆妸姝ゆ敹鎹綋鎴愰殧绂婚€氳繃銆 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The string is missing the terminator: '.
+At C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\p6_prepare_windows_isolation.ps1:3 char:30
++     [string]$ApplicationUser='fintrace-engineering',
++                              ~~~~~~~~~~~~~~~~~~~~~~
+The assignment expression is not valid. The input to an assignment operator must be an object that is able to accept as
+signments, such as a variable or a property.
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : UnexpectedToken
+ 

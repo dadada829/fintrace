@@ -1,0 +1,177 @@
+{
+  "candidate_sha256": "2221da3a246e788a73ab8068b2a8df40d6d6268cd01d0aec2e1eb90ee89071b0",
+  "code_commit": "3816bd5ab50a830affabc4df4c7c5bc59a23dca5",
+  "sources_verified": 967,
+  "groups": {
+    "unit": {
+      "passed": true,
+      "tests": 355,
+      "attempt": "attempt-000001"
+    },
+    "governance": {
+      "passed": true,
+      "tests": 75,
+      "attempt": "attempt-000001"
+    },
+    "approval_page_browser": {
+      "passed": true,
+      "tests": 3,
+      "attempt": "attempt-000001"
+    },
+    "matrix": {
+      "passed": true,
+      "tests": 40,
+      "attempt": "attempt-000001"
+    },
+    "crash": {
+      "passed": true,
+      "tests": 34,
+      "attempt": "attempt-000001"
+    },
+    "late_owner": {
+      "passed": true,
+      "tests": 14,
+      "attempt": "attempt-000001"
+    },
+    "records": {
+      "passed": true,
+      "tests": 8,
+      "attempt": "attempt-000001"
+    },
+    "audit_database": {
+      "passed": true,
+      "tests": 1,
+      "attempt": "attempt-000001"
+    },
+    "audit_permissions": {
+      "passed": true,
+      "tests": 32,
+      "attempt": "attempt-000001"
+    },
+    "compatibility": {
+      "passed": true,
+      "tests": 40,
+      "attempt": "attempt-000001"
+    }
+  },
+  "group_tests_passed": 602,
+  "group_tests_expected": 602,
+  "standalone_latency_tests": 1,
+  "standalone_latency_overlaps_governance": true,
+  "isolated_latency": {
+    "passed": true,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "identity_match": true,
+    "summary": {
+      "definition": "nearest-rank; all samples; ns; no excluded warmup",
+      "rows": [
+        {
+          "operation": "create",
+          "samples": 50,
+          "min_ns": 78675600,
+          "p50_ns": 161943400,
+          "p95_ns": 406340900,
+          "max_ns": 543305600,
+          "p50_ms": "161.9434",
+          "p95_ms": "406.3409"
+        },
+        {
+          "operation": "approve",
+          "samples": 50,
+          "min_ns": 63765700,
+          "p50_ns": 99768700,
+          "p95_ns": 245470100,
+          "max_ns": 670458300,
+          "p50_ms": "99.7687",
+          "p95_ms": "245.4701"
+        },
+        {
+          "operation": "read",
+          "samples": 50,
+          "min_ns": 10716900,
+          "p50_ns": 21499400,
+          "p95_ns": 67115000,
+          "max_ns": 155569500,
+          "p50_ms": "21.4994",
+          "p95_ms": "67.115"
+        }
+      ],
+      "scope": "本机 ASGI + 真实 PostgreSQL；不含浏览器/HTTP 网络与人工等待"
+    },
+    "attempt": "attempt-000001"
+  },
+  "hooks": {
+    "tests": 4886,
+    "failure": 0,
+    "error": 0,
+    "skipped": 0
+  },
+  "status": "passed",
+  "external_pending": [],
+  "windows": {
+    "passed": true,
+    "denials": 20,
+    "signatures": 2,
+    "source_files": 206,
+    "attempt": "attempt-001"
+  },
+  "engineering": {
+    "matrix_cells": 40,
+    "real_process_terminations": 30,
+    "termination_windows": {
+      "P6_after_commit": 10,
+      "P6_after_response": 10,
+      "P6_before_send": 10
+    },
+    "termination_final_calls": {
+      "succeeded": 20,
+      "unknown": 10
+    },
+    "no_receipt_tools": 4,
+    "no_receipt_resume_attempts_each": [
+      3
+    ],
+    "late_owner_cases": 14,
+    "late_owner_final_calls": {
+      "succeeded": 8,
+      "unknown": 6
+    },
+    "late_owner_new_sends": 0,
+    "stale_local_writes": 0,
+    "secret_fixtures": 100,
+    "secret_leaks": 0,
+    "audit_clean_events": 1000,
+    "audit_attacks_detected": 90,
+    "larger_seq_publish_rejected": true,
+    "missing_anchor": "internal_only",
+    "lagging_anchor": "internal_only"
+  },
+  "lock_owner_probe": {
+    "candidate_sha256": "2221da3a246e788a73ab8068b2a8df40d6d6268cd01d0aec2e1eb90ee89071b0",
+    "candidate_nonce": "0972b7c9313dc13cbd7cfba330812b1fedda684484767d8126a9a7199b3171a1",
+    "launcher_termination": {
+      "launcher_pid": 34440,
+      "owner_pid": 40140,
+      "denied_while_owner_alive": true,
+      "owner_terminated_with_launcher": true,
+      "actual_owner_exit_code": 0,
+      "released_after_actual_owner_termination": true,
+      "passed": true
+    },
+    "actual_owner_termination": {
+      "launcher_pid": 32396,
+      "owner_pid": 41136,
+      "denied_while_owner_alive": true,
+      "actual_owner_exit_code": 91,
+      "released_after_actual_owner_termination": true,
+      "passed": true
+    },
+    "passed": true
+  },
+  "production_enabled": false,
+  "p6_closed": false,
+  "model_calls": 0
+}

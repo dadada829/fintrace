@@ -1,0 +1,54 @@
+{
+  "candidate_sha256": "2221da3a246e788a73ab8068b2a8df40d6d6268cd01d0aec2e1eb90ee89071b0",
+  "candidate_nonce": "0972b7c9313dc13cbd7cfba330812b1fedda684484767d8126a9a7199b3171a1",
+  "returncode": 0,
+  "passed": true,
+  "tests": 1,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "identity_match": true,
+  "summary": {
+    "definition": "nearest-rank; all samples; ns; no excluded warmup",
+    "rows": [
+      {
+        "operation": "create",
+        "samples": 50,
+        "min_ns": 78675600,
+        "p50_ns": 161943400,
+        "p95_ns": 406340900,
+        "max_ns": 543305600,
+        "p50_ms": "161.9434",
+        "p95_ms": "406.3409"
+      },
+      {
+        "operation": "approve",
+        "samples": 50,
+        "min_ns": 63765700,
+        "p50_ns": 99768700,
+        "p95_ns": 245470100,
+        "max_ns": 670458300,
+        "p50_ms": "99.7687",
+        "p95_ms": "245.4701"
+      },
+      {
+        "operation": "read",
+        "samples": 50,
+        "min_ns": 10716900,
+        "p50_ns": 21499400,
+        "p95_ns": 67115000,
+        "max_ns": 155569500,
+        "p50_ms": "21.4994",
+        "p95_ms": "67.115"
+      }
+    ],
+    "scope": "本机 ASGI + 真实 PostgreSQL；不含浏览器/HTTP 网络与人工等待"
+  },
+  "artifact_hashes": {
+    "execution.json": "6f0180ecfd2fa63ff168bd3292db906778822a73be8974b39dc9d3dc0a4919d1",
+    "junit.xml": "dcdbdd1df9df1df212589be26546d910f8424fb8e77f6156e6849c67bc46c366",
+    "pytest.log": "e600d0f665ff431dd28eaf6e7df8848a7a69916c6fb64086db28ec80da89c787",
+    "evidence/baseline.json": "d1c5e0ea09fb5801ffc19a0a4b940af2a526e68b3e59e774b824c6af41658fec",
+    "latency.json": "b33eb7f92ec22f48ade1c8375c017dc55eee75c364eff743d2da37a242f2eecb"
+  }
+}
