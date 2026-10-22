@@ -1,0 +1,114 @@
+{
+  "audit_scale": {
+    "clean_events": 1000,
+    "detection_count": 90,
+    "larger_seq_publish_rejected": true,
+    "missing_anchor": "internal_only",
+    "lagging_anchor": "internal_only"
+  },
+  "candidate_sha256": "8829d9c35b79883fc2be76120cb0aaeeabd85e2b2be398bf77ed85bbe0ab1132",
+  "code_commit": "1b159911cea432c7fe0b6d465201fbd17867f75d",
+  "sources_verified": 960,
+  "new_groups": {
+    "governance": {
+      "passed": true,
+      "tests": 75,
+      "attempt": "attempt-002"
+    },
+    "matrix": {
+      "passed": true,
+      "tests": 40,
+      "attempt": "attempt-001"
+    },
+    "crash": {
+      "passed": true,
+      "tests": 34,
+      "attempt": "attempt-001"
+    },
+    "late_owner": {
+      "passed": true,
+      "tests": 14,
+      "attempt": "attempt-001"
+    },
+    "records": {
+      "passed": true,
+      "tests": 8,
+      "attempt": "attempt-001"
+    },
+    "audit_database": {
+      "passed": true,
+      "tests": 1,
+      "attempt": "attempt-001"
+    },
+    "audit_permissions": {
+      "passed": true,
+      "tests": 32,
+      "attempt": "attempt-001"
+    },
+    "compatibility": {
+      "passed": true,
+      "tests": 40,
+      "attempt": "attempt-001"
+    }
+  },
+  "new_group_tests": 244,
+  "reused_groups": {
+    "unit": {
+      "passed": true,
+      "tests": 302,
+      "attempt": "attempt-001"
+    },
+    "approval_page_browser": {
+      "passed": true,
+      "tests": 3,
+      "attempt": "attempt-001"
+    }
+  },
+  "all_candidate_pytest_tests": 549,
+  "standalone_latency_tests": 1,
+  "standalone_latency_overlaps_governance": true,
+  "latency": {
+    "definition": "nearest-rank; all samples; ns; no excluded warmup",
+    "rows": [
+      {
+        "operation": "create",
+        "samples": 50,
+        "min_ns": 105356600,
+        "p50_ns": 179574900,
+        "p95_ns": 232061700,
+        "max_ns": 399369000,
+        "p50_ms": "179.5749",
+        "p95_ms": "232.0617"
+      },
+      {
+        "operation": "approve",
+        "samples": 50,
+        "min_ns": 71516100,
+        "p50_ns": 120840200,
+        "p95_ns": 154522400,
+        "max_ns": 198539200,
+        "p50_ms": "120.8402",
+        "p95_ms": "154.5224"
+      },
+      {
+        "operation": "read",
+        "samples": 50,
+        "min_ns": 10038400,
+        "p50_ns": 26281500,
+        "p95_ns": 40252400,
+        "max_ns": 50784600,
+        "p50_ms": "26.2815",
+        "p95_ms": "40.2524"
+      }
+    ],
+    "scope": "本机 ASGI + 真实 PostgreSQL；不含浏览器/HTTP 网络与人工等待"
+  },
+  "new_full_repository_unit_run": false,
+  "external_pending": [
+    "isolated_latency"
+  ],
+  "latency_registration_implemented": false,
+  "p6_closed": false,
+  "production_enabled": false,
+  "paid_model_calls": 0
+}
