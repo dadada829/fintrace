@@ -1,0 +1,85 @@
+{
+  "schema": "p6-real-report-submitted-action-v1",
+  "status": "awaiting_human_action_approval",
+  "base_url": "http://127.0.0.1:63140",
+  "request": {
+    "create_request_id": "1d18b29e-fafa-4b84-a17e-249567a4768c",
+    "tool": "export_report",
+    "input": {
+      "source_run_id": "57f24b79-4160-47db-9f3c-61352ef7b436",
+      "artifact_id": "5fd7524d-7857-5e88-b5be-3a9b6894b094",
+      "report_sha256": "02d881dec6a84a4ee06feaa674f7a3bad0064709a233d7ea972413436b56fc64",
+      "bytes_sha256": "02d881dec6a84a4ee06feaa674f7a3bad0064709a233d7ea972413436b56fc64",
+      "serialization_version": "report-json-canonical-v2",
+      "signoff_id": "316e3da7-436d-4be1-a7ab-e8dea762a122",
+      "signoff_version": 1,
+      "target": "exports/amzn-fy2025-internal-review-v1.json",
+      "format": "json",
+      "recipients": []
+    },
+    "budget_limits": {
+      "tokens": "0",
+      "tool_calls": "6",
+      "replans": "0"
+    }
+  },
+  "result": {
+    "run_id": "58167d8f-9a1b-4de4-b2b4-6575e9f5427e",
+    "request_id": "1d18b29e-fafa-4b84-a17e-249567a4768c",
+    "tool": "export_report",
+    "risk": "L2",
+    "status": "pending_approval",
+    "call_id": "24725235-7a5b-4efd-aaa8-c49a88c864ff",
+    "approval_id": "10d0e6c6-0683-42f0-a5f6-f4a0183cedeb",
+    "approval_expires_at": "2026-10-23T09:49:04.157030+00:00",
+    "policy_version": "p6-local-report-v1:003c7195cf2d1b3e#121cd2ca18b9f116"
+  },
+  "approval": {
+    "approval_id": "10d0e6c6-0683-42f0-a5f6-f4a0183cedeb",
+    "run_id": "58167d8f-9a1b-4de4-b2b4-6575e9f5427e",
+    "call_id": "24725235-7a5b-4efd-aaa8-c49a88c864ff",
+    "status": "pending",
+    "tool": "export_report",
+    "risk": "L2",
+    "generation": 1,
+    "intent_sha256": "daa162b05add9b452dd9ddc1321b5d8bb6e86cee08b6b2bf3ac7dd0aea7461b3",
+    "impact_summary": "导出已发布报告 57f24b79-4160-47db-9f3c-61352ef7b436/5fd7524d-7857-5e88-b5be-3a9b6894b094 到 exports/amzn-fy2025-internal-review-v1.json（json）；内容签核 316e3da7-436d-4be1-a7ab-e8dea762a122 版本 1；字节摘要 02d881dec6a84a4ee06feaa674f7a3bad0064709a233d7ea972413436b56fc64",
+    "resource_scope": {
+      "id": "57f24b79-4160-47db-9f3c-61352ef7b436/5fd7524d-7857-5e88-b5be-3a9b6894b094",
+      "kind": "report",
+      "content_sha256": "02d881dec6a84a4ee06feaa674f7a3bad0064709a233d7ea972413436b56fc64"
+    },
+    "target_scope": {},
+    "budget_scope": {
+      "tokens": "0",
+      "replans": "0",
+      "tool_calls": "6"
+    },
+    "expires_at": "2026-10-23T09:49:04.157030+00:00",
+    "expected_version": 1,
+    "renewal_count": 0,
+    "created_at": "2026-10-23T09:34:03.368972+00:00"
+  },
+  "preflight_checks": {
+    "read_same_signed_report": 200,
+    "initial_independent_audit_complete": {
+      "status": "complete",
+      "verified_events": 15,
+      "anchored_seq": 14,
+      "head_seq": 14,
+      "head_hash": "85e7da9f190aaf2cc1248e309b66c7b6843cba66bba4d26f6000bd2c62c18c93",
+      "unanchored_tail": 0,
+      "errors": [],
+      "warnings": [],
+      "chain_id": "governance",
+      "trusted_anchor": true,
+      "anchor_key_id": "anchor-20261023092215",
+      "truncated": false
+    },
+    "initial_pending_approvals": 0,
+    "content_identity_cannot_submit": 403,
+    "unauthenticated_read_rejected": 401,
+    "docs_not_mounted": 404
+  },
+  "production_enabled": false
+}

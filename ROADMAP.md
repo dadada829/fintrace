@@ -727,6 +727,8 @@ P5 来源流程现在可在同一 run/step 挂起并从同一审批恢复；回�
 [报告导出新候选资格](docs/implementation/2026-10-23-p6-report-qualification.md)现已完成：新候选 1004 项冻结、11 组 755/755、Windows 实际导出/WAL ACL、原生备份恢复及独立延迟通过；4990 钩子单元，统一入口 passed。真实财务内容人工签核、其余资源接入和生产生命周期仍开放，WP06 不关闭。
 
 [真实报告审阅准备](docs/implementation/2026-10-23-p6-human-report-review.md)已完成：Amazon FY2025 真实发布 104,835 字节、11 项回环 HTTP 及 2 项数据库权限检查及可见 Chrome 读取通过，本人已页面 approve（版本 1），摘要/审计只读回收通过（internal_only）；L2 草案未提交，实际业务动作与生产仍开放。
+
+[同版报告实际本机导出阶段收口](docs/implementation/2026-10-23-p6-real-report-export-closeout.md)：本人独立动作批准后发送 1 次，104,835 字节/回执/预算一致，26 审计事件 complete；T0 已满足，当前转回 P5/P3 主线，P6 总退出及生产仍开放。
 勾选不表示生产或真实业务退出硬门通过：真实 L2/L3 适配器、供应商幂等/对账、报告内容签核和生产生命周期仍开放；工程矩阵与审计证据已随上述新候选统一核验。
 
 #### 交付物

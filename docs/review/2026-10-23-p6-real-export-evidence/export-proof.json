@@ -1,0 +1,146 @@
+{
+  "schema": "p6-real-report-completed-export-v1",
+  "status": "passed",
+  "observed_at": "2026-10-23T09:41:54.788281+00:00",
+  "source_run_id": "57f24b79-4160-47db-9f3c-61352ef7b436",
+  "artifact_id": "5fd7524d-7857-5e88-b5be-3a9b6894b094",
+  "report_status": "degraded",
+  "rule_outcomes": {
+    "clear": 4,
+    "triggered": 1,
+    "unassessed": 27
+  },
+  "signoff_id": "316e3da7-436d-4be1-a7ab-e8dea762a122",
+  "signoff_version": 1,
+  "approval_id": "10d0e6c6-0683-42f0-a5f6-f4a0183cedeb",
+  "action_decision": "approved",
+  "decided_by": "wyh30-local-report-export",
+  "decision_request_id": "7ebd9f82-6241-4c70-936a-fc948ebe7cd9",
+  "action_reason_sha256": "1e9f2561b7cf43c495c3417ea97bdebc53321d66be975b811d3bc0022c72197d",
+  "action_reason_utf8_bytes": 6,
+  "call_id": "24725235-7a5b-4efd-aaa8-c49a88c864ff",
+  "run_id": "58167d8f-9a1b-4de4-b2b4-6575e9f5427e",
+  "run_status": "succeeded",
+  "intent_sha256": "daa162b05add9b452dd9ddc1321b5d8bb6e86cee08b6b2bf3ac7dd0aea7461b3",
+  "result": {
+    "schema_version": "p6-report-result-v1",
+    "capability_version": "local-report-json-v1",
+    "deployment_id": "8919c5f578594676aaad4159e727e9f0",
+    "storage_id": "1f73f850dd9e71560bc184b42f7e090c",
+    "call_id": "24725235-7a5b-4efd-aaa8-c49a88c864ff",
+    "request_fingerprint": "b5f4cffb8092bc9c4efc54ac6c6870338d30b3451580d3b68a0569e46878d9ac",
+    "request_sha256": "cad5ba0c5e6d4d73f804d93c74dda23f7877f49909a0437bdd4e1ab76d19b360",
+    "principal_id": "wyh30-local-report-export",
+    "report_key": "57f24b79-4160-47db-9f3c-61352ef7b436/5fd7524d-7857-5e88-b5be-3a9b6894b094",
+    "effect_key": "d2fd370364b53dbd07569efbc3fc1e6e90ecf1e63ddf91dc012340b995045ac9",
+    "business_sha256": "3a9a3ac719b02348a00bb5fa206813670d5bb246f5c7acf2c6f9e10377c5e8f2",
+    "published_sha256": "02d881dec6a84a4ee06feaa674f7a3bad0064709a233d7ea972413436b56fc64",
+    "bytes_sha256": "02d881dec6a84a4ee06feaa674f7a3bad0064709a233d7ea972413436b56fc64",
+    "serialization_version": "report-json-canonical-v2",
+    "target": "exports/amzn-fy2025-internal-review-v1.json",
+    "outcome": "created",
+    "final": true,
+    "reason": "none",
+    "artifact_ref": "d2fd370364b53dbd07569efbc3fc1e6e90ecf1e63ddf91dc012340b995045ac9",
+    "created_call_id": "24725235-7a5b-4efd-aaa8-c49a88c864ff",
+    "exported_bytes": 104835,
+    "new_stored_bytes": 104835
+  },
+  "result_digest": "e2423c674d80db33091d6fbfdef8e0cbdc70a0e03cac865b1963fcfda9f78e35",
+  "receipt_equals_pg_result": true,
+  "download": {
+    "status": 200,
+    "bytes": 104835,
+    "sha256": "02d881dec6a84a4ee06feaa674f7a3bad0064709a233d7ea972413436b56fc64",
+    "no_store": true,
+    "unauthenticated_status": 401,
+    "other_principal_status": 404
+  },
+  "ledger": [
+    {
+      "dimension": "tokens",
+      "op": "reserve",
+      "amount": "0",
+      "ref": "891da1ac-1065-400b-bf94-470dd6fde28f:1:b9a77436c073487e92502f6fda3602c7"
+    },
+    {
+      "dimension": "tool_calls",
+      "op": "reserve",
+      "amount": "1",
+      "ref": "891da1ac-1065-400b-bf94-470dd6fde28f:1:b9a77436c073487e92502f6fda3602c7"
+    },
+    {
+      "dimension": "tokens",
+      "op": "settle",
+      "amount": "0",
+      "ref": "891da1ac-1065-400b-bf94-470dd6fde28f:1:b9a77436c073487e92502f6fda3602c7"
+    },
+    {
+      "dimension": "tool_calls",
+      "op": "settle",
+      "amount": "1",
+      "ref": "891da1ac-1065-400b-bf94-470dd6fde28f:1:b9a77436c073487e92502f6fda3602c7"
+    }
+  ],
+  "ledger_totals": {
+    "tokens": {
+      "reserve": "0",
+      "settle": "0",
+      "release": "0"
+    },
+    "tool_calls": {
+      "reserve": "1",
+      "settle": "1",
+      "release": "0"
+    },
+    "replans": {
+      "reserve": "0",
+      "settle": "0",
+      "release": "0"
+    }
+  },
+  "outstanding_all_dimensions": 0,
+  "model_calls": 0,
+  "database_counts": {
+    "tool_calls": 2,
+    "dispatched_calls": 1,
+    "pending_approvals": 0,
+    "unknown_calls": 0
+  },
+  "sqlite_counts": {
+    "artifacts": 1,
+    "calls": 1
+  },
+  "actual_application_process": {
+    "pid": 10592,
+    "sid": "S-1-5-21-209110835-2573414607-402027490-1011",
+    "creation_time_100ns": 134372212691791440
+  },
+  "actual_mcp_process": {
+    "pid": 2188,
+    "sid": "S-1-5-21-209110835-2573414607-402027490-1011",
+    "creation_time_100ns": 134372212735093923
+  },
+  "storage_acl": {
+    "sddl": "O:S-1-5-21-209110835-2573414607-402027490-1011G:S-1-5-21-209110835-2573414607-402027490-513D:AI(A;ID;FA;;;SY)(A;ID;FA;;;S-1-5-21-209110835-2573414607-402027490-1003)(A;ID;0x1301bf;;;S-1-5-21-209110835-2573414607-402027490-1011)",
+    "owner_sid": "S-1-5-21-209110835-2573414607-402027490-1011",
+    "protected": false
+  },
+  "audit_verification": {
+    "status": "complete",
+    "verified_events": 26,
+    "anchored_seq": 25,
+    "head_seq": 25,
+    "head_hash": "da76070e04910b751902485c7e7bc1b73d3712b7dfffcc47885e8bb1a015fd6b",
+    "unanchored_tail": 0,
+    "errors": [],
+    "warnings": [],
+    "chain_id": "governance",
+    "trusted_anchor": true,
+    "anchor_key_id": "anchor-20261023092215",
+    "truncated": false
+  },
+  "production_enabled": false,
+  "business_send_count": 1,
+  "first_failed_attempt_preserved": true
+}
