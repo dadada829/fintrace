@@ -1,0 +1,29 @@
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 20250917_1200_p0_baseline, P0 基线：启用扩展 + 建立 dynamic_config 表。
+INFO  [alembic.runtime.migration] Running upgrade 20250917_1200_p0_baseline -> 20260919_1930_p1_l1_tables, P1：L1 原始层五张表（documents / pages / blocks / tables / table_cells）。
+INFO  [alembic.runtime.migration] Running upgrade 20260919_1930_p1_l1_tables -> 20260919_2100_p1_ingest_jobs, P1：摄取任务状态表 `ingest_jobs`（进度 / SSE / 中断续跑）。
+INFO  [alembic.runtime.migration] Running upgrade 20260919_2100_p1_ingest_jobs -> 20260919_2230_p1_l2_chunks, P1：L2 检索层 `chunks` 表（切片落库）。
+INFO  [alembic.runtime.migration] Running upgrade 20260919_2230_p1_l2_chunks -> 20260920_1000_p1_chunk_type_text, P1：chunks.chunk_type 枚举扩 text（text 片落库）。
+INFO  [alembic.runtime.migration] Running upgrade 20260920_1000_p1_chunk_type_text -> 20260920_1200_chunk_embeddings, P1：L2 检索层 `chunk_embeddings` 表（切片向量 + HNSW 索引）。
+INFO  [alembic.runtime.migration] Running upgrade 20260920_1200_chunk_embeddings -> 20260921_1900_chunk_block_span, P1：chunks 增加 text 片的版面块跨度列（min_block_order / max_block_order）。
+INFO  [alembic.runtime.migration] Running upgrade 20260921_1900_chunk_block_span -> 20260921_2000_chunks_cursor, P1：chunks(created_at, chunk_id) 索引 —— select_pending_chunks 的游标翻页（R-16）。
+INFO  [alembic.runtime.migration] Running upgrade 20260921_2000_chunks_cursor -> feb081462c5b, p2_l3_facts
+INFO  [alembic.runtime.migration] Running upgrade feb081462c5b -> a3f1c0de5b27, p2_f03_facts_partial_unique
+INFO  [alembic.runtime.migration] Running upgrade a3f1c0de5b27 -> b7d2a023f941, 事实权威度与原始格式；旧行保持 unknown，不猜历史来源。
+INFO  [alembic.runtime.migration] Running upgrade b7d2a023f941 -> c8e3b034a052, 当前事实身份纳入发生额起点、期间类型及币种。
+INFO  [alembic.runtime.migration] Running upgrade c8e3b034a052 -> d9f4c045b163, XBRL 保留发生额起点、币种与报告 accession，禁止年度覆盖季度。
+INFO  [alembic.runtime.migration] Running upgrade d9f4c045b163 -> eaf5d156c274, 来源寻址唯一性、原格数值精度与事实有效性约束（ADR-0025）。
+INFO  [alembic.runtime.migration] Running upgrade eaf5d156c274 -> 20260930_1600_p1_ingest_events, P1：持久上传输入、摄取进度事件和显式 OCR 来源。
+INFO  [alembic.runtime.migration] Running upgrade 20260930_1600_p1_ingest_events -> 20261004_1500_p3_chunk_fts, P3-1：chunks 全文检索派生列（ADR-0030 方案 A：全项目 pg_jieba + generated column）。
+INFO  [alembic.runtime.migration] Running upgrade 20261004_1500_p3_chunk_fts -> 20261005_1200_p3_blocks_anchor, P3：blocks.source_anchor——HTML 可重放源锚点列（ADR-0029 §3 / F-05 落地）。
+INFO  [alembic.runtime.migration] Running upgrade 20261005_1200_p3_blocks_anchor -> 20261011_0200_p3_drop_dup_idx, P3：删除 blocks 上键集与唯一索引完全相同的冗余索引。
+INFO  [alembic.runtime.migration] Running upgrade 20261011_0200_p3_drop_dup_idx -> 20261012_1120_p4_runs_kernel, P4-A：编排内核四表（runs / run_steps / run_events / budget_ledger）。
+INFO  [alembic.runtime.migration] Running upgrade 20261012_1120_p4_runs_kernel -> 20261013_1330_p4_ledger_finite, P4-A 审查修复：账本 amount 排除非有限值 + canonicalization_version 改 Text
+INFO  [alembic.runtime.migration] Running upgrade 20261013_1330_p4_ledger_finite -> 20261016_1900_p4b_native, P4-B 原生双层持久流程、目标锁、计划版本与模板。
+INFO  [alembic.runtime.migration] Running upgrade 20261016_1900_p4b_native -> 20261018_1200_p5_business, P5 immutable diligence business storage (frozen DDL).
+INFO  [alembic.runtime.migration] Running upgrade 20261018_1200_p5_business -> 20261019_1200_p6_governance, P6 治理持久化迁移（ADR-0057 D4~D9）。
+INFO  [alembic.runtime.migration] Running upgrade 20261019_1200_p6_governance -> 20261019_1800_p6_audit_identity, P6 审计事件归属进入已哈希 payload；保留旧链，不重写历史。
+INFO  [alembic.runtime.migration] Running upgrade 20261019_1800_p6_audit_identity -> 20261020_1930_p6_workflow_tools, 同一业务流程允许多个串行治理意图；步骤唯一约束继续保留。
+INFO  [alembic.runtime.migration] Running upgrade 20261020_1930_p6_workflow_tools -> 20261022_1200_report_export, ADR-0061 报告版本授权、不可变签核和逐调用绑定。
+{"status": "passed", "run_id": "808c5828-b0af-4221-b4d1-7b47db2c8238", "states_passed": 8, "publication_count": 1, "source_unchanged": true, "model_sends": 0}

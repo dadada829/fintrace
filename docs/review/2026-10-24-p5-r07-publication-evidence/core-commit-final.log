@@ -1,0 +1,53 @@
+[WARNING] Unstaged files detected.
+[INFO] Stashing unstaged files to C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p6-human-review-20261023-9aa64b02ea4745ae89ec91d913d7e6d4\precommit-cache-2\patch1792773843-39904.
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check yaml...........................................(no files to check)Skipped
+check toml...........................................(no files to check)Skipped
+check json...............................................................Passed
+check for merge conflicts................................................Passed
+check for added large files..............................................Passed
+detect private key.......................................................Passed
+mixed line ending........................................................Passed
+uv 依赖锁一致性（离线，不更新锁）........................................Passed
+ruff 检查（与 make lint 同目录同参数）...................................Passed
+ruff 格式检查（与 make lint 同目录同参数）...............................Passed
+backend 快速测试（仅单元测试，不连外部依赖）.............................Passed
+[INFO] Restored changes from C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\var\p6-human-review-20261023-9aa64b02ea4745ae89ec91d913d7e6d4\precommit-cache-2\patch1792773843-39904.
+[main 1071f3b] feat(p5): 实施 ADR-0062 客户应收资格与 R07 完整计算
+ 44 files changed, 4345 insertions(+), 17 deletions(-)
+ create mode 100644 backend/app/diligence/receivables.py
+ create mode 100644 backend/app/diligence/receivables_source.py
+ create mode 100644 backend/tests/fixtures/p5/customer-receivables-2025-contract-v1.json
+ create mode 100644 backend/tests/p5_receivables_support.py
+ create mode 100644 backend/tests/test_p5_customer_receivables.py
+ create mode 100644 backend/tests/test_p5_receivable_contracts.py
+ create mode 100644 backend/tests/test_p5_receivable_workflow_integration.py
+ create mode 100644 docs/implementation/2026-10-23-p5-r07-customer-receivables.md
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/README.md
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/SHA256SUMS.json
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/actual-sources.json
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/amzn-2025/resources.json
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/amzn-2025/snapshot.json
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/build.py
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/calculations.json
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/format.log
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/identity-map.json
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/ingestion.json
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/input-manifest.json
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/inputs.json
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/integration-junit.xml
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/integration-tests.log
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/native-counts.json
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/offline-replay.log
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/quality.log
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/reader-binding.json
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/report.json
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/report.md
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/run.py
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/source-readback.log
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/source.py
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/summary.json
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/targeted-tests.log
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/types.log
+ create mode 100644 docs/review/2026-10-23-p5-r07-admission-evidence/verify.py
