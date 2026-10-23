@@ -1,0 +1,282 @@
+{
+  "schema_version": "p5-snapshot-artifact-v1",
+  "snapshot_sha256": "2e2d3bb57d410e4d42065c7530fe494c3719b96626c559fa8efe3bf9fa610df0",
+  "snapshot": {
+    "schema_version": "p5-facts-snapshot-v1",
+    "analysis": {
+      "schema_version": "p5-analysis-scope-v1",
+      "entity_id": "42799e7c-38c3-401c-844e-5105e55c7e4c",
+      "scope": "consolidated",
+      "currency": "USD",
+      "periods": [
+        {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2022-12-31"
+        },
+        {
+          "kind": "duration",
+          "start": "2025-01-01",
+          "end": "2025-12-31"
+        },
+        {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2023-12-31"
+        },
+        {
+          "kind": "duration",
+          "start": "2023-01-01",
+          "end": "2023-12-31"
+        },
+        {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        {
+          "kind": "duration",
+          "start": "2024-01-01",
+          "end": "2024-12-31"
+        },
+        {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        {
+          "kind": "duration",
+          "start": "2022-01-01",
+          "end": "2022-12-31"
+        },
+        {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2021-12-31"
+        }
+      ],
+      "documents": [
+        {
+          "doc_id": "45e031cd-0087-4b03-95ba-cd8f5e6c8dc1",
+          "file_sha256": "93afb514b0fd416a10aad61233bcba7d9b8a07a92ad461499ff52942afc8a980",
+          "version": 1,
+          "source_kind": "html_filing",
+          "original_bytes": 1922474,
+          "parser_version": "p5-customer-receivables-cell-bindings-v1"
+        },
+        {
+          "doc_id": "a799e226-f88b-4c75-8a3d-5c78a29e626c",
+          "file_sha256": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+          "version": 1,
+          "source_kind": "html_filing",
+          "original_bytes": 1968456,
+          "parser_version": "p5-customer-receivables-cell-bindings-v1"
+        },
+        {
+          "doc_id": "e1354ab4-3d99-42c4-bb21-f4975b168d83",
+          "file_sha256": "ae88b0a38f9ebfeba13e454c75675ff1456260c79eb4d964da367c5677a49c4b",
+          "version": 1,
+          "source_kind": "html_filing",
+          "original_bytes": 1945297,
+          "parser_version": "p5-customer-receivables-cell-bindings-v1"
+        },
+        {
+          "doc_id": "e33a5ce5-f34c-45aa-b254-87db4c906f35",
+          "file_sha256": "548dad45aa904c65618099650df84decea6ed69a23f8dd69eedba85e5628e3db",
+          "version": 1,
+          "source_kind": "html_filing",
+          "original_bytes": 2486311,
+          "parser_version": "p5-customer-receivables-cell-bindings-v1"
+        }
+      ]
+    },
+    "environment": {
+      "binding_sha256": "8d18155533bb3cb7b145c84a7ce7733b8549690ac44ecbb2f5cc2d2630f402bb",
+      "schema_sha256": "c292ac74277b0f5285762eeea67f9bdbbb0fb40619349b7dacfeac3a3580cd9e",
+      "migration_revisions": [
+        "20261022_1200_report_export"
+      ],
+      "validation_version": "p5-qualified-cell-v1"
+    },
+    "decimal_policy": {
+      "precision": 28,
+      "rounding": "ROUND_HALF_EVEN",
+      "version": "p5-decimal-v1-p2-default-context"
+    },
+    "facts": [
+      {
+        "fact_id": "ba80a4bc-b655-489f-abfd-fba05a2d831f",
+        "entity_id": "42799e7c-38c3-401c-844e-5105e55c7e4c",
+        "metric_code": "net_sales",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2023-01-01",
+          "end": "2023-12-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "574785",
+        "label": "Total net sales",
+        "extractor": "rule",
+        "confidence": "1",
+        "unit_source": "inherited",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "a799e226-f88b-4c75-8a3d-5c78a29e626c",
+          "file_sha256": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+          "table_id": "8ae1ae21-7cea-4ab4-81bf-18e39e776af8",
+          "table_ordinal": 35,
+          "cell_id": "737dc932-2047-4688-9164-d9eb916d8aa8",
+          "row": 5,
+          "col": 3,
+          "chunk_id": "6ec7e747-6fde-453f-b5d2-98043df52cf2",
+          "page": null,
+          "bbox": null,
+          "raw_text": "574,785 ",
+          "raw_sha256": "93939beb6eaa5dbebb87aebd01c6d586a098767f562c1d6731868d8bdab58060",
+          "header_path": [
+            "Year Ended December 31,",
+            "2023"
+          ],
+          "cell_value": "574785"
+        }
+      },
+      {
+        "fact_id": "c1b6b98f-5c79-46ad-a7ae-f465f6b5a402",
+        "entity_id": "42799e7c-38c3-401c-844e-5105e55c7e4c",
+        "metric_code": "net_sales",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2024-01-01",
+          "end": "2024-12-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "637959",
+        "label": "Total net sales",
+        "extractor": "rule",
+        "confidence": "1",
+        "unit_source": "inherited",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "a799e226-f88b-4c75-8a3d-5c78a29e626c",
+          "file_sha256": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+          "table_id": "8ae1ae21-7cea-4ab4-81bf-18e39e776af8",
+          "table_ordinal": 35,
+          "cell_id": "ef319010-d73f-4142-8d78-7a231d0d5149",
+          "row": 5,
+          "col": 9,
+          "chunk_id": "6ec7e747-6fde-453f-b5d2-98043df52cf2",
+          "page": null,
+          "bbox": null,
+          "raw_text": "637,959 ",
+          "raw_sha256": "323c84681c4705e5d2fae05dd0f7a1b01f7b0bd322ef09bdc494b7069f25d330",
+          "header_path": [
+            "Year Ended December 31,",
+            "2024"
+          ],
+          "cell_value": "637959"
+        }
+      },
+      {
+        "fact_id": "e4e3150a-1840-4c7e-857d-33e2cfcd02e5",
+        "entity_id": "42799e7c-38c3-401c-844e-5105e55c7e4c",
+        "metric_code": "net_sales",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2025-01-01",
+          "end": "2025-12-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "716924",
+        "label": "Total net sales",
+        "extractor": "rule",
+        "confidence": "1",
+        "unit_source": "inherited",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "a799e226-f88b-4c75-8a3d-5c78a29e626c",
+          "file_sha256": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3",
+          "table_id": "8ae1ae21-7cea-4ab4-81bf-18e39e776af8",
+          "table_ordinal": 35,
+          "cell_id": "974404eb-934c-4e2a-bb45-7de23092ee12",
+          "row": 5,
+          "col": 15,
+          "chunk_id": "6ec7e747-6fde-453f-b5d2-98043df52cf2",
+          "page": null,
+          "bbox": null,
+          "raw_text": "716,924 ",
+          "raw_sha256": "7c17f4363f87fd46cb927213c52d703a4187dd6b31840c3e26de795f37449a9e",
+          "header_path": [
+            "Year Ended December 31,",
+            "2025"
+          ],
+          "cell_value": "716924"
+        }
+      },
+      {
+        "fact_id": "ebb4bee1-3830-4988-a0c8-5e09a7849205",
+        "entity_id": "42799e7c-38c3-401c-844e-5105e55c7e4c",
+        "metric_code": "net_sales",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2022-01-01",
+          "end": "2022-12-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "513983",
+        "label": "Total net sales",
+        "extractor": "rule",
+        "confidence": "1",
+        "unit_source": "inherited",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "45e031cd-0087-4b03-95ba-cd8f5e6c8dc1",
+          "file_sha256": "93afb514b0fd416a10aad61233bcba7d9b8a07a92ad461499ff52942afc8a980",
+          "table_id": "3d73da97-b3d1-468d-9d94-48bc0b540243",
+          "table_ordinal": 37,
+          "cell_id": "fe726d6c-d70e-49c2-8971-bc28fac154ed",
+          "row": 5,
+          "col": 3,
+          "chunk_id": "cc6cc221-15f0-4ed2-8b6f-7adf1759a9c5",
+          "page": null,
+          "bbox": null,
+          "raw_text": "513,983 ",
+          "raw_sha256": "c6c59ff2c46b568952ad0e49665176052926019f01d9b4cd4c2af05ed87b3b8d",
+          "header_path": [
+            "Year Ended December 31,",
+            "2022"
+          ],
+          "cell_value": "513983"
+        }
+      }
+    ],
+    "gaps": []
+  }
+}

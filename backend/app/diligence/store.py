@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 from uuid import UUID, uuid5
 
 from sqlalchemy import select
@@ -27,6 +27,9 @@ from app.diligence.inputs import DiligenceInputs
 from app.errors import NotFoundError, RunStateConflictError
 from app.runs.canonical import canonical_args_sha256, canonical_json
 
+if TYPE_CHECKING:
+    from app.diligence.receivables_source import ReceivableSourceContext
+
 
 def content(payload: dict[str, Any]) -> dict[str, Any]:
     raw = canonical_json(payload).encode()
@@ -45,10 +48,20 @@ def checked(row: Any) -> dict[str, Any]:
 
 
 async def register_inputs(
-    session: AsyncSession, inputs: DiligenceInputs, *, prepared_by: str
+    session: AsyncSession,
+    inputs: DiligenceInputs,
+    *,
+    prepared_by: str,
+    receivable_sources: ReceivableSourceContext | None = None,
 ) -> str:
     if not prepared_by.strip():
         raise ValueError("准备者身份不能为空")
+    if inputs.policy.receivable_basis is not None:
+        if receivable_sources is None:
+            raise ValueError("新客户政策登记必须回查实际受限来源")
+        from app.diligence.receivables_source import verify_receivable_sources
+
+        await verify_receivable_sources(inputs, receivable_sources)
     await session.execute(
         insert(DiligenceInput)
         .values(**content(inputs.model_dump(mode="json")), prepared_by=prepared_by)

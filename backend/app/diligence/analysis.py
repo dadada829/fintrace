@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
+from datetime import date
 from typing import Literal
 from uuid import NAMESPACE_URL, UUID, uuid5
 
@@ -36,6 +37,8 @@ from app.diligence.inputs import (
     DiligenceInputs,
     Disclosure,
     PolicyChangeContext,
+    ReceivableReviewNote,
+    ReceivableStatement,
     observation_id,
 )
 from app.diligence.report import NumericOccurrence, RenderedReport, RenderPolicy, display_value
@@ -96,6 +99,39 @@ class PolicyChangeNotice(FrozenContract):
     claim_ids: tuple[UUID, ...]
 
 
+class ReceivableMethodNotice(FrozenContract):
+    profile: Literal["qualified_customer_receivables_v1"] = "qualified_customer_receivables_v1"
+    information_cutoff: date
+    statement_hashes: tuple[Sha256, ...]
+    selection_hashes: tuple[Sha256, ...]
+    # 每项：客户金额身份、原单位、原文小数位；计算显示位数不提高原文精度。
+    reported_precision: tuple[tuple[UUID, Name, int], ...]
+    review_notes: tuple[ReceivableReviewNote, ...] = ()
+
+
+def _receivable_method_notice(inputs: DiligenceInputs) -> ReceivableMethodNotice | None:
+    if inputs.policy.receivable_basis is None:
+        return None
+    customer_ids = {
+        e.fact_id
+        for s in inputs.receivable_statements
+        for e in s.entries
+        if e.component == "customer_net"
+    }
+    precision = []
+    for amount in sorted(inputs.narrative_amounts, key=lambda a: str(a.fact_id)):
+        if amount.fact_id in customer_ids:
+            raw = amount.source.raw_text[amount.start : amount.end]
+            precision.append((amount.fact_id, amount.unit, len(raw.partition(".")[2])))
+    return ReceivableMethodNotice(
+        information_cutoff=inputs.policy.information_cutoff,
+        statement_hashes=tuple(sorted(s.sha256 for s in inputs.receivable_statements)),
+        selection_hashes=tuple(sorted(s.sha256 for s in inputs.customer_balances)),
+        reported_precision=tuple(precision),
+        review_notes=tuple(sorted(inputs.customer_review_notes, key=lambda n: n.period.end)),
+    )
+
+
 class DiligenceAnalysis(FrozenContract):
     schema_version: Literal["p5-diligence-report-v2"] = "p5-diligence-report-v2"
     input_sha256: Sha256
@@ -117,6 +153,9 @@ class DiligenceAnalysis(FrozenContract):
     external_failures: tuple[Name, ...]
     policy_changes: tuple[PolicyChangeNotice, ...] = Field(
         default=(), exclude_if=lambda values: not values
+    )
+    receivable_method: ReceivableMethodNotice | None = Field(
+        default=None, exclude_if=lambda value: value is None
     )
 
 
@@ -167,7 +206,7 @@ def prepare_draft(inputs: DiligenceInputs, rules: tuple[RuleResult, ...]) -> Bus
                 source_kind="calculation",
                 source_id=None,
                 formula_id=f"p5-rule:{result.code}:{measure.name}",
-                formula_version="2",
+                formula_version=result.version,
                 inputs=measure.inputs,
             )
             claim_inputs[claim_id] = {i.fact_id for i in measure.inputs}
@@ -184,9 +223,10 @@ def prepare_draft(inputs: DiligenceInputs, rules: tuple[RuleResult, ...]) -> Bus
             supports="核对直接值及全部派生输入，不独立证明异常成因",
         )
     hypotheses = []
-    qualified_sources: tuple[Disclosure | CashComposition, ...] = (
+    qualified_sources: tuple[Disclosure | CashComposition | ReceivableStatement, ...] = (
         *inputs.disclosures,
         *inputs.cash_compositions,
+        *inputs.receivable_statements,
     )
     for result in rules:
         for qualification in qualified_sources:
@@ -201,7 +241,11 @@ def prepare_draft(inputs: DiligenceInputs, rules: tuple[RuleResult, ...]) -> Bus
                     citation_id=cid,
                     source=qualification.source,
                     claim_ids=(),
-                    supports="仅支持冻结核验记录绑定的披露或现金组成完整性命题",
+                    supports=(
+                        "支持冻结的客户分项、日期与可比性资格；不证明异常成因"
+                        if isinstance(qualification, ReceivableStatement)
+                        else "仅支持冻结核验记录绑定的披露或现金组成完整性命题"
+                    ),
                 )
         if result.outcome != RuleOutcome.TRIGGERED:
             continue
@@ -343,7 +387,7 @@ def assemble_report(
         citations[citation.citation_id] = Citation(
             citation_id=citation.citation_id,
             source=citation.source,
-            claim_ids=tuple(sorted(set(ids), key=str)),
+            claim_ids=tuple(sorted(set(ids) | set(citation.claim_ids), key=str)),
             supports=citation.supports,
         )
     severity = dict(inputs.policy.severity_by_rule)
@@ -476,6 +520,7 @@ def assemble_report(
             if d.change_context is not None
             and any(d.receipt.sha256 in r.qualification_hashes for r in draft.rules)
         ),
+        receivable_method=_receivable_method_notice(inputs),
     )
     inputs.resources.check("report_bytes", len(result.model_dump_json().encode()))
     return result
@@ -560,6 +605,24 @@ def render_diligence(
                         f"- {rule.code} / `{rule.period.end}`：{rule.outcome.value}；"
                         f"{rule.explanation}"
                     )
+                    if rule.code == "R07" and rule.version == "3":
+                        labels = {
+                            "current_days": "本年客户周转估算",
+                            "prior_days": "上年客户周转估算",
+                            "days_increase": "周转天数差",
+                        }
+                        for measure in rule.measures:
+                            cid = identity(
+                                report.input_sha256,
+                                "measure",
+                                rule.code,
+                                rule.period.sha256,
+                                measure.name,
+                            )
+                            lines.append(
+                                f"  - {labels[measure.name]}："
+                                f"[{display_value(claims[cid], policy)}](#claim-{cid}) 天"
+                            )
             if section.name == "治理披露":
                 for notice in report.policy_changes:
                     context = notice.context
@@ -625,6 +688,19 @@ def render_diligence(
                 "数值由冻结输入和 Decimal 计算产生，模型不能改值。"
                 "风险等级取自绑定的政策配置，其依据保存在结构化产物中。"
             )
+            if report.receivable_method is not None:
+                lines.append(
+                    "客户应收按本期可得资料回顾，信息截止 "
+                    f"`{report.receivable_method.information_cutoff}`。"
+                    "以期初期末平均客户应收净额除以总收入，乘实际年度天数估算周转；未取得赊销收入。"
+                    "原始金额的单位和小数位保存在结构化方法记录中，计算显示位数不增加原文精度。"
+                    "周转变化不单独证明回款恶化或原因，阈值未配置时不作触发判断。"
+                )
+                for note in report.receivable_method.review_notes:
+                    lines.append(
+                        f"- 本人既有意见 / `{note.period.end}`：原文与口径一致，值得提醒。"
+                        "该意见单独保留，当前规则状态见对应条目。"
+                    )
         elif section.name == "分析范围与版本":
             lines.extend(
                 f"- 文档 `{d.doc_id}`；原件摘要 `{d.file_sha256}`"
@@ -658,6 +734,8 @@ def render_diligence(
         *(str(n.context.effective_period.end) for n in report.policy_changes),
         *report.gaps,
     }
+    if report.receivable_method is not None:
+        metadata.add(str(report.receivable_method.information_cutoff))
     if any(code not in metadata for code in re.findall(r"`([^`]*)`", remainder)):
         raise ValueError("报告包含未登记的代码片段元数据")
     remainder = re.sub(r"`[^`]*`|<a id=\"claim-[0-9a-f-]+\"></a>", "", remainder)

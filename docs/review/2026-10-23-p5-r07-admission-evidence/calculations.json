@@ -1,0 +1,414 @@
+[
+  {
+    "case_id": "dev:amzn-2025:R07:duration:2023-12-31",
+    "result": {
+      "code": "R07",
+      "version": "3",
+      "period": {
+        "kind": "duration",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "input_sha256": "0a355e0f4830fc18a2bbc6a5a5ce658c670662c28691301a030aa216ae68ef66",
+      "policy_sha256": "e255bb28b6d7d1bbfbf15a1209173b85a32c08a1c5930b998eb404fe454c9e9c",
+      "outcome": "unassessed",
+      "reason": "policy_unconfigured",
+      "explanation": "客户应收周转已计算；未冻结提醒阈值，未作触发判断",
+      "inputs": [
+        {
+          "role": "current_opening",
+          "fact_id": "e2560ba4-5618-5893-8aca-c93f24a64f89"
+        },
+        {
+          "role": "current_closing",
+          "fact_id": "c5194b16-c183-5e64-81d6-02582a49fd1b"
+        },
+        {
+          "role": "current_revenue",
+          "fact_id": "ba80a4bc-b655-489f-abfd-fba05a2d831f"
+        },
+        {
+          "role": "prior_opening",
+          "fact_id": "52e65619-1242-5974-b164-46678adcd11f"
+        },
+        {
+          "role": "prior_closing",
+          "fact_id": "e2560ba4-5618-5893-8aca-c93f24a64f89"
+        },
+        {
+          "role": "prior_revenue",
+          "fact_id": "ebb4bee1-3830-4988-a0c8-5e09a7849205"
+        }
+      ],
+      "measures": [
+        {
+          "name": "current_days",
+          "value": "19.27285854710891898709952417",
+          "unit": "days",
+          "inputs": [
+            {
+              "role": "current_opening",
+              "fact_id": "e2560ba4-5618-5893-8aca-c93f24a64f89"
+            },
+            {
+              "role": "current_closing",
+              "fact_id": "c5194b16-c183-5e64-81d6-02582a49fd1b"
+            },
+            {
+              "role": "current_revenue",
+              "fact_id": "ba80a4bc-b655-489f-abfd-fba05a2d831f"
+            }
+          ]
+        },
+        {
+          "name": "prior_days",
+          "value": "16.61728111630151191770934058",
+          "unit": "days",
+          "inputs": [
+            {
+              "role": "prior_opening",
+              "fact_id": "52e65619-1242-5974-b164-46678adcd11f"
+            },
+            {
+              "role": "prior_closing",
+              "fact_id": "e2560ba4-5618-5893-8aca-c93f24a64f89"
+            },
+            {
+              "role": "prior_revenue",
+              "fact_id": "ebb4bee1-3830-4988-a0c8-5e09a7849205"
+            }
+          ]
+        },
+        {
+          "name": "days_increase",
+          "value": "2.65557743080740706939018359",
+          "unit": "days",
+          "inputs": [
+            {
+              "role": "current_opening",
+              "fact_id": "e2560ba4-5618-5893-8aca-c93f24a64f89"
+            },
+            {
+              "role": "current_closing",
+              "fact_id": "c5194b16-c183-5e64-81d6-02582a49fd1b"
+            },
+            {
+              "role": "current_revenue",
+              "fact_id": "ba80a4bc-b655-489f-abfd-fba05a2d831f"
+            },
+            {
+              "role": "prior_opening",
+              "fact_id": "52e65619-1242-5974-b164-46678adcd11f"
+            },
+            {
+              "role": "prior_closing",
+              "fact_id": "e2560ba4-5618-5893-8aca-c93f24a64f89"
+            },
+            {
+              "role": "prior_revenue",
+              "fact_id": "ebb4bee1-3830-4988-a0c8-5e09a7849205"
+            }
+          ]
+        }
+      ],
+      "qualification_hashes": [
+        "12b045ea9956405699ff66359d3087443abc066e63292b89cbd55135de0ca3cc",
+        "16d68279dc8633eae8f64b8364f2602acabcffb1dd41437820dab3d26d948207",
+        "272d418d48f9e0c8230e534ef9a3003cbd34d430976094e95afb9d8e79d9bca7",
+        "7246e71012f4530c27356da2e82e75c5dcb98a117d166692c2b8d98c19f22ac7",
+        "b966da7cfd781f71de2d41adf92599665a185188573a53bb13ffb2cab30e6f18",
+        "d3526150c5353c1f2d6714c6f138fb104288373cfeb8dd846db986211a6f61e5"
+      ],
+      "peer_comparison": null
+    },
+    "independent_fractions": {
+      "current_days": {
+        "numerator": 2215550,
+        "denominator": 114957
+      },
+      "prior_days": {
+        "numerator": 8541000,
+        "denominator": 513983
+      },
+      "days_increase": {
+        "numerator": 156907298650,
+        "denominator": 59085943731
+      }
+    }
+  },
+  {
+    "case_id": "dev:amzn-2025:R07:duration:2024-12-31",
+    "result": {
+      "code": "R07",
+      "version": "3",
+      "period": {
+        "kind": "duration",
+        "start": "2024-01-01",
+        "end": "2024-12-31"
+      },
+      "input_sha256": "0a355e0f4830fc18a2bbc6a5a5ce658c670662c28691301a030aa216ae68ef66",
+      "policy_sha256": "e255bb28b6d7d1bbfbf15a1209173b85a32c08a1c5930b998eb404fe454c9e9c",
+      "outcome": "unassessed",
+      "reason": "policy_unconfigured",
+      "explanation": "客户应收周转已计算；未冻结提醒阈值，未作触发判断",
+      "inputs": [
+        {
+          "role": "current_opening",
+          "fact_id": "c5194b16-c183-5e64-81d6-02582a49fd1b"
+        },
+        {
+          "role": "current_closing",
+          "fact_id": "22f80d89-58c4-5f24-a1a2-c5e8776350c8"
+        },
+        {
+          "role": "current_revenue",
+          "fact_id": "c1b6b98f-5c79-46ad-a7ae-f465f6b5a402"
+        },
+        {
+          "role": "prior_opening",
+          "fact_id": "e2560ba4-5618-5893-8aca-c93f24a64f89"
+        },
+        {
+          "role": "prior_closing",
+          "fact_id": "c5194b16-c183-5e64-81d6-02582a49fd1b"
+        },
+        {
+          "role": "prior_revenue",
+          "fact_id": "ba80a4bc-b655-489f-abfd-fba05a2d831f"
+        }
+      ],
+      "measures": [
+        {
+          "name": "current_days",
+          "value": "19.62069662783972010740502132",
+          "unit": "days",
+          "inputs": [
+            {
+              "role": "current_opening",
+              "fact_id": "c5194b16-c183-5e64-81d6-02582a49fd1b"
+            },
+            {
+              "role": "current_closing",
+              "fact_id": "22f80d89-58c4-5f24-a1a2-c5e8776350c8"
+            },
+            {
+              "role": "current_revenue",
+              "fact_id": "c1b6b98f-5c79-46ad-a7ae-f465f6b5a402"
+            }
+          ]
+        },
+        {
+          "name": "prior_days",
+          "value": "19.27285854710891898709952417",
+          "unit": "days",
+          "inputs": [
+            {
+              "role": "prior_opening",
+              "fact_id": "e2560ba4-5618-5893-8aca-c93f24a64f89"
+            },
+            {
+              "role": "prior_closing",
+              "fact_id": "c5194b16-c183-5e64-81d6-02582a49fd1b"
+            },
+            {
+              "role": "prior_revenue",
+              "fact_id": "ba80a4bc-b655-489f-abfd-fba05a2d831f"
+            }
+          ]
+        },
+        {
+          "name": "days_increase",
+          "value": "0.34783808073080112030549715",
+          "unit": "days",
+          "inputs": [
+            {
+              "role": "current_opening",
+              "fact_id": "c5194b16-c183-5e64-81d6-02582a49fd1b"
+            },
+            {
+              "role": "current_closing",
+              "fact_id": "22f80d89-58c4-5f24-a1a2-c5e8776350c8"
+            },
+            {
+              "role": "current_revenue",
+              "fact_id": "c1b6b98f-5c79-46ad-a7ae-f465f6b5a402"
+            },
+            {
+              "role": "prior_opening",
+              "fact_id": "e2560ba4-5618-5893-8aca-c93f24a64f89"
+            },
+            {
+              "role": "prior_closing",
+              "fact_id": "c5194b16-c183-5e64-81d6-02582a49fd1b"
+            },
+            {
+              "role": "prior_revenue",
+              "fact_id": "ba80a4bc-b655-489f-abfd-fba05a2d831f"
+            }
+          ]
+        }
+      ],
+      "qualification_hashes": [
+        "12b045ea9956405699ff66359d3087443abc066e63292b89cbd55135de0ca3cc",
+        "16d68279dc8633eae8f64b8364f2602acabcffb1dd41437820dab3d26d948207",
+        "3ce341f4bc49c8f3366c407cbff5abd1445d9feacf54f32d5d9a953bebb9ac6b",
+        "7246e71012f4530c27356da2e82e75c5dcb98a117d166692c2b8d98c19f22ac7",
+        "b966da7cfd781f71de2d41adf92599665a185188573a53bb13ffb2cab30e6f18",
+        "bcc925028bd4c9982e547cead1163136d61c00cf4ee9fc3f19656614d108e25b",
+        "d3526150c5353c1f2d6714c6f138fb104288373cfeb8dd846db986211a6f61e5"
+      ],
+      "peer_comparison": null
+    },
+    "independent_fractions": {
+      "current_days": {
+        "numerator": 4172400,
+        "denominator": 212653
+      },
+      "prior_days": {
+        "numerator": 2215550,
+        "denominator": 114957
+      },
+      "days_increase": {
+        "numerator": 8503232650,
+        "denominator": 24445950921
+      }
+    }
+  },
+  {
+    "case_id": "dev:amzn-2025:R07:duration:2025-12-31",
+    "result": {
+      "code": "R07",
+      "version": "3",
+      "period": {
+        "kind": "duration",
+        "start": "2025-01-01",
+        "end": "2025-12-31"
+      },
+      "input_sha256": "0a355e0f4830fc18a2bbc6a5a5ce658c670662c28691301a030aa216ae68ef66",
+      "policy_sha256": "e255bb28b6d7d1bbfbf15a1209173b85a32c08a1c5930b998eb404fe454c9e9c",
+      "outcome": "unassessed",
+      "reason": "policy_unconfigured",
+      "explanation": "客户应收周转已计算；未冻结提醒阈值，未作触发判断",
+      "inputs": [
+        {
+          "role": "current_opening",
+          "fact_id": "22f80d89-58c4-5f24-a1a2-c5e8776350c8"
+        },
+        {
+          "role": "current_closing",
+          "fact_id": "427aaf2b-4198-55e9-b878-6db218963c15"
+        },
+        {
+          "role": "current_revenue",
+          "fact_id": "e4e3150a-1840-4c7e-857d-33e2cfcd02e5"
+        },
+        {
+          "role": "prior_opening",
+          "fact_id": "c5194b16-c183-5e64-81d6-02582a49fd1b"
+        },
+        {
+          "role": "prior_closing",
+          "fact_id": "22f80d89-58c4-5f24-a1a2-c5e8776350c8"
+        },
+        {
+          "role": "prior_revenue",
+          "fact_id": "c1b6b98f-5c79-46ad-a7ae-f465f6b5a402"
+        }
+      ],
+      "measures": [
+        {
+          "name": "current_days",
+          "value": "19.01561392839408361276788056",
+          "unit": "days",
+          "inputs": [
+            {
+              "role": "current_opening",
+              "fact_id": "22f80d89-58c4-5f24-a1a2-c5e8776350c8"
+            },
+            {
+              "role": "current_closing",
+              "fact_id": "427aaf2b-4198-55e9-b878-6db218963c15"
+            },
+            {
+              "role": "current_revenue",
+              "fact_id": "e4e3150a-1840-4c7e-857d-33e2cfcd02e5"
+            }
+          ]
+        },
+        {
+          "name": "prior_days",
+          "value": "19.62069662783972010740502132",
+          "unit": "days",
+          "inputs": [
+            {
+              "role": "prior_opening",
+              "fact_id": "c5194b16-c183-5e64-81d6-02582a49fd1b"
+            },
+            {
+              "role": "prior_closing",
+              "fact_id": "22f80d89-58c4-5f24-a1a2-c5e8776350c8"
+            },
+            {
+              "role": "prior_revenue",
+              "fact_id": "c1b6b98f-5c79-46ad-a7ae-f465f6b5a402"
+            }
+          ]
+        },
+        {
+          "name": "days_increase",
+          "value": "-0.60508269944563649463714076",
+          "unit": "days",
+          "inputs": [
+            {
+              "role": "current_opening",
+              "fact_id": "22f80d89-58c4-5f24-a1a2-c5e8776350c8"
+            },
+            {
+              "role": "current_closing",
+              "fact_id": "427aaf2b-4198-55e9-b878-6db218963c15"
+            },
+            {
+              "role": "current_revenue",
+              "fact_id": "e4e3150a-1840-4c7e-857d-33e2cfcd02e5"
+            },
+            {
+              "role": "prior_opening",
+              "fact_id": "c5194b16-c183-5e64-81d6-02582a49fd1b"
+            },
+            {
+              "role": "prior_closing",
+              "fact_id": "22f80d89-58c4-5f24-a1a2-c5e8776350c8"
+            },
+            {
+              "role": "prior_revenue",
+              "fact_id": "c1b6b98f-5c79-46ad-a7ae-f465f6b5a402"
+            }
+          ]
+        }
+      ],
+      "qualification_hashes": [
+        "3ce341f4bc49c8f3366c407cbff5abd1445d9feacf54f32d5d9a953bebb9ac6b",
+        "7246e71012f4530c27356da2e82e75c5dcb98a117d166692c2b8d98c19f22ac7",
+        "b966da7cfd781f71de2d41adf92599665a185188573a53bb13ffb2cab30e6f18",
+        "bcc925028bd4c9982e547cead1163136d61c00cf4ee9fc3f19656614d108e25b",
+        "d3526150c5353c1f2d6714c6f138fb104288373cfeb8dd846db986211a6f61e5",
+        "daf6355879a3322cd60f6e91ff0eeed8def656455b38311a0298bfbe19fc8d63"
+      ],
+      "peer_comparison": null
+    },
+    "independent_fractions": {
+      "current_days": {
+        "numerator": 6816375,
+        "denominator": 358462
+      },
+      "prior_days": {
+        "numerator": 4172400,
+        "denominator": 212653
+      },
+      "days_increase": {
+        "numerator": -2713191525,
+        "denominator": 4484001158
+      }
+    }
+  }
+]

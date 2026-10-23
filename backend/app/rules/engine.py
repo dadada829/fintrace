@@ -4,9 +4,11 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal, localcontext
-from typing import Literal
+from typing import Literal, Self
+
+from pydantic import model_validator
 
 from app.diligence.contracts import (
     AnalysisPeriod,
@@ -43,7 +45,7 @@ class Measure(FrozenContract):
 
 class RuleResult(FrozenContract):
     code: Name
-    version: Literal["2"] = "2"
+    version: Literal["2", "3"] = "2"
     period: AnalysisPeriod
     input_sha256: Sha256
     policy_sha256: Sha256
@@ -54,6 +56,12 @@ class RuleResult(FrozenContract):
     measures: tuple[Measure, ...]
     qualification_hashes: tuple[Sha256, ...] = ()
     peer_comparison: PeerComparison | None = None
+
+    @model_validator(mode="after")
+    def supported_version(self) -> Self:
+        if self.version == "3" and self.code != "R07":
+            raise ValueError("规则版本3仅用于客户应收专项")
+        return self
 
 
 @dataclass
@@ -336,6 +344,93 @@ def _numeric(
     raise ValueError("未注册的数值规则")
 
 
+def _customer_receivables(select: Selection, input_sha: str, policy_sha: str) -> RuleResult:
+    """新政策将计算和阈值判定分开；每个 Measure 只声明自身依赖。"""
+    bundle, period = select.bundle, select.period
+    amounts = {a.fact_id: a for a in bundle.narrative_amounts}
+    statements = {s.sha256: s for s in bundle.receivable_statements}
+    qualifications: set[str] = set()
+    measures: tuple[Measure, ...] = ()
+
+    def balance(role: str, end: date) -> Decimal:
+        point = next((s for s in bundle.customer_balances if s.period.end == end), None)
+        if point is None:
+            raise InputUnavailableError("missing_input", f"{role} 缺少合格客户分项余额")
+        qualifications.add(point.sha256)
+        qualifications.update(statements[h].receipt.sha256 for h in point.statement_hashes)
+        if point.canonical_fact_id is None:
+            comparable = all(
+                statements[h].comparability == "verified" for h in point.statement_hashes
+            )
+            reason = "source_conflict" if comparable else "scope_mismatch"
+            raise InputUnavailableError(reason, f"{role} 客户来源冲突或可比性未成立")
+        amount = amounts[point.canonical_fact_id]
+        value = amount.value * amount.scale
+        if value < 0:
+            raise InputUnavailableError("negative_balance", "客户应收净额为负，未作普通周转计算")
+        select.selected.append(FormulaInput(role=role, fact_id=amount.fact_id))
+        return value
+
+    def turnover(target: AnalysisPeriod, prefix: str) -> tuple[Decimal, tuple[FormulaInput, ...]]:
+        if (
+            target.start is None
+            or target.start != date(target.end.year, 1, 1)
+            or target.end != date(target.end.year, 12, 31)
+        ):
+            raise InputUnavailableError("period_incomparable", "客户周转首版只接受明确完整日历年度")
+        first = len(select.selected)
+        opening = balance(f"{prefix}_opening", target.start - timedelta(days=1))
+        closing = balance(f"{prefix}_closing", target.end)
+        revenue = select.revenue(f"{prefix}_revenue", target)
+        days = (
+            ((opening + closing) / 2)
+            / _positive(revenue)
+            * Decimal((target.end - target.start).days + 1)
+        )
+        return days, tuple(select.selected[first:])
+
+    reason = None
+    try:
+        prior = select.previous()
+        current, current_inputs = turnover(period, "current")
+        previous, prior_inputs = turnover(prior, "prior")
+        difference = current - previous
+        measures = (
+            Measure(name="current_days", value=current, unit="days", inputs=current_inputs),
+            Measure(name="prior_days", value=previous, unit="days", inputs=prior_inputs),
+            Measure(
+                name="days_increase", value=difference, unit="days", inputs=tuple(select.selected)
+            ),
+        )
+        threshold = bundle.policy.receivable_days_increase
+        if threshold is None:
+            outcome, reason = RuleOutcome.UNASSESSED, "policy_unconfigured"
+            explanation = "客户应收周转已计算；未冻结提醒阈值，未作触发判断"
+        else:
+            triggered = difference > threshold
+            outcome = RuleOutcome.TRIGGERED if triggered else RuleOutcome.CLEAR
+            explanation = (
+                "客户应收周转天数增量超过冻结阈值"
+                if triggered
+                else "客户应收周转天数增量未超过冻结阈值"
+            )
+    except InputUnavailableError as exc:
+        outcome, reason, explanation = RuleOutcome.UNASSESSED, exc.reason, exc.detail
+    return RuleResult(
+        code="R07",
+        version="3",
+        period=period,
+        input_sha256=input_sha,
+        policy_sha256=policy_sha,
+        outcome=outcome,
+        reason=reason,
+        explanation=explanation,
+        inputs=tuple(select.selected),
+        measures=measures,
+        qualification_hashes=tuple(sorted(qualifications)),
+    )
+
+
 def evaluate_rules(
     inputs: DiligenceInputs,
     *,
@@ -361,11 +456,15 @@ def evaluate_rules(
                 (p for p in inputs.target.snapshot.analysis.periods if p.kind == kind),
                 key=lambda p: p.end,
             )
+            customer_policy = (
+                definition.code == "R07" and inputs.policy.receivable_basis is not None
+            )
             if not periods:
                 period = inputs.target.snapshot.analysis.periods[0]
                 results.append(
                     RuleResult(
                         code=definition.code,
+                        version="3" if customer_policy else "2",
                         period=period,
                         input_sha256=input_sha,
                         policy_sha256=policy_sha,
@@ -380,6 +479,9 @@ def evaluate_rules(
             for period in periods:
                 guard.checkpoint()
                 select = Selection(inputs, period, [])
+                if customer_policy:
+                    results.append(_customer_receivables(select, input_sha, policy_sha))
+                    continue
                 reason = None
                 measures: tuple[Measure, ...] = ()
                 qualifications: tuple[str, ...] = ()

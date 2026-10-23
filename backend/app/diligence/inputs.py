@@ -22,6 +22,16 @@ from app.diligence.contracts import (
 from app.diligence.narrative import NarrativeAmount
 from app.diligence.online import AttributionSettings
 from app.diligence.protocol import ResourcePolicy
+from app.diligence.receivables import (
+    VALIDATOR_ACTOR,
+    VALIDATOR_VERSION,
+    CustomerBalanceSelection,
+    ReceivableDateGroup,
+    ReceivableEntry,
+    parse_receivables,
+    validate_receivable_inputs,
+)
+from app.facts.models import Scope
 from app.rules.equations import EquationPolicy
 
 
@@ -54,6 +64,66 @@ class ReviewReceipt(FrozenContract):
     version: Name
     mode: Literal["human_verified", "qualified_automatic"]
     reason: Name
+
+
+class ReceivableStatement(FrozenContract):
+    entity_id: UUID
+    scope: Scope
+    currency: Literal["USD"] = "USD"
+    source: NarrativeSource
+    available_by: date
+    availability_evidence_sha256: Sha256
+    comparison_basis: Literal["customer_receivables_net_only"]
+    comparison_review_sha256: Sha256
+    comparability: Literal["verified", "unknown"]
+    date_groups: tuple[ReceivableDateGroup, ...] = Field(min_length=1)
+    entries: tuple[ReceivableEntry, ...] = Field(min_length=2)
+    receipt: ReviewReceipt
+
+    @property
+    def proposition_sha256(self) -> str:
+        from app.runs.canonical import canonical_args_sha256
+
+        return canonical_args_sha256(self.model_dump(mode="json", exclude={"receipt"}))
+
+    @model_validator(mode="after")
+    def bound_statement(self) -> Self:
+        if len(self.source.block_ids) != 1 or self.source.start != 0:
+            raise ValueError("应收首版必须使用单块完整段落")
+        groups, parsed = parse_receivables(self.source.raw_text)
+        if self.date_groups != groups or len(self.entries) != len(parsed):
+            raise ValueError("应收日期组或金额数量不匹配完整原文")
+        if max(end for g in groups for end in g.ends) > self.available_by:
+            raise ValueError("应收实际余额晚于可得日期")
+        for entry, expected in zip(self.entries, parsed, strict=True):
+            if (entry.component, entry.qualifier, entry.date_group, entry.date_index) != (
+                expected.component,
+                expected.qualifier,
+                expected.date_group,
+                expected.date_index,
+            ):
+                raise ValueError("应收分项限定词或并列日期对应错误")
+        if self.receipt.source_sha256 != self.source.raw_sha256 or (
+            self.receipt.proposition_sha256 != self.proposition_sha256
+        ):
+            raise ValueError("应收核验回执未绑定完整原文和命题")
+        if self.receipt.mode == "qualified_automatic" and (
+            self.receipt.actor,
+            self.receipt.version,
+        ) != (VALIDATOR_ACTOR, VALIDATOR_VERSION):
+            raise ValueError("应收自动核验身份或版本未登记")
+        return self
+
+
+class ReceivableReviewNote(FrozenContract):
+    case_id: Name
+    period: AnalysisPeriod
+    review_actor: Name
+    notice_judgment: Literal["worthy_of_separate_notice"]
+    exact_answer: Name
+    rule_gold_label: bool | None = Field(strict=True)
+    review_file_sha256: Sha256
+    review_record_sha256: Sha256
 
 
 class PolicyChangeContext(FrozenContract):
@@ -190,6 +260,9 @@ class BusinessPolicy(FrozenContract):
     policy_change_scope: Literal["current_and_announced_future"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    receivable_basis: Literal["qualified_customer_receivables_v1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     qualification_hashes: tuple[Sha256, ...] = ()
     severity_by_rule: tuple[tuple[Name, Literal["low", "medium", "high", "critical"]], ...]
     impact_by_rule: tuple[tuple[Name, Annotated[int, Field(strict=True, gt=0)]], ...]
@@ -322,6 +395,15 @@ class DiligenceInputs(FrozenContract):
     narrative_amounts: tuple[NarrativeAmount, ...] = Field(
         default=(), exclude_if=lambda amounts: not amounts
     )
+    receivable_statements: tuple[ReceivableStatement, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+    customer_balances: tuple[CustomerBalanceSelection, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+    customer_review_notes: tuple[ReceivableReviewNote, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
     policy: BusinessPolicy
     resources: ResourcePolicy
 
@@ -343,11 +425,13 @@ class DiligenceInputs(FrozenContract):
         sources = [d.source for d in self.disclosures] + [c.source for c in self.cash_compositions]
         sources += [e.source for r in self.evidence_revisions for e in r.evidence]
         sources += [a.source for a in self.narrative_amounts]
+        sources += [s.source for s in self.receivable_statements]
         for source in sources:
             if docs.get(source.doc_id) != source.file_sha256:
                 raise ValueError("核验文本超出冻结文档/hash")
         target = self.target.snapshot.analysis
         target_docs = {d.doc_id: d.file_sha256 for d in target.documents}
+        receivable_ids = validate_receivable_inputs(self)
         if len({(a.source.sha256, a.start, a.end) for a in self.narrative_amounts}) != len(
             self.narrative_amounts
         ):
@@ -373,7 +457,11 @@ class DiligenceInputs(FrozenContract):
                 target_docs.get(amount.source.doc_id) != amount.source.file_sha256
                 or (amount.entity_id, amount.scope, amount.currency)
                 != (target.entity_id, target.scope, target.currency)
-                or amount.period not in periods
+                or (
+                    (bool(disclosures) or amount.period not in target.periods)
+                    if amount.fact_id in receivable_ids
+                    else amount.period not in periods
+                )
                 or (measurements and measurements != {amount.impact_measurement})
                 or (not measurements and amount.impact_measurement is not None)
                 or len(bindings) != 1
