@@ -20,6 +20,14 @@ ROOT = Path(__file__).resolve().parents[1]
 BACKEND = ROOT / "backend"
 EXTERNAL_GATES = ("windows_two_identities", "isolated_latency")
 SPECIAL = {
+    "report_export": (
+        "test_p6_report_authority_integration.py",
+        "test_p6_report_migration_integration.py",
+        "test_p6_report_export_integration.py",
+        "test_p6_report_dispatch_races_integration.py",
+        "test_p6_report_browser_integration.py",
+        "test_p6_report_recovery_integration.py",
+    ),
     "approval_page_browser": ("test_p6_browser_integration.py",),
     "matrix": ("test_p6_call_matrix_integration.py",),
     "crash": ("test_p6_process_crash_integration.py", "test_p6_no_receipt_process_integration.py"),
@@ -258,6 +266,17 @@ def freeze(directory):
             "docs/review/2026-10-22-p6-unified-groups-evidence/latency/" + name
             for name in ("evidence/baseline.json", "latency.json", "junit.xml", "pytest.log")
         }
+        | {
+            p.relative_to(ROOT).as_posix()
+            for folder in (
+                "dispatch-races-evidence-003",
+                "integration-agent-006-evidence",
+                "browser-agent-002",
+            )
+            for p in (ROOT / "docs/review/2026-10-22-p6-report-export-evidence" / folder).glob(
+                "*.json"
+            )
+        }
     )
     candidate = {
         "schema": "p6-unified-candidate-v1",
@@ -269,6 +288,7 @@ def freeze(directory):
         "groups": plans,
         "external_gates": list(EXTERNAL_GATES),
         "external_nonce": secrets.token_hex(32),
+        "report_export_qualification": True,
         "isolated_latency": {"expected": EXPECTED, "config": CONFIG},
     }
     write_json(directory / "candidate.json", candidate)
@@ -316,6 +336,9 @@ def run_group(directory, name):
         "P6_DECISION_EVIDENCE_DIR",
         "P6_AUDIT_PERMISSIONS_EVIDENCE_DIR",
         "P6_AUDIT_SCALE_EVIDENCE_DIR",
+        "P6_REPORT_EXPORT_EVIDENCE_DIR",
+        "P6_REPORT_RACE_EVIDENCE_DIR",
+        "P6_REPORT_RECOVERY_EVIDENCE_DIR",
     ):
         env.pop(key, None)
     evidence = attempt / "evidence"
@@ -327,6 +350,11 @@ def run_group(directory, name):
         env["P6_AUDIT_PERMISSIONS_EVIDENCE_DIR"] = str(evidence)
     elif name == "governance":
         env["P6_DECISION_EVIDENCE_DIR"] = str(evidence)
+    elif name == "report_export":
+        env["P6_ACCEPTANCE_EVIDENCE_DIR"] = str(evidence / "browser")
+        env["P6_REPORT_EXPORT_EVIDENCE_DIR"] = str(evidence / "body-boundary")
+        env["P6_REPORT_RACE_EVIDENCE_DIR"] = str(evidence / "authorization")
+        env["P6_REPORT_RECOVERY_EVIDENCE_DIR"] = str(evidence / "recovery")
     plan = candidate["groups"][name]
     with (attempt / "pytest.log").open("wb") as log:
         process = subprocess.run(
@@ -360,6 +388,15 @@ def run_group(directory, name):
     )
     report["junit_sha256"] = digest(attempt / "junit.xml")
     report["log_sha256"] = digest(attempt / "pytest.log")
+    if name == "report_export":
+        from scripts.p6_report_evidence import validate as validate_report
+
+        try:
+            report["evidence_hashes"] = validate_report(attempt, candidate, fingerprint)
+        except (OSError, ValueError, KeyError, TypeError):
+            report["evidence_hashes"] = {}
+            report["passed"] = False
+            report["evidence_error"] = "真实报告证据缺失或与候选不符"
     write_json(attempt / "receipt.json", report)
     return report
 
@@ -525,6 +562,15 @@ def status(directory):
         for key, filename in (("junit_sha256", "junit.xml"), ("log_sha256", "pytest.log")):
             valid = valid and receipt.get(key) == digest(latest / filename)
         junit = read_junit(latest / "junit.xml", plan["expected"])
+        if name == "report_export":
+            from scripts.p6_report_evidence import validate as validate_report
+
+            try:
+                valid = valid and receipt.get("evidence_hashes") == validate_report(
+                    latest, candidate, fingerprint
+                )
+            except (OSError, ValueError, KeyError, TypeError):
+                valid = False
         reports[name] = {
             "passed": valid and receipt.get("returncode") == 0 and junit["passed"],
             "tests": junit["tests"],

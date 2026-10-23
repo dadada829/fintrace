@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
+import base64
 import csv
 import ctypes
 import hashlib
@@ -17,6 +19,7 @@ import subprocess
 import sys
 import time
 import traceback
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -131,6 +134,256 @@ def public_hashes(root):
     }
 
 
+def storage_payload():
+    """仅资格验证文件权限和传输；不是 P5 publication 或财务签核。"""
+    from app.runs.canonical import canonical_json
+
+    return canonical_json(
+        {"scope": "windows-storage-only-not-p5-publication", "text": "本地导出权限边界" * 5000}
+    ).encode("utf-8")
+
+
+def process_sid(pid):
+    """查询实际 MCP 子进程令牌，不从父进程身份推定。"""
+    from ctypes import wintypes
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    security = ctypes.WinDLL("advapi32", use_last_error=True)
+    kernel.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    kernel.CloseHandle.argtypes = (wintypes.HANDLE,)
+    kernel.LocalFree.argtypes = (ctypes.c_void_p,)
+    kernel.GetProcessTimes.argtypes = (
+        wintypes.HANDLE,
+        ctypes.POINTER(wintypes.FILETIME),
+        ctypes.POINTER(wintypes.FILETIME),
+        ctypes.POINTER(wintypes.FILETIME),
+        ctypes.POINTER(wintypes.FILETIME),
+    )
+    security.OpenProcessToken.argtypes = (
+        wintypes.HANDLE,
+        wintypes.DWORD,
+        ctypes.POINTER(wintypes.HANDLE),
+    )
+    security.GetTokenInformation.argtypes = (
+        wintypes.HANDLE,
+        wintypes.DWORD,
+        ctypes.c_void_p,
+        wintypes.DWORD,
+        ctypes.POINTER(wintypes.DWORD),
+    )
+    security.ConvertSidToStringSidW.argtypes = (ctypes.c_void_p, ctypes.POINTER(wintypes.LPWSTR))
+    process = kernel.OpenProcess(0x1000, False, pid)
+    if not process:
+        raise ctypes.WinError(ctypes.get_last_error())
+    token = wintypes.HANDLE()
+    try:
+        if not security.OpenProcessToken(process, 8, ctypes.byref(token)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        size = wintypes.DWORD()
+        security.GetTokenInformation(token, 1, None, 0, ctypes.byref(size))
+        if not size.value:
+            raise ctypes.WinError(ctypes.get_last_error())
+        buffer = ctypes.create_string_buffer(size.value)
+        if not security.GetTokenInformation(token, 1, buffer, size, ctypes.byref(size)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        sid = ctypes.cast(buffer, ctypes.POINTER(ctypes.c_void_p))[0]
+        label = wintypes.LPWSTR()
+        if not security.ConvertSidToStringSidW(sid, ctypes.byref(label)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        try:
+            times = [wintypes.FILETIME() for _ in range(4)]
+            if not kernel.GetProcessTimes(process, *(ctypes.byref(t) for t in times)):
+                raise ctypes.WinError(ctypes.get_last_error())
+            created = (times[0].dwHighDateTime << 32) | times[0].dwLowDateTime
+            return {"pid": pid, "sid": label.value, "creation_time_100ns": created}
+        finally:
+            kernel.LocalFree(ctypes.cast(label, ctypes.c_void_p))
+    finally:
+        if token:
+            kernel.CloseHandle(token)
+        kernel.CloseHandle(process)
+
+
+def storage_acl(path):
+    # 路径只能来自本次受控根目录，单引号也不可能出现在随机目录中。
+    kind = "Directory" if path.is_dir() else "File"
+    command = (
+        "$a=[IO." + kind + "]::GetAccessControl('" + str(path) + "');"
+        "@{owner_sid=$a.GetOwner([Security.Principal.SecurityIdentifier]).Value;"
+        "protected=$a.AreAccessRulesProtected;"
+        "sddl=$a.GetSecurityDescriptorSddlForm("
+        "[Security.AccessControl.AccessControlSections]::All)}|ConvertTo-Json -Compress"
+    )
+    return json.loads(
+        subprocess.check_output(
+            [
+                str(
+                    Path(os.environ["SYSTEMROOT"])
+                    / "System32/WindowsPowerShell/v1.0/powershell.exe"
+                ),
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-Command",
+                command,
+            ],
+            text=True,
+        )
+    )
+
+
+async def report_storage_probe(root, prep, manifest):
+    """实际应用身份初始化、MCP 写入、只读拒绝、WAL 与服务重启回读。"""
+    import sqlite3
+
+    from app.mcp.client import McpClientPool
+    from app.mcp.report_store import ReportStore, initialize_store
+    from app.mcp.report_types import (
+        ReportExportIntent,
+        ReportWire,
+        build_report_registry,
+        business_scope,
+        digest,
+        effect_key,
+    )
+
+    profile = manifest["report_export"]
+    payload = storage_payload()
+    payload_sha = hashlib.sha256(payload).hexdigest()
+    if payload_sha != manifest["report_payload_sha256"]:
+        raise ValueError("受控存储输入摘要不符")
+    initialize_store(profile)
+    intent = ReportExportIntent(
+        source_run_id=str(uuid.uuid4()),
+        artifact_id=str(uuid.uuid4()),
+        report_sha256=payload_sha,
+        bytes_sha256=payload_sha,
+        signoff_id=str(uuid.uuid4()),
+        signoff_version=1,
+        target="exports/windows-storage.json",
+    )
+    wire = ReportWire(
+        deployment_id=profile["deployment_id"],
+        storage_id=profile["storage_id"],
+        principal_id="windows-application",
+        intent=intent,
+        effect_key=effect_key(profile["deployment_id"], "windows-application", intent),
+        business_sha256=digest(business_scope(intent)),
+        body_base64=base64.b64encode(payload).decode("ascii"),
+    )
+
+    def pool():
+        return McpClientPool(
+            registry=build_report_registry(profile),
+            command=[
+                sys.executable,
+                "-m",
+                "app.mcp.report_server",
+                "--manifest",
+                json.dumps(profile),
+            ],
+            cwd=str(ROOT / "backend"),
+            max_message_bytes=2_097_152,
+            call_timeout_s=15,
+        )
+
+    database = Path(profile["database_file"])
+    observer = sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)
+    observer.execute("SELECT count(*) FROM artifacts").fetchone()
+    client = pool()
+    ids = [str(uuid.uuid4()), str(uuid.uuid4())]
+    fingerprints = [digest({"call_id": call_id}) for call_id in ids]
+    outputs = []
+    try:
+        service = await client.ensure()
+        if service._process is None:
+            raise RuntimeError("没有独立 MCP 服务进程")
+        child = process_sid(service._process.pid)
+        if child["sid"] != prep["application_sid"] or child["pid"] == os.getpid():
+            raise ValueError("MCP 实际令牌身份不符")
+        for call_id, fingerprint in zip(ids, fingerprints, strict=True):
+            result = await client.call_tool(
+                "export_report",
+                wire.model_dump(mode="json"),
+                request_fingerprint=fingerprint,
+                call_id=call_id,
+            )
+            if result.is_error:
+                raise ValueError("实际存储 MCP 调用失败")
+            outputs.append(result.structured["result"])
+        if [p["outcome"] for p in outputs] != ["created", "reused"]:
+            raise ValueError("实际创建/复用结果不符")
+        if [p["call_id"] for p in outputs] != ids or outputs[1]["created_call_id"] != ids[0]:
+            raise ValueError("复用未绑定当前调用")
+        store = ReportStore(profile, readonly=True)
+        if store.read(wire.effect_key, wire.principal_id, intent.report_id) != payload:
+            raise ValueError("实际存储字节不一致")
+        readonly_denied = False
+        try:
+            observer.execute("UPDATE manifest SET value=value WHERE identity='schema'")
+        except sqlite3.OperationalError as exc:
+            readonly_denied = (exc.sqlite_errorcode & 255) == sqlite3.SQLITE_READONLY
+        if not readonly_denied:
+            raise ValueError("只读连接获得写权限")
+        files = [database, Path(str(database) + "-wal"), Path(str(database) + "-shm")]
+        if not all(path.is_file() for path in files):
+            raise ValueError("实际 WAL/SHM 未生成")
+        counts = [
+            observer.execute("SELECT count(*) FROM artifacts").fetchone()[0],
+            observer.execute("SELECT count(*) FROM calls").fetchone()[0],
+        ]
+        if counts != [1, 2]:
+            raise ValueError("持久效果或逐调用行数不符")
+        evidence = {
+            "schema": "p6-windows-report-storage-v1",
+            "input_scope": "storage_only_not_p5",
+            "mcp_process": child,
+            "bytes": len(payload),
+            "sha256": payload_sha,
+            "call_ids": ids,
+            "outcomes": [p["outcome"] for p in outputs],
+            "artifact_rows": counts[0],
+            "receipt_rows": counts[1],
+            "read_only_write_denied": True,
+            "read_only_error_code": sqlite3.SQLITE_READONLY,
+            "journal_mode": observer.execute("PRAGMA journal_mode").fetchone()[0],
+            "connection_probe_synchronous": observer.execute("PRAGMA synchronous").fetchone()[0],
+            "directory_acl": storage_acl(root / "exports"),
+            "file_acls": {path.name: storage_acl(path) for path in files},
+            "stderr_body_absent": "本地导出权限边界" not in service.stderr_tail(),
+        }
+    finally:
+        observer.close()
+        await client.close()
+    restarted = pool()
+    try:
+        service = await restarted.ensure()
+        if service._process is None:
+            raise RuntimeError("重启缺少 MCP 服务进程")
+        evidence["restarted_process"] = process_sid(service._process.pid)
+        response = await restarted.call_tool(
+            "get_tool_receipt",
+            {
+                "deployment_id": profile["deployment_id"],
+                "storage_id": profile["storage_id"],
+                "call_id": ids[1],
+                "request_fingerprint": fingerprints[1],
+            },
+            request_fingerprint=digest({"query": ids[1]}),
+            call_id=str(uuid.uuid4()),
+        )
+        result = response.structured["result"]
+        if response.is_error or result.get("found") is not True:
+            raise ValueError("重启无法查询持久回执")
+        if result["original_result"] != outputs[1]:
+            raise ValueError("重启返回了其他调用的回执")
+        evidence["restart_current_receipt_verified"] = True
+    finally:
+        await restarted.close()
+    return evidence
+
+
 def prepare(root, prep, candidate_sha256=None, candidate_nonce=None):
     if identity()["sid"] != prep["anchor_sid"]:
         raise ValueError("必须由准备记录中的锚定身份执行")
@@ -202,8 +455,7 @@ def prepare(root, prep, candidate_sha256=None, candidate_nonce=None):
         shutil.copyfile(__file__, dest)
         sources = {
             p.relative_to(root / "tooling").as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in sorted((root / "tooling").rglob("*.py"))
-            if "vendor" not in p.parts
+            for p in sorted([*(root / "tooling/backend/app").rglob("*.py"), dest])
         }
         write_json_atomic(
             root / "manifest.json",
@@ -217,6 +469,15 @@ def prepare(root, prep, candidate_sha256=None, candidate_nonce=None):
                 "actual_isolation_verified": False,
                 "candidate_sha256": candidate_sha256,
                 "candidate_nonce": candidate_nonce,
+                "report_export": {
+                    "deployment_id": suffix,
+                    "storage_id": secrets.token_hex(16),
+                    "database_file": str(root / "exports/report.sqlite3"),
+                    "max_storage_bytes": 2_097_152,
+                    "max_receipt_rows": 8,
+                    "call_timeout_s": 15.0,
+                },
+                "report_payload_sha256": hashlib.sha256(storage_payload()).hexdigest(),
             },
         )
         write_json_atomic(
@@ -356,6 +617,7 @@ def application_probe(root, prep, timeout):
             [sys.executable, str(Path(__file__).resolve()), "child", "--root", str(root)], text=True
         )
     )
+    storage_proof = asyncio.run(report_storage_probe(root, prep, manifest))
     engine = engine_for(cfg.env.database_url)
     try:
         initial = verify_from_database(root, engine)
@@ -389,6 +651,7 @@ def application_probe(root, prep, timeout):
                 "candidate_nonce": manifest.get("candidate_nonce"),
                 "denials": cases,
                 "child": child,
+                "report_export": storage_proof,
                 "initial_verification": initial.status,
                 "appended_seq": 2,
                 "database_login": login[0],

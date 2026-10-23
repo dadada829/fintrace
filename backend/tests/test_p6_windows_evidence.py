@@ -1,7 +1,8 @@
 """公开证据契约单元：历史签名仅作固定夹具，不作本轮 Windows 实测。"""
 
 import copy
-from pathlib import Path
+import uuid
+from pathlib import Path, PureWindowsPath
 
 import pytest
 from scripts import p6_unified_acceptance as acceptance
@@ -36,6 +37,136 @@ def bundle(tmp_path):
 def test_signed_complete_public_bundle_matches_contract(bundle):
     folder, candidate = bundle
     assert proof.validate(folder, candidate, FINGERPRINT)["passed"]
+
+
+@pytest.fixture
+def storage_bundle(bundle):
+    """历史签名只作契约夹具；添加的字段不冒充实际账户运行。"""
+    folder, candidate = bundle
+    candidate["report_export_qualification"] = True
+    prep = proof.read(folder, "preparation.json")
+    manifest = proof.read(folder, "manifest.json")
+    before = proof.read(folder, "inbox/application-before.json")
+    app, anchor = prep["application_sid"], prep["anchor_sid"]
+    sddl = f"O:{anchor}G:SYD:PAI(A;OICI;FA;;;{anchor})(A;OICI;FA;;;SY)(A;OICI;0x1301bf;;;{app})"
+    manifest["report_export"] = {
+        "database_file": str(PureWindowsPath(prep["root"]) / "exports/report.sqlite3"),
+        "deployment_id": "a" * 32,
+        "storage_id": "b" * 32,
+        "max_storage_bytes": 2_097_152,
+        "max_receipt_rows": 8,
+        "call_timeout_s": 15.0,
+    }
+    manifest["report_payload_sha256"] = "1" * 64
+    file_acl = {"owner_sid": app, "protected": False, "sddl": sddl}
+    before["report_export"] = {
+        "schema": "p6-windows-report-storage-v1",
+        "input_scope": "storage_only_not_p5",
+        "mcp_process": {"sid": app, "pid": 888001, "creation_time_100ns": 1},
+        "restarted_process": {"sid": app, "pid": 888002, "creation_time_100ns": 2},
+        "bytes": 135_000,
+        "sha256": "1" * 64,
+        "call_ids": [str(uuid.UUID(int=1)), str(uuid.UUID(int=2))],
+        "outcomes": ["created", "reused"],
+        "artifact_rows": 1,
+        "receipt_rows": 2,
+        "read_only_write_denied": True,
+        "read_only_error_code": 8,
+        "journal_mode": "wal",
+        "connection_probe_synchronous": 2,
+        "restart_current_receipt_verified": True,
+        "stderr_body_absent": True,
+        "directory_acl": {"owner_sid": anchor, "protected": True, "sddl": sddl},
+        "file_acls": {
+            name: copy.deepcopy(file_acl)
+            for name in ("report.sqlite3", "report.sqlite3-wal", "report.sqlite3-shm")
+        },
+    }
+    acceptance.write_json(folder / "manifest.json", manifest)
+    acceptance.write_json(folder / "inbox/application-before.json", before)
+    return folder, candidate
+
+
+def test_new_candidate_requires_storage_even_when_old_anchor_proof_passes(bundle):
+    folder, candidate = bundle
+    candidate["report_export_qualification"] = True
+    with pytest.raises(ValueError, match="存储资格"):
+        proof.validate(folder, candidate, FINGERPRINT)
+
+
+def test_new_storage_contract_keeps_anchor_and_storage_scopes_distinct(storage_bundle):
+    folder, candidate = storage_bundle
+    result = proof.validate(folder, candidate, FINGERPRINT)
+    assert result["report_storage_passed"] is True and result["denials"] == 20
+    assert result["report_storage_bytes"] == 135_000
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "sha",
+        "foreign_process",
+        "same_process",
+        "parent_process",
+        "readonly",
+        "journal",
+        "receipt_rows",
+        "ambiguous_count",
+        "bytes",
+        "missing_wal",
+        "file_owner",
+        "directory_acl",
+        "broad_grant",
+        "same_calls",
+        "restart",
+        "body",
+        "outside_path",
+    ],
+)
+def test_report_storage_incomplete_or_tampered_proof_fails(storage_bundle, mutation):
+    folder, candidate = storage_bundle
+    name = "inbox/application-before.json"
+    before = proof.read(folder, name)
+    row = before["report_export"]
+    if mutation == "sha":
+        row["sha256"] = "0" * 64
+    elif mutation == "foreign_process":
+        row["mcp_process"]["sid"] = "S-1-5-18"
+    elif mutation == "same_process":
+        row["restarted_process"] = copy.deepcopy(row["mcp_process"])
+    elif mutation == "parent_process":
+        row["mcp_process"]["pid"] = before["identity"]["pid"]
+    elif mutation == "readonly":
+        row["read_only_write_denied"] = False
+    elif mutation == "journal":
+        row["journal_mode"] = "delete"
+    elif mutation == "receipt_rows":
+        row["receipt_rows"] = 1
+    elif mutation == "ambiguous_count":
+        row["artifact_rows"] = True
+    elif mutation == "bytes":
+        row["bytes"] = 1_048_577
+    elif mutation == "missing_wal":
+        row["file_acls"].pop("report.sqlite3-wal")
+    elif mutation == "file_owner":
+        row["file_acls"]["report.sqlite3"]["owner_sid"] = "S-1-5-18"
+    elif mutation == "directory_acl":
+        row["directory_acl"]["protected"] = False
+    elif mutation == "broad_grant":
+        row["file_acls"]["report.sqlite3"]["sddl"] += "(A;OICI;FA;;;WD)"
+    elif mutation == "same_calls":
+        row["call_ids"][1] = row["call_ids"][0]
+    elif mutation == "restart":
+        row["restart_current_receipt_verified"] = False
+    elif mutation == "body":
+        row["stderr_body_absent"] = False
+    else:
+        manifest = proof.read(folder, "manifest.json")
+        manifest["report_export"]["database_file"] = "D:\\outside.sqlite3"
+        acceptance.write_json(folder / "manifest.json", manifest)
+    acceptance.write_json(folder / name, before)
+    with pytest.raises(ValueError):
+        proof.validate(folder, candidate, FINGERPRINT)
 
 
 @pytest.mark.parametrize(

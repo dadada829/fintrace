@@ -130,6 +130,16 @@ class GovernanceRuntime:
 
     async def start(self) -> None:
         if self.report_manifest is not None:
+            from app.errors import ConfigError
+            from app.gating.report_recovery import verify_recovery_history
+
+            try:
+                await asyncio.wait_for(
+                    verify_recovery_history(self.factory, self.report_manifest),
+                    timeout=self.report_manifest["call_timeout_s"],
+                )
+            except TimeoutError:
+                raise ConfigError("报告历史回执核对超时，停止接入") from None
             await self.client.ensure()
         async with self.factory() as session:
             await ensure_chain(session, self.config.audit_chain_id)

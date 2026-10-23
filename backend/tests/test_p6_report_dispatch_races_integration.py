@@ -55,7 +55,17 @@ def evidence(name, material):
         path = Path(directory)
         path.mkdir(parents=True, exist_ok=True)
         (path / f"{name}.json").write_text(
-            json.dumps(material, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            json.dumps(
+                {
+                    **material,
+                    "candidate_sha256": os.environ.get("P6_CANDIDATE_SHA256"),
+                    "candidate_nonce": os.environ.get("P6_CANDIDATE_NONCE"),
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
         )
 
 

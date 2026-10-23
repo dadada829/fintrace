@@ -39,10 +39,10 @@ Set-PrivateDirectoryAcl $absolute 'ReadAndExecute'
 $integrity=if ($IntegrityLevel -eq 'Low') { '(OI)(CI)L' } else { '(OI)(CI)M' }
 & "$env:SYSTEMROOT\System32\icacls.exe" $absolute /setintegritylevel $integrity
 if ($LASTEXITCODE -ne 0) { throw '设置自有目录完整性标签失败' }
-foreach ($name in @('private','public','tooling','inbox')) {
+foreach ($name in @('private','public','tooling','inbox','exports')) {
     $path=Join-Path $absolute $name
     New-Item -ItemType Directory -Path $path | Out-Null
-    $rights=if ($name -eq 'private') { '' } elseif ($name -eq 'inbox') { 'Modify' } else { 'ReadAndExecute' }
+    $rights=if ($name -eq 'private') { '' } elseif ($name -in @('inbox','exports')) { 'Modify' } else { 'ReadAndExecute' }
     Set-PrivateDirectoryAcl $path $rights
     & "$env:SYSTEMROOT\System32\icacls.exe" $path /setintegritylevel $integrity
     if ($LASTEXITCODE -ne 0) { throw '设置自有子目录完整性标签失败' }
@@ -56,7 +56,7 @@ $receipt=[ordered]@{
     prepared_at=[DateTimeOffset]::UtcNow.ToString('o')
     directories=@{}
 }
-foreach ($name in @('private','public','tooling','inbox')) {
+foreach ($name in @('private','public','tooling','inbox','exports')) {
     $acl=Get-Acl -LiteralPath (Join-Path $absolute $name)
     $receipt.directories[$name]=@{owner=$acl.Owner;protected=$acl.AreAccessRulesProtected;sddl=$acl.Sddl}
 }

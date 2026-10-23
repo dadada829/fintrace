@@ -177,7 +177,17 @@ def write_boundary_evidence(evidence):
         evidence_dir = Path(directory)
         evidence_dir.mkdir(parents=True, exist_ok=True)
         (evidence_dir / f"body-boundary-{uuid.uuid4().hex}.json").write_text(
-            json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            json.dumps(
+                {
+                    **evidence,
+                    "candidate_sha256": os.environ.get("P6_CANDIDATE_SHA256"),
+                    "candidate_nonce": os.environ.get("P6_CANDIDATE_NONCE"),
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
         )
 
 

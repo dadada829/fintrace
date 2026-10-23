@@ -176,6 +176,8 @@ async function main() {
     assert.deepEqual(errors, []); assert.equal(dialogs, 1); assert.equal(answers.length, 0);
     assert.equal(approvals.length, 1); assert.equal(approvals[0].decision, 'approve');
     fs.writeFileSync(out, JSON.stringify({schema: 'p6-report-browser-proof-v1',
+      candidate_sha256: process.env.P6_CANDIDATE_SHA256 || null,
+      candidate_nonce: process.env.P6_CANDIDATE_NONCE || null,
       browser: browserInfo.Browser, protocol: browserInfo['Protocol-Version'],
       source_run_id: run, source_artifact_id: source.artifact_id, source_bytes: expectedBytes,
       source_bytes_sha256: expectedHash, published_sha256: source.published_sha256,
