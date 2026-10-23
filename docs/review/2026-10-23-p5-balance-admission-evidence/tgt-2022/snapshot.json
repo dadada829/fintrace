@@ -1,0 +1,284 @@
+{
+  "schema_version": "p5-snapshot-artifact-v1",
+  "snapshot_sha256": "5d050b3e6ad03e7c921ab18a3f474596d037cb7e8d84b7efb0d85cd51a5405c7",
+  "snapshot": {
+    "schema_version": "p5-facts-snapshot-v1",
+    "analysis": {
+      "schema_version": "p5-analysis-scope-v1",
+      "entity_id": "440542d4-8d57-453d-b7e5-fedf977896af",
+      "scope": "consolidated",
+      "currency": "USD",
+      "periods": [
+        {
+          "kind": "duration",
+          "start": "2022-01-30",
+          "end": "2023-01-28"
+        },
+        {
+          "kind": "duration",
+          "start": "2021-01-31",
+          "end": "2022-01-29"
+        },
+        {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2022-01-29"
+        },
+        {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2023-01-28"
+        },
+        {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2021-01-30"
+        }
+      ],
+      "documents": [
+        {
+          "doc_id": "32dc8384-1143-427a-a888-c78f958b4d04",
+          "file_sha256": "595025b2a8dfcd23b54ef833125d7f36ed03ae5f1ba2ec0939c203b695360d7f",
+          "version": 1,
+          "source_kind": "html_filing",
+          "original_bytes": 2432546,
+          "parser_version": "p5-reviewed-balance-cell-bindings-20261023-v1"
+        },
+        {
+          "doc_id": "a1e2e2b7-f6f4-4c90-954a-3e59017b9b7e",
+          "file_sha256": "f606732e88ac445265c9f1d494e7172f8e070126a2e79c2f944e42e48a9ced12",
+          "version": 1,
+          "source_kind": "html_filing",
+          "original_bytes": 2370187,
+          "parser_version": "p5-reviewed-balance-cell-bindings-20261023-v1"
+        }
+      ]
+    },
+    "environment": {
+      "binding_sha256": "2ec5e5421dfe478aaf654e921f6a84e5a29e5362ee65c9ffead4b42f2d552095",
+      "schema_sha256": "c292ac74277b0f5285762eeea67f9bdbbb0fb40619349b7dacfeac3a3580cd9e",
+      "migration_revisions": [
+        "20261022_1200_report_export"
+      ],
+      "validation_version": "p5-qualified-cell-v1"
+    },
+    "decimal_policy": {
+      "precision": 28,
+      "rounding": "ROUND_HALF_EVEN",
+      "version": "p5-decimal-v1-p2-default-context"
+    },
+    "facts": [
+      {
+        "fact_id": "70b2ed50-8385-43d3-99fe-ba834405701f",
+        "entity_id": "440542d4-8d57-453d-b7e5-fedf977896af",
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2022-01-29"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "13902",
+        "label": "Inventory",
+        "extractor": "rule",
+        "confidence": "1",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "a1e2e2b7-f6f4-4c90-954a-3e59017b9b7e",
+          "file_sha256": "f606732e88ac445265c9f1d494e7172f8e070126a2e79c2f944e42e48a9ced12",
+          "table_id": "98c60e28-b485-4215-8e64-ab4210820f16",
+          "table_ordinal": 109,
+          "cell_id": "f2e9bfe8-b48d-4159-92fd-b32099cff8c4",
+          "row": 4,
+          "col": 6,
+          "chunk_id": "b425fffd-aed8-468d-8763-2e5e480c4d44",
+          "page": null,
+          "bbox": null,
+          "raw_text": "13,902 ",
+          "raw_sha256": "9de0b6f811c2b677c31e0faefe445dd8395b1939527aba4592f4817f7bea38cb",
+          "header_path": [
+            "January 29, 2022"
+          ],
+          "cell_value": "13902"
+        }
+      },
+      {
+        "fact_id": "8bfad28e-d7be-4bc0-b94e-fc834b2f8c77",
+        "entity_id": "440542d4-8d57-453d-b7e5-fedf977896af",
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2021-01-30"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "10653",
+        "label": "Inventory",
+        "extractor": "rule",
+        "confidence": "1",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "32dc8384-1143-427a-a888-c78f958b4d04",
+          "file_sha256": "595025b2a8dfcd23b54ef833125d7f36ed03ae5f1ba2ec0939c203b695360d7f",
+          "table_id": "e9a6d033-8f10-428b-97a7-aee60295c876",
+          "table_ordinal": 115,
+          "cell_id": "f3d449d8-5f03-4658-a79b-2dacf1a7425c",
+          "row": 4,
+          "col": 6,
+          "chunk_id": "587aea9f-1160-4283-a4a5-88f3b7073b8a",
+          "page": null,
+          "bbox": null,
+          "raw_text": "10,653 ",
+          "raw_sha256": "e4d8b6d199785a814a74e730cf7b4c710cf9526652d837c4cc6cd648a7814922",
+          "header_path": [
+            "January 30, 2021"
+          ],
+          "cell_value": "10653"
+        }
+      },
+      {
+        "fact_id": "beb4c678-9ab3-4b0b-aa35-8681a5787e3b",
+        "entity_id": "440542d4-8d57-453d-b7e5-fedf977896af",
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2023-01-28"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "13499",
+        "label": "Inventory",
+        "extractor": "rule",
+        "confidence": "1",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "a1e2e2b7-f6f4-4c90-954a-3e59017b9b7e",
+          "file_sha256": "f606732e88ac445265c9f1d494e7172f8e070126a2e79c2f944e42e48a9ced12",
+          "table_id": "98c60e28-b485-4215-8e64-ab4210820f16",
+          "table_ordinal": 109,
+          "cell_id": "b1558dc8-6f98-4f3a-921a-5b8ff032d63d",
+          "row": 4,
+          "col": 3,
+          "chunk_id": "b425fffd-aed8-468d-8763-2e5e480c4d44",
+          "page": null,
+          "bbox": null,
+          "raw_text": "13,499 ",
+          "raw_sha256": "3e71b86baca600deae9b0ef09e9c52143c3ab651d75c407eb10aa74dca05a3cb",
+          "header_path": [
+            "January 28, 2023"
+          ],
+          "cell_value": "13499"
+        }
+      },
+      {
+        "fact_id": "c0fd38b5-ab89-42ae-96e4-d957128ac073",
+        "entity_id": "440542d4-8d57-453d-b7e5-fedf977896af",
+        "metric_code": "cost_of_revenue",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2022-01-30",
+          "end": "2023-01-28"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "82229",
+        "label": "Cost of sales",
+        "extractor": "rule",
+        "confidence": "1",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "a1e2e2b7-f6f4-4c90-954a-3e59017b9b7e",
+          "file_sha256": "f606732e88ac445265c9f1d494e7172f8e070126a2e79c2f944e42e48a9ced12",
+          "table_id": "38f5a422-cafc-405d-b925-a9069db8516f",
+          "table_ordinal": 103,
+          "cell_id": "dc7e7a8c-1f94-474d-a98e-337f7b7fb0f6",
+          "row": 5,
+          "col": 3,
+          "chunk_id": "ec6f54d9-c67f-465f-b10c-8d1d0a7c541e",
+          "page": null,
+          "bbox": null,
+          "raw_text": "82,229 ",
+          "raw_sha256": "a7e035a566b8f952c9d3cc3cfae2b15abc02dc6c63ec7fd6bbbddd4e49e997e1",
+          "header_path": [
+            "2022"
+          ],
+          "cell_value": "82229"
+        }
+      },
+      {
+        "fact_id": "c918a1a6-2bcf-458c-a181-a078463d3337",
+        "entity_id": "440542d4-8d57-453d-b7e5-fedf977896af",
+        "metric_code": "cost_of_revenue",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2021-01-31",
+          "end": "2022-01-29"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "74963",
+        "label": "Cost of sales",
+        "extractor": "rule",
+        "confidence": "1",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "a1e2e2b7-f6f4-4c90-954a-3e59017b9b7e",
+          "file_sha256": "f606732e88ac445265c9f1d494e7172f8e070126a2e79c2f944e42e48a9ced12",
+          "table_id": "38f5a422-cafc-405d-b925-a9069db8516f",
+          "table_ordinal": 103,
+          "cell_id": "40ca4077-3c7d-42b7-8a77-06974e288a3f",
+          "row": 5,
+          "col": 6,
+          "chunk_id": "ec6f54d9-c67f-465f-b10c-8d1d0a7c541e",
+          "page": null,
+          "bbox": null,
+          "raw_text": "74,963 ",
+          "raw_sha256": "d869ebb511df8b24dd8c80a014a250cd11344c449533570c7e78fa72046d54c4",
+          "header_path": [
+            "2021"
+          ],
+          "cell_value": "74963"
+        }
+      }
+    ],
+    "gaps": []
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "schema_version": "p5-snapshot-artifact-v1",
+  "snapshot_sha256": "dc265974bfe6892918313ef407f40b9ee922eb769cbb9a05b6e2875c09044a73",
+  "snapshot": {
+    "schema_version": "p5-facts-snapshot-v1",
+    "analysis": {
+      "schema_version": "p5-analysis-scope-v1",
+      "entity_id": "5f2d9b98-5cfc-4143-8196-3ac0d583a10c",
+      "scope": "consolidated",
+      "currency": "USD",
+      "periods": [
+        {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2023-12-31"
+        },
+        {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-12-31"
+        }
+      ],
+      "documents": [
+        {
+          "doc_id": "ee26a739-084f-46a2-be54-5fbffa27f09c",
+          "file_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+          "version": 1,
+          "source_kind": "html_filing",
+          "original_bytes": 2596573,
+          "parser_version": "p5-reviewed-balance-cell-bindings-20261023-v1"
+        }
+      ]
+    },
+    "environment": {
+      "binding_sha256": "2ec5e5421dfe478aaf654e921f6a84e5a29e5362ee65c9ffead4b42f2d552095",
+      "schema_sha256": "c292ac74277b0f5285762eeea67f9bdbbb0fb40619349b7dacfeac3a3580cd9e",
+      "migration_revisions": [
+        "20261022_1200_report_export"
+      ],
+      "validation_version": "p5-qualified-cell-v1"
+    },
+    "decimal_policy": {
+      "precision": 28,
+      "rounding": "ROUND_HALF_EVEN",
+      "version": "p5-decimal-v1-p2-default-context"
+    },
+    "facts": [
+      {
+        "fact_id": "40c9f56c-672b-4cf8-8bf4-74f23ddd0f52",
+        "entity_id": "5f2d9b98-5cfc-4143-8196-3ac0d583a10c",
+        "metric_code": "goodwill",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2023-12-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "253",
+        "label": "Goodwill",
+        "extractor": "rule",
+        "confidence": "1",
+        "unit_source": "inherited",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "ee26a739-084f-46a2-be54-5fbffa27f09c",
+          "file_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+          "table_id": "0c2168cd-df76-434f-b9b1-45f9e518ac11",
+          "table_ordinal": 22,
+          "cell_id": "fe9da91b-3367-4bfb-a6f6-698d7defda0c",
+          "row": 16,
+          "col": 9,
+          "chunk_id": "6957da0b-f732-4e3c-be74-5e4386836548",
+          "page": null,
+          "bbox": null,
+          "raw_text": "253 ",
+          "raw_sha256": "4422af5e132578736f33d93e1401bf1a6b8704e7a8abb32c3bfd28bd2081c251",
+          "header_path": [
+            "December 31, 2023"
+          ],
+          "cell_value": "253"
+        }
+      },
+      {
+        "fact_id": "424cc20d-91b0-458b-bcc2-640147c51117",
+        "entity_id": "5f2d9b98-5cfc-4143-8196-3ac0d583a10c",
+        "metric_code": "total_equity",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "73617",
+        "label": "Balance as of December 31, 2024",
+        "extractor": "rule",
+        "confidence": "1",
+        "unit_source": "inherited",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "unknown",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "ee26a739-084f-46a2-be54-5fbffa27f09c",
+          "file_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+          "table_id": "ce8abfc4-0132-4c38-a661-98729a0be025",
+          "table_ordinal": 25,
+          "cell_id": "86fb44f9-dbec-4eb0-b636-350d6dfa3ea5",
+          "row": 27,
+          "col": 55,
+          "chunk_id": "a295aee0-7b22-4919-9e5e-faba664b32d8",
+          "page": null,
+          "bbox": null,
+          "raw_text": "73,617 ",
+          "raw_sha256": "1ba4ff2a653be204b904c849a8144aa68213f6a22f2694bd07adc26bd44f50c0",
+          "header_path": [
+            "TotalEquity",
+            "31,015"
+          ],
+          "cell_value": "73617"
+        }
+      },
+      {
+        "fact_id": "98c5c75d-065d-43c4-9fcc-237e33aed50f",
+        "entity_id": "5f2d9b98-5cfc-4143-8196-3ac0d583a10c",
+        "metric_code": "goodwill",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "244",
+        "label": "Goodwill",
+        "extractor": "rule",
+        "confidence": "1",
+        "unit_source": "inherited",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "ee26a739-084f-46a2-be54-5fbffa27f09c",
+          "file_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+          "table_id": "0c2168cd-df76-434f-b9b1-45f9e518ac11",
+          "table_ordinal": 22,
+          "cell_id": "ad348e5e-cbb4-4267-a952-e4f9eabb0568",
+          "row": 16,
+          "col": 3,
+          "chunk_id": "6957da0b-f732-4e3c-be74-5e4386836548",
+          "page": null,
+          "bbox": null,
+          "raw_text": "244 ",
+          "raw_sha256": "8b58b00f0367ce3cae7ee99eddccda30172c218c5966a20361ec442b1c7ca205",
+          "header_path": [
+            "December 31, 2024"
+          ],
+          "cell_value": "244"
+        }
+      },
+      {
+        "fact_id": "e064ada3-cd28-4828-aca1-4987655be98f",
+        "entity_id": "5f2d9b98-5cfc-4143-8196-3ac0d583a10c",
+        "metric_code": "total_equity",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2023-12-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "63367",
+        "label": "Balance as of December 31, 2023",
+        "extractor": "rule",
+        "confidence": "1",
+        "unit_source": "inherited",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "unknown",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "ee26a739-084f-46a2-be54-5fbffa27f09c",
+          "file_sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff",
+          "table_id": "ce8abfc4-0132-4c38-a661-98729a0be025",
+          "table_ordinal": 25,
+          "cell_id": "ac7ccb0f-b096-4dce-a25f-665ece256cb2",
+          "row": 18,
+          "col": 55,
+          "chunk_id": "46206bb8-cddd-4852-8853-f3197505f8a0",
+          "page": null,
+          "bbox": null,
+          "raw_text": "63,367 ",
+          "raw_sha256": "44cf36e35452c41d241ab1cb8bb720f238f4789a35ed7e5d5465656b4d2c4199",
+          "header_path": [
+            "TotalEquity",
+            "31,015"
+          ],
+          "cell_value": "63367"
+        }
+      }
+    ],
+    "gaps": []
+  }
+}
