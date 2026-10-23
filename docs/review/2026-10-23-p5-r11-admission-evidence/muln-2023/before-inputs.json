@@ -1,0 +1,230 @@
+{
+  "schema_version": "p5-diligence-inputs-v1",
+  "target": {
+    "schema_version": "p5-snapshot-artifact-v1",
+    "snapshot_sha256": "7f945529d2613295e9cc73c7ae27e588d36b38c629147b1b70cd76df6c277739",
+    "snapshot": {
+      "schema_version": "p5-facts-snapshot-v1",
+      "analysis": {
+        "schema_version": "p5-analysis-scope-v1",
+        "entity_id": "4fe644f3-fcba-4ceb-ba92-9b8eae93b72c",
+        "scope": "consolidated",
+        "currency": "USD",
+        "periods": [
+          {
+            "kind": "duration",
+            "start": "2022-10-01",
+            "end": "2023-09-30"
+          }
+        ],
+        "documents": [
+          {
+            "doc_id": "40eae25b-e1ae-47dd-a606-a12d3ba65f50",
+            "file_sha256": "d68a1d6339b072f416fbaf9930b2d3f1c3c8c843d3296202ebd93d2ffe6d9b6b",
+            "version": 1,
+            "source_kind": "html_filing",
+            "original_bytes": 4294683,
+            "parser_version": "p5-r11-existing-ingest-bf38c9d61a80836b"
+          }
+        ]
+      },
+      "environment": {
+        "binding_sha256": "2ef42a5ecf10c867d238fc6a5812bbb92793ef21761edb91d2e8e54023e52e36",
+        "schema_sha256": "c292ac74277b0f5285762eeea67f9bdbbb0fb40619349b7dacfeac3a3580cd9e",
+        "migration_revisions": [
+          "20261022_1200_report_export"
+        ],
+        "validation_version": "p5-r11-real-readonly-source-binding-v1"
+      },
+      "decimal_policy": {
+        "precision": 28,
+        "rounding": "ROUND_HALF_EVEN",
+        "version": "p5-decimal-v1-p2-default-context"
+      },
+      "facts": [],
+      "gaps": [
+        {
+          "reason": "missing_input",
+          "detail": "本批仅接入已核验审计意见，未生产或准入财务指标；其他规则保留未评估",
+          "fact_id": null
+        }
+      ]
+    }
+  },
+  "attribution": null,
+  "retrieval_manifest_sha256": null,
+  "target_profile": null,
+  "peers": [],
+  "disclosures": [],
+  "cash_compositions": [],
+  "evidence_revisions": [
+    {
+      "revision": 0,
+      "evidence": [],
+      "failures": [],
+      "retrieval_requests": []
+    }
+  ],
+  "candidate_causes": [],
+  "text_numbers": [],
+  "policy": {
+    "schema_version": "p5-business-policy-v1",
+    "equations": {
+      "schema_version": "p5-equation-policy-v1",
+      "calculation_version": "p2-check-equation-relative-1e-6-v1",
+      "decimal": {
+        "precision": 28,
+        "rounding": "ROUND_HALF_EVEN",
+        "version": "p5-decimal-v1-p2-default-context"
+      },
+      "monetary_units": [
+        "元",
+        "千元",
+        "万元",
+        "百万元",
+        "亿元",
+        "thousand",
+        "million",
+        "billion",
+        "currency"
+      ],
+      "basis": "P2 原有 check_equation 相对百万分之一容差，不因新规则调整"
+    },
+    "revenue_metric": null,
+    "max_period_day_difference": null,
+    "divergence_threshold": null,
+    "receivable_days_increase": null,
+    "inventory_days_increase": null,
+    "goodwill_equity_threshold": null,
+    "peer_minimum": null,
+    "peer_iqr_multiplier": null,
+    "peer_interpolation": "linear-n-minus-one",
+    "information_cutoff": "2026-10-23",
+    "qualification_hashes": [
+      "f4b314803e8b32e9f4c6dfdc6ac4eb81a016cec4087df8cb9e64526a23c2caed"
+    ],
+    "severity_by_rule": [
+      [
+        "R01",
+        "medium"
+      ],
+      [
+        "R02",
+        "medium"
+      ],
+      [
+        "R03",
+        "medium"
+      ],
+      [
+        "R04",
+        "medium"
+      ],
+      [
+        "R05",
+        "medium"
+      ],
+      [
+        "R06",
+        "medium"
+      ],
+      [
+        "R07",
+        "medium"
+      ],
+      [
+        "R08",
+        "medium"
+      ],
+      [
+        "R09",
+        "medium"
+      ],
+      [
+        "R10",
+        "medium"
+      ],
+      [
+        "R11",
+        "medium"
+      ],
+      [
+        "R12",
+        "medium"
+      ]
+    ],
+    "impact_by_rule": [
+      [
+        "R01",
+        1
+      ],
+      [
+        "R02",
+        1
+      ],
+      [
+        "R03",
+        1
+      ],
+      [
+        "R04",
+        1
+      ],
+      [
+        "R05",
+        1
+      ],
+      [
+        "R06",
+        1
+      ],
+      [
+        "R07",
+        1
+      ],
+      [
+        "R08",
+        1
+      ],
+      [
+        "R09",
+        1
+      ],
+      [
+        "R10",
+        1
+      ],
+      [
+        "R11",
+        1
+      ],
+      [
+        "R12",
+        1
+      ]
+    ],
+    "threshold_basis": "本批只核验既有本人确认的 R11 审计师持续经营结论；财务指标、比较阈值和同业均未准入，原政策门保持开放"
+  },
+  "resources": {
+    "schema_version": "p5-resource-policy-v1",
+    "profile": "p5-r11-public-disclosure-only-v1",
+    "basis": [
+      "单份已摄取开发原件，准入引用 UTF-8 长度实测；零表格事实，max_facts=1 仅为契约最小资源额度",
+      "快照和报告各 1MiB、状态/动作/修复/时间上界沿用现有开发工程配置，非生产承诺"
+    ],
+    "max_documents": 1,
+    "max_peer_documents": 0,
+    "max_facts": 1,
+    "max_original_bytes": 4294683,
+    "max_text_bytes": 100,
+    "max_snapshot_bytes": 1048576,
+    "max_report_bytes": 1048576,
+    "max_hypotheses": 128,
+    "max_states": 32,
+    "max_actions": 128,
+    "max_repairs": 2,
+    "sql_timeout_ms": 60000,
+    "compute_timeout_ms": 60000,
+    "cancellation_batch": 1
+  }
+}
