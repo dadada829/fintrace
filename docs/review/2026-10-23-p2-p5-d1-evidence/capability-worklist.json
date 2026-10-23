@@ -1,0 +1,40 @@
+{
+  "schema_version": "p2-p5-capability-worklist-v1",
+  "status": "离线盘点；所有待证明能力保留开放，不构成付费许可",
+  "capability_dimensions": [
+    {"id": "C1-input", "required": "输入及总处理硬上界，含模板、特殊 token、输出、长文切块/重叠、拒绝或部分执行", "status": "待适用官方证明"},
+    {"id": "C1-price", "required": "站点/模型版本、单价生效范围、最低收费、舍入、缓存、额外处理与隐藏重试", "status": "待冻结适用版本；不沿用历史演算为当前价格"},
+    {"id": "C1-finality", "required": "真实 usage/billed units 的覆盖与最终性，HTTP 错误、超时、断开、取消、响应丢失的收费语义", "status": "待适用官方证明"},
+    {"id": "C1-reconcile", "required": "请求/响应身份、最终状态/账单查询、鉴权、保留期、最终性与查询费用；不支持时明确登记", "status": "待证明；本地 /receipts 契约不能冒充供应商能力"},
+    {"id": "C1-idempotency", "required": "幂等范围、有效期、并发及重复收费；否则关闭全部自动重试", "status": "待证明；X-Trace-Id 仅追踪"},
+    {"id": "C1-cap", "required": "若采用平台费用封顶，证明执行前强制性、并发覆盖、延迟入账、失败语义和账户/Key/端点范围", "status": "未证实；低余额、限流和客户端超时不替代"}
+  ],
+  "endpoint_inventory": [
+    {"model": "BAAI/bge-m3", "endpoint": "https://api.siliconflow.cn/v1/embeddings", "purpose": "接入探针与后继全链 embedding", "identity_basis": "推进方案指定候选；非本轮运行时配置或供应商版本证明", "required_dimensions": ["C1-input", "C1-price", "C1-finality", "C1-reconcile", "C1-idempotency", "C1-cap"], "verified": false, "probe_local_scope": {"requests": 1, "texts": 1, "utf8_bytes_max": 256, "expected_dimensions": 1024}, "paid_authorization": "未新增授权"},
+    {"model": "Qwen/Qwen3-Reranker-8B", "endpoint": "https://api.siliconflow.cn/v1/rerank", "purpose": "独立接入探针", "identity_basis": "推进方案指定候选；非供应商不可变版本证明", "required_dimensions": ["C1-input", "C1-price", "C1-finality", "C1-reconcile", "C1-idempotency", "C1-cap"], "verified": false, "probe_local_scope": {"requests": 1, "query_utf8_bytes_max": 256, "document_utf8_bytes_max": 4096, "documents_min": 10, "documents_max": 100, "top_n": 10, "return_documents": false, "custom_instruction": false}, "paid_authorization": "未新增授权；不得挪用原84份重排的≤¥1"},
+    {"model": "Qwen/Qwen3-Reranker-8B", "endpoint": "https://api.siliconflow.cn/v1/rerank", "purpose": "原84份正常重排质量对照", "identity_basis": "以原冻结84请求及其摘要为准，不套用接入探针字节范围", "required_dimensions": ["C1-input", "C1-price", "C1-finality", "C1-reconcile", "C1-idempotency", "C1-cap"], "verified": false, "paid_authorization": "原≤¥1授权仍有效；总计费硬界及适用能力满足后执行，不重复索取相同授权", "release_status": "待费用硬界"},
+    {"model": null, "endpoint": null, "purpose": "P5 生成归因", "identity_basis": "必须从后继冻结 attribution 配置绑定确切站点/模型版本；未读取密钥或推断生效配置", "repository_defaults": {"base_url": "https://api.openai.com/v1", "model": "gpt-4o-mini", "caution": "仅backend/config.yaml兜底；该文件注释另写DeepSeek，均不能冒充实际冻结配置"}, "required_dimensions": ["C1-input", "C1-price", "C1-finality", "C1-reconcile", "C1-idempotency", "C1-cap"], "verified": false, "additional_requirements": ["prompt/completion/reasoning包含关系", "真实返回型号归因", "messages/max_tokens/temperature/stream冻结", "生成总计费硬界"], "paid_authorization": "本方案未新增"},
+    {"model": null, "endpoint": null, "purpose": "远程对账", "identity_basis": "逐原模型分别证明；本项目provider-receipt-lookup-v1并非供应商公开能力", "required_dimensions": ["C1-input", "C1-price", "C1-finality", "C1-reconcile", "C1-idempotency", "C1-cap"], "verified": false, "paid_authorization": "发送次数和费用须另列冻结清单，不能暗加在两次业务探针之外"}
+  ],
+  "execution_mapping": [
+    {"responsibility": "冻结请求、profile与资源校验", "source_paths": ["backend/app/runs/usage.py", "backend/app/runs/retrieval.py", "backend/app/runs/wiring.py", "backend/config.yaml"], "historical_evidence_paths": ["docs/implementation/2026-10-16-p4a-oq9-delivery.md"], "existing_contract": "ProviderProfile.bound/usage与RetrievalManifest，真实profile默认verified=false，max_attempts冻结", "remaining_check": "现profile统一max_input_bytes，尚不直接表达探针query≤256、document≤4096及全部参数白名单；后继冻结执行清单须补逐字段本地拒绝和同身份绑定。价格/账单最终性不能由verified布尔值自证。"},
+    {"responsibility": "父动作、稳定子身份、每次物理发送", "source_paths": ["backend/app/runs/metering.py", "backend/app/runs/repository.py", "backend/app/runs/canonical.py"], "historical_evidence_paths": ["docs/review/2026-10-16-p4ab-oq9-crash/report.md"], "existing_contract": "父fingerprint+slot形成子key，request_hash另行绑定；每次attempt有ref，重复已结算请求重放", "remaining_check": "沿用同身份异内容拒绝与持久回放，不新建Operation/Attempt数据库；供应商端重复收费语义待证明。"},
+    {"responsibility": "并发预算、发送意图、lease/fencing", "source_paths": ["backend/app/runs/repository.py", "backend/app/runs/budget.py", "backend/app/runs/metering.py"], "historical_evidence_paths": ["docs/review/2026-10-16-p4ab-evidence/integration.xml", "docs/review/2026-10-17-p4-p3-v4-protection/oq9-crash/report.md"], "existing_contract": "run行锁下校验owner/lease/取消/预算；intent和预留原子提交，Decimal用量；原run_steps.receipt与budget_ledger为权威", "remaining_check": "按确定站点单价和最终计费单位冻结金额换算，验证已确认费用+全部未结清预留+本次最大费用≤适用授权；不默认新增金额维度或第二账本。"},
+    {"responsibility": "结果与费用分离、unknown及迟到回执", "source_paths": ["backend/app/runs/metering.py", "backend/app/runs/retrieval.py", "backend/app/runs/recovery.py", "backend/app/runs/repository.py"], "historical_evidence_paths": ["docs/review/2026-10-16-p4ab-oq9-crash/report.md", "docs/implementation/2026-10-17-p4-cancel-and-live-sse.md"], "existing_contract": "usage缺失/可能发送/超额留unknown；P3降级不能让父动作成功；回执、settle/release、完成同事务；可查询时查询本身另预留", "remaining_check": "供应商失败/超时/取消最终收费证据尚缺；不能把向量或排序结果成功当费用结清。不能以客户端等待截止或跨日释放。"},
+    {"responsibility": "实际只读环境与源保护", "source_paths": ["backend/app/runs/isolation.py", "scripts/p4_oq9_protected_snapshot.py"], "historical_evidence_paths": ["docs/implementation/2026-10-17-p4-p3-v4-protection.md", "docs/implementation/2026-10-17-p4-api-worker-and-full-chain-readiness.md"], "existing_contract": "独立只读副本，环境/迁移/schema/全表内容摘要绑定；禁止回落主写连接", "remaining_check": "真实付费执行前重新冻结适用副本、候选及保护源前后摘要；旧夹具/历史快照不替代后继实跑。"}
+  ],
+  "release_sequence": [
+    {"step": "C3-1 离线核对", "status": "D1已完成盘点；工程矩阵仍是历史结果", "next": "只补后继执行配置改变或现有证据未覆盖的检查，不无故重跑矩阵"},
+    {"step": "C3-2 能力绑定", "status": "开放", "next": "逐端点有效证明→profile与来源摘要→完整请求/参数→单次及整包费用上界→并发/停止/恢复/授权"},
+    {"step": "C3-3 最多两次接入探针", "status": "未放行", "next": "各1次、并发1；关闭SDK/HTTP/代理/任务层重试和fallback；任一费用未知停止后续发送并保留预留；超时值待冻结，讨论5s/60s不直接覆盖配置"},
+    {"step": "C3-4 原84份正常重排", "status": "原授权保留，待能力与费用硬界", "next": "不裁剪或改写原84输入，探针成功不替代42+42质量分母"},
+    {"step": "C3-5 P3/P4全链", "status": "开放", "next": "同一适用开发候选检索、逐笔计量、恢复及源保护；分别判断P3正式资格与P4整体退出"}
+  ],
+  "acceptance_mapping": [
+    {"package": "A/P5数据", "current": "58独立标签，R11最低计数达到；阈值未选", "next": "优先R06/R09/R12反类、R07/R08余额与期间、R10合格同业；每批5～10项，不预填本人意见", "exit": "各规则独立标签/来源合格、阈值与验证集有证据、可重放快照；最低配额不等于质量通过"},
+    {"package": "B/P3质量", "current": "复用既有42+42诊断，评分仍未校准", "next": "Train选择/Dev验证、评分支撑与候选对照设计；原84请求费用硬界", "exit": "最终候选准确/支撑/校准、P2兼容、性能/费用、可靠性、八项绑定及合格角色密封评测"},
+    {"package": "C/P4联调", "current": "逐发送工程实现存在，真实能力未证实", "next": "C1–C3分门推进", "exit": "真实全链、真实用量费用与恢复、同候选源保护；P3/P4各自标准共同满足"},
+    {"package": "D/P5 M4/M5", "current": "三份目标96评估中69未评估，非在线验收", "next": "合格输入后继快照→三份在线开发→十份未见年报", "exit": "沿用方案M5原阈值、100条引用核验、假设正反各10、10失败重规划及十份报告全分母"},
+    {"package": "E/P2补证", "current": "年度核心历史已关闭；更广扩展开放", "next": "当前报告依赖的期间/余额/口径按需生产新版本", "exit": "可追溯补证与年度兼容；季度/港股/更广附注各自冻结扩展验收"}
+  ]
+}
