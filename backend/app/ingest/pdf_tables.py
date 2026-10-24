@@ -19,6 +19,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from app.ingest.html_authority import section_authority
 from app.ingest.layout import pdf_page_blocks
 from app.ingest.models import (
     BBox,
@@ -28,7 +29,7 @@ from app.ingest.models import (
     SourceKind,
     TableData,
 )
-from app.ingest.normalize import detect_explicit_currency, detect_report_currency, normalize_text
+from app.ingest.normalize import detect_explicit_currency, detect_report_currencies, normalize_text
 from app.observability.logging import get_logger
 
 _logger = get_logger("fintrace.ingest")
@@ -158,6 +159,7 @@ def extract_pages(
     pymupdf = _import_pymupdf()
     result = ParseResult(source_kind=SourceKind.NATIVE_PDF, extractor=Extractor.PDF_LINES)
     report_currencies: set[str] = set()
+    current_authority = "unknown"
 
     with pymupdf.open(stream=data, filetype="pdf") as doc:
         # 序号是**文档级**的（跨页连续），与 HTML 路径一致 —— `TableData.ordinal`
@@ -169,9 +171,11 @@ def extract_pages(
             # Selected-page probes still need unambiguous report currency context
             # from the front matter. Only plain text is read on skipped pages.
             raw_text = page.get_text()
-            if (report_currency := detect_report_currency(raw_text)) is not None:
-                report_currencies.add(report_currency)
+            report_currencies.update(detect_report_currencies(raw_text))
             if page_numbers is not None and page_index + 1 not in page_numbers:
+                for text in raw_text.splitlines():
+                    if (authority := section_authority(text)) is not None:
+                        current_authority = authority
                 continue
             page_no = page_index + 1
             if not raw_text.strip() and page.get_images() and ocr_enabled:
@@ -215,13 +219,14 @@ def extract_pages(
                 text_layer_ok=bool(raw_text.strip()),
             )
             tables, table_bboxes = _extract_page_tables(page, page_no, start_ordinal=ordinal)
-            from app.ingest.pdf_context import annotate_pdf_context
+            from app.ingest.pdf_context import annotate_pdf_authority, annotate_pdf_context
             from app.ingest.pdf_numbers import repair_pdf_numeric_cells
 
             words = page.get_text("words")
             for table in tables:
                 repair_pdf_numeric_cells(table, words)
                 annotate_pdf_context(table, page_dict)
+            current_authority = annotate_pdf_authority(tables, page_dict, current_authority)
             page_data.tables.extend(tables)
             ordinal += len(tables)
             page_blocks = pdf_page_blocks(
@@ -263,6 +268,8 @@ def extract_pages(
         result.warnings.append(
             f"PDF 报告级币种声明明确为 {report_currency}；已用于无明确表内币种的表"
         )
+    elif len(report_currencies) > 1:
+        result.warnings.append("PDF 报告级币种声明冲突；未为缺币种表补充报告币种")
 
     if not result.tables:
         result.warnings.append("PDF 中未抽取到任何表格（可能是扫描件或无表格文档）")

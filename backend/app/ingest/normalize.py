@@ -112,6 +112,11 @@ _CN_REPORT_CURRENCY_RE = re.compile(
     r"(?P<currency>人民币|美元|港元|港币|CNY|RMB|USD|HKD)",
     re.I,
 )
+_REPORTING_CURRENCY_RE = re.compile(
+    r"\bour\s+reporting\s+currency\s+is\s+(?:the\s+)?"
+    r"(?P<currency>U\.?S\.?\s+dollars?|USD)\b",
+    re.I,
+)
 
 # 期间提示词。用于给表打上"这是期末数还是期间数"的线索（最终口径由 P2 定，
 # 这里只做识别与留痕，不替 P2 做判断）。
@@ -296,11 +301,21 @@ def detect_explicit_currency(text: str | None) -> str | None:
 
 def detect_report_currency(text: str | None) -> str | None:
     """只接受明确声明整份年报金额币种的句式，不从一般正文猜报告口径。"""
+    currencies = detect_report_currencies(text)
+    return next(iter(currencies)) if len(currencies) == 1 else None
+
+
+def detect_report_currencies(text: str | None) -> frozenset[str]:
+    """保留全部明确报告币种；调用方汇总跨页声明时不能丢掉同页冲突。"""
     if not text:
-        return None
+        return frozenset()
     normalized = normalize_text(text)
-    match = _REPORT_CURRENCY_RE.search(normalized) or _CN_REPORT_CURRENCY_RE.search(normalized)
-    return detect_explicit_currency(match.group("currency")) if match else None
+    return frozenset(
+        currency
+        for pattern in (_REPORT_CURRENCY_RE, _CN_REPORT_CURRENCY_RE, _REPORTING_CURRENCY_RE)
+        for match in pattern.finditer(normalized)
+        if (currency := detect_explicit_currency(match.group("currency"))) is not None
+    )
 
 
 def detect_period_hint(text: str | None) -> str | None:
@@ -341,6 +356,7 @@ __all__ = [
     "detect_currency",
     "detect_explicit_currency",
     "detect_period_hint",
+    "detect_report_currencies",
     "detect_report_currency",
     "detect_unit_declaration",
     "detect_unit_scale",

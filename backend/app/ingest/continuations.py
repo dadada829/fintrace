@@ -162,6 +162,9 @@ def merge_continuations(result: ParseResult) -> None:
             continue
         if table.context_error or left.context_error:
             continue
+        if table.source_authority != left.source_authority:
+            # 来源章节变化不是续表；不能把 MD&A 的低优先级传播到主表，或反向升级。
+            continue
         if table.unit and left.unit and (table.unit, table.scale) != (left.unit, left.scale):
             continue
         if table.currency and left.currency and table.currency != left.currency:

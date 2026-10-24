@@ -8,6 +8,7 @@ from datetime import date
 from statistics import median
 from typing import Any
 
+from app.ingest.html_authority import section_authority
 from app.ingest.models import BBox, TableData
 from app.ingest.normalize import (
     detect_explicit_currency,
@@ -35,6 +36,14 @@ _ANNUAL_HEADING = re.compile(
     re.I,
 )
 _DURATION_HEADING = re.compile(r"\b(?:months?|years?)\s+ended\b", re.I)
+_PERCENTAGE_BASIS = (
+    r"as\s+(?:a\s+)?percentages?\s+of\s+(?:(?:our|the)\s+)?"
+    r"(?:total\s+)?(?:revenues?|net\s+sales)"
+)
+_PERCENTAGE_TABLE = re.compile(
+    rf"\bthe\s+following\s+tables?\b[^.!?]{{0,280}}\b{_PERCENTAGE_BASIS}\b", re.I
+)
+_PERCENTAGE_UNIT = re.compile(rf"\(?\s*{_PERCENTAGE_BASIS}\s*\)?", re.I)
 _A_SHARE_QUARTER_REPORT = re.compile(
     r"(?<!\d)((?:19|20)\d{2})\s*年\s*第?\s*([一二三四1-4])\s*季度\s*报告"
 )
@@ -124,6 +133,31 @@ def _annual_heading_for_year(
         return None
     heading = next(iter(headings))
     return heading if _ANNUAL_HEADING.fullmatch(heading) else None
+
+
+def annotate_pdf_authority(
+    tables: list[TableData], page_dict: dict[str, Any], initial_authority: str
+) -> str:
+    """复用既有 SEC 章节规则；按原页位置为 MD&A 表保留低优先级来源。"""
+    events = sorted(
+        (box.y0, authority)
+        for text, box in text_lines(page_dict)
+        if (authority := section_authority(text)) is not None
+    )
+    for table in tables:
+        bbox = table.table_bbox
+        if bbox is None:
+            continue
+        current = initial_authority
+        for y0, authority in events:
+            if y0 <= bbox.y0:
+                current = authority
+        # 大网格可能罩住章节标题；同一网格跨越 MD&A 边界时保守降级，
+        # 不把其内部更晚的重置当作整表具备主表资格的证明。
+        includes_mda = any(bbox.y0 < y0 <= bbox.y1 and a == "mda" for y0, a in events)
+        if current == "mda" or includes_mda:
+            table.source_authority = "mda"
+    return events[-1][1] if events else initial_authority
 
 
 def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
@@ -228,6 +262,14 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
         col: next(iter(values)) for col, values in candidates.items() if len(values) == 1
     }
     hint_lines = [text for text, box in lines if bbox.y0 - 90 <= box.y0 < data_top]
+    if _PERCENTAGE_TABLE.search(" ".join(hint_lines)) or any(
+        _PERCENTAGE_UNIT.fullmatch(text) for text in hint_lines
+    ):
+        table.context_error = table.context_error or "PDF 百分比表不能作为货币金额来源"
+        _logger.warning(
+            "pdf_percentage_table_rejected",
+            extra={"table_ordinal": table.ordinal, "page_no": table.page_no},
+        )
     for text in hint_lines:
         unit, scale = detect_unit_scale(text)
         if unit is not None:
