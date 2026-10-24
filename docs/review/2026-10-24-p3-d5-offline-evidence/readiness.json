@@ -1,0 +1,67 @@
+{
+  "schema_version": "p3-d5-offline-readiness-v1",
+  "source_sha256": {
+    "calibration_measurement": "2549957d0da285e0c8e356b69dfe30f43fe2335fb56665e69f86710bc8880410",
+    "calibration_separability": "aed6030889ecab8ff60e37ab0e45f3b2ad4d5160267f061e1bd4ba89161dd589",
+    "failed_chain_comparison": "59c305c009c804a1754b58d855c8323aef6fa796b4eec5de2953a5cf865b96aa",
+    "normal_budget_decision": "bc62da789b8eaf199e5b2976c3ef6e2f7028da5f293108735948431e41e06924",
+    "miss_diagnosis": "471439c9c3426d1f2ef8851c3e8d6404acc23a147a0b91897044d18634264200",
+    "reviewed_gates": "99bc85ec5ed78763995ee0edc452a95899d7b13bf36e0a7d36166aa2c2ea6ab9",
+    "current_score_policy": "a1d042db2fd3718f27f250e78acd830276661957a2b91b0b15bf537bc201246f",
+    "current_fusion": "80804cdccc78f30b0f29cdf8124e295f05c31b1ca21ed29456251ebb4f720c01",
+    "current_rerank_stage": "ff4a672f8654fa07e7289547459324111d534021ccbf21c6736251a8d94dfdaa",
+    "current_hydration": "ab5acbb94777e49643fee83405d5f74514c7b18edae3b390e42dcfb9843da80a"
+  },
+  "protocol": "lexical-ab-gates-v2-accuracy-first",
+  "calibration": {
+    "questions": 220,
+    "archived_calls": 880,
+    "dev_paths_passed": 0,
+    "dev_paths_total": 4,
+    "dev": {
+      "rerank": {
+        "tp": 41,
+        "fp": 2,
+        "positive": 42,
+        "negative": 13
+      },
+      "rrf": {
+        "tp": 0,
+        "fp": 0,
+        "positive": 40,
+        "negative": 15
+      },
+      "lexical": {
+        "tp": 26,
+        "fp": 5,
+        "positive": 35,
+        "negative": 20
+      },
+      "vector": {
+        "tp": 18,
+        "fp": 2,
+        "positive": 36,
+        "negative": 19
+      }
+    },
+    "default_registry_entries_in_new_process": 0,
+    "dev_oracle_only_diagnostic": true
+  },
+  "failed_rerank_chain": {
+    "ranked_cases_per_arm": 42,
+    "uncalibrated_per_arm": 42,
+    "final_complete_per_arm": 40,
+    "miss_cases_per_arm": 2,
+    "distinct_miss_source_families": 1,
+    "normal_rerank_frozen_requests": 84,
+    "normal_rerank_paid_sends": 0
+  },
+  "readiness": {
+    "offline_diagnostic_complete": true,
+    "normal_rerank_paid_run_ready": false,
+    "applicable_rrf_calibration_ready": false,
+    "failed_fallback_promotion_ready": false,
+    "private_holdout_read": false,
+    "new_model_calls": 0
+  }
+}
