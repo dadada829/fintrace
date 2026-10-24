@@ -1,0 +1,70 @@
+{
+  "metadata_api": "company_tickers 和四份 submissions 直接下载均 HTTP 403",
+  "sec_attempt": "首轮 CRWD/S/OKTA 的索引及正文共六次 HTTP 403；RBRK 索引 TLS EOF 中断；后续 RBRK 正文 HTTP 403。未据此声称原件不存在。",
+  "issuer_attempts": [
+    {
+      "source_id": "crwd-ir",
+      "url": "https://ir.crowdstrike.com/sec-filings/sec-filing/10-k/0001535527-26-000010/",
+      "error": "HTTPError 403"
+    },
+    {
+      "source_id": "crwd-annual",
+      "url": "https://ir.crowdstrike.com/node/16121/html",
+      "error": "HTTPError 403"
+    },
+    {
+      "source_id": "s-ir",
+      "url": "https://investors.sentinelone.com/financial-info/sec-filings/sec-filings-details/default.aspx?FilingId=19268849",
+      "bytes": 41671,
+      "sha256": "2f55ad2aae0a0f1291d24fb40c922d48b0fb0a4748a7d84e716f47c78d083dcb",
+      "local_path": "backend/var/p5-r10-admission-research-20261024/s-ir.htm"
+    },
+    {
+      "source_id": "okta-ir",
+      "url": "https://investor.okta.com/financials/annual-reports/default.aspx",
+      "bytes": 105897,
+      "sha256": "b2548d1e23a1a06004f0906fbaeefbbea2bdaaf7cdf04ba771f4385d815edc46",
+      "local_path": "backend/var/p5-r10-admission-research-20261024/okta-ir.htm"
+    },
+    {
+      "source_id": "rbrk-ir",
+      "url": "https://ir.rubrik.com/financials/annual-reports/default.aspx",
+      "bytes": 51834,
+      "sha256": "aebd11a4ca9e08e554f8f2a9c6a8512db7339dfb7dc7e6c28d727ed354078ad9",
+      "local_path": "backend/var/p5-r10-admission-research-20261024/rbrk-ir.htm"
+    },
+    {
+      "source_id": "s-annual-issuer",
+      "url": "https://d18rn0p25nwr6d.cloudfront.net/CIK-0001583708/6447b521-30d2-476c-832d-74cd1477d272.html",
+      "bytes": 3696281,
+      "sha256": "486b5e4dbe8b28cbb7da1803e54634c8abdbc6017385c4b521347812a0999501",
+      "local_path": "backend/var/p5-r10-admission-research-20261024/s-annual-issuer.htm"
+    },
+    {
+      "source_id": "okta-annual-issuer",
+      "url": "https://s205.q4cdn.com/566291348/files/doc_financials/2026/ar/Okta-Proxy-Statement-and-Annual-Report-2026.pdf",
+      "bytes": 9033755,
+      "sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+      "local_path": "backend/var/p5-r10-admission-research-20261024/okta-annual-issuer.pdf"
+    },
+    {
+      "source_id": "crwd-annual-issuer",
+      "url": "https://ir.crowdstrike.com/static-files/5ec13e28-5688-4dec-a446-d746a9990808",
+      "error": "URLError"
+    },
+    {
+      "source_id": "rbrk-annual-sec",
+      "url": "https://www.sec.gov/Archives/edgar/data/1943896/000194389626000013/rbrk-20260131.htm",
+      "error": "HTTPError 403"
+    },
+    {
+      "source_id": "s-annual-pdf",
+      "url": "https://d18rn0p25nwr6d.cloudfront.net/CIK-0001583708/29af6ca3-0782-4262-bff7-e47580d3fb3b.pdf",
+      "bytes": 1980037,
+      "sha256": "ad9d8eafff76c863aab4c836befbdc0d99a02a0644b701f644fd3362c15d30f9",
+      "local_path": "backend/var/p5-r10-admission-research-20261024/s-annual-pdf.pdf"
+    }
+  ],
+  "selection_replacements": 0,
+  "notes": "成功文件按 sources.json 冻结；搜索/浏览器曝光另列 web-exposure.json。失败下载没有成功原件摘要。"
+}

@@ -1,0 +1,20 @@
+{
+  "schema_version": "p5-r10-source-research-intent-v1",
+  "frozen_at": "2026-10-24T13:01:17Z",
+  "purpose": "补充独立 R10 规则开发来源；不替换三个 M4 目标，不批准同业画像、规模政策或金融标签。",
+  "cutoff": "2026-10-18",
+  "requested_period": {"start": "2025-02-01", "end": "2026-01-31"},
+  "candidate_tickers": ["CRWD", "S", "OKTA", "RBRK"],
+  "selection_basis": "在读取本批财务正文及毛利率前固定四家企业安全订阅软件候选；产品分别涉及端点、身份和数据安全，其差异必须保留为准入风险，不能仅凭安全软件名称归为合格同业。",
+  "screening_order": [
+    "只取官方证券代码/CIK 与申报元数据，核对保护主体名单后才允许下载正文",
+    "取得截止日前完整年度官方原件，记录完整字节、摘要和曝光",
+    "核对完整期间、主体范围、U.S. GAAP/USD、收入结构和成本分类",
+    "记录源格及毛利算式，不以毛利结果更换或增补名单",
+    "画像与规模政策、实际独立复核及统计参数尚未通过时，不签收同业输入"
+  ],
+  "replacement_policy": "任何保护源、获取失败或口径不合格均保留未决/排除，不在本批替换；后继批次另行冻结。",
+  "financial_policy": {"size_rule": null, "peer_minimum": null, "peer_iqr_multiplier": null},
+  "qualified_peers": 0,
+  "gold_labels": 0
+}
