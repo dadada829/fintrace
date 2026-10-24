@@ -157,6 +157,102 @@ def test_bound_uses_verified_provider_limit_instead_of_character_estimate():
     assert profile(max_attempts=2).fingerprint != config.fingerprint
 
 
+def test_v1_profile_identity_is_unchanged_by_optional_v2_fields():
+    config = profile()
+    assert config.fingerprint == "d185988adb1a660c47a0259f9aac882784bcfb4c5f789347879816c178951aa1"
+    assert "min_inputs" not in config.model_dump(mode="json")
+    assert "max_query_bytes" not in config.model_dump(mode="json")
+    assert "fixed_parameters_json" not in config.model_dump(mode="json")
+
+
+def test_v2_embedding_freezes_complete_request_and_single_text_scope():
+    config = profile(
+        schema_version="provider-capabilities-v2",
+        max_inputs=1,
+        max_input_bytes=256,
+        fixed_parameters_json='{"encoding_format":"float"}',
+    )
+    body = {"model": "fixture", "input": ["四" * 85], "encoding_format": "float"}
+    assert config.bound(config.endpoint, body) == Decimal(10)
+    for invalid in (
+        {**body, "input": ["四" * 86]},
+        {**body, "input": ["a", "b"]},
+        {**body, "input": "a"},
+        {**body, "input": ["\ud800"]},
+        {**body, "encoding_format": "base64"},
+        {**body, "dimensions": 1024},
+    ):
+        with pytest.raises(UsageError):
+            config.bound(config.endpoint, invalid)
+
+
+def test_v2_rerank_freezes_query_document_and_static_parameters_separately():
+    config = profile(
+        schema_version="provider-capabilities-v2",
+        kind="rerank",
+        model="Qwen/Qwen3-Reranker-8B",
+        usage_schema="rerank-meta-v1",
+        min_inputs=10,
+        max_inputs=100,
+        max_input_bytes=4096,
+        max_query_bytes=256,
+        fixed_parameters_json='{"return_documents":false,"top_n":10}',
+    )
+    body = {
+        "model": config.model,
+        "query": "四" * 85,
+        "documents": ["a" * 4096] * 10,
+        "return_documents": False,
+        "top_n": 10,
+    }
+    assert config.bound(config.endpoint, body) == Decimal(100)
+    for invalid in (
+        {**body, "query": "四" * 86},
+        {**body, "documents": ["a"] * 9},
+        {**body, "documents": ["a" * 4097] * 10},
+        {**body, "documents": ["a"] * 101},
+        {**body, "top_n": 1},
+        {**body, "top_n": True},
+        {**body, "return_documents": True},
+        {**body, "instruction": "extra"},
+    ):
+        with pytest.raises(UsageError):
+            config.bound(config.endpoint, invalid)
+    assert config.fingerprint != config.model_copy(update={"max_query_bytes": 255}).fingerprint
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"min_inputs": 2},
+        {"max_query_bytes": 256},
+        {"fixed_parameters_json": ""},
+        {"schema_version": "provider-capabilities-v2"},
+        {
+            "schema_version": "provider-capabilities-v2",
+            "fixed_parameters_json": '{"encoding_format":"base64"}',
+        },
+        {
+            "schema_version": "provider-capabilities-v2",
+            "fixed_parameters_json": '{ "encoding_format": "float" }',
+        },
+        {"schema_version": "provider-capabilities-v2", "min_inputs": 2, "max_inputs": 1},
+    ],
+)
+def test_v2_profile_rejects_incomplete_or_noncanonical_contract(changes):
+    with pytest.raises(ValidationError):
+        profile(**changes)
+
+
+def test_verified_real_retrieval_cannot_fall_back_to_v1_request_validation():
+    real = {"base_url": "https://api.example.com/v1", "test_only": False}
+    with pytest.raises(ValidationError, match="完整请求校验"):
+        profile(**real)
+    with pytest.raises(ValidationError, match="完整请求校验"):
+        profile(kind="rerank", usage_schema="rerank-meta-v1", **real)
+    assert profile(verified=False, **real).schema_version == "provider-capabilities-v1"
+
+
 class RecordingSender:
     def __init__(self):
         self.bindings = []

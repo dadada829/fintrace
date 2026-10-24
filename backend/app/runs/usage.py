@@ -61,7 +61,9 @@ class ProviderProfile(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid", strict=True)
 
-    schema_version: Literal["provider-capabilities-v1"] = "provider-capabilities-v1"
+    schema_version: Literal["provider-capabilities-v1", "provider-capabilities-v2"] = (
+        "provider-capabilities-v1"
+    )
     provider: str = Field(min_length=1)
     base_url: str = Field(min_length=1)
     kind: Literal["embedding", "rerank", "lookup", "attribution"]
@@ -70,7 +72,12 @@ class ProviderProfile(BaseModel):
     # 一个输入（embedding 文本 / rerank query-document 对）的已验证总 token 硬上界。
     tokens_per_input: int = Field(ge=0, le=100_000_000)
     max_inputs: int = Field(default=100, ge=1, le=100)
+    min_inputs: int = Field(default=1, ge=1, le=100, exclude_if=lambda value: value == 1)
     max_input_bytes: int = Field(default=131072, ge=1, le=1_000_000)
+    max_query_bytes: int | None = Field(
+        default=None, ge=1, le=1_000_000, exclude_if=lambda value: value is None
+    )
+    fixed_parameters_json: str | None = Field(default=None, exclude_if=lambda value: value is None)
     max_attempts: int = Field(default=1, ge=1, le=10)
     max_response_bytes: int = Field(default=1048576, ge=256, le=4194304)
     reasoning_in_completion: bool = True
@@ -99,6 +106,46 @@ class ProviderProfile(BaseModel):
             raise ValueError("测试能力只能指向 loopback")
         if parsed.scheme != "https" and not (self.test_only and local):
             raise ValueError("真实供应商必须使用 HTTPS")
+        if self.min_inputs > self.max_inputs:
+            raise ValueError("最小输入条数不能超过最大输入条数")
+        if self.schema_version == "provider-capabilities-v1":
+            if (
+                self.min_inputs != 1
+                or self.max_query_bytes is not None
+                or self.fixed_parameters_json is not None
+            ):
+                raise ValueError("v1 能力不能声明 v2 请求约束")
+            if self.verified and not self.test_only and self.kind in ("embedding", "rerank"):
+                raise ValueError("真实 embedding/rerank 必须使用完整请求校验的 v2 能力")
+        else:
+            expected_schema = {
+                "embedding": "embedding-usage-v1",
+                "rerank": "rerank-meta-v1",
+            }.get(self.kind)
+            if expected_schema is None or self.usage_schema != expected_schema:
+                raise ValueError("v2 仅支持与用量协议匹配的 embedding/rerank")
+            if self.kind == "rerank" and self.max_query_bytes is None:
+                raise ValueError("v2 rerank 必须独立限制 query 字节数")
+            if self.kind == "embedding" and self.max_query_bytes is not None:
+                raise ValueError("embedding 不接受 query 限制")
+            try:
+                parameters = json.loads(self.fixed_parameters_json or "")
+                if canonical_json(parameters) != self.fixed_parameters_json:
+                    raise ValueError("固定参数必须是规范化 JSON")
+            except (TypeError, ValueError, UnicodeError) as exc:
+                raise ValueError("v2 固定参数必须是规范化 JSON") from exc
+            if self.kind == "embedding":
+                valid = parameters == {"encoding_format": "float"}
+            else:
+                valid = (
+                    isinstance(parameters, dict)
+                    and set(parameters) == {"return_documents", "top_n"}
+                    and parameters["return_documents"] is False
+                    and type(parameters["top_n"]) is int
+                    and 1 <= parameters["top_n"] <= self.max_inputs
+                )
+            if not valid:
+                raise ValueError("v2 固定参数不符合当前客户端的请求契约")
         return self
 
     @property
@@ -122,6 +169,19 @@ class ProviderProfile(BaseModel):
             raise UsageError("供应商能力尚未验证，禁止发送")
         if url != self.endpoint or body.get("model") != self.model:
             raise UsageError("端点或模型与冻结能力不一致")
+        if self.schema_version == "provider-capabilities-v2":
+            dynamic_keys = (
+                {"model", "documents", "query"} if self.kind == "rerank" else {"model", "input"}
+            )
+            parameters = {key: value for key, value in body.items() if key not in dynamic_keys}
+            try:
+                frozen_parameters = canonical_json(parameters)
+            except (TypeError, ValueError, UnicodeError) as exc:
+                raise UsageError("请求参数不能规范化") from exc
+            if set(body) != dynamic_keys | set(json.loads(self.fixed_parameters_json or "{}")):
+                raise UsageError("请求字段与冻结能力不一致")
+            if frozen_parameters != self.fixed_parameters_json:
+                raise UsageError("请求参数与冻结能力不一致")
         if self.kind == "attribution":
             if self.usage_schema != "completion-usage-v1" or self.max_inputs != 1:
                 raise UsageError("归因必须使用单请求总计费上界与 completion 用量协议")
@@ -149,20 +209,27 @@ class ProviderProfile(BaseModel):
             # max_tokens and byte count never substitute for that supplier guarantee.
             return Decimal(self.tokens_per_input)
         inputs = body.get("documents" if self.kind == "rerank" else "input")
+        if self.schema_version == "provider-capabilities-v2" and not isinstance(inputs, list):
+            raise UsageError("v2 输入必须为有序列表")
         if isinstance(inputs, str):
             inputs = [inputs]
-        if not isinstance(inputs, list) or not 1 <= len(inputs) <= self.max_inputs:
+        if not isinstance(inputs, list) or not self.min_inputs <= len(inputs) <= self.max_inputs:
             raise UsageError("输入条数不在已验证上界内")
-        texts = list(inputs)
-        if self.kind == "rerank":
-            texts.append(body.get("query"))
-        if any(
-            not isinstance(value, str)
-            or not value
-            or len(value.encode("utf-8")) > self.max_input_bytes
-            for value in texts
-        ):
+
+        def check_text(value: Any, limit: int) -> bool:
+            try:
+                return (
+                    isinstance(value, str) and bool(value) and len(value.encode("utf-8")) <= limit
+                )
+            except UnicodeError:
+                return False
+
+        if not all(check_text(value, self.max_input_bytes) for value in inputs):
             raise UsageError("输入为空或超过已冻结限制；不截短文本")
+        if self.kind == "rerank" and not check_text(
+            body.get("query"), self.max_query_bytes or self.max_input_bytes
+        ):
+            raise UsageError("query 为空或超过已冻结限制；不截短文本")
         # 字节限制只用于拒绝未验证输入，不把字节数当作 token 估算。
         return Decimal(self.tokens_per_input * len(inputs))
 

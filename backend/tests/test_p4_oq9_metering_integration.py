@@ -306,6 +306,33 @@ async def test_exhausted_tool_budget_prevents_second_send(factory):
     assert calls == 1
 
 
+async def test_v2_probe_rejects_oversize_text_before_intent_or_http(factory):
+    run, step, token = await ready(factory)
+    calls = 0
+
+    def handle(request):
+        nonlocal calls
+        calls += 1
+        return response(1)
+
+    config = profile(
+        schema_version="provider-capabilities-v2",
+        max_inputs=1,
+        max_input_bytes=256,
+        fixed_parameters_json='{"encoding_format":"float"}',
+    )
+    client = client_for(context(factory, run, step, token), handle, config=config)
+    try:
+        with pytest.raises(MeteringDeniedError, match="超过已冻结限制"):
+            await client.embed_query("四" * 86)
+    finally:
+        await client.close()
+    assert calls == 0
+    assert await ledger(factory, run) == []
+    current = (await repository.list_steps(factory, run.run_id))[0]
+    assert not repository.pending_model_calls(current)
+
+
 async def test_changed_input_for_stable_slot_is_rejected(factory):
     run, step, token = await ready(factory)
     client = client_for(context(factory, run, step, token), lambda request: response(1))
