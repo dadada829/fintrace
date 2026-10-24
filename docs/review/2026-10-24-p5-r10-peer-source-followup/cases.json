@@ -1,0 +1,570 @@
+[
+  {
+    "source_id": "team-2025",
+    "target": "msft-2025",
+    "source_sha256": "71d22520bd019fce8b59bb3dfdc87f72def5f64081fb86f05d0d649e1779ef6d",
+    "filing_date": "2025-08-15",
+    "filing_index_sha256": "b1fcecc09964e6a57f44a02d37cc8ea2eef1b66b0e5d7c3ed4cef013709b0b07",
+    "information_cutoff": "2026-10-18",
+    "available_at_cutoff": true,
+    "period": {
+      "kind": "duration",
+      "start": "2024-07-01",
+      "end": "2025-06-30"
+    },
+    "same_complete_period": true,
+    "actual_period_days": 365,
+    "sec_index_document_bytes": 2180731,
+    "received_original_bytes": 2180838,
+    "delivery_script_bytes": 107,
+    "stored_original_modified": false,
+    "gaap_source_cells": [
+      {
+        "metric": "total_revenue",
+        "table_ordinal": 30,
+        "row": 7,
+        "col": 6,
+        "raw_text": "5,215,304 ",
+        "row_sha256": "9ef9ae0322598219ec8698b4b052746bfc8d8cd26db56a7d44d0969395250239",
+        "display_value": "5215304",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000,
+        "context_id": "c-1",
+        "context_sha256": "71ae96b5ba19a5d9556e4b865351570270b3219c3a97b681cfcafbec962518ba",
+        "concept": "RevenueFromContractWithCustomerExcludingAssessedTax"
+      },
+      {
+        "metric": "cost_of_revenue",
+        "table_ordinal": 30,
+        "row": 8,
+        "col": 6,
+        "raw_text": "894,851 ",
+        "row_sha256": "572057ca28c2695fb797a23460abbacc97b35773cd0b7d7d970c1147d2473ee0",
+        "display_value": "894851",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000,
+        "context_id": "c-1",
+        "context_sha256": "71ae96b5ba19a5d9556e4b865351570270b3219c3a97b681cfcafbec962518ba",
+        "concept": "CostOfGoodsAndServicesSold"
+      },
+      {
+        "metric": "gross_profit",
+        "table_ordinal": 30,
+        "row": 9,
+        "col": 6,
+        "raw_text": "4,320,453 ",
+        "row_sha256": "af0e463174af9f44cc67c09293e5cf56ef595aa6c0b07ceeb4a9838a59aa5c9f",
+        "display_value": "4320453",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000,
+        "context_id": "c-1",
+        "context_sha256": "71ae96b5ba19a5d9556e4b865351570270b3219c3a97b681cfcafbec962518ba",
+        "concept": "GrossProfit"
+      }
+    ],
+    "revenue_minus_cost_equals_gross_profit": true,
+    "same_revenue_as_prior_screened_original": true,
+    "native_statement_candidates": [
+      {
+        "metric_code": "total_revenue",
+        "value": "5215304",
+        "source_table_ordinal": 30,
+        "source_cell": [
+          7,
+          6
+        ],
+        "label": "Total revenues",
+        "header_path": [],
+        "period_end": "2025-06-30",
+        "period_start": "2024-07-01",
+        "period_type": "duration",
+        "scope": "consolidated",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD",
+        "extractor": "rule",
+        "period_precision": "exact",
+        "unit_source": "inherited",
+        "confidence": "0.9",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source_concept": "RevenueFromContractWithCustomerExcludingAssessedTax"
+      },
+      {
+        "metric_code": "cost_of_revenue",
+        "value": "894851",
+        "source_table_ordinal": 30,
+        "source_cell": [
+          8,
+          6
+        ],
+        "label": "Cost of revenues (1) (2)",
+        "header_path": [],
+        "period_end": "2025-06-30",
+        "period_start": "2024-07-01",
+        "period_type": "duration",
+        "scope": "consolidated",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD",
+        "extractor": "rule",
+        "period_precision": "exact",
+        "unit_source": "inherited",
+        "confidence": "0.9",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source_concept": "CostOfGoodsAndServicesSold"
+      },
+      {
+        "metric_code": "gross_profit",
+        "value": "4320453",
+        "source_table_ordinal": 30,
+        "source_cell": [
+          9,
+          6
+        ],
+        "label": "Gross profit",
+        "header_path": [],
+        "period_end": "2025-06-30",
+        "period_start": "2024-07-01",
+        "period_type": "duration",
+        "scope": "consolidated",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD",
+        "extractor": "rule",
+        "period_precision": "exact",
+        "unit_source": "inherited",
+        "confidence": "0.9",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source_concept": "GrossProfit"
+      }
+    ],
+    "context_blocks": [
+      {
+        "block_ordinal": 275,
+        "block_sha256": "2a83e330d35817c63830812ed70d8af2052abba19b90fc34e8000f096f487f26",
+        "anchor": "We derive a majority"
+      },
+      {
+        "block_ordinal": 633,
+        "block_sha256": "1a9550076c8562bba52e9a9390d45ed27eef0af4673b3c61b3620eb20745a085",
+        "anchor": "Cost of revenues primarily"
+      },
+      {
+        "block_ordinal": 845,
+        "block_sha256": "97785dd48267789e9873f01ca0ba661179ec9f58b0a4e60849bef05401f4b8cb",
+        "anchor": "The accompanying consolidated"
+      }
+    ],
+    "assistant_context_summary": "主要收入来自 Jira、Confluence 和 Jira Service Management；成本包括员工及股份薪酬、云托管、折旧、支持、无形资产摊销与分摊费用，使用 U.S. GAAP。",
+    "target_snapshot_sha256": "ff7ce64ce3f00f2b6756df2bf2c99ba6b0ce31816fb4ef529c1c6157b5620f41",
+    "target_input_file_sha256": "c547cea33b162656f1f55642cb0d22b74a0be51af8777d3a7d973d1dff633a9c",
+    "target_context_blocks": [
+      {
+        "block_ordinal": 86,
+        "block_sha256": "935d60904eb39710e00cb0d07e9c8f15556ba7d4792be8f0e005e28fdcc9c92f",
+        "anchor": "We operate our business"
+      },
+      {
+        "block_ordinal": 864,
+        "block_sha256": "8ada5f69e69e6519a1695d41ebef1802dfb068a930be7594bdde290d3b72131b",
+        "anchor": "Cost of revenue includes:"
+      }
+    ],
+    "target_current_gross_profit_count": 1,
+    "target_to_candidate_revenue_ratio": "54.01871108568167838346527834",
+    "blockers": [
+      "independent_profile_receipts_missing",
+      "size_band_policy_unconfigured",
+      "business_mix_comparability_unreviewed",
+      "cost_classification_comparability_unreviewed",
+      "peer_statistical_policy_unconfigured"
+    ],
+    "business_peer_admitted": false,
+    "profile_review_receipt": null,
+    "rule_gold": null,
+    "runtime_input_changed": false
+  },
+  {
+    "source_id": "otex-2025",
+    "target": "msft-2025",
+    "source_sha256": "45b15cc8dec747701267449917aa00bc082ba9cff5aee32963db6ce25de0cc04",
+    "filing_date": "2025-08-07",
+    "filing_index_sha256": "03d6c089f97d806c67868596662df70584122df06061fe21800dca6d9074a4bf",
+    "information_cutoff": "2026-10-18",
+    "available_at_cutoff": true,
+    "period": {
+      "kind": "duration",
+      "start": "2024-07-01",
+      "end": "2025-06-30"
+    },
+    "same_complete_period": true,
+    "actual_period_days": 365,
+    "sec_index_document_bytes": 4877218,
+    "received_original_bytes": 4877325,
+    "delivery_script_bytes": 107,
+    "stored_original_modified": false,
+    "gaap_source_cells": [
+      {
+        "metric": "total_revenue",
+        "table_ordinal": 89,
+        "row": 8,
+        "col": 3,
+        "raw_text": "5,168,405 ",
+        "row_sha256": "bb6bd6ec02998e0ad0e94018f8f6a8a8e3697e04c44e647c9eeba2594488ad81",
+        "display_value": "5168405",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000,
+        "context_id": "c-1",
+        "context_sha256": "6da71722b6a20d0b6e205b8d33786c5be812837b9b24c9256fbedfafc50a87f4",
+        "concept": "RevenueFromContractWithCustomerExcludingAssessedTax"
+      },
+      {
+        "metric": "cost_of_revenue",
+        "table_ordinal": 89,
+        "row": 15,
+        "col": 3,
+        "raw_text": "1,434,118 ",
+        "row_sha256": "e231c3a03fd5861c38bfa978d8e992bba43a80db8fa58e7b11a89a7920356d1d",
+        "display_value": "1434118",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000,
+        "context_id": "c-1",
+        "context_sha256": "6da71722b6a20d0b6e205b8d33786c5be812837b9b24c9256fbedfafc50a87f4",
+        "concept": "CostOfGoodsAndServicesSold"
+      },
+      {
+        "metric": "gross_profit",
+        "table_ordinal": 89,
+        "row": 16,
+        "col": 3,
+        "raw_text": "3,734,287 ",
+        "row_sha256": "3a36d3dc6f0bfcaba45bd9bec5ac7dd4215a55af12a1e8fd19ddebe031cd7e0c",
+        "display_value": "3734287",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000,
+        "context_id": "c-1",
+        "context_sha256": "6da71722b6a20d0b6e205b8d33786c5be812837b9b24c9256fbedfafc50a87f4",
+        "concept": "GrossProfit"
+      }
+    ],
+    "revenue_minus_cost_equals_gross_profit": true,
+    "same_revenue_as_prior_screened_original": true,
+    "native_statement_candidates": [
+      {
+        "metric_code": "total_revenue",
+        "value": "5168405",
+        "source_table_ordinal": 89,
+        "source_cell": [
+          8,
+          3
+        ],
+        "label": "Total revenues",
+        "header_path": [],
+        "period_end": "2025-06-30",
+        "period_start": "2024-07-01",
+        "period_type": "duration",
+        "scope": "consolidated",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD",
+        "extractor": "rule",
+        "period_precision": "exact",
+        "unit_source": "inherited",
+        "confidence": "0.9",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source_concept": "RevenueFromContractWithCustomerExcludingAssessedTax"
+      },
+      {
+        "metric_code": "cost_of_revenue",
+        "value": "1434118",
+        "source_table_ordinal": 89,
+        "source_cell": [
+          15,
+          3
+        ],
+        "label": "Total cost of revenues",
+        "header_path": [],
+        "period_end": "2025-06-30",
+        "period_start": "2024-07-01",
+        "period_type": "duration",
+        "scope": "consolidated",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD",
+        "extractor": "rule",
+        "period_precision": "exact",
+        "unit_source": "inherited",
+        "confidence": "0.9",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source_concept": "CostOfGoodsAndServicesSold"
+      },
+      {
+        "metric_code": "gross_profit",
+        "value": "3734287",
+        "source_table_ordinal": 89,
+        "source_cell": [
+          16,
+          3
+        ],
+        "label": "Gross profit",
+        "header_path": [],
+        "period_end": "2025-06-30",
+        "period_start": "2024-07-01",
+        "period_type": "duration",
+        "scope": "consolidated",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD",
+        "extractor": "rule",
+        "period_precision": "exact",
+        "unit_source": "inherited",
+        "confidence": "0.9",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source_concept": "GrossProfit"
+      }
+    ],
+    "context_blocks": [
+      {
+        "block_ordinal": 120,
+        "block_sha256": "084d9483b6ecc7aa82d47a720a85ce459940f1ffcc2b6e9160312c9570a35a40",
+        "anchor": "OpenText is an Information"
+      },
+      {
+        "block_ordinal": 1107,
+        "block_sha256": "d4a9d2e3fd6a70a028c89b052a0329915a975f98f5b86a9cde84065b15f162f4",
+        "anchor": "Non-GAAP-based net income"
+      },
+      {
+        "block_ordinal": 1984,
+        "block_sha256": "651b80fefde7194ba3b9cc843af683a766bd039ffc281f07ae80fad25affb3ee",
+        "anchor": "These Consolidated Financial Statements"
+      }
+    ],
+    "assistant_context_summary": "信息管理软件与服务，含云、支持、许可证及专业服务；GAAP 毛利与剔除技术无形资产摊销和股份薪酬的 Non-GAAP 毛利分开，不能以调整后毛利替代。主表以美元和 U.S. GAAP 编制。",
+    "target_snapshot_sha256": "ff7ce64ce3f00f2b6756df2bf2c99ba6b0ce31816fb4ef529c1c6157b5620f41",
+    "target_input_file_sha256": "c547cea33b162656f1f55642cb0d22b74a0be51af8777d3a7d973d1dff633a9c",
+    "target_context_blocks": [
+      {
+        "block_ordinal": 86,
+        "block_sha256": "935d60904eb39710e00cb0d07e9c8f15556ba7d4792be8f0e005e28fdcc9c92f",
+        "anchor": "We operate our business"
+      },
+      {
+        "block_ordinal": 864,
+        "block_sha256": "8ada5f69e69e6519a1695d41ebef1802dfb068a930be7594bdde290d3b72131b",
+        "anchor": "Cost of revenue includes:"
+      }
+    ],
+    "target_current_gross_profit_count": 1,
+    "target_to_candidate_revenue_ratio": "54.50888620377079582579151595",
+    "blockers": [
+      "independent_profile_receipts_missing",
+      "size_band_policy_unconfigured",
+      "business_mix_comparability_unreviewed",
+      "cost_classification_comparability_unreviewed",
+      "peer_statistical_policy_unconfigured"
+    ],
+    "business_peer_admitted": false,
+    "profile_review_receipt": null,
+    "rule_gold": null,
+    "runtime_input_changed": false
+  },
+  {
+    "source_id": "w-2025",
+    "target": "amzn-2025",
+    "source_sha256": "45329c61f32da8b2972adbc87d8555eb6a80d8c4338f64551bfb2031dc8fe75e",
+    "filing_date": "2026-02-19",
+    "filing_index_sha256": "5dc5787d3b5f9fdb0711ae92786c95a3c022b313b40bf766f717180e1da2477c",
+    "information_cutoff": "2026-10-18",
+    "available_at_cutoff": true,
+    "period": {
+      "kind": "duration",
+      "start": "2025-01-01",
+      "end": "2025-12-31"
+    },
+    "same_complete_period": true,
+    "actual_period_days": 365,
+    "sec_index_document_bytes": 2269078,
+    "received_original_bytes": 2269185,
+    "delivery_script_bytes": 107,
+    "stored_original_modified": false,
+    "gaap_source_cells": [
+      {
+        "metric": "total_revenue",
+        "table_ordinal": 28,
+        "row": 5,
+        "col": 19,
+        "raw_text": "12,457 ",
+        "row_sha256": "1395c427e291c75843fecb022c65bd6039767a18e9cfa485ae9d477793c4a99b",
+        "display_value": "12457",
+        "currency": "USD",
+        "unit": "million",
+        "scale": 1000000,
+        "context_id": "c-1",
+        "context_sha256": "7a7346b5b37ac50536c5b9b1ba7a9f1d9e9e79bec7c125764440751bdb8818e8",
+        "concept": "RevenueFromContractWithCustomerExcludingAssessedTax"
+      },
+      {
+        "metric": "cost_of_revenue",
+        "table_ordinal": 28,
+        "row": 6,
+        "col": 18,
+        "raw_text": "8,692 ",
+        "row_sha256": "2df1ede0f71f7f4ae3777df462936a1a4fbeb22fe6bce6ab121ad8ad0796ba11",
+        "display_value": "8692",
+        "currency": "USD",
+        "unit": "million",
+        "scale": 1000000,
+        "context_id": "c-1",
+        "context_sha256": "7a7346b5b37ac50536c5b9b1ba7a9f1d9e9e79bec7c125764440751bdb8818e8",
+        "concept": "CostOfGoodsAndServicesSold"
+      },
+      {
+        "metric": "gross_profit",
+        "table_ordinal": 28,
+        "row": 7,
+        "col": 18,
+        "raw_text": "3,765 ",
+        "row_sha256": "2e7ce4788a7343f5aa45cd76fc90b36bc4aed0b7bbcd28377fabcc7f0d953a50",
+        "display_value": "3765",
+        "currency": "USD",
+        "unit": "million",
+        "scale": 1000000,
+        "context_id": "c-1",
+        "context_sha256": "7a7346b5b37ac50536c5b9b1ba7a9f1d9e9e79bec7c125764440751bdb8818e8",
+        "concept": "GrossProfit"
+      }
+    ],
+    "revenue_minus_cost_equals_gross_profit": true,
+    "same_revenue_as_prior_screened_original": true,
+    "native_statement_candidates": [
+      {
+        "metric_code": "cost_of_revenue",
+        "value": "8692",
+        "source_table_ordinal": 28,
+        "source_cell": [
+          6,
+          18
+        ],
+        "label": "Cost of goods sold",
+        "header_path": [],
+        "period_end": "2025-12-31",
+        "period_start": "2025-01-01",
+        "period_type": "duration",
+        "scope": "consolidated",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "extractor": "rule",
+        "period_precision": "exact",
+        "unit_source": "table",
+        "confidence": "0.9",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source_concept": "CostOfGoodsAndServicesSold"
+      },
+      {
+        "metric_code": "gross_profit",
+        "value": "3765",
+        "source_table_ordinal": 28,
+        "source_cell": [
+          7,
+          18
+        ],
+        "label": "Gross profit",
+        "header_path": [],
+        "period_end": "2025-12-31",
+        "period_start": "2025-01-01",
+        "period_type": "duration",
+        "scope": "consolidated",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "extractor": "rule",
+        "period_precision": "exact",
+        "unit_source": "table",
+        "confidence": "0.9",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source_concept": "GrossProfit"
+      }
+    ],
+    "context_blocks": [
+      {
+        "block_ordinal": 114,
+        "block_sha256": "0917ce1ef0c27a4199d37811aba87f46c2c8ec755d99a7804975e85bf05f27eb",
+        "anchor": "Wayfair is the destination"
+      },
+      {
+        "block_ordinal": 722,
+        "block_sha256": "822b5c098297784aa8517aefd96d68dcb9e3ef95a46aa6b2739bd4dfc7468a83",
+        "anchor": "Our financial statements are"
+      },
+      {
+        "block_ordinal": 880,
+        "block_sha256": "0aceb2e2cbfe608d716f1fc80c660241597d848ab4dd079ddaf34d12c1fa156c",
+        "anchor": "Product Costs:"
+      },
+      {
+        "block_ordinal": 881,
+        "block_sha256": "e50d4d67afa5a057b04144b1019812b63d718415a1cb6ebe635e1e8b8dac1558",
+        "anchor": "Shipping and Fulfillment Costs:"
+      }
+    ],
+    "assistant_context_summary": "家居商品电商并经营实体店；商品成本含返利抵减，运输/履约成本含设施租金、折旧及人员股份薪酬，并受供应商物流服务费抵减。GAAP 口径不等同于调整后毛利或 Amazon 的合并成本分类。",
+    "target_snapshot_sha256": "7fdf5d108bbf3cbd89385ac1838c07df9a4d97bfa9a7ed671f1bba1beb8277c0",
+    "target_input_file_sha256": "066b7be421032689bb1daad6acd9cd74434abe0f5e48fbaabb5fb0b92da6c768",
+    "target_context_blocks": [
+      {
+        "block_ordinal": 59,
+        "block_sha256": "86eb5f4f7d1e6ec09454f4912d501b4d85367ae495f50ba9555b1268b341077b",
+        "anchor": "We have organized our operations"
+      },
+      {
+        "block_ordinal": 376,
+        "block_sha256": "aa6ae3326610b544a64d1e7928425390f4c3824d0b1b36a3b5f6be232d48bb56",
+        "anchor": "Cost of sales primarily"
+      },
+      {
+        "block_ordinal": 383,
+        "block_sha256": "e05f6a10c19dab4be02a843a9f418ff14cc8cc7f36255b2e5a7a788ba43d77ef",
+        "anchor": "Fulfillment costs primarily"
+      }
+    ],
+    "target_current_gross_profit_count": 0,
+    "target_to_candidate_revenue_ratio": "57.55189853094645580797944931",
+    "blockers": [
+      "independent_profile_receipts_missing",
+      "size_band_policy_unconfigured",
+      "business_mix_comparability_unreviewed",
+      "cost_classification_comparability_unreviewed",
+      "peer_statistical_policy_unconfigured",
+      "target_gross_profit_missing",
+      "native_peer_total_revenue_missing_net_revenue_label"
+    ],
+    "business_peer_admitted": false,
+    "profile_review_receipt": null,
+    "rule_gold": null,
+    "runtime_input_changed": false
+  }
+]
