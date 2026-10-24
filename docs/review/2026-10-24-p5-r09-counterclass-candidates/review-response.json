@@ -1,0 +1,48 @@
+{
+  "schema_version": "p5-r09-provisional-review-response-v1",
+  "date_local": "2026-10-24",
+  "timezone": "Asia/Shanghai",
+  "case_ids_in_question": ["N1", "N2", "N3", "N4", "N5"],
+  "response_actor": "user",
+  "response_exact": "一致 值得提醒",
+  "reason_followup_exact": "你自己填理由",
+  "source_verification_authorization_exact": "你自己核对范围 可以写成gold的",
+  "response_interpretation": "对问题所列五案给出共同的原文一致、值得提醒意见；未逐案提供不同结论",
+  "actual_source_review_scope": "codex 对五份本机 SEC 原件的合并资产负债表行、XBRL 时点/币种/倍率、商誉附注及对应收购或减值披露完成核对；用户未自述亲自核对范围",
+  "reviewer_supplied_reason": null,
+  "assistant_analysis_actor": "codex",
+  "assistant_analysis_is_reviewer_reason": false,
+  "assistant_analysis": [
+    {
+      "case_id": "N1",
+      "source_bound_observation": "同日合并商誉 33,380 百万美元、权益 415,265 百万美元；商誉附注合计也为 33,380 百万美元，比例 8.04%。",
+      "notice_rationale_limit": "商誉是一项未来可能需要减值测试的资产；仅此金额与比例不能证明集中度已达到值得提醒的业务门槛。"
+    },
+    {
+      "case_id": "N2",
+      "source_bound_observation": "同日合并商誉 4,568 百万美元、包含非控股权益的总权益 192,176 百万美元，比例 2.38%。",
+      "notice_rationale_limit": "绝对金额可供进一步关注，但本批未取得支持低比例仍属显著集中的独立重大性理由。"
+    },
+    {
+      "case_id": "N3",
+      "source_bound_observation": "同日合并商誉 20,832 百万美元、权益 157,293 百万美元，比例 13.24%；前一年度商誉为 5,188 百万美元。",
+      "notice_rationale_limit": "同比大幅增加构成进一步核查收购和减值风险的线索，不单凭增加额决定 R09 标签。"
+    },
+    {
+      "case_id": "N4",
+      "source_bound_observation": "同日合并商誉 24,534 百万美元、权益 217,243 百万美元；商誉附注合计相符，比例 11.29%。",
+      "notice_rationale_limit": "本年收购可能影响商誉，须结合相关附注和整体财务语境判断其提醒价值。"
+    },
+    {
+      "case_id": "N5",
+      "source_bound_observation": "同日合并商誉 83,074 百万美元、包含非控股权益的总权益 719,703 百万美元；两板块商誉合计相符，比例 11.54%。",
+      "notice_rationale_limit": "披露的商誉减值使进一步核查合理，但不能把减值事件直接等同于集中度阈值已通过。"
+    }
+  ],
+  "source_level_reference_gold_recorded": 5,
+  "runtime_development_gold_admitted": 0,
+  "runtime_admission_blocker": "这五份新来源尚未通过 P2 后继摄取及合格开发快照准入；现有 64 条运行开发 Gold 清单保持不变。",
+  "counterclass_negative_admitted": 0,
+  "policy_changed": false,
+  "runtime_input_changed": false
+}
