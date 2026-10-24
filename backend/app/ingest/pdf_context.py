@@ -30,6 +30,11 @@ _DATE = re.compile(
     r"|\s*\d{1,2}\s*月(?:\s*\d{1,2}\s*日)?)?(?:度)?"
 )
 _YEAR_TOKEN = re.compile(r"(?:19|20)\d{2}")
+_ANNUAL_HEADING = re.compile(
+    r"(?:for\s+the\s+)?(?:fiscal\s+)?years?\s+ended\s+[a-z]+\.?\s+\d{1,2},?",
+    re.I,
+)
+_DURATION_HEADING = re.compile(r"\b(?:months?|years?)\s+ended\b", re.I)
 _A_SHARE_QUARTER_REPORT = re.compile(
     r"(?<!\d)((?:19|20)\d{2})\s*年\s*第?\s*([一二三四1-4])\s*季度\s*报告"
 )
@@ -91,6 +96,34 @@ def _text_column_edges(table: TableData, lines: list[tuple[str, BBox]]) -> dict[
         if len(matches) == 1:
             edges.setdefault(col, []).append(matches[0].x1)
     return {col: median(values) for col, values in edges.items()}
+
+
+def _annual_heading_for_year(
+    year_box: BBox,
+    date_lines: list[tuple[str, BBox]],
+    lines: list[tuple[str, BBox]],
+) -> str | None:
+    """只关联同一行年份组紧邻上方的唯一年度标题，冲突或跨组时保留年份精度。"""
+    peers = [
+        (text, box)
+        for text, box in date_lines
+        if _YEAR_TOKEN.fullmatch(text) and abs(box.y0 - year_box.y0) <= 3
+    ]
+    if len({text for text, _box in peers}) < 2:
+        return None
+    left = min(box.x0 for _text, box in peers)
+    right = max(box.x1 for _text, box in peers)
+    headings = {
+        text
+        for text, box in lines
+        if 0 <= year_box.y0 - box.y1 <= 24
+        and left <= (box.x0 + box.x1) / 2 <= right
+        and _DURATION_HEADING.search(text)
+    }
+    if len(headings) != 1:
+        return None
+    heading = next(iter(headings))
+    return heading if _ANNUAL_HEADING.fullmatch(heading) else None
 
 
 def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
@@ -183,6 +216,12 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
             }
             if len(month_days) == 1:
                 label += next(iter(month_days))
+            elif not month_days and _YEAR_TOKEN.fullmatch(label) and not table.context_error:
+                # Rubrik/SentinelOne 的共同英文月日标题位于网格外或被切到其他列。
+                # 保留原文声明供 periods 同时验证日期与年度长度，不按财年猜日期。
+                heading = _annual_heading_for_year(box, date_lines, lines)
+                if heading is not None:
+                    label = f"{heading} {label}"
         candidates.setdefault(col, set()).add(label)
     # 重复的报表日期不压过真正的列头；有歧义时不生成位置提示。
     table.period_labels = {
