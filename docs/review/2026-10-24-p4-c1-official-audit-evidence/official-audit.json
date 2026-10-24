@@ -1,0 +1,39 @@
+{
+  "schema_version": "p4-c1-official-capability-audit-v1",
+  "date": "2026-10-24",
+  "timezone": "Asia/Shanghai",
+  "service": "https://api.siliconflow.cn/v1",
+  "models": {
+    "embedding": "BAAI/bge-m3",
+    "rerank": "Qwen/Qwen3-Reranker-8B"
+  },
+  "verified_public_docs": {
+    "embedding_api": "https://docs.siliconflow.cn/docs/api/embeddings-post",
+    "rerank_api": "https://docs.siliconflow.cn/docs/api/rerank-post",
+    "terms": "https://docs.siliconflow.cn/docs/legals/terms-of-service",
+    "rate_limits": "https://docs.siliconflow.cn/docs/userguide/faqs/rate-limit-and-upgradation",
+    "billing_ui": "https://docs.siliconflow.cn/docs/userguide/faqs/misc_finance",
+    "release_notes": "https://docs.siliconflow.cn/docs/release-notes/overview"
+  },
+  "confirmed": {
+    "bge_m3_max_input_tokens_per_item": 8192,
+    "embedding_success_usage_field": true,
+    "rerank_success_example_billed_units": true,
+    "trace_id_for_troubleshooting": true,
+    "service_can_precede_billing": true
+  },
+  "not_established": [
+    "pre_request_max_billed_processing_for_full_frozen_rerank_payload",
+    "applicable_enforceable_total_cny_fee_cap",
+    "billing_finality_after_timeout_or_lost_response",
+    "request_idempotency_scope_and_duplicate_billing",
+    "per_request_final_bill_query_and_query_cost",
+    "current_model_price_version_bound_to_account"
+  ],
+  "normal_rerank_requests_frozen": 84,
+  "normal_rerank_paid_sends": 0,
+  "c3_probe_authorized_to_send": false,
+  "new_supplier_messages": 0,
+  "new_model_requests": 0,
+  "private_holdout_read": false
+}
