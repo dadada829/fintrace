@@ -19,3 +19,5 @@ backend/.venv/Scripts/python.exe docs/review/2026-10-24-p5-r09-counterclass-cand
 后续回复已按[原话记录](../review/2026-10-24-p5-r09-counterclass-candidates/review-response.json)：五案共同意见为“一致 值得提醒”，并明确授权助手核对范围与填写理由。[来源级依据](../review/2026-10-24-p5-r09-counterclass-candidates/reference-gold.json)逐案区分本人判断和助手实际核对/撰写的理由，相关定性附注锚点、`RuleGold` 标签、累计 69 条与曝光清单可由 `verify_gold.py --check` 离线复验。本人未自述亲自检查的附注不写成本人已核。既有 64 条 Gold 内已含未完成运行准入的样本，故本批标签应累计，运行输入准入另计。
 
 P2 原流程离线预检 **3 案具备后续摄取前提、2 案受阻**：N1/N3/N4 商誉与权益均为同日合并主表事实；N2 两项的表权威为 `unknown`，N5 缺合并商誉候选且权益有歧义。预检只重放原件，不写库、不强改 authority；详见[逐案结果](../review/2026-10-24-p5-r09-counterclass-candidates/preflight.json)及 `preflight.py --check`。保护主体重合及未见正文读取均 0。
+
+后继：[三案实际开发输入准入](2026-10-24-p5-r09-development-admission.md)已完成，三份原件经持久摄取、Committer 与 P5 源格门形成 3 快照/6 事实，11 项定向检查及 3/3 独立算式通过；标签计数不重复增加，N2/N5 运行缺口保持。

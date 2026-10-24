@@ -1,0 +1,132 @@
+{
+  "schema_version": "p5-snapshot-artifact-v1",
+  "snapshot_sha256": "89d68124946dbf2f70a32fa73897f7bc2f2b6f81235612dec05a8c0b8d9f12df",
+  "snapshot": {
+    "schema_version": "p5-facts-snapshot-v1",
+    "analysis": {
+      "schema_version": "p5-analysis-scope-v1",
+      "entity_id": "6f04d150-26eb-40a9-9bd9-99e01085b70d",
+      "scope": "consolidated",
+      "currency": "USD",
+      "periods": [
+        {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-12-31"
+        }
+      ],
+      "documents": [
+        {
+          "doc_id": "0c6651bd-3306-4714-97a9-e526e68025f5",
+          "file_sha256": "3fbf85d33149f140ce14920d5b404b8348f74910d747de15fcf9510f26447cf4",
+          "version": 1,
+          "source_kind": "html_filing",
+          "original_bytes": 2371857,
+          "parser_version": "p5-r09-production-extraction-20261024-v1"
+        }
+      ]
+    },
+    "environment": {
+      "binding_sha256": "7fe27131d6630e1df5974cf7368bde11d6e21d6a907d0868c974c5ada98472bd",
+      "schema_sha256": "c292ac74277b0f5285762eeea67f9bdbbb0fb40619349b7dacfeac3a3580cd9e",
+      "migration_revisions": [
+        "20261022_1200_report_export"
+      ],
+      "validation_version": "p5-qualified-cell-v1"
+    },
+    "decimal_policy": {
+      "precision": 28,
+      "rounding": "ROUND_HALF_EVEN",
+      "version": "p5-decimal-v1-p2-default-context"
+    },
+    "facts": [
+      {
+        "fact_id": "32243929-d456-438a-8fd9-0f96ba362f84",
+        "entity_id": "6f04d150-26eb-40a9-9bd9-99e01085b70d",
+        "metric_code": "goodwill",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "24534",
+        "label": "Goodwill",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "inherited",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "0c6651bd-3306-4714-97a9-e526e68025f5",
+          "file_sha256": "3fbf85d33149f140ce14920d5b404b8348f74910d747de15fcf9510f26447cf4",
+          "table_id": "cbd81359-9f63-4653-81ee-61fdd0e73e3a",
+          "table_ordinal": 25,
+          "cell_id": "3369f900-d4eb-4619-aa67-ad6bf6f21c3e",
+          "row": 13,
+          "col": 3,
+          "chunk_id": "aa5fa166-2707-40d5-834a-a5b8a95f03a3",
+          "page": null,
+          "bbox": null,
+          "raw_text": "24,534 ",
+          "raw_sha256": "283fa984cc523ba66852d0dc45897d30c399ece7a02578ea935e474b5957d0fd",
+          "header_path": [
+            "December 31,",
+            "2025"
+          ],
+          "cell_value": "24534"
+        }
+      },
+      {
+        "fact_id": "d35d3e40-8fe8-4fcc-9dac-df5b40c7111c",
+        "entity_id": "6f04d150-26eb-40a9-9bd9-99e01085b70d",
+        "metric_code": "total_equity",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "217243",
+        "label": "Total stockholders' equity",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "inherited",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "0c6651bd-3306-4714-97a9-e526e68025f5",
+          "file_sha256": "3fbf85d33149f140ce14920d5b404b8348f74910d747de15fcf9510f26447cf4",
+          "table_id": "cbd81359-9f63-4653-81ee-61fdd0e73e3a",
+          "table_ordinal": 25,
+          "cell_id": "3cb5d141-fe48-4c26-a3dd-d5c2884853cf",
+          "row": 34,
+          "col": 3,
+          "chunk_id": "d439bb03-6636-486c-89b9-73c13f12a2fb",
+          "page": null,
+          "bbox": null,
+          "raw_text": "217,243 ",
+          "raw_sha256": "d3499e38c4d7c30a2fe1564b18bf047d685406f831c4f4184a4ec8f362b7a37e",
+          "header_path": [
+            "December 31,",
+            "2025"
+          ],
+          "cell_value": "217243"
+        }
+      }
+    ],
+    "gaps": []
+  }
+}
