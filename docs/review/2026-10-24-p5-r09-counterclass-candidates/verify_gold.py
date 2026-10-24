@@ -7,9 +7,16 @@ import hashlib
 import html
 import json
 import re
+import sys
 from pathlib import Path
+from uuid import NAMESPACE_URL, uuid5
 
-from verify import BASE, ORIGINALS, build, encoded
+from verify import BASE, ORIGINALS, ROOT, build, encoded
+
+sys.path.insert(0, str(ROOT / "backend"))
+
+from app.diligence.datasets import DatasetManifest
+from app.diligence.evaluation import RuleGold
 
 CONTEXT = {
     "N1": {
@@ -139,6 +146,122 @@ def expected() -> list[dict]:
     return records
 
 
+def payloads() -> dict[str, bytes]:
+    references = expected()
+    response_sha = hashlib.sha256(
+        (BASE / "review-response.json").read_bytes()
+    ).hexdigest()
+    sources = {s["id"]: s for s in json.loads((BASE / "sources.json").read_bytes())}
+    added = []
+    documents = []
+    for record in references:
+        source = sources[record["display_id"]]
+        # 来源登记身份沿用现有补充 Gold 约定，未来实际落库 UUID 用映射另记。
+        doc_id = uuid5(NAMESPACE_URL, source["url"] + "#sha256=" + source["sha256"])
+        added.append(
+            RuleGold(
+                case_id=record["case_id"],
+                doc_id=doc_id,
+                rule_code="R09",
+                triggered=True,
+                source_sha256=source["sha256"],
+                annotation_actor="codex-candidate-preparation",
+                review_actor="user",
+                review_receipt_sha256=response_sha,
+                kind="real_financial",
+            ).model_dump(mode="json")
+        )
+        documents.append(
+            {
+                "doc_id": str(doc_id),
+                "file_sha256": source["sha256"],
+                "family": f"SEC-{source['cik']}-fy{source['fiscal_year']}",
+                "split": "dev",
+                "roles": ["annotation"],
+                "content_exposed": True,
+                "public_source_url": source["url"],
+                "license_basis": "SEC 公开申报，仅本地开发核对。",
+                "dependency_keys": [
+                    f"SEC-{source['cik']}-fy{source['fiscal_year']}",
+                    f"entity:{source['cik']}:development-consumed",
+                ],
+            }
+        )
+    prior_gold_path = (
+        ROOT
+        / "docs/review/2026-10-23-p5-balance-scope-evidence/combined-development-gold.json"
+    )
+    prior_dataset_path = (
+        ROOT
+        / "docs/evaluation/p5/development-followup-20261023/balance-scope-v1/dataset-with-scope.json"
+    )
+    prior_gold = json.loads(prior_gold_path.read_bytes())
+    if len(prior_gold) != 64 or sum(g["triggered"] for g in prior_gold) != 26:
+        raise ValueError("既有 64 条开发标签基线变化")
+    combined = prior_gold + added
+    if len({g["case_id"] for g in combined}) != len(combined):
+        raise ValueError("累计标签重复")
+    for gold in combined:
+        RuleGold.model_validate(gold)
+    dataset = json.loads(prior_dataset_path.read_bytes())
+    dataset["documents"].extend(documents)
+    dataset = DatasetManifest.model_validate(dataset)
+    indexed = {str(d.doc_id): d for d in dataset.documents}
+    for gold in combined:
+        if indexed[gold["doc_id"]].file_sha256 != gold["source_sha256"]:
+            raise ValueError("累计标签来源未进入曝光清单")
+    readiness = []
+    for index in range(1, 13):
+        code = f"R{index:02}"
+        selected = [g for g in combined if g["rule_code"] == code]
+        positive = sum(g["triggered"] for g in selected)
+        negative = len(selected) - positive
+        readiness.append(
+            {
+                "rule_code": code,
+                "positive": positive,
+                "negative": negative,
+                "positive_quota_gap": max(0, 5 - positive),
+                "negative_quota_gap": max(0, 5 - negative),
+                "minimum_count_ready": positive >= 5 and negative >= 5,
+            }
+        )
+    summary = {
+        "new_development_gold": len(added),
+        "independent_development_gold": len(combined),
+        "positive": sum(g["triggered"] for g in combined),
+        "negative": sum(not g["triggered"] for g in combined),
+        "positive_quota_gap": sum(r["positive_quota_gap"] for r in readiness),
+        "negative_quota_gap": sum(r["negative_quota_gap"] for r in readiness),
+        "rules_meeting_minimum_count": sum(r["minimum_count_ready"] for r in readiness),
+        "consumed_files": len(dataset.documents),
+        "report_families": len({d.family for d in dataset.documents}),
+        "new_runtime_input_admissions": 0,
+        "thresholds_calibrated": False,
+        "final_evaluation_gold_frozen": False,
+        "baseline_gold_sha256": hashlib.sha256(
+            prior_gold_path.read_bytes()
+        ).hexdigest(),
+        "baseline_dataset_sha256": hashlib.sha256(
+            prior_dataset_path.read_bytes()
+        ).hexdigest(),
+    }
+    return {
+        name: encoded(value)
+        for name, value in {
+            "reference-gold.json": references,
+            "development-gold.json": added,
+            "combined-development-gold.json": combined,
+            "dataset-with-r09.json": dataset.model_dump(mode="json"),
+            "threshold-readiness.json": {
+                "rules": readiness,
+                "minimum_count_is_not_acceptance": True,
+            },
+            "label-summary.json": summary,
+        }.items()
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
@@ -146,14 +269,13 @@ def main() -> None:
     args = parser.parse_args()
     if args.write == args.check:
         parser.error("选择 --write 或 --check")
-    output = BASE / "reference-gold.json"
-    data = encoded(expected())
-    if args.write:
-        output.write_bytes(data)
-    elif output.read_bytes() != data:
-        raise ValueError("来源级 Gold 与原件、上下文或用户意见不一致")
+    for name, data in payloads().items():
+        if args.write:
+            (BASE / name).write_bytes(data)
+        elif (BASE / name).read_bytes() != data:
+            raise ValueError(f"Gold 与原件、上下文或用户意见不一致：{name}")
     print(
-        "R09 source reference gold: 5 positives, 0 runtime admissions; exact replay passed"
+        "R09 gold: 5 new positives; cumulative 69 (31 positive/38 negative); replay passed"
     )
 
 
