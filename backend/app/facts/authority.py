@@ -62,11 +62,19 @@ def _has_audited_statement_structure(table: TableData) -> bool:
     """
     if table.statement_kind is StatementKind.OTHER:
         return False
-    labels = {
-        re.sub(r"\s+", " ", (row[table.label_column] or "").strip().lower()).rstrip(":")
+    label_cells = [
+        row[table.label_column]
         for row in table.grid
         if table.label_column < len(row) and row[table.label_column]
-    }
+    ]
+    if table.statement_kind is StatementKind.BALANCE_SHEET:
+        # Chevron 的主表在标签前保留空排版列；跳过空格，不跳过真实文字。
+        # 仍要求 Assets、Total assets 和 Liabilities 三个完整主表结构标记。
+        label_cells = [
+            next((cell for cell in row[table.label_column :] if cell and cell.strip()), "")
+            for row in table.grid
+        ]
+    labels = {re.sub(r"\s+", " ", (cell or "").strip().lower()).rstrip(":") for cell in label_cells}
     if table.statement_kind is StatementKind.BALANCE_SHEET:
         has_assets_section = "assets" in labels or "asset" in labels
         has_balance_total = "total assets" in labels and any(

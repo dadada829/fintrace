@@ -1,0 +1,1533 @@
+{
+  "source": {
+    "id": "N1",
+    "issuer": "Alphabet Inc.",
+    "cik": "1652044",
+    "fiscal_year": "2025",
+    "period_end": "2025-12-31",
+    "file": "goog.htm",
+    "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm",
+    "sha256": "0efd7784e2b7914381991d640beaac060f97f110360e6346d0abc7e119566658",
+    "bytes": 2616606,
+    "goodwill": {
+      "row": 334,
+      "label": "Goodwill",
+      "tag": "us-gaap:Goodwill",
+      "context": "c-20",
+      "value_million_usd": 33380
+    },
+    "equity": {
+      "row": 357,
+      "label": "Total stockholders",
+      "tag": "us-gaap:StockholdersEquity",
+      "context": "c-20",
+      "value_million_usd": 415265
+    },
+    "crosscheck": {
+      "row": 884,
+      "label": "Balance as of December 31, 2025",
+      "tag": "us-gaap:Goodwill",
+      "context": "c-20",
+      "value_million_usd": 33380
+    }
+  },
+  "tables": 185,
+  "blocks": 1337,
+  "fact_candidates": 115,
+  "extraction_gaps": 232,
+  "current_r09_candidates": [
+    {
+      "metric_code": "goodwill",
+      "value": "33380",
+      "source_table_ordinal": 77,
+      "source_cell": [
+        15,
+        9
+      ],
+      "label": "Goodwill",
+      "header_path": [],
+      "period_end": "2025-12-31",
+      "period_start": null,
+      "period_type": "point_in_time",
+      "scope": "consolidated",
+      "unit": "million",
+      "scale": 1000000,
+      "currency": "USD",
+      "extractor": "rule",
+      "period_precision": "exact",
+      "unit_source": "inherited",
+      "confidence": "0.9",
+      "xbrl_agreement": "no_data",
+      "source_authority": "statement",
+      "source_format": "html_table",
+      "source_concept": "Goodwill"
+    },
+    {
+      "metric_code": "total_equity",
+      "value": "415265",
+      "source_table_ordinal": 77,
+      "source_cell": [
+        38,
+        9
+      ],
+      "label": "Total stockholders' equity",
+      "header_path": [],
+      "period_end": "2025-12-31",
+      "period_start": null,
+      "period_type": "point_in_time",
+      "scope": "consolidated",
+      "unit": "million",
+      "scale": 1000000,
+      "currency": "USD",
+      "extractor": "rule",
+      "period_precision": "exact",
+      "unit_source": "inherited",
+      "confidence": "0.9",
+      "xbrl_agreement": "no_data",
+      "source_authority": "statement",
+      "source_format": "html_table",
+      "source_concept": "StockholdersEquity"
+    }
+  ],
+  "relevant_tables": [
+    {
+      "ordinal": 77,
+      "title": "CONSOLIDATED BALANCE SHEETS",
+      "statement_kind": "balance_sheet",
+      "authority": "statement",
+      "quality": {
+        "is_rectangular": true,
+        "numeric_ratio": 0.4806201550387597,
+        "anchor_hits": [
+          "CONSOLIDATED BALANCE SHEETS"
+        ],
+        "padded": false,
+        "source_fragments": [],
+        "extraction_parameters": {}
+      },
+      "header_rows": 5,
+      "grid": [
+        [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          null,
+          null,
+          "As of December 31,",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "",
+          null,
+          null,
+          "2024",
+          null,
+          null,
+          "",
+          null,
+          null,
+          "2025",
+          null,
+          null
+        ],
+        [
+          "Assets",
+          null,
+          null,
+          "",
+          null,
+          null,
+          "",
+          null,
+          null,
+          "",
+          null,
+          null
+        ],
+        [
+          "Current assets:",
+          null,
+          null,
+          "",
+          null,
+          null,
+          "",
+          null,
+          null,
+          "",
+          null,
+          null
+        ],
+        [
+          "Cash and cash equivalents",
+          null,
+          null,
+          "$",
+          "23,466",
+          "",
+          "",
+          null,
+          null,
+          "$",
+          "30,708",
+          ""
+        ],
+        [
+          "Marketable securities",
+          null,
+          null,
+          "72,191",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "96,135",
+          null,
+          ""
+        ],
+        [
+          "Total cash, cash equivalents, and marketable securities",
+          null,
+          null,
+          "95,657",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "126,843",
+          null,
+          ""
+        ],
+        [
+          "Accounts receivable, net",
+          null,
+          null,
+          "52,340",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "62,886",
+          null,
+          ""
+        ],
+        [
+          "Other current assets",
+          null,
+          null,
+          "15,714",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "16,309",
+          null,
+          ""
+        ],
+        [
+          "Total current assets",
+          null,
+          null,
+          "163,711",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "206,038",
+          null,
+          ""
+        ],
+        [
+          "Non-marketable securities",
+          null,
+          null,
+          "37,982",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "68,687",
+          null,
+          ""
+        ],
+        [
+          "Deferred income taxes",
+          null,
+          null,
+          "17,180",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "9,113",
+          null,
+          ""
+        ],
+        [
+          "Property and equipment, net",
+          null,
+          null,
+          "171,036",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "246,597",
+          null,
+          ""
+        ],
+        [
+          "Operating lease assets",
+          null,
+          null,
+          "13,588",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "15,221",
+          null,
+          ""
+        ],
+        [
+          "Goodwill",
+          null,
+          null,
+          "31,885",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "33,380",
+          null,
+          ""
+        ],
+        [
+          "Other non-current assets",
+          null,
+          null,
+          "14,874",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "16,245",
+          null,
+          ""
+        ],
+        [
+          "Total assets",
+          null,
+          null,
+          "$",
+          "450,256",
+          "",
+          "",
+          null,
+          null,
+          "$",
+          "595,281",
+          ""
+        ],
+        [
+          "Liabilities and Stockholders' Equity",
+          null,
+          null,
+          "",
+          null,
+          null,
+          "",
+          null,
+          null,
+          "",
+          null,
+          null
+        ],
+        [
+          "Current liabilities:",
+          null,
+          null,
+          "",
+          null,
+          null,
+          "",
+          null,
+          null,
+          "",
+          null,
+          null
+        ],
+        [
+          "Accounts payable",
+          null,
+          null,
+          "$",
+          "7,987",
+          "",
+          "",
+          null,
+          null,
+          "$",
+          "12,200",
+          ""
+        ],
+        [
+          "",
+          null,
+          null,
+          "",
+          null,
+          null,
+          "",
+          null,
+          null,
+          "",
+          null,
+          null
+        ],
+        [
+          "Accrued compensation and benefits",
+          null,
+          null,
+          "15,069",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "17,546",
+          null,
+          ""
+        ],
+        [
+          "Accrued expenses and other current liabilities",
+          null,
+          null,
+          "51,228",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "55,557",
+          null,
+          ""
+        ],
+        [
+          "Accrued revenue share",
+          null,
+          null,
+          "9,802",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "10,864",
+          null,
+          ""
+        ],
+        [
+          "Deferred revenue",
+          null,
+          null,
+          "5,036",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "6,578",
+          null,
+          ""
+        ],
+        [
+          "Total current liabilities",
+          null,
+          null,
+          "89,122",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "102,745",
+          null,
+          ""
+        ],
+        [
+          "Long-term debt",
+          null,
+          null,
+          "10,883",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "46,547",
+          null,
+          ""
+        ],
+        [
+          "Income taxes payable, non-current",
+          null,
+          null,
+          "8,782",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "9,531",
+          null,
+          ""
+        ],
+        [
+          "Operating lease liabilities",
+          null,
+          null,
+          "11,691",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "12,744",
+          null,
+          ""
+        ],
+        [
+          "Other long-term liabilities",
+          null,
+          null,
+          "4,694",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "8,449",
+          null,
+          ""
+        ],
+        [
+          "Total liabilities",
+          null,
+          null,
+          "125,172",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "180,016",
+          null,
+          ""
+        ],
+        [
+          "Commitments and Contingencies (Note 10)",
+          null,
+          null,
+          "",
+          null,
+          null,
+          "",
+          null,
+          null,
+          "",
+          null,
+          null
+        ],
+        [
+          "Stockholders' equity:",
+          null,
+          null,
+          "",
+          null,
+          null,
+          "",
+          null,
+          null,
+          "",
+          null,
+          null
+        ],
+        [
+          "Preferred stock, $0.001 par value per share, 100 shares authorized; no shares issued and outstanding",
+          null,
+          null,
+          "0",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "0",
+          null,
+          ""
+        ],
+        [
+          "Class A, Class B, and Class C stock and additional paid-in capital, $0.001 par value per share: 300,000 shares authorized (Class A 180,000, Class B 60,000, Class C 60,000); 12,211 (Class A 5,835, Class B 861, Class C 5,515) and 12,088 (Class A 5,822, Class B 837, Class C 5,429) shares issued and outstanding",
+          null,
+          null,
+          "84,800",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "93,126",
+          null,
+          ""
+        ],
+        [
+          "Accumulated other comprehensive income (loss)",
+          null,
+          null,
+          "(4,800)",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "(1,916)",
+          null,
+          ""
+        ],
+        [
+          "Retained earnings",
+          null,
+          null,
+          "245,084",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "324,055",
+          null,
+          ""
+        ],
+        [
+          "Total stockholders' equity",
+          null,
+          null,
+          "325,084",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "415,265",
+          null,
+          ""
+        ],
+        [
+          "Total liabilities and stockholders' equity",
+          null,
+          null,
+          "$",
+          "450,256",
+          "",
+          "",
+          null,
+          null,
+          "$",
+          "595,281",
+          ""
+        ]
+      ],
+      "cell_concepts": [
+        [
+          5,
+          4,
+          "CashAndCashEquivalentsAtCarryingValue"
+        ],
+        [
+          5,
+          10,
+          "CashAndCashEquivalentsAtCarryingValue"
+        ],
+        [
+          6,
+          3,
+          "MarketableSecuritiesCurrent"
+        ],
+        [
+          6,
+          9,
+          "MarketableSecuritiesCurrent"
+        ],
+        [
+          7,
+          3,
+          "CashCashEquivalentsAndShortTermInvestments"
+        ],
+        [
+          7,
+          9,
+          "CashCashEquivalentsAndShortTermInvestments"
+        ],
+        [
+          8,
+          3,
+          "AccountsReceivableNetCurrent"
+        ],
+        [
+          8,
+          9,
+          "AccountsReceivableNetCurrent"
+        ],
+        [
+          9,
+          3,
+          "OtherAssetsCurrent"
+        ],
+        [
+          9,
+          9,
+          "OtherAssetsCurrent"
+        ],
+        [
+          10,
+          3,
+          "AssetsCurrent"
+        ],
+        [
+          10,
+          9,
+          "AssetsCurrent"
+        ],
+        [
+          11,
+          3,
+          "OtherLongTermInvestments"
+        ],
+        [
+          11,
+          9,
+          "OtherLongTermInvestments"
+        ],
+        [
+          12,
+          3,
+          "DeferredIncomeTaxAssetsNet"
+        ],
+        [
+          12,
+          9,
+          "DeferredIncomeTaxAssetsNet"
+        ],
+        [
+          13,
+          3,
+          "PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization"
+        ],
+        [
+          13,
+          9,
+          "PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization"
+        ],
+        [
+          14,
+          3,
+          "OperatingLeaseRightOfUseAsset"
+        ],
+        [
+          14,
+          9,
+          "OperatingLeaseRightOfUseAsset"
+        ],
+        [
+          15,
+          3,
+          "Goodwill"
+        ],
+        [
+          15,
+          9,
+          "Goodwill"
+        ],
+        [
+          16,
+          3,
+          "OtherAssetsNoncurrent"
+        ],
+        [
+          16,
+          9,
+          "OtherAssetsNoncurrent"
+        ],
+        [
+          17,
+          4,
+          "Assets"
+        ],
+        [
+          17,
+          10,
+          "Assets"
+        ],
+        [
+          20,
+          4,
+          "AccountsPayableCurrent"
+        ],
+        [
+          20,
+          10,
+          "AccountsPayableCurrent"
+        ],
+        [
+          22,
+          3,
+          "EmployeeRelatedLiabilitiesCurrent"
+        ],
+        [
+          22,
+          9,
+          "EmployeeRelatedLiabilitiesCurrent"
+        ],
+        [
+          23,
+          3,
+          "AccruedLiabilitiesCurrent"
+        ],
+        [
+          23,
+          9,
+          "AccruedLiabilitiesCurrent"
+        ],
+        [
+          24,
+          3,
+          "AccruedRevenueShare"
+        ],
+        [
+          24,
+          9,
+          "AccruedRevenueShare"
+        ],
+        [
+          25,
+          3,
+          "ContractWithCustomerLiabilityCurrent"
+        ],
+        [
+          25,
+          9,
+          "ContractWithCustomerLiabilityCurrent"
+        ],
+        [
+          26,
+          3,
+          "LiabilitiesCurrent"
+        ],
+        [
+          26,
+          9,
+          "LiabilitiesCurrent"
+        ],
+        [
+          27,
+          3,
+          "LongTermDebtNoncurrent"
+        ],
+        [
+          27,
+          9,
+          "LongTermDebtNoncurrent"
+        ],
+        [
+          28,
+          3,
+          "AccruedIncomeTaxesNoncurrent"
+        ],
+        [
+          28,
+          9,
+          "AccruedIncomeTaxesNoncurrent"
+        ],
+        [
+          29,
+          3,
+          "OperatingLeaseLiabilityNoncurrent"
+        ],
+        [
+          29,
+          9,
+          "OperatingLeaseLiabilityNoncurrent"
+        ],
+        [
+          30,
+          3,
+          "OtherLiabilitiesNoncurrent"
+        ],
+        [
+          30,
+          9,
+          "OtherLiabilitiesNoncurrent"
+        ],
+        [
+          31,
+          3,
+          "Liabilities"
+        ],
+        [
+          31,
+          9,
+          "Liabilities"
+        ],
+        [
+          32,
+          3,
+          "CommitmentsAndContingencies"
+        ],
+        [
+          32,
+          9,
+          "CommitmentsAndContingencies"
+        ],
+        [
+          34,
+          0,
+          "PreferredStockSharesOutstanding"
+        ],
+        [
+          34,
+          3,
+          "ConvertiblePreferredStockNonredeemableOrRedeemableIssuerOptionValue"
+        ],
+        [
+          34,
+          9,
+          "ConvertiblePreferredStockNonredeemableOrRedeemableIssuerOptionValue"
+        ],
+        [
+          35,
+          0,
+          "CommonStockSharesOutstanding"
+        ],
+        [
+          35,
+          3,
+          "CommonStocksIncludingAdditionalPaidInCapital"
+        ],
+        [
+          35,
+          9,
+          "CommonStocksIncludingAdditionalPaidInCapital"
+        ],
+        [
+          36,
+          3,
+          "AccumulatedOtherComprehensiveIncomeLossNetOfTax"
+        ],
+        [
+          36,
+          9,
+          "AccumulatedOtherComprehensiveIncomeLossNetOfTax"
+        ],
+        [
+          37,
+          3,
+          "RetainedEarningsAccumulatedDeficit"
+        ],
+        [
+          37,
+          9,
+          "RetainedEarningsAccumulatedDeficit"
+        ],
+        [
+          38,
+          3,
+          "StockholdersEquity"
+        ],
+        [
+          38,
+          9,
+          "StockholdersEquity"
+        ],
+        [
+          39,
+          4,
+          "LiabilitiesAndStockholdersEquity"
+        ],
+        [
+          39,
+          10,
+          "LiabilitiesAndStockholdersEquity"
+        ]
+      ],
+      "nearby_blocks": [
+        {
+          "block_type": "para",
+          "order_index": 741,
+          "bbox": null,
+          "text": "47.",
+          "page_no": null,
+          "heading_level": null,
+          "source_table_ordinal": null,
+          "source_anchor": "html[1]>body[1]>div[804]>div[1]>div[1]#1"
+        },
+        {
+          "block_type": "table",
+          "order_index": 742,
+          "bbox": null,
+          "text": "",
+          "page_no": null,
+          "heading_level": null,
+          "source_table_ordinal": 76,
+          "source_anchor": "html[1]>body[1]>div[806]>div[1]>table[1]#1"
+        },
+        {
+          "block_type": "para",
+          "order_index": 743,
+          "bbox": null,
+          "text": "Alphabet Inc.",
+          "page_no": null,
+          "heading_level": null,
+          "source_table_ordinal": null,
+          "source_anchor": "html[1]>body[1]>div[807]#1"
+        },
+        {
+          "block_type": "para",
+          "order_index": 744,
+          "bbox": null,
+          "text": "CONSOLIDATED BALANCE SHEETS",
+          "page_no": null,
+          "heading_level": null,
+          "source_table_ordinal": null,
+          "source_anchor": "html[1]>body[1]>div[808]#1"
+        },
+        {
+          "block_type": "para",
+          "order_index": 745,
+          "bbox": null,
+          "text": "(in millions, except par value per share amounts)",
+          "page_no": null,
+          "heading_level": null,
+          "source_table_ordinal": null,
+          "source_anchor": "html[1]>body[1]>div[809]>table[1]#1"
+        },
+        {
+          "block_type": "table",
+          "order_index": 746,
+          "bbox": null,
+          "text": "",
+          "page_no": null,
+          "heading_level": null,
+          "source_table_ordinal": 77,
+          "source_anchor": "html[1]>body[1]>div[809]>table[1]#2"
+        },
+        {
+          "block_type": "para",
+          "order_index": 747,
+          "bbox": null,
+          "text": "See accompanying notes.",
+          "page_no": null,
+          "heading_level": null,
+          "source_table_ordinal": null,
+          "source_anchor": "html[1]>body[1]>div[810]#1"
+        }
+      ]
+    },
+    {
+      "ordinal": 138,
+      "title": null,
+      "statement_kind": "other",
+      "authority": "unknown",
+      "quality": {
+        "is_rectangular": true,
+        "numeric_ratio": 0.49122807017543857,
+        "anchor_hits": [],
+        "padded": false,
+        "source_fragments": [],
+        "extraction_parameters": {}
+      },
+      "header_rows": 3,
+      "grid": [
+        [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          null,
+          null,
+          "Google Services",
+          null,
+          null,
+          "",
+          null,
+          null,
+          "Google Cloud",
+          null,
+          null,
+          "",
+          null,
+          null,
+          "Other Bets",
+          null,
+          null,
+          "",
+          null,
+          null,
+          "Total",
+          null,
+          null
+        ],
+        [
+          "Balance as of December 31, 2023",
+          null,
+          null,
+          "$",
+          "21,118",
+          "",
+          "",
+          null,
+          null,
+          "$",
+          "7,199",
+          "",
+          "",
+          null,
+          null,
+          "$",
+          "881",
+          "",
+          "",
+          null,
+          null,
+          "$",
+          "29,198",
+          ""
+        ],
+        [
+          "Additions",
+          null,
+          null,
+          "2,441",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "295",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "0",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "2,736",
+          null,
+          ""
+        ],
+        [
+          "Foreign currency translation and other adjustments",
+          null,
+          null,
+          "(38)",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "(4)",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "(7)",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "(49)",
+          null,
+          ""
+        ],
+        [
+          "Balance as of December 31, 2024",
+          null,
+          null,
+          "23,521",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "7,490",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "874",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "31,885",
+          null,
+          ""
+        ],
+        [
+          "Additions",
+          null,
+          null,
+          "1,269",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "163",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "0",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "1,432",
+          null,
+          ""
+        ],
+        [
+          "Foreign currency translation and other adjustments",
+          null,
+          null,
+          "80",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "7",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "(24)",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "63",
+          null,
+          ""
+        ],
+        [
+          "Balance as of December 31, 2025",
+          null,
+          null,
+          "$",
+          "24,870",
+          "",
+          "",
+          null,
+          null,
+          "$",
+          "7,660",
+          "",
+          "",
+          null,
+          null,
+          "$",
+          "850",
+          "",
+          "",
+          null,
+          null,
+          "$",
+          "33,380",
+          ""
+        ]
+      ],
+      "cell_concepts": [
+        [
+          2,
+          4,
+          "Goodwill"
+        ],
+        [
+          2,
+          10,
+          "Goodwill"
+        ],
+        [
+          2,
+          16,
+          "Goodwill"
+        ],
+        [
+          2,
+          22,
+          "Goodwill"
+        ],
+        [
+          3,
+          3,
+          "GoodwillAcquiredDuringPeriod"
+        ],
+        [
+          3,
+          9,
+          "GoodwillAcquiredDuringPeriod"
+        ],
+        [
+          3,
+          15,
+          "GoodwillAcquiredDuringPeriod"
+        ],
+        [
+          3,
+          21,
+          "GoodwillAcquiredDuringPeriod"
+        ],
+        [
+          4,
+          3,
+          "GoodwillTranslationAndPurchaseAccountingAdjustments"
+        ],
+        [
+          4,
+          9,
+          "GoodwillTranslationAndPurchaseAccountingAdjustments"
+        ],
+        [
+          4,
+          15,
+          "GoodwillTranslationAndPurchaseAccountingAdjustments"
+        ],
+        [
+          4,
+          21,
+          "GoodwillTranslationAndPurchaseAccountingAdjustments"
+        ],
+        [
+          5,
+          3,
+          "Goodwill"
+        ],
+        [
+          5,
+          9,
+          "Goodwill"
+        ],
+        [
+          5,
+          15,
+          "Goodwill"
+        ],
+        [
+          5,
+          21,
+          "Goodwill"
+        ],
+        [
+          6,
+          3,
+          "GoodwillAcquiredDuringPeriod"
+        ],
+        [
+          6,
+          9,
+          "GoodwillAcquiredDuringPeriod"
+        ],
+        [
+          6,
+          15,
+          "GoodwillAcquiredDuringPeriod"
+        ],
+        [
+          6,
+          21,
+          "GoodwillAcquiredDuringPeriod"
+        ],
+        [
+          7,
+          3,
+          "GoodwillTranslationAndPurchaseAccountingAdjustments"
+        ],
+        [
+          7,
+          9,
+          "GoodwillTranslationAndPurchaseAccountingAdjustments"
+        ],
+        [
+          7,
+          15,
+          "GoodwillTranslationAndPurchaseAccountingAdjustments"
+        ],
+        [
+          7,
+          21,
+          "GoodwillTranslationAndPurchaseAccountingAdjustments"
+        ],
+        [
+          8,
+          4,
+          "Goodwill"
+        ],
+        [
+          8,
+          10,
+          "Goodwill"
+        ],
+        [
+          8,
+          16,
+          "Goodwill"
+        ],
+        [
+          8,
+          22,
+          "Goodwill"
+        ]
+      ],
+      "nearby_blocks": [
+        {
+          "block_type": "para",
+          "order_index": 1096,
+          "bbox": null,
+          "text": "In December 2025, we entered into a definitive agreement to acquire Intersect, which provides data center and energy infrastructure solutions, for $ 4.8 billion in cash, plus the assumption of debt. The acquisition of Intersect is expected to close in the first half of 2026, subject to customary closing conditions.",
+          "page_no": null,
+          "heading_level": null,
+          "source_table_ordinal": null,
+          "source_anchor": "html[1]>body[1]>ix:continuation[31]>div[3]#1"
+        },
+        {
+          "block_type": "para",
+          "order_index": 1097,
+          "bbox": null,
+          "text": "Note 9. Goodwill",
+          "page_no": null,
+          "heading_level": null,
+          "source_table_ordinal": null,
+          "source_anchor": "html[1]>body[1]>div[910]#1"
+        },
+        {
+          "block_type": "para",
+          "order_index": 1098,
+          "bbox": null,
+          "text": "Changes in the carrying amount of goodwill for the years ended December 31, 2024 and 2025 were as follows (in millions):",
+          "page_no": null,
+          "heading_level": null,
+          "source_table_ordinal": null,
+          "source_anchor": "html[1]>body[1]>ix:nonnumeric[4]>ix:continuation[1]>div[1]#1"
+        },
+        {
+          "block_type": "para",
+          "order_index": 1099,
+          "bbox": null,
+          "text": "74.",
+          "page_no": null,
+          "heading_level": null,
+          "source_table_ordinal": null,
+          "source_anchor": "html[1]>body[1]>div[911]>div[1]>div[1]#1"
+        },
+        {
+          "block_type": "table",
+          "order_index": 1100,
+          "bbox": null,
+          "text": "",
+          "page_no": null,
+          "heading_level": null,
+          "source_table_ordinal": 137,
+          "source_anchor": "html[1]>body[1]>div[912]>div[1]>table[1]#1"
+        },
+        {
+          "block_type": "table",
+          "order_index": 1101,
+          "bbox": null,
+          "text": "",
+          "page_no": null,
+          "heading_level": null,
+          "source_table_ordinal": 138,
+          "source_anchor": "html[1]>body[1]>ix:continuation[32]>ix:continuation[1]>div[1]>table[1]#1"
+        },
+        {
+          "block_type": "para",
+          "order_index": 1102,
+          "bbox": null,
+          "text": "Note 10. Commitments and Contingencies",
+          "page_no": null,
+          "heading_level": null,
+          "source_table_ordinal": null,
+          "source_anchor": "html[1]>body[1]>div[914]#1"
+        }
+      ]
+    }
+  ],
+  "warnings": []
+}

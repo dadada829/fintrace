@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="6" time="0.443" timestamp="2026-10-25T18:40:57.259806+08:00" hostname="wyh"><testcase classname="tests.test_r09_html_input" name="test_chevron_actual_primary_structure_survives_leading_layout_columns" time="0.015"><failure message="AssertionError: assert 'unknown' == 'statement'&#10;  &#10;  - statement&#10;  + unknown">def test_chevron_actual_primary_structure_survives_leading_layout_columns():
+        record = next(t for t in _records("N2") if t["ordinal"] == 156)
+        assert record["grid"][4][:4] == ["", None, None, "Assets"]
+&gt;       assert table_authority(_table(record)) == "statement"
+E       AssertionError: assert 'unknown' == 'statement'
+E         
+E         - statement
+E         + unknown
+
+backend\tests\test_r09_html_input.py:42: AssertionError</failure></testcase><testcase classname="tests.test_r09_html_input" name="test_chevron_missing_primary_sections_do_not_get_statement_authority[Assets]" time="0.001" /><testcase classname="tests.test_r09_html_input" name="test_chevron_missing_primary_sections_do_not_get_statement_authority[Total Assets]" time="0.001" /><testcase classname="tests.test_r09_html_input" name="test_chevron_missing_primary_sections_do_not_get_statement_authority[Liabilities and Equity]" time="0.001" /><testcase classname="tests.test_r09_html_input" name="test_chevron_actual_segment_table_does_not_become_primary" time="0.001" /><testcase classname="tests.test_r09_html_input" name="test_berkshire_actual_parent_heading_cannot_inherit_consolidated_scope" time="0.022"><failure message="AssertionError: assert &lt;Scope.CONSOL...consolidated'&gt; == &lt;Scope.PARENT: 'parent'&gt;&#10;  &#10;  - parent&#10;  + consolidated">def test_berkshire_actual_parent_heading_cannot_inherit_consolidated_scope():
+        records = _records("N5")
+        scopes = resolve_scopes([_table(r) for r in records], _blocks(records))
+        assert scopes[34] == Scope.CONSOLIDATED
+&gt;       assert scopes[113] == Scope.PARENT
+E       AssertionError: assert &lt;Scope.CONSOL...consolidated'&gt; == &lt;Scope.PARENT: 'parent'&gt;
+E         
+E         - parent
+E         + consolidated
+
+backend\tests\test_r09_html_input.py:64: AssertionError</failure></testcase></testsuite></testsuites>

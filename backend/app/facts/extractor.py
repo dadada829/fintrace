@@ -160,6 +160,11 @@ _SECTION_PARENT_RE = re.compile(
     r"parent[\s-]?company[\s-]?only|parent-only|母公司|本部",
     re.I,
 )
+# Berkshire 的母公司标题没有 only；只接受大写发行人行末的完整括号标记。
+# 正文里的 parent company、括号后的介绍句均不能切换小节口径。
+_PARENTHETICAL_PARENT_HEADING_RE = re.compile(
+    r"[A-Z0-9][A-Z0-9 &.,'’/-]{1,119}\s+\((?i:parent company)\)"
+)
 # 单体简明报表的标题句式：`Group Inc. - Condensed Balance Sheets`（gs 实测）/
 # `Condensed Balance Sheets`（jd [3605]）。**不含 "consolidated" 的才算** ——
 # jd 的 `Selected Condensed Consolidated ... Information` 是含合并列的报表，
@@ -238,7 +243,11 @@ def _detect_section_scope(text: str) -> Scope | None:
     实测它把 baba VIE 表 / jd 母公司表后面的状态改回合并）。合并口径由表自己的
     标题（第一趟）或文档级回退给，不需要小节级重申。
     """
-    if _SECTION_PARENT_RE.search(text) or _is_condensed_entity_title(text):
+    if (
+        _SECTION_PARENT_RE.search(text)
+        or _PARENTHETICAL_PARENT_HEADING_RE.fullmatch(text)
+        or _is_condensed_entity_title(text)
+    ):
         return Scope.PARENT
     return None
 
