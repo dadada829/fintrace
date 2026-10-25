@@ -1,0 +1,152 @@
+{
+  "producer_commit": "d4b0903",
+  "protected_overlap": 0,
+  "cases": [
+    {
+      "source": {
+        "id": "N4",
+        "issuer": "Meta Platforms, Inc.",
+        "cik": "1326801",
+        "fiscal_year": "2025",
+        "period_end": "2025-12-31",
+        "file": "meta.htm",
+        "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/meta-20251231.htm",
+        "sha256": "3fbf85d33149f140ce14920d5b404b8348f74910d747de15fcf9510f26447cf4",
+        "bytes": 2371857,
+        "goodwill": {
+          "row": 211,
+          "label": "Goodwill",
+          "tag": "us-gaap:Goodwill",
+          "context": "c-5",
+          "value_million_usd": 24534
+        },
+        "equity": {
+          "row": 232,
+          "label": "Total stockholders",
+          "tag": "us-gaap:StockholdersEquity",
+          "context": "c-5",
+          "value_million_usd": 217243
+        },
+        "crosscheck": {
+          "row": 527,
+          "label": "December 31, 2025",
+          "tag": "us-gaap:Goodwill",
+          "context": "c-5",
+          "value_million_usd": 24534
+        },
+        "ticker": "META",
+        "entity_key": "1326801",
+        "local_path": "backend/var/p5-r09-research-20261024/meta.htm"
+      },
+      "expected": [
+        {
+          "metric_code": "total_revenue",
+          "value": "200966",
+          "source_table_ordinal": 26,
+          "source_cell": [
+            3,
+            4
+          ],
+          "label": "Revenue",
+          "header_path": [],
+          "period_end": "2025-12-31",
+          "period_start": "2025-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "RevenueFromContractWithCustomerExcludingAssessedTax"
+        },
+        {
+          "metric_code": "total_revenue",
+          "value": "164501",
+          "source_table_ordinal": 26,
+          "source_cell": [
+            3,
+            10
+          ],
+          "label": "Revenue",
+          "header_path": [],
+          "period_end": "2024-12-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "RevenueFromContractWithCustomerExcludingAssessedTax"
+        },
+        {
+          "metric_code": "cfo_operating",
+          "value": "115800",
+          "source_table_ordinal": 29,
+          "source_cell": [
+            22,
+            3
+          ],
+          "label": "Net cash provided by operating activities",
+          "header_path": [],
+          "period_end": "2025-12-31",
+          "period_start": "2025-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "NetCashProvidedByUsedInOperatingActivities"
+        },
+        {
+          "metric_code": "cfo_operating",
+          "value": "91328",
+          "source_table_ordinal": 29,
+          "source_cell": [
+            22,
+            9
+          ],
+          "label": "Net cash provided by operating activities",
+          "header_path": [],
+          "period_end": "2024-12-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "NetCashProvidedByUsedInOperatingActivities"
+        }
+      ],
+      "candidate_count": 4,
+      "expected_duplicates": 0
+    }
+  ],
+  "native_results_sha256": "ef1ffc8adcbc4cefe3cc70c21fc4636b6157dc22920510404d431bcbd1d6dfd0"
+}

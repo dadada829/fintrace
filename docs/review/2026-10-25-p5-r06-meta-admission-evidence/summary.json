@@ -1,0 +1,123 @@
+{
+  "status": "actual_engineering_admission_and_independent_readback_passed",
+  "producer_commit": "d4b0903",
+  "product_gate": {
+    "producer_commit": "d4b090364e0d6220188a36bc3345e4c5326789c8",
+    "checks": {
+      "uv 依赖锁一致性": true,
+      "ruff 检查": true,
+      "ruff 格式检查": true,
+      "backend 快速测试": true
+    },
+    "parallel_files_restored_and_sha256_verified": 13,
+    "private_gate_log_sha256": "1788acd99bfb11200a5f706fe5d8d6dee1464d325ed758261febedb02c50c50b",
+    "pushed": false
+  },
+  "actual_engineering_actor": {
+    "name": "wyh\\fintrace-engineering",
+    "sid": "S-1-5-21-209110835-2573414607-402027490-1011"
+  },
+  "database": "fintrace_p5_r06_meta_b60c38b811dc4cac",
+  "writer_role": "p5_r06m_wr_b60c38b811dc4cac",
+  "reader_role": "p5_r06m_ro_b60c38b811dc4cac",
+  "independent_check_actor": {
+    "name": "wyh\\wyh30",
+    "sid": "S-1-5-21-209110835-2573414607-402027490-1003"
+  },
+  "counts": {
+    "documents": 1,
+    "tables": 73,
+    "table_cells": 17427,
+    "blocks": 1471,
+    "chunks": 1140,
+    "facts": 4,
+    "chunk_embeddings": 0,
+    "ingest_jobs": 1
+  },
+  "qualified_primary_facts": 4,
+  "snapshots": 1,
+  "case": {
+    "ticker": "META",
+    "source_sha256": "3fbf85d33149f140ce14920d5b404b8348f74910d747de15fcf9510f26447cf4",
+    "original_bytes": 2371857,
+    "entity_id": "ee036a64-0713-4f33-9ea3-4f4fa43426ee",
+    "doc_id": "e729a3e3-fab7-4884-ab2c-42445492c6d3",
+    "job_id": "b8f4f3bf-f0ff-4dd8-a837-36800f7c9746",
+    "candidate_count": 4,
+    "commit": {
+      "written": 4,
+      "superseded": 0,
+      "rejected_conflicts": 0,
+      "duplicates": 0,
+      "gaps": 0,
+      "unresolved_cells": 0,
+      "conflict_details": [],
+      "duplicate_details": []
+    },
+    "embed_state": "skipped"
+  },
+  "calculation": {
+    "ticker": "META",
+    "qualified_primary_facts": 4,
+    "growth_decimal": {
+      "total_revenue": "0.2216703849824621126923240588",
+      "cfo_operating": "0.2679572529782761037140854940"
+    },
+    "growth_difference_decimal": "-0.0462868679958139910217614352",
+    "independent_fraction": "-86924119/1877943416",
+    "fraction_decimal28": "-0.04628686799581399102176143522",
+    "sequential_rounding_delta": "2E-29",
+    "source_fact_ids": {
+      "total_revenue/2024-12-31": "6ab19f0a-0f98-42e4-a562-efa7e8141ca2",
+      "total_revenue/2025-12-31": "6d2244a8-da3b-46dd-a320-33f4fa25e240",
+      "cfo_operating/2024-12-31": "797937ca-90b8-4a9e-9a2e-6c7e4d883e1b",
+      "cfo_operating/2025-12-31": "79ce5bf8-fea2-4a04-91f9-5c1b78c17160"
+    },
+    "snapshot_sha256": "f2f08fdd3f7d7320e5da05288c0d2aa1088332274df8e5d19a4daa95ab1a6dca",
+    "new_gold": 0,
+    "threshold_selected": false,
+    "model_send_attempts": 0
+  },
+  "tests": {
+    "preflight-tests": {
+      "tests": "20",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "2.257"
+    },
+    "snapshot-tests": {
+      "tests": "17",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.267"
+    }
+  },
+  "new_gold": 0,
+  "new_source_families": 0,
+  "threshold_selected": false,
+  "model_send_attempts": 0,
+  "evidence_sha256": {
+    "artifacts/calculation.json": "4ee9ccd12b671f3990372ed5dbe6ae2e3ae3581b7483f56de7d8597df3966ae5",
+    "artifacts/ingestion.json": "6bf4ae3b0bbfb2b2beae73cb8709c4f686f5f71844baa9832db949da4a978f8d",
+    "artifacts/META/ingestion.json": "2916cdc4813db44e3201dddf8c0ec3dae4320725d4ebc55f97a1412e332f0df5",
+    "artifacts/META/resources.json": "c1503bb63d40245d8048a2acaccb198eb479e508a933ecf9087a14a7b104e08d",
+    "artifacts/META/snapshot.json": "a3b92af93462a8c5fc79e0d13b0a27d68945472d6c29b848f0def1b8ddd84cba",
+    "artifacts/readback.json": "646a09ad7dd8c8d5859c1134338c690afcd613122aa28b2aca17859032f61e5b",
+    "artifacts/reader-binding.json": "9235290e8af2cdc4d3637ab4b2e07ecc6466e2d8d3744bee53f2defe0978f7ac",
+    "source-spec.json": "b94e3d37781653d0722389d1c604b983f02099cc5f66da6586cc6d210cb2c1ae",
+    "product-gate.json": "1aa125cccafda7b6be63bbf8b07a5a516a8e240d605b0a9d962bf95088f11fd5",
+    "runtime-manifest.json": "17694ec2a3de2ccb10f0bd6c53aa424d3713b5d213dece56a3c170731ba88621",
+    "environment-plan.json": "aab0369dad76068fb90233ef1dbe248038ed03e4aa4db2f3d71b55b946468b78",
+    "database-ready.json": "78c62911d660e0d951c47393ed1edb4012684ad2da3d020e27798ac6592f3771",
+    "engineering-start.json": "93814ece43a94eeb45b394d66af9538ec4cc997ac509f1b412262324b16ac2ef",
+    "execution-receipt.json": "6206edefe66c03f28ab6c104d8deeeed14797ed8892d64db7fd99490c11cbcc6",
+    "owner-readback.json": "01262da38d39a9e36b128225566b1497897cb781b685e0ef7137c8c1678cd627",
+    "preflight-tests.xml": "0ed3e633e1ff151cec7943b2446e3225ffee6a70eb9c97412b5ccda8cf4f67f1",
+    "snapshot-tests.xml": "aecbffd2b3d01df0f16164f89d524426471d670062956bd8866515d847d535ca",
+    "test_preflight.py": "77d9bbcf4a005b0df382d2ad7902954d588921cbe09e0bda9239d74c91eaf089",
+    "test_snapshots.py": "023f9c68ea0c2b2d6a3540b1747df1351ad55d997621ac89b2702dd8d55af6d7",
+    "record_result.py": "162660aa784af8b867c22771f008108e7f4c65e28655584fab9f597d2961613b"
+  }
+}
