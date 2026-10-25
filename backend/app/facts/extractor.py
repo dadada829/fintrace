@@ -70,7 +70,12 @@ from app.facts.models import (
     UnitSource,
     default_period_type,
 )
-from app.facts.pdf_guard import canonical_label, pdf_row_error, pdf_value_error
+from app.facts.pdf_guard import (
+    canonical_label,
+    is_standalone_pdf_revenue,
+    pdf_row_error,
+    pdf_value_error,
+)
 from app.ingest.models import BlockData, BlockKind, Extractor, StatementKind, TableData
 from app.ingest.normalize import is_blank, parse_number
 from app.ingest.periods import (
@@ -510,6 +515,8 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
             section = ""
         candidate_label = label
         metric: MetricDef | None = match_metric(canonical_label(label))
+        if metric is None and is_standalone_pdf_revenue(table, row_idx):
+            metric = by_code("total_revenue")
         if metric is not None and metric.code == "net_income" and section:
             # A 股利润表可能把“归属于母公司股东的”单独放在无数值行，下一行只写
             # “净利润”。裸标签仍优先的一般规则会抹掉这个限制口径，错把归母净利润

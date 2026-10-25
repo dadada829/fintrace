@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="12" time="1.094" timestamp="2026-10-25T13:00:29.675689+08:00" hostname="wyh"><testcase classname="tests.test_pdf_text_alignment" name="test_three_real_statements_restore_all_periods_and_monetary_caliber[S]" time="0.119"><failure message="AssertionError: assert set() == {Decimal('621...al('1001278')}&#10;  &#10;  Extra items in the right set:&#10;  Decimal('621154')&#10;  Decimal('821461')&#10;  Decimal('1001278')&#10;  Use -v to get more diff">cases = [{'source': {'source_id': 's-annual-pdf', 'url': 'https://d18rn0p25nwr6d.cloudfront.net/CIK-0001583708/29af6ca3-0782-4...,750  \n243,635 \nThe accompanying notes are an integral part of these consolidated financial statements.\n83\n', ...}]
+index = 0
+
+    @pytest.mark.parametrize("index", [0, 1, 2], ids=["S", "OKTA", "CRWD"])
+    def test_three_real_statements_restore_all_periods_and_monetary_caliber(cases, index):
+        case = cases[index]
+        tables, page = parse_captured(case)
+        facts, _ = extract_facts(tables, [])
+        by_metric = {
+            metric: sorted((f for f in facts if f.metric_code == metric), key=lambda f: f.period_end, reverse=True)
+            for metric in case["expected"]
+        }
+        for metric, expected in case["expected"].items():
+            candidates = by_metric[metric]
+&gt;           assert {f.value for f in candidates} == set(map(Decimal, expected["annual_columns"]))
+E           AssertionError: assert set() == {Decimal('621...al('1001278')}
+E             
+E             Extra items in the right set:
+E             Decimal('621154')
+E             Decimal('821461')
+E             Decimal('1001278')
+E             Use -v to get more diff
+
+backend\tests\test_pdf_text_alignment.py:76: AssertionError</failure></testcase><testcase classname="tests.test_pdf_text_alignment" name="test_three_real_statements_restore_all_periods_and_monetary_caliber[OKTA]" time="0.055"><failure message="AssertionError: assert set() == {Decimal('226...cimal('2919')}&#10;  &#10;  Extra items in the right set:&#10;  Decimal('2610')&#10;  Decimal('2919')&#10;  Decimal('2263')&#10;  Use -v to get more diff">cases = [{'source': {'source_id': 's-annual-pdf', 'url': 'https://d18rn0p25nwr6d.cloudfront.net/CIK-0001583708/29af6ca3-0782-4...,750  \n243,635 \nThe accompanying notes are an integral part of these consolidated financial statements.\n83\n', ...}]
+index = 1
+
+    @pytest.mark.parametrize("index", [0, 1, 2], ids=["S", "OKTA", "CRWD"])
+    def test_three_real_statements_restore_all_periods_and_monetary_caliber(cases, index):
+        case = cases[index]
+        tables, page = parse_captured(case)
+        facts, _ = extract_facts(tables, [])
+        by_metric = {
+            metric: sorted((f for f in facts if f.metric_code == metric), key=lambda f: f.period_end, reverse=True)
+            for metric in case["expected"]
+        }
+        for metric, expected in case["expected"].items():
+            candidates = by_metric[metric]
+&gt;           assert {f.value for f in candidates} == set(map(Decimal, expected["annual_columns"]))
+E           AssertionError: assert set() == {Decimal('226...cimal('2919')}
+E             
+E             Extra items in the right set:
+E             Decimal('2610')
+E             Decimal('2919')
+E             Decimal('2263')
+E             Use -v to get more diff
+
+backend\tests\test_pdf_text_alignment.py:76: AssertionError</failure></testcase><testcase classname="tests.test_pdf_text_alignment" name="test_three_real_statements_restore_all_periods_and_monetary_caliber[CRWD]" time="0.078"><failure message="AssertionError: assert set() == {Decimal('305...al('4812005')}&#10;  &#10;  Extra items in the right set:&#10;  Decimal('3953624')&#10;  Decimal('3055555')&#10;  Decimal('4812005')&#10;  Use -v to get more diff">cases = [{'source': {'source_id': 's-annual-pdf', 'url': 'https://d18rn0p25nwr6d.cloudfront.net/CIK-0001583708/29af6ca3-0782-4...,750  \n243,635 \nThe accompanying notes are an integral part of these consolidated financial statements.\n83\n', ...}]
+index = 2
+
+    @pytest.mark.parametrize("index", [0, 1, 2], ids=["S", "OKTA", "CRWD"])
+    def test_three_real_statements_restore_all_periods_and_monetary_caliber(cases, index):
+        case = cases[index]
+        tables, page = parse_captured(case)
+        facts, _ = extract_facts(tables, [])
+        by_metric = {
+            metric: sorted((f for f in facts if f.metric_code == metric), key=lambda f: f.period_end, reverse=True)
+            for metric in case["expected"]
+        }
+        for metric, expected in case["expected"].items():
+            candidates = by_metric[metric]
+&gt;           assert {f.value for f in candidates} == set(map(Decimal, expected["annual_columns"]))
+E           AssertionError: assert set() == {Decimal('305...al('4812005')}
+E             
+E             Extra items in the right set:
+E             Decimal('3953624')
+E             Decimal('3055555')
+E             Decimal('4812005')
+E             Use -v to get more diff
+
+backend\tests\test_pdf_text_alignment.py:76: AssertionError</failure></testcase><testcase classname="tests.test_pdf_text_alignment" name="test_real_mixed_money_and_share_units_use_explicit_monetary_scale" time="0.009"><failure message="AssertionError: assert ('thousand', 1000) == ('million', 1000000)&#10;  &#10;  At index 0 diff: 'thousand' != 'million'&#10;  Use -v to get more diff">cases = [{'source': {'source_id': 's-annual-pdf', 'url': 'https://d18rn0p25nwr6d.cloudfront.net/CIK-0001583708/29af6ca3-0782-4...,750  \n243,635 \nThe accompanying notes are an integral part of these consolidated financial statements.\n83\n', ...}]
+
+    def test_real_mixed_money_and_share_units_use_explicit_monetary_scale(cases):
+        text = next(c for c in cases if c["source"]["ticker"] == "OKTA")["page_text"]
+&gt;       assert detect_unit_scale(text) == ("million", 1_000_000)
+E       AssertionError: assert ('thousand', 1000) == ('million', 1000000)
+E         
+E         At index 0 diff: 'thousand' != 'million'
+E         Use -v to get more diff
+
+backend\tests\test_pdf_text_alignment.py:93: AssertionError</failure></testcase><testcase classname="tests.test_pdf_text_alignment" name="test_revenue_is_not_added_as_an_unrestricted_dictionary_alias" time="0.003" /><testcase classname="tests.test_pdf_text_alignment" name="test_bare_revenue_does_not_escape_primary_statement_structure[mda]" time="0.040" /><testcase classname="tests.test_pdf_text_alignment" name="test_bare_revenue_does_not_escape_primary_statement_structure[nonconsolidated]" time="0.041" /><testcase classname="tests.test_pdf_text_alignment" name="test_bare_revenue_does_not_escape_primary_statement_structure[extra_revenue]" time="0.048" /><testcase classname="tests.test_pdf_text_alignment" name="test_bare_revenue_does_not_escape_primary_statement_structure[revenue_component]" time="0.058" /><testcase classname="tests.test_pdf_text_alignment" name="test_bare_revenue_does_not_escape_primary_statement_structure[missing_gross]" time="0.048" /><testcase classname="tests.test_pdf_text_alignment" name="test_fallback_does_not_run_on_pages_without_a_standalone_statement_title" time="0.031" /><testcase classname="tests.test_pdf_text_alignment" name="test_original_two_views_keep_their_source_grid_and_coordinates" time="0.015" /></testsuite></testsuites>

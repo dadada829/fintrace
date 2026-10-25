@@ -224,6 +224,7 @@ def compute_quality(table: TableData, *, anchor_hits: tuple[str, ...] = ()) -> E
         anchor_hits=anchor_hits,
         padded=table.padded,
         source_fragments=tuple(table.source_fragments),
+        extraction_parameters=dict(table.quality.extraction_parameters),
     )
 
 

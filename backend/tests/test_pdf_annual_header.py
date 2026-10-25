@@ -60,8 +60,14 @@ def test_actual_annual_heading_supplies_exact_period_and_keeps_amounts(cases, in
     if index == 0:
         for code, amount in zip(metrics, ("1316191", "261877", "1054314"), strict=True):
             assert {c.value for c in current if c.metric_code == code} == {Decimal(amount)}
+    elif index == 1:
+        # 后继已支持主表独立 Revenue 标签；旧线框视图的成本／毛利列错位仍拒收。
+        assert {c.value for c in current if c.metric_code == "total_revenue"} == {
+            Decimal("1001278")
+        }
+        assert not [c for c in current if c.metric_code in {"cost_of_revenue", "gross_profit"}]
     else:
-        # S/OKTA 的期间可识别，但数值列/质量等其他输入缺口仍应拒收。
+        # Okta 的旧低质量视图继续拒收；新对齐视图另有真实原页回归。
         assert not [c for c in current if c.metric_code in metrics]
 
 

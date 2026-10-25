@@ -6,7 +6,7 @@ import re
 
 from app.facts.metric_dict import normalize_label
 from app.facts.models import MetricDef
-from app.ingest.models import Extractor, TableData
+from app.ingest.models import Extractor, StatementKind, TableData
 from app.ingest.normalize import is_blank, parse_number
 
 _PDF = frozenset({Extractor.PDF_LINES, Extractor.PDF_TEXT})
@@ -30,10 +30,45 @@ _PER_SHARE_UNIT = re.compile(r"[（(]\s*(?:人民币)?元\s*/\s*(?:股|每股)\s
 def canonical_label(text: str) -> str:
     """去掉编号/脚注和中文排版空格，保留英文词间边界。"""
     text = _ENUMERATION.sub("", text.strip())
+    text = re.sub(r"\s+[$¥￥€£]$", "", text)
     text = re.sub(r"\s*[（(](?:[a-z]|\d{1,2}|亏损[^）)]*|净亏损[^）)]*)[）)]$", "", text)
     normalized = normalize_label(text)
     normalized = re.sub(r"(?<=[\u3400-\u9fff])\s+(?=[\u3400-\u9fff])", "", normalized)
     return normalized.removeprefix("其中：").removeprefix("其中:").strip()
+
+
+def is_standalone_pdf_revenue(table: TableData, row_idx: int) -> bool:
+    """原主表的首个完整金额行可直接写 Revenue；分部／拆分收入行不享此规则。"""
+    from app.facts.authority import table_authority
+
+    if _out_of_grid(table, row_idx, table.label_column):
+        return False
+    if (
+        canonical_label(table.grid[row_idx][table.label_column] or "") != "revenue"
+        or table.extractor not in _PDF
+        or table.statement_kind is not StatementKind.INCOME_STATEMENT
+        or re.fullmatch(
+            r"consolidated statements? of (?:operations|income|earnings)",
+            (table.title or "").strip(),
+            re.I,
+        )
+        is None
+        or table_authority(table) != "statement"
+    ):
+        return False
+    rows = []
+    for index, row in enumerate(table.grid):
+        if table.label_column >= len(row):
+            continue
+        label = canonical_label(row[table.label_column] or "")
+        if label and any(parse_number(c) is not None for c in row[table.label_column + 1 :]):
+            rows.append((index, label))
+    return (
+        len(rows) >= 3
+        and rows[0] == (row_idx, "revenue")
+        and rows[1][1] in {"cost of revenue", "cost of revenues", "total cost of revenue"}
+        and rows[2][1] == "gross profit"
+    )
 
 
 def _out_of_grid(table: TableData, row: int, col: int) -> bool:
@@ -88,6 +123,8 @@ def pdf_row_error(
         label = _PER_SHARE_UNIT.sub("", label)
     aliases = {canonical_label(alias) for alias in metric.aliases}
     aliases |= {f"total {alias}" for alias in tuple(aliases)}
+    if metric.code == "total_revenue" and is_standalone_pdf_revenue(table, row_idx):
+        aliases.add("revenue")
     if label not in aliases:
         return "PDF 标签不完整或含未验证的限定词"
     # 期间映射以外的尾列可能把未选期间（例如 1–9 月两年值）粘成一格；

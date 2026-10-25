@@ -27,6 +27,7 @@ from app.ingest.models import (
     PageData,
     ParseResult,
     SourceKind,
+    StatementKind,
     TableData,
 )
 from app.ingest.normalize import detect_explicit_currency, detect_report_currencies, normalize_text
@@ -315,7 +316,55 @@ def _extract_page_tables(
             if bbox is not None:
                 table_bboxes.append(BBox(*[float(v) for v in bbox]))
             ordinal += 1
+    if _needs_aligned_text_fallback(page, tables):
+        try:
+            finder = page.find_tables(strategy="text", min_words_vertical=5)  # type: ignore[attr-defined]
+        except Exception as exc:  # noqa: BLE001 -- 与两个原策略一致，隔离第三方单策略失败
+            _logger.warning(
+                "pdf_find_tables_failed",
+                extra={
+                    "page_no": page_no,
+                    "strategy": "text_min_words_vertical_5",
+                    "error": str(exc),
+                },
+            )
+        else:
+            for raw_table in finder.tables:
+                table = _table_from_pymupdf(raw_table, page_no, ordinal, Extractor.PDF_TEXT)
+                table.source_fragments = source_word_fragments(table, words)
+                table.quality.extraction_parameters = {"strategy": "text", "min_words_vertical": 5}
+                tables.append(table)
+                if table.table_bbox is not None:
+                    table_bboxes.append(table.table_bbox)
+                ordinal += 1
+            _logger.info(
+                "pdf_aligned_text_fallback",
+                extra={"page_no": page_no, "tables": len(finder.tables)},
+            )
     return tables, table_bboxes
+
+
+def _needs_aligned_text_fallback(page: object, tables: list[TableData]) -> bool:
+    """只给独立利润表标题下的低密度文字视图补强列对齐，不替换旧表。"""
+    from app.ingest.pdf_context import text_lines
+    from app.ingest.quality import compute_quality, match_anchors
+    from app.ingest.statements import STATEMENT_TITLE, is_statement_title_line
+
+    if not any(
+        t.extractor is Extractor.PDF_TEXT and compute_quality(t).is_low_quality for t in tables
+    ):
+        return False
+    titles = {
+        match.group(0)
+        for text, _box in text_lines(page.get_text("dict"))  # type: ignore[attr-defined]
+        if (match := STATEMENT_TITLE.search(text)) is not None
+        and is_statement_title_line(text, match.group(0))
+    }
+    return (
+        len(titles) == 1
+        and match_anchors(TableData(grid=[], title=next(iter(titles))))[0]
+        is StatementKind.INCOME_STATEMENT
+    )
 
 
 __all__ = ["MAX_PAGE_TEXT", "extract_pages"]

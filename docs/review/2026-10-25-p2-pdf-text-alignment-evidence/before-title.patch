@@ -1,0 +1,307 @@
+diff --git a/backend/app/facts/extractor.py b/backend/app/facts/extractor.py
+index e9fea87..9a1ce3e 100644
+--- a/backend/app/facts/extractor.py
++++ b/backend/app/facts/extractor.py
+@@ -70,7 +70,12 @@ from app.facts.models import (
+     UnitSource,
+     default_period_type,
+ )
+-from app.facts.pdf_guard import canonical_label, pdf_row_error, pdf_value_error
++from app.facts.pdf_guard import (
++    canonical_label,
++    is_standalone_pdf_revenue,
++    pdf_row_error,
++    pdf_value_error,
++)
+ from app.ingest.models import BlockData, BlockKind, Extractor, StatementKind, TableData
+ from app.ingest.normalize import is_blank, parse_number
+ from app.ingest.periods import (
+@@ -510,6 +515,8 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
+             section = ""
+         candidate_label = label
+         metric: MetricDef | None = match_metric(canonical_label(label))
++        if metric is None and is_standalone_pdf_revenue(table, row_idx):
++            metric = by_code("total_revenue")
+         if metric is not None and metric.code == "net_income" and section:
+             # A 股利润表可能把“归属于母公司股东的”单独放在无数值行，下一行只写
+             # “净利润”。裸标签仍优先的一般规则会抹掉这个限制口径，错把归母净利润
+diff --git a/backend/app/facts/pdf_guard.py b/backend/app/facts/pdf_guard.py
+index a794dac..956c7a8 100644
+--- a/backend/app/facts/pdf_guard.py
++++ b/backend/app/facts/pdf_guard.py
+@@ -6,7 +6,7 @@ import re
+ 
+ from app.facts.metric_dict import normalize_label
+ from app.facts.models import MetricDef
+-from app.ingest.models import Extractor, TableData
++from app.ingest.models import Extractor, StatementKind, TableData
+ from app.ingest.normalize import is_blank, parse_number
+ 
+ _PDF = frozenset({Extractor.PDF_LINES, Extractor.PDF_TEXT})
+@@ -30,12 +30,47 @@ _PER_SHARE_UNIT = re.compile(r"[（(]\s*(?:人民币)?元\s*/\s*(?:股|每股)\s
+ def canonical_label(text: str) -> str:
+     """去掉编号/脚注和中文排版空格，保留英文词间边界。"""
+     text = _ENUMERATION.sub("", text.strip())
++    text = re.sub(r"\s+[$¥￥€£]$", "", text)
+     text = re.sub(r"\s*[（(](?:[a-z]|\d{1,2}|亏损[^）)]*|净亏损[^）)]*)[）)]$", "", text)
+     normalized = normalize_label(text)
+     normalized = re.sub(r"(?<=[\u3400-\u9fff])\s+(?=[\u3400-\u9fff])", "", normalized)
+     return normalized.removeprefix("其中：").removeprefix("其中:").strip()
+ 
+ 
++def is_standalone_pdf_revenue(table: TableData, row_idx: int) -> bool:
++    """原主表的首个完整金额行可直接写 Revenue；分部／拆分收入行不享此规则。"""
++    from app.facts.authority import table_authority
++
++    if _out_of_grid(table, row_idx, table.label_column):
++        return False
++    if (
++        canonical_label(table.grid[row_idx][table.label_column] or "") != "revenue"
++        or table.extractor not in _PDF
++        or table.statement_kind is not StatementKind.INCOME_STATEMENT
++        or re.fullmatch(
++            r"consolidated statements? of (?:operations|income|earnings)",
++            (table.title or "").strip(),
++            re.I,
++        )
++        is None
++        or table_authority(table) != "statement"
++    ):
++        return False
++    rows = []
++    for index, row in enumerate(table.grid):
++        if table.label_column >= len(row):
++            continue
++        label = canonical_label(row[table.label_column] or "")
++        if label and any(parse_number(c) is not None for c in row[table.label_column + 1 :]):
++            rows.append((index, label))
++    return (
++        len(rows) >= 3
++        and rows[0] == (row_idx, "revenue")
++        and rows[1][1] in {"cost of revenue", "cost of revenues", "total cost of revenue"}
++        and rows[2][1] == "gross profit"
++    )
++
++
+ def _out_of_grid(table: TableData, row: int, col: int) -> bool:
+     """坐标是否落在表格之外。**负坐标同样算越界**。
+ 
+@@ -88,6 +123,8 @@ def pdf_row_error(
+         label = _PER_SHARE_UNIT.sub("", label)
+     aliases = {canonical_label(alias) for alias in metric.aliases}
+     aliases |= {f"total {alias}" for alias in tuple(aliases)}
++    if metric.code == "total_revenue" and is_standalone_pdf_revenue(table, row_idx):
++        aliases.add("revenue")
+     if label not in aliases:
+         return "PDF 标签不完整或含未验证的限定词"
+     # 期间映射以外的尾列可能把未选期间（例如 1–9 月两年值）粘成一格；
+diff --git a/backend/app/ingest/continuations.py b/backend/app/ingest/continuations.py
+index bdf7980..5fce91e 100644
+--- a/backend/app/ingest/continuations.py
++++ b/backend/app/ingest/continuations.py
+@@ -144,11 +144,13 @@ def _append(left: TableData, right: TableData, mapping: dict[int, int]) -> None:
+ 
+ def merge_continuations(result: ParseResult) -> None:
+     page_heights = {page.page_no: page.height for page in result.pages}
+-    previous: dict[str, TableData] = {}
++    previous: dict[tuple[str, tuple[tuple[str, str | int], ...]], TableData] = {}
+     removed: set[int] = set()
+     merged_into: dict[int, int] = {}
+     for table in result.tables:
+-        key = table.extractor.value
++        # 同为 pdf_text 但参数不同的是并行视图，不能互相续接。
++        # 分别保存各策略的尾表，也保留原策略自己的续表链路。
++        key = (table.extractor.value, tuple(sorted(table.quality.extraction_parameters.items())))
+         left = previous.get(key)
+         previous[key] = table
+         if (
+diff --git a/backend/app/ingest/models.py b/backend/app/ingest/models.py
+index ae7dd48..cb7ffae 100644
+--- a/backend/app/ingest/models.py
++++ b/backend/app/ingest/models.py
+@@ -152,6 +152,7 @@ class ExtractQuality:
+     # 拦在指标抽取之外；是否降级由下游按 extractor + 该标记复核。
+     padded: bool = False
+     source_fragments: tuple[dict[str, Any], ...] = ()
++    extraction_parameters: dict[str, str | int] = field(default_factory=dict)
+ 
+     @property
+     def is_low_quality(self) -> bool:
+@@ -179,7 +180,7 @@ class ExtractQuality:
+ 
+     def as_dict(self) -> dict[str, Any]:
+         """落库为 `tables.extract_quality`（jsonb）。"""
+-        return {
++        result: dict[str, Any] = {
+             "is_rectangular": self.is_rectangular,
+             "numeric_ratio": round(self.numeric_ratio, 4),
+             "anchor_hits": list(self.anchor_hits),
+@@ -189,6 +190,9 @@ class ExtractQuality:
+             "rejection_reasons": self.rejection_reasons,
+             "source_fragments": list(self.source_fragments),
+         }
++        if self.extraction_parameters:
++            result["extraction_parameters"] = dict(self.extraction_parameters)
++        return result
+ 
+ 
+ @dataclass
+diff --git a/backend/app/ingest/normalize.py b/backend/app/ingest/normalize.py
+index b4c798f..fb1edda 100644
+--- a/backend/app/ingest/normalize.py
++++ b/backend/app/ingest/normalize.py
+@@ -73,6 +73,12 @@ _UNIT_PATTERNS: tuple[tuple[re.Pattern[str], str, int], ...] = (
+     (re.compile(r"\bbillions?\b", re.I), "billion", 1_000_000_000),
+     (re.compile(r"(?<![千百亿萬万美])\b元\b|元整|(?<=人民币)元\b"), "元", 1),
+ )
++_MONETARY_SCALE = re.compile(r"\bdollars\s+in\s+(thousands|millions|billions)\b", re.I)
++_ENGLISH_SCALES = {
++    "thousands": ("thousand", 1_000),
++    "millions": ("million", 1_000_000),
++    "billions": ("billion", 1_000_000_000),
++}
+ 
+ # 单位**声明**的引导词：单位词前面必须紧跟这些词，整段才算"在声明单位"，
+ # 否则是正文叙述。实测形态（`docs/reviews/2026-09-22-unit-inherit-rule-decision.md` §2）：
+@@ -219,7 +225,8 @@ def detect_unit_scale(text: str | None) -> tuple[str | None, int | None]:
+     识别不到时返回 `(None, None)` —— 调用方应把它当作"口径未知"而不是"scale=1"，
+     两者含义不同：前者要在 P2 触发口径校验，后者是已确认的量纲。
+ 
+-    注意这个函数按 **`_UNIT_PATTERNS` 的模式表顺序**返回第一个命中，用于
++    明确的 `dollars in ...` 金额声明优先于股数量级；多个金额声明冲突时返回未知。
++    其他情况按 **`_UNIT_PATTERNS` 的模式表顺序**返回第一个命中，用于
+     **表内 hint 行**（表头里出现多个单位词的概率只有 4/1862，实测见
+     `docs/reviews/2026-09-22-unit-inherit-rule-decision.md` §4）。
+     **从段落/标题块继承单位**请用 `detect_unit_declaration` —— 那边"模式顺序"
+@@ -228,6 +235,11 @@ def detect_unit_scale(text: str | None) -> tuple[str | None, int | None]:
+     if not text:
+         return None, None
+     normalized = normalize_text(text)
++    # Okta 原表明确区分 dollars in millions 与 shares in thousands；
++    # 金额有自己的量级声明，不能让后面的股数量级按模式顺序抢先。
++    monetary = {_ENGLISH_SCALES[m[1].lower()] for m in _MONETARY_SCALE.finditer(normalized)}
++    if monetary:
++        return next(iter(monetary)) if len(monetary) == 1 else (None, None)
+     for pattern, label, scale in _UNIT_PATTERNS:
+         if pattern.search(normalized):
+             return label, scale
+diff --git a/backend/app/ingest/parser.py b/backend/app/ingest/parser.py
+index e89922b..b4e7418 100644
+--- a/backend/app/ingest/parser.py
++++ b/backend/app/ingest/parser.py
+@@ -45,6 +45,7 @@ from app.ingest.normalize import (
+     detect_period_hint,
+     detect_unit_scale,
+     normalize_text,
++    parse_number,
+ )
+ from app.ingest.quality import classify_and_score, guess_title
+ from app.ingest.unit_inherit import apply_unit_inheritance
+@@ -150,6 +151,27 @@ def _enrich_table(table: TableData) -> TableData:
+     # PDF page context may already have resolved an ambiguous "$" from a
+     # nearby explicit currency declaration. Keep that stronger evidence.
+     table.currency = table.currency or detect_currency(hint_text)
++    if (
++        table.currency is None
++        and table.extractor in {Extractor.PDF_LINES, Extractor.PDF_TEXT}
++        and table.statement_kind is StatementKind.INCOME_STATEMENT
++        and table.period_labels
++    ):
++        # 真实文字表的标题／空白行会令 header_rows 偏低。货币符号可能随
++        # 首个金额行一起落在后面，只取该行，沿用现有币种识别优先级。
++        # 页面／报告已经确认的显式币种不被裸 $ 覆盖。
++        for row in table.grid:
++            label = row[table.label_column] if table.label_column < len(row) else None
++            if (
++                label
++                and parse_number(label) is None
++                and any(
++                    col < len(row) and parse_number(row[col]) is not None
++                    for col in table.period_labels
++                )
++            ):
++                table.currency = detect_currency(" ".join(cell for cell in row if cell))
++                break
+     table.period_hint = detect_period_hint(hint_text)
+     if table.title is None:
+         table.title = guess_title(table)
+diff --git a/backend/app/ingest/pdf_tables.py b/backend/app/ingest/pdf_tables.py
+index 5bb03d2..c2e59fb 100644
+--- a/backend/app/ingest/pdf_tables.py
++++ b/backend/app/ingest/pdf_tables.py
+@@ -27,6 +27,7 @@ from app.ingest.models import (
+     PageData,
+     ParseResult,
+     SourceKind,
++    StatementKind,
+     TableData,
+ )
+ from app.ingest.normalize import detect_explicit_currency, detect_report_currencies, normalize_text
+@@ -315,7 +316,55 @@ def _extract_page_tables(
+             if bbox is not None:
+                 table_bboxes.append(BBox(*[float(v) for v in bbox]))
+             ordinal += 1
++    if _needs_aligned_text_fallback(page, tables):
++        try:
++            finder = page.find_tables(strategy="text", min_words_vertical=5)  # type: ignore[attr-defined]
++        except Exception as exc:  # noqa: BLE001 -- 与两个原策略一致，隔离第三方单策略失败
++            _logger.warning(
++                "pdf_find_tables_failed",
++                extra={
++                    "page_no": page_no,
++                    "strategy": "text_min_words_vertical_5",
++                    "error": str(exc),
++                },
++            )
++        else:
++            for raw_table in finder.tables:
++                table = _table_from_pymupdf(raw_table, page_no, ordinal, Extractor.PDF_TEXT)
++                table.source_fragments = source_word_fragments(table, words)
++                table.quality.extraction_parameters = {"strategy": "text", "min_words_vertical": 5}
++                tables.append(table)
++                if table.table_bbox is not None:
++                    table_bboxes.append(table.table_bbox)
++                ordinal += 1
++            _logger.info(
++                "pdf_aligned_text_fallback",
++                extra={"page_no": page_no, "tables": len(finder.tables)},
++            )
+     return tables, table_bboxes
+ 
+ 
++def _needs_aligned_text_fallback(page: object, tables: list[TableData]) -> bool:
++    """只给独立利润表标题下的低密度文字视图补强列对齐，不替换旧表。"""
++    from app.ingest.pdf_context import text_lines
++    from app.ingest.quality import compute_quality, match_anchors
++    from app.ingest.statements import STATEMENT_TITLE, is_statement_title_line
++
++    if not any(
++        t.extractor is Extractor.PDF_TEXT and compute_quality(t).is_low_quality for t in tables
++    ):
++        return False
++    titles = {
++        match.group(0)
++        for text, _box in text_lines(page.get_text("dict"))  # type: ignore[attr-defined]
++        if (match := STATEMENT_TITLE.search(text)) is not None
++        and is_statement_title_line(text, match.group(0))
++    }
++    return (
++        len(titles) == 1
++        and match_anchors(TableData(grid=[], title=next(iter(titles))))[0]
++        is StatementKind.INCOME_STATEMENT
++    )
++
++
+ __all__ = ["MAX_PAGE_TEXT", "extract_pages"]
+diff --git a/backend/app/ingest/quality.py b/backend/app/ingest/quality.py
+index 324f9e2..d5c31be 100644
+--- a/backend/app/ingest/quality.py
++++ b/backend/app/ingest/quality.py
+@@ -224,6 +224,7 @@ def compute_quality(table: TableData, *, anchor_hits: tuple[str, ...] = ()) -> E
+         anchor_hits=anchor_hits,
+         padded=table.padded,
+         source_fragments=tuple(table.source_fragments),
++        extraction_parameters=dict(table.quality.extraction_parameters),
+     )
+ 
+ 

@@ -144,11 +144,13 @@ def _append(left: TableData, right: TableData, mapping: dict[int, int]) -> None:
 
 def merge_continuations(result: ParseResult) -> None:
     page_heights = {page.page_no: page.height for page in result.pages}
-    previous: dict[str, TableData] = {}
+    previous: dict[tuple[str, tuple[tuple[str, str | int], ...]], TableData] = {}
     removed: set[int] = set()
     merged_into: dict[int, int] = {}
     for table in result.tables:
-        key = table.extractor.value
+        # 同为 pdf_text 但参数不同的是并行视图，不能互相续接。
+        # 分别保存各策略的尾表，也保留原策略自己的续表链路。
+        key = (table.extractor.value, tuple(sorted(table.quality.extraction_parameters.items())))
         left = previous.get(key)
         previous[key] = table
         if (

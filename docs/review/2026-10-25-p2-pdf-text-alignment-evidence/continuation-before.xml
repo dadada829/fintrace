@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.400" timestamp="2026-10-25T13:08:44.451243+08:00" hostname="wyh"><testcase classname="tests.test_pdf_text_alignment" name="test_new_text_strategy_cannot_merge_okta_comprehensive_income_into_operations" time="0.049"><failure message="AssertionError: assert not [TableData(grid=[['Revenue', '', '', '', ''], ['', '', '', '', ''], ['Subscription', '$', '2,855 $', '2,556 $', '2,205....49725341796875, 63.62001037597656, 175.66912841796875], 'cells': [[1, 0], [2, 0], [3, 0]]}], numeric_cell_repairs=[])]">cases = [{'source': {'source_id': 's-annual-pdf', 'url': 'https://d18rn0p25nwr6d.cloudfront.net/CIK-0001583708/29af6ca3-0782-4...,750  \n243,635 \nThe accompanying notes are an integral part of these consolidated financial statements.\n83\n', ...}]
+
+    def test_new_text_strategy_cannot_merge_okta_comprehensive_income_into_operations(cases):
+        case = cases[1]
+        tables, _ = parse_captured(case)
+        following, _ = parse_captured(case["following_page"])
+        for table in following:
+            table.ordinal += len(tables)
+        result = ParseResult(
+            source_kind=SourceKind.NATIVE_PDF,
+            pages=[
+                PageData(page_no=153, height=case["page_dict"]["height"], tables=tables),
+                PageData(page_no=154, height=case["following_page"]["page_dict"]["height"], tables=following),
+            ],
+        )
+        merge_continuations(result)
+&gt;       assert not [t for t in result.tables if set(t.pages) == {153, 154}]
+E       AssertionError: assert not [TableData(grid=[['Revenue', '', '', '', ''], ['', '', '', '', ''], ['Subscription', '$', '2,855 $', '2,556 $', '2,205....49725341796875, 63.62001037597656, 175.66912841796875], 'cells': [[1, 0], [2, 0], [3, 0]]}], numeric_cell_repairs=[])]
+
+backend\tests\test_pdf_text_alignment.py:218: AssertionError</failure></testcase></testsuite></testsuites>

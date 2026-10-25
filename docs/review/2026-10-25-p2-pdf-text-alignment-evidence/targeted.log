@@ -1,0 +1,47 @@
+..................F..................................................... [ 32%]
+........................................................................ [ 64%]
+........................................................................ [ 97%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+____ test_actual_annual_heading_supplies_exact_period_and_keeps_amounts[S] ____
+
+cases = [{'ticker': 'RBRK', 'source_sha256': 'cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3', 'source_url':...om/566291348/files/doc_financials/2026/ar/Okta-Proxy-Statement-and-Annual-Report-2026.pdf', 'original_page': 153, ...}]
+index = 1
+
+    @pytest.mark.parametrize("index", [0, 1, 2], ids=["RBRK", "S", "OKTA-transfer"])
+    def test_actual_annual_heading_supplies_exact_period_and_keeps_amounts(cases, index):
+        case = cases[index]
+        current = []
+        for raw in case["tables"]:
+            table = restore(raw, case["page_dict"])
+            # �ڼ䲹֤����дԭʼ��Ҳ���ƹ�������ʵ�����š�
+            assert table.grid == raw["grid"]
+            periods = detect_period_columns(table)
+            assert len(periods) == 3
+            assert {p.period_end for p in periods.values()} == {
+                date(2026, 1, 31),
+                date(2025, 1, 31),
+                date(2024, 1, 31),
+            }
+            assert all(p.precision == "exact" for p in periods.values())
+            assert all(p.period_start == date(p.period_end.year - 1, 2, 1) for p in periods.values())
+            current.extend(c for c in extract_table(table).candidates if c.period_end.year == 2026)
+        metrics = ("total_revenue", "cost_of_revenue", "gross_profit")
+        if index == 0:
+            for code, amount in zip(metrics, ("1316191", "261877", "1054314"), strict=True):
+                assert {c.value for c in current if c.metric_code == code} == {Decimal(amount)}
+        else:
+            # S/OKTA ���ڼ��ʶ�𣬵���ֵ��/��������������ȱ����Ӧ���ա�
+>           assert not [c for c in current if c.metric_code in metrics]
+E           AssertionError: assert not [FactCandidate(metric_code='total_revenue', value=Decimal('1001278'), source_table_ordinal=0, source_cell=(0, 2), labe...greement=<Agreement.NO_DATA: 'no_data'>, source_authority='statement', source_format='pdf_lines', source_concept=None)]
+
+backend\tests\test_pdf_annual_header.py:65: AssertionError
+============================== warnings summary ===============================
+backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED backend\tests\test_pdf_annual_header.py::test_actual_annual_heading_supplies_exact_period_and_keeps_amounts[S]
+1 failed, 221 passed, 1 warning in 51.16s

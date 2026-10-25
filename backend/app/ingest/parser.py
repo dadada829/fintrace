@@ -45,6 +45,7 @@ from app.ingest.normalize import (
     detect_period_hint,
     detect_unit_scale,
     normalize_text,
+    parse_number,
 )
 from app.ingest.quality import classify_and_score, guess_title
 from app.ingest.unit_inherit import apply_unit_inheritance
@@ -150,6 +151,27 @@ def _enrich_table(table: TableData) -> TableData:
     # PDF page context may already have resolved an ambiguous "$" from a
     # nearby explicit currency declaration. Keep that stronger evidence.
     table.currency = table.currency or detect_currency(hint_text)
+    if (
+        table.currency is None
+        and table.extractor in {Extractor.PDF_LINES, Extractor.PDF_TEXT}
+        and table.statement_kind is StatementKind.INCOME_STATEMENT
+        and table.period_labels
+    ):
+        # 真实文字表的标题／空白行会令 header_rows 偏低。货币符号可能随
+        # 首个金额行一起落在后面，只取该行，沿用现有币种识别优先级。
+        # 页面／报告已经确认的显式币种不被裸 $ 覆盖。
+        for row in table.grid:
+            label = row[table.label_column] if table.label_column < len(row) else None
+            if (
+                label
+                and parse_number(label) is None
+                and any(
+                    col < len(row) and parse_number(row[col]) is not None
+                    for col in table.period_labels
+                )
+            ):
+                table.currency = detect_currency(" ".join(cell for cell in row if cell))
+                break
     table.period_hint = detect_period_hint(hint_text)
     if table.title is None:
         table.title = guess_title(table)

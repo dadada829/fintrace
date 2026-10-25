@@ -73,6 +73,12 @@ _UNIT_PATTERNS: tuple[tuple[re.Pattern[str], str, int], ...] = (
     (re.compile(r"\bbillions?\b", re.I), "billion", 1_000_000_000),
     (re.compile(r"(?<![千百亿萬万美])\b元\b|元整|(?<=人民币)元\b"), "元", 1),
 )
+_MONETARY_SCALE = re.compile(r"\bdollars\s+in\s+(thousands|millions|billions)\b", re.I)
+_ENGLISH_SCALES = {
+    "thousands": ("thousand", 1_000),
+    "millions": ("million", 1_000_000),
+    "billions": ("billion", 1_000_000_000),
+}
 
 # 单位**声明**的引导词：单位词前面必须紧跟这些词，整段才算"在声明单位"，
 # 否则是正文叙述。实测形态（`docs/reviews/2026-09-22-unit-inherit-rule-decision.md` §2）：
@@ -219,7 +225,8 @@ def detect_unit_scale(text: str | None) -> tuple[str | None, int | None]:
     识别不到时返回 `(None, None)` —— 调用方应把它当作"口径未知"而不是"scale=1"，
     两者含义不同：前者要在 P2 触发口径校验，后者是已确认的量纲。
 
-    注意这个函数按 **`_UNIT_PATTERNS` 的模式表顺序**返回第一个命中，用于
+    明确的 `dollars in ...` 金额声明优先于股数量级；多个金额声明冲突时返回未知。
+    其他情况按 **`_UNIT_PATTERNS` 的模式表顺序**返回第一个命中，用于
     **表内 hint 行**（表头里出现多个单位词的概率只有 4/1862，实测见
     `docs/reviews/2026-09-22-unit-inherit-rule-decision.md` §4）。
     **从段落/标题块继承单位**请用 `detect_unit_declaration` —— 那边"模式顺序"
@@ -228,6 +235,11 @@ def detect_unit_scale(text: str | None) -> tuple[str | None, int | None]:
     if not text:
         return None, None
     normalized = normalize_text(text)
+    # Okta 原表明确区分 dollars in millions 与 shares in thousands；
+    # 金额有自己的量级声明，不能让后面的股数量级按模式顺序抢先。
+    monetary = {_ENGLISH_SCALES[m[1].lower()] for m in _MONETARY_SCALE.finditer(normalized)}
+    if monetary:
+        return next(iter(monetary)) if len(monetary) == 1 else (None, None)
     for pattern, label, scale in _UNIT_PATTERNS:
         if pattern.search(normalized):
             return label, scale

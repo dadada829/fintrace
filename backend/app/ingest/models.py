@@ -152,6 +152,7 @@ class ExtractQuality:
     # 拦在指标抽取之外；是否降级由下游按 extractor + 该标记复核。
     padded: bool = False
     source_fragments: tuple[dict[str, Any], ...] = ()
+    extraction_parameters: dict[str, str | int] = field(default_factory=dict)
 
     @property
     def is_low_quality(self) -> bool:
@@ -179,7 +180,7 @@ class ExtractQuality:
 
     def as_dict(self) -> dict[str, Any]:
         """落库为 `tables.extract_quality`（jsonb）。"""
-        return {
+        result: dict[str, Any] = {
             "is_rectangular": self.is_rectangular,
             "numeric_ratio": round(self.numeric_ratio, 4),
             "anchor_hits": list(self.anchor_hits),
@@ -189,6 +190,9 @@ class ExtractQuality:
             "rejection_reasons": self.rejection_reasons,
             "source_fragments": list(self.source_fragments),
         }
+        if self.extraction_parameters:
+            result["extraction_parameters"] = dict(self.extraction_parameters)
+        return result
 
 
 @dataclass
