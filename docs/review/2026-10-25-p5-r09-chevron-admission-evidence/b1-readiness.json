@@ -1,0 +1,49 @@
+{
+  "status": "b1_0_preparation_only_pending_explicit_freeze_release",
+  "reviewed_documents_sha256": {
+    "docs/implementation/2026-10-23-p2-p5-completion-plan.md": "21a0a8ea15b6ca2f49f65c800ee482e0d1e0e35eac16e8aacfcf80403ef2c019",
+    "docs/adr/0059-p3-pdf-table-demotion-before-corpus-rebuild.md": "6d47ff55a31b4dc82d98e54e17972f0e07b1826068cc51820b118d9b1f3826d1",
+    "docs/implementation/2026-10-20-p3-hybrid-chain-followup.md": "e1fe932cfa63eb45da6c0682f945d3cf4be76a5ee0dd3be485b2aaacc26e99f1",
+    "docs/implementation/2026-10-20-p3-hybrid-next-step.md": "92a7b351893d89bd38db34ecfc925756a0269caa3451392d073adf5e332e3aa1"
+  },
+  "reviewed_memory": {
+    "path": "C:\\Users\\wyh30\\.zcode\\cli\\memories\\projects\\fintrace-ccc2fdc89ec0ee71\\memory\\p3-note-table-demotion-plan.md",
+    "sha256": "ce6fc61c967ea9cb394906dd16c88c3284fff4cd9827abc2bef0541e61a6d761"
+  },
+  "freeze_release_evidence_in_reviewed_documents": null,
+  "implementation_started": false,
+  "corpus_rebuilt": false,
+  "model_send_attempts": 0,
+  "insertion_point": {
+    "file": "backend/app/ingest/pdf_tables.py",
+    "sha256": "3ec453f2ddc8038f3912764ca2edb1c0787fe65423cfc3744d460f1b3296d93a",
+    "function": "extract_pages",
+    "line": 147
+  },
+  "registered_public_pages": [
+    {
+      "path": "backend/tests/fixtures/p3/complete-source-v1/ashare-000333-2024-page58.pdf",
+      "bytes": 598291,
+      "sha256": "4b79a39557c31361d42758b10ebf9ef231df97d49d4970a7aad9b17bb4d9f5d7"
+    },
+    {
+      "path": "backend/tests/fixtures/p3/complete-source-v1/ashare-002594-2024-page28.pdf",
+      "bytes": 304862,
+      "sha256": "86ee741403754c1c15fbafbcfa130d53956b0f92ac748f5c272bb36c907722ef"
+    },
+    {
+      "path": "backend/tests/fixtures/p3/complete-source-v1/ashare-600519-2024-page7.pdf",
+      "bytes": 652136,
+      "sha256": "37dabbc7e1d6d1063489074c908c939255f86fe67d9496a815c7a7c009d08423"
+    }
+  ],
+  "required_compatibility": [
+    "先核对明确解除冻结记录及新候选/重建范围",
+    "非矩形及 numeric_ratio<0.15；恰为0.15不因密度降级",
+    "表及bbox同步处理；缺失/重叠bbox、顺序、重复和ordinal",
+    "三份公开原页目标文字完整进入TEXT片",
+    "续表合并后重算质量，须验证提前过滤不损失事实与源格",
+    "代码验收与语料重建/校准验收分别关闭"
+  ],
+  "tests_executed_for_b1": 0
+}

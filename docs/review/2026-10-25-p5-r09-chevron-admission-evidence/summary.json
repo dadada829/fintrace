@@ -1,0 +1,104 @@
+{
+  "status": "actual_engineering_admission_and_independent_readback_passed",
+  "producer_commit": "aece19d",
+  "actual_engineering_actor": {
+    "name": "wyh\\fintrace-engineering",
+    "sid": "S-1-5-21-209110835-2573414607-402027490-1011"
+  },
+  "database": "fintrace_p5_r09_cvx_c3a9a1371a774af5",
+  "writer_role": "p5_r09c_wr_c3a9a1371a774af5",
+  "reader_role": "p5_r09c_ro_c3a9a1371a774af5",
+  "independent_check_actor": {
+    "name": "wyh\\wyh30",
+    "sid": "S-1-5-21-209110835-2573414607-402027490-1003"
+  },
+  "counts": {
+    "documents": 1,
+    "tables": 293,
+    "table_cells": 62244,
+    "blocks": 1437,
+    "chunks": 2103,
+    "facts": 2,
+    "chunk_embeddings": 0,
+    "ingest_jobs": 1
+  },
+  "qualified_primary_facts": 2,
+  "snapshots": 1,
+  "case": {
+    "ticker": "CVX",
+    "source_sha256": "bb255031f5c4dd1f796f4d372e8d1066dcd3fbf01d49d187c261700617d89702",
+    "original_bytes": 6061423,
+    "entity_id": "25c78f34-5d03-4e5f-b7da-e8d040ae3ef0",
+    "doc_id": "13c94684-7529-4520-b58f-214c4e3f4f52",
+    "job_id": "761ddc58-412f-4681-ac55-0c03804b012c",
+    "candidate_count": 2,
+    "commit": {
+      "written": 2,
+      "superseded": 0,
+      "rejected_conflicts": 0,
+      "duplicates": 0,
+      "gaps": 0,
+      "unresolved_cells": 0,
+      "conflict_details": [],
+      "duplicate_details": []
+    },
+    "embed_state": "skipped"
+  },
+  "calculation": {
+    "ticker": "CVX",
+    "qualified_primary_facts": 2,
+    "goodwill_to_consolidated_equity_decimal": "0.02376987761218882690866705520",
+    "independent_fraction": "571/24022",
+    "source_fact_ids": {
+      "goodwill": "04a0fae8-c0bb-44ed-ae9c-5114c79310fb",
+      "total_equity": "f2e427f6-b1db-4458-ac84-0f7074485c1d"
+    },
+    "snapshot_sha256": "8dc90032e523684c8e186a7c9fdb2a63f955e03adbdb8d0bce6e582eef8ed25f",
+    "new_gold": 0,
+    "threshold_selected": false,
+    "model_send_attempts": 0
+  },
+  "tests": {
+    "preflight-tests": {
+      "tests": "19",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "4.950"
+    },
+    "snapshot-tests": {
+      "tests": "15",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.474"
+    }
+  },
+  "new_gold": 0,
+  "new_source_families": 0,
+  "threshold_selected": false,
+  "model_send_attempts": 0,
+  "b1_status": "b1_0_preparation_only_pending_explicit_freeze_release",
+  "evidence_sha256": {
+    "artifacts/calculation.json": "9ad2da94bd7de453f873c1b9d5dc2de5e50b7f7ebfabe5170d8ad5329d359de9",
+    "artifacts/CVX/ingestion.json": "078a7f2672a3b8151259ab1c329b2cb516c452ad0b49cfd59aaf9082e3f1b221",
+    "artifacts/CVX/resources.json": "36bcaa00ab6a00a9d6c4fa63b3799ece88dd009f2c8fc6d2bf19ee2d2e055edc",
+    "artifacts/CVX/snapshot.json": "7fbb115eea78e7d9c1a8eefa795e7a5159e767384452bc009fbc560d39ec363f",
+    "artifacts/ingestion.json": "213bafbbc3168d30eb94d3e7b6fd71436af6bbad3693d5322c7c0a28d4eb59df",
+    "artifacts/readback.json": "4cf344851c69a82fddbcd4f39cbe0bead8a929ea5bea0cfa405766a4a0a0dd05",
+    "artifacts/reader-binding.json": "346af7c8ef4e932b0a64fc76b7ad339778a91ab789c2278665bd91ea6c59acf6",
+    "source-spec.json": "38e268dbc94758f2376c3b8c8e4090b4563c59e6aef1ba072b2ca8dfabef1ffc",
+    "runtime-manifest.json": "b7bf89b3ae38826a88ac04418c3b88550c851cd537f81473b65c4dfa5130eef8",
+    "environment-plan.json": "5957fbc9c7edc35f6c15179df587cd2ecb89464e17a08f314d19d99cf2960fab",
+    "database-ready.json": "2d9c67146a7a57905ab840cf8be69a58a958dedbe1f54959bcb70e738202552f",
+    "engineering-start.json": "901a3014b9304d0f891d9ce1a67e4329fa1270cdacf8ffcda4c6499da5c3444a",
+    "execution-receipt.json": "e9338939858dd0bdcd9828e3c47b267f0e4599c9ed6349b8d322b480520b7837",
+    "owner-readback.json": "43ab59493f8a292e97ecaf33e638ec3fe29c7487cc0aac1b436f3c920c0272d7",
+    "preflight-tests.xml": "464030f55999edb9094643a05ebafcb0f6583b181b5c3b5f7334c24af05e7b3a",
+    "snapshot-tests.xml": "79b51a61045ebb979c0fcff8c640b5abf1be17a981270577220362f4a224c063",
+    "test_preflight.py": "b87c2e5662ac5d477f03cade5b47950b252b0cc5c7ba71e269af240a19c1854e",
+    "test_snapshots.py": "8dfb99d73b858b202ab893d54f5dc27d206650f14334840cfcc4b897cfbfba1b",
+    "record_result.py": "ca4e0512fb292cfcff7866e3b5b4dd72695d9930a3f4526025cd648c52381b99",
+    "b1-readiness.json": "b829588496863163b4ccafa30aed653acda728dd07b562bedfce008dbbd6253e"
+  }
+}

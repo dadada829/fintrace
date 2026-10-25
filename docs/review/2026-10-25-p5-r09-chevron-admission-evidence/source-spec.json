@@ -1,0 +1,93 @@
+{
+  "producer_commit": "aece19d",
+  "protected_overlap": 0,
+  "cases": [
+    {
+      "source": {
+        "id": "N2",
+        "issuer": "Chevron Corporation",
+        "cik": "93410",
+        "fiscal_year": "2025",
+        "period_end": "2025-12-31",
+        "file": "cvx.htm",
+        "url": "https://www.sec.gov/Archives/edgar/data/93410/000009341026000078/cvx-20251231.htm",
+        "sha256": "bb255031f5c4dd1f796f4d372e8d1066dcd3fbf01d49d187c261700617d89702",
+        "bytes": 6061423,
+        "goodwill": {
+          "row": 1087,
+          "label": "Goodwill",
+          "tag": "us-gaap:Goodwill",
+          "context": "c-13",
+          "value_million_usd": 4568
+        },
+        "equity": {
+          "row": 1112,
+          "label": "Total Equity",
+          "tag": "us-gaap:StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+          "context": "c-13",
+          "value_million_usd": 192176
+        },
+        "ticker": "CVX",
+        "entity_key": "93410",
+        "local_path": "backend/var/p5-r09-research-20261024/cvx.htm"
+      },
+      "expected": [
+        {
+          "metric_code": "goodwill",
+          "value": "4568",
+          "source_table_ordinal": 156,
+          "source_cell": [
+            22,
+            6
+          ],
+          "label": "Goodwill",
+          "header_path": [],
+          "period_end": "2025-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "Goodwill"
+        },
+        {
+          "metric_code": "total_equity",
+          "value": "192176",
+          "source_table_ordinal": 156,
+          "source_cell": [
+            47,
+            6
+          ],
+          "label": "Total Equity",
+          "header_path": [],
+          "period_end": "2025-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"
+        }
+      ],
+      "candidate_count": 2,
+      "expected_duplicates": 0
+    }
+  ],
+  "native_results_sha256": "528657f473c0edda818813389e68954d32b05ac12c83981e1c1a898409d00e9a"
+}
