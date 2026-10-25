@@ -1,0 +1,980 @@
+[
+  {
+    "display_id": "C1",
+    "rule_code": "R06",
+    "source": {
+      "id": "N1",
+      "issuer": "Alphabet Inc.",
+      "cik": "1652044",
+      "fiscal_year": "2025",
+      "period_end": "2025-12-31",
+      "file": "goog.htm",
+      "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm",
+      "sha256": "0efd7784e2b7914381991d640beaac060f97f110360e6346d0abc7e119566658",
+      "bytes": 2616606,
+      "goodwill": {
+        "row": 334,
+        "label": "Goodwill",
+        "tag": "us-gaap:Goodwill",
+        "context": "c-20",
+        "value_million_usd": 33380
+      },
+      "equity": {
+        "row": 357,
+        "label": "Total stockholders",
+        "tag": "us-gaap:StockholdersEquity",
+        "context": "c-20",
+        "value_million_usd": 415265
+      },
+      "crosscheck": {
+        "row": 884,
+        "label": "Balance as of December 31, 2025",
+        "tag": "us-gaap:Goodwill",
+        "context": "c-20",
+        "value_million_usd": 33380
+      },
+      "local_path": "backend/var/p5-r09-research-20261024/goog.htm",
+      "exposure_doc_id": "604b8208-56b0-55cb-ba50-3f7465e41613"
+    },
+    "periods": [
+      {
+        "kind": "duration",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "days": 366
+      },
+      {
+        "kind": "duration",
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "days": 365
+      }
+    ],
+    "case_id": "dev:sec-1652044-fy2025:R06:2025-12-31",
+    "cells": [
+      {
+        "role": "revenue",
+        "candidate": {
+          "metric_code": "total_revenue",
+          "value": "350018",
+          "source_table_ordinal": 79,
+          "source_cell": [
+            3,
+            10
+          ],
+          "label": "Revenues",
+          "header_path": [],
+          "period_end": "2024-12-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "Revenues"
+        },
+        "evidence_kind": "native_p2_candidate",
+        "measurement": {
+          "value": "350018",
+          "scale": 1000000,
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31"
+        },
+        "raw_cell": "350,018",
+        "raw_row": [
+          "Revenues",
+          null,
+          null,
+          "$",
+          "307,394",
+          "",
+          "",
+          null,
+          null,
+          "$",
+          "350,018",
+          "",
+          "",
+          null,
+          null,
+          "$",
+          "402,836",
+          ""
+        ],
+        "table_title": "CONSOLIDATED STATEMENTS OF INCOME"
+      },
+      {
+        "role": "cfo",
+        "candidate": {
+          "metric_code": "cfo_operating",
+          "value": "125299",
+          "source_table_ordinal": 85,
+          "source_cell": [
+            19,
+            9
+          ],
+          "label": "Net cash provided by operating activities",
+          "header_path": [],
+          "period_end": "2024-12-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "NetCashProvidedByUsedInOperatingActivities"
+        },
+        "evidence_kind": "native_p2_candidate",
+        "measurement": {
+          "value": "125299",
+          "scale": 1000000,
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31"
+        },
+        "raw_cell": "125,299",
+        "raw_row": [
+          "Net cash provided by operating activities",
+          null,
+          null,
+          "101,746",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "125,299",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "164,713",
+          null,
+          ""
+        ],
+        "table_title": "CONSOLIDATED STATEMENTS OF CASH FLOWS"
+      },
+      {
+        "role": "revenue",
+        "candidate": {
+          "metric_code": "total_revenue",
+          "value": "402836",
+          "source_table_ordinal": 79,
+          "source_cell": [
+            3,
+            16
+          ],
+          "label": "Revenues",
+          "header_path": [],
+          "period_end": "2025-12-31",
+          "period_start": "2025-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "Revenues"
+        },
+        "evidence_kind": "native_p2_candidate",
+        "measurement": {
+          "value": "402836",
+          "scale": 1000000,
+          "period_start": "2025-01-01",
+          "period_end": "2025-12-31"
+        },
+        "raw_cell": "402,836",
+        "raw_row": [
+          "Revenues",
+          null,
+          null,
+          "$",
+          "307,394",
+          "",
+          "",
+          null,
+          null,
+          "$",
+          "350,018",
+          "",
+          "",
+          null,
+          null,
+          "$",
+          "402,836",
+          ""
+        ],
+        "table_title": "CONSOLIDATED STATEMENTS OF INCOME"
+      },
+      {
+        "role": "cfo",
+        "candidate": {
+          "metric_code": "cfo_operating",
+          "value": "164713",
+          "source_table_ordinal": 85,
+          "source_cell": [
+            19,
+            15
+          ],
+          "label": "Net cash provided by operating activities",
+          "header_path": [],
+          "period_end": "2025-12-31",
+          "period_start": "2025-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "NetCashProvidedByUsedInOperatingActivities"
+        },
+        "evidence_kind": "native_p2_candidate",
+        "measurement": {
+          "value": "164713",
+          "scale": 1000000,
+          "period_start": "2025-01-01",
+          "period_end": "2025-12-31"
+        },
+        "raw_cell": "164,713",
+        "raw_row": [
+          "Net cash provided by operating activities",
+          null,
+          null,
+          "101,746",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "125,299",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "164,713",
+          null,
+          ""
+        ],
+        "table_title": "CONSOLIDATED STATEMENTS OF CASH FLOWS"
+      }
+    ],
+    "calculation": {
+      "revenue_growth": {
+        "fraction": "26409/175009",
+        "decimal28": "0.1509008108154437771771737454"
+      },
+      "cfo_growth": {
+        "fraction": "39414/125299",
+        "decimal28": "0.3145595735001875513771059625"
+      },
+      "growth_difference": {
+        "fraction": "-3588783435/21928452691",
+        "decimal28": "-0.1636587626847437741999322172"
+      }
+    },
+    "proposed_label": null,
+    "review_actor": null,
+    "question": "就这两个完整年度的营收与经营现金流变化，是否值得按 R06 单独提醒？",
+    "native_tables": 185,
+    "native_input_status": "four_complete_candidates",
+    "runtime_admitted": false
+  },
+  {
+    "display_id": "C2",
+    "rule_code": "R06",
+    "source": {
+      "id": "N3",
+      "issuer": "NVIDIA Corporation",
+      "cik": "1045810",
+      "fiscal_year": "2026",
+      "period_end": "2026-01-25",
+      "file": "nvda.htm",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm",
+      "sha256": "ac64c6c547cb753e19f1d3dbacca4fb1427a81d3745268fb81fee997fbd86fc4",
+      "bytes": 1967923,
+      "goodwill": {
+        "row": 235,
+        "label": "Goodwill",
+        "tag": "us-gaap:Goodwill",
+        "context": "c-11",
+        "value_million_usd": 20832
+      },
+      "equity": {
+        "row": 259,
+        "label": "Total shareholders",
+        "tag": "us-gaap:StockholdersEquity",
+        "context": "c-11",
+        "value_million_usd": 157293
+      },
+      "local_path": "backend/var/p5-r09-research-20261024/nvda.htm",
+      "exposure_doc_id": "81203504-b4fe-5027-935e-24df14ceee84"
+    },
+    "periods": [
+      {
+        "kind": "duration",
+        "start": "2024-01-29",
+        "end": "2025-01-26",
+        "days": 364
+      },
+      {
+        "kind": "duration",
+        "start": "2025-01-27",
+        "end": "2026-01-25",
+        "days": 364
+      }
+    ],
+    "case_id": "dev:sec-1045810-fy2026:R06:2026-01-25",
+    "cells": [
+      {
+        "role": "revenue",
+        "candidate": {
+          "metric_code": "total_revenue",
+          "value": "130497",
+          "source_table_ordinal": 20,
+          "source_cell": [
+            3,
+            10
+          ],
+          "label": "Revenue",
+          "header_path": [],
+          "period_end": "2025-01-26",
+          "period_start": "2024-01-29",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "Revenues"
+        },
+        "evidence_kind": "native_p2_candidate",
+        "measurement": {
+          "value": "130497",
+          "scale": 1000000,
+          "period_start": "2024-01-29",
+          "period_end": "2025-01-26"
+        },
+        "raw_cell": "130,497",
+        "raw_row": [
+          "Revenue",
+          null,
+          null,
+          "$",
+          "215,938",
+          "",
+          "",
+          null,
+          null,
+          "$",
+          "130,497",
+          "",
+          "",
+          null,
+          null,
+          "$",
+          "60,922",
+          ""
+        ],
+        "table_title": "Consolidated Statements of Income"
+      },
+      {
+        "role": "cfo",
+        "candidate": {
+          "metric_code": "cfo_operating",
+          "value": "64089",
+          "source_table_ordinal": 24,
+          "source_cell": [
+            18,
+            9
+          ],
+          "label": "Net cash provided by operating activities",
+          "header_path": [],
+          "period_end": "2025-01-26",
+          "period_start": "2024-01-29",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "NetCashProvidedByUsedInOperatingActivities"
+        },
+        "evidence_kind": "native_p2_candidate",
+        "measurement": {
+          "value": "64089",
+          "scale": 1000000,
+          "period_start": "2024-01-29",
+          "period_end": "2025-01-26"
+        },
+        "raw_cell": "64,089",
+        "raw_row": [
+          "Net cash provided by operating activities",
+          null,
+          null,
+          "102,718",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "64,089",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "28,090",
+          null,
+          ""
+        ],
+        "table_title": "Consolidated Statements of Cash Flows"
+      },
+      {
+        "role": "revenue",
+        "candidate": {
+          "metric_code": "total_revenue",
+          "value": "215938",
+          "source_table_ordinal": 20,
+          "source_cell": [
+            3,
+            4
+          ],
+          "label": "Revenue",
+          "header_path": [],
+          "period_end": "2026-01-25",
+          "period_start": "2025-01-27",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "Revenues"
+        },
+        "evidence_kind": "native_p2_candidate",
+        "measurement": {
+          "value": "215938",
+          "scale": 1000000,
+          "period_start": "2025-01-27",
+          "period_end": "2026-01-25"
+        },
+        "raw_cell": "215,938",
+        "raw_row": [
+          "Revenue",
+          null,
+          null,
+          "$",
+          "215,938",
+          "",
+          "",
+          null,
+          null,
+          "$",
+          "130,497",
+          "",
+          "",
+          null,
+          null,
+          "$",
+          "60,922",
+          ""
+        ],
+        "table_title": "Consolidated Statements of Income"
+      },
+      {
+        "role": "cfo",
+        "candidate": {
+          "metric_code": "cfo_operating",
+          "value": "102718",
+          "source_table_ordinal": 24,
+          "source_cell": [
+            18,
+            3
+          ],
+          "label": "Net cash provided by operating activities",
+          "header_path": [],
+          "period_end": "2026-01-25",
+          "period_start": "2025-01-27",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "NetCashProvidedByUsedInOperatingActivities"
+        },
+        "evidence_kind": "native_p2_candidate",
+        "measurement": {
+          "value": "102718",
+          "scale": 1000000,
+          "period_start": "2025-01-27",
+          "period_end": "2026-01-25"
+        },
+        "raw_cell": "102,718",
+        "raw_row": [
+          "Net cash provided by operating activities",
+          null,
+          null,
+          "102,718",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "64,089",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "28,090",
+          null,
+          ""
+        ],
+        "table_title": "Consolidated Statements of Cash Flows"
+      }
+    ],
+    "calculation": {
+      "revenue_growth": {
+        "fraction": "85441/130497",
+        "decimal28": "0.6547353579009479145114447075"
+      },
+      "cfo_growth": {
+        "fraction": "38629/64089",
+        "decimal28": "0.6027399397712555976844700339"
+      },
+      "growth_difference": {
+        "fraction": "144953212/2787807411",
+        "decimal28": "0.05199541812969231682697467368"
+      }
+    },
+    "proposed_label": null,
+    "review_actor": null,
+    "question": "就这两个完整年度的营收与经营现金流变化，是否值得按 R06 单独提醒？",
+    "native_tables": 64,
+    "native_input_status": "four_complete_candidates",
+    "runtime_admitted": false
+  },
+  {
+    "display_id": "C3",
+    "rule_code": "R06",
+    "source": {
+      "id": "N4",
+      "issuer": "Meta Platforms, Inc.",
+      "cik": "1326801",
+      "fiscal_year": "2025",
+      "period_end": "2025-12-31",
+      "file": "meta.htm",
+      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/meta-20251231.htm",
+      "sha256": "3fbf85d33149f140ce14920d5b404b8348f74910d747de15fcf9510f26447cf4",
+      "bytes": 2371857,
+      "goodwill": {
+        "row": 211,
+        "label": "Goodwill",
+        "tag": "us-gaap:Goodwill",
+        "context": "c-5",
+        "value_million_usd": 24534
+      },
+      "equity": {
+        "row": 232,
+        "label": "Total stockholders",
+        "tag": "us-gaap:StockholdersEquity",
+        "context": "c-5",
+        "value_million_usd": 217243
+      },
+      "crosscheck": {
+        "row": 527,
+        "label": "December 31, 2025",
+        "tag": "us-gaap:Goodwill",
+        "context": "c-5",
+        "value_million_usd": 24534
+      },
+      "local_path": "backend/var/p5-r09-research-20261024/meta.htm",
+      "exposure_doc_id": "47cfd818-b643-539c-b0ca-e3690c721937"
+    },
+    "periods": [
+      {
+        "kind": "duration",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "days": 366
+      },
+      {
+        "kind": "duration",
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "days": 365
+      }
+    ],
+    "case_id": "dev:sec-1326801-fy2025:R06:2025-12-31",
+    "cells": [
+      {
+        "role": "revenue",
+        "candidate": null,
+        "evidence_kind": "issuer_inline_xbrl_cell_only",
+        "measurement": {
+          "value": "164501",
+          "scale": 1000000,
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31"
+        },
+        "source_table_ordinal": 26,
+        "source_cell": [
+          3,
+          10
+        ],
+        "source_concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "source_context_ref": "c-11",
+        "raw_cell": "164,501",
+        "raw_row": [
+          "Revenue",
+          null,
+          null,
+          "$",
+          "200,966",
+          "",
+          "",
+          null,
+          null,
+          "$",
+          "164,501",
+          "",
+          "",
+          null,
+          null,
+          "$",
+          "134,902",
+          ""
+        ],
+        "table_title": "CONSOLIDATED STATEMENTS OF INCOME",
+        "admission_blocker": "原生抽取器未对一对多概念及裸 Revenue 标签消歧，未产收入候选"
+      },
+      {
+        "role": "cfo",
+        "candidate": {
+          "metric_code": "cfo_operating",
+          "value": "91328",
+          "source_table_ordinal": 29,
+          "source_cell": [
+            22,
+            9
+          ],
+          "label": "Net cash provided by operating activities",
+          "header_path": [],
+          "period_end": "2024-12-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "NetCashProvidedByUsedInOperatingActivities"
+        },
+        "evidence_kind": "native_p2_candidate",
+        "measurement": {
+          "value": "91328",
+          "scale": 1000000,
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31"
+        },
+        "raw_cell": "91,328",
+        "raw_row": [
+          "Net cash provided by operating activities",
+          null,
+          null,
+          "115,800",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "91,328",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "71,113",
+          null,
+          ""
+        ],
+        "table_title": "CONSOLIDATED STATEMENTS OF CASH FLOWS"
+      },
+      {
+        "role": "revenue",
+        "candidate": null,
+        "evidence_kind": "issuer_inline_xbrl_cell_only",
+        "measurement": {
+          "value": "200966",
+          "scale": 1000000,
+          "period_start": "2025-01-01",
+          "period_end": "2025-12-31"
+        },
+        "source_table_ordinal": 26,
+        "source_cell": [
+          3,
+          4
+        ],
+        "source_concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "source_context_ref": "c-1",
+        "raw_cell": "200,966",
+        "raw_row": [
+          "Revenue",
+          null,
+          null,
+          "$",
+          "200,966",
+          "",
+          "",
+          null,
+          null,
+          "$",
+          "164,501",
+          "",
+          "",
+          null,
+          null,
+          "$",
+          "134,902",
+          ""
+        ],
+        "table_title": "CONSOLIDATED STATEMENTS OF INCOME",
+        "admission_blocker": "原生抽取器未对一对多概念及裸 Revenue 标签消歧，未产收入候选"
+      },
+      {
+        "role": "cfo",
+        "candidate": {
+          "metric_code": "cfo_operating",
+          "value": "115800",
+          "source_table_ordinal": 29,
+          "source_cell": [
+            22,
+            3
+          ],
+          "label": "Net cash provided by operating activities",
+          "header_path": [],
+          "period_end": "2025-12-31",
+          "period_start": "2025-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "NetCashProvidedByUsedInOperatingActivities"
+        },
+        "evidence_kind": "native_p2_candidate",
+        "measurement": {
+          "value": "115800",
+          "scale": 1000000,
+          "period_start": "2025-01-01",
+          "period_end": "2025-12-31"
+        },
+        "raw_cell": "115,800",
+        "raw_row": [
+          "Net cash provided by operating activities",
+          null,
+          null,
+          "115,800",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "91,328",
+          null,
+          "",
+          "",
+          null,
+          null,
+          "71,113",
+          null,
+          ""
+        ],
+        "table_title": "CONSOLIDATED STATEMENTS OF CASH FLOWS"
+      }
+    ],
+    "calculation": {
+      "revenue_growth": {
+        "fraction": "36465/164501",
+        "decimal28": "0.2216703849824621126923240588"
+      },
+      "cfo_growth": {
+        "fraction": "3059/11416",
+        "decimal28": "0.2679572529782761037140854940"
+      },
+      "growth_difference": {
+        "fraction": "-86924119/1877943416",
+        "decimal28": "-0.04628686799581399102176143522"
+      }
+    },
+    "proposed_label": null,
+    "review_actor": null,
+    "question": "就这两个完整年度的营收与经营现金流变化，是否值得按 R06 单独提醒？",
+    "native_tables": 73,
+    "native_input_status": "revenue_missing",
+    "runtime_admitted": false
+  },
+  {
+    "display_id": "C4",
+    "rule_code": "R12",
+    "source": {
+      "id": "N2",
+      "issuer": "Chevron Corporation",
+      "cik": "93410",
+      "fiscal_year": "2025",
+      "period_end": "2025-12-31",
+      "file": "cvx.htm",
+      "url": "https://www.sec.gov/Archives/edgar/data/93410/000009341026000078/cvx-20251231.htm",
+      "sha256": "bb255031f5c4dd1f796f4d372e8d1066dcd3fbf01d49d187c261700617d89702",
+      "bytes": 6061423,
+      "goodwill": {
+        "row": 1087,
+        "label": "Goodwill",
+        "tag": "us-gaap:Goodwill",
+        "context": "c-13",
+        "value_million_usd": 4568
+      },
+      "equity": {
+        "row": 1112,
+        "label": "Total Equity",
+        "tag": "us-gaap:StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+        "context": "c-13",
+        "value_million_usd": 192176
+      },
+      "local_path": "backend/var/p5-r09-research-20261024/cvx.htm",
+      "exposure_doc_id": "7d9734f5-4dc1-5fd9-80c4-75321968d055"
+    },
+    "case_id": "dev:sec-93410-fy2025:R12:asu-2023-09",
+    "period": {
+      "kind": "duration",
+      "start": "2025-01-01",
+      "end": "2025-12-31"
+    },
+    "event_key": "ASU-2023-09:SEC-93410:FY2025-adoption",
+    "dependency_keys": [
+      "standard:ASU-2023-09",
+      "entity:93410:FY2025"
+    ],
+    "source_block": {
+      "block_type": "para",
+      "order_index": 897,
+      "bbox": null,
+      "text": "Income Taxes (Topic 740) Improvements to Income Tax Disclosures The company has adopted the Financial Accounting Standards Board (FASB) Accounting Standard Update (ASU) 2023-09 which is effective for fiscal years beginning after December 15, 2024. The standard requires companies to disclose specific categories in the income tax rate reconciliation table and the amount of income taxes paid per major jurisdiction. The adoption of this ASU did not have an impact on the company's consolidated financial position or results of operations. For additional information, refer to Note 17 Taxes .",
+      "page_no": null,
+      "heading_level": null,
+      "source_table_ordinal": null,
+      "source_anchor": "html[1]>body[1]>ix:nonnumeric[9]>ix:nonnumeric[1]>div[2]#1"
+    },
+    "block_sha256": "75c3ca04f1e377cb2bb11e3946a739afb23b665416b029937e20a5c2e70cbdfa",
+    "nearby_blocks": [
+      {
+        "block_type": "para",
+        "order_index": 896,
+        "bbox": null,
+        "text": "New Accounting Standards",
+        "page_no": null,
+        "heading_level": null,
+        "source_table_ordinal": null,
+        "source_anchor": "html[1]>body[1]>ix:nonnumeric[9]>ix:nonnumeric[1]>div[1]#1"
+      },
+      {
+        "block_type": "para",
+        "order_index": 897,
+        "bbox": null,
+        "text": "Income Taxes (Topic 740) Improvements to Income Tax Disclosures The company has adopted the Financial Accounting Standards Board (FASB) Accounting Standard Update (ASU) 2023-09 which is effective for fiscal years beginning after December 15, 2024. The standard requires companies to disclose specific categories in the income tax rate reconciliation table and the amount of income taxes paid per major jurisdiction. The adoption of this ASU did not have an impact on the company's consolidated financial position or results of operations. For additional information, refer to Note 17 Taxes .",
+        "page_no": null,
+        "heading_level": null,
+        "source_table_ordinal": null,
+        "source_anchor": "html[1]>body[1]>ix:nonnumeric[9]>ix:nonnumeric[1]>div[2]#1"
+      },
+      {
+        "block_type": "para",
+        "order_index": 898,
+        "bbox": null,
+        "text": "Income Statement (Topic 220) Reporting Comprehensive Income - Expense Disaggregation Disclosures In November 2024, the FASB issued ASU 2024-03, which becomes effective for fiscal years beginning after December 15, 2026, and interim periods within fiscal years beginning after December 15, 2027. The standard requires companies to disclose disaggregated information about certain income statement expense line items. The company does not expect the standard to have a material effect on its consolidated financial statements and has begun evaluating disclosure presentation alternatives.",
+        "page_no": null,
+        "heading_level": null,
+        "source_table_ordinal": null,
+        "source_anchor": "html[1]>body[1]>ix:nonnumeric[9]>ix:nonnumeric[1]>div[3]#1"
+      }
+    ],
+    "source_supported_impact": "no_impact_on_financial_position_or_results_of_operations",
+    "issuer_adoption_date": null,
+    "disclosed_on": null,
+    "classification": null,
+    "material": null,
+    "proposed_label": null,
+    "review_actor": null,
+    "question": "已采用并扩展所得税披露，发行人声明对合并财务状况及经营结果无影响；此项是否值得按 R12 单独提醒？",
+    "runtime_admitted": false,
+    "qualification_open": [
+      "精确首次披露日期未登记",
+      "分类及重大性待实际复核"
+    ]
+  }
+]
