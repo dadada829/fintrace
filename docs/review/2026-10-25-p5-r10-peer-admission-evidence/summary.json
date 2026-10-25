@@ -1,0 +1,175 @@
+{
+  "status": "actual_engineering_ingestion_and_independent_readback_passed",
+  "producer_commit": "e4439f3",
+  "preparation_commit": "cdbf699",
+  "database": "fintrace_p5_r10_peers_76f4cd215851427e",
+  "actual_engineering_actor": {
+    "name": "wyh\\fintrace-engineering",
+    "sid": "S-1-5-21-209110835-2573414607-402027490-1011"
+  },
+  "writer_role": "p5_r10p_wr_76f4cd215851427e",
+  "reader_role": "p5_r10p_ro_76f4cd215851427e",
+  "independent_check_actor": {
+    "name": "wyh\\wyh30",
+    "sid": "S-1-5-21-209110835-2573414607-402027490-1003"
+  },
+  "counts": {
+    "documents": 3,
+    "tables": 621,
+    "table_cells": 276486,
+    "blocks": 1204,
+    "chunks": 10431,
+    "facts": 9,
+    "chunk_embeddings": 0,
+    "ingest_jobs": 3
+  },
+  "qualified_primary_facts": 9,
+  "snapshots": 3,
+  "equations_passed": 3,
+  "snapshot_tests": {
+    "tests": 34,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "junit_seconds": "0.288"
+  },
+  "preparation_tests_reused": 35,
+  "cases": [
+    {
+      "ticker": "S",
+      "source_sha256": "ad9d8eafff76c863aab4c836befbdc0d99a02a0644b701f644fd3362c15d30f9",
+      "original_bytes": 1980037,
+      "entity_id": "f305a91a-8ae5-4572-8d63-490b4fb7c9a7",
+      "doc_id": "1ebd4f5d-3166-4a74-a454-ed1a7c9718fe",
+      "job_id": "479d6b45-0137-4889-aa11-aa2330ddf1bf",
+      "candidate_count": 4,
+      "commit": {
+        "written": 3,
+        "superseded": 0,
+        "rejected_conflicts": 0,
+        "duplicates": 1,
+        "gaps": 0,
+        "unresolved_cells": 0,
+        "conflict_details": [],
+        "duplicate_details": [
+          "total_revenue 2026-01-31 'Revenue $'：同批同值重复，保留先到者"
+        ]
+      },
+      "embed_state": "skipped",
+      "calculation": {
+        "ticker": "S",
+        "qualified_primary_facts": 3,
+        "gaap_residual_usd": "0",
+        "gross_margin_decimal": "0.7411538054366519587966578712",
+        "independent_fraction": "742101/1001278",
+        "source_fact_ids": {
+          "cost_of_revenue": "1157f866-297b-41e8-b16d-0c4b15c740ca",
+          "gross_profit": "3ffc5346-3aa4-419b-b7ae-ea885f711321",
+          "total_revenue": "da1c08f0-0cf6-4706-ad99-d01e13e13ace"
+        },
+        "snapshot_sha256": "4391ae01f234d48f1dfdead6ad4ac4a61287a3b478d584a0371554a744f33256",
+        "new_gold": 0,
+        "peers_admitted": 0,
+        "model_send_attempts": 0
+      }
+    },
+    {
+      "ticker": "OKTA",
+      "source_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+      "original_bytes": 9033755,
+      "entity_id": "a9b94b37-e48d-4bfe-9543-ab6cd4b11e86",
+      "doc_id": "54254707-68cf-4577-9f20-ef7e3d94a563",
+      "job_id": "a0e05bfe-1110-435c-997c-2a2debc3214d",
+      "candidate_count": 3,
+      "commit": {
+        "written": 3,
+        "superseded": 0,
+        "rejected_conflicts": 0,
+        "duplicates": 0,
+        "gaps": 0,
+        "unresolved_cells": 0,
+        "conflict_details": [],
+        "duplicate_details": []
+      },
+      "embed_state": "skipped",
+      "calculation": {
+        "ticker": "OKTA",
+        "qualified_primary_facts": 3,
+        "gaap_residual_usd": "0",
+        "gross_margin_decimal": "0.7735525865022267899965741692",
+        "independent_fraction": "2258/2919",
+        "source_fact_ids": {
+          "total_revenue": "57f0452f-cd5c-409a-bf26-744369ea9929",
+          "gross_profit": "d82870db-2ed2-4947-8aec-7aeb8094596d",
+          "cost_of_revenue": "f45b265e-7e2d-4d96-bd8b-a040f9748939"
+        },
+        "snapshot_sha256": "e704b9034c0c6c313c227f480306484c5a5627aa581d4207afb54eeadcef517b",
+        "new_gold": 0,
+        "peers_admitted": 0,
+        "model_send_attempts": 0
+      }
+    },
+    {
+      "ticker": "CRWD",
+      "source_sha256": "277cc25bddb88726a26ffc6672f8b7209ab996d502b40c4685d1627863edef8b",
+      "original_bytes": 698480,
+      "entity_id": "e39cb17e-28ca-440f-8c97-389aa36a3c52",
+      "doc_id": "42262e9a-285e-41d6-a60b-ac74d2192f13",
+      "job_id": "fd51714e-ea92-4bc0-99c9-353fb791fb53",
+      "candidate_count": 3,
+      "commit": {
+        "written": 3,
+        "superseded": 0,
+        "rejected_conflicts": 0,
+        "duplicates": 0,
+        "gaps": 0,
+        "unresolved_cells": 0,
+        "conflict_details": [],
+        "duplicate_details": []
+      },
+      "embed_state": "skipped",
+      "calculation": {
+        "ticker": "CRWD",
+        "qualified_primary_facts": 3,
+        "gaap_residual_usd": "0",
+        "gross_margin_decimal": "0.7466899972049073099466854253",
+        "independent_fraction": "3593076/4812005",
+        "source_fact_ids": {
+          "total_revenue": "0610b869-3dc5-4826-9487-8497bad045e8",
+          "cost_of_revenue": "27055d47-fe1c-4f01-bda2-8bf49fded398",
+          "gross_profit": "d929df02-af2f-4308-b810-8c1621eadd42"
+        },
+        "snapshot_sha256": "956ed446b16335aace38318abe4023a2dac45733a18065a8d2e82d8985e9709e",
+        "new_gold": 0,
+        "peers_admitted": 0,
+        "model_send_attempts": 0
+      }
+    }
+  ],
+  "new_gold": 0,
+  "peers_admitted": 0,
+  "model_send_attempts": 0,
+  "evidence_sha256": {
+    "artifacts/calculation.json": "741475a0090bf1a1d9120d70239bb65d3997b471ebae71ec73d5f5768ad9aa8c",
+    "artifacts/CRWD/ingestion.json": "2c752595eb12d977719d7bc8641f1564dc45ea06d175321ae951d1ca02f64542",
+    "artifacts/CRWD/resources.json": "cdf17dcd35c02ea4b7697a660beedbf74500936ea3b20cd819b49183202a07de",
+    "artifacts/CRWD/snapshot.json": "851a52ee6836dd136cd08d2fd6d65dd222ce1e5fcc10bc72af6a0a6e35b5af71",
+    "artifacts/ingestion.json": "d74f26c0da414a6599efc7901e08aecabb21e20fca0d5069cab282b48ff982af",
+    "artifacts/OKTA/ingestion.json": "ddebb46b924845592161b28519e7234ba0f93de66a0ec8dcc000c766616d9f38",
+    "artifacts/OKTA/resources.json": "f86788af6c19a4f6fdf2178f0a3d8e420f43eb7c72dbc4dab404db1e00e86e5e",
+    "artifacts/OKTA/snapshot.json": "de0af492d10801eb0b22354c776959829e331f2ca536350e1a73ef5dc8234546",
+    "artifacts/readback.json": "7e7ffc5aa231cf79d7dd66e9deb5b31f454e845aa0e8cfce88676eca6c19ab6b",
+    "artifacts/reader-binding.json": "eed58f360be932c1e62cca7a01a7254477fbd26195c400d9831cfe59327e4d61",
+    "artifacts/S/ingestion.json": "026c7ca463570170bf3abe1f11614f3be51adadfe5ed769bee6be03d1ac4706d",
+    "artifacts/S/resources.json": "cb38f4282e4fde3b69f34cdd06fe531f4f76becfa7e415113af52688fb54d6d4",
+    "artifacts/S/snapshot.json": "2925db1b4277fde39d63bd222ab95993254ccb5f5dea40a957937afd9710219f",
+    "engineering-start.json": "68ca2e0faf6a3effc0ebd259967ab345c6209300427a2e87ba8135c4e5112253",
+    "engineering-bootstrap.json": "1edf024aec479a7da67b694f87242fc92bba69283e46beee8241cb7fa4930893",
+    "deployment-receipt.json": "5cd4d6e58b773ed582d3b202d2ff7701463d21b5dc09b56188ad6ac945a2415c",
+    "execution-receipt.json": "856f4b24a27ac106b22ab44d5af71da1b7f85be85aea72e5bd47f682877d07a0",
+    "owner-readback.json": "183680b11ef275eebac2362a905eb3f3626b1145fb7a1419430e319d6228dfab",
+    "snapshot-tests.xml": "7453687a82e774413afc3a52e2bcab7d5fe4fdef584a60856ab865217934584b",
+    "test_snapshots.py": "8c51539068e9535eeddac4ec9b38b3786ad1e47d0eba86eb8b41fe308750dec6",
+    "record_result.py": "90949eabedc348b49260726247a020efc8145a88cbe5c730e7266703d22e99f0"
+  }
+}

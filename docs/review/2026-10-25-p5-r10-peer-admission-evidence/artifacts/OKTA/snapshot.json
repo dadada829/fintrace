@@ -1,0 +1,187 @@
+{
+  "schema_version": "p5-snapshot-artifact-v1",
+  "snapshot_sha256": "e704b9034c0c6c313c227f480306484c5a5627aa581d4207afb54eeadcef517b",
+  "snapshot": {
+    "schema_version": "p5-facts-snapshot-v1",
+    "analysis": {
+      "schema_version": "p5-analysis-scope-v1",
+      "entity_id": "a9b94b37-e48d-4bfe-9543-ab6cd4b11e86",
+      "scope": "consolidated",
+      "currency": "USD",
+      "periods": [
+        {
+          "kind": "duration",
+          "start": "2025-02-01",
+          "end": "2026-01-31"
+        }
+      ],
+      "documents": [
+        {
+          "doc_id": "54254707-68cf-4577-9f20-ef7e3d94a563",
+          "file_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+          "version": 1,
+          "source_kind": "native_pdf",
+          "original_bytes": 9033755,
+          "parser_version": "p2-pdf-text-alignment-e4439f3-r10-peers-v1"
+        }
+      ]
+    },
+    "environment": {
+      "binding_sha256": "b2c0aadd0dc599d6102c532e67f5c9fe73e0198bd7afa8fddcdbb23991ff49f3",
+      "schema_sha256": "c292ac74277b0f5285762eeea67f9bdbbb0fb40619349b7dacfeac3a3580cd9e",
+      "migration_revisions": [
+        "20261022_1200_report_export"
+      ],
+      "validation_version": "p5-qualified-cell-v1"
+    },
+    "decimal_policy": {
+      "precision": 28,
+      "rounding": "ROUND_HALF_EVEN",
+      "version": "p5-decimal-v1-p2-default-context"
+    },
+    "facts": [
+      {
+        "fact_id": "57f0452f-cd5c-409a-bf26-744369ea9929",
+        "entity_id": "a9b94b37-e48d-4bfe-9543-ab6cd4b11e86",
+        "metric_code": "total_revenue",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2025-02-01",
+          "end": "2026-01-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "2919",
+        "label": "Total revenue",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "pdf_text",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "54254707-68cf-4577-9f20-ef7e3d94a563",
+          "file_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+          "table_id": "0bef123c-f47e-4aa7-a810-e5c60ddb89eb",
+          "table_ordinal": 199,
+          "cell_id": "cd14cfbf-5b68-496f-96cf-a5c69c4eb078",
+          "row": 6,
+          "col": 2,
+          "chunk_id": "1c056dc0-8002-4878-8799-92024359cceb",
+          "page": 153,
+          "bbox": [
+            "379.7900085449219",
+            "196.046875",
+            "451.0400085449219",
+            "206.046875"
+          ],
+          "raw_text": "2,919",
+          "raw_sha256": "a2345a07d762e9aee1d51216b8f865a53ef951f653106fdbb43ada761ffb0680",
+          "header_path": [
+            "Year Ended January 31, 2026"
+          ],
+          "cell_value": "2919"
+        }
+      },
+      {
+        "fact_id": "d82870db-2ed2-4947-8aec-7aeb8094596d",
+        "entity_id": "a9b94b37-e48d-4bfe-9543-ab6cd4b11e86",
+        "metric_code": "gross_profit",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2025-02-01",
+          "end": "2026-01-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "2258",
+        "label": "Gross profit",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "pdf_text",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "54254707-68cf-4577-9f20-ef7e3d94a563",
+          "file_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+          "table_id": "0bef123c-f47e-4aa7-a810-e5c60ddb89eb",
+          "table_ordinal": 199,
+          "cell_id": "a99a0219-4b0a-440d-9d18-0d007b480a5c",
+          "row": 16,
+          "col": 2,
+          "chunk_id": "b117219f-6371-44f9-bea5-cda2009d53ae",
+          "page": 153,
+          "bbox": [
+            "379.7900085449219",
+            "271.046875",
+            "451.0400085449219",
+            "281.046875"
+          ],
+          "raw_text": "2,258",
+          "raw_sha256": "f494507f7d9f033fd0b4275aef73489f370dc46b1230566e634cab1067b69432",
+          "header_path": [
+            "Year Ended January 31, 2026"
+          ],
+          "cell_value": "2258"
+        }
+      },
+      {
+        "fact_id": "f45b265e-7e2d-4d96-bd8b-a040f9748939",
+        "entity_id": "a9b94b37-e48d-4bfe-9543-ab6cd4b11e86",
+        "metric_code": "cost_of_revenue",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2025-02-01",
+          "end": "2026-01-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "661",
+        "label": "Total cost of revenue",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "pdf_text",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "54254707-68cf-4577-9f20-ef7e3d94a563",
+          "file_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+          "table_id": "0bef123c-f47e-4aa7-a810-e5c60ddb89eb",
+          "table_ordinal": 199,
+          "cell_id": "84040347-8b7c-49ab-9030-35b7d04cd9e1",
+          "row": 14,
+          "col": 2,
+          "chunk_id": "cb991f57-e071-4dad-b0ac-68f27f4c095b",
+          "page": 153,
+          "bbox": [
+            "379.7900085449219",
+            "256.046875",
+            "451.0400085449219",
+            "266.046875"
+          ],
+          "raw_text": "661",
+          "raw_sha256": "316c0f93c7fe125865d85d6e7e7a31b79e9a46c414c45078b732080fa22ef2a3",
+          "header_path": [
+            "Year Ended January 31, 2026"
+          ],
+          "cell_value": "661"
+        }
+      }
+    ],
+    "gaps": []
+  }
+}
