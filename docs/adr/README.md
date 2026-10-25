@@ -8,6 +8,8 @@
 
 ## 什么情况需要写 ADR
 
+P5 R10 后继：[0063 业务、成本与规模政策提案](./0063-p5-r10-business-cost-and-size-policy-proposal.md)待负责人拍板；四案来源映射、两案准确期间和三案原生抽取缺口已形成[实施记录](../implementation/2026-10-25-p5-r10-business-comparability.md)，尚未签收画像、选择规模／统计参数或批准同业。
+
 P6 当前实施：[0061 已签核报告的本地受管导出](./0061-p6-published-report-local-export.md)已采纳，前两阶段适配器代码与新候选工程资格已交付，见[新候选记录](../implementation/2026-10-23-p6-report-qualification.md)：新候选 1004 项冻结、11 组 755/755、Windows 实际导出/WAL ACL、原生备份恢复及独立延迟通过；4990 钩子单元。[Amazon FY2025 人工审阅入口](../implementation/2026-10-23-p6-human-report-review.md)已完成本人内容 approve（版本 1）与只读回收；[同版真实本机导出](../implementation/2026-10-23-p6-real-report-export-closeout.md)已由本人另行批准并实测收口；其他真实资源与生产资格仍开放，生产默认关闭。
 
 P6 已采纳方案：[0057 工具治理、人工审批与可核验审计](./0057-p6-tool-governance-and-human-approval.md)，包含阶段准入判断、MCP/真实身份、P4 执行接线、拒绝与 unknown、外部锚定、最小审批页及六个工作包。WP01～WP05 代码与定向回归已交付，WP06 冻结和 `p6-gateway-v1` 总验收未完成；见[代码交付记录](../implementation/2026-10-19-p6-governance-delivery.md)。
@@ -39,6 +41,7 @@ P5 [方案自审与优化](../review/2026-10-17-p5-plan-review.md)保留原稿�
 
 | 编号 | 决策 | 状态 | 关联阶段 |
 |---|---|---|---|
+| [0063](./0063-p5-r10-business-cost-and-size-policy-proposal.md) | R10 四案业务／成本边界、集团复核与三套规模带备选 | 提议／待拍板；未冻结政策、未签收画像 | P5 R10 |
 | [0062](./0062-p5-qualified-customer-receivables.md) | R07 客户分项资格与选择、空阈值计算、派生引用和信息截止 | 已采纳；A～E 实施及保留运行回读完成，正式门保持 | P5 D4 |
 | [0058](./0058-p5-policy-change-timing.md) | R12 提示当期及已宣布未来重大变更，区分报告期、生效期间、预测/实际，关联同一事件 | 用户已采纳；类型及报告出口已实现，个案资格/独立 gold 另验 | P5 |
 | [0057](./0057-p6-tool-governance-and-human-approval.md) | P6 总体方案：MCP/真实授权、P4 持久执行、拒绝与 unknown、签名锚点、最小审批页及完整验收 | 已采纳；WP01～WP05 代码交付，WP06 总验收开放 | P6 |
