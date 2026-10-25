@@ -437,14 +437,41 @@ def resolve_column_scopes(table: TableData, scope: Scope | None) -> dict[int, Sc
     return result
 
 
+def _is_primary_html_revenue(table: TableData, row: int, columns: tuple[int, ...]) -> bool:
+    """主表首个金额行的裸 Revenue 才能消歧收入/净销售额共用概念。"""
+    if (
+        table.extractor is not Extractor.HTML_TABLE
+        or table.statement_kind is not StatementKind.INCOME_STATEMENT
+        or table.source_authority != "statement"
+        or detect_scope(table.title) is not Scope.CONSOLIDATED
+        or canonical_label(_row_label(table.grid[row], table.label_column)) != "revenue"
+        or table.currency is None
+        or any(table.cell_currencies.get((row, col)) != table.currency for col in columns)
+    ):
+        return False
+    first_amount_row = next(
+        (
+            index
+            for index, cells in enumerate(table.grid)
+            if canonical_label(_row_label(cells, table.label_column))
+            and any(parse_number(c) is not None for c in cells[table.label_column + 1 :])
+        ),
+        None,
+    )
+    return row == first_amount_row
+
+
 def _inline_metric(
     table: TableData, row: int, columns: Iterable[int], label_metric: MetricDef | None
 ) -> tuple[MetricDef | None, bool]:
     """原格概念是确定性证据；一对多概念仍须标签消歧，不按字典顺序猜。"""
     from app.facts.xbrl import CONCEPT_MAP
 
+    column_numbers = tuple(columns)
     concepts = {
-        table.cell_concepts[(row, col)] for col in columns if (row, col) in table.cell_concepts
+        table.cell_concepts[(row, col)]
+        for col in column_numbers
+        if (row, col) in table.cell_concepts
     }
     if len(concepts) != 1:
         return label_metric, False
@@ -454,6 +481,13 @@ def _inline_metric(
         return label_metric, True
     if len(codes) == 1:
         return by_code(next(iter(codes))), True
+    if (
+        label_metric is None
+        and codes == {"total_revenue", "net_sales"}
+        and _is_primary_html_revenue(table, row, column_numbers)
+    ):
+        # 概念相同不代表指标可任意选；这里同时具备明确主表、裸 Revenue 及货币源格。
+        return by_code("total_revenue"), True
     return label_metric, False
 
 
