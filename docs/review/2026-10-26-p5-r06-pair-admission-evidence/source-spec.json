@@ -1,0 +1,376 @@
+{
+  "producer_commit": "116d54d",
+  "baseline_commit": "71057dc",
+  "protected_overlap": 0,
+  "cases": [
+    {
+      "ticker": "GOOG",
+      "case_id": "dev:sec-1652044-fy2025:R06:2025-12-31",
+      "source": {
+        "id": "N1",
+        "issuer": "Alphabet Inc.",
+        "cik": "1652044",
+        "fiscal_year": "2025",
+        "period_end": "2025-12-31",
+        "file": "goog.htm",
+        "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm",
+        "sha256": "0efd7784e2b7914381991d640beaac060f97f110360e6346d0abc7e119566658",
+        "bytes": 2616606,
+        "goodwill": {
+          "row": 334,
+          "label": "Goodwill",
+          "tag": "us-gaap:Goodwill",
+          "context": "c-20",
+          "value_million_usd": 33380
+        },
+        "equity": {
+          "row": 357,
+          "label": "Total stockholders",
+          "tag": "us-gaap:StockholdersEquity",
+          "context": "c-20",
+          "value_million_usd": 415265
+        },
+        "crosscheck": {
+          "row": 884,
+          "label": "Balance as of December 31, 2025",
+          "tag": "us-gaap:Goodwill",
+          "context": "c-20",
+          "value_million_usd": 33380
+        },
+        "local_path": "backend/var/p5-r09-research-20261024/goog.htm",
+        "exposure_doc_id": "604b8208-56b0-55cb-ba50-3f7465e41613",
+        "ticker": "GOOG",
+        "entity_key": "1652044"
+      },
+      "periods": [
+        {
+          "kind": "duration",
+          "start": "2024-01-01",
+          "end": "2024-12-31"
+        },
+        {
+          "kind": "duration",
+          "start": "2025-01-01",
+          "end": "2025-12-31"
+        }
+      ],
+      "period_days": [
+        366,
+        365
+      ],
+      "expected": [
+        {
+          "metric_code": "total_revenue",
+          "value": "350018",
+          "source_table_ordinal": 79,
+          "source_cell": [
+            3,
+            10
+          ],
+          "label": "Revenues",
+          "header_path": [],
+          "period_end": "2024-12-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "Revenues"
+        },
+        {
+          "metric_code": "total_revenue",
+          "value": "402836",
+          "source_table_ordinal": 79,
+          "source_cell": [
+            3,
+            16
+          ],
+          "label": "Revenues",
+          "header_path": [],
+          "period_end": "2025-12-31",
+          "period_start": "2025-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "Revenues"
+        },
+        {
+          "metric_code": "cfo_operating",
+          "value": "125299",
+          "source_table_ordinal": 85,
+          "source_cell": [
+            19,
+            9
+          ],
+          "label": "Net cash provided by operating activities",
+          "header_path": [],
+          "period_end": "2024-12-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "NetCashProvidedByUsedInOperatingActivities"
+        },
+        {
+          "metric_code": "cfo_operating",
+          "value": "164713",
+          "source_table_ordinal": 85,
+          "source_cell": [
+            19,
+            15
+          ],
+          "label": "Net cash provided by operating activities",
+          "header_path": [],
+          "period_end": "2025-12-31",
+          "period_start": "2025-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "NetCashProvidedByUsedInOperatingActivities"
+        }
+      ],
+      "candidate_count": 4,
+      "parsed_tables": 185,
+      "parsed_blocks": 1337,
+      "total_native_candidates": 115,
+      "total_extraction_gaps": 232,
+      "diagnostic_calculation": {
+        "growth_decimal": {
+          "total_revenue": "0.1509008108154437771771737454",
+          "cfo_operating": "0.3145595735001875513771059625"
+        },
+        "difference_decimal": "-0.1636587626847437741999322171",
+        "independent_fraction": "-3588783435/21928452691",
+        "fraction_decimal28": "-0.1636587626847437741999322172",
+        "sequential_rounding_delta": "1E-28"
+      },
+      "review_response_sha256": "2aa0353172c761c2c9c15046da01356dda82a81a4be1b3b22ba3b06ccab0e69b",
+      "existing_notice": "已核对原文 值得提醒",
+      "rule_gold_projection": "deferred_direction_mismatch",
+      "new_gold": 0,
+      "new_judgment": false,
+      "comparison_policy_adopted_for_this_case": false,
+      "threshold_selected": false,
+      "expected_duplicates": 0
+    },
+    {
+      "ticker": "NVDA",
+      "case_id": "dev:sec-1045810-fy2026:R06:2026-01-25",
+      "source": {
+        "id": "N3",
+        "issuer": "NVIDIA Corporation",
+        "cik": "1045810",
+        "fiscal_year": "2026",
+        "period_end": "2026-01-25",
+        "file": "nvda.htm",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm",
+        "sha256": "ac64c6c547cb753e19f1d3dbacca4fb1427a81d3745268fb81fee997fbd86fc4",
+        "bytes": 1967923,
+        "goodwill": {
+          "row": 235,
+          "label": "Goodwill",
+          "tag": "us-gaap:Goodwill",
+          "context": "c-11",
+          "value_million_usd": 20832
+        },
+        "equity": {
+          "row": 259,
+          "label": "Total shareholders",
+          "tag": "us-gaap:StockholdersEquity",
+          "context": "c-11",
+          "value_million_usd": 157293
+        },
+        "local_path": "backend/var/p5-r09-research-20261024/nvda.htm",
+        "exposure_doc_id": "81203504-b4fe-5027-935e-24df14ceee84",
+        "ticker": "NVDA",
+        "entity_key": "1045810"
+      },
+      "periods": [
+        {
+          "kind": "duration",
+          "start": "2024-01-29",
+          "end": "2025-01-26"
+        },
+        {
+          "kind": "duration",
+          "start": "2025-01-27",
+          "end": "2026-01-25"
+        }
+      ],
+      "period_days": [
+        364,
+        364
+      ],
+      "expected": [
+        {
+          "metric_code": "total_revenue",
+          "value": "215938",
+          "source_table_ordinal": 20,
+          "source_cell": [
+            3,
+            4
+          ],
+          "label": "Revenue",
+          "header_path": [],
+          "period_end": "2026-01-25",
+          "period_start": "2025-01-27",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "Revenues"
+        },
+        {
+          "metric_code": "total_revenue",
+          "value": "130497",
+          "source_table_ordinal": 20,
+          "source_cell": [
+            3,
+            10
+          ],
+          "label": "Revenue",
+          "header_path": [],
+          "period_end": "2025-01-26",
+          "period_start": "2024-01-29",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "Revenues"
+        },
+        {
+          "metric_code": "cfo_operating",
+          "value": "102718",
+          "source_table_ordinal": 24,
+          "source_cell": [
+            18,
+            3
+          ],
+          "label": "Net cash provided by operating activities",
+          "header_path": [],
+          "period_end": "2026-01-25",
+          "period_start": "2025-01-27",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "NetCashProvidedByUsedInOperatingActivities"
+        },
+        {
+          "metric_code": "cfo_operating",
+          "value": "64089",
+          "source_table_ordinal": 24,
+          "source_cell": [
+            18,
+            9
+          ],
+          "label": "Net cash provided by operating activities",
+          "header_path": [],
+          "period_end": "2025-01-26",
+          "period_start": "2024-01-29",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "extractor": "rule",
+          "period_precision": "exact",
+          "unit_source": "inherited",
+          "confidence": "0.9",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "html_table",
+          "source_concept": "NetCashProvidedByUsedInOperatingActivities"
+        }
+      ],
+      "candidate_count": 4,
+      "parsed_tables": 64,
+      "parsed_blocks": 1203,
+      "total_native_candidates": 149,
+      "total_extraction_gaps": 112,
+      "diagnostic_calculation": {
+        "growth_decimal": {
+          "total_revenue": "0.6547353579009479145114447075",
+          "cfo_operating": "0.6027399397712555976844700339"
+        },
+        "difference_decimal": "0.0519954181296923168269746736",
+        "independent_fraction": "144953212/2787807411",
+        "fraction_decimal28": "0.05199541812969231682697467368",
+        "sequential_rounding_delta": "-8E-29"
+      },
+      "review_response_sha256": "2aa0353172c761c2c9c15046da01356dda82a81a4be1b3b22ba3b06ccab0e69b",
+      "existing_notice": "已核对原文 值得提醒",
+      "rule_gold_projection": "existing_source_positive",
+      "new_gold": 0,
+      "new_judgment": false,
+      "comparison_policy_adopted_for_this_case": false,
+      "threshold_selected": false,
+      "expected_duplicates": 0
+    }
+  ],
+  "dataset_sha256": "b16fe04565a11cd3cb064ea77285ae28302b83d6c9066c5c5fb3ebc948838b15",
+  "new_source_families": 0,
+  "new_gold": 0,
+  "database_writes": 0,
+  "model_send_attempts": 0,
+  "cadence": "完成可独立验收阶段后本地提交并自动推进下一授权阶段；业务决策及冻结边界仍需原有条件"
+}

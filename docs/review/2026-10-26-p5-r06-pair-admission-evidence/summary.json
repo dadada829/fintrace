@@ -1,0 +1,130 @@
+{
+  "baseline_commit": "44c7935",
+  "product_commit": "116d54d",
+  "status": "actual_engineering_two_source_ingestion_and_independent_snapshots_passed",
+  "engineering_actor": {
+    "name": "wyh\\fintrace-engineering",
+    "sid": "S-1-5-21-209110835-2573414607-402027490-1011"
+  },
+  "independent_actor": {
+    "name": "wyh\\wyh30",
+    "sid": "S-1-5-21-209110835-2573414607-402027490-1003"
+  },
+  "database": "fintrace_p5_r06_pair_d59d16e94a814113",
+  "writer_role": "p5_r06p_wr_d59d16e94a814113",
+  "reader_role": "p5_r06p_ro_d59d16e94a814113",
+  "counts": {
+    "documents": 2,
+    "tables": 249,
+    "table_cells": 39225,
+    "blocks": 2540,
+    "chunks": 2121,
+    "facts": 8,
+    "chunk_embeddings": 0,
+    "ingest_jobs": 2
+  },
+  "qualified_primary_facts": 8,
+  "snapshots": 2,
+  "diagnostic_calculations": [
+    {
+      "ticker": "GOOG",
+      "qualified_primary_facts": 4,
+      "growth_decimal": {
+        "total_revenue": "0.1509008108154437771771737454",
+        "cfo_operating": "0.3145595735001875513771059625"
+      },
+      "growth_difference_decimal": "-0.1636587626847437741999322171",
+      "independent_fraction": "-3588783435/21928452691",
+      "fraction_decimal28": "-0.1636587626847437741999322172",
+      "sequential_rounding_delta": "1E-28",
+      "source_fact_ids": {
+        "cfo_operating/2024-12-31": "17af80ca-7e42-4a61-ab4d-35e857ee6294",
+        "total_revenue/2025-12-31": "2c12aeb1-47c6-454d-9c2d-75fbb6acb87e",
+        "cfo_operating/2025-12-31": "d415442a-92ac-4fdb-b09b-41f8f1d45ea8",
+        "total_revenue/2024-12-31": "da502483-ceed-4025-afa2-7fc198033cae"
+      },
+      "snapshot_sha256": "ccbda47dcc6a527242733328a89dcb1d691e0919e55fe6e10b669e5b29a530a5",
+      "new_gold": 0,
+      "threshold_selected": false,
+      "model_send_attempts": 0
+    },
+    {
+      "ticker": "NVDA",
+      "qualified_primary_facts": 4,
+      "growth_decimal": {
+        "total_revenue": "0.6547353579009479145114447075",
+        "cfo_operating": "0.6027399397712555976844700339"
+      },
+      "growth_difference_decimal": "0.0519954181296923168269746736",
+      "independent_fraction": "144953212/2787807411",
+      "fraction_decimal28": "0.05199541812969231682697467368",
+      "sequential_rounding_delta": "-8E-29",
+      "source_fact_ids": {
+        "total_revenue/2025-01-26": "2609b4f9-7e7a-45fd-a36b-bf46a2d2c629",
+        "cfo_operating/2026-01-25": "3aae3fac-f208-4d4f-ba1b-7c6b74995099",
+        "cfo_operating/2025-01-26": "76f9254b-5449-45f9-aa00-0d1b35d36877",
+        "total_revenue/2026-01-25": "ed6402ba-80e8-4480-a6d2-0e80a2366897"
+      },
+      "snapshot_sha256": "7738ba76cc7fd4bc9d1ce4bc2870a76b530d1dd3e239f0bcf56299aa159b9f5c",
+      "new_gold": 0,
+      "threshold_selected": false,
+      "model_send_attempts": 0
+    }
+  ],
+  "tests": {
+    "tests": "25",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "2.096"
+  },
+  "new_gold": 0,
+  "new_independent_judgments": 0,
+  "development_gold": 74,
+  "positive": 36,
+  "negative": 38,
+  "model_send_attempts": 0,
+  "new_source_families": 0,
+  "threshold_selected": false,
+  "new_comparison_policy_adopted": false,
+  "gold_baseline_sha256": "18e51a1de1bf5f4bbd061bde98040de73b718a5857f56b2fa0fc68e110abb1eb",
+  "remaining": [
+    "两案期间比较的适用业务政策及阈值未新增采纳",
+    "R10 固定同业候选的剩余原生输入与画像／政策资格",
+    "M4/M5"
+  ],
+  "automatic_next_phase": "r10_fixed_peer_native_input_source_completion",
+  "evidence_sha256": {
+    "artifacts/calculation.json": "c64db1cf20533450370e0aa653d1ae9a8ff01cd4d575f8fc47632b3c2efd63ab",
+    "artifacts/GOOG/ingestion.json": "b44154e79d3689ba949fb549a1088c3cb0d11b07dcb7a3cd3626729ef2a1f87f",
+    "artifacts/GOOG/resources.json": "38661f6dc0154e71ec1c3e4e3d09e0c0e6982befbec635ea1202aa1851407ccd",
+    "artifacts/GOOG/snapshot.json": "53caa692bd871c7484eff033628b4f857f78fa2fbbd22f361e5ae3b29321331f",
+    "artifacts/ingestion.json": "42e9300928103a436c265045ba80454b11a9f6fb35a13868b65b2c27a2e4ad1c",
+    "artifacts/NVDA/ingestion.json": "2ddc0887f19eb14f0662bd498e157e90117dfa2ea9596071ed7a30556e7f0c65",
+    "artifacts/NVDA/resources.json": "65d0a68b48e9a50836742723e0e5a1b080bf686b7eb1d45a7648a789aceaae4c",
+    "artifacts/NVDA/snapshot.json": "31c0cdc3dcd712b885cc03c6441941a7f1b148fa9be0d48a3468330334b56e23",
+    "artifacts/readback.json": "c0e8f75ae74131872ac38f3109d9a278722d1da3a5b5f672d36341824837900c",
+    "artifacts/reader-binding.json": "528d29e94559a115542b79038e5cf601539b156789c8e1511a93f846ef687e7b",
+    "bootstrap-engineering.ps1": "6b5bf5f4fd732dca7f9183cc5618947f47050d2ebfa48010388d2347b5ed3e35",
+    "bootstrap-receipt.json": "fc79d2ac90fe5289c690c448a244fbf21a32206909fa408c2b513a6356a02eb9",
+    "database-ready.json": "1565800fe7a9d90b9fa2caee96123a3a0807d960759d2d11425b63c946505595",
+    "deployment-receipt.json": "295cb70b000c4fafd5c7a11ebc315cdbb8b59464bd8bb26d4bc594aa5853b0b2",
+    "engineering-tests.xml": "8bc8ab12d52a648455b401821e376e961329477153a4231b9deb2d631cddaeea",
+    "environment-plan.json": "c4510a680c5527fc519e48a81782904e4a71db213053c0ff2ff696d433f4bdac",
+    "execution-receipt.json": "59beb2da751bbf5547afa72c50488e6398040bb246255b659d1e29702d0ac1eb",
+    "launch-engineering.ps1": "aaea1a5102b56e9d15271245a79c6c3f78da7e70f857e0c1437755d6b79cd43c",
+    "owner-readback.json": "df059c18b55c2f73a6a4c31c58bba27f9711451d8d9381758783f23569623948",
+    "preflight-tests.xml": "0b22af34aecf657220769502d748b35e4cdec6ff46cccebeb3a32902e47812db",
+    "prepare.py": "f75952e1e82a5b9d31f4d486541b97bb2233504b31f9b76c6b8f7b14883c1f0c",
+    "record_result.py": "90b34075cdded592e1d873e08afc0225efff1905c1b12e79ec24e3d3805a6864",
+    "replay.py": "73760cddc2c88dd82de649014f1f692597b0141ec54ab5c2c71617773ee31636",
+    "resource-base.json": "2cc4ad55b71e5b357cd87d023d96e1ad4be78f2e2970a2ff10a2d69565be28d4",
+    "run.py": "e8bc9353d88c7699a5b2bbc9b606a13f975aa33f21a2c0da75fd00fd38f5d1bb",
+    "runtime-manifest.json": "3b4c9b4756964aaed76248af74c5570b272a7b84a5bff6409312382c5fc10d51",
+    "snapshot-tests.xml": "f6e6bed7a50509019131039ad2e2dbad27b202cb26e6283fa7bc61bf4035ac5e",
+    "source-spec.json": "815b4a40b4c857e20186fea421db8ebf3bc4f086dcd045c0892438daf214a062",
+    "source.py": "aea08fdb1da87a831fbfb605b7540bcd9d8bc565efc75d8010c499ac5c5dfbaa",
+    "test_preflight.py": "8e723df396f322853978c830b79091ec617c45cbcb640ea728daee1447a92911",
+    "test_snapshot.py": "fbed94db89803ea0543b38a91e81318dec1c3706086fd2de068b54987e387cfc"
+  }
+}
