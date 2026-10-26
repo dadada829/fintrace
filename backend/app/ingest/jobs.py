@@ -15,11 +15,13 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.config.models import IngestSection
 from app.db.models.chunk_embeddings import ChunkEmbedding
 from app.db.models.chunks import Chunk
+from app.db.models.fact_jobs import FactProductionJob
 from app.db.models.ingest import Document, Table
 from app.db.models.jobs import IngestEvent, IngestJob, JobStage, JobStatus
 from app.embed.client import EmbeddingClient
 from app.embed.store import build_embedding_rows, select_pending_chunks, upsert_embeddings
 from app.errors import NotFoundError, RunStateConflictError
+from app.facts.production import PRODUCER_VERSION, FactProductionRuntime
 from app.ingest.models import ParseResult
 from app.ingest.parser import parse_document
 from app.ingest.store import content_hash, store_document
@@ -166,11 +168,13 @@ class IngestRuntime:
         embedding: EmbeddingClient,
         *,
         parser: Parser = parse_document,
+        facts: FactProductionRuntime | None = None,
     ) -> None:
         self.factory = factory
         self.config = config
         self.embedding = embedding
         self.parser = parser
+        self.facts = facts
         self._slots = asyncio.Semaphore(config.max_concurrent_jobs)
         self._tasks: dict[uuid.UUID, asyncio.Task[None]] = {}
         self._closed = False
@@ -246,13 +250,21 @@ class IngestRuntime:
             embed = job.embed_requested
             digest = job.file_hash
             existing = await session.scalar(select(Document).where(Document.file_hash == digest))
+            existing_fact_job = None
+            if self.facts is not None and existing is not None:
+                existing_fact_job = await session.scalar(
+                    select(FactProductionJob).where(
+                        FactProductionJob.doc_id == existing.doc_id,
+                        FactProductionJob.producer_version == PRODUCER_VERSION,
+                    )
+                )
             data = await session.scalar(
                 select(IngestJob.source_data).where(IngestJob.job_id == job_id)
             )
         if data is None or content_hash(data) != digest:
             raise ValueError("持久上传内容缺失或 hash 不一致")
         parsed = None
-        if existing is None:
+        if existing is None or (self.facts is not None and existing_fact_job is None):
             loop = asyncio.get_running_loop()
 
             def report_page(processed: int, total: int) -> None:
@@ -278,6 +290,7 @@ class IngestRuntime:
                 block.text and block.text.strip() for block in parsed.blocks
             ):
                 raise ValueError("文件未产生可摄取文本或表格")
+        fact_job_id = None
         async with self.factory() as session:
             job = await owned_job(session, job_id, token)
             if parsed is not None:
@@ -326,11 +339,31 @@ class IngestRuntime:
                 },
                 "warnings": doc.parse_warnings,
             }
+            if self.facts is not None:
+                facts_job: FactProductionJob | None
+                if parsed is not None:
+                    facts_job = await self.facts.enqueue(
+                        session, doc, parsed, data, check_existing=existing is not None
+                    )
+                else:
+                    facts_job = await session.scalar(
+                        select(FactProductionJob).where(
+                            FactProductionJob.doc_id == doc.doc_id,
+                            FactProductionJob.producer_version == PRODUCER_VERSION,
+                        )
+                    )
+                    if facts_job is None:
+                        raise RunStateConflictError("已解析文档缺少事实作业输入")
+                fact_job_id = facts_job.job_id
+                # enqueue 已 flush；JSONB 的原地修改不会被 ORM 跟踪，必须重新赋值。
+                job.progress = {**job.progress, "facts": {"job_id": str(fact_job_id)}}
             append_event(session, job, "parsed")
             job.stage = JobStage.CHUNK
             append_event(session, job, "chunked")
             await session.commit()
             doc_id = job.doc_id
+        if self.facts is not None and fact_job_id is not None:
+            self.facts.start(fact_job_id)
         if embed:
             await self._embed(job_id, doc_id, chunks, token)
         async with self.factory() as session:

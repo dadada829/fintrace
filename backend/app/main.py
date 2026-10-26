@@ -25,6 +25,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -38,7 +39,7 @@ from app import __version__
 from app.api.middleware.errors import register_exception_handlers
 from app.api.middleware.timeout import RequestTimeoutMiddleware
 from app.api.middleware.trace import TraceIdMiddleware
-from app.api.routers import documents, governance, health, meta, retrieve, runs
+from app.api.routers import documents, fact_production, governance, health, meta, retrieve, runs
 from app.cache.redis import RedisClient, get_redis_or_none, init_redis, reset_redis
 from app.config.manager import (
     ConfigManager,
@@ -48,7 +49,7 @@ from app.config.manager import (
     reset_config,
     set_config,
 )
-from app.config.settings import EnvSettings
+from app.config.settings import EnvSettings, resolve_backend_path
 from app.db.session import dispose_engine, init_engine
 from app.embed.client import (
     EmbeddingClient,
@@ -56,6 +57,8 @@ from app.embed.client import (
     init_embedding,
     reset_embedding,
 )
+from app.facts.issuer import IssuerCatalog
+from app.facts.production import FactProductionRuntime
 from app.gating.runtime import GovernanceRuntime
 from app.health.checks import build_default_registry
 from app.health.registry import CheckRegistry
@@ -199,12 +202,31 @@ def create_app(
                 )
 
         manager.register_reload_hook(reload_resources)
+        app.state.facts = None
+        if engine is not None and manager.file.ingest.auto_facts_enabled:
+            ingest_config = manager.file.ingest
+            catalog = None
+            if ingest_config.issuer_catalog_file and ingest_config.issuer_catalog_sha256:
+                catalog = IssuerCatalog(
+                    await asyncio.to_thread(
+                        resolve_backend_path(ingest_config.issuer_catalog_file).read_bytes
+                    ),
+                    ingest_config.issuer_catalog_sha256,
+                )
+            app.state.facts = FactProductionRuntime(
+                ingest_session_factory
+                or async_sessionmaker(engine, expire_on_commit=False, autoflush=False),
+                catalog=catalog,
+                concurrency=ingest_config.max_concurrent_jobs,
+            )
+            app.state.facts.start_recovery()
         app.state.ingest = (
             IngestRuntime(
                 ingest_session_factory
                 or async_sessionmaker(engine, expire_on_commit=False, autoflush=False),
                 manager.file.ingest,
                 deps.embedding,
+                facts=app.state.facts,
             )
             if engine is not None
             else None
@@ -253,6 +275,8 @@ def create_app(
         finally:
             if app.state.ingest is not None:
                 await app.state.ingest.close()
+            if app.state.facts is not None:
+                await app.state.facts.close()
             # 先停治理扫描器/MCP 客户端，再停 worker，避免关闭期间仍产生唤醒。
             if getattr(app.state, "governance", None) is not None:
                 await app.state.governance.close()
@@ -448,6 +472,7 @@ def _register_routes(app: FastAPI, manager: ConfigManager) -> None:
     app.include_router(health.router)
     app.include_router(meta.router, prefix=prefix)
     app.include_router(documents.router, prefix=prefix)
+    app.include_router(fact_production.router, prefix=prefix)
     app.include_router(retrieve.router, prefix=prefix)
     app.include_router(runs.router, prefix=prefix)
     app.include_router(governance.router, prefix=prefix)

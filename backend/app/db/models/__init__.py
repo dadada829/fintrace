@@ -13,6 +13,7 @@ from app.db.models import report_exports as report_exports
 from app.db.models.chunk_embeddings import ChunkEmbedding
 from app.db.models.chunks import Chunk
 from app.db.models.dynamic_config import DynamicConfig
+from app.db.models.fact_jobs import EntityIdentifier, FactProductionEvent, FactProductionJob
 from app.db.models.facts import (
     Agreement,
     ConceptMap,
@@ -80,8 +81,11 @@ __all__ = [
     "Document",
     "DynamicConfig",
     "EffectStatus",
+    "EntityIdentifier",
     "Fact",
     "FactGap",
+    "FactProductionEvent",
+    "FactProductionJob",
     "GovernanceEffect",
     "GovernancePrincipal",
     "GovernanceReconciliation",

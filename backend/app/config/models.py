@@ -90,11 +90,21 @@ class StorageSection(_Section):
 
 
 class IngestSection(_Section):
+    # 独立实例完成迁移后显式启用；不因部署新代码写入冻结验收实例。
+    auto_facts_enabled: bool = False
+    issuer_catalog_file: str | None = None
+    issuer_catalog_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     max_upload_mb: int = Field(default=64, ge=1, le=512)
     max_concurrent_jobs: int = Field(default=1, ge=1, le=4)
     ocr_enabled: bool = True
     sse_poll_s: float = Field(default=0.5, gt=0, le=10)
     sse_heartbeat_s: float = Field(default=10.0, gt=0, le=60)
+
+    @model_validator(mode="after")
+    def issuer_catalog_binding(self) -> IngestSection:
+        if bool(self.issuer_catalog_file) != bool(self.issuer_catalog_sha256):
+            raise ValueError("本地主体名录路径及摘要必须同时配置")
+        return self
 
 
 class LLMSection(_Section):

@@ -1,6 +1,6 @@
 # FinTrace —— TODO
 
-**上传事实接入（2026-10-26）**：依据已采纳 ADR-0064，主体强标识识别已实现，25 项定向检查通过；既有 Chevron HTML 及四份 PDF 自动匹配通过，Okta 年报封面位于第88页。当前自动接续持久事实作业、确认续跑与隔离验收，尚未启用自动事实写入；原 Gold／同业／冻结边界保持。见[实施记录](docs/implementation/2026-10-26-upload-facts-production.md)。
+**上传事实接入（2026-10-26）**：主体识别及持久事实作业／API 已实现；63 项定向单元、10 项真实库检查通过，迁移往返及三表结构核对通过。支持上传后自动生产、异常主体确认续跑、独立重试和指定历史补产；旧实例默认不开启，自动接续完整原件的独立应用验收。原 Gold／同业／冻结及生产边界保持。见[实施记录](docs/implementation/2026-10-26-upload-facts-production.md)。
 
 更新日期：2026-10-23（Asia/Shanghai）。本文件维护当前可执行任务；阶段目标和门槛见 [ROADMAP](ROADMAP.md)，历史过程见[实现索引](docs/implementation/README.md)。P5 主体代码已交付，P6 WP01～WP05 代码与定向回归已交付；当前状态按代码及实际验证更新，此前文档同步的原稿与逐项迁移记录见[同步记录](docs/implementation/2026-10-17-progress-docs-sync.md)。
 
