@@ -83,7 +83,7 @@ def _has_audited_statement_structure(table: TableData) -> bool:
         return has_assets_section and has_balance_total
     if table.statement_kind is StatementKind.INCOME_STATEMENT:
         has_revenue_section = any(
-            label in {"revenue", "net sales", "sales"} or label.startswith("revenue ")
+            label in {"revenue", "revenues", "net sales", "sales"} or label.startswith("revenue ")
             for label in labels
         )
         has_profit_total = any(label in {"net income", "net loss"} for label in labels)
