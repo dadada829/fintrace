@@ -1,0 +1,51 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "source_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Source Sha256",
+      "type": "string"
+    },
+    "start": {
+      "minimum": 0,
+      "title": "Start",
+      "type": "integer"
+    },
+    "end": {
+      "exclusiveMinimum": 0,
+      "title": "End",
+      "type": "integer"
+    },
+    "kind": {
+      "enum": [
+        "financial",
+        "date",
+        "page",
+        "reference"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "fact_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Fact Id"
+    }
+  },
+  "required": [
+    "source_sha256",
+    "start",
+    "end",
+    "kind"
+  ],
+  "title": "TextNumber",
+  "type": "object"
+}

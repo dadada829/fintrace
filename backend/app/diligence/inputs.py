@@ -365,7 +365,7 @@ class TextNumber(FrozenContract):
     source_sha256: Sha256
     start: int = Field(ge=0, strict=True)
     end: int = Field(gt=0, strict=True)
-    kind: Literal["financial", "date", "page"]
+    kind: Literal["financial", "date", "page", "reference"]
     fact_id: UUID | None = None
 
     @model_validator(mode="after")
