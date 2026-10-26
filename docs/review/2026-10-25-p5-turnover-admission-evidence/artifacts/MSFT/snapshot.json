@@ -1,0 +1,394 @@
+{
+  "schema_version": "p5-snapshot-artifact-v1",
+  "snapshot_sha256": "af584009963f44a9aacee2cb35ca056ef74566a875b0d6e5e67633639b6baf7b",
+  "snapshot": {
+    "schema_version": "p5-facts-snapshot-v1",
+    "analysis": {
+      "schema_version": "p5-analysis-scope-v1",
+      "entity_id": "b9284f26-c47a-4c06-80c7-aae13f3c7c95",
+      "scope": "consolidated",
+      "currency": "USD",
+      "periods": [
+        {
+          "kind": "duration",
+          "start": "2021-07-01",
+          "end": "2022-06-30"
+        },
+        {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2021-06-30"
+        },
+        {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2022-06-30"
+        },
+        {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2023-06-30"
+        },
+        {
+          "kind": "duration",
+          "start": "2022-07-01",
+          "end": "2023-06-30"
+        },
+        {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-06-30"
+        },
+        {
+          "kind": "duration",
+          "start": "2023-07-01",
+          "end": "2024-06-30"
+        }
+      ],
+      "documents": [
+        {
+          "doc_id": "00fe3247-3823-48dd-aa3d-bba2820ebff7",
+          "file_sha256": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+          "version": 1,
+          "source_kind": "html_filing",
+          "original_bytes": 8158181,
+          "parser_version": "p2-oracle-revenues-4ec61ac-turnover-v1"
+        },
+        {
+          "doc_id": "292cf38a-fe16-46ee-bec2-adaa344ca134",
+          "file_sha256": "f24f03f765f9316be2708e0aa378cb8dedb62fafc6aca137a6cc8f15a11d3a80",
+          "version": 1,
+          "source_kind": "html_filing",
+          "original_bytes": 6861030,
+          "parser_version": "p2-oracle-revenues-4ec61ac-turnover-v1"
+        },
+        {
+          "doc_id": "7836816c-44cd-4db3-874d-55a3a2623db6",
+          "file_sha256": "1fe9218b61955dfd5b676c4bf2a6f0b24a91140db2747544515579572c93feca",
+          "version": 1,
+          "source_kind": "html_filing",
+          "original_bytes": 9963710,
+          "parser_version": "p2-oracle-revenues-4ec61ac-turnover-v1"
+        },
+        {
+          "doc_id": "ad02f4e8-a570-4813-8258-efa0d3ce93c8",
+          "file_sha256": "7a6c85dcd6b7ba4662aebac6dff668c5d818bedc1ca4715a4a645cf0e54cca28",
+          "version": 1,
+          "source_kind": "html_filing",
+          "original_bytes": 6215974,
+          "parser_version": "p2-oracle-revenues-4ec61ac-turnover-v1"
+        }
+      ]
+    },
+    "environment": {
+      "binding_sha256": "7aa80c64a458d5809dbd774952e35738952a6011003064a6c9aa9cd06f39334a",
+      "schema_sha256": "c292ac74277b0f5285762eeea67f9bdbbb0fb40619349b7dacfeac3a3580cd9e",
+      "migration_revisions": [
+        "20261022_1200_report_export"
+      ],
+      "validation_version": "p5-qualified-cell-v1"
+    },
+    "decimal_policy": {
+      "precision": 28,
+      "rounding": "ROUND_HALF_EVEN",
+      "version": "p5-decimal-v1-p2-default-context"
+    },
+    "facts": [
+      {
+        "fact_id": "063cb5c6-1b8b-449a-9e28-abd54776dd41",
+        "entity_id": "b9284f26-c47a-4c06-80c7-aae13f3c7c95",
+        "metric_code": "accounts_receivable_net",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2021-06-30"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "38043",
+        "label": "Accounts receivable, net of allowance for doubtful accounts of $633 and $751",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "ad02f4e8-a570-4813-8258-efa0d3ce93c8",
+          "file_sha256": "7a6c85dcd6b7ba4662aebac6dff668c5d818bedc1ca4715a4a645cf0e54cca28",
+          "table_id": "62bb9c4f-cae2-4c7b-8613-6a4159ed698c",
+          "table_ordinal": 151,
+          "cell_id": "659705d5-62fa-4657-97dd-4aef02123707",
+          "row": 12,
+          "col": 7,
+          "chunk_id": "023dd7b9-7e27-43a5-995b-f79914df12ee",
+          "page": null,
+          "bbox": null,
+          "raw_text": "\n38,043",
+          "raw_sha256": "25cd6fbfa10be2fffbe51255e77a158a22e20b4ccc4bf7cd3a5f715668e9ca7d",
+          "header_path": [
+            "2021"
+          ],
+          "cell_value": "38043"
+        }
+      },
+      {
+        "fact_id": "1ea2734e-7da0-4610-b628-6ca469964409",
+        "entity_id": "b9284f26-c47a-4c06-80c7-aae13f3c7c95",
+        "metric_code": "total_revenue",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2023-07-01",
+          "end": "2024-06-30"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "245122",
+        "label": "Total revenue",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "00fe3247-3823-48dd-aa3d-bba2820ebff7",
+          "file_sha256": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+          "table_id": "c02490e6-a562-4849-bd54-8bd0a2c582a5",
+          "table_ordinal": 23,
+          "cell_id": "68728d5f-88de-4838-9007-56a15a5dc17a",
+          "row": 11,
+          "col": 7,
+          "chunk_id": "373987c7-6541-4701-841b-427563df93f4",
+          "page": null,
+          "bbox": null,
+          "raw_text": "245,122",
+          "raw_sha256": "e809ec7de7a7606fcd7a504001ad3f5489f48a57cf2df315fd2078d6224f164c",
+          "header_path": [
+            "2024"
+          ],
+          "cell_value": "245122"
+        }
+      },
+      {
+        "fact_id": "51dc09e7-c5f0-47aa-9696-029074015279",
+        "entity_id": "b9284f26-c47a-4c06-80c7-aae13f3c7c95",
+        "metric_code": "total_revenue",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2022-07-01",
+          "end": "2023-06-30"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "211915",
+        "label": "Total revenue",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "00fe3247-3823-48dd-aa3d-bba2820ebff7",
+          "file_sha256": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+          "table_id": "c02490e6-a562-4849-bd54-8bd0a2c582a5",
+          "table_ordinal": 23,
+          "cell_id": "e20392f9-11ee-4854-992d-0f850f7c623a",
+          "row": 11,
+          "col": 11,
+          "chunk_id": "373987c7-6541-4701-841b-427563df93f4",
+          "page": null,
+          "bbox": null,
+          "raw_text": "211,915",
+          "raw_sha256": "cdfd52d0dd3b4876d708fb478b70307c848f9c1025fbefc551dbe18c37cae4d0",
+          "header_path": [
+            "2023"
+          ],
+          "cell_value": "211915"
+        }
+      },
+      {
+        "fact_id": "66f7ead2-74b1-4cff-b965-96976a5d1d39",
+        "entity_id": "b9284f26-c47a-4c06-80c7-aae13f3c7c95",
+        "metric_code": "accounts_receivable_net",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2022-06-30"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "44261",
+        "label": "Accounts receivable, net of allowance for doubtful accounts of $650 and $633",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "7836816c-44cd-4db3-874d-55a3a2623db6",
+          "file_sha256": "1fe9218b61955dfd5b676c4bf2a6f0b24a91140db2747544515579572c93feca",
+          "table_id": "b7b21f53-fc95-43e9-bd2d-ce48ce3347f4",
+          "table_ordinal": 26,
+          "cell_id": "1f8b3750-c33e-4524-9e73-31fab8ae4cc2",
+          "row": 13,
+          "col": 7,
+          "chunk_id": "b526d01e-7463-4b2b-9766-c23ed74aa92a",
+          "page": null,
+          "bbox": null,
+          "raw_text": "44,261",
+          "raw_sha256": "f4b5670dae46e8aa792426e9b04ca75d7f174bc5b1b180ecdd6522df5a1e00aa",
+          "header_path": [
+            "2022"
+          ],
+          "cell_value": "44261"
+        }
+      },
+      {
+        "fact_id": "86ce8684-f098-4a2d-83c8-7d1b75b708f4",
+        "entity_id": "b9284f26-c47a-4c06-80c7-aae13f3c7c95",
+        "metric_code": "accounts_receivable_net",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-06-30"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "56924",
+        "label": "Accounts receivable, net of allowance for doubtful accounts of $944 and $830",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "00fe3247-3823-48dd-aa3d-bba2820ebff7",
+          "file_sha256": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+          "table_id": "f5c8f6d6-3fdd-454a-a30d-10b842f0d32e",
+          "table_ordinal": 25,
+          "cell_id": "bab05def-b7b8-462e-b55c-5b0df41e5bba",
+          "row": 13,
+          "col": 7,
+          "chunk_id": "6c161b78-b1d7-4635-adf5-3acb07b26a24",
+          "page": null,
+          "bbox": null,
+          "raw_text": "56,924",
+          "raw_sha256": "6e3c75b126847fcb495fa65608e8420e4128ec71abdda8014ef4e05540053511",
+          "header_path": [
+            "2024"
+          ],
+          "cell_value": "56924"
+        }
+      },
+      {
+        "fact_id": "8dd7130f-c4d1-443c-b185-c61cfc3ae59a",
+        "entity_id": "b9284f26-c47a-4c06-80c7-aae13f3c7c95",
+        "metric_code": "accounts_receivable_net",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2023-06-30"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "48688",
+        "label": "Accounts receivable, net of allowance for doubtful accounts of $830 and $650",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "292cf38a-fe16-46ee-bec2-adaa344ca134",
+          "file_sha256": "f24f03f765f9316be2708e0aa378cb8dedb62fafc6aca137a6cc8f15a11d3a80",
+          "table_id": "eb5b9eaa-5754-48e2-8979-5b3236b054a8",
+          "table_ordinal": 26,
+          "cell_id": "e727d058-f011-4123-8d6e-604b439f6aec",
+          "row": 13,
+          "col": 7,
+          "chunk_id": "d6e85981-29fc-4298-ab57-aa3be3ccf7fa",
+          "page": null,
+          "bbox": null,
+          "raw_text": "48,688",
+          "raw_sha256": "031733083858a84f95eec86e4a7264aa378d52098325f42827ac31ee6b71f89c",
+          "header_path": [
+            "2023"
+          ],
+          "cell_value": "48688"
+        }
+      },
+      {
+        "fact_id": "bfe021df-1e63-4660-aed1-6c116a1ce834",
+        "entity_id": "b9284f26-c47a-4c06-80c7-aae13f3c7c95",
+        "metric_code": "total_revenue",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2021-07-01",
+          "end": "2022-06-30"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "198270",
+        "label": "Total revenue",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "292cf38a-fe16-46ee-bec2-adaa344ca134",
+          "file_sha256": "f24f03f765f9316be2708e0aa378cb8dedb62fafc6aca137a6cc8f15a11d3a80",
+          "table_id": "adbde99f-cfa6-4496-9b89-8bead898054d",
+          "table_ordinal": 24,
+          "cell_id": "623f871d-b25a-4128-890d-de4a06c9c321",
+          "row": 11,
+          "col": 11,
+          "chunk_id": "1d4cb125-a289-4317-883f-fb612d6c8a29",
+          "page": null,
+          "bbox": null,
+          "raw_text": "198,270",
+          "raw_sha256": "2649ed5d1388368807f8e4dd0d7d1156b2d196d5d7380a45216e6dde405d0ac6",
+          "header_path": [
+            "2022"
+          ],
+          "cell_value": "198270"
+        }
+      }
+    ],
+    "gaps": []
+  }
+}

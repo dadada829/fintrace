@@ -1,0 +1,289 @@
+{
+  "schema_version": "p5-snapshot-artifact-v1",
+  "snapshot_sha256": "a5d69c130df7138626b99db6f7749dc90ec5137b83533e59981788278ce6d9b3",
+  "snapshot": {
+    "schema_version": "p5-facts-snapshot-v1",
+    "analysis": {
+      "schema_version": "p5-analysis-scope-v1",
+      "entity_id": "aedef1c3-5d8d-4181-a918-cf1aa84c2872",
+      "scope": "consolidated",
+      "currency": "USD",
+      "periods": [
+        {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2023-05-31"
+        },
+        {
+          "kind": "duration",
+          "start": "2022-06-01",
+          "end": "2023-05-31"
+        },
+        {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2022-05-31"
+        },
+        {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-05-31"
+        },
+        {
+          "kind": "duration",
+          "start": "2023-06-01",
+          "end": "2024-05-31"
+        }
+      ],
+      "documents": [
+        {
+          "doc_id": "e7b6afe8-de13-474c-8015-7e40b753b6c6",
+          "file_sha256": "1e8622fd043404e95bdb1c3bca616ea8f67dbf0f230b9fda236d46b30bd14e12",
+          "version": 1,
+          "source_kind": "html_filing",
+          "original_bytes": 5321455,
+          "parser_version": "p2-oracle-revenues-4ec61ac-turnover-v1"
+        },
+        {
+          "doc_id": "e85c7e18-6bd4-46d8-9737-6f3bcf332d1e",
+          "file_sha256": "b98b1be7dc03cb2b455d87328417bf03e986cec6d0324d24bb07e43b8e5c3eee",
+          "version": 1,
+          "source_kind": "html_filing",
+          "original_bytes": 7325102,
+          "parser_version": "p2-oracle-revenues-4ec61ac-turnover-v1"
+        }
+      ]
+    },
+    "environment": {
+      "binding_sha256": "7aa80c64a458d5809dbd774952e35738952a6011003064a6c9aa9cd06f39334a",
+      "schema_sha256": "c292ac74277b0f5285762eeea67f9bdbbb0fb40619349b7dacfeac3a3580cd9e",
+      "migration_revisions": [
+        "20261022_1200_report_export"
+      ],
+      "validation_version": "p5-qualified-cell-v1"
+    },
+    "decimal_policy": {
+      "precision": 28,
+      "rounding": "ROUND_HALF_EVEN",
+      "version": "p5-decimal-v1-p2-default-context"
+    },
+    "facts": [
+      {
+        "fact_id": "432f634b-fa0f-42d4-8060-88750b5142a5",
+        "entity_id": "aedef1c3-5d8d-4181-a918-cf1aa84c2872",
+        "metric_code": "accounts_receivable_net",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-05-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "7874",
+        "label": "Trade receivables, net of allowances for credit losses of $485 and $428 as of May 31, 2024 and May 31, 2023, respectively",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "e7b6afe8-de13-474c-8015-7e40b753b6c6",
+          "file_sha256": "1e8622fd043404e95bdb1c3bca616ea8f67dbf0f230b9fda236d46b30bd14e12",
+          "table_id": "c2cb7537-282c-4585-a9ce-3c4356e0a8e4",
+          "table_ordinal": 34,
+          "cell_id": "9a800821-6606-404d-8999-5a908c36f0ba",
+          "row": 7,
+          "col": 3,
+          "chunk_id": "1218782c-1f02-4849-a27a-c4f1520e6b1a",
+          "page": null,
+          "bbox": null,
+          "raw_text": "7,874",
+          "raw_sha256": "b7add349bfcc748a36f21494405c5c35af94a59c83054ea22c5a7ae1dfc067c1",
+          "header_path": [
+            "May 31,",
+            "2024"
+          ],
+          "cell_value": "7874"
+        }
+      },
+      {
+        "fact_id": "750796a1-29d9-4eae-82bb-b86999779e7b",
+        "entity_id": "aedef1c3-5d8d-4181-a918-cf1aa84c2872",
+        "metric_code": "total_revenue",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2022-06-01",
+          "end": "2023-05-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "49954",
+        "label": "Total revenues",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "e7b6afe8-de13-474c-8015-7e40b753b6c6",
+          "file_sha256": "1e8622fd043404e95bdb1c3bca616ea8f67dbf0f230b9fda236d46b30bd14e12",
+          "table_id": "d223c4d1-e94a-4b89-b1fa-2f3328301135",
+          "table_ordinal": 35,
+          "cell_id": "ef2653a7-ac6c-4bf4-b4f5-a557ac4b0436",
+          "row": 8,
+          "col": 7,
+          "chunk_id": "e474f749-86bb-4418-9e5a-86959f8c9c1a",
+          "page": null,
+          "bbox": null,
+          "raw_text": "49,954",
+          "raw_sha256": "9ea8c614827fe61e9e1b5eb4f170abf029b35898e8b2d97513b2f4aa7676c300",
+          "header_path": [
+            "Year Ended May 31,",
+            "2023"
+          ],
+          "cell_value": "49954"
+        }
+      },
+      {
+        "fact_id": "abcc66af-f800-451f-98a4-bd2d0daaa09a",
+        "entity_id": "aedef1c3-5d8d-4181-a918-cf1aa84c2872",
+        "metric_code": "accounts_receivable_net",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2022-05-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "5953",
+        "label": "Trade receivables, net of allowances for credit losses of $428 and $362 as of May 31, 2023 and May 31, 2022, respectively",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "e85c7e18-6bd4-46d8-9737-6f3bcf332d1e",
+          "file_sha256": "b98b1be7dc03cb2b455d87328417bf03e986cec6d0324d24bb07e43b8e5c3eee",
+          "table_id": "b881fa38-2bb8-41d8-b76f-3fc2ad24ad17",
+          "table_ordinal": 32,
+          "cell_id": "646e0d4e-a6e7-4560-b820-4dff3f0366ca",
+          "row": 7,
+          "col": 7,
+          "chunk_id": "f71361c4-91d0-40fb-a6cf-d17cdd2f0538",
+          "page": null,
+          "bbox": null,
+          "raw_text": "5,953",
+          "raw_sha256": "ac93177c52f2aa67488d2870ee367cacddd54742e4be2fb52528640ef89d65b6",
+          "header_path": [
+            "May 31,",
+            "2022"
+          ],
+          "cell_value": "5953"
+        }
+      },
+      {
+        "fact_id": "dcb445a0-1201-4254-a353-cec9758df0b1",
+        "entity_id": "aedef1c3-5d8d-4181-a918-cf1aa84c2872",
+        "metric_code": "total_revenue",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2023-06-01",
+          "end": "2024-05-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "52961",
+        "label": "Total revenues",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "e7b6afe8-de13-474c-8015-7e40b753b6c6",
+          "file_sha256": "1e8622fd043404e95bdb1c3bca616ea8f67dbf0f230b9fda236d46b30bd14e12",
+          "table_id": "d223c4d1-e94a-4b89-b1fa-2f3328301135",
+          "table_ordinal": 35,
+          "cell_id": "7eed60a9-3f38-4b65-9cf5-91f7b2dc7b1d",
+          "row": 8,
+          "col": 3,
+          "chunk_id": "e474f749-86bb-4418-9e5a-86959f8c9c1a",
+          "page": null,
+          "bbox": null,
+          "raw_text": "52,961",
+          "raw_sha256": "ced60df17db30ff7c4947571582e9828c2ec721e8f86cbc4b9477ec94f40941f",
+          "header_path": [
+            "Year Ended May 31,",
+            "2024"
+          ],
+          "cell_value": "52961"
+        }
+      },
+      {
+        "fact_id": "e19560cb-eb14-4015-817e-b41a7f9dbe15",
+        "entity_id": "aedef1c3-5d8d-4181-a918-cf1aa84c2872",
+        "metric_code": "accounts_receivable_net",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2023-05-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "value": "6915",
+        "label": "Trade receivables, net of allowances for credit losses of $428 and $362 as of May 31, 2023 and May 31, 2022, respectively",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "statement",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "e85c7e18-6bd4-46d8-9737-6f3bcf332d1e",
+          "file_sha256": "b98b1be7dc03cb2b455d87328417bf03e986cec6d0324d24bb07e43b8e5c3eee",
+          "table_id": "b881fa38-2bb8-41d8-b76f-3fc2ad24ad17",
+          "table_ordinal": 32,
+          "cell_id": "f2080653-3634-45e4-9474-fe47f73ce17b",
+          "row": 7,
+          "col": 3,
+          "chunk_id": "f71361c4-91d0-40fb-a6cf-d17cdd2f0538",
+          "page": null,
+          "bbox": null,
+          "raw_text": "6,915",
+          "raw_sha256": "deea864c7dba52cb2225f7651ab5a372f08a9a9c80bd2ab58e425df07f65ff00",
+          "header_path": [
+            "May 31,",
+            "2023"
+          ],
+          "cell_value": "6915"
+        }
+      }
+    ],
+    "gaps": []
+  }
+}

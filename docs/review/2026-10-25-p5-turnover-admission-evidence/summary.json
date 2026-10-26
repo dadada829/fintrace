@@ -1,0 +1,389 @@
+{
+  "status": "actual_engineering_admission_and_independent_readback_passed",
+  "producer_commit": "4ec61ac",
+  "actual_engineering_actor": {
+    "name": "wyh\\fintrace-engineering",
+    "sid": "S-1-5-21-209110835-2573414607-402027490-1011"
+  },
+  "independent_check_actor": {
+    "name": "wyh\\wyh30",
+    "sid": "S-1-5-21-209110835-2573414607-402027490-1003"
+  },
+  "database": "fintrace_p5_turnover_e46f0290b78a4d17",
+  "writer_role": "p5_turn_wr_e46f0290b78a4d17",
+  "reader_role": "p5_turn_ro_e46f0290b78a4d17",
+  "counts": {
+    "documents": 10,
+    "tables": 948,
+    "table_cells": 210135,
+    "blocks": 12922,
+    "chunks": 11471,
+    "facts": 19,
+    "chunk_embeddings": 0,
+    "ingest_jobs": 10,
+    "entities": 3
+  },
+  "qualified_primary_facts": 19,
+  "snapshots": 3,
+  "comparisons": 5,
+  "committer_written": 19,
+  "committer_duplicates": 1,
+  "calculation": {
+    "comparisons": [
+      {
+        "display_id": "T1",
+        "case_id": "dev:msft-2025:R07:duration:2023-06-30",
+        "rule_code": "R07",
+        "prior_days": "75.75770414081807636051848488",
+        "current_days": "80.04715333978245994856428287",
+        "delta_days": "4.28944919896438358804579799",
+        "exact_delta_fraction": "7209086311/1680655482",
+        "sequential_rounding_delta": "3.5E-26",
+        "source_roles": {
+          "prior_opening": {
+            "fact_id": "063cb5c6-1b8b-449a-9e28-abd54776dd41",
+            "source_file_sha256": "7a6c85dcd6b7ba4662aebac6dff668c5d818bedc1ca4715a4a645cf0e54cca28",
+            "table": 151,
+            "row": 12,
+            "col": 7
+          },
+          "shared_balance": {
+            "fact_id": "66f7ead2-74b1-4cff-b965-96976a5d1d39",
+            "source_file_sha256": "1fe9218b61955dfd5b676c4bf2a6f0b24a91140db2747544515579572c93feca",
+            "table": 26,
+            "row": 13,
+            "col": 7
+          },
+          "current_closing": {
+            "fact_id": "8dd7130f-c4d1-443c-b185-c61cfc3ae59a",
+            "source_file_sha256": "f24f03f765f9316be2708e0aa378cb8dedb62fafc6aca137a6cc8f15a11d3a80",
+            "table": 26,
+            "row": 13,
+            "col": 7
+          },
+          "prior_amount": {
+            "fact_id": "bfe021df-1e63-4660-aed1-6c116a1ce834",
+            "source_file_sha256": "f24f03f765f9316be2708e0aa378cb8dedb62fafc6aca137a6cc8f15a11d3a80",
+            "table": 24,
+            "row": 11,
+            "col": 11
+          },
+          "current_amount": {
+            "fact_id": "51dc09e7-c5f0-47aa-9696-029074015279",
+            "source_file_sha256": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+            "table": 23,
+            "row": 11,
+            "col": 11
+          }
+        },
+        "dependency_group": "Microsoft:annual-turnover-overlap",
+        "runtime_threshold": null
+      },
+      {
+        "display_id": "T2",
+        "case_id": "dev:msft-2025:R07:duration:2024-06-30",
+        "rule_code": "R07",
+        "prior_days": "80.04715333978245994856428287",
+        "current_days": "78.84643565245061642773802433",
+        "delta_days": "-1.20071768733184352082625854",
+        "exact_delta_fraction": "-12474262929/10389005726",
+        "sequential_rounding_delta": "-2.1E-26",
+        "source_roles": {
+          "prior_opening": {
+            "fact_id": "66f7ead2-74b1-4cff-b965-96976a5d1d39",
+            "source_file_sha256": "1fe9218b61955dfd5b676c4bf2a6f0b24a91140db2747544515579572c93feca",
+            "table": 26,
+            "row": 13,
+            "col": 7
+          },
+          "shared_balance": {
+            "fact_id": "8dd7130f-c4d1-443c-b185-c61cfc3ae59a",
+            "source_file_sha256": "f24f03f765f9316be2708e0aa378cb8dedb62fafc6aca137a6cc8f15a11d3a80",
+            "table": 26,
+            "row": 13,
+            "col": 7
+          },
+          "current_closing": {
+            "fact_id": "86ce8684-f098-4a2d-83c8-7d1b75b708f4",
+            "source_file_sha256": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+            "table": 25,
+            "row": 13,
+            "col": 7
+          },
+          "prior_amount": {
+            "fact_id": "51dc09e7-c5f0-47aa-9696-029074015279",
+            "source_file_sha256": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+            "table": 23,
+            "row": 11,
+            "col": 11
+          },
+          "current_amount": {
+            "fact_id": "1ea2734e-7da0-4610-b628-6ca469964409",
+            "source_file_sha256": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+            "table": 23,
+            "row": 11,
+            "col": 7
+          }
+        },
+        "dependency_group": "Microsoft:annual-turnover-overlap",
+        "runtime_threshold": null
+      },
+      {
+        "display_id": "T3",
+        "case_id": "dev:wmt-2025:R08:duration:2023-01-31",
+        "rule_code": "R08",
+        "prior_days": "43.16188811188811188811188813",
+        "current_days": "44.50602301815100027818451182",
+        "delta_days": "1.34413490626288839007262369",
+        "exact_delta_fraction": "1782648247/1326242060",
+        "sequential_rounding_delta": "-6E-27",
+        "source_roles": {
+          "prior_opening": {
+            "fact_id": "5ae8aec6-4647-4898-bcc1-fe84921db24a",
+            "source_file_sha256": "2e91bd7e8133caad5ec663c69b7300343d54582cf6d01269af0d1ace18210c50",
+            "table": 51,
+            "row": 7,
+            "col": 12
+          },
+          "shared_balance": {
+            "fact_id": "d2c8a9aa-5ba9-4f85-a3d0-2efdce939039",
+            "source_file_sha256": "65683f069ef080005ea8854cc01b676d886ae14d1cb946498ccf05edebb31b15",
+            "table": 51,
+            "row": 7,
+            "col": 12
+          },
+          "current_closing": {
+            "fact_id": "756a1490-be7b-44c3-9b1e-8caf38d04778",
+            "source_file_sha256": "edb51059f325ee91e9143264ea0985784238a2fb4291d4a00c6df679c006f755",
+            "table": 51,
+            "row": 7,
+            "col": 12
+          },
+          "prior_amount": {
+            "fact_id": "04ef4fac-3274-420c-8f48-05b130e93c31",
+            "source_file_sha256": "edb51059f325ee91e9143264ea0985784238a2fb4291d4a00c6df679c006f755",
+            "table": 49,
+            "row": 8,
+            "col": 18
+          },
+          "current_amount": {
+            "fact_id": "4ec7f153-5c6f-4f87-acbf-8d5c92543756",
+            "source_file_sha256": "9a0aac48b456f1f2d9738950dfed6430b188ef69c4fade73bea4e3f891fcd893",
+            "table": 49,
+            "row": 8,
+            "col": 18
+          }
+        },
+        "dependency_group": "Walmart:annual-turnover-overlap",
+        "runtime_threshold": null
+      },
+      {
+        "display_id": "T4",
+        "case_id": "dev:wmt-2025:R08:duration:2024-01-31",
+        "rule_code": "R08",
+        "prior_days": "44.50602301815100027818451182",
+        "current_days": "41.50411513398158084799915128",
+        "delta_days": "-3.00190788416941943018536054",
+        "exact_delta_fraction": "-682301056495/227289138382",
+        "sequential_rounding_delta": "1E-27",
+        "source_roles": {
+          "prior_opening": {
+            "fact_id": "d2c8a9aa-5ba9-4f85-a3d0-2efdce939039",
+            "source_file_sha256": "65683f069ef080005ea8854cc01b676d886ae14d1cb946498ccf05edebb31b15",
+            "table": 51,
+            "row": 7,
+            "col": 12
+          },
+          "shared_balance": {
+            "fact_id": "756a1490-be7b-44c3-9b1e-8caf38d04778",
+            "source_file_sha256": "edb51059f325ee91e9143264ea0985784238a2fb4291d4a00c6df679c006f755",
+            "table": 51,
+            "row": 7,
+            "col": 12
+          },
+          "current_closing": {
+            "fact_id": "cbdd4cbe-d1c3-4493-b9c9-09e76bb4298a",
+            "source_file_sha256": "9a0aac48b456f1f2d9738950dfed6430b188ef69c4fade73bea4e3f891fcd893",
+            "table": 51,
+            "row": 7,
+            "col": 12
+          },
+          "prior_amount": {
+            "fact_id": "4ec7f153-5c6f-4f87-acbf-8d5c92543756",
+            "source_file_sha256": "9a0aac48b456f1f2d9738950dfed6430b188ef69c4fade73bea4e3f891fcd893",
+            "table": 49,
+            "row": 8,
+            "col": 18
+          },
+          "current_amount": {
+            "fact_id": "cc7b4664-f25a-40c5-aec1-9c567055f1f8",
+            "source_file_sha256": "9a0aac48b456f1f2d9738950dfed6430b188ef69c4fade73bea4e3f891fcd893",
+            "table": 49,
+            "row": 8,
+            "col": 12
+          }
+        },
+        "dependency_group": "Walmart:annual-turnover-overlap",
+        "runtime_threshold": null
+      },
+      {
+        "display_id": "T5",
+        "case_id": "dev:orcl-2024:R07:duration:2024-05-31",
+        "rule_code": "R07",
+        "prior_days": "47.01145053449173239380229813",
+        "current_days": "51.10150865731387247219652195",
+        "delta_days": "4.09005812282214007839422382",
+        "exact_delta_fraction": "5410357094/1322806897",
+        "sequential_rounding_delta": "-3.5E-26",
+        "source_roles": {
+          "prior_opening": {
+            "fact_id": "abcc66af-f800-451f-98a4-bd2d0daaa09a",
+            "source_file_sha256": "b98b1be7dc03cb2b455d87328417bf03e986cec6d0324d24bb07e43b8e5c3eee",
+            "table": 32,
+            "row": 7,
+            "col": 7
+          },
+          "shared_balance": {
+            "fact_id": "e19560cb-eb14-4015-817e-b41a7f9dbe15",
+            "source_file_sha256": "b98b1be7dc03cb2b455d87328417bf03e986cec6d0324d24bb07e43b8e5c3eee",
+            "table": 32,
+            "row": 7,
+            "col": 3
+          },
+          "current_closing": {
+            "fact_id": "432f634b-fa0f-42d4-8060-88750b5142a5",
+            "source_file_sha256": "1e8622fd043404e95bdb1c3bca616ea8f67dbf0f230b9fda236d46b30bd14e12",
+            "table": 34,
+            "row": 7,
+            "col": 3
+          },
+          "prior_amount": {
+            "fact_id": "750796a1-29d9-4eae-82bb-b86999779e7b",
+            "source_file_sha256": "1e8622fd043404e95bdb1c3bca616ea8f67dbf0f230b9fda236d46b30bd14e12",
+            "table": 35,
+            "row": 8,
+            "col": 7
+          },
+          "current_amount": {
+            "fact_id": "dcb445a0-1201-4254-a353-cec9758df0b1",
+            "source_file_sha256": "1e8622fd043404e95bdb1c3bca616ea8f67dbf0f230b9fda236d46b30bd14e12",
+            "table": 35,
+            "row": 8,
+            "col": 3
+          }
+        },
+        "dependency_group": "Oracle:annual-turnover-overlap",
+        "runtime_threshold": null
+      }
+    ],
+    "qualified_primary_facts": 19,
+    "snapshots": {
+      "MSFT": "af584009963f44a9aacee2cb35ca056ef74566a875b0d6e5e67633639b6baf7b",
+      "ORCL": "a5d69c130df7138626b99db6f7749dc90ec5137b83533e59981788278ce6d9b3",
+      "WMT": "a218f3035f83f926b5f3a979eb091308cb4ce0895b52d93fa129b1711206d3ad"
+    },
+    "shared_fact_identities_verified": true,
+    "original_review_response_sha256": "d3cebf287f3522472ed4d2f0d2c85e5e8b5855c05582b987395f9be14cc39ac3",
+    "new_gold": 0,
+    "threshold_selected": false,
+    "model_send_attempts": 0
+  },
+  "tests": {
+    "preflight-tests": {
+      "tests": "32",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "9.118"
+    },
+    "snapshot-tests": {
+      "tests": "19",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.523"
+    }
+  },
+  "transfer_files": 268,
+  "new_gold": 0,
+  "development_gold": 74,
+  "new_source_families": 0,
+  "model_send_attempts": 0,
+  "threshold_selected": false,
+  "product_gate": {
+    "producer_commit": "4ec61acd9a9a3d4a23f99d5c890be2c2b244b022",
+    "checks": {
+      "uv 依赖锁一致性": true,
+      "ruff 检查": true,
+      "ruff 格式检查": true,
+      "backend 快速测试": true
+    },
+    "parallel_files_restored_and_sha256_verified": 13,
+    "private_gate_log_sha256": "9850c3222977735688d4be82e3522d387fe371d667fb6c9eac5d61ef3ec71294",
+    "pushed": false
+  },
+  "evidence_sha256": {
+    "artifacts/calculation.json": "31dece5dd0aa5cf19e736267e2161a86512a68eff96b093f8d0f622aa3342bfd",
+    "artifacts/documents/msft-2022.json": "62f7a21983ab9f5dc3866fc0332429e9dd6520127b014c6b203467363a1950a2",
+    "artifacts/documents/msft-2023.json": "eb6a574fb5385eaccfe8ebd18821beeb8349eb4b1318f2a7251ff0eb8846ae7d",
+    "artifacts/documents/msft-2024.json": "aee9dbdde994895f7c0e4f11d077a9cb85d4094f07a0df3f3a0dca89fc8034ae",
+    "artifacts/documents/msft-2025.json": "7ec25126be7cf3b3136cab967c82c8c2b11866fb34c1fa818a4000c2f7c813e4",
+    "artifacts/documents/orcl-2023.json": "9787d25f7f44c7c7c5c25ce67802ff53572d70b8d3f7db95e187ec3985836837",
+    "artifacts/documents/orcl-2024.json": "653cbb348905e55ff34af19cd9713b67d912a3059a139971f55c1fd1ba469b23",
+    "artifacts/documents/wmt-2022.json": "e267658d879934538f01dc0c4907ce05c253069d268c79240cbde3f581469e74",
+    "artifacts/documents/wmt-2023.json": "d2228ff71cc5c60102f8aa9dcdca00503d1740fa870d51637c0242340b9dc31a",
+    "artifacts/documents/wmt-2024.json": "0af5e8055849944c45b5af4b99eec718e1ce5654540ed091317b92eb9cb40624",
+    "artifacts/documents/wmt-2025.json": "647d5f43df1898f23edf21003d731d676680df513fe6fa747bb0a783aff645ae",
+    "artifacts/ingestion.json": "64aa2566609788cd932ba0faf67206119ccced0c4ee29bd8c324315a23756b42",
+    "artifacts/MSFT/resources.json": "ebfe58e62e3cb2e4419a434504fe4f91cea63c998694c04a5ba6f13a127641bc",
+    "artifacts/MSFT/snapshot.json": "b816eea4b932130c380f063c89c2bdd28bb7f640fc062d099db5849a9ae62928",
+    "artifacts/ORCL/resources.json": "7c1d5b3f0086c9655045de35735cb58771a3c03368bc9cdaf13c9bcdc69510ba",
+    "artifacts/ORCL/snapshot.json": "756830f0be379181b8798a524b5ccd4e1fec3f23bf80764d94acb3881792f720",
+    "artifacts/readback.json": "bfa1b720c3da9134c3a9ff885c86b060d9ec5d74d08a2b8b102c4e7365c4ac8c",
+    "artifacts/reader-binding.json": "94defe570f3e6078ed886198de8a16ef6251ccd85d43b379c85b290da66d1d7d",
+    "artifacts/WMT/resources.json": "6f366fa5a8bd967e05abff7ae76e252fa442531230e1e495aa60e45dda0037e4",
+    "artifacts/WMT/snapshot.json": "191a7193595221070a881cc2ab1267e12906a6508de695681233ab268a472ad9",
+    "bindings.json": "e8c438c4bfa5f4597975e97694498c544269ca47ff6c326278c8fb303e7c5d12",
+    "bootstrap-engineering.ps1": "36ab0f0b5fe79f05eca723b2e3e58bad30860cd9c0a9998ccef4eb0c3be27826",
+    "capture_after.py": "12ce1ee8de8fad41bf0daecbcc90b9bb6abd3d394ef470b8a4d4a1bbf43b70f5",
+    "check_ready.py": "bf3b91becd17dd91afef0aacd77bf9e7c6ee96d841354709f5068583f4ebb088",
+    "collect.ps1": "9324b29de00b238026cebe68b769e4e1d8ba37de929c2caba7fb2a46e25b4114",
+    "database-ready.json": "3d95fd2839934a1bd123318f5863b9813000207dc19ea33a7d717620f1ca7f0c",
+    "deploy.ps1": "96fa94fd90db8310d30a5e9d7c7d3209b661f7f15988beb2ceb345786a8a5eea",
+    "deployment-receipt.json": "6520e26b3139f4c5f9d7097c73337426873a566d304d1538f81342c51de3ad02",
+    "dispatch.ps1": "ad5aa4328e4d6efcc5384fb1a8fcecb4bdd5944f6d8ee6d0c0ec920321e25c8d",
+    "engineering-bootstrap.json": "589d10e6fa4aca632a5e3781c0b94ed7f975ad0dc64a8865f840fa68d93658e3",
+    "engineering-start.json": "55f121c86acfc3205e673e67c00393c554bedbff612ad1710f3b2439049b939b",
+    "environment-plan.json": "f30ff049383f99d9e9a61d28b085dac0ab29897fe771d4183db49a33ca4a9733",
+    "execution-receipt.json": "c30911cc597900703f4f4a4cf49f32ba198d85445ab35b472074fe5a41c97271",
+    "input-identity-map.json": "a728a17f4df426cc05b90a30a3aa9bac6d028848d234cce385e5b771b790038b",
+    "launch-engineering.ps1": "da0aa607325f6f3199f926fe047430042317fc6caee4209f246ed9a59f185f54",
+    "native-preflight.json": "d1a4eb0eb5493bb8498219dbe1f9380ed54e4f83dd7810f933e336f315d8ba93",
+    "native.py": "b952768e866530bd4afcfe1e9d216714e745452597d6f534b956a3d51d6dce2c",
+    "observe.py": "3ab8fbcbfe38509d4b98e98123c7a361dab8628c59a794e720dc106e7d9afc07",
+    "oracle-after.json": "e72a8ee9773fde7a480db4e1b0ac03cd65f80cc68fdc9345fb5cf3e525635b15",
+    "oracle-baseline.xml": "56d43dc865b2885cee86894b6dccc941ee7dac315fed584c3b225301b81d99cd",
+    "oracle-focused.xml": "7fa72326ad1a039724c18f1bd34e65a975c3abb0c48afde0fa154cc56dd3cd9d",
+    "oracle-product-binding.json": "bd85079dc9f2d0b4a6603ebcc67112c9b72ebf603ae8bec3dcba75edc4a6e206",
+    "owner-readback.json": "051774c9df8d656d8519038febd30b53d198389ab09f20dfb3bba9ecc37bc517",
+    "powershell-parse.json": "17c728593cde49739b7db6366e07ce6d5767b304234d14e8f419dcac6055226a",
+    "preflight-tests.xml": "6f8906e5779e009a30697bbc535730b9c4fdde67b850d49945ad7b51ed59c108",
+    "prepare.py": "e154138c699ca6d212b33c9f6a08fd07d1f86f2f12dd7befd96a7ffd435cebd3",
+    "product-gate.json": "5cf8049afda74fb0a4248b382ca9b6dcd55d374b9e9277677cffc93972dd29e2",
+    "record_result.py": "1682b4f0875b3f0433f4689aa254d1ac4a7fce3da96ca1bfc788ae84834492f1",
+    "recovery-receipt.json": "4ab0c0fc5f1bf18288a31a50b6e251a0f7ce249dbe7e6daa32402d25986d3282",
+    "replay.py": "f2245072e976c8fbbb09cef148ac4e9a8be10e11fe88e21146d1c259101aa3fc",
+    "resource-base.json": "2cc4ad55b71e5b357cd87d023d96e1ad4be78f2e2970a2ff10a2d69565be28d4",
+    "review-cases.json": "c84d3fdb87028bc589295c16986d1979b409fe0b5e5070ae425327510a61fd62",
+    "review-notices.json": "4a0f68d37b0c11c8a16ea150d6ffc631006b273c034c26031cb4dbd28a1e7aaa",
+    "review-response.json": "d3cebf287f3522472ed4d2f0d2c85e5e8b5855c05582b987395f9be14cc39ac3",
+    "run.py": "9f4515470658f4f945bf4cbc49cc65e735f810b274cc0cc47b6c238e8b30236d",
+    "runtime-manifest.json": "09394137cb7755863f3fe45766b258c7150dd26f22832beccc4e6226a38b84dc",
+    "snapshot-tests.xml": "d7d0cd130803b579f32b6b9ee7175d191364deafde5db549a861f06d2d158e7f",
+    "source-spec.json": "eea710fed16b1033fc09ea751eb740409d5eec7dd59d63e101590c588f642a03",
+    "source.py": "d30206fc1e8c9977df97e874d854b949b002f4563710c2bb7b3d354fdd21bb44",
+    "test_preflight.py": "eca51b85abceb80370de44555d917016bd8dc7d80f4b250d9daaeb6ad2d32158",
+    "test_snapshots.py": "27e558b367409d0f9803928ac89e711de1ff7d8fd8d2ad8ce6003cea424220fb",
+    "write_report.py": "130699de6bbc9ba838c3e221854d9196a792401de4a8fba7bb2b03d701c8e00e"
+  }
+}
