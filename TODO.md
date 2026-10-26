@@ -1,6 +1,6 @@
 # FinTrace —— TODO
 
-**上传事实接入（2026-10-26）**：主体识别及持久事实作业／API 已实现；63 项定向单元、10 项真实库检查通过，迁移往返及三表结构核对通过。支持上传后自动生产、异常主体确认续跑、独立重试和指定历史补产；旧实例默认不开启，自动接续完整原件的独立应用验收。原 Gold／同业／冻结及生产边界保持。见[实施记录](docs/implementation/2026-10-26-upload-facts-production.md)。
+**上传事实接入（2026-10-27）**：三阶段实现及独立应用验收完成。63 项定向单元／10 项真库检查通过；真实 HTML／PDF 自动识别 2/2，写入及只读源格回查各 134 条，Rubrik 既有三指标 3/3 一致。保留 15 项提交缺口及 30 项冲突拒绝，第二来源 no_data；不把源格一致当作全量财务语义合格。旧实例默认关闭，Gold／画像／生产边界保持。见[实施记录](docs/implementation/2026-10-26-upload-facts-production.md)。
 
 更新日期：2026-10-23（Asia/Shanghai）。本文件维护当前可执行任务；阶段目标和门槛见 [ROADMAP](ROADMAP.md)，历史过程见[实现索引](docs/implementation/README.md)。P5 主体代码已交付，P6 WP01～WP05 代码与定向回归已交付；当前状态按代码及实际验证更新，此前文档同步的原稿与逐项迁移记录见[同步记录](docs/implementation/2026-10-17-progress-docs-sync.md)。
 
