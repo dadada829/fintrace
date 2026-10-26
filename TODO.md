@@ -1,6 +1,6 @@
 # FinTrace —— TODO
 
-**上传事实修复复验（2026-10-27）**：两项报告缺陷已修复并同源复验通过：合并净利润12,485百万USD正确落库，担保组合事实0条，八季度金额及起止8/8一致。51项定向单元（含13新增回归）／10项新库检查及完整提交门禁通过；真实HTML／PDF自动识别2/2，170条写入及只读回查一致。其他缺口／冲突及no_data保留，非全量金融或生产验收。见[修复记录](docs/review/2026-10-27-upload-facts-fix-evidence/README.md)。
+**上传事实二次验收（2026-10-27）**：旧两项修复验收通过，本轮13项回归与170条源格回查一致；扩大语义检查发现F-03阻断：小节前缀将八季度销售收入误记other_income，真实其他收益0/8匹配（2025Q4应423、库内45787百万USD）。整体验收仍未通过，本轮未改实现，须收紧前缀回退后复验。见[验收记录](docs/review/2026-10-27-upload-facts-second-acceptance-evidence/README.md)。
 
 更新日期：2026-10-23（Asia/Shanghai）。本文件维护当前可执行任务；阶段目标和门槛见 [ROADMAP](ROADMAP.md)，历史过程见[实现索引](docs/implementation/README.md)。P5 主体代码已交付，P6 WP01～WP05 代码与定向回归已交付；当前状态按代码及实际验证更新，此前文档同步的原稿与逐项迁移记录见[同步记录](docs/implementation/2026-10-17-progress-docs-sync.md)。
 
