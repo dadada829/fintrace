@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.904" timestamp="2026-10-27T00:45:22.154220+08:00" hostname="wyh"><testcase classname="tests.test_upload_facts_financial_regression" name="test_obligor_group_is_not_full_consolidated_entity" time="0.024"><failure message="AssertionError: assert (114 not in {114: &lt;Scope.CONSOLIDATED: 'consolidated'&gt;, 115: &lt;Scope.CONSOLIDATED: 'consolidated'&gt;, 142: &lt;Scope.CONSOLIDATED: 'consolidated'&gt;, 152: &lt;Scope.CONSOLIDATED: 'consolidated'&gt;})">original = (ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'&gt;, page...scalYearEndDate" format="ixt:date-monthname-day-en" id="f-3"&gt;December 31&lt;/ix:nonNumeric&gt;, 2025&lt;/ix:nonNumeric&gt;&lt;/html&gt;')
+
+    def test_obligor_group_is_not_full_consolidated_entity(original):
+        parsed, _ = original
+        scopes = resolve_scopes(parsed.tables, parsed.blocks)
+&gt;       assert 114 not in scopes and 115 not in scopes
+E       AssertionError: assert (114 not in {114: &lt;Scope.CONSOLIDATED: 'consolidated'&gt;, 115: &lt;Scope.CONSOLIDATED: 'consolidated'&gt;, 142: &lt;Scope.CONSOLIDATED: 'consolidated'&gt;, 152: &lt;Scope.CONSOLIDATED: 'consolidated'&gt;})
+
+backend\tests\test_upload_facts_financial_regression.py:32: AssertionError</failure></testcase><testcase classname="tests.test_upload_facts_financial_regression" name="test_quarterly_table_preserves_all_eight_intervals" time="0.117"><failure message="AttributeError: 'NoneType' object has no attribute 'year'">original = (ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'&gt;, page...scalYearEndDate" format="ixt:date-monthname-day-en" id="f-3"&gt;December 31&lt;/ix:nonNumeric&gt;, 2025&lt;/ix:nonNumeric&gt;&lt;/html&gt;')
+
+    def test_quarterly_table_preserves_all_eight_intervals(original):
+        parsed, _ = original
+        table = next(t for t in parsed.tables if t.ordinal == 142)
+        result = extract_table(table, scope=Scope.CONSOLIDATED)
+        revenue = [c for c in result.candidates if c.metric_code == "total_revenue"]
+        expected = {
+            (2025, 10): "46873",
+            (2025, 7): "49726",
+            (2025, 4): "44822",
+            (2025, 1): "47610",
+            (2024, 10): "52226",
+            (2024, 7): "50669",
+            (2024, 4): "51181",
+            (2024, 1): "48716",
+        }
+&gt;       assert {(c.period_start.year, c.period_start.month): str(c.value) for c in revenue} == expected
+                 ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'year'
+
+backend\tests\test_upload_facts_financial_regression.py:63: AttributeError</failure></testcase></testsuite></testsuites>

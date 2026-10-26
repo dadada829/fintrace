@@ -1,6 +1,6 @@
 # FinTrace —— TODO
 
-**上传事实验收（2026-10-27）**：自动接线工程检查通过，财务正确性验收未通过。本轮38项定向单元／10项真库检查通过；原文实查确认担保组合净利润40,967被误记集团合并，挡住主表12,485；另有季度期间起点缺失。实现未改，旧实例默认关闭，须修复后再验收；Gold／画像／生产边界保持。见[验收记录](docs/review/2026-10-27-upload-facts-acceptance-evidence/README.md)。
+**上传事实修复（2026-10-27）**：担保组合scope与英文季度期间两项修复已实现；51项定向单元（含13项新增回归）／10项新隔离库检查通过，同一最终夹具在旧候选上两项失败可复现。真实HTML／PDF新实例同源复验进行中，尚未关闭业务验收。旧实例默认关闭，Gold／画像／生产边界保持。见[修复记录](docs/review/2026-10-27-upload-facts-fix-evidence/README.md)。
 
 更新日期：2026-10-23（Asia/Shanghai）。本文件维护当前可执行任务；阶段目标和门槛见 [ROADMAP](ROADMAP.md)，历史过程见[实现索引](docs/implementation/README.md)。P5 主体代码已交付，P6 WP01～WP05 代码与定向回归已交付；当前状态按代码及实际验证更新，此前文档同步的原稿与逐项迁移记录见[同步记录](docs/implementation/2026-10-17-progress-docs-sync.md)。
 

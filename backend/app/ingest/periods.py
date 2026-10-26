@@ -68,6 +68,7 @@ _CN_FIRST_THREE_QUARTERS_RE = re.compile(r"前\s*三\s*季度|前\s*三\s*季")
 _CN_QUARTER_RE = re.compile(r"(?<!前)第?\s*([一二三四1-4])\s*季度")
 _CN_MONTH_DAY_RE = re.compile(r"(?<!\d)(\d{1,2})\s*月\s*(\d{1,2})\s*日")
 _CN_QUARTER_NUMBER = {"一": 1, "二": 2, "三": 3, "四": 4, "1": 1, "2": 2, "3": 3, "4": 4}
+_EN_QUARTER_RE = re.compile(r"\b(?:([1-4])(?:st|nd|rd|th)\s+Q(?:uarter)?|Q([1-4]))\b", re.I)
 _MONTHS = {
     "jan": 1,
     "feb": 2,
@@ -570,6 +571,33 @@ def _expand_to_column_groups(
     return expanded
 
 
+def _english_quarter_columns(table: TableData) -> dict[int, ColumnPeriod] | None:
+    """明确公历财年＋每列唯一的年份／季度才输出，含歧义季度表不降级成年份表。"""
+    from app.ingest.header import header_path_levels
+
+    levels = header_path_levels(table)
+    if not any(_EN_QUARTER_RE.search(part) for parts in levels.values() for part in parts):
+        return None
+    report_end = table.filing_period_end
+    if report_end is None or (report_end.month, report_end.day) != (12, 31):
+        return {}
+    periods: dict[int, ColumnPeriod] = {}
+    for col, parts in levels.items():
+        text = " ".join(parts)
+        quarters = {int(first or second) for first, second in _EN_QUARTER_RE.findall(text)}
+        if not quarters:
+            continue
+        years = {int(year) for year in _YEAR_RE.findall(text)}
+        if len(years) != 1 or len(quarters) != 1:
+            return {}
+        year, quarter = next(iter(years)), next(iter(quarters))
+        end_month = quarter * 3
+        periods[col] = ColumnPeriod(
+            _period_end(year, end_month, None), PRECISION_EXACT, date(year, end_month - 2, 1)
+        )
+    return periods
+
+
 def _detect_period_columns(table: TableData) -> dict[int, ColumnPeriod]:
     """表格的取值列映射：列号 → `ColumnPeriod`。找不到期间返回空 dict。
 
@@ -590,6 +618,9 @@ def _detect_period_columns(table: TableData) -> dict[int, ColumnPeriod]:
         # 附注表的期间形态未验证（样本里的 other 表以分部/附注为主），
         # 现在扫了只会给出不可信的期间，所以明确不扫。
         return {}
+    quarterly = _english_quarter_columns(table)
+    if quarterly is not None:
+        return quarterly
     # 模式判定必须用**扩展前**的表头列数：一个年份表头扩展后也会覆盖多列，
     # 用扩展后的数量判会把 VIE 明细表误判成"每列一个期间"（实测踩到：BABA 的
     # 分部列被当成期间列，取到 Other Subsidiaries 的 833,583 而不是

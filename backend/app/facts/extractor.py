@@ -84,6 +84,7 @@ from app.ingest.periods import (
     detect_period_columns,
     numeric_column_for_header,
 )
+from app.ingest.statements import STATEMENT_TITLE, is_statement_title_line
 
 # TableData.unit_source 的字面量 → 领域枚举。只认这两个值，别的（含未来的新
 # 来源）返回 None 让 committer 走 gap，不猜。
@@ -193,6 +194,26 @@ _VIE_INTRO_RE = re.compile(
 # 的引导句都紧贴表，本来就跨不过去，不需要页眉形态。
 _PAGE_FURNITURE_MAX_LEN = 60
 
+# 发行人及担保债务人的组合报表明确排除子公司，不能继承集团合并口径，
+# 也不能把多实体 combined basis 误标成单一母公司。保留未定口径进入 gaps。
+_EXCLUDED_SUBSIDIARIES_RE = re.compile(
+    r"\bexclud(?:e|es|ed|ing)\s+(?:(?:its|their|the)\s+)?"
+    r"(?:consolidated\s+)?subsidiar(?:y|ies)\b",
+    re.I,
+)
+_GUARANTEE_GROUP_RE = re.compile(
+    r"\bobligor group\b|\b(?:non-)?guarantors?\b|\bcombined basis\b", re.I
+)
+
+
+def _is_full_group_statement_heading(text: str) -> bool:
+    match = STATEMENT_TITLE.search(text)
+    return bool(
+        match
+        and detect_scope(text) is Scope.CONSOLIDATED
+        and is_statement_title_line(text, match.group(0))
+    )
+
 
 def _is_page_furniture(text: str) -> bool:
     """页码 / 目录 / 公司名 —— 不改变也不终结小节状态的块。"""
@@ -299,6 +320,7 @@ def resolve_scopes(tables: Iterable[TableData], blocks: Iterable[BlockData]) -> 
     #   jpm 的 VIE 附注表就夹在主表后面，无边界状态会把后面的主表全标成非合并。
     section_scope: Scope | None = None
     vie_section = False
+    excluded_group_section = False
     table_block_index = 0
     for block in blocks:
         if block.block_type is BlockKind.TABLE:
@@ -308,7 +330,22 @@ def resolve_scopes(tables: Iterable[TableData], blocks: Iterable[BlockData]) -> 
                 else table_block_index
             )
             table_block_index += 1
-            if ordinal not in by_ordinal or ordinal in resolved:
+            if ordinal not in by_ordinal:
+                continue
+            if excluded_group_section:
+                texts = {
+                    cell.strip()
+                    for row in by_ordinal[ordinal].grid
+                    for cell in row
+                    if cell and cell.strip()
+                }
+                if len(texts) == 1 and _is_full_group_statement_heading(next(iter(texts))):
+                    excluded_group_section = False
+                    section_scope = Scope.CONSOLIDATED
+            if excluded_group_section:
+                resolved.pop(ordinal, None)
+                continue
+            if ordinal in resolved:
                 continue
             if by_ordinal[ordinal].extractor is not Extractor.HTML_TABLE:
                 continue  # PDF 主体只信表自己的标题或合并续表继承，不能跨页沿用正文口径
@@ -324,7 +361,27 @@ def resolve_scopes(tables: Iterable[TableData], blocks: Iterable[BlockData]) -> 
         # 前者返回 PARENT，于是整份文档的报表都被标成母公司口径（实测踩到）。
         # 这句话的语义由 `detect_document_scope` 单独判定（合并），这里跳过。
         text = (block.text or "").strip()
-        if not text or _REGISTRANT_GROUP_RE.search(text):
+        if not text:
+            continue
+        if _EXCLUDED_SUBSIDIARIES_RE.search(text):
+            excluded_group_section = True
+            section_scope = None
+            continue
+        if excluded_group_section:
+            marker = _detect_section_scope(text)
+            if _is_full_group_statement_heading(text):
+                excluded_group_section = False
+                section_scope = Scope.CONSOLIDATED
+                continue
+            if marker is not None:
+                excluded_group_section = False
+                section_scope = marker
+                continue
+            if _is_page_furniture(text) or _GUARANTEE_GROUP_RE.search(text):
+                continue
+        # 同一组合的连续表可跨页；换话题的实质正文结束此边界，与 VIE 家具规则一致。
+        excluded_group_section = False
+        if _REGISTRANT_GROUP_RE.search(text):
             continue
         if _VIE_INTRO_RE.search(text):
             section_scope = None

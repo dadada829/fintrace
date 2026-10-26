@@ -243,7 +243,8 @@ class TableData:
     scale: int | None = None
     currency: str | None = None
     period_hint: str | None = None
-    # PDF 内明确的中国上市公司季度报告期末，用于表格只写“本期/期末”时补齐期间。
+    # 明确的中国季报期末，或 DEI 财年末＋完整年度 context 证明的公历年报期末。
+    # 后者用于多层英文季度表头；缺少财年日历证明时不按 Q1/Q4 猜季度日期。
     filing_period_end: date | None = None
     # 单位来源（F-06）：`"table"` = 表自有（表头/单位行），`"inherited"` =
     # `apply_unit_inheritance` 从阅读顺序上更早的声明补来的。默认 "table"：
