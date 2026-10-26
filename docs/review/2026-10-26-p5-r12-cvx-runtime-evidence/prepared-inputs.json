@@ -1,0 +1,325 @@
+{
+  "schema_version": "p5-diligence-inputs-v1",
+  "target": {
+    "schema_version": "p5-snapshot-artifact-v1",
+    "snapshot_sha256": "cc63a2c3bb3b7184371ec9ffb47a2280e13f211b5924561af8788165202c8041",
+    "snapshot": {
+      "schema_version": "p5-facts-snapshot-v1",
+      "analysis": {
+        "schema_version": "p5-analysis-scope-v1",
+        "entity_id": "25c78f34-5d03-4e5f-b7da-e8d040ae3ef0",
+        "scope": "consolidated",
+        "currency": "USD",
+        "periods": [
+          {
+            "kind": "duration",
+            "start": "2025-01-01",
+            "end": "2025-12-31"
+          }
+        ],
+        "documents": [
+          {
+            "doc_id": "13c94684-7529-4520-b58f-214c4e3f4f52",
+            "file_sha256": "bb255031f5c4dd1f796f4d372e8d1066dcd3fbf01d49d187c261700617d89702",
+            "version": 1,
+            "source_kind": "html_filing",
+            "original_bytes": 6061423,
+            "parser_version": "p2-r09-html-input-aece19d-cvx-v1"
+          }
+        ]
+      },
+      "environment": {
+        "binding_sha256": "fd8a95433e3ba35ccc1c3639fddcfc2ff9f0e01372ba61234c7e038f033950e3",
+        "schema_sha256": "c292ac74277b0f5285762eeea67f9bdbbb0fb40619349b7dacfeac3a3580cd9e",
+        "migration_revisions": [
+          "20261022_1200_report_export"
+        ],
+        "validation_version": "p5-qualified-cell-v1"
+      },
+      "decimal_policy": {
+        "precision": 28,
+        "rounding": "ROUND_HALF_EVEN",
+        "version": "p5-decimal-v1-p2-default-context"
+      },
+      "facts": [],
+      "gaps": []
+    }
+  },
+  "attribution": null,
+  "retrieval_manifest_sha256": null,
+  "target_profile": null,
+  "peers": [],
+  "disclosures": [
+    {
+      "entity_id": "25c78f34-5d03-4e5f-b7da-e8d040ae3ef0",
+      "period": {
+        "kind": "duration",
+        "start": "2025-01-01",
+        "end": "2025-12-31"
+      },
+      "rule_code": "R12",
+      "source": {
+        "kind": "narrative",
+        "doc_id": "13c94684-7529-4520-b58f-214c4e3f4f52",
+        "file_sha256": "bb255031f5c4dd1f796f4d372e8d1066dcd3fbf01d49d187c261700617d89702",
+        "chunk_id": "105129de-8af7-4289-a61a-7f8a04268127",
+        "block_ids": [
+          "00a50aea-54b9-427e-a0c9-f5712dd6240f"
+        ],
+        "start": 0,
+        "end": 591,
+        "raw_text": "Income Taxes (Topic 740) Improvements to Income Tax Disclosures The company has adopted the Financial Accounting Standards Board (FASB) Accounting Standard Update (ASU) 2023-09 which is effective for fiscal years beginning after December 15, 2024. The standard requires companies to disclose specific categories in the income tax rate reconciliation table and the amount of income taxes paid per major jurisdiction. The adoption of this ASU did not have an impact on the company's consolidated financial position or results of operations. For additional information, refer to Note 17 Taxes .",
+        "raw_sha256": "75c3ca04f1e377cb2bb11e3946a739afb23b665416b029937e20a5c2e70cbdfa",
+        "page": null,
+        "source_anchor": "html[1]>body[1]>ix:nonnumeric[9]>ix:nonnumeric[1]>div[2]#1"
+      },
+      "classification": "policy_changed",
+      "material": true,
+      "change_context": {
+        "event_key": "ASU-2023-09:SEC-93410:FY2025-adoption",
+        "timing": "effective_in_period",
+        "effective_period": {
+          "kind": "duration",
+          "start": "2025-01-01",
+          "end": "2025-12-31"
+        },
+        "impact_measurement": "realized",
+        "disclosed_on": "2026-02-24",
+        "source_start": 0,
+        "source_end": 591,
+        "annotation_actor": "codex-source-timing-verification",
+        "annotation_version": "cvx-source-date-v1"
+      },
+      "receipt": {
+        "source_sha256": "75c3ca04f1e377cb2bb11e3946a739afb23b665416b029937e20a5c2e70cbdfa",
+        "proposition_sha256": "d142f877514ab0d83975ce0222c72b411f7ff305794c1c8312ccfabf425069eb",
+        "actor": "user",
+        "version": "p5-r12-c4-source-review-20261025-bound-v1",
+        "mode": "human_verified",
+        "reason": "原问题已明确询问作为重大会计政策变更单独提醒；共同答复：已核对原文 值得提醒。仅将原意见绑定同一C4原块及真实身份；新增披露日期和适用年度由codex-source-timing-verification技术补证，不声称用户重新核对或新增意见。原引用request_user_input_async:call_d9e101fa44984fe08c4061f7484b538a；不表示财务影响金额重大。"
+      }
+    }
+  ],
+  "cash_compositions": [],
+  "evidence_revisions": [
+    {
+      "revision": 0,
+      "evidence": [],
+      "failures": [],
+      "retrieval_requests": []
+    }
+  ],
+  "candidate_causes": [],
+  "text_numbers": [
+    {
+      "source_sha256": "75c3ca04f1e377cb2bb11e3946a739afb23b665416b029937e20a5c2e70cbdfa",
+      "start": 20,
+      "end": 23,
+      "kind": "reference",
+      "fact_id": null
+    },
+    {
+      "source_sha256": "75c3ca04f1e377cb2bb11e3946a739afb23b665416b029937e20a5c2e70cbdfa",
+      "start": 169,
+      "end": 173,
+      "kind": "reference",
+      "fact_id": null
+    },
+    {
+      "source_sha256": "75c3ca04f1e377cb2bb11e3946a739afb23b665416b029937e20a5c2e70cbdfa",
+      "start": 173,
+      "end": 176,
+      "kind": "reference",
+      "fact_id": null
+    },
+    {
+      "source_sha256": "75c3ca04f1e377cb2bb11e3946a739afb23b665416b029937e20a5c2e70cbdfa",
+      "start": 238,
+      "end": 240,
+      "kind": "date",
+      "fact_id": null
+    },
+    {
+      "source_sha256": "75c3ca04f1e377cb2bb11e3946a739afb23b665416b029937e20a5c2e70cbdfa",
+      "start": 242,
+      "end": 246,
+      "kind": "date",
+      "fact_id": null
+    },
+    {
+      "source_sha256": "75c3ca04f1e377cb2bb11e3946a739afb23b665416b029937e20a5c2e70cbdfa",
+      "start": 581,
+      "end": 583,
+      "kind": "reference",
+      "fact_id": null
+    }
+  ],
+  "policy": {
+    "schema_version": "p5-business-policy-v1",
+    "equations": {
+      "schema_version": "p5-equation-policy-v1",
+      "calculation_version": "p2-check-equation-relative-1e-6-v1",
+      "decimal": {
+        "precision": 28,
+        "rounding": "ROUND_HALF_EVEN",
+        "version": "p5-decimal-v1-p2-default-context"
+      },
+      "monetary_units": [
+        "元",
+        "千元",
+        "万元",
+        "百万元",
+        "亿元",
+        "thousand",
+        "million",
+        "billion",
+        "currency"
+      ],
+      "basis": "P2 原有 check_equation 相对百万分之一容差，不因新规则调整"
+    },
+    "revenue_metric": null,
+    "max_period_day_difference": null,
+    "divergence_threshold": null,
+    "receivable_days_increase": null,
+    "inventory_days_increase": null,
+    "goodwill_equity_threshold": null,
+    "peer_minimum": null,
+    "peer_iqr_multiplier": null,
+    "peer_interpolation": "linear-n-minus-one",
+    "information_cutoff": "2026-10-18",
+    "policy_change_scope": "current_and_announced_future",
+    "qualification_hashes": [
+      "53753d80d0b597e26df70f4d07f70e4518c99290e6b5c3579b0b2ddd24f18c8f",
+      "fddd2f7355b2a46a1a0b94859d65521213b947d9298465e8a991e8a8091c0f5b",
+      "210d1592089ca98c129286548ce516ced5a8bac5095e4e0a7f3207866e58af63",
+      "f6f4823df8b0a40131a5ed0dac78b3a5aa885ed53735fb548aaf30c602934e70",
+      "a82b71136f8869f8a01ef071b80182dfba7c3fa9d9fd3f8f160f95755720d5f8",
+      "6921d9ff8836640ed3328eeb925ae3d2111e60d0996fdb102f6fb0c1d11204ea",
+      "f87b6345b368d9f645adac53ae4bde5bf946db401f87ad9fb7aa543eb39161ea"
+    ],
+    "severity_by_rule": [
+      [
+        "R01",
+        "medium"
+      ],
+      [
+        "R02",
+        "medium"
+      ],
+      [
+        "R03",
+        "medium"
+      ],
+      [
+        "R04",
+        "medium"
+      ],
+      [
+        "R05",
+        "medium"
+      ],
+      [
+        "R06",
+        "medium"
+      ],
+      [
+        "R07",
+        "medium"
+      ],
+      [
+        "R08",
+        "medium"
+      ],
+      [
+        "R09",
+        "medium"
+      ],
+      [
+        "R10",
+        "medium"
+      ],
+      [
+        "R11",
+        "medium"
+      ],
+      [
+        "R12",
+        "medium"
+      ]
+    ],
+    "impact_by_rule": [
+      [
+        "R01",
+        1
+      ],
+      [
+        "R02",
+        1
+      ],
+      [
+        "R03",
+        1
+      ],
+      [
+        "R04",
+        1
+      ],
+      [
+        "R05",
+        1
+      ],
+      [
+        "R06",
+        1
+      ],
+      [
+        "R07",
+        1
+      ],
+      [
+        "R08",
+        1
+      ],
+      [
+        "R09",
+        1
+      ],
+      [
+        "R10",
+        1
+      ],
+      [
+        "R11",
+        1
+      ],
+      [
+        "R12",
+        1
+      ]
+    ],
+    "threshold_basis": "沿用中性工程分档；仅本案原意见及六个技术数字分类取得资格；未选择任何比较阈值或训练风险分档"
+  },
+  "resources": {
+    "schema_version": "p5-resource-policy-v1",
+    "profile": "cvx-r12-single-source-readonly-v1",
+    "basis": [
+      "只限已冻结 Chevron 原件及本案原块；不代表生产容量或业务阈值",
+      "原件 6061423 字节；文本界限按已绑定三个完整原块 UTF-8 字节总数",
+      "快照及产物各沿用 1MiB 工程上限；只执行 R12，无模型、检索或报告发布"
+    ],
+    "max_documents": 1,
+    "max_peer_documents": 0,
+    "max_facts": 2,
+    "max_original_bytes": 6061423,
+    "max_text_bytes": 1115,
+    "max_snapshot_bytes": 1048576,
+    "max_report_bytes": 1048576,
+    "max_hypotheses": 128,
+    "max_states": 32,
+    "max_actions": 128,
+    "max_repairs": 2,
+    "sql_timeout_ms": 60000,
+    "compute_timeout_ms": 60000,
+    "cancellation_batch": 1
+  }
+}
