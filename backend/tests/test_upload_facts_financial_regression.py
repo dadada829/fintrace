@@ -187,3 +187,54 @@ def test_dei_calendar_evidence_is_required_and_unique(original, invalid):
     annotate_inline_context([table], html)
     assert table.filing_period_end is None
     assert detect_period_columns(table) == {}
+
+
+@pytest.mark.parametrize(
+    "year,month,expected",
+    [
+        (2025, 10, "423"),
+        (2025, 7, "576"),
+        (2025, 4, "-89"),
+        (2025, 1, "689"),
+        (2024, 10, "3204"),
+        (2024, 7, "482"),
+        (2024, 4, "401"),
+        (2024, 1, "695"),
+    ],
+)
+def test_quarterly_other_income_is_its_own_source_row(original, year, month, expected):
+    parsed, _ = original
+    table = next(t for t in parsed.tables if t.ordinal == 142)
+    result = extract_table(table, scope=Scope.CONSOLIDATED)
+    candidates = [
+        c
+        for c in result.candidates
+        if c.metric_code == "other_income" and c.period_start == date(year, month, 1)
+    ]
+    assert [(c.value, c.source_cell[0]) for c in candidates] == [(Decimal(expected), 6)]
+    assert not any(c.source_cell[0] in (4, 5) for c in result.candidates)
+    assert {g.row for g in result.gaps} >= {4, 5}
+
+
+@pytest.mark.parametrize(
+    "section,label",
+    [
+        ("Current assets:", "Total (a)"),
+        ("流动资产", "合计"),
+    ],
+)
+def test_only_complete_approved_alias_can_use_section_context(section, label):
+    table = TableData(
+        ordinal=0,
+        grid=[["项目", "2025年度"], [section, None], [label, "100"]],
+        header_rows=1,
+        statement_kind=StatementKind.BALANCE_SHEET,
+        extractor=Extractor.HTML_TABLE,
+        unit="million",
+        scale=1000000,
+        currency="USD",
+    )
+    result = extract_table(table, scope=Scope.CONSOLIDATED)
+    assert [(c.metric_code, c.value) for c in result.candidates] == [
+        ("total_current_assets", Decimal("100"))
+    ]

@@ -556,8 +556,10 @@ class TestTotalRowPriority:
             (date(2025, 12, 31), Decimal("416161")),
             (date(2024, 12, 31), Decimal("391035")),
         }
-        # 被丢的分部行必须留痕（防静默）
-        assert any("合计行优先" in gap.reason for gap in result.gaps)
+        # F-03 后，未证实的分部标签不再借 Net sales 小节生成候选；
+        # 在匹配阶段就拒绝并逐行留缺口，完整合计行仍须保留上述正确金额。
+        unmatched = {gap.row for gap in result.gaps if gap.reason == "标签未匹配到指标"}
+        assert {2, 3} <= unmatched
 
     def test_total_row_wins_over_section_pollution_rows(self):
         """aapl 实测：`Operating expenses` 节下的 `Other income/(expense), net`

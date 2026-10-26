@@ -608,7 +608,7 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
         # aapl 利润表 `Operating expenses` 小节下的 `Operating income` 行以
         # "operating expenses" 前缀抢中 total_operating_expenses，`Net income` 行
         # 同理被抢成两条不同指标 —— 都进了 A 类冲突。行自己的标签才是最具体的
-        # 口径，拼前缀只在它谁都不中时才有资格发言。
+        # 口径，拼前缀只在裸标签未匹配且补全后是完整已登记别名时才有资格发言。
         full_label = f"{section} {label}" if section and section not in label else label
         if normalize_label(canonical_label(label)).startswith("total"):
             # 合计行结束当前小节，避免后续独立行（如 Employees）继承旧指标前缀。
@@ -637,10 +637,15 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
             and label
             and not any((row_idx, cell[0][1]) in table.cell_concepts for cell in values.values())
         ):
-            metric = match_metric(full_label)
-            if metric is not None:
-                # 仅在裸标签无法匹配时保留继承上下文。MSFT PDF 的跨行标签曾让
-                # 直接命中的 "Goodwill" 错带上一行的 "investments" 前缀。
+            completed = canonical_label(full_label)
+            section_metric = match_metric(completed)
+            if section_metric is not None and completed in {
+                canonical_label(alias) for alias in section_metric.aliases
+            }:
+                # 小节名不能独占匹配：Chevron 的销售行曾借 Revenues and Other
+                # Income 命中 other_income，先写错值后挡住真正的 Other income。
+                # 精确补全保留 Current assets + Total 及跨行科目，不接收包含命中。
+                metric = section_metric
                 candidate_label = full_label
         if metric is None:
             gaps.append(ExtractionGap(label, "标签未匹配到指标", table.ordinal, row_idx))

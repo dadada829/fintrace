@@ -1,6 +1,6 @@
 # FinTrace —— TODO
 
-**上传事实二次验收（2026-10-27）**：旧两项修复验收通过，本轮13项回归与170条源格回查一致；扩大语义检查发现F-03阻断：小节前缀将八季度销售收入误记other_income，真实其他收益0/8匹配（2025Q4应423、库内45787百万USD）。整体验收仍未通过，本轮未改实现，须收紧前缀回退后复验。见[验收记录](docs/review/2026-10-27-upload-facts-second-acceptance-evidence/README.md)。
+**上传事实F-03修复（2026-10-27）**：小节补全改为完整已登记别名精确匹配，阻止小节名抢占销售／权益法收益行，合法合计及跨行归母保持。149项定向检查（含10项新增回归）／10项新库检查通过，旧两项13回归保持通过；完整原件复验进行中。尚未关闭整体验收，旧实例默认关闭。见[修复记录](docs/review/2026-10-27-upload-facts-prefix-fix-evidence/README.md)。
 
 更新日期：2026-10-23（Asia/Shanghai）。本文件维护当前可执行任务；阶段目标和门槛见 [ROADMAP](ROADMAP.md)，历史过程见[实现索引](docs/implementation/README.md)。P5 主体代码已交付，P6 WP01～WP05 代码与定向回归已交付；当前状态按代码及实际验证更新，此前文档同步的原稿与逐项迁移记录见[同步记录](docs/implementation/2026-10-17-progress-docs-sync.md)。
 

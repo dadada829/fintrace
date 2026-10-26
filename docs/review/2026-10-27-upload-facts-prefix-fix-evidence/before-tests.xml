@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="9" skipped="0" tests="10" time="1.653" timestamp="2026-10-27T01:23:42.766527+08:00" hostname="wyh"><testcase classname="tests.test_upload_facts_financial_regression" name="test_quarterly_other_income_is_its_own_source_row[2025-10-423]" time="0.122"><failure message="AssertionError: assert [(Decimal('45...al('423'), 6)] == [(Decimal('423'), 6)]&#10;  &#10;  At index 0 diff: (Decimal('45787'), 4) != (Decimal('423'), 6)&#10;  Left contains 2 more items, first extra item: (Decimal('663'), 5)&#10;  Use -v to get more diff">original = (ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'&gt;, page...scalYearEndDate" format="ixt:date-monthname-day-en" id="f-3"&gt;December 31&lt;/ix:nonNumeric&gt;, 2025&lt;/ix:nonNumeric&gt;&lt;/html&gt;')
+year = 2025, month = 10, expected = '423'
+
+    @pytest.mark.parametrize("year,month,expected", [
+        (2025,10,"423"),(2025,7,"576"),(2025,4,"-89"),(2025,1,"689"),
+        (2024,10,"3204"),(2024,7,"482"),(2024,4,"401"),(2024,1,"695"),
+    ])
+    def test_quarterly_other_income_is_its_own_source_row(original, year, month, expected):
+        parsed, _ = original
+        table = next(t for t in parsed.tables if t.ordinal == 142)
+        result = extract_table(table, scope=Scope.CONSOLIDATED)
+        candidates = [c for c in result.candidates if c.metric_code == "other_income"
+                      and c.period_start == date(year,month,1)]
+&gt;       assert [(c.value,c.source_cell[0]) for c in candidates] == [(Decimal(expected),6)]
+E       AssertionError: assert [(Decimal('45...al('423'), 6)] == [(Decimal('423'), 6)]
+E         
+E         At index 0 diff: (Decimal('45787'), 4) != (Decimal('423'), 6)
+E         Left contains 2 more items, first extra item: (Decimal('663'), 5)
+E         Use -v to get more diff
+
+backend\tests\test_upload_facts_financial_regression.py:202: AssertionError</failure></testcase><testcase classname="tests.test_upload_facts_financial_regression" name="test_quarterly_other_income_is_its_own_source_row[2025-7-576]" time="0.100"><failure message="AssertionError: assert [(Decimal('48...al('576'), 6)] == [(Decimal('576'), 6)]&#10;  &#10;  At index 0 diff: (Decimal('48169'), 4) != (Decimal('576'), 6)&#10;  Left contains 2 more items, first extra item: (Decimal('981'), 5)&#10;  Use -v to get more diff">original = (ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'&gt;, page...scalYearEndDate" format="ixt:date-monthname-day-en" id="f-3"&gt;December 31&lt;/ix:nonNumeric&gt;, 2025&lt;/ix:nonNumeric&gt;&lt;/html&gt;')
+year = 2025, month = 7, expected = '576'
+
+    @pytest.mark.parametrize("year,month,expected", [
+        (2025,10,"423"),(2025,7,"576"),(2025,4,"-89"),(2025,1,"689"),
+        (2024,10,"3204"),(2024,7,"482"),(2024,4,"401"),(2024,1,"695"),
+    ])
+    def test_quarterly_other_income_is_its_own_source_row(original, year, month, expected):
+        parsed, _ = original
+        table = next(t for t in parsed.tables if t.ordinal == 142)
+        result = extract_table(table, scope=Scope.CONSOLIDATED)
+        candidates = [c for c in result.candidates if c.metric_code == "other_income"
+                      and c.period_start == date(year,month,1)]
+&gt;       assert [(c.value,c.source_cell[0]) for c in candidates] == [(Decimal(expected),6)]
+E       AssertionError: assert [(Decimal('48...al('576'), 6)] == [(Decimal('576'), 6)]
+E         
+E         At index 0 diff: (Decimal('48169'), 4) != (Decimal('576'), 6)
+E         Left contains 2 more items, first extra item: (Decimal('981'), 5)
+E         Use -v to get more diff
+
+backend\tests\test_upload_facts_financial_regression.py:202: AssertionError</failure></testcase><testcase classname="tests.test_upload_facts_financial_regression" name="test_quarterly_other_income_is_its_own_source_row[2025-4--89]" time="0.095"><failure message="AssertionError: assert [(Decimal('44...al('-89'), 6)] == [(Decimal('-89'), 6)]&#10;  &#10;  At index 0 diff: (Decimal('44375'), 4) != (Decimal('-89'), 6)&#10;  Left contains 2 more items, first extra item: (Decimal('536'), 5)&#10;  Use -v to get more diff">original = (ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'&gt;, page...scalYearEndDate" format="ixt:date-monthname-day-en" id="f-3"&gt;December 31&lt;/ix:nonNumeric&gt;, 2025&lt;/ix:nonNumeric&gt;&lt;/html&gt;')
+year = 2025, month = 4, expected = '-89'
+
+    @pytest.mark.parametrize("year,month,expected", [
+        (2025,10,"423"),(2025,7,"576"),(2025,4,"-89"),(2025,1,"689"),
+        (2024,10,"3204"),(2024,7,"482"),(2024,4,"401"),(2024,1,"695"),
+    ])
+    def test_quarterly_other_income_is_its_own_source_row(original, year, month, expected):
+        parsed, _ = original
+        table = next(t for t in parsed.tables if t.ordinal == 142)
+        result = extract_table(table, scope=Scope.CONSOLIDATED)
+        candidates = [c for c in result.candidates if c.metric_code == "other_income"
+                      and c.period_start == date(year,month,1)]
+&gt;       assert [(c.value,c.source_cell[0]) for c in candidates] == [(Decimal(expected),6)]
+E       AssertionError: assert [(Decimal('44...al('-89'), 6)] == [(Decimal('-89'), 6)]
+E         
+E         At index 0 diff: (Decimal('44375'), 4) != (Decimal('-89'), 6)
+E         Left contains 2 more items, first extra item: (Decimal('536'), 5)
+E         Use -v to get more diff
+
+backend\tests\test_upload_facts_financial_regression.py:202: AssertionError</failure></testcase><testcase classname="tests.test_upload_facts_financial_regression" name="test_quarterly_other_income_is_its_own_source_row[2025-1-689]" time="0.101"><failure message="AssertionError: assert [(Decimal('46...al('689'), 6)] == [(Decimal('689'), 6)]&#10;  &#10;  At index 0 diff: (Decimal('46101'), 4) != (Decimal('689'), 6)&#10;  Left contains 2 more items, first extra item: (Decimal('820'), 5)&#10;  Use -v to get more diff">original = (ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'&gt;, page...scalYearEndDate" format="ixt:date-monthname-day-en" id="f-3"&gt;December 31&lt;/ix:nonNumeric&gt;, 2025&lt;/ix:nonNumeric&gt;&lt;/html&gt;')
+year = 2025, month = 1, expected = '689'
+
+    @pytest.mark.parametrize("year,month,expected", [
+        (2025,10,"423"),(2025,7,"576"),(2025,4,"-89"),(2025,1,"689"),
+        (2024,10,"3204"),(2024,7,"482"),(2024,4,"401"),(2024,1,"695"),
+    ])
+    def test_quarterly_other_income_is_its_own_source_row(original, year, month, expected):
+        parsed, _ = original
+        table = next(t for t in parsed.tables if t.ordinal == 142)
+        result = extract_table(table, scope=Scope.CONSOLIDATED)
+        candidates = [c for c in result.candidates if c.metric_code == "other_income"
+                      and c.period_start == date(year,month,1)]
+&gt;       assert [(c.value,c.source_cell[0]) for c in candidates] == [(Decimal(expected),6)]
+E       AssertionError: assert [(Decimal('46...al('689'), 6)] == [(Decimal('689'), 6)]
+E         
+E         At index 0 diff: (Decimal('46101'), 4) != (Decimal('689'), 6)
+E         Left contains 2 more items, first extra item: (Decimal('820'), 5)
+E         Use -v to get more diff
+
+backend\tests\test_upload_facts_financial_regression.py:202: AssertionError</failure></testcase><testcase classname="tests.test_upload_facts_financial_regression" name="test_quarterly_other_income_is_its_own_source_row[2024-10-3204]" time="0.101"><failure message="AssertionError: assert [(Decimal('48...l('3204'), 6)] == [(Decimal('3204'), 6)]&#10;  &#10;  At index 0 diff: (Decimal('48334'), 4) != (Decimal('3204'), 6)&#10;  Left contains 2 more items, first extra item: (Decimal('688'), 5)&#10;  Use -v to get more diff">original = (ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'&gt;, page...scalYearEndDate" format="ixt:date-monthname-day-en" id="f-3"&gt;December 31&lt;/ix:nonNumeric&gt;, 2025&lt;/ix:nonNumeric&gt;&lt;/html&gt;')
+year = 2024, month = 10, expected = '3204'
+
+    @pytest.mark.parametrize("year,month,expected", [
+        (2025,10,"423"),(2025,7,"576"),(2025,4,"-89"),(2025,1,"689"),
+        (2024,10,"3204"),(2024,7,"482"),(2024,4,"401"),(2024,1,"695"),
+    ])
+    def test_quarterly_other_income_is_its_own_source_row(original, year, month, expected):
+        parsed, _ = original
+        table = next(t for t in parsed.tables if t.ordinal == 142)
+        result = extract_table(table, scope=Scope.CONSOLIDATED)
+        candidates = [c for c in result.candidates if c.metric_code == "other_income"
+                      and c.period_start == date(year,month,1)]
+&gt;       assert [(c.value,c.source_cell[0]) for c in candidates] == [(Decimal(expected),6)]
+E       AssertionError: assert [(Decimal('48...l('3204'), 6)] == [(Decimal('3204'), 6)]
+E         
+E         At index 0 diff: (Decimal('48334'), 4) != (Decimal('3204'), 6)
+E         Left contains 2 more items, first extra item: (Decimal('688'), 5)
+E         Use -v to get more diff
+
+backend\tests\test_upload_facts_financial_regression.py:202: AssertionError</failure></testcase><testcase classname="tests.test_upload_facts_financial_regression" name="test_quarterly_other_income_is_its_own_source_row[2024-7-482]" time="0.107"><failure message="AssertionError: assert [(Decimal('48...al('482'), 6)] == [(Decimal('482'), 6)]&#10;  &#10;  At index 0 diff: (Decimal('48926'), 4) != (Decimal('482'), 6)&#10;  Left contains 2 more items, first extra item: (Decimal('1261'), 5)&#10;  Use -v to get more diff">original = (ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'&gt;, page...scalYearEndDate" format="ixt:date-monthname-day-en" id="f-3"&gt;December 31&lt;/ix:nonNumeric&gt;, 2025&lt;/ix:nonNumeric&gt;&lt;/html&gt;')
+year = 2024, month = 7, expected = '482'
+
+    @pytest.mark.parametrize("year,month,expected", [
+        (2025,10,"423"),(2025,7,"576"),(2025,4,"-89"),(2025,1,"689"),
+        (2024,10,"3204"),(2024,7,"482"),(2024,4,"401"),(2024,1,"695"),
+    ])
+    def test_quarterly_other_income_is_its_own_source_row(original, year, month, expected):
+        parsed, _ = original
+        table = next(t for t in parsed.tables if t.ordinal == 142)
+        result = extract_table(table, scope=Scope.CONSOLIDATED)
+        candidates = [c for c in result.candidates if c.metric_code == "other_income"
+                      and c.period_start == date(year,month,1)]
+&gt;       assert [(c.value,c.source_cell[0]) for c in candidates] == [(Decimal(expected),6)]
+E       AssertionError: assert [(Decimal('48...al('482'), 6)] == [(Decimal('482'), 6)]
+E         
+E         At index 0 diff: (Decimal('48926'), 4) != (Decimal('482'), 6)
+E         Left contains 2 more items, first extra item: (Decimal('1261'), 5)
+E         Use -v to get more diff
+
+backend\tests\test_upload_facts_financial_regression.py:202: AssertionError</failure></testcase><testcase classname="tests.test_upload_facts_financial_regression" name="test_quarterly_other_income_is_its_own_source_row[2024-4-401]" time="0.108"><failure message="AssertionError: assert [(Decimal('49...al('401'), 6)] == [(Decimal('401'), 6)]&#10;  &#10;  At index 0 diff: (Decimal('49574'), 4) != (Decimal('401'), 6)&#10;  Left contains 2 more items, first extra item: (Decimal('1206'), 5)&#10;  Use -v to get more diff">original = (ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'&gt;, page...scalYearEndDate" format="ixt:date-monthname-day-en" id="f-3"&gt;December 31&lt;/ix:nonNumeric&gt;, 2025&lt;/ix:nonNumeric&gt;&lt;/html&gt;')
+year = 2024, month = 4, expected = '401'
+
+    @pytest.mark.parametrize("year,month,expected", [
+        (2025,10,"423"),(2025,7,"576"),(2025,4,"-89"),(2025,1,"689"),
+        (2024,10,"3204"),(2024,7,"482"),(2024,4,"401"),(2024,1,"695"),
+    ])
+    def test_quarterly_other_income_is_its_own_source_row(original, year, month, expected):
+        parsed, _ = original
+        table = next(t for t in parsed.tables if t.ordinal == 142)
+        result = extract_table(table, scope=Scope.CONSOLIDATED)
+        candidates = [c for c in result.candidates if c.metric_code == "other_income"
+                      and c.period_start == date(year,month,1)]
+&gt;       assert [(c.value,c.source_cell[0]) for c in candidates] == [(Decimal(expected),6)]
+E       AssertionError: assert [(Decimal('49...al('401'), 6)] == [(Decimal('401'), 6)]
+E         
+E         At index 0 diff: (Decimal('49574'), 4) != (Decimal('401'), 6)
+E         Left contains 2 more items, first extra item: (Decimal('1206'), 5)
+E         Use -v to get more diff
+
+backend\tests\test_upload_facts_financial_regression.py:202: AssertionError</failure></testcase><testcase classname="tests.test_upload_facts_financial_regression" name="test_quarterly_other_income_is_its_own_source_row[2024-1-695]" time="0.103"><failure message="AssertionError: assert [(Decimal('46...al('695'), 6)] == [(Decimal('695'), 6)]&#10;  &#10;  At index 0 diff: (Decimal('46580'), 4) != (Decimal('695'), 6)&#10;  Left contains 2 more items, first extra item: (Decimal('1441'), 5)&#10;  Use -v to get more diff">original = (ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'&gt;, page...scalYearEndDate" format="ixt:date-monthname-day-en" id="f-3"&gt;December 31&lt;/ix:nonNumeric&gt;, 2025&lt;/ix:nonNumeric&gt;&lt;/html&gt;')
+year = 2024, month = 1, expected = '695'
+
+    @pytest.mark.parametrize("year,month,expected", [
+        (2025,10,"423"),(2025,7,"576"),(2025,4,"-89"),(2025,1,"689"),
+        (2024,10,"3204"),(2024,7,"482"),(2024,4,"401"),(2024,1,"695"),
+    ])
+    def test_quarterly_other_income_is_its_own_source_row(original, year, month, expected):
+        parsed, _ = original
+        table = next(t for t in parsed.tables if t.ordinal == 142)
+        result = extract_table(table, scope=Scope.CONSOLIDATED)
+        candidates = [c for c in result.candidates if c.metric_code == "other_income"
+                      and c.period_start == date(year,month,1)]
+&gt;       assert [(c.value,c.source_cell[0]) for c in candidates] == [(Decimal(expected),6)]
+E       AssertionError: assert [(Decimal('46...al('695'), 6)] == [(Decimal('695'), 6)]
+E         
+E         At index 0 diff: (Decimal('46580'), 4) != (Decimal('695'), 6)
+E         Left contains 2 more items, first extra item: (Decimal('1441'), 5)
+E         Use -v to get more diff
+
+backend\tests\test_upload_facts_financial_regression.py:202: AssertionError</failure></testcase><testcase classname="tests.test_upload_facts_financial_regression" name="test_only_complete_approved_alias_can_use_section_context[Current assets:-Total (a)]" time="0.008" /><testcase classname="tests.test_upload_facts_financial_regression" name="test_only_complete_approved_alias_can_use_section_context[\u6d41\u52a8\u8d44\u4ea7-\u5408\u8ba1]" time="0.006"><failure message="AssertionError: assert [] == [('total_curr...cimal('100'))]&#10;  &#10;  Right contains one more item: ('total_current_assets', Decimal('100'))&#10;  Use -v to get more diff">section = '流动资产', label = '合计'
+
+    @pytest.mark.parametrize("section,label", [
+        ("Current assets:","Total (a)"),("流动资产", "合计"),
+    ])
+    def test_only_complete_approved_alias_can_use_section_context(section,label):
+        table = TableData(ordinal=0, grid=[["项目","2025年度"],[section,None],[label,"100"]],
+            header_rows=1,statement_kind=StatementKind.BALANCE_SHEET,
+            extractor=Extractor.HTML_TABLE,unit="million",scale=1000000,currency="USD")
+        result=extract_table(table,scope=Scope.CONSOLIDATED)
+&gt;       assert [(c.metric_code,c.value) for c in result.candidates] == [("total_current_assets",Decimal("100"))]
+E       AssertionError: assert [] == [('total_curr...cimal('100'))]
+E         
+E         Right contains one more item: ('total_current_assets', Decimal('100'))
+E         Use -v to get more diff
+
+backend\tests\test_upload_facts_financial_regression.py:215: AssertionError</failure></testcase></testsuite></testsuites>
