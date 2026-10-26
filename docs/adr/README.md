@@ -41,7 +41,7 @@ P5 [方案自审与优化](../review/2026-10-17-p5-plan-review.md)保留原稿�
 
 | 编号 | 决策 | 状态 | 关联阶段 |
 |---|---|---|---|
-| [0063](./0063-p5-r10-business-cost-and-size-policy-proposal.md) | R10 四案业务／成本边界、集团复核与三套规模带备选 | 提议／待拍板；未冻结政策、未签收画像 | P5 R10 |
+| [0063](./0063-p5-r10-business-cost-and-size-policy-proposal.md) | R10 六原则及 A 绝对十倍规模带 | 已采纳，仅开发候选；四案技术分带完成，画像／统计／生产未批准 | P5 R10 |
 | [0062](./0062-p5-qualified-customer-receivables.md) | R07 客户分项资格与选择、空阈值计算、派生引用和信息截止 | 已采纳；A～E 实施及保留运行回读完成，正式门保持 | P5 D4 |
 | [0058](./0058-p5-policy-change-timing.md) | R12 提示当期及已宣布未来重大变更，区分报告期、生效期间、预测/实际，关联同一事件 | 用户已采纳；类型及报告出口已实现，个案资格/独立 gold 另验 | P5 |
 | [0057](./0057-p6-tool-governance-and-human-approval.md) | P6 总体方案：MCP/真实授权、P4 持久执行、拒绝与 unknown、签名锚点、最小审批页及完整验收 | 已采纳；WP01～WP05 代码交付，WP06 总验收开放 | P6 |

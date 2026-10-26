@@ -1,0 +1,74 @@
+{
+  "version": "adr0063-a-v1",
+  "status": "adopted_development_candidate_only",
+  "decision_sha256": "4beade56df8aa14916da7c6ed072d2b75c1846625b14ef1805ec95063c80eb54",
+  "currency": "USD",
+  "revenue_basis": "consolidated_gaap_exact_annual_statement",
+  "bands": [
+    {
+      "label": "adr0063-a-v1:usd-revenue:lt-100m",
+      "lower": "0",
+      "upper": "100000000",
+      "lower_inclusive": false,
+      "upper_inclusive": false
+    },
+    {
+      "label": "adr0063-a-v1:usd-revenue:100m-to-1b",
+      "lower": "100000000",
+      "upper": "1000000000",
+      "lower_inclusive": true,
+      "upper_inclusive": false
+    },
+    {
+      "label": "adr0063-a-v1:usd-revenue:1b-to-10b",
+      "lower": "1000000000",
+      "upper": "10000000000",
+      "lower_inclusive": true,
+      "upper_inclusive": false
+    },
+    {
+      "label": "adr0063-a-v1:usd-revenue:10b-to-100b",
+      "lower": "10000000000",
+      "upper": "100000000000",
+      "lower_inclusive": true,
+      "upper_inclusive": false
+    },
+    {
+      "label": "adr0063-a-v1:usd-revenue:ge-100b",
+      "lower": "100000000000",
+      "upper": null,
+      "lower_inclusive": true,
+      "upper_inclusive": false
+    }
+  ],
+  "six_principles": [
+    "**比较对象**：保留当前合并 GAAP、相同币种、准确完整期间和主表口径。合并收入／毛利继续作为 R10 的计算输入；订阅／服务拆分仅用于准入论证，不能把订阅毛利率、ARR 或调整后毛利替换合并值。",
+    "**业务映射**：记录交付内容、客户取得的软件权利、固定／用量／许可／服务对价及确认时点。端点平台、身份平台、数据安全分别给出命题，跨类别合并必须另有产品／成本证据。暂缓 Rubrik 的共同 SaaS 画像；不自动批准 CRWD 与 S 为同业，也不永久排除任一固定候选。",
+    "**成本政策**：保留各自 GAAP 报告分类和股份薪酬、软件／收购技术摊销及分摊；逐项标明托管、支持、产品安全、设备／库存、专业服务与研发支出的边界。不能从缺失披露推导金额为零。确认时点或成本组合影响不能可靠约束时，继续未合格，不以统一“订阅”名称放行。",
+    "**经济集团**：按适用时点的最终控制、母子公司及合并范围证据复核。不同 CIK 不构成独立性证明；同一投资机构持股也不自动等于同一控制集团。缺少控制关系依据时不填写已核验集团身份。",
+    "**签收方式**：沿用 `ReportingProfile`、`ReviewReceipt` 和资格白名单。收据绑定实际完整原件及完整画像命题，复核记录引用本批映射与所选政策版本；助手来源核对不得转为 `human_verified`，本人只确认过的旧标签也不迁移成新画像批准。",
+    "**统计参数**：本次采纳不选择最少 peers 数或 IQR 倍数。业务及规模资格先冻结，之后独立安排训练／验证；夹具的 `3` 与 `1.5` 继续没有金融政策效力。同组轮换目标不当作互相独立的正式样本。"
+  ],
+  "peer_minimum": null,
+  "peer_iqr_multiplier": null,
+  "company_profiles_approved": false,
+  "production_enabled": false,
+  "business_cost_group_gates_remain_independent": true,
+  "information_cutoff": "2026-10-18",
+  "result_exposure": "four_candidate_gross_margins_previously_exposed_not_prospective_policy_validation",
+  "principle_source": "docs/adr/0063-p5-r10-business-cost-and-size-policy-proposal.md",
+  "candidate_tickers": [
+    "CRWD",
+    "S",
+    "OKTA",
+    "RBRK"
+  ],
+  "target_development_reports": [
+    "AAPL",
+    "MSFT",
+    "AMZN"
+  ],
+  "rubrik_common_saas_profile_deferred": true,
+  "cross_category_requires_separate_evidence": true,
+  "principle_lines_sha256": "92f52ed6f4c660b2a3f880e04e5eae0ca50e41c54ab6bfda05cf3cca3272048c"
+}
