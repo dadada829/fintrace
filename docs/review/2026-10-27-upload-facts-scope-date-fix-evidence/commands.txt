@@ -1,0 +1,18 @@
+仓库根，Windows PowerShell，Python 为 backend/.venv/Scripts/python.exe。
+
+# 定向工程检查：306 passed, 7 deselected
+backend/.venv/Scripts/python.exe -B -m pytest backend/tests/test_upload_scope_date_regression.py backend/tests/test_pdf_annual_header.py backend/tests/test_ingest_pdf_context.py backend/tests/test_facts_source_snapshot.py backend/tests/test_upload_facts_financial_regression.py backend/tests/test_facts_extractor.py backend/tests/test_facts_sse_xbrl.py backend/tests/test_upload_issuer.py backend/tests/test_fact_production_contracts.py backend/tests/test_pdf_text_alignment.py backend/tests/test_p2_extraction_regressions.py backend/tests/test_pdf_monetary_input.py backend/tests/test_p2_v4_consumed_regressions.py backend/tests/test_p3_complete_source_ingestion.py -k 'not TestRealFilingInvariants' -q -o addopts=
+
+# 新库集成：先将 FINTRACE_UPLOAD_FACTS_RESOURCES 设置为本批私有 resources.json 的绝对路径；不打印凭据。
+backend/.venv/Scripts/python.exe -B -m pytest backend/tests/test_upload_facts_integration.py -q -o addopts=
+
+# 原件应用重放：只接续登记资源及同一处理摘要；冻结输出不允许用不同回执覆盖。
+backend/.venv/Scripts/python.exe -B docs/review/2026-10-27-upload-facts-scope-date-fix-evidence/run.py
+backend/.venv/Scripts/python.exe -B docs/review/2026-10-27-upload-facts-scope-date-fix-evidence/verify_tax_quarters.py
+
+# 受影响类型检查：工作目录 backend。
+.venv/Scripts/python.exe -B -m mypy app/facts/committer.py app/facts/extractor.py app/facts/metric_dict.py app/facts/source_scope.py app/facts/source_snapshot.py app/ingest/inline_xbrl.py app/ingest/models.py app/ingest/pdf_context.py app/ingest/store.py
+
+# 完整后端单元：由提交门禁触发，不重复手工跑；pytest -q -x --no-header -m 'not integration'。
+# 两份既有曝光原件：CVX current-original.htm 与 RBRK rbrk-annual.pdf，入口逐一核对其SHA。
+# 独立重做应登记新隔离库及输出目录，不能清空本批或历史库。原件、名录、Gold和生产状态保持。

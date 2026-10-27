@@ -35,3 +35,5 @@
 2026-10-27 第三次验收：旧F-01/F-02/F-03仍通过，23回归及170源格一致；131条Chevron事实含83个inline context，确认5条明确实体子范围误标consolidated（F-04/P1）。Rubrik39条日期31匹配、8退化且year计算门有效（F-05/P2）。整体验收未通过，本轮未改实现，见[验收报告](../review/2026-10-27-upload-facts-third-acceptance-evidence/README.md)。
 
 2026-10-27 F-04/F-05修复：源维度逐格准入及L1证据/唯一Committer复查，PDF明确共享月日和同物理列期间修复；facts-source-v2保存维度，旧作业摘要约束保持。306定向/11新库检查通过，完整原件新实例复验结果接续归档，见[修复记录](../review/2026-10-27-upload-facts-scope-date-fix-evidence/README.md)。
+
+2026-10-27 F-04/F-05最终同源复验：实现120a05f，306定向/11新库及完整实现门禁通过；自动识别2/2，200条源格一致，原5条子范围排除、原8条日期恢复，Rubrik 63/63日期精确；旧三项保持，集团两年八季度税前利润勾稽通过。仅关闭已报告缺陷，其他财务语义与生产资格仍不据此放行。见[最终记录](../review/2026-10-27-upload-facts-scope-date-fix-evidence/README.md)。
