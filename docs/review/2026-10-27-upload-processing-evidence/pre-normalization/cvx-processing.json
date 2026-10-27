@@ -1,0 +1,161 @@
+{
+  "version": "upload-processing-v1",
+  "doc_id": "2f06c468-9fdb-4045-80f8-2897fb71aea4",
+  "filename": "current-original.htm",
+  "source_sha256": "feea47d7cd12bd083d5a82de090fc8567ce91f6f7916b0557abd11a6093670f4",
+  "parse": {
+    "status": "succeeded",
+    "warnings": [
+      "HTML 唯一 inline XBRL 报告币种：USD"
+    ]
+  },
+  "ingest": {
+    "job_id": "9bc262f6-1d03-4438-9baa-d46a6cd89cb0",
+    "doc_id": "2f06c468-9fdb-4045-80f8-2897fb71aea4",
+    "file_hash": "feea47d7cd12bd083d5a82de090fc8567ce91f6f7916b0557abd11a6093670f4",
+    "filename": "current-original.htm",
+    "status": "succeeded",
+    "stage": "embed",
+    "progress": {
+      "chunk": {
+        "total": 2103,
+        "processed": 2103
+      },
+      "embed": {
+        "state": "pending",
+        "total": 2103,
+        "processed": 0
+      },
+      "facts": {
+        "job_id": "e0755986-86e8-4c43-83d4-8e486a382b40"
+      },
+      "pages": {
+        "total": 0,
+        "processed": 0
+      },
+      "tables": {
+        "total": 293,
+        "processed": 293
+      },
+      "indexing": {
+        "job_id": "f440b606-0139-43fe-9c0f-133d165e2eac"
+      },
+      "warnings": [
+        "HTML 唯一 inline XBRL 报告币种：USD"
+      ]
+    },
+    "attempt": 1,
+    "error": null,
+    "last_event_id": 5,
+    "trace_id": "73fa0b724d889600a8ca7852b02a32f3",
+    "embed_requested": true
+  },
+  "indexing": {
+    "version": "upload-processing-v1",
+    "job_id": "f440b606-0139-43fe-9c0f-133d165e2eac",
+    "doc_id": "2f06c468-9fdb-4045-80f8-2897fb71aea4",
+    "identity": "5d719992715e531eb8cc92964bd1812f52424afff16cc98707d76b0598ddcc34",
+    "manifest": {
+      "dim": 1024,
+      "model": "BAAI/bge-m3",
+      "chunks": 2103,
+      "doc_id": "2f06c468-9fdb-4045-80f8-2897fb71aea4",
+      "version": "index-v1",
+      "base_url": "https://api.siliconflow.cn/v1",
+      "batch_size": 32,
+      "chunk_version": "persisted-chunks-v1",
+      "policy_sha256": "53042a0540ced5e61e231f591cd551e5034618a84f3c7d6791204f74a2404195",
+      "source_sha256": "feea47d7cd12bd083d5a82de090fc8567ce91f6f7916b0557abd11a6093670f4",
+      "chunk_snapshot_sha256": "0d851e1a787b99be4e367ac68deb327695b60f94a2b37fdf0a7b82658fad5989"
+    },
+    "status": "succeeded",
+    "reason": null,
+    "attempt": 1,
+    "processed": 2103,
+    "total": 2103,
+    "last_event_id": 135
+  },
+  "facts": {
+    "job_id": "e0755986-86e8-4c43-83d4-8e486a382b40",
+    "doc_id": "2f06c468-9fdb-4045-80f8-2897fb71aea4",
+    "status": "succeeded",
+    "producer_version": "b6a0c62ae1909d1d8883930fef1ccbb7236cb9ddeb9ae50e14610fee15f10d61",
+    "producer_sha256": "1a7ef00df0d15d979a4ef2393a1d6ae0b7f98eb42d1ea07a9ff4047641ce10f4",
+    "source_file_sha256": "feea47d7cd12bd083d5a82de090fc8567ce91f6f7916b0557abd11a6093670f4",
+    "source_snapshot_sha256": "0b84b02ea358d2b864385535c6db062d72a00fd334281f3015d1f2995f440059",
+    "entity_id": "3daf863c-eb12-42cd-9037-642ccd370aea",
+    "entity_namespace": "sec-cik",
+    "entity_value": "93410",
+    "reason": "completed_with_gaps",
+    "issuer_evidence": {
+      "reason": "explicit_identifier",
+      "version": "upload-issuer-v2",
+      "evidence": [
+        {
+          "kind": "sec-cik",
+          "page": null,
+          "value": "93410"
+        },
+        {
+          "kind": "registrant-name",
+          "page": null,
+          "value": "Chevron Corp"
+        }
+      ],
+      "identity": {
+        "name": "Chevron Corp",
+        "value": "93410",
+        "namespace": "sec-cik"
+      }
+    },
+    "confirmation": null,
+    "attempt": 1,
+    "result": {
+      "commit": {
+        "gaps": 1,
+        "written": 113,
+        "duplicates": 0,
+        "superseded": 0,
+        "conflict_details": [],
+        "unresolved_cells": 0,
+        "duplicate_details": [],
+        "rejected_conflicts": 0
+      },
+      "warnings": [
+        "LLM 补充通道未启用"
+      ],
+      "model_calls": 0,
+      "external_requests": 0,
+      "official_reference": {
+        "state": "available",
+        "version": "sec-official-reference-v1",
+        "accession": "0000093410-26-000078",
+        "entity_key": "93410",
+        "source_url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000093410.json",
+        "observations": 74,
+        "manifest_sha256": "67da078f78d7e25d088ababf1801bb2c4b1ebd6eae62d228cac9fd1ebe2b1d5c",
+        "response_sha256": "c09b160603412cb45acf1bb9bf3732e531dedfb548afa0e275fd8aefd7ab397e",
+        "reference_sha256": "ca87d8d64c91b9440165ed5323396da1c61528fed76c8abd076a63153a7d755c",
+        "source_file_sha256": "feea47d7cd12bd083d5a82de090fc8567ce91f6f7916b0557abd11a6093670f4"
+      },
+      "extraction_gaps_written": 479,
+      "candidate_validation_counts": {
+        "match": 54,
+        "no_data": 61
+      },
+      "active_fact_validation_counts": {
+        "match": 54,
+        "no_data": 59
+      },
+      "independent_source_validation": "completed"
+    },
+    "error": null,
+    "last_event_id": 3
+  },
+  "cost": {
+    "reserved": "0",
+    "actual_known": "0",
+    "unknown_batches": 0,
+    "possible_duplicate_cost": false
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "version": "upload-processing-v1",
+  "doc_id": "a7cdb0e4-a411-4106-afe1-d44596db64d2",
+  "filename": "okta-annual-issuer.pdf",
+  "source_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+  "parse": {
+    "status": "succeeded",
+    "warnings": []
+  },
+  "ingest": {
+    "job_id": "ff2b5150-3fda-4fc1-9aab-28518be453c5",
+    "doc_id": "a7cdb0e4-a411-4106-afe1-d44596db64d2",
+    "file_hash": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+    "filename": "okta-annual-issuer.pdf",
+    "status": "succeeded",
+    "stage": "embed",
+    "progress": {
+      "chunk": {
+        "total": 4098,
+        "processed": 4098
+      },
+      "embed": {
+        "state": "pending",
+        "total": 4098,
+        "processed": 0
+      },
+      "facts": {
+        "job_id": "8cac251f-0417-456a-9404-d871396b0556"
+      },
+      "pages": {
+        "total": 191,
+        "processed": 191
+      },
+      "tables": {
+        "total": 247,
+        "processed": 247
+      },
+      "indexing": {
+        "job_id": "64136f24-480c-4622-b67b-af8c89eafe9f"
+      },
+      "warnings": []
+    },
+    "attempt": 1,
+    "error": null,
+    "last_event_id": 196,
+    "trace_id": "5f37f6571fa458a376d8023fabc77348",
+    "embed_requested": true
+  },
+  "indexing": {
+    "version": "upload-processing-v1",
+    "job_id": "64136f24-480c-4622-b67b-af8c89eafe9f",
+    "doc_id": "a7cdb0e4-a411-4106-afe1-d44596db64d2",
+    "identity": "e66d128c911cf6a61a8416c8027e9ba28c07f98c158a9437c4bdd0374573a6ea",
+    "manifest": {
+      "dim": 1024,
+      "model": "BAAI/bge-m3",
+      "chunks": 4098,
+      "doc_id": "a7cdb0e4-a411-4106-afe1-d44596db64d2",
+      "version": "index-v1",
+      "base_url": "https://api.siliconflow.cn/v1",
+      "batch_size": 32,
+      "chunk_version": "persisted-chunks-v1",
+      "policy_sha256": "53042a0540ced5e61e231f591cd551e5034618a84f3c7d6791204f74a2404195",
+      "source_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+      "chunk_snapshot_sha256": "dcfd2c1e77d5df681c5eaa59c2f6e379ee1ad02dcbdda1f1f49648cef2db0d68"
+    },
+    "status": "succeeded",
+    "reason": null,
+    "attempt": 1,
+    "processed": 4098,
+    "total": 4098,
+    "last_event_id": 261
+  },
+  "facts": {
+    "job_id": "8cac251f-0417-456a-9404-d871396b0556",
+    "doc_id": "a7cdb0e4-a411-4106-afe1-d44596db64d2",
+    "status": "succeeded",
+    "producer_version": "b6a0c62ae1909d1d8883930fef1ccbb7236cb9ddeb9ae50e14610fee15f10d61",
+    "producer_sha256": "948ce18c25cd4d5ce148ff1546af3226f93c62b1c07b5e8702d676502972ec6c",
+    "source_file_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+    "source_snapshot_sha256": "ab72cafb605fa51574261a13f1c560fdae0e213ec6f5e57191b865ca89384445",
+    "entity_id": "64dbf0c2-9eeb-4b2c-b569-48922d256c05",
+    "entity_namespace": "sec-cik",
+    "entity_value": "1660134",
+    "reason": "completed_with_gaps",
+    "issuer_evidence": {
+      "reason": "catalog_name_and_security",
+      "version": "upload-issuer-v2",
+      "evidence": [
+        {
+          "kind": "registrant-name",
+          "page": 88,
+          "value": "Okta, Inc."
+        },
+        {
+          "kind": "catalog-cik",
+          "page": 88,
+          "value": "1660134"
+        },
+        {
+          "kind": "catalog-sha256",
+          "page": null,
+          "value": "6f9cc4500a98fb4c048328d7df392ed48c092613ec0c3e93cd6c7a3502886074"
+        }
+      ],
+      "identity": {
+        "name": "Okta, Inc.",
+        "value": "1660134",
+        "namespace": "sec-cik"
+      }
+    },
+    "confirmation": null,
+    "attempt": 1,
+    "result": {
+      "commit": {
+        "gaps": 0,
+        "written": 15,
+        "duplicates": 0,
+        "superseded": 0,
+        "conflict_details": [],
+        "unresolved_cells": 0,
+        "duplicate_details": [],
+        "rejected_conflicts": 0
+      },
+      "warnings": [
+        "LLM 补充通道未启用",
+        "未提供独立来源，交叉校验结果为 no_data"
+      ],
+      "model_calls": 0,
+      "external_requests": 0,
+      "official_reference": {
+        "state": "no_data",
+        "version": "sec-official-reference-v1",
+        "manifest_sha256": "67da078f78d7e25d088ababf1801bb2c4b1ebd6eae62d228cac9fd1ebe2b1d5c",
+        "reference_sha256": "7a688b360d0f816b0e0ef6037ff8053f90153b9c4fa2bcbe066b0d08b70133ed",
+        "source_file_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1"
+      },
+      "extraction_gaps_written": 336,
+      "candidate_validation_counts": {
+        "no_data": 15
+      },
+      "active_fact_validation_counts": {
+        "no_data": 15
+      },
+      "independent_source_validation": "no_data"
+    },
+    "error": null,
+    "last_event_id": 3
+  },
+  "cost": {
+    "reserved": "0",
+    "actual_known": "0",
+    "unknown_batches": 0,
+    "possible_duplicate_cost": false
+  }
+}

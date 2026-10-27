@@ -1,0 +1,227 @@
+{
+  "version": "upload-processing-v1",
+  "doc_id": "f4f266eb-2f4c-4110-b295-f232d6bd15c2",
+  "filename": "rbrk-annual.pdf",
+  "source_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+  "parse": {
+    "status": "succeeded",
+    "warnings": [
+      "PDF 报告级币种声明明确为 USD；已用于无明确表内币种的表"
+    ]
+  },
+  "ingest": {
+    "job_id": "44d5dab9-d4ac-4099-8b59-2fea364c7913",
+    "doc_id": "f4f266eb-2f4c-4110-b295-f232d6bd15c2",
+    "file_hash": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+    "filename": "rbrk-annual.pdf",
+    "status": "succeeded",
+    "stage": "embed",
+    "progress": {
+      "chunk": {
+        "total": 3371,
+        "processed": 3371
+      },
+      "embed": {
+        "state": "pending",
+        "total": 3371,
+        "processed": 0
+      },
+      "facts": {
+        "job_id": "77536428-4faf-4f98-b4b1-b780354fcb5a"
+      },
+      "pages": {
+        "total": 127,
+        "processed": 127
+      },
+      "tables": {
+        "total": 191,
+        "processed": 191
+      },
+      "indexing": {
+        "job_id": "bdcaf50b-993d-44bc-a164-04630324955a"
+      },
+      "warnings": [
+        "PDF 报告级币种声明明确为 USD；已用于无明确表内币种的表"
+      ]
+    },
+    "attempt": 1,
+    "error": null,
+    "last_event_id": 132,
+    "trace_id": "e46f90067de3b3c2aef01f24cad4fac0",
+    "embed_requested": true
+  },
+  "indexing": {
+    "version": "upload-processing-v1",
+    "job_id": "bdcaf50b-993d-44bc-a164-04630324955a",
+    "doc_id": "f4f266eb-2f4c-4110-b295-f232d6bd15c2",
+    "identity": "45bfcc77767cb79f933759c078309bd50c8f3636e4041d19650af63fa4c28e96",
+    "manifest": {
+      "dim": 1024,
+      "model": "BAAI/bge-m3",
+      "chunks": 3371,
+      "doc_id": "f4f266eb-2f4c-4110-b295-f232d6bd15c2",
+      "version": "index-v1",
+      "base_url": "https://api.siliconflow.cn/v1",
+      "batch_size": 32,
+      "chunk_version": "persisted-chunks-v1",
+      "policy_sha256": "53042a0540ced5e61e231f591cd551e5034618a84f3c7d6791204f74a2404195",
+      "source_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+      "chunk_snapshot_sha256": "392b517854683100d2d2eea1af31d774a95a3cc6ae2551d6af33c77d708e89be"
+    },
+    "status": "succeeded",
+    "reason": null,
+    "attempt": 1,
+    "processed": 3371,
+    "total": 3371,
+    "last_event_id": 215
+  },
+  "facts": {
+    "job_id": "77536428-4faf-4f98-b4b1-b780354fcb5a",
+    "doc_id": "f4f266eb-2f4c-4110-b295-f232d6bd15c2",
+    "status": "succeeded",
+    "producer_version": "b6a0c62ae1909d1d8883930fef1ccbb7236cb9ddeb9ae50e14610fee15f10d61",
+    "producer_sha256": "1a7ef00df0d15d979a4ef2393a1d6ae0b7f98eb42d1ea07a9ff4047641ce10f4",
+    "source_file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+    "source_snapshot_sha256": "5a46f11a9b68ae27b8fad83b29e9674449de48cdcab419f93e61c6bd62b0af4b",
+    "entity_id": "5e3d2277-9846-498c-a179-90f9bd545063",
+    "entity_namespace": "sec-cik",
+    "entity_value": "1943896",
+    "reason": "completed_with_gaps",
+    "issuer_evidence": {
+      "reason": "catalog_name_and_security",
+      "version": "upload-issuer-v2",
+      "evidence": [
+        {
+          "kind": "registrant-name",
+          "page": 1,
+          "value": "RUBRIK, INC."
+        },
+        {
+          "kind": "catalog-cik",
+          "page": 1,
+          "value": "1943896"
+        },
+        {
+          "kind": "catalog-sha256",
+          "page": null,
+          "value": "6f9cc4500a98fb4c048328d7df392ed48c092613ec0c3e93cd6c7a3502886074"
+        }
+      ],
+      "identity": {
+        "name": "RUBRIK, INC.",
+        "value": "1943896",
+        "namespace": "sec-cik"
+      }
+    },
+    "confirmation": null,
+    "attempt": 1,
+    "result": {
+      "commit": {
+        "gaps": 0,
+        "written": 78,
+        "duplicates": 60,
+        "superseded": 0,
+        "conflict_details": [],
+        "unresolved_cells": 0,
+        "duplicate_details": [
+          "total_revenue 2026-01-31 'Total revenue'：同批同值重复，保留先到者",
+          "total_revenue 2025-01-31 'Total revenue'：同批同值重复，保留先到者",
+          "total_revenue 2024-01-31 'Total revenue'：同批同值重复，保留先到者",
+          "cost_of_revenue 2026-01-31 'Total cost of revenue'：同批同值重复，保留先到者",
+          "cost_of_revenue 2025-01-31 'Total cost of revenue'：同批同值重复，保留先到者",
+          "cost_of_revenue 2024-01-31 'Total cost of revenue'：同批同值重复，保留先到者",
+          "gross_profit 2026-01-31 'Gross profit'：同批同值重复，保留先到者",
+          "gross_profit 2025-01-31 'Gross profit'：同批同值重复，保留先到者",
+          "gross_profit 2024-01-31 'Gross profit'：同批同值重复，保留先到者",
+          "research_and_development 2026-01-31 'Research and development'：同批同值重复，保留先到者",
+          "research_and_development 2025-01-31 'Research and development'：同批同值重复，保留先到者",
+          "research_and_development 2024-01-31 'Research and development'：同批同值重复，保留先到者",
+          "general_and_administrative 2026-01-31 'General and administrative'：同批同值重复，保留先到者",
+          "general_and_administrative 2025-01-31 'General and administrative'：同批同值重复，保留先到者",
+          "general_and_administrative 2024-01-31 'General and administrative'：同批同值重复，保留先到者",
+          "total_operating_expenses 2026-01-31 'Total operating expenses'：同批同值重复，保留先到者",
+          "total_operating_expenses 2025-01-31 'Total operating expenses'：同批同值重复，保留先到者",
+          "total_operating_expenses 2024-01-31 'Total operating expenses'：同批同值重复，保留先到者",
+          "operating_income 2026-01-31 'Loss from operations'：同批同值重复，保留先到者",
+          "operating_income 2025-01-31 'Loss from operations'：同批同值重复，保留先到者",
+          "operating_income 2024-01-31 'Loss from operations'：同批同值重复，保留先到者",
+          "interest_income 2026-01-31 'Interest income'：同批同值重复，保留先到者",
+          "interest_income 2025-01-31 'Interest income'：同批同值重复，保留先到者",
+          "interest_income 2024-01-31 'Interest income'：同批同值重复，保留先到者",
+          "interest_expense 2026-01-31 'Interest expense'：同批同值重复，保留先到者",
+          "interest_expense 2025-01-31 'Interest expense'：同批同值重复，保留先到者",
+          "interest_expense 2024-01-31 'Interest expense'：同批同值重复，保留先到者",
+          "income_before_tax 2026-01-31 'Loss before income taxes'：同批同值重复，保留先到者",
+          "income_before_tax 2025-01-31 'Loss before income taxes'：同批同值重复，保留先到者",
+          "income_before_tax 2024-01-31 'Loss before income taxes'：同批同值重复，保留先到者",
+          "income_tax_expense 2026-01-31 'Income tax expense'：同批同值重复，保留先到者",
+          "income_tax_expense 2025-01-31 'Income tax expense'：同批同值重复，保留先到者",
+          "income_tax_expense 2024-01-31 'Income tax expense'：同批同值重复，保留先到者",
+          "depreciation_amortization 2026-01-31 'Depreciation and amortization'：同批同值重复，保留先到者",
+          "depreciation_amortization 2025-01-31 'Depreciation and amortization'：同批同值重复，保留先到者",
+          "depreciation_amortization 2024-01-31 'Depreciation and amortization'：同批同值重复，保留先到者",
+          "total_revenue 2026-01-31 'Total revenue'：同批同值重复，保留先到者",
+          "total_revenue 2025-01-31 'Total revenue'：同批同值重复，保留先到者",
+          "total_revenue 2024-01-31 'Total revenue'：同批同值重复，保留先到者",
+          "cost_of_revenue 2026-01-31 'Total cost of revenue'：同批同值重复，保留先到者",
+          "cost_of_revenue 2025-01-31 'Total cost of revenue'：同批同值重复，保留先到者",
+          "cost_of_revenue 2024-01-31 'Total cost of revenue'：同批同值重复，保留先到者",
+          "gross_profit 2026-01-31 'Gross profit'：同批同值重复，保留先到者",
+          "gross_profit 2025-01-31 'Gross profit'：同批同值重复，保留先到者",
+          "gross_profit 2024-01-31 'Gross profit'：同批同值重复，保留先到者",
+          "operating_income 2026-01-31 'Loss from operations'：同批同值重复，保留先到者",
+          "operating_income 2025-01-31 'Loss from operations'：同批同值重复，保留先到者",
+          "operating_income 2024-01-31 'Loss from operations'：同批同值重复，保留先到者",
+          "interest_income 2026-01-31 'Interest income'：同批同值重复，保留先到者",
+          "interest_income 2025-01-31 'Interest income'：同批同值重复，保留先到者",
+          "interest_income 2024-01-31 'Interest income'：同批同值重复，保留先到者",
+          "interest_expense 2026-01-31 'Interest expense'：同批同值重复，保留先到者",
+          "interest_expense 2025-01-31 'Interest expense'：同批同值重复，保留先到者",
+          "interest_expense 2024-01-31 'Interest expense'：同批同值重复，保留先到者",
+          "income_before_tax 2026-01-31 'Loss before income taxes'：同批同值重复，保留先到者",
+          "income_before_tax 2025-01-31 'Loss before income taxes'：同批同值重复，保留先到者",
+          "income_before_tax 2024-01-31 'Loss before income taxes'：同批同值重复，保留先到者",
+          "income_tax_expense 2026-01-31 'Income tax expense'：同批同值重复，保留先到者",
+          "income_tax_expense 2025-01-31 'Income tax expense'：同批同值重复，保留先到者",
+          "income_tax_expense 2024-01-31 'Income tax expense'：同批同值重复，保留先到者"
+        ],
+        "rejected_conflicts": 0
+      },
+      "warnings": [
+        "LLM 补充通道未启用"
+      ],
+      "model_calls": 0,
+      "external_requests": 0,
+      "official_reference": {
+        "state": "available",
+        "version": "sec-official-reference-v1",
+        "accession": "0001943896-26-000013",
+        "entity_key": "1943896",
+        "source_url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001943896.json",
+        "observations": 75,
+        "manifest_sha256": "67da078f78d7e25d088ababf1801bb2c4b1ebd6eae62d228cac9fd1ebe2b1d5c",
+        "response_sha256": "7d6489b8a651ac695a633d56676efce3ca3796eb75cc5596785822855f40c1c4",
+        "reference_sha256": "b0cebb3946d470d37012bb3076620546ba83edd9d78677b87291f182e7ba3615",
+        "source_file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3"
+      },
+      "extraction_gaps_written": 367,
+      "candidate_validation_counts": {
+        "match": 88,
+        "no_data": 50
+      },
+      "active_fact_validation_counts": {
+        "match": 52,
+        "no_data": 26
+      },
+      "independent_source_validation": "completed"
+    },
+    "error": null,
+    "last_event_id": 3
+  },
+  "cost": {
+    "reserved": "0",
+    "actual_known": "0",
+    "unknown_batches": 0,
+    "possible_duplicate_cost": false
+  }
+}

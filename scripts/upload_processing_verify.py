@@ -23,11 +23,36 @@ def require(condition, reason):
         raise ValueError(reason)
 
 
+def preserve_or_record(path, value):
+    if path.exists():
+        existing = load(path)
+        existing["roles"] = sorted(existing["roles"], key=lambda row: (row["role"], row["model"]))
+        current = {
+            **value,
+            "roles": sorted(value["roles"], key=lambda row: (row["role"], row["model"])),
+        }
+        require(existing == current, "只读复核与冻结结果不同，拒绝覆盖旧证据")
+    else:
+        save(path, value)
+
+
 def main():
     resources = registered()
     plan = load(EVIDENCE / "acceptance-plan.json")
     consumer = load(EVIDENCE / "followup-plan.json")
     require(consumer["consumer_app_sha256"] == producer_digest(), "最终问答消费者源字节发生变化")
+    ui = load(EVIDENCE / "display-replay/final/result.json")
+    require(
+        ui["passed"]
+        and ui["new_question_requests"] == 0
+        and all(n == 390 for n in ui["metrics"].values()),
+        "最终移动界面检查不符",
+    )
+    require(
+        ui["html_sha256"]
+        == hashlib.sha256((ROOT / "backend/app/api/static/upload.html").read_bytes()).hexdigest(),
+        "界面源字节变化",
+    )
     engine = create_engine(
         make_url(resources["reader_url"]).set(drivername="postgresql+psycopg"), hide_parameters=True
     )
@@ -76,8 +101,10 @@ def main():
         for path in sorted(EVIDENCE.glob("*-answer.json")):
             answer = load(path)
             bundle = answer["evidence"]
+            requested = set(bundle["constraints"]["allowed_doc_ids"])
             items = {i["evidence_id"]: i for i in bundle["items"]}
             for citation in answer["citations"]:
+                require(citation["doc_id"] in requested, "引用超出本次请求文档范围")
                 require(citation["document_hash"] == hashes[citation["doc_id"]], "引用文档摘要不符")
                 require(
                     hashlib.sha256(citation["quote_normalized"].encode()).hexdigest()
@@ -163,7 +190,7 @@ def main():
             "有模型角色未获得真实成功响应",
         )
     engine.dispose()
-    save(
+    preserve_or_record(
         EVIDENCE / "verification.json",
         {
             "product_sha256": producer_digest(),

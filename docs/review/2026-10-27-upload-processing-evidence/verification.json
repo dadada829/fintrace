@@ -1,0 +1,75 @@
+{
+  "product_sha256": "bea0a6d949f8db15e1786648095a78c7bc0ee22e0fdf4a00a4f0eabe6022b9fb",
+  "documents": 3,
+  "answers": [
+    {
+      "answer": "browser-answer.json",
+      "sufficiency": "sufficient",
+      "slots": 1,
+      "citations": 15
+    },
+    {
+      "answer": "rbrk-text-answer.json",
+      "sufficiency": "insufficient",
+      "slots": 0,
+      "citations": 29
+    },
+    {
+      "answer": "replay-cvx-numeric-answer.json",
+      "sufficiency": "sufficient",
+      "slots": 1,
+      "citations": 18
+    },
+    {
+      "answer": "replay-okta-text-answer.json",
+      "sufficiency": "insufficient",
+      "slots": 0,
+      "citations": 21
+    },
+    {
+      "answer": "replay-rbrk-calculation-answer.json",
+      "sufficiency": "sufficient",
+      "slots": 1,
+      "citations": 30
+    },
+    {
+      "answer": "replay-rbrk-numeric-answer.json",
+      "sufficiency": "sufficient",
+      "slots": 1,
+      "citations": 15
+    },
+    {
+      "answer": "replay-rbrk-text-answer.json",
+      "sufficiency": "insufficient",
+      "slots": 0,
+      "citations": 22
+    }
+  ],
+  "numeric_slots_checked": 4,
+  "citations_checked": 150,
+  "question_requests": 8,
+  "reserved_or_known_cny": "2.12885504",
+  "metered_peak_upper_bound_cny": "0.002106",
+  "unknown_usage_batches": 4,
+  "roles": [
+    {
+      "role": "rerank",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "state": "provider_succeeded",
+      "requests": 4
+    },
+    {
+      "role": "embedding",
+      "model": "BAAI/bge-m3",
+      "state": "provider_succeeded",
+      "requests": 4
+    },
+    {
+      "role": "llm",
+      "model": "deepseek-flash",
+      "state": "provider_succeeded",
+      "requests": 1
+    }
+  ],
+  "all_checks_passed": true
+}

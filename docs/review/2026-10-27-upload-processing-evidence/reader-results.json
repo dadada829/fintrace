@@ -1,0 +1,125 @@
+{
+  "identity": {
+    "database": "fintrace_upload_index_f20f2ca9edcf",
+    "reader": "ft_index_reader_f20f2ca9edcf",
+    "read_only": "on"
+  },
+  "counts": {
+    "documents": 3,
+    "chunks": 9572,
+    "chunk_embeddings": 9572,
+    "fact_production_jobs": 3,
+    "facts": 206,
+    "index_jobs": 3,
+    "index_batches": 301,
+    "product_model_calls": 9,
+    "product_questions": 8
+  },
+  "index_jobs": [
+    {
+      "status": "succeeded",
+      "jobs": 3,
+      "total": 9572,
+      "processed": 9572
+    }
+  ],
+  "model_calls": [
+    {
+      "role": "embedding",
+      "model": "BAAI/bge-m3",
+      "reserved": "0",
+      "actual": "0",
+      "usage": {
+        "total_tokens": 11,
+        "prompt_tokens": 11,
+        "completion_tokens": 0
+      },
+      "state": "provider_succeeded"
+    },
+    {
+      "role": "rerank",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "reserved": "0.53215232",
+      "actual": null,
+      "usage": null,
+      "state": "provider_succeeded"
+    },
+    {
+      "role": "embedding",
+      "model": "BAAI/bge-m3",
+      "reserved": "0",
+      "actual": "0",
+      "usage": {
+        "total_tokens": 12,
+        "prompt_tokens": 12,
+        "completion_tokens": 0
+      },
+      "state": "provider_succeeded"
+    },
+    {
+      "role": "rerank",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "reserved": "0.5505024",
+      "actual": null,
+      "usage": null,
+      "state": "provider_succeeded"
+    },
+    {
+      "role": "embedding",
+      "model": "BAAI/bge-m3",
+      "reserved": "0",
+      "actual": "0",
+      "usage": {
+        "total_tokens": 9,
+        "prompt_tokens": 9,
+        "completion_tokens": 0
+      },
+      "state": "provider_succeeded"
+    },
+    {
+      "role": "rerank",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "reserved": "0.458752",
+      "actual": null,
+      "usage": null,
+      "state": "provider_succeeded"
+    },
+    {
+      "role": "embedding",
+      "model": "BAAI/bge-m3",
+      "reserved": "0",
+      "actual": "0",
+      "usage": {
+        "total_tokens": 11,
+        "prompt_tokens": 11,
+        "completion_tokens": 0
+      },
+      "state": "provider_succeeded"
+    },
+    {
+      "role": "rerank",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "reserved": "0.53215232",
+      "actual": null,
+      "usage": null,
+      "state": "provider_succeeded"
+    },
+    {
+      "role": "llm",
+      "model": "deepseek-flash",
+      "reserved": "0.055296",
+      "actual": "0.002106",
+      "usage": {
+        "total_tokens": 939,
+        "prompt_tokens": 784,
+        "completion_tokens": 155,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 784
+      },
+      "state": "provider_succeeded"
+    }
+  ]
+}
