@@ -98,6 +98,7 @@ class RegistrantCollector(HTMLParser):
 def annotate_inline_context(tables: list[TableData], html: str) -> None:
     units: dict[str, str] = {}
     contexts: dict[str, tuple[str, str | None]] = {}
+    dimensions: dict[str, tuple[tuple[str, str], ...]] = {}
     for identifier, text in re.findall(
         r'<xbrli:unit\s+id="([^"]+)"[^>]*>(.*?)</xbrli:unit>', html, re.S | re.I
     ):
@@ -111,6 +112,17 @@ def annotate_inline_context(tables: list[TableData], html: str) -> None:
         start = re.search(r"<xbrli:startdate>\s*(\d{4}-\d{2}-\d{2})\s*</", text, re.I)
         if end:
             contexts[identifier] = end[1], start[1] if start else None
+        dimensions[identifier] = tuple(
+            (axis, normalize_text(member))
+            for axis, member in re.findall(
+                r'<[\w.-]+:explicitMember\b[^>]*dimension="([^"]+)"[^>]*>(.*?)</',
+                text,
+                re.S | re.I,
+            )
+        ) + tuple(
+            (axis, "#typed")
+            for axis in re.findall(r'<[\w.-]+:typedMember\b[^>]*dimension="([^"]+)"', text, re.I)
+        )
     calendar = _ReportCalendarCollector()
     calendar.feed(html)
     calendar.close()
@@ -124,6 +136,8 @@ def annotate_inline_context(tables: list[TableData], html: str) -> None:
         for at, reference in table.cell_context_refs.items():
             if reference in contexts:
                 table.cell_periods[at] = contexts[reference]
+            if dimensions.get(reference):
+                table.cell_dimensions[at] = dimensions[reference]
         currencies = set(table.cell_currencies.values())
         if table.currency is None and len(currencies) == 1:
             table.currency = next(iter(currencies))

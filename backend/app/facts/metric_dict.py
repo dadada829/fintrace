@@ -473,6 +473,7 @@ _METRICS: tuple[MetricDef, ...] = (
         _DUR,
         (
             "income before income tax expense",
+            "income (loss) before income tax expense",
             "income before income tax",
             "income before tax",
             "利润总额",

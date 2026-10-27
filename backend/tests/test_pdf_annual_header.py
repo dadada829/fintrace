@@ -47,7 +47,8 @@ def test_actual_annual_heading_supplies_exact_period_and_keeps_amounts(cases, in
         # 期间补证不改写原始金额，也不绕过既有事实质量门。
         assert table.grid == raw["grid"]
         periods = detect_period_columns(table)
-        assert len(periods) == 3
+        # 一个物理金额列可有独立的 $／金额网格槽；它们必须仍只有三个期间。
+        assert len(set(periods.values())) == 3
         assert {p.period_end for p in periods.values()} == {
             date(2026, 1, 31),
             date(2025, 1, 31),
@@ -61,11 +62,10 @@ def test_actual_annual_heading_supplies_exact_period_and_keeps_amounts(cases, in
         for code, amount in zip(metrics, ("1316191", "261877", "1054314"), strict=True):
             assert {c.value for c in current if c.metric_code == code} == {Decimal(amount)}
     elif index == 1:
-        # 后继已支持主表独立 Revenue 标签；旧线框视图的成本／毛利列错位仍拒收。
-        assert {c.value for c in current if c.metric_code == "total_revenue"} == {
-            Decimal("1001278")
-        }
-        assert not [c for c in current if c.metric_code in {"cost_of_revenue", "gross_profit"}]
+        # 共享几何期间修复了 $／金额槽错位；原页三指标及勾稽均必须正确，不能只放行。
+        for code, amount in zip(metrics, ("1001278", "259177", "742101"), strict=True):
+            assert {c.value for c in current if c.metric_code == code} == {Decimal(amount)}
+        assert Decimal("1001278") - Decimal("259177") == Decimal("742101")
     else:
         # Okta 的旧低质量视图继续拒收；新对齐视图另有真实原页回归。
         assert not [c for c in current if c.metric_code in metrics]
@@ -128,5 +128,5 @@ def test_conflicting_column_month_days_are_not_overridden_by_shared_annual_headi
                     )
     table = restore(case["tables"][0], page)
     periods = detect_period_columns(table)
-    assert len(periods) == 3
+    assert len(set(periods.values())) == 3
     assert periods[min(periods)].precision == "year"

@@ -422,3 +422,60 @@ async def test_recovery_claims_abandoned_job_and_replays_original_snapshot(facto
         await ingest.close()
         await paused.close()
         await recovered.close()
+
+
+async def test_committer_rechecks_stored_entity_scope_for_external_candidate(factory):
+    from datetime import date
+    from decimal import Decimal
+
+    from app.db.models.facts import FactGap
+    from app.facts.committer import commit_facts
+    from app.facts.models import FactCandidate, PeriodPrecision, PeriodType, Scope, UnitSource
+
+    extra = (
+        '<xbrli:context id="child"><xbrli:entity><xbrli:segment>'
+        '<xbrldi:explicitMember dimension="dei:LegalEntityAxis">'
+        "issuer:ChildMember</xbrldi:explicitMember>"
+        "</xbrli:segment></xbrli:entity><xbrli:period><xbrli:startDate>2023-01-01</xbrli:startDate>"
+        "<xbrli:endDate>2023-12-31</xbrli:endDate></xbrli:period></xbrli:context>"
+        "<h2>CONSOLIDATED STATEMENTS OF OPERATIONS</h2>"
+        "<table><tr><th>USD in millions</th><th>Year Ended December 31, 2023</th></tr>"
+        '<tr><td>Income tax expense</td><td><ix:nonFraction name="us-gaap:IncomeTaxExpenseBenefit" '
+        'contextRef="child">500</ix:nonFraction></td></tr></table>'
+    )
+    ingest, facts, _, produced = await upload(factory, annual(extra=extra))
+    try:
+        async with factory() as session:
+            before = await session.scalar(select(func.count()).select_from(Fact))
+            candidate = FactCandidate(
+                metric_code="income_tax_expense",
+                value=Decimal("500"),
+                source_table_ordinal=1,
+                source_cell=(1, 1),
+                label="Income tax expense external candidate",
+                scope=Scope.CONSOLIDATED,
+                period_start=date(2023, 1, 1),
+                period_end=date(2023, 12, 31),
+                period_type=PeriodType.DURATION,
+                period_precision=PeriodPrecision.EXACT,
+                unit="million",
+                scale=1000000,
+                currency="USD",
+                unit_source=UnitSource.TABLE,
+            )
+            report = await commit_facts(
+                session,
+                entity_id=produced.entity_id,
+                document_id=produced.doc_id,
+                candidates=[candidate],
+            )
+            await session.commit()
+            assert report.written == 0 and report.gaps == 1
+            assert await session.scalar(select(func.count()).select_from(Fact)) == before
+            reason = await session.scalar(
+                select(FactGap.reason).where(FactGap.label == candidate.label)
+            )
+            assert reason is not None and "子范围" in reason
+    finally:
+        await ingest.close()
+        await facts.close()

@@ -263,6 +263,10 @@ class TableData:
     source_authority: str = "unknown"
     cell_unit_refs: dict[tuple[int, int], str] = field(default_factory=dict)
     cell_context_refs: dict[tuple[int, int], str] = field(default_factory=dict)
+    # context 中的轴／成员原始 QName；逐格保留，不能用发行人 CIK 代替报告范围。
+    cell_dimensions: dict[tuple[int, int], tuple[tuple[str, str], ...]] = field(
+        default_factory=dict
+    )
     cell_periods: dict[tuple[int, int], tuple[str, str | None]] = field(default_factory=dict)
     cell_currencies: dict[tuple[int, int], str] = field(default_factory=dict)
     cell_concepts: dict[tuple[int, int], str] = field(default_factory=dict)

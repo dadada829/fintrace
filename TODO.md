@@ -1,6 +1,6 @@
 # FinTrace —— TODO
 
-**上传事实第三次验收（2026-10-27）**：旧三项23回归及170源格回查通过；扩大范围扫描发现F-04（P1）：5条权益法投资企业／Hess收购范围事实误标集团合并，精确日期与金额校验未拦截。另F-05（P2）为8条PDF日期退化，year标记及计算拦截有效。整体验收未通过，本轮未改实现。见[验收记录](docs/review/2026-10-27-upload-facts-third-acceptance-evidence/README.md)。
+**上传事实F-04/F-05修复（2026-10-27）**：逐格实体范围门已接入抽取及唯一Committer；PDF共享月日／物理列期间已修复，快照升级v2并保持旧作业摘要约束。306项定向／11项新库检查通过，旧三项回归保持；新实例完整HTML/PDF复验进行中，尚未关闭验收。旧库及Gold保持，生产未启用。见[修复记录](docs/review/2026-10-27-upload-facts-scope-date-fix-evidence/README.md)。
 
 更新日期：2026-10-23（Asia/Shanghai）。本文件维护当前可执行任务；阶段目标和门槛见 [ROADMAP](ROADMAP.md)，历史过程见[实现索引](docs/implementation/README.md)。P5 主体代码已交付，P6 WP01～WP05 代码与定向回归已交付；当前状态按代码及实际验证更新，此前文档同步的原稿与逐项迁移记录见[同步记录](docs/implementation/2026-10-17-progress-docs-sync.md)。
 

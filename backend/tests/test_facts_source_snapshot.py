@@ -19,6 +19,7 @@ def actual_shape():
         invalid_period_columns={3},
         filing_period_end=date(2026, 1, 31),
         cell_currencies={(1, 1): "USD"},
+        cell_dimensions={(1, 1): (("us-gaap:StatementClassOfStockAxis", "issuer:ClassAMember"),)},
     )
     return ParseResult(
         SourceKind.NATIVE_PDF, extractor=Extractor.PDF_TEXT, pages=[PageData(1, tables=[table])]
@@ -33,6 +34,29 @@ def test_frozen_parse_round_trip_preserves_financial_source_identity():
     assert restored.tables[0].grid[2] == [None, ""]
     assert restored.tables[0].cell_periods[(1, 1)] == ("2026-01-31", "2025-02-01")
     assert isinstance(restored.source_kind, SourceKind)
+    assert restored.tables[0].cell_dimensions == source.tables[0].cell_dimensions
+
+
+def test_v2_requires_dimensions_field_and_v1_allows_only_that_legacy_default():
+    payload, _ = freeze_source(actual_shape())
+    assert payload["version"] == "facts-source-v2"
+
+    def remove_dimensions(value):
+        if isinstance(value, dict):
+            if value.get("class") == "TableData":
+                value["fields"].pop("cell_dimensions")
+            for child in value.values():
+                remove_dimensions(child)
+        elif isinstance(value, list):
+            for child in value:
+                remove_dimensions(child)
+
+    remove_dimensions(payload)
+    with pytest.raises(ValueError, match="数据类版本"):
+        restore_source(payload, snapshot_digest(payload))
+    payload["version"] = "facts-source-v1"
+    restored = restore_source(payload, snapshot_digest(payload))
+    assert restored.tables[0].cell_dimensions == {}
 
 
 def test_deterministic_snapshot_and_tamper_rejection():

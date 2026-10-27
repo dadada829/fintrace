@@ -9,7 +9,7 @@ from statistics import median
 from typing import Any
 
 from app.ingest.html_authority import section_authority
-from app.ingest.models import BBox, TableData
+from app.ingest.models import BBox, StatementKind, TableData
 from app.ingest.normalize import (
     detect_explicit_currency,
     detect_unit_scale,
@@ -36,6 +36,7 @@ _ANNUAL_HEADING = re.compile(
     re.I,
 )
 _DURATION_HEADING = re.compile(r"\b(?:months?|years?)\s+ended\b", re.I)
+_INSTANT_HEADING = re.compile(r"(?:as\s+of\s+)?[a-z]+\.?\s+\d{1,2},?", re.I)
 _PERCENTAGE_BASIS = (
     r"as\s+(?:a\s+)?percentages?\s+of\s+(?:(?:our|the)\s+)?"
     r"(?:total\s+)?(?:revenues?|net\s+sales)"
@@ -92,7 +93,11 @@ def _text_column_edges(table: TableData, lines: list[tuple[str, BBox]]) -> dict[
     edges: dict[int, list[float]] = {}
     numeric = [(parse_number(text), box) for text, box in lines]
     for (row, col), cell_box in table.cell_bboxes.items():
-        value = parse_number(table.grid[row][col])
+        cell = table.grid[row][col] or ""
+        # 列头年份和多段数字碎片不是金额列几何的证据。
+        if _YEAR_TOKEN.fullmatch(cell.strip()) or re.search(r"\d\s+\d", cell):
+            continue
+        value = parse_number(cell)
         if value is None:
             continue
         matches = [
@@ -104,6 +109,9 @@ def _text_column_edges(table: TableData, lines: list[tuple[str, BBox]]) -> dict[
         ]
         if len(matches) == 1:
             edges.setdefault(col, []).append(matches[0].x1)
+    if any(max(values) - min(values) > 8 for values in edges.values()):
+        table.context_error = table.context_error or "PDF 同一金额网格列跨多个物理列，不能确认期间"
+        return {}
     return {col: median(values) for col, values in edges.items()}
 
 
@@ -111,6 +119,8 @@ def _annual_heading_for_year(
     year_box: BBox,
     date_lines: list[tuple[str, BBox]],
     lines: list[tuple[str, BBox]],
+    *,
+    allow_instant: bool = False,
 ) -> str | None:
     """只关联同一行年份组紧邻上方的唯一年度标题，冲突或跨组时保留年份精度。"""
     peers = [
@@ -127,12 +137,15 @@ def _annual_heading_for_year(
         for text, box in lines
         if 0 <= year_box.y0 - box.y1 <= 24
         and left <= (box.x0 + box.x1) / 2 <= right
-        and _DURATION_HEADING.search(text)
+        and (_DURATION_HEADING.search(text) or (allow_instant and _INSTANT_HEADING.fullmatch(text)))
     }
     if len(headings) != 1:
         return None
     heading = next(iter(headings))
-    return heading if _ANNUAL_HEADING.fullmatch(heading) else None
+    accepted = (
+        _INSTANT_HEADING.fullmatch(heading) if allow_instant else _ANNUAL_HEADING.fullmatch(heading)
+    )
+    return heading if accepted else None
 
 
 def annotate_pdf_authority(
@@ -213,6 +226,7 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
             and (value := parse_number(cell)) is not None
             and abs(value) >= 1000
             and _YEAR_TOKEN.fullmatch(cell.strip()) is None
+            and re.search(r"\d\s+\d", cell) is None
             and col > table.label_column
         ),
         default=bbox.y0 + 150,
@@ -253,7 +267,14 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
             elif not month_days and _YEAR_TOKEN.fullmatch(label) and not table.context_error:
                 # Rubrik/SentinelOne 的共同英文月日标题位于网格外或被切到其他列。
                 # 保留原文声明供 periods 同时验证日期与年度长度，不按财年猜日期。
-                heading = _annual_heading_for_year(box, date_lines, lines)
+                is_balance = table.statement_kind is StatementKind.BALANCE_SHEET or bool(
+                    re.search(
+                        r"balance\s+sheets?|financial\s+position|资产负债表",
+                        table.title or "",
+                        re.I,
+                    )
+                )
+                heading = _annual_heading_for_year(box, date_lines, lines, allow_instant=is_balance)
                 if heading is not None:
                     label = f"{heading} {label}"
         candidates.setdefault(col, set()).add(label)
@@ -261,11 +282,21 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
     table.period_labels = {
         col: next(iter(values)) for col, values in candidates.items() if len(values) == 1
     }
+    # $ 和金额在不同行可占不同网格列；原页右边缘唯一重合才共享期间，不能按索引借年。
+    anchored = dict(table.period_labels)
+    for col, edge in edges.items():
+        labels = {label for origin, label in anchored.items() if abs(edge - edges[origin]) <= 2}
+        if len(labels) == 1:
+            table.period_labels[col] = next(iter(labels))
     hint_lines = [text for text, box in lines if bbox.y0 - 90 <= box.y0 < data_top]
     if _PERCENTAGE_TABLE.search(" ".join(hint_lines)) or any(
         _PERCENTAGE_UNIT.fullmatch(text) for text in hint_lines
     ):
-        table.context_error = table.context_error or "PDF 百分比表不能作为货币金额来源"
+        percentage_error = "PDF 百分比表不能作为货币金额来源"
+        if table.context_error and percentage_error not in table.context_error:
+            table.context_error += "; " + percentage_error
+        elif not table.context_error:
+            table.context_error = percentage_error
         _logger.warning(
             "pdf_percentage_table_rejected",
             extra={"table_ordinal": table.ordinal, "page_no": table.page_no},

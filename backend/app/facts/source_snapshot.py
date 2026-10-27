@@ -28,7 +28,7 @@ from app.ingest.models import (
     TableData,
 )
 
-VERSION = "facts-source-v1"
+VERSION = "facts-source-v2"
 _CLASSES = {
     c.__name__: c for c in (BBox, BlockData, ExtractQuality, PageData, ParseResult, TableData)
 }
@@ -62,26 +62,29 @@ def _encode(value: Any) -> Any:
     raise ValueError("解析快照包含不支持的数据类型")
 
 
-def _decode(value: Any) -> Any:
+def _decode(value: Any, *, legacy: bool = False) -> Any:
     if isinstance(value, list):
-        return [_decode(v) for v in value]
+        return [_decode(v, legacy=legacy) for v in value]
     if not isinstance(value, dict):
         return value
     if set(value) == {"class", "fields"}:
         cls = _CLASSES.get(value["class"])
-        if cls is None or set(value["fields"]) != {f.name for f in fields(cls)}:
+        expected = {f.name for f in fields(cls)} if cls is not None else set()
+        actual = set(value["fields"])
+        legacy_table = legacy and cls is TableData and actual == expected - {"cell_dimensions"}
+        if cls is None or (actual != expected and not legacy_table):
             raise ValueError("解析快照数据类版本不匹配")
-        return cls(**{k: _decode(v) for k, v in value["fields"].items()})
+        return cls(**{k: _decode(v, legacy=legacy) for k, v in value["fields"].items()})
     if set(value) == {"enum", "value"}:
         enum = _ENUMS.get(value["enum"])
         if enum is not None:
             return enum(value["value"])
     if set(value) == {"map"}:
-        return {_decode(k): _decode(v) for k, v in value["map"]}
+        return {_decode(k, legacy=legacy): _decode(v, legacy=legacy) for k, v in value["map"]}
     if set(value) == {"tuple"}:
-        return tuple(_decode(v) for v in value["tuple"])
+        return tuple(_decode(v, legacy=legacy) for v in value["tuple"])
     if set(value) == {"set"}:
-        return {_decode(v) for v in value["set"]}
+        return {_decode(v, legacy=legacy) for v in value["set"]}
     if set(value) == {"date"}:
         return date.fromisoformat(value["date"])
     if set(value) == {"decimal"}:
@@ -103,9 +106,12 @@ def freeze_source(parsed: ParseResult) -> tuple[dict[str, Any], str]:
 
 
 def restore_source(payload: dict[str, Any], digest: str) -> ParseResult:
-    if payload.get("version") != VERSION or snapshot_digest(payload) != digest:
+    if (
+        payload.get("version") not in {"facts-source-v1", VERSION}
+        or snapshot_digest(payload) != digest
+    ):
         raise ValueError("解析快照版本或摘要不符")
-    result = _decode(payload["parsed"])
+    result = _decode(payload["parsed"], legacy=payload["version"] == "facts-source-v1")
     if not isinstance(result, ParseResult):
         raise ValueError("快照不是完整解析输入")
     return result

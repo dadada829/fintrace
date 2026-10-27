@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="11" skipped="0" tests="13" time="1.620" timestamp="2026-10-27T10:03:46.739197+08:00" hostname="wyh"><testcase classname="tests.test_upload_scope_date_regression" name="test_entity_subset_never_becomes_group_fact[201-income_before_tax]" time="0.090"><failure message="AssertionError: assert not [FactCandidate(metric_code='income_before_tax', value=Decimal('8320'), source_table_ordinal=201, source_cell=(4, 3), l...concept='IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments')]">originals = {'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'..., 'row': 49, 'rule': '同原格范围内唯一完整括号词元，数字主体相同；保留原格 bbox'}])])], blocks=[], warnings=['PDF 报告级币种声明明确为 USD；已用于无明确表内币种的表'])}
+ordinal = 201, metric = 'income_before_tax'
+
+    @pytest.mark.parametrize("ordinal,metric", [(201,"income_before_tax"),(250,"long_term_debt"),(250,"other_assets")])
+    def test_entity_subset_never_becomes_group_fact(originals, ordinal, metric):
+        table = next(t for t in originals["CVX"].tables if t.ordinal == ordinal)
+        result = extract_table(table, scope=Scope.CONSOLIDATED)
+&gt;       assert not [c for c in result.candidates if c.metric_code == metric]
+E       AssertionError: assert not [FactCandidate(metric_code='income_before_tax', value=Decimal('8320'), source_table_ordinal=201, source_cell=(4, 3), l...concept='IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments')]
+
+backend\tests\test_upload_scope_date_regression.py:33: AssertionError</failure></testcase><testcase classname="tests.test_upload_scope_date_regression" name="test_entity_subset_never_becomes_group_fact[250-long_term_debt]" time="0.071"><failure message="AssertionError: assert not [FactCandidate(metric_code='long_term_debt', value=Decimal('10.0'), source_table_ordinal=250, source_cell=(8, 9), labe...at='html_table', source_concept='BusinessCombinationRecognizedLiabilityAssumedLongTermDebtAndFinanceLeasesNoncurrent')]">originals = {'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'..., 'row': 49, 'rule': '同原格范围内唯一完整括号词元，数字主体相同；保留原格 bbox'}])])], blocks=[], warnings=['PDF 报告级币种声明明确为 USD；已用于无明确表内币种的表'])}
+ordinal = 250, metric = 'long_term_debt'
+
+    @pytest.mark.parametrize("ordinal,metric", [(201,"income_before_tax"),(250,"long_term_debt"),(250,"other_assets")])
+    def test_entity_subset_never_becomes_group_fact(originals, ordinal, metric):
+        table = next(t for t in originals["CVX"].tables if t.ordinal == ordinal)
+        result = extract_table(table, scope=Scope.CONSOLIDATED)
+&gt;       assert not [c for c in result.candidates if c.metric_code == metric]
+E       AssertionError: assert not [FactCandidate(metric_code='long_term_debt', value=Decimal('10.0'), source_table_ordinal=250, source_cell=(8, 9), labe...at='html_table', source_concept='BusinessCombinationRecognizedLiabilityAssumedLongTermDebtAndFinanceLeasesNoncurrent')]
+
+backend\tests\test_upload_scope_date_regression.py:33: AssertionError</failure></testcase><testcase classname="tests.test_upload_scope_date_regression" name="test_entity_subset_never_becomes_group_fact[250-other_assets]" time="0.062"><failure message="AssertionError: assert not [FactCandidate(metric_code='other_assets', value=Decimal('2.6'), source_table_ordinal=250, source_cell=(5, 9), label='...', source_concept='BusinessCombinationRecognizedIdentifiableAssetsAcquiredAndLiabilitiesAssumedOtherNoncurrentAssets')]">originals = {'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'..., 'row': 49, 'rule': '同原格范围内唯一完整括号词元，数字主体相同；保留原格 bbox'}])])], blocks=[], warnings=['PDF 报告级币种声明明确为 USD；已用于无明确表内币种的表'])}
+ordinal = 250, metric = 'other_assets'
+
+    @pytest.mark.parametrize("ordinal,metric", [(201,"income_before_tax"),(250,"long_term_debt"),(250,"other_assets")])
+    def test_entity_subset_never_becomes_group_fact(originals, ordinal, metric):
+        table = next(t for t in originals["CVX"].tables if t.ordinal == ordinal)
+        result = extract_table(table, scope=Scope.CONSOLIDATED)
+&gt;       assert not [c for c in result.candidates if c.metric_code == metric]
+E       AssertionError: assert not [FactCandidate(metric_code='other_assets', value=Decimal('2.6'), source_table_ordinal=250, source_cell=(5, 9), label='...', source_concept='BusinessCombinationRecognizedIdentifiableAssetsAcquiredAndLiabilitiesAssumedOtherNoncurrentAssets')]
+
+backend\tests\test_upload_scope_date_regression.py:33: AssertionError</failure></testcase><testcase classname="tests.test_upload_scope_date_regression" name="test_group_statement_retains_real_tax_income" time="0.066"><failure message="AssertionError: assert set() == {(2023, Decim...mal('19743'))}&#10;  &#10;  Extra items in the right set:&#10;  (2024, Decimal('27506'))&#10;  (2023, Decimal('29584'))&#10;  (2025, Decimal('19743'))&#10;  Use -v to get more diff">originals = {'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'..., 'row': 49, 'rule': '同原格范围内唯一完整括号词元，数字主体相同；保留原格 bbox'}])])], blocks=[], warnings=['PDF 报告级币种声明明确为 USD；已用于无明确表内币种的表'])}
+
+    def test_group_statement_retains_real_tax_income(originals):
+        table = next(t for t in originals["CVX"].tables if t.ordinal == 152)
+        result = extract_table(table, scope=Scope.CONSOLIDATED)
+        actual = {(c.period_end.year,c.value) for c in result.candidates if c.metric_code == "income_before_tax"}
+&gt;       assert actual == {(2025,Decimal("19743")),(2024,Decimal("27506")),(2023,Decimal("29584"))}
+E       AssertionError: assert set() == {(2023, Decim...mal('19743'))}
+E         
+E         Extra items in the right set:
+E         (2024, Decimal('27506'))
+E         (2023, Decimal('29584'))
+E         (2025, Decimal('19743'))
+E         Use -v to get more diff
+
+backend\tests\test_upload_scope_date_regression.py:41: AssertionError</failure></testcase><testcase classname="tests.test_upload_scope_date_regression" name="test_mixed_entity_columns_are_checked_per_cell[us-gaap:ConsolidatedEntitiesMember-True]" time="0.066" /><testcase classname="tests.test_upload_scope_date_regression" name="test_mixed_entity_columns_are_checked_per_cell[issuer:SubsidiaryMember-False]" time="0.069"><failure message="AssertionError: assert True is False&#10; +  where True = bool([FactCandidate(metric_code='net_income', value=Decimal('17749'), source_table_ordinal=152, source_cell=(21, 15), label...t=&lt;Agreement.NO_DATA: 'no_data'&gt;, source_authority='unknown', source_format='html_table', source_concept='ProfitLoss')])">originals = {'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'..., 'row': 49, 'rule': '同原格范围内唯一完整括号词元，数字主体相同；保留原格 bbox'}])])], blocks=[], warnings=['PDF 报告级币种声明明确为 USD；已用于无明确表内币种的表'])}
+member = 'issuer:SubsidiaryMember', allowed = False
+
+    @pytest.mark.parametrize("member,allowed", [("us-gaap:ConsolidatedEntitiesMember",True),("issuer:SubsidiaryMember",False)])
+    def test_mixed_entity_columns_are_checked_per_cell(originals, member, allowed):
+        table = copy.deepcopy(next(t for t in originals["CVX"].tables if t.ordinal == 152))
+        at = next(at for at,concept in table.cell_concepts.items() if concept == "ProfitLoss")
+        table.cell_dimensions = {at: (("dei:LegalEntityAxis",member),)}
+        result = extract_table(table, scope=Scope.CONSOLIDATED)
+&gt;       assert bool([c for c in result.candidates if c.source_cell == at]) is allowed
+E       AssertionError: assert True is False
+E        +  where True = bool([FactCandidate(metric_code='net_income', value=Decimal('17749'), source_table_ordinal=152, source_cell=(21, 15), label...t=&lt;Agreement.NO_DATA: 'no_data'&gt;, source_authority='unknown', source_format='html_table', source_concept='ProfitLoss')])
+
+backend\tests\test_upload_scope_date_regression.py:51: AssertionError</failure></testcase><testcase classname="tests.test_upload_scope_date_regression" name="test_share_class_dimension_is_not_entity_subset" time="0.088" /><testcase classname="tests.test_upload_scope_date_regression" name="test_balance_shared_month_day_has_exact_january_dates[total_assets-2766536]" time="0.119"><failure message="AssertionError: assert (datetime.date(2026, 12, 31) == datetime.date(2026, 1, 31))&#10; +  where datetime.date(2026, 12, 31) = FactCandidate(metric_code='total_assets', value=Decimal('2766536'), source_table_ordinal=103, source_cell=(12, 2), lab...agreement=&lt;Agreement.NO_DATA: 'no_data'&gt;, source_authority='statement', source_format='pdf_lines', source_concept=None).period_end&#10; +  and   datetime.date(2026, 1, 31) = date(2026, 1, 31)">originals = {'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'..., 'row': 49, 'rule': '同原格范围内唯一完整括号词元，数字主体相同；保留原格 bbox'}])])], blocks=[], warnings=['PDF 报告级币种声明明确为 USD；已用于无明确表内币种的表'])}
+metric = 'total_assets', amount = '2766536'
+
+    @pytest.mark.parametrize("metric,amount", [("total_assets","2766536"),("cash_and_equivalents","380196"),("accounts_payable","15329")])
+    def test_balance_shared_month_day_has_exact_january_dates(originals, metric, amount):
+        table = next(t for t in originals["RBRK"].tables if t.ordinal == 103)
+        candidates = [c for c in extract_table(table,scope=Scope.CONSOLIDATED).candidates if c.metric_code == metric]
+        assert len(candidates) == 2
+        current = next(c for c in candidates if c.value == Decimal(amount))
+&gt;       assert current.period_end == date(2026,1,31) and current.period_start is None
+E       AssertionError: assert (datetime.date(2026, 12, 31) == datetime.date(2026, 1, 31))
+E        +  where datetime.date(2026, 12, 31) = FactCandidate(metric_code='total_assets', value=Decimal('2766536'), source_table_ordinal=103, source_cell=(12, 2), lab...agreement=&lt;Agreement.NO_DATA: 'no_data'&gt;, source_authority='statement', source_format='pdf_lines', source_concept=None).period_end
+E        +  and   datetime.date(2026, 1, 31) = date(2026, 1, 31)
+
+backend\tests\test_upload_scope_date_regression.py:68: AssertionError</failure></testcase><testcase classname="tests.test_upload_scope_date_regression" name="test_balance_shared_month_day_has_exact_january_dates[cash_and_equivalents-380196]" time="0.129"><failure message="AssertionError: assert (datetime.date(2026, 12, 31) == datetime.date(2026, 1, 31))&#10; +  where datetime.date(2026, 12, 31) = FactCandidate(metric_code='cash_and_equivalents', value=Decimal('380196'), source_table_ordinal=103, source_cell=(2, 2...agreement=&lt;Agreement.NO_DATA: 'no_data'&gt;, source_authority='statement', source_format='pdf_lines', source_concept=None).period_end&#10; +  and   datetime.date(2026, 1, 31) = date(2026, 1, 31)">originals = {'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'..., 'row': 49, 'rule': '同原格范围内唯一完整括号词元，数字主体相同；保留原格 bbox'}])])], blocks=[], warnings=['PDF 报告级币种声明明确为 USD；已用于无明确表内币种的表'])}
+metric = 'cash_and_equivalents', amount = '380196'
+
+    @pytest.mark.parametrize("metric,amount", [("total_assets","2766536"),("cash_and_equivalents","380196"),("accounts_payable","15329")])
+    def test_balance_shared_month_day_has_exact_january_dates(originals, metric, amount):
+        table = next(t for t in originals["RBRK"].tables if t.ordinal == 103)
+        candidates = [c for c in extract_table(table,scope=Scope.CONSOLIDATED).candidates if c.metric_code == metric]
+        assert len(candidates) == 2
+        current = next(c for c in candidates if c.value == Decimal(amount))
+&gt;       assert current.period_end == date(2026,1,31) and current.period_start is None
+E       AssertionError: assert (datetime.date(2026, 12, 31) == datetime.date(2026, 1, 31))
+E        +  where datetime.date(2026, 12, 31) = FactCandidate(metric_code='cash_and_equivalents', value=Decimal('380196'), source_table_ordinal=103, source_cell=(2, 2...agreement=&lt;Agreement.NO_DATA: 'no_data'&gt;, source_authority='statement', source_format='pdf_lines', source_concept=None).period_end
+E        +  and   datetime.date(2026, 1, 31) = date(2026, 1, 31)
+
+backend\tests\test_upload_scope_date_regression.py:68: AssertionError</failure></testcase><testcase classname="tests.test_upload_scope_date_regression" name="test_balance_shared_month_day_has_exact_january_dates[accounts_payable-15329]" time="0.075"><failure message="AssertionError: assert (datetime.date(2026, 12, 31) == datetime.date(2026, 1, 31))&#10; +  where datetime.date(2026, 12, 31) = FactCandidate(metric_code='accounts_payable', value=Decimal('15329'), source_table_ordinal=103, source_cell=(15, 2), l...agreement=&lt;Agreement.NO_DATA: 'no_data'&gt;, source_authority='statement', source_format='pdf_lines', source_concept=None).period_end&#10; +  and   datetime.date(2026, 1, 31) = date(2026, 1, 31)">originals = {'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'..., 'row': 49, 'rule': '同原格范围内唯一完整括号词元，数字主体相同；保留原格 bbox'}])])], blocks=[], warnings=['PDF 报告级币种声明明确为 USD；已用于无明确表内币种的表'])}
+metric = 'accounts_payable', amount = '15329'
+
+    @pytest.mark.parametrize("metric,amount", [("total_assets","2766536"),("cash_and_equivalents","380196"),("accounts_payable","15329")])
+    def test_balance_shared_month_day_has_exact_january_dates(originals, metric, amount):
+        table = next(t for t in originals["RBRK"].tables if t.ordinal == 103)
+        candidates = [c for c in extract_table(table,scope=Scope.CONSOLIDATED).candidates if c.metric_code == metric]
+        assert len(candidates) == 2
+        current = next(c for c in candidates if c.value == Decimal(amount))
+&gt;       assert current.period_end == date(2026,1,31) and current.period_start is None
+E       AssertionError: assert (datetime.date(2026, 12, 31) == datetime.date(2026, 1, 31))
+E        +  where datetime.date(2026, 12, 31) = FactCandidate(metric_code='accounts_payable', value=Decimal('15329'), source_table_ordinal=103, source_cell=(15, 2), l...agreement=&lt;Agreement.NO_DATA: 'no_data'&gt;, source_authority='statement', source_format='pdf_lines', source_concept=None).period_end
+E        +  and   datetime.date(2026, 1, 31) = date(2026, 1, 31)
+
+backend\tests\test_upload_scope_date_regression.py:68: AssertionError</failure></testcase><testcase classname="tests.test_upload_scope_date_regression" name="test_cashflow_currency_and_numeric_slots_share_geometric_period[depreciation_amortization-amounts0]" time="0.108"><failure message="AssertionError: assert {(2024, Decimal('24305'))} == {(2024, Decim...mal('37115'))}&#10;  &#10;  Extra items in the right set:&#10;  (2026, Decimal('37115'))&#10;  (2025, Decimal('28868'))&#10;  Use -v to get more diff">originals = {'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'..., 'row': 49, 'rule': '同原格范围内唯一完整括号词元，数字主体相同；保留原格 bbox'}])])], blocks=[], warnings=['PDF 报告级币种声明明确为 USD；已用于无明确表内币种的表'])}
+metric = 'depreciation_amortization', amounts = ['37115', '28868', '24305']
+
+    @pytest.mark.parametrize("metric,amounts", [("depreciation_amortization",["37115","28868","24305"]),("cfo_operating",["282908","48228","-4518"])])
+    def test_cashflow_currency_and_numeric_slots_share_geometric_period(originals, metric, amounts):
+        table = next(t for t in originals["RBRK"].tables if t.ordinal == 111)
+        candidates = [c for c in extract_table(table,scope=Scope.CONSOLIDATED).candidates if c.metric_code == metric]
+&gt;       assert {(c.period_end.year,c.value) for c in candidates} == {(y,Decimal(v)) for y,v in zip((2026,2025,2024),amounts,strict=True)}
+E       AssertionError: assert {(2024, Decimal('24305'))} == {(2024, Decim...mal('37115'))}
+E         
+E         Extra items in the right set:
+E         (2026, Decimal('37115'))
+E         (2025, Decimal('28868'))
+E         Use -v to get more diff
+
+backend\tests\test_upload_scope_date_regression.py:76: AssertionError</failure></testcase><testcase classname="tests.test_upload_scope_date_regression" name="test_cashflow_currency_and_numeric_slots_share_geometric_period[cfo_operating-amounts1]" time="0.120"><failure message="AssertionError: assert {(2024, Decimal('-4518'))} == {(2024, Decim...al('282908'))}&#10;  &#10;  Extra items in the right set:&#10;  (2026, Decimal('282908'))&#10;  (2025, Decimal('48228'))&#10;  Use -v to get more diff">originals = {'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'..., 'row': 49, 'rule': '同原格范围内唯一完整括号词元，数字主体相同；保留原格 bbox'}])])], blocks=[], warnings=['PDF 报告级币种声明明确为 USD；已用于无明确表内币种的表'])}
+metric = 'cfo_operating', amounts = ['282908', '48228', '-4518']
+
+    @pytest.mark.parametrize("metric,amounts", [("depreciation_amortization",["37115","28868","24305"]),("cfo_operating",["282908","48228","-4518"])])
+    def test_cashflow_currency_and_numeric_slots_share_geometric_period(originals, metric, amounts):
+        table = next(t for t in originals["RBRK"].tables if t.ordinal == 111)
+        candidates = [c for c in extract_table(table,scope=Scope.CONSOLIDATED).candidates if c.metric_code == metric]
+&gt;       assert {(c.period_end.year,c.value) for c in candidates} == {(y,Decimal(v)) for y,v in zip((2026,2025,2024),amounts,strict=True)}
+E       AssertionError: assert {(2024, Decimal('-4518'))} == {(2024, Decim...al('282908'))}
+E         
+E         Extra items in the right set:
+E         (2026, Decimal('282908'))
+E         (2025, Decimal('48228'))
+E         Use -v to get more diff
+
+backend\tests\test_upload_scope_date_regression.py:76: AssertionError</failure></testcase><testcase classname="tests.test_upload_scope_date_regression" name="test_alternate_text_view_never_writes_december_cashflow" time="0.119"><failure message="assert False&#10; +  where False = all(&lt;generator object test_alternate_text_view_never_writes_december_cashflow.&lt;locals&gt;.&lt;genexpr&gt; at 0x000001BBBE6BC9A0&gt;)">originals = {'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'..., 'row': 49, 'rule': '同原格范围内唯一完整括号词元，数字主体相同；保留原格 bbox'}])])], blocks=[], warnings=['PDF 报告级币种声明明确为 USD；已用于无明确表内币种的表'])}
+
+    def test_alternate_text_view_never_writes_december_cashflow(originals):
+        table = next(t for t in originals["RBRK"].tables if t.ordinal == 112)
+        result = extract_table(table,scope=Scope.CONSOLIDATED)
+        assert result.candidates or result.gaps
+&gt;       assert all(c.period_end.month == 1 and c.period_start == date(c.period_end.year-1,2,1) for c in result.candidates)
+E       assert False
+E        +  where False = all(&lt;generator object test_alternate_text_view_never_writes_december_cashflow.&lt;locals&gt;.&lt;genexpr&gt; at 0x000001BBBE6BC9A0&gt;)
+
+backend\tests\test_upload_scope_date_regression.py:84: AssertionError</failure></testcase></testsuite></testsuites>

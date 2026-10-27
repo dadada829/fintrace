@@ -76,6 +76,7 @@ from app.facts.pdf_guard import (
     pdf_row_error,
     pdf_value_error,
 )
+from app.facts.source_scope import context_scope_reason
 from app.ingest.models import BlockData, BlockKind, Extractor, StatementKind, TableData
 from app.ingest.normalize import is_blank, parse_number
 from app.ingest.periods import (
@@ -593,13 +594,27 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
                 section = label.rstrip(":：")
             continue
 
+        excluded: dict[int, str] = {}
+        for col in periods:
+            error = context_scope_reason(
+                table.cell_concepts.get((row_idx, col), ""),
+                table.cell_dimensions.get((row_idx, col), ()),
+                column_scopes.get(col),
+            )
+            if error is not None and col < len(row) and parse_number(row[col]) is not None:
+                excluded[col] = error
+        for error in set(excluded.values()):
+            gaps.append(ExtractionGap(label, error, table.ordinal, row_idx))
+        # 先排除子范围，再选每期首格，保证后面的明确集团列仍可成为候选。
+        eligible_periods = {col: period for col, period in periods.items() if col not in excluded}
         values = _value_cells_by_period(
-            row, periods, start_col=table.label_column + 1, scopes=column_scopes
+            row, eligible_periods, start_col=table.label_column + 1, scopes=column_scopes
         )
         if not values:
-            gaps.append(
-                ExtractionGap(label, "行内没有可解析且能归属期间的数值", table.ordinal, row_idx)
-            )
+            if not excluded:
+                gaps.append(
+                    ExtractionGap(label, "行内没有可解析且能归属期间的数值", table.ordinal, row_idx)
+                )
             continue
 
         # **裸标签优先，小节前缀兜底**（2026-09-22 P2-1 实测订正）。

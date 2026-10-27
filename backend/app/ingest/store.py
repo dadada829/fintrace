@@ -95,13 +95,33 @@ def build_table_row(
                 else {}
             ),
             **(
-                {"period_labels": table.period_labels, "label_column": table.label_column}
+                {
+                    "period_labels": {
+                        str(col): label for col, label in table.period_labels.items()
+                    },
+                    "label_column": table.label_column,
+                }
                 if table.period_labels
                 else {}
             ),
             **(
                 {"filing_period_end": table.filing_period_end.isoformat()}
                 if table.filing_period_end is not None
+                else {}
+            ),
+            **(
+                {
+                    "inline_scope_contexts": {
+                        f"{row},{col}": {
+                            "concept": table.cell_concepts.get((row, col), ""),
+                            "dimensions": [
+                                list(pair) for pair in table.cell_dimensions.get((row, col), ())
+                            ],
+                        }
+                        for row, col in table.cell_concepts.keys() | table.cell_dimensions.keys()
+                    }
+                }
+                if table.cell_concepts or table.cell_dimensions
                 else {}
             ),
         },
