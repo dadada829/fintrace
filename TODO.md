@@ -1,6 +1,6 @@
 # FinTrace —— TODO
 
-**上传事实F-06～F-08修复（2026-10-27）**：资产定期存款／SG&A合并费用不再错类；亏损／负权益及受限应收净额标签已支持。368定向／14新库通过，唯一Committer复查L1原标签及概念，外部改名不能绕过；完整原件新实例复验中，尚未关闭本轮验收。旧库及Gold保持，生产关闭。见[修复记录](docs/review/2026-10-27-upload-facts-metric-fix-evidence/README.md)。
+**上传事实F-06～F-08修复复验（2026-10-27）**：本轮三项同源新实例复验通过，旧五项保持；原13条错类不再写入，选定13期间值恢复，三年负净利率与两期负权益勾稽通过。368定向／14新库及完整实现门禁通过，自动识别2/2，200条源格一致；仍不代表全部财务语义准确，旧库／Gold保持，生产关闭。见[修复记录](docs/review/2026-10-27-upload-facts-metric-fix-evidence/README.md)。
 
 更新日期：2026-10-23（Asia/Shanghai）。本文件维护当前可执行任务；阶段目标和门槛见 [ROADMAP](ROADMAP.md)，历史过程见[实现索引](docs/implementation/README.md)。P5 主体代码已交付，P6 WP01～WP05 代码与定向回归已交付；当前状态按代码及实际验证更新，此前文档同步的原稿与逐项迁移记录见[同步记录](docs/implementation/2026-10-17-progress-docs-sync.md)。
 
