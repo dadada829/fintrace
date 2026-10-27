@@ -21,7 +21,7 @@ from app.db.models.jobs import IngestEvent, IngestJob, JobStage, JobStatus
 from app.embed.client import EmbeddingClient
 from app.embed.store import build_embedding_rows, select_pending_chunks, upsert_embeddings
 from app.errors import NotFoundError, RunStateConflictError
-from app.facts.production import PRODUCER_VERSION, FactProductionRuntime
+from app.facts.production import FactProductionRuntime
 from app.ingest.models import ParseResult
 from app.ingest.parser import parse_document
 from app.ingest.store import content_hash, store_document
@@ -255,7 +255,7 @@ class IngestRuntime:
                 existing_fact_job = await session.scalar(
                     select(FactProductionJob).where(
                         FactProductionJob.doc_id == existing.doc_id,
-                        FactProductionJob.producer_version == PRODUCER_VERSION,
+                        FactProductionJob.producer_version == self.facts.producer_version,
                     )
                 )
             data = await session.scalar(
@@ -349,7 +349,7 @@ class IngestRuntime:
                     facts_job = await session.scalar(
                         select(FactProductionJob).where(
                             FactProductionJob.doc_id == doc.doc_id,
-                            FactProductionJob.producer_version == PRODUCER_VERSION,
+                            FactProductionJob.producer_version == self.facts.producer_version,
                         )
                     )
                     if facts_job is None:

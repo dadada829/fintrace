@@ -15,7 +15,7 @@ from app.db.models.ingest import Document
 from app.db.models.jobs import IngestJob
 from app.errors import NotFoundError, RunStateConflictError, ValidationError
 from app.facts.issuer import IdentityNamespace, IssuerIdentity
-from app.facts.production import PRODUCER_VERSION, FactProductionRuntime, get_job, job_info
+from app.facts.production import FactProductionRuntime, get_job, job_info
 from app.ingest.jobs import IngestRuntime
 
 router = make_router(tags=["facts"])
@@ -78,7 +78,7 @@ async def document_facts(request: Request, doc_id: uuid.UUID) -> dict[str, Any]:
         job = await session.scalar(
             select(FactProductionJob).where(
                 FactProductionJob.doc_id == doc_id,
-                FactProductionJob.producer_version == PRODUCER_VERSION,
+                FactProductionJob.producer_version == runtime.producer_version,
             )
         )
         if job is None:
@@ -96,7 +96,7 @@ async def produce_document_facts(request: Request, doc_id: uuid.UUID) -> dict[st
         existing = await session.scalar(
             select(FactProductionJob).where(
                 FactProductionJob.doc_id == doc_id,
-                FactProductionJob.producer_version == PRODUCER_VERSION,
+                FactProductionJob.producer_version == runtime.producer_version,
             )
         )
         if existing is not None:

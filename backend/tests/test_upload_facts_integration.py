@@ -1,6 +1,7 @@
 """仅在显式登记的新独立库测试上传、事实、确认、恢复及迁移；不碰默认库。"""
 
 import asyncio
+import hashlib
 import json
 import os
 import re
@@ -26,6 +27,7 @@ from app.db.models.jobs import IngestJob
 from app.embed.client import EmbeddingClient
 from app.errors import RunStateConflictError
 from app.facts.issuer import IssuerIdentity
+from app.facts.official_reference import OfficialReferenceManifest
 from app.facts.production import FactProductionRuntime, get_job, job_info
 from app.ingest.jobs import IngestRuntime, submit_job
 
@@ -557,3 +559,205 @@ async def test_committer_rechecks_original_metric_boundaries(
     finally:
         await ingest.close()
         await facts.close()
+
+
+def official_provider(raw, directory=None, *, filed_at=None):
+    # 受控反例沿用真实SEC金额；仅把测试输入摘要登记到测试清单，不冒充年报原件。
+    evidence = (
+        Path(__file__).resolve().parents[2]
+        / "docs/review/2026-10-27-upload-facts-official-binding-evidence"
+    )
+    payload = json.loads((evidence / "official-reference-manifest.json").read_bytes())
+    entry = payload["entries"][0]
+    entry["source_file_sha256"] = hashlib.sha256(raw).hexdigest()
+    if filed_at:
+        entry["filed_at"] = filed_at
+    payload["entries"] = [entry]
+    data = json.dumps(payload).encode()
+    return OfficialReferenceManifest(data, hashlib.sha256(data).hexdigest(), directory or evidence)
+
+
+def official_annual():
+    # 实际Revenues概念189031百万美元；2024故意错值，缺概念时不能择近挑数。
+    return (
+        annual(cik="93410")
+        .replace(
+            b"<td>100</td>",
+            b'<td><ix:nonFraction name="us-gaap:Revenues">189031</ix:nonFraction></td>',
+        )
+        .replace(
+            b"<td>90</td>", b'<td><ix:nonFraction name="us-gaap:Revenues">90</ix:nonFraction></td>'
+        )
+    )
+
+
+async def test_official_reference_persists_match_and_mismatch(factory):
+    raw = official_annual()
+    runtime = FactProductionRuntime(factory, official_references=official_provider(raw))
+    ingest, facts, _source, job = await upload(factory, raw, facts=runtime)
+    try:
+        assert job.status == "succeeded", job_info(job)
+        async with factory() as session:
+            rows = (await session.scalars(select(Fact))).all()
+        current_revenue = next(
+            f for f in rows if f.metric_code == "total_revenue" and f.period_end.year == 2025
+        )
+        assert current_revenue.xbrl_agreement == "match"
+        assert any(f.xbrl_agreement == "mismatch" for f in rows)
+        assert job.result["active_fact_validation_counts"]["match"] >= 1
+        assert job.result["candidate_validation_counts"]["mismatch"] >= 1
+        assert job.result["official_reference"]["accession"] == "0000093410-26-000078"
+        assert job.result["external_requests"] == job.result["model_calls"] == 0
+        again = await submit_job(
+            factory, data=raw, filename="repeat.htm", embed=False, trace_id="same-reference"
+        )
+        await ingest.run(again.job_id)
+        async with factory() as session:
+            duplicate = await session.get(IngestJob, again.job_id)
+            assert duplicate.progress["facts"]["job_id"] == str(job.job_id)
+            assert await session.scalar(select(func.count()).select_from(FactProductionJob)) == 1
+    finally:
+        await ingest.close()
+        await facts.close()
+
+
+async def test_official_recovery_uses_frozen_input_without_cache(factory, tmp_path):
+    raw = official_annual()
+    producer = FactProductionRuntime(factory, official_references=official_provider(raw))
+    producer.start = lambda job_id: None
+    ingest = IngestRuntime(
+        factory,
+        IngestSection(ocr_enabled=False),
+        EmbeddingClient(base_url="", api_key="", model="test"),
+        facts=producer,
+    )
+    restarted = FactProductionRuntime(factory, official_references=official_provider(raw, tmp_path))
+    try:
+        source = await submit_job(
+            factory, data=raw, filename="annual.htm", embed=False, trace_id="frozen-official"
+        )
+        await ingest.run(source.job_id)
+        async with factory() as session:
+            stored = await session.get(IngestJob, source.job_id)
+            job_id = uuid.UUID(stored.progress["facts"]["job_id"])
+        await restarted.run(job_id)
+        job = await get_job(factory, job_id)
+        assert job.status == "succeeded", job_info(job)
+        assert job.result["active_fact_validation_counts"]["match"] >= 1
+    finally:
+        await ingest.close()
+        await producer.close()
+        await restarted.close()
+
+
+async def test_changed_manifest_cannot_resume_old_job(factory):
+    raw = official_annual()
+    first = FactProductionRuntime(factory, official_references=official_provider(raw))
+    first.start = lambda job_id: None
+    ingest = IngestRuntime(
+        factory,
+        IngestSection(ocr_enabled=False),
+        EmbeddingClient(base_url="", api_key="", model="test"),
+        facts=first,
+    )
+    changed = FactProductionRuntime(
+        factory, official_references=official_provider(raw, filed_at="2026-02-25")
+    )
+    try:
+        source = await submit_job(
+            factory, data=raw, filename="annual.htm", embed=False, trace_id="wrong-manifest"
+        )
+        await ingest.run(source.job_id)
+        async with factory() as session:
+            stored = await session.get(IngestJob, source.job_id)
+            job_id = uuid.UUID(stored.progress["facts"]["job_id"])
+        assert changed.producer_version != first.producer_version
+        await changed.run(job_id)
+        job = await get_job(factory, job_id)
+        assert job.status == "failed" and job.reason == "source_or_producer_conflict"
+        assert await count_document_facts(factory, stored.doc_id) == 0
+    finally:
+        await ingest.close()
+        await first.close()
+        await changed.close()
+
+
+async def test_reference_configuration_does_not_rewrite_existing_facts(factory):
+    raw = official_annual()
+    ingest, facts, source, old_job = await upload(factory, raw)
+    runtime = FactProductionRuntime(factory, official_references=official_provider(raw))
+    try:
+        async with factory() as session:
+            before = [
+                (str(f.fact_id), f.xbrl_agreement)
+                for f in (await session.scalars(select(Fact).order_by(Fact.fact_id))).all()
+            ]
+            from app.db.models.ingest import Document
+            from app.ingest.parser import parse_document
+
+            doc = await session.get(Document, source.doc_id)
+            job = await runtime.enqueue(
+                session, doc, parse_document(raw, filename="annual.htm", ocr_enabled=False), raw
+            )
+            await session.commit()
+        await runtime.run(job.job_id)
+        new_job = await get_job(factory, job.job_id)
+        assert new_job.status == "succeeded", job_info(new_job)
+        assert new_job.result["candidate_validation_counts"]["match"] >= 1
+        assert new_job.result["active_fact_validation_counts"] == {"no_data": 6}
+        async with factory() as session:
+            after = [
+                (str(f.fact_id), f.xbrl_agreement)
+                for f in (await session.scalars(select(Fact).order_by(Fact.fact_id))).all()
+            ]
+        assert before == after
+        assert old_job.job_id != new_job.job_id
+    finally:
+        await ingest.close()
+        await facts.close()
+        await runtime.close()
+
+
+async def test_official_wrong_issuer_rejects_entire_fact_transaction(factory):
+    raw = annual(cik="1234567")
+    runtime = FactProductionRuntime(factory, official_references=official_provider(raw))
+    ingest, facts, source, job = await upload(factory, raw, facts=runtime)
+    try:
+        assert job.status == "failed", job_info(job)
+        assert await count_document_facts(factory, source.doc_id) == 0
+        async with factory() as session:
+            assert await session.scalar(select(func.count()).select_from(Entity)) == 0
+    finally:
+        await ingest.close()
+        await facts.close()
+
+
+async def test_historical_backfill_freezes_official_reference(factory):
+    from app.db.models.ingest import Document
+
+    raw = official_annual()
+    runtime = FactProductionRuntime(factory, official_references=official_provider(raw))
+    ingest = IngestRuntime(
+        factory,
+        IngestSection(ocr_enabled=False),
+        EmbeddingClient(base_url="", api_key="", model="test"),
+    )
+    try:
+        source = await submit_job(
+            factory, data=raw, filename="annual.htm", embed=False, trace_id="history-official"
+        )
+        await ingest.run(source.job_id)
+        async with factory() as session:
+            source = await session.get(IngestJob, source.job_id)
+            doc = await session.get(Document, source.doc_id)
+            job = await runtime.enqueue_history(
+                session, doc, source.job_id, "annual.htm", ocr_enabled=False
+            )
+            await session.commit()
+        await runtime.run(job.job_id)
+        completed = await get_job(factory, job.job_id)
+        assert completed.status == "succeeded", job_info(completed)
+        assert completed.result["active_fact_validation_counts"]["match"] >= 1
+    finally:
+        await ingest.close()
+        await runtime.close()

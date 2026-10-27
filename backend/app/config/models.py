@@ -94,6 +94,8 @@ class IngestSection(_Section):
     auto_facts_enabled: bool = False
     issuer_catalog_file: str | None = None
     issuer_catalog_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    official_reference_manifest_file: str | None = None
+    official_reference_manifest_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     max_upload_mb: int = Field(default=64, ge=1, le=512)
     max_concurrent_jobs: int = Field(default=1, ge=1, le=4)
     ocr_enabled: bool = True
@@ -104,6 +106,10 @@ class IngestSection(_Section):
     def issuer_catalog_binding(self) -> IngestSection:
         if bool(self.issuer_catalog_file) != bool(self.issuer_catalog_sha256):
             raise ValueError("本地主体名录路径及摘要必须同时配置")
+        if bool(self.official_reference_manifest_file) != bool(
+            self.official_reference_manifest_sha256
+        ):
+            raise ValueError("本地官方参考清单路径及摘要必须同时配置")
         return self
 
 

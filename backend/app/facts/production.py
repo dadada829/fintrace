@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import uuid
+from collections import Counter
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -23,6 +24,7 @@ from app.db.models.ingest import Document, Table, TableCell
 from app.db.models.jobs import IngestJob
 from app.errors import NotFoundError, RunStateConflictError
 from app.facts.issuer import IssuerCatalog, IssuerIdentity, canonical_cik, identify_issuer
+from app.facts.official_reference import OfficialReferenceManifest, restore_official_reference
 from app.facts.pipeline import run_facts_pipeline
 from app.facts.source_snapshot import freeze_source, restore_source, snapshot_digest
 from app.ingest.models import ParseResult
@@ -224,10 +226,23 @@ async def verify_stored_source(
 
 class FactProductionRuntime:
     def __init__(
-        self, factory: Factory, *, catalog: IssuerCatalog | None = None, concurrency: int = 1
+        self,
+        factory: Factory,
+        *,
+        catalog: IssuerCatalog | None = None,
+        concurrency: int = 1,
+        official_references: OfficialReferenceManifest | None = None,
     ) -> None:
         self.factory = factory
         self.catalog = catalog
+        self.official_references = official_references
+        self.producer_version = (
+            snapshot_digest(
+                {"producer": PRODUCER_VERSION, "official_manifest": official_references.digest}
+            )
+            if official_references
+            else PRODUCER_VERSION
+        )
         self._tasks: dict[uuid.UUID, asyncio.Task[None]] = {}
         self._slots = asyncio.Semaphore(concurrency)
         self._poller: asyncio.Task[None] | None = None
@@ -252,7 +267,7 @@ class FactProductionRuntime:
         existing = await session.scalar(
             select(FactProductionJob).where(
                 FactProductionJob.doc_id == doc.doc_id,
-                FactProductionJob.producer_version == PRODUCER_VERSION,
+                FactProductionJob.producer_version == self.producer_version,
             )
         )
         if existing:
@@ -260,11 +275,16 @@ class FactProductionRuntime:
         if check_existing:
             await verify_stored_source(session, doc.doc_id, parsed)
         snapshot, digest = freeze_source(parsed)
+        if self.official_references is not None:
+            snapshot["official_reference"] = await asyncio.to_thread(
+                self.official_references.freeze, doc.file_hash
+            )
+            digest = snapshot_digest(snapshot)
         resolution = identify_issuer(raw, parsed, catalog=self.catalog)
         job = FactProductionJob(
             job_id=uuid.uuid4(),
             doc_id=doc.doc_id,
-            producer_version=PRODUCER_VERSION,
+            producer_version=self.producer_version,
             producer_sha256=self.producer_sha256,
             source_file_sha256=doc.file_hash,
             source_snapshot=snapshot,
@@ -296,7 +316,7 @@ class FactProductionRuntime:
         existing = await session.scalar(
             select(FactProductionJob).where(
                 FactProductionJob.doc_id == doc.doc_id,
-                FactProductionJob.producer_version == PRODUCER_VERSION,
+                FactProductionJob.producer_version == self.producer_version,
             )
         )
         if existing:
@@ -307,10 +327,14 @@ class FactProductionRuntime:
             "filename": filename,
             "ocr_enabled": ocr_enabled,
         }
+        if self.official_references is not None:
+            payload["official_reference"] = await asyncio.to_thread(
+                self.official_references.freeze, doc.file_hash
+            )
         job = FactProductionJob(
             job_id=uuid.uuid4(),
             doc_id=doc.doc_id,
-            producer_version=PRODUCER_VERSION,
+            producer_version=self.producer_version,
             producer_sha256=self.producer_sha256,
             source_file_sha256=doc.file_hash,
             source_snapshot=payload,
@@ -350,7 +374,11 @@ class FactProductionRuntime:
                     jobs = (
                         await session.scalars(
                             select(FactProductionJob.job_id)
-                            .where(FactProductionJob.status.in_(["pending", "running"]))
+                            .where(
+                                FactProductionJob.status.in_(["pending", "running"]),
+                                FactProductionJob.producer_version == self.producer_version,
+                                FactProductionJob.producer_sha256 == self.producer_sha256,
+                            )
                             .order_by(FactProductionJob.created_at)
                             .limit(32)
                         )
@@ -417,7 +445,7 @@ class FactProductionRuntime:
                 raise RunStateConflictError("事实作业执行身份已失效")
             if (
                 job.producer_sha256 != self.producer_sha256
-                or job.producer_version != PRODUCER_VERSION
+                or job.producer_version != self.producer_version
             ):
                 raise RunStateConflictError("事实处理版本变化，不能重解释冻结输入")
             doc = await session.get(Document, job.doc_id)
@@ -488,8 +516,18 @@ class FactProductionRuntime:
             )
             if other_entity is not None:
                 raise RunStateConflictError("已有来源事实属于另一主体，禁止静默改绑")
-            if job.entity_value is None:
+            if job.entity_value is None or job.entity_namespace is None:
                 raise RunStateConflictError("事实作业缺少冻结输入或主体绑定")
+            observations, accession, reference = restore_official_reference(
+                payload.get("official_reference"),
+                source_file_sha256=job.source_file_sha256,
+                entity_key=job.entity_value,
+                namespace=job.entity_namespace,
+            )
+            if self.official_references is not None and (
+                reference is None or reference["manifest_sha256"] != self.official_references.digest
+            ):
+                raise RunStateConflictError("事实作业缺少所配置的冻结官方输入")
             report = await run_facts_pipeline(
                 session,
                 entity_id=job.entity_id,
@@ -497,13 +535,32 @@ class FactProductionRuntime:
                 parsed=parsed,
                 entity_key=job.entity_value,
                 llm=None,
-                observations=(),
+                observations=observations,
+                accession=accession,
+            )
+            active_counts = dict(
+                (
+                    await session.execute(
+                        select(Fact.xbrl_agreement, func.count())
+                        .join(TableCell, Fact.source_cell_id == TableCell.cell_id)
+                        .join(Table, TableCell.table_id == Table.table_id)
+                        .where(Table.doc_id == job.doc_id, Fact.superseded_by.is_(None))
+                        .group_by(Fact.xbrl_agreement)
+                    )
+                )
+                .tuples()
+                .all()
             )
             job.result = {
                 "commit": asdict(report.commit),
                 "extraction_gaps_written": report.extraction_gaps_written,
                 "warnings": report.warnings,
-                "independent_source_validation": "no_data",
+                "independent_source_validation": "completed" if observations else "no_data",
+                "official_reference": reference,
+                "candidate_validation_counts": dict(
+                    Counter(v.agreement.value for v in report.validations)
+                ),
+                "active_fact_validation_counts": active_counts,
                 "model_calls": 0,
                 "external_requests": 0,
             }
@@ -533,7 +590,10 @@ class FactProductionRuntime:
                 raise NotFoundError("事实作业不存在")
             if job.status != "awaiting_entity":
                 raise RunStateConflictError("仅待确认主体的作业可以确认")
-            if job.producer_sha256 != self.producer_sha256:
+            if (
+                job.producer_sha256 != self.producer_sha256
+                or job.producer_version != self.producer_version
+            ):
                 raise RunStateConflictError("事实处理版本变化")
             known = {
                 e["value"]
@@ -580,7 +640,10 @@ class FactProductionRuntime:
             if job is None:
                 raise NotFoundError("事实作业不存在")
             if job.status == "failed":
-                if job.producer_sha256 != self.producer_sha256:
+                if (
+                    job.producer_sha256 != self.producer_sha256
+                    or job.producer_version != self.producer_version
+                ):
                     raise RunStateConflictError("事实处理版本变化")
                 job.status, job.error, job.finished_at = "pending", None, None
                 _event(session, job, "retry_requested")

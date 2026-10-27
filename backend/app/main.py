@@ -58,6 +58,7 @@ from app.embed.client import (
     reset_embedding,
 )
 from app.facts.issuer import IssuerCatalog
+from app.facts.official_reference import OfficialReferenceManifest
 from app.facts.production import FactProductionRuntime
 from app.gating.runtime import GovernanceRuntime
 from app.health.checks import build_default_registry
@@ -213,10 +214,22 @@ def create_app(
                     ),
                     ingest_config.issuer_catalog_sha256,
                 )
+            official_references = None
+            if (
+                ingest_config.official_reference_manifest_file
+                and ingest_config.official_reference_manifest_sha256
+            ):
+                manifest_path = resolve_backend_path(ingest_config.official_reference_manifest_file)
+                official_references = OfficialReferenceManifest(
+                    await asyncio.to_thread(manifest_path.read_bytes),
+                    ingest_config.official_reference_manifest_sha256,
+                    manifest_path.parent,
+                )
             app.state.facts = FactProductionRuntime(
                 ingest_session_factory
                 or async_sessionmaker(engine, expire_on_commit=False, autoflush=False),
                 catalog=catalog,
+                official_references=official_references,
                 concurrency=ingest_config.max_concurrent_jobs,
             )
             app.state.facts.start_recovery()
