@@ -8,7 +8,7 @@ from datetime import date
 from typing import Literal
 from uuid import NAMESPACE_URL, UUID, uuid5
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from app.diligence.contracts import (
     AnalysisPeriod,
@@ -42,6 +42,7 @@ from app.diligence.inputs import (
     observation_id,
 )
 from app.diligence.report import NumericOccurrence, RenderedReport, RenderPolicy, display_value
+from app.facts.models import Agreement
 from app.grounding.text import verify_text_numbers
 from app.rules.engine import RuleResult, evaluate_rules
 
@@ -133,7 +134,9 @@ def _receivable_method_notice(inputs: DiligenceInputs) -> ReceivableMethodNotice
 
 
 class DiligenceAnalysis(FrozenContract):
-    schema_version: Literal["p5-diligence-report-v2"] = "p5-diligence-report-v2"
+    schema_version: Literal["p5-diligence-report-v2", "p5-diligence-report-v3"] = (
+        "p5-diligence-report-v2"
+    )
     input_sha256: Sha256
     policy_sha256: Sha256
     policy_basis: Name
@@ -157,6 +160,19 @@ class DiligenceAnalysis(FrozenContract):
     receivable_method: ReceivableMethodNotice | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    source_validation: tuple[tuple[UUID, Agreement], ...] = Field(
+        default=(), exclude_if=lambda values: not values
+    )
+
+    @model_validator(mode="after")
+    def validation_version(self) -> DiligenceAnalysis:
+        if self.source_validation and self.schema_version != "p5-diligence-report-v3":
+            raise ValueError("独立来源状态必须使用新版报告契约")
+        if len({fid for fid, _ in self.source_validation}) != len(self.source_validation):
+            raise ValueError("报告独立来源状态身份重复")
+        if any(state == Agreement.MISMATCH for _, state in self.source_validation):
+            raise ValueError("独立来源冲突事实不能作为报告合格输入")
+        return self
 
 
 def prepare_draft(inputs: DiligenceInputs, rules: tuple[RuleResult, ...]) -> BusinessDraft:
@@ -454,12 +470,30 @@ def assemble_report(
         "同业": ("R10",),
         "治理披露": ("R11", "R12"),
     }
+    disclose_validation = inputs.schema_version == "p5-diligence-inputs-v2"
+    source_validation = (
+        tuple(
+            sorted(
+                (
+                    (fact.fact_id, fact.xbrl_agreement)
+                    for snapshot in (inputs.target, *(peer.snapshot for peer in inputs.peers))
+                    for fact in snapshot.snapshot.facts
+                ),
+                key=lambda item: str(item[0]),
+            )
+        )
+        if disclose_validation
+        else ()
+    )
+    unverified = disclose_validation and (
+        not source_validation or any(state == Agreement.NO_DATA for _, state in source_validation)
+    )
     sections = []
     for name in SECTION_NAMES:
         missing = (
             any(r.code in grouped[name] for r in unassessed)
             if name in grouped
-            else bool(inputs.target.snapshot.gaps)
+            else bool(inputs.target.snapshot.gaps) or unverified
             if name == "输入质量"
             else bool(evidence.gaps)
             if name in ("待核实及被排除假设", "重大及一般发现")
@@ -477,13 +511,17 @@ def assemble_report(
             )
         )
     result = DiligenceAnalysis(
+        schema_version="p5-diligence-report-v3"
+        if disclose_validation
+        else "p5-diligence-report-v2",
+        source_validation=source_validation,
         input_sha256=inputs.sha256,
         policy_sha256=inputs.policy.sha256,
         policy_basis=inputs.policy.threshold_basis,
         input_gaps=inputs.target.snapshot.gaps,
         analysis_scope=inputs.target.snapshot.analysis,
         status="degraded"
-        if gaps or evidence.failures or inputs.target.snapshot.gaps
+        if gaps or evidence.failures or inputs.target.snapshot.gaps or unverified
         else "completed",
         sections=tuple(sections),
         rules=draft.rules,
@@ -580,6 +618,7 @@ def render_diligence(
     report: DiligenceAnalysis, policy: RenderPolicy = RenderPolicy()
 ) -> RenderedReport:
     claims = {c.claim_id: c for c in report.claims}
+    validation = dict(report.source_validation)
     lines = [
         "# 尽调报告",
         "",
@@ -592,7 +631,13 @@ def render_diligence(
     ]
     for section in report.sections:
         lines.extend([f"## {section.name}", "", f"章节状态：{section.status}", ""])
-        if section.name in ("勾稽", "异动", "同业", "治理披露"):
+        if section.name == "输入质量" and report.schema_version == "p5-diligence-report-v3":
+            lines.append(
+                "独立来源核验未覆盖全部输入；相关数值仍按原件抽取呈现，核验状态列在数字声明下。"
+                if not validation or Agreement.NO_DATA in validation.values()
+                else "已记录输入的独立来源比对状态；具体状态列在数字声明下，仍须核对口径及原件。"
+            )
+        elif section.name in ("勾稽", "异动", "同业", "治理披露"):
             codes = {
                 "勾稽": {f"R{i:02}" for i in range(1, 6)},
                 "异动": {f"R{i:02}" for i in range(6, 10)},
@@ -660,6 +705,26 @@ def render_diligence(
                         f"{claim.unit}{measurement}；声明 `{claim.claim_id}`",
                     ]
                 )
+                if report.schema_version == "p5-diligence-report-v3":
+                    required = (
+                        {item.fact_id for item in claim.inputs}
+                        if claim.source_kind == "calculation"
+                        else {claim.source_id}
+                    )
+                    states = {validation.get(fid) if fid is not None else None for fid in required}
+                    validation_notice = (
+                        "未登记独立来源状态"
+                        if None in states or not states
+                        else "未验证"
+                        if Agreement.NO_DATA in states
+                        else "舍入差异"
+                        if Agreement.ROUNDING_DIFF in states
+                        else "匹配"
+                    )
+                    prefix = (
+                        "派生值的输入核验" if claim.source_kind == "calculation" else "独立来源核验"
+                    )
+                    lines.append(f"  - {prefix}：{validation_notice}。")
                 for citation in report.citations:
                     if claim.claim_id in citation.claim_ids:
                         source = citation.source

@@ -381,7 +381,10 @@ def observation_id(target_sha: str, code: str, period: AnalysisPeriod) -> UUID:
 
 
 class DiligenceInputs(FrozenContract):
-    schema_version: Literal["p5-diligence-inputs-v1"] = "p5-diligence-inputs-v1"
+    # 新输入要求报告披露独立来源状态；显式v1保留历史输入/报告的逐字重放。
+    schema_version: Literal["p5-diligence-inputs-v1", "p5-diligence-inputs-v2"] = (
+        "p5-diligence-inputs-v2"
+    )
     target: SnapshotArtifact
     attribution: AttributionSettings | None = None
     retrieval_manifest_sha256: Sha256 | None = None

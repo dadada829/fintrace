@@ -3,6 +3,7 @@
 from typing import Any
 from uuid import UUID
 
+from pydantic import ValidationError as ContractValidationError
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -55,7 +56,10 @@ async def create_diligence(
         raise ValidationError("创建时没有装配冻结的检索运行时")
     if inputs.attribution is not None and not inputs.attribution.profile.verified:
         raise ValidationError("创建时归因供应商能力仍未验证")
-    body = WorkflowRequest(goal=business_goal(inputs), diligence_input_sha256=inputs.sha256)
+    try:
+        body = WorkflowRequest(goal=business_goal(inputs), diligence_input_sha256=inputs.sha256)
+    except ContractValidationError as exc:
+        raise ValidationError("尽调分析范围不符合工作流约束，请缩小文档或期间范围") from exc
     digest = canonical_args_sha256(
         {
             "input_sha256": input_sha256,

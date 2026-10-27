@@ -1,0 +1,3909 @@
+{
+  "schema_version": "p5-diligence-inputs-v1",
+  "target": {
+    "schema_version": "p5-snapshot-artifact-v1",
+    "snapshot_sha256": "a14f612dfa131f4312e2a71884a55befab5a696614638fa93407689e1776532b",
+    "snapshot": {
+      "schema_version": "p5-facts-snapshot-v1",
+      "analysis": {
+        "schema_version": "p5-analysis-scope-v1",
+        "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+        "scope": "consolidated",
+        "currency": "USD",
+        "periods": [
+          {
+            "kind": "duration",
+            "start": "2025-02-01",
+            "end": "2026-01-31"
+          },
+          {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2025-01-31"
+          },
+          {
+            "kind": "duration",
+            "start": "2023-02-01",
+            "end": "2024-01-31"
+          },
+          {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2026-01-31"
+          },
+          {
+            "kind": "duration",
+            "start": "2024-02-01",
+            "end": "2025-01-31"
+          }
+        ],
+        "documents": [
+          {
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "version": 1,
+            "source_kind": "native_pdf",
+            "original_bytes": 1287649,
+            "parser_version": "upload-facts-232b93c265ce0cfa718908d4dd200336a7be6b31b963a24bb849010c60f982cd"
+          }
+        ]
+      },
+      "environment": {
+        "binding_sha256": "d20f8444928c5691241527f87e0ad55c709feb082cef11948f1b2a600a96431d",
+        "schema_sha256": "b0082c20fd5fd247869d9792f3a269e16b0be8a5f69e6c593a9c45194c92cf64",
+        "migration_revisions": [
+          "20261026_1200_upload_facts"
+        ],
+        "validation_version": "p5-qualified-cell-v1"
+      },
+      "decimal_policy": {
+        "precision": 28,
+        "rounding": "ROUND_HALF_EVEN",
+        "version": "p5-decimal-v1-p2-default-context"
+      },
+      "facts": [
+        {
+          "fact_id": "06a7eee3-7bf7-4eb7-a578-5125ca05e7f0",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "total_liabilities",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "3286098",
+          "label": "Total liabilities",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "c8da1349-4ffa-49e7-bfaa-be2627a0b5a8",
+            "row": 23,
+            "col": 1,
+            "chunk_id": "59d0bf1a-ee7a-4d1c-bf39-29d3060bd40e",
+            "page": 83,
+            "bbox": [
+              "437.39996337890625",
+              "397.72293526785717",
+              "511.7086579695992",
+              "408.90987723214283"
+            ],
+            "raw_text": "3,286,098",
+            "raw_sha256": "8acaea804258c49db261b9349b10a138c2d7b866c97076b4054b1df033bdc894",
+            "header_path": [
+              "January 31, 2026"
+            ],
+            "cell_value": "3286098"
+          }
+        },
+        {
+          "fact_id": "097e447a-7721-47bc-90fd-afa023871ab8",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "total_assets",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "2766536",
+          "label": "Total assets",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "dfeafbfc-c18b-4901-88f4-d0600d86984c",
+            "row": 12,
+            "col": 2,
+            "chunk_id": "c7013b1d-97c6-43a3-970b-5df78f0f33e5",
+            "page": 83,
+            "bbox": [
+              "443.4749755859375",
+              "275.529052734375",
+              "511.7086579695992",
+              "287.55345394736844"
+            ],
+            "raw_text": "2,766,536",
+            "raw_sha256": "f426b523fe8b13f4ebad8a3ae8d7e1e8e8b5a8f5e4de6ad217a58a1d8cd8bb7a",
+            "header_path": [
+              "January 31, 2026"
+            ],
+            "cell_value": "2766536"
+          }
+        },
+        {
+          "fact_id": "0d6cedfc-ff60-48ac-bfb0-c28a51d13f27",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "goodwill",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "199606",
+          "label": "Goodwill",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "dda99a3c-80c2-4769-9a46-b50cebf5904f",
+            "row": 10,
+            "col": 1,
+            "chunk_id": "d6f1420e-16ba-4d5a-ac62-14fc93f8f76f",
+            "page": 83,
+            "bbox": [
+              "437.39996337890625",
+              "254.4765625",
+              "511.7086579695992",
+              "265.27734375"
+            ],
+            "raw_text": "199,606",
+            "raw_sha256": "e4d1acf8475c4423b8cf7b7884ecd582a1611349303c487ecacd6457cdc78339",
+            "header_path": [
+              "January 31, 2026"
+            ],
+            "cell_value": "199606"
+          }
+        },
+        {
+          "fact_id": "0dfa390a-3bd2-4fbe-b5a0-5dbfbdf19887",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "total_equity",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "-553734",
+          "label": "Total stockholders' deficit",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "29594aa3-3dff-4839-980d-9a6efbca56fd",
+            "row": 32,
+            "col": 4,
+            "chunk_id": "26b276fe-6550-4691-95e1-2248c7f7f0a8",
+            "page": 83,
+            "bbox": [
+              "517.7249755859375",
+              "522.5979352678571",
+              "591.7850952148438",
+              "533.380615234375"
+            ],
+            "raw_text": "(553,734)",
+            "raw_sha256": "e953274f3f1d9762c0fa845666e8ec1d98ee095edf97ff3b0b6e9b3556ccbc4a",
+            "header_path": [
+              "January 31, 2025"
+            ],
+            "cell_value": "-553734"
+          }
+        },
+        {
+          "fact_id": "0ee67adc-0fa1-4e56-a861-0a9cba5970d5",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "total_current_liabilities",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "1314059",
+          "label": "Total current liabilities",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "86615b22-3044-48f8-a48d-2ca1e5927ecb",
+            "row": 18,
+            "col": 1,
+            "chunk_id": "5e6277a5-808a-4f0a-88e6-6074d32d9e75",
+            "page": 83,
+            "bbox": [
+              "437.39996337890625",
+              "345.4575892857143",
+              "511.7086579695992",
+              "356.40234375"
+            ],
+            "raw_text": "1,314,059",
+            "raw_sha256": "12b314b0d41ad9a5b7ee0b7b996af007f6a8c15392c5cf8f10c62b44417190f1",
+            "header_path": [
+              "January 31, 2026"
+            ],
+            "cell_value": "1314059"
+          }
+        },
+        {
+          "fact_id": "16fcf240-0a73-4282-968c-85ee6e7aa578",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "accounts_receivable_net",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "177627",
+          "label": "Accounts receivable, net of allowances of $299 and $499",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "3dec3de1-c301-4e86-a744-911baf46cdf4",
+            "row": 4,
+            "col": 4,
+            "chunk_id": "50baeca3-5d4e-460f-8c0e-3ce04b4ab505",
+            "page": 83,
+            "bbox": [
+              "517.7249755859375",
+              "191.703125",
+              "591.7850952148438",
+              "202.50390625"
+            ],
+            "raw_text": "177,627",
+            "raw_sha256": "33fed2476a1858add32bdae76126eeff56b5fe4f0b843ebb380f28e647f9577b",
+            "header_path": [
+              "January 31, 2025"
+            ],
+            "cell_value": "177627"
+          }
+        },
+        {
+          "fact_id": "1f42668a-2cc7-488c-8669-d9a61d7cd10f",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "research_and_development",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2024-02-01",
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "531615",
+          "label": "Research and development",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "68abe559-171b-4734-93df-4a13c402de33",
+            "row": 12,
+            "col": 5,
+            "chunk_id": "53dfed96-a204-49f2-9b7a-799cbf4882ab",
+            "page": 84,
+            "bbox": [
+              "436.7249755859375",
+              "270",
+              "510.40797302246096",
+              "280.125"
+            ],
+            "raw_text": "531,615",
+            "raw_sha256": "35ddbc47a9a47240bd5c4336d2dd1a1956d1e9dfe27bfc900ff9a2b0e9bbe34a",
+            "header_path": [
+              "Year Ended January 31, 2025"
+            ],
+            "cell_value": "531615"
+          }
+        },
+        {
+          "fact_id": "1f442d5a-7b03-44f9-8373-271d1fd19b72",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "cfo_operating",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2025-02-01",
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "282908",
+          "label": "Net cash provided by (used in) operating activities",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8b19fef1-7fc2-4d3b-8787-53046f360deb",
+            "table_ordinal": 111,
+            "cell_id": "e9fd3adb-c10e-4e20-8648-bd1ba7a0b1cf",
+            "row": 17,
+            "col": 1,
+            "chunk_id": "73a1563e-2732-47ba-98ec-ee56a62072e8",
+            "page": 87,
+            "bbox": [
+              "340.8749694824219",
+              "305.24637276785717",
+              "419.8953529165573",
+              "316.04715401785717"
+            ],
+            "raw_text": "282,908",
+            "raw_sha256": "dbdb30703f702c3a1ef1e1fd6792fd2ef6b7d2665b3c0bb8a1c5a319235bc488",
+            "header_path": [
+              "Year Ended January 31, 2026"
+            ],
+            "cell_value": "282908"
+          }
+        },
+        {
+          "fact_id": "25666210-b562-4b9c-8dca-1d2fb0c2f9bb",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "operating_income",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2023-02-01",
+            "end": "2024-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "-306506",
+          "label": "Loss from operations",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "a6aef722-a9dd-40a5-8828-aee2a92f481a",
+            "row": 17,
+            "col": 8,
+            "chunk_id": "64c0e4aa-482c-4d44-986a-79741e536bf9",
+            "page": 84,
+            "bbox": [
+              "517.0499267578125",
+              "323.32421875",
+              "590.5034423828125",
+              "333.44921875"
+            ],
+            "raw_text": "(306,506)",
+            "raw_sha256": "aa9871a2ee24832863a0c0a9563f2aed6063ac0e8cadcae59e0946997ffdf3be",
+            "header_path": [
+              "Year Ended January 31, 2024"
+            ],
+            "cell_value": "-306506"
+          }
+        },
+        {
+          "fact_id": "265540f9-ec0e-4d7e-b5eb-cb8b9af5deb1",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "net_income",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2024-02-01",
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "-1154820",
+          "label": "Net loss",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "8b830bc5-488b-4cdb-9723-4beeeb773a99",
+            "row": 24,
+            "col": 6,
+            "chunk_id": "5efc5720-1580-4b51-9dda-574c8efeb7ce",
+            "page": 84,
+            "bbox": [
+              "442.1249694824219",
+              "396.7821514423077",
+              "510.40797302246096",
+              "408.375"
+            ],
+            "raw_text": "(1,154,820)",
+            "raw_sha256": "e3297caee5f1f9dcc6590e3a2d09fba1356c7d8a0ccc78e35f2f396ae84674c0",
+            "header_path": [
+              "Year Ended January 31, 2025"
+            ],
+            "cell_value": "-1154820"
+          }
+        },
+        {
+          "fact_id": "27d229c6-d0fc-43f7-803b-aad0e9eefa81",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "interest_expense",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2024-02-01",
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "-41253",
+          "label": "Interest expense",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "e84a0e70-cf01-49b7-91e6-71b9e8b4ab7a",
+            "row": 19,
+            "col": 5,
+            "chunk_id": "7069c13c-38c9-488c-adf6-b1159bae9da9",
+            "page": 84,
+            "bbox": [
+              "436.7249755859375",
+              "343.57421875",
+              "510.40797302246096",
+              "354.375"
+            ],
+            "raw_text": "(41,253)",
+            "raw_sha256": "c69a79e11c894926b83b6405efcb2b703a3c5227fdb008b16ab788a207b3314c",
+            "header_path": [
+              "Year Ended January 31, 2025"
+            ],
+            "cell_value": "-41253"
+          }
+        },
+        {
+          "fact_id": "2965dc44-98ca-4eb8-a0cc-6f0f605e4ce8",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "capital_expenditure",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2023-02-01",
+            "end": "2024-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "-12333",
+          "label": "Purchases of property and equipment",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8b19fef1-7fc2-4d3b-8787-53046f360deb",
+            "table_ordinal": 111,
+            "cell_id": "de4ae4b6-ff97-433a-a1ee-9d1aeabd473c",
+            "row": 19,
+            "col": 7,
+            "chunk_id": "3a86bbd2-1f5c-4e74-90ff-e1736d435e0f",
+            "page": 87,
+            "bbox": [
+              "511.64996337890625",
+              "326.02734375",
+              "591.0749315803433",
+              "335.4765625"
+            ],
+            "raw_text": "(12,333)",
+            "raw_sha256": "e6ec0f07b1ed9fc00935f018cd628a6efc02dbfad561bcc77026aaaba197f695",
+            "header_path": [
+              "Year Ended January 31, 2024"
+            ],
+            "cell_value": "-12333"
+          }
+        },
+        {
+          "fact_id": "299a62b6-7499-459b-950f-8ea56c64bd42",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "interest_income",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2025-02-01",
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "52157",
+          "label": "Interest income",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "0cfea3ba-c651-461b-9ab8-dc41b954513a",
+            "row": 18,
+            "col": 2,
+            "chunk_id": "9c162889-4530-4b04-b156-2818c2aa776a",
+            "page": 84,
+            "bbox": [
+              "357.0749816894531",
+              "333.44921875",
+              "430.7579791259766",
+              "343.57421875"
+            ],
+            "raw_text": "52,157",
+            "raw_sha256": "be03d74d6f35d601432e5c0d85b52be6b1089641533c3ca509f1578b2c610c78",
+            "header_path": [
+              "Year Ended January 31, 2026"
+            ],
+            "cell_value": "52157"
+          }
+        },
+        {
+          "fact_id": "2bb34be9-ed8e-4c18-a44e-5e27a48e0132",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "interest_income",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2023-02-01",
+            "end": "2024-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "11216",
+          "label": "Interest income",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "bc569689-3483-4254-b5dd-1b97e10cb43b",
+            "row": 18,
+            "col": 8,
+            "chunk_id": "9c162889-4530-4b04-b156-2818c2aa776a",
+            "page": 84,
+            "bbox": [
+              "517.0499267578125",
+              "333.44921875",
+              "590.5034423828125",
+              "343.57421875"
+            ],
+            "raw_text": "11,216",
+            "raw_sha256": "dafb82afaf131cccf741c0ff476468cc1882fadbc09a6bd50a6489d606c2f286",
+            "header_path": [
+              "Year Ended January 31, 2024"
+            ],
+            "cell_value": "11216"
+          }
+        },
+        {
+          "fact_id": "2d1cc9e0-1035-4f24-ae91-39963b09c6aa",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "capital_expenditure",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2024-02-01",
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "-16885",
+          "label": "Purchases of property and equipment",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8b19fef1-7fc2-4d3b-8787-53046f360deb",
+            "table_ordinal": 111,
+            "cell_id": "45affdfb-971e-44c9-827e-19d46d061ca7",
+            "row": 19,
+            "col": 4,
+            "chunk_id": "3a86bbd2-1f5c-4e74-90ff-e1736d435e0f",
+            "page": 87,
+            "bbox": [
+              "426.5999755859375",
+              "326.02734375",
+              "505.6203447870848",
+              "335.4765625"
+            ],
+            "raw_text": "(16,885)",
+            "raw_sha256": "8b127ac202fa172c25965e85e99d584914bfe94ba8ff2c596fdcd8e9832eb53c",
+            "header_path": [
+              "Year Ended January 31, 2025"
+            ],
+            "cell_value": "-16885"
+          }
+        },
+        {
+          "fact_id": "30113a55-3e19-4ee5-a76c-dd84b4769d40",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "gross_profit",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2023-02-01",
+            "end": "2024-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "482930",
+          "label": "Gross profit",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "3958c12d-70a2-41f6-a1f6-4ae366fa435e",
+            "row": 10,
+            "col": 8,
+            "chunk_id": "41f98e4f-f82b-49bf-b42f-fba606339d47",
+            "page": 84,
+            "bbox": [
+              "517.0499267578125",
+              "249.07421875",
+              "590.5034423828125",
+              "259.875"
+            ],
+            "raw_text": "482,930",
+            "raw_sha256": "9ff1370761124cb1cb9f70338c1d4cc4968a9f785e0e8461f23a8d3538d78fac",
+            "header_path": [
+              "Year Ended January 31, 2024"
+            ],
+            "cell_value": "482930"
+          }
+        },
+        {
+          "fact_id": "3259eadd-e5ee-4310-82e0-2cf3e2837a4b",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "deferred_revenue_current",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "1068754",
+          "label": "Deferred revenue",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "a2570c72-ffc5-4001-871c-a518a396e5ee",
+            "row": 17,
+            "col": 1,
+            "chunk_id": "59e12dbb-ba58-4c92-8915-16d92c851d66",
+            "page": 83,
+            "bbox": [
+              "437.39996337890625",
+              "334.8046875",
+              "511.7086579695992",
+              "345.4575892857143"
+            ],
+            "raw_text": "1,068,754",
+            "raw_sha256": "79fdbe2fc8f082f141c2d6b6485bbc464d1919f1176c89ba65fcef291eb5fa80",
+            "header_path": [
+              "January 31, 2026"
+            ],
+            "cell_value": "1068754"
+          }
+        },
+        {
+          "fact_id": "33426749-4c35-4261-9cc4-ce7f7a75f689",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "general_and_administrative",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2025-02-01",
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "257029",
+          "label": "General and administrative",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "1f95bc63-3cb5-4652-9479-0f56212397d4",
+            "row": 14,
+            "col": 2,
+            "chunk_id": "9c3711ac-d3ec-47a1-b5f1-ac77d5113f6e",
+            "page": 84,
+            "bbox": [
+              "357.0749816894531",
+              "290.92578125",
+              "430.7579791259766",
+              "301.1829993206522"
+            ],
+            "raw_text": "257,029",
+            "raw_sha256": "8ee52bb13538b5469cf81c1e33d3b104c1042098d6f11651e2382de0ef2e8829",
+            "header_path": [
+              "Year Ended January 31, 2026"
+            ],
+            "cell_value": "257029"
+          }
+        },
+        {
+          "fact_id": "35e1d645-fde3-4ae5-bd15-652417dce014",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "cash_and_equivalents",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "380196",
+          "label": "Cash and cash equivalents",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "f812e6cd-fbb7-4bec-bcf8-c4c24bdb608d",
+            "row": 2,
+            "col": 2,
+            "chunk_id": "54f2ea25-8e0b-43cb-9073-35f289c53661",
+            "page": 83,
+            "bbox": [
+              "443.4749755859375",
+              "171.453125",
+              "511.7086579695992",
+              "181.578125"
+            ],
+            "raw_text": "380,196",
+            "raw_sha256": "419ac7c84e4fe76ac0da2da4ab547e7edc56f82abf7c6ee8da5fc40196d41e19",
+            "header_path": [
+              "January 31, 2026"
+            ],
+            "cell_value": "380196"
+          }
+        },
+        {
+          "fact_id": "39c2f631-c22a-49ce-8573-3991d2c704da",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "cfo_operating",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2023-02-01",
+            "end": "2024-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "-4518",
+          "label": "Net cash provided by (used in) operating activities",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8b19fef1-7fc2-4d3b-8787-53046f360deb",
+            "table_ordinal": 111,
+            "cell_id": "4f7a381e-4c8e-4196-b7a1-0763fc090fd9",
+            "row": 17,
+            "col": 7,
+            "chunk_id": "73a1563e-2732-47ba-98ec-ee56a62072e8",
+            "page": 87,
+            "bbox": [
+              "511.64996337890625",
+              "305.24637276785717",
+              "591.0749315803433",
+              "316.04715401785717"
+            ],
+            "raw_text": "(4,518)",
+            "raw_sha256": "a821cfa904a0347b678990c269fbbfa2366951228c739910c5401b77e924dbd1",
+            "header_path": [
+              "Year Ended January 31, 2024"
+            ],
+            "cell_value": "-4518"
+          }
+        },
+        {
+          "fact_id": "3c8ab0ed-6007-493e-8304-8bdff3ebfadf",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "net_income",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2023-02-01",
+            "end": "2024-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "-354158",
+          "label": "Net loss",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "a1cb6a10-00c3-427c-b1b8-a95b4075face",
+            "row": 24,
+            "col": 9,
+            "chunk_id": "5efc5720-1580-4b51-9dda-574c8efeb7ce",
+            "page": 84,
+            "bbox": [
+              "522.449951171875",
+              "396.7821514423077",
+              "590.5034423828125",
+              "408.375"
+            ],
+            "raw_text": "(354,158)",
+            "raw_sha256": "dbeb0e91347d3ef3ec6d14312668d949536b3650a0447b31b68a6863050063c5",
+            "header_path": [
+              "Year Ended January 31, 2024"
+            ],
+            "cell_value": "-354158"
+          }
+        },
+        {
+          "fact_id": "3ea15b44-2614-4c8a-aaf2-7b886435cc80",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "net_income",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2025-02-01",
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "-348828",
+          "label": "Net loss",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "51c7636e-0e35-46c1-b281-f9d2fa5586b6",
+            "row": 24,
+            "col": 3,
+            "chunk_id": "5efc5720-1580-4b51-9dda-574c8efeb7ce",
+            "page": 84,
+            "bbox": [
+              "362.4749755859375",
+              "396.7821514423077",
+              "430.7579791259766",
+              "408.375"
+            ],
+            "raw_text": "(348,828)",
+            "raw_sha256": "a9eefdb05b24ea0dbb320eb6abbc6d26755b199e72dc18193e4e283bc14b4df4",
+            "header_path": [
+              "Year Ended January 31, 2026"
+            ],
+            "cell_value": "-348828"
+          }
+        },
+        {
+          "fact_id": "42523581-c3df-49fc-ab18-6c66e565bdb1",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "cfi_investing",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2023-02-01",
+            "end": "2024-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "-93623",
+          "label": "Net cash used in investing activities",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8b19fef1-7fc2-4d3b-8787-53046f360deb",
+            "table_ordinal": 111,
+            "cell_id": "3d575689-7920-4b8b-b3b3-f04c3ec981b7",
+            "row": 25,
+            "col": 7,
+            "chunk_id": "07b1c56b-29b2-46b3-836c-9275c0ba4181",
+            "page": 87,
+            "bbox": [
+              "511.64996337890625",
+              "385.57059151785717",
+              "591.0749315803433",
+              "396.08175223214283"
+            ],
+            "raw_text": "(93,623)",
+            "raw_sha256": "5fecb12bdf9e07e9fd60e3b337768b1657bad571444f3a068d1819b2a60f9ff7",
+            "header_path": [
+              "Year Ended January 31, 2024"
+            ],
+            "cell_value": "-93623"
+          }
+        },
+        {
+          "fact_id": "431fc5d7-6475-4cd6-9957-ae301bdabce0",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "depreciation_amortization",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2024-02-01",
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "28868",
+          "label": "Depreciation and amortization",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8b19fef1-7fc2-4d3b-8787-53046f360deb",
+            "table_ordinal": 111,
+            "cell_id": "6565ea9e-c61f-4232-b5ea-330e19ac4b35",
+            "row": 3,
+            "col": 4,
+            "chunk_id": "206af2c4-9d93-4df1-bf55-43a0892e5569",
+            "page": 87,
+            "bbox": [
+              "426.5999755859375",
+              "166.0546875",
+              "505.6203447870848",
+              "176.1796875"
+            ],
+            "raw_text": "28,868",
+            "raw_sha256": "fd625c332691309daaa6bafd43bc7e07ef97a8bce1b28f46f831ad3f2068f76b",
+            "header_path": [
+              "Year Ended January 31, 2025"
+            ],
+            "cell_value": "28868"
+          }
+        },
+        {
+          "fact_id": "4994e95c-7b51-4406-a297-134e76e59913",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "additional_paid_in_capital",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "2291829",
+          "label": "Additional paid-in capital",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "2c32cd30-aacb-42aa-aeaa-b93c76ccd3ae",
+            "row": 29,
+            "col": 4,
+            "chunk_id": "a7fd40da-39a6-4328-a510-b8a751a8b157",
+            "page": 83,
+            "bbox": [
+              "517.7249755859375",
+              "491.40234375",
+              "591.7850952148438",
+              "501.52734375"
+            ],
+            "raw_text": "2,291,829",
+            "raw_sha256": "bb7d972d160f4b2496d68afa23bf88e403f74ab22fc0aad70e99b922495c144c",
+            "header_path": [
+              "January 31, 2025"
+            ],
+            "cell_value": "2291829"
+          }
+        },
+        {
+          "fact_id": "529fb87a-a0f9-4c3e-995b-34548d28c210",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "total_equity",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "-519562",
+          "label": "Total stockholders' deficit",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "447beb52-c600-472a-a5ec-630201782d5d",
+            "row": 32,
+            "col": 1,
+            "chunk_id": "26b276fe-6550-4691-95e1-2248c7f7f0a8",
+            "page": 83,
+            "bbox": [
+              "437.39996337890625",
+              "522.5979352678571",
+              "511.7086579695992",
+              "533.380615234375"
+            ],
+            "raw_text": "(519,562)",
+            "raw_sha256": "a7fe799ee20643f260db8205483af9d1b8b09f3916e4bb9ccf6ed90d40aa6422",
+            "header_path": [
+              "January 31, 2026"
+            ],
+            "cell_value": "-519562"
+          }
+        },
+        {
+          "fact_id": "5b6880c6-22bc-4e4d-bc7c-24598970e34c",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "additional_paid_in_capital",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "2662861",
+          "label": "Additional paid-in capital",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "e0466928-c6d7-4d42-ba35-bbe545d369ba",
+            "row": 29,
+            "col": 1,
+            "chunk_id": "a7fd40da-39a6-4328-a510-b8a751a8b157",
+            "page": 83,
+            "bbox": [
+              "437.39996337890625",
+              "491.40234375",
+              "511.7086579695992",
+              "501.52734375"
+            ],
+            "raw_text": "2,662,861",
+            "raw_sha256": "4a1576584e9581a2b1d425c72e7d2de540ef1e135c7d3320f84d3fec2316f75c",
+            "header_path": [
+              "January 31, 2026"
+            ],
+            "cell_value": "2662861"
+          }
+        },
+        {
+          "fact_id": "5eb3b0e2-39bc-40c3-bc02-0e09a2b4aad7",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "total_assets",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "1422974",
+          "label": "Total assets",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "f8970e04-68d1-4d33-a283-5ab8389b5be7",
+            "row": 12,
+            "col": 5,
+            "chunk_id": "c7013b1d-97c6-43a3-970b-5df78f0f33e5",
+            "page": 83,
+            "bbox": [
+              "523.7999267578125",
+              "275.529052734375",
+              "591.7850952148438",
+              "287.55345394736844"
+            ],
+            "raw_text": "1,422,974",
+            "raw_sha256": "cbfcf9882217fc8e45e1ece0b33c9a544a4508ddd9d969451e57d93bc7ed05c4",
+            "header_path": [
+              "January 31, 2025"
+            ],
+            "cell_value": "1422974"
+          }
+        },
+        {
+          "fact_id": "6089a1a7-6f0b-40dd-a315-91d17157b457",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "total_operating_expenses",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2025-02-01",
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "1399730",
+          "label": "Total operating expenses",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "2adf6b7a-d6d4-49a9-832a-4473eca9fc9d",
+            "row": 15,
+            "col": 2,
+            "chunk_id": "4f5def31-3eaf-469b-8c64-8ab6f0baf787",
+            "page": 84,
+            "bbox": [
+              "357.0749816894531",
+              "301.1829993206522",
+              "430.7579791259766",
+              "312.3919836956522"
+            ],
+            "raw_text": "1,399,730",
+            "raw_sha256": "9c5a60c74f58dcf5f3a30181035b86a64cace6b07e04d78d283a8d49d2b11b44",
+            "header_path": [
+              "Year Ended January 31, 2026"
+            ],
+            "cell_value": "1399730"
+          }
+        },
+        {
+          "fact_id": "62897884-5caf-45f5-82a5-29234244ad51",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "goodwill",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "100343",
+          "label": "Goodwill",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "b6afe688-a5e8-45d0-9821-61c6feb90c65",
+            "row": 10,
+            "col": 4,
+            "chunk_id": "d6f1420e-16ba-4d5a-ac62-14fc93f8f76f",
+            "page": 83,
+            "bbox": [
+              "517.7249755859375",
+              "254.4765625",
+              "591.7850952148438",
+              "265.27734375"
+            ],
+            "raw_text": "100,343",
+            "raw_sha256": "f435f3dce0ca5912e26cdd75bb39f589bf7d1b56f26e1b011c46c317ff256b26",
+            "header_path": [
+              "January 31, 2025"
+            ],
+            "cell_value": "100343"
+          }
+        },
+        {
+          "fact_id": "679df902-324b-423b-b0ce-e787ea6a8e33",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "research_and_development",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2025-02-01",
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "373682",
+          "label": "Research and development",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "b467e4e0-6ccd-4b79-bcae-eb81cb20fb9b",
+            "row": 12,
+            "col": 2,
+            "chunk_id": "53dfed96-a204-49f2-9b7a-799cbf4882ab",
+            "page": 84,
+            "bbox": [
+              "357.0749816894531",
+              "270",
+              "430.7579791259766",
+              "280.125"
+            ],
+            "raw_text": "373,682",
+            "raw_sha256": "58d00f1462792c295342139e0851d198fb44cbb0af2c84327cbc488a15d21fd6",
+            "header_path": [
+              "Year Ended January 31, 2026"
+            ],
+            "cell_value": "373682"
+          }
+        },
+        {
+          "fact_id": "697efeb9-2549-462e-a2bb-f9f96ea8d25a",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "capital_expenditure",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2025-02-01",
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "-29631",
+          "label": "Purchases of property and equipment",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8b19fef1-7fc2-4d3b-8787-53046f360deb",
+            "table_ordinal": 111,
+            "cell_id": "eb95dbb2-ccf2-4ea4-bbfd-c1271d6f4b1a",
+            "row": 19,
+            "col": 1,
+            "chunk_id": "3a86bbd2-1f5c-4e74-90ff-e1736d435e0f",
+            "page": 87,
+            "bbox": [
+              "340.8749694824219",
+              "326.02734375",
+              "419.8953529165573",
+              "335.4765625"
+            ],
+            "raw_text": "(29,631)",
+            "raw_sha256": "1f2b4334cab17833bbdd8e4afb82354631ee49f23b21b832e69ca10be606a9fa",
+            "header_path": [
+              "Year Ended January 31, 2026"
+            ],
+            "cell_value": "-29631"
+          }
+        },
+        {
+          "fact_id": "6a94adfe-e994-4de7-a1fb-73435f8cc9c0",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "interest_income",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2024-02-01",
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "25353",
+          "label": "Interest income",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "12ce684d-ccd1-483a-87fe-da576ee902c7",
+            "row": 18,
+            "col": 5,
+            "chunk_id": "9c162889-4530-4b04-b156-2818c2aa776a",
+            "page": 84,
+            "bbox": [
+              "436.7249755859375",
+              "333.44921875",
+              "510.40797302246096",
+              "343.57421875"
+            ],
+            "raw_text": "25,353",
+            "raw_sha256": "9b9ac4681292c5fa368d4aaec16d9af8d647d7cc068295106aef51382903e8d6",
+            "header_path": [
+              "Year Ended January 31, 2025"
+            ],
+            "cell_value": "25353"
+          }
+        },
+        {
+          "fact_id": "70cc72f6-d65e-4c71-b6a3-1833a81f4867",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "cost_of_revenue",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2025-02-01",
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "261877",
+          "label": "Total cost of revenue",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "7fd66ebf-bcdd-4773-93ed-2ae1bd4d68dd",
+            "row": 8,
+            "col": 2,
+            "chunk_id": "b2073776-0b67-4e73-8cb2-f5969b448027",
+            "page": 84,
+            "bbox": [
+              "357.0749816894531",
+              "227.3443444293478",
+              "430.7579791259766",
+              "238.4056555706522"
+            ],
+            "raw_text": "261,877",
+            "raw_sha256": "4fd49221a9f9c8a99ad6e58ad5d9e06d59878eeb467c9af9cbdafcc23386fe76",
+            "header_path": [
+              "Year Ended January 31, 2026"
+            ],
+            "cell_value": "261877"
+          }
+        },
+        {
+          "fact_id": "74c81789-aa8f-4622-8b58-64a92420887c",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "cfi_investing",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2025-02-01",
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "-830089",
+          "label": "Net cash used in investing activities",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8b19fef1-7fc2-4d3b-8787-53046f360deb",
+            "table_ordinal": 111,
+            "cell_id": "d06e7fbc-0e2e-45ce-9306-5831365369cf",
+            "row": 25,
+            "col": 1,
+            "chunk_id": "07b1c56b-29b2-46b3-836c-9275c0ba4181",
+            "page": 87,
+            "bbox": [
+              "340.8749694824219",
+              "385.57059151785717",
+              "419.8953529165573",
+              "396.08175223214283"
+            ],
+            "raw_text": "(830,089)",
+            "raw_sha256": "df0e13956084be38bca9f96497c7f79844e10bd80d2e97fc305c86b747fe87e1",
+            "header_path": [
+              "Year Ended January 31, 2026"
+            ],
+            "cell_value": "-830089"
+          }
+        },
+        {
+          "fact_id": "74fee2c2-f11c-4bdc-b8a0-6e51f55b1269",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "research_and_development",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2023-02-01",
+            "end": "2024-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "206527",
+          "label": "Research and development",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "5c290919-c2fd-4029-8132-c87b8741f73e",
+            "row": 12,
+            "col": 8,
+            "chunk_id": "53dfed96-a204-49f2-9b7a-799cbf4882ab",
+            "page": 84,
+            "bbox": [
+              "517.0499267578125",
+              "270",
+              "590.5034423828125",
+              "280.125"
+            ],
+            "raw_text": "206,527",
+            "raw_sha256": "f676cd2b06c3fbb612eab4f2807e25bca5a3382200098d520c0fa23ebbe7580e",
+            "header_path": [
+              "Year Ended January 31, 2024"
+            ],
+            "cell_value": "206527"
+          }
+        },
+        {
+          "fact_id": "774842d4-82ab-4bfc-99c0-238b6746d9a3",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "accounts_payable",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "15329",
+          "label": "Accounts payable",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "3b21e32c-0764-403a-b92e-427fd985f0b5",
+            "row": 15,
+            "col": 2,
+            "chunk_id": "f2dc3913-9eff-46d7-b4b0-3f213e63aed4",
+            "page": 83,
+            "bbox": [
+              "443.4749755859375",
+              "313.87890625",
+              "511.7086579695992",
+              "324.6796875"
+            ],
+            "raw_text": "15,329",
+            "raw_sha256": "f4cef094739658fea368828e97d72e2faf431399e786004f651045d438b59764",
+            "header_path": [
+              "January 31, 2026"
+            ],
+            "cell_value": "15329"
+          }
+        },
+        {
+          "fact_id": "7aabd585-7780-4e0d-86fe-88eb9516b56f",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "deferred_revenue_noncurrent",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "642370",
+          "label": "Deferred revenue, noncurrent",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "ade54ad1-f7b5-4ad9-8869-f381b3b630f5",
+            "row": 19,
+            "col": 4,
+            "chunk_id": "dd260c70-9c13-4c0b-8ac3-b60653501809",
+            "page": 83,
+            "bbox": [
+              "517.7249755859375",
+              "356.40234375",
+              "591.7850952148438",
+              "366.52734375"
+            ],
+            "raw_text": "642,370",
+            "raw_sha256": "c2e2aabca854ccd434e5e92952084518d83be233a9abaa50ce475f9f27d6901f",
+            "header_path": [
+              "January 31, 2025"
+            ],
+            "cell_value": "642370"
+          }
+        },
+        {
+          "fact_id": "8690bb13-bb23-499b-957c-07e98baac8a8",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "general_and_administrative",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2024-02-01",
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "355695",
+          "label": "General and administrative",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "0f899ac0-7789-49ef-8485-8acd941d6222",
+            "row": 14,
+            "col": 5,
+            "chunk_id": "9c3711ac-d3ec-47a1-b5f1-ac77d5113f6e",
+            "page": 84,
+            "bbox": [
+              "436.7249755859375",
+              "290.92578125",
+              "510.40797302246096",
+              "301.1829993206522"
+            ],
+            "raw_text": "355,695",
+            "raw_sha256": "b060b4831ff235c89bf0756a4b3542c4588122ee3a78bc1095b77389d8148f1b",
+            "header_path": [
+              "Year Ended January 31, 2025"
+            ],
+            "cell_value": "355695"
+          }
+        },
+        {
+          "fact_id": "8b34a0e9-ce5f-49d3-bb0d-3c05da574b8b",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "gross_profit",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2024-02-01",
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "620796",
+          "label": "Gross profit",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "bbb2b140-2ac1-4882-a5fd-0b44bacca7a1",
+            "row": 10,
+            "col": 5,
+            "chunk_id": "41f98e4f-f82b-49bf-b42f-fba606339d47",
+            "page": 84,
+            "bbox": [
+              "436.7249755859375",
+              "249.07421875",
+              "510.40797302246096",
+              "259.875"
+            ],
+            "raw_text": "620,796",
+            "raw_sha256": "3b1ca3b9000ba586e0ca4eda612dc8d28c27348e7b737a623eec8cae844e5d3d",
+            "header_path": [
+              "Year Ended January 31, 2025"
+            ],
+            "cell_value": "620796"
+          }
+        },
+        {
+          "fact_id": "8d287ae4-be5d-498a-8d6c-c8899b8a665c",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "interest_expense",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2023-02-01",
+            "end": "2024-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "-30295",
+          "label": "Interest expense",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "1a4df8f6-9e3f-4187-8091-f006b2df6a8b",
+            "row": 19,
+            "col": 8,
+            "chunk_id": "7069c13c-38c9-488c-adf6-b1159bae9da9",
+            "page": 84,
+            "bbox": [
+              "517.0499267578125",
+              "343.57421875",
+              "590.5034423828125",
+              "354.375"
+            ],
+            "raw_text": "(30,295)",
+            "raw_sha256": "8219970fcd8cc1936e9f8a379f161f85d1d2b44214bcccbe1b6be9972fca9e37",
+            "header_path": [
+              "Year Ended January 31, 2024"
+            ],
+            "cell_value": "-30295"
+          }
+        },
+        {
+          "fact_id": "925aab3d-24b1-4257-948d-05ec97b6d86f",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "total_revenue",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2024-02-01",
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "886544",
+          "label": "Total revenue",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "51121f24-42bc-43da-80b4-7c3dc66d4d19",
+            "row": 3,
+            "col": 5,
+            "chunk_id": "80ef6ae5-32ad-4003-b2fe-97d1d00bcb3b",
+            "page": 84,
+            "bbox": [
+              "436.7249755859375",
+              "174.2806555706522",
+              "510.40797302246096",
+              "185.0814368206522"
+            ],
+            "raw_text": "886,544",
+            "raw_sha256": "7b5e35a1acd3dc3a52a79a627711f5042298398fb24bf88fd3d28e15d6825be8",
+            "header_path": [
+              "Year Ended January 31, 2025"
+            ],
+            "cell_value": "886544"
+          }
+        },
+        {
+          "fact_id": "970213bd-a095-452f-bb7c-4c395abaf7fc",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "cfo_operating",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2024-02-01",
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "48228",
+          "label": "Net cash provided by (used in) operating activities",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8b19fef1-7fc2-4d3b-8787-53046f360deb",
+            "table_ordinal": 111,
+            "cell_id": "221b0c80-0b50-4fd1-bac7-fa6d1ab6345d",
+            "row": 17,
+            "col": 4,
+            "chunk_id": "73a1563e-2732-47ba-98ec-ee56a62072e8",
+            "page": 87,
+            "bbox": [
+              "426.5999755859375",
+              "305.24637276785717",
+              "505.6203447870848",
+              "316.04715401785717"
+            ],
+            "raw_text": "48,228",
+            "raw_sha256": "84a563dde9c97cd9437dd9da94f2bf5cceba0bb93d9d4fdc9ae28c1f30ee8fd2",
+            "header_path": [
+              "Year Ended January 31, 2025"
+            ],
+            "cell_value": "48228"
+          }
+        },
+        {
+          "fact_id": "97c9f7e5-f3ca-4257-b113-53aec8cc2e53",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "property_plant_equipment",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "53194",
+          "label": "Property and equipment, net",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "bad763c2-97a1-426d-80d7-10103d0ba903",
+            "row": 8,
+            "col": 4,
+            "chunk_id": "dea997f5-aec6-45ce-9b36-af88ad8914ea",
+            "page": 83,
+            "bbox": [
+              "517.7249755859375",
+              "234.2265625",
+              "591.7850952148438",
+              "244.3515625"
+            ],
+            "raw_text": "53,194",
+            "raw_sha256": "6615fc11d001b543daa615ef240fef8ca85de6acb3fe5963e09e52d3ff218f03",
+            "header_path": [
+              "January 31, 2025"
+            ],
+            "cell_value": "53194"
+          }
+        },
+        {
+          "fact_id": "9803690f-f406-4c03-b4de-4156bf8dee38",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "deferred_revenue_current",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "777135",
+          "label": "Deferred revenue",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "0cf017b1-5dca-43db-9557-1b54343635a7",
+            "row": 17,
+            "col": 4,
+            "chunk_id": "59e12dbb-ba58-4c92-8915-16d92c851d66",
+            "page": 83,
+            "bbox": [
+              "517.7249755859375",
+              "334.8046875",
+              "591.7850952148438",
+              "345.4575892857143"
+            ],
+            "raw_text": "777,135",
+            "raw_sha256": "129a5d4250b2b127e8ba4a640056e110ae40fd9667aa6069a97411d3457e8a4b",
+            "header_path": [
+              "January 31, 2025"
+            ],
+            "cell_value": "777135"
+          }
+        },
+        {
+          "fact_id": "a03a27bc-51bd-43f3-8c2e-71b3ea5a985f",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "total_revenue",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2025-02-01",
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "1316191",
+          "label": "Total revenue",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "5cdb9534-0ca9-41a4-8b8b-fee48087b18f",
+            "row": 3,
+            "col": 2,
+            "chunk_id": "80ef6ae5-32ad-4003-b2fe-97d1d00bcb3b",
+            "page": 84,
+            "bbox": [
+              "357.0749816894531",
+              "174.2806555706522",
+              "430.7579791259766",
+              "185.0814368206522"
+            ],
+            "raw_text": "1,316,191",
+            "raw_sha256": "0435d9d1346ce2ad3421f31e5aaf33309700363e89dc6a2b2aa34dc6e1ef0126",
+            "header_path": [
+              "Year Ended January 31, 2026"
+            ],
+            "cell_value": "1316191"
+          }
+        },
+        {
+          "fact_id": "a3198887-dcf3-4494-a0ba-d2a43bb5043f",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "accounts_receivable_net",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "256773",
+          "label": "Accounts receivable, net of allowances of $299 and $499",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "6b7183f7-a276-4964-abd6-af8e1132e562",
+            "row": 4,
+            "col": 1,
+            "chunk_id": "50baeca3-5d4e-460f-8c0e-3ce04b4ab505",
+            "page": 83,
+            "bbox": [
+              "437.39996337890625",
+              "191.703125",
+              "511.7086579695992",
+              "202.50390625"
+            ],
+            "raw_text": "256,773",
+            "raw_sha256": "6e310a117ae4e802246a53e20c11745cc08328e9c0db7a700f63508d621a9947",
+            "header_path": [
+              "January 31, 2026"
+            ],
+            "cell_value": "256773"
+          }
+        },
+        {
+          "fact_id": "a3492378-3aec-4dd7-bf17-afbd18315ee4",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "cash_and_equivalents",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "186331",
+          "label": "Cash and cash equivalents",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "b9f69e2a-be10-40b1-86ee-330798ea5de8",
+            "row": 2,
+            "col": 5,
+            "chunk_id": "54f2ea25-8e0b-43cb-9073-35f289c53661",
+            "page": 83,
+            "bbox": [
+              "523.7999267578125",
+              "171.453125",
+              "591.7850952148438",
+              "181.578125"
+            ],
+            "raw_text": "186,331",
+            "raw_sha256": "b6b3524b63fb5a93768306e4b3acc99899e129a7515d53da563a143360b9660a",
+            "header_path": [
+              "January 31, 2025"
+            ],
+            "cell_value": "186331"
+          }
+        },
+        {
+          "fact_id": "a487a65c-2178-4750-b285-9e97387cb815",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "prepaid_and_other_current_assets",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "102951",
+          "label": "Prepaid expenses and other current assets",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "a5173bc3-9fa9-4afc-9c80-d546a82a6992",
+            "row": 6,
+            "col": 4,
+            "chunk_id": "08c2fe1f-259d-4600-8ecf-fe369e66a866",
+            "page": 83,
+            "bbox": [
+              "517.7249755859375",
+              "212.62890625",
+              "591.7850952148438",
+              "223.28487723214286"
+            ],
+            "raw_text": "102,951",
+            "raw_sha256": "6553517b4645b8f96cc3c75538c275d71745f4fa1afb454698cce758f26f2121",
+            "header_path": [
+              "January 31, 2025"
+            ],
+            "cell_value": "102951"
+          }
+        },
+        {
+          "fact_id": "a4885da4-a9c5-4ca9-9225-891541bec9b6",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "income_tax_expense",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2023-02-01",
+            "end": "2024-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "26689",
+          "label": "Income tax expense",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "1fac22af-d446-4ff8-a33e-373e6a0e5170",
+            "row": 23,
+            "col": 8,
+            "chunk_id": "3fb90002-40f8-414b-aa5e-a99eb034a65e",
+            "page": 84,
+            "bbox": [
+              "517.0499267578125",
+              "386.1015625",
+              "590.5034423828125",
+              "396.7821514423077"
+            ],
+            "raw_text": "26,689",
+            "raw_sha256": "5b1b73b3d7fb1cb888d0697e96adf1747c68df745d3d94e719210d20c8d4dd33",
+            "header_path": [
+              "Year Ended January 31, 2024"
+            ],
+            "cell_value": "26689"
+          }
+        },
+        {
+          "fact_id": "aa81d98e-d596-46ed-8b51-75afffbce435",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "cost_of_revenue",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2023-02-01",
+            "end": "2024-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "144962",
+          "label": "Total cost of revenue",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "a4447f2b-e7c3-40fc-9afe-289836de193e",
+            "row": 8,
+            "col": 8,
+            "chunk_id": "b2073776-0b67-4e73-8cb2-f5969b448027",
+            "page": 84,
+            "bbox": [
+              "517.0499267578125",
+              "227.3443444293478",
+              "590.5034423828125",
+              "238.4056555706522"
+            ],
+            "raw_text": "144,962",
+            "raw_sha256": "95925ab85c4aac4f795d0b170124b32c948968d1f4321ac8ebd49fb53e61ccdb",
+            "header_path": [
+              "Year Ended January 31, 2024"
+            ],
+            "cell_value": "144962"
+          }
+        },
+        {
+          "fact_id": "aade179b-0280-42d3-ad56-e7db1b42d536",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "deferred_revenue_noncurrent",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "776547",
+          "label": "Deferred revenue, noncurrent",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "e85e978a-5842-49ed-9149-5e5851508de9",
+            "row": 19,
+            "col": 1,
+            "chunk_id": "dd260c70-9c13-4c0b-8ac3-b60653501809",
+            "page": 83,
+            "bbox": [
+              "437.39996337890625",
+              "356.40234375",
+              "511.7086579695992",
+              "366.52734375"
+            ],
+            "raw_text": "776,547",
+            "raw_sha256": "1bfa82a0961881dea8e421863ffba79c184fcdf8ce6f0132327945cf54cc899b",
+            "header_path": [
+              "January 31, 2026"
+            ],
+            "cell_value": "776547"
+          }
+        },
+        {
+          "fact_id": "afd3f47e-9fd6-44b0-b6b8-778c39bb10aa",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "income_before_tax",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2024-02-01",
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "-1148452",
+          "label": "Loss before income taxes",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "fec03882-e3af-4b40-a5ce-75dabe826b62",
+            "row": 22,
+            "col": 5,
+            "chunk_id": "f55776b6-cfce-41fb-a957-7a203ee121f7",
+            "page": 84,
+            "bbox": [
+              "436.7249755859375",
+              "375.1685631793478",
+              "510.40797302246096",
+              "386.1015625"
+            ],
+            "raw_text": "(1,148,452)",
+            "raw_sha256": "ab723d60e75a4e959575e0b6b7d30b7384227f833c506679a24429fa709868c5",
+            "header_path": [
+              "Year Ended January 31, 2025"
+            ],
+            "cell_value": "-1148452"
+          }
+        },
+        {
+          "fact_id": "b0aa51a4-dd63-4026-979b-76ac3f469a48",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "operating_income",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2025-02-01",
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "-345416",
+          "label": "Loss from operations",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "40ba7692-e2af-4948-8e58-23092fc2c381",
+            "row": 17,
+            "col": 2,
+            "chunk_id": "64c0e4aa-482c-4d44-986a-79741e536bf9",
+            "page": 84,
+            "bbox": [
+              "357.0749816894531",
+              "323.32421875",
+              "430.7579791259766",
+              "333.44921875"
+            ],
+            "raw_text": "(345,416)",
+            "raw_sha256": "131cf9c8642e8342d9f525b1ac638ccaf6474983b0f65a94d9184ed1a8a641ef",
+            "header_path": [
+              "Year Ended January 31, 2026"
+            ],
+            "cell_value": "-345416"
+          }
+        },
+        {
+          "fact_id": "b0e4357f-6dc4-4fdb-a242-634edf71aa90",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "total_revenue",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2023-02-01",
+            "end": "2024-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "627892",
+          "label": "Total revenue",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "809a8a50-fef3-4e3c-9465-db4a934f288e",
+            "row": 3,
+            "col": 8,
+            "chunk_id": "80ef6ae5-32ad-4003-b2fe-97d1d00bcb3b",
+            "page": 84,
+            "bbox": [
+              "517.0499267578125",
+              "174.2806555706522",
+              "590.5034423828125",
+              "185.0814368206522"
+            ],
+            "raw_text": "627,892",
+            "raw_sha256": "7053a3cdda8011d6b7e45a7f5105435a3b785f00de7413163627fdd1360e4c60",
+            "header_path": [
+              "Year Ended January 31, 2024"
+            ],
+            "cell_value": "627892"
+          }
+        },
+        {
+          "fact_id": "b15cc24c-c725-4dd8-a87a-476f01945a97",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "total_operating_expenses",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2023-02-01",
+            "end": "2024-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "789436",
+          "label": "Total operating expenses",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "e4138f67-f876-4670-b9e8-b5255f5b2fdf",
+            "row": 15,
+            "col": 8,
+            "chunk_id": "4f5def31-3eaf-469b-8c64-8ab6f0baf787",
+            "page": 84,
+            "bbox": [
+              "517.0499267578125",
+              "301.1829993206522",
+              "590.5034423828125",
+              "312.3919836956522"
+            ],
+            "raw_text": "789,436",
+            "raw_sha256": "8e6016cfb268d69e0769504b99be1b88acfe3bbf73358430201a9e41e72a7f9b",
+            "header_path": [
+              "Year Ended January 31, 2024"
+            ],
+            "cell_value": "789436"
+          }
+        },
+        {
+          "fact_id": "b4fed707-ceac-4704-a275-7ab4967ba147",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "property_plant_equipment",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "83830",
+          "label": "Property and equipment, net",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "c3db1178-0576-42da-84c6-27eb4b534aa8",
+            "row": 8,
+            "col": 1,
+            "chunk_id": "dea997f5-aec6-45ce-9b36-af88ad8914ea",
+            "page": 83,
+            "bbox": [
+              "437.39996337890625",
+              "234.2265625",
+              "511.7086579695992",
+              "244.3515625"
+            ],
+            "raw_text": "83,830",
+            "raw_sha256": "11170ec4f8ccaf209b1d083511ecc52d09b455e4f791e31b95658d8d1b5f3e8e",
+            "header_path": [
+              "January 31, 2026"
+            ],
+            "cell_value": "83830"
+          }
+        },
+        {
+          "fact_id": "c66e93b8-0fa1-436d-9965-469f7d08d723",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "gross_profit",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2025-02-01",
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "1054314",
+          "label": "Gross profit",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "26edb192-7c6b-4379-8362-4b3d89d74e1d",
+            "row": 10,
+            "col": 2,
+            "chunk_id": "41f98e4f-f82b-49bf-b42f-fba606339d47",
+            "page": 84,
+            "bbox": [
+              "357.0749816894531",
+              "249.07421875",
+              "430.7579791259766",
+              "259.875"
+            ],
+            "raw_text": "1,054,314",
+            "raw_sha256": "5af7f77e95e77c93d8c5892f43f687d9f76f2f0665fc44e040e3cb95539562a6",
+            "header_path": [
+              "Year Ended January 31, 2026"
+            ],
+            "cell_value": "1054314"
+          }
+        },
+        {
+          "fact_id": "c8189d58-5c97-4273-a09f-4afd3adde35c",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "operating_income",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2024-02-01",
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "-1134032",
+          "label": "Loss from operations",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "a28bd1d8-bec4-4441-acf2-6fc08f039196",
+            "row": 17,
+            "col": 5,
+            "chunk_id": "64c0e4aa-482c-4d44-986a-79741e536bf9",
+            "page": 84,
+            "bbox": [
+              "436.7249755859375",
+              "323.32421875",
+              "510.40797302246096",
+              "333.44921875"
+            ],
+            "raw_text": "(1,134,032)",
+            "raw_sha256": "017b1a430f1696b40895d5c938a90c586ab8f7cc4992c40955707c650c186d51",
+            "header_path": [
+              "Year Ended January 31, 2025"
+            ],
+            "cell_value": "-1134032"
+          }
+        },
+        {
+          "fact_id": "c88d4a88-b517-42e1-ae7f-e64783936b8c",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "accounts_payable",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "10439",
+          "label": "Accounts payable",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "b1c54269-af92-4b30-a269-e812b4d8b303",
+            "row": 15,
+            "col": 5,
+            "chunk_id": "f2dc3913-9eff-46d7-b4b0-3f213e63aed4",
+            "page": 83,
+            "bbox": [
+              "523.7999267578125",
+              "313.87890625",
+              "591.7850952148438",
+              "324.6796875"
+            ],
+            "raw_text": "10,439",
+            "raw_sha256": "f851b80d56fc10f8bbbf871d2053fb56268d5b3bb59ef47255f940170093e505",
+            "header_path": [
+              "January 31, 2025"
+            ],
+            "cell_value": "10439"
+          }
+        },
+        {
+          "fact_id": "ce9ddd2c-b981-42f9-a3d1-ea46032b6914",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "cfi_investing",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2024-02-01",
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "-383442",
+          "label": "Net cash used in investing activities",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8b19fef1-7fc2-4d3b-8787-53046f360deb",
+            "table_ordinal": 111,
+            "cell_id": "a3da2987-cccb-4791-8d88-c017da3e6a8c",
+            "row": 25,
+            "col": 4,
+            "chunk_id": "07b1c56b-29b2-46b3-836c-9275c0ba4181",
+            "page": 87,
+            "bbox": [
+              "426.5999755859375",
+              "385.57059151785717",
+              "505.6203447870848",
+              "396.08175223214283"
+            ],
+            "raw_text": "(383,442)",
+            "raw_sha256": "256d5b937eb73316b9daea2a6cf370c234cabf39a3da0d44238aa3527ab251e2",
+            "header_path": [
+              "Year Ended January 31, 2025"
+            ],
+            "cell_value": "-383442"
+          }
+        },
+        {
+          "fact_id": "d061b9d0-0c06-4280-89b0-aa3336a0028c",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "income_before_tax",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2025-02-01",
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "-326473",
+          "label": "Loss before income taxes",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "f79f0b3d-9962-4416-b9ed-ab70bec39fa9",
+            "row": 22,
+            "col": 2,
+            "chunk_id": "f55776b6-cfce-41fb-a957-7a203ee121f7",
+            "page": 84,
+            "bbox": [
+              "357.0749816894531",
+              "375.1685631793478",
+              "430.7579791259766",
+              "386.1015625"
+            ],
+            "raw_text": "(326,473)",
+            "raw_sha256": "35c97be6b873e30926d0b93d1adad28f5b1f1ed5377c2a3a899a59ffc17d2ab3",
+            "header_path": [
+              "Year Ended January 31, 2026"
+            ],
+            "cell_value": "-326473"
+          }
+        },
+        {
+          "fact_id": "d799b6f6-5f11-4ab0-ab4d-339d119c55d3",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "general_and_administrative",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2023-02-01",
+            "end": "2024-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "100377",
+          "label": "General and administrative",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "661bc365-bec8-400b-bdf5-23bb45479d22",
+            "row": 14,
+            "col": 8,
+            "chunk_id": "9c3711ac-d3ec-47a1-b5f1-ac77d5113f6e",
+            "page": 84,
+            "bbox": [
+              "517.0499267578125",
+              "290.92578125",
+              "590.5034423828125",
+              "301.1829993206522"
+            ],
+            "raw_text": "100,377",
+            "raw_sha256": "6efe4682e4f1ea1d8384a613529938198b3855ed0aa6b9add145e68bcc4dc59e",
+            "header_path": [
+              "Year Ended January 31, 2024"
+            ],
+            "cell_value": "100377"
+          }
+        },
+        {
+          "fact_id": "e111aa91-f3df-4a81-9df4-4de31209aacd",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "income_tax_expense",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2024-02-01",
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "6368",
+          "label": "Income tax expense",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "78f22f81-93ce-4203-8f45-6fb9f497d7d4",
+            "row": 23,
+            "col": 5,
+            "chunk_id": "3fb90002-40f8-414b-aa5e-a99eb034a65e",
+            "page": 84,
+            "bbox": [
+              "436.7249755859375",
+              "386.1015625",
+              "510.40797302246096",
+              "396.7821514423077"
+            ],
+            "raw_text": "6,368",
+            "raw_sha256": "1ba4f62a2fa87e059100e95fb4155975340eb952ae615590b69a47516711ee6a",
+            "header_path": [
+              "Year Ended January 31, 2025"
+            ],
+            "cell_value": "6368"
+          }
+        },
+        {
+          "fact_id": "e2ca3972-d004-4e43-b811-49c815020c8f",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "total_liabilities",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "1976708",
+          "label": "Total liabilities",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "338e741e-493c-46e7-9177-4a8c0c25f1ac",
+            "row": 23,
+            "col": 4,
+            "chunk_id": "59d0bf1a-ee7a-4d1c-bf39-29d3060bd40e",
+            "page": 83,
+            "bbox": [
+              "517.7249755859375",
+              "397.72293526785717",
+              "591.7850952148438",
+              "408.90987723214283"
+            ],
+            "raw_text": "1,976,708",
+            "raw_sha256": "a8f03d2765e4500f4d3a36db15496b3d27920b0fabc91af8b3f9c5e28bc57240",
+            "header_path": [
+              "January 31, 2025"
+            ],
+            "cell_value": "1976708"
+          }
+        },
+        {
+          "fact_id": "e43a3a74-1c40-4620-ac74-edacf34b54bd",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "income_tax_expense",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2025-02-01",
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "22355",
+          "label": "Income tax expense",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "bc3148dc-e9ce-4a28-beb2-f4afc3d01a0e",
+            "row": 23,
+            "col": 2,
+            "chunk_id": "3fb90002-40f8-414b-aa5e-a99eb034a65e",
+            "page": 84,
+            "bbox": [
+              "357.0749816894531",
+              "386.1015625",
+              "430.7579791259766",
+              "396.7821514423077"
+            ],
+            "raw_text": "22,355",
+            "raw_sha256": "dd3e4d209193e0dd7a589101e8a8a56ebc71093ad14c3cb9e06f50f0b66610d8",
+            "header_path": [
+              "Year Ended January 31, 2026"
+            ],
+            "cell_value": "22355"
+          }
+        },
+        {
+          "fact_id": "e76c5e4d-a7c7-44a3-bdc8-7fcc95114c2b",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "depreciation_amortization",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2025-02-01",
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "37115",
+          "label": "Depreciation and amortization",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8b19fef1-7fc2-4d3b-8787-53046f360deb",
+            "table_ordinal": 111,
+            "cell_id": "37055825-fabe-4820-acea-933a249014f7",
+            "row": 3,
+            "col": 1,
+            "chunk_id": "206af2c4-9d93-4df1-bf55-43a0892e5569",
+            "page": 87,
+            "bbox": [
+              "340.8749694824219",
+              "166.0546875",
+              "419.8953529165573",
+              "176.1796875"
+            ],
+            "raw_text": "37,115",
+            "raw_sha256": "ef355ea09f1087d84b50bf75d5fbbd8c35bd2fcf8a1c4715052713541bc614fb",
+            "header_path": [
+              "Year Ended January 31, 2026"
+            ],
+            "cell_value": "37115"
+          }
+        },
+        {
+          "fact_id": "e85ad3e1-ff6a-4159-b610-033fe4eb0f68",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "income_before_tax",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2023-02-01",
+            "end": "2024-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "-327469",
+          "label": "Loss before income taxes",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "c941b239-2fe7-4e57-84f0-58c2a64e6076",
+            "row": 22,
+            "col": 8,
+            "chunk_id": "f55776b6-cfce-41fb-a957-7a203ee121f7",
+            "page": 84,
+            "bbox": [
+              "517.0499267578125",
+              "375.1685631793478",
+              "590.5034423828125",
+              "386.1015625"
+            ],
+            "raw_text": "(327,469)",
+            "raw_sha256": "2ea81edfcf3b68533b2e86868bbc47576089c8762385fa561663844c9e4cf862",
+            "header_path": [
+              "Year Ended January 31, 2024"
+            ],
+            "cell_value": "-327469"
+          }
+        },
+        {
+          "fact_id": "e9efb1c9-78dd-45c1-b9b0-df7d56c5b58f",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "total_current_assets",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "1077641",
+          "label": "Total current assets",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "7f664146-0e9d-4c59-b94b-b16e84ec283b",
+            "row": 7,
+            "col": 4,
+            "chunk_id": "b53488ec-8c52-4fa7-b95f-cebdf51cf71c",
+            "page": 83,
+            "bbox": [
+              "517.7249755859375",
+              "223.28487723214286",
+              "591.7850952148438",
+              "234.2265625"
+            ],
+            "raw_text": "1,077,641",
+            "raw_sha256": "0b4a767fdd98e7a04cd4f1138c4d936fcdda11efd750df29c8a3eb4f7e3851e0",
+            "header_path": [
+              "January 31, 2025"
+            ],
+            "cell_value": "1077641"
+          }
+        },
+        {
+          "fact_id": "ea9a29cf-acbb-4983-a17b-3eb8356d3b92",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "total_current_liabilities",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "950176",
+          "label": "Total current liabilities",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "55dc4a71-a190-433d-9444-e004f28e872f",
+            "row": 18,
+            "col": 4,
+            "chunk_id": "5e6277a5-808a-4f0a-88e6-6074d32d9e75",
+            "page": 83,
+            "bbox": [
+              "517.7249755859375",
+              "345.4575892857143",
+              "591.7850952148438",
+              "356.40234375"
+            ],
+            "raw_text": "950,176",
+            "raw_sha256": "06f5f496b3eaff662141e40006b5f4c50a3ca8bc4808d460439b9e3641e7178b",
+            "header_path": [
+              "January 31, 2025"
+            ],
+            "cell_value": "950176"
+          }
+        },
+        {
+          "fact_id": "efe09d9c-bb04-4b0a-ab60-9ddcf014811c",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "interest_expense",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2025-02-01",
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "-17227",
+          "label": "Interest expense",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "68ad03a4-8f87-4b34-a957-049f1f3be2bb",
+            "row": 19,
+            "col": 2,
+            "chunk_id": "7069c13c-38c9-488c-adf6-b1159bae9da9",
+            "page": 84,
+            "bbox": [
+              "357.0749816894531",
+              "343.57421875",
+              "430.7579791259766",
+              "354.375"
+            ],
+            "raw_text": "(17,227)",
+            "raw_sha256": "4fc602b75d8e3a4ccb5f12852504018a9d4742d14b82cfa9e38871137fbe38c7",
+            "header_path": [
+              "Year Ended January 31, 2026"
+            ],
+            "cell_value": "-17227"
+          }
+        },
+        {
+          "fact_id": "f4bec6ff-1754-4afd-bfd5-2e0d5b44dee3",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "total_operating_expenses",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2024-02-01",
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "1754828",
+          "label": "Total operating expenses",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "78273c18-88ed-4d21-aa28-0ed5b451c3ff",
+            "row": 15,
+            "col": 5,
+            "chunk_id": "4f5def31-3eaf-469b-8c64-8ab6f0baf787",
+            "page": 84,
+            "bbox": [
+              "436.7249755859375",
+              "301.1829993206522",
+              "510.40797302246096",
+              "312.3919836956522"
+            ],
+            "raw_text": "1,754,828",
+            "raw_sha256": "40b3af1d3c8a961cb554905314163579c36c359a315eb1273f2949289b3873b2",
+            "header_path": [
+              "Year Ended January 31, 2025"
+            ],
+            "cell_value": "1754828"
+          }
+        },
+        {
+          "fact_id": "f865c126-3d10-49f4-8c17-a97024facde5",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "short_term_investments",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "518813",
+          "label": "Short-term investments",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "aba755c5-a9f5-46fd-a6a4-5e9270905007",
+            "row": 3,
+            "col": 4,
+            "chunk_id": "43886320-12e3-427c-a521-eb5ee1461f7c",
+            "page": 83,
+            "bbox": [
+              "517.7249755859375",
+              "181.578125",
+              "591.7850952148438",
+              "191.703125"
+            ],
+            "raw_text": "518,813",
+            "raw_sha256": "53acc6b80be2247db566d3379ce1b8e736e2c90cadfb8cbb8aa9de8c40551b44",
+            "header_path": [
+              "January 31, 2025"
+            ],
+            "cell_value": "518813"
+          }
+        },
+        {
+          "fact_id": "fadbc761-c005-4c33-aa77-ae8dd7021ccd",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "prepaid_and_other_current_assets",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "180365",
+          "label": "Prepaid expenses and other current assets",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "ed6d42f5-be47-4669-9a70-d6958bc3daee",
+            "row": 6,
+            "col": 1,
+            "chunk_id": "08c2fe1f-259d-4600-8ecf-fe369e66a866",
+            "page": 83,
+            "bbox": [
+              "437.39996337890625",
+              "212.62890625",
+              "511.7086579695992",
+              "223.28487723214286"
+            ],
+            "raw_text": "180,365",
+            "raw_sha256": "f51a6ec0b3b74837307b9b5d9d7042b843dde6c29eb8c36d566e87feea7dfede",
+            "header_path": [
+              "January 31, 2026"
+            ],
+            "cell_value": "180365"
+          }
+        },
+        {
+          "fact_id": "fb12b155-2da2-4746-b038-36ce4902b2de",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "cost_of_revenue",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2024-02-01",
+            "end": "2025-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "265748",
+          "label": "Total cost of revenue",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "66794ed8-398b-4f98-879e-d13011e79a17",
+            "table_ordinal": 105,
+            "cell_id": "7b5ac14a-7e6b-4892-949b-2a65dbfc0c0b",
+            "row": 8,
+            "col": 5,
+            "chunk_id": "b2073776-0b67-4e73-8cb2-f5969b448027",
+            "page": 84,
+            "bbox": [
+              "436.7249755859375",
+              "227.3443444293478",
+              "510.40797302246096",
+              "238.4056555706522"
+            ],
+            "raw_text": "265,748",
+            "raw_sha256": "8b612b6a547650dfeadac9321dae7c42035de1f953f2d7bf870e15a6053451c4",
+            "header_path": [
+              "Year Ended January 31, 2025"
+            ],
+            "cell_value": "265748"
+          }
+        },
+        {
+          "fact_id": "fb215536-8f00-4616-b73a-f8e3be06ea43",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "depreciation_amortization",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2023-02-01",
+            "end": "2024-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "24305",
+          "label": "Depreciation and amortization",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8b19fef1-7fc2-4d3b-8787-53046f360deb",
+            "table_ordinal": 111,
+            "cell_id": "20a20831-56e5-4500-8b49-acb19c9a4956",
+            "row": 3,
+            "col": 7,
+            "chunk_id": "206af2c4-9d93-4df1-bf55-43a0892e5569",
+            "page": 87,
+            "bbox": [
+              "511.64996337890625",
+              "166.0546875",
+              "591.0749315803433",
+              "176.1796875"
+            ],
+            "raw_text": "24,305",
+            "raw_sha256": "6ae55492236b353633502bb8ca95a796de945864694b0f1449441c8593735c93",
+            "header_path": [
+              "Year Ended January 31, 2024"
+            ],
+            "cell_value": "24305"
+          }
+        },
+        {
+          "fact_id": "fbe8634b-3f48-48e7-8319-bcb104f63c36",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "total_current_assets",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "2223564",
+          "label": "Total current assets",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "match",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "2da1aa92-d6ef-4962-b779-34be3ae3219f",
+            "row": 7,
+            "col": 1,
+            "chunk_id": "b53488ec-8c52-4fa7-b95f-cebdf51cf71c",
+            "page": 83,
+            "bbox": [
+              "437.39996337890625",
+              "223.28487723214286",
+              "511.7086579695992",
+              "234.2265625"
+            ],
+            "raw_text": "2,223,564",
+            "raw_sha256": "3b0d8715b7b85ff34f60c523163fb31716635fe47c33ed8d0a21efc03dfb270d",
+            "header_path": [
+              "January 31, 2026"
+            ],
+            "cell_value": "2223564"
+          }
+        },
+        {
+          "fact_id": "feb13779-8bde-4380-a69e-0ab16356664e",
+          "entity_id": "2c2e4288-671e-4c32-b597-fc19fc186c70",
+          "metric_code": "short_term_investments",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "1295579",
+          "label": "Short-term investments",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_lines",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "1976ce5b-125c-463d-b6ca-4a1e939a3b18",
+            "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+            "table_id": "8a440c2a-bb24-4835-82d2-2db2a92beb89",
+            "table_ordinal": 103,
+            "cell_id": "cf341d97-dd68-42ac-86dc-78d651647611",
+            "row": 3,
+            "col": 1,
+            "chunk_id": "43886320-12e3-427c-a521-eb5ee1461f7c",
+            "page": 83,
+            "bbox": [
+              "437.39996337890625",
+              "181.578125",
+              "511.7086579695992",
+              "191.703125"
+            ],
+            "raw_text": "1,295,579",
+            "raw_sha256": "5f4cd212650262a867d2ed78215d477c14349aca1c4cdddb48ecad569aa29d2c",
+            "header_path": [
+              "January 31, 2026"
+            ],
+            "cell_value": "1295579"
+          }
+        }
+      ],
+      "gaps": []
+    }
+  },
+  "attribution": null,
+  "retrieval_manifest_sha256": null,
+  "target_profile": null,
+  "peers": [],
+  "disclosures": [],
+  "cash_compositions": [],
+  "evidence_revisions": [
+    {
+      "revision": 0,
+      "evidence": [],
+      "failures": [],
+      "retrieval_requests": []
+    }
+  ],
+  "candidate_causes": [],
+  "text_numbers": [],
+  "policy": {
+    "schema_version": "p5-business-policy-v1",
+    "equations": {
+      "schema_version": "p5-equation-policy-v1",
+      "calculation_version": "p2-check-equation-relative-1e-6-v1",
+      "decimal": {
+        "precision": 28,
+        "rounding": "ROUND_HALF_EVEN",
+        "version": "p5-decimal-v1-p2-default-context"
+      },
+      "monetary_units": [
+        "元",
+        "千元",
+        "万元",
+        "百万元",
+        "亿元",
+        "thousand",
+        "million",
+        "billion",
+        "currency"
+      ],
+      "basis": "P2 原有 check_equation 相对百万分之一容差，不因新规则调整"
+    },
+    "revenue_metric": "total_revenue",
+    "max_period_day_difference": null,
+    "divergence_threshold": null,
+    "receivable_days_increase": null,
+    "inventory_days_increase": null,
+    "goodwill_equity_threshold": null,
+    "peer_minimum": null,
+    "peer_iqr_multiplier": null,
+    "peer_interpolation": "linear-n-minus-one",
+    "information_cutoff": "2026-10-27",
+    "qualification_hashes": [],
+    "severity_by_rule": [
+      [
+        "R01",
+        "medium"
+      ],
+      [
+        "R02",
+        "medium"
+      ],
+      [
+        "R03",
+        "medium"
+      ],
+      [
+        "R04",
+        "medium"
+      ],
+      [
+        "R05",
+        "medium"
+      ],
+      [
+        "R06",
+        "medium"
+      ],
+      [
+        "R07",
+        "medium"
+      ],
+      [
+        "R08",
+        "medium"
+      ],
+      [
+        "R09",
+        "medium"
+      ],
+      [
+        "R10",
+        "medium"
+      ],
+      [
+        "R11",
+        "medium"
+      ],
+      [
+        "R12",
+        "medium"
+      ]
+    ],
+    "impact_by_rule": [
+      [
+        "R01",
+        1
+      ],
+      [
+        "R02",
+        1
+      ],
+      [
+        "R03",
+        1
+      ],
+      [
+        "R04",
+        1
+      ],
+      [
+        "R05",
+        1
+      ],
+      [
+        "R06",
+        1
+      ],
+      [
+        "R07",
+        1
+      ],
+      [
+        "R08",
+        1
+      ],
+      [
+        "R09",
+        1
+      ],
+      [
+        "R10",
+        1
+      ],
+      [
+        "R11",
+        1
+      ],
+      [
+        "R12",
+        1
+      ]
+    ],
+    "threshold_basis": "本批上传到报告的开发验收政策：收入代码取实际已提交total_revenue，沿用P2勾稽容差，所有新增阈值及同业资格未配置，不用于正式风险分档或生产。"
+  },
+  "resources": {
+    "schema_version": "p5-resource-policy-v1",
+    "profile": "upload-facts-final-acceptance-v1",
+    "basis": [
+      "每次一份既有上传原件，原件长度按数据库实测冻结；全部事实不超过191条",
+      "快照及报告沿用1MiB工程边界，文本4096字节，SQL与计算各60秒，无外部供应商"
+    ],
+    "max_documents": 1,
+    "max_peer_documents": 0,
+    "max_facts": 191,
+    "max_original_bytes": 1287649,
+    "max_text_bytes": 4096,
+    "max_snapshot_bytes": 1048576,
+    "max_report_bytes": 1048576,
+    "max_hypotheses": 128,
+    "max_states": 32,
+    "max_actions": 128,
+    "max_repairs": 2,
+    "sql_timeout_ms": 60000,
+    "compute_timeout_ms": 60000,
+    "cancellation_batch": 1
+  }
+}
