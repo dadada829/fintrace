@@ -16,7 +16,7 @@ from app.ingest.normalize import (
     normalize_text,
     parse_number,
 )
-from app.ingest.statements import STATEMENT_TITLE
+from app.ingest.statements import STATEMENT_TITLE, is_statement_title_line
 from app.observability.logging import get_logger
 
 _logger = get_logger("fintrace.ingest")
@@ -186,7 +186,19 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
     bbox = table.table_bbox
     if bbox is None:
         return
-    titles = [(text, box) for text, box in lines if STATEMENT_TITLE.search(text)]
+    titles = [
+        (text, box)
+        for text, box in lines
+        if (match := STATEMENT_TITLE.search(text))
+        and (
+            is_statement_title_line(text, match.group(0))
+            or re.match(
+                r"The following tables summarize our consolidated statements of operations data\b",
+                text,
+                re.I,
+            )
+        )
+    ]
     # 大区域同时罩住不同报表时不能给整块套一个标题。
     enclosed = {
         match.group(0)
@@ -202,7 +214,12 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
             if bbox.y0 - title_box.y1 <= 180:
                 match = STATEMENT_TITLE.search(text)
                 if match is not None:
-                    table.title = match.group(0)
+                    if is_statement_title_line(text, match.group(0)):
+                        table.title = match.group(0)
+                    else:
+                        # 已核对的管理层摘要仍可分类，但正文描述不能取得主表资格。
+                        table.title = text
+                        table.source_authority = "mda"
     # 标签列由真实数据行的文字分布确定，避免固定 col0 丢失保险表标签。
     counts: Counter[int] = Counter()
     for row in table.grid:

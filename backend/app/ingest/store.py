@@ -43,6 +43,7 @@ from app.chunking.tables import ChunkType, chunk_table
 from app.chunking.text import TextChunk, text_chunks
 from app.db.models.chunks import Chunk
 from app.db.models.ingest import Block, Document, Page, Table, TableCell
+from app.facts.source_semantics import source_metric_contexts, source_row_label
 from app.ingest.header import header_path_levels
 from app.ingest.models import BlockData, BlockKind, ParseResult, TableData
 from app.ingest.normalize import classify_cell, parse_number
@@ -90,10 +91,11 @@ def build_table_row(
         "extract_quality": {
             **table.quality.as_dict(),
             "source_row_labels": {
-                str(row): cells[table.label_column]
-                for row, cells in enumerate(table.grid)
-                if table.label_column < len(cells) and cells[table.label_column]
+                str(row): label
+                for row in range(table.n_rows)
+                if (label := source_row_label(table, row))
             },
+            "source_metric_contexts": source_metric_contexts(table),
             **(
                 {"numeric_cell_repairs": table.numeric_cell_repairs}
                 if table.numeric_cell_repairs

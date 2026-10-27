@@ -342,6 +342,7 @@ async def commit_facts(
             candidate.metric_code,
             metadata.get("source_row_labels", {}).get(str(source_cell[0])),
             context,
+            metadata.get("source_metric_contexts", {}).get(str(source_cell[0])),
         )
         if semantic_error is not None:
             if add_gap(

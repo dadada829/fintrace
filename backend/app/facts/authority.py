@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 from app.facts.models import FactCandidate
+from app.facts.source_semantics import source_row_label
 from app.ingest.models import Extractor, StatementKind, TableData
 from app.ingest.normalize import parse_number
 from app.ingest.statements import STATEMENT_TITLE as _STATEMENT
@@ -27,6 +28,11 @@ _VIE_BREAKDOWN = re.compile(
 
 
 def table_authority(table: TableData) -> str:
+    if any(
+        source_row_label(table, r).casefold() == "total stock-based compensation expense"
+        for r in range(table.n_rows)
+    ):
+        return "note"
     if table.source_authority != "unknown":
         return table.source_authority
     header_cells = [

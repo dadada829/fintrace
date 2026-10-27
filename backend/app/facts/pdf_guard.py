@@ -6,6 +6,7 @@ import re
 
 from app.facts.metric_dict import normalize_label
 from app.facts.models import MetricDef
+from app.facts.source_semantics import source_metric_contexts
 from app.ingest.models import Extractor, StatementKind, TableData
 from app.ingest.normalize import is_blank, parse_number
 
@@ -123,6 +124,12 @@ def pdf_row_error(
     row = table.grid[row_idx]
     raw_label = label if label is not None else row[table.label_column] or ""
     label = canonical_label(raw_label)
+    if (
+        metric.code == "deferred_revenue_current"
+        and label == "deferred revenue"
+        and source_metric_contexts(table).get(str(row_idx), {}).get("maturity") == "current"
+    ):
+        label = "current deferred revenue"
     if metric.code == "accounts_receivable_net" and _RECEIVABLE_NET_ALLOWANCES.fullmatch(label):
         # 原件明确为净额，准备金额只在完整标签中；原标签与金额源格仍原样保留。
         label = "accounts receivable, net"

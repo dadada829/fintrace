@@ -379,12 +379,16 @@ class TestMetricMatching:
                 assert metric.calc_formula
 
     def test_metric_name_en_matches_its_own_definition(self):
-        """字典自洽：每个指标的英文名必须能匹配回它自己。
+        """字典自洽：可抽取指标的英文名匹配自己，历史只读代码保持不可匹配。
 
         这条同时盯住两样东西：别名的拼写变迁（name_en 改了而别名没跟），
         以及 exclude 短语误伤自己的指标名（加了排除却发现 name_en 也中招）。
         """
         for metric in all_metrics():
+            if not metric.aliases:
+                # 无抽取别名的历史只读指标应可展示，但不能通过显示名重新产生候选。
+                assert match_metric(metric.name_en) is None
+                continue
             if metric.is_computed:
                 continue  # 比例指标不参与直接抽取
             matched = match_metric(metric.name_en)

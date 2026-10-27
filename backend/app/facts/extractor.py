@@ -77,7 +77,11 @@ from app.facts.pdf_guard import (
     pdf_value_error,
 )
 from app.facts.source_scope import context_scope_reason
-from app.facts.source_semantics import metric_source_reason
+from app.facts.source_semantics import (
+    metric_source_reason,
+    qualified_metric_code,
+    source_metric_contexts,
+)
 from app.ingest.models import BlockData, BlockKind, Extractor, StatementKind, TableData
 from app.ingest.normalize import is_blank, parse_number
 from app.ingest.periods import (
@@ -569,6 +573,7 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
         )
 
     periods = detect_period_columns(table)
+    metric_contexts = source_metric_contexts(table)
     if not periods:
         return ExtractionResult(
             table.ordinal,
@@ -648,6 +653,10 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
         metric, inline_bound = _inline_metric(
             table, row_idx, (cell[0][1] for cell in values.values()), metric
         )
+        row_context = metric_contexts.get(str(row_idx), {})
+        qualified = qualified_metric_code(metric.code if metric else None, label, row_context)
+        if qualified is not None:
+            metric = by_code(qualified)
         if (
             metric is None
             and label
@@ -671,7 +680,10 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
             for cell in values.values()
             if (
                 reason := metric_source_reason(
-                    metric.code, label, table.cell_concepts.get((row_idx, cell[0][1]), "")
+                    metric.code,
+                    label,
+                    table.cell_concepts.get((row_idx, cell[0][1]), ""),
+                    row_context,
                 )
             )
             is not None

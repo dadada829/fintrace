@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="8" skipped="0" tests="10" time="0.733" timestamp="2026-10-27T13:36:08.359355+08:00" hostname="wyh"><testcase classname="tests.test_upload_boundary_regression" name="test_proven_cost_component_is_not_operating_expense_total[142]" time="0.097"><failure message="AssertionError: assert not [FactCandidate(metric_code='total_operating_expenses', value=Decimal('7389'), source_table_ordinal=142, source_cell=(1...ment=&lt;Agreement.NO_DATA: 'no_data'&gt;, source_authority='unknown', source_format='html_table', source_concept=None), ...]">originals = ({'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table...e': 0, 'number': 4, 'flags': 0, 'bbox': [...], ...}, {'type': 0, 'number': 5, 'flags': 0, 'bbox': [...], ...}, ...]}}})
+ordinal = 142
+
+    @pytest.mark.parametrize("ordinal", [142, 152])
+    def test_proven_cost_component_is_not_operating_expense_total(originals, ordinal):
+        result = extract_table(table(originals, "CVX", ordinal), scope=Scope.CONSOLIDATED)
+&gt;       assert not [c for c in result.candidates if c.metric_code == "total_operating_expenses"]
+E       AssertionError: assert not [FactCandidate(metric_code='total_operating_expenses', value=Decimal('7389'), source_table_ordinal=142, source_cell=(1...ment=&lt;Agreement.NO_DATA: 'no_data'&gt;, source_authority='unknown', source_format='html_table', source_concept=None), ...]
+
+backend\tests\test_upload_boundary_regression.py:29: AssertionError</failure></testcase><testcase classname="tests.test_upload_boundary_regression" name="test_proven_cost_component_is_not_operating_expense_total[152]" time="0.037"><failure message="AssertionError: assert not [FactCandidate(metric_code='total_operating_expenses', value=Decimal('28005'), source_table_ordinal=152, source_cell=(..._DATA: 'no_data'&gt;, source_authority='unknown', source_format='html_table', source_concept='OperatingCostsAndExpenses')]">originals = ({'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table...e': 0, 'number': 4, 'flags': 0, 'bbox': [...], ...}, {'type': 0, 'number': 5, 'flags': 0, 'bbox': [...], ...}, ...]}}})
+ordinal = 152
+
+    @pytest.mark.parametrize("ordinal", [142, 152])
+    def test_proven_cost_component_is_not_operating_expense_total(originals, ordinal):
+        result = extract_table(table(originals, "CVX", ordinal), scope=Scope.CONSOLIDATED)
+&gt;       assert not [c for c in result.candidates if c.metric_code == "total_operating_expenses"]
+E       AssertionError: assert not [FactCandidate(metric_code='total_operating_expenses', value=Decimal('28005'), source_table_ordinal=152, source_cell=(..._DATA: 'no_data'&gt;, source_authority='unknown', source_format='html_table', source_concept='OperatingCostsAndExpenses')]
+
+backend\tests\test_upload_boundary_regression.py:29: AssertionError</failure></testcase><testcase classname="tests.test_upload_boundary_regression" name="test_real_operating_expense_totals_are_preserved" time="0.042" /><testcase classname="tests.test_upload_boundary_regression" name="test_deferred_revenue_has_explicit_current_and_noncurrent_codes" time="0.055"><failure message="AssertionError: assert set() == {(2025, Decim...l('1068754'))}&#10;  &#10;  Extra items in the right set:&#10;  (2025, Decimal('777135'))&#10;  (2026, Decimal('1068754'))&#10;  Use -v to get more diff">originals = ({'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table...e': 0, 'number': 4, 'flags': 0, 'bbox': [...], ...}, {'type': 0, 'number': 5, 'flags': 0, 'bbox': [...], ...}, ...]}}})
+
+    def test_deferred_revenue_has_explicit_current_and_noncurrent_codes(originals):
+        result = extract_table(table(originals, "RBRK", 103), scope=Scope.CONSOLIDATED)
+        for code, expected in {
+            "deferred_revenue_current": {2026: "1068754", 2025: "777135"},
+            "deferred_revenue_noncurrent": {2026: "776547", 2025: "642370"},
+        }.items():
+            selected = [c for c in result.candidates if c.metric_code == code]
+&gt;           assert {(c.period_end.year, c.value) for c in selected} == {
+                (year, Decimal(value)) for year, value in expected.items()
+            }
+E           AssertionError: assert set() == {(2025, Decim...l('1068754'))}
+E             
+E             Extra items in the right set:
+E             (2025, Decimal('777135'))
+E             (2026, Decimal('1068754'))
+E             Use -v to get more diff
+
+backend\tests\test_upload_boundary_regression.py:46: AssertionError</failure></testcase><testcase classname="tests.test_upload_boundary_regression" name="test_subset_table_never_emits_full_statement_metrics_without_primary[CVX-183]" time="0.028"><failure message="AssertionError: assert not (FactCandidate(metric_code='total_assets', value=Decimal('264'), source_table_ordinal=183, source_cell=(6, 4), label='...: 'no_data'&gt;, source_authority='unknown', source_format='html_table', source_concept='LiabilitiesFairValueDisclosure'))&#10; +  where (FactCandidate(metric_code='total_assets', value=Decimal('264'), source_table_ordinal=183, source_cell=(6, 4), label='...: 'no_data'&gt;, source_authority='unknown', source_format='html_table', source_concept='LiabilitiesFairValueDisclosure')) = ExtractionResult(table_ordinal=183, statement_kind='balance_sheet', candidates=(FactCandidate(metric_code='total_asset...ordinal=183, row=7), ExtractionGap(label='Derivatives - designated----', reason='标签未匹配到指标', table_ordinal=183, row=8))).candidates">originals = ({'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table...e': 0, 'number': 4, 'flags': 0, 'bbox': [...], ...}, {'type': 0, 'number': 5, 'flags': 0, 'bbox': [...], ...}, ...]}}})
+ticker = 'CVX', ordinal = 183
+
+    @pytest.mark.parametrize("ticker,ordinal", [("CVX", 183), ("CVX", 186), ("RBRK", 159)])
+    def test_subset_table_never_emits_full_statement_metrics_without_primary(originals, ticker, ordinal):
+        result = extract_table(table(originals, ticker, ordinal), scope=Scope.CONSOLIDATED)
+&gt;       assert not result.candidates
+E       AssertionError: assert not (FactCandidate(metric_code='total_assets', value=Decimal('264'), source_table_ordinal=183, source_cell=(6, 4), label='...: 'no_data'&gt;, source_authority='unknown', source_format='html_table', source_concept='LiabilitiesFairValueDisclosure'))
+E        +  where (FactCandidate(metric_code='total_assets', value=Decimal('264'), source_table_ordinal=183, source_cell=(6, 4), label='...: 'no_data'&gt;, source_authority='unknown', source_format='html_table', source_concept='LiabilitiesFairValueDisclosure')) = ExtractionResult(table_ordinal=183, statement_kind='balance_sheet', candidates=(FactCandidate(metric_code='total_asset...ordinal=183, row=7), ExtractionGap(label='Derivatives - designated----', reason='标签未匹配到指标', table_ordinal=183, row=8))).candidates
+
+backend\tests\test_upload_boundary_regression.py:56: AssertionError</failure></testcase><testcase classname="tests.test_upload_boundary_regression" name="test_subset_table_never_emits_full_statement_metrics_without_primary[CVX-186]" time="0.030"><failure message="AssertionError: assert not (FactCandidate(metric_code='total_assets', value=Decimal('264'), source_table_ordinal=186, source_cell=(5, 7), label='...urce_format='html_table', source_concept='DerivativeInstrumentsNotDesignatedAsHedgingInstrumentsLiabilityAtFairValue'))&#10; +  where (FactCandidate(metric_code='total_assets', value=Decimal('264'), source_table_ordinal=186, source_cell=(5, 7), label='...urce_format='html_table', source_concept='DerivativeInstrumentsNotDesignatedAsHedgingInstrumentsLiabilityAtFairValue')) = ExtractionResult(table_ordinal=186, statement_kind='balance_sheet', candidates=(FactCandidate(metric_code='total_asset...Gap(label='Commodity Deferred credits and other noncurrent obligations', reason='标签未匹配到指标', table_ordinal=186, row=7))).candidates">originals = ({'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table...e': 0, 'number': 4, 'flags': 0, 'bbox': [...], ...}, {'type': 0, 'number': 5, 'flags': 0, 'bbox': [...], ...}, ...]}}})
+ticker = 'CVX', ordinal = 186
+
+    @pytest.mark.parametrize("ticker,ordinal", [("CVX", 183), ("CVX", 186), ("RBRK", 159)])
+    def test_subset_table_never_emits_full_statement_metrics_without_primary(originals, ticker, ordinal):
+        result = extract_table(table(originals, ticker, ordinal), scope=Scope.CONSOLIDATED)
+&gt;       assert not result.candidates
+E       AssertionError: assert not (FactCandidate(metric_code='total_assets', value=Decimal('264'), source_table_ordinal=186, source_cell=(5, 7), label='...urce_format='html_table', source_concept='DerivativeInstrumentsNotDesignatedAsHedgingInstrumentsLiabilityAtFairValue'))
+E        +  where (FactCandidate(metric_code='total_assets', value=Decimal('264'), source_table_ordinal=186, source_cell=(5, 7), label='...urce_format='html_table', source_concept='DerivativeInstrumentsNotDesignatedAsHedgingInstrumentsLiabilityAtFairValue')) = ExtractionResult(table_ordinal=186, statement_kind='balance_sheet', candidates=(FactCandidate(metric_code='total_asset...Gap(label='Commodity Deferred credits and other noncurrent obligations', reason='标签未匹配到指标', table_ordinal=186, row=7))).candidates
+
+backend\tests\test_upload_boundary_regression.py:56: AssertionError</failure></testcase><testcase classname="tests.test_upload_boundary_regression" name="test_subset_table_never_emits_full_statement_metrics_without_primary[RBRK-159]" time="0.030"><failure message="AssertionError: assert not (FactCandidate(metric_code='research_and_development', value=Decimal('102730'), source_table_ordinal=159, source_cell=...greement=&lt;Agreement.NO_DATA: 'no_data'&gt;, source_authority='statement', source_format='pdf_lines', source_concept=None))&#10; +  where (FactCandidate(metric_code='research_and_development', value=Decimal('102730'), source_table_ordinal=159, source_cell=...greement=&lt;Agreement.NO_DATA: 'no_data'&gt;, source_authority='statement', source_format='pdf_lines', source_concept=None)) = ExtractionResult(table_ordinal=159, statement_kind='income_statement', candidates=(FactCandidate(metric_code='research...9, row=6), ExtractionGap(label='Total stock-based compensation expense', reason='标签未匹配到指标', table_ordinal=159, row=8))).candidates">originals = ({'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table...e': 0, 'number': 4, 'flags': 0, 'bbox': [...], ...}, {'type': 0, 'number': 5, 'flags': 0, 'bbox': [...], ...}, ...]}}})
+ticker = 'RBRK', ordinal = 159
+
+    @pytest.mark.parametrize("ticker,ordinal", [("CVX", 183), ("CVX", 186), ("RBRK", 159)])
+    def test_subset_table_never_emits_full_statement_metrics_without_primary(originals, ticker, ordinal):
+        result = extract_table(table(originals, ticker, ordinal), scope=Scope.CONSOLIDATED)
+&gt;       assert not result.candidates
+E       AssertionError: assert not (FactCandidate(metric_code='research_and_development', value=Decimal('102730'), source_table_ordinal=159, source_cell=...greement=&lt;Agreement.NO_DATA: 'no_data'&gt;, source_authority='statement', source_format='pdf_lines', source_concept=None))
+E        +  where (FactCandidate(metric_code='research_and_development', value=Decimal('102730'), source_table_ordinal=159, source_cell=...greement=&lt;Agreement.NO_DATA: 'no_data'&gt;, source_authority='statement', source_format='pdf_lines', source_concept=None)) = ExtractionResult(table_ordinal=159, statement_kind='income_statement', candidates=(FactCandidate(metric_code='research...9, row=6), ExtractionGap(label='Total stock-based compensation expense', reason='标签未匹配到指标', table_ordinal=159, row=8))).candidates
+
+backend\tests\test_upload_boundary_regression.py:56: AssertionError</failure></testcase><testcase classname="tests.test_upload_boundary_regression" name="test_stock_compensation_is_note_even_with_inherited_statement_title" time="0.022"><failure message="AssertionError: assert 'statement' == 'note'&#10;  &#10;  - note&#10;  + statement">originals = ({'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table...e': 0, 'number': 4, 'flags': 0, 'bbox': [...], ...}, {'type': 0, 'number': 5, 'flags': 0, 'bbox': [...], ...}, ...]}}})
+
+    def test_stock_compensation_is_note_even_with_inherited_statement_title(originals):
+&gt;       assert table_authority(table(originals, "RBRK", 159)) == "note"
+E       AssertionError: assert 'statement' == 'note'
+E         
+E         - note
+E         + statement
+
+backend\tests\test_upload_boundary_regression.py:61: AssertionError</failure></testcase><testcase classname="tests.test_upload_boundary_regression" name="test_embedded_statement_mention_is_not_a_pdf_title" time="0.022"><failure message="AssertionError: assert 'consolidated statements of operations' is None&#10; +  where 'consolidated statements of operations' = TableData(grid=[['', 'Year Ended January 31,', None, None, None, None, None, None, None], ['', '2026', None, '', '2025...ell_dimensions={}, cell_periods={}, cell_currencies={}, cell_concepts={}, source_fragments=[], numeric_cell_repairs=[]).title">originals = ({'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table...e': 0, 'number': 4, 'flags': 0, 'bbox': [...], ...}, {'type': 0, 'number': 5, 'flags': 0, 'bbox': [...], ...}, ...]}}})
+
+    def test_embedded_statement_mention_is_not_a_pdf_title(originals):
+        t = table(originals, "RBRK", 159)
+        t.title = None
+        annotate_pdf_context(t, originals[1]["RBRK"]["page110"])
+&gt;       assert t.title is None
+E       AssertionError: assert 'consolidated statements of operations' is None
+E        +  where 'consolidated statements of operations' = TableData(grid=[['', 'Year Ended January 31,', None, None, None, None, None, None, None], ['', '2026', None, '', '2025...ell_dimensions={}, cell_periods={}, cell_currencies={}, cell_concepts={}, source_fragments=[], numeric_cell_repairs=[]).title
+
+backend\tests\test_upload_boundary_regression.py:68: AssertionError</failure></testcase><testcase classname="tests.test_upload_boundary_regression" name="test_real_consolidated_payables_are_preserved" time="0.053" /></testsuite></testsuites>

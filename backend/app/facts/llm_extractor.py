@@ -19,6 +19,12 @@ from app.facts.models import (
     UnitSource,
 )
 from app.facts.pdf_guard import pdf_row_error, pdf_value_error
+from app.facts.source_semantics import (
+    metric_source_reason,
+    qualified_metric_code,
+    source_metric_contexts,
+    source_row_label,
+)
 from app.ingest.models import Extractor, TableData
 from app.ingest.normalize import parse_number
 from app.ingest.periods import detect_period_columns
@@ -42,6 +48,7 @@ def ground_suggestions(
 ) -> tuple[list[FactCandidate], list[ExtractionGap]]:
     periods = detect_period_columns(table)
     column_scopes = resolve_column_scopes(table, scope)
+    metric_contexts = source_metric_contexts(table)
     candidates: list[FactCandidate] = []
     gaps: list[ExtractionGap] = []
     for suggestion in suggestions.suggestions:
@@ -67,15 +74,27 @@ def ground_suggestions(
         elif parse_number(table.grid[suggestion.row][suggestion.col]) is None:
             reason = "LLM 坐标原格不是独立数值"
         elif metric is not None:
-            reason = pdf_value_error(table, suggestion.row, suggestion.col) or pdf_row_error(
-                table, suggestion.row, metric, set(periods)
+            label = source_row_label(table, suggestion.row)
+            context = metric_contexts.get(str(suggestion.row), {})
+            reason = metric_source_reason(
+                metric.code,
+                label,
+                table.cell_concepts.get((suggestion.row, suggestion.col), ""),
+                context,
+            )
+            reason = (
+                reason
+                or pdf_value_error(table, suggestion.row, suggestion.col)
+                or pdf_row_error(table, suggestion.row, metric, set(periods))
             )
             if reason is None:
-                label = table.grid[suggestion.row][table.label_column] or ""
                 matched = match_metric(label)
+                matched_code = qualified_metric_code(
+                    matched.code if matched else None, label, context
+                )
                 from app.facts.xbrl import CONCEPT_MAP
 
-                if (matched is None or matched.code != metric.code) and table.cell_concepts.get(
+                if matched_code != metric.code and table.cell_concepts.get(
                     (suggestion.row, suggestion.col)
                 ) not in CONCEPT_MAP.get(metric.code, ()):
                     reason = "LLM 标签映射缺少词表或源格 XBRL 概念证据"
