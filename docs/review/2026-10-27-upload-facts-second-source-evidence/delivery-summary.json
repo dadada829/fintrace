@@ -1,0 +1,80 @@
+{
+  "status": "independent_SEC_comparison_completed_not_automatically_written_to_fact_jobs",
+  "producer_app_sha256": "a10fcdc77ac62d309973ad2256c7ef14d2f97c675f95baeb2ab2ed0e8f3deccd",
+  "database": "fintrace_upload_facts_4995d76e7b5c",
+  "reader_identity": {
+    "current_user": "ft_upload_ro_4995d76e7b5c",
+    "current_database": "fintrace_upload_facts_4995d76e7b5c",
+    "can_update": false,
+    "transaction_read_only": "on"
+  },
+  "facts_total": 191,
+  "agreement_counts": {
+    "match": 106,
+    "no_data": 85
+  },
+  "documents": {
+    "CVX": {
+      "facts": 113,
+      "bound_observations": 74,
+      "agreement_counts": {
+        "match": 54,
+        "no_data": 59
+      },
+      "no_data_reasons": {
+        "metric_has_no_registered_SEC_concept_map": 31,
+        "original_cell_concept_not_in_registered_metric_map": 4,
+        "only_other_accessions_or_restated_records_available": 6,
+        "no_exact_concept_currency_period_scope_in_bound_accession": 18
+      }
+    },
+    "RBRK": {
+      "facts": 78,
+      "bound_observations": 75,
+      "agreement_counts": {
+        "match": 52,
+        "no_data": 26
+      },
+      "no_data_reasons": {
+        "metric_has_no_registered_SEC_concept_map": 24,
+        "no_exact_concept_currency_period_scope_in_bound_accession": 2
+      }
+    }
+  },
+  "network_requests": 2,
+  "fact_writes": 0,
+  "model_calls": 0,
+  "gold_delta": 0,
+  "production_enabled": false,
+  "old_eleven_checks_retained": true,
+  "same_issuer_filing_independent_representation_not_independent_audit": true,
+  "verified_coverage_fraction": "106/191",
+  "verified_coverage_percent": "55.50",
+  "eligible_match_fraction": "106/106",
+  "eligible_match_fraction_is_not_total_accuracy": true,
+  "no_data_reasons": {
+    "metric_has_no_registered_SEC_concept_map": 55,
+    "original_cell_concept_not_in_registered_metric_map": 4,
+    "only_other_accessions_or_restated_records_available": 6,
+    "no_exact_concept_currency_period_scope_in_bound_accession": 20
+  },
+  "evidence_tests": {
+    "tests": "12",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "time": "0.959"
+  },
+  "product_code_changed": false,
+  "frozen_job_agreements_changed": false,
+  "automatic_job_reference_binding_implemented": false,
+  "reused_engineering_tests": {
+    "targeted": 391,
+    "database_integration": 20,
+    "full_implementation_commit_gate": true,
+    "basis": "same_app_sha_no_product_dependency_configuration_change"
+  },
+  "prior_validation_implementation_commit": "8dbd7ed43e002fa6c35db54ed2d6bb70b40eea5e",
+  "prior_replay_commit": "d6fd192",
+  "next_step": "bind_frozen_official_snapshot_to_new_fact_job_with_document_CIK_accession_response_hash_contract_no_default_network"
+}

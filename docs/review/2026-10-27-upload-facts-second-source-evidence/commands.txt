@@ -1,0 +1,17 @@
+仓库根 Windows PowerShell；仅固定CVX/RBRK开发原件与已登记read-only库。
+
+# 缓存及收据存在时不再请求；首次本批仅两次SEC Company Facts GET，无重试。
+backend/.venv/Scripts/python.exe -B docs/review/2026-10-27-upload-facts-second-source-evidence/fetch.py
+
+# 仅SELECT并显式只读事务，保存独立比较，不回写事实或旧作业。
+backend/.venv/Scripts/python.exe -B docs/review/2026-10-27-upload-facts-second-source-evidence/compare.py
+
+# 离线证据与边界检查，无网络／写库。
+backend/.venv/Scripts/python.exe -B -m pytest docs/review/2026-10-27-upload-facts-second-source-evidence/test_evidence.py -q -o addopts=
+
+# 工作目录backend：证据脚本允许动态导入、断言、结果打印和长SQL行。
+.venv/Scripts/python.exe -m ruff check ../docs/review/2026-10-27-upload-facts-second-source-evidence --ignore E402,S101,T201,E501
+.venv/Scripts/python.exe -m ruff format --check ../docs/review/2026-10-27-upload-facts-second-source-evidence
+
+# 原始响应归档：gzip解压后SHA必须与download-receipts.json一致；不能用当前在线更新静默覆盖。
+# 产品无变更，复用有效391定向/20真库及完整实现提交门禁，不重复全量业务测试。
