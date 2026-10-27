@@ -1,0 +1,189 @@
+"""上传产品的服务端访问控制；清单只含令牌摘要，不接受客户端自报权限。"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import uuid
+from pathlib import Path
+from typing import Any
+
+from fastapi import Request
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
+from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
+from starlette.responses import JSONResponse, Response
+
+from app.db.models.fact_jobs import FactProductionJob
+from app.db.models.index_jobs import IndexJob, ProductUpload
+from app.db.models.jobs import IngestJob
+
+
+class AccessEntry(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    principal: str = Field(min_length=1, max_length=128)
+    token_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    upload: bool = False
+    doc_ids: list[uuid.UUID] = Field(default_factory=list)
+
+
+class AccessRegistry(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    version: str = "upload-access-v1"
+    entries: list[AccessEntry] = Field(min_length=1)
+
+    @classmethod
+    def load(cls, path: Path, expected: str) -> AccessRegistry:
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != expected:
+            raise ValueError("上传产品访问清单摘要不符")
+        result = cls.model_validate_json(raw)
+        if result.version != "upload-access-v1":
+            raise ValueError("未知访问清单版本")
+        if len({e.principal for e in result.entries}) != len(result.entries) or len(
+            {e.token_sha256 for e in result.entries}
+        ) != len(result.entries):
+            raise ValueError("访问清单身份或令牌重复")
+        return result
+
+    def authenticate(self, token: str) -> AccessEntry | None:
+        digest = hashlib.sha256(token.encode()).hexdigest()
+        return next((e for e in self.entries if hmac.compare_digest(e.token_sha256, digest)), None)
+
+
+def denied(message: str, status: int = 403) -> JSONResponse:
+    return JSONResponse(
+        {"code": "PRODUCT_ACCESS_DENIED", "message": message, "data": None, "trace_id": None},
+        status_code=status,
+    )
+
+
+async def allowed_documents(factory: Any, entry: AccessEntry) -> set[uuid.UUID]:
+    async with factory() as session:
+        uploaded = (
+            await session.scalars(
+                select(IngestJob.doc_id)
+                .join(ProductUpload, ProductUpload.job_id == IngestJob.job_id)
+                .where(ProductUpload.principal == entry.principal, IngestJob.doc_id.is_not(None))
+            )
+        ).all()
+    return set(entry.doc_ids) | {d for d in uploaded if d is not None}
+
+
+class ProductAccessMiddleware(BaseHTTPMiddleware):
+    def __init__(self, app: Any, *, registry: AccessRegistry, prefix: str):
+        super().__init__(app)
+        self.registry, self.prefix = registry, prefix.rstrip("/")
+
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
+        path = request.url.path
+        if not path.startswith(self.prefix + "/"):
+            return await call_next(request)
+        route = path[len(self.prefix) :].strip("/").split("/")
+        # 产品实例只开放本流程。旧开发控制面不作为绕过文档权限的旁路。
+        if route[0] == "product-session" and request.method == "POST":
+            if request.headers.get("x-fintrace-request") != "1":
+                return denied("缺少同源请求标记")
+            try:
+                body = await request.json()
+                token = body.get("token", "")
+                entry = self.registry.authenticate(token) if isinstance(token, str) else None
+            except (ValueError, AttributeError):
+                entry = None
+            if entry is None:
+                return denied("访问令牌无效", 401)
+            response = JSONResponse(
+                {
+                    "code": "OK",
+                    "message": "ok",
+                    "data": {"principal": entry.principal},
+                    "trace_id": None,
+                }
+            )
+            response.set_cookie(
+                "fintrace_product",
+                token,
+                httponly=True,
+                samesite="strict",
+                secure=request.url.scheme == "https",
+                path=self.prefix + "/",
+            )
+            return response
+        bearer = request.headers.get("authorization", "")
+        token = (
+            bearer[7:]
+            if bearer.startswith("Bearer ")
+            else request.cookies.get("fintrace_product", "")
+        )
+        entry = self.registry.authenticate(token)
+        if entry is None:
+            return denied("需要部署方签发的访问令牌", 401)
+        if (
+            not bearer
+            and request.method not in {"GET", "HEAD"}
+            and (
+                request.headers.get("x-fintrace-request") != "1"
+                or request.headers.get("origin", str(request.base_url).rstrip("/"))
+                != str(request.base_url).rstrip("/")
+            )
+        ):
+            return denied("拒绝跨站写入")
+        request.state.product_principal = entry.principal
+        runtime = getattr(request.app.state, "ingest", None)
+        if runtime is None:
+            return denied("产品实例尚未就绪", 503)
+        docs = await allowed_documents(runtime.factory, entry)
+        request.state.allowed_doc_ids = docs
+        if route[0] == "documents" and len(route) == 1 and request.method == "POST":
+            if not entry.upload:
+                return denied("此身份不允许上传")
+        elif (
+            route[0] in {"product-documents", "product-budget"}
+            and len(route) == 1
+            and request.method == "GET"
+        ):
+            pass
+        elif route[0] in {"retrieve", "answers"} and len(route) == 1 and request.method == "POST":
+            try:
+                requested = {uuid.UUID(d) for d in (await request.json())["allowed_doc_ids"]}
+            except (ValueError, KeyError, TypeError):
+                return denied("需要明确授权文档范围")
+            if not requested or not requested <= docs:
+                return denied("请求包含未授权文档")
+        elif (
+            route[0]
+            in {
+                "documents",
+                "ingest-jobs",
+                "ingest-events",
+                "fact-production-jobs",
+                "indexing-jobs",
+            }
+            and len(route) >= 2
+        ):
+            try:
+                identifier = uuid.UUID(route[1])
+            except ValueError:
+                return denied("无效资源标识")
+            if route[0] == "documents":
+                permitted = identifier in docs
+            else:
+                model = {
+                    "ingest-jobs": IngestJob,
+                    "ingest-events": IngestJob,
+                    "fact-production-jobs": FactProductionJob,
+                    "indexing-jobs": IndexJob,
+                }[route[0]]
+                async with runtime.factory() as session:
+                    job = await session.get(model, identifier)
+                    grant = (
+                        await session.get(ProductUpload, (entry.principal, identifier))
+                        if model is IngestJob
+                        else None
+                    )
+                    permitted = grant is not None or (job is not None and job.doc_id in docs)
+            if not permitted:
+                return denied("资源不在此身份的授权范围")
+        else:
+            return denied("此产品实例未开放该控制面接口")
+        return await call_next(request)

@@ -12,17 +12,22 @@ from typing import Any
 from anyio import CancelScope
 from fastapi import File, Header, Query, Request, UploadFile
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
 from starlette.responses import StreamingResponse
 
 from app.api.envelope import make_router
+from app.db.models.fact_jobs import FactProductionJob
+from app.db.models.index_jobs import IndexBatch, IndexEvent, IndexJob, ProductUpload
 from app.db.models.ingest import Document, Table, TableCell
 from app.db.models.jobs import IngestEvent, IngestJob
+from app.embed.jobs import job_info as index_info
 from app.errors import (
     DatabaseUnavailableError,
     NotFoundError,
     PayloadTooLargeError,
     ValidationError,
 )
+from app.facts.production import job_info as fact_info
 from app.ingest.jobs import TERMINAL, IngestRuntime, get_job, job_info, retry_job, submit_job
 from app.ingest.models import SourceKind
 from app.ingest.parser import detect_source_kind
@@ -30,6 +35,99 @@ from app.observability.context import get_trace_id
 from app.observability.sse import SSE_MEDIA_TYPE, format_comment, format_sse
 
 router = make_router(tags=["documents"])
+
+
+@router.get("/documents/{doc_id}/processing", summary="独立解析、索引、主体和事实状态")
+async def processing(request: Request, doc_id: uuid.UUID) -> dict[str, Any]:
+    runtime = _runtime(request)
+    async with runtime.factory() as session:
+        doc = await session.get(Document, doc_id)
+        if doc is None:
+            raise NotFoundError("文档不存在")
+        ingest = await session.scalar(
+            select(IngestJob)
+            .where(IngestJob.doc_id == doc_id)
+            .order_by(IngestJob.created_at.desc())
+            .limit(1)
+        )
+        index = await session.scalar(
+            select(IndexJob)
+            .where(IndexJob.doc_id == doc_id)
+            .order_by(IndexJob.created_at.desc())
+            .limit(1)
+        )
+        facts = await session.scalar(
+            select(FactProductionJob)
+            .where(FactProductionJob.doc_id == doc_id)
+            .order_by(FactProductionJob.created_at.desc())
+            .limit(1)
+        )
+        batches = (
+            list(
+                (
+                    await session.scalars(
+                        select(IndexBatch).where(IndexBatch.job_id == index.job_id)
+                    )
+                ).all()
+            )
+            if index
+            else []
+        )
+        return {
+            "version": "upload-processing-v1",
+            "doc_id": str(doc_id),
+            "filename": doc.filename,
+            "source_sha256": doc.file_hash,
+            "parse": {"status": "succeeded", "warnings": doc.parse_warnings},
+            "ingest": job_info(ingest) if ingest else None,
+            "indexing": index_info(index) if index else {"status": "not_requested"},
+            "facts": fact_info(facts) if facts else {"status": "not_requested"},
+            "cost": {
+                "reserved": str(sum(b.reserved for b in batches)),
+                "actual_known": str(sum(b.actual for b in batches if b.actual is not None)),
+                "unknown_batches": sum(b.actual is None for b in batches),
+                "possible_duplicate_cost": any(b.state != "saved" for b in batches),
+            },
+        }
+
+
+@router.post("/documents/{doc_id}/indexing", status_code=202, summary="指定文档补建或恢复索引")
+async def index_document(request: Request, doc_id: uuid.UUID) -> dict[str, Any]:
+    runtime = _runtime(request)
+    if runtime.indexing is None:
+        raise DatabaseUnavailableError("独立索引执行器未就绪")
+    async with runtime.factory() as session:
+        doc = await session.get(Document, doc_id)
+        if doc is None:
+            raise NotFoundError("文档不存在")
+        job = await runtime.indexing.enqueue(session, doc)
+        await session.commit()
+    return index_info(await runtime.indexing.resume(job.job_id))
+
+
+@router.get("/indexing-jobs/{job_id}/events", summary="索引持久事件")
+async def index_events(
+    request: Request, job_id: uuid.UUID, after: int = Query(default=0, ge=0)
+) -> dict[str, Any]:
+    async with _runtime(request).factory() as session:
+        if await session.get(IndexJob, job_id) is None:
+            raise NotFoundError("索引作业不存在")
+        events = list(
+            (
+                await session.scalars(
+                    select(IndexEvent)
+                    .where(IndexEvent.job_id == job_id, IndexEvent.event_id > after)
+                    .order_by(IndexEvent.event_id)
+                    .limit(256)
+                )
+            ).all()
+        )
+        return {
+            "events": [
+                {"event_id": e.event_id, "event_type": e.event_type, "data": e.payload}
+                for e in events
+            ]
+        }
 
 
 def _runtime(request: Request) -> IngestRuntime:
@@ -72,7 +170,7 @@ async def _event_batch(
 async def upload_document(
     request: Request,
     file: UploadFile = File(...),
-    embed: bool = Query(default=False),
+    embed: bool | None = Query(default=None),
 ) -> dict[str, Any]:
     runtime = _runtime(request)
     maximum = runtime.config.max_upload_mb * 1024 * 1024
@@ -93,9 +191,18 @@ async def upload_document(
         runtime.factory,
         data=data,
         filename=filename,
-        embed=embed,
+        embed=runtime.config.auto_embed_enabled if embed is None else embed,
         trace_id=get_trace_id(),
     )
+    principal = getattr(request.state, "product_principal", None)
+    if principal:
+        async with runtime.factory() as session:
+            await session.execute(
+                insert(ProductUpload)
+                .values(principal=principal, job_id=job.job_id)
+                .on_conflict_do_nothing()
+            )
+            await session.commit()
     runtime.start(job.job_id)
     return job_info(job)
 

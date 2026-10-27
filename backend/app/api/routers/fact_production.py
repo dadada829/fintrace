@@ -138,7 +138,7 @@ async def confirm_entity(
         job = await _runtime(request).confirm(
             job_id,
             IssuerIdentity(body.namespace, body.value, body.name),
-            actor=body.actor,
+            actor=getattr(request.state, "product_principal", body.actor),
             reason=body.reason,
             entity_id=body.entity_id,
         )

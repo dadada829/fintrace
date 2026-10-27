@@ -19,6 +19,7 @@ from app.db.models.fact_jobs import FactProductionJob
 from app.db.models.ingest import Document, Table
 from app.db.models.jobs import IngestEvent, IngestJob, JobStage, JobStatus
 from app.embed.client import EmbeddingClient
+from app.embed.jobs import IndexRuntime
 from app.embed.store import build_embedding_rows, select_pending_chunks, upsert_embeddings
 from app.errors import NotFoundError, RunStateConflictError
 from app.facts.production import FactProductionRuntime
@@ -169,15 +170,41 @@ class IngestRuntime:
         *,
         parser: Parser = parse_document,
         facts: FactProductionRuntime | None = None,
+        indexing: IndexRuntime | None = None,
     ) -> None:
         self.factory = factory
         self.config = config
         self.embedding = embedding
         self.parser = parser
         self.facts = facts
+        self.indexing = indexing
         self._slots = asyncio.Semaphore(config.max_concurrent_jobs)
         self._tasks: dict[uuid.UUID, asyncio.Task[None]] = {}
         self._closed = False
+        self._recovery: asyncio.Task[None] | None = None
+
+    def start_recovery(self) -> None:
+        self._recovery = asyncio.create_task(self._recover())
+
+    async def _recover(self) -> None:
+        while True:
+            try:
+                async with self.factory() as session:
+                    ids = list(
+                        (
+                            await session.scalars(
+                                select(IngestJob.job_id)
+                                .where(IngestJob.status.in_([JobStatus.PENDING, JobStatus.RUNNING]))
+                                .order_by(IngestJob.created_at)
+                                .limit(100)
+                            )
+                        ).all()
+                    )
+                for job_id in ids:
+                    self.start(job_id)
+            except Exception:  # 持久调度边界；连接恢复后继续领取。
+                _logger.exception("ingest_recovery_failed")
+            await asyncio.sleep(self.config.indexing_poll_s)
 
     def start(self, job_id: uuid.UUID) -> None:
         if self._closed:
@@ -197,6 +224,8 @@ class IngestRuntime:
     async def close(self) -> None:
         self._closed = True
         tasks = list(self._tasks.values())
+        if self._recovery is not None:
+            tasks.append(self._recovery)
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
@@ -291,6 +320,7 @@ class IngestRuntime:
             ):
                 raise ValueError("文件未产生可摄取文本或表格")
         fact_job_id = None
+        index_job_id = None
         async with self.factory() as session:
             job = await owned_job(session, job_id, token)
             if parsed is not None:
@@ -357,6 +387,10 @@ class IngestRuntime:
                 fact_job_id = facts_job.job_id
                 # enqueue 已 flush；JSONB 的原地修改不会被 ORM 跟踪，必须重新赋值。
                 job.progress = {**job.progress, "facts": {"job_id": str(fact_job_id)}}
+            if embed and self.indexing is not None:
+                index_job = await self.indexing.enqueue(session, doc)
+                index_job_id = index_job.job_id
+                job.progress = {**job.progress, "indexing": {"job_id": str(index_job_id)}}
             append_event(session, job, "parsed")
             job.stage = JobStage.CHUNK
             append_event(session, job, "chunked")
@@ -364,7 +398,9 @@ class IngestRuntime:
             doc_id = job.doc_id
         if self.facts is not None and fact_job_id is not None:
             self.facts.start(fact_job_id)
-        if embed:
+        if self.indexing is not None and index_job_id is not None:
+            self.indexing.start(index_job_id)
+        if embed and self.indexing is None:
             await self._embed(job_id, doc_id, chunks, token)
         async with self.factory() as session:
             job = await owned_job(session, job_id, token)

@@ -514,6 +514,12 @@ async def retrieve(request: Request, body: RetrieveRequest) -> EvidenceBundleMod
     `insufficient / conflicting / ambiguous` 都是合法 200 结果；全链路
     失败走统一错误信封（本模块 `_guard_channel_failures` 与 12 格出口）。
     """
+    if getattr(request.state, "product_principal", None):
+        # 产品入口共享问答的授权、容量、逐次费用预留和总调用次数限制。
+        from app.api.routers.upload_product import answer
+
+        result = await answer(request, body)
+        return EvidenceBundleModel.model_validate(result["evidence"])
     deps = _deps(request)
     deadline = time.monotonic() + _request_budget_s(request)
     bundle = await run_evidence_retrieval(deps, body=body, deadline=deadline)

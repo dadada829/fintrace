@@ -1,5 +1,7 @@
 # 实现与验证记录索引
 
+[上传自动处理与问答开发接线](2026-10-27-upload-processing.md)：U1／U2和问答代码；34项定向检查通过，U3实际验收执行中。契约见[upload-processing-v1](2026-10-27-upload-processing-contract.md)。
+
 本目录记录已授权的实现任务、阶段交付和真实测试输出。
 设计取舍登记在 [ADR 索引](../adr/README.md)；明确要求 review 时才使用 reviews。
 

@@ -1,0 +1,74 @@
+{
+  "version": "upload-processing-acceptance-v1",
+  "database": "fintrace_upload_index_f20f2ca9edcf",
+  "source_cases": [
+    {
+      "ticker": "CVX",
+      "kind": "SEC HTML",
+      "source_path": "backend/var/p5-r12-cvx-timing-20261026/current-original.htm",
+      "source_sha256": "feea47d7cd12bd083d5a82de090fc8567ce91f6f7916b0557abd11a6093670f4",
+      "identity": {
+        "namespace": "sec-cik",
+        "value": "93410",
+        "name": "Chevron Corp"
+      },
+      "reason": "explicit_identifier",
+      "new_downloads": 0
+    },
+    {
+      "kind": "PDF",
+      "ticker": "RBRK",
+      "source_path": "backend/var/p5-r10-source-completion-20261024/rbrk-annual.pdf",
+      "source_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+      "identity": {
+        "namespace": "sec-cik",
+        "value": "1943896",
+        "name": "RUBRIK, INC."
+      },
+      "reason": "catalog_name_and_security",
+      "catalog_sha256": "6f9cc4500a98fb4c048328d7df392ed48c092613ec0c3e93cd6c7a3502886074",
+      "issuer_pages": [
+        1
+      ]
+    },
+    {
+      "kind": "合订本 PDF",
+      "ticker": "OKTA",
+      "source_path": "backend/var/p5-r10-admission-research-20261024/okta-annual-issuer.pdf",
+      "source_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+      "identity": {
+        "namespace": "sec-cik",
+        "value": "1660134",
+        "name": "Okta, Inc."
+      },
+      "reason": "catalog_name_and_security",
+      "catalog_sha256": "6f9cc4500a98fb4c048328d7df392ed48c092613ec0c3e93cd6c7a3502886074",
+      "issuer_pages": [
+        88
+      ]
+    }
+  ],
+  "budget_cny": "5",
+  "max_questions": 6,
+  "automatic_retries": 0,
+  "models": {
+    "embedding": "BAAI/bge-m3",
+    "rerank": "Qwen/Qwen3-Reranker-8B",
+    "llm": "deepseek-flash"
+  },
+  "price_cny_per_million": {
+    "embedding": "0",
+    "rerank": ".28",
+    "llm_peak_input": "1.5",
+    "llm_peak_output": "6",
+    "llm_offpeak_input": ".75",
+    "llm_offpeak_output": "3",
+    "llm_offpeak_cache_read": ".015"
+  },
+  "pricing_sources": [
+    "https://www.siliconflow.cn/pricing",
+    "https://docs.tokenflux.dev/docs/tokenflux/billing.html",
+    "用户本次提供的截图与人民币换算"
+  ],
+  "product_sha256": "948ce18c25cd4d5ce148ff1546af3226f93c62b1c07b5e8702d676502972ec6c"
+}

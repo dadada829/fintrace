@@ -39,7 +39,17 @@ from app import __version__
 from app.api.middleware.errors import register_exception_handlers
 from app.api.middleware.timeout import RequestTimeoutMiddleware
 from app.api.middleware.trace import TraceIdMiddleware
-from app.api.routers import documents, fact_production, governance, health, meta, retrieve, runs
+from app.api.product_access import AccessRegistry, ProductAccessMiddleware
+from app.api.routers import (
+    documents,
+    fact_production,
+    governance,
+    health,
+    meta,
+    retrieve,
+    runs,
+    upload_product,
+)
 from app.cache.redis import RedisClient, get_redis_or_none, init_redis, reset_redis
 from app.config.manager import (
     ConfigManager,
@@ -57,6 +67,7 @@ from app.embed.client import (
     init_embedding,
     reset_embedding,
 )
+from app.embed.jobs import IndexRuntime
 from app.facts.issuer import IssuerCatalog
 from app.facts.official_reference import OfficialReferenceManifest
 from app.facts.production import FactProductionRuntime
@@ -233,6 +244,24 @@ def create_app(
                 concurrency=ingest_config.max_concurrent_jobs,
             )
             app.state.facts.start_recovery()
+        app.state.indexing = None
+        if engine is not None:
+            cfg = manager.file.embedding
+            app.state.indexing = IndexRuntime(
+                ingest_session_factory
+                or async_sessionmaker(engine, expire_on_commit=False, autoflush=False),
+                manager.file.ingest,
+                EmbeddingClient(
+                    base_url=manager.embedding_base_url,
+                    api_key=manager.embedding_api_key,
+                    model=manager.embedding_model,
+                    dim=cfg.dim,
+                    batch_size=cfg.batch_size,
+                    timeout_s=cfg.timeout_s,
+                    max_retries=0,
+                ),
+            )
+            app.state.indexing.start_recovery()
         app.state.ingest = (
             IngestRuntime(
                 ingest_session_factory
@@ -240,10 +269,13 @@ def create_app(
                 manager.file.ingest,
                 deps.embedding,
                 facts=app.state.facts,
+                indexing=app.state.indexing,
             )
             if engine is not None
             else None
         )
+        if app.state.ingest is not None:
+            app.state.ingest.start_recovery()
         # P4 编排运行时（ADR-0034 D1）。inline_worker 默认 false：worker 走独立进程
         # `python -m app.runs.worker`，同进程部署只是少起一个进程的便利选项。
         action_registry = (
@@ -290,6 +322,8 @@ def create_app(
                 await app.state.ingest.close()
             if app.state.facts is not None:
                 await app.state.facts.close()
+            if app.state.indexing is not None:
+                await app.state.indexing.close()
             # 先停治理扫描器/MCP 客户端，再停 worker，避免关闭期间仍产生唤醒。
             if getattr(app.state, "governance", None) is not None:
                 await app.state.governance.close()
@@ -312,8 +346,19 @@ def create_app(
     app.state.started_at_monotonic = started_at
 
     _register_middleware(app, manager, settings)
+    access = manager.file.ingest
+    if access.product_access_file and access.product_access_sha256:
+        app.add_middleware(
+            ProductAccessMiddleware,
+            registry=AccessRegistry.load(
+                resolve_backend_path(access.product_access_file), access.product_access_sha256
+            ),
+            prefix=manager.file.app.api_prefix,
+        )
     register_exception_handlers(app)
     _register_routes(app, manager)
+    app.include_router(upload_product.router, prefix=manager.file.app.api_prefix)
+    app.include_router(upload_product.page_router)
 
     return app
 

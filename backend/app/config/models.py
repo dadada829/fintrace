@@ -15,6 +15,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -90,6 +91,27 @@ class StorageSection(_Section):
 
 
 class IngestSection(_Section):
+    product_access_file: str | None = None
+    product_access_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    product_models_enabled: bool = False
+    product_rerank_price_per_million: Decimal | None = Field(default=None, ge=0)
+    product_llm_input_price_per_million: Decimal | None = Field(default=None, ge=0)
+    product_llm_output_price_per_million: Decimal | None = Field(default=None, ge=0)
+    product_billing_reference: str | None = None
+    product_max_questions: int = Field(default=6, ge=1)
+    product_max_query_bytes: int = Field(default=4096, ge=1)
+    auto_embed_enabled: bool = False
+    # 独立索引执行器始终使用无隐式重试的客户端。未登记上界时暂停，绝不外联。
+    indexing_request_cap: Decimal = Field(default=Decimal("0"), ge=0)
+    indexing_document_budget: Decimal = Field(default=Decimal("0"), ge=0)
+    indexing_total_budget: Decimal = Field(default=Decimal("0"), ge=0)
+    indexing_price_per_million: Decimal | None = Field(default=None, ge=0)
+    indexing_billing_reference: str | None = None
+    indexing_max_input_bytes: int = Field(default=8192, ge=1)
+    indexing_provider_token_limit: int = Field(default=8192, ge=1)
+    indexing_max_chunks: int = Field(default=50000, ge=1)
+    indexing_max_attempts: int = Field(default=1, ge=1, le=10)
+    indexing_poll_s: float = Field(default=2, gt=0, le=60)
     # 独立实例完成迁移后显式启用；不因部署新代码写入冻结验收实例。
     auto_facts_enabled: bool = False
     issuer_catalog_file: str | None = None
@@ -104,6 +126,8 @@ class IngestSection(_Section):
 
     @model_validator(mode="after")
     def issuer_catalog_binding(self) -> IngestSection:
+        if bool(self.product_access_file) != bool(self.product_access_sha256):
+            raise ValueError("上传产品访问清单路径及摘要必须同时配置")
         if bool(self.issuer_catalog_file) != bool(self.issuer_catalog_sha256):
             raise ValueError("本地主体名录路径及摘要必须同时配置")
         if bool(self.official_reference_manifest_file) != bool(

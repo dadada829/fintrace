@@ -1,0 +1,209 @@
+"""独立库的权限反例、同源登录、事实问答和逐次预算预留。"""
+
+import asyncio
+import hashlib
+import uuid
+from decimal import Decimal
+from types import SimpleNamespace
+
+import httpx
+import pytest
+from fastapi import FastAPI
+from sqlalchemy import select
+
+from app.api.middleware.errors import register_exception_handlers
+from app.api.product_access import AccessRegistry, ProductAccessMiddleware
+from app.api.product_budget import BudgetSender, spent
+from app.api.routers import documents, fact_production, retrieve, upload_product
+from app.config.manager import ConfigManager
+from app.config.models import ConfigFile
+from app.db.models.index_jobs import IndexJob, ProductModelCall
+from app.db.models.jobs import IngestJob
+from app.errors import RunStateConflictError
+from tests import test_upload_index_integration as support
+from tests.conftest import make_env
+from tests.test_upload_facts_integration import annual
+from tests.test_upload_index_integration import (
+    drain,
+    finish,
+    setup,
+)
+
+factory = support.factory
+pytestmark = pytest.mark.integration
+
+
+def app_for(ingest):
+    app = FastAPI()
+    for router in (
+        documents.router,
+        fact_production.router,
+        retrieve.router,
+        upload_product.router,
+    ):
+        app.include_router(router, prefix="/api/v1")
+    app.state.ingest, app.state.facts = ingest, ingest.facts
+    app.state.config = ConfigManager(make_env(), file_config=ConfigFile(ingest=ingest.config))
+    app.state.resources = SimpleNamespace(
+        engine=ingest.factory.kw["bind"], embedding=None, rerank=None
+    )
+    app.add_middleware(
+        ProductAccessMiddleware,
+        prefix="/api/v1",
+        registry=AccessRegistry(
+            entries=[
+                {
+                    "principal": "alice",
+                    "token_sha256": hashlib.sha256(b"alice-fixture").hexdigest(),
+                    "upload": True,
+                },
+                {
+                    "principal": "bob",
+                    "token_sha256": hashlib.sha256(b"bob-fixture").hexdigest(),
+                    "upload": False,
+                },
+            ]
+        ),
+    )
+    register_exception_handlers(app)
+    return app
+
+
+async def test_authorization_upload_processing_and_numeric_answer(factory):
+    ingest, indexing, facts, calls = setup(factory, indexing_total_budget="0")
+    app = app_for(ingest)
+    try:
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://fixture"
+        ) as client:
+            assert (await client.get("/api/v1/product-documents")).status_code == 401
+            login = await client.post(
+                "/api/v1/product-session",
+                json={"token": "alice-fixture"},
+                headers={"X-Fintrace-Request": "1"},
+            )
+            assert login.status_code == 200 and "HttpOnly" in login.headers["set-cookie"]
+            assert (
+                await client.post("/api/v1/documents", files={"file": ("annual.html", annual())})
+            ).status_code == 403
+            client.headers["Authorization"] = "Bearer alice-fixture"
+            raw = await client.post("/api/v1/documents", files={"file": ("annual.html", annual())})
+            assert raw.status_code == 202
+            await asyncio.gather(*list(ingest._tasks.values()))
+            await drain(indexing, facts)
+            listed = (await client.get("/api/v1/product-documents")).json()["data"]["documents"]
+            assert len(listed) == 1
+            doc_id = listed[0]["doc_id"]
+            state = (await client.get("/api/v1/documents/" + doc_id + "/processing")).json()["data"]
+            assert (
+                state["facts"]["status"] == "succeeded"
+                and state["indexing"]["status"] == "paused_budget"
+            )
+            answer = await client.post(
+                "/api/v1/answers",
+                json={
+                    "query": "2025 revenue",
+                    "allowed_doc_ids": [doc_id],
+                    "entity_id": state["facts"]["entity_id"],
+                    "metric_code": "total_revenue",
+                    "scope": "consolidated",
+                    "period_start": "2025-01-01",
+                    "period_end": "2025-12-31",
+                    "period_type": "duration",
+                    "currency": "USD",
+                },
+            )
+            assert answer.status_code == 200, answer.text
+            body = answer.json()["data"]
+            assert body["citations"] and "100" in body["answer"] and "2025-12-31" in body["answer"]
+            assert "no_data" in body["answer"] and not calls
+            client.cookies.clear()
+            client.headers["Authorization"] = "Bearer bob-fixture"
+            assert (await client.get("/api/v1/product-documents")).json()["data"]["documents"] == []
+            for path in (
+                "/documents/" + doc_id + "/processing",
+                "/documents/" + doc_id + "/tables",
+                "/fact-production-jobs/" + state["facts"]["job_id"],
+                "/indexing-jobs/" + state["indexing"]["job_id"] + "/events",
+            ):
+                assert (await client.get("/api/v1" + path)).status_code == 403
+            for path in ("/answers", "/retrieve"):
+                response = await client.post(
+                    "/api/v1" + path,
+                    json={"query": "revenue", "allowed_doc_ids": [doc_id], "actor": "alice"},
+                )
+                assert response.status_code == 403
+            assert (
+                await client.post("/api/v1/documents", files={"file": ("annual.html", annual())})
+            ).status_code == 403
+            assert (await client.get("/api/v1/runs")).status_code == 403
+            client.headers["Authorization"] = "Bearer alice-fixture"
+            submitted = await client.post(
+                "/api/v1/documents", files={"file": ("unbound.html", annual(with_identity=False))}
+            )
+            assert submitted.status_code == 202
+            await asyncio.gather(*list(ingest._tasks.values()))
+            await drain(indexing, facts)
+            async with factory() as session:
+                job = await session.get(IngestJob, uuid.UUID(submitted.json()["data"]["job_id"]))
+            pending = (await client.get(f"/api/v1/documents/{job.doc_id}/processing")).json()[
+                "data"
+            ]
+            assert pending["facts"]["status"] == "awaiting_entity"
+            confirmation = await client.post(
+                "/api/v1/fact-production-jobs/" + pending["facts"]["job_id"] + "/confirm-entity",
+                json={
+                    "namespace": "sec-cik",
+                    "value": "7654321",
+                    "name": "Confirmed Fixture Inc.",
+                    "actor": "forged-bob",
+                    "reason": "核对本地测试发行主体",
+                },
+            )
+            assert confirmation.status_code == 202, confirmation.text
+            await drain(indexing, facts)
+            confirmed = (await client.get(f"/api/v1/documents/{job.doc_id}/processing")).json()[
+                "data"
+            ]
+            assert confirmed["facts"]["status"] == "succeeded"
+            assert confirmed["facts"]["confirmation"]["actor_declaration"] == "alice"
+    finally:
+        await finish(ingest, indexing, facts)
+
+
+async def test_shared_budget_records_usage_and_blocks_before_network(factory):
+    ingest, indexing, facts, embedding_calls = setup(
+        factory,
+        indexing_total_budget="0.02",
+        product_models_enabled=True,
+        product_billing_reference="fixture",
+        product_rerank_price_per_million=".28",
+    )
+    sender = BudgetSender(factory, ingest.config, "alice", "rerank")
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(200, json={"usage": {"prompt_tokens": 10}})
+
+    try:
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            body = {"model": "fixture", "query": "a", "documents": ["b", "c"]}
+            await sender.bind("https://fixture.invalid/rerank", body)(client, headers={})
+            with pytest.raises(RunStateConflictError, match="上限"):
+                await sender.bind("https://fixture.invalid/rerank", body)(client, headers={})
+        assert len(calls) == 1
+        async with factory() as session:
+            call = await session.scalar(select(ProductModelCall))
+            assert call.state == "provider_succeeded"
+            assert call.actual == Decimal(".0000028") and call.reserved == Decimal(".01835008")
+            assert await spent(session) == call.reserved
+        _, job = await support.upload(ingest)
+        await drain(indexing, facts)
+        async with factory() as session:
+            state = await session.get(IndexJob, job.job_id)
+            assert state.status == "paused_budget" and "整体" in state.reason
+            assert len(embedding_calls) == 1
+            assert await spent(session) == Decimal(".01935008")
+    finally:
+        await finish(ingest, indexing, facts)
