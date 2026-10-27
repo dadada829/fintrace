@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="18" time="136.219" timestamp="2026-10-27T16:21:13.482986+08:00" hostname="wyh"><testcase classname="tests.test_upload_facts_integration" name="test_upload_auto_registers_and_produces_source_bound_facts" time="6.553" /><testcase classname="tests.test_upload_facts_integration" name="test_unidentified_upload_preserves_document_then_confirm_auto_resumes" time="7.368" /><testcase classname="tests.test_upload_facts_integration" name="test_duplicate_upload_and_parallel_run_do_not_duplicate_facts" time="7.987" /><testcase classname="tests.test_upload_facts_integration" name="test_fact_failure_rolls_back_and_retries_without_reingesting" time="8.601" /><testcase classname="tests.test_upload_facts_integration" name="test_changed_producer_refuses_resume_and_confirm_cannot_overwrite_cik" time="7.513" /><testcase classname="tests.test_upload_facts_integration" name="test_missing_currency_is_a_visible_gap_not_a_guessed_fact" time="7.933" /><testcase classname="tests.test_upload_facts_integration" name="test_http_upload_status_events_and_idempotent_backfill" time="8.831" /><testcase classname="tests.test_upload_facts_integration" name="test_historical_targeted_backfill_and_source_drift_rejection" time="5.888" /><testcase classname="tests.test_upload_facts_integration" name="test_embedding_failure_does_not_block_fact_production" time="6.856" /><testcase classname="tests.test_upload_facts_integration" name="test_recovery_claims_abandoned_job_and_replays_original_snapshot" time="7.854" /><testcase classname="tests.test_upload_facts_integration" name="test_committer_rechecks_stored_entity_scope_for_external_candidate" time="8.041" /><testcase classname="tests.test_upload_facts_integration" name="test_committer_rechecks_original_metric_boundaries[deposits-Time deposits-TimeDepositsAtCarryingValue-BALANCE SHEETS]" time="7.952" /><testcase classname="tests.test_upload_facts_integration" name="test_committer_rechecks_original_metric_boundaries[general_and_administrative-Selling, general and administrative expenses--STATEMENTS OF OPERATIONS]" time="6.928" /><testcase classname="tests.test_upload_facts_integration" name="test_committer_rechecks_original_metric_boundaries[general_and_administrative-General and administrative-SellingGeneralAndAdministrativeExpense-STATEMENTS OF OPERATIONS]" time="7.630" /><testcase classname="tests.test_upload_facts_integration" name="test_official_reference_persists_match_and_mismatch" time="6.631"><failure message="AssertionError: assert &lt;Agreement.NO_DATA: 'no_data'&gt; == 'match'&#10;  &#10;  - match&#10;  + no_data">factory = async_sessionmaker(class_='AsyncSession', bind=&lt;sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x0000012A6C115150&gt;, autoflush=False, expire_on_commit=False)
+
+    async def test_official_reference_persists_match_and_mismatch(factory):
+        raw = official_annual()
+        runtime = FactProductionRuntime(factory, official_references=official_provider(raw))
+        ingest, facts, _source, job = await upload(factory, raw, facts=runtime)
+        try:
+            assert job.status == "succeeded", job_info(job)
+            async with factory() as session:
+                rows = (await session.scalars(select(Fact))).all()
+            current_revenue = next(
+                f for f in rows if f.metric_code == "total_revenue" and f.period_end.year == 2025
+            )
+&gt;           assert current_revenue.xbrl_agreement == "match"
+E           AssertionError: assert &lt;Agreement.NO_DATA: 'no_data'&gt; == 'match'
+E             
+E             - match
+E             + no_data
+
+tests\test_upload_facts_integration.py:596: AssertionError</failure></testcase><testcase classname="tests.test_upload_facts_integration" name="test_official_recovery_uses_frozen_input_without_cache" time="7.182"><failure message="KeyError: 'match'">factory = async_sessionmaker(class_='AsyncSession', bind=&lt;sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x0000012A6C015650&gt;, autoflush=False, expire_on_commit=False)
+tmp_path = WindowsPath('C:/Users/wyh30/.zcode/workspace/default/fintrace/backend/pytest-of-wyh30/pytest-156/test_official_recovery_uses_fr0')
+
+    async def test_official_recovery_uses_frozen_input_without_cache(factory, tmp_path):
+        raw = official_annual()
+        producer = FactProductionRuntime(factory, official_references=official_provider(raw))
+        producer.start = lambda job_id: None
+        ingest = IngestRuntime(
+            factory,
+            IngestSection(ocr_enabled=False),
+            EmbeddingClient(base_url="", api_key="", model="test"),
+            facts=producer,
+        )
+        restarted = FactProductionRuntime(factory, official_references=official_provider(raw, tmp_path))
+        try:
+            source = await submit_job(
+                factory, data=raw, filename="annual.htm", embed=False, trace_id="frozen-official"
+            )
+            await ingest.run(source.job_id)
+            async with factory() as session:
+                stored = await session.get(IngestJob, source.job_id)
+                job_id = uuid.UUID(stored.progress["facts"]["job_id"])
+            await restarted.run(job_id)
+            job = await get_job(factory, job_id)
+            assert job.status == "succeeded", job_info(job)
+&gt;           assert job.result["active_fact_validation_counts"]["match"] &gt;= 1
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'match'
+
+tests\test_upload_facts_integration.py:637: KeyError</failure></testcase><testcase classname="tests.test_upload_facts_integration" name="test_changed_manifest_cannot_resume_old_job" time="7.789" /><testcase classname="tests.test_upload_facts_integration" name="test_reference_configuration_does_not_rewrite_existing_facts" time="8.252"><failure message="KeyError: 'match'">factory = async_sessionmaker(class_='AsyncSession', bind=&lt;sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x0000012A6B8E5710&gt;, autoflush=False, expire_on_commit=False)
+
+    async def test_reference_configuration_does_not_rewrite_existing_facts(factory):
+        raw = official_annual()
+        ingest, facts, source, old_job = await upload(factory, raw)
+        runtime = FactProductionRuntime(factory, official_references=official_provider(raw))
+        try:
+            async with factory() as session:
+                before = [
+                    (str(f.fact_id), f.xbrl_agreement)
+                    for f in (await session.scalars(select(Fact).order_by(Fact.fact_id))).all()
+                ]
+                from app.db.models.ingest import Document
+                from app.ingest.parser import parse_document
+    
+                doc = await session.get(Document, source.doc_id)
+                job = await runtime.enqueue(
+                    session, doc, parse_document(raw, filename="annual.htm", ocr_enabled=False), raw
+                )
+                await session.commit()
+            await runtime.run(job.job_id)
+            new_job = await get_job(factory, job.job_id)
+            assert new_job.status == "succeeded", job_info(new_job)
+&gt;           assert new_job.result["candidate_validation_counts"]["match"] &gt;= 1
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'match'
+
+tests\test_upload_facts_integration.py:697: KeyError</failure></testcase></testsuite></testsuites>

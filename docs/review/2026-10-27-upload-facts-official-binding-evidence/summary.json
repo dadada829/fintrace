@@ -1,0 +1,74 @@
+{
+  "status": "new_jobs_persist_official_validation_and_old_eleven_checks_passed",
+  "producer_app_sha256": "232b93c265ce0cfa718908d4dd200336a7be6b31b963a24bb849010c60f982cd",
+  "manifest_sha256": "67da078f78d7e25d088ababf1801bb2c4b1ebd6eae62d228cac9fd1ebe2b1d5c",
+  "database": "fintrace_upload_facts_bea4f49cdfcb",
+  "application_role": "ft_upload_app_bea4f49cdfcb",
+  "reader_role": "ft_upload_ro_bea4f49cdfcb",
+  "documents": 2,
+  "auto_identified_documents": 2,
+  "facts_written": 191,
+  "facts_read_back": 191,
+  "persisted_validation_counts_by_document": {
+    "CVX": {
+      "match": 54,
+      "no_data": 59
+    },
+    "RBRK": {
+      "match": 52,
+      "no_data": 26
+    }
+  },
+  "persisted_validation_counts": {
+    "match": 106,
+    "no_data": 85
+  },
+  "prior_rubrik_snapshot_values_matched": 3,
+  "python_socket_guard": {
+    "database_connections": 0,
+    "blocked_connections": 0
+  },
+  "new_downloads": 0,
+  "model_calls": 0,
+  "gold_delta": 0,
+  "production_enabled": false,
+  "product_commit": "425adc02e81459ac7f13d7e272b9c47723d34ed9",
+  "tests": {
+    "unit-tests.xml": {
+      "tests": "86",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "3.550"
+    },
+    "integration-tests.xml": {
+      "tests": "26",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "205.084"
+    }
+  },
+  "full_implementation_commit_gate_passed": true,
+  "verified_coverage_fraction": "106/191",
+  "verified_coverage_percent": "55.50",
+  "eligible_match_fraction_is_not_total_accuracy": true,
+  "existing_facts_not_rewritten_by_configuration": true,
+  "default_auto_facts_enabled": false,
+  "new_network_enabled": false,
+  "old_eleven_financial_checks_retained": true,
+  "candidate_and_active_fact_validation_counts_separate": true,
+  "per_fact_persisted_statuses_verified": 191,
+  "new_registered_source_payloads": 0,
+  "gold_total": 74,
+  "gold_positive": 36,
+  "gold_negative": 38,
+  "warnings": [
+    "Starlette httpx TestClient弃用告警（既有依赖）"
+  ],
+  "limitations": [
+    "只登记CVX HTML和RBRK PDF两个开发原件",
+    "85条仍未验证；不放宽映射或混用accession",
+    "不是全部财务语义、完整上线链或P2/P5正式退出验收"
+  ]
+}

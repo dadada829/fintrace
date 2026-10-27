@@ -1,0 +1,5 @@
+# 前一格式候选（保留现场，不计最终成绩）
+
+app摘要eb8555983e315c819919f8830193946fcabbf71f3c0d9367fd4083e8e8ba8fb9。该候选86项单元、26项真库及完整应用重放通过，写入191条事实，106 match／85 no_data。强制提交格式钩子随后调整production.py的链式调用换行，源码摘要变化，因此最终候选另建新隔离库、重新测试与原件重放；本目录数字不与最终候选拼接。
+
+父目录initial-controlled-fixture-tests.xml保留首次受控测试的三个失败：测试输入仅有“Total revenue”而无原格Revenues概念，官方同期间Revenues与RevenueFromContractWithCustomerExcludingAssessedTax异值，按既有政策正确返回no_data。回归输入补上明确原格概念后，才能验证match；没有修改产品映射或以相等金额挑选概念。父目录integration-added-tests.xml为该格式候选的增量测试，不计最终26项之外的额外独立样本或Gold。

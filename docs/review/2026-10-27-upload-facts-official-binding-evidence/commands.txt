@@ -1,0 +1,15 @@
+仓库根Windows PowerShell。参考数据只读复用，无新增外联；不清空旧库。
+
+# 最终候选26项真库：FINTRACE_UPLOAD_FACTS_RESOURCES先设为新批次私有resources.json绝对路径。
+backend/.venv/Scripts/python.exe -B -m pytest backend/tests/test_upload_facts_integration.py backend/tests/test_upload_partition_integration.py -q -o addopts= --junitxml=<本次输出目录>/integration-tests.xml
+
+# 86项定向单元；完整单元由强制提交门禁执行，不重复手工运行。
+backend/.venv/Scripts/python.exe -B -m pytest backend/tests/test_official_reference.py backend/tests/test_fact_production_contracts.py backend/tests/test_facts_source_snapshot.py backend/tests/test_upload_issuer.py backend/tests/test_facts_sse_xbrl.py backend/tests/test_upload_facts_financial_regression.py -q -o addopts= --junitxml=<本次输出目录>/unit-tests.xml
+
+# 实际应用原件链及受限reader回查。已冻结输出只接受同一app／manifest／数据库身份。
+backend/.venv/Scripts/python.exe -B docs/review/2026-10-27-upload-facts-official-binding-evidence/run.py
+
+# backend目录的六模块类型检查。
+.venv/Scripts/python.exe -B -m mypy app/facts/official_reference.py app/facts/production.py app/config/models.py app/main.py app/ingest/jobs.py app/api/routers/fact_production.py
+
+# 完整强制门禁由项目git commit hooks执行，禁止跳过；模型／外部财务请求均0。

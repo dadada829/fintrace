@@ -1,6 +1,6 @@
 # FinTrace 路线图
 
-**上传事实SEC第二来源首批实测（2026-10-27）**：两家固定accession官方JSON独立比对191事实，106匹配／85未验证／差异0，可验证覆盖55.50%；12证据检查通过。原191事实及作业no_data保持，上传冻结快照输入绑定尚待开发，未启用默认外联。旧十一项保持，2次免费财务JSON请求、模型／Gold／事实写入0，生产关闭。见[实测记录](docs/review/2026-10-27-upload-facts-second-source-evidence/README.md)。
+**上传事实本地官方参考接线验收（2026-10-27）**：新作业冻结原件SHA／CIK／accession／响应及清单SHA，恢复不重读缓存或联网。两份真实原件自动识别2/2，191条事实落库与reader一致，106匹配／85未验证／差异0，覆盖55.50%；86定向／26真库及完整实现门禁通过，旧十一项保持。旧事实不回写，新增下载／模型／Gold为0，生产关闭。见[验收记录](docs/review/2026-10-27-upload-facts-official-binding-evidence/README.md)。
 
 更新日期：2026-10-23（Asia/Shanghai）。本文件维护当前阶段状态、目标与退出门；具体执行任务见 [TODO](TODO.md)。当前包含 P5 完整业务代码、八 State 工程与受控出口/评测工具的实际结果。此前文档同步的原稿与迁移依据见[同步记录](docs/implementation/2026-10-17-progress-docs-sync.md)；各历史候选实测保持原结论。
 
