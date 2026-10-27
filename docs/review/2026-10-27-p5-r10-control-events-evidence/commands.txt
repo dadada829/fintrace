@@ -1,0 +1,8 @@
+从工程根目录运行，使用backend/.venv，设置PYTHONUTF8=1。
+python docs/review/2026-10-27-p5-r10-control-events-evidence/collect.py
+python docs/review/2026-10-27-p5-r10-control-events-evidence/build.py
+python -m pytest -q docs/review/2026-10-27-p5-r10-control-events-evidence/test_evidence.py --junitxml=docs/review/2026-10-27-p5-r10-control-events-evidence/tests.xml
+ruff check docs/review/2026-10-27-p5-r10-control-events-evidence
+ruff format --check docs/review/2026-10-27-p5-r10-control-events-evidence
+首次受控采集8次请求均200，自动重试0；已有收据时只复放缓存，不再联网。
+最终16 passed；Ruff及格式通过。未改产品，不重复后台全量验收。
