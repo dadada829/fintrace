@@ -77,6 +77,7 @@ from app.facts.pdf_guard import (
     pdf_value_error,
 )
 from app.facts.source_scope import context_scope_reason
+from app.facts.source_semantics import metric_source_reason
 from app.ingest.models import BlockData, BlockKind, Extractor, StatementKind, TableData
 from app.ingest.normalize import is_blank, parse_number
 from app.ingest.periods import (
@@ -664,6 +665,20 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
                 candidate_label = full_label
         if metric is None:
             gaps.append(ExtractionGap(label, "标签未匹配到指标", table.ordinal, row_idx))
+            continue
+        semantic_errors = {
+            reason
+            for cell in values.values()
+            if (
+                reason := metric_source_reason(
+                    metric.code, label, table.cell_concepts.get((row_idx, cell[0][1]), "")
+                )
+            )
+            is not None
+        }
+        if semantic_errors:
+            for reason in sorted(semantic_errors):
+                gaps.append(ExtractionGap(label, reason, table.ordinal, row_idx))
             continue
         # **报表类型门**（P2-1）：指标声明的报表类型必须与表一致。治的是
         # "同一指标名下混着不同计算口径的值"里最大的一类 —— 现金流量表的**变动行**

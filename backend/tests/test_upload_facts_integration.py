@@ -479,3 +479,81 @@ async def test_committer_rechecks_stored_entity_scope_for_external_candidate(fac
     finally:
         await ingest.close()
         await facts.close()
+
+
+@pytest.mark.parametrize(
+    "metric,label,concept,heading",
+    [
+        ("deposits", "Time deposits", "TimeDepositsAtCarryingValue", "BALANCE SHEETS"),
+        (
+            "general_and_administrative",
+            "Selling, general and administrative expenses",
+            "",
+            "STATEMENTS OF OPERATIONS",
+        ),
+        (
+            "general_and_administrative",
+            "General and administrative",
+            "SellingGeneralAndAdministrativeExpense",
+            "STATEMENTS OF OPERATIONS",
+        ),
+    ],
+)
+async def test_committer_rechecks_original_metric_boundaries(
+    factory, metric, label, concept, heading
+):
+    from datetime import date
+    from decimal import Decimal
+
+    from app.db.models.facts import FactGap
+    from app.facts.committer import commit_facts
+    from app.facts.models import FactCandidate, PeriodPrecision, PeriodType, Scope, UnitSource
+
+    amount = (
+        f'<ix:nonFraction name="us-gaap:{concept}" contextRef="original">500</ix:nonFraction>'
+        if concept
+        else "500"
+    )
+    extra = (
+        f"<h2>CONSOLIDATED {heading}</h2><table><tr><th>USD in millions</th>"
+        f"<th>Year Ended December 31, 2023</th></tr><tr><td>{label}</td>"
+        f"<td>{amount}</td></tr></table>"
+    )
+    ingest, facts, _, produced = await upload(factory, annual(extra=extra))
+    try:
+        async with factory() as session:
+            before = await session.scalar(select(func.count()).select_from(Fact))
+            candidate = FactCandidate(
+                metric_code=metric,
+                value=Decimal("500"),
+                source_table_ordinal=1,
+                source_cell=(1, 1),
+                label="External candidate with renamed source label",
+                scope=Scope.CONSOLIDATED,
+                period_end=date(2023, 12, 31),
+                period_start=None if metric == "deposits" else date(2023, 1, 1),
+                period_type=PeriodType.POINT_IN_TIME
+                if metric == "deposits"
+                else PeriodType.DURATION,
+                period_precision=PeriodPrecision.EXACT,
+                unit="million",
+                scale=1000000,
+                currency="USD",
+                unit_source=UnitSource.TABLE,
+            )
+            report = await commit_facts(
+                session,
+                entity_id=produced.entity_id,
+                document_id=produced.doc_id,
+                candidates=[candidate],
+            )
+            await session.commit()
+            assert report.written == 0 and report.gaps == 1
+            assert await session.scalar(select(func.count()).select_from(Fact)) == before
+            reason = await session.scalar(
+                select(FactGap.reason).where(FactGap.label == candidate.label)
+            )
+            assert reason and ("存款" in reason or "合并费用" in reason)
+    finally:
+        await ingest.close()
+        await facts.close()

@@ -61,6 +61,7 @@ from app.facts.authority import (
 )
 from app.facts.models import ExtractionGap, FactCandidate, PeriodType, Scope
 from app.facts.source_scope import stored_context_scope_reason
+from app.facts.source_semantics import stored_metric_source_reason
 from app.ingest.normalize import parse_number
 
 # 冲突消解优先级（ARCHITECTURE §5.3）：XBRL / 官方数据 > 审计后报表 > 附注明细 > MD&A。
@@ -243,8 +244,8 @@ async def commit_facts(
     sources = await _load_sources(
         session, document_id=document_id, ordinals={c.source_table_ordinal for c in candidates}
     )
-    scope_metadata = {
-        ordinal: quality.get("inline_scope_contexts", {})
+    source_metadata = {
+        ordinal: dict(quality)
         for ordinal, quality in (
             await session.execute(
                 select(Table.ordinal, Table.extract_quality).where(
@@ -321,12 +322,11 @@ async def commit_facts(
         if resolved is None:  # pragma: no cover - 上面的来源缺口已拦截
             raise ValueError("源格未解析")
         cell, source_chunk_id = resolved
-        source_scope_error = stored_context_scope_reason(
-            scope_metadata.get(candidate.source_table_ordinal, {}).get(
-                f"{source_cell[0]},{source_cell[1]}"
-            ),
-            candidate.scope,
+        metadata = source_metadata.get(candidate.source_table_ordinal, {})
+        context = metadata.get("inline_scope_contexts", {}).get(
+            f"{source_cell[0]},{source_cell[1]}"
         )
+        source_scope_error = stored_context_scope_reason(context, candidate.scope)
         if source_scope_error is not None:
             if add_gap(
                 label=candidate.label,
@@ -335,6 +335,22 @@ async def commit_facts(
                 row=source_cell[0],
                 metric_code=candidate.metric_code,
                 missing_fields=["source_scope"],
+            ):
+                report.gaps += 1
+            continue
+        semantic_error = stored_metric_source_reason(
+            candidate.metric_code,
+            metadata.get("source_row_labels", {}).get(str(source_cell[0])),
+            context,
+        )
+        if semantic_error is not None:
+            if add_gap(
+                label=candidate.label,
+                reason=semantic_error,
+                table_ordinal=candidate.source_table_ordinal,
+                row=source_cell[0],
+                metric_code=candidate.metric_code,
+                missing_fields=["source_metric"],
             ):
                 report.gaps += 1
             continue

@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="8" skipped="0" tests="14" time="1.337" timestamp="2026-10-27T12:33:51.618977+08:00" hostname="wyh"><testcase classname="tests.test_upload_metric_regression" name="test_asset_time_deposits_are_not_customer_deposit_liabilities" time="0.120"><failure message="AssertionError: assert [FactCandidat...rryingValue')] == []&#10;  &#10;  Left contains 2 more items, first extra item: FactCandidate(metric_code='deposits', value=Decimal('4'), source_table_ordinal=156, source_cell=(6, 6), label='Time de...TA: 'no_data'&gt;, source_authority='statement', source_format='html_table', source_concept='TimeDepositsAtCarryingValue')&#10;  Use -v to get more diff">originals = {'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'...oncepts={}, source_fragments=[], numeric_cell_repairs=[])])], blocks=[], warnings=['PDF 报告级币种声明明确为 USD；已用于无明确表内币种的表'])}
+
+    def test_asset_time_deposits_are_not_customer_deposit_liabilities(originals):
+&gt;       assert candidates(originals, "CVX", 156, "deposits") == []
+E       AssertionError: assert [FactCandidat...rryingValue')] == []
+E         
+E         Left contains 2 more items, first extra item: FactCandidate(metric_code='deposits', value=Decimal('4'), source_table_ordinal=156, source_cell=(6, 6), label='Time de...TA: 'no_data'&gt;, source_authority='statement', source_format='html_table', source_concept='TimeDepositsAtCarryingValue')
+E         Use -v to get more diff
+
+backend\tests\test_upload_metric_regression.py:36: AssertionError</failure></testcase><testcase classname="tests.test_upload_metric_regression" name="test_combined_sga_is_not_standalone_general_administrative[142]" time="0.093"><failure message="AssertionError: assert [FactCandidat...pt=None), ...] == []&#10;  &#10;  Left contains 8 more items, first extra item: FactCandidate(metric_code='general_and_administrative', value=Decimal('1492'), source_table_ordinal=142, source_cell=(..._agreement=&lt;Agreement.NO_DATA: 'no_data'&gt;, source_authority='unknown', source_format='html_table', source_concept=None)&#10;  Use -v to get more diff">originals = {'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'...oncepts={}, source_fragments=[], numeric_cell_repairs=[])])], blocks=[], warnings=['PDF 报告级币种声明明确为 USD；已用于无明确表内币种的表'])}
+ordinal = 142
+
+    @pytest.mark.parametrize("ordinal", [142, 152])
+    def test_combined_sga_is_not_standalone_general_administrative(originals, ordinal):
+&gt;       assert candidates(originals, "CVX", ordinal, "general_and_administrative") == []
+E       AssertionError: assert [FactCandidat...pt=None), ...] == []
+E         
+E         Left contains 8 more items, first extra item: FactCandidate(metric_code='general_and_administrative', value=Decimal('1492'), source_table_ordinal=142, source_cell=(..._agreement=&lt;Agreement.NO_DATA: 'no_data'&gt;, source_authority='unknown', source_format='html_table', source_concept=None)
+E         Use -v to get more diff
+
+backend\tests\test_upload_metric_regression.py:41: AssertionError</failure></testcase><testcase classname="tests.test_upload_metric_regression" name="test_combined_sga_is_not_standalone_general_administrative[152]" time="0.037"><failure message="AssertionError: assert [FactCandidat...tiveExpense')] == []&#10;  &#10;  Left contains 3 more items, first extra item: FactCandidate(metric_code='general_and_administrative', value=Decimal('5126'), source_table_ordinal=152, source_cell=(...ata'&gt;, source_authority='unknown', source_format='html_table', source_concept='SellingGeneralAndAdministrativeExpense')&#10;  Use -v to get more diff">originals = {'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'...oncepts={}, source_fragments=[], numeric_cell_repairs=[])])], blocks=[], warnings=['PDF 报告级币种声明明确为 USD；已用于无明确表内币种的表'])}
+ordinal = 152
+
+    @pytest.mark.parametrize("ordinal", [142, 152])
+    def test_combined_sga_is_not_standalone_general_administrative(originals, ordinal):
+&gt;       assert candidates(originals, "CVX", ordinal, "general_and_administrative") == []
+E       AssertionError: assert [FactCandidat...tiveExpense')] == []
+E         
+E         Left contains 3 more items, first extra item: FactCandidate(metric_code='general_and_administrative', value=Decimal('5126'), source_table_ordinal=152, source_cell=(...ata'&gt;, source_authority='unknown', source_format='html_table', source_concept='SellingGeneralAndAdministrativeExpense')
+E         Use -v to get more diff
+
+backend\tests\test_upload_metric_regression.py:41: AssertionError</failure></testcase><testcase classname="tests.test_upload_metric_regression" name="test_real_losses_keep_negative_values_and_fiscal_periods[net_income-values0]" time="0.057"><failure message="AssertionError: assert set() == {(2024, Decim...l('-348828'))}&#10;  &#10;  Extra items in the right set:&#10;  (2026, Decimal('-348828'))&#10;  (2025, Decimal('-1154820'))&#10;  (2024, Decimal('-354158'))&#10;  Use -v to get more diff">originals = {'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'...oncepts={}, source_fragments=[], numeric_cell_repairs=[])])], blocks=[], warnings=['PDF 报告级币种声明明确为 USD；已用于无明确表内币种的表'])}
+metric = 'net_income'
+values = {2026: '-348828', 2025: '-1154820', 2024: '-354158'}
+
+    @pytest.mark.parametrize(
+        "metric,values",
+        [
+            ("net_income", {2026: "-348828", 2025: "-1154820", 2024: "-354158"}),
+            ("operating_income", {2026: "-345416", 2025: "-1134032", 2024: "-306506"}),
+            ("income_before_tax", {2026: "-326473", 2025: "-1148452", 2024: "-327469"}),
+        ],
+    )
+    def test_real_losses_keep_negative_values_and_fiscal_periods(originals, metric, values):
+        actual = candidates(originals, "RBRK", 105, metric)
+&gt;       assert {(c.period_end.year, c.value) for c in actual} == {
+            (year, Decimal(value)) for year, value in values.items()
+        }
+E       AssertionError: assert set() == {(2024, Decim...l('-348828'))}
+E         
+E         Extra items in the right set:
+E         (2026, Decimal('-348828'))
+E         (2025, Decimal('-1154820'))
+E         (2024, Decimal('-354158'))
+E         Use -v to get more diff
+
+backend\tests\test_upload_metric_regression.py:54: AssertionError</failure></testcase><testcase classname="tests.test_upload_metric_regression" name="test_real_losses_keep_negative_values_and_fiscal_periods[operating_income-values1]" time="0.075"><failure message="AssertionError: assert set() == {(2024, Decim...l('-345416'))}&#10;  &#10;  Extra items in the right set:&#10;  (2024, Decimal('-306506'))&#10;  (2026, Decimal('-345416'))&#10;  (2025, Decimal('-1134032'))&#10;  Use -v to get more diff">originals = {'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'...oncepts={}, source_fragments=[], numeric_cell_repairs=[])])], blocks=[], warnings=['PDF 报告级币种声明明确为 USD；已用于无明确表内币种的表'])}
+metric = 'operating_income'
+values = {2026: '-345416', 2025: '-1134032', 2024: '-306506'}
+
+    @pytest.mark.parametrize(
+        "metric,values",
+        [
+            ("net_income", {2026: "-348828", 2025: "-1154820", 2024: "-354158"}),
+            ("operating_income", {2026: "-345416", 2025: "-1134032", 2024: "-306506"}),
+            ("income_before_tax", {2026: "-326473", 2025: "-1148452", 2024: "-327469"}),
+        ],
+    )
+    def test_real_losses_keep_negative_values_and_fiscal_periods(originals, metric, values):
+        actual = candidates(originals, "RBRK", 105, metric)
+&gt;       assert {(c.period_end.year, c.value) for c in actual} == {
+            (year, Decimal(value)) for year, value in values.items()
+        }
+E       AssertionError: assert set() == {(2024, Decim...l('-345416'))}
+E         
+E         Extra items in the right set:
+E         (2024, Decimal('-306506'))
+E         (2026, Decimal('-345416'))
+E         (2025, Decimal('-1134032'))
+E         Use -v to get more diff
+
+backend\tests\test_upload_metric_regression.py:54: AssertionError</failure></testcase><testcase classname="tests.test_upload_metric_regression" name="test_real_losses_keep_negative_values_and_fiscal_periods[income_before_tax-values2]" time="0.069"><failure message="AssertionError: assert set() == {(2024, Decim...l('-326473'))}&#10;  &#10;  Extra items in the right set:&#10;  (2025, Decimal('-1148452'))&#10;  (2026, Decimal('-326473'))&#10;  (2024, Decimal('-327469'))&#10;  Use -v to get more diff">originals = {'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'...oncepts={}, source_fragments=[], numeric_cell_repairs=[])])], blocks=[], warnings=['PDF 报告级币种声明明确为 USD；已用于无明确表内币种的表'])}
+metric = 'income_before_tax'
+values = {2026: '-326473', 2025: '-1148452', 2024: '-327469'}
+
+    @pytest.mark.parametrize(
+        "metric,values",
+        [
+            ("net_income", {2026: "-348828", 2025: "-1154820", 2024: "-354158"}),
+            ("operating_income", {2026: "-345416", 2025: "-1134032", 2024: "-306506"}),
+            ("income_before_tax", {2026: "-326473", 2025: "-1148452", 2024: "-327469"}),
+        ],
+    )
+    def test_real_losses_keep_negative_values_and_fiscal_periods(originals, metric, values):
+        actual = candidates(originals, "RBRK", 105, metric)
+&gt;       assert {(c.period_end.year, c.value) for c in actual} == {
+            (year, Decimal(value)) for year, value in values.items()
+        }
+E       AssertionError: assert set() == {(2024, Decim...l('-326473'))}
+E         
+E         Extra items in the right set:
+E         (2025, Decimal('-1148452'))
+E         (2026, Decimal('-326473'))
+E         (2024, Decimal('-327469'))
+E         Use -v to get more diff
+
+backend\tests\test_upload_metric_regression.py:54: AssertionError</failure></testcase><testcase classname="tests.test_upload_metric_regression" name="test_real_deficit_and_receivable_net_balance[total_equity-values0]" time="0.078"><failure message="AssertionError: assert set() == {(2025, Decim...l('-519562'))}&#10;  &#10;  Extra items in the right set:&#10;  (2025, Decimal('-553734'))&#10;  (2026, Decimal('-519562'))&#10;  Use -v to get more diff">originals = {'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'...oncepts={}, source_fragments=[], numeric_cell_repairs=[])])], blocks=[], warnings=['PDF 报告级币种声明明确为 USD；已用于无明确表内币种的表'])}
+metric = 'total_equity', values = {2026: '-519562', 2025: '-553734'}
+
+    @pytest.mark.parametrize(
+        "metric,values",
+        [
+            ("total_equity", {2026: "-519562", 2025: "-553734"}),
+            ("accounts_receivable_net", {2026: "256773", 2025: "177627"}),
+        ],
+    )
+    def test_real_deficit_and_receivable_net_balance(originals, metric, values):
+        actual = candidates(originals, "RBRK", 103, metric)
+&gt;       assert {(c.period_end.year, c.value) for c in actual} == {
+            (year, Decimal(value)) for year, value in values.items()
+        }
+E       AssertionError: assert set() == {(2025, Decim...l('-519562'))}
+E         
+E         Extra items in the right set:
+E         (2025, Decimal('-553734'))
+E         (2026, Decimal('-519562'))
+E         Use -v to get more diff
+
+backend\tests\test_upload_metric_regression.py:70: AssertionError</failure></testcase><testcase classname="tests.test_upload_metric_regression" name="test_real_deficit_and_receivable_net_balance[accounts_receivable_net-values1]" time="0.078"><failure message="AssertionError: assert set() == {(2025, Decim...al('256773'))}&#10;  &#10;  Extra items in the right set:&#10;  (2026, Decimal('256773'))&#10;  (2025, Decimal('177627'))&#10;  Use -v to get more diff">originals = {'CVX': ParseResult(source_kind=&lt;SourceKind.HTML_FILING: 'html_filing'&gt;, extractor=&lt;Extractor.HTML_TABLE: 'html_table'...oncepts={}, source_fragments=[], numeric_cell_repairs=[])])], blocks=[], warnings=['PDF 报告级币种声明明确为 USD；已用于无明确表内币种的表'])}
+metric = 'accounts_receivable_net', values = {2026: '256773', 2025: '177627'}
+
+    @pytest.mark.parametrize(
+        "metric,values",
+        [
+            ("total_equity", {2026: "-519562", 2025: "-553734"}),
+            ("accounts_receivable_net", {2026: "256773", 2025: "177627"}),
+        ],
+    )
+    def test_real_deficit_and_receivable_net_balance(originals, metric, values):
+        actual = candidates(originals, "RBRK", 103, metric)
+&gt;       assert {(c.period_end.year, c.value) for c in actual} == {
+            (year, Decimal(value)) for year, value in values.items()
+        }
+E       AssertionError: assert set() == {(2025, Decim...al('256773'))}
+E         
+E         Extra items in the right set:
+E         (2026, Decimal('256773'))
+E         (2025, Decimal('177627'))
+E         Use -v to get more diff
+
+backend\tests\test_upload_metric_regression.py:70: AssertionError</failure></testcase><testcase classname="tests.test_upload_metric_regression" name="test_real_standalone_general_administrative_is_preserved" time="0.071" /><testcase classname="tests.test_upload_metric_regression" name="test_customer_deposit_vocabulary_is_preserved[Deposits]" time="0.001" /><testcase classname="tests.test_upload_metric_regression" name="test_customer_deposit_vocabulary_is_preserved[Customer deposits]" time="0.002" /><testcase classname="tests.test_upload_metric_regression" name="test_customer_deposit_vocabulary_is_preserved[\u5438\u6536\u5b58\u6b3e]" time="0.001" /><testcase classname="tests.test_upload_metric_regression" name="test_loss_sublines_do_not_become_total_net_income[Net loss per share, basic and diluted]" time="0.002" /><testcase classname="tests.test_upload_metric_regression" name="test_loss_sublines_do_not_become_total_net_income[Net loss from discontinued operations]" time="0.003" /></testsuite></testsuites>

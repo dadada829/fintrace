@@ -25,6 +25,10 @@ _CN_NOTE_PARENTHESIZED = re.compile(
     r"(?:[,，]\s*[（(][一二三四五六七八九十]+[）)]\s*\d{1,3})*$"
 )
 _PER_SHARE_UNIT = re.compile(r"[（(]\s*(?:人民币)?元\s*/\s*(?:股|每股)\s*[）)]$")
+_ALLOWANCE_AMOUNT = r"\$(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
+_RECEIVABLE_NET_ALLOWANCES = re.compile(
+    rf"accounts receivable, net of allowances of {_ALLOWANCE_AMOUNT} and {_ALLOWANCE_AMOUNT}"
+)
 
 
 def canonical_label(text: str) -> str:
@@ -119,6 +123,9 @@ def pdf_row_error(
     row = table.grid[row_idx]
     raw_label = label if label is not None else row[table.label_column] or ""
     label = canonical_label(raw_label)
+    if metric.code == "accounts_receivable_net" and _RECEIVABLE_NET_ALLOWANCES.fullmatch(label):
+        # 原件明确为净额，准备金额只在完整标签中；原标签与金额源格仍原样保留。
+        label = "accounts receivable, net"
     if metric.code in {"basic_eps", "diluted_eps"}:
         label = _PER_SHARE_UNIT.sub("", label)
     aliases = {canonical_label(alias) for alias in metric.aliases}

@@ -36,6 +36,7 @@ from __future__ import annotations
 import re
 
 from app.facts.models import MetricDef, PeriodType
+from app.facts.source_semantics import metric_source_reason
 from app.ingest.models import StatementKind
 
 # 期间类型缩写，让字典可读
@@ -256,6 +257,7 @@ _METRICS: tuple[MetricDef, ...] = (
             # total_liabilities_and_equity 补撇号变体是同一次坑。
             "total stockholders' equity",
             "total stockholders equity",
+            "total stockholders' deficit",
             "total equity",
             "所有者权益合计",
             "股东权益合计",
@@ -415,7 +417,13 @@ _METRICS: tuple[MetricDef, ...] = (
         "Operating income",
         StatementKind.INCOME_STATEMENT,
         _DUR,
-        ("operating income", "income from operations", "operating profit", "营业利润"),
+        (
+            "operating income",
+            "income from operations",
+            "operating profit",
+            "loss from operations",
+            "营业利润",
+        ),
     ),
     MetricDef(
         "interest_income",
@@ -476,6 +484,7 @@ _METRICS: tuple[MetricDef, ...] = (
             "income (loss) before income tax expense",
             "income before income tax",
             "income before tax",
+            "loss before income taxes",
             "利润总额",
         ),
     ),
@@ -503,7 +512,7 @@ _METRICS: tuple[MetricDef, ...] = (
         "Net income",
         StatementKind.INCOME_STATEMENT,
         _DUR,
-        ("net income", "net profit", "净利润"),
+        ("net income", "net profit", "net loss", "净利润"),
         # 实测 2026-09-22：
         # ① `Net income attributable to ordinary shareholders`（归属普通股股东）
         #    以 "net income" 前缀抢中净利润。attributable 族的行由
@@ -969,7 +978,9 @@ def normalize_label(label: str) -> str:
 
 def _is_excluded(code: str, normalized: str) -> bool:
     """这个指标对该标签是否被排除短语否决（P2-1 的"同名不同数"防线）。"""
-    return any(pattern.search(normalized) for pattern in _BY_CODE_EXCLUDES.get(code, ()))
+    return metric_source_reason(code, normalized) is not None or any(
+        pattern.search(normalized) for pattern in _BY_CODE_EXCLUDES.get(code, ())
+    )
 
 
 def match_metric(label: str) -> MetricDef | None:

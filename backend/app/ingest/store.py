@@ -89,6 +89,11 @@ def build_table_row(
         "extractor": table.extractor,
         "extract_quality": {
             **table.quality.as_dict(),
+            "source_row_labels": {
+                str(row): cells[table.label_column]
+                for row, cells in enumerate(table.grid)
+                if table.label_column < len(cells) and cells[table.label_column]
+            },
             **(
                 {"numeric_cell_repairs": table.numeric_cell_repairs}
                 if table.numeric_cell_repairs
