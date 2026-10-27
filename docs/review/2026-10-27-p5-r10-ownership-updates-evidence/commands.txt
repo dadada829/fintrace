@@ -1,0 +1,8 @@
+从工程根目录运行，使用backend/.venv，设置PYTHONUTF8=1。
+python docs/review/2026-10-27-p5-r10-ownership-updates-evidence/ownership.py
+python docs/review/2026-10-27-p5-r10-ownership-updates-evidence/build.py
+python -m pytest -q docs/review/2026-10-27-p5-r10-ownership-updates-evidence/test_evidence.py --junitxml=docs/review/2026-10-27-p5-r10-ownership-updates-evidence/tests.xml
+ruff check docs/review/2026-10-27-p5-r10-ownership-updates-evidence
+ruff format --check docs/review/2026-10-27-p5-r10-ownership-updates-evidence
+首次17份原件各一次200；initial-xml-acquisition.json的第一次请求只复用，没有二次请求。自动重试0，缓存复放不联网。
+最终15 passed；Ruff和格式通过。未改产品，不重复产品全量验收。
