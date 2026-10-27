@@ -1,0 +1,16 @@
+仓库根PowerShell，解释器backend/.venv/Scripts/python.exe。公开脚本须登记新隔离库和新证据目录，不覆盖本目录已冻结结果；凭据不进入命令行或公开文件。
+
+# 72项本次定向回归；PYTHONPATH设仓库根或在仓库根执行。
+backend/.venv/Scripts/python.exe -B -m pytest backend/tests/test_upload_report_validation.py backend/tests/test_p5_business.py backend/tests/test_p5_reviewed_policies.py backend/tests/test_p5_customer_receivables.py -q -o addopts= --junitxml=<新输出目录>/unit-tests.xml
+
+# 8项受影响真库；FINTRACE_DATABASE_URL由私有资源装配为本次新数据库，禁止默认库回落。5个进程死亡用例未在本轮重跑；上传恢复证据按53文件逐字不变复用。
+backend/.venv/Scripts/python.exe -B -m pytest backend/tests/test_p5_workflow_integration.py backend/tests/test_p5_api_integration.py -q -o addopts= -k 'not independent_process_death' --junitxml=<新输出目录>/integration-tests.xml
+
+# 实际HTTP产品路由、worker、报告/发现/引用和受限reader核对；先按新批次资源调整脚本PRIVATE及输出目录。
+backend/.venv/Scripts/python.exe -B docs/review/2026-10-27-upload-facts-final-acceptance-evidence/run.py
+backend/.venv/Scripts/python.exe -B docs/review/2026-10-27-upload-facts-final-acceptance-evidence/verify_delivery.py
+
+# backend目录运行类型检查。
+.venv/Scripts/python.exe -B -m mypy app/diligence/analysis.py app/diligence/inputs.py app/diligence/creation.py
+
+# 完整单元由实现提交强制门禁执行，本轮不额外手工重复全量。

@@ -1,0 +1,74 @@
+{
+  "status": "upload_facts_feature_development_acceptance_closed",
+  "product_commit": "d827c60d150b1e94cdce5fbb4ea53c76ab016b3d",
+  "producer_app_sha256": "8bc3e125588abe57995997c7ee1e94dcad988ec0d6465c853df6a617adc1ac68",
+  "database": "fintrace_upload_facts_921bb469e249",
+  "source_upload_documents": 2,
+  "source_upload_facts_reused": 191,
+  "source_validation_counts_reused": {
+    "match": 106,
+    "no_data": 85
+  },
+  "report_documents": 2,
+  "annual_and_year_end_periods_per_report": 5,
+  "report_scope_facts": 151,
+  "report_validation_counts": {
+    "match": 106,
+    "no_data": 45
+  },
+  "quarterly_facts_outside_final_annual_scope": 40,
+  "reports": 2,
+  "states_passed": 16,
+  "claims": 49,
+  "financial_occurrences": 49,
+  "citations_source_verified": 35,
+  "unbound_financial_occurrences": 0,
+  "report_status": "degraded_with_explicit_gaps",
+  "input_quality_status": "unassessed_for_unverified_inputs",
+  "findings_closed": [
+    "F12",
+    "F13"
+  ],
+  "tests": {
+    "unit-tests.xml": {
+      "tests": "72",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "33.809"
+    },
+    "integration-tests.xml": {
+      "tests": "8",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "81.625"
+    }
+  },
+  "full_implementation_commit_gate_passed": true,
+  "mypy_source_files": 3,
+  "upload_tests_reused": {
+    "targeted": 86,
+    "integration": 26,
+    "basis": "53 unchanged ingestion/fact production/router/schema/dependency files; reuse-proof.json"
+  },
+  "existing_F01_F11_evidence_retained": true,
+  "source_environment_unchanged": true,
+  "report_reader_matches_API": 2,
+  "new_model_calls": 0,
+  "new_downloads": 0,
+  "gold_delta": 0,
+  "gold_total": 74,
+  "production_enabled": false,
+  "closure_scope": "upload issuer identification, durable facts, official state propagation and deterministic annual report consumption; controlled development acceptance",
+  "separate_remaining_work": [
+    "85 source facts lack independent verification",
+    "other documents and financial semantic coverage",
+    "paid attribution and retrieval qualification",
+    "P2/P5 formal exit and production enablement"
+  ],
+  "warnings": [
+    "既有Starlette/httpx TestClient弃用告警",
+    "mypy既有unused config section提示"
+  ]
+}

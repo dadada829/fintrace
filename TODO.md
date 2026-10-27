@@ -1,6 +1,6 @@
 # FinTrace —— TODO
 
-**上传事实本地官方参考接线验收（2026-10-27）**：新作业冻结原件SHA／CIK／accession／响应及清单SHA，恢复不重读缓存或联网。两份真实原件自动识别2/2，191条事实落库与reader一致，106匹配／85未验证／差异0，覆盖55.50%；86定向／26真库及完整实现门禁通过，旧十一项保持。旧事实不回写，新增下载／模型／Gold为0，生产关闭。见[验收记录](docs/review/2026-10-27-upload-facts-official-binding-evidence/README.md)。
+**上传事实功能最终开发验收关闭（2026-10-27）**：F-12报告核验状态传递及F-13范围拒绝已修复；新输入v2／报告v3，旧版逐字重放保留。两份真实上传产物按年度范围151事实进入两条8/8工作流，49数字／35源格引用核对通过；72定向／8真库及完整门禁通过，复用有效上传86／26和191事实证据。报告明确degraded／未评估，原85未验证缺口仍保留，生产关闭。见[关闭记录](docs/review/2026-10-27-upload-facts-final-acceptance-evidence/README.md)。
 
 更新日期：2026-10-23（Asia/Shanghai）。本文件维护当前可执行任务；阶段目标和门槛见 [ROADMAP](ROADMAP.md)，历史过程见[实现索引](docs/implementation/README.md)。P5 主体代码已交付，P6 WP01～WP05 代码与定向回归已交付；当前状态按代码及实际验证更新，此前文档同步的原稿与逐项迁移记录见[同步记录](docs/implementation/2026-10-17-progress-docs-sync.md)。
 
