@@ -182,7 +182,9 @@ async def run():
                 {"width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": True},
             )
             await asyncio.sleep(0.3)
-            overflow = await evaluate("document.documentElement.scrollWidth > window.innerWidth")
+            overflow = await evaluate(
+                "document.documentElement.scrollWidth > 390 || window.innerWidth > 390"
+            )
             if overflow:
                 raise ValueError("移动视口发生横向溢出")
             image = await call(
