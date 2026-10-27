@@ -1,0 +1,1210 @@
+[
+  {
+    "ticker": "S",
+    "status": "profile_preparation_not_runtime_admitted",
+    "policy_version": "adr0063-a-v1",
+    "policy_sha256": "b846a43419b86da3fca11b53a70fa80d18270dded76b47285e964592f855deca",
+    "source_file_sha256": "ad9d8eafff76c863aab4c836befbdc0d99a02a0644b701f644fd3362c15d30f9",
+    "entity_id": "f305a91a-8ae5-4572-8d63-490b4fb7c9a7",
+    "candidate_profile_fields": {
+      "economic_group": null,
+      "industry": null,
+      "industry_version": null,
+      "accounting_standard": "US_GAAP",
+      "business_model": null,
+      "available_on": null,
+      "candidate_size_band": "adr0063-a-v1:usd-revenue:1b-to-10b"
+    },
+    "business_description_candidate": "Singularity 安全平台订阅／支持及用量安排；当前年度服务与库存影响尚不能独立量化",
+    "business_source_claims": [
+      {
+        "ticker": "S",
+        "dimension": "产品与收入确认",
+        "pages": [
+          71,
+          93
+        ],
+        "anchors": [
+          "Singularity Platform",
+          "usage-based",
+          "ratably"
+        ],
+        "finding": "Singularity 提供安全防护订阅与附加模块；固定对价通常按期确认，部分可变对价按用量或开票权利确认，支持和模块可构成独立履约义务。不能假定全部收入具有相同确认节奏。",
+        "page_text_sha256": {
+          "71": "3c6243f6ffcfdf9a455d89615423a8056673b5e74ad092b7a3209f8e94aa5e95",
+          "93": "f3b6fecc0c0a08363b7d746b4b30684e9d766284b7ac32d16c2d4ca15d310725"
+        },
+        "source_sha256": "ad9d8eafff76c863aab4c836befbdc0d99a02a0644b701f644fd3362c15d30f9"
+      },
+      {
+        "ticker": "S",
+        "dimension": "成本分类",
+        "pages": [
+          71,
+          72,
+          93,
+          94
+        ],
+        "anchors": [
+          "cloud infrastructure",
+          "inventory-related costs",
+          "stock-based compensation"
+        ],
+        "finding": "成本包括第三方云、支持和服务人员及股份薪酬、软件与无形资产摊销、库存相关成本及设施/IT 分摊；云成本随端点、模块和数据存储增长。仅有安全软件分类不足以证明成本可比。",
+        "page_text_sha256": {
+          "71": "3c6243f6ffcfdf9a455d89615423a8056673b5e74ad092b7a3209f8e94aa5e95",
+          "72": "592e62069379716af74f92774e73fd297fc45d218ef9e8183131280cabb811af",
+          "93": "f3b6fecc0c0a08363b7d746b4b30684e9d766284b7ac32d16c2d4ca15d310725",
+          "94": "9a183027d7c750471ac31c1ef2267607a0721735dd995861194afb7503f6ffb3"
+        },
+        "source_sha256": "ad9d8eafff76c863aab4c836befbdc0d99a02a0644b701f644fd3362c15d30f9"
+      },
+      {
+        "ticker": "S",
+        "dimension": "库存与组合边界",
+        "pages": [
+          87,
+          117
+        ],
+        "anchors": [
+          "inventory write-offs",
+          "Fiscal 2024"
+        ],
+        "finding": "附注中的约 0.7 百万美元库存核销属于 FY2024，不能挪作 FY2026 成本调整。FY2026 主表未单列订阅与服务收入/成本，当前材料不能量化库存及服务混合对当年毛利的影响。",
+        "page_text_sha256": {
+          "87": "29ef9a6085d951427f17a08f1fa522139173f89268859f67a959bced288cc577",
+          "117": "4713481b648e763da0b0a9b7bab3df6d691d194837b09170151b5f6b6fd98b1d"
+        },
+        "source_sha256": "ad9d8eafff76c863aab4c836befbdc0d99a02a0644b701f644fd3362c15d30f9"
+      }
+    ],
+    "control_source_claims": [
+      {
+        "ticker": "S",
+        "kind": "consolidation",
+        "source_sha256": "ad9d8eafff76c863aab4c836befbdc0d99a02a0644b701f644fd3362c15d30f9",
+        "source_path": "backend/var/p5-r10-admission-research-20261024/s-annual-pdf.pdf",
+        "family": "SEC-1583708-fy2026",
+        "proposition": "合并范围包含 SentinelOne 及其全资子公司；内部余额及交易抵销",
+        "as_of": "2026-01-31",
+        "anchor": "wholly-owned subsidiaries",
+        "anchor_normalization": "whitespace_collapsed_only",
+        "blocks": [
+          {
+            "page_no": 91,
+            "layout_block_index": 8,
+            "bbox": [
+              18.224998474121094,
+              220.1304168701172,
+              593.9983520507812,
+              251.6962890625
+            ],
+            "raw_text_sha256": "0e0cf4d9e226d32a21d2a0875f0763510c59f6c304a4589cd397345cf03d18e0",
+            "page_text_sha256": "bf8475ee5422997c9926c13728f763c4db46c2ff1d872305127d4abb51d2e088",
+            "render_sha256": "0fe897dc04f3f52db50ebd76191560622cbc420c9d38e0c27d447fad318b4c57"
+          }
+        ],
+        "annotation_actor": "codex",
+        "economic_group": null,
+        "ultimate_control_verified": false,
+        "human_verified": false,
+        "profile_receipt_issued": false
+      },
+      {
+        "ticker": "S",
+        "kind": "voting_context",
+        "source_sha256": "ad9d8eafff76c863aab4c836befbdc0d99a02a0644b701f644fd3362c15d30f9",
+        "source_path": "backend/var/p5-r10-admission-research-20261024/s-annual-pdf.pdf",
+        "family": "SEC-1583708-fy2026",
+        "proposition": "Class B 持有人合计表决权约 28%；不是单一最终控制人结论",
+        "as_of": "2026-01-31",
+        "anchor": "approximately 28%",
+        "anchor_normalization": "whitespace_collapsed_only",
+        "blocks": [
+          {
+            "page_no": 58,
+            "layout_block_index": 12,
+            "bbox": [
+              18.224998474121094,
+              495.53277587890625,
+              593.9968872070312,
+              527.0986328125
+            ],
+            "raw_text_sha256": "afdde0b28cabd2105f2b97db8763fb9affba96e2e2e08564ddd3448eb2edc283",
+            "page_text_sha256": "981209e85eaa8122f7a48830e10206302856773929efa9d9176cd4a43ff91ca3",
+            "render_sha256": "a2bb927e3f61d2770eeb496931c1cc4d201765e90a420b9d407df0f5e8a9164b"
+          }
+        ],
+        "annotation_actor": "codex",
+        "economic_group": null,
+        "ultimate_control_verified": false,
+        "human_verified": false,
+        "profile_receipt_issued": false
+      }
+    ],
+    "size_assignment": {
+      "ticker": "S",
+      "entity_id": "f305a91a-8ae5-4572-8d63-490b4fb7c9a7",
+      "snapshot_sha256": "4391ae01f234d48f1dfdead6ad4ac4a61287a3b478d584a0371554a744f33256",
+      "period": {
+        "kind": "duration",
+        "start": "2025-02-01",
+        "end": "2026-01-31"
+      },
+      "source_fact_id": "da1c08f0-0cf6-4706-ad99-d01e13e13ace",
+      "source_file_sha256": "ad9d8eafff76c863aab4c836befbdc0d99a02a0644b701f644fd3362c15d30f9",
+      "source_doc_id": "1ebd4f5d-3166-4a74-a454-ed1a7c9718fe",
+      "source_table_ordinal": 109,
+      "source_cell": [
+        0,
+        2
+      ],
+      "revenue_original": "1001278",
+      "scale": 1000,
+      "revenue_usd": "1001278000",
+      "policy_sha256": "b846a43419b86da3fca11b53a70fa80d18270dded76b47285e964592f855deca",
+      "candidate_size_band": "adr0063-a-v1:usd-revenue:1b-to-10b",
+      "economic_group": null,
+      "profile_receipt_issued": false,
+      "business_peer_admitted": false,
+      "annotation_actor": "codex-policy-application",
+      "new_human_profile_approval": false
+    },
+    "filing_metadata": {
+      "annual": {
+        "form": "10-K",
+        "filing_date": "2026-03-19",
+        "report_date": "2026-01-31",
+        "accession": "0001583708-26-000020",
+        "primary_document": "s-20260131.htm",
+        "url": "https://www.sec.gov/Archives/edgar/data/1583708/000158370826000020/s-20260131.htm"
+      },
+      "proxy_candidates": [
+        {
+          "form": "DEF 14A",
+          "filing_date": "2026-05-13",
+          "report_date": "2026-01-31",
+          "accession": "0001583708-26-000031",
+          "primary_document": "s-20260513.htm",
+          "url": "https://www.sec.gov/Archives/edgar/data/1583708/000158370826000031/s-20260513.htm"
+        }
+      ],
+      "proxy_body_opened": false
+    },
+    "availability_note": "年报申报日、DEF14A报告日期、持股基准日和原PDF字节可得性分开；不以元数据自动填完整画像可得日",
+    "blocking_reasons": [
+      "current_year_service_inventory_impact_unbounded",
+      "ultimate_control_group_not_verified",
+      "independent_business_cost_profile_review_missing",
+      "complete_profile_source_availability_binding_pending"
+    ],
+    "runtime_profile": null,
+    "profile_receipt": null,
+    "business_peer_admitted": false,
+    "economic_group_verified": false,
+    "new_human_profile_approval": false,
+    "annotation_actor": "codex-profile-preparation",
+    "current_annual_numeric_input_complete": true,
+    "technical_size_assignment_complete": true,
+    "remaining_proxy_body_work": false,
+    "business_cost_proposition_reviews": [],
+    "independent_business_cost_propositions_reviewed": false,
+    "supplemental_proxy_source": {
+      "source_sha256": "2253f448cc62822ff6e4eba6f0821350551df706387b5126a25cfcbcfd03b2c5",
+      "url": "https://www.sec.gov/Archives/edgar/data/1583708/000158370826000031/s-20260513.htm",
+      "accession": "0001583708-26-000031",
+      "filing_date": "2026-05-13",
+      "ownership_table_as_of": "2026-04-30",
+      "meeting_record_date": "2026-04-30",
+      "proxy_component_availability_bound": true,
+      "original_annual_PDF_byte_equivalence_claimed": false
+    },
+    "control_context_proposition_ids": [
+      "S:outstanding_vs_options",
+      "S:proxy_delegation",
+      "S:option_components"
+    ]
+  },
+  {
+    "ticker": "OKTA",
+    "status": "profile_preparation_not_runtime_admitted",
+    "policy_version": "adr0063-a-v1",
+    "policy_sha256": "b846a43419b86da3fca11b53a70fa80d18270dded76b47285e964592f855deca",
+    "source_file_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+    "entity_id": "a9b94b37-e48d-4bfe-9543-ab6cd4b11e86",
+    "candidate_profile_fields": {
+      "economic_group": null,
+      "industry": null,
+      "industry_version": null,
+      "accounting_standard": "US_GAAP",
+      "business_model": null,
+      "available_on": null,
+      "candidate_size_band": "adr0063-a-v1:usd-revenue:1b-to-10b"
+    },
+    "business_description_candidate": "Okta／Auth0 托管身份平台订阅与专业服务；跨安全类别及服务成本影响需复核；业务类别及所披露服务组合边界已获本卡具体意见，完整画像仍待核验",
+    "business_source_claims": [
+      {
+        "ticker": "OKTA",
+        "dimension": "产品与收入确认",
+        "pages": [
+          158,
+          159
+        ],
+        "anchors": [
+          "Auth0 Platform",
+          "straight-line basis",
+          "service arrangements"
+        ],
+        "finding": "身份平台以 SaaS 服务安排销售订阅，客户不能取得平台软件；订阅含支持并按合同期间直线确认，专业服务随提供确认。身份安全与端点/数据安全仍需业务映射复核。",
+        "page_text_sha256": {
+          "158": "a95dc8dd2f71ef67b18dc4c7331cd0c4204306ef5bc7944e04623e7c3083acd1",
+          "159": "fc300f47d13f466b42731b34eb6fd1b85fd4d26355ac04ec5c3a174ec5813d47"
+        },
+        "source_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1"
+      },
+      {
+        "ticker": "OKTA",
+        "dimension": "成本分类",
+        "pages": [
+          135,
+          136,
+          160
+        ],
+        "anchors": [
+          "product security organization",
+          "hosting",
+          "allocated overhead"
+        ],
+        "finding": "订阅成本含云基础设施、产品安全与支持人员、托管、内部软件及收购技术摊销和分摊；专业服务含交付人员、外部服务与分摊。共享安全等支出按人数分摊，需保留与其他公司分类的差异。",
+        "page_text_sha256": {
+          "135": "ed50dba8c5cb121fd28c1c24bf84cd44df3f0fb923a622f79aa420ae89c1c0db",
+          "136": "110e2a8c73839d6914270183035d85004c59b4ca1c9e7583e8827b5a998271c8",
+          "160": "16dbe4830b4789e415747fe1cee57ab39c3e54d53301565e78f6ba120234b744"
+        },
+        "source_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1"
+      },
+      {
+        "ticker": "OKTA",
+        "dimension": "服务混合影响",
+        "pages": [
+          136,
+          153
+        ],
+        "anchors": [
+          "higher than the associated revenue",
+          "Professional services and other"
+        ],
+        "finding": "主表可分离订阅和专业服务及其他的收入/成本，后者当年毛利为负。可量化合并与订阅毛利率差额作为诊断，但不能据此把订阅毛利替换既有 R10 合并指标。",
+        "page_text_sha256": {
+          "136": "110e2a8c73839d6914270183035d85004c59b4ca1c9e7583e8827b5a998271c8",
+          "153": "1bcaff6cf766257ff8b7a78e2e57e3659d095cef0a8be6db62312445fb85449f"
+        },
+        "source_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1"
+      }
+    ],
+    "control_source_claims": [
+      {
+        "ticker": "OKTA",
+        "kind": "consolidation",
+        "source_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+        "source_path": "backend/var/p5-r10-admission-research-20261024/okta-annual-issuer.pdf",
+        "family": "SEC-1660134-fy2026",
+        "proposition": "合并范围包含公司及其全资子公司；内部余额及交易抵销",
+        "as_of": "2026-01-31",
+        "anchor": "wholly owned subsidiaries",
+        "anchor_normalization": "whitespace_collapsed_only",
+        "blocks": [
+          {
+            "page_no": 158,
+            "layout_block_index": 4,
+            "bbox": [
+              49.5,
+              226.227294921875,
+              565.2299194335938,
+              273.399169921875
+            ],
+            "raw_text_sha256": "d2fb9f000fa4f2def5fe0b66d0e0bc4815d2623012170053aee6d53e2f2e9551",
+            "page_text_sha256": "2729cb3a132c3647b7b6bfb1a01eb3c4589c7e7feac1863565c7d8a9d4d39b3c",
+            "render_sha256": "96eacd99093dbcd9394a778d0c7e708de93279b8f3819fc9d77ca93799822e8b"
+          }
+        ],
+        "annotation_actor": "codex",
+        "economic_group": null,
+        "ultimate_control_verified": false,
+        "human_verified": false,
+        "profile_receipt_issued": false
+      },
+      {
+        "ticker": "OKTA",
+        "kind": "voting_context",
+        "source_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+        "source_path": "backend/var/p5-r10-admission-research-20261024/okta-annual-issuer.pdf",
+        "family": "SEC-1660134-fy2026",
+        "proposition": "董事、高管及关联方合计表决权 32% 的年报风险披露，不能等同单一控制人",
+        "as_of": "2026-01-31",
+        "anchor": "32%",
+        "anchor_normalization": "whitespace_collapsed_only",
+        "blocks": [
+          {
+            "page_no": 123,
+            "layout_block_index": 17,
+            "bbox": [
+              49.5,
+              630.3772583007812,
+              565.2695922851562,
+              713.5491333007812
+            ],
+            "raw_text_sha256": "ad462193dc263409e37884378d0ead56b027e08e144928eb6aeac63c9c5793c6",
+            "page_text_sha256": "f32447d95b0d5ea38cf3e7fa7e1001e80ecedab455f9186c5180f736db23f6aa",
+            "render_sha256": "56d0ac284604635030e5300809174e29cb153d6465cc9e49f1ebfbd29496bbb2"
+          }
+        ],
+        "annotation_actor": "codex",
+        "economic_group": null,
+        "ultimate_control_verified": false,
+        "human_verified": false,
+        "profile_receipt_issued": false
+      },
+      {
+        "ticker": "OKTA",
+        "kind": "continuation_context",
+        "source_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+        "source_path": "backend/var/p5-r10-admission-research-20261024/okta-annual-issuer.pdf",
+        "family": "SEC-1660134-fy2026",
+        "proposition": "保留跨页十比一表决权及可能持续影响的完整上下文，不以预测语句证明实际控制",
+        "as_of": "2026-01-31",
+        "anchor": "ten votes per share",
+        "anchor_normalization": "whitespace_collapsed_only",
+        "blocks": [
+          {
+            "page_no": 123,
+            "layout_block_index": 18,
+            "bbox": [
+              49.5,
+              723.3772583007812,
+              565.1901245117188,
+              746.5491333007812
+            ],
+            "raw_text_sha256": "fcc3a57352c93a1a82fec030d39bb0f0372cb36ea9b63e421c4f91a535586715",
+            "page_text_sha256": "f32447d95b0d5ea38cf3e7fa7e1001e80ecedab455f9186c5180f736db23f6aa",
+            "render_sha256": "56d0ac284604635030e5300809174e29cb153d6465cc9e49f1ebfbd29496bbb2"
+          },
+          {
+            "page_no": 124,
+            "layout_block_index": 0,
+            "bbox": [
+              49.5,
+              40.977294921875,
+              565.2797241210938,
+              172.149169921875
+            ],
+            "raw_text_sha256": "f70299ddf2ca1d7e96d0027674700ad1243fb891e49180814d86bea375d7cc4f",
+            "page_text_sha256": "df0423e1adcf450cb0b820383b57bff4e60689bcbbd2333fb1ab9755b8b36f94",
+            "render_sha256": "37059417e2322af8b5578b66a3a1002372bdb172fb84186964ad1fc6a025400e"
+          }
+        ],
+        "annotation_actor": "codex",
+        "economic_group": null,
+        "ultimate_control_verified": false,
+        "human_verified": false,
+        "profile_receipt_issued": false
+      },
+      {
+        "ticker": "OKTA",
+        "kind": "proxy_date",
+        "source_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+        "source_path": "backend/var/p5-r10-admission-research-20261024/okta-annual-issuer.pdf",
+        "family": "SEC-1660134-fy2026",
+        "proposition": "代理材料的持股基准日为 2026-04-01，与年报期末不同，不混用",
+        "as_of": "2026-04-01",
+        "anchor": "April 1, 2026",
+        "anchor_normalization": "whitespace_collapsed_only",
+        "blocks": [
+          {
+            "page_no": 73,
+            "layout_block_index": 6,
+            "bbox": [
+              45.0,
+              239.5570068359375,
+              569.2140502929688,
+              300.7569885253906
+            ],
+            "raw_text_sha256": "a38043604ab6485f4cc505ba391b6aa6a480d3662da358bddba5d47e53a7388a",
+            "page_text_sha256": "59dee87b71ee666acc1ff6d87529f98f2188e2b405b825d22bd65762e246a3eb",
+            "render_sha256": "0a17dea1fa2c8691a330cb1253fe931623c6b2c1b939ff340872754c230f21de"
+          }
+        ],
+        "annotation_actor": "codex",
+        "economic_group": null,
+        "ultimate_control_verified": false,
+        "human_verified": false,
+        "profile_receipt_issued": false
+      },
+      {
+        "ticker": "OKTA",
+        "kind": "proxy_vote_definition",
+        "source_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+        "source_path": "backend/var/p5-r10-admission-research-20261024/okta-annual-issuer.pdf",
+        "family": "SEC-1660134-fy2026",
+        "proposition": "代理表的总表决权定义与 Class A／B 票数说明；不把股权比例当表决权",
+        "as_of": "2026-04-01",
+        "anchor": "ten votes per share",
+        "anchor_normalization": "whitespace_collapsed_only",
+        "blocks": [
+          {
+            "page_no": 74,
+            "layout_block_index": 4,
+            "bbox": [
+              45.0,
+              115.9210205078125,
+              568.4007568359375,
+              133.77102661132812
+            ],
+            "raw_text_sha256": "424e682daa815cf3fd6822cb1e5d15ace195445046b4c90007a3bb3aa320096a",
+            "page_text_sha256": "c291bc19bca167fc47030ca97b3c5956a1688f4b3f32c9a54fed18a2fc34deca",
+            "render_sha256": "f4f7d81a327fe8df4ca0c05e69889e29ad111efc8c95b1401a81a6aad49d504e"
+          }
+        ],
+        "annotation_actor": "codex",
+        "economic_group": null,
+        "ultimate_control_verified": false,
+        "human_verified": false,
+        "profile_receipt_issued": false
+      },
+      {
+        "ticker": "OKTA",
+        "kind": "investor_control_context",
+        "source_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+        "source_path": "backend/var/p5-r10-admission-research-20261024/okta-annual-issuer.pdf",
+        "family": "SEC-1660134-fy2026",
+        "proposition": "脚注中的控制关系指向投资机构 FMR LLC，不是直接认定其控制发行人",
+        "as_of": "2026-04-01",
+        "anchor": "with respect to FMR LLC",
+        "anchor_normalization": "whitespace_collapsed_only",
+        "blocks": [
+          {
+            "page_no": 74,
+            "layout_block_index": 6,
+            "bbox": [
+              45.0,
+              216.421142578125,
+              568.4146118164062,
+              262.6211853027344
+            ],
+            "raw_text_sha256": "636e6eefb65e264e6ea603c3ee0138bc46d20eb31b97e868143e35ee3f64103d",
+            "page_text_sha256": "c291bc19bca167fc47030ca97b3c5956a1688f4b3f32c9a54fed18a2fc34deca",
+            "render_sha256": "f4f7d81a327fe8df4ca0c05e69889e29ad111efc8c95b1401a81a6aad49d504e"
+          }
+        ],
+        "annotation_actor": "codex",
+        "economic_group": null,
+        "ultimate_control_verified": false,
+        "human_verified": false,
+        "profile_receipt_issued": false
+      }
+    ],
+    "size_assignment": {
+      "ticker": "OKTA",
+      "entity_id": "a9b94b37-e48d-4bfe-9543-ab6cd4b11e86",
+      "snapshot_sha256": "e704b9034c0c6c313c227f480306484c5a5627aa581d4207afb54eeadcef517b",
+      "period": {
+        "kind": "duration",
+        "start": "2025-02-01",
+        "end": "2026-01-31"
+      },
+      "source_fact_id": "57f0452f-cd5c-409a-bf26-744369ea9929",
+      "source_file_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+      "source_doc_id": "54254707-68cf-4577-9f20-ef7e3d94a563",
+      "source_table_ordinal": 199,
+      "source_cell": [
+        6,
+        2
+      ],
+      "revenue_original": "2919",
+      "scale": 1000000,
+      "revenue_usd": "2919000000",
+      "policy_sha256": "b846a43419b86da3fca11b53a70fa80d18270dded76b47285e964592f855deca",
+      "candidate_size_band": "adr0063-a-v1:usd-revenue:1b-to-10b",
+      "economic_group": null,
+      "profile_receipt_issued": false,
+      "business_peer_admitted": false,
+      "annotation_actor": "codex-policy-application",
+      "new_human_profile_approval": false
+    },
+    "filing_metadata": {
+      "annual": {
+        "form": "10-K",
+        "filing_date": "2026-03-05",
+        "report_date": "2026-01-31",
+        "accession": "0001660134-26-000020",
+        "primary_document": "okta-20260131.htm",
+        "url": "https://www.sec.gov/Archives/edgar/data/1660134/000166013426000020/okta-20260131.htm"
+      },
+      "proxy_candidates": [
+        {
+          "form": "DEF 14A",
+          "filing_date": "2026-05-07",
+          "report_date": "2026-06-18",
+          "accession": "0001660134-26-000036",
+          "primary_document": "okta-20260507.htm",
+          "url": "https://www.sec.gov/Archives/edgar/data/1660134/000166013426000036/okta-20260507.htm"
+        }
+      ],
+      "proxy_body_opened": false,
+      "reused_metadata_sha256": "d23f85e780c4b0a0c54361dc83a4e188c306400f2e4acc05b87a7cdc05a6da0e"
+    },
+    "availability_note": "年报申报日、DEF14A报告日期、持股基准日和原PDF字节可得性分开；不以元数据自动填完整画像可得日",
+    "blocking_reasons": [
+      "ultimate_control_group_not_verified",
+      "complete_profile_source_availability_binding_pending",
+      "complete_profile_review_after_control_and_availability_pending",
+      "ownership_quantity_discrepancy_unresolved"
+    ],
+    "runtime_profile": null,
+    "profile_receipt": null,
+    "business_peer_admitted": false,
+    "economic_group_verified": false,
+    "new_human_profile_approval": false,
+    "annotation_actor": "codex-profile-preparation",
+    "current_annual_numeric_input_complete": true,
+    "technical_size_assignment_complete": true,
+    "remaining_proxy_body_work": false,
+    "business_cost_proposition_reviews": [
+      {
+        "proposition_id": "O1",
+        "ticker": "OKTA",
+        "proposition_exact": "Okta 身份安全与 CrowdStrike 端点／云等安全平台的产品、交付和确认节奏差异，是否允许两案进入同一“企业安全 SaaS 平台订阅”**开发候选业务类别**继续画像复核？该类别目前只是复核候选名称。",
+        "judgment": "可接受",
+        "review_basis": "已核对原文",
+        "actor": "user",
+        "question_reference": "request_user_input_async:call_10d1512648d340dd910b344f0ebcd1a9",
+        "shared_decision_sha256": "33501281e8b25945e93920494b98a707df4900d8e1b5fc2a9509c31f00b1425c",
+        "review_card_sha256": "a277edd0d5e05685b93a19df20096c81872a128321898fea60ee67d0080e0257",
+        "source_file_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+        "scope": "business_category_development_candidate_only",
+        "runtime_review_receipt": false,
+        "full_profile_approved": false
+      },
+      {
+        "proposition_id": "O2",
+        "ticker": "OKTA",
+        "proposition_exact": "在坚持合并 GAAP 原值的条件下，Okta 所披露服务及其他业务的组合差异，是否可作为后续同业画像复核中可接受的成本边界？服务为负毛利，差额不预设为不重大。",
+        "judgment": "可接受",
+        "review_basis": "已核对原文",
+        "actor": "user",
+        "question_reference": "request_user_input_async:call_10d1512648d340dd910b344f0ebcd1a9",
+        "shared_decision_sha256": "33501281e8b25945e93920494b98a707df4900d8e1b5fc2a9509c31f00b1425c",
+        "review_card_sha256": "a277edd0d5e05685b93a19df20096c81872a128321898fea60ee67d0080e0257",
+        "source_file_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+        "scope": "disclosed_service_mix_with_consolidated_gaap_unchanged",
+        "runtime_review_receipt": false,
+        "full_profile_approved": false
+      }
+    ],
+    "independent_business_cost_propositions_reviewed": true,
+    "reviewed_candidate_business_category_label": "企业安全 SaaS 平台订阅",
+    "supplemental_proxy_source": {
+      "source_sha256": "f0912e2d655b42f73af2ea4ced3e38df4fba169bb9191cff75242894060c435c",
+      "url": "https://www.sec.gov/Archives/edgar/data/1660134/000166013426000036/okta-20260507.htm",
+      "accession": "0001660134-26-000036",
+      "filing_date": "2026-05-07",
+      "ownership_table_as_of": "2026-04-01",
+      "meeting_record_date": "2026-04-22",
+      "proxy_component_availability_bound": true,
+      "original_annual_PDF_byte_equivalence_claimed": false
+    },
+    "control_context_proposition_ids": [
+      "OKTA:trustee_rights",
+      "OKTA:other_managers",
+      "OKTA:table_footnote_quantity_discrepancy"
+    ]
+  },
+  {
+    "ticker": "CRWD",
+    "status": "profile_preparation_not_runtime_admitted",
+    "policy_version": "adr0063-a-v1",
+    "policy_sha256": "b846a43419b86da3fca11b53a70fa80d18270dded76b47285e964592f855deca",
+    "source_file_sha256": "277cc25bddb88726a26ffc6672f8b7209ab996d502b40c4685d1627863edef8b",
+    "entity_id": "e39cb17e-28ca-440f-8c97-389aa36a3c52",
+    "candidate_profile_fields": {
+      "economic_group": null,
+      "industry": null,
+      "industry_version": null,
+      "accounting_standard": "US_GAAP",
+      "business_model": null,
+      "available_on": null,
+      "candidate_size_band": "adr0063-a-v1:usd-revenue:1b-to-10b"
+    },
+    "business_description_candidate": "Falcon 端点／云／身份等平台订阅与事件响应服务；跨类别及服务组合成本需复核；业务类别及所披露服务组合边界已获本卡具体意见，完整画像仍待核验",
+    "business_source_claims": [
+      {
+        "ticker": "CRWD",
+        "dimension": "产品与收入确认",
+        "pages": [
+          65,
+          89,
+          94,
+          95
+        ],
+        "anchors": [
+          "Falcon",
+          "straight-line basis",
+          "Professional Services Revenue"
+        ],
+        "finding": "Falcon 覆盖端点、云、身份、数据等安全场景；订阅客户不能取得云端平台，订阅按期确认。专业服务包括事件响应、取证和主动防御，通常独立于订阅安排。",
+        "page_text_sha256": {
+          "65": "d5b694f674ba2b1d12d8f59cb89feaead873b4c108e608e14a16d36c1797b95d",
+          "89": "a459cda26472c122c4bad5e8c8e234e99f05f2a35597a1847af3609e6b99724d",
+          "94": "487ff93e71ff75cf24e14f1339084d29af4775210e72416cad1730c83692449a",
+          "95": "c49558f49bb7118721dc0bbdf205827bb35d107842adae4b322a7d527ba0dc77"
+        },
+        "source_sha256": "277cc25bddb88726a26ffc6672f8b7209ab996d502b40c4685d1627863edef8b"
+      },
+      {
+        "ticker": "CRWD",
+        "dimension": "成本分类",
+        "pages": [
+          65,
+          66
+        ],
+        "anchors": [
+          "data centers",
+          "stock-based compensation",
+          "consulting expense"
+        ],
+        "finding": "订阅成本包含数据中心托管、内部软件摊销、运营/支持人员与股份薪酬、软件许可、设备折旧、收购无形资产及分摊；专业服务成本含人员、咨询及分摊。研发云费用留在研发支出，不能将所有云支出统一归入收入成本。",
+        "page_text_sha256": {
+          "65": "d5b694f674ba2b1d12d8f59cb89feaead873b4c108e608e14a16d36c1797b95d",
+          "66": "959417bb57136d1c7a23d4ecbfdcab7435c3892b1b47630cda93570204006bc6"
+        },
+        "source_sha256": "277cc25bddb88726a26ffc6672f8b7209ab996d502b40c4685d1627863edef8b"
+      },
+      {
+        "ticker": "CRWD",
+        "dimension": "组合与口径边界",
+        "pages": [
+          65,
+          85,
+          94,
+          95
+        ],
+        "anchors": [
+          "Professional services",
+          "material right",
+          "Variable Consideration"
+        ],
+        "finding": "主表可分别核对订阅/专业服务收入和成本，但两类业务性质与毛利不同。普通增购选项通常不构成重大权利；不能据此推断服务抵扣、可变对价与 Rubrik 的 Subscription Credits 可互换。",
+        "page_text_sha256": {
+          "65": "d5b694f674ba2b1d12d8f59cb89feaead873b4c108e608e14a16d36c1797b95d",
+          "85": "708b461663c83dfacf9e0f012f6f9fba53381c877100709c9ffca41ed5eb44ec",
+          "94": "487ff93e71ff75cf24e14f1339084d29af4775210e72416cad1730c83692449a",
+          "95": "c49558f49bb7118721dc0bbdf205827bb35d107842adae4b322a7d527ba0dc77"
+        },
+        "source_sha256": "277cc25bddb88726a26ffc6672f8b7209ab996d502b40c4685d1627863edef8b"
+      }
+    ],
+    "control_source_claims": [
+      {
+        "ticker": "CRWD",
+        "kind": "consolidation",
+        "source_sha256": "277cc25bddb88726a26ffc6672f8b7209ab996d502b40c4685d1627863edef8b",
+        "source_path": "backend/var/p5-r10-comparability-20261025/crwd-annual-sec.pdf",
+        "family": "SEC-1535527-fy2026",
+        "proposition": "合并范围包含公司及其全资子公司；内部余额及交易抵销",
+        "as_of": "2026-01-31",
+        "anchor": "wholly owned subsidiaries",
+        "anchor_normalization": "whitespace_collapsed_only",
+        "blocks": [
+          {
+            "page_no": 89,
+            "layout_block_index": 6,
+            "bbox": [
+              48.19499969482422,
+              325.4384460449219,
+              511.6025085449219,
+              347.8204650878906
+            ],
+            "raw_text_sha256": "0fbc8d4275bb3e1256869f8964cb856ab2c8b47a92a2f9b66db63b22d29703bb",
+            "page_text_sha256": "0f50034fa30440c9893710a3bfce77f429a053b5240eba26ac89dfd4ed895fc5",
+            "render_sha256": "38b057dd90d8e16d936cf4bcb203a1d2826ff737a571eab214e5a8367fcb5ab3"
+          }
+        ],
+        "annotation_actor": "codex",
+        "economic_group": null,
+        "ultimate_control_verified": false,
+        "human_verified": false,
+        "profile_receipt_issued": false
+      },
+      {
+        "ticker": "CRWD",
+        "kind": "conversion_context",
+        "source_sha256": "277cc25bddb88726a26ffc6672f8b7209ab996d502b40c4685d1627863edef8b",
+        "source_path": "backend/var/p5-r10-comparability-20261025/crwd-annual-sec.pdf",
+        "family": "SEC-1535527-fy2026",
+        "proposition": "年报披露 Class B 于 2024-12-11 全部自动转为 Class A，不沿用已过时双重股权假设",
+        "as_of": "2024-12-11",
+        "anchor": "December 11, 2024",
+        "anchor_normalization": "whitespace_collapsed_only",
+        "blocks": [
+          {
+            "page_no": 60,
+            "layout_block_index": 3,
+            "bbox": [
+              48.19499206542969,
+              162.47833251953125,
+              548.1035766601562,
+              208.14036560058594
+            ],
+            "raw_text_sha256": "837711fde397dd3981e43e7892cb2e96ce24e3a7e6161d6222be41205d309436",
+            "page_text_sha256": "873a3cba1ee6da73082f028ea489c0c6f22f3ba08dac95c97397d279ef48f262",
+            "render_sha256": "efd8b110ab96d990d4d9d6b8b4dac2e290ec419622d7f21b7bc2feb672f2df68"
+          }
+        ],
+        "annotation_actor": "codex",
+        "economic_group": null,
+        "ultimate_control_verified": false,
+        "human_verified": false,
+        "profile_receipt_issued": false
+      },
+      {
+        "ticker": "CRWD",
+        "kind": "record_holder_context",
+        "source_sha256": "277cc25bddb88726a26ffc6672f8b7209ab996d502b40c4685d1627863edef8b",
+        "source_path": "backend/var/p5-r10-comparability-20261025/crwd-annual-sec.pdf",
+        "family": "SEC-1535527-fy2026",
+        "proposition": "2026-01-31 Class B 登记持有人为零；登记持有人不等于全部实益持有人",
+        "as_of": "2026-01-31",
+        "anchor": "zero holders of record",
+        "anchor_normalization": "whitespace_collapsed_only",
+        "blocks": [
+          {
+            "page_no": 60,
+            "layout_block_index": 5,
+            "bbox": [
+              48.19499206542969,
+              243.9583740234375,
+              543.0308227539062,
+              277.98040771484375
+            ],
+            "raw_text_sha256": "0a56f1281aba629d13af62d0bf2affd2f13c2bc341a8cfd30ed6e826fa8d4ed9",
+            "page_text_sha256": "873a3cba1ee6da73082f028ea489c0c6f22f3ba08dac95c97397d279ef48f262",
+            "render_sha256": "efd8b110ab96d990d4d9d6b8b4dac2e290ec419622d7f21b7bc2feb672f2df68"
+          }
+        ],
+        "annotation_actor": "codex",
+        "economic_group": null,
+        "ultimate_control_verified": false,
+        "human_verified": false,
+        "profile_receipt_issued": false
+      },
+      {
+        "ticker": "CRWD",
+        "kind": "proxy_dependency",
+        "source_sha256": "277cc25bddb88726a26ffc6672f8b7209ab996d502b40c4685d1627863edef8b",
+        "source_path": "backend/var/p5-r10-comparability-20261025/crwd-annual-sec.pdf",
+        "family": "SEC-1535527-fy2026",
+        "proposition": "年报将所述股权薪酬计划信息引至后续代理材料；本段不提供最终控制人核验",
+        "as_of": "2026-01-31",
+        "anchor": "incorporated by reference",
+        "anchor_normalization": "whitespace_collapsed_only",
+        "blocks": [
+          {
+            "page_no": 60,
+            "layout_block_index": 9,
+            "bbox": [
+              48.19499206542969,
+              430.1985168457031,
+              545.9114379882812,
+              464.2205505371094
+            ],
+            "raw_text_sha256": "ecfe4df14d78e8e7b6595cc70477b7b1c239e607dabc7d34517e079f2c86959d",
+            "page_text_sha256": "873a3cba1ee6da73082f028ea489c0c6f22f3ba08dac95c97397d279ef48f262",
+            "render_sha256": "efd8b110ab96d990d4d9d6b8b4dac2e290ec419622d7f21b7bc2feb672f2df68"
+          }
+        ],
+        "annotation_actor": "codex",
+        "economic_group": null,
+        "ultimate_control_verified": false,
+        "human_verified": false,
+        "profile_receipt_issued": false
+      }
+    ],
+    "size_assignment": {
+      "ticker": "CRWD",
+      "entity_id": "e39cb17e-28ca-440f-8c97-389aa36a3c52",
+      "snapshot_sha256": "956ed446b16335aace38318abe4023a2dac45733a18065a8d2e82d8985e9709e",
+      "period": {
+        "kind": "duration",
+        "start": "2025-02-01",
+        "end": "2026-01-31"
+      },
+      "source_fact_id": "0610b869-3dc5-4826-9487-8497bad045e8",
+      "source_file_sha256": "277cc25bddb88726a26ffc6672f8b7209ab996d502b40c4685d1627863edef8b",
+      "source_doc_id": "42262e9a-285e-41d6-a60b-ac74d2192f13",
+      "source_table_ordinal": 98,
+      "source_cell": [
+        6,
+        1
+      ],
+      "revenue_original": "4812005",
+      "scale": 1000,
+      "revenue_usd": "4812005000",
+      "policy_sha256": "b846a43419b86da3fca11b53a70fa80d18270dded76b47285e964592f855deca",
+      "candidate_size_band": "adr0063-a-v1:usd-revenue:1b-to-10b",
+      "economic_group": null,
+      "profile_receipt_issued": false,
+      "business_peer_admitted": false,
+      "annotation_actor": "codex-policy-application",
+      "new_human_profile_approval": false
+    },
+    "filing_metadata": {
+      "annual": {
+        "form": "10-K",
+        "filing_date": "2026-03-05",
+        "report_date": "2026-01-31",
+        "accession": "0001535527-26-000010",
+        "primary_document": "crwd-20260131.htm",
+        "url": "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000010/crwd-20260131.htm"
+      },
+      "proxy_candidates": [
+        {
+          "form": "DEF 14A",
+          "filing_date": "2026-05-05",
+          "report_date": "2026-06-17",
+          "accession": "0001104659-26-055599",
+          "primary_document": "tm2532333-4_def14a.htm",
+          "url": "https://www.sec.gov/Archives/edgar/data/1535527/000110465926055599/tm2532333-4_def14a.htm"
+        }
+      ],
+      "proxy_body_opened": false,
+      "reused_metadata_sha256": "335d1f429ee6113749bac42d27e005f8d8e7c14c1f987d4f676a9868fb883c99"
+    },
+    "availability_note": "年报申报日、DEF14A报告日期、持股基准日和原PDF字节可得性分开；不以元数据自动填完整画像可得日",
+    "blocking_reasons": [
+      "ultimate_control_group_not_verified",
+      "complete_profile_source_availability_binding_pending",
+      "complete_profile_review_after_control_and_availability_pending"
+    ],
+    "runtime_profile": null,
+    "profile_receipt": null,
+    "business_peer_admitted": false,
+    "economic_group_verified": false,
+    "new_human_profile_approval": false,
+    "annotation_actor": "codex-profile-preparation",
+    "current_annual_numeric_input_complete": true,
+    "technical_size_assignment_complete": true,
+    "remaining_proxy_body_work": false,
+    "business_cost_proposition_reviews": [
+      {
+        "proposition_id": "C1",
+        "ticker": "CRWD",
+        "proposition_exact": "对 CrowdStrike，是否接受 O1 的同一开发候选业务类别？",
+        "judgment": "可接受",
+        "review_basis": "已核对原文",
+        "actor": "user",
+        "question_reference": "request_user_input_async:call_10d1512648d340dd910b344f0ebcd1a9",
+        "shared_decision_sha256": "33501281e8b25945e93920494b98a707df4900d8e1b5fc2a9509c31f00b1425c",
+        "review_card_sha256": "a277edd0d5e05685b93a19df20096c81872a128321898fea60ee67d0080e0257",
+        "source_file_sha256": "277cc25bddb88726a26ffc6672f8b7209ab996d502b40c4685d1627863edef8b",
+        "scope": "business_category_development_candidate_only",
+        "runtime_review_receipt": false,
+        "full_profile_approved": false
+      },
+      {
+        "proposition_id": "C2",
+        "ticker": "CRWD",
+        "proposition_exact": "在坚持合并 GAAP 原值的条件下，CrowdStrike 所披露专业服务的组合差异，是否可作为后续同业画像复核中可接受的成本边界？差额不预设为不重大。",
+        "judgment": "可接受",
+        "review_basis": "已核对原文",
+        "actor": "user",
+        "question_reference": "request_user_input_async:call_10d1512648d340dd910b344f0ebcd1a9",
+        "shared_decision_sha256": "33501281e8b25945e93920494b98a707df4900d8e1b5fc2a9509c31f00b1425c",
+        "review_card_sha256": "a277edd0d5e05685b93a19df20096c81872a128321898fea60ee67d0080e0257",
+        "source_file_sha256": "277cc25bddb88726a26ffc6672f8b7209ab996d502b40c4685d1627863edef8b",
+        "scope": "disclosed_service_mix_with_consolidated_gaap_unchanged",
+        "runtime_review_receipt": false,
+        "full_profile_approved": false
+      }
+    ],
+    "independent_business_cost_propositions_reviewed": true,
+    "reviewed_candidate_business_category_label": "企业安全 SaaS 平台订阅",
+    "supplemental_proxy_source": {
+      "source_sha256": "410ddfa0cc6837a5ee4edaa89741cf9eb25ee1ee9ab3d627eceff024bcb0ba7f",
+      "url": "https://www.sec.gov/Archives/edgar/data/1535527/000110465926055599/tm2532333-4_def14a.htm",
+      "accession": "0001104659-26-055599",
+      "filing_date": "2026-05-05",
+      "ownership_table_as_of": "2026-04-03",
+      "meeting_record_date": "2026-04-24",
+      "proxy_component_availability_bound": true,
+      "original_annual_PDF_byte_equivalence_claimed": false
+    },
+    "control_context_proposition_ids": [
+      "CRWD:current_class_structure",
+      "CRWD:holder_date_override",
+      "CRWD:appendix_scope"
+    ]
+  },
+  {
+    "ticker": "RBRK",
+    "status": "profile_preparation_not_runtime_admitted",
+    "policy_version": "adr0063-a-v1",
+    "policy_sha256": "b846a43419b86da3fca11b53a70fa80d18270dded76b47285e964592f855deca",
+    "source_file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+    "entity_id": "6ad1a19c-02bf-48d1-b6d2-a00c9cdaf30d",
+    "candidate_profile_fields": {
+      "economic_group": null,
+      "industry": null,
+      "industry_version": null,
+      "accounting_standard": "US_GAAP",
+      "business_model": null,
+      "available_on": null,
+      "candidate_size_band": "adr0063-a-v1:usd-revenue:1b-to-10b"
+    },
+    "business_description_candidate": "托管／混合 RSC、传统期限许可、重大权利和设备／服务；共同 SaaS 画像依已采纳原则暂缓",
+    "business_source_claims": [
+      {
+        "ticker": "RBRK",
+        "dimension": "产品组合",
+        "pages": [
+          68,
+          89
+        ],
+        "anchors": [
+          "RSC",
+          "hybrid cloud subscription"
+        ],
+        "finding": "数据安全平台同时覆盖完全托管与混合部署；混合 RSC 的云端与本地软件共同构成单一履约义务。不能把存在本地软件简单等同于单独的提前确认许可。",
+        "page_text_sha256": {
+          "68": "ea1e05204f9337df8e6d96fb691a1c09c8c5a986290244026e8b075e9c6068e4",
+          "89": "d036f2f4dbdfec803942ebb77c254673f89c26aef27efdda04eb9b5c2fed61b1"
+        },
+        "source_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3"
+      },
+      {
+        "ticker": "RBRK",
+        "dimension": "收入确认",
+        "pages": [
+          69,
+          90,
+          91
+        ],
+        "anchors": [
+          "upfront revenue",
+          "ratably",
+          "material rights"
+        ],
+        "finding": "传统期限许可部分收入提前确认，支持与 SaaS 按期间确认；Subscription Credits 的行使或失效影响重大权利收入确认。订阅汇总行不能当作纯按期 SaaS 收入。",
+        "page_text_sha256": {
+          "69": "628a9b848dccca95b8aaebf0d940ab44c7bc2ed4784f2f1b6bf1186f7b7776a9",
+          "90": "0c9dfc4a40496d0b1556ff0fbaea86f8230572f587999c5078cb903a39c12645",
+          "91": "e29b45d6e2a67427e3c5f248bb0437e1f1b23fcef952d5b2983f0c434e8e0285"
+        },
+        "source_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3"
+      },
+      {
+        "ticker": "RBRK",
+        "dimension": "确认时点影响",
+        "pages": [
+          72,
+          91
+        ],
+        "anchors": [
+          "approximately $70.2 million",
+          "forfeited"
+        ],
+        "finding": "FY2026 披露约 70.2 百万美元与 Subscription Credits 重大权利相关的非经常性收入。该近似金额可与收入比较量级，但缺少配套成本与完整许可拆分，不能据此生成调整后毛利或判定 R10 标签。",
+        "page_text_sha256": {
+          "72": "6b0fb995690ccc957013e55d95f19d1399c8e1acdc612a5221cbf64ffcb0608c",
+          "91": "e29b45d6e2a67427e3c5f248bb0437e1f1b23fcef952d5b2983f0c434e8e0285"
+        },
+        "source_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3"
+      },
+      {
+        "ticker": "RBRK",
+        "dimension": "成本分类",
+        "pages": [
+          69,
+          91
+        ],
+        "anchors": [
+          "hosting costs",
+          "internal-use software",
+          "Appliances"
+        ],
+        "finding": "成本包含支持人员、托管、内部软件及有限寿命无形资产摊销、设备与专业服务；设备运费亦进入收入成本。转向 RSC 同时改变确认节奏与托管支出。",
+        "page_text_sha256": {
+          "69": "628a9b848dccca95b8aaebf0d940ab44c7bc2ed4784f2f1b6bf1186f7b7776a9",
+          "91": "e29b45d6e2a67427e3c5f248bb0437e1f1b23fcef952d5b2983f0c434e8e0285"
+        },
+        "source_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3"
+      },
+      {
+        "ticker": "RBRK",
+        "dimension": "未决边界",
+        "pages": [
+          68,
+          69,
+          84
+        ],
+        "anchors": [
+          "Subscription",
+          "Other"
+        ],
+        "finding": "主表可核对订阅/其他两类金额，但订阅内部的 SaaS、期限许可、重大权利及配套成本未完整分离。暂缓共同 SaaS 画像是助手建议，不构成用户核对、排除政策或规则 Gold。",
+        "page_text_sha256": {
+          "68": "ea1e05204f9337df8e6d96fb691a1c09c8c5a986290244026e8b075e9c6068e4",
+          "69": "628a9b848dccca95b8aaebf0d940ab44c7bc2ed4784f2f1b6bf1186f7b7776a9",
+          "84": "51e739cb6d057840c8b4d50b533291d7ec436abcc17cfce0b16dab2c45137f02"
+        },
+        "source_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3"
+      }
+    ],
+    "control_source_claims": [
+      {
+        "ticker": "RBRK",
+        "kind": "consolidation",
+        "source_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+        "source_path": "backend/var/p5-r10-source-completion-20261024/rbrk-annual.pdf",
+        "family": "SEC-1943896-fy2026",
+        "proposition": "合并范围包含公司及其全资子公司；内部余额及交易抵销",
+        "as_of": "2026-01-31",
+        "anchor": "wholly-owned subsidiaries",
+        "anchor_normalization": "whitespace_collapsed_only",
+        "blocks": [
+          {
+            "page_no": 89,
+            "layout_block_index": 14,
+            "bbox": [
+              18.224998474121094,
+              508.37042236328125,
+              593.9959106445312,
+              562.6422729492188
+            ],
+            "raw_text_sha256": "96ff4913218afcdae60503734634c7c2d4d804a0bc4221d97c8025d2a794c473",
+            "page_text_sha256": "b03813c92d0c3cf9eb0c2fa2a037540a0b8c485bd9c4448fd23bc2a5a4c9940b",
+            "render_sha256": "70fa36b45979a6f0dd8f6b1c18f53db5808da913e0b5027d0cff59fc4bcd11df"
+          }
+        ],
+        "annotation_actor": "codex",
+        "economic_group": null,
+        "ultimate_control_verified": false,
+        "human_verified": false,
+        "profile_receipt_issued": false
+      },
+      {
+        "ticker": "RBRK",
+        "kind": "voting_context",
+        "source_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+        "source_path": "backend/var/p5-r10-source-completion-20261024/rbrk-annual.pdf",
+        "family": "SEC-1943896-fy2026",
+        "proposition": "Class B 持有人合计表决权约 85%；不能把集体持有人等同一个最终控制主体",
+        "as_of": "2026-01-31",
+        "anchor": "approximately 85%",
+        "anchor_normalization": "whitespace_collapsed_only",
+        "blocks": [
+          {
+            "page_no": 53,
+            "layout_block_index": 10,
+            "bbox": [
+              18.224998474121094,
+              322.06768798828125,
+              593.9962158203125,
+              385.79266357421875
+            ],
+            "raw_text_sha256": "f389b8b17bef95782677defa43a7ade8b8f3e78b71759f0fc050473563896241",
+            "page_text_sha256": "0a922c527d53f8837d2d7d2bdab6e2e8f71039d4ffcc29a467321c573fb8a297",
+            "render_sha256": "00be6937c22d7f4f67781a73f592efffec546dd329d2fdd4599e4972410b6db4"
+          }
+        ],
+        "annotation_actor": "codex",
+        "economic_group": null,
+        "ultimate_control_verified": false,
+        "human_verified": false,
+        "profile_receipt_issued": false
+      }
+    ],
+    "size_assignment": {
+      "ticker": "RBRK",
+      "entity_id": "6ad1a19c-02bf-48d1-b6d2-a00c9cdaf30d",
+      "snapshot_sha256": "7c4c10e65da04adbe6a1756b97a93e8c00e7f9546a214cd41e83c8bf4ab31968",
+      "period": {
+        "kind": "duration",
+        "start": "2025-02-01",
+        "end": "2026-01-31"
+      },
+      "source_fact_id": "1d3acd2d-f60c-409e-a1a6-10a29288f2ea",
+      "source_file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+      "source_doc_id": "259f92f8-eb41-4a52-a3e9-ca87a174f8c8",
+      "source_table_ordinal": 106,
+      "source_cell": [
+        10,
+        2
+      ],
+      "revenue_original": "1316191",
+      "scale": 1000,
+      "revenue_usd": "1316191000",
+      "policy_sha256": "b846a43419b86da3fca11b53a70fa80d18270dded76b47285e964592f855deca",
+      "candidate_size_band": "adr0063-a-v1:usd-revenue:1b-to-10b",
+      "economic_group": null,
+      "profile_receipt_issued": false,
+      "business_peer_admitted": false,
+      "annotation_actor": "codex-policy-application",
+      "new_human_profile_approval": false
+    },
+    "filing_metadata": {
+      "annual": {
+        "form": "10-K",
+        "filing_date": "2026-03-19",
+        "report_date": "2026-01-31",
+        "accession": "0001943896-26-000013",
+        "primary_document": "rbrk-20260131.htm",
+        "url": "https://www.sec.gov/Archives/edgar/data/1943896/000194389626000013/rbrk-20260131.htm"
+      },
+      "proxy_candidates": [
+        {
+          "form": "DEF 14A",
+          "filing_date": "2026-04-15",
+          "report_date": "2026-04-15",
+          "accession": "0001943896-26-000034",
+          "primary_document": "rbrk-20260415.htm",
+          "url": "https://www.sec.gov/Archives/edgar/data/1943896/000194389626000034/rbrk-20260415.htm"
+        }
+      ],
+      "proxy_body_opened": false
+    },
+    "availability_note": "年报申报日、DEF14A报告日期、持股基准日和原PDF字节可得性分开；不以元数据自动填完整画像可得日",
+    "blocking_reasons": [
+      "common_saas_profile_deferred_by_adopted_policy",
+      "term_license_material_rights_cost_split_missing",
+      "ultimate_control_group_not_verified",
+      "independent_business_cost_profile_review_missing",
+      "complete_profile_source_availability_binding_pending"
+    ],
+    "runtime_profile": null,
+    "profile_receipt": null,
+    "business_peer_admitted": false,
+    "economic_group_verified": false,
+    "new_human_profile_approval": false,
+    "annotation_actor": "codex-profile-preparation",
+    "current_annual_numeric_input_complete": true,
+    "technical_size_assignment_complete": true,
+    "remaining_proxy_body_work": false,
+    "business_cost_proposition_reviews": [],
+    "independent_business_cost_propositions_reviewed": false,
+    "supplemental_proxy_source": {
+      "source_sha256": "aba6903996838429fb8ffa929f04a6275f0a23d167a2bc6d78288db040c9cf64",
+      "url": "https://www.sec.gov/Archives/edgar/data/1943896/000194389626000034/rbrk-20260415.htm",
+      "accession": "0001943896-26-000034",
+      "filing_date": "2026-04-15",
+      "ownership_table_as_of": "2026-03-31",
+      "meeting_record_date": "2026-04-07",
+      "proxy_component_availability_bound": true,
+      "original_annual_PDF_byte_equivalence_claimed": false
+    },
+    "control_context_proposition_ids": [
+      "RBRK:share_class_vs_total",
+      "RBRK:institutional_reorganisation",
+      "RBRK:shared_fund_managers"
+    ]
+  }
+]

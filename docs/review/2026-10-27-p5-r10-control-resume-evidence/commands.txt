@@ -1,0 +1,13 @@
+仓库根Windows PowerShell，PYTHONUTF8=1，解释器backend/.venv/Scripts/python.exe。
+
+# 已有四份冻结收据与gzip时严格复用，不新增网络请求；首次只允许固定四个SEC地址每案一次，不自动重试或跟随重定向。
+backend/.venv/Scripts/python.exe -B docs/review/2026-10-27-p5-r10-control-resume-evidence/acquire.py
+backend/.venv/Scripts/python.exe -B docs/review/2026-10-27-p5-r10-control-resume-evidence/build.py
+backend/.venv/Scripts/python.exe -B docs/review/2026-10-27-p5-r10-control-resume-evidence/exposure.py
+backend/.venv/Scripts/python.exe -B -m pytest docs/review/2026-10-27-p5-r10-control-resume-evidence/test_evidence.py -q -o addopts= --junitxml=<新输出目录>/tests.xml
+
+# backend目录运行本批脚本Ruff／格式，不改产品或触发无关后台全量。
+.venv/Scripts/ruff.exe check ../docs/review/2026-10-27-p5-r10-control-resume-evidence
+.venv/Scripts/ruff.exe format --check ../docs/review/2026-10-27-p5-r10-control-resume-evidence
+
+# 原件缺失、SHA或版本变化即拒绝，不用改动原始冻结收据来重取。保护名册只读元数据，禁止打开保护正文或自动改写未见资格。
