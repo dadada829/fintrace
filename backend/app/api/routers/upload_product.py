@@ -122,8 +122,21 @@ async def select_quotes(request: Request, bundle: EvidenceBundleModel, principal
 
 def render_answer(bundle: EvidenceBundleModel, selected: list[str]) -> dict[str, Any]:
     by_id = {i.evidence_id: i for i in bundle.items}
+    shown = (
+        {slot.evidence_id for slot in bundle.answer_slots}
+        if bundle.sufficiency == "sufficient" and bundle.answer_slots
+        else set(selected)
+    )
+    excerpts = "\n\n".join(
+        f"{fragment.quote}\n[{identifier}]"
+        for identifier in selected
+        if identifier in by_id
+        for fragment in by_id[identifier].source_fragments[:1]
+    )
     citations = []
     for item in bundle.items:
+        if item.evidence_id not in shown:
+            continue
         for fragment in item.source_fragments:
             citations.append(
                 {
@@ -140,7 +153,9 @@ def render_answer(bundle: EvidenceBundleModel, selected: list[str]) -> dict[str,
             )
     # 争议或缺失不使用槽位猜答案。数字仅从 facts/确定性计算/合格表格数值槽生成。
     if bundle.sufficiency != "sufficient":
-        answer = "现有证据不足以给出确定回答。" + "；".join(bundle.gaps)
+        answer = "现有证据不足以给出确定回答，具体缺口见证据明细。"
+        if bundle.intent == "text_evidence" and bundle.sufficiency == "insufficient" and excerpts:
+            answer += "以下为相关原文，仅供核对，不能作为已确认结论。\n\n" + excerpts
     elif bundle.answer_slots:
         lines = []
         for slot in bundle.answer_slots:
@@ -156,15 +171,7 @@ def render_answer(bundle: EvidenceBundleModel, selected: list[str]) -> dict[str,
             )
         answer = "\n".join(lines) or "缺少可以回查原文的数字证据。"
     else:
-        answer = (
-            "\n\n".join(
-                f"{fragment.quote}\n[{identifier}]"
-                for identifier in selected
-                if identifier in by_id
-                for fragment in by_id[identifier].source_fragments[:1]
-            )
-            or "未找到可引用原文。"
-        )
+        answer = excerpts or "未找到可引用原文。"
     return {
         "version": "upload-answer-v1",
         "answer": answer,
@@ -246,7 +253,12 @@ async def answer(request: Request, body: RetrieveRequest) -> dict[str, Any]:
         ):
             raise ValidationError("证据引用超出服务端文档授权范围")
         selected = [i.evidence_id for i in model.items[:3]]
-        if model.sufficiency == "sufficient" and not model.answer_slots:
+        if (
+            model.sufficiency in {"sufficient", "insufficient"}
+            and model.intent == "text_evidence"
+            and model.items
+            and not model.answer_slots
+        ):
             try:
                 selected = await select_quotes(request, model, principal)
             except (

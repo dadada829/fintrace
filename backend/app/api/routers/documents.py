@@ -17,6 +17,7 @@ from starlette.responses import StreamingResponse
 
 from app.api.envelope import make_router
 from app.db.models.fact_jobs import FactProductionJob
+from app.db.models.facts import Fact
 from app.db.models.index_jobs import IndexBatch, IndexEvent, IndexJob, ProductUpload
 from app.db.models.ingest import Document, Table, TableCell
 from app.db.models.jobs import IngestEvent, IngestJob
@@ -73,6 +74,19 @@ async def processing(request: Request, doc_id: uuid.UUID) -> dict[str, Any]:
             if index
             else []
         )
+        periods = (
+            await session.execute(
+                select(
+                    Fact.period_start, Fact.period_end, Fact.period_type, Fact.scope, Fact.currency
+                )
+                .join(TableCell, Fact.source_cell_id == TableCell.cell_id)
+                .join(Table, TableCell.table_id == Table.table_id)
+                .where(Table.doc_id == doc_id, Fact.superseded_by.is_(None))
+                .distinct()
+                .order_by(Fact.period_end.desc(), Fact.period_start.asc().nullslast())
+                .limit(100)
+            )
+        ).all()
         return {
             "version": "upload-processing-v1",
             "doc_id": str(doc_id),
@@ -82,6 +96,16 @@ async def processing(request: Request, doc_id: uuid.UUID) -> dict[str, Any]:
             "ingest": job_info(ingest) if ingest else None,
             "indexing": index_info(index) if index else {"status": "not_requested"},
             "facts": fact_info(facts) if facts else {"status": "not_requested"},
+            "periods": [
+                {
+                    "start": str(p.period_start) if p.period_start else None,
+                    "end": str(p.period_end),
+                    "type": p.period_type,
+                    "scope": p.scope,
+                    "currency": p.currency,
+                }
+                for p in periods
+            ],
             "cost": {
                 "reserved": str(sum(b.reserved for b in batches)),
                 "actual_known": str(sum(b.actual for b in batches if b.actual is not None)),

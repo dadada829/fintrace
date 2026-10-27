@@ -4,6 +4,7 @@ import hashlib
 import json
 import uuid
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 
@@ -136,7 +137,7 @@ def test_missing_and_conflicting_never_render_numeric_answer():
     for status in ("insufficient", "conflicting", "ambiguous"):
         result = render_answer(bundle(sufficiency=status, items=[evidence()]), ["e1"])
         assert "12.34" not in result["answer"]
-        assert "缺少准确年度" in result["answer"]
+        assert "缺少准确年度" in result["gaps"]
 
 
 def test_numeric_answer_keeps_period_scope_currency_scale_and_no_data():
@@ -180,3 +181,48 @@ def test_upload_page_remains_html_with_configured_api_prefix(client):
     assert "文档工作台" in response.text
     assert "__API_PREFIX__" not in response.text
     assert 'const API="/api/v1"' in response.text
+
+
+def test_uncalibrated_text_shows_original_without_upgrading_sufficiency():
+    first = evidence()
+    second = evidence()
+    second["evidence_id"] = "e2"
+    result = render_answer(
+        bundle(
+            intent="text_evidence",
+            items=[first, second],
+            gaps=["score_uncalibrated"],
+            sufficiency="insufficient",
+        ),
+        ["e1"],
+    )
+    assert result["sufficiency"] == "insufficient"
+    assert result["gaps"] == ["score_uncalibrated"]
+    assert "仅供核对" in result["answer"] and "原文收入 12.34" in result["answer"]
+    assert {c["evidence_id"] for c in result["citations"]} == {"e1"}
+    assert len(result["evidence"]["items"]) == 2
+
+
+def test_browser_probe_rejects_insufficient_and_partial_fiscal_period(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2]))
+    from scripts.upload_processing_browser import validate_numeric_answer
+
+    with pytest.raises(ValueError, match="充分"):
+        validate_numeric_answer(
+            {
+                "sufficiency": "insufficient",
+                "citations": [evidence()],
+                "answer": "现有证据不足 2026-01-31",
+                "evidence": {"answer_slots": []},
+            }
+        )
+    item = evidence()
+    item["metric_code"] = "total_revenue"
+    payload = {
+        "sufficiency": "sufficient",
+        "evidence": {"items": [item], "answer_slots": [{"evidence_id": "e1"}]},
+    }
+    with pytest.raises(ValueError, match="财政期间"):
+        validate_numeric_answer(payload)
+    item.update(period_start="2025-02-01", period_end="2026-01-31")
+    validate_numeric_answer(payload)

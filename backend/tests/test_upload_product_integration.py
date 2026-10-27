@@ -99,6 +99,13 @@ async def test_authorization_upload_processing_and_numeric_answer(factory):
                 state["facts"]["status"] == "succeeded"
                 and state["indexing"]["status"] == "paused_budget"
             )
+            assert {
+                "start": "2025-01-01",
+                "end": "2025-12-31",
+                "type": "duration",
+                "scope": "consolidated",
+                "currency": "USD",
+            } in state["periods"]
             answer = await client.post(
                 "/api/v1/answers",
                 json={

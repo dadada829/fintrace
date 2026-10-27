@@ -16,12 +16,28 @@ PRIVATE = ROOT / "backend/var/upload-processing-20261027/final"
 OUT = ROOT / "docs/review/2026-10-27-upload-processing-evidence"
 
 
+def validate_numeric_answer(data):
+    if data.get("sufficiency") != "sufficient" or not data.get("evidence", {}).get("answer_slots"):
+        raise ValueError("浏览器没有取得充分的数字答案，不能仅凭日期或引用判通过")
+    items = {i["evidence_id"]: i for i in data["evidence"]["items"]}
+    if not any(
+        items[s["evidence_id"]]["metric_code"] == "total_revenue"
+        and items[s["evidence_id"]]["period_start"] == "2025-02-01"
+        and items[s["evidence_id"]]["period_end"] == "2026-01-31"
+        for s in data["evidence"]["answer_slots"]
+    ):
+        raise ValueError("浏览器答案未绑定 Rubrik 的完整财政期间")
+
+
 async def run():
+    if (OUT / "browser-answer.json").exists():
+        raise ValueError("浏览器问答已有回执，不重复消费额度")
     browser = await asyncio.create_subprocess_exec(
         *[
             r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
             "--headless=new",
             "--disable-gpu",
+            "--no-sandbox",
             "--no-first-run",
             "--remote-debugging-port=8770",
             "--remote-allow-origins=http://127.0.0.1:8770",
@@ -50,6 +66,7 @@ async def run():
         ) as ws:
             sequence = 0
             errors = []
+            answer_requests = []
 
             async def call(method, params=None):
                 nonlocal sequence
@@ -57,9 +74,13 @@ async def run():
                 current = sequence
                 await ws.send(json.dumps({"id": current, "method": method, "params": params or {}}))
                 while True:
-                    event = json.loads(await ws.recv())
+                    event = json.loads(await asyncio.wait_for(ws.recv(), 30))
                     if event.get("method") == "Runtime.exceptionThrown":
                         errors.append(event["params"]["exceptionDetails"].get("text"))
+                    if event.get("method") == "Network.responseReceived" and event["params"][
+                        "response"
+                    ]["url"].endswith("/api/v1/answers"):
+                        answer_requests.append(event["params"]["requestId"])
                     if event.get("id") == current:
                         if "error" in event:
                             raise ValueError(event["error"])
@@ -81,6 +102,8 @@ async def run():
 
             await call("Page.enable")
             await call("Runtime.enable")
+            await call("Network.enable")
+            await call("Network.clearBrowserCookies")
             await call(
                 "Emulation.setDeviceMetricsOverride",
                 {"width": 1440, "height": 1100, "deviceScaleFactor": 1, "mobile": False},
@@ -116,8 +139,10 @@ async def run():
                 "成') && document.querySelectorAll('.stage').length===5"
             )
             await evaluate(
-                "document.querySelector('#question').value='total revenue for 2026"
-                "-01-31'; document.querySelector('#questionForm').requestSubmit()"
+                "document.querySelector('#question').value="
+                "'2025-02-01 至 2026-01-31 的营业收入是多少';"
+                " "
+                "document.querySelector('#questionForm').requestSubmit()"
             )
             await until(
                 "!document.querySelector('#askButton').disabled && document.queryS"
@@ -129,7 +154,24 @@ async def run():
                 "erySelectorAll('.stage')].map(e=>e.textContent),citations:documen"
                 "t.querySelectorAll('#citations details').length})"
             )
-            if result["notice"] or result["citations"] == 0 or "2026-01-31" not in result["answer"]:
+            if not answer_requests:
+                raise ValueError("浏览器没有收到问答响应")
+            response = await call("Network.getResponseBody", {"requestId": answer_requests[-1]})
+            raw = (
+                base64.b64decode(response["body"])
+                if response.get("base64Encoded")
+                else response["body"]
+            )
+            answer = json.loads(raw)["data"]
+            validate_numeric_answer(answer)
+            with (OUT / "browser-answer.json").open("x", encoding="utf-8") as stream:
+                json.dump(answer, stream, ensure_ascii=False, indent=2)
+            if (
+                result["notice"]
+                or result["citations"] == 0
+                or "2026-01-31" not in result["answer"]
+                or not any("RUBRIK" in stage.upper() for stage in result["stages"])
+            ):
                 raise ValueError(result)
             image = await call(
                 "Page.captureScreenshot", {"format": "png", "captureBeyondViewport": True}
