@@ -1,6 +1,6 @@
 # FinTrace —— TODO
 
-**上传事实F-03修复复验（2026-10-27）**：三项已报告缺陷闭环；八季度other_income金额／源行／期间8/8正确，2025Q4为423百万USD，旧合并范围与季度期间修复保持通过。149定向／10真库及完整实现门禁通过；HTML／PDF自动识别2/2，170条写入与只读回查一致。其余缺口／冲突及no_data保留，非全量金融或生产验收。见[复验记录](docs/review/2026-10-27-upload-facts-prefix-fix-evidence/README.md)。
+**上传事实第三次验收（2026-10-27）**：旧三项23回归及170源格回查通过；扩大范围扫描发现F-04（P1）：5条权益法投资企业／Hess收购范围事实误标集团合并，精确日期与金额校验未拦截。另F-05（P2）为8条PDF日期退化，year标记及计算拦截有效。整体验收未通过，本轮未改实现。见[验收记录](docs/review/2026-10-27-upload-facts-third-acceptance-evidence/README.md)。
 
 更新日期：2026-10-23（Asia/Shanghai）。本文件维护当前可执行任务；阶段目标和门槛见 [ROADMAP](ROADMAP.md)，历史过程见[实现索引](docs/implementation/README.md)。P5 主体代码已交付，P6 WP01～WP05 代码与定向回归已交付；当前状态按代码及实际验证更新，此前文档同步的原稿与逐项迁移记录见[同步记录](docs/implementation/2026-10-17-progress-docs-sync.md)。
 

@@ -31,3 +31,5 @@
 2026-10-27 F-03修复阶段：小节补全必须命中完整已登记别名，不能只借小节名继承指标；149定向／10新库检查通过，含八季度源行及合法中英文合计等10项新增，旧两项13回归保持通过。新实例完整原件／真库复验中，见[修复记录](../review/2026-10-27-upload-facts-prefix-fix-evidence/README.md)。
 
 2026-10-27 F-03复验关闭：八季度other_income金额/源行/期间8/8正确，旧F-01/F-02保持通过；149定向/10新库及完整实现门禁通过，HTML/PDF2/2自动识别，170源格回查一致。三项已报告缺陷闭环；其余13提交缺口/24冲突拒绝及no_data保留，不宣称全量金融或生产验收。实现提交6dcbac6，详见[最终复验](../review/2026-10-27-upload-facts-prefix-fix-evidence/README.md)。
+
+2026-10-27 第三次验收：旧F-01/F-02/F-03仍通过，23回归及170源格一致；131条Chevron事实含83个inline context，确认5条明确实体子范围误标consolidated（F-04/P1）。Rubrik39条日期31匹配、8退化且year计算门有效（F-05/P2）。整体验收未通过，本轮未改实现，见[验收报告](../review/2026-10-27-upload-facts-third-acceptance-evidence/README.md)。
