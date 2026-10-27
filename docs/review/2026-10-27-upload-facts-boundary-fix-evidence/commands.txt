@@ -1,0 +1,16 @@
+仓库根 Windows PowerShell；本批仅使用登记的新隔离库和既有开发原件。
+
+# 391项定向，排除7个整份HTML用例（由完整实现提交门禁覆盖）。
+backend/.venv/Scripts/python.exe -B -m pytest backend/tests/test_upload_boundary_regression.py backend/tests/test_upload_metric_regression.py backend/tests/test_upload_scope_date_regression.py backend/tests/test_pdf_annual_header.py backend/tests/test_ingest_pdf_context.py backend/tests/test_facts_source_snapshot.py backend/tests/test_upload_facts_financial_regression.py backend/tests/test_facts_extractor.py backend/tests/test_facts_sse_xbrl.py backend/tests/test_upload_issuer.py backend/tests/test_fact_production_contracts.py backend/tests/test_pdf_text_alignment.py backend/tests/test_p2_extraction_regressions.py backend/tests/test_pdf_monetary_input.py backend/tests/test_p2_v4_consumed_regressions.py backend/tests/test_p3_complete_source_ingestion.py backend/tests/test_ingest_store.py backend/tests/test_facts_llm_extractor.py backend/tests/test_facts_committer_rank.py backend/tests/test_facts_calculations.py -k 'not TestRealFilingInvariants' -q -o addopts=
+
+# 20项真库；先将 FINTRACE_UPLOAD_FACTS_RESOURCES 设为本批私有resources.json绝对路径。
+backend/.venv/Scripts/python.exe -B -m pytest backend/tests/test_upload_facts_integration.py backend/tests/test_upload_partition_integration.py -q -o addopts=
+
+# 同一原件应用重放；沿用本批断点，原件及app摘要须一致，冻结输出禁止被新回执覆盖。
+backend/.venv/Scripts/python.exe -B docs/review/2026-10-27-upload-facts-boundary-fix-evidence/run.py
+
+# 类型检查，工作目录backend。
+.venv/Scripts/python.exe -B -m mypy app/facts/source_semantics.py app/facts/metric_dict.py app/facts/pdf_guard.py app/facts/authority.py app/facts/llm_extractor.py app/ingest/pdf_context.py app/facts/extractor.py app/facts/committer.py app/ingest/store.py
+
+# 完整单元由实现提交门禁运行，不重复手工运行：pytest -q -x --no-header -m 'not integration'。
+# 独立复做须登记新库和新输出目录，不清空本批或历史验收库；凭据不进入公开证据。
