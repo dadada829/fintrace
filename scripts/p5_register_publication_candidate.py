@@ -24,16 +24,16 @@ from scripts.p5_local_probe import local_probe
 BASE = ROOT / "docs/review/2026-10-29-p5-r10-primary-publication-evidence"
 
 
-async def run():
-    if (BASE / "registration-result.json").exists():
+async def run(*, base=BASE, approved_review_hashes=frozenset()):
+    if (base / "registration-result.json").exists():
         raise ValueError("已有登记收据，不重复写入")
-    value = DiligenceInputs.model_validate_json((BASE / "inputs.json").read_bytes())
-    if value.sha256 != json.loads((BASE / "summary.json").read_bytes())["input_sha256"]:
+    value = DiligenceInputs.model_validate_json((base / "inputs.json").read_bytes())
+    if value.sha256 != json.loads((base / "summary.json").read_bytes())["input_sha256"]:
         raise ValueError("准备输入摘要不符")
     profiles = [value.target_profile, *[p.profile for p in value.peers]]
     bundles = [p.evidence_bundle for p in profiles]
     evidence = {
-        k: v.encode() for k, v in json.loads((BASE / "evidence-content.json").read_bytes()).items()
+        k: v.encode() for k, v in json.loads((base / "evidence-content.json").read_bytes()).items()
     }
     environments = {}
     engines = []
@@ -90,7 +90,7 @@ async def run():
                 async_sessionmaker(engine), binding, versions
             )
         context = ProfileSourceContext(
-            environments, frozenset(b.sha256 for b in bundles), frozenset(), evidence
+            environments, frozenset(b.sha256 for b in bundles), approved_review_hashes, evidence
         )
         async with local_probe() as destination:
             async with destination.factory() as session:
@@ -118,6 +118,12 @@ async def run():
                 "source_validation": len(report.source_validation),
                 "report_status": report.status,
                 "financial_approvals": 0,
+                "complete_profile_approvals": sum(
+                    p.receipt is not None
+                    and p.receipt.mode == "human_verified"
+                    and p.receipt.sha256 in approved_review_hashes
+                    for p in profiles
+                ),
                 "new_gold": 0,
                 "model_calls": 0,
                 "owned_schema": destination.schema,
@@ -126,7 +132,7 @@ async def run():
                 ("registration-result.json", result),
                 ("report.json", report.model_dump(mode="json")),
             ):
-                (BASE / name).write_text(
+                (base / name).write_text(
                     json.dumps(content, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
                 )
             print(json.dumps(result))
