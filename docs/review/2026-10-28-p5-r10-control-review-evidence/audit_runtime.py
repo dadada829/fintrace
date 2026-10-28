@@ -22,7 +22,10 @@ def audit():
         relative = (
             "docs/review/2026-10-25-p5-r10-admission-evidence/artifacts/snapshot.json"
             if ticker == "RBRK"
-            else f"docs/review/2026-10-25-p5-r10-peer-admission-evidence/artifacts/{ticker}/snapshot.json"
+            else (
+                "docs/review/2026-10-25-p5-r10-peer-admission-evidence/"
+                f"artifacts/{ticker}/snapshot.json"
+            )
         )
         path = ROOT / relative
         artifact = SnapshotArtifact.model_validate_json(path.read_bytes())
@@ -40,9 +43,7 @@ def audit():
             raise ValueError("运行快照与年度真实身份不一致")
         bound = {d.file_sha256 for d in documents}
         missing = [
-            r["key"]
-            for r in catalog
-            if r["ticker"] == ticker and r["source_sha256"] not in bound
+            r["key"] for r in catalog if r["ticker"] == ticker and r["source_sha256"] not in bound
         ]
         result.append(
             {
