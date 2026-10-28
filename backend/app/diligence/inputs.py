@@ -21,6 +21,7 @@ from app.diligence.contracts import (
 )
 from app.diligence.narrative import NarrativeAmount
 from app.diligence.online import AttributionSettings
+from app.diligence.profile_evidence import ProfileEvidenceBundle
 from app.diligence.protocol import ResourcePolicy
 from app.diligence.receivables import (
     VALIDATOR_ACTOR,
@@ -44,6 +45,9 @@ class ReportingProfile(FrozenContract):
     available_on: date
     size_band: Name | None = None
     receipt: ReviewReceipt | None = None
+    evidence_bundle: ProfileEvidenceBundle | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
 
     @property
     def proposition_sha256(self) -> str:
@@ -412,6 +416,9 @@ class DiligenceInputs(FrozenContract):
 
     @model_validator(mode="after")
     def coherent_inputs(self) -> Self:
+        profiles = (self.target_profile, *(p.profile for p in self.peers))
+        if any(p and p.evidence_bundle is not None for p in profiles):
+            raise ValueError("旧输入不允许多来源画像；v3登记链路尚未开放")
         snapshots = (self.target, *(p.snapshot for p in self.peers))
         if any(s.snapshot.decimal_policy != self.policy.equations.decimal for s in snapshots):
             raise ValueError("全部快照必须使用同一冻结 Decimal 政策")
