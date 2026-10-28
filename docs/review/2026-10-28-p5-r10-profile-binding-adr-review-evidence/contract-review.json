@@ -1,0 +1,87 @@
+{
+  "scope": "adr_review_of_existing_code_not_v3_implementation_acceptance",
+  "proposal_before_review_sha256": "8f639f440c92748b88aee71e0bce04ad9adc71892822e51cfab4bc49afe48e9e",
+  "analysis_source_sha256": "affa98dab526896baffe3dba95c65fa5f157859e039df04ea1fab06e7c48e943",
+  "version_branch_line": 473,
+  "version_branch_expression": "inputs.schema_version == 'p5-diligence-inputs-v2'",
+  "prospective_branch_evaluation_only_not_v3_validation": {
+    "p5-diligence-inputs-v1": false,
+    "p5-diligence-inputs-v2": true,
+    "p5-diligence-inputs-v3": false
+  },
+  "profile_fields": [
+    "economic_group",
+    "industry",
+    "industry_version",
+    "accounting_standard",
+    "business_model",
+    "available_on",
+    "size_band",
+    "receipt"
+  ],
+  "source_environment_fields": [
+    "binding_sha256",
+    "schema_sha256",
+    "migration_revisions",
+    "validation_version"
+  ],
+  "financial_document_source_kinds": [
+    "html_filing",
+    "native_pdf",
+    "scanned_pdf"
+  ],
+  "resource_checks": {
+    "documents": "sum((len(s.snapshot.analysis.documents) for s in snapshots))",
+    "peer_documents": "sum((len(p.snapshot.snapshot.analysis.documents) for p in self.peers))",
+    "facts": "len(facts)",
+    "original_bytes": "sum((d.original_bytes for s in snapshots for d in s.snapshot.analysis.documents))",
+    "text_bytes": "sum((len(f.source.raw_text.encode()) for s in snapshots for f in s.snapshot.facts)) + sum((len(s.raw_text.encode()) for s in sources)) + sum((len(q.args_json.encode()) for q in queries))",
+    "snapshot_bytes": "len(self.model_dump_json().encode())",
+    "repairs": "len(self.evidence_revisions) - 1"
+  },
+  "registration_source_sha256": "da31f2ff991a869abcbb116be9fd8fdb7fcb7f0053ad949645abc677e31dc01c",
+  "registration_top_level_guards": [
+    "not prepared_by.strip()",
+    "inputs.policy.receivable_basis is not None",
+    "loaded != inputs"
+  ],
+  "existing_reader_archive": {
+    "sources": 32,
+    "per_issuer": {
+      "CRWD": 4,
+      "OKTA": 9,
+      "RBRK": 11,
+      "S": 8
+    },
+    "source_kind_counts": {
+      "html_filing": 18,
+      "unknown": 14
+    },
+    "xml_fields": 941,
+    "original_bytes": 14370549,
+    "new_human_decisions": 0,
+    "full_profile_receipt_issued": false
+  },
+  "legacy_probe": {
+    "scope": "engineering_fixture_using_real_archived_snapshots_not_financial_qualification",
+    "profile_approval_mode": "qualified_automatic_engineering_fixture_only",
+    "real_snapshot_facts": 6,
+    "initial_external_sources": 32,
+    "external_sources_after_drop": 31,
+    "dropped_source_key": "ownership:s-0001167557-26-000216",
+    "external_manifests_differ": true,
+    "native_consumer_input_sha256_unchanged": true,
+    "native_peer_result_sha256_before": "34867acc12ed17512e75ed2c8db6a1b77581ce1db109e74ba959c33482a82e42",
+    "native_peer_result_sha256_after": "34867acc12ed17512e75ed2c8db6a1b77581ce1db109e74ba959c33482a82e42",
+    "legacy_qualified_peer_values": 1,
+    "policy_status": "policy_unconfigured",
+    "financial_peer_approvals": 0,
+    "new_gold": 0,
+    "database_calls": 0,
+    "model_calls": 0,
+    "finding": "旧画像契约不承载外部多来源清单；丢来源不会改变旧输入或原生比较结果。"
+  },
+  "database_calls": 0,
+  "http_calls": 0,
+  "model_calls": 0
+}
