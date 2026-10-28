@@ -1,0 +1,22 @@
+{
+  "date": "2026-10-29",
+  "ticker": "OKTA",
+  "primary_pdf_publication_bound": false,
+  "checks": [
+    {
+      "url": "https://investor.okta.com/feed/FinancialReport.svc/GetFinancialReports",
+      "result": "HTTP Error 404: Not Found",
+      "origin_http_status": 404,
+      "conclusion": "This endpoint supplied no dated report metadata."
+    },
+    {
+      "url": "https://web.archive.org/cdx/search/cdx?url=s205.q4cdn.com/566291348/files/doc_financials/2026/ar/Okta-Proxy-Statement-and-Annual-Report-2026.pdf&output=json&filter=statuscode:200&to=20261018&fl=timestamp,original,digest&collapse=digest",
+      "result": "URL is not accessible via this tool.",
+      "origin_http_status": null,
+      "conclusion": "No archive record was acquired; this does not prove that no historical snapshot exists."
+    }
+  ],
+  "third_party_republication_dates_used": false,
+  "pdf_letter_date_used_as_publication": false,
+  "new_complete_financial_originals": 0
+}
