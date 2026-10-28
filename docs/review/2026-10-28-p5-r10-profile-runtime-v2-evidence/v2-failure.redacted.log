@@ -1,0 +1,22 @@
+ingest_job_failed
+Traceback (most recent call last):
+  File "D:\fintrace-engineering\p5-r10-profile-runtime-20261028\execution\backend\app\ingest\jobs.py", line 246, in run
+    await self._execute(job_id, token)
+  File "D:\fintrace-engineering\p5-r10-profile-runtime-20261028\execution\backend\app\ingest\jobs.py", line 321, in _execute
+    raise ValueError("文件未产生可摄取文本或表格")
+ValueError: 文件未产生可摄取文本或表格
+Traceback (most recent call last):
+  File "D:\fintrace-engineering\p5-r10-profile-runtime-20261028\execution\docs\review\2026-10-28-p5-r10-profile-runtime-v2-evidence\runtime_v2.py", line 211, in <module>
+    asyncio.run(execute())
+  File "D:\fintrace-engineering\backend\var\python-runtime\cpython-3.11-windows-x86_64-none\Lib\asyncio\runners.py", line 190, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "D:\fintrace-engineering\backend\var\python-runtime\cpython-3.11-windows-x86_64-none\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fintrace-engineering\backend\var\python-runtime\cpython-3.11-windows-x86_64-none\Lib\asyncio\base_events.py", line 654, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "D:\fintrace-engineering\p5-r10-profile-runtime-20261028\execution\docs\review\2026-10-28-p5-r10-profile-runtime-v2-evidence\runtime_v2.py", line 149, in execute
+    raise ValueError("来源摄取未完成；保留原检查点，不自动重发或换库")
+ValueError: 来源摄取未完成；保留原检查点，不自动重发或换库
