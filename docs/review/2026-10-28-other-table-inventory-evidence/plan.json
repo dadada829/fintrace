@@ -1,0 +1,739 @@
+{
+  "schema_version": "other-table-inventory-plan-v1",
+  "baseline_commit": "a6e9b38",
+  "authorization": "用户2026-10-28要求按照交接推进；先执行不改冻结产品代码/语料的离线A阶段",
+  "freeze_release": {
+    "status": "not_found_in_reviewed_records_user_confirmation_pending",
+    "reviewed_records_sha256": {
+      "docs/adr/0059-p3-pdf-table-demotion-before-corpus-rebuild.md": "6d47ff55a31b4dc82d98e54e17972f0e07b1826068cc51820b118d9b1f3826d1",
+      "docs/implementation/2026-10-23-p2-p5-completion-plan.md": "8e2eb9b44dac176ce9cb56f65fae9053b7c7aef4c6038a1550958ec869cd8e6c",
+      "docs/implementation/2026-10-20-p3-hybrid-next-step.md": "92a7b351893d89bd38db34ecfc925756a0269caa3451392d073adf5e332e3aa1",
+      "docs/implementation/2026-10-27-p5-upload-index-facts-handoff.md": "5581a204f71dbecea2cf8d03d8b3710bacba9f551421f04256058f5195aa79d3"
+    },
+    "implementation_window": "P3本轮结论封存并明确解除冻结之后、下一轮相关语料重建之前"
+  },
+  "roster_path": "docs/evaluation/p3/public-source-completion-v1/split-roster-v3.json",
+  "roster_sha256": "c335faa837ac7c7989e73d80d1dc6c1be9ea35ce2ded1127c59b50c08681a68b",
+  "historical_archive": "docs/implementation/2026-10-11-p3-public-reingestion-evidence/raw-ingestion.zip",
+  "historical_archive_sha256": "c810134d9b029a5baf880237f7d29d20791372f73fa195ba36a17a17242c1b08",
+  "proposal_sha256": "3ca6fda6d0804abd3b895db6d0f9998f31efbdf818ebe8c500cbf3f7d17570be",
+  "scope": {
+    "note_types": [
+      "inventory_total",
+      "property_plant_equipment_net",
+      "income_tax_expense_total"
+    ],
+    "metrics": [
+      "inventories",
+      "property_plant_equipment",
+      "income_tax_expense"
+    ],
+    "new_fact_count_target": null,
+    "generalization": "另行登记允许使用且未参与规则调整的公开原件；本批三份均已暴露",
+    "live_database_baseline": "未读取当前数据库；保留历史持久化收据，D前对新隔离批次另记基线"
+  },
+  "documents": [
+    {
+      "document_id": "msft-2025",
+      "entity_key": "789019",
+      "path": "backend/var/samples/html/msft-10k.htm",
+      "sha256": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+      "review_groups": [
+        {
+          "category": "primary_statement",
+          "ordinals": [
+            23,
+            25,
+            26
+          ],
+          "reason": "正式主表结构与原始概念一致；保持主表抽取及来源兼容",
+          "expected_action": "preserve_primary"
+        },
+        {
+          "category": "already_classified_nonprimary",
+          "ordinals": [
+            13
+          ],
+          "reason": "已识别为主表类型的MD&A或摘要，不属于other漏分；按原来源语义准入",
+          "expected_action": "preserve_existing_semantic_gate"
+        },
+        {
+          "category": "non_core_statement",
+          "ordinals": [
+            24,
+            27
+          ],
+          "reason": "综合收益或权益变动表，不属于首批三类附注指标；不将各组成及变动行冒充集团余额",
+          "expected_action": "retain_unsupported_reason"
+        },
+        {
+          "category": "nonfinancial_or_layout",
+          "ordinals": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            10,
+            11,
+            12,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            84
+          ],
+          "reason": "封面、目录、业务说明、单位数量、审计说明、展品或签字等非目标财务表；保留原文定位",
+          "expected_action": "exclude_first_batch_financial_extraction"
+        },
+        {
+          "category": "dimension_or_mixed_semantics",
+          "ordinals": [
+            14,
+            32,
+            33,
+            34,
+            35,
+            37,
+            38,
+            39,
+            40,
+            41,
+            43,
+            44,
+            46,
+            47,
+            48,
+            57,
+            61,
+            64,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74
+          ],
+          "reason": "维度、交易、估值、净额/总额或混合口径明细；合计行也须另证集团口径，首批不放行",
+          "expected_action": "retain_structure_and_specific_gap"
+        },
+        {
+          "category": "future_schedule",
+          "ordinals": [
+            19,
+            20,
+            36,
+            49,
+            51,
+            62
+          ],
+          "reason": "到期、未来付款/摊销或未来履约计划；年份不作历史报表期间",
+          "expected_action": "retain_future_interval_unsupported"
+        },
+        {
+          "category": "first_batch_note_total",
+          "ordinals": [
+            42,
+            52
+          ],
+          "reason": "首批确定的净额/合计源格见references，其余组成行仍拒收",
+          "expected_action": "recover_only_registered_reference_cells"
+        },
+        {
+          "category": "financial_outside_first_batch",
+          "ordinals": [
+            8,
+            9,
+            15,
+            16,
+            17,
+            18,
+            22,
+            28,
+            29,
+            30,
+            31,
+            50,
+            53,
+            54,
+            55,
+            56,
+            58,
+            59,
+            60,
+            63,
+            65,
+            66,
+            67,
+            68
+          ],
+          "reason": "财务表但指标/来源/期间/度量或滚动口径尚未列入首批支持；保留逐行证据，不能整表开放",
+          "expected_action": "retain_unsupported_type_or_semantic_gap"
+        },
+        {
+          "category": "pro_forma",
+          "ordinals": [
+            45
+          ],
+          "reason": "收购备考口径，不是已报告集团历史损益；虽现分类为income_statement，也不能作为主表恢复目标",
+          "expected_action": "preserve_pro_forma_rejection"
+        }
+      ],
+      "references": [
+        {
+          "table_ordinal": 42,
+          "row": 17,
+          "col": 3,
+          "value": "204966",
+          "period_end": "2025-06-30",
+          "period_start": null,
+          "metric_code": "property_plant_equipment",
+          "concept": "PropertyPlantAndEquipmentNet",
+          "note_type": "property_plant_equipment_net",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD"
+        },
+        {
+          "table_ordinal": 42,
+          "row": 17,
+          "col": 7,
+          "value": "135591",
+          "period_end": "2024-06-30",
+          "period_start": null,
+          "metric_code": "property_plant_equipment",
+          "concept": "PropertyPlantAndEquipmentNet",
+          "note_type": "property_plant_equipment_net",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD"
+        },
+        {
+          "table_ordinal": 52,
+          "row": 25,
+          "col": 3,
+          "value": "21795",
+          "period_end": "2025-06-30",
+          "period_start": "2024-07-01",
+          "metric_code": "income_tax_expense",
+          "concept": "IncomeTaxExpenseBenefit",
+          "note_type": "income_tax_expense_total",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD"
+        },
+        {
+          "table_ordinal": 52,
+          "row": 25,
+          "col": 7,
+          "value": "19651",
+          "period_end": "2024-06-30",
+          "period_start": "2023-07-01",
+          "metric_code": "income_tax_expense",
+          "concept": "IncomeTaxExpenseBenefit",
+          "note_type": "income_tax_expense_total",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD"
+        },
+        {
+          "table_ordinal": 52,
+          "row": 25,
+          "col": 11,
+          "value": "16950",
+          "period_end": "2023-06-30",
+          "period_start": "2022-07-01",
+          "metric_code": "income_tax_expense",
+          "concept": "IncomeTaxExpenseBenefit",
+          "note_type": "income_tax_expense_total",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD"
+        }
+      ]
+    },
+    {
+      "document_id": "nvda-2024",
+      "entity_key": "1045810",
+      "path": "backend/var/samples/p3-public-source-completion-v1/nvda-2024.htm",
+      "sha256": "04b77516be52fbf7050119fb9a1bab10d93475c6fbd1945f56874aad91f6e5e9",
+      "review_groups": [
+        {
+          "category": "primary_statement",
+          "ordinals": [
+            19,
+            21,
+            23
+          ],
+          "reason": "正式主表结构与原始概念一致；保持主表抽取及来源兼容",
+          "expected_action": "preserve_primary"
+        },
+        {
+          "category": "already_classified_nonprimary",
+          "ordinals": [
+            9,
+            10,
+            16
+          ],
+          "reason": "已识别为主表类型的MD&A或摘要，不属于other漏分；按原来源语义准入",
+          "expected_action": "preserve_existing_semantic_gate"
+        },
+        {
+          "category": "non_core_statement",
+          "ordinals": [
+            20,
+            22
+          ],
+          "reason": "综合收益或权益变动表，不属于首批三类附注指标；不将各组成及变动行冒充集团余额",
+          "expected_action": "retain_unsupported_reason"
+        },
+        {
+          "category": "nonfinancial_or_layout",
+          "ordinals": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            18,
+            62,
+            63,
+            64,
+            65
+          ],
+          "reason": "封面、目录、业务说明、单位数量、审计说明、展品或签字等非目标财务表；保留原文定位",
+          "expected_action": "exclude_first_batch_financial_extraction"
+        },
+        {
+          "category": "dimension_or_mixed_semantics",
+          "ordinals": [
+            11,
+            12,
+            27,
+            28,
+            29,
+            31,
+            33,
+            34,
+            35,
+            36,
+            38,
+            39,
+            40,
+            43,
+            44,
+            45,
+            47,
+            48,
+            50,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61
+          ],
+          "reason": "维度、交易、估值、净额/总额或混合口径明细；合计行也须另证集团口径，首批不放行",
+          "expected_action": "retain_structure_and_specific_gap"
+        },
+        {
+          "category": "future_schedule",
+          "ordinals": [
+            17,
+            24,
+            32,
+            37,
+            49
+          ],
+          "reason": "到期、未来付款/摊销或未来履约计划；年份不作历史报表期间",
+          "expected_action": "retain_future_interval_unsupported"
+        },
+        {
+          "category": "first_batch_note_total",
+          "ordinals": [
+            41,
+            42,
+            51
+          ],
+          "reason": "首批确定的净额/合计源格见references，其余组成行仍拒收",
+          "expected_action": "recover_only_registered_reference_cells"
+        },
+        {
+          "category": "financial_outside_first_batch",
+          "ordinals": [
+            7,
+            13,
+            14,
+            15,
+            25,
+            26,
+            30,
+            46,
+            52,
+            53
+          ],
+          "reason": "财务表但指标/来源/期间/度量或滚动口径尚未列入首批支持；保留逐行证据，不能整表开放",
+          "expected_action": "retain_unsupported_type_or_semantic_gap"
+        }
+      ],
+      "references": [
+        {
+          "table_ordinal": 41,
+          "row": 8,
+          "col": 4,
+          "value": "5282",
+          "period_end": "2024-01-28",
+          "period_start": null,
+          "metric_code": "inventories",
+          "concept": "InventoryNet",
+          "note_type": "inventory_total",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD"
+        },
+        {
+          "table_ordinal": 41,
+          "row": 8,
+          "col": 10,
+          "value": "5159",
+          "period_end": "2023-01-29",
+          "period_start": null,
+          "metric_code": "inventories",
+          "concept": "InventoryNet",
+          "note_type": "inventory_total",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD"
+        },
+        {
+          "table_ordinal": 42,
+          "row": 11,
+          "col": 4,
+          "value": "3914",
+          "period_end": "2024-01-28",
+          "period_start": null,
+          "metric_code": "property_plant_equipment",
+          "concept": "PropertyPlantAndEquipmentNet",
+          "note_type": "property_plant_equipment_net",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD"
+        },
+        {
+          "table_ordinal": 42,
+          "row": 11,
+          "col": 10,
+          "value": "3807",
+          "period_end": "2023-01-29",
+          "period_start": null,
+          "metric_code": "property_plant_equipment",
+          "concept": "PropertyPlantAndEquipmentNet",
+          "note_type": "property_plant_equipment_net",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD"
+        },
+        {
+          "table_ordinal": 51,
+          "row": 16,
+          "col": 4,
+          "value": "4058",
+          "period_end": "2024-01-28",
+          "period_start": "2023-01-30",
+          "metric_code": "income_tax_expense",
+          "concept": "IncomeTaxExpenseBenefit",
+          "note_type": "income_tax_expense_total",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD"
+        },
+        {
+          "table_ordinal": 51,
+          "row": 16,
+          "col": 10,
+          "value": "-187",
+          "period_end": "2023-01-29",
+          "period_start": "2022-01-31",
+          "metric_code": "income_tax_expense",
+          "concept": "IncomeTaxExpenseBenefit",
+          "note_type": "income_tax_expense_total",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD"
+        },
+        {
+          "table_ordinal": 51,
+          "row": 16,
+          "col": 16,
+          "value": "189",
+          "period_end": "2022-01-30",
+          "period_start": "2021-02-01",
+          "metric_code": "income_tax_expense",
+          "concept": "IncomeTaxExpenseBenefit",
+          "note_type": "income_tax_expense_total",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD"
+        }
+      ]
+    },
+    {
+      "document_id": "wmt-2025",
+      "entity_key": "104169",
+      "path": "backend/var/samples/p1-unseen/wmt-2025.htm",
+      "sha256": "9a0aac48b456f1f2d9738950dfed6430b188ef69c4fade73bea4e3f891fcd893",
+      "review_groups": [
+        {
+          "category": "primary_statement",
+          "ordinals": [
+            49,
+            51,
+            53
+          ],
+          "reason": "正式主表结构与原始概念一致；保持主表抽取及来源兼容",
+          "expected_action": "preserve_primary"
+        },
+        {
+          "category": "already_classified_nonprimary",
+          "ordinals": [
+            30,
+            31
+          ],
+          "reason": "已识别为主表类型的MD&A或摘要，不属于other漏分；按原来源语义准入",
+          "expected_action": "preserve_existing_semantic_gate"
+        },
+        {
+          "category": "non_core_statement",
+          "ordinals": [
+            50,
+            52
+          ],
+          "reason": "综合收益或权益变动表，不属于首批三类附注指标；不将各组成及变动行冒充集团余额",
+          "expected_action": "retain_unsupported_reason"
+        },
+        {
+          "category": "nonfinancial_or_layout",
+          "ordinals": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            23,
+            24,
+            40,
+            42,
+            43,
+            45,
+            46,
+            47,
+            48,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109
+          ],
+          "reason": "封面、目录、业务说明、单位数量、审计说明、展品或签字等非目标财务表；保留原文定位",
+          "expected_action": "exclude_first_batch_financial_extraction"
+        },
+        {
+          "category": "dimension_or_mixed_semantics",
+          "ordinals": [
+            25,
+            29,
+            32,
+            33,
+            34,
+            44,
+            55,
+            59,
+            60,
+            62,
+            64,
+            65,
+            67,
+            68,
+            69,
+            72,
+            74,
+            75,
+            76,
+            80,
+            81,
+            82,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89
+          ],
+          "reason": "维度、交易、估值、净额/总额或混合口径明细；合计行也须另证集团口径，首批不放行",
+          "expected_action": "retain_structure_and_specific_gap"
+        },
+        {
+          "category": "future_schedule",
+          "ordinals": [
+            66,
+            73
+          ],
+          "reason": "到期、未来付款/摊销或未来履约计划；年份不作历史报表期间",
+          "expected_action": "retain_future_interval_unsupported"
+        },
+        {
+          "category": "first_batch_note_total",
+          "ordinals": [
+            54,
+            78
+          ],
+          "reason": "首批确定的净额/合计源格见references，其余组成行仍拒收",
+          "expected_action": "recover_only_registered_reference_cells"
+        },
+        {
+          "category": "financial_outside_first_batch",
+          "ordinals": [
+            22,
+            26,
+            27,
+            28,
+            35,
+            36,
+            37,
+            38,
+            39,
+            41,
+            56,
+            57,
+            58,
+            61,
+            63,
+            70,
+            71,
+            77,
+            79,
+            83
+          ],
+          "reason": "财务表但指标/来源/期间/度量或滚动口径尚未列入首批支持；保留逐行证据，不能整表开放",
+          "expected_action": "retain_unsupported_type_or_semantic_gap"
+        }
+      ],
+      "references": [
+        {
+          "table_ordinal": 54,
+          "row": 10,
+          "col": 13,
+          "value": "119993",
+          "period_end": "2025-01-31",
+          "period_start": null,
+          "metric_code": "property_plant_equipment",
+          "concept": "PropertyPlantAndEquipmentNet",
+          "note_type": "property_plant_equipment_net",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD"
+        },
+        {
+          "table_ordinal": 54,
+          "row": 10,
+          "col": 19,
+          "value": "110810",
+          "period_end": "2024-01-31",
+          "period_start": null,
+          "metric_code": "property_plant_equipment",
+          "concept": "PropertyPlantAndEquipmentNet",
+          "note_type": "property_plant_equipment_net",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD"
+        },
+        {
+          "table_ordinal": 78,
+          "row": 13,
+          "col": 7,
+          "value": "6152",
+          "period_end": "2025-01-31",
+          "period_start": "2024-02-01",
+          "metric_code": "income_tax_expense",
+          "concept": "IncomeTaxExpenseBenefit",
+          "note_type": "income_tax_expense_total",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD"
+        },
+        {
+          "table_ordinal": 78,
+          "row": 13,
+          "col": 13,
+          "value": "5578",
+          "period_end": "2024-01-31",
+          "period_start": "2023-02-01",
+          "metric_code": "income_tax_expense",
+          "concept": "IncomeTaxExpenseBenefit",
+          "note_type": "income_tax_expense_total",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD"
+        },
+        {
+          "table_ordinal": 78,
+          "row": 13,
+          "col": 19,
+          "value": "5724",
+          "period_end": "2023-01-31",
+          "period_start": "2022-02-01",
+          "metric_code": "income_tax_expense",
+          "concept": "IncomeTaxExpenseBenefit",
+          "note_type": "income_tax_expense_total",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD"
+        }
+      ]
+    }
+  ]
+}
