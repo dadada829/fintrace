@@ -488,6 +488,14 @@ def evaluate_rules(
                 peers = None
                 try:
                     if definition.code in ("R11", "R12"):
+                        if (
+                            definition.code == "R12"
+                            and inputs.schema_version == "p5-diligence-inputs-v3"
+                            and inputs.report_available_on is None
+                        ):
+                            raise InputUnavailableError(
+                                "missing_publication", "主财报公开日期未经核验"
+                            )
                         disclosures = [
                             d
                             for d in inputs.disclosures

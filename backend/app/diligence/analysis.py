@@ -463,14 +463,21 @@ def assemble_report(
     by_id = {f.finding_id: f for f in findings}
     findings = [by_id[r.finding_id] for r in ranking]
     unassessed = [r for r in draft.rules if r.outcome == RuleOutcome.UNASSESSED]
-    gaps = [f"{r.code}:{r.period.end}:{r.reason}" for r in unassessed] + list(evidence.gaps)
+    gaps = (
+        [f"{r.code}:{r.period.end}:{r.reason}" for r in unassessed]
+        + list(evidence.gaps)
+        + list(inputs.profile_gaps())
+    )
     grouped = {
         "勾稽": ("R01", "R02", "R03", "R04", "R05"),
         "异动": ("R06", "R07", "R08", "R09"),
         "同业": ("R10",),
         "治理披露": ("R11", "R12"),
     }
-    disclose_validation = inputs.schema_version == "p5-diligence-inputs-v2"
+    disclose_validation = inputs.schema_version in (
+        "p5-diligence-inputs-v2",
+        "p5-diligence-inputs-v3",
+    )
     source_validation = (
         tuple(
             sorted(
@@ -491,7 +498,10 @@ def assemble_report(
     sections = []
     for name in SECTION_NAMES:
         missing = (
-            any(r.code in grouped[name] for r in unassessed)
+            (
+                any(r.code in grouped[name] for r in unassessed)
+                or (name == "同业" and bool(inputs.profile_gaps()))
+            )
             if name in grouped
             else bool(inputs.target.snapshot.gaps) or unverified
             if name == "输入质量"

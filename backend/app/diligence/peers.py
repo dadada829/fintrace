@@ -63,6 +63,17 @@ def compare_peers(inputs: DiligenceInputs, period: AnalysisPeriod) -> PeerCompar
             and profile.receipt.source_sha256
             in {d.file_sha256 for d in snapshot.snapshot.analysis.documents}
             and inputs.admits(profile.receipt)
+            and (
+                inputs.schema_version != "p5-diligence-inputs-v3"
+                or (
+                    profile.evidence_bundle is not None
+                    and profile.evidence_bundle.sha256 in policy.qualification_hashes
+                    and not profile.evidence_bundle.gaps(
+                        profile.available_on, policy.information_cutoff
+                    )
+                    and profile.economic_group.strip().casefold() not in {"unknown", "未知"}
+                )
+            )
         )
 
     excluded = []
@@ -80,7 +91,7 @@ def compare_peers(inputs: DiligenceInputs, period: AnalysisPeriod) -> PeerCompar
             reason = "missing_target_profile"
         elif not qualified(profile, inputs.target):
             reason = "unqualified_target_profile"
-        elif not qualified(peer_profile, peer.snapshot):
+        elif peer_profile is None or not qualified(peer_profile, peer.snapshot):
             reason = "unqualified_peer_profile"
         elif (
             analysis.entity_id == target.entity_id
@@ -121,12 +132,16 @@ def compare_peers(inputs: DiligenceInputs, period: AnalysisPeriod) -> PeerCompar
                 )
             )
         else:
+            if peer_profile is None:
+                raise ValueError("合格候选缺少画像")
             # 候选的去重在看毛利率前完成；数据缺失不会启用同集团的备选报告。
             seen_groups.add(peer_profile.economic_group)
             seen_entities.add(analysis.entity_id)
             retained.append(peer)
     values = []
     for peer in retained:
+        if peer.profile is None:
+            raise ValueError("已保留候选缺少画像")
         facts = [
             f
             for f in peer.snapshot.snapshot.facts

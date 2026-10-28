@@ -58,7 +58,7 @@ class ReportingProfile(FrozenContract):
 
 class PeerCandidate(FrozenContract):
     snapshot: SnapshotArtifact
-    profile: ReportingProfile
+    profile: ReportingProfile | None
 
 
 class ReviewReceipt(FrozenContract):
@@ -386,9 +386,9 @@ def observation_id(target_sha: str, code: str, period: AnalysisPeriod) -> UUID:
 
 class DiligenceInputs(FrozenContract):
     # 新输入要求报告披露独立来源状态；显式v1保留历史输入/报告的逐字重放。
-    schema_version: Literal["p5-diligence-inputs-v1", "p5-diligence-inputs-v2"] = (
-        "p5-diligence-inputs-v2"
-    )
+    schema_version: Literal[
+        "p5-diligence-inputs-v1", "p5-diligence-inputs-v2", "p5-diligence-inputs-v3"
+    ] = "p5-diligence-inputs-v2"
     target: SnapshotArtifact
     attribution: AttributionSettings | None = None
     retrieval_manifest_sha256: Sha256 | None = None
@@ -417,9 +417,17 @@ class DiligenceInputs(FrozenContract):
     @model_validator(mode="after")
     def coherent_inputs(self) -> Self:
         profiles = (self.target_profile, *(p.profile for p in self.peers))
-        if any(p and p.evidence_bundle is not None for p in profiles):
-            raise ValueError("旧输入不允许多来源画像；v3登记链路尚未开放")
+        modern = self.schema_version == "p5-diligence-inputs-v3"
+        if not modern and (
+            any(p and "evidence_bundle" in p.model_fields_set for p in profiles)
+            or any(p.profile is None for p in self.peers)
+        ):
+            raise ValueError("旧输入不允许多来源字段或缺候选画像")
         snapshots = (self.target, *(p.snapshot for p in self.peers))
+        bundles = [p.evidence_bundle for p in profiles if p and p.evidence_bundle]
+        for profile, snapshot in zip(profiles, snapshots, strict=True):
+            if profile and profile.evidence_bundle:
+                profile.evidence_bundle.validate_snapshot(snapshot)
         if any(s.snapshot.decimal_policy != self.policy.equations.decimal for s in snapshots):
             raise ValueError("全部快照必须使用同一冻结 Decimal 政策")
         if len(self.peers) > 20:
@@ -519,7 +527,10 @@ class DiligenceInputs(FrozenContract):
             if context is not None and (
                 self.policy.policy_change_scope != "current_and_announced_future"
                 or context.disclosed_on > self.policy.information_cutoff
-                or (self.target_profile and context.disclosed_on < self.target_profile.available_on)
+                or (
+                    self.report_available_on is not None
+                    and context.disclosed_on < self.report_available_on
+                )
             ):
                 raise ValueError("变更时点缺少已采纳政策或超出信息截止/报告可得日期")
             if (
@@ -533,23 +544,41 @@ class DiligenceInputs(FrozenContract):
             range(len(self.evidence_revisions))
         ):
             raise ValueError("证据修订必须从零开始连续且不超过两次补证")
-        self.resources.check(
-            "documents", sum(len(s.snapshot.analysis.documents) for s in snapshots)
-        )
+        originals = {
+            d.file_sha256: d.original_bytes
+            for s in snapshots
+            for d in s.snapshot.analysis.documents
+        }
+        for bundle in bundles:
+            for profile_source in bundle.sources:
+                digest = profile_source.requirement.file_sha256
+                if digest in originals and originals[digest] != profile_source.original_bytes:
+                    raise ValueError("同一原件的字节计量冲突")
+                originals[digest] = profile_source.original_bytes
+        self.resources.check("documents", len(originals))
         self.resources.check(
             "peer_documents", sum(len(p.snapshot.snapshot.analysis.documents) for p in self.peers)
         )
         self.resources.check("facts", len(facts))
         self.resources.check(
             "original_bytes",
-            sum(d.original_bytes for s in snapshots for d in s.snapshot.analysis.documents),
+            sum(originals.values()),
         )
         self.resources.check(
             "text_bytes",
             sum(len(f.source.raw_text.encode()) for s in snapshots for f in s.snapshot.facts)
             + sum(len(s.raw_text.encode()) for s in sources)
             + sum(len(q.args_json.encode()) for q in queries),
+            # 附加证据只影响v3；旧版包在入口被拒绝。
         )
+        if bundles:
+            self.resources.check(
+                "text_bytes",
+                sum(len(f.source.raw_text.encode()) for s in snapshots for f in s.snapshot.facts)
+                + sum(len(s.raw_text.encode()) for s in sources)
+                + sum(len(q.args_json.encode()) for q in queries)
+                + sum(len(s.evidence_text.encode()) for b in bundles for s in b.sources),
+            )
         self.resources.check("snapshot_bytes", len(self.model_dump_json().encode()))
         self.resources.check("repairs", len(self.evidence_revisions) - 1)
         return self
@@ -563,3 +592,45 @@ class DiligenceInputs(FrozenContract):
 
     def admits(self, receipt: ReviewReceipt) -> bool:
         return receipt.sha256 in self.policy.qualification_hashes
+
+    def profile_gaps(self) -> tuple[str, ...]:
+        if self.schema_version != "p5-diligence-inputs-v3":
+            return ()
+        gaps = []
+        for artifact, profile in (
+            (self.target, self.target_profile),
+            *((p.snapshot, p.profile) for p in self.peers),
+        ):
+            prefix = f"profile:{artifact.snapshot.analysis.entity_id}:"
+            if profile is None:
+                gaps.append(prefix + "missing_profile")
+                continue
+            bundle = profile.evidence_bundle
+            if bundle is None:
+                gaps.append(prefix + "missing_evidence_bundle")
+            else:
+                gaps.extend(
+                    prefix + g
+                    for g in bundle.gaps(profile.available_on, self.policy.information_cutoff)
+                )
+                if bundle.sha256 not in self.policy.qualification_hashes:
+                    gaps.append(prefix + "missing_technical_qualification")
+            if (
+                profile.receipt is None
+                or not self.admits(profile.receipt)
+                or profile.receipt.proposition_sha256 != profile.proposition_sha256
+            ):
+                gaps.append(prefix + "missing_complete_profile_review")
+            if profile.economic_group.strip().casefold() in {"unknown", "未知"}:
+                gaps.append(prefix + "unknown_economic_group")
+            if profile.size_band is None:
+                gaps.append(prefix + "missing_size_band")
+        return tuple(gaps)
+
+    @property
+    def report_available_on(self) -> date | None:
+        profile = self.target_profile
+        if self.schema_version != "p5-diligence-inputs-v3":
+            return profile.available_on if profile else None
+        primary = profile.evidence_bundle.primary if profile and profile.evidence_bundle else None
+        return primary.published_on if primary else None
