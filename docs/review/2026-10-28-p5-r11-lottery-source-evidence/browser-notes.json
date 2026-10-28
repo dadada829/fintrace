@@ -1,0 +1,33 @@
+{
+  "purpose": "只查既有Lottery图片审计意见的正式文本替代，不以网页片段准入",
+  "search_queries": [
+    "site.ir.lottery.com 2022 annual report independent registered public accounting firm qualified opinion",
+    "site.annualreports.com Lottery.com 2022 annual report pdf",
+    "Lottery.com June 15, 2023 except for auditor; domains=sec.gov",
+    "Lottery.com 2022 basis for qualified opinion; domains=sec.gov"
+  ],
+  "opened_urls": [
+    {
+      "requested": "https://ir.lottery.com/static-files/ae56d0e3-eac2-4c98-bf6f-022202bf5f7c",
+      "resolved": "https://ir.seggmedia.com",
+      "observation": "重定向到IR首页，未取得期望PDF；没有把首页当原件"
+    },
+    {
+      "requested": "https://www.sec.gov/Archives/edgar/data/1673481/000149315223036817/ex23-2.htm",
+      "observation": "审计师同意书可读，其完整原件随后另行一次直接下载留收据"
+    }
+  ],
+  "clicked_link": {
+    "resolved": "https://ir.seggmedia.com/financials-filings/annual-reports-and-proxies",
+    "observation": "显示2021年度报告与2022代理文件；不据此声称所有历史年报不存在"
+  },
+  "search_only_later_filing": "https://www.sec.gov/Archives/edgar/data/1673481/000149315224013038/form10-k.htm",
+  "later_filing_original_downloaded_separately": true,
+  "known_browser_operations": {"search_queries": 4, "open_urls": 2, "clicks": 1},
+  "actual_browser_http_request_count": null,
+  "browser_original_bytes_or_sha_claimed": false,
+  "direct_original_download_receipts": ["consent-20231010-receipt.json", "annual-fy2023-receipt.json"],
+  "incidental_unresolved_names": ["SEGG Media", "California Lottery", "Texas Lottery", "Iowa Lottery", "New York Lottery"],
+  "incidental_subject_full_body_opened": false,
+  "search_result_not_used_as_review_receipt": true
+}
