@@ -1,0 +1,194 @@
+{
+  "cost_sources": [
+    {
+      "source": {
+        "key": "annual:S",
+        "ticker": "S",
+        "source_sha256": "9ebb67956deb54372e576a9a8c92f2ca9a80c513c70b059b5c70977a91a1f17a",
+        "text_sha256": "c9f575ed94b8e78b39ad30b59c5cf9b459c1f2751a31c17cd75b42facd08b75c",
+        "url": "https://www.sec.gov/Archives/edgar/data/1583708/000158370826000020/s-20260131.htm",
+        "filing_date": "2026-03-19",
+        "archive": "docs/review/2026-10-28-p5-r10-control-review-evidence/s-annual-index.htm.gz"
+      },
+      "witnesses": [
+        {
+          "ticker": "S",
+          "id": "S-inventory-restructuring",
+          "exact": "Inventory write-offs due to restructuring — — 720",
+          "interpretation": "FY2026／FY2025该特定重组核销栏为破折号，FY2024为720千美元；不是全部库存相关成本，不能把历史金额挪至本年，也不能将所有库存成本置零。",
+          "start": 315021,
+          "end": 315070
+        },
+        {
+          "ticker": "S",
+          "id": "S-cost-composition",
+          "exact": "91 Table of Contents SENTINELONE, INC. NOTES TO CONSOLIDATED FINANCIAL STATEMENTS intangible assets, amortization of capitalized internal-use software, software and subscription services used by our customer support and services team, inventory-related costs, and allocated facilities and IT overhead costs.",
+          "interpretation": "本年成本定义仍包括服务及库存相关成本；此处绑定附注页91的唯一上下文，不能据措辞构造分项金额。",
+          "start": 382762,
+          "end": 383069
+        }
+      ],
+      "business_admitted": false,
+      "full_profile_receipt_issued": false
+    },
+    {
+      "source": {
+        "key": "annual:RBRK",
+        "ticker": "RBRK",
+        "source_sha256": "0922b930ce22255988dc2f004811c5645ace1060432a8be5f279b58e9afb0f21",
+        "text_sha256": "7ad44e6cc39c78f78d86a0902833b11a68860580a906ca43680620d276f62c7e",
+        "url": "https://www.sec.gov/Archives/edgar/data/1943896/000194389626000013/rbrk-20260131.htm",
+        "filing_date": "2026-03-19",
+        "archive": "docs/review/2026-10-28-p5-r10-control-review-evidence/rbrk-annual-index.htm.gz"
+      },
+      "witnesses": [
+        {
+          "ticker": "RBRK",
+          "id": "RBRK-timing",
+          "exact": "Timing of revenue recognition (in thousands) Year Ended January 31, 2026 2025 2024 Subscription revenue Products and services transferred over time $ 1,148,981 $ 756,660 $ 437,693 Products and services transferred at a point in time 114,946 72,080 100,176 Other revenue Products and services transferred over time 44,261 48,163 69,473 Products and services transferred at a point in time 8,003 9,641 20,550 Total revenue $ 1,316,191 $ 886,544 $ 627,892",
+          "interpretation": "2026年订阅按时段1,148,981、时点114,946千美元；收入确认时机不是业务或成本分类，不能把时点全当期限许可、时段全当SaaS，不能把70.2m与114.946m相加。",
+          "start": 437099,
+          "end": 437551
+        },
+        {
+          "ticker": "RBRK",
+          "id": "RBRK-material-rights",
+          "exact": "For the fiscal year ended January 31, 2026, non-recurring revenue related to material rights associated with Subscription Credits accounted for approximately $70.2 million.",
+          "interpretation": "该近似收入早已在旧画像台账记录；配套成本仍未约束，不生成调整毛利。",
+          "start": 374713,
+          "end": 374885
+        },
+        {
+          "ticker": "RBRK",
+          "id": "RBRK-term-license",
+          "exact": "Subscription revenue related to subscription term-based licenses includes upfront revenue recognized at the later of the start date of the subscription term-based license and the date when the subscription term-based license is delivered. The remainder of the revenue is recognized ratably over the subscription period for support services, commencing on the date the service is made available to customers.",
+          "interpretation": "同一订阅许可包含前置许可收入及随期间确认的支持；不能仅凭订阅名称归为统一SaaS。",
+          "start": 432227,
+          "end": 432634
+        }
+      ],
+      "business_admitted": false,
+      "full_profile_receipt_issued": false
+    }
+  ],
+  "labels": {
+    "source": "docs/review/2026-10-25-p5-turnover-review-evidence/combined-development-gold.json",
+    "source_sha256": "6e07fbad6050d2e02566b8f080a929d7fd0d7cd7b5f5475ffb8aee7bd35a3430",
+    "real_gold": 74,
+    "positive": 36,
+    "negative": 38,
+    "engineering_fixture_excluded": 0,
+    "rules": [
+      {
+        "rule": "R01",
+        "positive": 0,
+        "negative": 6,
+        "positive_gap": 5,
+        "negative_gap": 0,
+        "minimum_count_ready": false
+      },
+      {
+        "rule": "R02",
+        "positive": 0,
+        "negative": 4,
+        "positive_gap": 5,
+        "negative_gap": 1,
+        "minimum_count_ready": false
+      },
+      {
+        "rule": "R03",
+        "positive": 0,
+        "negative": 2,
+        "positive_gap": 5,
+        "negative_gap": 3,
+        "minimum_count_ready": false
+      },
+      {
+        "rule": "R04",
+        "positive": 0,
+        "negative": 12,
+        "positive_gap": 5,
+        "negative_gap": 0,
+        "minimum_count_ready": false
+      },
+      {
+        "rule": "R05",
+        "positive": 0,
+        "negative": 9,
+        "positive_gap": 5,
+        "negative_gap": 0,
+        "minimum_count_ready": false
+      },
+      {
+        "rule": "R06",
+        "positive": 3,
+        "negative": 0,
+        "positive_gap": 2,
+        "negative_gap": 5,
+        "minimum_count_ready": false
+      },
+      {
+        "rule": "R07",
+        "positive": 4,
+        "negative": 0,
+        "positive_gap": 1,
+        "negative_gap": 5,
+        "minimum_count_ready": false
+      },
+      {
+        "rule": "R08",
+        "positive": 3,
+        "negative": 0,
+        "positive_gap": 2,
+        "negative_gap": 5,
+        "minimum_count_ready": false
+      },
+      {
+        "rule": "R09",
+        "positive": 17,
+        "negative": 0,
+        "positive_gap": 0,
+        "negative_gap": 5,
+        "minimum_count_ready": false
+      },
+      {
+        "rule": "R10",
+        "positive": 0,
+        "negative": 0,
+        "positive_gap": 5,
+        "negative_gap": 5,
+        "minimum_count_ready": false
+      },
+      {
+        "rule": "R11",
+        "positive": 6,
+        "negative": 5,
+        "positive_gap": 0,
+        "negative_gap": 0,
+        "minimum_count_ready": true
+      },
+      {
+        "rule": "R12",
+        "positive": 3,
+        "negative": 0,
+        "positive_gap": 2,
+        "negative_gap": 5,
+        "minimum_count_ready": false
+      }
+    ],
+    "minimum_count_ready_rules": [
+      "R11"
+    ],
+    "positive_gap": 37,
+    "negative_gap": 34,
+    "independent_cases_added": 0,
+    "threshold_calibration_executed": false,
+    "note": "逐规则标签计数不代表不同文件或独立集团数量，也不代表阈值校准通过"
+  },
+  "network_requests": 0,
+  "database_writes": 0,
+  "model_calls": 0,
+  "new_human_decisions": 0,
+  "peer_minimum_policy": null,
+  "iqr_multiplier_policy": null
+}
