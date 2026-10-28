@@ -346,3 +346,7 @@ Microsoft、NVIDIA、Walmart年报作为已暴露开发样本；实施前登记�
 已自动连续完成[SunPower附注编号离线准入](2026-10-28-p5-r11-sunpower-admission.md)、[R11十一案全分母核对](2026-10-28-p5-r11-full-denominator.md)及[Lottery正式文本补证](2026-10-28-p5-r11-lottery-source-followup.md)。三批检查分别8／7／5通过，不合并成同一正式候选的验收分数。R11十份真实输入重算，五正触发／五负clear；旧Lottery图片案例仍占完整十一条分母中的一条未评估。
 
 最新开发来源账本为Lottery补证目录dataset-with-lottery-sources.json：97文件／49家族，排除表exposure-exclusions.json累计183主体，CRM／IBM保护交集2保持。新文本对应后续年度审计报告，不覆盖旧图片报告，不迁移独立标签；Gold仍74。R10固定四案及2026-10-18研究截止不变，已冻结32来源工程包不随此通用研究后继改写。
+
+后继已继续完成[R02／R03小计来源准备](2026-10-28-p5-r02-r03-source-preparation.md)：两份SAP完整20-F、24源格、8视图／6个规则时点／1发行人，7项检查通过。R03的一处超相对容差差异伴随原件舍入声明，不能直接转为正例；同一2024时点的金额版本差异也不跨原件拼接。候选复核字段保持空，不在负责人离机时请求即时确认。
+
+当前应续接该小计证据目录dataset-with-subtotal-sources.json及exposure-exclusions.json：99文件／51家族、202主体排除、CRM／IBM保护交集2。该通用规则开发后继不改R10名单、币种政策、Gold74或既有32来源工程包。待恢复工程身份后再接其原冻结计划；其间继续具备独立来源及政策条件的P5工作。
