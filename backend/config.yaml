@@ -42,8 +42,11 @@ http:
   # P4 的 /api/v1/runs/{id}/events 之类的推送接口落地时记得补。
   # 2026-10-12：P4-A 落地，补 /api/v1/runs（覆盖 /runs/{id}/events SSE；
   # 同前缀的创建/查询是短请求，豁免不改变其余超时行为）。
+  # 2026-10-26：P7 读取面落地，补 /api/v1/p7（覆盖 /p7/runs/{id}/stream SSE；
+  # 同前缀的列表/快照/报告是短请求，豁免只取消总时长上限）。
   request_timeout_skip_paths:
     - /api/v1/runs
+    - /api/v1/p7
 
 health:
   # 单个检查的默认超时。探针自身不能挂住，否则会出现"探针超时导致的误判"。
@@ -125,6 +128,10 @@ runs:
   # 后者改值要重跑 lease/崩溃门，不应顺带改变 SSE 节奏。
   sse_poll_s: 1.0
   sse_heartbeat_s: 10.0
+  # P7 上下文审计：发送前记录完整请求摘要，不改变请求体；默认关闭。
+  # 开启后每个归因步骤在发送前写不可变审计，审计失败则不发。
+  context_audit_enabled: false
+  context_audit_policy_version: p7-context-v1
 
 governance:
   # P6 工具治理（ADR-0057）。默认关闭：打开前必须完成治理验收；
@@ -166,6 +173,11 @@ governance:
   expiry_scan_poll_s: 5.0
   # 最小本地审批页（P7 才建设完整工作台）。
   page_enabled: true
+
+p7:
+  # P7 读取面。默认关闭：关闭时保持 P4/P6 既有端点行为；
+  # 开启后 /p7 路由可用，且旧 /runs 读取/命令端点也要求同一套身份与资源授权。
+  enabled: false
 
 llm:
   # 这三项都会被 .env 覆盖（.env 优先级更高）。

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import uuid
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
@@ -801,12 +802,21 @@ async def _inner(session: AsyncSession, run: Run, wf: RunWorkflow) -> DispatchGr
 
 
 async def resume(
-    factory: core.Factory, run_id: uuid.UUID, *, request_id: uuid.UUID, expected_version: int
+    factory: core.Factory,
+    run_id: uuid.UUID,
+    *,
+    request_id: uuid.UUID,
+    expected_version: int,
+    precondition: Callable[[AsyncSession, Run], Awaitable[None]] | None = None,
 ) -> dict[str, Any]:
     async with factory() as session:
         run = await session.get(Run, run_id, with_for_update=True)
+        if run is None:
+            raise RunStateConflictError("工作流不存在")
+        if precondition is not None:
+            await precondition(session, run)
         wf = await session.get(RunWorkflow, run_id, with_for_update=True)
-        if run is None or wf is None:
+        if wf is None:
             raise RunStateConflictError("工作流不存在")
         previous = wf.resume_requests.get(str(request_id))
         if previous is not None:

@@ -1,0 +1,298 @@
+"""P7 报告、引用与计算依赖读取（WP03 后端）。
+
+授权顺序：先验证“该主体对该 run 的已发布报告有 read 授权”，再解析不可变
+发布版本；引用/数字只能从这份已授权报告里查，不接受任意 doc_id、路径或 URL。
+
+计算依赖展开复用冻结的 `DiligenceInputs.facts()`：每个输入都回到它自己的
+`CellSource` / `NarrativeSource`（保留 raw_text、bbox、页、锚点、表/格身份），
+不会用报告里的派生值反推原始来源。
+"""
+
+from __future__ import annotations
+
+import contextlib
+import json
+import uuid
+from typing import Any, TypeVar
+
+from pydantic import BaseModel
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db.models.runs import Run
+from app.diligence import store
+from app.errors import NotFoundError, PayloadTooLargeError, RunStateConflictError
+from app.gating.identity import Principal
+from app.p7.access import authorize_published_report
+from app.p7.contracts import (
+    MAX_SOURCE_RESPONSE_BYTES,
+    CitationView,
+    ClaimDocument,
+    ClaimInputView,
+    ClaimView,
+    ReportDocument,
+    decimal_text,
+)
+
+_T = TypeVar("_T", bound=BaseModel)
+
+
+async def report_document(
+    session: AsyncSession, principal: Principal, run_id: uuid.UUID
+) -> ReportDocument:
+    head, data, artifact_id, bytes_sha256 = await authorize_published_report(
+        session, principal, run_id
+    )
+    payload = json.loads(data)
+    if not isinstance(payload, dict) or not isinstance(payload.get("report"), dict):
+        raise RunStateConflictError("已发布报告缺少 report 对象")
+    return ReportDocument(
+        source_run_id=run_id,
+        report_key=head.report_key,
+        artifact_id=artifact_id,
+        published_sha256=head.published_sha256,
+        bytes_sha256=bytes_sha256,
+        byte_size=len(data),
+        version=head.version,
+        decision_id=head.decision_id,
+        payload=payload,
+    )
+
+
+def _bounded(view: _T) -> _T:
+    """来源响应必须有界；超限时要求按数字/引用逐项读取，不截断原文。"""
+    if len(view.model_dump_json().encode("utf-8")) > MAX_SOURCE_RESPONSE_BYTES:
+        raise PayloadTooLargeError("引用/数字来源响应超过单次上限，请按数字逐项读取")
+    return view
+
+
+async def citation_detail(
+    session: AsyncSession,
+    principal: Principal,
+    run_id: uuid.UUID,
+    citation_id: uuid.UUID,
+) -> CitationView:
+    document = await report_document(session, principal, run_id)
+    report = document.payload["report"]
+    citation = next(
+        (
+            item
+            for item in report.get("citations", [])
+            if str(item.get("citation_id")) == str(citation_id)
+        ),
+        None,
+    )
+    if citation is None:
+        raise NotFoundError(
+            "引用不属于该 run 的已发布报告",
+            details={"run_id": str(run_id), "citation_id": str(citation_id)},
+        )
+    facts = await _load_facts(session, run_id)
+    claim_by_id = {str(item.get("claim_id")): item for item in report.get("claims", [])}
+    citation_ids_by_claim = _citation_ids_by_claim(report)
+    claims: list[ClaimView] = []
+    incomplete = False
+    for claim_id in citation.get("claim_ids", []):
+        claim = claim_by_id.get(str(claim_id))
+        if claim is None:
+            incomplete = True
+            continue
+        view = _claim_view(claim, facts, citation_ids_by_claim)
+        incomplete = incomplete or view.incomplete
+        claims.append(view)
+    finding_ids = [
+        uuid.UUID(str(item["finding_id"]))
+        for item in report.get("findings", [])
+        if str(citation_id) in {str(value) for value in item.get("citation_ids", [])}
+    ]
+    return _bounded(
+        CitationView(
+            run_id=run_id,
+            report_sha256=document.published_sha256,
+            citation_id=citation_id,
+            citation=citation,
+            claims=claims,
+            finding_ids=finding_ids,
+            incomplete=incomplete,
+        )
+    )
+
+
+async def claim_detail(
+    session: AsyncSession,
+    principal: Principal,
+    run_id: uuid.UUID,
+    claim_id: uuid.UUID,
+) -> ClaimDocument:
+    document = await report_document(session, principal, run_id)
+    report = document.payload["report"]
+    claim = next(
+        (item for item in report.get("claims", []) if str(item.get("claim_id")) == str(claim_id)),
+        None,
+    )
+    if claim is None:
+        raise NotFoundError(
+            "数字不属于该 run 的已发布报告",
+            details={"run_id": str(run_id), "claim_id": str(claim_id)},
+        )
+    facts = await _load_facts(session, run_id)
+    return _bounded(
+        ClaimDocument(
+            run_id=run_id,
+            report_sha256=document.published_sha256,
+            claim=_claim_view(claim, facts, _citation_ids_by_claim(report)),
+        )
+    )
+
+
+async def _load_facts(session: AsyncSession, run_id: uuid.UUID) -> dict[uuid.UUID, Any]:
+    run = await session.get(Run, run_id)
+    if run is None:
+        raise NotFoundError("任务不存在", details={"run_id": str(run_id)})
+    input_sha256 = (run.execution_config or {}).get("diligence_input_sha256")
+    if not isinstance(input_sha256, str):
+        raise RunStateConflictError("该 run 没有冻结的尽调输入身份")
+    inputs = await store.load_inputs(session, input_sha256)
+    return inputs.facts()
+
+
+def _citation_ids_by_claim(report: dict[str, Any]) -> dict[str, list[uuid.UUID]]:
+    result: dict[str, list[uuid.UUID]] = {}
+    for citation in report.get("citations", []):
+        try:
+            citation_id = uuid.UUID(str(citation["citation_id"]))
+        except (KeyError, ValueError, TypeError):
+            continue
+        for claim_id in citation.get("claim_ids", []):
+            result.setdefault(str(claim_id), []).append(citation_id)
+    return result
+
+
+def _claim_view(
+    claim: dict[str, Any],
+    facts: dict[uuid.UUID, Any],
+    citation_ids_by_claim: dict[str, list[uuid.UUID]],
+) -> ClaimView:
+    claim_id = uuid.UUID(str(claim["claim_id"]))
+    source_kind = str(claim.get("source_kind"))
+    inputs: list[ClaimInputView] = []
+    missing: list[uuid.UUID] = []
+    direct_source: dict[str, Any] | None = None
+    direct_source_kind: str | None = None
+
+    for raw in claim.get("inputs", []):
+        try:
+            fact_id = uuid.UUID(str(raw["fact_id"]))
+        except (KeyError, ValueError, TypeError):
+            continue
+        input_view, found = _fact_view(str(raw.get("role")), fact_id, facts)
+        inputs.append(input_view)
+        if not found:
+            missing.append(fact_id)
+
+    if source_kind == "calculation":
+        # 派生值只通过 inputs 的完整角色链回到来源，不冒充任何单格原文。
+        pass
+    else:
+        direct = _direct_fact(claim, source_kind, facts)
+        if direct is None:
+            source_id = claim.get("source_id")
+            if isinstance(source_id, str):
+                with contextlib.suppress(ValueError):
+                    missing.append(uuid.UUID(source_id))
+        else:
+            source_fact = direct[0]
+            direct_source = source_fact.source.model_dump(mode="json")
+            direct_source_kind = source_fact.source.kind
+
+    scale = claim.get("scale")
+    if type(scale) is not int:
+        raise RunStateConflictError("数字声明缺少整数 scale")
+
+    view = ClaimView(
+        claim_id=claim_id,
+        value=decimal_text(claim.get("value")),
+        unit=str(claim.get("unit")),
+        scale=scale,
+        currency=str(claim.get("currency")),
+        period=dict(claim.get("period") or {}),
+        source_kind=source_kind,
+        source_id=_optional_uuid(claim.get("source_id")),
+        formula_id=claim.get("formula_id"),
+        formula_version=claim.get("formula_version"),
+        inputs=inputs,
+        source=direct_source,
+        source_kind_detail=direct_source_kind,
+        citation_ids=citation_ids_by_claim.get(str(claim_id), []),
+        incomplete=bool(missing),
+        missing_fact_ids=list(dict.fromkeys(missing)),
+    )
+    return view
+
+
+def _optional_uuid(value: Any) -> uuid.UUID | None:
+    if value is None:
+        return None
+    try:
+        return uuid.UUID(str(value))
+    except (ValueError, TypeError):
+        return None
+
+
+def _direct_fact(
+    claim: dict[str, Any], source_kind: str, facts: dict[uuid.UUID, Any]
+) -> tuple[Any, str] | None:
+    source_id = _optional_uuid(claim.get("source_id"))
+    if source_id is None:
+        return None
+    if source_kind == "fact":
+        fact = facts.get(source_id)
+        if fact is None:
+            return None
+        return fact, "fact"
+    if source_kind == "table_cell":
+        matches = [
+            fact
+            for fact in facts.values()
+            if fact.source.kind == "table_cell" and fact.source.cell_id == source_id
+        ]
+        if len(matches) != 1:
+            return None
+        return matches[0], "table_cell"
+    return None
+
+
+def _fact_view(
+    role: str, fact_id: uuid.UUID, facts: dict[uuid.UUID, Any]
+) -> tuple[ClaimInputView, bool]:
+    fact = facts.get(fact_id)
+    if fact is None:
+        return (
+            ClaimInputView(
+                role=role,
+                fact_id=fact_id,
+                metric_code="",
+                value="",
+                unit="",
+                scale=1,
+            ),
+            False,
+        )
+    return (
+        ClaimInputView(
+            role=role,
+            fact_id=fact_id,
+            metric_code=str(fact.metric_code),
+            value=decimal_text(fact.value),
+            unit=str(fact.unit),
+            scale=int(fact.scale),
+            currency=getattr(fact, "currency", None),
+            period=fact.period.model_dump(mode="json"),
+            fact_kind=type(fact).__name__,
+            source_kind=fact.source.kind,
+            source=fact.source.model_dump(mode="json"),
+        ),
+        True,
+    )
+
+
+__all__ = ["citation_detail", "claim_detail", "report_document"]

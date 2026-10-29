@@ -28,6 +28,36 @@ SYSTEM = (
 )
 
 
+def attribution_request_body(
+    *,
+    model: str,
+    max_output_tokens: int,
+    candidates: dict[UUID, str],
+    sources: dict[UUID, Any],
+) -> dict[str, Any]:
+    """P5 归因发送体；P7 上下文分析复用同一构造，避免两份请求文本漂移。"""
+    return {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": SYSTEM},
+            {
+                "role": "user",
+                "content": json.dumps(
+                    {
+                        "candidates": {str(k): v for k, v in candidates.items()},
+                        "sources": {str(k): v.raw_text for k, v in sources.items()},
+                    },
+                    ensure_ascii=False,
+                    sort_keys=True,
+                ),
+            },
+        ],
+        "max_tokens": max_output_tokens,
+        "temperature": 0,
+        "stream": False,
+    }
+
+
 class AttributionSettings(FrozenContract):
     profile: ProviderProfile
     max_output_tokens: int = Field(ge=1, strict=True)
@@ -175,26 +205,26 @@ class AttributionAction:
             action_fingerprint=fingerprint,
             lease_uncertain=lease_uncertain,
         )
-        body = {
-            "model": settings.profile.model,
-            "messages": [
-                {"role": "system", "content": SYSTEM},
-                {
-                    "role": "user",
-                    "content": json.dumps(
-                        {
-                            "candidates": {str(k): v for k, v in candidates.items()},
-                            "sources": {str(k): v.raw_text for k, v in sources.items()},
-                        },
-                        ensure_ascii=False,
-                        sort_keys=True,
-                    ),
-                },
-            ],
-            "max_tokens": settings.max_output_tokens,
-            "temperature": 0,
-            "stream": False,
-        }
+        body = attribution_request_body(
+            model=settings.profile.model,
+            max_output_tokens=settings.max_output_tokens,
+            candidates=candidates,
+            sources=sources,
+        )
+        audit_config = run.execution_config.get("p7_context_audit")
+        if isinstance(audit_config, dict) and audit_config.get("enabled") is True:
+            # 审计写失败必须阻止发送；本策略当前只审计、不改变请求体。
+            from app.p7.context import record_attribution_audit
+
+            await record_attribution_audit(
+                factory,
+                run_id=run.run_id,
+                step_id=step.step_id,
+                body=body,
+                policy_version=str(audit_config.get("policy_version", "p7-context-v1")),
+                worker_instance=worker_instance,
+                fencing_token=fencing_token,
+            )
         try:
             bound = context.sender(settings.profile).bind(settings.profile.endpoint, body)
             async with httpx.AsyncClient(

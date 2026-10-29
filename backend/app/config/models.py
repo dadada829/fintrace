@@ -261,6 +261,10 @@ class RunsSection(_Section):
     diligence_enabled: bool = False
     diligence_attribution_enabled: bool = False
     diligence_namespace: str = Field(default="local", min_length=1, max_length=200)
+    # P7 上下文审计：只记录发送前的完整请求摘要，不改变请求体；默认关闭。
+    # 开启后每个归因步骤在发送前写一份不可变审计，审计写失败则不发送。
+    context_audit_enabled: bool = False
+    context_audit_policy_version: str = Field(default="p7-context-v1", min_length=1, max_length=100)
     # SSE 轮询与心跳间隔（与 P1 ingest 同构）。SSE 心跳不复用 lease 心跳间隔：
     # 后者是 lease 参数，改它必须重跑 lease/崩溃门，不应顺带改变 SSE 节奏。
     sse_poll_s: float = Field(default=1.0, gt=0, le=60)
@@ -309,6 +313,12 @@ class RerankSection(_Section):
     probe_on_ready: bool = False
 
 
+class P7Section(_Section):
+    """P7 读取面开关；默认关闭，关闭时保持 P4/P6 既有端点行为。"""
+
+    enabled: bool = False
+
+
 class ConfigFile(BaseModel):
     """config.yaml 的根结构。"""
 
@@ -322,6 +332,13 @@ class ConfigFile(BaseModel):
     ingest: IngestSection = Field(default_factory=IngestSection)
     runs: RunsSection = Field(default_factory=RunsSection)
     governance: GovernanceSection = Field(default_factory=GovernanceSection)
+    p7: P7Section = Field(default_factory=P7Section)
     llm: LLMSection = Field(default_factory=LLMSection)
     embedding: EmbeddingSection = Field(default_factory=EmbeddingSection)
     rerank: RerankSection = Field(default_factory=RerankSection)
+
+    @model_validator(mode="after")
+    def _p7_requires_governance(self) -> ConfigFile:
+        if self.p7.enabled and not self.governance.enabled:
+            raise ValueError("p7.enabled 需要 governance.enabled：P7 不建立第二套身份")
+        return self

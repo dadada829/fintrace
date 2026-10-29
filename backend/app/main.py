@@ -39,7 +39,16 @@ from app import __version__
 from app.api.middleware.errors import register_exception_handlers
 from app.api.middleware.timeout import RequestTimeoutMiddleware
 from app.api.middleware.trace import TraceIdMiddleware
-from app.api.routers import documents, fact_production, governance, health, meta, retrieve, runs
+from app.api.routers import (
+    documents,
+    fact_production,
+    governance,
+    health,
+    meta,
+    p7,
+    retrieve,
+    runs,
+)
 from app.cache.redis import RedisClient, get_redis_or_none, init_redis, reset_redis
 from app.config.manager import (
     ConfigManager,
@@ -296,6 +305,7 @@ def create_app(
         openapi_url="/openapi.json",
     )
     app.state.config = manager
+    app.state.p7_enabled = manager.file.p7.enabled
     app.state.started_at_monotonic = started_at
 
     _register_middleware(app, manager, settings)
@@ -476,6 +486,8 @@ def _register_routes(app: FastAPI, manager: ConfigManager) -> None:
     app.include_router(retrieve.router, prefix=prefix)
     app.include_router(runs.router, prefix=prefix)
     app.include_router(governance.router, prefix=prefix)
+    # P7 读取面：路由常挂；缺少 P6 治理运行时/身份时由依赖 fail-closed。
+    app.include_router(p7.router, prefix=prefix)
 
 
 def get_app_config() -> ConfigManager:
