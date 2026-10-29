@@ -1,0 +1,2302 @@
+{
+  "schema_version": "p5-diligence-inputs-v3",
+  "target": {
+    "schema_version": "p5-snapshot-artifact-v1",
+    "snapshot_sha256": "956ed446b16335aace38318abe4023a2dac45733a18065a8d2e82d8985e9709e",
+    "snapshot": {
+      "schema_version": "p5-facts-snapshot-v1",
+      "analysis": {
+        "schema_version": "p5-analysis-scope-v1",
+        "entity_id": "e39cb17e-28ca-440f-8c97-389aa36a3c52",
+        "scope": "consolidated",
+        "currency": "USD",
+        "periods": [
+          {
+            "kind": "duration",
+            "start": "2025-02-01",
+            "end": "2026-01-31"
+          }
+        ],
+        "documents": [
+          {
+            "doc_id": "42262e9a-285e-41d6-a60b-ac74d2192f13",
+            "file_sha256": "277cc25bddb88726a26ffc6672f8b7209ab996d502b40c4685d1627863edef8b",
+            "version": 1,
+            "source_kind": "native_pdf",
+            "original_bytes": 698480,
+            "parser_version": "p2-pdf-text-alignment-e4439f3-r10-peers-v1"
+          }
+        ]
+      },
+      "environment": {
+        "binding_sha256": "b2c0aadd0dc599d6102c532e67f5c9fe73e0198bd7afa8fddcdbb23991ff49f3",
+        "schema_sha256": "c292ac74277b0f5285762eeea67f9bdbbb0fb40619349b7dacfeac3a3580cd9e",
+        "migration_revisions": [
+          "20261022_1200_report_export"
+        ],
+        "validation_version": "p5-qualified-cell-v1"
+      },
+      "decimal_policy": {
+        "precision": 28,
+        "rounding": "ROUND_HALF_EVEN",
+        "version": "p5-decimal-v1-p2-default-context"
+      },
+      "facts": [
+        {
+          "fact_id": "0610b869-3dc5-4826-9487-8497bad045e8",
+          "entity_id": "e39cb17e-28ca-440f-8c97-389aa36a3c52",
+          "metric_code": "total_revenue",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2025-02-01",
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "4812005",
+          "label": "Total revenue",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_text",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "42262e9a-285e-41d6-a60b-ac74d2192f13",
+            "file_sha256": "277cc25bddb88726a26ffc6672f8b7209ab996d502b40c4685d1627863edef8b",
+            "table_id": "d8211b02-8c07-4838-835a-5c9fa67ba52d",
+            "table_ordinal": 98,
+            "cell_id": "a294eeb6-db16-417e-aa2c-bab7530e4e2f",
+            "row": 6,
+            "col": 1,
+            "chunk_id": "b65c902d-3136-4e51-9594-eeb92a9224f3",
+            "page": 85,
+            "bbox": [
+              "379.3724060058594",
+              "179.97158813476562",
+              "441.20989990234375",
+              "189.6715850830078"
+            ],
+            "raw_text": "4,812,005",
+            "raw_sha256": "3bed2d706962b28c430e3d83f3cb6aa218e6b7bfa7f63efdf46623e3d08c64f6",
+            "header_path": [
+              "Year Ended January 31, 2026"
+            ],
+            "cell_value": "4812005"
+          }
+        },
+        {
+          "fact_id": "27055d47-fe1c-4f01-bda2-8bf49fded398",
+          "entity_id": "e39cb17e-28ca-440f-8c97-389aa36a3c52",
+          "metric_code": "cost_of_revenue",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2025-02-01",
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "1218929",
+          "label": "Total cost of revenue",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_text",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "42262e9a-285e-41d6-a60b-ac74d2192f13",
+            "file_sha256": "277cc25bddb88726a26ffc6672f8b7209ab996d502b40c4685d1627863edef8b",
+            "table_id": "d8211b02-8c07-4838-835a-5c9fa67ba52d",
+            "table_ordinal": 98,
+            "cell_id": "62f85361-5e45-45fc-bed1-6fcc6ffc426f",
+            "row": 14,
+            "col": 1,
+            "chunk_id": "c7474023-083d-455e-b020-39cbf157a313",
+            "page": 85,
+            "bbox": [
+              "379.3724060058594",
+              "252.72152709960938",
+              "441.20989990234375",
+              "262.4215087890625"
+            ],
+            "raw_text": "1,218,929",
+            "raw_sha256": "7a6674462716729fb2d3ba725b3edbe1f4296317d4f11d7c74bae372d2950ca3",
+            "header_path": [
+              "Year Ended January 31, 2026"
+            ],
+            "cell_value": "1218929"
+          }
+        },
+        {
+          "fact_id": "d929df02-af2f-4308-b810-8c1621eadd42",
+          "entity_id": "e39cb17e-28ca-440f-8c97-389aa36a3c52",
+          "metric_code": "gross_profit",
+          "scope": "consolidated",
+          "period": {
+            "kind": "duration",
+            "start": "2025-02-01",
+            "end": "2026-01-31"
+          },
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD",
+          "value": "3593076",
+          "label": "Gross profit",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "statement",
+          "source_format": "pdf_text",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "42262e9a-285e-41d6-a60b-ac74d2192f13",
+            "file_sha256": "277cc25bddb88726a26ffc6672f8b7209ab996d502b40c4685d1627863edef8b",
+            "table_id": "d8211b02-8c07-4838-835a-5c9fa67ba52d",
+            "table_ordinal": 98,
+            "cell_id": "58286d9a-7597-45f7-8900-fd44c249a1f3",
+            "row": 16,
+            "col": 1,
+            "chunk_id": "54ff055d-00a8-4799-aa5d-ff32502c9f20",
+            "page": 85,
+            "bbox": [
+              "379.3724060058594",
+              "281.821533203125",
+              "441.20989990234375",
+              "291.5215148925781"
+            ],
+            "raw_text": "3,593,076",
+            "raw_sha256": "772c6aec6da799f3fc49bd3ceaff73d60c32af5bb373c187fdcc711b931d54fd",
+            "header_path": [
+              "Year Ended January 31, 2026"
+            ],
+            "cell_value": "3593076"
+          }
+        }
+      ],
+      "gaps": []
+    }
+  },
+  "attribution": null,
+  "retrieval_manifest_sha256": null,
+  "target_profile": {
+    "economic_group": "CRWD-consolidated-issuer-group",
+    "industry": "企业安全SaaS平台订阅",
+    "industry_version": "adr0063-a-v1:security-platform-subscription-map-v1",
+    "accounting_standard": "US_GAAP",
+    "business_model": "平台订阅为主，保留专业服务及原合并GAAP成本边界",
+    "available_on": "2026-06-22",
+    "size_band": "adr0063-a-v1:usd-revenue:1b-to-10b",
+    "receipt": {
+      "source_sha256": "277cc25bddb88726a26ffc6672f8b7209ab996d502b40c4685d1627863edef8b",
+      "proposition_sha256": "f7c93e0cc1de293f6acb29e241f762e4e0de4af0a217dfd432653e79a1397531",
+      "actor": "user",
+      "version": "adr0065-crwd-complete-profile-v1",
+      "mode": "human_verified",
+      "reason": "签收CRWD完整候选，仅开发；真实答复凭据SHA=7d9c19e3901a879548bf9b2bb244bbac0c78ba37a22f91a6decbcb499c95d58b"
+    },
+    "evidence_bundle": {
+      "schema_version": "bound_multisource_v1",
+      "business_policy_version": "adr0063-a-v1",
+      "entity_id": "e39cb17e-28ca-440f-8c97-389aa36a3c52",
+      "issuer_key": "1535527",
+      "identity_evidence_sha256": "c3f61b7ff22aecc50dbbe5c002633afb57aee6b52e02a6be4eb7e456f98a896a",
+      "applicable_on": "2026-10-18",
+      "applicability_evidence_sha256": "8e99a61b861fd13619402047e9a36d6edaedc63d5eb8ca8fa1e37201c6c890ae",
+      "required_sources": [
+        {
+          "key": "charter:CRWD",
+          "file_sha256": "261a4c49e3ca719056a135599ee40f9cbf24288ee9439f79eb3e0e82e0a09260",
+          "roles": [
+            "control"
+          ]
+        },
+        {
+          "key": "event:crwd-2026-06-22",
+          "file_sha256": "910e8a47448f8bd807163e60e4369ea908234cd938ff02063d74d3d16a97e62f",
+          "roles": [
+            "control"
+          ]
+        },
+        {
+          "key": "financial:CRWD",
+          "file_sha256": "277cc25bddb88726a26ffc6672f8b7209ab996d502b40c4685d1627863edef8b",
+          "roles": [
+            "financial_primary"
+          ]
+        },
+        {
+          "key": "ownership:crwd-0002100119-26-000287",
+          "file_sha256": "4d4836ea35246449ffd683be3dc8cae2537fc445976648abde8c44d39a402a0c",
+          "roles": [
+            "control"
+          ]
+        },
+        {
+          "key": "proxy:CRWD",
+          "file_sha256": "410ddfa0cc6837a5ee4edaa89741cf9eb25ee1ee9ab3d627eceff024bcb0ba7f",
+          "roles": [
+            "control"
+          ]
+        }
+      ],
+      "primary_source_key": "financial:CRWD",
+      "sources": [
+        {
+          "requirement": {
+            "key": "charter:CRWD",
+            "file_sha256": "261a4c49e3ca719056a135599ee40f9cbf24288ee9439f79eb3e0e82e0a09260",
+            "roles": [
+              "control"
+            ]
+          },
+          "environment": {
+            "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+            "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+            "migration_revisions": [
+              "20261027_1400_product_budget"
+            ],
+            "validation_version": "p5-profile-source-v1"
+          },
+          "doc_id": "e8b66a6f-a291-4c06-b8e8-78454f202a4d",
+          "job_id": "38857b71-34cb-49a5-a90b-6e413af8f059",
+          "original_bytes": 115867,
+          "source_kind": "html_filing",
+          "parser_version": "module-sha256:3a6f6463c3db705a6cc9c6e6564b3b1b5d6e0666d7f4996709f3b062239cbf9e",
+          "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+          "evidence_text": "EX-3.1 2 tm2618192d1_ex3-1.htm EXHIBIT 3.1",
+          "evidence_anchor": "document[1]>type[1]>sequence[1]>filename[1]>description[1]>text[1]>html[1]>body[1]>p[1]#1",
+          "published_on": "2026-06-22",
+          "publication_evidence_sha256": "6fb579b59407d1a48234d8864f9da75fb342442b7652512032248fe1624820c2",
+          "event_on": null
+        },
+        {
+          "requirement": {
+            "key": "event:crwd-2026-06-22",
+            "file_sha256": "910e8a47448f8bd807163e60e4369ea908234cd938ff02063d74d3d16a97e62f",
+            "roles": [
+              "control"
+            ]
+          },
+          "environment": {
+            "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+            "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+            "migration_revisions": [
+              "20261027_1400_product_budget"
+            ],
+            "validation_version": "p5-profile-source-v1"
+          },
+          "doc_id": "7822c0e1-2ad8-47de-afaf-ef5d4dbccab1",
+          "job_id": "09ee9dcc-994a-4ef8-9753-637e5b18b91e",
+          "original_bytes": 43066,
+          "source_kind": "html_filing",
+          "parser_version": "module-sha256:3a6f6463c3db705a6cc9c6e6564b3b1b5d6e0666d7f4996709f3b062239cbf9e",
+          "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+          "evidence_text": "UNITED STATES SECURITIES AND EXCHANGE COMMISSION WASHINGTON, D.C. 20549",
+          "evidence_anchor": "html[1]>body[1]>p[4]#1",
+          "published_on": "2026-06-22",
+          "publication_evidence_sha256": "a1d30b7df5626a9664c6593f3cd1f6de499e6f2cbf8ff98eae4dda202e5ec9ff",
+          "event_on": null
+        },
+        {
+          "requirement": {
+            "key": "financial:CRWD",
+            "file_sha256": "277cc25bddb88726a26ffc6672f8b7209ab996d502b40c4685d1627863edef8b",
+            "roles": [
+              "financial_primary"
+            ]
+          },
+          "environment": {
+            "binding_sha256": "b2c0aadd0dc599d6102c532e67f5c9fe73e0198bd7afa8fddcdbb23991ff49f3",
+            "schema_sha256": "c292ac74277b0f5285762eeea67f9bdbbb0fb40619349b7dacfeac3a3580cd9e",
+            "migration_revisions": [
+              "20261022_1200_report_export"
+            ],
+            "validation_version": "p5-qualified-cell-v1"
+          },
+          "doc_id": "42262e9a-285e-41d6-a60b-ac74d2192f13",
+          "job_id": "fd51714e-ea92-4bc0-99c9-353fb791fb53",
+          "original_bytes": 698480,
+          "source_kind": "native_pdf",
+          "parser_version": "p2-pdf-text-alignment-e4439f3-r10-peers-v1",
+          "reader_receipt_sha256": "4fa4f402c45d7acdc97ae272347bd5c4a9aac7edb41813e5f99a785394ee038e",
+          "evidence_text": "CROWDSTRIKE HOLDINGS, INC.",
+          "evidence_anchor": "block:1977df04-a712-4053-97c6-f3cfc465b1e6",
+          "published_on": "2026-05-05",
+          "publication_evidence_sha256": "cb88d1abbde4de3c835fee59b65b629ade1ac3ef46c8be2ed223cb6f4ad05d36",
+          "event_on": null
+        },
+        {
+          "requirement": {
+            "key": "ownership:crwd-0002100119-26-000287",
+            "file_sha256": "4d4836ea35246449ffd683be3dc8cae2537fc445976648abde8c44d39a402a0c",
+            "roles": [
+              "control"
+            ]
+          },
+          "environment": {
+            "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+            "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+            "migration_revisions": [
+              "20261027_1400_product_budget"
+            ],
+            "validation_version": "p5-profile-source-v1"
+          },
+          "doc_id": "11dd0584-67f5-44de-a8c5-452da1102b54",
+          "job_id": "743ad491-c511-4f86-9314-a604026ff20f",
+          "original_bytes": 5697,
+          "source_kind": "unknown",
+          "parser_version": "p5-ownership-xml-fields-v1",
+          "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+          "evidence_text": "/edgarSubmission[1]/schemaVersion[1] = \"X0202\"",
+          "evidence_anchor": "xml:/edgarSubmission[1]/schemaVersion[1]",
+          "published_on": "2026-04-29",
+          "publication_evidence_sha256": "bd7c3a656d99c32616618bfdf07755f632abb767d27865036bf1862ab271c5a6",
+          "event_on": "2026-03-31"
+        },
+        {
+          "requirement": {
+            "key": "proxy:CRWD",
+            "file_sha256": "410ddfa0cc6837a5ee4edaa89741cf9eb25ee1ee9ab3d627eceff024bcb0ba7f",
+            "roles": [
+              "control"
+            ]
+          },
+          "environment": {
+            "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+            "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+            "migration_revisions": [
+              "20261027_1400_product_budget"
+            ],
+            "validation_version": "p5-profile-source-v1"
+          },
+          "doc_id": "a8bf6f28-8667-4f5a-aa92-fb8b8ae9cb21",
+          "job_id": "19e366be-e9a1-4730-a795-88fe0ded5d06",
+          "original_bytes": 1819885,
+          "source_kind": "html_filing",
+          "parser_version": "module-sha256:3a6f6463c3db705a6cc9c6e6564b3b1b5d6e0666d7f4996709f3b062239cbf9e",
+          "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+          "evidence_text": "tm2532333-4_nonfiling - block - 15.4411444s",
+          "evidence_anchor": "html[1]>body[1]>div[1]#1",
+          "published_on": "2026-05-05",
+          "publication_evidence_sha256": "11e1aeda1ee2f5b1fead0f237de9eb2d35be3d300490d3b778bcac56ae554057",
+          "event_on": null
+        }
+      ]
+    }
+  },
+  "peers": [
+    {
+      "snapshot": {
+        "schema_version": "p5-snapshot-artifact-v1",
+        "snapshot_sha256": "e704b9034c0c6c313c227f480306484c5a5627aa581d4207afb54eeadcef517b",
+        "snapshot": {
+          "schema_version": "p5-facts-snapshot-v1",
+          "analysis": {
+            "schema_version": "p5-analysis-scope-v1",
+            "entity_id": "a9b94b37-e48d-4bfe-9543-ab6cd4b11e86",
+            "scope": "consolidated",
+            "currency": "USD",
+            "periods": [
+              {
+                "kind": "duration",
+                "start": "2025-02-01",
+                "end": "2026-01-31"
+              }
+            ],
+            "documents": [
+              {
+                "doc_id": "54254707-68cf-4577-9f20-ef7e3d94a563",
+                "file_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+                "version": 1,
+                "source_kind": "native_pdf",
+                "original_bytes": 9033755,
+                "parser_version": "p2-pdf-text-alignment-e4439f3-r10-peers-v1"
+              }
+            ]
+          },
+          "environment": {
+            "binding_sha256": "b2c0aadd0dc599d6102c532e67f5c9fe73e0198bd7afa8fddcdbb23991ff49f3",
+            "schema_sha256": "c292ac74277b0f5285762eeea67f9bdbbb0fb40619349b7dacfeac3a3580cd9e",
+            "migration_revisions": [
+              "20261022_1200_report_export"
+            ],
+            "validation_version": "p5-qualified-cell-v1"
+          },
+          "decimal_policy": {
+            "precision": 28,
+            "rounding": "ROUND_HALF_EVEN",
+            "version": "p5-decimal-v1-p2-default-context"
+          },
+          "facts": [
+            {
+              "fact_id": "57f0452f-cd5c-409a-bf26-744369ea9929",
+              "entity_id": "a9b94b37-e48d-4bfe-9543-ab6cd4b11e86",
+              "metric_code": "total_revenue",
+              "scope": "consolidated",
+              "period": {
+                "kind": "duration",
+                "start": "2025-02-01",
+                "end": "2026-01-31"
+              },
+              "unit": "million",
+              "scale": 1000000,
+              "currency": "USD",
+              "value": "2919",
+              "label": "Total revenue",
+              "extractor": "rule",
+              "confidence": "0.9",
+              "unit_source": "table",
+              "period_precision": "exact",
+              "xbrl_agreement": "no_data",
+              "source_authority": "statement",
+              "source_format": "pdf_text",
+              "source": {
+                "kind": "table_cell",
+                "doc_id": "54254707-68cf-4577-9f20-ef7e3d94a563",
+                "file_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+                "table_id": "0bef123c-f47e-4aa7-a810-e5c60ddb89eb",
+                "table_ordinal": 199,
+                "cell_id": "cd14cfbf-5b68-496f-96cf-a5c69c4eb078",
+                "row": 6,
+                "col": 2,
+                "chunk_id": "1c056dc0-8002-4878-8799-92024359cceb",
+                "page": 153,
+                "bbox": [
+                  "379.7900085449219",
+                  "196.046875",
+                  "451.0400085449219",
+                  "206.046875"
+                ],
+                "raw_text": "2,919",
+                "raw_sha256": "a2345a07d762e9aee1d51216b8f865a53ef951f653106fdbb43ada761ffb0680",
+                "header_path": [
+                  "Year Ended January 31, 2026"
+                ],
+                "cell_value": "2919"
+              }
+            },
+            {
+              "fact_id": "d82870db-2ed2-4947-8aec-7aeb8094596d",
+              "entity_id": "a9b94b37-e48d-4bfe-9543-ab6cd4b11e86",
+              "metric_code": "gross_profit",
+              "scope": "consolidated",
+              "period": {
+                "kind": "duration",
+                "start": "2025-02-01",
+                "end": "2026-01-31"
+              },
+              "unit": "million",
+              "scale": 1000000,
+              "currency": "USD",
+              "value": "2258",
+              "label": "Gross profit",
+              "extractor": "rule",
+              "confidence": "0.9",
+              "unit_source": "table",
+              "period_precision": "exact",
+              "xbrl_agreement": "no_data",
+              "source_authority": "statement",
+              "source_format": "pdf_text",
+              "source": {
+                "kind": "table_cell",
+                "doc_id": "54254707-68cf-4577-9f20-ef7e3d94a563",
+                "file_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+                "table_id": "0bef123c-f47e-4aa7-a810-e5c60ddb89eb",
+                "table_ordinal": 199,
+                "cell_id": "a99a0219-4b0a-440d-9d18-0d007b480a5c",
+                "row": 16,
+                "col": 2,
+                "chunk_id": "b117219f-6371-44f9-bea5-cda2009d53ae",
+                "page": 153,
+                "bbox": [
+                  "379.7900085449219",
+                  "271.046875",
+                  "451.0400085449219",
+                  "281.046875"
+                ],
+                "raw_text": "2,258",
+                "raw_sha256": "f494507f7d9f033fd0b4275aef73489f370dc46b1230566e634cab1067b69432",
+                "header_path": [
+                  "Year Ended January 31, 2026"
+                ],
+                "cell_value": "2258"
+              }
+            },
+            {
+              "fact_id": "f45b265e-7e2d-4d96-bd8b-a040f9748939",
+              "entity_id": "a9b94b37-e48d-4bfe-9543-ab6cd4b11e86",
+              "metric_code": "cost_of_revenue",
+              "scope": "consolidated",
+              "period": {
+                "kind": "duration",
+                "start": "2025-02-01",
+                "end": "2026-01-31"
+              },
+              "unit": "million",
+              "scale": 1000000,
+              "currency": "USD",
+              "value": "661",
+              "label": "Total cost of revenue",
+              "extractor": "rule",
+              "confidence": "0.9",
+              "unit_source": "table",
+              "period_precision": "exact",
+              "xbrl_agreement": "no_data",
+              "source_authority": "statement",
+              "source_format": "pdf_text",
+              "source": {
+                "kind": "table_cell",
+                "doc_id": "54254707-68cf-4577-9f20-ef7e3d94a563",
+                "file_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+                "table_id": "0bef123c-f47e-4aa7-a810-e5c60ddb89eb",
+                "table_ordinal": 199,
+                "cell_id": "84040347-8b7c-49ab-9030-35b7d04cd9e1",
+                "row": 14,
+                "col": 2,
+                "chunk_id": "cb991f57-e071-4dad-b0ac-68f27f4c095b",
+                "page": 153,
+                "bbox": [
+                  "379.7900085449219",
+                  "256.046875",
+                  "451.0400085449219",
+                  "266.046875"
+                ],
+                "raw_text": "661",
+                "raw_sha256": "316c0f93c7fe125865d85d6e7e7a31b79e9a46c414c45078b732080fa22ef2a3",
+                "header_path": [
+                  "Year Ended January 31, 2026"
+                ],
+                "cell_value": "661"
+              }
+            }
+          ],
+          "gaps": []
+        }
+      },
+      "profile": {
+        "economic_group": "OKTA-consolidated-issuer-group",
+        "industry": "企业安全SaaS平台订阅",
+        "industry_version": "adr0063-a-v1:security-platform-subscription-map-v1",
+        "accounting_standard": "US_GAAP",
+        "business_model": "平台订阅为主，保留专业服务及原合并GAAP成本边界",
+        "available_on": "2026-09-18",
+        "size_band": "adr0063-a-v1:usd-revenue:1b-to-10b",
+        "receipt": {
+          "source_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+          "proposition_sha256": "b5b517e30d06464995663c02c99695bd9b9d0f2ae5587a571d975e3fda8f046f",
+          "actor": "user",
+          "version": "adr0065-okta-complete-profile-v1",
+          "mode": "human_verified",
+          "reason": "签收Okta完整候选，仅开发；真实答复凭据SHA=af03f09c0eea9113c0d0a4c4be48d271685cbbf34c61bbfdda9e560cf8304d8e"
+        },
+        "evidence_bundle": {
+          "schema_version": "bound_multisource_v1",
+          "business_policy_version": "adr0063-a-v1",
+          "entity_id": "a9b94b37-e48d-4bfe-9543-ab6cd4b11e86",
+          "issuer_key": "1660134",
+          "identity_evidence_sha256": "c3f61b7ff22aecc50dbbe5c002633afb57aee6b52e02a6be4eb7e456f98a896a",
+          "applicable_on": "2026-10-18",
+          "applicability_evidence_sha256": "50e119ee93dadeec7c929f29e37c82ec5e19ffc7e6809cb5b1ae0f316797b2c3",
+          "required_sources": [
+            {
+              "key": "annual:OKTA",
+              "file_sha256": "1d8a1d7af58f412a4e3ff6554b66a095097feaa27a02bd987884945836dd2837",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "charter:OKTA",
+              "file_sha256": "b955995986ae7859e9f62908d4019f05926dcb312b6f699b8c52edd0028fab32",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "event:okta-2026-06-23",
+              "file_sha256": "5a91069c553442be480773e46f6541a4eb086c92189406800aa318534dc99033",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "event:okta-2026-09-18",
+              "file_sha256": "b0d2a1e313cc5100feaf3c326b8addc41f96fb082de33889ab5f7eb475a97dee",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "financial:OKTA",
+              "file_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+              "roles": [
+                "financial_primary"
+              ]
+            },
+            {
+              "key": "ownership:okta-0000315066-26-002078",
+              "file_sha256": "0dede66e0707198ab90cdde30afc82ff9eadbdee05d47c58816f8b0c804c30c6",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "ownership:okta-0000315066-26-002239",
+              "file_sha256": "796e7a33d454221f22ba25e6edf4c5e89828d56893ef7dd0e0a1662ff8924a13",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "ownership:okta-0002100119-26-000886",
+              "file_sha256": "503252239b131ea1cabab69a534af50ec406b4648f1aa703785f41ec31f44215",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "ownership:okta-0002100121-26-000545",
+              "file_sha256": "d411b4e9ae004631ab7aeb74ac02a61555f18c05020f437b12a9f440c29cd684",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "proxy:OKTA",
+              "file_sha256": "f0912e2d655b42f73af2ea4ced3e38df4fba169bb9191cff75242894060c435c",
+              "roles": [
+                "control"
+              ]
+            }
+          ],
+          "primary_source_key": "financial:OKTA",
+          "sources": [
+            {
+              "requirement": {
+                "key": "annual:OKTA",
+                "file_sha256": "1d8a1d7af58f412a4e3ff6554b66a095097feaa27a02bd987884945836dd2837",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "53b95752-18b0-4a25-ad21-9a93ef929583",
+              "job_id": "52f46aef-7fb9-4028-8543-c6bd8c36843b",
+              "original_bytes": 2055677,
+              "source_kind": "html_filing",
+              "parser_version": "module-sha256:3a6f6463c3db705a6cc9c6e6564b3b1b5d6e0666d7f4996709f3b062239cbf9e",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "okta-20260131",
+              "evidence_anchor": "html[1]>body[1]>div[1]#1",
+              "published_on": "2026-03-05",
+              "publication_evidence_sha256": "367a42fbd5638425d45c7fa265a0f7e159ea71d7b1788a3715be89b5b5ef7cad",
+              "event_on": null
+            },
+            {
+              "requirement": {
+                "key": "charter:OKTA",
+                "file_sha256": "b955995986ae7859e9f62908d4019f05926dcb312b6f699b8c52edd0028fab32",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "6dd145ec-d80d-4fb2-83df-3af5affa136d",
+              "job_id": "c3630cdd-e8c2-48f8-8f4a-590c4d2c5eaa",
+              "original_bytes": 55529,
+              "source_kind": "html_filing",
+              "parser_version": "module-sha256:3a6f6463c3db705a6cc9c6e6564b3b1b5d6e0666d7f4996709f3b062239cbf9e",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "EX-3.2 4 d289173dex32.htm EX-3.2 EX-3.2",
+              "evidence_anchor": "document[1]>type[1]>sequence[1]>filename[1]>description[1]>text[1]>html[1]>body[1]>p[1]#1",
+              "published_on": "2017-03-13",
+              "publication_evidence_sha256": "cbc95cda333dc72013ce7abb01a588ebf5911e6481636ee1305956dfff29dd3b",
+              "event_on": null
+            },
+            {
+              "requirement": {
+                "key": "event:okta-2026-06-23",
+                "file_sha256": "5a91069c553442be480773e46f6541a4eb086c92189406800aa318534dc99033",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "cbb4a606-7856-4ab7-a04f-e4be424d75a2",
+              "job_id": "a6816514-ddc8-4226-b0a7-cfec338bdfe0",
+              "original_bytes": 43333,
+              "source_kind": "html_filing",
+              "parser_version": "module-sha256:3a6f6463c3db705a6cc9c6e6564b3b1b5d6e0666d7f4996709f3b062239cbf9e",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "okta-20260618",
+              "evidence_anchor": "html[1]>body[1]>div[1]#1",
+              "published_on": "2026-06-23",
+              "publication_evidence_sha256": "63796260fe7390ae88d557736dca8f875a05e9773233ebe5404a4d376e3ed101",
+              "event_on": null
+            },
+            {
+              "requirement": {
+                "key": "event:okta-2026-09-18",
+                "file_sha256": "b0d2a1e313cc5100feaf3c326b8addc41f96fb082de33889ab5f7eb475a97dee",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "29c9df58-2c85-4d99-9e2e-c0e1d60f0f5c",
+              "job_id": "8de5da78-de18-4d72-a3d0-9ea354e62958",
+              "original_bytes": 28622,
+              "source_kind": "html_filing",
+              "parser_version": "module-sha256:3a6f6463c3db705a6cc9c6e6564b3b1b5d6e0666d7f4996709f3b062239cbf9e",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "okta-20260914",
+              "evidence_anchor": "html[1]>body[1]>div[1]#1",
+              "published_on": "2026-09-18",
+              "publication_evidence_sha256": "c4e53d6a9e6e4f361eec9dfae3f26ddd57134101dc57848626cd56ef08d4f9fb",
+              "event_on": null
+            },
+            {
+              "requirement": {
+                "key": "financial:OKTA",
+                "file_sha256": "460058378ee32af9e4a8a8ee9aa1c102b439aec7cda0caa1220feb3ea9e44cc1",
+                "roles": [
+                  "financial_primary"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "b2c0aadd0dc599d6102c532e67f5c9fe73e0198bd7afa8fddcdbb23991ff49f3",
+                "schema_sha256": "c292ac74277b0f5285762eeea67f9bdbbb0fb40619349b7dacfeac3a3580cd9e",
+                "migration_revisions": [
+                  "20261022_1200_report_export"
+                ],
+                "validation_version": "p5-qualified-cell-v1"
+              },
+              "doc_id": "54254707-68cf-4577-9f20-ef7e3d94a563",
+              "job_id": "a0e05bfe-1110-435c-997c-2a2debc3214d",
+              "original_bytes": 9033755,
+              "source_kind": "native_pdf",
+              "parser_version": "p2-pdf-text-alignment-e4439f3-r10-peers-v1",
+              "reader_receipt_sha256": "290fe79447280babd23a01daa4d77f52e66f3126c18c952eea038844d2b298dc",
+              "evidence_text": "Proxy Statement and Annual Report 2026",
+              "evidence_anchor": "block:67d4365b-24f0-4490-90ae-7b4d6ddd9673",
+              "published_on": "2026-05-07",
+              "publication_evidence_sha256": "c00e4b306cf3b175da42a58027ad5fa70364aa8dd68f4571aa553f616a0680c1",
+              "event_on": null
+            },
+            {
+              "requirement": {
+                "key": "ownership:okta-0000315066-26-002078",
+                "file_sha256": "0dede66e0707198ab90cdde30afc82ff9eadbdee05d47c58816f8b0c804c30c6",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "17c881dc-81ac-4b09-a53e-12c300ce3337",
+              "job_id": "d17b6c48-c767-48d2-8670-a9c4a99de159",
+              "original_bytes": 6914,
+              "source_kind": "unknown",
+              "parser_version": "p5-ownership-xml-fields-v1",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "/edgarSubmission[1]/schemaVersion[1] = \"X0202\"",
+              "evidence_anchor": "xml:/edgarSubmission[1]/schemaVersion[1]",
+              "published_on": "2026-08-06",
+              "publication_evidence_sha256": "8f384ed8758d7c8ceac01003a3ad7b65c8c1aa58be2f33a9e44601ac6179b9c3",
+              "event_on": "2026-06-30"
+            },
+            {
+              "requirement": {
+                "key": "ownership:okta-0000315066-26-002239",
+                "file_sha256": "796e7a33d454221f22ba25e6edf4c5e89828d56893ef7dd0e0a1662ff8924a13",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "f5887eaf-1c45-43e5-9206-9d0e38b459bd",
+              "job_id": "f379c29b-949d-42c8-baba-6862b5be4961",
+              "original_bytes": 6917,
+              "source_kind": "unknown",
+              "parser_version": "p5-ownership-xml-fields-v1",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "/edgarSubmission[1]/schemaVersion[1] = \"X0202\"",
+              "evidence_anchor": "xml:/edgarSubmission[1]/schemaVersion[1]",
+              "published_on": "2026-08-07",
+              "publication_evidence_sha256": "66e671724835cf5ae2a8c8cc9cad62dd4fd1492eb7a4a8a57705b2b78a1ff37d",
+              "event_on": "2026-07-31"
+            },
+            {
+              "requirement": {
+                "key": "ownership:okta-0002100119-26-000886",
+                "file_sha256": "503252239b131ea1cabab69a534af50ec406b4648f1aa703785f41ec31f44215",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "b2796f78-7788-42ef-91f8-aa5186128076",
+              "job_id": "166c2be0-05ce-4d5f-9df8-0398f9e20405",
+              "original_bytes": 5671,
+              "source_kind": "unknown",
+              "parser_version": "p5-ownership-xml-fields-v1",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "/edgarSubmission[1]/schemaVersion[1] = \"X0202\"",
+              "evidence_anchor": "xml:/edgarSubmission[1]/schemaVersion[1]",
+              "published_on": "2026-04-30",
+              "publication_evidence_sha256": "6edcc6afa9e2d1ca5c3a15d5197a7b649eb804c037b624c1642c16d680c942b9",
+              "event_on": "2026-03-31"
+            },
+            {
+              "requirement": {
+                "key": "ownership:okta-0002100121-26-000545",
+                "file_sha256": "d411b4e9ae004631ab7aeb74ac02a61555f18c05020f437b12a9f440c29cd684",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "812cb736-40ed-4b01-8cbc-e37a3777c552",
+              "job_id": "f8a5f0a1-fb12-4b6b-8d45-ee6645557042",
+              "original_bytes": 5611,
+              "source_kind": "unknown",
+              "parser_version": "p5-ownership-xml-fields-v1",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "/edgarSubmission[1]/schemaVersion[1] = \"X0202\"",
+              "evidence_anchor": "xml:/edgarSubmission[1]/schemaVersion[1]",
+              "published_on": "2026-04-29",
+              "publication_evidence_sha256": "333e59e6f3711a08bebef32d4a5de710f99fb428ff2397a9a3f519ef0cac91fa",
+              "event_on": "2026-03-31"
+            },
+            {
+              "requirement": {
+                "key": "proxy:OKTA",
+                "file_sha256": "f0912e2d655b42f73af2ea4ced3e38df4fba169bb9191cff75242894060c435c",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "f36287d3-f56c-46b8-9c96-69e00b3e8ec3",
+              "job_id": "1c61bc4f-c6db-490a-95ef-b26eeb6281be",
+              "original_bytes": 1503189,
+              "source_kind": "html_filing",
+              "parser_version": "module-sha256:3a6f6463c3db705a6cc9c6e6564b3b1b5d6e0666d7f4996709f3b062239cbf9e",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "okta-20260507",
+              "evidence_anchor": "html[1]>body[1]>div[1]#1",
+              "published_on": "2026-05-07",
+              "publication_evidence_sha256": "3e1b95a3ffce69d03f8ed130b366232f08c353595752a9e68a78c15b072f3a33",
+              "event_on": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "snapshot": {
+        "schema_version": "p5-snapshot-artifact-v1",
+        "snapshot_sha256": "4391ae01f234d48f1dfdead6ad4ac4a61287a3b478d584a0371554a744f33256",
+        "snapshot": {
+          "schema_version": "p5-facts-snapshot-v1",
+          "analysis": {
+            "schema_version": "p5-analysis-scope-v1",
+            "entity_id": "f305a91a-8ae5-4572-8d63-490b4fb7c9a7",
+            "scope": "consolidated",
+            "currency": "USD",
+            "periods": [
+              {
+                "kind": "duration",
+                "start": "2025-02-01",
+                "end": "2026-01-31"
+              }
+            ],
+            "documents": [
+              {
+                "doc_id": "1ebd4f5d-3166-4a74-a454-ed1a7c9718fe",
+                "file_sha256": "ad9d8eafff76c863aab4c836befbdc0d99a02a0644b701f644fd3362c15d30f9",
+                "version": 1,
+                "source_kind": "native_pdf",
+                "original_bytes": 1980037,
+                "parser_version": "p2-pdf-text-alignment-e4439f3-r10-peers-v1"
+              }
+            ]
+          },
+          "environment": {
+            "binding_sha256": "b2c0aadd0dc599d6102c532e67f5c9fe73e0198bd7afa8fddcdbb23991ff49f3",
+            "schema_sha256": "c292ac74277b0f5285762eeea67f9bdbbb0fb40619349b7dacfeac3a3580cd9e",
+            "migration_revisions": [
+              "20261022_1200_report_export"
+            ],
+            "validation_version": "p5-qualified-cell-v1"
+          },
+          "decimal_policy": {
+            "precision": 28,
+            "rounding": "ROUND_HALF_EVEN",
+            "version": "p5-decimal-v1-p2-default-context"
+          },
+          "facts": [
+            {
+              "fact_id": "1157f866-297b-41e8-b16d-0c4b15c740ca",
+              "entity_id": "f305a91a-8ae5-4572-8d63-490b4fb7c9a7",
+              "metric_code": "cost_of_revenue",
+              "scope": "consolidated",
+              "period": {
+                "kind": "duration",
+                "start": "2025-02-01",
+                "end": "2026-01-31"
+              },
+              "unit": "thousand",
+              "scale": 1000,
+              "currency": "USD",
+              "value": "259177",
+              "label": "Cost of revenue",
+              "extractor": "rule",
+              "confidence": "0.9",
+              "unit_source": "table",
+              "period_precision": "exact",
+              "xbrl_agreement": "no_data",
+              "source_authority": "statement",
+              "source_format": "pdf_text",
+              "source": {
+                "kind": "table_cell",
+                "doc_id": "1ebd4f5d-3166-4a74-a454-ed1a7c9718fe",
+                "file_sha256": "ad9d8eafff76c863aab4c836befbdc0d99a02a0644b701f644fd3362c15d30f9",
+                "table_id": "6770fcc0-d253-4451-aa55-43e9697cdd04",
+                "table_ordinal": 111,
+                "cell_id": "d305fd0b-e1e1-4f73-b690-b3ec1449ecce",
+                "row": 12,
+                "col": 1,
+                "chunk_id": "9f970420-2a59-47e4-964e-26cab657267d",
+                "page": 87,
+                "bbox": [
+                  "385.16131591796875",
+                  "137.9949493408203",
+                  "465.2226257324219",
+                  "148.2301483154297"
+                ],
+                "raw_text": "259,177",
+                "raw_sha256": "5b11ae8fea78f352578f2540332d71162e40c82ab5896112f7a856615a2eead9",
+                "header_path": [],
+                "cell_value": "259177"
+              }
+            },
+            {
+              "fact_id": "3ffc5346-3aa4-419b-b7ae-ea885f711321",
+              "entity_id": "f305a91a-8ae5-4572-8d63-490b4fb7c9a7",
+              "metric_code": "gross_profit",
+              "scope": "consolidated",
+              "period": {
+                "kind": "duration",
+                "start": "2025-02-01",
+                "end": "2026-01-31"
+              },
+              "unit": "thousand",
+              "scale": 1000,
+              "currency": "USD",
+              "value": "742101",
+              "label": "Gross profit",
+              "extractor": "rule",
+              "confidence": "0.9",
+              "unit_source": "table",
+              "period_precision": "exact",
+              "xbrl_agreement": "no_data",
+              "source_authority": "statement",
+              "source_format": "pdf_text",
+              "source": {
+                "kind": "table_cell",
+                "doc_id": "1ebd4f5d-3166-4a74-a454-ed1a7c9718fe",
+                "file_sha256": "ad9d8eafff76c863aab4c836befbdc0d99a02a0644b701f644fd3362c15d30f9",
+                "table_id": "6770fcc0-d253-4451-aa55-43e9697cdd04",
+                "table_ordinal": 111,
+                "cell_id": "f47ffcea-d742-443c-ad7c-e8877ef328a7",
+                "row": 14,
+                "col": 1,
+                "chunk_id": "2dee0e9b-00dc-4cf0-9689-f4b84d5ae9fe",
+                "page": 87,
+                "bbox": [
+                  "385.16131591796875",
+                  "151.38475036621094",
+                  "465.2226257324219",
+                  "162.2957305908203"
+                ],
+                "raw_text": "742,101",
+                "raw_sha256": "1bb64b38938a31c1e98cb9051826c2cfcfa103a0ba64cc1cd369525ab7e4b8f4",
+                "header_path": [],
+                "cell_value": "742101"
+              }
+            },
+            {
+              "fact_id": "da1c08f0-0cf6-4706-ad99-d01e13e13ace",
+              "entity_id": "f305a91a-8ae5-4572-8d63-490b4fb7c9a7",
+              "metric_code": "total_revenue",
+              "scope": "consolidated",
+              "period": {
+                "kind": "duration",
+                "start": "2025-02-01",
+                "end": "2026-01-31"
+              },
+              "unit": "thousand",
+              "scale": 1000,
+              "currency": "USD",
+              "value": "1001278",
+              "label": "Revenue",
+              "extractor": "rule",
+              "confidence": "0.9",
+              "unit_source": "table",
+              "period_precision": "exact",
+              "xbrl_agreement": "no_data",
+              "source_authority": "statement",
+              "source_format": "pdf_lines",
+              "source": {
+                "kind": "table_cell",
+                "doc_id": "1ebd4f5d-3166-4a74-a454-ed1a7c9718fe",
+                "file_sha256": "ad9d8eafff76c863aab4c836befbdc0d99a02a0644b701f644fd3362c15d30f9",
+                "table_id": "3cf6cfa1-1e43-4973-b4c7-4ef70cadad9a",
+                "table_ordinal": 109,
+                "cell_id": "882bd380-20f8-4c36-8114-e382b941f2eb",
+                "row": 0,
+                "col": 2,
+                "chunk_id": "ed6d3baa-cfa0-4518-830c-7c22355970ed",
+                "page": 87,
+                "bbox": [
+                  "363.8249816894531",
+                  "125.71875",
+                  "432.70197265625",
+                  "137.69921875"
+                ],
+                "raw_text": "1,001,278",
+                "raw_sha256": "69fff175cea9dd5a58e6e9432291479b250ee3fdb89a9ec92f8cf118afd6f8ef",
+                "header_path": [],
+                "cell_value": "1001278"
+              }
+            }
+          ],
+          "gaps": []
+        }
+      },
+      "profile": {
+        "economic_group": "engineering-fixture-not-approved",
+        "industry": "engineering-fixture",
+        "industry_version": "engineering-only",
+        "accounting_standard": "engineering-only",
+        "business_model": "engineering-only",
+        "available_on": "2026-10-18",
+        "size_band": "adr0063-a-v1:usd-revenue:1b-to-10b",
+        "receipt": null,
+        "evidence_bundle": {
+          "schema_version": "bound_multisource_v1",
+          "business_policy_version": "adr0063-a-v1",
+          "entity_id": "f305a91a-8ae5-4572-8d63-490b4fb7c9a7",
+          "issuer_key": "1583708",
+          "identity_evidence_sha256": "c3f61b7ff22aecc50dbbe5c002633afb57aee6b52e02a6be4eb7e456f98a896a",
+          "applicable_on": "2026-10-18",
+          "applicability_evidence_sha256": null,
+          "required_sources": [
+            {
+              "key": "annual:S",
+              "file_sha256": "9ebb67956deb54372e576a9a8c92f2ca9a80c513c70b059b5c70977a91a1f17a",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "charter:S",
+              "file_sha256": "2eecee293d2376a1d38cc7132227cef39876e5f0bdd29a6587909b65c8778cd7",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "event:s-2026-06-26",
+              "file_sha256": "94aaee592b430a5e936e83716fb6c82c9be85c5858708990a106601e7cde6385",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "event:s-2026-10-16",
+              "file_sha256": "1d643cb246bf6fa57a6cc461663087541552e3362ad470882d8ae6879c883dbc",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "financial:S",
+              "file_sha256": "ad9d8eafff76c863aab4c836befbdc0d99a02a0644b701f644fd3362c15d30f9",
+              "roles": [
+                "financial_primary"
+              ]
+            },
+            {
+              "key": "ownership:s-0001167557-26-000098",
+              "file_sha256": "0ccc3f106843a2e5e53a5c0d70b6b40ab813930f2188033f4e336f260dc9899c",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "ownership:s-0001167557-26-000216",
+              "file_sha256": "e8229b35a3866a934c1d1896ea9a6cf2440cfbb5dab1685ec6d88f26100da95e",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "ownership:s-0002100119-26-000986",
+              "file_sha256": "92b2afa6d6778aeba21332273f9fdf19f72081bd242b66f00ac299abb8a5b581",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "proxy:S",
+              "file_sha256": "2253f448cc62822ff6e4eba6f0821350551df706387b5126a25cfcbcfd03b2c5",
+              "roles": [
+                "control"
+              ]
+            }
+          ],
+          "primary_source_key": "financial:S",
+          "sources": [
+            {
+              "requirement": {
+                "key": "annual:S",
+                "file_sha256": "9ebb67956deb54372e576a9a8c92f2ca9a80c513c70b059b5c70977a91a1f17a",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "25bbef66-4db8-4cbe-85e7-1cce753383bb",
+              "job_id": "3a5b9bd0-52c3-4958-87aa-b6f26f436113",
+              "original_bytes": 2255285,
+              "source_kind": "html_filing",
+              "parser_version": "module-sha256:3a6f6463c3db705a6cc9c6e6564b3b1b5d6e0666d7f4996709f3b062239cbf9e",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "s-20260131",
+              "evidence_anchor": "html[1]>body[1]>div[1]#1",
+              "published_on": "2026-03-19",
+              "publication_evidence_sha256": "5aa11159671ca5653c255e1e422cbc93fcfa08be873b9f7bc906df5589a85360",
+              "event_on": null
+            },
+            {
+              "requirement": {
+                "key": "charter:S",
+                "file_sha256": "2eecee293d2376a1d38cc7132227cef39876e5f0bdd29a6587909b65c8778cd7",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "dbf97f08-2dde-40c1-b26f-db6e0d1b97ca",
+              "job_id": "da4e5197-bc58-4e22-a7c5-2c5a3ea96133",
+              "original_bytes": 124137,
+              "source_kind": "html_filing",
+              "parser_version": "module-sha256:3a6f6463c3db705a6cc9c6e6564b3b1b5d6e0666d7f4996709f3b062239cbf9e",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "EX-3.1 2 sentinelonearcoi2024exeuti.htm EX-3.1 Document",
+              "evidence_anchor": "document[1]>type[1]>sequence[1]>filename[1]>description[1]>text[1]>html[1]>body[1]>div[1]#1",
+              "published_on": "2024-06-28",
+              "publication_evidence_sha256": "1260fdca5b8d7ca481995af8667960c1dd12b31dbffc2a9de11900f2ec6e9c68",
+              "event_on": null
+            },
+            {
+              "requirement": {
+                "key": "event:s-2026-06-26",
+                "file_sha256": "94aaee592b430a5e936e83716fb6c82c9be85c5858708990a106601e7cde6385",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "7451a8e0-c7c5-406f-9085-a89799cf4e45",
+              "job_id": "20c2ba25-a9bd-4849-a185-1f887d902f3a",
+              "original_bytes": 50594,
+              "source_kind": "html_filing",
+              "parser_version": "module-sha256:3a6f6463c3db705a6cc9c6e6564b3b1b5d6e0666d7f4996709f3b062239cbf9e",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "s-20260625",
+              "evidence_anchor": "html[1]>body[1]>div[1]#1",
+              "published_on": "2026-06-26",
+              "publication_evidence_sha256": "edb996bd1d0fd17cc278ecfbdc21bff50a68c4fcab9e204d967c8b914ff79b5b",
+              "event_on": null
+            },
+            {
+              "requirement": {
+                "key": "event:s-2026-10-16",
+                "file_sha256": "1d643cb246bf6fa57a6cc461663087541552e3362ad470882d8ae6879c883dbc",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "153bc01f-b587-4b65-a071-c2cd67ebc724",
+              "job_id": "7655bd7b-740a-4195-b4de-74c5e9a0bf62",
+              "original_bytes": 62432,
+              "source_kind": "html_filing",
+              "parser_version": "module-sha256:3a6f6463c3db705a6cc9c6e6564b3b1b5d6e0666d7f4996709f3b062239cbf9e",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "UNITED STATES",
+              "evidence_anchor": "html[1]>body[1]>p[4]#1",
+              "published_on": "2026-10-16",
+              "publication_evidence_sha256": "0591e9c9df76a7f7883f6bf76293400d328baca0e08add5ea5ccc0388870c398",
+              "event_on": null
+            },
+            {
+              "requirement": {
+                "key": "financial:S",
+                "file_sha256": "ad9d8eafff76c863aab4c836befbdc0d99a02a0644b701f644fd3362c15d30f9",
+                "roles": [
+                  "financial_primary"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "b2c0aadd0dc599d6102c532e67f5c9fe73e0198bd7afa8fddcdbb23991ff49f3",
+                "schema_sha256": "c292ac74277b0f5285762eeea67f9bdbbb0fb40619349b7dacfeac3a3580cd9e",
+                "migration_revisions": [
+                  "20261022_1200_report_export"
+                ],
+                "validation_version": "p5-qualified-cell-v1"
+              },
+              "doc_id": "1ebd4f5d-3166-4a74-a454-ed1a7c9718fe",
+              "job_id": "479d6b45-0137-4889-aa11-aa2330ddf1bf",
+              "original_bytes": 1980037,
+              "source_kind": "native_pdf",
+              "parser_version": "p2-pdf-text-alignment-e4439f3-r10-peers-v1",
+              "reader_receipt_sha256": "1fa4c3170d42cf6304771c06a0cf8ffe6bf23309fad444356584fad79da29648",
+              "evidence_text": "UNITED STATES SECURITIES AND EXCHANGE COMMISSION",
+              "evidence_anchor": "block:dcb5a643-ee96-4f44-a87e-29251e289f17",
+              "published_on": "2026-03-19",
+              "publication_evidence_sha256": "b58d04854d58c78faeb7efda2430bb0a6936f6bc8580ac81b64ee1170510d318",
+              "event_on": null
+            },
+            {
+              "requirement": {
+                "key": "ownership:s-0001167557-26-000098",
+                "file_sha256": "0ccc3f106843a2e5e53a5c0d70b6b40ab813930f2188033f4e336f260dc9899c",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "0dea7703-4ca1-463e-9957-8cec64544f87",
+              "job_id": "6c18fe9d-23e3-468e-a441-767f19d717bf",
+              "original_bytes": 7031,
+              "source_kind": "unknown",
+              "parser_version": "p5-ownership-xml-fields-v1",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "/edgarSubmission[1]/schemaVersion[1] = \"X0202\"",
+              "evidence_anchor": "xml:/edgarSubmission[1]/schemaVersion[1]",
+              "published_on": "2026-05-15",
+              "publication_evidence_sha256": "8b0dc32962a1286be7df8c2caeb767c90f269599d39aa35c963f2f97a9dbcb76",
+              "event_on": "2026-03-31"
+            },
+            {
+              "requirement": {
+                "key": "ownership:s-0001167557-26-000216",
+                "file_sha256": "e8229b35a3866a934c1d1896ea9a6cf2440cfbb5dab1685ec6d88f26100da95e",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "34a4e420-a624-4880-9baa-fbf72ef64966",
+              "job_id": "9bb37bd7-1574-41d6-bdc3-67a4ae7ec25b",
+              "original_bytes": 7144,
+              "source_kind": "unknown",
+              "parser_version": "p5-ownership-xml-fields-v1",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "/edgarSubmission[1]/schemaVersion[1] = \"X0202\"",
+              "evidence_anchor": "xml:/edgarSubmission[1]/schemaVersion[1]",
+              "published_on": "2026-08-13",
+              "publication_evidence_sha256": "44074a8d7fbc01dd9c8f7cf74ad02234d03fa7519bf13e6a1b804211aa6cb4e6",
+              "event_on": "2026-06-30"
+            },
+            {
+              "requirement": {
+                "key": "ownership:s-0002100119-26-000986",
+                "file_sha256": "92b2afa6d6778aeba21332273f9fdf19f72081bd242b66f00ac299abb8a5b581",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "d9759f50-7c2d-4b5b-9140-394b4fd0f9a3",
+              "job_id": "a48adafc-2ef2-46a0-9384-929779bd3393",
+              "original_bytes": 5679,
+              "source_kind": "unknown",
+              "parser_version": "p5-ownership-xml-fields-v1",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "/edgarSubmission[1]/schemaVersion[1] = \"X0202\"",
+              "evidence_anchor": "xml:/edgarSubmission[1]/schemaVersion[1]",
+              "published_on": "2026-04-30",
+              "publication_evidence_sha256": "22be1baf5f7d24515b50f213d611ae86b91ad31c62ae893a394dc89c34679f51",
+              "event_on": "2026-03-31"
+            },
+            {
+              "requirement": {
+                "key": "proxy:S",
+                "file_sha256": "2253f448cc62822ff6e4eba6f0821350551df706387b5126a25cfcbcfd03b2c5",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "a1930bb8-0c84-4cc9-a7c6-14a341568bc8",
+              "job_id": "fd25eed3-c5f3-47b9-a83e-1b803c66c2ef",
+              "original_bytes": 2693714,
+              "source_kind": "html_filing",
+              "parser_version": "module-sha256:3a6f6463c3db705a6cc9c6e6564b3b1b5d6e0666d7f4996709f3b062239cbf9e",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "s-20260513",
+              "evidence_anchor": "html[1]>body[1]>div[1]#1",
+              "published_on": "2026-05-13",
+              "publication_evidence_sha256": "8651555e39dfb359fdec50fe1a1401b23937d0025f319ce9f66d116770eaa61c",
+              "event_on": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "snapshot": {
+        "schema_version": "p5-snapshot-artifact-v1",
+        "snapshot_sha256": "7c4c10e65da04adbe6a1756b97a93e8c00e7f9546a214cd41e83c8bf4ab31968",
+        "snapshot": {
+          "schema_version": "p5-facts-snapshot-v1",
+          "analysis": {
+            "schema_version": "p5-analysis-scope-v1",
+            "entity_id": "6ad1a19c-02bf-48d1-b6d2-a00c9cdaf30d",
+            "scope": "consolidated",
+            "currency": "USD",
+            "periods": [
+              {
+                "kind": "duration",
+                "start": "2025-02-01",
+                "end": "2026-01-31"
+              }
+            ],
+            "documents": [
+              {
+                "doc_id": "259f92f8-eb41-4a52-a3e9-ca87a174f8c8",
+                "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+                "version": 1,
+                "source_kind": "native_pdf",
+                "original_bytes": 1287649,
+                "parser_version": "p2-pdf-monetary-input-6197615-r10-v1"
+              }
+            ]
+          },
+          "environment": {
+            "binding_sha256": "6ab1af7a99ca549a45a6f34931f4d15d80fa8241e316230d33057b6f76a9e143",
+            "schema_sha256": "c292ac74277b0f5285762eeea67f9bdbbb0fb40619349b7dacfeac3a3580cd9e",
+            "migration_revisions": [
+              "20261022_1200_report_export"
+            ],
+            "validation_version": "p5-qualified-cell-v1"
+          },
+          "decimal_policy": {
+            "precision": 28,
+            "rounding": "ROUND_HALF_EVEN",
+            "version": "p5-decimal-v1-p2-default-context"
+          },
+          "facts": [
+            {
+              "fact_id": "0e3e8f66-ac80-46f1-94f2-391d0408dcb4",
+              "entity_id": "6ad1a19c-02bf-48d1-b6d2-a00c9cdaf30d",
+              "metric_code": "gross_profit",
+              "scope": "consolidated",
+              "period": {
+                "kind": "duration",
+                "start": "2025-02-01",
+                "end": "2026-01-31"
+              },
+              "unit": "thousand",
+              "scale": 1000,
+              "currency": "USD",
+              "value": "1054314",
+              "label": "Gross profit",
+              "extractor": "rule",
+              "confidence": "0.9",
+              "unit_source": "table",
+              "period_precision": "exact",
+              "xbrl_agreement": "no_data",
+              "source_authority": "statement",
+              "source_format": "pdf_text",
+              "source": {
+                "kind": "table_cell",
+                "doc_id": "259f92f8-eb41-4a52-a3e9-ca87a174f8c8",
+                "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+                "table_id": "cbbf42b7-a7ce-4588-9492-abe558c25e4c",
+                "table_ordinal": 106,
+                "cell_id": "944b9b48-b0c4-44fe-babe-d8f4b2415f0f",
+                "row": 18,
+                "col": 2,
+                "chunk_id": "a9c3ef6c-7abb-4eaf-9afc-bc1f0b5b027f",
+                "page": 84,
+                "bbox": [
+                  "393.6831970214844",
+                  "250.30291748046875",
+                  "431.0296630859375",
+                  "257.9506530761719"
+                ],
+                "raw_text": "1,054,314",
+                "raw_sha256": "5af7f77e95e77c93d8c5892f43f687d9f76f2f0665fc44e040e3cb95539562a6",
+                "header_path": [
+                  "Year Ended January 31, 2026"
+                ],
+                "cell_value": "1054314"
+              }
+            },
+            {
+              "fact_id": "1d3acd2d-f60c-409e-a1a6-10a29288f2ea",
+              "entity_id": "6ad1a19c-02bf-48d1-b6d2-a00c9cdaf30d",
+              "metric_code": "total_revenue",
+              "scope": "consolidated",
+              "period": {
+                "kind": "duration",
+                "start": "2025-02-01",
+                "end": "2026-01-31"
+              },
+              "unit": "thousand",
+              "scale": 1000,
+              "currency": "USD",
+              "value": "1316191",
+              "label": "Total revenue",
+              "extractor": "rule",
+              "confidence": "0.9",
+              "unit_source": "table",
+              "period_precision": "exact",
+              "xbrl_agreement": "no_data",
+              "source_authority": "statement",
+              "source_format": "pdf_text",
+              "source": {
+                "kind": "table_cell",
+                "doc_id": "259f92f8-eb41-4a52-a3e9-ca87a174f8c8",
+                "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+                "table_id": "cbbf42b7-a7ce-4588-9492-abe558c25e4c",
+                "table_ordinal": 106,
+                "cell_id": "161aaa04-8f89-43fa-96be-6d6f2c9db8f1",
+                "row": 10,
+                "col": 2,
+                "chunk_id": "e67893db-312a-4274-884a-ea66d18428ea",
+                "page": 84,
+                "bbox": [
+                  "393.6831970214844",
+                  "176.05291748046875",
+                  "431.0296630859375",
+                  "183.70066833496094"
+                ],
+                "raw_text": "1,316,191",
+                "raw_sha256": "0435d9d1346ce2ad3421f31e5aaf33309700363e89dc6a2b2aa34dc6e1ef0126",
+                "header_path": [
+                  "Year Ended January 31, 2026"
+                ],
+                "cell_value": "1316191"
+              }
+            },
+            {
+              "fact_id": "f490fb0c-ed3f-4c54-8b9e-bdc7896c9742",
+              "entity_id": "6ad1a19c-02bf-48d1-b6d2-a00c9cdaf30d",
+              "metric_code": "cost_of_revenue",
+              "scope": "consolidated",
+              "period": {
+                "kind": "duration",
+                "start": "2025-02-01",
+                "end": "2026-01-31"
+              },
+              "unit": "thousand",
+              "scale": 1000,
+              "currency": "USD",
+              "value": "261877",
+              "label": "Total cost of revenue",
+              "extractor": "rule",
+              "confidence": "0.9",
+              "unit_source": "table",
+              "period_precision": "exact",
+              "xbrl_agreement": "no_data",
+              "source_authority": "statement",
+              "source_format": "pdf_text",
+              "source": {
+                "kind": "table_cell",
+                "doc_id": "259f92f8-eb41-4a52-a3e9-ca87a174f8c8",
+                "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+                "table_id": "cbbf42b7-a7ce-4588-9492-abe558c25e4c",
+                "table_ordinal": 106,
+                "cell_id": "5382ab84-eca8-4823-87d8-1047196715f8",
+                "row": 16,
+                "col": 2,
+                "chunk_id": "1767d7fb-efc3-4863-99af-c56dd630b4c3",
+                "page": 84,
+                "bbox": [
+                  "393.6831970214844",
+                  "227.46273040771484",
+                  "431.0296630859375",
+                  "237.02488708496094"
+                ],
+                "raw_text": "261,877",
+                "raw_sha256": "4fd49221a9f9c8a99ad6e58ad5d9e06d59878eeb467c9af9cbdafcc23386fe76",
+                "header_path": [
+                  "Year Ended January 31, 2026"
+                ],
+                "cell_value": "261877"
+              }
+            }
+          ],
+          "gaps": []
+        }
+      },
+      "profile": {
+        "economic_group": "engineering-fixture-not-approved",
+        "industry": "engineering-fixture",
+        "industry_version": "engineering-only",
+        "accounting_standard": "engineering-only",
+        "business_model": "engineering-only",
+        "available_on": "2026-10-18",
+        "size_band": "adr0063-a-v1:usd-revenue:1b-to-10b",
+        "receipt": null,
+        "evidence_bundle": {
+          "schema_version": "bound_multisource_v1",
+          "business_policy_version": "adr0063-a-v1",
+          "entity_id": "6ad1a19c-02bf-48d1-b6d2-a00c9cdaf30d",
+          "issuer_key": "1943896",
+          "identity_evidence_sha256": "c3f61b7ff22aecc50dbbe5c002633afb57aee6b52e02a6be4eb7e456f98a896a",
+          "applicable_on": "2026-10-18",
+          "applicability_evidence_sha256": null,
+          "required_sources": [
+            {
+              "key": "annual:RBRK",
+              "file_sha256": "0922b930ce22255988dc2f004811c5645ace1060432a8be5f279b58e9afb0f21",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "charter:RBRK",
+              "file_sha256": "151f7c4d637e8373627745c63202599dc9adb817c2b14fc7b79a247fbeee70de",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "event:rbrk-2026-06-05",
+              "file_sha256": "c836a0eaa108b185e722fed2cb7f030cdcd8caf9ee6090023d73d3b5a1787fd3",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "event:rbrk-2026-08-27",
+              "file_sha256": "db9762c2e10dddd24b26decc8c98bcb44d3c62c3b35278fada2611113540868b",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "financial:RBRK",
+              "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+              "roles": [
+                "financial_primary"
+              ]
+            },
+            {
+              "key": "ownership:rbrk-0000315066-26-001278",
+              "file_sha256": "3a30da3f4befdead80c095aa17ca3cd5c67d2506e1f549aa5d997aa83c429aa5",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "ownership:rbrk-0001167557-26-000192",
+              "file_sha256": "a08f5523845b2979ff80e088920352261cf7b94971d84de44439b22e01232e6a",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "ownership:rbrk-0001539061-26-000013",
+              "file_sha256": "6a697c7b3b0d9bd78ddbe748342452fe8c589988802422a5f5eb55b1d42011ba",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "ownership:rbrk-0002012383-26-001757",
+              "file_sha256": "81c7ec055b6a6bc0d51dce43dd319b1a5c0e866f898e80a8b4ee28fac16aa48a",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "ownership:rbrk-0002100119-26-001455",
+              "file_sha256": "c48c696770e5ccc8a9e2bc50c9c58f823593277ba0a6f093f4911bdbf6f04597",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "ownership:rbrk-0002100121-26-000681",
+              "file_sha256": "d7a80e722740468998c95774e5c68a41fa764c1763f6a53a58b44982bcec0936",
+              "roles": [
+                "control"
+              ]
+            },
+            {
+              "key": "proxy:RBRK",
+              "file_sha256": "aba6903996838429fb8ffa929f04a6275f0a23d167a2bc6d78288db040c9cf64",
+              "roles": [
+                "control"
+              ]
+            }
+          ],
+          "primary_source_key": "financial:RBRK",
+          "sources": [
+            {
+              "requirement": {
+                "key": "annual:RBRK",
+                "file_sha256": "0922b930ce22255988dc2f004811c5645ace1060432a8be5f279b58e9afb0f21",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "46299af9-0101-4226-b92f-55981ce61abf",
+              "job_id": "b393e08f-0129-4ac6-b1ea-9b08071cb66e",
+              "original_bytes": 2498076,
+              "source_kind": "html_filing",
+              "parser_version": "module-sha256:3a6f6463c3db705a6cc9c6e6564b3b1b5d6e0666d7f4996709f3b062239cbf9e",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "rbrk-20260131",
+              "evidence_anchor": "html[1]>body[1]>div[1]#1",
+              "published_on": "2026-03-19",
+              "publication_evidence_sha256": "8e8fb0be8d61068630678e83e8571bbf4008771c57dc129fd096869043b433b4",
+              "event_on": null
+            },
+            {
+              "requirement": {
+                "key": "charter:RBRK",
+                "file_sha256": "151f7c4d637e8373627745c63202599dc9adb817c2b14fc7b79a247fbeee70de",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "fe99bb03-9c31-4942-b8e4-361fdcf38d1e",
+              "job_id": "75c483e1-d4d4-4e90-946e-40e3f856e961",
+              "original_bytes": 75744,
+              "source_kind": "html_filing",
+              "parser_version": "module-sha256:3a6f6463c3db705a6cc9c6e6564b3b1b5d6e0666d7f4996709f3b062239cbf9e",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "EX-3.1 2 d820715dex31.htm EX-3.1 EX-3.1",
+              "evidence_anchor": "document[1]>type[1]>sequence[1]>filename[1]>description[1]>text[1]>html[1]>body[1]>center[1]>div[1]#1",
+              "published_on": "2024-04-29",
+              "publication_evidence_sha256": "b22d83f05c8ccd650a7196c18aac6f974ed54fd4999a29a2b26d32677b3de996",
+              "event_on": null
+            },
+            {
+              "requirement": {
+                "key": "event:rbrk-2026-06-05",
+                "file_sha256": "c836a0eaa108b185e722fed2cb7f030cdcd8caf9ee6090023d73d3b5a1787fd3",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "6dc3e4bc-7ccc-4f67-bebd-bf8bc99601a7",
+              "job_id": "3405b050-40ee-4387-bb36-10821a3a0965",
+              "original_bytes": 38389,
+              "source_kind": "html_filing",
+              "parser_version": "module-sha256:3a6f6463c3db705a6cc9c6e6564b3b1b5d6e0666d7f4996709f3b062239cbf9e",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "rbrk-20260603",
+              "evidence_anchor": "html[1]>body[1]>div[1]#1",
+              "published_on": "2026-06-05",
+              "publication_evidence_sha256": "8fe66ccb2d102afb4dd51e666698db52c6b90f3b410d9c00c35fab2b1cdc88b2",
+              "event_on": null
+            },
+            {
+              "requirement": {
+                "key": "event:rbrk-2026-08-27",
+                "file_sha256": "db9762c2e10dddd24b26decc8c98bcb44d3c62c3b35278fada2611113540868b",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "5ad0888c-aea5-4d9b-a1c8-dd5c6a920b35",
+              "job_id": "fa5cb324-1224-4f3d-812e-b17c1f923a5a",
+              "original_bytes": 31542,
+              "source_kind": "html_filing",
+              "parser_version": "module-sha256:3a6f6463c3db705a6cc9c6e6564b3b1b5d6e0666d7f4996709f3b062239cbf9e",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "rbrk-20260826",
+              "evidence_anchor": "html[1]>body[1]>div[1]#1",
+              "published_on": "2026-08-27",
+              "publication_evidence_sha256": "e64a29b4ecae78f99bb1f46ccacb18ff4dcb5fc4e8cdfffb9ac6d40a1408cef1",
+              "event_on": null
+            },
+            {
+              "requirement": {
+                "key": "financial:RBRK",
+                "file_sha256": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3",
+                "roles": [
+                  "financial_primary"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "6ab1af7a99ca549a45a6f34931f4d15d80fa8241e316230d33057b6f76a9e143",
+                "schema_sha256": "c292ac74277b0f5285762eeea67f9bdbbb0fb40619349b7dacfeac3a3580cd9e",
+                "migration_revisions": [
+                  "20261022_1200_report_export"
+                ],
+                "validation_version": "p5-qualified-cell-v1"
+              },
+              "doc_id": "259f92f8-eb41-4a52-a3e9-ca87a174f8c8",
+              "job_id": "73bfabde-0d9e-407f-972a-36d9715281d6",
+              "original_bytes": 1287649,
+              "source_kind": "native_pdf",
+              "parser_version": "p2-pdf-monetary-input-6197615-r10-v1",
+              "reader_receipt_sha256": "c70fd79ec4024e43b06592569aa2113b89763d2d497e291b04b95390afedba4d",
+              "evidence_text": "Table of Contents",
+              "evidence_anchor": "block:805b9f3a-61ac-458f-b011-22a78c5c2f88",
+              "published_on": "2026-03-19",
+              "publication_evidence_sha256": "ef61b0b6b76aac2a2044126b15229fda95aeb977b9d98f599f982a3a67faac4b",
+              "event_on": null
+            },
+            {
+              "requirement": {
+                "key": "ownership:rbrk-0000315066-26-001278",
+                "file_sha256": "3a30da3f4befdead80c095aa17ca3cd5c67d2506e1f549aa5d997aa83c429aa5",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "04e9a7b9-7fa3-4775-8067-1cae9fb0ec6b",
+              "job_id": "5277aa53-dbf9-42a9-bc94-c2888b80ae60",
+              "original_bytes": 6569,
+              "source_kind": "unknown",
+              "parser_version": "p5-ownership-xml-fields-v1",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "/edgarSubmission[1]/schemaVersion[1] = \"X0202\"",
+              "evidence_anchor": "xml:/edgarSubmission[1]/schemaVersion[1]",
+              "published_on": "2026-05-06",
+              "publication_evidence_sha256": "6f78ecf2f95c92b1a4fbcd6abf23142a514b3092de43be0b565f4ceabe781350",
+              "event_on": "2026-03-31"
+            },
+            {
+              "requirement": {
+                "key": "ownership:rbrk-0001167557-26-000192",
+                "file_sha256": "a08f5523845b2979ff80e088920352261cf7b94971d84de44439b22e01232e6a",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "2f445800-2ca6-4a7d-a0ac-63d43796988f",
+              "job_id": "0a04e056-72a9-411a-8bc7-8915f35c6941",
+              "original_bytes": 7072,
+              "source_kind": "unknown",
+              "parser_version": "p5-ownership-xml-fields-v1",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "/edgarSubmission[1]/schemaVersion[1] = \"X0202\"",
+              "evidence_anchor": "xml:/edgarSubmission[1]/schemaVersion[1]",
+              "published_on": "2026-08-13",
+              "publication_evidence_sha256": "7c3335b74bcd69ee62e32ca3d1f629b975cabf851bd352daff41463522197013",
+              "event_on": "2026-06-30"
+            },
+            {
+              "requirement": {
+                "key": "ownership:rbrk-0001539061-26-000013",
+                "file_sha256": "6a697c7b3b0d9bd78ddbe748342452fe8c589988802422a5f5eb55b1d42011ba",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "930df844-cd98-4c48-95f0-4b80998b0b4d",
+              "job_id": "f07e97c2-04e4-4dbd-bc57-646d49c1d916",
+              "original_bytes": 21065,
+              "source_kind": "unknown",
+              "parser_version": "p5-ownership-xml-fields-v1",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "/edgarSubmission[1]/schemaVersion[1] = \"X0202\"",
+              "evidence_anchor": "xml:/edgarSubmission[1]/schemaVersion[1]",
+              "published_on": "2026-08-14",
+              "publication_evidence_sha256": "412e88f193fcbf9587a349df26e266c4ec6009db10c2bae9b9b8a77882ddddba",
+              "event_on": "2026-06-30"
+            },
+            {
+              "requirement": {
+                "key": "ownership:rbrk-0002012383-26-001757",
+                "file_sha256": "81c7ec055b6a6bc0d51dce43dd319b1a5c0e866f898e80a8b4ee28fac16aa48a",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "a71aa6b8-a8bd-4682-a91e-3df4f812233f",
+              "job_id": "545369f5-ec93-448a-a7fa-117239b1a901",
+              "original_bytes": 5645,
+              "source_kind": "unknown",
+              "parser_version": "p5-ownership-xml-fields-v1",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "/edgarSubmission[1]/schemaVersion[1] = \"X0202\"",
+              "evidence_anchor": "xml:/edgarSubmission[1]/schemaVersion[1]",
+              "published_on": "2026-04-27",
+              "publication_evidence_sha256": "b710d92ca934a3e2aa7e530b21737dad7d1eb1d116d3eb9eb43eb041744f24dd",
+              "event_on": "2026-03-31"
+            },
+            {
+              "requirement": {
+                "key": "ownership:rbrk-0002100119-26-001455",
+                "file_sha256": "c48c696770e5ccc8a9e2bc50c9c58f823593277ba0a6f093f4911bdbf6f04597",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "115ed6b0-08d2-477a-a159-4a0135d5e310",
+              "job_id": "4f47da41-8380-48ac-ae2a-3e6c58b72c38",
+              "original_bytes": 5647,
+              "source_kind": "unknown",
+              "parser_version": "p5-ownership-xml-fields-v1",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "/edgarSubmission[1]/schemaVersion[1] = \"X0202\"",
+              "evidence_anchor": "xml:/edgarSubmission[1]/schemaVersion[1]",
+              "published_on": "2026-07-31",
+              "publication_evidence_sha256": "d77c5faf1c27ba1aace9d46d1fee9b28b93ac93c8e200c3b3b5554c2c2864d55",
+              "event_on": "2026-06-30"
+            },
+            {
+              "requirement": {
+                "key": "ownership:rbrk-0002100121-26-000681",
+                "file_sha256": "d7a80e722740468998c95774e5c68a41fa764c1763f6a53a58b44982bcec0936",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "5d69b7d4-65fd-419f-911b-76bb6e1b17d9",
+              "job_id": "8559338d-83bb-4a6c-91ac-84f6d2d4af27",
+              "original_bytes": 5563,
+              "source_kind": "unknown",
+              "parser_version": "p5-ownership-xml-fields-v1",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "/edgarSubmission[1]/schemaVersion[1] = \"X0202\"",
+              "evidence_anchor": "xml:/edgarSubmission[1]/schemaVersion[1]",
+              "published_on": "2026-04-29",
+              "publication_evidence_sha256": "abfb861e4dfc6bef4772ec8ac86b2ab9a6b8fdf680bc12b3dcce0b4dacd07bcf",
+              "event_on": "2026-03-31"
+            },
+            {
+              "requirement": {
+                "key": "proxy:RBRK",
+                "file_sha256": "aba6903996838429fb8ffa929f04a6275f0a23d167a2bc6d78288db040c9cf64",
+                "roles": [
+                  "control"
+                ]
+              },
+              "environment": {
+                "binding_sha256": "bcc4d2463a6c81078e39492392e7fe0cbc7f398e8fba395f302834a0ad4d5b04",
+                "schema_sha256": "a47b91f1d203577597979386695f8a8fc1c2ecb2c96e29e684d2c9c3183556ed",
+                "migration_revisions": [
+                  "20261027_1400_product_budget"
+                ],
+                "validation_version": "p5-profile-source-v1"
+              },
+              "doc_id": "6b5fb3f8-b8ff-4303-8291-f50320191477",
+              "job_id": "594208cc-bc53-4f28-ad5a-4c2c61a3b4df",
+              "original_bytes": 773243,
+              "source_kind": "html_filing",
+              "parser_version": "module-sha256:3a6f6463c3db705a6cc9c6e6564b3b1b5d6e0666d7f4996709f3b062239cbf9e",
+              "reader_receipt_sha256": "3324f620b532ae756a57c5eba518ea3dfa490c0797dd3f47075f647738dd3d9f",
+              "evidence_text": "rbrk-20260415",
+              "evidence_anchor": "html[1]>body[1]>div[1]#1",
+              "published_on": "2026-04-15",
+              "publication_evidence_sha256": "f86c71e21886525aa5d34d51938007145c917462ad51b3a273b626906afa6780",
+              "event_on": null
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "disclosures": [],
+  "cash_compositions": [],
+  "evidence_revisions": [
+    {
+      "revision": 0,
+      "evidence": [],
+      "failures": [],
+      "retrieval_requests": []
+    }
+  ],
+  "candidate_causes": [],
+  "text_numbers": [],
+  "policy": {
+    "schema_version": "p5-business-policy-v1",
+    "equations": {
+      "schema_version": "p5-equation-policy-v1",
+      "calculation_version": "p2-check-equation-relative-1e-6-v1",
+      "decimal": {
+        "precision": 28,
+        "rounding": "ROUND_HALF_EVEN",
+        "version": "p5-decimal-v1-p2-default-context"
+      },
+      "monetary_units": [
+        "元",
+        "千元",
+        "万元",
+        "百万元",
+        "亿元",
+        "thousand",
+        "million",
+        "billion",
+        "currency"
+      ],
+      "basis": "P2 原有 check_equation 相对百万分之一容差，不因新规则调整"
+    },
+    "revenue_metric": "total_revenue",
+    "max_period_day_difference": null,
+    "divergence_threshold": null,
+    "receivable_days_increase": null,
+    "inventory_days_increase": null,
+    "goodwill_equity_threshold": null,
+    "peer_minimum": null,
+    "peer_iqr_multiplier": null,
+    "peer_interpolation": "linear-n-minus-one",
+    "information_cutoff": "2026-10-18",
+    "qualification_hashes": [
+      "8d5859c734fc476303897a814c25e89af05e9f0c412cc2209358dd77af7c54e8",
+      "3f58cf0eaa4371414c57d5a895bc8e121c48fb140e576a6042f616446d7ec061",
+      "545fab55ab68a47d0902bb14f130d71eb72e01d641d162835cbabdc0b49af9c2",
+      "9c4e7cfd1864771a11db9d5d24add78ae4bfabca193d688baa582a2dc3c92466"
+    ],
+    "severity_by_rule": [
+      [
+        "R01",
+        "medium"
+      ],
+      [
+        "R02",
+        "medium"
+      ],
+      [
+        "R03",
+        "medium"
+      ],
+      [
+        "R04",
+        "medium"
+      ],
+      [
+        "R05",
+        "medium"
+      ],
+      [
+        "R06",
+        "medium"
+      ],
+      [
+        "R07",
+        "medium"
+      ],
+      [
+        "R08",
+        "medium"
+      ],
+      [
+        "R09",
+        "medium"
+      ],
+      [
+        "R10",
+        "medium"
+      ],
+      [
+        "R11",
+        "medium"
+      ],
+      [
+        "R12",
+        "medium"
+      ]
+    ],
+    "impact_by_rule": [
+      [
+        "R01",
+        1
+      ],
+      [
+        "R02",
+        1
+      ],
+      [
+        "R03",
+        1
+      ],
+      [
+        "R04",
+        1
+      ],
+      [
+        "R05",
+        1
+      ],
+      [
+        "R06",
+        1
+      ],
+      [
+        "R07",
+        1
+      ],
+      [
+        "R08",
+        1
+      ],
+      [
+        "R09",
+        1
+      ],
+      [
+        "R10",
+        1
+      ],
+      [
+        "R11",
+        1
+      ],
+      [
+        "R12",
+        1
+      ]
+    ],
+    "threshold_basis": "公开 AAPL 开发样例的工程运行政策；net_sales 取自已生产事实。严重度/影响面仅中性演示分档，不是经真实标签校准的风险政策。所有新比较阈值、同业样本门及人工/自动核验资格保持未配置，禁止用猜测常数充已冻结业务政策。"
+  },
+  "resources": {
+    "schema_version": "p5-resource-policy-v1",
+    "profile": "aapl-2025-public-foundation-only-v1",
+    "basis": [
+      "2026-10-18 只读盘点：1 份原件 1520322 字节、88 条事实、源格原文累计 717 UTF-8 字节；此配置仅限该冻结样例",
+      "快照/报告各 1048576 字节沿用现有检索响应工程上限，须由样例实测复核；不是生产容量承诺",
+      "32 States/128 actions/2 repairs 复用 P4 常量；128 hypotheses 为不高于动作上限的首链约束",
+      "SQL/计算各 60000ms 沿用现有检索请求 60s 上限；每条事实检查取消，长计算必须在线程内"
+    ],
+    "max_documents": 36,
+    "max_peer_documents": 3,
+    "max_facts": 88,
+    "max_original_bytes": 27370470,
+    "max_text_bytes": 100000,
+    "max_snapshot_bytes": 1048576,
+    "max_report_bytes": 1048576,
+    "max_hypotheses": 128,
+    "max_states": 32,
+    "max_actions": 128,
+    "max_repairs": 2,
+    "sql_timeout_ms": 60000,
+    "compute_timeout_ms": 60000,
+    "cancellation_batch": 1
+  }
+}
