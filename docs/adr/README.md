@@ -1,6 +1,6 @@
 # ADR 索引
 
-P5 R04 [0066 成本展示符号契约](./0066-p5-r04-qualified-cost-presentation.md)为提议修订版2；[六项审查与真实算式／兼容基线](../implementation/2026-10-29-p5-r04-sign-contract-review.md)已完成，核心实现尚未启动。
+P5 R04 [0066 成本展示符号契约](./0066-p5-r04-qualified-cost-presentation.md)修订版2已采纳；[契约基础及六命题准备](../implementation/2026-10-29-p5-r04-cost-contract-foundation.md)完成，来源登记、规则与报告接线及六视图准入仍开放。
 
 
 架构决策记录（Architecture Decision Record）。每条 ADR 回答四个问题：
