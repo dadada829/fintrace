@@ -1,5 +1,6 @@
 """在独立新开发库摄取已签收Lottery原件，并以只读reader回读。"""
 
+import argparse
 import asyncio
 import gzip
 import hashlib
@@ -178,5 +179,29 @@ async def main():
     print(json.dumps(counts))
 
 
+async def freeze():
+    if not (BASE / "readback.json").exists():
+        raise ValueError("必须先有实际摄取回读")
+    helpers = helper()
+    if not (BASE / "reader-binding.json").exists():
+        await helpers.freeze_environment()
+    await helpers.freeze_environment(check=True)
+    save(
+        "environment-verification.json",
+        {
+            "binding_file_sha256": hashlib.sha256(
+                (BASE / "reader-binding.json").read_bytes()
+            ).hexdigest(),
+            "verified_by_independent_reader": True,
+            "new_gold": 0,
+            "model_calls": 0,
+        },
+    )
+    print("实际来源环境已冻结并复核")
+
+
 if __name__ == "__main__":
-    asyncio.run(main())
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--freeze-environment", action="store_true")
+    args = parser.parse_args()
+    asyncio.run(freeze() if args.freeze_environment else main())

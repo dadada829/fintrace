@@ -9,3 +9,7 @@
 首次摄取提交后，回读校验把数据库NULL与解析空字符串判成不一致；按旧来源核验约定统一空文本表示后，16块回读一致。恢复时复用已提交文档，禁止重复创建主体；回读恢复前一次重复执行曾触发CIK唯一约束并回滚，没有重复文档。脚本现按冻结摄取回执恢复，成功回执存在时拒绝重跑。Ruff／格式及提交检查通过；没有修改产品核心或运行全量业务测试。
 
 复现入口为scripts/p5_register_lottery_fy2023_source.py。后继需冻结实际来源环境、为完整Disclosure构造命题并绑定已签收分类，再执行数字类型／引用／R11报告核验。当前只有来源摄取和回读完成，没有新增Gold或将旧图片案未评估项改为通过；旧R11分母保持。
+
+## 后继环境冻结
+
+摄取提交4cc99f3后自动继续，以受限reader完成snapshot_environment及verify_environment，两次连接确认实际来源环境一致。reader-binding.json冻结数据库／角色／迁移／结构及表计数等身份，environment-verification.json绑定该文件SHA；均在上述证据目录归档。复核入口为同一脚本--freeze-environment，不重摄取、不新增事实或Gold。Disclosure及R11运行准入仍待后继构造。

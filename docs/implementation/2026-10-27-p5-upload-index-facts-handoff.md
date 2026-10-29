@@ -416,3 +416,5 @@ ADR-0065技术链和现有两份真实签收的消费验证已完成。后续R10
 ### 10.15 Lottery FY2023实际摄取与独立回读完成
 
 [新专用开发库摄取](2026-10-29-p5-r11-lottery-runtime.md)已执行：1原件／1307块／65表／1063切片，完整审计区段16块回读一致，意见段落绑定唯一真实生产切片。独立reader只读事务核对原件SHA与字节数；事实／向量／模型增量0。由负责人运行新批次脚本，未称工程账户新部署验收。后继继续实际环境冻结、Disclosure完整命题和数字引用／R11报告核验；原签收不重问，旧图片案和Gold保持。
+
+来源环境后继已由受限reader实际冻结并verify_environment通过，见Lottery运行证据目录reader-binding.json及environment-verification.json；入口为摄取脚本--freeze-environment，原摄取身份保持。下一步从该实际环境和已签收分类构造Disclosure、数字类型及报告。
