@@ -1,0 +1,354 @@
+{
+  "schema_version": "p5-diligence-inputs-v1",
+  "target": {
+    "schema_version": "p5-snapshot-artifact-v1",
+    "snapshot_sha256": "4679a7b9177e7fba04623f90d33c26b9c0e927aab953ef1b846330d221703f78",
+    "snapshot": {
+      "schema_version": "p5-facts-snapshot-v1",
+      "analysis": {
+        "schema_version": "p5-analysis-scope-v1",
+        "entity_id": "34e92e83-375d-43e2-bec2-3f33def336d8",
+        "scope": "consolidated",
+        "currency": "USD",
+        "periods": [
+          {
+            "kind": "duration",
+            "start": "2023-01-01",
+            "end": "2023-12-31"
+          }
+        ],
+        "documents": [
+          {
+            "doc_id": "303aa61b-7fdb-4836-9bd3-22b670d8cd50",
+            "file_sha256": "9418056864d9e92f9b4ec23dabe1c438094401798052e4fb76b558f40c700595",
+            "version": 1,
+            "source_kind": "html_filing",
+            "original_bytes": 1983073,
+            "parser_version": "p5-lottery-source-0b384c71f5bf8622"
+          }
+        ]
+      },
+      "environment": {
+        "binding_sha256": "0d6afeb76d4a851643973db11b96da03a081d0a5ca52a59d09e4c006eab0ef47",
+        "schema_sha256": "8538a09d2780c5744f3e8c7dafb76b7779e51bb2000ec137ef2fe572a87181de",
+        "migration_revisions": [
+          "20261027_1400_product_budget"
+        ],
+        "validation_version": "p5-r11-real-readonly-source-binding-v1"
+      },
+      "decimal_policy": {
+        "precision": 28,
+        "rounding": "ROUND_HALF_EVEN",
+        "version": "p5-decimal-v1-p2-default-context"
+      },
+      "facts": [],
+      "gaps": [
+        {
+          "reason": "missing_input",
+          "detail": "本批仅接入已核验审计意见，未生产或准入财务指标；其他规则保留未评估",
+          "fact_id": null
+        }
+      ]
+    }
+  },
+  "attribution": null,
+  "retrieval_manifest_sha256": null,
+  "target_profile": null,
+  "peers": [],
+  "disclosures": [
+    {
+      "entity_id": "34e92e83-375d-43e2-bec2-3f33def336d8",
+      "period": {
+        "kind": "duration",
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "rule_code": "R11",
+      "source": {
+        "kind": "narrative",
+        "doc_id": "303aa61b-7fdb-4836-9bd3-22b670d8cd50",
+        "file_sha256": "9418056864d9e92f9b4ec23dabe1c438094401798052e4fb76b558f40c700595",
+        "chunk_id": "20e8a037-05e0-41ff-8bd6-a2e333239287",
+        "block_ids": [
+          "ca50a284-6c35-4cf7-9cf5-931c98040d54"
+        ],
+        "start": 0,
+        "end": 905,
+        "raw_text": "We have audited the accompanying restated consolidated balance sheets of Lottery.com Inc. (the \"Company\") as of December 31, 2023, and 2022, and the related consolidated statements of operations and comprehensive loss, equity, and cash flows for each of the years in the two-year period ended December 31, 2023, and the related notes (collectively referred to as the \"financial statements\"). In our opinion, except for the effects of the Company having not filed its 2023 and 2022 United States federal and state corporate income tax returns as described in note 11 of the financial statements, the financial statements present fairly, in all material respects, the financial position of the Company as of December 31, 2023, and 2022, and the results of its operations and its cash flows for the years then ended in conformity with accounting principles generally accepted in the United States of America.",
+        "raw_sha256": "8ab48dedd82051f5bd15ce2fb711c9ef8f71c5eb8716dc4af950b0dadf6e2f09",
+        "page": null,
+        "source_anchor": "document[1]>type[1]>sequence[1]>filename[1]>text[1]>html[1]>body[1]>p[1500]#1"
+      },
+      "classification": "qualified",
+      "material": null,
+      "receipt": {
+        "source_sha256": "8ab48dedd82051f5bd15ce2fb711c9ef8f71c5eb8716dc4af950b0dadf6e2f09",
+        "proposition_sha256": "90d38d4bb2696bf85aa6e8f6ab3bc903eb655583a0ef95c05f9213062c66e309",
+        "actor": "user",
+        "version": "lottery-fy2023-independent-review-v1",
+        "mode": "human_verified",
+        "reason": "签收为独立保留意见候选，仅开发；原答复SHA=143603fba940ac767562c49060c5e279701a7663e5733df8c73357c22716f903"
+      }
+    }
+  ],
+  "cash_compositions": [],
+  "evidence_revisions": [
+    {
+      "revision": 0,
+      "evidence": [],
+      "failures": [],
+      "retrieval_requests": []
+    }
+  ],
+  "candidate_causes": [],
+  "text_numbers": [
+    {
+      "source_sha256": "8ab48dedd82051f5bd15ce2fb711c9ef8f71c5eb8716dc4af950b0dadf6e2f09",
+      "start": 121,
+      "end": 123,
+      "kind": "date",
+      "fact_id": null
+    },
+    {
+      "source_sha256": "8ab48dedd82051f5bd15ce2fb711c9ef8f71c5eb8716dc4af950b0dadf6e2f09",
+      "start": 125,
+      "end": 129,
+      "kind": "date",
+      "fact_id": null
+    },
+    {
+      "source_sha256": "8ab48dedd82051f5bd15ce2fb711c9ef8f71c5eb8716dc4af950b0dadf6e2f09",
+      "start": 135,
+      "end": 139,
+      "kind": "date",
+      "fact_id": null
+    },
+    {
+      "source_sha256": "8ab48dedd82051f5bd15ce2fb711c9ef8f71c5eb8716dc4af950b0dadf6e2f09",
+      "start": 302,
+      "end": 304,
+      "kind": "date",
+      "fact_id": null
+    },
+    {
+      "source_sha256": "8ab48dedd82051f5bd15ce2fb711c9ef8f71c5eb8716dc4af950b0dadf6e2f09",
+      "start": 306,
+      "end": 310,
+      "kind": "date",
+      "fact_id": null
+    },
+    {
+      "source_sha256": "8ab48dedd82051f5bd15ce2fb711c9ef8f71c5eb8716dc4af950b0dadf6e2f09",
+      "start": 467,
+      "end": 471,
+      "kind": "date",
+      "fact_id": null
+    },
+    {
+      "source_sha256": "8ab48dedd82051f5bd15ce2fb711c9ef8f71c5eb8716dc4af950b0dadf6e2f09",
+      "start": 476,
+      "end": 480,
+      "kind": "date",
+      "fact_id": null
+    },
+    {
+      "source_sha256": "8ab48dedd82051f5bd15ce2fb711c9ef8f71c5eb8716dc4af950b0dadf6e2f09",
+      "start": 563,
+      "end": 565,
+      "kind": "reference",
+      "fact_id": null
+    },
+    {
+      "source_sha256": "8ab48dedd82051f5bd15ce2fb711c9ef8f71c5eb8716dc4af950b0dadf6e2f09",
+      "start": 715,
+      "end": 717,
+      "kind": "date",
+      "fact_id": null
+    },
+    {
+      "source_sha256": "8ab48dedd82051f5bd15ce2fb711c9ef8f71c5eb8716dc4af950b0dadf6e2f09",
+      "start": 719,
+      "end": 723,
+      "kind": "date",
+      "fact_id": null
+    },
+    {
+      "source_sha256": "8ab48dedd82051f5bd15ce2fb711c9ef8f71c5eb8716dc4af950b0dadf6e2f09",
+      "start": 729,
+      "end": 733,
+      "kind": "date",
+      "fact_id": null
+    }
+  ],
+  "policy": {
+    "schema_version": "p5-business-policy-v1",
+    "equations": {
+      "schema_version": "p5-equation-policy-v1",
+      "calculation_version": "p2-check-equation-relative-1e-6-v1",
+      "decimal": {
+        "precision": 28,
+        "rounding": "ROUND_HALF_EVEN",
+        "version": "p5-decimal-v1-p2-default-context"
+      },
+      "monetary_units": [
+        "元",
+        "千元",
+        "万元",
+        "百万元",
+        "亿元",
+        "thousand",
+        "million",
+        "billion",
+        "currency"
+      ],
+      "basis": "P2 原有 check_equation 相对百万分之一容差，不因新规则调整"
+    },
+    "revenue_metric": null,
+    "max_period_day_difference": null,
+    "divergence_threshold": null,
+    "receivable_days_increase": null,
+    "inventory_days_increase": null,
+    "goodwill_equity_threshold": null,
+    "peer_minimum": null,
+    "peer_iqr_multiplier": null,
+    "peer_interpolation": "linear-n-minus-one",
+    "information_cutoff": "2026-10-18",
+    "qualification_hashes": [
+      "c67c3025ca8311e4478ee8ec89eaca38cca713dbfc2274639cb2c12d09d4ba03",
+      "5ce526603d5666805cd850625806ad6524ba01ee1c8b82e2602bf0968e2202d9",
+      "45a5fcddb2970690022b64747472097af909ccc9a0ac3a0934c1afe5e0533c51",
+      "b8e67c3633bb45717a460d9a5d64907cb6306b6272a35a4c45e61196d1f9254f",
+      "b742a3264c75c2e8ddf971c660d2cd162a9648503d1e4b8c7c562f52d5292c41",
+      "27c735fed777641b58bd50e91e6cdd28eb23869d7f47f21294e6f9d3a87bd451",
+      "04baedd9bcd6af40f8a2b5203e9904dd146fabe848df0629f87da7ecad3100e6",
+      "b78f44c994f23c8d4ecb012e98219b286c91e38b2a46971058e2fcba4f9e8f39",
+      "9a75d1db1a6d82fff5209f1941cc5211f7aeb792bc9abd80db18270fa875c03d",
+      "517f10daa55b782906ffd366710b4229f826b5087caa27fb9f0831071221b9f3",
+      "26cdd3eb0ab062cd742807392f83da761ad091f9530ba9f0cad040b56fa1e421",
+      "ce3aa67d7f677debadb6bf57b31b3f4f87139b140451d014e277df7884b055d7"
+    ],
+    "severity_by_rule": [
+      [
+        "R01",
+        "medium"
+      ],
+      [
+        "R02",
+        "medium"
+      ],
+      [
+        "R03",
+        "medium"
+      ],
+      [
+        "R04",
+        "medium"
+      ],
+      [
+        "R05",
+        "medium"
+      ],
+      [
+        "R06",
+        "medium"
+      ],
+      [
+        "R07",
+        "medium"
+      ],
+      [
+        "R08",
+        "medium"
+      ],
+      [
+        "R09",
+        "medium"
+      ],
+      [
+        "R10",
+        "medium"
+      ],
+      [
+        "R11",
+        "medium"
+      ],
+      [
+        "R12",
+        "medium"
+      ]
+    ],
+    "impact_by_rule": [
+      [
+        "R01",
+        1
+      ],
+      [
+        "R02",
+        1
+      ],
+      [
+        "R03",
+        1
+      ],
+      [
+        "R04",
+        1
+      ],
+      [
+        "R05",
+        1
+      ],
+      [
+        "R06",
+        1
+      ],
+      [
+        "R07",
+        1
+      ],
+      [
+        "R08",
+        1
+      ],
+      [
+        "R09",
+        1
+      ],
+      [
+        "R10",
+        1
+      ],
+      [
+        "R11",
+        1
+      ],
+      [
+        "R12",
+        1
+      ]
+    ],
+    "threshold_basis": "仅已签收后继保留意见，其他政策未扩签"
+  },
+  "resources": {
+    "schema_version": "p5-resource-policy-v1",
+    "profile": "lottery-fy2023-qualified-opinion",
+    "basis": [
+      "单份已摄取开发原件，准入引用 UTF-8 长度实测；零表格事实，max_facts=1 仅为契约最小资源额度",
+      "快照和报告各 1MiB、状态/动作/修复/时间上界沿用现有开发工程配置，非生产承诺"
+    ],
+    "max_documents": 1,
+    "max_peer_documents": 0,
+    "max_facts": 1,
+    "max_original_bytes": 1983073,
+    "max_text_bytes": 905,
+    "max_snapshot_bytes": 1048576,
+    "max_report_bytes": 1048576,
+    "max_hypotheses": 128,
+    "max_states": 32,
+    "max_actions": 128,
+    "max_repairs": 2,
+    "sql_timeout_ms": 60000,
+    "compute_timeout_ms": 60000,
+    "cancellation_batch": 1
+  }
+}

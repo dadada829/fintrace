@@ -112,3 +112,18 @@ def test_reference_kind_and_input_schema_are_frozen():
     assert (
         DiligenceInputs.model_json_schema()["$defs"]["TextNumber"] == TextNumber.model_json_schema()
     )
+
+
+def test_real_lottery_lowercase_note_is_reference_but_tax_years_are_not():
+    record = json.loads(
+        (ROOT / "docs/review/2026-10-29-p5-r11-lottery-runtime-evidence/readback.json").read_bytes()
+    )
+    source = NarrativeSource.model_validate(record["source"])
+    references = reference_number_spans(source.raw_text)
+    assert [source.raw_text[a:b] for a, b in sorted(references)] == ["11"]
+    assert "note 11" in source.raw_text
+
+
+@pytest.mark.parametrize("text", ["note 500 million", "note 9%", "topic 740.25", "NOTE 1,000"])
+def test_case_insensitive_reference_words_still_reject_amounts(text):
+    assert not reference_number_spans(text)

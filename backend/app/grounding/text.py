@@ -8,7 +8,7 @@ from app.diligence.narrative import NUMBER, NarrativeAmount
 from app.ingest.normalize import parse_number
 
 REFERENCE = re.compile(
-    r"(?:\b(?:Topic|Note) [0-9]+\b|(?:\bASU |\(ASU\) )[0-9]{4}-[0-9]{2}\b)"
+    r"(?:\b(?i:Topic|Note) [0-9]+\b|(?:\bASU |\(ASU\) )[0-9]{4}-[0-9]{2}\b)"
     r"(?!\.\d|[0-9,]|\s*%|\s+(?:thousand|million|billion|trillion|percent)\b)"
 )
 
