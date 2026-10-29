@@ -2,6 +2,8 @@
 
 状态：已采纳，修订版2（2026-10-29）。用户明确“按照ADR-0066 推进”，授权按本修订版实施；实现及验收分阶段记录，既有16视图业务签收不重复征询。原稿及实证见[审查记录](../implementation/2026-10-29-p5-r04-sign-contract-review.md)。
 
+实施状态：已完成[开发验收](../implementation/2026-10-29-p5-qualified-cost-acceptance.md)，契约、来源登记、版本4公式及报告、六视图双发布和43完整分母均通过；独立样本、原生抽取与生产门保持。
+
 ## 背景
 
 SAP两份已曝光20-F的六个R04视图中，成本原格为负展示，iXBRL CostOfSales金额为正费用语义。负责人签收的复核卡明确采用正成本算式，仅开发。[原答复](../review/2026-10-29-p5-sap-cash-equations-evidence/user-decision.json)绑定该卡及逐格清单SHA；此次不是重新判断六个标签。
