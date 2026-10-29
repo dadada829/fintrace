@@ -70,6 +70,46 @@ class ReviewReceipt(FrozenContract):
     reason: Name
 
 
+class R04CostPresentation(FrozenContract):
+    """只确认一份原负值成本的展示语义，不保存第二份金额。"""
+
+    cost_fact_id: UUID
+    cost_fact_sha256: Sha256
+    presentation: Literal["expense_negative"] = "expense_negative"
+    review_record_sha256: Sha256
+    review_case_id: Name
+    receipt: ReviewReceipt
+
+    @property
+    def proposition_sha256(self) -> str:
+        from app.runs.canonical import canonical_args_sha256
+
+        return canonical_args_sha256(self.model_dump(mode="json", exclude={"receipt"}))
+
+    @model_validator(mode="after")
+    def bound_review(self) -> Self:
+        if self.receipt.mode != "human_verified":
+            raise ValueError("成本展示首版需要真实独立签收")
+        if self.receipt.proposition_sha256 != self.proposition_sha256:
+            raise ValueError("成本展示回执未绑定完整命题")
+        return self
+
+    def validate_fact(self, fact: SnapshotFact, monetary_units: tuple[str, ...]) -> None:
+        """纯绑定核对；白名单及原签收可信性另由输入／登记入口验证。"""
+        if (fact.fact_id, fact.sha256) != (self.cost_fact_id, self.cost_fact_sha256):
+            raise ValueError("成本展示事实身份或摘要不符")
+        if (
+            fact.metric_code != "cost_of_revenue"
+            or fact.period.kind != "duration"
+            or fact.period.start is None
+            or fact.unit not in monetary_units
+            or fact.value >= 0
+        ):
+            raise ValueError("成本展示仅支持精确发生额的严格负值货币成本")
+        if self.receipt.source_sha256 != fact.source.raw_sha256:
+            raise ValueError("成本展示回执原格摘要不符")
+
+
 class ReceivableStatement(FrozenContract):
     entity_id: UUID
     scope: Scope
