@@ -678,6 +678,30 @@ def render_diligence(
                                 f"  - {labels[measure.name]}："
                                 f"[{display_value(claims[cid], policy)}](#claim-{cid}) 天"
                             )
+                    if rule.code == "R04" and rule.version == "4" and rule.measures:
+                        lines.append(
+                            "  - 方法：仅对已核验费用负展示成本计算相反数，作为派生规范成本；"
+                            "收入减去规范成本与毛利之和，保留原残差方向及容差基数。"
+                            "原格负值与独立来源未核验状态保留；原件舍入限定仍适用，差异不认定财务错误。"
+                        )
+                        for measure in rule.measures:
+                            labels = {
+                                "normalized_cost": "规范成本（派生量）",
+                                "residual": "勾稽残差",
+                                "tolerance": "勾稽容差",
+                            }
+                            cid = identity(
+                                report.input_sha256,
+                                "measure",
+                                rule.code,
+                                rule.period.sha256,
+                                measure.name,
+                            )
+                            lines.append(
+                                f"  - {labels[measure.name]}："
+                                f"[{display_value(claims[cid], policy)}](#claim-{cid}) "
+                                f"{report.analysis_scope.currency}"
+                            )
             if section.name == "治理披露":
                 for notice in report.policy_changes:
                     context = notice.context

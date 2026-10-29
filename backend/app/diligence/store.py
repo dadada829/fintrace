@@ -28,6 +28,7 @@ from app.errors import NotFoundError, RunStateConflictError
 from app.runs.canonical import canonical_args_sha256, canonical_json
 
 if TYPE_CHECKING:
+    from app.diligence.cost_sources import CostSourceContext
     from app.diligence.profile_sources import ProfileSourceContext
     from app.diligence.receivables_source import ReceivableSourceContext
 
@@ -55,9 +56,16 @@ async def register_inputs(
     prepared_by: str,
     receivable_sources: ReceivableSourceContext | None = None,
     profile_sources: ProfileSourceContext | None = None,
+    cost_sources: CostSourceContext | None = None,
 ) -> str:
     if not prepared_by.strip():
         raise ValueError("准备者身份不能为空")
+    if inputs.policy.r04_cost_basis is not None:
+        if cost_sources is None:
+            raise ValueError("新成本政策登记必须提供实际受限成本来源核验上下文")
+        from app.diligence.cost_sources import verify_cost_sources
+
+        await verify_cost_sources(inputs, cost_sources)
     if inputs.schema_version == "p5-diligence-inputs-v3":
         if profile_sources is None:
             raise ValueError("v3登记必须提供实际画像来源核验上下文")

@@ -45,7 +45,7 @@ class Measure(FrozenContract):
 
 class RuleResult(FrozenContract):
     code: Name
-    version: Literal["2", "3"] = "2"
+    version: Literal["2", "3", "4"] = "2"
     period: AnalysisPeriod
     input_sha256: Sha256
     policy_sha256: Sha256
@@ -61,6 +61,8 @@ class RuleResult(FrozenContract):
     def supported_version(self) -> Self:
         if self.version == "3" and self.code != "R07":
             raise ValueError("规则版本3仅用于客户应收专项")
+        if self.version == "4" and self.code != "R04":
+            raise ValueError("规则版本4仅用于已核验负展示成本")
         return self
 
 
@@ -190,6 +192,40 @@ def _numeric(
         )
     if code in ("R04", "R05"):
         if code == "R04":
+            if policy.r04_cost_basis is not None:
+                revenue = select.revenue("revenue")
+                cost = select.fact("cost", "cost_of_revenue")
+                gross = select.value("gross_profit", "gross_profit")
+                presentations = [
+                    p
+                    for p in select.bundle.r04_cost_presentations
+                    if p.cost_fact_id == cost.fact_id and select.bundle.admits(p.receipt)
+                ]
+                if len(presentations) != 1:
+                    raise InputUnavailableError(
+                        "unqualified_evidence", "成本负展示缺少唯一合格核验记录"
+                    )
+                presentation = presentations[0]
+                presentation.validate_fact(cost, policy.equations.monetary_units)
+                normalized = -(cost.value * cost.scale)
+                rhs = normalized + gross
+                residual = revenue - rhs
+                tolerance = Decimal("0.000001") * max(abs(revenue), abs(rhs))
+                return (
+                    abs(residual) > tolerance,
+                    (
+                        Measure(
+                            name="normalized_cost",
+                            value=normalized,
+                            unit="currency",
+                            inputs=(FormulaInput(role="cost", fact_id=cost.fact_id),),
+                        ),
+                        select.measure("residual", residual, "currency"),
+                        select.measure("tolerance", tolerance, "currency"),
+                    ),
+                    (presentation.receipt.sha256,),
+                    None,
+                )
             select.revenue("revenue")
             select.fact("cost", "cost_of_revenue")
             select.fact("gross_profit", "gross_profit")
@@ -459,12 +495,21 @@ def evaluate_rules(
             customer_policy = (
                 definition.code == "R07" and inputs.policy.receivable_basis is not None
             )
+            version = (
+                "3"
+                if customer_policy
+                else (
+                    "4"
+                    if definition.code == "R04" and inputs.policy.r04_cost_basis is not None
+                    else "2"
+                )
+            )
             if not periods:
                 period = inputs.target.snapshot.analysis.periods[0]
                 results.append(
                     RuleResult(
                         code=definition.code,
-                        version="3" if customer_policy else "2",
+                        version=version,
                         period=period,
                         input_sha256=input_sha,
                         policy_sha256=policy_sha,
@@ -571,6 +616,7 @@ def evaluate_rules(
                 results.append(
                     RuleResult(
                         code=definition.code,
+                        version=version,
                         period=period,
                         input_sha256=input_sha,
                         policy_sha256=policy_sha,

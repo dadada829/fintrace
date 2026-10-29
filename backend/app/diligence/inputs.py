@@ -307,6 +307,9 @@ class BusinessPolicy(FrozenContract):
     receivable_basis: Literal["qualified_customer_receivables_v1"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    r04_cost_basis: Literal["qualified_negative_expense_v1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     qualification_hashes: tuple[Sha256, ...] = ()
     severity_by_rule: tuple[tuple[Name, Literal["low", "medium", "high", "critical"]], ...]
     impact_by_rule: tuple[tuple[Name, Annotated[int, Field(strict=True, gt=0)]], ...]
@@ -451,11 +454,35 @@ class DiligenceInputs(FrozenContract):
     customer_review_notes: tuple[ReceivableReviewNote, ...] = Field(
         default=(), exclude_if=lambda value: not value
     )
+    r04_cost_presentations: tuple[R04CostPresentation, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
     policy: BusinessPolicy
     resources: ResourcePolicy
 
     @model_validator(mode="after")
     def coherent_inputs(self) -> Self:
+        if self.schema_version == "p5-diligence-inputs-v1" and (
+            "r04_cost_presentations" in self.model_fields_set
+            or "r04_cost_basis" in self.policy.model_fields_set
+        ):
+            raise ValueError("v1不允许成本展示新字段，包括空值")
+        if self.r04_cost_presentations and self.policy.r04_cost_basis is None:
+            raise ValueError("成本展示证据需要显式新政策")
+        target_facts = {f.fact_id: f for f in self.target.snapshot.facts}
+        cost_ids = [p.cost_fact_id for p in self.r04_cost_presentations]
+        if len(set(cost_ids)) != len(cost_ids):
+            raise ValueError("同一成本事实不能重复展示记录")
+        for presentation in self.r04_cost_presentations:
+            fact = target_facts.get(presentation.cost_fact_id)
+            if fact is None:
+                raise ValueError("成本展示只能绑定目标成本事实")
+            presentation.validate_fact(fact, self.policy.equations.monetary_units)
+        object.__setattr__(
+            self,
+            "r04_cost_presentations",
+            tuple(sorted(self.r04_cost_presentations, key=lambda p: str(p.cost_fact_id))),
+        )
         profiles = (self.target_profile, *(p.profile for p in self.peers))
         modern = self.schema_version == "p5-diligence-inputs-v3"
         if not modern and (
