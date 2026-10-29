@@ -1,0 +1,746 @@
+{
+  "schema_version": "p5-diligence-inputs-v2",
+  "target": {
+    "schema_version": "p5-snapshot-artifact-v1",
+    "snapshot_sha256": "041ca3bf5cfe649d79aebfcc4b95cd05506a3f0cd19c548883f36fb4b42aecc0",
+    "snapshot": {
+      "schema_version": "p5-facts-snapshot-v1",
+      "analysis": {
+        "schema_version": "p5-analysis-scope-v1",
+        "entity_id": "b13cfb61-b3ad-47e4-bdb5-dc5bf1382249",
+        "scope": "consolidated",
+        "currency": "EUR",
+        "periods": [
+          {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2023-12-31"
+          },
+          {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2024-12-31"
+          }
+        ],
+        "documents": [
+          {
+            "doc_id": "605ef191-a64c-4fc6-957a-e16f942e61a3",
+            "file_sha256": "ddd58b7a0d225a9f53d3dbcc328c50b73c6227429345cad3f0a855dc533410e3",
+            "version": 1,
+            "source_kind": "html_filing",
+            "original_bytes": 12023468,
+            "parser_version": "sap-native-ingest-0b384c71f5bf8622"
+          }
+        ]
+      },
+      "environment": {
+        "binding_sha256": "e5ffc68a6b07f0330753677ccba25771c68abad20ee181116454ccd99643e678",
+        "schema_sha256": "8538a09d2780c5744f3e8c7dafb76b7779e51bb2000ec137ef2fe572a87181de",
+        "migration_revisions": [
+          "20261027_1400_product_budget"
+        ],
+        "validation_version": "p5-qualified-cell-v1"
+      },
+      "decimal_policy": {
+        "precision": 28,
+        "rounding": "ROUND_HALF_EVEN",
+        "version": "p5-decimal-v1-p2-default-context"
+      },
+      "facts": [
+        {
+          "fact_id": "18b312cc-7432-450d-8f55-61c96054385b",
+          "entity_id": "b13cfb61-b3ad-47e4-bdb5-dc5bf1382249",
+          "metric_code": "total_current_assets",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2024-12-31"
+          },
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "EUR",
+          "value": "21401",
+          "label": "Total current assets",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "unknown",
+          "source_format": "html_table",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "605ef191-a64c-4fc6-957a-e16f942e61a3",
+            "file_sha256": "ddd58b7a0d225a9f53d3dbcc328c50b73c6227429345cad3f0a855dc533410e3",
+            "table_id": "261b99c3-36db-4682-84ad-9f0c2fdd79c7",
+            "table_ordinal": 197,
+            "cell_id": "8bc9b13d-6163-4811-a7a5-1c6658ce747b",
+            "row": 7,
+            "col": 4,
+            "chunk_id": "76991a14-d9c9-4432-ac6d-c6db634b6536",
+            "page": null,
+            "bbox": null,
+            "raw_text": " 21,401",
+            "raw_sha256": "81bec118925f75a9fe28e6e75174b66789727728f2314c2837b98bd577a9c37f",
+            "header_path": [
+              "​",
+              "2024"
+            ],
+            "cell_value": "21401"
+          }
+        },
+        {
+          "fact_id": "2e3a4eef-d57d-4a8b-9958-f697d70ad386",
+          "entity_id": "b13cfb61-b3ad-47e4-bdb5-dc5bf1382249",
+          "metric_code": "total_assets",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2024-12-31"
+          },
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "EUR",
+          "value": "74122",
+          "label": "Total assets",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "unknown",
+          "source_format": "html_table",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "605ef191-a64c-4fc6-957a-e16f942e61a3",
+            "file_sha256": "ddd58b7a0d225a9f53d3dbcc328c50b73c6227429345cad3f0a855dc533410e3",
+            "table_id": "261b99c3-36db-4682-84ad-9f0c2fdd79c7",
+            "table_ordinal": 197,
+            "cell_id": "ce09c4ba-02f1-447f-a5e2-cf60fa3a4367",
+            "row": 17,
+            "col": 4,
+            "chunk_id": "b9e67041-0d85-4de5-9abd-7b706012255f",
+            "page": null,
+            "bbox": null,
+            "raw_text": " 74,122",
+            "raw_sha256": "749278b6acfb4367e08ff2acad12ac12d37d23ba8523078ba5f8a2695c67cd6d",
+            "header_path": [
+              "​",
+              "2024"
+            ],
+            "cell_value": "74122"
+          }
+        },
+        {
+          "fact_id": "3debeee8-9905-4346-9d98-19d764ced57c",
+          "entity_id": "b13cfb61-b3ad-47e4-bdb5-dc5bf1382249",
+          "metric_code": "total_noncurrent_liabilities",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2024-12-31"
+          },
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "EUR",
+          "value": "9235",
+          "label": "Total non-current liabilities",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "unknown",
+          "source_format": "html_table",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "605ef191-a64c-4fc6-957a-e16f942e61a3",
+            "file_sha256": "ddd58b7a0d225a9f53d3dbcc328c50b73c6227429345cad3f0a855dc533410e3",
+            "table_id": "261b99c3-36db-4682-84ad-9f0c2fdd79c7",
+            "table_ordinal": 197,
+            "cell_id": "786c6762-2975-4009-9816-cba0183a0510",
+            "row": 33,
+            "col": 4,
+            "chunk_id": "6ffae2c6-782c-4605-928e-4b8340e24d27",
+            "page": null,
+            "bbox": null,
+            "raw_text": " 9,235",
+            "raw_sha256": "8bb2b2a6c7bbe4f48ca20fe26665988c6fd29625c7aa7ffabeba111a15d87672",
+            "header_path": [
+              "​",
+              "2024"
+            ],
+            "cell_value": "9235"
+          }
+        },
+        {
+          "fact_id": "4dc42b59-a16a-40c0-85c1-43094b0090ac",
+          "entity_id": "b13cfb61-b3ad-47e4-bdb5-dc5bf1382249",
+          "metric_code": "total_current_assets",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2023-12-31"
+          },
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "EUR",
+          "value": "20571",
+          "label": "Total current assets",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "unknown",
+          "source_format": "html_table",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "605ef191-a64c-4fc6-957a-e16f942e61a3",
+            "file_sha256": "ddd58b7a0d225a9f53d3dbcc328c50b73c6227429345cad3f0a855dc533410e3",
+            "table_id": "261b99c3-36db-4682-84ad-9f0c2fdd79c7",
+            "table_ordinal": 197,
+            "cell_id": "0043ac81-bf85-4a2d-a25c-3aa957a01775",
+            "row": 7,
+            "col": 6,
+            "chunk_id": "76991a14-d9c9-4432-ac6d-c6db634b6536",
+            "page": null,
+            "bbox": null,
+            "raw_text": " 20,571",
+            "raw_sha256": "da56fc9ba9c672acec894b05168ca59e3e44688a646a1bd4a6ff8e7da1163fab",
+            "header_path": [
+              "​",
+              "2023"
+            ],
+            "cell_value": "20571"
+          }
+        },
+        {
+          "fact_id": "6c084d18-d2ac-4444-a952-93032243b36b",
+          "entity_id": "b13cfb61-b3ad-47e4-bdb5-dc5bf1382249",
+          "metric_code": "total_noncurrent_liabilities",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2023-12-31"
+          },
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "EUR",
+          "value": "10284",
+          "label": "Total non-current liabilities",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "unknown",
+          "source_format": "html_table",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "605ef191-a64c-4fc6-957a-e16f942e61a3",
+            "file_sha256": "ddd58b7a0d225a9f53d3dbcc328c50b73c6227429345cad3f0a855dc533410e3",
+            "table_id": "261b99c3-36db-4682-84ad-9f0c2fdd79c7",
+            "table_ordinal": 197,
+            "cell_id": "277ce130-6d43-4107-a150-bd4a200f3006",
+            "row": 33,
+            "col": 6,
+            "chunk_id": "6ffae2c6-782c-4605-928e-4b8340e24d27",
+            "page": null,
+            "bbox": null,
+            "raw_text": " 10,284",
+            "raw_sha256": "18bc70c63fea9b8344ff595e99e7ad0b688174ad3a624555fbac9ac3ac5ec77e",
+            "header_path": [
+              "​",
+              "2023"
+            ],
+            "cell_value": "10284"
+          }
+        },
+        {
+          "fact_id": "770145d2-0a31-4a0a-bf38-fbcb62a90f66",
+          "entity_id": "b13cfb61-b3ad-47e4-bdb5-dc5bf1382249",
+          "metric_code": "total_liabilities",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2024-12-31"
+          },
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "EUR",
+          "value": "28314",
+          "label": "Total liabilities",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "unknown",
+          "source_format": "html_table",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "605ef191-a64c-4fc6-957a-e16f942e61a3",
+            "file_sha256": "ddd58b7a0d225a9f53d3dbcc328c50b73c6227429345cad3f0a855dc533410e3",
+            "table_id": "261b99c3-36db-4682-84ad-9f0c2fdd79c7",
+            "table_ordinal": 197,
+            "cell_id": "9e4b6422-d6df-41b7-afe3-cc18e2334bdd",
+            "row": 34,
+            "col": 4,
+            "chunk_id": "2c2de18b-40dc-4e43-b7ed-727bc7574be5",
+            "page": null,
+            "bbox": null,
+            "raw_text": " 28,314",
+            "raw_sha256": "c47a40affd886333e357c4c89bb7adf43e82f6a940c5c1e99485da2b8dbcf1ee",
+            "header_path": [
+              "​",
+              "2024"
+            ],
+            "cell_value": "28314"
+          }
+        },
+        {
+          "fact_id": "880c8a27-9839-4e78-a472-99627af32d7e",
+          "entity_id": "b13cfb61-b3ad-47e4-bdb5-dc5bf1382249",
+          "metric_code": "total_current_liabilities",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2023-12-31"
+          },
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "EUR",
+          "value": "14641",
+          "label": "Total current liabilities",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "unknown",
+          "source_format": "html_table",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "605ef191-a64c-4fc6-957a-e16f942e61a3",
+            "file_sha256": "ddd58b7a0d225a9f53d3dbcc328c50b73c6227429345cad3f0a855dc533410e3",
+            "table_id": "261b99c3-36db-4682-84ad-9f0c2fdd79c7",
+            "table_ordinal": 197,
+            "cell_id": "5c33d12b-0393-4399-b8d6-6f9e63b85823",
+            "row": 25,
+            "col": 6,
+            "chunk_id": "b518eead-e878-4327-9a15-1fc17871fd95",
+            "page": null,
+            "bbox": null,
+            "raw_text": " 14,641",
+            "raw_sha256": "f9027b878ccd9f381ca45d354993b6975c2a39d281c003099c3c2d0982c4e981",
+            "header_path": [
+              "​",
+              "2023"
+            ],
+            "cell_value": "14641"
+          }
+        },
+        {
+          "fact_id": "9ac33cba-0941-43e1-86d8-2c4d202d9fb7",
+          "entity_id": "b13cfb61-b3ad-47e4-bdb5-dc5bf1382249",
+          "metric_code": "total_noncurrent_assets",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2024-12-31"
+          },
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "EUR",
+          "value": "52721",
+          "label": "Total non-current assets",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "unknown",
+          "source_format": "html_table",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "605ef191-a64c-4fc6-957a-e16f942e61a3",
+            "file_sha256": "ddd58b7a0d225a9f53d3dbcc328c50b73c6227429345cad3f0a855dc533410e3",
+            "table_id": "261b99c3-36db-4682-84ad-9f0c2fdd79c7",
+            "table_ordinal": 197,
+            "cell_id": "1b75f3cf-53f0-478d-b6d5-e344268c92af",
+            "row": 16,
+            "col": 4,
+            "chunk_id": "327564c9-6ab8-417d-bb3d-306500998a38",
+            "page": null,
+            "bbox": null,
+            "raw_text": " 52,721",
+            "raw_sha256": "84376b07a5a4832a8c431a722cfd18c13297f2bab4dec383a110068a34d0e20a",
+            "header_path": [
+              "​",
+              "2024"
+            ],
+            "cell_value": "52721"
+          }
+        },
+        {
+          "fact_id": "b88587ec-34df-4177-8a8b-43f90d9d27cf",
+          "entity_id": "b13cfb61-b3ad-47e4-bdb5-dc5bf1382249",
+          "metric_code": "total_current_liabilities",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2024-12-31"
+          },
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "EUR",
+          "value": "19079",
+          "label": "Total current liabilities",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "unknown",
+          "source_format": "html_table",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "605ef191-a64c-4fc6-957a-e16f942e61a3",
+            "file_sha256": "ddd58b7a0d225a9f53d3dbcc328c50b73c6227429345cad3f0a855dc533410e3",
+            "table_id": "261b99c3-36db-4682-84ad-9f0c2fdd79c7",
+            "table_ordinal": 197,
+            "cell_id": "d41a4215-b7aa-4388-8cc4-539d3d7fbd5a",
+            "row": 25,
+            "col": 4,
+            "chunk_id": "b518eead-e878-4327-9a15-1fc17871fd95",
+            "page": null,
+            "bbox": null,
+            "raw_text": " 19,079",
+            "raw_sha256": "f1a99dc9f03e1864f7cc4544c28b75a0b489443eb43c983201b8972376273832",
+            "header_path": [
+              "​",
+              "2024"
+            ],
+            "cell_value": "19079"
+          }
+        },
+        {
+          "fact_id": "cb47c8d2-367d-4672-89a7-c6a0053171a0",
+          "entity_id": "b13cfb61-b3ad-47e4-bdb5-dc5bf1382249",
+          "metric_code": "total_liabilities",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2023-12-31"
+          },
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "EUR",
+          "value": "24925",
+          "label": "Total liabilities",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "unknown",
+          "source_format": "html_table",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "605ef191-a64c-4fc6-957a-e16f942e61a3",
+            "file_sha256": "ddd58b7a0d225a9f53d3dbcc328c50b73c6227429345cad3f0a855dc533410e3",
+            "table_id": "261b99c3-36db-4682-84ad-9f0c2fdd79c7",
+            "table_ordinal": 197,
+            "cell_id": "5e20f871-9aa3-43af-8f3c-887c19e7341a",
+            "row": 34,
+            "col": 6,
+            "chunk_id": "2c2de18b-40dc-4e43-b7ed-727bc7574be5",
+            "page": null,
+            "bbox": null,
+            "raw_text": " 24,925",
+            "raw_sha256": "18f3fdbc18de6a1ab5ad0d8eeeee495310ea51d06a57edafd33a4c4c9f8083dd",
+            "header_path": [
+              "​",
+              "2023"
+            ],
+            "cell_value": "24925"
+          }
+        },
+        {
+          "fact_id": "d70c2e36-1e7e-44ea-9c0d-78217779b714",
+          "entity_id": "b13cfb61-b3ad-47e4-bdb5-dc5bf1382249",
+          "metric_code": "total_noncurrent_assets",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2023-12-31"
+          },
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "EUR",
+          "value": "47760",
+          "label": "Total non-current assets",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "unknown",
+          "source_format": "html_table",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "605ef191-a64c-4fc6-957a-e16f942e61a3",
+            "file_sha256": "ddd58b7a0d225a9f53d3dbcc328c50b73c6227429345cad3f0a855dc533410e3",
+            "table_id": "261b99c3-36db-4682-84ad-9f0c2fdd79c7",
+            "table_ordinal": 197,
+            "cell_id": "4286dba8-c0d0-4c29-9760-d7e0b66715cd",
+            "row": 16,
+            "col": 6,
+            "chunk_id": "327564c9-6ab8-417d-bb3d-306500998a38",
+            "page": null,
+            "bbox": null,
+            "raw_text": " 47,760",
+            "raw_sha256": "7761a4ab625b156d10acf4c8f1316ab02c0db51ccd45e4c217fa5d73d4e9f6f2",
+            "header_path": [
+              "​",
+              "2023"
+            ],
+            "cell_value": "47760"
+          }
+        },
+        {
+          "fact_id": "df0a52e3-35a6-4b5c-ab44-470b813d4a1d",
+          "entity_id": "b13cfb61-b3ad-47e4-bdb5-dc5bf1382249",
+          "metric_code": "total_assets",
+          "scope": "consolidated",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2023-12-31"
+          },
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "EUR",
+          "value": "68331",
+          "label": "Total assets",
+          "extractor": "rule",
+          "confidence": "0.9",
+          "unit_source": "table",
+          "period_precision": "exact",
+          "xbrl_agreement": "no_data",
+          "source_authority": "unknown",
+          "source_format": "html_table",
+          "source": {
+            "kind": "table_cell",
+            "doc_id": "605ef191-a64c-4fc6-957a-e16f942e61a3",
+            "file_sha256": "ddd58b7a0d225a9f53d3dbcc328c50b73c6227429345cad3f0a855dc533410e3",
+            "table_id": "261b99c3-36db-4682-84ad-9f0c2fdd79c7",
+            "table_ordinal": 197,
+            "cell_id": "d6db87a1-1fe9-435a-8c53-c5f431f21526",
+            "row": 17,
+            "col": 6,
+            "chunk_id": "b9e67041-0d85-4de5-9abd-7b706012255f",
+            "page": null,
+            "bbox": null,
+            "raw_text": " 68,331",
+            "raw_sha256": "c284a9335f420da27bf5eddccfc6e0dc62c029198de0f88b3e5a4fda33ee3058",
+            "header_path": [
+              "​",
+              "2023"
+            ],
+            "cell_value": "68331"
+          }
+        }
+      ],
+      "gaps": []
+    }
+  },
+  "attribution": null,
+  "retrieval_manifest_sha256": null,
+  "target_profile": null,
+  "peers": [],
+  "disclosures": [],
+  "cash_compositions": [],
+  "evidence_revisions": [
+    {
+      "revision": 0,
+      "evidence": [],
+      "failures": [],
+      "retrieval_requests": []
+    }
+  ],
+  "candidate_causes": [],
+  "text_numbers": [],
+  "policy": {
+    "schema_version": "p5-business-policy-v1",
+    "equations": {
+      "schema_version": "p5-equation-policy-v1",
+      "calculation_version": "p2-check-equation-relative-1e-6-v1",
+      "decimal": {
+        "precision": 28,
+        "rounding": "ROUND_HALF_EVEN",
+        "version": "p5-decimal-v1-p2-default-context"
+      },
+      "monetary_units": [
+        "元",
+        "千元",
+        "万元",
+        "百万元",
+        "亿元",
+        "thousand",
+        "million",
+        "billion",
+        "currency"
+      ],
+      "basis": "P2 原有 check_equation 相对百万分之一容差，不因新规则调整"
+    },
+    "revenue_metric": null,
+    "max_period_day_difference": null,
+    "divergence_threshold": null,
+    "receivable_days_increase": null,
+    "inventory_days_increase": null,
+    "goodwill_equity_threshold": null,
+    "peer_minimum": null,
+    "peer_iqr_multiplier": null,
+    "peer_interpolation": "linear-n-minus-one",
+    "information_cutoff": "2026-10-18",
+    "qualification_hashes": [],
+    "severity_by_rule": [
+      [
+        "R01",
+        "medium"
+      ],
+      [
+        "R02",
+        "medium"
+      ],
+      [
+        "R03",
+        "medium"
+      ],
+      [
+        "R04",
+        "medium"
+      ],
+      [
+        "R05",
+        "medium"
+      ],
+      [
+        "R06",
+        "medium"
+      ],
+      [
+        "R07",
+        "medium"
+      ],
+      [
+        "R08",
+        "medium"
+      ],
+      [
+        "R09",
+        "medium"
+      ],
+      [
+        "R10",
+        "medium"
+      ],
+      [
+        "R11",
+        "medium"
+      ],
+      [
+        "R12",
+        "medium"
+      ]
+    ],
+    "impact_by_rule": [
+      [
+        "R01",
+        1
+      ],
+      [
+        "R02",
+        1
+      ],
+      [
+        "R03",
+        1
+      ],
+      [
+        "R04",
+        1
+      ],
+      [
+        "R05",
+        1
+      ],
+      [
+        "R06",
+        1
+      ],
+      [
+        "R07",
+        1
+      ],
+      [
+        "R08",
+        1
+      ],
+      [
+        "R09",
+        1
+      ],
+      [
+        "R10",
+        1
+      ],
+      [
+        "R11",
+        1
+      ],
+      [
+        "R12",
+        1
+      ]
+    ],
+    "threshold_basis": "SAP已签收小计标签，沿用原容差并保留舍入限定；不认定财务错误"
+  },
+  "resources": {
+    "schema_version": "p5-resource-policy-v1",
+    "profile": "sap-subtotal-native-readonly",
+    "basis": [
+      "2026-10-18 只读盘点：1 份原件 1520322 字节、88 条事实、源格原文累计 717 UTF-8 字节；此配置仅限该冻结样例",
+      "快照/报告各 1048576 字节沿用现有检索响应工程上限，须由样例实测复核；不是生产容量承诺",
+      "32 States/128 actions/2 repairs 复用 P4 常量；128 hypotheses 为不高于动作上限的首链约束",
+      "SQL/计算各 60000ms 沿用现有检索请求 60s 上限；每条事实检查取消，长计算必须在线程内"
+    ],
+    "max_documents": 1,
+    "max_peer_documents": 0,
+    "max_facts": 12,
+    "max_original_bytes": 12023468,
+    "max_text_bytes": 717,
+    "max_snapshot_bytes": 1048576,
+    "max_report_bytes": 1048576,
+    "max_hypotheses": 128,
+    "max_states": 32,
+    "max_actions": 128,
+    "max_repairs": 2,
+    "sql_timeout_ms": 60000,
+    "compute_timeout_ms": 60000,
+    "cancellation_batch": 1
+  }
+}
