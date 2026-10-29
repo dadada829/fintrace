@@ -214,7 +214,7 @@ class AttributionAction:
         audit_config = run.execution_config.get("p7_context_audit")
         if isinstance(audit_config, dict) and audit_config.get("enabled") is True:
             # 审计写失败必须阻止发送；本策略当前只审计、不改变请求体。
-            from app.p7.context import record_attribution_audit
+            from app.diligence.context_audit import record_attribution_audit
 
             await record_attribution_audit(
                 factory,

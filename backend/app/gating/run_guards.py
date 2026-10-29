@@ -1,4 +1,4 @@
-"""P7 开启时对旧 `/runs` 端点施加同一身份与资源约束。
+"""既有运行入口的资源授权适配。
 
 为什么需要这一层：P4 的 run 查询/SSE/取消/恢复和创建入口原本没有认证。
 只在新的 `/p7` 路由上加权限，会让知道 UUID 的调用方绕过 P7 直接读旧接口——
@@ -23,14 +23,14 @@ from sqlalchemy import text
 from app.api.schemas.runs import CreateRunRequest
 from app.errors import ConfigError, ValidationError
 from app.gating.api import current_principal
-from app.gating.identity import Permission
-from app.gating.runtime import GovernanceRuntime
-from app.p7.access import (
+from app.gating.identity import Permission, Principal
+from app.gating.run_access import (
     authorize_published_report,
     load_run_for_operate,
     load_run_for_view,
     operate_precondition,
 )
+from app.gating.runtime import GovernanceRuntime
 
 
 def _enabled(request: Request) -> bool:
@@ -70,9 +70,9 @@ async def protect_legacy_run_operate(request: Request, run_id: uuid.UUID) -> Any
     return operate_precondition(principal)
 
 
-async def protect_legacy_create(request: Request, body: CreateRunRequest) -> None:
+async def protect_legacy_create(request: Request, body: CreateRunRequest) -> Principal | None:
     if not _enabled(request):
-        return
+        return None
     runtime = _runtime(request)
     principal = await current_principal(request)
     principal.require(Permission.CREATE_RUN)
@@ -83,6 +83,7 @@ async def protect_legacy_create(request: Request, body: CreateRunRequest) -> Non
     async with _read_transaction(runtime) as session:
         # 知道 input_sha256 不等于获得创建许可；至少证明输入已在服务端登记。
         await load_inputs(session, body.diligence.input_sha256)
+    return principal
 
 
 async def protect_legacy_report(request: Request, run_id: uuid.UUID) -> None:

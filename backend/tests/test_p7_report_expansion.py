@@ -10,8 +10,8 @@ from typing import Any
 import pytest
 from pydantic import BaseModel
 
+from app.diligence.report_reader import _bounded, _claim_view
 from app.errors import PayloadTooLargeError, RunStateConflictError
-from app.p7.report import _bounded, _claim_view
 
 
 class _Huge(BaseModel):

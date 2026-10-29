@@ -12,23 +12,23 @@ from typing import Any, cast
 import pytest
 from sqlalchemy.dialects import postgresql
 
+from app.api.schemas.read_models import RUN_READ_SCHEMA, decimal_text, isoformat
 from app.db.models.runs import RunEvent
 from app.errors import ForbiddenError
 from app.gating.identity import Permission, Principal
-from app.p7.access import (
+from app.gating.run_access import (
     load_run_for_operate,
     operate_scope,
     run_visibility_clause,
     view_scope,
 )
-from app.p7.contracts import RUN_READ_SCHEMA, decimal_text, isoformat
-from app.p7.cursor import (
+from app.runs.cursor import (
     CursorError,
     decode_run_cursor,
     encode_run_cursor,
     filter_sha256,
 )
-from app.p7.events import build_attempts
+from app.runs.event_projection import build_attempts
 
 
 def principal(*permissions: Permission) -> Principal:

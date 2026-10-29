@@ -62,9 +62,9 @@ def _context_audit_config(runtime: RunsRuntime) -> dict[str, Any]:
 
 @router.post("/runs", status_code=202, summary="提交计划创建编排 run")
 async def create_run(request: Request, body: CreateRunRequest) -> RunView:
-    from app.p7.legacy import protect_legacy_create
+    from app.gating.run_guards import protect_legacy_create
 
-    await protect_legacy_create(request, body)
+    creator = await protect_legacy_create(request, body)
     runtime = _runtime(request)
     if body.kind == "due_diligence":
         if not runtime.config.workflow_enabled:
@@ -114,6 +114,7 @@ async def create_run(request: Request, body: CreateRunRequest) -> RunView:
                 budget_limits=body.budget_limits,
                 execution_config=execution_config,
                 trace_id=get_trace_id(),
+                creator=creator,
             )
         else:
             if body.workflow is None:
@@ -222,7 +223,7 @@ async def diligence_citation(
 
 @router.post("/runs/{run_id}/resume", status_code=202, summary="登记工作流恢复意图")
 async def resume_run(request: Request, run_id: uuid.UUID, body: ResumeRunRequest) -> dict[str, Any]:
-    from app.p7.legacy import protect_legacy_run_operate
+    from app.gating.run_guards import protect_legacy_run_operate
 
     guard = await protect_legacy_run_operate(request, run_id)
     runtime = _runtime(request)
@@ -243,7 +244,7 @@ async def resume_run(request: Request, run_id: uuid.UUID, body: ResumeRunRequest
 
 @router.post("/runs/{run_id}/cancel", status_code=202, summary="登记编排取消意图")
 async def cancel_run(request: Request, run_id: uuid.UUID) -> RunView:
-    from app.p7.legacy import protect_legacy_run_operate
+    from app.gating.run_guards import protect_legacy_run_operate
 
     guard = await protect_legacy_run_operate(request, run_id)
     runtime = _runtime(request)
@@ -254,7 +255,7 @@ async def cancel_run(request: Request, run_id: uuid.UUID) -> RunView:
 
 @router.get("/runs/{run_id}", summary="查询 run 状态与步骤")
 async def get_run(request: Request, run_id: uuid.UUID) -> RunView:
-    from app.p7.legacy import protect_legacy_run_view
+    from app.gating.run_guards import protect_legacy_run_view
 
     await protect_legacy_run_view(request, run_id)
     runtime = _runtime(request)
@@ -269,7 +270,7 @@ async def run_events(
     last_event_id: str | None = Header(default=None),
     after: int = Query(default=0, ge=0),
 ) -> StreamingResponse:
-    from app.p7.legacy import protect_legacy_run_view
+    from app.gating.run_guards import protect_legacy_run_view
 
     await protect_legacy_run_view(request, run_id)
     runtime = _runtime(request)

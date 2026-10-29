@@ -1,4 +1,4 @@
-"""P7 原件读取：只允许读取“当前已发布报告引用到”的来源，先鉴权后触碰字节。
+"""已授权报告的来源原件与安全文本读取。
 
 边界：
 
@@ -20,8 +20,10 @@ from typing import Literal
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.schemas.read_models import SourceBlockView, SourceTextView
 from app.db.models.ingest import Block, Document
 from app.db.models.jobs import IngestJob
+from app.diligence import report_reader
 from app.errors import (
     NotFoundError,
     PayloadTooLargeError,
@@ -30,8 +32,6 @@ from app.errors import (
 )
 from app.gating.identity import Permission, Principal
 from app.ingest.models import SourceKind
-from app.p7 import report as report_reader
-from app.p7.contracts import SourceBlockView, SourceTextView
 
 MAX_SOURCE_BYTES = 64 * 1024 * 1024
 MAX_SOURCE_RANGE_BYTES = 8 * 1024 * 1024

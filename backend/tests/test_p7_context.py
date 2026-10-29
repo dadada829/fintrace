@@ -2,16 +2,22 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import uuid
 
+import pytest
+
 from app.diligence.analysis import prepare_draft
-from app.p7.context import (
+from app.diligence.context_audit import (
     ContextPolicy,
     ContextSection,
     TokenCounter,
     attribution_audit,
+    compress_context,
     compress_sections,
 )
+from app.errors import ValidationError
 from app.rules.engine import evaluate_rules
 from tests.test_p5_evidence import repaired_inputs
 
@@ -99,3 +105,85 @@ def test_policy_is_versioned_and_protected_kinds_are_not_compressed() -> None:
 def test_counter_protocol_is_optional_and_structural() -> None:
     counter: TokenCounter = WordCounter()
     assert counter.count("a b c") == 3
+
+
+def test_output_is_usable_and_matches_audit_hash() -> None:
+    original = _sections()
+    result = compress_context(original, run_id=uuid.uuid4(), step_id=None)
+    assert result.audit.policy_version == "context-compression-v2"
+    assert hashlib.sha256(result.text.encode()).hexdigest() == result.audit.output_sha256
+    assert len(result.text.encode()) == result.audit.after_bytes
+    assert len(result.sections) == len(original) - 1
+    assert result.sections[0] == original[0]
+    assert result.sections[1] == original[1]
+    assert len(original) == 6
+    assert json.loads(result.text)[-1]["text"] == "Completed stage one."
+
+
+@pytest.mark.parametrize(
+    "kind,refs",
+    [
+        ("narrative", ("source-b",)),
+        ("phase_summary", ("source-a",)),
+    ],
+)
+def test_same_words_with_different_provenance_are_retained(kind, refs) -> None:
+    sections = [
+        ContextSection("a", "narrative", "Same sentence.", source_refs=("source-a",)),
+        ContextSection("b", kind, "Same sentence.", source_refs=refs),
+    ]
+    result = compress_context(sections, run_id=uuid.uuid4(), step_id=None)
+    assert result.sections == tuple(sections)
+    assert result.audit.removed == []
+
+
+@pytest.mark.parametrize("value", ["  indented", "a\n  b", "a\r\nb", "a |  b", "`a  b`"])
+def test_structural_whitespace_is_not_rewritten(value) -> None:
+    sections = [ContextSection("a", "narrative", value)]
+    result = compress_context(sections, run_id=uuid.uuid4(), step_id=None)
+    assert result.sections == tuple(sections)
+    assert result.audit.input_sha256 == result.audit.output_sha256
+
+
+def test_custom_policy_cannot_unprotect_evidence() -> None:
+    section = ContextSection("fact", "facts", "Text  with spaces.")
+    policy = ContextPolicy(protected_kinds=frozenset(), compressible_kinds=frozenset({"facts"}))
+    result = compress_context([section], run_id=uuid.uuid4(), step_id=None, policy=policy)
+    assert result.sections == (section,)
+
+
+def test_token_growth_rolls_back_output_and_removal_audit() -> None:
+    class GrowthCounter:
+        id = "test-growth-counter"
+        version = "1"
+
+        def count(self, text: str) -> int:
+            return 10000 - len(text)
+
+    sections = _sections()
+    result = compress_context(sections, run_id=uuid.uuid4(), step_id=None, counter=GrowthCounter())
+    assert result.sections == tuple(sections)
+    assert result.audit.status == "fallback"
+    assert result.audit.removed == []
+    assert result.audit.before_tokens == result.audit.after_tokens
+    assert result.audit.input_sha256 == result.audit.output_sha256
+
+
+def test_duplicate_section_ids_are_rejected() -> None:
+    with pytest.raises(ValidationError, match="item_id"):
+        compress_context(
+            [ContextSection("x", "narrative", "a")] * 2, run_id=uuid.uuid4(), step_id=None
+        )
+
+
+@pytest.mark.parametrize("value", [-1, True, 1.5])
+def test_invalid_token_counts_are_rejected(value) -> None:
+    class InvalidCounter:
+        id = "test-invalid"
+        version = "1"
+
+        def count(self, text):
+            return value
+
+    with pytest.raises(ValidationError, match="非负整数"):
+        compress_context(_sections(), run_id=uuid.uuid4(), step_id=None, counter=InvalidCounter())

@@ -89,7 +89,7 @@ async def protect_legacy_report(request: Request, run_id: uuid.UUID) -> None:
     原有语义（只有配置了 report_export 才保护旧入口）。
     """
     if bool(getattr(request.app.state, "p7_enabled", False)):
-        from app.p7.legacy import protect_legacy_report as p7_protect
+        from app.gating.run_guards import protect_legacy_report as p7_protect
 
         await p7_protect(request, run_id)
         return

@@ -1,5 +1,6 @@
 """Trusted prepared-input reference -> atomic idempotent run creation."""
 
+import hashlib
 from typing import Any
 from uuid import UUID
 
@@ -12,6 +13,7 @@ from app.db.models.runs import Run
 from app.diligence import store
 from app.diligence.plan import business_goal
 from app.errors import RunStateConflictError, ValidationError
+from app.gating.identity import Permission, Principal, load_current_principal
 from app.runs import repository as core
 from app.runs.budget import parse_limits
 from app.runs.canonical import canonical_args_sha256
@@ -46,7 +48,16 @@ async def create_diligence(
     budget_limits: dict[str, Any],
     execution_config: dict[str, Any],
     trace_id: str | None = None,
+    creator: Principal | None = None,
 ) -> Run:
+    if creator is not None:
+        # 创建幂等键按认证主体隔离；匿名旧入口保留原命名空间。
+        namespace = (
+            "p7-"
+            + hashlib.sha256((namespace + "\0" + creator.principal_id).encode("utf-8")).hexdigest()
+        )
+    if creator is not None:
+        execution_config = {**execution_config, "run_creator_id": creator.principal_id}
     async with factory() as session:
         inputs = await store.load_inputs(session, input_sha256)
     if (
@@ -71,6 +82,17 @@ async def create_diligence(
             ),
         }
     )
+
+    async def authorized_existing(session: AsyncSession) -> Run | None:
+        if creator is not None:
+            await load_current_principal(
+                session,
+                creator.principal_id,
+                required_authorization_version=creator.authorization_version,
+                required_permissions=(Permission.CREATE_RUN,),
+            )
+        return await existing_request(session, namespace, request_id, digest)
+
     return await core.create_run(
         factory,
         kind="due_diligence",
@@ -86,4 +108,5 @@ async def create_diligence(
         trace_id=trace_id,
         workflow_request=body.model_dump(mode="json"),
         create_request=(namespace, request_id, digest),
+        existing_request=authorized_existing if creator is not None else None,
     )

@@ -1,4 +1,4 @@
-"""P7 上下文治理（WP06 工程骨架）。
+"""尽调模型请求的上下文组装、保护与审计。
 
 本模块刻意把“能否压缩”与“压缩后质量”分开：
 
@@ -26,22 +26,23 @@ from typing import Any, Protocol
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.schemas.read_models import (
+    ContextAuditPage,
+    ContextAuditView,
+    ContextRemovedView,
+)
 from app.db.models.diligence import DiligenceArtifact
 from app.db.models.runs import RunStep
 from app.diligence import store
 from app.diligence.online import attribution_request_body
 from app.errors import NotFoundError, RunStateConflictError, ValidationError
 from app.gating.identity import Principal
-from app.p7.access import load_run_for_view
-from app.p7.contracts import (
-    ContextAuditPage,
-    ContextAuditView,
-    ContextRemovedView,
-)
+from app.gating.run_access import load_run_for_view
 from app.runs import repository as runs_repository
 from app.runs.canonical import canonical_json
 
 CONTEXT_POLICY_VERSION = "p7-context-v1"
+COMPRESSION_POLICY_VERSION = "context-compression-v2"
 CONTEXT_TEMPLATE_VERSION = "p5-attribution-context-v1"
 
 _NEGATION_OR_CONDITION = re.compile(
@@ -79,6 +80,15 @@ class ContextSection:
     source_refs: tuple[str, ...] = field(default_factory=tuple)
 
 
+@dataclass(frozen=True)
+class CompressedContext:
+    """实际可发送的上下文与对应审计；调用方无需凭摘要重建输出。"""
+
+    sections: tuple[ContextSection, ...]
+    text: str
+    audit: ContextAuditView
+
+
 def _digest(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
@@ -114,16 +124,20 @@ def _token_fields(
 ) -> tuple[int | None, int | None, str | None, str | None, bool]:
     if counter is None:
         return None, None, None, None, False
+    before = counter.count(before_text)
+    after = before if before_text == after_text else counter.count(after_text)
+    if any(type(value) is not int or value < 0 for value in (before, after)):
+        raise ValidationError("token 计数器必须返回非负整数")
     return (
-        counter.count(before_text),
-        counter.count(after_text),
+        before,
+        after,
         counter.id,
         counter.version,
         True,
     )
 
 
-def compress_sections(
+def compress_context(
     sections: list[ContextSection],
     *,
     run_id: uuid.UUID,
@@ -131,17 +145,21 @@ def compress_sections(
     state_id: uuid.UUID | None = None,
     policy: ContextPolicy | None = None,
     counter: TokenCounter | None = None,
-) -> ContextAuditView:
-    policy = policy or ContextPolicy()
+) -> CompressedContext:
+    policy = policy or ContextPolicy(policy_version=COMPRESSION_POLICY_VERSION)
     notes: list[str] = []
     before_text = _render(sections)
     after_sections: list[ContextSection] = []
     removed: list[ContextRemovedView] = []
     protected_fields: list[str] = []
-    seen_narrative: set[str] = set()
+    seen_narrative: set[tuple[str, str, tuple[str, ...]]] = set()
+    if len({section.item_id for section in sections}) != len(sections):
+        raise ValidationError("上下文区块 item_id 必须唯一")
 
     for section in sections:
-        is_protected = section.protected or section.kind in policy.protected_kinds
+        is_protected = section.protected or section.kind in (
+            ContextPolicy().protected_kinds | policy.protected_kinds
+        )
         if is_protected:
             protected_fields.append(section.item_id)
             after_sections.append(section)
@@ -150,12 +168,26 @@ def compress_sections(
             protected_fields.append(section.item_id)
             after_sections.append(section)
             continue
+        # 多行、缩进、Markdown 表格/代码的空白有结构意义，不能当普通叙述规整。
+        structured = (
+            "\n" in section.text
+            or "\r" in section.text
+            or section.text.startswith((" ", "\t"))
+            or any(marker in section.text for marker in ("`", "|"))
+        )
+        if structured:
+            protected_fields.append(section.item_id)
+            after_sections.append(section)
+            continue
         normalized = re.sub(r"[ \t]+", " ", section.text).strip()
         if not _semantics_safe(normalized):
+            protected_fields.append(section.item_id)
             notes.append(f"区块 {section.item_id} 含数字/否定/条件，保留原文，不做语义压缩")
             after_sections.append(section)
             continue
-        if normalized in seen_narrative:
+        # 相同文字在不同来源或不同职责下不等价，不能跨来源删除证据关联。
+        identity = (section.kind, normalized, section.source_refs)
+        if identity in seen_narrative:
             removed.append(
                 ContextRemovedView(
                     item_id=section.item_id,
@@ -166,7 +198,7 @@ def compress_sections(
             )
             notes.append(f"区块 {section.item_id} 与已保留叙述重复，已移除")
             continue
-        seen_narrative.add(normalized)
+        seen_narrative.add(identity)
         if normalized != section.text:
             notes.append(f"区块 {section.item_id} 仅做空白规整")
         after_sections.append(
@@ -185,12 +217,22 @@ def compress_sections(
     before_tokens, after_tokens, counter_id, counter_version, tokens_available = _token_fields(
         before_text, after_text, counter
     )
+    fallback = (
+        before_tokens is not None and after_tokens is not None and after_tokens > before_tokens
+    )
+    if fallback:
+        after_sections = list(sections)
+        after_text = before_text
+        after_bytes = before_bytes
+        after_tokens = before_tokens
+        removed = []
+        notes = ["压缩候选增加 token，已回退到完整原文"]
     status = "compressed" if after_bytes < before_bytes else "unchanged"
     if not tokens_available:
         notes.append("未注入模型 tokenizer；token 指标不可用，不以字符数冒充")
     if before_bytes == after_bytes:
         notes.append("完整输入未缩短，保留原文")
-    return ContextAuditView(
+    audit = ContextAuditView(
         run_id=run_id,
         state_id=state_id,
         step_id=step_id,
@@ -206,11 +248,32 @@ def compress_sections(
         token_counter_version=counter_version,
         token_metrics_available=tokens_available,
         reduction_ratio=_reduction(before_bytes, after_bytes),
-        status=status,
+        status="fallback" if fallback else status,
         protected_fields=protected_fields,
         removed=removed,
         notes=list(dict.fromkeys(notes)),
     )
+    return CompressedContext(tuple(after_sections), after_text, audit)
+
+
+def compress_sections(
+    sections: list[ContextSection],
+    *,
+    run_id: uuid.UUID,
+    step_id: uuid.UUID | None,
+    state_id: uuid.UUID | None = None,
+    policy: ContextPolicy | None = None,
+    counter: TokenCounter | None = None,
+) -> ContextAuditView:
+    """兼容既有仅消费审计的调用；实际压缩输出使用 compress_context。"""
+    return compress_context(
+        sections,
+        run_id=run_id,
+        step_id=step_id,
+        state_id=state_id,
+        policy=policy,
+        counter=counter,
+    ).audit
 
 
 def analyze_model_body(
@@ -392,13 +455,16 @@ async def load_context_audits(
 
 
 __all__ = [
+    "COMPRESSION_POLICY_VERSION",
     "CONTEXT_POLICY_VERSION",
     "CONTEXT_TEMPLATE_VERSION",
+    "CompressedContext",
     "ContextPolicy",
     "ContextSection",
     "TokenCounter",
     "analyze_model_body",
     "attribution_audit",
+    "compress_context",
     "compress_sections",
     "load_context_audits",
     "record_attribution_audit",

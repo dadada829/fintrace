@@ -14,8 +14,8 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import Any
 
+from app.api.schemas.read_models import AttemptView, EventView, isoformat
 from app.db.models.runs import RunEvent
-from app.p7.contracts import AttemptView, EventView, isoformat
 
 STEP_LIFECYCLE: dict[str, str] = {
     "step_started": "running",

@@ -1,4 +1,4 @@
-"""P7 用量与费用读模型（WP05 后端）。
+"""模型用量、费用与预算账本的读取投影。
 
 真相分层（不能混成一张“已花费”表）：
 
@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import re
 import uuid
 from decimal import Decimal
 from typing import Any, Literal
@@ -20,11 +21,7 @@ from typing import Any, Literal
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.runs import BudgetDimension, BudgetLedger, Run, RunStep
-from app.db.models.workflow import RunPlanRevision
-from app.gating.identity import Principal
-from app.p7.access import load_run_for_view
-from app.p7.contracts import (
+from app.api.schemas.read_models import (
     CostBudgetView,
     CostCallView,
     CostCurrencyTotal,
@@ -32,6 +29,10 @@ from app.p7.contracts import (
     CostUsageView,
     CostView,
 )
+from app.db.models.runs import BudgetDimension, BudgetLedger, Run, RunStep
+from app.db.models.workflow import RunPlanRevision
+from app.gating.identity import Principal
+from app.gating.run_access import load_run_for_view
 
 _DIMENSIONS = tuple(item.value for item in BudgetDimension)
 
@@ -161,7 +162,10 @@ def _step_cost(
         )
         return None
     price_basis = result.get("price_basis_sha256")
-    return cost, currency, price_basis if isinstance(price_basis, str) else None
+    if not isinstance(price_basis, str) or re.fullmatch(r"[0-9a-f]{64}", price_basis) is None:
+        notes.append(f"步骤 {step.logical_step_id} 的费用缺少有效冻结价格身份，未计入合计")
+        return None
+    return cost, currency, price_basis
 
 
 def build_cost_view(
@@ -386,11 +390,17 @@ def build_cost_view(
         exposure=exposure,
     )
     settled_tokens = totals.get("tokens", {}).get("settle", Decimal(0))
-    zero_model_confirmed = (not calls and settled_tokens == 0 and len(unknown_refs) == 0) or (
-        bool(calls)
-        and all(item.status == "not_sent" for item in calls)
+    zero_model_confirmed = (
+        not notes
         and settled_tokens == 0
         and len(unknown_refs) == 0
+        and all(
+            item.status == "not_sent"
+            and bool(by_ref.get(item.ref, {}).get("reserve"))
+            and by_ref[item.ref]["reserve"] == by_ref[item.ref]["release"]
+            and not by_ref[item.ref]["settle"]
+            for item in calls
+        )
     )
     if zero_model_confirmed:
         notes.append("完整调用记录证明本次运行未发生可计费模型调用")

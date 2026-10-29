@@ -7,8 +7,10 @@ from decimal import Decimal
 from types import SimpleNamespace
 from typing import Any, cast
 
+import pytest
+
 from app.db.models.runs import BudgetDimension, LedgerOp
-from app.p7.cost import build_cost_view
+from app.runs.cost_view import build_cost_view
 
 
 def _run(**overrides: Any) -> Any:
@@ -139,6 +141,34 @@ def test_settled_call_without_price_is_unknown_not_zero() -> None:
     assert view.zero_model_confirmed is False
 
 
+@pytest.mark.parametrize("basis", [None, "", "not-a-hash"])
+def test_cost_requires_frozen_price_identity(basis) -> None:
+    step = _step(
+        _settled_receipt(),
+        {
+            "actual_cost": "1.25",
+            "cost_currency": "USD",
+            "price_basis_sha256": basis,
+        },
+    )
+    view = build_cost_view(_run(), [step], [], {})
+    assert view.calls[0].cost_status == "unknown_price"
+    assert view.currency_totals == []
+
+
+@pytest.mark.parametrize(
+    "receipt",
+    [
+        {"metered_retrieval": {"version": 2}},
+        {"metered_retrieval": {"version": 1, "calls": []}},
+        _settled_receipt(state="not_sent"),
+    ],
+)
+def test_incomplete_receipts_cannot_prove_zero_model(receipt) -> None:
+    view = build_cost_view(_run(), [_step(receipt)], [], {})
+    assert view.zero_model_confirmed is False
+
+
 def test_unknown_and_not_sent_attempts_are_separated() -> None:
     run = _run()
     unknown = _step(_settled_receipt(ref="ref-u", state="unknown"), {})
@@ -204,11 +234,11 @@ def test_currencies_are_not_summed_together() -> None:
     run = _run()
     usd = _step(
         _settled_receipt(ref="usd"),
-        {"actual_cost": "1.25", "cost_currency": "USD"},
+        {"actual_cost": "1.25", "cost_currency": "USD", "price_basis_sha256": "a" * 64},
     )
     eur = _step(
         _settled_receipt(ref="eur"),
-        {"actual_cost": "2.50", "cost_currency": "EUR"},
+        {"actual_cost": "2.50", "cost_currency": "EUR", "price_basis_sha256": "a" * 64},
     )
     view = build_cost_view(cast(Any, run), [cast(Any, usd), cast(Any, eur)], [], {})
     assert [(item.currency, item.computed_cost) for item in view.currency_totals] == [
@@ -221,7 +251,10 @@ def test_currencies_are_not_summed_together() -> None:
 
 def test_budget_exposure_and_negative_available_are_reported_not_hidden() -> None:
     run = _run(budget_limits={"tokens": "10", "tool_calls": "1", "replans": "0"})
-    step = _step(_settled_receipt(), {"actual_cost": "1", "cost_currency": "USD"})
+    step = _step(
+        _settled_receipt(),
+        {"actual_cost": "1", "cost_currency": "USD", "price_basis_sha256": "a" * 64},
+    )
     ledger = [
         cast(Any, _ledger("ref-1", BudgetDimension.TOKENS, LedgerOp.RESERVE, "100")),
         cast(Any, _ledger("ref-1", BudgetDimension.TOOL_CALLS, LedgerOp.RESERVE, "1")),

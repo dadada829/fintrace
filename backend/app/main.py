@@ -46,8 +46,8 @@ from app.api.routers import (
     governance,
     health,
     meta,
-    p7,
     retrieve,
+    run_views,
     runs,
     upload_product,
 )
@@ -537,7 +537,7 @@ def _register_routes(app: FastAPI, manager: ConfigManager) -> None:
     app.include_router(runs.router, prefix=prefix)
     app.include_router(governance.router, prefix=prefix)
     # P7 读取面：路由常挂；缺少 P6 治理运行时/身份时由依赖 fail-closed。
-    app.include_router(p7.router, prefix=prefix)
+    app.include_router(run_views.router, prefix=prefix)
 
 
 def get_app_config() -> ConfigManager:

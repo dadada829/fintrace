@@ -7,15 +7,15 @@ from typing import Any, cast
 
 import pytest
 
-from app.errors import PayloadTooLargeError, ValidationError
-from app.ingest.models import SourceKind
-from app.p7.sources import (
+from app.diligence.source_reader import (
     MAX_SOURCE_RANGE_BYTES,
     parse_range,
     source_content_type,
     source_disposition,
     source_filename,
 )
+from app.errors import PayloadTooLargeError, ValidationError
+from app.ingest.models import SourceKind
 
 
 @pytest.mark.parametrize(

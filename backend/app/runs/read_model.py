@@ -1,4 +1,4 @@
-"""P7 运行读模型（WP02）。
+"""运行列表、快照、事件分页与历史回放。
 
 只读约定：
 
@@ -16,15 +16,7 @@ from typing import Any
 from sqlalchemy import and_, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.diligence import DiligencePublication
-from app.db.models.report_exports import ReportAuthority
-from app.db.models.runs import Run, RunEvent, RunStatus, RunStep
-from app.db.models.workflow import RunWorkflow
-from app.errors import ValidationError
-from app.gating.identity import Permission, Principal
-from app.p7 import cursor as cursor_module
-from app.p7.access import load_run_for_view
-from app.p7.contracts import (
+from app.api.schemas.read_models import (
     MAX_EVENT_LIMIT,
     MAX_PAGE_SIZE,
     MAX_REPLAY_EVENTS,
@@ -39,7 +31,15 @@ from app.p7.contracts import (
     StepState,
     isoformat,
 )
-from app.p7.events import build_attempts, event_view
+from app.db.models.diligence import DiligencePublication
+from app.db.models.report_exports import ReportAuthority
+from app.db.models.runs import Run, RunEvent, RunStatus, RunStep
+from app.db.models.workflow import RunWorkflow
+from app.errors import ValidationError
+from app.gating.identity import Permission, Principal
+from app.gating.run_access import load_run_for_view
+from app.runs import cursor as cursor_module
+from app.runs.event_projection import build_attempts, event_view
 
 
 async def list_runs(
@@ -52,7 +52,7 @@ async def list_runs(
     cursor: str | None,
     limit: int,
 ) -> RunListPage:
-    from app.p7.access import run_visibility_clause
+    from app.gating.run_access import run_visibility_clause
 
     principal.require(Permission.VIEW_RUN)
     if not 1 <= limit <= MAX_PAGE_SIZE:

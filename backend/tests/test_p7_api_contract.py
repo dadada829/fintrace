@@ -62,11 +62,9 @@ def test_p7_section_requires_governance() -> None:
 
 
 async def test_legacy_guard_is_noop_when_p7_disabled() -> None:
-    from app.p7.legacy import protect_legacy_run_view
+    from app.gating.run_guards import protect_legacy_run_view
 
-    request = SimpleNamespace(
-        app=SimpleNamespace(state=SimpleNamespace(p7_enabled=False))
-    )
+    request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(p7_enabled=False)))
     await protect_legacy_run_view(cast(Any, request), uuid.uuid4())
 
 

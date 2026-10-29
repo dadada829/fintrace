@@ -1,4 +1,4 @@
-"""P7 报告、引用与计算依赖读取（WP03 后端）。
+"""已发布报告、引用与计算依赖读取。
 
 授权顺序：先验证“该主体对该 run 的已发布报告有 read 授权”，再解析不可变
 发布版本；引用/数字只能从这份已授权报告里查，不接受任意 doc_id、路径或 URL。
@@ -18,12 +18,7 @@ from typing import Any, TypeVar
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.runs import Run
-from app.diligence import store
-from app.errors import NotFoundError, PayloadTooLargeError, RunStateConflictError
-from app.gating.identity import Principal
-from app.p7.access import authorize_published_report
-from app.p7.contracts import (
+from app.api.schemas.read_models import (
     MAX_SOURCE_RESPONSE_BYTES,
     CitationView,
     ClaimDocument,
@@ -32,6 +27,11 @@ from app.p7.contracts import (
     ReportDocument,
     decimal_text,
 )
+from app.db.models.runs import Run
+from app.diligence import store
+from app.errors import NotFoundError, PayloadTooLargeError, RunStateConflictError
+from app.gating.identity import Principal
+from app.gating.run_access import authorize_published_report
 
 _T = TypeVar("_T", bound=BaseModel)
 

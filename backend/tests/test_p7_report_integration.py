@@ -38,6 +38,63 @@ def _headers(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
+@pytest.mark.parametrize("path", ["/api/v1/p7/runs", "/api/v1/runs"])
+async def test_creation_owner_and_idempotency_are_isolated(context, tmp_path, path) -> None:
+    async with context.factory() as session:
+        await session.execute(text(AUDIT_EXTENSION_DDL))
+        for statement in AUDIT_DDL:
+            await session.execute(text(statement))
+        await session.commit()
+    for token, name in [(P6_TOKEN, "creator-a"), (TOKEN_B, "creator-b")]:
+        await seed_principal(
+            context.factory,
+            token=token,
+            principal_id=name,
+            permissions=["view", "create_run", "view_run", "operate_run"],
+        )
+    app = make_p6_app(
+        context.factory,
+        make_p6_config(
+            tmp_path,
+            inline_worker=False,
+            runs={"workflow_enabled": True, "diligence_enabled": True},
+            p7={"enabled": True},
+        ),
+    )
+    body = {
+        "kind": "due_diligence",
+        "diligence": {"input_sha256": inputs().sha256, "create_request_id": str(uuid.uuid4())},
+        "budget_limits": {"tokens": "0", "tool_calls": "0", "replans": "2"},
+    }
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://fixture"
+        ) as client,
+    ):
+        ids = []
+        for token in [P6_TOKEN, TOKEN_B]:
+            response = await client.post(path, json=body, headers=_headers(token))
+            assert response.status_code == 202, response.text
+            ids.append(response.json()["data"]["run_id"])
+            again = await client.post(path, json=body, headers=_headers(token))
+            assert again.status_code == 202, again.text
+            assert again.json()["data"]["run_id"] == ids[-1]
+        assert ids[0] != ids[1]
+        for token, own, other in [(P6_TOKEN, ids[0], ids[1]), (TOKEN_B, ids[1], ids[0])]:
+            listing = await client.get("/api/v1/p7/runs", headers=_headers(token))
+            assert {r["run_id"] for r in listing.json()["data"]["items"]} == {own}
+            for suffix in ["", "/cost", "/replay"]:
+                response = await client.get(
+                    f"/api/v1/p7/runs/{other}{suffix}", headers=_headers(token)
+                )
+                assert response.status_code == 404, response.text
+            response = await client.post(f"/api/v1/p7/runs/{other}/cancel", headers=_headers(token))
+            assert response.status_code == 404, response.text
+            response = await client.post(f"/api/v1/p7/runs/{own}/cancel", headers=_headers(token))
+            assert response.status_code == 202, response.text
+
+
 async def test_p7_report_citation_and_claim_success_chain(context, tmp_path) -> None:
     await seed_principal(
         context.factory,
@@ -46,9 +103,7 @@ async def test_p7_report_citation_and_claim_success_chain(context, tmp_path) -> 
         permissions=[
             "view",
             "view_run",
-            "view_all_runs",
             "operate_run",
-            "operate_all_runs",
             "view_report_content",
             "read_source",
             "create_run",
@@ -96,6 +151,11 @@ async def test_p7_report_citation_and_claim_success_chain(context, tmp_path) -> 
         response = await client.post("/api/v1/p7/runs", json=body, headers=_headers(P6_TOKEN))
         assert response.status_code == 202, response.text
         run_id = uuid.UUID(response.json()["data"]["run_id"])
+        response = await client.get(f"/api/v1/p7/runs/{run_id}", headers=_headers(P6_TOKEN))
+        assert response.status_code == 200, response.text
+        response = await client.post("/api/v1/p7/runs", json=body, headers=_headers(P6_TOKEN))
+        assert response.status_code == 202, response.text
+        assert response.json()["data"]["run_id"] == str(run_id)
 
         worker = RunWorker(
             context.factory,
@@ -144,7 +204,7 @@ async def test_p7_report_citation_and_claim_success_chain(context, tmp_path) -> 
         report = document["payload"]["report"]
         assert report["status"] in {"completed", "degraded"}
         assert document["source_run_id"] == str(run_id)
-        assert document["payload"]["report"]["schema_version"] == "p5-diligence-report-v2"
+        assert document["payload"]["report"]["schema_version"] == "p5-diligence-report-v3"
 
         citation_id = report["citations"][0]["citation_id"]
         response = await client.get(

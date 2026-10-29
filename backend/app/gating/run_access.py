@@ -1,4 +1,4 @@
-"""P7 资源授权（WP01b 最小实现）。
+"""运行资源与已发布报告的读取、操作授权。
 
 授权分三个互不推导的最小单元：
 
@@ -19,7 +19,7 @@ from collections.abc import Awaitable, Callable
 from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, false, true
+from sqlalchemy import ColumnElement, false, func, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.report_exports import ReportAuthority, ReportGrant
@@ -58,7 +58,18 @@ def run_visibility_clause(principal: Principal) -> ColumnElement[bool]:
         return false()
     if principal.has(Permission.VIEW_ALL_RUNS):
         return true()
-    return Run.principal_id == principal.principal_id
+    return (
+        func.coalesce(Run.principal_id, Run.execution_config["run_creator_id"].astext)
+        == principal.principal_id
+    )
+
+
+def _owner(run: Run) -> str | None:
+    """治理主体优先；普通 P7 尽调使用服务端冻结的创建者，不冒充治理授权。"""
+    if run.principal_id is not None:
+        return run.principal_id
+    creator = (run.execution_config or {}).get("run_creator_id")
+    return creator if isinstance(creator, str) else None
 
 
 async def load_run_for_view(session: AsyncSession, principal: Principal, run_id: UUID) -> Run:
@@ -67,7 +78,7 @@ async def load_run_for_view(session: AsyncSession, principal: Principal, run_id:
     run = await session.get(Run, run_id)
     if run is None:
         raise NotFoundError("任务不存在", details={"run_id": str(run_id)})
-    if view_scope(principal, run_principal_id=run.principal_id) == "denied":
+    if view_scope(principal, run_principal_id=_owner(run)) == "denied":
         raise NotFoundError("任务不存在", details={"run_id": str(run_id)})
     return run
 
@@ -77,7 +88,7 @@ async def load_run_for_operate(session: AsyncSession, principal: Principal, run_
     run = await session.get(Run, run_id)
     if run is None:
         raise NotFoundError("任务不存在", details={"run_id": str(run_id)})
-    if operate_scope(principal, run_principal_id=run.principal_id) == "denied":
+    if operate_scope(principal, run_principal_id=_owner(run)) == "denied":
         raise NotFoundError("任务不存在", details={"run_id": str(run_id)})
     return run
 
@@ -96,7 +107,7 @@ def operate_precondition(
         if current is None or not current.enabled:
             raise UnauthorizedError("主体已禁用或不存在")
         current.require(Permission.OPERATE_RUN)
-        if operate_scope(current, run_principal_id=run.principal_id) == "denied":
+        if operate_scope(current, run_principal_id=_owner(run)) == "denied":
             raise NotFoundError("任务不存在", details={"run_id": str(run.run_id)})
 
     return guard

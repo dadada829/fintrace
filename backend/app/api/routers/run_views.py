@@ -1,4 +1,4 @@
-"""P7 只读产品 API（WP02/WP03 后端接线）。
+"""运行与报告读取 API，以及经授权的取消、恢复入口。
 
 边界：
 
@@ -23,28 +23,7 @@ from sqlalchemy import text
 from starlette.responses import Response, StreamingResponse
 
 from app.api.envelope import make_router
-from app.api.schemas.runs import CreateRunRequest, RunView
-from app.db.models.runs import Run, RunStatus
-from app.errors import (
-    ConfigError,
-    ForbiddenError,
-    NotFoundError,
-    RunStateConflictError,
-    UnauthorizedError,
-    ValidationError,
-)
-from app.gating.api import current_principal, same_origin
-from app.gating.identity import Permission, Principal
-from app.gating.runtime import GovernanceRuntime
-from app.observability.logging import get_logger
-from app.observability.sse import SSE_MEDIA_TYPE, format_comment, format_sse
-from app.p7 import context, cost, read_model, report, sources
-from app.p7.access import (
-    load_run_for_operate,
-    load_run_for_view,
-    operate_precondition,
-)
-from app.p7.contracts import (
+from app.api.schemas.read_models import (
     DEFAULT_EVENT_LIMIT,
     DEFAULT_PAGE_SIZE,
     MAX_EVENT_LIMIT,
@@ -64,11 +43,36 @@ from app.p7.contracts import (
     SourceTextView,
     isoformat,
 )
-from app.p7.cursor import CursorError
+from app.api.schemas.runs import CreateRunRequest, RunView
+from app.db.models.runs import Run, RunStatus
+from app.diligence import context_audit as context
+from app.diligence import report_reader as report
+from app.diligence import source_reader as sources
+from app.errors import (
+    ConfigError,
+    ForbiddenError,
+    NotFoundError,
+    RunStateConflictError,
+    UnauthorizedError,
+    ValidationError,
+)
+from app.gating.api import current_principal, same_origin
+from app.gating.identity import Permission, Principal
+from app.gating.run_access import (
+    load_run_for_operate,
+    load_run_for_view,
+    operate_precondition,
+)
+from app.gating.runtime import GovernanceRuntime
+from app.observability.logging import get_logger
+from app.observability.sse import SSE_MEDIA_TYPE, format_comment, format_sse
+from app.runs import cost_view as cost
+from app.runs import read_model
 from app.runs import repository as runs_repository
+from app.runs.cursor import CursorError
 
 router = make_router(tags=["p7"])
-_logger = get_logger("fintrace.p7.api")
+_logger = get_logger("fintrace.api.run_views")
 
 _RUN_KINDS = frozenset({"linear_audit", "due_diligence", "governed_tools"})
 
