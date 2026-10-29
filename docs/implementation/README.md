@@ -220,3 +220,4 @@ P3 设计：[ADR-0029](../adr/0029-p3-evidence-bundle-contract.md)（EvidenceBun
 有具体数据的复测结果：[P2 验证结果](../reviews/2026-09-28-p2-validation-results.md)。
 
 [P3 私有增量补标（2026-10-10）](./2026-10-10-p3-private-annotation-completion.md)：18/24 项已填入，IBM 六项待补充来源；34/40 正例、21/21 负例，37 原项字节保持，344/344 原件回读和 40/40 来源组通过；独立复核 0，正式验收未启动。
+| [P5新增R01／R04真实源格](./2026-10-29-p5-additional-equation-sources.md) | 源格冻结；独立标签待复核 | 两SAP原件30源格／10视图，5容差内／5差异，3检查；Lottery正式PDF审计页仍图片，旧来源门保留。 |
