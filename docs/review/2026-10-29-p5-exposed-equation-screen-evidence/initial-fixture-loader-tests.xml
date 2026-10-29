@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="4" time="0.533" timestamp="2026-10-29T15:42:08.442611+08:00" hostname="wyh"><testcase classname="tests.test_p5_equity_scope" name="test_sunpower_uses_disclosed_group_equity_total" time="0.018"><failure message="TypeError: unhashable type: 'list'">def test_sunpower_uses_disclosed_group_equity_total():
+        table = original_table("spwr-2022-amendment")
+&gt;       result = extract_table(table, scope=Scope.CONSOLIDATED)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p5_equity_scope.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+app\facts\extractor.py:575: in extract_table
+    periods = detect_period_columns(table)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+table = TableData(grid=[['', '', '', '', '', '', '', '', '', '', '', ''], ['', None, None, 'January 1, 2023', None, None, '', ...iesAndStockholdersEquity', (58, 10): 'LiabilitiesAndStockholdersEquity'}, source_fragments=[], numeric_cell_repairs=[])
+
+    def detect_period_columns(table: TableData) -&gt; dict[int, ColumnPeriod]:
+        """期间起点只从年度/月份数的明确声明推导，不按期末猜年度。"""
+        from app.ingest.header import header_path_levels
+    
+        table.invalid_period_columns.clear()
+        periods = _detect_period_columns(table)
+        for col in table.invalid_period_columns:
+            periods.pop(col, None)
+        for col, period in list(periods.items()):
+            contexts = {
+&gt;               context
+                for (row, column), context in table.cell_periods.items()
+                if column == col
+                and context[0][:4] == str(period.period_end.year)
+                and (context[1] is None) == (table.statement_kind.value == "balance_sheet")
+            }
+E           TypeError: unhashable type: 'list'
+
+app\ingest\periods.py:646: TypeError</failure></testcase><testcase classname="tests.test_p5_equity_scope" name="test_tesla_does_not_invent_undisclosed_group_equity" time="0.003"><failure message="TypeError: unhashable type: 'list'">def test_tesla_does_not_invent_undisclosed_group_equity():
+&gt;       result = extract_table(original_table("tsla-2024"), scope=Scope.CONSOLIDATED)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p5_equity_scope.py:43: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+app\facts\extractor.py:575: in extract_table
+    periods = detect_period_columns(table)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+table = TableData(grid=[['', '', '', '', '', '', '', '', '', '', '', ''], ['', None, None, 'December 31, 2024', None, None, ''...iesAndStockholdersEquity', (42, 10): 'LiabilitiesAndStockholdersEquity'}, source_fragments=[], numeric_cell_repairs=[])
+
+    def detect_period_columns(table: TableData) -&gt; dict[int, ColumnPeriod]:
+        """期间起点只从年度/月份数的明确声明推导，不按期末猜年度。"""
+        from app.ingest.header import header_path_levels
+    
+        table.invalid_period_columns.clear()
+        periods = _detect_period_columns(table)
+        for col in table.invalid_period_columns:
+            periods.pop(col, None)
+        for col, period in list(periods.items()):
+            contexts = {
+&gt;               context
+                for (row, column), context in table.cell_periods.items()
+                if column == col
+                and context[0][:4] == str(period.period_end.year)
+                and (context[1] is None) == (table.statement_kind.value == "balance_sheet")
+            }
+E           TypeError: unhashable type: 'list'
+
+app\ingest\periods.py:646: TypeError</failure></testcase><testcase classname="tests.test_p5_equity_scope" name="test_stored_l1_context_prevents_owner_equity_bypass[spwr-2022-amendment-55]" time="0.006"><failure message="assert (None)">source_id = 'spwr-2022-amendment', row = 55
+
+    @pytest.mark.parametrize("source_id,row", [("spwr-2022-amendment", 55), ("tsla-2024", 40)])
+    def test_stored_l1_context_prevents_owner_equity_bypass(source_id, row):
+        table = original_table(source_id)
+        stored = build_table_row(table, table_id=uuid4(), doc_id=uuid4())
+        metadata = json.loads(json.dumps(stored["extract_quality"]))
+        reason = stored_metric_source_reason(
+            "total_equity",
+            "Total equity",  # 改候选标签也不能改掉真实L1行的边界。
+            {"concept": "StockholdersEquity"},
+            metadata["source_metric_contexts"].get(str(row), {}),
+        )
+&gt;       assert reason and "非控股权益" in reason
+E       assert (None)
+
+tests\test_p5_equity_scope.py:59: AssertionError</failure></testcase><testcase classname="tests.test_p5_equity_scope" name="test_stored_l1_context_prevents_owner_equity_bypass[tsla-2024-40]" time="0.005"><failure message="assert (None)">source_id = 'tsla-2024', row = 40
+
+    @pytest.mark.parametrize("source_id,row", [("spwr-2022-amendment", 55), ("tsla-2024", 40)])
+    def test_stored_l1_context_prevents_owner_equity_bypass(source_id, row):
+        table = original_table(source_id)
+        stored = build_table_row(table, table_id=uuid4(), doc_id=uuid4())
+        metadata = json.loads(json.dumps(stored["extract_quality"]))
+        reason = stored_metric_source_reason(
+            "total_equity",
+            "Total equity",  # 改候选标签也不能改掉真实L1行的边界。
+            {"concept": "StockholdersEquity"},
+            metadata["source_metric_contexts"].get(str(row), {}),
+        )
+&gt;       assert reason and "非控股权益" in reason
+E       assert (None)
+
+tests\test_p5_equity_scope.py:59: AssertionError</failure></testcase></testsuite></testsuites>

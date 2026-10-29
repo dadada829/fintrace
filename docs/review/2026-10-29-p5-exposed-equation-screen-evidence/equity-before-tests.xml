@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="4" time="0.411" timestamp="2026-10-29T15:42:38.988183+08:00" hostname="wyh"><testcase classname="tests.test_p5_equity_scope" name="test_sunpower_uses_disclosed_group_equity_total" time="0.085"><failure message="AssertionError: assert [('2023-01-01...381968'), 55)] == [('2023-01-01...383603'), 57)]&#10;  &#10;  At index 0 diff: ('2023-01-01', Decimal('555242'), 55) != ('2023-01-01', Decimal('556045'), 57)&#10;  Use -v to get more diff">def test_sunpower_uses_disclosed_group_equity_total():
+        table = original_table("spwr-2022-amendment")
+        result = extract_table(table, scope=Scope.CONSOLIDATED)
+        equity = [c for c in result.candidates if c.metric_code == "total_equity"]
+&gt;       assert [(c.period_end.isoformat(), c.value, c.source_cell[0]) for c in equity] == [
+            ("2023-01-01", Decimal("556045"), 57),
+            ("2022-01-02", Decimal("383603"), 57),
+        ]
+E       AssertionError: assert [('2023-01-01...381968'), 55)] == [('2023-01-01...383603'), 57)]
+E         
+E         At index 0 diff: ('2023-01-01', Decimal('555242'), 55) != ('2023-01-01', Decimal('556045'), 57)
+E         Use -v to get more diff
+
+tests\test_p5_equity_scope.py:44: AssertionError</failure></testcase><testcase classname="tests.test_p5_equity_scope" name="test_tesla_does_not_invent_undisclosed_group_equity" time="0.040"><failure message="assert not True&#10; +  where True = any(&lt;generator object test_tesla_does_not_invent_undisclosed_group_equity.&lt;locals&gt;.&lt;genexpr&gt; at 0x000001EF73EE0860&gt;)">def test_tesla_does_not_invent_undisclosed_group_equity():
+        result = extract_table(original_table("tsla-2024"), scope=Scope.CONSOLIDATED)
+&gt;       assert not any(c.metric_code == "total_equity" for c in result.candidates)
+E       assert not True
+E        +  where True = any(&lt;generator object test_tesla_does_not_invent_undisclosed_group_equity.&lt;locals&gt;.&lt;genexpr&gt; at 0x000001EF73EE0860&gt;)
+
+tests\test_p5_equity_scope.py:52: AssertionError</failure></testcase><testcase classname="tests.test_p5_equity_scope" name="test_stored_l1_context_prevents_owner_equity_bypass[spwr-2022-amendment-55]" time="0.003"><failure message="assert (None)">source_id = 'spwr-2022-amendment', row = 55
+
+    @pytest.mark.parametrize("source_id,row", [("spwr-2022-amendment", 55), ("tsla-2024", 40)])
+    def test_stored_l1_context_prevents_owner_equity_bypass(source_id, row):
+        table = original_table(source_id)
+        stored = build_table_row(table, table_id=uuid4(), doc_id=uuid4())
+        metadata = json.loads(json.dumps(stored["extract_quality"]))
+        reason = stored_metric_source_reason(
+            "total_equity",
+            "Total equity",  # 改候选标签也不能改掉真实L1行的边界。
+            {"concept": "StockholdersEquity"},
+            metadata["source_metric_contexts"].get(str(row), {}),
+        )
+&gt;       assert reason and "非控股权益" in reason
+E       assert (None)
+
+tests\test_p5_equity_scope.py:67: AssertionError</failure></testcase><testcase classname="tests.test_p5_equity_scope" name="test_stored_l1_context_prevents_owner_equity_bypass[tsla-2024-40]" time="0.002"><failure message="assert (None)">source_id = 'tsla-2024', row = 40
+
+    @pytest.mark.parametrize("source_id,row", [("spwr-2022-amendment", 55), ("tsla-2024", 40)])
+    def test_stored_l1_context_prevents_owner_equity_bypass(source_id, row):
+        table = original_table(source_id)
+        stored = build_table_row(table, table_id=uuid4(), doc_id=uuid4())
+        metadata = json.loads(json.dumps(stored["extract_quality"]))
+        reason = stored_metric_source_reason(
+            "total_equity",
+            "Total equity",  # 改候选标签也不能改掉真实L1行的边界。
+            {"concept": "StockholdersEquity"},
+            metadata["source_metric_contexts"].get(str(row), {}),
+        )
+&gt;       assert reason and "非控股权益" in reason
+E       assert (None)
+
+tests\test_p5_equity_scope.py:67: AssertionError</failure></testcase></testsuite></testsuites>

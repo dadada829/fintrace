@@ -8,6 +8,21 @@ from app.ingest.models import TableData
 from app.ingest.normalize import parse_number
 
 
+def _has_noncontrolling_equity(table: TableData) -> bool:
+    """仅用同表、无维度的明确非零余额证明少数权益存在，不从差额反推。"""
+    if table.statement_kind != "balance_sheet":
+        return False
+    for (row, col), concept in table.cell_concepts.items():
+        if concept.rsplit(":", 1)[-1] not in {"MinorityInterest", "NoncontrollingInterests"}:
+            continue
+        if table.cell_dimensions.get((row, col)):
+            continue
+        value = parse_number(table.grid[row][col])
+        if value is not None and value != 0:
+            return True
+    return False
+
+
 def source_row_label(table: TableData, row: int) -> str:
     parts = []
     for cell in table.grid[row][table.label_column :]:
@@ -25,10 +40,19 @@ def source_metric_contexts(table: TableData) -> dict[str, dict[str, str]]:
     stock = any(label == "total stock-based compensation expense" for label in labels)
     headers = " ".join(labels[: table.header_rows])
     contracts = "type of contract" in headers and "balance sheet classification" in headers
+    separate_noncontrolling = _has_noncontrolling_equity(table)
+    owner_equity_rows = {
+        row
+        for (row, _), concept in table.cell_concepts.items()
+        if concept.rsplit(":", 1)[-1]
+        in {"StockholdersEquity", "EquityAttributableToOwnersOfParent"}
+    }
     result: dict[str, dict[str, str]] = {}
     current = False
     for row, label in enumerate(labels):
         context: dict[str, str] = {}
+        if separate_noncontrolling and row in owner_equity_rows:
+            context["equity_boundary"] = "owners_only"
         if stock:
             context["subset"] = "stock_based_compensation"
         elif contracts:
@@ -100,6 +124,8 @@ def metric_source_reason(
 ) -> str | None:
     concept = concept.rsplit(":", 1)[-1]
     if context is not None:
+        if code == "total_equity" and context.get("equity_boundary") == "owners_only":
+            return "原表另列非控股权益；母公司股东权益不能作为合并所有者权益合计"
         if context.get("subset"):
             return "已证明为附注组成项／计量子集，不能作为完整报表指标"
         if code == "total_operating_expenses" and context.get("expense_role") in {
