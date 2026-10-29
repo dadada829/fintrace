@@ -24,7 +24,13 @@ from starlette.responses import StreamingResponse
 from app.api.envelope import make_router
 from app.api.schemas.runs import CreateRunRequest, ResumeRunRequest, RunView
 from app.db.models.runs import Run, RunEvent, RunStep
-from app.errors import DatabaseUnavailableError, NotFoundError, ValidationError
+from app.errors import (
+    DatabaseUnavailableError,
+    ForbiddenError,
+    NotFoundError,
+    UnauthorizedError,
+    ValidationError,
+)
 from app.observability.context import get_trace_id
 from app.observability.sse import SSE_MEDIA_TYPE, format_comment, format_sse
 from app.runs import repository
@@ -47,8 +53,18 @@ def _runtime(request: Request) -> RunsRuntime:
     return runtime
 
 
+def _context_audit_config(runtime: RunsRuntime) -> dict[str, Any]:
+    return {
+        "enabled": runtime.config.context_audit_enabled,
+        "policy_version": runtime.config.context_audit_policy_version,
+    }
+
+
 @router.post("/runs", status_code=202, summary="提交计划创建编排 run")
 async def create_run(request: Request, body: CreateRunRequest) -> RunView:
+    from app.p7.legacy import protect_legacy_create
+
+    await protect_legacy_create(request, body)
     runtime = _runtime(request)
     if body.kind == "due_diligence":
         if not runtime.config.workflow_enabled:
@@ -63,6 +79,7 @@ async def create_run(request: Request, body: CreateRunRequest) -> RunView:
             "heartbeat_interval_s": runtime.config.heartbeat_interval_s,
             "max_attempts": runtime.config.max_attempts,
             "suspect_after_missed_heartbeats": runtime.config.suspect_after_missed_heartbeats,
+            "p7_context_audit": _context_audit_config(runtime),
         }
         if body.diligence is not None:
             if not runtime.config.diligence_enabled:
@@ -141,6 +158,7 @@ async def create_run(request: Request, body: CreateRunRequest) -> RunView:
         "heartbeat_interval_s": runtime.config.heartbeat_interval_s,
         "max_attempts": runtime.config.max_attempts,
         "suspect_after_missed_heartbeats": runtime.config.suspect_after_missed_heartbeats,
+        "p7_context_audit": _context_audit_config(runtime),
     }
     for item in body.plan:
         action = runtime.registry.get(item.operation)
@@ -204,13 +222,20 @@ async def diligence_citation(
 
 @router.post("/runs/{run_id}/resume", status_code=202, summary="登记工作流恢复意图")
 async def resume_run(request: Request, run_id: uuid.UUID, body: ResumeRunRequest) -> dict[str, Any]:
+    from app.p7.legacy import protect_legacy_run_operate
+
+    guard = await protect_legacy_run_operate(request, run_id)
     runtime = _runtime(request)
     if not runtime.config.workflow_enabled:
         raise ValidationError("P4-B 当前未启用")
     from app.workflow.repository import resume
 
     result = await resume(
-        runtime.factory, run_id, request_id=body.request_id, expected_version=body.expected_version
+        runtime.factory,
+        run_id,
+        request_id=body.request_id,
+        expected_version=body.expected_version,
+        precondition=guard,
     )
     runtime.wake_worker(run_id)
     return result
@@ -218,14 +243,20 @@ async def resume_run(request: Request, run_id: uuid.UUID, body: ResumeRunRequest
 
 @router.post("/runs/{run_id}/cancel", status_code=202, summary="登记编排取消意图")
 async def cancel_run(request: Request, run_id: uuid.UUID) -> RunView:
+    from app.p7.legacy import protect_legacy_run_operate
+
+    guard = await protect_legacy_run_operate(request, run_id)
     runtime = _runtime(request)
-    await repository.request_cancel(runtime.factory, run_id)
+    await repository.request_cancel(runtime.factory, run_id, precondition=guard)
     runtime.wake_worker(run_id)
     return await _run_view(runtime, run_id)
 
 
 @router.get("/runs/{run_id}", summary="查询 run 状态与步骤")
 async def get_run(request: Request, run_id: uuid.UUID) -> RunView:
+    from app.p7.legacy import protect_legacy_run_view
+
+    await protect_legacy_run_view(request, run_id)
     runtime = _runtime(request)
     await repository.get_run(runtime.factory, run_id)  # 不存在 → RUN_4001
     return await _run_view(runtime, run_id)
@@ -238,6 +269,9 @@ async def run_events(
     last_event_id: str | None = Header(default=None),
     after: int = Query(default=0, ge=0),
 ) -> StreamingResponse:
+    from app.p7.legacy import protect_legacy_run_view
+
+    await protect_legacy_run_view(request, run_id)
     runtime = _runtime(request)
     run = await repository.get_run(runtime.factory, run_id)
     cursor = after
@@ -253,6 +287,11 @@ async def run_events(
         current = cursor
         heartbeat_at = time.monotonic()
         while not await request.is_disconnected():
+            # P7 开启时逐批重验；关闭时是空操作，保持 P4 旧行为。
+            try:
+                await protect_legacy_run_view(request, run_id)
+            except (UnauthorizedError, ForbiddenError, NotFoundError):
+                return
             events, state = await _event_batch(runtime, run_id, current)
             for event in events:
                 yield format_sse(

@@ -41,6 +41,15 @@ class Permission(StrEnum):
     APPROVE_DESTRUCTIVE = "approve_destructive"
     VERIFY_AUDIT = "verify_audit"
     RECONCILE_DECIDE = "reconcile_decide"
+    # P7 只读产品面：运行查看与运行操作是两组独立能力。
+    # `view_all_runs` / `operate_all_runs` 是受信任运维登记的全量范围，
+    # 不由报告授权、trace_id 或知道 UUID 推导。
+    VIEW_RUN = "view_run"
+    VIEW_ALL_RUNS = "view_all_runs"
+    OPERATE_RUN = "operate_run"
+    OPERATE_ALL_RUNS = "operate_all_runs"
+    CREATE_RUN = "create_run"
+    READ_SOURCE = "read_source"
 
 
 @dataclass(frozen=True)

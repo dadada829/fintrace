@@ -1219,15 +1219,24 @@ async def mark_step_unknown(
         await session.commit()
 
 
-async def request_cancel(factory: Factory, run_id: uuid.UUID) -> None:
+async def request_cancel(
+    factory: Factory,
+    run_id: uuid.UUID,
+    *,
+    precondition: Callable[[AsyncSession, Run], Awaitable[None]] | None = None,
+) -> None:
     """持久取消意图（非 worker 的授权入口，也持 run 行锁并同事务记事件）。
 
     取消不是外部副作用撤销：无法确认的在途动作仍为 unknown，不能靠取消释放其预算。
+    `precondition` 供 P7 在**同一写事务**内重验调用者权限与资源范围，避免
+    “授权检查后、写入前被撤权”的窗口；不传时保持 P4 既有语义。
     """
     async with factory() as session:
         run = await session.get(Run, run_id, with_for_update=True)
         if run is None:
             raise RunNotFoundError("任务不存在", details={"run_id": str(run_id)})
+        if precondition is not None:
+            await precondition(session, run)
         if run.status in TERMINAL_RUN:
             raise RunStateConflictError("终态 run 不可取消", details={"status": run.status.value})
         if run.cancel_requested_at is None:

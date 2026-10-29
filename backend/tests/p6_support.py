@@ -11,7 +11,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.config.manager import ConfigManager
-from app.config.models import ConfigFile, GovernanceSection, RunsSection
+from app.config.models import ConfigFile, GovernanceSection, P7Section, RunsSection
 from app.config.settings import EnvSettings
 from app.db import models  # noqa: F401
 from app.db.base import Base
@@ -85,6 +85,7 @@ def make_p6_config(
     inline_worker: bool = True,
     governance: dict | None = None,
     runs: dict | None = None,
+    p7: dict | None = None,
 ) -> ConfigFile:
     governance_payload = {
         "enabled": True,
@@ -103,9 +104,13 @@ def make_p6_config(
     }
     if runs:
         runs_payload.update(runs)
+    p7_payload = {"enabled": False}
+    if p7:
+        p7_payload.update(p7)
     return ConfigFile(
         governance=GovernanceSection.model_validate(governance_payload),
         runs=RunsSection.model_validate(runs_payload),
+        p7=P7Section.model_validate(p7_payload),
     )
 
 

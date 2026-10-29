@@ -83,7 +83,16 @@ async def signoff(
 
 
 async def protect_legacy_report(request: Request, run_id: uuid.UUID) -> None:
-    """真实配置下旧 report/findings/citations 路由使用同一授权，不能旁路。"""
+    """旧 report/findings/citations 路由使用同一授权，不能旁路。
+
+    P7 开启时使用 P7 的“读权限与导出开关解耦”路径；未开启时保持 P6
+    原有语义（只有配置了 report_export 才保护旧入口）。
+    """
+    if bool(getattr(request.app.state, "p7_enabled", False)):
+        from app.p7.legacy import protect_legacy_report as p7_protect
+
+        await p7_protect(request, run_id)
+        return
     runtime = getattr(request.app.state, "governance", None)
     if runtime is None or runtime.config.report_export is None:
         return
