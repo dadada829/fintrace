@@ -1,0 +1,309 @@
+{
+  "schema_version": "p5-snapshot-artifact-v1",
+  "snapshot_sha256": "9c94570a66464611b8fa3c3cc7f0002e9712e7b53193deb3083787e8c8e7eb51",
+  "snapshot": {
+    "schema_version": "p5-facts-snapshot-v1",
+    "analysis": {
+      "schema_version": "p5-analysis-scope-v1",
+      "entity_id": "8d943fe5-fbc7-4ee0-80a7-77b72234bd79",
+      "scope": "consolidated",
+      "currency": "EUR",
+      "periods": [
+        {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-12-31"
+        }
+      ],
+      "documents": [
+        {
+          "doc_id": "bfcad1f4-a237-4be7-8a62-8c53caced011",
+          "file_sha256": "8b433948960e3028d336702cfafdfc3c59c52211a7f9b877c17c415efd80dd46",
+          "version": 1,
+          "source_kind": "html_filing",
+          "original_bytes": 12810994,
+          "parser_version": "sap-native-ingest-0b384c71f5bf8622"
+        }
+      ]
+    },
+    "environment": {
+      "binding_sha256": "e5b9f26264f3009c1a87b7966e749ec68afbc28aac928a737c07ee62a8e2d2a6",
+      "schema_sha256": "8538a09d2780c5744f3e8c7dafb76b7779e51bb2000ec137ef2fe572a87181de",
+      "migration_revisions": [
+        "20261027_1400_product_budget"
+      ],
+      "validation_version": "p5-qualified-cell-v1"
+    },
+    "decimal_policy": {
+      "precision": 28,
+      "rounding": "ROUND_HALF_EVEN",
+      "version": "p5-decimal-v1-p2-default-context"
+    },
+    "facts": [
+      {
+        "fact_id": "22d20040-93c7-4307-a3a5-a81eb9efd7d9",
+        "entity_id": "8d943fe5-fbc7-4ee0-80a7-77b72234bd79",
+        "metric_code": "total_liabilities",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "EUR",
+        "value": "25288",
+        "label": "Total liabilities",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "unknown",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "bfcad1f4-a237-4be7-8a62-8c53caced011",
+          "file_sha256": "8b433948960e3028d336702cfafdfc3c59c52211a7f9b877c17c415efd80dd46",
+          "table_id": "b5636f2c-6a0c-40ca-8163-d0f416ff7749",
+          "table_ordinal": 187,
+          "cell_id": "f84c35d1-6cfb-4b08-bee0-31ac39ac0cd8",
+          "row": 33,
+          "col": 4,
+          "chunk_id": "82157f53-0c28-48a7-8317-906db249944a",
+          "page": null,
+          "bbox": null,
+          "raw_text": " 25,288",
+          "raw_sha256": "788b02bdc8563ba9845a5f8f4d12aadc5e973091623c35400a648b8d9f33c331",
+          "header_path": [
+            "​",
+            "2025"
+          ],
+          "cell_value": "25288"
+        }
+      },
+      {
+        "fact_id": "6c101ee8-323b-4164-b028-d060ae1276af",
+        "entity_id": "8d943fe5-fbc7-4ee0-80a7-77b72234bd79",
+        "metric_code": "total_assets",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "EUR",
+        "value": "70362",
+        "label": "Total assets",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "unknown",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "bfcad1f4-a237-4be7-8a62-8c53caced011",
+          "file_sha256": "8b433948960e3028d336702cfafdfc3c59c52211a7f9b877c17c415efd80dd46",
+          "table_id": "b5636f2c-6a0c-40ca-8163-d0f416ff7749",
+          "table_ordinal": 187,
+          "cell_id": "8a071039-5e06-4bff-98bf-cf2279222bff",
+          "row": 17,
+          "col": 4,
+          "chunk_id": "78a0304d-3ce2-4002-b977-0155a5a8bc6e",
+          "page": null,
+          "bbox": null,
+          "raw_text": " 70,362",
+          "raw_sha256": "5342ccf08243b95a84537d95f64648f8c2009860944eb12adfb0d08dc950fe6c",
+          "header_path": [
+            "​",
+            "2025"
+          ],
+          "cell_value": "70362"
+        }
+      },
+      {
+        "fact_id": "eb8ac83e-d8ec-46cd-87d3-4a33486db8b0",
+        "entity_id": "8d943fe5-fbc7-4ee0-80a7-77b72234bd79",
+        "metric_code": "total_equity",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "EUR",
+        "value": "45806",
+        "label": "Total equity",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "unknown",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "bfcad1f4-a237-4be7-8a62-8c53caced011",
+          "file_sha256": "8b433948960e3028d336702cfafdfc3c59c52211a7f9b877c17c415efd80dd46",
+          "table_id": "b5636f2c-6a0c-40ca-8163-d0f416ff7749",
+          "table_ordinal": 187,
+          "cell_id": "d8e518a5-4dd9-4adf-b0d9-f077e6809dd4",
+          "row": 41,
+          "col": 6,
+          "chunk_id": "28c3a542-e5a3-4b8a-9afe-75552c2eee69",
+          "page": null,
+          "bbox": null,
+          "raw_text": " 45,806",
+          "raw_sha256": "f5e9952676ced0f0d1acad1f107281f43b2356903351d997c9c8ea6d4a5162c1",
+          "header_path": [
+            "​",
+            "2024"
+          ],
+          "cell_value": "45806"
+        }
+      },
+      {
+        "fact_id": "ef1c2128-fc89-4c34-84a7-eba80a67d970",
+        "entity_id": "8d943fe5-fbc7-4ee0-80a7-77b72234bd79",
+        "metric_code": "total_assets",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "EUR",
+        "value": "74237",
+        "label": "Total assets",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "unknown",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "bfcad1f4-a237-4be7-8a62-8c53caced011",
+          "file_sha256": "8b433948960e3028d336702cfafdfc3c59c52211a7f9b877c17c415efd80dd46",
+          "table_id": "b5636f2c-6a0c-40ca-8163-d0f416ff7749",
+          "table_ordinal": 187,
+          "cell_id": "0bec07f4-d566-47e7-ba03-a35aa1b38742",
+          "row": 17,
+          "col": 6,
+          "chunk_id": "78a0304d-3ce2-4002-b977-0155a5a8bc6e",
+          "page": null,
+          "bbox": null,
+          "raw_text": " 74,237",
+          "raw_sha256": "843cde506cfc53ca2714de7793e3ca507c6c6743a2bdea1fbdaf78d3fad39515",
+          "header_path": [
+            "​",
+            "2024"
+          ],
+          "cell_value": "74237"
+        }
+      },
+      {
+        "fact_id": "f074bbcf-bb2e-410e-9c00-b140e2ebfb18",
+        "entity_id": "8d943fe5-fbc7-4ee0-80a7-77b72234bd79",
+        "metric_code": "total_equity",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-12-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "EUR",
+        "value": "45073",
+        "label": "Total equity",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "unknown",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "bfcad1f4-a237-4be7-8a62-8c53caced011",
+          "file_sha256": "8b433948960e3028d336702cfafdfc3c59c52211a7f9b877c17c415efd80dd46",
+          "table_id": "b5636f2c-6a0c-40ca-8163-d0f416ff7749",
+          "table_ordinal": 187,
+          "cell_id": "0f8d0c38-63d9-4f28-ac04-e915c9a18d10",
+          "row": 41,
+          "col": 4,
+          "chunk_id": "28c3a542-e5a3-4b8a-9afe-75552c2eee69",
+          "page": null,
+          "bbox": null,
+          "raw_text": " 45,073",
+          "raw_sha256": "f6b3805e2283267ebc856f156a03502738f3cc5ca0e51e4938efb40191c3bba6",
+          "header_path": [
+            "​",
+            "2025"
+          ],
+          "cell_value": "45073"
+        }
+      },
+      {
+        "fact_id": "ff563285-4ba5-42d1-b32b-cc04b0d0c9c1",
+        "entity_id": "8d943fe5-fbc7-4ee0-80a7-77b72234bd79",
+        "metric_code": "total_liabilities",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-12-31"
+        },
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "EUR",
+        "value": "28431",
+        "label": "Total liabilities",
+        "extractor": "rule",
+        "confidence": "0.9",
+        "unit_source": "table",
+        "period_precision": "exact",
+        "xbrl_agreement": "no_data",
+        "source_authority": "unknown",
+        "source_format": "html_table",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "bfcad1f4-a237-4be7-8a62-8c53caced011",
+          "file_sha256": "8b433948960e3028d336702cfafdfc3c59c52211a7f9b877c17c415efd80dd46",
+          "table_id": "b5636f2c-6a0c-40ca-8163-d0f416ff7749",
+          "table_ordinal": 187,
+          "cell_id": "7f5cbec4-8d0b-470e-8528-a05b7671fb27",
+          "row": 33,
+          "col": 6,
+          "chunk_id": "82157f53-0c28-48a7-8317-906db249944a",
+          "page": null,
+          "bbox": null,
+          "raw_text": " 28,431",
+          "raw_sha256": "3aa77340b1a20f63b730a0b5a14a055d03656ea3b7d13ed9f61ba78bc897e03a",
+          "header_path": [
+            "​",
+            "2024"
+          ],
+          "cell_value": "28431"
+        }
+      }
+    ],
+    "gaps": []
+  }
+}
