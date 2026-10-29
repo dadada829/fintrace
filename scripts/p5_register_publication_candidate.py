@@ -24,7 +24,7 @@ from scripts.p5_local_probe import local_probe
 BASE = ROOT / "docs/review/2026-10-29-p5-r10-primary-publication-evidence"
 
 
-async def run(*, base=BASE, approved_review_hashes=frozenset()):
+async def run(*, base=BASE, approved_review_hashes=frozenset(), after_reload=None):
     if (base / "registration-result.json").exists():
         raise ValueError("已有登记收据，不重复写入")
     value = DiligenceInputs.model_validate_json((base / "inputs.json").read_bytes())
@@ -107,6 +107,9 @@ async def run(*, base=BASE, approved_review_hashes=frozenset()):
                 raise ValueError("实际登记后回读不一致")
             for engine in engines:
                 await engine.dispose()
+            if after_reload is not None:
+                # 下游只接收目标库及已登记输入，不取得任何来源连接。
+                await after_reload(destination, restored)
             report = analyze_diligence(restored)
             result = {
                 "input_sha256": digest,
