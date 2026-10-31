@@ -1,0 +1,98 @@
+{
+  "app_sha256": "1ff5ec43900eab467237d6e0eeaf6ab4ddd5a5f3ffa82a6e5269723c492f59ba",
+  "development": {
+    "positives": 21,
+    "correct_positive": 21,
+    "negatives": 41,
+    "correct_rejections": 41
+  },
+  "independent": {
+    "positives": 17,
+    "correct_positive": 17,
+    "negatives": 39,
+    "correct_rejections": 39
+  },
+  "independent_coverage": {
+    "deferred_revenue_total": {
+      "qualified": 9,
+      "issuers": [
+        "backend/var/samples/other-b2/dell-2025.htm",
+        "backend/var/samples/other-b2/ffiv-2024.htm",
+        "backend/var/samples/other-b2/jnpr-2024.htm"
+      ]
+    },
+    "deferred_revenue_current": {
+      "qualified": 4,
+      "issuers": [
+        "backend/var/samples/other-b2/dell-2025.htm",
+        "backend/var/samples/other-b2/jnpr-2024.htm"
+      ]
+    },
+    "deferred_revenue_noncurrent": {
+      "qualified": 4,
+      "issuers": [
+        "backend/var/samples/other-b2/dell-2025.htm",
+        "backend/var/samples/other-b2/jnpr-2024.htm"
+      ]
+    }
+  },
+  "tests": [
+    {
+      "file": "tests-final.xml",
+      "tests": 2561,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    {
+      "file": "shared-final.xml",
+      "tests": 246,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    {
+      "file": "integration.xml",
+      "tests": 3,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0
+    }
+  ],
+  "non_integration_passed": 2807,
+  "integration_passed": 3,
+  "shared_fault_scenarios": 13,
+  "source_guard_scenarios": 4,
+  "fault_input_scope": "frozen original A17; B2.1-specific persistence checked by the cold original-file matrix",
+  "database": "fintrace_pdf_8d60cae48022",
+  "cold_counts": {
+    "documents": 11,
+    "pages": 0,
+    "tables": 1276,
+    "table_cells": 277598,
+    "blocks": 15022,
+    "chunks": 13407,
+    "facts": 1233,
+    "fact_production_jobs": 11,
+    "chunk_embeddings": 0,
+    "product_model_calls": 0
+  },
+  "fact_counts": {
+    "total_facts": 1233,
+    "active_facts": 1233
+  },
+  "persisted_qualified": 48,
+  "persisted_rejected": 135,
+  "duplicate_upload_unchanged": true,
+  "b2_1_registered_scope_passed": true,
+  "b2_complete": false,
+  "business_gain_proven": false,
+  "development_original_net_new": 2,
+  "wf2_independent_business_gain_proven": false,
+  "c5_real_consumer_passed": false,
+  "wr_effective": false,
+  "production_enabled": false,
+  "b2_started": true,
+  "formal_holdout_used": false,
+  "model_calls": 0
+}

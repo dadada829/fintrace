@@ -1,0 +1,199 @@
+{
+  "app_sha256": "8363406f0a3a6ed72161adea32bf889d97eab36b9e5a1b94395705d9790bf2d1",
+  "phase_a_generalization_and_engineering": "passed_in_registered_scope",
+  "phase_b": "next_B1_not_implemented",
+  "phase_c": "not_started",
+  "independent_positive": 28,
+  "independent_expected": 28,
+  "independent_rejections": 38,
+  "independent_negative": 38,
+  "coverage": {
+    "income_tax_expense": {
+      "expected": 12,
+      "correct": 12,
+      "issuers": [
+        "amd-2024",
+        "amzn-10k",
+        "intc-2024",
+        "jpm-10k"
+      ]
+    },
+    "property_plant_equipment": {
+      "expected": 10,
+      "correct": 10,
+      "issuers": [
+        "amd-2024",
+        "amzn-10k",
+        "ko-10k"
+      ]
+    },
+    "inventories": {
+      "expected": 6,
+      "correct": 6,
+      "issuers": [
+        "amd-2024",
+        "intc-2024",
+        "ko-10k"
+      ]
+    }
+  },
+  "cold_database": "fintrace_pdf_1f1704490ac9",
+  "cold_result": {
+    "status": "passed",
+    "initial": {
+      "identity": [
+        "fintrace_pdf_1f1704490ac9",
+        "ft_pdf_reader_1f1704490ac9",
+        "on"
+      ],
+      "counts": {
+        "documents": 0,
+        "pages": 0,
+        "tables": 0,
+        "table_cells": 0,
+        "blocks": 0,
+        "chunks": 0,
+        "facts": 0,
+        "fact_production_jobs": 0,
+        "chunk_embeddings": 0,
+        "product_model_calls": 0
+      },
+      "documents": []
+    },
+    "final": {
+      "identity": [
+        "fintrace_pdf_1f1704490ac9",
+        "ft_pdf_reader_1f1704490ac9",
+        "on"
+      ],
+      "counts": {
+        "documents": 10,
+        "pages": 0,
+        "tables": 1465,
+        "table_cells": 271413,
+        "blocks": 17491,
+        "chunks": 17004,
+        "facts": 1071,
+        "fact_production_jobs": 10,
+        "chunk_embeddings": 0,
+        "product_model_calls": 0
+      },
+      "documents": [
+        {
+          "doc_id": "99ddf5a2-4c1e-4179-a7ae-b45719aabfe6",
+          "filename": "aapl-10k.htm",
+          "file_hash": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "text_chunks": 235,
+          "tables": 62
+        },
+        {
+          "doc_id": "0ac48a8a-d19f-4bd1-8c47-b26a30d69d2c",
+          "filename": "amd-2024.htm",
+          "file_hash": "0976f86c88616446ae0c0e4054703bc24888ecac82da79826d666270bf070693",
+          "text_chunks": 432,
+          "tables": 73
+        },
+        {
+          "doc_id": "a72ebdd2-8479-4ece-86d8-1bac701391d5",
+          "filename": "baba-20f.htm",
+          "file_hash": "60203f3236b88704f60fa5c07714427c4abb01dbc1b76f00e8fd784cdce6c1b1",
+          "text_chunks": 444,
+          "tables": 84
+        },
+        {
+          "doc_id": "151d7539-6b60-438e-860d-55fb7cf75626",
+          "filename": "gs-10k.htm",
+          "file_hash": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141",
+          "text_chunks": 1372,
+          "tables": 493
+        },
+        {
+          "doc_id": "664d6843-5c28-45cd-8b91-5b664c45ad36",
+          "filename": "intc-2024.htm",
+          "file_hash": "60e9b3e88bb1cf3fabc0ea34c6bf6fcfd481979080a97755bb2d168788b6affc",
+          "text_chunks": 513,
+          "tables": 275
+        },
+        {
+          "doc_id": "68144cd2-ba52-47ee-983a-c08995632353",
+          "filename": "jd-20f.htm",
+          "file_hash": "e022ef99fa9972c7404adc1815c7e1ea404b1f7dfb31ce7211a8f36925f779f8",
+          "text_chunks": 1279,
+          "tables": 102
+        },
+        {
+          "doc_id": "5dddbd08-6fec-4f25-adfb-d2615238bb32",
+          "filename": "ko-10k.htm",
+          "file_hash": "29b0f3cb705b3b8df6b774669f6acb948e81d0162ee16d8ae616ca467e54d13e",
+          "text_chunks": 635,
+          "tables": 117
+        },
+        {
+          "doc_id": "427f91bb-9c10-4f2c-949b-ada642bded53",
+          "filename": "msft-10k.htm",
+          "file_hash": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+          "text_chunks": 379,
+          "tables": 83
+        },
+        {
+          "doc_id": "74603444-8a6f-4fd1-a676-130ba5367d23",
+          "filename": "nvda-2024.htm",
+          "file_hash": "04b77516be52fbf7050119fb9a1bab10d93475c6fbd1945f56874aad91f6e5e9",
+          "text_chunks": 409,
+          "tables": 66
+        },
+        {
+          "doc_id": "3b03faef-548f-4bf9-b942-fa8985b6cbea",
+          "filename": "wmt-2025.htm",
+          "file_hash": "9a0aac48b456f1f2d9738950dfed6430b188ef69c4fade73bea4e3f891fcd893",
+          "text_chunks": 426,
+          "tables": 110
+        }
+      ]
+    },
+    "app_sha256": "8363406f0a3a6ed72161adea32bf889d97eab36b9e5a1b94395705d9790bf2d1",
+    "producer_version": "upload-facts-v2",
+    "replay_unchanged": true,
+    "limit": "\u5c1a\u4e0d\u5305\u542b\u5168\u90e8\u5e76\u53d1/\u6545\u969c/\u5199\u5165\u5148\u540e\u4e13\u9879"
+  },
+  "persisted_qualified": 56,
+  "persisted_rejected": 33,
+  "engineering_scenarios": 13,
+  "checks": [
+    {
+      "file": "a4/tests.xml",
+      "tests": 145,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "a4/shared-paths.xml",
+      "tests": 354,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "a4/consumers.xml",
+      "tests": 69,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "database/contracts-executed.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "non_integration_passed": 568,
+  "integration_passed": 3,
+  "production_enabled": false,
+  "c5_actual_report_browser_verified": false,
+  "wr_effective": false,
+  "natural_business_delta_proven": false,
+  "product_model_calls": 0
+}

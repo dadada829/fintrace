@@ -1,0 +1,101 @@
+{
+  "schema": "other_contract_a2c2819d38d640f48b3f0a1b594d3e0d",
+  "app_sha256": "1ff5ec43900eab467237d6e0eeaf6ab4ddd5a5f3ffa82a6e5269723c492f59ba",
+  "kind": "engineering_real_sources_not_new_business_samples",
+  "cases": [
+    {
+      "case": "note_first_repeat",
+      "result": {
+        "written": 0,
+        "duplicates": 17,
+        "superseded": 0,
+        "gaps": 0,
+        "rejected_conflicts": 0
+      }
+    },
+    {
+      "case": "primary_then_note",
+      "result": {
+        "written": 0,
+        "duplicates": 17,
+        "superseded": 0,
+        "gaps": 0,
+        "rejected_conflicts": 0
+      }
+    },
+    {
+      "case": "note_then_primary",
+      "result": {
+        "written": 17,
+        "duplicates": 0,
+        "superseded": 17,
+        "gaps": 0,
+        "rejected_conflicts": 0
+      }
+    },
+    {
+      "case": "forged_same_value",
+      "result": {
+        "written": 0,
+        "duplicates": 0,
+        "superseded": 0,
+        "gaps": 17,
+        "rejected_conflicts": 0
+      }
+    },
+    {
+      "case": "primary_conflict_note",
+      "result": {
+        "written": 0,
+        "duplicates": 0,
+        "superseded": 0,
+        "gaps": 7,
+        "rejected_conflicts": 17
+      }
+    },
+    {
+      "case": "note_conflict_primary",
+      "result": {
+        "written": 17,
+        "duplicates": 0,
+        "superseded": 17,
+        "gaps": 0,
+        "rejected_conflicts": 0
+      }
+    },
+    {
+      "case": "full_baseline_then_notes",
+      "result": {
+        "written": 0,
+        "duplicates": 17,
+        "superseded": 0,
+        "gaps": 0,
+        "rejected_conflicts": 0
+      }
+    },
+    {
+      "case": "transaction_rollback",
+      "result": "passed"
+    },
+    {
+      "case": "two_workers_same_job",
+      "result": {
+        "attempt": 1,
+        "events": [
+          "queued",
+          "started",
+          "succeeded"
+        ],
+        "facts": 94
+      }
+    },
+    {
+      "case": "successful_job_replay",
+      "result": "passed"
+    },
+    {
+      "case": "old_producer_refused",
+      "result": "passed"
+    }
+  ]
+}

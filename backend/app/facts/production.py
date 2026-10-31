@@ -32,7 +32,7 @@ from app.ingest.parser import parse_document
 from app.ingest.store import build_cell_rows, build_table_row
 from app.observability.logging import get_logger
 
-PRODUCER_VERSION = "upload-facts-v1"
+PRODUCER_VERSION = "upload-facts-v2"
 _logger = get_logger("fintrace.facts.production")
 Factory = async_sessionmaker[AsyncSession]
 
@@ -416,7 +416,9 @@ class FactProductionRuntime:
                     _logger.exception("facts_job_failed", extra={"job_id": str(job_id)})
                     async with self.factory() as session:
                         job = await session.get(FactProductionJob, job_id, with_for_update=True)
-                        if job is not None and job.owner_token == token:
+                        # 成功提交后回执丢失时，数据库中的成功状态仍是事实。
+                        # 只允许当前 owner 将仍运行的作业标失败，不能覆盖已提交结果。
+                        if job is not None and job.owner_token == token and job.status == "running":
                             job.status, job.error = (
                                 "failed",
                                 type(exc).__name__ + ":facts_production_failed",

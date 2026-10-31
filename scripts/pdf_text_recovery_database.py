@@ -6,6 +6,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import re
 import secrets
 import sys
 import uuid
@@ -43,7 +44,7 @@ def save(path: Path, value: object) -> None:
     )
 
 
-def prepare(source_root: Path) -> dict:
+def prepare(source_root: Path, *, resume_missing_plan: bool = False) -> dict:
     resources_file = PRIVATE / "resources.json"
     if resources_file.exists():
         return json.loads(resources_file.read_bytes())
@@ -53,13 +54,25 @@ def prepare(source_root: Path) -> dict:
     suffix = uuid.uuid4().hex[:12]
     database = "fintrace_pdf_" + suffix
     if (PRIVATE / "plan.json").exists():
-        raise RuntimeError("初始化曾中断，先核对已登记资源，不自动另建库")
-    save(PRIVATE / "plan.json", {"database": database, "host": admin.host, "port": admin.port})
+        plan = json.loads((PRIVATE / "plan.json").read_bytes())
+        if not resume_missing_plan or (plan.get("host"), plan.get("port")) != (
+            admin.host,
+            admin.port,
+        ):
+            raise RuntimeError("初始化曾中断，须核对同一维护身份和资源计划")
+        if not re.fullmatch(r"fintrace_pdf_[0-9a-f]{12}", plan.get("database", "")):
+            raise ValueError("计划数据库身份无效")
+        database = plan["database"]
+        suffix = database.removeprefix("fintrace_pdf_")
+    else:
+        save(PRIVATE / "plan.json", {"database": database, "host": admin.host, "port": admin.port})
     with psycopg.connect(
         admin.set(drivername="postgresql").render_as_string(hide_password=False),
         autocommit=True,
         connect_timeout=5,
     ) as conn:
+        if conn.execute("SELECT 1 FROM pg_database WHERE datname=%s", (database,)).fetchone():
+            raise RuntimeError("计划数据库已存在但缺资源回执，拒绝覆盖或自动重建")
         conn.execute(
             sql.SQL("CREATE DATABASE {} TEMPLATE template0").format(sql.Identifier(database))
         )

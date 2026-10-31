@@ -32,7 +32,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
+from typing import Any
 
+from app.ingest.inline_evidence import InlineEvidenceCollector
 from app.ingest.models import Extractor, TableData
 from app.ingest.normalize import normalize_text
 
@@ -58,6 +60,7 @@ class _RawTable:
     unit_refs: dict[tuple[int, int], str] = field(default_factory=dict)
     context_refs: dict[tuple[int, int], str] = field(default_factory=dict)
     concepts: dict[tuple[int, int], str] = field(default_factory=dict)
+    inline_bindings: dict[tuple[int, int], list[dict[str, Any]]] = field(default_factory=dict)
 
 
 class TableCollector(HTMLParser):
@@ -74,6 +77,7 @@ class TableCollector(HTMLParser):
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
+        self.inline = InlineEvidenceCollector()
         self.tables: list[_RawTable] = []
         self._stack: list[_RawTable] = []
         self._row: list[str | None] | None = None
@@ -90,6 +94,16 @@ class TableCollector(HTMLParser):
     # ---- HTMLParser 回调 ----
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.inline.start(tag, attrs)
+        if (
+            tag.endswith(":nonfraction")
+            and self.inline.fact is not None
+            and self._cell is not None
+            and self._stack
+        ):
+            self._stack[-1].inline_bindings.setdefault((self._row_index, self._col), []).append(
+                self.inline.fact
+            )
         attr = {name.lower(): value for name, value in attrs}
         if tag == "table":
             self._parents.append(
@@ -135,6 +149,7 @@ class TableCollector(HTMLParser):
                 self._stack[-1].concepts[at] = str(attr["name"]).split(":")[-1]
 
     def handle_endtag(self, tag: str) -> None:
+        self.inline.end(tag)
         if tag == "table" and self._stack:
             self.tables.append(self._stack.pop())
             (
@@ -189,6 +204,7 @@ class TableCollector(HTMLParser):
             self._cell = None
 
     def handle_data(self, data: str) -> None:
+        self.inline.data(data)
         if self._cell is not None:
             self._cell.append(data)
 
@@ -264,6 +280,7 @@ def tables_from(
                 cell_unit_refs=dict(raw.unit_refs),
                 cell_context_refs=dict(raw.context_refs),
                 cell_concepts=dict(raw.concepts),
+                inline_source_evidence=collector.inline.evidence(raw.inline_bindings),
                 extractor=Extractor.HTML_TABLE,
                 # 补齐标记透传：落库时经 ExtractQuality.padded 进 extract_quality。
                 # 没有它，"源结构本就参差"会被补齐抹平成 is_rectangular=True。

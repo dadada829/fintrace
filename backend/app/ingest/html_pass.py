@@ -63,7 +63,10 @@ class _FanOutParser(HTMLParser):
 
 
 def extract_tables_and_blocks(
-    html: str, *, registrant_names: set[str] | None = None
+    html: str,
+    *,
+    registrant_names: set[str] | None = None,
+    layout_tables: list[TableData] | None = None,
 ) -> tuple[list[TableData], list[BlockData]]:
     """单遍解析：返回 `(tables, blocks)`，与分别调用两个抽取函数的结果**逐字段相同**。
 
@@ -79,7 +82,15 @@ def extract_tables_and_blocks(
     parser.close()
     if registrant_names is not None:
         registrant_names.update(registrant_sink.names)
-    return tables_from(table_sink), block_sink.blocks
+    tables = tables_from(table_sink)
+    if layout_tables is not None:
+        retained = {table.ordinal for table in tables}
+        layout_tables.extend(
+            TableData(grid=raw.rows, spans=raw.spans, ordinal=raw.ordinal)
+            for raw in table_sink.tables
+            if raw.ordinal not in retained and not raw.inline_bindings
+        )
+    return tables, block_sink.blocks
 
 
 __all__ = ["extract_tables_and_blocks"]

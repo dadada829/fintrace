@@ -1,0 +1,561 @@
+"""ADR-0069：首批附注的共用资格判断；不查库、不写库。"""
+
+from __future__ import annotations
+
+import calendar
+import re
+from dataclasses import dataclass
+from datetime import date
+from decimal import Decimal
+from typing import Any
+
+from app.facts.models import PeriodType, Scope
+from app.facts.note_balances import (
+    BALANCE_RULES,
+    balance_header,
+    balance_label_matches,
+    capture_balance_sources,
+    capture_sections,
+    end_balance_year,
+    finite_total_proven,
+    row_dates,
+)
+from app.ingest.models import BlockData, BlockKind, Extractor, TableData
+from app.ingest.normalize import normalize_text, parse_number
+
+_INSTANCE = "http://www.xbrl.org/2003/instance"
+_RULES = {
+    "PropertyPlantAndEquipmentNet": ("property_plant_equipment", "point_in_time"),
+    "InventoryNet": ("inventories", "point_in_time"),
+    "IncomeTaxExpenseBenefit": ("income_tax_expense", "duration"),
+    **BALANCE_RULES,
+}
+
+
+@dataclass(frozen=True)
+class NoteValue:
+    metric_code: str
+    value: Decimal
+    period_type: PeriodType
+    period_end: date
+    period_start: date | None
+    unit: str
+    scale: int
+    currency: str
+    concept: str
+
+
+def _nodes(root: dict[str, Any], local: str) -> list[dict[str, Any]]:
+    result = (
+        [root] if root.get("namespace") == _INSTANCE and root["tag"].split(":")[-1] == local else []
+    )
+    for child in root.get("children", []):
+        result.extend(_nodes(child, local))
+    return result
+
+
+def _single(root: dict[str, Any], local: str) -> dict[str, Any] | None:
+    nodes = _nodes(root, local)
+    return nodes[0] if len(nodes) == 1 else None
+
+
+def _plain_context(node: dict[str, Any]) -> bool:
+    return (
+        node.get("namespace") == _INSTANCE
+        and node["tag"].split(":")[-1]
+        in {"context", "entity", "identifier", "period", "instant", "startdate", "enddate"}
+        and all(_plain_context(child) for child in node.get("children", []))
+    )
+
+
+def _label_matches(concept: str, label: str) -> bool:
+    """概念与完整行名共同约束；词序/连接符变化不要求逐公司登记。"""
+    singular = {"expenses": "expense", "benefits": "benefit", "taxes": "tax"}
+    words = [singular.get(word, word) for word in re.findall(r"[a-z]+", label)]
+    tokens = set(words)
+    if concept == "PropertyPlantAndEquipmentNet":
+        return (
+            ("equipment" in tokens and "property" in tokens)
+            or ("net" in tokens and tokens <= {"total", "net"})
+        ) and tokens <= {
+            "total",
+            "property",
+            "plant",
+            "and",
+            "equipment",
+            "net",
+            "leasehold",
+            "improvements",
+        }
+    if concept == "InventoryNet":
+        return bool(tokens & {"inventory", "inventories"}) and tokens <= {
+            "total",
+            "inventory",
+            "inventories",
+            "net",
+        }
+    return (
+        bool(tokens & {"tax", "taxes"})
+        and bool(tokens & {"expense", "benefit", "provision"})
+        and tokens
+        <= {
+            "total",
+            "provision",
+            "for",
+            "from",
+            "income",
+            "tax",
+            "taxes",
+            "expense",
+            "benefit",
+            "benefits",
+            "and",
+            "net",
+        }
+    )
+
+
+def _local_introduction(table: TableData) -> str:
+    evidence = table.inline_source_evidence
+    if evidence is None or evidence.scope_context is None:
+        return ""
+    preceding: list[str] = []
+    for block in evidence.scope_context["blocks"]:
+        if block["ordinal"] == table.ordinal:
+            break
+        if block["kind"] == "table":
+            preceding = []
+        elif block["text"] and block["text"].strip():
+            preceding.append(block["text"])
+    else:
+        return ""
+    # 只使用直接引入该表的段落，不能从整份年报任意找到一个主题词。
+    return preceding[-1] if preceding else ""
+
+
+def _total_with_topic(table: TableData, row: int, col: int, concept: str, label: str) -> bool:
+    carrying = label in {"net book value", "net carrying amount", "net carrying value"}
+    if not (label == "total" or carrying or (label == "" and concept == "IncomeTaxExpenseBenefit")):
+        return False
+    if any(
+        col < len(line) and parse_number(line[col]) is not None for line in table.grid[row + 1 :]
+    ):
+        return False
+    introduction = _local_introduction(table)
+    if concept == "InventoryNet":
+        return not carrying and bool(re.search(r"\binventor(?:y|ies)\b", introduction, re.I))
+    if concept == "PropertyPlantAndEquipmentNet":
+        return bool(re.search(r"\bproperty\b.*\bequipment\b.*\bnet\b", introduction, re.I))
+    if carrying or not re.search(r"\bincome tax", introduction, re.I):
+        return False
+    # 无标签合计要求完整的当期/递延组成，并从原格勾稽，不能仅靠概念标签。
+    from app.facts.source_semantics import source_row_label
+
+    components = []
+    for index in range(table.header_rows, row):
+        text = source_row_label(table, index).casefold()
+        if not re.search(r"\b(?:current|deferred)\b", text) or not re.search(r"\btax", text):
+            return False
+        number = parse_number(table.grid[index][col])
+        if number is None:
+            return False
+        components.append((text, number))
+    return (
+        len(components) == 2
+        and all(any(word in text for text, _ in components) for word in ("current", "deferred"))
+        and sum(number for _, number in components) == parse_number(table.grid[row][col])
+    )
+
+
+def _annual_sources(parsed: Any) -> list[dict[str, Any]]:
+    """冻结同原件年度合并利润表的原始表头、标签和上下文，不缓存准入结论。"""
+    sources = []
+    for table in parsed.tables:
+        evidence = table.inline_source_evidence
+        if table.statement_kind.value != "income_statement" or evidence is None:
+            continue
+        sources.append(
+            {
+                "ordinal": table.ordinal,
+                "title": table.title,
+                "grid": table.grid[: table.header_rows],
+                "cells": [
+                    {"col": col, "bindings": bindings}
+                    for (row, col), bindings in evidence.cells.items()
+                    if row >= table.header_rows
+                ],
+                "contexts": evidence.contexts,
+            }
+        )
+    return sources
+
+
+def _annual_source_matches(scope: dict[str, Any], start: date, end: date) -> bool:
+    from app.ingest.header import header_path_levels
+
+    for source in scope.get("annual_sources", []):
+        if not re.search(r"\bconsolidated\b", source.get("title") or "", re.I):
+            continue
+        grid = source["grid"]
+        headings = " ".join(cell for row in grid for cell in row if cell)
+        if not re.search(r"years? ended|fiscal years?", headings, re.I):
+            continue
+        headers = header_path_levels(TableData(grid=grid, header_rows=len(grid)))
+        for cell in source["cells"]:
+            if len(cell["bindings"]) != 1:
+                continue
+            binding = cell["bindings"][0]
+            attrs = dict(binding["attributes"])
+            if len(attrs) != len(binding["attributes"]) or binding.get("hidden"):
+                continue
+            contexts = source["contexts"].get(attrs.get("contextref"), [])
+            if len(contexts) != 1 or not _plain_context(contexts[0]):
+                continue
+            context = contexts[0]
+            identifier = _single(context, "identifier")
+            first, last = _single(context, "startdate"), _single(context, "enddate")
+            if identifier is None or first is None or last is None:
+                continue
+            if (
+                dict(identifier["attributes"]).get("scheme") != "http://www.sec.gov/CIK"
+                or identifier["text"].strip().lstrip("0") != scope["cik"]
+                or first["text"].strip() != start.isoformat()
+                or last["text"].strip() != end.isoformat()
+            ):
+                continue
+            header = " ".join(headers.get(cell["col"], []))
+            if set(re.findall(r"\b(?:19|20)\d{2}\b", header)) != {str(end.year)}:
+                continue
+            dates = [
+                (month, int(match[1]))
+                for month in range(1, 13)
+                if (
+                    match := re.search(
+                        rf"\b(?:{calendar.month_name[month]}|{calendar.month_abbr[month]})\s+(\d{{1,2}})\b",
+                        header,
+                        re.I,
+                    )
+                )
+            ]
+            if all(day == (end.month, end.day) for day in dates):
+                return True
+    return False
+
+
+def qualify_note(
+    table: TableData,
+    row: int,
+    col: int,
+    *,
+    entity_cik: str | None = None,
+    source_hash: str | None = None,
+) -> tuple[NoteValue | None, str | None]:
+    evidence = table.inline_source_evidence
+    if evidence is None or evidence.scope_context is None:
+        return None, "legacy_evidence_missing"
+    if table.extractor is not Extractor.HTML_TABLE or evidence.schema_version not in {
+        "inline-source-v1",
+        "inline-source-v2",
+        "inline-source-v3",
+    }:
+        return None, "unsupported_type"
+    if not re.fullmatch(r"[0-9a-f]{64}", evidence.source_sha256):
+        return None, "source_mismatch"
+    if table.source_authority == "mda":
+        return None, "unsupported_type"
+    if source_hash is not None and evidence.source_sha256 != source_hash:
+        return None, "source_mismatch"
+    bindings = evidence.cells.get((row, col), [])
+    if len(bindings) != 1:
+        return None, "ambiguous_binding"
+    binding = bindings[0]
+    attrs = dict(binding["attributes"])
+    if len(attrs) != len(binding["attributes"]):
+        return None, "ambiguous_binding"
+    name = attrs.get("name", "")
+    prefix, _, concept = name.partition(":")
+    namespace = binding["namespaces"].get(prefix)
+    if concept not in _RULES or not re.fullmatch(
+        r"https?://fasb.org/us-gaap/[^/]+", namespace or ""
+    ):
+        return None, "unsupported_type"
+    if binding.get("hidden") or attrs.get("continuedat") or attrs.get("xsi:nil") in {"true", "1"}:
+        return None, "ambiguous_binding"
+    contexts = evidence.contexts.get(attrs.get("contextref", ""), [])
+    units = evidence.units.get(attrs.get("unitref", ""), [])
+    if len(contexts) != 1 or len(units) != 1:
+        return None, "resource_missing" if not contexts or not units else "resource_conflict"
+    context = contexts[0]
+    identifier = _single(context, "identifier")
+    cik = evidence.scope_context.get("cik")
+    if (
+        not cik
+        or identifier is None
+        or dict(identifier["attributes"]).get("scheme") != "http://www.sec.gov/CIK"
+    ):
+        return None, "entity_mismatch"
+    if identifier["text"].strip().lstrip("0") != cik or (
+        entity_cik is not None and entity_cik.lstrip("0") != cik
+    ):
+        return None, "entity_mismatch"
+    # context entity 下存在 segment/scenario 时，首批不猜维度或其他限定的含义。
+    if _nodes(context, "segment") or _nodes(context, "scenario"):
+        return None, "dimension_unsupported"
+    if not _plain_context(context):
+        return None, "dimension_unsupported"
+    from app.facts.extractor import resolve_scopes
+
+    blocks = [
+        BlockData(
+            block_type=BlockKind(b["kind"]),
+            order_index=b["order"],
+            text=b["text"],
+            source_table_ordinal=b["ordinal"],
+        )
+        for b in evidence.scope_context["blocks"]
+    ]
+    if resolve_scopes([table], blocks).get(table.ordinal) is not Scope.CONSOLIDATED:
+        return None, "scope_unproven"
+    metric, kind = _RULES[concept]
+    if kind == "duration":
+        text = " ".join(cell for line in table.grid for cell in line if cell)
+        # 金额组成表可以附带一行有效税率；税率桥接/调节表仍不属于本批。
+        reconciliation = re.search(r"statutory.*(?:tax|rate)|computed expected tax", text, re.I)
+        components = all(re.search(rf"\b{word}\b", text, re.I) for word in ("current", "deferred"))
+        if reconciliation or ("%" in text and not components):
+            return None, "unsupported_type"
+    from app.facts.source_semantics import source_row_label
+
+    label = normalize_text(source_row_label(table, row)).casefold().strip()
+    label_ok = (
+        balance_label_matches(table, row, col, concept, _local_introduction(table))
+        if concept in BALANCE_RULES
+        else _label_matches(concept, label) or _total_with_topic(table, row, col, concept, label)
+    )
+    if not label_ok:
+        return None, "unsupported_type"
+    instant, start, end = (_single(context, t) for t in ("instant", "startdate", "enddate"))
+    try:
+        if kind == "point_in_time":
+            if instant is None or start is not None or end is not None:
+                return None, "period_conflict"
+            period_end, period_start = date.fromisoformat(instant["text"].strip()), None
+        else:
+            if instant is not None or start is None or end is None:
+                return None, "period_conflict"
+            period_start, period_end = (
+                date.fromisoformat(start["text"].strip()),
+                date.fromisoformat(end["text"].strip()),
+            )
+            # 年度资格来自原始列头/标题；日数只作额外拒绝异常期间的防线。
+            headings = " ".join(cell for r in table.grid[: table.header_rows] for cell in r if cell)
+            if (
+                not (
+                    re.search(r"years? ended|fiscal years?", headings, re.I)
+                    or _annual_source_matches(evidence.scope_context, period_start, period_end)
+                )
+                or not 350 <= (period_end - period_start).days <= 372
+            ):
+                return None, "period_conflict"
+    except ValueError:
+        return None, "period_conflict"
+    from app.ingest.header import header_path_levels
+
+    header = " ".join(header_path_levels(table).get(col, []))
+    if concept in BALANCE_RULES:
+        header = balance_header(table, col)
+        dates = row_dates(label)
+        if dates and dates != {period_end}:
+            return None, "period_conflict"
+        if not re.search(r"\b(?:19|20)\d{2}\b", header) and dates:
+            header = period_end.strftime("%B %d, %Y")
+        if not re.search(r"\b(?:19|20)\d{2}\b", header) and concept == "Goodwill":
+            header = end_balance_year(table, row) or header
+    years = set(re.findall(r"\b(?:19|20)\d{2}\b", header))
+    if years != {str(period_end.year)}:
+        return None, "period_conflict"
+    for month in range(1, 13):
+        found = re.search(
+            rf"\b(?:{calendar.month_name[month]}|{calendar.month_abbr[month]})\s+(\d{{1,2}})\b",
+            header,
+            re.I,
+        )
+        if found and (month, int(found[1])) != (period_end.month, period_end.day):
+            return None, "period_conflict"
+    measures = _nodes(units[0], "measure")
+    if len(measures) != 1 or _nodes(units[0], "divide"):
+        return None, "unit_unsupported"
+    measure = measures[0]
+    pfx, _, currency = measure["text"].strip().partition(":")
+    if (
+        measure["namespaces"].get(pfx) != "http://www.xbrl.org/2003/iso4217"
+        or currency != table.currency
+    ):
+        return None, "unit_unsupported"
+    fmt = attrs.get("format")
+    if fmt:
+        pfx, _, local = fmt.partition(":")
+        if local != "num-dot-decimal" or not re.fullmatch(
+            r"https?://www.xbrl.org/inlineXBRL/transformation/[^/]+",
+            binding["namespaces"].get(pfx, ""),
+        ):
+            return None, "format_unsupported"
+    if not re.fullmatch(r"-?\d{1,2}", attrs.get("scale", "0")) or attrs.get("sign", "") not in {
+        "",
+        "-",
+    }:
+        return None, "value_mismatch"
+    raw_number, visible = parse_number(binding["text"]), parse_number(table.grid[row][col])
+    if raw_number is None or visible is None or table.scale is None or table.unit is None:
+        return None, "value_mismatch"
+    # sign 解释为负号时使用绝对量，避免可见括号导致二次取负。
+    signed = -abs(raw_number) if attrs.get("sign") == "-" else raw_number
+    exponent = int(attrs.get("scale", "0"))
+    if signed * Decimal(10) ** exponent != visible * table.scale:
+        return None, "value_mismatch"
+    if concept == "FiniteLivedIntangibleAssetsNet" and not finite_total_proven(
+        table, period_end, visible * table.scale
+    ):
+        return None, "intangible_scope_unproven"
+    return NoteValue(
+        metric,
+        visible,
+        PeriodType(kind),
+        period_end,
+        period_start,
+        table.unit,
+        table.scale,
+        currency,
+        concept,
+    ), None
+
+
+def bind_note_scope(parsed: Any, raw: bytes) -> None:
+    """在新摄取副本冻结发行人证据和原始 scope 输入；不接受候选自报范围。"""
+    from app.facts.issuer import identify_issuer
+
+    identity = identify_issuer(raw, parsed).identity
+    if identity is None or identity.namespace != "sec-cik":
+        return
+    blocks = [
+        {
+            "kind": b.block_type.value,
+            "order": b.order_index,
+            "text": b.text,
+            "ordinal": b.source_table_ordinal,
+        }
+        for b in parsed.blocks
+    ]
+    annual_sources = _annual_sources(parsed)
+    balance_sources = capture_balance_sources(parsed)
+    sections = capture_sections(parsed)
+    for table in parsed.tables:
+        e = table.inline_source_evidence
+        if (
+            e is not None
+            and table.statement_kind.value == "other"
+            and any(table.cell_concepts.get(at) in _RULES for at in e.cells)
+        ):
+            e.schema_version = "inline-source-v3"
+            e.scope_context = {
+                "cik": identity.value.lstrip("0"),
+                "blocks": blocks,
+                "annual_sources": annual_sources,
+                "balance_sources": balance_sources,
+                "section_tables": sections,
+            }
+            # 弱表头探测可能把首个“as of 日期 + 金额”余额行计作表头。
+            # 仅完整资格已成立的 B1 原格可恢复数据行，先于 row chunk 构建。
+            for (row, col), concept in table.cell_concepts.items():
+                if (
+                    row < table.header_rows
+                    and concept in BALANCE_RULES
+                    and qualify_note(table, row, col)[0] is not None
+                ):
+                    table.header_rows = row
+
+
+def extract_note_table(table: TableData) -> Any:
+    from app.facts.extractor import ExtractionResult
+    from app.facts.models import ExtractionGap, FactCandidate, PeriodPrecision, UnitSource
+
+    candidates, gaps = [], []
+    evidence = table.inline_source_evidence
+    if evidence is None:
+        return ExtractionResult(table.ordinal, "other", (), ())
+    for row, col in evidence.cells:
+        if table.cell_concepts.get((row, col)) not in _RULES:
+            continue
+        value, reason = qualify_note(table, row, col)
+        if value is None:
+            gaps.append(ExtractionGap("", f"note-v1:{reason};col={col}", table.ordinal, row=row))
+            continue
+        from app.facts.source_semantics import source_row_label
+
+        candidates.append(
+            FactCandidate(
+                metric_code=value.metric_code,
+                value=value.value,
+                source_table_ordinal=table.ordinal,
+                source_cell=(row, col),
+                label=source_row_label(table, row),
+                period_end=value.period_end,
+                period_start=value.period_start,
+                period_type=value.period_type,
+                scope=Scope.CONSOLIDATED,
+                unit=value.unit,
+                scale=value.scale,
+                currency=value.currency,
+                source_authority="note",
+                source_format="html_table",
+                source_concept=value.concept,
+                period_precision=PeriodPrecision.EXACT,
+                unit_source=UnitSource(table.unit_source),
+            )
+        )
+    return ExtractionResult(table.ordinal, "other", tuple(candidates), tuple(gaps))
+
+
+def note_candidate_reason(
+    table: TableData, candidate: Any, *, entity_cik: str | None, source_hash: str | None
+) -> str | None:
+    if not entity_cik or not source_hash or candidate.source_cell is None:
+        return "entity_mismatch"
+    value, reason = qualify_note(
+        table, *candidate.source_cell, entity_cik=entity_cik, source_hash=source_hash
+    )
+    if value is None:
+        return reason
+    if (candidate.source_authority, candidate.source_format, candidate.extractor.value) != (
+        "note",
+        "html_table",
+        "rule",
+    ):
+        return "authority_mismatch"
+    expected = (
+        value.metric_code,
+        value.value,
+        value.period_type,
+        value.period_start,
+        value.period_end,
+        Scope.CONSOLIDATED,
+        value.unit,
+        value.scale,
+        value.currency,
+        "exact",
+        table.unit_source,
+    )
+    actual = (
+        candidate.metric_code,
+        candidate.value,
+        candidate.period_type,
+        candidate.period_start,
+        candidate.period_end,
+        candidate.scope,
+        candidate.unit,
+        candidate.scale,
+        candidate.currency,
+        candidate.period_precision,
+        candidate.unit_source,
+    )
+    return None if expected == actual else "candidate_mismatch"

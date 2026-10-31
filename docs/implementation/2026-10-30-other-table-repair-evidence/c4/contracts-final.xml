@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="187.376" timestamp="2026-10-30T20:45:25.539725+08:00" hostname="wyh"><testcase classname="tests.test_other_facts_integration" name="test_real_note_commit_order_rollback_and_jobs" time="176.869"><failure message="assert (0 == 5)&#10; +  where 0 = CommitReport(written=0, superseded=0, rejected_conflicts=0, duplicates=5, gaps=0, unresolved_cells=0, conflict_details...vision for income taxes'：库内已有同值事实，保留先到者&quot;, &quot;income_tax_expense 2023-06-30 'Provision for income taxes'：库内已有同值事实，保留先到者&quot;]).rejected_conflicts&#10; +  and   5 = len([FactCandidate(metric_code='property_plant_equipment', value=Decimal('204966'), source_table_ordinal=42, source_cell=(...nt.NO_DATA: 'no_data'&gt;, source_authority='note', source_format='html_table', source_concept='IncomeTaxExpenseBenefit')])">contract = (async_sessionmaker(class_='AsyncSession', bind=&lt;sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x000002339DF5DB5...r='html[1]&gt;body[1]&gt;div[903]&gt;div[1]&gt;div[1]#1')], warnings=[]), ...}], 'other_contract_80da164b0d7441b9a68ad309432335c5')
+
+    async def test_real_note_commit_order_rollback_and_jobs(contract):
+        factory, reader, sources, schema = contract
+        code = producer_digest()
+        evidence = []
+    
+        def record(name, result):
+            evidence.append({"case": name, "result": result})
+            (OUT / "contract-scenarios.json").write_text(
+                json.dumps(
+                    {
+                        "schema": schema,
+                        "app_sha256": code,
+                        "kind": "engineering_real_sources_not_new_business_samples",
+                        "cases": evidence,
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                    default=str,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+    
+        # 每个顺序场景在真实事务中执行并 rollback；不删除原始主表来制造收益。
+        for scenario in (
+            "note_first_repeat",
+            "primary_then_note",
+            "note_then_primary",
+            "forged_same_value",
+            "primary_conflict_note",
+            "note_conflict_primary",
+            "full_baseline_then_notes",
+        ):
+            totals = {"written": 0, "duplicates": 0, "superseded": 0, "gaps": 0, "rejected_conflicts": 0}
+            async with factory() as session:
+                for source in sources:
+    
+                    async def commit(candidates, current_source):
+                        return await commit_facts(
+                            session,
+                            entity_id=current_source["entity"],
+                            document_id=current_source["doc"],
+                            candidates=candidates,
+                        )
+    
+                    notes, primary = source["notes"], source["primary"]
+                    if scenario == "full_baseline_then_notes":
+                        first = await commit(source["baseline"], source)
+                        before = {(f.metric_code, f.period_end, f.scope, f.scale): f.value_num
+                                  for f in await active(session, source["entity"])}
+                        second = await commit(notes, source)
+                        after = {(f.metric_code, f.period_end, f.scope, f.scale): f.value_num
+                                 for f in await active(session, source["entity"])}
+                        assert before == after and second.duplicates == len(notes)
+                        for key in totals:
+                            totals[key] += getattr(second, key)
+                        continue
+                    if scenario in {"primary_conflict_note", "note_conflict_primary"}:
+                        first = await commit(primary if scenario == "primary_conflict_note" else notes, source)
+                        # 故障注入到既有事实值；入站候选仍来自未改写的真实原格。
+                        for fact in await active(session, source["entity"]):
+                            fact.value_num += Decimal("1")
+                        await session.flush()
+                        second = await commit(notes if scenario == "primary_conflict_note" else primary, source)
+                        if scenario == "primary_conflict_note":
+&gt;                           assert second.rejected_conflicts == len(notes) and second.written == 0
+E                           assert (0 == 5)
+E                            +  where 0 = CommitReport(written=0, superseded=0, rejected_conflicts=0, duplicates=5, gaps=0, unresolved_cells=0, conflict_details...vision for income taxes'：库内已有同值事实，保留先到者", "income_tax_expense 2023-06-30 'Provision for income taxes'：库内已有同值事实，保留先到者"]).rejected_conflicts
+E                            +  and   5 = len([FactCandidate(metric_code='property_plant_equipment', value=Decimal('204966'), source_table_ordinal=42, source_cell=(...nt.NO_DATA: 'no_data'&gt;, source_authority='note', source_format='html_table', source_concept='IncomeTaxExpenseBenefit')])
+
+backend\tests\test_other_facts_integration.py:224: AssertionError</failure></testcase><testcase classname="tests.test_other_facts_integration" name="test_commit_ack_loss_does_not_overwrite_success" time="9.532" /></testsuite></testsuites>

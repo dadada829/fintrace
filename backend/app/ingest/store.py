@@ -30,9 +30,10 @@ chunks（L2）与 L1 同事务写入但它本身是**可重建层**——切片�
 from __future__ import annotations
 
 import hashlib
+import json
 import uuid
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from decimal import Decimal
 
 from sqlalchemy import insert, select
@@ -47,6 +48,7 @@ from app.facts.source_semantics import source_metric_contexts, source_row_label
 from app.ingest.header import header_path_levels
 from app.ingest.models import BlockData, BlockKind, ParseResult, TableData
 from app.ingest.normalize import classify_cell, parse_number
+from app.ingest.periods import source_column_roles
 from app.observability.logging import get_logger
 
 _logger = get_logger("fintrace.ingest")
@@ -70,6 +72,18 @@ def content_hash(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _inline_evidence_metadata(table: TableData) -> dict[str, object]:
+    if table.inline_source_evidence is None:
+        return {}
+    evidence = asdict(table.inline_source_evidence)
+    evidence["cells"] = {f"{r},{c}": bindings for (r, c), bindings in evidence["cells"].items()}
+    return {
+        "inline_source_evidence": json.loads(json.dumps(evidence, allow_nan=False)),
+        "note_unit_source": table.unit_source,
+        "note_origin_authority": table.source_authority,
+    }
+
+
 def build_table_row(
     table: TableData, *, table_id: uuid.UUID, doc_id: uuid.UUID
 ) -> dict[str, object]:
@@ -89,6 +103,7 @@ def build_table_row(
         "statement_kind": table.statement_kind,
         "extractor": table.extractor,
         "extract_quality": {
+            **_inline_evidence_metadata(table),
             **table.quality.as_dict(),
             "source_row_labels": {
                 str(row): label
@@ -96,6 +111,7 @@ def build_table_row(
                 if (label := source_row_label(table, row))
             },
             "source_metric_contexts": source_metric_contexts(table),
+            "source_column_roles": source_column_roles(table),
             **(
                 {"numeric_cell_repairs": table.numeric_cell_repairs}
                 if table.numeric_cell_repairs

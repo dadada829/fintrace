@@ -1,0 +1,97 @@
+{
+  "app_sha256": "7b98e8f74fde5a5ba5100e8bf1d63d18885d981cb9a5b38da6d21b688077eba9",
+  "development": {
+    "positives": 37,
+    "correct_positive": 37,
+    "negatives": 614,
+    "correct_rejections": 614
+  },
+  "independent": {
+    "positives": 19,
+    "correct_positive": 19,
+    "negatives": 310,
+    "correct_rejections": 310
+  },
+  "independent_coverage": {
+    "accounts_receivable_net": {
+      "qualified": 6,
+      "issuers": [
+        "backend/var/samples/other-b1-regions/bzun-2024.htm",
+        "backend/var/samples/other-b1-regions/huya-2024.htm",
+        "backend/var/samples/other-b1-regions/vips-2024.htm"
+      ]
+    },
+    "intangible_assets": {
+      "qualified": 8,
+      "issuers": [
+        "backend/var/samples/other-b1-regions/bili-2024.htm",
+        "backend/var/samples/other-b1-regions/bzun-2024.htm",
+        "backend/var/samples/other-b1-regions/huya-2024.htm",
+        "backend/var/samples/other-b1-regions/vips-2024.htm"
+      ]
+    },
+    "goodwill": {
+      "qualified": 5,
+      "issuers": [
+        "backend/var/p5-r09-research-20261024/goog.htm",
+        "backend/var/samples/other-b1-regions/huya-2024.htm"
+      ]
+    }
+  },
+  "tests": [
+    {
+      "file": "notes-final.xml",
+      "tests": 2477,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    {
+      "file": "shared-final.xml",
+      "tests": 246,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    {
+      "file": "integration-final.xml",
+      "tests": 3,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0
+    }
+  ],
+  "non_integration_passed": 2723,
+  "integration_passed": 3,
+  "shared_fault_scenarios": 13,
+  "source_guard_scenarios": 3,
+  "fault_input_scope": "frozen original A17; B1-specific persistence checked by the cold original-file matrix",
+  "database": "fintrace_pdf_73ff95a62f13",
+  "cold_counts": {
+    "documents": 12,
+    "pages": 0,
+    "tables": 1210,
+    "table_cells": 243214,
+    "blocks": 28552,
+    "chunks": 20547,
+    "facts": 1334,
+    "fact_production_jobs": 12,
+    "chunk_embeddings": 0,
+    "product_model_calls": 0
+  },
+  "fact_counts": {
+    "total_facts": 1334,
+    "active_facts": 1334
+  },
+  "persisted_qualified": 80,
+  "persisted_rejected": 831,
+  "duplicate_upload_unchanged": true,
+  "b1_registered_scope_passed": true,
+  "business_gain_proven": false,
+  "c5_real_consumer_passed": false,
+  "wr_effective": false,
+  "production_enabled": false,
+  "b2_started": false,
+  "formal_holdout_used": false,
+  "model_calls": 0
+}

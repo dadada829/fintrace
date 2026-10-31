@@ -51,7 +51,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.chunks import Chunk
 from app.db.models.facts import Entity, Fact, FactGap, MetricDict
-from app.db.models.ingest import Table, TableCell
+from app.db.models.ingest import Document, Table, TableCell
 from app.facts.authority import (
     AUTHORITY_RANK,
     EXTRACTOR_RANK,
@@ -62,6 +62,7 @@ from app.facts.authority import (
 from app.facts.models import ExtractionGap, FactCandidate, PeriodType, Scope
 from app.facts.source_scope import stored_context_scope_reason
 from app.facts.source_semantics import stored_metric_source_reason
+from app.ingest.models import InlineSourceEvidence, StatementKind, TableData
 from app.ingest.normalize import parse_number
 
 # 冲突消解优先级（ARCHITECTURE §5.3）：XBRL / 官方数据 > 审计后报表 > 附注明细 > MD&A。
@@ -255,6 +256,9 @@ async def commit_facts(
             )
         ).all()
     }
+    note_tables = await _load_note_tables(session, document_id, set(source_metadata))
+    document = await session.get(Document, document_id) if note_tables else None
+    entity = await session.get(Entity, entity_id) if note_tables else None
     ordered = sorted(candidates, key=candidate_order_key)
     for candidate in ordered:
         # 规则 1：口径不全 → gaps，不写 facts
@@ -322,7 +326,41 @@ async def commit_facts(
         if resolved is None:  # pragma: no cover - 上面的来源缺口已拦截
             raise ValueError("源格未解析")
         cell, source_chunk_id = resolved
+        if candidate.source_table_ordinal in note_tables:
+            from app.facts.note_semantics import note_candidate_reason
+
+            reason = note_candidate_reason(
+                note_tables[candidate.source_table_ordinal],
+                candidate,
+                entity_cik=entity.cik if entity is not None else None,
+                source_hash=document.file_hash if document is not None else None,
+            )
+            if reason is not None:
+                if add_gap(
+                    label=candidate.label,
+                    reason=f"note-v1:{reason};col={source_cell[1]}",
+                    table_ordinal=candidate.source_table_ordinal,
+                    row=source_cell[0],
+                    metric_code=candidate.metric_code,
+                    missing_fields=["note_source"],
+                ):
+                    report.gaps += 1
+                continue
         metadata = source_metadata.get(candidate.source_table_ordinal, {})
+        column_role = metadata.get("source_column_roles", {}).get(str(source_cell[1]))
+        if column_role == "note_reference" or (
+            column_role == "entity_subset" and candidate.scope == Scope.CONSOLIDATED
+        ):
+            if add_gap(
+                label=candidate.label,
+                reason="来源列为附注编号或实体组成列，不能写作集团金额",
+                table_ordinal=candidate.source_table_ordinal,
+                row=source_cell[0],
+                metric_code=candidate.metric_code,
+                missing_fields=["source_column_role"],
+            ):
+                report.gaps += 1
+            continue
         context = metadata.get("inline_scope_contexts", {}).get(
             f"{source_cell[0]},{source_cell[1]}"
         )
@@ -338,11 +376,27 @@ async def commit_facts(
             ):
                 report.gaps += 1
             continue
+        metric_context = metadata.get("source_metric_contexts", {}).get(str(source_cell[0]))
+        if candidate.source_table_ordinal in note_tables:
+            from app.facts.note_maturities import METRIC_MATURITIES
+            from app.facts.note_semantics import qualify_note
+
+            if candidate.metric_code in METRIC_MATURITIES:
+                # 普通主表行层级可能没有 Current/Noncurrent 的附注主题。
+                # 仅从刚通过完整源证据复查的原格重建口径，不信候选自报标签。
+                note_value, _ = qualify_note(
+                    note_tables[candidate.source_table_ordinal], *source_cell
+                )
+                if note_value is not None:
+                    metric_context = {
+                        **(metric_context or {}),
+                        "maturity": METRIC_MATURITIES[note_value.metric_code],
+                    }
         semantic_error = stored_metric_source_reason(
             candidate.metric_code,
             metadata.get("source_row_labels", {}).get(str(source_cell[0])),
             context,
-            metadata.get("source_metric_contexts", {}).get(str(source_cell[0])),
+            metric_context,
         )
         if semantic_error is not None:
             if add_gap(
@@ -510,6 +564,64 @@ async def commit_facts(
         report.written += 1
 
     return report
+
+
+async def _load_note_tables(
+    session: AsyncSession, document_id: uuid.UUID, ordinals: set[int]
+) -> dict[int, TableData]:
+    records = list(
+        (
+            await session.scalars(
+                select(Table).where(
+                    Table.doc_id == document_id,
+                    Table.ordinal.in_(ordinals),
+                    Table.statement_kind == StatementKind.OTHER,
+                )
+            )
+        ).all()
+    )
+    if not records:
+        return {}
+    cells = list(
+        (
+            await session.scalars(
+                select(TableCell).where(TableCell.table_id.in_([t.table_id for t in records]))
+            )
+        ).all()
+    )
+    restored = {}
+    for table in records:
+        grid: list[list[str | None]] = [[None] * table.n_cols for _ in range(table.n_rows)]
+        spans = {}
+        for cell in cells:
+            if cell.table_id == table.table_id:
+                grid[cell.row_idx][cell.col_idx] = cell.norm_text
+                if cell.row_span > 1 or cell.col_span > 1:
+                    spans[cell.row_idx, cell.col_idx] = (cell.row_span, cell.col_span)
+        evidence = table.extract_quality.get("inline_source_evidence")
+        parsed_evidence = None
+        if isinstance(evidence, dict):
+            fields = dict(evidence)
+            fields["cells"] = {
+                tuple(map(int, key.split(","))): value for key, value in fields["cells"].items()
+            }
+            parsed_evidence = InlineSourceEvidence(**fields)
+        restored[table.ordinal] = TableData(
+            grid=grid,
+            spans=spans,
+            title=table.title,
+            ordinal=table.ordinal,
+            header_rows=table.header_rows,
+            extractor=table.extractor,
+            statement_kind=table.statement_kind,
+            unit=table.unit,
+            scale=table.scale,
+            currency=table.currency,
+            unit_source=table.extract_quality.get("note_unit_source", ""),
+            source_authority=table.extract_quality.get("note_origin_authority", "unknown"),
+            inline_source_evidence=parsed_evidence,
+        )
+    return restored
 
 
 async def _gap_writer(

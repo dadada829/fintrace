@@ -13,6 +13,26 @@ def context_scope_reason(
     if concept.startswith("BusinessCombinationRecognized"):
         return "业务合并取得资产／承担负债的交易分配，不是集团完整余额"
     for axis, member in dimensions:
+        if concept.rsplit(":", 1)[-1] in {
+            "AccountsReceivableNetCurrent",
+            "Goodwill",
+            "IntangibleAssetsNetExcludingGoodwill",
+            "FiniteLivedIntangibleAssetsNet",
+        }:
+            entity_axes = {"LegalEntityAxis", "ConsolidatedEntitiesAxis"}
+            allowed_members = (
+                {
+                    Scope.CONSOLIDATED: {
+                        "us-gaap:ConsolidatedEntitiesMember",
+                        "srt:ConsolidatedEntitiesMember",
+                    },
+                    Scope.PARENT: {"us-gaap:ParentCompanyMember", "srt:ParentCompanyMember"},
+                }.get(scope, set())
+                if scope is not None
+                else set()
+            )
+            if axis.rsplit(":", 1)[-1] not in entity_axes or member not in allowed_members:
+                return "余额的往来方／分部／组成维度未证明为完整集团或母公司口径"
         if axis.rsplit(":", 1)[-1] == "BusinessAcquisitionAxis":
             return "业务收购交易子范围，不是集团完整余额"
         if axis.rsplit(":", 1)[-1] == "EquityMethodInvestmentNonconsolidatedInvesteeAxis":

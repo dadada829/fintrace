@@ -1,0 +1,67 @@
+{
+  "schema": "other_contract_033b92a940d24b138dd5715999807195",
+  "app_sha256": "53de74e7808c98f0b583b549ea92fbc5634d9e41cb6a96ee758125811a825929",
+  "kind": "engineering_real_sources_not_new_business_samples",
+  "cases": [
+    {
+      "case": "note_first_repeat",
+      "result": {
+        "written": 0,
+        "duplicates": 17,
+        "superseded": 0,
+        "gaps": 0
+      }
+    },
+    {
+      "case": "primary_then_note",
+      "result": {
+        "written": 0,
+        "duplicates": 17,
+        "superseded": 0,
+        "gaps": 0
+      }
+    },
+    {
+      "case": "note_then_primary",
+      "result": {
+        "written": 17,
+        "duplicates": 0,
+        "superseded": 17,
+        "gaps": 0
+      }
+    },
+    {
+      "case": "forged_same_value",
+      "result": {
+        "written": 0,
+        "duplicates": 0,
+        "superseded": 0,
+        "gaps": 17
+      }
+    },
+    {
+      "case": "transaction_rollback",
+      "result": "passed"
+    },
+    {
+      "case": "two_workers_same_job",
+      "result": {
+        "attempt": 1,
+        "events": [
+          "queued",
+          "started",
+          "succeeded"
+        ],
+        "facts": 91
+      }
+    },
+    {
+      "case": "successful_job_replay",
+      "result": "passed"
+    },
+    {
+      "case": "old_producer_refused",
+      "result": "passed"
+    }
+  ]
+}

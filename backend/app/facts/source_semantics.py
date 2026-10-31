@@ -123,6 +123,14 @@ def metric_source_reason(
     code: str, label: str, concept: str = "", context: dict[str, str] | None = None
 ) -> str | None:
     concept = concept.rsplit(":", 1)[-1]
+    if code == "accounts_receivable_net" and re.search(
+        r"^(?:(?:accounts?|trade) receivables?[,\s]+)?(?:due )?from "
+        r"(?:third parties|related parties|non[- ]?related parties|affiliates)\b"
+        r"|^应收(?:第三方|关联方|非关联方)",
+        label,
+        re.I,
+    ):
+        return "往来方应收组成项不能作为应收账款净额合计"
     if context is not None:
         if code == "total_equity" and context.get("equity_boundary") == "owners_only":
             return "原表另列非控股权益；母公司股东权益不能作为合并所有者权益合计"

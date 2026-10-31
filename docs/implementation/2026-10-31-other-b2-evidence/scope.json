@@ -1,0 +1,30 @@
+{
+  "stage": "B2.1 before implementation or independent target-label review",
+  "metric_codes": [
+    "deferred_revenue_total",
+    "deferred_revenue_current",
+    "deferred_revenue_noncurrent"
+  ],
+  "allowed_concepts": [
+    "DeferredRevenue",
+    "DeferredRevenueCurrent",
+    "DeferredRevenueNoncurrent",
+    "ContractWithCustomerLiability",
+    "ContractWithCustomerLiabilityCurrent",
+    "ContractWithCustomerLiabilityNoncurrent"
+  ],
+  "boundaries": "Group PIT, original visible deferred/unearned revenue total/current/noncurrent, no legacy unspecified metric, no remaining performance obligations, revenues recognized, receivables, contract costs, components or dimensional balances. Other B2 metrics remain pending; no whole-B2 closure.",
+  "exit": "All registered development/negative references; each metric at least two independent issuers, all frozen expected positives correct and no false-positive negatives; stable candidate shared regressions and real persisted write/readback; no formal holdouts.",
+  "development_paths": [
+    "backend/var/samples/html/msft-10k.htm",
+    "backend/var/p2-data/core-originals-v4/csco-2025.htm",
+    "backend/var/p2-data/core-originals-v5/adbe-2024.htm"
+  ],
+  "independent_draw": [
+    "Salesforce FY2025",
+    "Autodesk FY2025",
+    "Intuit FY2025"
+  ],
+  "exposure": "Public SEC search discovery snippets before registration include Intuit primary financial prose; no B2 rule tuning or qualifier measurement yet. Public development-loop sources, not formal unseen.",
+  "production_enabled": false
+}

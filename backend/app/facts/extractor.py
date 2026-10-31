@@ -565,6 +565,10 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
             (ExtractionGap("", table.context_error, table.ordinal),),
         )
     if kind == "other":
+        if table.inline_source_evidence and table.inline_source_evidence.scope_context:
+            from app.facts.note_semantics import extract_note_table
+
+            return extract_note_table(table)
         return ExtractionResult(
             table.ordinal,
             kind,

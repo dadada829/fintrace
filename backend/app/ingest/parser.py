@@ -26,6 +26,7 @@
 from __future__ import annotations
 
 import codecs
+import hashlib
 import re
 from collections.abc import Callable
 from html import unescape as html_unescape
@@ -191,7 +192,10 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
     # 解码降级必须留痕：页文本里出现 U+FFFD 时要能查到"是编码问题不是抽取问题"
     result.warnings.extend(decode_warnings)
     registrant_names: set[str] = set()
-    raw_tables, blocks = extract_tables_and_blocks(html, registrant_names=registrant_names)
+    layout_tables: list[TableData] = []
+    raw_tables, blocks = extract_tables_and_blocks(
+        html, registrant_names=registrant_names, layout_tables=layout_tables
+    )
     registrant_name = next(iter(registrant_names)) if len(registrant_names) == 1 else None
     tables = [_enrich_table(table) for table in raw_tables]
     from app.ingest.inline_xbrl import annotate_inline_context
@@ -211,6 +215,9 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
     from app.ingest.statements import is_statement_title_line as _is_title_line
 
     table_index = 0
+    for table in tables:
+        if table.inline_source_evidence is not None:
+            table.inline_source_evidence.source_sha256 = hashlib.sha256(data).hexdigest()
     by_ordinal = {table.ordinal: table for table in tables}
     nearby_title: str | None = None
     current_authority = "unknown"
@@ -278,6 +285,9 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
     page = PageData(page_no=0, text=normalize_text(_strip_tags(html)), tables=tables)
     result.pages.append(page)
     result.blocks = blocks
+    from app.facts.note_semantics import bind_note_scope
+
+    bind_note_scope(result, data, layout_tables=layout_tables)
     return result
 
 

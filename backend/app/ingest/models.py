@@ -196,6 +196,18 @@ class ExtractQuality:
 
 
 @dataclass
+class InlineSourceEvidence:
+    """ADR-0069 原始来源证据；采集不等于通过附注资格判断。"""
+
+    schema_version: str = "inline-source-v1"
+    source_sha256: str = ""
+    cells: dict[tuple[int, int], list[dict[str, Any]]] = field(default_factory=dict)
+    contexts: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
+    units: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
+    scope_context: dict[str, Any] | None = None
+
+
+@dataclass
 class TableData:
     """一张逻辑表（跨页合并后）。
 
@@ -270,6 +282,7 @@ class TableData:
     cell_periods: dict[tuple[int, int], tuple[str, str | None]] = field(default_factory=dict)
     cell_currencies: dict[tuple[int, int], str] = field(default_factory=dict)
     cell_concepts: dict[tuple[int, int], str] = field(default_factory=dict)
+    inline_source_evidence: InlineSourceEvidence | None = None
     source_fragments: list[dict[str, Any]] = field(default_factory=list)
     # 原页完整金额词元证明的括号修复；原格文本仍由 raw_overrides 保留。
     numeric_cell_repairs: list[dict[str, Any]] = field(default_factory=list)

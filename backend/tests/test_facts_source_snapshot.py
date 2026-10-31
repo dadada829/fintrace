@@ -39,12 +39,13 @@ def test_frozen_parse_round_trip_preserves_financial_source_identity():
 
 def test_v2_requires_dimensions_field_and_v1_allows_only_that_legacy_default():
     payload, _ = freeze_source(actual_shape())
-    assert payload["version"] == "facts-source-v2"
+    assert payload["version"] == "facts-source-v3"
 
     def remove_dimensions(value):
         if isinstance(value, dict):
             if value.get("class") == "TableData":
                 value["fields"].pop("cell_dimensions")
+                value["fields"].pop("inline_source_evidence")
             for child in value.values():
                 remove_dimensions(child)
         elif isinstance(value, list):

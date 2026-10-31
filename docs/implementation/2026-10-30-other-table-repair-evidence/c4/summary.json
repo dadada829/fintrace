@@ -1,0 +1,71 @@
+{
+  "app_sha256": "cc07aafaaf1638c8543027f68809c5b8ba41f1230b5057e0548e66621a0e23bf",
+  "cold_database": "fintrace_pdf_c373e69ba623",
+  "cold_counts": {
+    "documents": 3,
+    "pages": 0,
+    "tables": 259,
+    "table_cells": 65440,
+    "blocks": 3576,
+    "chunks": 3187,
+    "facts": 310,
+    "fact_production_jobs": 3,
+    "chunk_embeddings": 0,
+    "product_model_calls": 0
+  },
+  "reference_qualified": 17,
+  "reference_duplicates": 17,
+  "natural_new_active_from_notes": 0,
+  "engineering_scenarios": 13,
+  "integration": {
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "non_integration": {
+    "tests": 475,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ack_loss_replay": {
+    "app_sha256": "cc07aafaaf1638c8543027f68809c5b8ba41f1230b5057e0548e66621a0e23bf",
+    "status": "succeeded",
+    "attempt": 1,
+    "events": [
+      "queued",
+      "started",
+      "succeeded"
+    ],
+    "after_response_loss_retry": "passed"
+  },
+  "failed_job_resume": {
+    "app_sha256": "cc07aafaaf1638c8543027f68809c5b8ba41f1230b5057e0548e66621a0e23bf",
+    "schema": "other_contract_43a91e5618df40738b201114f7a6cf45",
+    "rollback_facts": 0,
+    "rollback_gaps": 0,
+    "final_facts": 89,
+    "attempt": 2,
+    "events": [
+      "queued",
+      "started",
+      "failed",
+      "retry_requested",
+      "started",
+      "succeeded"
+    ],
+    "status": "passed"
+  },
+  "generalization": {
+    "sample_count": 1,
+    "expected_reference_cells": 5,
+    "qualified": 0,
+    "missing": 5,
+    "negative_table_rejected": true,
+    "inventory_coverage": false,
+    "conclusion": "泛化未通过，实际补缺价值未证明"
+  },
+  "formal_p3_acceptance": false,
+  "production_enabled": false
+}

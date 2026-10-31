@@ -98,6 +98,49 @@ PRECISION_EXACT = "exact"
 _MAX_HEADER_SCAN_ROWS = 8
 
 
+def _header_scan_end(table: TableData) -> int:
+    end = _MAX_HEADER_SCAN_ROWS
+    if table.extractor is Extractor.HTML_TABLE:
+        evidence = table.inline_source_evidence
+        if evidence and evidence.cells:
+            # Legacy sparse grids may undercount header_rows. Original monetary
+            # bindings give the reliable boundary before dated body labels.
+            end = min(end, min(row for row, _ in evidence.cells))
+    return end
+
+
+def source_column_roles(table: TableData) -> dict[str, str]:
+    """只记录可见列头证明的附注号和实体组成列；供取值和写入共同使用。"""
+    from app.ingest.header import header_path_levels
+
+    end = min(_header_scan_end(table), table.header_rows or _MAX_HEADER_SCAN_ROWS)
+    view = TableData(grid=table.grid, spans=table.spans, header_rows=end)
+    levels = header_path_levels(view)
+    aggregate = re.compile(r"consolidated(?:\s+totals?)?", re.I)
+    subsets = re.compile(r"parent|subsidiar|variable interest|wfoe|eliminat", re.I)
+    partitioned = any(subsets.search(part) for parts in levels.values() for part in parts)
+    has_aggregate = any(
+        aggregate.fullmatch(part.strip()) for parts in levels.values() for part in parts
+    )
+    roles = {}
+    for col, parts in levels.items():
+        notes = [
+            i
+            for i, part in enumerate(parts)
+            if re.fullmatch(r"notes?|附注(?:编号)?|注释", part.strip(), re.I)
+        ]
+        if notes and not any(_YEAR_RE.search(part) for part in parts[notes[-1] + 1 :]):
+            roles[str(col)] = "note_reference"
+        elif partitioned and has_aggregate:
+            group = [
+                "consolidated_total" if aggregate.fullmatch(part.strip()) else "entity_subset"
+                for part in parts
+                if aggregate.fullmatch(part.strip()) or subsets.search(part)
+            ]
+            roles[str(col)] = group[-1] if group else "entity_subset"
+    return roles
+
+
 def _statement_header_month_day(table: TableData, years: set[int]) -> tuple[int, int] | None:
     """裸年份位置提示继承同表明确日期；只认原表完整年度/时点声明。"""
     if table.extractor not in {Extractor.PDF_LINES, Extractor.PDF_TEXT}:
@@ -361,7 +404,7 @@ def _scan_column_periods(table: TableData) -> dict[int, ColumnPeriod]:
                     "invalid_period_header", extra={"table_ordinal": table.ordinal, "column": col}
                 )
         return labeled_periods
-    for row in table.grid[:_MAX_HEADER_SCAN_ROWS]:
+    for row in table.grid[: _header_scan_end(table)]:
         for col, cell in enumerate(row):
             if not cell:
                 continue
@@ -524,10 +567,11 @@ def _expand_to_column_groups(
         end = headers[index + 1] if index + 1 < len(headers) else table.n_cols
         for col in range(header_col, end):
             expanded[col] = periods[header_col]
+    roles = source_column_roles(table)
     numeric_cols = [
         col
         for col, count in enumerate(table.numeric_column_counts())
-        if count > 0 and col not in periods
+        if count > 0 and col not in periods and roles.get(str(col)) != "note_reference"
     ]
     left_aligned = {
         header_col: max(
@@ -660,6 +704,12 @@ def detect_period_columns(table: TableData) -> dict[int, ColumnPeriod]:
     if report_periods:
         # 期末/期初、本期/上期列头与唯一季报标题合起来比模糊年份提示更具体。
         periods = report_periods
+    roles = source_column_roles(table)
+    periods = {
+        col: period
+        for col, period in periods.items()
+        if roles.get(str(col)) not in {"note_reference", "entity_subset"}
+    }
     if table.statement_kind.value == "balance_sheet":
         return periods
     levels = header_path_levels(table)

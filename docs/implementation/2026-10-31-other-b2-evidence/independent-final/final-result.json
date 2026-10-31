@@ -1,0 +1,532 @@
+{
+  "app_sha256": "1ff5ec43900eab467237d6e0eeaf6ab4ddd5a5f3ffa82a6e5269723c492f59ba",
+  "expected_sha256": "d7ddf1a56b8566dbc6efef03f2bfd5b16bbb1a8133aad0f3f28721a8d6603625",
+  "positives": 11,
+  "correct_positive": 11,
+  "negatives": 15,
+  "correct_rejections": 15,
+  "rows": [
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/jnpr-2024.htm",
+        "table_ordinal": 45,
+        "row": 3,
+        "col": 4,
+        "expected_qualified": false
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/jnpr-2024.htm",
+        "table_ordinal": 45,
+        "row": 3,
+        "col": 10,
+        "expected_qualified": false
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/jnpr-2024.htm",
+        "table_ordinal": 45,
+        "row": 4,
+        "col": 3,
+        "expected_qualified": false
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/jnpr-2024.htm",
+        "table_ordinal": 45,
+        "row": 4,
+        "col": 9,
+        "expected_qualified": false
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/jnpr-2024.htm",
+        "table_ordinal": 45,
+        "row": 5,
+        "col": 4,
+        "expected_qualified": true,
+        "metric_code": "deferred_revenue_total",
+        "value": "2242.0",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "unit": "million",
+        "scale": 1000000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "deferred_revenue_total",
+        "value": "2242.0",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/jnpr-2024.htm",
+        "table_ordinal": 45,
+        "row": 5,
+        "col": 10,
+        "expected_qualified": true,
+        "metric_code": "deferred_revenue_total",
+        "value": "2024.9",
+        "period_start": null,
+        "period_end": "2023-12-31",
+        "currency": "USD",
+        "unit": "million",
+        "scale": 1000000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "deferred_revenue_total",
+        "value": "2024.9",
+        "period_start": null,
+        "period_end": "2023-12-31",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/jnpr-2024.htm",
+        "table_ordinal": 45,
+        "row": 7,
+        "col": 4,
+        "expected_qualified": true,
+        "metric_code": "deferred_revenue_current",
+        "value": "1228.4",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "unit": "million",
+        "scale": 1000000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "deferred_revenue_current",
+        "value": "1228.4",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/jnpr-2024.htm",
+        "table_ordinal": 45,
+        "row": 7,
+        "col": 10,
+        "expected_qualified": true,
+        "metric_code": "deferred_revenue_current",
+        "value": "1130.0",
+        "period_start": null,
+        "period_end": "2023-12-31",
+        "currency": "USD",
+        "unit": "million",
+        "scale": 1000000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "deferred_revenue_current",
+        "value": "1130.0",
+        "period_start": null,
+        "period_end": "2023-12-31",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/jnpr-2024.htm",
+        "table_ordinal": 45,
+        "row": 8,
+        "col": 3,
+        "expected_qualified": true,
+        "metric_code": "deferred_revenue_noncurrent",
+        "value": "1013.6",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "unit": "million",
+        "scale": 1000000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "deferred_revenue_noncurrent",
+        "value": "1013.6",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/jnpr-2024.htm",
+        "table_ordinal": 45,
+        "row": 8,
+        "col": 9,
+        "expected_qualified": true,
+        "metric_code": "deferred_revenue_noncurrent",
+        "value": "894.9",
+        "period_start": null,
+        "period_end": "2023-12-31",
+        "currency": "USD",
+        "unit": "million",
+        "scale": 1000000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "deferred_revenue_noncurrent",
+        "value": "894.9",
+        "period_start": null,
+        "period_end": "2023-12-31",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/jnpr-2024.htm",
+        "table_ordinal": 45,
+        "row": 9,
+        "col": 4,
+        "expected_qualified": true,
+        "metric_code": "deferred_revenue_total",
+        "value": "2242.0",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "unit": "million",
+        "scale": 1000000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "deferred_revenue_total",
+        "value": "2242.0",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/jnpr-2024.htm",
+        "table_ordinal": 45,
+        "row": 9,
+        "col": 10,
+        "expected_qualified": true,
+        "metric_code": "deferred_revenue_total",
+        "value": "2024.9",
+        "period_start": null,
+        "period_end": "2023-12-31",
+        "currency": "USD",
+        "unit": "million",
+        "scale": 1000000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "deferred_revenue_total",
+        "value": "2024.9",
+        "period_start": null,
+        "period_end": "2023-12-31",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/jnpr-2024.htm",
+        "table_ordinal": 66,
+        "row": 6,
+        "col": 3,
+        "expected_qualified": false
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/jnpr-2024.htm",
+        "table_ordinal": 66,
+        "row": 6,
+        "col": 9,
+        "expected_qualified": false
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/ffiv-2024.htm",
+        "table_ordinal": 30,
+        "row": 2,
+        "col": 4,
+        "expected_qualified": false
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/ffiv-2024.htm",
+        "table_ordinal": 30,
+        "row": 2,
+        "col": 10,
+        "expected_qualified": false
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/ffiv-2024.htm",
+        "table_ordinal": 30,
+        "row": 2,
+        "col": 16,
+        "expected_qualified": false
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/ffiv-2024.htm",
+        "table_ordinal": 30,
+        "row": 4,
+        "col": 3,
+        "expected_qualified": false
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/ffiv-2024.htm",
+        "table_ordinal": 30,
+        "row": 4,
+        "col": 9,
+        "expected_qualified": false
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/ffiv-2024.htm",
+        "table_ordinal": 30,
+        "row": 4,
+        "col": 15,
+        "expected_qualified": false
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/ffiv-2024.htm",
+        "table_ordinal": 30,
+        "row": 5,
+        "col": 3,
+        "expected_qualified": false
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/ffiv-2024.htm",
+        "table_ordinal": 30,
+        "row": 5,
+        "col": 9,
+        "expected_qualified": false
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/ffiv-2024.htm",
+        "table_ordinal": 30,
+        "row": 5,
+        "col": 15,
+        "expected_qualified": false
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/ffiv-2024.htm",
+        "table_ordinal": 30,
+        "row": 6,
+        "col": 4,
+        "expected_qualified": true,
+        "metric_code": "deferred_revenue_total",
+        "value": "1797959",
+        "period_start": null,
+        "period_end": "2024-09-30",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "deferred_revenue_total",
+        "value": "1797959",
+        "period_start": null,
+        "period_end": "2024-09-30",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/ffiv-2024.htm",
+        "table_ordinal": 30,
+        "row": 6,
+        "col": 10,
+        "expected_qualified": true,
+        "metric_code": "deferred_revenue_total",
+        "value": "1775121",
+        "period_start": null,
+        "period_end": "2023-09-30",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "deferred_revenue_total",
+        "value": "1775121",
+        "period_start": null,
+        "period_end": "2023-09-30",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b2/ffiv-2024.htm",
+        "table_ordinal": 30,
+        "row": 6,
+        "col": 16,
+        "expected_qualified": true,
+        "metric_code": "deferred_revenue_total",
+        "value": "1691580",
+        "period_start": null,
+        "period_end": "2022-09-30",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "deferred_revenue_total",
+        "value": "1691580",
+        "period_start": null,
+        "period_end": "2022-09-30",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD"
+      },
+      "correct": true
+    }
+  ],
+  "formal_unseen": false,
+  "database_calls": 0,
+  "model_calls": 0,
+  "sample_role": "See registration and later role transitions; a replay is not a new independent trial"
+}

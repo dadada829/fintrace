@@ -1,0 +1,102 @@
+{
+  "app_sha256": "cc07aafaaf1638c8543027f68809c5b8ba41f1230b5057e0548e66621a0e23bf",
+  "expected_sha256": "41e8bc676a1a47e76290a1695aca726d0d4589e8be6666a0958335602868f47b",
+  "sample_count": 1,
+  "expected_reference_cells": 5,
+  "qualified": 0,
+  "missing": 5,
+  "note_candidates": 0,
+  "rows": [
+    {
+      "reference": {
+        "table_ordinal": 32,
+        "row": 7,
+        "col": 4,
+        "metric_code": "property_plant_equipment",
+        "value": "49834",
+        "period_end": "2025-09-27",
+        "period_start": null,
+        "currency": "USD",
+        "unit": "million",
+        "scale": 1000000,
+        "expected_qualified": true
+      },
+      "qualified": false,
+      "reason": "unsupported_type"
+    },
+    {
+      "reference": {
+        "table_ordinal": 32,
+        "row": 7,
+        "col": 10,
+        "metric_code": "property_plant_equipment",
+        "value": "45680",
+        "period_end": "2024-09-28",
+        "period_start": null,
+        "currency": "USD",
+        "unit": "million",
+        "scale": 1000000,
+        "expected_qualified": true
+      },
+      "qualified": false,
+      "reason": "unsupported_type"
+    },
+    {
+      "reference": {
+        "table_ordinal": 35,
+        "row": 14,
+        "col": 4,
+        "metric_code": "income_tax_expense",
+        "value": "20719",
+        "period_end": "2025-09-27",
+        "period_start": "2024-09-29",
+        "currency": "USD",
+        "unit": "million",
+        "scale": 1000000,
+        "expected_qualified": true
+      },
+      "qualified": false,
+      "reason": "period_conflict"
+    },
+    {
+      "reference": {
+        "table_ordinal": 35,
+        "row": 14,
+        "col": 10,
+        "metric_code": "income_tax_expense",
+        "value": "29749",
+        "period_end": "2024-09-28",
+        "period_start": "2023-10-01",
+        "currency": "USD",
+        "unit": "million",
+        "scale": 1000000,
+        "expected_qualified": true
+      },
+      "qualified": false,
+      "reason": "period_conflict"
+    },
+    {
+      "reference": {
+        "table_ordinal": 35,
+        "row": 14,
+        "col": 16,
+        "metric_code": "income_tax_expense",
+        "value": "16741",
+        "period_end": "2023-09-30",
+        "period_start": "2022-09-25",
+        "currency": "USD",
+        "unit": "million",
+        "scale": 1000000,
+        "expected_qualified": true
+      },
+      "qualified": false,
+      "reason": "period_conflict"
+    }
+  ],
+  "negative_table_rejected": true,
+  "inventory_coverage": false,
+  "conclusion": "泛化未通过，实际补缺价值未证明",
+  "database_calls": 0,
+  "model_calls": 0,
+  "formal_unseen": false
+}
