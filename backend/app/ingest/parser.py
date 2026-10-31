@@ -330,6 +330,9 @@ def parse_pdf(
     from app.ingest.continuations import merge_continuations
 
     merge_continuations(result)
+    from app.ingest.pdf_demote import restore_pdf_text
+
+    restore_pdf_text(result, data)
     return result
 
 

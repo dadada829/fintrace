@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections import Counter
 from pathlib import Path
 
 import pymupdf
 import pytest
 
-from app.chunking.tables import ChunkType, chunk_table
+from app.chunking.tables import chunk_table
+from app.chunking.text import text_chunks
+from app.ingest.normalize import normalize_text
 from app.ingest.parser import parse_pdf
 from app.ingest.pdf_context import annotate_pdf_context
 from app.ingest.periods import detect_period_columns
@@ -69,17 +72,28 @@ def test_missing_column_month_day_cannot_borrow_statement_date(stem):
     ],
 )
 def test_actual_layout_paragraphs_keep_all_text_cells(stem, needle):
-    _, parsed = actual_page(stem)
-    found = []
-    for table in parsed.tables:
-        for chunk in chunk_table(table):
-            if needle in chunk.text:
-                found.append(chunk)
-                assert chunk.chunk_type is ChunkType.ROW
-                assert chunk.row_idx is not None
-                assert "。原文：" in chunk.text
-                assert "常见问法" not in chunk.text
-                assert chunk.text.partition("。原文：")[2] == " | ".join(
-                    cell for cell in table.grid[chunk.row_idx] if cell
-                )
-    assert found
+    raw, parsed = actual_page(stem)
+    chunks = text_chunks(parsed.blocks)
+    assert any(needle in c.text for c in chunks)
+    assert not any(needle in c.text for t in parsed.tables for c in chunk_table(t))
+    # 逐字符核对原页 span，保住所有正文。旧抽表本身会把 GB_T 的下划线
+    # 错放到“标_准”中，故不能把该旧错位串当作正常正文的逐字金标。
+    meta = json.loads((FIXTURE / (stem + ".json")).read_bytes())
+    from app.ingest.models import BlockKind
+
+    boxes = [b.bbox for b in parsed.blocks if b.block_type is BlockKind.TABLE and b.bbox]
+    with pymupdf.open(stream=raw, filetype="pdf") as pdf:
+        spans = [
+            s
+            for b in pdf[0].get_text("dict")["blocks"]
+            for line in b.get("lines", [])
+            for s in line["spans"]
+        ]
+    expected = ""
+    for span in spans:
+        x0, y0, x1, y1 = span["bbox"]
+        if not any(b.x0 <= (x0 + x1) / 2 <= b.x1 and b.y0 <= (y0 + y1) / 2 <= b.y1 for b in boxes):
+            expected += span["text"]
+    actual = "".join(b.text for b in parsed.blocks)
+    assert Counter("".join(actual.split())) == Counter("".join(normalize_text(expected).split()))
+    assert hashlib.sha256(raw).hexdigest() == meta["fixture_sha256"]

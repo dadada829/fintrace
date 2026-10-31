@@ -243,6 +243,7 @@ def pdf_page_blocks(
     page_no: int,
     page_height: float,
     table_ordinals: list[int] | None = None,
+    precise_table_text: bool = False,
 ) -> list[BlockData]:
     """一页的版式 dict（`page.get_text("dict")`）+ 表格区域 → 版面块。
 
@@ -252,7 +253,10 @@ def pdf_page_blocks(
     text_entries: list[tuple[float, float, str, float, bool, BBox]] = []
     figures: list[tuple[float, float, BBox]] = []
     body_sizes: list[float] = []
-    for block in page_dict.get("blocks", []):
+    blocks = page_dict.get("blocks", [])
+    if precise_table_text:
+        blocks = _outside_table_spans(blocks, table_bboxes)
+    for block in blocks:
         bbox = BBox(*[float(v) for v in block["bbox"]])
         if block.get("type") == 1:
             figures.append((bbox.y0, bbox.x0, bbox))
@@ -274,7 +278,9 @@ def pdf_page_blocks(
     for y0, x0, text, max_size, bold, bbox in text_entries:
         center_y = (bbox.y0 + bbox.y1) / 2
         center_x = (bbox.x0 + bbox.x1) / 2
-        if any(tb.x0 <= center_x <= tb.x1 and tb.y0 <= center_y <= tb.y1 for tb in table_bboxes):
+        if not precise_table_text and any(
+            tb.x0 <= center_x <= tb.x1 and tb.y0 <= center_y <= tb.y1 for tb in table_bboxes
+        ):
             continue  # 表格区域内的文字块 → 内容在 table_cells，跳过
         if bbox.y1 <= _HEADER_ZONE * page_height:
             kind, level = BlockKind.HEADER, None
@@ -315,6 +321,50 @@ def pdf_page_blocks(
         )
         for order, (_, _, data) in enumerate(classified)
     ]
+
+
+def _outside_table_spans(blocks: list[dict], regions: list[BBox]) -> list[dict]:
+    """混合块逐 span 排除真实表格，只恢复表外连续文本，避免丢字和重复。
+
+    原生 PDF 的一个 block 可能同时包含财务表与其后的正文。仅测 block 中心
+    会把两者一起抑制或一起释放；表转正文时按原 span 坐标拆分连续片段。
+    """
+    output = []
+    for block in blocks:
+        if block.get("type") == 1:
+            output.append(block)
+            continue
+        spans: list[dict] = []
+
+        def flush(current: list[dict]) -> None:
+            if not current:
+                return
+            boxes = [s["bbox"] for s in current]
+            output.append(
+                {
+                    "type": 0,
+                    "bbox": [
+                        min(b[0] for b in boxes),
+                        min(b[1] for b in boxes),
+                        max(b[2] for b in boxes),
+                        max(b[3] for b in boxes),
+                    ],
+                    "lines": [{"spans": list(current)}],
+                }
+            )
+            current.clear()
+
+        for line in block.get("lines", []):
+            for span in line.get("spans", []):
+                x0, y0, x1, y1 = span["bbox"]
+                if any(
+                    t.x0 <= (x0 + x1) / 2 <= t.x1 and t.y0 <= (y0 + y1) / 2 <= t.y1 for t in regions
+                ):
+                    flush(spans)
+                else:
+                    spans.append(span)
+        flush(spans)
+    return output
 
 
 __all__ = ["HtmlBlockCollector", "html_blocks", "pdf_page_blocks"]

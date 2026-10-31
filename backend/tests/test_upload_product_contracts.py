@@ -127,7 +127,7 @@ def evidence():
                 "quote": "原文收入 12.34",
                 "quote_normalized": "原文收入 12.34",
                 "quote_hash": "b" * 64,
-                "locators": [],
+                "locators": [{"page_no": 1, "bbox": [0, 0, 100, 100]}],
             }
         ],
     }
@@ -135,7 +135,7 @@ def evidence():
 
 def test_missing_and_conflicting_never_render_numeric_answer():
     for status in ("insufficient", "conflicting", "ambiguous"):
-        result = render_answer(bundle(sufficiency=status, items=[evidence()]), ["e1"])
+        result = render_answer(bundle(sufficiency=status, items=[evidence()]), ["quote-0-0"])
         assert "12.34" not in result["answer"]
         assert "缺少准确年度" in result["gaps"]
 
@@ -159,7 +159,7 @@ def test_numeric_answer_keeps_period_scope_currency_scale_and_no_data():
                 }
             ],
         ),
-        ["e1"],
+        ["quote-0-0"],
     )
     for value in ("12.34", "CNY", "2025-01-01", "2025-12-31", "consolidated", "no_data", "[e1]"):
         assert value in result["answer"]
@@ -169,7 +169,7 @@ def test_numeric_answer_keeps_period_scope_currency_scale_and_no_data():
 def test_text_answer_only_uses_exact_bound_fragments():
     item = evidence()
     result = render_answer(
-        bundle(sufficiency="sufficient", gaps=[], items=[item]), ["e1", "invented"]
+        bundle(sufficiency="sufficient", gaps=[], items=[item]), ["quote-0-0", "invented"]
     )
     assert result["answer"] == "原文收入 12.34\n[e1]"
 
@@ -194,7 +194,7 @@ def test_uncalibrated_text_shows_original_without_upgrading_sufficiency():
             gaps=["score_uncalibrated"],
             sufficiency="insufficient",
         ),
-        ["e1"],
+        ["quote-0-0"],
     )
     assert result["sufficiency"] == "insufficient"
     assert result["gaps"] == ["score_uncalibrated"]
