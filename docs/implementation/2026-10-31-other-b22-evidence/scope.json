@@ -1,0 +1,27 @@
+{
+  "stage": "B2.2 before implementation or independent label review",
+  "metrics": [
+    "short_term_investments",
+    "marketable_securities_total",
+    "marketable_securities_current",
+    "marketable_securities_noncurrent"
+  ],
+  "concepts": [
+    "ShortTermInvestments",
+    "MarketableSecurities",
+    "MarketableSecuritiesCurrent",
+    "MarketableSecuritiesNoncurrent"
+  ],
+  "semantic_contract": "US-GAAP group PIT original visible complete portfolio carrying balance; exact standard concept and full class corroboration. Exclude combined cash+investments, restricted investments, debt/equity-only subsets, classes/instrument dimensions, cost, gains/losses, cashflows and contractual maturities. Historical unspecified marketable_securities retained but disabled for new writes; no retyping old records.",
+  "namespace": "http(s)://fasb.org/us-gaap/<version>",
+  "taxonomy_reference": "https://xbrl.fasb.org/us-gaap/2024/elts/us-gaap-2024.xsd",
+  "exit": "All frozen references correct, no false positives, each of four metrics at least two independent issuers; same producer applicable shared tests and real source persistence/active-value checks. A scope issue does not shrink frozen denominator.",
+  "independent_proposed_issuers": [
+    "Meta FY2024",
+    "Intel FY2024",
+    "Qualcomm FY2024",
+    "PayPal FY2024"
+  ],
+  "exposure": "Meta/Intel are previously exposed public core originals, not formal unseen; no B2.2 note labels reviewed or used to tune. Qualcomm/PayPal preregistered before acquisition and target review.",
+  "production_enabled": false
+}

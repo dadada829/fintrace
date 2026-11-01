@@ -18,6 +18,10 @@ def context_scope_reason(
             "Goodwill",
             "IntangibleAssetsNetExcludingGoodwill",
             "FiniteLivedIntangibleAssetsNet",
+            "ShortTermInvestments",
+            "MarketableSecurities",
+            "MarketableSecuritiesCurrent",
+            "MarketableSecuritiesNoncurrent",
         }:
             entity_axes = {"LegalEntityAxis", "ConsolidatedEntitiesAxis"}
             allowed_members = (

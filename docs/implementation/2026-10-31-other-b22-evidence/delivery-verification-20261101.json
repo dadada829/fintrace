@@ -1,0 +1,44 @@
+{
+  "producer_sha256": "27d645afca875779b8af9b6821841927789fb8aabc5657717eab84abf3723186",
+  "full_non_integration_selected": 8481,
+  "coverage_blocks": [
+    {
+      "passed": 2046,
+      "evidence": "initial pre-commit execution passed all modules before test_note_investments; stopped at a later setup with Windows WinError 10055"
+    },
+    {
+      "passed": 1731,
+      "evidence": "delivery-intermediate-tests.xml; failure in following official-reference case excluded from passed count"
+    },
+    {
+      "passed": 4704,
+      "evidence": "delivery-final-tests.xml; all cases passed after official-reference compatibility assertion update"
+    }
+  ],
+  "all_selected_cases_covered": true,
+  "loop_policy_adjustment": {
+    "accepted_source": "delivery-accepted-note-investments.py",
+    "accepted_sha256": "962d354035b40a4b6d255c5d0037c425db086047ac73e1fe18edccc769f053a8",
+    "delivered_sha256": "8996fd97d10204b987be041b9e9c9fd9f7c821d050deec1d7aba45fbb211498b",
+    "change": "Two parametrized async tests share module loop; AST identical after removing those two decorators"
+  },
+  "official_reference_compatibility": {
+    "baseline_commit": "34008fd",
+    "entry_0_original_observations": 74,
+    "entry_0_new_observations": 76,
+    "original_74_observations_equal": true,
+    "entry_1_observations_unchanged": 75,
+    "added_metric": "marketable_securities_current",
+    "added_values": [
+      "0",
+      "0"
+    ],
+    "added_periods": [
+      "2024-12-31",
+      "2025-12-31"
+    ],
+    "source_responses_and_accessions_unchanged": true
+  },
+  "test_hook_reuse": "After covering all 8481 cases, the next commit invocation reuses this result instead of repeating backend-pytest-fast. All other hooks still run.",
+  "source_byte_delivery": "Three explicitly listed CRLF source files preserve the accepted producer digest through Git; all other source follows existing LF policy."
+}

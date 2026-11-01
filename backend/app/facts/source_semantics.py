@@ -36,6 +36,8 @@ def source_row_label(table: TableData, row: int) -> str:
 
 def source_metric_contexts(table: TableData) -> dict[str, dict[str, str]]:
     """只记录原表可证明的行层级；勾稽用于证明组成关系，不产出新金额。"""
+    from app.facts.note_investments import investment_row_boundary
+
     labels = [source_row_label(table, r).casefold().rstrip(":：") for r in range(table.n_rows)]
     stock = any(label == "total stock-based compensation expense" for label in labels)
     headers = " ".join(labels[: table.header_rows])
@@ -51,6 +53,9 @@ def source_metric_contexts(table: TableData) -> dict[str, dict[str, str]]:
     current = False
     for row, label in enumerate(labels):
         context: dict[str, str] = {}
+        investment = investment_row_boundary(table, row)
+        if investment is not None:
+            context["investment_boundary"] = investment
         if separate_noncontrolling and row in owner_equity_rows:
             context["equity_boundary"] = "owners_only"
         if stock:
@@ -111,6 +116,8 @@ def source_metric_contexts(table: TableData) -> dict[str, dict[str, str]]:
 
 
 def qualified_metric_code(code: str | None, label: str, context: dict[str, str]) -> str | None:
+    if label.casefold().strip() == "marketable securities" and context.get("investment_boundary"):
+        return context["investment_boundary"]
     if label.casefold().strip() == "deferred revenue" and context.get("maturity") in {
         "current",
         "noncurrent",
@@ -122,7 +129,26 @@ def qualified_metric_code(code: str | None, label: str, context: dict[str, str])
 def metric_source_reason(
     code: str, label: str, concept: str = "", context: dict[str, str] | None = None
 ) -> str | None:
+    from app.facts.note_investments import (
+        INVESTMENT_METRICS,
+        INVESTMENT_RULES,
+        investment_class_label,
+        investment_label_boundary,
+    )
+
     concept = concept.rsplit(":", 1)[-1]
+    if code == "marketable_securities":
+        return "历史未分层可交易证券不接收新候选"
+    if code in INVESTMENT_METRICS:
+        boundary = (context or {}).get("investment_boundary") or investment_label_boundary(label)
+        if concept in INVESTMENT_RULES:
+            classified = investment_class_label(label, concept)
+            if classified != investment_label_boundary(label):
+                boundary = classified
+        if boundary != code:
+            return "投资组合／流动性口径未获原始行列证明"
+        if concept in INVESTMENT_RULES and INVESTMENT_RULES[concept][0] != code:
+            return "原始投资概念与事实口径冲突"
     if code == "accounts_receivable_net" and re.search(
         r"^(?:(?:accounts?|trade) receivables?[,\s]+)?(?:due )?from "
         r"(?:third parties|related parties|non[- ]?related parties|affiliates)\b"

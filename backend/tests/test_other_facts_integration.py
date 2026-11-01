@@ -543,3 +543,60 @@ async def test_commit_ack_loss_does_not_overwrite_success(contract, monkeypatch)
         )
     finally:
         await runtime.close()
+
+
+@pytest.mark.parametrize("contract", [()], indirect=True)
+async def test_fixed_zero_original_row_has_writable_source_anchor(contract):
+    from app.db.models.chunks import Chunk
+
+    factory, reader, sources, schema = contract
+    assert sources == []
+    raw = (ROOT / "backend/var/samples/other-b22/clearone-2024.htm").read_bytes()
+    parsed = parse_html_filing(raw)
+    table = next(t for t in parsed.tables if t.ordinal == 144)
+    candidates, _ = extract_facts(parsed.tables, parsed.blocks)
+    candidate = next(
+        c
+        for c in candidates
+        if c.source_authority == "note"
+        and c.source_table_ordinal == 144
+        and c.source_cell == (6, 15)
+        and c.metric_code == "marketable_securities_total"
+    )
+    assert candidate.value == 0
+    async with factory() as session:
+        outcome = await store_document(session, data=raw, result=parsed)
+        entity = Entity(
+            name="真实零值源格的隔离合同验证", cik=table.inline_source_evidence.scope_context["cik"]
+        )
+        session.add(entity)
+        await session.flush()
+        entity_id = entity.entity_id
+        report = await commit_facts(
+            session, entity_id=entity_id, document_id=outcome.doc_id, candidates=[candidate]
+        )
+        assert report.written == 1 and report.gaps == report.unresolved_cells == 0
+        await session.commit()
+    async with reader() as session:
+        fact = (await session.scalars(select(Fact).where(Fact.entity_id == entity_id))).one()
+        assert fact.value_num == 0 and fact.source_chunk_id is not None
+        chunk = await session.get(Chunk, fact.source_chunk_id)
+        assert chunk.row_idx == 6 and chunk.chunk_type == "row"
+        assert chunk.text.endswith(" | ".join(c for c in table.grid[6] if c))
+    (OUT / "fixed-zero-source-anchor.json").write_text(
+        json.dumps(
+            {
+                "app_sha256": producer_digest(),
+                "schema": schema,
+                "source": "clearone-2024",
+                "cell": [144, 6, 15],
+                "written": 1,
+                "active_value": "0",
+                "literal_row_anchor_verified": True,
+                "status": "passed",
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )

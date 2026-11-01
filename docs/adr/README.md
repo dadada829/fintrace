@@ -1,5 +1,7 @@
 # ADR 索引
 
+当前 other（2026-11-01）：按 ADR-0069 推进 A → B → C。A/B1/B2.1/B2.2 登记范围已通过，下一项 B2.3 借款分层；B2.2 的最终工程、独立覆盖与真实写入结果见 [阶段记录](../implementation/2026-10-31-other-table-b22.md)。整个 B2、C、C5、独立补缺业务收益、WR/F-03 与生产启用仍开放。
+
 Other 表按 [ADR-0069](0069-first-batch-note-evidence-contract.md) 推进；A、B1、B2.1 登记范围已通过，B2.2 为下一批。阶段记录：[A 泛化](../implementation/2026-10-31-other-table-generalization.md)、[B1](../implementation/2026-10-31-other-table-b1-completion.md)、[B2.1](../implementation/2026-10-31-other-table-b2.md)。C、C5、独立补缺收益、WR/F-03 与生产启用仍开放。
 
 P5 R04 [0066 成本展示符号契约](./0066-p5-r04-qualified-cost-presentation.md)已采纳并完成[开发闭环](../implementation/2026-10-29-p5-qualified-cost-acceptance.md)：来源登记、版本4公式／报告、双八阶段及43完整分母通过；原生抽取、独立样本及阈值门保持。

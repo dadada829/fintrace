@@ -25,8 +25,8 @@ def provider(payload=None, directory=EVIDENCE):
     return OfficialReferenceManifest(data, hashlib.sha256(data).hexdigest(), directory)
 
 
-@pytest.mark.parametrize("index,count", [(0, 74), (1, 75)])
-def test_real_reference_freezes_exact_accession(index, count):
+@pytest.mark.parametrize("index,count,investments", [(0, 76, 2), (1, 75, 0)])
+def test_real_reference_freezes_exact_accession(index, count, investments):
     entry = manifest_payload()["entries"][index]
     frozen = provider().freeze(entry["source_file_sha256"])
     observations, accession, summary = restore_official_reference(
@@ -36,6 +36,25 @@ def test_real_reference_freezes_exact_accession(index, count):
         namespace="sec-cik",
     )
     assert len(observations) == count
+    investment_observations = [
+        o
+        for o in observations
+        if o.metric_code
+        in {
+            "marketable_securities_total",
+            "marketable_securities_current",
+            "marketable_securities_noncurrent",
+        }
+    ]
+    assert len(investment_observations) == investments
+    assert len(observations) - investments == (74 if index == 0 else 75)
+    if index == 0:
+        assert {
+            (o.metric_code, o.value, o.period_end.isoformat()) for o in investment_observations
+        } == {
+            ("marketable_securities_current", 0, "2024-12-31"),
+            ("marketable_securities_current", 0, "2025-12-31"),
+        }
     assert accession == entry["accession"]
     assert summary["response_sha256"] == entry["response_sha256"]
     assert {o.accession for o in observations} == {accession}

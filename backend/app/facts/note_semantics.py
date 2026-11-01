@@ -20,6 +20,15 @@ from app.facts.note_balances import (
     finite_total_proven,
     row_dates,
 )
+from app.facts.note_investments import (
+    INVESTMENT_RULES,
+    investment_dot_decimal,
+    investment_fixed_zero,
+    investment_header,
+    investment_label_matches,
+    investment_primary_proven,
+    investment_primary_required,
+)
 from app.facts.note_maturities import (
     MATURITY_RULES,
     maturity_label_matches,
@@ -37,6 +46,7 @@ _RULES = {
     "IncomeTaxExpenseBenefit": ("income_tax_expense", "duration"),
     **BALANCE_RULES,
     **MATURITY_RULES,
+    **INVESTMENT_RULES,
 }
 
 
@@ -335,7 +345,9 @@ def qualify_note(
     from app.facts.source_semantics import source_row_label
 
     label = normalize_text(source_row_label(table, row)).casefold().strip()
-    if concept in MATURITY_RULES:
+    if concept in INVESTMENT_RULES:
+        label_ok = investment_label_matches(table, row, col, concept)
+    elif concept in MATURITY_RULES:
         label_ok = maturity_label_matches(table, row, concept, _local_introduction(table))
     elif concept in BALANCE_RULES:
         label_ok = balance_label_matches(table, row, col, concept, _local_introduction(table))
@@ -373,8 +385,12 @@ def qualify_note(
     from app.ingest.header import header_path_levels
 
     header = " ".join(header_path_levels(table).get(col, []))
-    if concept in BALANCE_RULES or concept in MATURITY_RULES:
-        header = balance_header(table, col, row=row)
+    if concept in BALANCE_RULES or concept in MATURITY_RULES or concept in INVESTMENT_RULES:
+        header = (
+            investment_header(table, row, col)
+            if concept in INVESTMENT_RULES
+            else balance_header(table, col, row=row)
+        )
         days = balance_row_days(label)
         dates = row_dates(label) if days else set()
         if days and days != {(period_end.month, period_end.day)}:
@@ -407,9 +423,13 @@ def qualify_note(
     ):
         return None, "unit_unsupported"
     fmt = attrs.get("format")
+    fixed_zero = concept in INVESTMENT_RULES and investment_fixed_zero(
+        binding, table.grid[row][col]
+    )
     if fmt:
         pfx, _, local = fmt.partition(":")
-        if local != "num-dot-decimal" or not re.fullmatch(
+        dot_decimal = concept in INVESTMENT_RULES and investment_dot_decimal(binding)
+        if (local != "num-dot-decimal" and not fixed_zero and not dot_decimal) or not re.fullmatch(
             r"https?://www.xbrl.org/inlineXBRL/transformation/[^/]+",
             binding["namespaces"].get(pfx, ""),
         ):
@@ -420,6 +440,8 @@ def qualify_note(
     }:
         return None, "value_mismatch"
     raw_number, visible = parse_number(binding["text"]), parse_number(table.grid[row][col])
+    if fixed_zero:
+        raw_number = visible = Decimal(0)
     if raw_number is None or visible is None or table.scale is None or table.unit is None:
         return None, "value_mismatch"
     # sign 解释为负号时使用绝对量，避免可见括号导致二次取负。
@@ -437,6 +459,12 @@ def qualify_note(
         and not maturity_primary_proven(table, concept, period_end, visible * table.scale)
     ):
         return None, "maturity_unproven"
+    if (
+        concept in INVESTMENT_RULES
+        and investment_primary_required(table, row, col, concept)
+        and not investment_primary_proven(table, concept, period_end, visible * table.scale)
+    ):
+        return None, "investment_scope_unproven"
     return NoteValue(
         metric,
         visible,

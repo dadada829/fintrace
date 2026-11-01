@@ -488,6 +488,7 @@ def _explicit_balance_heading(blocks: list[dict[str, Any]], ordinal: int) -> boo
 
 
 def capture_balance_sources(parsed: Any) -> list[dict[str, Any]]:
+    from app.facts.note_investments import INVESTMENT_RULES
     from app.facts.note_maturities import MATURITY_RULES
 
     result = []
@@ -512,6 +513,7 @@ def capture_balance_sources(parsed: Any) -> list[dict[str, Any]]:
             for (row, col), concept in table.cell_concepts.items()
             if concept in {"IntangibleAssetsNetExcludingGoodwill", "FiniteLivedIntangibleAssetsNet"}
             or concept in MATURITY_RULES
+            or concept in INVESTMENT_RULES
         ]
         if cells:
             result.append(
@@ -543,6 +545,11 @@ def primary_balance_proven(
     """原主表的语义、原始绑定与金额共同佐证附注边界，不产出新事实。"""
     from app.facts.extractor import resolve_scopes
     from app.facts.models import Scope
+    from app.facts.note_investments import (
+        INVESTMENT_RULES,
+        investment_dot_decimal,
+        investment_fixed_zero,
+    )
     from app.facts.note_semantics import _nodes, _plain_context, _single
 
     evidence = table.inline_source_evidence
@@ -596,9 +603,15 @@ def primary_balance_proven(
             )
             if nil or attrs.get("continuedat"):
                 continue
+            fixed_zero = concept in INVESTMENT_RULES and investment_fixed_zero(
+                binding, source["grid"][row][col]
+            )
             if attrs.get("format"):
                 fmt_prefix, _, fmt = attrs["format"].partition(":")
-                if fmt != "num-dot-decimal" or not re.fullmatch(
+                dot_decimal = concept in INVESTMENT_RULES and investment_dot_decimal(binding)
+                if (
+                    fmt != "num-dot-decimal" and not fixed_zero and not dot_decimal
+                ) or not re.fullmatch(
                     r"https?://www.xbrl.org/inlineXBRL/transformation/[^/]+",
                     binding["namespaces"].get(fmt_prefix, ""),
                 ):
@@ -639,6 +652,8 @@ def primary_balance_proven(
             ):
                 continue
             raw, visible = parse_number(binding["text"]), parse_number(source["grid"][row][col])
+            if fixed_zero:
+                raw = visible = Decimal(0)
             if raw is None or visible is None or source["scale"] is None:
                 continue
             if not re.fullmatch(r"-?\d{1,2}", attrs.get("scale", "0")) or attrs.get(

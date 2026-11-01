@@ -28,6 +28,7 @@ from decimal import Decimal
 from enum import StrEnum
 
 from app.ingest.header import header_path_levels
+from app.ingest.inline_evidence import inline_fixed_zero
 from app.ingest.models import TableData
 from app.ingest.normalize import parse_number
 
@@ -170,6 +171,24 @@ def chunk_table(table: TableData) -> list[TableChunk]:
             if s not in seen_sections:
                 seen_sections.append(s)
         if not cells:
+            evidence = table.inline_source_evidence
+            if evidence and any(
+                r == row_idx
+                and len(bindings) == 1
+                and not bindings[0].get("hidden", False)
+                and inline_fixed_zero(bindings[0], row[col])
+                for (r, col), bindings in evidence.cells.items()
+            ):
+                # Keep the literal source anchor; eligibility and zero interpretation
+                # remain the facts pipeline's responsibility.
+                row_chunks.append(
+                    TableChunk(
+                        ChunkType.ROW,
+                        f"{context}。原文：" + joined_row,
+                        row_idx,
+                        has_header_path=bool(levels),
+                    )
+                )
             continue
 
         has_header_path = bool(levels)

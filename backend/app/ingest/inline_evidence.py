@@ -2,11 +2,29 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from app.ingest.models import InlineSourceEvidence
 
 _VOID = frozenset({"br", "img", "hr", "meta", "link", "input", "wbr", "source"})
+
+
+def inline_fixed_zero(binding: dict[str, Any], visible_text: str | None) -> bool:
+    """Recognize the original standard transform only with visible zero evidence."""
+    from app.ingest.normalize import parse_number
+
+    prefix, _, name = dict(binding["attributes"]).get("format", "").partition(":")
+    return (
+        name == "fixed-zero"
+        and bool(
+            re.fullmatch(
+                r"https?://www.xbrl.org/inlineXBRL/transformation/[^/]+",
+                binding["namespaces"].get(prefix, ""),
+            )
+        )
+        and ((visible_text or "").strip() in {"-", "–", "—"} or parse_number(visible_text) == 0)
+    )
 
 
 class InlineEvidenceCollector:

@@ -58,3 +58,37 @@ def test_existing_planned_database_is_not_recreated(tmp_path, monkeypatch):
         "SELECT 1 FROM pg_database WHERE datname=%s",
         (plan["database"],),
     )
+
+
+@pytest.mark.asyncio
+async def test_parallel_upload_receipts_keep_registration_order_and_bound_concurrency(monkeypatch):
+    import asyncio
+
+    from scripts import other_table_repair_database as uploader
+
+    active = peak = 0
+    completed = []
+    snapshots = []
+    documents = [{"document_id": str(i), "path": str(i)} for i in range(8)]
+
+    async def upload(path):
+        nonlocal active, peak
+        index = int(path.name)
+        active += 1
+        peak = max(peak, active)
+        try:
+            await asyncio.sleep(0.02 if index == 0 else 0.001)
+            completed.append(index)
+            return {"index": index}
+        finally:
+            active -= 1
+
+    monkeypatch.setattr(uploader.database, "save", lambda path, data: snapshots.append(list(data)))
+    result = await uploader._upload_documents(documents, upload, concurrency=3)
+    assert completed[0] != 0 and peak == 3 and active == 0
+    assert [row["index"] for row in result] == list(range(8))
+    assert snapshots[-1] == result
+    assert all(
+        [int(row["document_id"]) for row in rows] == sorted(int(row["document_id"]) for row in rows)
+        for rows in snapshots
+    )

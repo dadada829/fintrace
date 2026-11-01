@@ -1,0 +1,121 @@
+{
+  "app_sha256": "27d645afca875779b8af9b6821841927789fb8aabc5657717eab84abf3723186",
+  "b22_registered_scope_passed": true,
+  "qualification": {
+    "positives": 96,
+    "correct_positive": 96,
+    "negatives": 1597,
+    "correct_rejections": 1597
+  },
+  "independent": {
+    "app_sha256": "27d645afca875779b8af9b6821841927789fb8aabc5657717eab84abf3723186",
+    "positives": 15,
+    "correct_positive": 15,
+    "negatives": 428,
+    "correct_rejections": 428,
+    "metrics": {
+      "short_term_investments": {
+        "correct_positive": 4,
+        "issuers": {
+          "1633917": "pypl-2024",
+          "1723690": "bili-existing-original"
+        }
+      },
+      "marketable_securities_current": {
+        "correct_positive": 4,
+        "issuers": {
+          "1377121": "ptgx",
+          "833640": "powi"
+        }
+      },
+      "marketable_securities_noncurrent": {
+        "correct_positive": 3,
+        "issuers": {
+          "1377121": "ptgx",
+          "1105101": "gigm"
+        }
+      },
+      "marketable_securities_total": {
+        "correct_positive": 4,
+        "issuers": {
+          "1124140": "exas",
+          "1411207": "alsn"
+        }
+      }
+    },
+    "batches": [
+      "independent-retained",
+      "independent-finalcheck-retained",
+      "independent-portfolios-retained",
+      "independent-shortterm-originals",
+      "independent-complete-20261101"
+    ],
+    "formal_unseen": false,
+    "database_verified": true,
+    "measurement": "candidate-20261101/qualification-fixed.json",
+    "measurement_role": "Same-candidate replay of the frozen retained-independent references; source role transitions remain in force"
+  },
+  "tests": [
+    {
+      "file": "final-investment-20261101.xml",
+      "passed": 977
+    },
+    {
+      "file": "final-compatibility-20261101.xml",
+      "passed": 2414
+    },
+    {
+      "file": "contract-fixed-tests-20261101.xml",
+      "passed": 3
+    },
+    {
+      "file": "fixed-zero-contract-20261101.xml",
+      "passed": 1
+    }
+  ],
+  "non_integration_passed": 3391,
+  "integration_passed": 4,
+  "shared_fault_scenarios": 13,
+  "fault_input_scope": "Frozen original A17 shared transaction controls; B2.2 originals separately checked by cold upload and persisted guards",
+  "source_guard_scenarios": 16,
+  "fixed_zero_source_anchor": {
+    "app_sha256": "27d645afca875779b8af9b6821841927789fb8aabc5657717eab84abf3723186",
+    "schema": "other_contract_bf2137e928194872ac1ed5c59f783f6c",
+    "source": "clearone-2024",
+    "cell": [
+      144,
+      6,
+      15
+    ],
+    "written": 1,
+    "active_value": "0",
+    "literal_row_anchor_verified": true,
+    "status": "passed"
+  },
+  "database": "fintrace_pdf_b60956b901a6",
+  "cold_counts": {
+    "documents": 72,
+    "pages": 0,
+    "tables": 5782,
+    "table_cells": 1056456,
+    "blocks": 117520,
+    "chunks": 86666,
+    "facts": 5677,
+    "fact_production_jobs": 72,
+    "chunk_embeddings": 0,
+    "product_model_calls": 0
+  },
+  "fact_counts": {
+    "total_facts": 5677,
+    "active_facts": 5677
+  },
+  "persisted_qualified": 96,
+  "persisted_rejected": 1597,
+  "duplicate_upload_unchanged": true,
+  "business_gain_proven": false,
+  "c5_real_consumer_passed": false,
+  "wr_effective": false,
+  "production_enabled": false,
+  "b2_complete": false,
+  "formal_holdout_used": false
+}

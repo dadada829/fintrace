@@ -1,0 +1,38 @@
+[
+  {
+    "original_reference": {
+      "source": "backend/var/samples/other-b22/fdmt-2024.htm",
+      "table_ordinal": 27,
+      "row": 6,
+      "col": 3,
+      "expected_qualified": true,
+      "metric_code": "marketable_securities_total",
+      "value": "356124",
+      "period_end": "2024-12-31",
+      "period_start": null,
+      "unit": "thousand",
+      "scale": 1000,
+      "currency": "USD"
+    },
+    "reason": "Original audited financial statements and primary title say Balance Sheets, not consolidated financial statements. The document consolidated-basis sentence concerns CODM/segment management, not financial-statement consolidation. Required group scope is unproven under existing ADR contract; this was an oracle scope error, not a repaired balance.",
+    "evidence": "Native frozen source SHA in registration; primary-review title Balance Sheets; no consolidated financial-statement declaration found."
+  },
+  {
+    "original_reference": {
+      "source": "backend/var/samples/other-b22/fdmt-2024.htm",
+      "table_ordinal": 27,
+      "row": 6,
+      "col": 7,
+      "expected_qualified": true,
+      "metric_code": "marketable_securities_total",
+      "value": "50078",
+      "period_end": "2023-12-31",
+      "period_start": null,
+      "unit": "thousand",
+      "scale": 1000,
+      "currency": "USD"
+    },
+    "reason": "Original audited financial statements and primary title say Balance Sheets, not consolidated financial statements. The document consolidated-basis sentence concerns CODM/segment management, not financial-statement consolidation. Required group scope is unproven under existing ADR contract; this was an oracle scope error, not a repaired balance.",
+    "evidence": "Native frozen source SHA in registration; primary-review title Balance Sheets; no consolidated financial-statement declaration found."
+  }
+]

@@ -1,0 +1,177 @@
+"""ADR-0069 独立空库的真实上传与事实作业验证；禁止模型调用。"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "backend"), str(ROOT)]
+
+import httpx
+
+from app.config.manager import ConfigManager
+from app.config.models import ConfigFile, IngestSection, StorageSection
+from app.config.settings import EnvSettings
+from app.facts.production import PRODUCER_VERSION, producer_digest
+from app.main import create_app
+from scripts import pdf_text_recovery_database as database
+
+OUT = ROOT / "docs/implementation/2026-10-30-other-table-repair-evidence/c4"
+PRIVATE = ROOT / "backend/var/other-table-repair-20261030/c4-v1"
+
+
+async def _upload_documents(documents, upload, *, concurrency: int) -> list[dict]:
+    """Bound independent uploads and preserve registration order in receipts."""
+    if concurrency not in {1, 2, 3}:
+        raise ValueError("upload concurrency must be between one and three")
+    semaphore = asyncio.Semaphore(concurrency)
+    results = {}
+
+    async def one(index, document):
+        async with semaphore:
+            try:
+                result = await upload(ROOT / document["path"])
+            except Exception as error:
+                database.save(
+                    OUT / f"upload-failure-{index}.json",
+                    {"document_id": document["document_id"], "error_type": type(error).__name__},
+                )
+                raise
+            results[index] = {"document_id": document["document_id"], **result}
+            database.save(OUT / "uploads.json", [results[i] for i in sorted(results)])
+
+    async with asyncio.TaskGroup() as group:
+        for index, document in enumerate(documents):
+            group.create_task(one(index, document))
+    return [results[i] for i in range(len(documents))]
+
+
+async def run(
+    resources: dict, *, documents: list[dict] | None = None, concurrency: int = 1
+) -> None:
+    initial = database.readback(resources)
+    if initial["counts"]["documents"] != 0:
+        raise ValueError("真实空库验证不可使用已有文档")
+    code = producer_digest()
+    cfg = ConfigFile(
+        ingest=IngestSection(
+            auto_facts_enabled=True,
+            auto_embed_enabled=False,
+            product_models_enabled=False,
+            ocr_enabled=False,
+        ),
+        storage=StorageSection(data_dir=str(PRIVATE / "data"), min_free_mb=0),
+    )
+    env = EnvSettings(
+        _env_file=None,
+        database_url=resources["writer_url"],
+        redis_enabled=False,
+        env="test",
+        log_level="ERROR",
+    )
+    app = create_app(
+        env,
+        config=ConfigManager(env, file_config=cfg),
+        configure_logging=False,
+        load_db_overrides=False,
+    )
+    plan = (
+        {"documents": documents}
+        if documents is not None
+        else json.loads(
+            (ROOT / "docs/review/2026-10-28-other-table-inventory-evidence/plan.json").read_bytes()
+        )
+    )
+    results = []
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app), base_url="http://other-contract"
+        ) as client,
+    ):
+
+        async def upload(path: Path) -> dict:
+            data = await asyncio.to_thread(path.read_bytes)
+            response = await client.post("/api/v1/documents", files={"file": (path.name, data)})
+            response.raise_for_status()
+            ident = response.json()["data"]["job_id"]
+            async with asyncio.timeout(300):
+                while True:
+                    job = (await client.get(f"/api/v1/ingest-jobs/{ident}")).json()["data"]
+                    if job["status"] in {"succeeded", "failed"}:
+                        break
+                    await asyncio.sleep(0.2)
+                if job["status"] != "succeeded":
+                    raise RuntimeError("真实上传失败")
+                while True:
+                    processing = (
+                        await client.get(f"/api/v1/documents/{job['doc_id']}/processing")
+                    ).json()["data"]
+                    fact = processing["facts"]
+                    if fact["status"] not in {"pending", "running"}:
+                        break
+                    await asyncio.sleep(0.2)
+            if fact["status"] != "succeeded" or fact["producer_version"] != PRODUCER_VERSION:
+                raise RuntimeError("事实作业未成功或版本不符")
+            return {"ingest": job, "processing": processing}
+
+        if concurrency == 1:
+            for document in plan["documents"]:
+                result = await upload(ROOT / document["path"])
+                results.append({"document_id": document["document_id"], **result})
+                database.save(OUT / "uploads.json", results)
+        else:
+            results = await _upload_documents(plan["documents"], upload, concurrency=concurrency)
+        before_replay = database.readback(resources)
+        await upload(ROOT / plan["documents"][0]["path"])
+        if before_replay != database.readback(resources):
+            raise RuntimeError("重复上传改变业务行或主体身份")
+    if code != producer_digest():
+        raise RuntimeError("运行期间源码变化，拒绝合并候选成绩")
+    database.save(
+        OUT / "result.json",
+        {
+            "status": "passed",
+            "initial": initial,
+            "final": before_replay,
+            "app_sha256": code,
+            "producer_version": PRODUCER_VERSION,
+            "upload_concurrency": concurrency,
+            "replay_unchanged": True,
+            "limit": "尚不包含全部并发/故障/写入先后专项",
+        },
+    )
+
+
+def main() -> None:
+    global PRIVATE, OUT
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--final-candidate", action="store_true")
+    args = parser.parse_args()
+    if args.final_candidate:
+        PRIVATE = ROOT / "backend/var/other-table-repair-20261030/c4-v2"
+        OUT = ROOT / "docs/implementation/2026-10-30-other-table-repair-evidence/c4/final"
+    database.PRIVATE, database.OUT = PRIVATE, OUT
+    try:
+        resources = database.prepare(ROOT, resume_missing_plan=True)
+        asyncio.run(run(resources))
+    except Exception as exc:  # noqa: BLE001 -- CLI 记录失败类型，避免输出连接凭据
+        database.save(
+            OUT / "failure.json",
+            {
+                "status": "not_passed",
+                "error_type": type(exc).__name__,
+                "producer_version": PRODUCER_VERSION,
+                "message": "未完成本批验证；保留资源计划，不自动换库",
+            },
+        )
+        print(json.dumps({"status": "not_passed", "error_type": type(exc).__name__}))
+        raise SystemExit(1) from None
+
+
+if __name__ == "__main__":
+    main()

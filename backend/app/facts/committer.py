@@ -326,7 +326,9 @@ async def commit_facts(
         if resolved is None:  # pragma: no cover - 上面的来源缺口已拦截
             raise ValueError("源格未解析")
         cell, source_chunk_id = resolved
+        note_value = None
         if candidate.source_table_ordinal in note_tables:
+            from app.facts.note_investments import INVESTMENT_METRICS
             from app.facts.note_semantics import note_candidate_reason
 
             reason = note_candidate_reason(
@@ -381,17 +383,24 @@ async def commit_facts(
             from app.facts.note_maturities import METRIC_MATURITIES
             from app.facts.note_semantics import qualify_note
 
-            if candidate.metric_code in METRIC_MATURITIES:
+            if (
+                candidate.metric_code in METRIC_MATURITIES
+                or candidate.metric_code in INVESTMENT_METRICS
+            ):
                 # 普通主表行层级可能没有 Current/Noncurrent 的附注主题。
                 # 仅从刚通过完整源证据复查的原格重建口径，不信候选自报标签。
                 note_value, _ = qualify_note(
                     note_tables[candidate.source_table_ordinal], *source_cell
                 )
                 if note_value is not None:
-                    metric_context = {
-                        **(metric_context or {}),
-                        "maturity": METRIC_MATURITIES[note_value.metric_code],
-                    }
+                    metric_context = {**(metric_context or {})}
+                    if note_value.metric_code in METRIC_MATURITIES:
+                        metric_context["maturity"] = METRIC_MATURITIES[note_value.metric_code]
+                    else:
+                        metric_context["investment_boundary"] = note_value.metric_code
+                        if metric_context.get("subset") == "fair_value":
+                            # 完整分类列已用同原件主表证明；行名的资产合计不改变列的事实身份。
+                            metric_context.pop("subset")
         semantic_error = stored_metric_source_reason(
             candidate.metric_code,
             metadata.get("source_row_labels", {}).get(str(source_cell[0])),
@@ -410,6 +419,9 @@ async def commit_facts(
                 report.gaps += 1
             continue
         source_value = parse_number(cell.norm_text if cell.norm_text is not None else cell.raw_text)
+        if source_value is None and note_value is not None and note_value.value == 0:
+            # 可见 dash 与官方 fixed-zero 已由持久原始绑定复查，不能默认为任意空值补零。
+            source_value = Decimal(0)
         if (
             source_value is None
             or not source_value.is_finite()
