@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="17" failures="0" errors="0" time="0.3265778">
+    <testsuite name="tests/integration/real-api.test.ts" timestamp="2026-11-02T11:51:02.204Z" hostname="wyh" tests="17" failures="0" errors="0" skipped="0" time="0.3265778">
+        <testcase classname="tests/integration/real-api.test.ts" name="认证读取真实可见任务（同源入口） &gt; fe-owner 只看到自己创建的 run，响应通过前端运行时契约" time="0.0564887">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="认证读取真实可见任务（同源入口） &gt; fe-peer 只看到自己的 run" time="0.0242168">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="认证读取真实可见任务（同源入口） &gt; fe-auditor（view_all_runs）看到全部 run；键集分页无重复无遗漏" time="0.0442486">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="认证读取真实可见任务（同源入口） &gt; 状态过滤由服务端执行" time="0.0151543">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 缺少 Authorization → 401 SYS_1004（信封完整）" time="0.0081294">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 格式非法的令牌 → unauthorized" time="0.0051159">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 格式合法但未登记的令牌 → unauthorized" time="0.0107491">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 已禁用主体 → unauthorized" time="0.0101365">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 缺 view_run → forbidden 403 SYS_1005" time="0.01245">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 跨主体读取他人 run 快照 → 404（不泄露存在性），与随机 UUID 无法区分" time="0.0321917">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 篡改游标 → 422 validation" time="0.0133783">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 旧 run 入口在 P7 开启时同样拒绝匿名/跨主体（防旁路）" time="0.0182007">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 跨来源写请求被后端拒绝（403）" time="0.0108199">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="同源入口行为（记录实测值，供部署冻结） &gt; 页面响应带安全头，且不暴露框架标识" time="0.0075478">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="同源入口行为（记录实测值，供部署冻结） &gt; API 转发不向浏览器泄露后端内部地址" time="0.0189952">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="同源入口行为（记录实测值，供部署冻结） &gt; [缺口 G-02] 认证读取响应带 Cache-Control: no-store" time="0.0238605">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="同源入口行为（记录实测值，供部署冻结） &gt; [缺口 G-01] 同源写请求经同源入口通过 Origin 校验（终态 run 取消 → 409，无副作用）" time="0.0119723">
+        </testcase>
+    </testsuite>
+</testsuites>
