@@ -23,15 +23,17 @@ export function AppShell({ children }: { children: ReactNode }) {
         跳到主要内容
       </a>
       <header className="topbar">
-        <button
-          type="button"
-          className="button topbar__menu"
-          aria-expanded={navOpen}
-          aria-controls="primary-nav"
-          onClick={() => setNavOpen((open) => !open)}
-        >
-          导航
-        </button>
+        {session.signedIn ? (
+          <button
+            type="button"
+            className="button topbar__menu"
+            aria-expanded={navOpen}
+            aria-controls="primary-nav"
+            onClick={() => setNavOpen((open) => !open)}
+          >
+            导航
+          </button>
+        ) : null}
         <span className="topbar__brand">FinTrace 尽调工作台</span>
         {session.signedIn ? (
           <button type="button" className="button" onClick={() => store.signOut("user")}>
@@ -43,10 +45,16 @@ export function AppShell({ children }: { children: ReactNode }) {
         id="primary-nav"
         className={`sidenav${navOpen ? " sidenav--open" : ""}`}
         aria-label="主导航"
+        hidden={!session.signedIn}
       >
         <ul>
           {NAV_ITEMS.map((item) => {
-            const current = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const current =
+              item.href === "/tasks"
+                ? pathname === "/tasks" ||
+                  pathname.startsWith("/tasks/") ||
+                  pathname.startsWith("/reports/")
+                : pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <li key={item.href}>
                 <Link

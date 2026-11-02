@@ -20,6 +20,21 @@ export function formatTimestamp(iso: string): string {
   return Number.isNaN(value.getTime()) ? iso : TIME_FORMAT.format(value);
 }
 
+const DATE_TIME_FORMAT = new Intl.DateTimeFormat("zh-CN", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+
+/** 表格用短格式：省略时区名称，完整 ISO 由 title 提供。 */
+export function formatDateTime(iso: string): string {
+  const value = new Date(iso);
+  return Number.isNaN(value.getTime()) ? iso : DATE_TIME_FORMAT.format(value);
+}
+
 const DECIMAL_RE = /^-?\d+(\.\d+)?$/;
 
 /**

@@ -65,8 +65,10 @@ describe("认证读取真实可见任务（同源入口）", () => {
     expect(page.items.map((run) => run.run_id).sort()).toEqual([...runsOf("fe-owner")].sort());
     for (const run of page.items) {
       expect(run.kind).toBe("due_diligence");
-      expect(run.status).toBe("succeeded");
-      expect(run.report_available).toBe(true);
+      // F1a 的隔离环境额外创建一条“创建后取消”的 run，用于未发布路径；
+      // 只有成功终态才应有已发布报告。
+      expect(["succeeded", "canceled"]).toContain(run.status);
+      expect(run.report_available).toBe(run.status === "succeeded");
     }
   });
 

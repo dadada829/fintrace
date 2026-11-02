@@ -6,7 +6,10 @@
 子命令：
     setup                  建 schema/表/审计与守卫 DDL、登记 P5 公开输入、写入测试主体
     serve --manifest M     在该 schema 上启动后端（127.0.0.1:8000，内联 worker）
-    seed-runs --manifest M 经真实 HTTP API 创建尽调并等待终态
+    seed-runs --manifest M 经真实 HTTP API 创建尽调并等待终态；另建一条立即取消的 run
+                           （用于“尚未发布”路径，结果以实际终态为准）
+    grant-reports --manifest M  经受信任服务 `set_report_grant` 为 fe-owner 登记本人报告 read
+                           （与 scripts/p6_report_authorize.py 同一入口；不启用 report_export）
     teardown --manifest M  删除该 schema
 
 manifest 与主体令牌写在 backend/var/p7-frontend-dev/<schema>/（已被 .gitignore 忽略），
@@ -40,7 +43,8 @@ from app.config.settings import EnvSettings
 SCHEMA_RE = re.compile(r"p7_fe_dev_[0-9a-f]{32}")
 DEV_ROOT = BACKEND / "var" / "p7-frontend-dev"
 
-#: 测试主体：覆盖“本人可见 / 他人可见 / 全量查看 / 缺全局能力 / 已禁用”五种授权形态。
+#: 测试主体：覆盖“本人可见 / 他人可见 / 全量查看 / 缺全局能力 / 已禁用”五种授权形态；
+#: fe-reader 有报告阅读全局能力但无任何报告 read 授权（F1a 无授权路径）。
 PRINCIPALS: dict[str, dict[str, Any]] = {
     "fe-owner": {
         "permissions": [
@@ -55,6 +59,10 @@ PRINCIPALS: dict[str, dict[str, Any]] = {
     },
     "fe-peer": {"permissions": ["view", "view_run", "create_run"], "enabled": True},
     "fe-auditor": {"permissions": ["view", "view_run", "view_all_runs"], "enabled": True},
+    "fe-reader": {
+        "permissions": ["view", "view_run", "view_all_runs", "view_report_content"],
+        "enabled": True,
+    },
     "fe-no-run": {"permissions": ["view"], "enabled": True},
     "fe-disabled": {"permissions": ["view", "view_run"], "enabled": False},
 }
@@ -236,6 +244,31 @@ def _seed_runs(manifest_path: str, base_url: str, timeout_s: float) -> None:
             created.setdefault(owner, []).append(run_id)
             print(f"{owner} created run {run_id}")
 
+        # 一条创建后立即登记取消的 run：用于“尚未发布”路径。取消只是登记意图，
+        # 若 worker 先完成则实际为 succeeded，由下游按快照 report.state 判断，不做假设。
+        owner_token = manifest["principals"]["fe-owner"]["token"]
+        response = client.post(
+            "/api/v1/p7/runs",
+            json={
+                "kind": "due_diligence",
+                "diligence": {
+                    "input_sha256": manifest["input_sha256"],
+                    "create_request_id": str(uuid.uuid4()),
+                },
+                "budget_limits": {"tokens": "0", "tool_calls": "0", "replans": "2"},
+            },
+            headers={"Authorization": f"Bearer {owner_token}"},
+        )
+        if response.status_code != 202:
+            raise SystemExit(f"取消用 run 创建失败：{response.status_code} {response.text[:300]}")
+        cancel_run = response.json()["data"]["run_id"]
+        response = client.post(
+            f"/api/v1/p7/runs/{cancel_run}/cancel",
+            headers={"Authorization": f"Bearer {owner_token}"},
+        )
+        print(f"fe-owner created run {cancel_run} and requested cancel -> {response.status_code}")
+        created.setdefault("fe-owner", []).append(cancel_run)
+
         deadline = time.monotonic() + timeout_s
         auditor = manifest["principals"]["fe-auditor"]["token"]
         pending = {run for runs in created.values() for run in runs}
@@ -255,6 +288,55 @@ def _seed_runs(manifest_path: str, base_url: str, timeout_s: float) -> None:
 
     for owner, runs in created.items():
         manifest["runs"].setdefault(owner, []).extend(runs)
+    Path(manifest_path).write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
+
+async def _grant_reports(manifest: dict[str, Any]) -> list[str]:
+    """为 fe-owner 本人已发布的 run 登记报告 read；他人/未发布 run 保持未登记。"""
+    from sqlalchemy import select
+
+    from app.db.models.diligence import DiligencePublication
+    from app.gating.reports import set_report_grant
+    from app.gating.repository import ensure_chain
+
+    chain_id = load_config_file(BACKEND / "config.yaml").governance.audit_chain_id
+    engine = _engine(manifest["schema"])
+    granted: list[str] = []
+    try:
+        factory = async_sessionmaker(engine, expire_on_commit=False, autoflush=False)
+        async with factory() as session:
+            await ensure_chain(session, chain_id)
+            for run_id in manifest["runs"].get("fe-owner", []):
+                published = await session.scalar(
+                    select(DiligencePublication.run_id).where(
+                        DiligencePublication.run_id == uuid.UUID(run_id)
+                    )
+                )
+                if published is None:
+                    print(f"run {run_id} 未发布，跳过")
+                    continue
+                await set_report_grant(
+                    session,
+                    source_run_id=uuid.UUID(run_id),
+                    principal_id="fe-owner",
+                    rights=["read"],
+                    expected_version=0,
+                    reason="P7 前端 F1a 隔离开发环境：本人报告阅读",
+                    chain_id=chain_id,
+                )
+                granted.append(run_id)
+                print(f"granted read on run {run_id} to fe-owner")
+            await session.commit()
+    finally:
+        await engine.dispose()
+    return granted
+
+
+def _grant(manifest_path: str) -> None:
+    manifest = _load_manifest(manifest_path)
+    manifest["report_grants"] = {"fe-owner": asyncio.run(_grant_reports(manifest))}
     Path(manifest_path).write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
     )
@@ -283,6 +365,8 @@ def main() -> None:
     seed.add_argument("--manifest", required=True)
     seed.add_argument("--base-url", default="http://127.0.0.1:8000")
     seed.add_argument("--timeout", type=float, default=180.0)
+    grant = sub.add_parser("grant-reports")
+    grant.add_argument("--manifest", required=True)
     teardown = sub.add_parser("teardown")
     teardown.add_argument("--manifest", required=True)
     args = parser.parse_args()
@@ -293,6 +377,8 @@ def main() -> None:
         _serve(args.manifest, args.port)
     elif args.command == "seed-runs":
         _seed_runs(args.manifest, args.base_url, args.timeout)
+    elif args.command == "grant-reports":
+        _grant(args.manifest)
     else:
         _teardown(args.manifest)
 

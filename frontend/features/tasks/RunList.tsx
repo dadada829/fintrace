@@ -7,6 +7,7 @@ import { ApiError, isApiError } from "@/lib/api/errors";
 import { listRuns } from "@/lib/api/runs";
 import { runStatusSchema, type RunStatus, type RunSummary } from "@/lib/api/schemas";
 import { useSessionStore } from "@/lib/auth/session";
+import { RUN_STATUS_LABELS } from "@/lib/ui/labels";
 import { stateForError, type ViewState } from "@/lib/ui/states";
 
 import { RunTable } from "./RunTable";
@@ -17,14 +18,6 @@ type Load =
   | { phase: "loading" }
   | { phase: "ready"; items: RunSummary[]; nextCursor: string | null }
   | { phase: "error"; state: ViewState; error: ApiError };
-
-const STATUS_LABELS: Record<RunStatus, string> = {
-  pending: "排队中",
-  running: "执行中",
-  succeeded: "已成功",
-  failed: "已失败",
-  canceled: "已取消",
-};
 
 function asApiError(error: unknown): ApiError {
   return isApiError(error)
@@ -130,7 +123,7 @@ export function RunList() {
             <option value="">全部</option>
             {runStatusSchema.options.map((value) => (
               <option key={value} value={value}>
-                {STATUS_LABELS[value]}
+                {RUN_STATUS_LABELS[value]}
               </option>
             ))}
           </select>
@@ -156,7 +149,7 @@ export function RunList() {
             已加载 {load.items.length} 条{load.nextCursor ? "，还有更多" : "，已到末尾"}。
             可见范围由服务器按当前身份判定。
           </p>
-          <RunTable items={load.items} statusLabels={STATUS_LABELS} />
+          <RunTable items={load.items} statusLabels={RUN_STATUS_LABELS} />
           {more.error && stateForError(more.error) ? (
             <StatusView
               state={stateForError(more.error) ?? "unavailable"}

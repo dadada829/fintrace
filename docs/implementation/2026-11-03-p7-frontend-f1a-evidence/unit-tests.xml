@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="69" failures="0" errors="0" time="0.1019966">
+    <testsuite name="tests/client.test.ts" timestamp="2026-11-02T17:40:19.544Z" hostname="wyh" tests="16" failures="0" errors="0" skipped="0" time="0.0332024">
+        <testcase classname="tests/client.test.ts" name="apiGet 请求形态 &gt; 令牌只在 Authorization header，禁止缓存/Cookie/重定向" time="0.0234292">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="apiGet 请求形态 &gt; 拒绝非同源相对路径" time="0.0012051">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; 成功信封通过运行时校验，允许后端新增可忽略字段" time="0.0015439">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; HTTP 401 / SYS_1004 → unauthorized" time="0.0006444">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; HTTP 403 / SYS_1005 → forbidden" time="0.0003429">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; HTTP 404 / SYS_1002 → not_found" time="0.0003193">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; HTTP 404 / RUN_4001 → not_found" time="0.0003021">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; HTTP 409 / RUN_4002 → conflict" time="0.0003331">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; HTTP 422 / SYS_1001 → validation" time="0.000338">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; HTTP 500 / SYS_1007 → not_enabled" time="0.0004135">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; HTTP 503 / INF_2001 → unavailable" time="0.0003875">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; HTTP 500 / SYS_1000 → unavailable" time="0.0002811">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; 代理返回非 JSON 的 502 视为服务不可用，而不是没有数据" time="0.0002787">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; 未知 schema_version → incompatible，不猜字段继续渲染" time="0.000742">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; 字段类型偏差 → incompatible" time="0.0005076">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; 网络失败 → network；主动中止 → aborted" time="0.0005016">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/contract.test.ts" timestamp="2026-11-02T17:40:19.549Z" hostname="wyh" tests="8" failures="0" errors="0" skipped="0" time="0.0075777">
+        <testcase classname="tests/contract.test.ts" name="前端 schema 与后端 OpenAPI 快照一致 &gt; RunListPage 字段集合与必填性一致" time="0.0030344">
+        </testcase>
+        <testcase classname="tests/contract.test.ts" name="前端 schema 与后端 OpenAPI 快照一致 &gt; RunSummary 字段集合与必填性一致" time="0.0009793">
+        </testcase>
+        <testcase classname="tests/contract.test.ts" name="前端 schema 与后端 OpenAPI 快照一致 &gt; ReportDocument 字段集合与必填性一致" time="0.0008431">
+        </testcase>
+        <testcase classname="tests/contract.test.ts" name="前端 schema 与后端 OpenAPI 快照一致 &gt; CitationView 字段集合与必填性一致" time="0.0004786">
+        </testcase>
+        <testcase classname="tests/contract.test.ts" name="前端 schema 与后端 OpenAPI 快照一致 &gt; ClaimDocument 字段集合与必填性一致" time="0.000449">
+        </testcase>
+        <testcase classname="tests/contract.test.ts" name="前端 schema 与后端 OpenAPI 快照一致 &gt; RunListPage.schema_version 与后端常量一致" time="0.0001193">
+        </testcase>
+        <testcase classname="tests/contract.test.ts" name="前端 schema 与后端 OpenAPI 快照一致 &gt; 列表端点存在，且前端分页上限不超过服务端上限" time="0.0001668">
+        </testcase>
+        <testcase classname="tests/contract.test.ts" name="前端 schema 与后端 OpenAPI 快照一致 &gt; 快照仅含 /api/v1/p7 路径，不暴露其他接口" time="0.0001608">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/reports-render.test.ts" timestamp="2026-11-02T17:40:19.551Z" hostname="wyh" tests="16" failures="0" errors="0" skipped="0" time="0.0079003">
+        <testcase classname="tests/reports-render.test.ts" name="报告头与分析范围 &gt; 显示固定发布身份、版本与载荷契约" time="0.0014222">
+        </testcase>
+        <testcase classname="tests/reports-render.test.ts" name="报告头与分析范围 &gt; 降级状态有文字标签，不靠颜色" time="0.0001548">
+        </testcase>
+        <testcase classname="tests/reports-render.test.ts" name="报告头与分析范围 &gt; 列出真实依据文档与期间" time="0.0001729">
+        </testcase>
+        <testcase classname="tests/reports-render.test.ts" name="结论与发现 &gt; 没有已核实发现时如实说明，不显示为无风险" time="0.0001269">
+        </testcase>
+        <testcase classname="tests/reports-render.test.ts" name="结论与发现 &gt; 列出命题区域与数量" time="0.0000816">
+        </testcase>
+        <testcase classname="tests/reports-render.test.ts" name="数值与依赖 &gt; 按后端字符串展示金额、单位与期间" time="0.000184">
+        </testcase>
+        <testcase classname="tests/reports-render.test.ts" name="数值与依赖 &gt; 不执行 value × scale 的浮点/整数换算" time="0.0002922">
+        </testcase>
+        <testcase classname="tests/reports-render.test.ts" name="数值与依赖 &gt; 每个数值都有可展开的依赖按钮" time="0.0001523">
+        </testcase>
+        <testcase classname="tests/reports-render.test.ts" name="规则结果 &gt; 展示 outcome 文字与未评估原因，不把未评估当通过" time="0.0002115">
+        </testcase>
+        <testcase classname="tests/reports-render.test.ts" name="规则结果 &gt; 展示度量值与单位" time="0.0001358">
+        </testcase>
+        <testcase classname="tests/reports-render.test.ts" name="未评估与限制 &gt; 逐节显示状态与原因" time="0.0000933">
+        </testcase>
+        <testcase classname="tests/reports-render.test.ts" name="未评估与限制 &gt; 保留服务端缺口标识" time="0.0000451">
+        </testcase>
+        <testcase classname="tests/reports-render.test.ts" name="报告正文 &gt; 渲染受控 Markdown 子集，不输出原始 HTML 锚点" time="0.0001682">
+        </testcase>
+        <testcase classname="tests/reports-render.test.ts" name="规则徽章 &gt; 未评估徽章带原因提示" time="0.0002932">
+        </testcase>
+        <testcase classname="tests/reports-render.test.ts" name="规则徽章 &gt; 触发状态使用文字标签" time="0.0001867">
+        </testcase>
+        <testcase classname="tests/reports-render.test.ts" name="报告组件不使用无效 Tailwind 工具类 &gt; features/reports 与 app/reports 没有 Tailwind 颜色/间距工具类" time="0.0025335">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/reports.test.ts" timestamp="2026-11-02T17:40:19.555Z" hostname="wyh" tests="12" failures="0" errors="0" skipped="0" time="0.0342787">
+        <testcase classname="tests/reports.test.ts" name="真实发布 payload &gt; 通过前端运行时契约并保留版本/状态" time="0.0013785">
+        </testcase>
+        <testcase classname="tests/reports.test.ts" name="真实发布 payload &gt; 保留真实数量与“没有已核实发现”的事实" time="0.0006492">
+        </testcase>
+        <testcase classname="tests/reports.test.ts" name="真实发布 payload &gt; 金额与指标保持十进制字符串" time="0.001509">
+        </testcase>
+        <testcase classname="tests/reports.test.ts" name="真实发布 payload &gt; 拒绝未知载荷版本，不猜字段" time="0.0023925">
+        </testcase>
+        <testcase classname="tests/reports.test.ts" name="真实发布 payload &gt; 结构偏差显式失败" time="0.0010528">
+        </testcase>
+        <testcase classname="tests/reports.test.ts" name="报告读取客户端的参数顺序 &gt; fetchClaim 使用 /runs/{runId}/claims/{claimId}" time="0.0200762">
+        </testcase>
+        <testcase classname="tests/reports.test.ts" name="报告读取客户端的参数顺序 &gt; fetchCitation 使用 /runs/{runId}/citations/{citationId}" time="0.001186">
+        </testcase>
+        <testcase classname="tests/reports.test.ts" name="报告读取客户端的参数顺序 &gt; fetchReport 使用 /runs/{runId}/report" time="0.001827">
+        </testcase>
+        <testcase classname="tests/reports.test.ts" name="报告读取客户端的参数顺序 &gt; claim 契约拒绝缺少 period 的响应" time="0.000527">
+        </testcase>
+        <testcase classname="tests/reports.test.ts" name="展示格式不改变权威数值 &gt; 金额按单位与币种展示，scale 只标注倍数" time="0.0005103">
+        </testcase>
+        <testcase classname="tests/reports.test.ts" name="报告正文解析（p5-markdown-v1 子集） &gt; 解析标题、列表层级与段落，剥离原始锚点行" time="0.0005971">
+        </testcase>
+        <testcase classname="tests/reports.test.ts" name="报告正文解析（p5-markdown-v1 子集） &gt; 段内 code/粗体/同页锚点可识别，外部链接不导航" time="0.0010783">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/session.test.ts" timestamp="2026-11-02T17:40:19.557Z" hostname="wyh" tests="11" failures="0" errors="0" skipped="0" time="0.0075838">
+        <testcase classname="tests/session.test.ts" name="令牌格式预检（与后端 token_digest 一致） &gt; 过短 的令牌被拒绝" time="0.0012183">
+        </testcase>
+        <testcase classname="tests/session.test.ts" name="令牌格式预检（与后端 token_digest 一致） &gt; 过长 的令牌被拒绝" time="0.0001316">
+        </testcase>
+        <testcase classname="tests/session.test.ts" name="令牌格式预检（与后端 token_digest 一致） &gt; 含空格 的令牌被拒绝" time="0.0001276">
+        </testcase>
+        <testcase classname="tests/session.test.ts" name="令牌格式预检（与后端 token_digest 一致） &gt; 合法令牌通过" time="0.000219">
+        </testcase>
+        <testcase classname="tests/session.test.ts" name="SessionStore 内存会话 &gt; 未认证时不发请求" time="0.0017396">
+        </testcase>
+        <testcase classname="tests/session.test.ts" name="SessionStore 内存会话 &gt; 请求获得当前令牌；登录推进 epoch 并通知订阅者" time="0.0008711">
+        </testcase>
+        <testcase classname="tests/session.test.ts" name="SessionStore 内存会话 &gt; 退出时中止在途请求，迟到结果被丢弃" time="0.0005262">
+        </testcase>
+        <testcase classname="tests/session.test.ts" name="SessionStore 内存会话 &gt; 身份切换：旧身份的迟到响应不会交给新视图" time="0.0002847">
+        </testcase>
+        <testcase classname="tests/session.test.ts" name="SessionStore 内存会话 &gt; 401 清空会话并标记 expired，不自动重试" time="0.0005809">
+        </testcase>
+        <testcase classname="tests/session.test.ts" name="SessionStore 内存会话 &gt; 403 不清空会话（缺能力 ≠ 凭证失效）" time="0.0003168">
+        </testcase>
+        <testcase classname="tests/session.test.ts" name="SessionStore 内存会话 &gt; 外部 signal 中止（切换视图）同样丢弃结果" time="0.0002843">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/ui.test.ts" timestamp="2026-11-02T17:40:19.560Z" hostname="wyh" tests="6" failures="0" errors="0" skipped="0" time="0.0114537">
+        <testcase classname="tests/ui.test.ts" name="状态规范 &gt; 每类服务错误都映射到有文字标签的状态，且都不是“无可见记录”" time="0.0023407">
+        </testcase>
+        <testcase classname="tests/ui.test.ts" name="状态规范 &gt; 主动中止不渲染任何状态" time="0.0001522">
+        </testcase>
+        <testcase classname="tests/ui.test.ts" name="状态规范 &gt; 404 文案不区分不存在与无权访问" time="0.0000934">
+        </testcase>
+        <testcase classname="tests/ui.test.ts" name="展示格式化保真 &gt; 十进制字符串分组不经过 Number，不丢精度" time="0.0002678">
+        </testcase>
+        <testcase classname="tests/ui.test.ts" name="展示格式化保真 &gt; 无法解析的时间原样返回" time="0.0001501">
+        </testcase>
+        <testcase classname="tests/ui.test.ts" name="令牌不落持久化存储（源码扫描） &gt; 源码不使用 Web Storage / Cookie / 令牌查询参数" time="0.0070669">
+        </testcase>
+    </testsuite>
+</testsuites>
