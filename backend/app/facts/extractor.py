@@ -299,7 +299,12 @@ def detect_document_scope(blocks: Iterable[BlockData]) -> Scope | None:
     return None
 
 
-def resolve_scopes(tables: Iterable[TableData], blocks: Iterable[BlockData]) -> dict[int, Scope]:
+def resolve_scopes(
+    tables: Iterable[TableData],
+    blocks: Iterable[BlockData],
+    *,
+    excluded_groups: set[int] | None = None,
+) -> dict[int, Scope]:
     """阅读顺序上解析每张表的 scope：`{table.ordinal: Scope}`。
 
     与 TODO 5.6 单位继承同一套机制（TABLE 块下标 ↔ `TableData.ordinal`）。
@@ -357,6 +362,8 @@ def resolve_scopes(tables: Iterable[TableData], blocks: Iterable[BlockData]) -> 
                     excluded_group_section = False
                     section_scope = Scope.CONSOLIDATED
             if excluded_group_section:
+                if excluded_groups is not None:
+                    excluded_groups.add(ordinal)
                 resolved.pop(ordinal, None)
                 continue
             if ordinal in resolved:

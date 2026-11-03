@@ -1,0 +1,163 @@
+{
+  "database": "fintrace_pdf_216d0858b9ac",
+  "app_sha256": "8fbce88ccd7dc971bb1460ffe25f20a4d7f763bf0906003bba9eb15854235385",
+  "targets": [
+    {
+      "document_id": "b23-025-dell-2025",
+      "old_fact_id": "870d97f5-f9ff-4219-a511-e8a398e6269f",
+      "old_value": "15824",
+      "old_source_table": 25,
+      "old_source_cell": [
+        16,
+        3
+      ],
+      "source_rejection": "原表属于明确排除的担保人／债务人组，不能作为集团完整余额",
+      "replacement": {
+        "metric_code": "long_term_debt",
+        "value": "19363",
+        "source_table_ordinal": 60,
+        "source_cell": [
+          14,
+          4
+        ],
+        "label": "Total long-term debt, carrying value",
+        "header_path": [],
+        "period_end": "2025-01-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "scope": "consolidated",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "extractor": "rule",
+        "period_precision": "exact",
+        "unit_source": "table",
+        "confidence": "0.5",
+        "xbrl_agreement": "no_data",
+        "source_authority": "note",
+        "source_format": "html_table",
+        "source_concept": "LongTermDebtNoncurrent"
+      }
+    },
+    {
+      "document_id": "b23-025-dell-2025",
+      "old_fact_id": "4a523597-f9a3-4cc9-ad89-43bfe8f312ef",
+      "old_value": "15353",
+      "old_source_table": 25,
+      "old_source_cell": [
+        16,
+        9
+      ],
+      "source_rejection": "原表属于明确排除的担保人／债务人组，不能作为集团完整余额",
+      "replacement": {
+        "metric_code": "long_term_debt",
+        "value": "19012",
+        "source_table_ordinal": 60,
+        "source_cell": [
+          14,
+          10
+        ],
+        "label": "Total long-term debt, carrying value",
+        "header_path": [],
+        "period_end": "2024-02-02",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "scope": "consolidated",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "extractor": "rule",
+        "period_precision": "exact",
+        "unit_source": "table",
+        "confidence": "0.5",
+        "xbrl_agreement": "no_data",
+        "source_authority": "note",
+        "source_format": "html_table",
+        "source_concept": "LongTermDebtNoncurrent"
+      }
+    },
+    {
+      "document_id": "b23-050-vfc-2024",
+      "old_fact_id": "affd90b4-0b6d-44ea-b518-50ba485aa68e",
+      "old_value": "1000721",
+      "old_source_table": 96,
+      "old_source_cell": [
+        19,
+        6
+      ],
+      "source_rejection": "借款与融资租赁混合余额不能作为不含租赁的借款余额",
+      "replacement": {
+        "metric_code": "long_term_debt_current",
+        "value": "999740",
+        "source_table_ordinal": 124,
+        "source_cell": [
+          13,
+          6
+        ],
+        "label": "Less current portion",
+        "header_path": [],
+        "period_end": "2024-03-30",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "scope": "consolidated",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD",
+        "extractor": "rule",
+        "period_precision": "exact",
+        "unit_source": "table",
+        "confidence": "0.5",
+        "xbrl_agreement": "no_data",
+        "source_authority": "note",
+        "source_format": "html_table",
+        "source_concept": "LongTermDebtCurrent"
+      }
+    },
+    {
+      "document_id": "b23-050-vfc-2024",
+      "old_fact_id": "2888a1b2-aec1-4366-86c4-d2a5f25ac964",
+      "old_value": "4702284",
+      "old_source_table": 96,
+      "old_source_cell": [
+        23,
+        6
+      ],
+      "source_rejection": "借款与融资租赁混合余额不能作为不含租赁的借款余额",
+      "replacement": {
+        "metric_code": "long_term_debt",
+        "value": "4687106",
+        "source_table_ordinal": 124,
+        "source_cell": [
+          14,
+          7
+        ],
+        "label": "Long-term debt, due beyond one year",
+        "header_path": [],
+        "period_end": "2024-03-30",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "scope": "consolidated",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD",
+        "extractor": "rule",
+        "period_precision": "exact",
+        "unit_source": "table",
+        "confidence": "0.5",
+        "xbrl_agreement": "no_data",
+        "source_authority": "note",
+        "source_format": "html_table",
+        "source_concept": "LongTermDebtNoncurrent"
+      }
+    }
+  ],
+  "before": {
+    "facts": 8790,
+    "facts_sha256": "05d8c84958f753fdf4729aa248c5417705db7655561f88dc05668a35c96b5bd4",
+    "job_metadata_sha256": "7d9161ff9e28743a78a1a5df70a5105afe42eb127d9af8c6c22426c677c3108d",
+    "documents": 96,
+    "ingest_jobs": 96,
+    "fact_jobs": 97
+  },
+  "no_reupload_or_reparse": true
+}

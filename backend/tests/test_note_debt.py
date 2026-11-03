@@ -204,3 +204,38 @@ def test_guarantor_summary_cannot_shadow_original_consolidated_debt():
         and c.scope is Scope.CONSOLIDATED
     }
     assert actual == {("2025-01-31", Decimal("19363")), ("2024-02-02", Decimal("19012"))}
+
+
+def test_finance_lease_mixed_primary_cannot_shadow_pure_debt_note():
+    from app.facts.extractor import extract_facts
+
+    raw = (ROOT / "backend/var/samples/other-b23/vfc-2024.htm").read_bytes()
+    parsed = parse_html_filing(raw)
+    candidates, gaps = extract_facts(parsed.tables, parsed.blocks)
+    assert not any(
+        c.source_table_ordinal == 96
+        and c.metric_code in {"long_term_debt", "long_term_debt_current"}
+        for c in candidates
+    )
+    current = next(
+        c
+        for c in candidates
+        if c.source_table_ordinal == 124 and c.metric_code == "long_term_debt_current"
+    )
+    noncurrent = next(
+        c for c in candidates if c.source_table_ordinal == 124 and c.metric_code == "long_term_debt"
+    )
+    assert (current.value, noncurrent.value) == (Decimal("999740"), Decimal("4687106"))
+    assert any(g.table_ordinal == 96 and "融资租赁" in g.reason for g in gaps)
+
+
+def test_restored_debt_note_enumeration_uses_original_bindings(sources):
+    table = sources["backend/var/samples/other-b23/vfc-2024.htm"][124]
+    restored = replace(table, cell_concepts={}, cell_periods={}, cell_dimensions={})
+    actual = {(c.metric_code, c.value) for c in extract_note_table(restored).candidates}
+    assert ("long_term_debt_current", Decimal("999740")) in actual
+    assert ("long_term_debt", Decimal("4687106")) in actual
+    forged_cache = replace(
+        restored, cell_concepts={(13, 6): "LongTermDebtAndCapitalLeaseObligationsCurrent"}
+    )
+    assert {(c.metric_code, c.value) for c in extract_note_table(forged_cache).candidates} == actual

@@ -622,7 +622,11 @@ def extract_note_table(table: TableData) -> ExtractionResult:
     if evidence is None:
         return ExtractionResult(table.ordinal, "other", (), ())
     for row, col in evidence.cells:
-        if table.cell_concepts.get((row, col)) not in _RULES:
+        # 恢复后的 L1 不保留 cell_concepts 缓存；枚举原绑定，再由资格门复查命名空间。
+        if not any(
+            dict(binding["attributes"]).get("name", "").partition(":")[2] in _RULES
+            for binding in evidence.cells[row, col]
+        ):
             continue
         value, reason = qualify_note(table, row, col)
         if value is None:

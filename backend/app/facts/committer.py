@@ -51,7 +51,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.chunks import Chunk
 from app.db.models.facts import Entity, Fact, FactGap, MetricDict
-from app.db.models.ingest import Document, Table, TableCell
+from app.db.models.ingest import Block, Document, Table, TableCell
 from app.facts.authority import (
     AUTHORITY_RANK,
     EXTRACTOR_RANK,
@@ -61,8 +61,8 @@ from app.facts.authority import (
 )
 from app.facts.models import ExtractionGap, FactCandidate, PeriodType, Scope
 from app.facts.source_scope import stored_context_scope_reason
-from app.facts.source_semantics import stored_metric_source_reason
-from app.ingest.models import InlineSourceEvidence, StatementKind, TableData
+from app.facts.source_semantics import debt_source_conflict, stored_metric_source_reason
+from app.ingest.models import BlockData, InlineSourceEvidence, StatementKind, TableData
 from app.ingest.normalize import parse_number
 
 # 冲突消解优先级（ARCHITECTURE §5.3）：XBRL / 官方数据 > 审计后报表 > 附注明细 > MD&A。
@@ -207,12 +207,106 @@ def _existing_rank(existing: Fact) -> tuple[int, int, int]:
     )
 
 
+async def _stored_excluded_groups(session: AsyncSession, document_id: uuid.UUID) -> set[int]:
+    """显式修复时从 L1 原块和原表重建排除证据，不把缺少范围当作失效。"""
+    from app.facts.extractor import resolve_scopes
+
+    records = list((await session.scalars(select(Table).where(Table.doc_id == document_id))).all())
+    if not records:
+        return set()
+    cells = list(
+        (
+            await session.scalars(
+                select(TableCell).where(TableCell.table_id.in_([t.table_id for t in records]))
+            )
+        ).all()
+    )
+    tables = {
+        t.table_id: TableData(
+            grid=[[None] * t.n_cols for _ in range(t.n_rows)],
+            title=t.title,
+            ordinal=t.ordinal,
+            extractor=t.extractor,
+            statement_kind=t.statement_kind,
+        )
+        for t in records
+    }
+    for cell in cells:
+        tables[cell.table_id].grid[cell.row_idx][cell.col_idx] = cell.norm_text
+    blocks = list(
+        (
+            await session.scalars(
+                select(Block).where(Block.doc_id == document_id).order_by(Block.order_index)
+            )
+        ).all()
+    )
+    excluded: set[int] = set()
+    resolve_scopes(
+        list(tables.values()),
+        [
+            BlockData(
+                b.block_type,
+                b.order_index,
+                text=b.text or "",
+                source_table_ordinal=b.source_table_ordinal,
+            )
+            for b in blocks
+        ],
+        excluded_groups=excluded,
+    )
+    return excluded
+
+
+async def _existing_source_rejection(
+    session: AsyncSession, existing: Fact, document_id: uuid.UUID, excluded: set[int]
+) -> str | None:
+    """只有同文档的持久原始证据明确否定资格，才能越过旧权威度。"""
+    source = (
+        await session.execute(
+            select(Table, TableCell)
+            .join(TableCell, TableCell.table_id == Table.table_id)
+            .where(TableCell.cell_id == existing.source_cell_id, Table.doc_id == document_id)
+        )
+    ).first()
+    if source is None:
+        return None
+    table, cell = source
+    if table.ordinal in excluded:
+        return "原表属于明确排除的担保人／债务人组，不能作为集团完整余额"
+    metadata = table.extract_quality
+    context = metadata.get("inline_scope_contexts", {}).get(f"{cell.row_idx},{cell.col_idx}")
+    row_context = metadata.get("source_metric_contexts", {}).get(str(cell.row_idx))
+    label = metadata.get("source_row_labels", {}).get(str(cell.row_idx), "")
+    # 缺失或损坏的元数据不能证明旧来源失格；不把资格门的“尚未证明”当作反证。
+    if (
+        not isinstance(label, str)
+        or (
+            context is not None
+            and (not isinstance(context, dict) or not isinstance(context.get("concept"), str))
+        )
+        or (
+            row_context is not None
+            and (
+                not isinstance(row_context, dict)
+                or not all(
+                    isinstance(k, str) and isinstance(v, str) for k, v in row_context.items()
+                )
+            )
+        )
+    ):
+        return None
+    return debt_source_conflict(
+        existing.metric_code, label, (context or {}).get("concept", ""), row_context
+    )
+
+
 async def commit_facts(
     session: AsyncSession,
     *,
     entity_id: uuid.UUID,
     document_id: uuid.UUID,
     candidates: Sequence[FactCandidate],
+    revalidate_existing_sources: bool = False,
 ) -> CommitReport:
     """把候选写入 `facts` / `fact_gaps`。**不 commit**（事务由调用方给）。
 
@@ -222,6 +316,9 @@ async def commit_facts(
 
     入口先 flush（F-01）：让下面的 SELECT 看见同一事务里上一次调用写的 Fact。
     flush ≠ commit，不破坏"事务由调用方给"的约定。
+
+    `revalidate_existing_sources` 仅用于显式来源修复：从持久原文证明旧来源失格后
+    才能按原版本链替换；不信调用者声明，不改变有效来源的优先级。
 
     没有 `extractor` 参数：抽取器身份是**每条候选自带的**
     （`FactCandidate.extractor`），同一批次里规则候选与 LLM 候选本来就会混在
@@ -259,6 +356,11 @@ async def commit_facts(
     note_tables = await _load_note_tables(session, document_id, set(source_metadata))
     document = await session.get(Document, document_id) if note_tables else None
     entity = await session.get(Entity, entity_id) if note_tables else None
+    excluded_groups = (
+        await _stored_excluded_groups(session, document_id)
+        if revalidate_existing_sources
+        else set()
+    )
     ordered = sorted(candidates, key=candidate_order_key)
     for candidate in ordered:
         # 规则 1：口径不全 → gaps，不写 facts
@@ -349,6 +451,17 @@ async def commit_facts(
                 ):
                     report.gaps += 1
                 continue
+        if candidate.source_table_ordinal in excluded_groups:
+            if add_gap(
+                label=candidate.label,
+                reason="原表属于明确排除的担保人／债务人组",
+                table_ordinal=candidate.source_table_ordinal,
+                row=source_cell[0],
+                metric_code=candidate.metric_code,
+                missing_fields=["source_scope"],
+            ):
+                report.gaps += 1
+            continue
         metadata = source_metadata.get(candidate.source_table_ordinal, {})
         column_role = metadata.get("source_column_roles", {}).get(str(source_cell[1]))
         if column_role == "note_reference" or (
@@ -499,6 +612,7 @@ async def commit_facts(
         existing = (
             await session.execute(_existing_fact_query(entity_id=entity_id, candidate=candidate))
         ).scalar_one_or_none()
+        existing_source_error = None
         if existing is not None:
             if (existing.currency, existing.period_type, existing.period_start) != (
                 candidate.currency,
@@ -516,15 +630,23 @@ async def commit_facts(
                 ):
                     report.gaps += 1
                 continue
+            if revalidate_existing_sources:
+                existing_source_error = await _existing_source_rejection(
+                    session, existing, document_id, excluded_groups
+                )
             old_rank = _existing_rank(existing)
-            if existing.value_num == candidate.value and candidate_rank(candidate) <= old_rank:
+            if (
+                existing_source_error is None
+                and existing.value_num == candidate.value
+                and candidate_rank(candidate) <= old_rank
+            ):
                 report.duplicates += 1
                 report.duplicate_details.append(
                     f"{candidate.metric_code} {candidate.period_end} {candidate.label!r}："
                     f"库内已有同值事实，保留先到者"
                 )
                 continue
-            if candidate_rank(candidate) <= old_rank:
+            if existing_source_error is None and candidate_rank(candidate) <= old_rank:
                 reason = _CONFLICT_GAP_REASON
                 existing.chosen_reason = reason
                 report.conflict_details.append(f"{candidate.metric_code}: {reason}")
@@ -577,7 +699,11 @@ async def commit_facts(
         )
         if existing is not None:
             new_fact.superseded_by = existing.fact_id
-            new_fact.chosen_reason = "更高权威来源替换旧事实；旧行保留在版本链"
+            new_fact.chosen_reason = (
+                f"原来源资格复核失效：{existing_source_error}；旧行保留在版本链"
+                if existing_source_error
+                else "更高权威来源替换旧事实；旧行保留在版本链"
+            )
             session.add(new_fact)
             await session.flush()
             existing.superseded_by = new_fact.fact_id

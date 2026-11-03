@@ -126,10 +126,31 @@ def qualified_metric_code(code: str | None, label: str, context: dict[str, str])
     return code
 
 
+def debt_source_conflict(
+    code: str, label: str, concept: str, context: dict[str, str] | None = None
+) -> str | None:
+    """只返回原始证据已证明的矛盾；缺证明不等于已有事实失格。"""
+    from app.facts.note_debt import DEBT_METRICS, DEBT_RULES
+
+    if code not in DEBT_METRICS:
+        return None
+    concept = concept.rsplit(":", 1)[-1]
+    if re.search(r"(?:Debt|Borrowings).*And(?:Capital|Finance)Lease", concept) or re.search(
+        r"\band\s+(?:capital|finance)\s+lease", label, re.I
+    ):
+        return "借款与融资租赁混合余额不能作为不含租赁的借款余额"
+    if concept in DEBT_RULES and DEBT_RULES[concept][0] != code:
+        return "原始借款概念与债务分类口径冲突"
+    proven = (context or {}).get("debt_boundary")
+    if proven is not None and proven != code:
+        return "原始借款余额口径不匹配"
+    return None
+
+
 def metric_source_reason(
     code: str, label: str, concept: str = "", context: dict[str, str] | None = None
 ) -> str | None:
-    from app.facts.note_debt import DEBT_METRICS, DEBT_RULES, debt_label_boundary
+    from app.facts.note_debt import DEBT_METRICS, debt_label_boundary
     from app.facts.note_investments import (
         INVESTMENT_METRICS,
         INVESTMENT_RULES,
@@ -139,11 +160,10 @@ def metric_source_reason(
 
     concept = concept.rsplit(":", 1)[-1]
     if code in DEBT_METRICS:
-        if concept in DEBT_RULES and DEBT_RULES[concept][0] != code:
-            return "原始借款概念与债务分类口径冲突"
+        conflict = debt_source_conflict(code, label, concept, context)
+        if conflict is not None:
+            return conflict
         proven = (context or {}).get("debt_boundary")
-        if proven is not None and proven != code:
-            return "原始借款余额口径不匹配"
         if (
             code in {"long_term_debt_total", "long_term_debt_current"}
             and proven is None

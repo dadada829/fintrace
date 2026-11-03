@@ -1,0 +1,85 @@
+{
+  "status": "passed",
+  "scope": "four evidence-proven source corrections, not full B2.3 acceptance",
+  "database": "fintrace_pdf_216d0858b9ac",
+  "app_sha256": "7593fa03049255b3bef219202f50fe043c9c9f7654915f5f3c12fd1a3feccfbe",
+  "corrected": 4,
+  "old_rows_preserved": true,
+  "other_facts_and_all_jobs_unchanged": true,
+  "before": {
+    "facts": 8790,
+    "facts_sha256": "05d8c84958f753fdf4729aa248c5417705db7655561f88dc05668a35c96b5bd4",
+    "job_metadata_sha256": "7d9161ff9e28743a78a1a5df70a5105afe42eb127d9af8c6c22426c677c3108d",
+    "documents": 96,
+    "ingest_jobs": 96,
+    "fact_jobs": 97
+  },
+  "after": {
+    "facts": 8794,
+    "facts_sha256": "1f44805678e51df9bcbaf5af281463877d9bbce07fd474c81ac7e4b6ce640cd8",
+    "job_metadata_sha256": "7d9161ff9e28743a78a1a5df70a5105afe42eb127d9af8c6c22426c677c3108d",
+    "documents": 96,
+    "ingest_jobs": 96,
+    "fact_jobs": 97
+  },
+  "checks": {
+    "ordinary_authority_preserved": true,
+    "forged_values_rejected": true,
+    "transaction_rollback_unchanged": true,
+    "targeted_replay_idempotent": true
+  },
+  "replacements": [
+    {
+      "old_fact_id": "870d97f5-f9ff-4219-a511-e8a398e6269f",
+      "new_fact_id": "54d6c2e2-515c-4433-b3b3-a4f59cc0db17",
+      "new_value": "19363",
+      "metric_code": "long_term_debt",
+      "period_end": "2025-01-31",
+      "source_table": 60,
+      "source_cell": [
+        14,
+        4
+      ],
+      "chosen_reason": "原来源资格复核失效：原表属于明确排除的担保人／债务人组，不能作为集团完整余额；旧行保留在版本链"
+    },
+    {
+      "old_fact_id": "4a523597-f9a3-4cc9-ad89-43bfe8f312ef",
+      "new_fact_id": "f3467554-19a6-4960-a3bc-0f9e1f81763f",
+      "new_value": "19012",
+      "metric_code": "long_term_debt",
+      "period_end": "2024-02-02",
+      "source_table": 60,
+      "source_cell": [
+        14,
+        10
+      ],
+      "chosen_reason": "原来源资格复核失效：原表属于明确排除的担保人／债务人组，不能作为集团完整余额；旧行保留在版本链"
+    },
+    {
+      "old_fact_id": "affd90b4-0b6d-44ea-b518-50ba485aa68e",
+      "new_fact_id": "acf3a796-623e-4ae8-b2a1-abe2047ebffe",
+      "new_value": "999740",
+      "metric_code": "long_term_debt_current",
+      "period_end": "2024-03-30",
+      "source_table": 124,
+      "source_cell": [
+        13,
+        6
+      ],
+      "chosen_reason": "原来源资格复核失效：借款与融资租赁混合余额不能作为不含租赁的借款余额；旧行保留在版本链"
+    },
+    {
+      "old_fact_id": "2888a1b2-aec1-4366-86c4-d2a5f25ac964",
+      "new_fact_id": "1fcd57c6-353e-4940-9b2a-25fba2754b4a",
+      "new_value": "4687106",
+      "metric_code": "long_term_debt",
+      "period_end": "2024-03-30",
+      "source_table": 124,
+      "source_cell": [
+        14,
+        7
+      ],
+      "chosen_reason": "原来源资格复核失效：借款与融资租赁混合余额不能作为不含租赁的借款余额；旧行保留在版本链"
+    }
+  ]
+}
