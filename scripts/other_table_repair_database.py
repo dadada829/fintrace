@@ -6,22 +6,68 @@ import argparse
 import asyncio
 import json
 import sys
+import uuid
+from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "backend"), str(ROOT)]
 
 import httpx
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.config.manager import ConfigManager
 from app.config.models import ConfigFile, IngestSection, StorageSection
 from app.config.settings import EnvSettings
+from app.db.models.facts import Fact
 from app.facts.production import PRODUCER_VERSION, producer_digest
 from app.main import create_app
 from scripts import pdf_text_recovery_database as database
 
 OUT = ROOT / "docs/implementation/2026-10-30-other-table-repair-evidence/c4"
 PRIVATE = ROOT / "backend/var/other-table-repair-20261030/c4-v1"
+
+
+async def _verify_active_positives(resources: dict, document: dict, fact: dict) -> int:
+    positives = [ref for ref in document.get("references", []) if ref["expected_qualified"]]
+    if not positives:
+        return 0
+    engine = create_async_engine(resources["reader_url"], hide_parameters=True)
+    try:
+        async with async_sessionmaker(engine)() as session:
+            for ref in positives:
+                start = date.fromisoformat(ref["period_start"]) if ref.get("period_start") else None
+                value = await session.scalar(
+                    select(Fact.value_num).where(
+                        Fact.entity_id == uuid.UUID(fact["entity_id"]),
+                        Fact.metric_code == ref["metric_code"],
+                        Fact.period_start == start,
+                        Fact.period_end == date.fromisoformat(ref["period_end"]),
+                        Fact.period_type == ("duration" if start else "point_in_time"),
+                        Fact.scope == "consolidated",
+                        Fact.unit == ref["unit"],
+                        Fact.scale == ref["scale"],
+                        Fact.currency == ref["currency"],
+                        Fact.superseded_by.is_(None),
+                    )
+                )
+                if value is None or value != Decimal(ref["value"]):
+                    database.save(
+                        OUT / f"active-value-mismatch-{document['document_id']}.json",
+                        {
+                            "document_id": document["document_id"],
+                            "reference": ref,
+                            "actual_active_value": str(value) if value is not None else None,
+                        },
+                    )
+                    raise RuntimeError(
+                        "Active fact value does not match the frozen source reference"
+                    )
+    finally:
+        await engine.dispose()
+    return len(positives)
 
 
 async def _upload_documents(documents, upload, *, concurrency: int) -> list[dict]:
@@ -51,12 +97,28 @@ async def _upload_documents(documents, upload, *, concurrency: int) -> list[dict
 
 
 async def run(
-    resources: dict, *, documents: list[dict] | None = None, concurrency: int = 1
+    resources: dict,
+    *,
+    documents: list[dict] | None = None,
+    concurrency: int = 1,
+    wait_seconds: int = 300,
+    verify_active_positives: bool = False,
 ) -> None:
+    if not 60 <= wait_seconds <= 3600:
+        raise ValueError("QA wait must be between 60 and 3600 seconds")
     initial = database.readback(resources)
     if initial["counts"]["documents"] != 0:
         raise ValueError("真实空库验证不可使用已有文档")
     code = producer_digest()
+    database.save(
+        OUT / "initial.json",
+        {
+            "app_sha256": code,
+            "initial": initial,
+            "empty_documents_verified_before_app_start": True,
+            "wait_seconds": wait_seconds,
+        },
+    )
     cfg = ConfigFile(
         ingest=IngestSection(
             max_concurrent_jobs=concurrency,
@@ -102,7 +164,7 @@ async def run(
             response = await client.post("/api/v1/documents", files={"file": (path.name, data)})
             response.raise_for_status()
             ident = response.json()["data"]["job_id"]
-            async with asyncio.timeout(300):
+            async with asyncio.timeout(wait_seconds):
                 while True:
                     job = (await client.get(f"/api/v1/ingest-jobs/{ident}")).json()["data"]
                     if job["status"] in {"succeeded", "failed"}:
@@ -139,7 +201,17 @@ async def run(
                     await asyncio.sleep(0.2)
             if fact["status"] != "succeeded" or fact["producer_version"] != PRODUCER_VERSION:
                 raise RuntimeError("事实作业未成功或版本不符")
-            return {"ingest": job, "processing": processing, "qa_entity_confirmation": confirmation}
+            verified = (
+                await _verify_active_positives(resources, fixture, fact)
+                if verify_active_positives
+                else None
+            )
+            return {
+                "ingest": job,
+                "processing": processing,
+                "qa_entity_confirmation": confirmation,
+                "active_positive_cells_verified": verified,
+            }
 
         if concurrency == 1:
             for document in plan["documents"]:

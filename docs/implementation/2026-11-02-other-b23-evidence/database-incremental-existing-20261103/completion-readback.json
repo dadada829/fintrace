@@ -1,0 +1,117 @@
+{
+  "database": "fintrace_pdf_216d0858b9ac",
+  "read_only": true,
+  "documents_completed": 96,
+  "prior_completed_jobs_unchanged": 39,
+  "incremental_completed": 57,
+  "counts": {
+    "documents": 96,
+    "ingest_jobs": 96,
+    "fact_production_jobs": 97,
+    "ingest_statuses": [
+      [
+        "succeeded",
+        96
+      ]
+    ],
+    "fact_job_versions_statuses": [
+      [
+        "qa-other-b23-incremental-scope-v3",
+        "succeeded",
+        57
+      ],
+      [
+        "upload-facts-v2",
+        "succeeded",
+        39
+      ],
+      [
+        "upload-facts-v2",
+        "running",
+        1
+      ]
+    ]
+  },
+  "positive_references": 180,
+  "positive_values_matching": 176,
+  "positive_mismatches": [
+    {
+      "document_id": "b23-025-dell-2025",
+      "reference": {
+        "source": "backend/var/samples/other-b2/dell-2025.htm",
+        "table_ordinal": 60,
+        "row": 14,
+        "col": 4,
+        "expected_qualified": true,
+        "metric_code": "long_term_debt",
+        "value": "19363",
+        "period_start": null,
+        "period_end": "2025-01-31",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD"
+      },
+      "actual_active_value": "15824",
+      "producer_sha256": "487c2cc6b82f4aeb8c70206766a27dce0172805a597dc05484714328ec779886"
+    },
+    {
+      "document_id": "b23-025-dell-2025",
+      "reference": {
+        "source": "backend/var/samples/other-b2/dell-2025.htm",
+        "table_ordinal": 60,
+        "row": 14,
+        "col": 10,
+        "expected_qualified": true,
+        "metric_code": "long_term_debt",
+        "value": "19012",
+        "period_start": null,
+        "period_end": "2024-02-02",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD"
+      },
+      "actual_active_value": "15353",
+      "producer_sha256": "487c2cc6b82f4aeb8c70206766a27dce0172805a597dc05484714328ec779886"
+    },
+    {
+      "document_id": "b23-050-vfc-2024",
+      "reference": {
+        "source": "backend/var/samples/other-b23/vfc-2024.htm",
+        "table_ordinal": 124,
+        "row": 13,
+        "col": 6,
+        "expected_qualified": true,
+        "metric_code": "long_term_debt_current",
+        "value": "999740",
+        "period_start": null,
+        "period_end": "2024-03-30",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD"
+      },
+      "actual_active_value": "1000721",
+      "producer_sha256": "caf36ec4df7b79611d983c37297fe6ad75f5471b2c561603cae2d83d09a57d8d"
+    },
+    {
+      "document_id": "b23-050-vfc-2024",
+      "reference": {
+        "source": "backend/var/samples/other-b23/vfc-2024.htm",
+        "table_ordinal": 124,
+        "row": 14,
+        "col": 7,
+        "expected_qualified": true,
+        "metric_code": "long_term_debt",
+        "value": "4687106",
+        "period_start": null,
+        "period_end": "2024-03-30",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD"
+      },
+      "actual_active_value": "4702284",
+      "producer_sha256": "caf36ec4df7b79611d983c37297fe6ad75f5471b2c561603cae2d83d09a57d8d"
+    }
+  ],
+  "qualification_or_forgery_tests_rerun": false,
+  "same_candidate_final_acceptance": false
+}

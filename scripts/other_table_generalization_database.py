@@ -27,6 +27,8 @@ from scripts import pdf_text_recovery_database as database
 OUT = ROOT / "docs/implementation/2026-10-31-other-generalization-evidence/database"
 PRIVATE = ROOT / "backend/var/other-generalization-20261031/database"
 UPLOAD_CONCURRENCY = 1
+WAIT_SECONDS = 300
+VERIFY_ACTIVE_POSITIVES = False
 
 
 async def verify(resources, documents):
@@ -157,7 +159,13 @@ async def main():
     upload.PRIVATE, upload.OUT = PRIVATE, OUT
     database.PRIVATE, database.OUT = PRIVATE, OUT
     resources = database.prepare(ROOT, resume_missing_plan=True)
-    await upload.run(resources, documents=documents, concurrency=UPLOAD_CONCURRENCY)
+    await upload.run(
+        resources,
+        documents=documents,
+        concurrency=UPLOAD_CONCURRENCY,
+        wait_seconds=WAIT_SECONDS,
+        verify_active_positives=VERIFY_ACTIVE_POSITIVES,
+    )
     await verify(resources, documents)
 
 
@@ -166,9 +174,13 @@ if __name__ == "__main__":
     parser.add_argument("--evidence-dir", type=Path, default=OUT)
     parser.add_argument("--private-dir", type=Path, default=PRIVATE)
     parser.add_argument("--upload-concurrency", type=int, choices=(1, 2, 3), default=1)
+    parser.add_argument("--wait-seconds", type=int, default=300)
+    parser.add_argument("--verify-active-positives", action="store_true")
     args = parser.parse_args()
     OUT, PRIVATE = args.evidence_dir.resolve(), args.private_dir.resolve()
     UPLOAD_CONCURRENCY = args.upload_concurrency
+    WAIT_SECONDS = args.wait_seconds
+    VERIFY_ACTIVE_POSITIVES = args.verify_active_positives
     if not OUT.is_relative_to(ROOT / "docs/implementation") or not PRIVATE.is_relative_to(
         ROOT / "backend/var"
     ):
