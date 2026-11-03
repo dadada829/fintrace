@@ -38,6 +38,8 @@ CONCEPT_MAP: dict[str, tuple[str, ...]] = {
     "accounts_payable": ("AccountsPayableCurrent",),
     "short_term_borrowings": ("ShortTermBorrowings",),
     "long_term_debt": ("LongTermDebtNoncurrent",),
+    "long_term_debt_total": ("LongTermDebt",),
+    "long_term_debt_current": ("LongTermDebtCurrent",),
     "total_equity": (
         "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
         "StockholdersEquity",

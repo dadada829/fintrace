@@ -60,7 +60,7 @@ def reviewed_case(record: R04CostPresentation, context: CostSourceContext) -> di
     ):
         raise ValueError("成本签收身份、问题或答复超出首批范围")
     labels = [r for r in decision["labels"] if r["case_id"] == record.review_case_id]
-    cases = []
+    cases: list[dict] = []
     for packet in decision["reviewed_packets"]:
         card = _evidence(context, packet["review_card_sha256"]).decode("utf-8")
         rows = json.loads(_evidence(context, packet["cases_sha256"]))

@@ -1,0 +1,3135 @@
+[
+  {
+    "document_id": "b23-000-msft-10k",
+    "ingest": {
+      "job_id": "22763b47-ca97-4f75-9566-c87f7eb6e924",
+      "doc_id": "b0dcb049-5502-4a6a-bac2-8edfa646e5e8",
+      "file_hash": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+      "filename": "msft-10k.htm",
+      "status": "succeeded",
+      "stage": "embed",
+      "progress": {
+        "chunk": {
+          "total": 1066,
+          "processed": 1066
+        },
+        "embed": {
+          "state": "skipped",
+          "total": 1066,
+          "processed": 0
+        },
+        "facts": {
+          "job_id": "79a077b3-ecb0-44ba-86c7-230c16bc670b"
+        },
+        "pages": {
+          "total": 0,
+          "processed": 0
+        },
+        "tables": {
+          "total": 83,
+          "processed": 83
+        },
+        "warnings": []
+      },
+      "attempt": 1,
+      "error": null,
+      "last_event_id": 5,
+      "trace_id": "544cf765353119e03dc8941df51530eb",
+      "embed_requested": false
+    },
+    "processing": {
+      "version": "upload-processing-v1",
+      "doc_id": "b0dcb049-5502-4a6a-bac2-8edfa646e5e8",
+      "filename": "msft-10k.htm",
+      "source_sha256": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+      "parse": {
+        "status": "succeeded",
+        "warnings": []
+      },
+      "ingest": {
+        "job_id": "22763b47-ca97-4f75-9566-c87f7eb6e924",
+        "doc_id": "b0dcb049-5502-4a6a-bac2-8edfa646e5e8",
+        "file_hash": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+        "filename": "msft-10k.htm",
+        "status": "succeeded",
+        "stage": "embed",
+        "progress": {
+          "chunk": {
+            "total": 1066,
+            "processed": 1066
+          },
+          "embed": {
+            "state": "skipped",
+            "total": 1066,
+            "processed": 0
+          },
+          "facts": {
+            "job_id": "79a077b3-ecb0-44ba-86c7-230c16bc670b"
+          },
+          "pages": {
+            "total": 0,
+            "processed": 0
+          },
+          "tables": {
+            "total": 83,
+            "processed": 83
+          },
+          "warnings": []
+        },
+        "attempt": 1,
+        "error": null,
+        "last_event_id": 5,
+        "trace_id": "544cf765353119e03dc8941df51530eb",
+        "embed_requested": false
+      },
+      "indexing": {
+        "status": "not_requested"
+      },
+      "facts": {
+        "job_id": "79a077b3-ecb0-44ba-86c7-230c16bc670b",
+        "doc_id": "b0dcb049-5502-4a6a-bac2-8edfa646e5e8",
+        "status": "succeeded",
+        "producer_version": "upload-facts-v2",
+        "producer_sha256": "709aabad5ee0b71d49e5023cc4dc90c1878f734f9396dbfa66024f290abc1815",
+        "source_file_sha256": "e7b538015f78cb0428ee2711946dd3787ca41024f3c93b4f6fdacc453446f4d5",
+        "source_snapshot_sha256": "af76a2d0f3c6ce1a87452ac3c74366a67811ce6d70350ac08551cd7def9e4b84",
+        "entity_id": "ccbcedf7-e400-443c-b651-07af5ef51882",
+        "entity_namespace": "sec-cik",
+        "entity_value": "789019",
+        "reason": "completed_with_gaps",
+        "issuer_evidence": {
+          "reason": "explicit_identifier",
+          "version": "upload-issuer-v2",
+          "evidence": [
+            {
+              "kind": "sec-cik",
+              "page": null,
+              "value": "789019"
+            },
+            {
+              "kind": "registrant-name",
+              "page": null,
+              "value": "MICROSOFT CORPORATION"
+            }
+          ],
+          "identity": {
+            "name": "MICROSOFT CORPORATION",
+            "value": "789019",
+            "namespace": "sec-cik"
+          }
+        },
+        "confirmation": null,
+        "attempt": 1,
+        "result": {
+          "commit": {
+            "gaps": 0,
+            "written": 98,
+            "duplicates": 16,
+            "superseded": 0,
+            "conflict_details": [],
+            "unresolved_cells": 0,
+            "duplicate_details": [
+              "short_term_investments 2025-06-30 'Total'：同批同值重复，保留先到者",
+              "short_term_investments 2024-06-30 'Total'：同批同值重复，保留先到者",
+              "property_plant_equipment 2025-06-30 'Total, net'：同批同值重复，保留先到者",
+              "property_plant_equipment 2024-06-30 'Total, net'：同批同值重复，保留先到者",
+              "goodwill 2024-06-30 'Total'：同批同值重复，保留先到者",
+              "goodwill 2025-06-30 'Total'：同批同值重复，保留先到者",
+              "intangible_assets 2025-06-30 'Total'：同批同值重复，保留先到者",
+              "intangible_assets 2024-06-30 'Total'：同批同值重复，保留先到者",
+              "long_term_debt_current 2025-06-30 'Current portion of long-term debt'：同批同值重复，保留先到者",
+              "long_term_debt_current 2024-06-30 'Current portion of long-term debt'：同批同值重复，保留先到者",
+              "long_term_debt 2025-06-30 'Long-term debt'：同批同值重复，保留先到者",
+              "long_term_debt 2024-06-30 'Long-term debt'：同批同值重复，保留先到者",
+              "income_tax_expense 2025-06-30 'Provision for income taxes'：同批同值重复，保留先到者",
+              "income_tax_expense 2024-06-30 'Provision for income taxes'：同批同值重复，保留先到者",
+              "income_tax_expense 2023-06-30 'Provision for income taxes'：同批同值重复，保留先到者",
+              "deferred_revenue_total 2025-06-30 'Balance, end of period'：同批同值重复，保留先到者"
+            ],
+            "rejected_conflicts": 0
+          },
+          "warnings": [
+            "LLM 补充通道未启用",
+            "未提供独立来源，交叉校验结果为 no_data"
+          ],
+          "model_calls": 0,
+          "external_requests": 0,
+          "official_reference": null,
+          "extraction_gaps_written": 187,
+          "candidate_validation_counts": {
+            "no_data": 114
+          },
+          "active_fact_validation_counts": {
+            "no_data": 98
+          },
+          "independent_source_validation": "no_data"
+        },
+        "error": null,
+        "last_event_id": 3
+      },
+      "periods": [
+        {
+          "start": null,
+          "end": "2025-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2024-07-01",
+          "end": "2025-06-30",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2025-06-30",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2024-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2023-07-01",
+          "end": "2024-06-30",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2024-06-30",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2022-07-01",
+          "end": "2023-06-30",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2023-06-30",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        }
+      ],
+      "cost": {
+        "reserved": "0",
+        "actual_known": "0",
+        "unknown_batches": 0,
+        "possible_duplicate_cost": false
+      }
+    },
+    "qa_entity_confirmation": null
+  },
+  {
+    "document_id": "b23-001-baba-20f",
+    "ingest": {
+      "job_id": "dbf86703-d1ba-43a7-bda6-925b597d88e7",
+      "doc_id": "711d4708-69e0-43ff-b469-4da347b7e82c",
+      "file_hash": "60203f3236b88704f60fa5c07714427c4abb01dbc1b76f00e8fd784cdce6c1b1",
+      "filename": "baba-20f.htm",
+      "status": "succeeded",
+      "stage": "embed",
+      "progress": {
+        "chunk": {
+          "total": 1340,
+          "processed": 1340
+        },
+        "embed": {
+          "state": "skipped",
+          "total": 1340,
+          "processed": 0
+        },
+        "facts": {
+          "job_id": "64f33dfe-7f78-4ff3-87f6-39d5a9401c53"
+        },
+        "pages": {
+          "total": 0,
+          "processed": 0
+        },
+        "tables": {
+          "total": 84,
+          "processed": 84
+        },
+        "warnings": []
+      },
+      "attempt": 1,
+      "error": null,
+      "last_event_id": 5,
+      "trace_id": "1ac40fdbd7a35c0fcabe527fbba17faf",
+      "embed_requested": false
+    },
+    "processing": {
+      "version": "upload-processing-v1",
+      "doc_id": "711d4708-69e0-43ff-b469-4da347b7e82c",
+      "filename": "baba-20f.htm",
+      "source_sha256": "60203f3236b88704f60fa5c07714427c4abb01dbc1b76f00e8fd784cdce6c1b1",
+      "parse": {
+        "status": "succeeded",
+        "warnings": []
+      },
+      "ingest": {
+        "job_id": "dbf86703-d1ba-43a7-bda6-925b597d88e7",
+        "doc_id": "711d4708-69e0-43ff-b469-4da347b7e82c",
+        "file_hash": "60203f3236b88704f60fa5c07714427c4abb01dbc1b76f00e8fd784cdce6c1b1",
+        "filename": "baba-20f.htm",
+        "status": "succeeded",
+        "stage": "embed",
+        "progress": {
+          "chunk": {
+            "total": 1340,
+            "processed": 1340
+          },
+          "embed": {
+            "state": "skipped",
+            "total": 1340,
+            "processed": 0
+          },
+          "facts": {
+            "job_id": "64f33dfe-7f78-4ff3-87f6-39d5a9401c53"
+          },
+          "pages": {
+            "total": 0,
+            "processed": 0
+          },
+          "tables": {
+            "total": 84,
+            "processed": 84
+          },
+          "warnings": []
+        },
+        "attempt": 1,
+        "error": null,
+        "last_event_id": 5,
+        "trace_id": "1ac40fdbd7a35c0fcabe527fbba17faf",
+        "embed_requested": false
+      },
+      "indexing": {
+        "status": "not_requested"
+      },
+      "facts": {
+        "job_id": "64f33dfe-7f78-4ff3-87f6-39d5a9401c53",
+        "doc_id": "711d4708-69e0-43ff-b469-4da347b7e82c",
+        "status": "succeeded",
+        "producer_version": "upload-facts-v2",
+        "producer_sha256": "709aabad5ee0b71d49e5023cc4dc90c1878f734f9396dbfa66024f290abc1815",
+        "source_file_sha256": "60203f3236b88704f60fa5c07714427c4abb01dbc1b76f00e8fd784cdce6c1b1",
+        "source_snapshot_sha256": "48e068ce4cf72c048acede203cbff1552f4a4283c322d96f2b1e939867a52c87",
+        "entity_id": "03c7af1d-a23d-4739-9add-850faf7b83dd",
+        "entity_namespace": "sec-cik",
+        "entity_value": "1577552",
+        "reason": "completed_with_gaps",
+        "issuer_evidence": {
+          "reason": "explicit_identifier",
+          "version": "upload-issuer-v2",
+          "evidence": [
+            {
+              "kind": "sec-cik",
+              "page": null,
+              "value": "1577552"
+            },
+            {
+              "kind": "registrant-name",
+              "page": null,
+              "value": "Alibaba Group Holding Limited"
+            }
+          ],
+          "identity": {
+            "name": "Alibaba Group Holding Limited",
+            "value": "1577552",
+            "namespace": "sec-cik"
+          }
+        },
+        "confirmation": null,
+        "attempt": 1,
+        "result": {
+          "commit": {
+            "gaps": 17,
+            "written": 125,
+            "duplicates": 21,
+            "superseded": 0,
+            "conflict_details": [
+              "other_assets 2024-03-31 'Prepayments, receivables and other assets'：同批已有同口径事实（值 143536 ≠ 116102），保留先到者",
+              "other_assets 2025-03-31 'Prepayments, receivables and other assets'：同批已有同口径事实（值 202175 ≠ 83431），保留先到者",
+              "other_assets 2025-03-31 'Prepayments and other assets'：同批已有同口径事实（值 202175 ≠ 298215），保留先到者",
+              "intangible_assets 2025-03-31 'Property and equipment and intangible assets'：同批已有同口径事实（值 20911 ≠ 224259），保留先到者",
+              "total_equity 2025-03-31 \"Total shareholders' equity\"：同批已有同口径事实（值 1078393 ≠ 1009858），保留先到者",
+              "other_assets 2024-03-31 'Prepayments and other assets'：同批已有同口径事实（值 143536 ≠ 267251），保留先到者",
+              "intangible_assets 2024-03-31 'Property and equipment and intangible assets'：同批已有同口径事实（值 26950 ≠ 212111），保留先到者",
+              "total_equity 2024-03-31 \"Total shareholders' equity\"：同批已有同口径事实（值 1101871 ≠ 986544），保留先到者",
+              "other_income 2023-03-31 'Other income, net'：同批已有同口径事实（值 -11166 ≠ 5823），保留先到者",
+              "other_income 2024-03-31 'Other income, net'：同批已有同口径事实（值 -11754 ≠ 6157），保留先到者",
+              "other_income 2025-03-31 'Other income, net'：同批已有同口径事实（值 14550 ≠ 3387），保留先到者",
+              "income_tax_expense 2023-03-31 'Income tax expenses'：同批已有同口径事实（值 15549 ≠ -15549），保留先到者",
+              "income_tax_expense 2024-03-31 'Income tax expenses'：同批已有同口径事实（值 22529 ≠ -22529），保留先到者",
+              "income_tax_expense 2025-03-31 'Income tax expenses'：同批已有同口径事实（值 35445 ≠ -35445），保留先到者",
+              "cfo_operating 2023-03-31 'Net cash provided by (used in) operating activities'：同批已有同口径事实（值 199752 ≠ 4378），保留先到者",
+              "cfo_operating 2024-03-31 'Net cash provided by (used in) operating activities'：同批已有同口径事实（值 182593 ≠ 12053），保留先到者",
+              "cfo_operating 2025-03-31 'Net cash provided by (used in) operating activities'：同批已有同口径事实（值 163509 ≠ -992），保留先到者",
+              "cfi_investing 2023-03-31 'Net cash used in investing activities'：同批已有同口径事实（值 -135506 ≠ -2044），保留先到者",
+              "cfi_investing 2024-03-31 'Net cash used in investing activities'：同批已有同口径事实（值 -21824 ≠ -11772），保留先到者",
+              "cfi_investing 2025-03-31 'Net cash used in investing activities'：同批已有同口径事实（值 -185415 ≠ -33847），保留先到者",
+              "cff_financing 2025-03-31 'Net cash provided by financing activities'：同批已有同口径事实（值 -76215 ≠ 25933），保留先到者"
+            ],
+            "unresolved_cells": 0,
+            "duplicate_details": [
+              "goodwill 2025-03-31 'Goodwill'：同批同值重复，保留先到者",
+              "total_assets 2025-03-31 'Total assets'：同批同值重复，保留先到者",
+              "total_liabilities 2025-03-31 'Total liabilities'：同批同值重复，保留先到者",
+              "minority_interest 2025-03-31 'Noncontrolling interests'：同批同值重复，保留先到者",
+              "goodwill 2024-03-31 'Goodwill'：同批同值重复，保留先到者",
+              "total_assets 2024-03-31 'Total assets'：同批同值重复，保留先到者",
+              "total_liabilities 2024-03-31 'Total liabilities'：同批同值重复，保留先到者",
+              "minority_interest 2024-03-31 'Noncontrolling interests'：同批同值重复，保留先到者",
+              "property_plant_equipment 2024-03-31 'Net book value'：同批同值重复，保留先到者",
+              "property_plant_equipment 2025-03-31 'Net book value'：同批同值重复，保留先到者",
+              "goodwill 2024-03-31 'Balance as of March 31, 2024'：同批同值重复，保留先到者",
+              "goodwill 2025-03-31 'Balance as of March 31, 2025'：同批同值重复，保留先到者",
+              "net_income 2023-03-31 'Net income'：同批同值重复，保留先到者",
+              "net_income 2024-03-31 'Net income'：同批同值重复，保留先到者",
+              "net_income 2025-03-31 'Net income'：同批同值重复，保留先到者",
+              "cfo_operating 2023-03-31 'Net cash provided by operating activities'：同批同值重复，保留先到者",
+              "cfo_operating 2024-03-31 'Net cash provided by operating activities'：同批同值重复，保留先到者",
+              "cfo_operating 2025-03-31 'Net cash provided by operating activities'：同批同值重复，保留先到者",
+              "cfi_investing 2023-03-31 'Net cash used in investing activities'：同批同值重复，保留先到者",
+              "cfi_investing 2024-03-31 'Net cash used in investing activities'：同批同值重复，保留先到者",
+              "cfi_investing 2025-03-31 'Net cash used in investing activities'：同批同值重复，保留先到者"
+            ],
+            "rejected_conflicts": 21
+          },
+          "warnings": [
+            "LLM 补充通道未启用",
+            "未提供独立来源，交叉校验结果为 no_data"
+          ],
+          "model_calls": 0,
+          "external_requests": 0,
+          "official_reference": null,
+          "extraction_gaps_written": 363,
+          "candidate_validation_counts": {
+            "no_data": 177
+          },
+          "active_fact_validation_counts": {
+            "no_data": 125
+          },
+          "independent_source_validation": "no_data"
+        },
+        "error": null,
+        "last_event_id": 3
+      },
+      "periods": [
+        {
+          "start": "2024-04-01",
+          "end": "2025-03-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        },
+        {
+          "start": "2024-04-01",
+          "end": "2025-03-31",
+          "type": "duration",
+          "scope": "parent",
+          "currency": "CNY"
+        },
+        {
+          "start": null,
+          "end": "2025-03-31",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "CNY"
+        },
+        {
+          "start": null,
+          "end": "2025-03-31",
+          "type": "point_in_time",
+          "scope": "parent",
+          "currency": "CNY"
+        },
+        {
+          "start": "2023-04-01",
+          "end": "2024-03-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        },
+        {
+          "start": "2023-04-01",
+          "end": "2024-03-31",
+          "type": "duration",
+          "scope": "parent",
+          "currency": "CNY"
+        },
+        {
+          "start": null,
+          "end": "2024-03-31",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "CNY"
+        },
+        {
+          "start": null,
+          "end": "2024-03-31",
+          "type": "point_in_time",
+          "scope": "parent",
+          "currency": "CNY"
+        },
+        {
+          "start": "2022-04-01",
+          "end": "2023-03-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        },
+        {
+          "start": "2022-04-01",
+          "end": "2023-03-31",
+          "type": "duration",
+          "scope": "parent",
+          "currency": "CNY"
+        },
+        {
+          "start": null,
+          "end": "2023-03-31",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "CNY"
+        }
+      ],
+      "cost": {
+        "reserved": "0",
+        "actual_known": "0",
+        "unknown_batches": 0,
+        "possible_duplicate_cost": false
+      }
+    },
+    "qa_entity_confirmation": null
+  },
+  {
+    "document_id": "b23-002-eslt-2024",
+    "ingest": {
+      "job_id": "6ed8a4bc-66ee-4cc2-bb94-0ed178382427",
+      "doc_id": "3600ff10-793a-4f74-baa3-6156375af164",
+      "file_hash": "4d998fe74dbe11ad9222380d24e6425d25d244110d56696903d8656b6621e657",
+      "filename": "eslt-2024.htm",
+      "status": "succeeded",
+      "stage": "embed",
+      "progress": {
+        "chunk": {
+          "total": 1779,
+          "processed": 1779
+        },
+        "embed": {
+          "state": "skipped",
+          "total": 1779,
+          "processed": 0
+        },
+        "facts": {
+          "job_id": "f84e92fd-48fd-4d79-a795-61e1b78cb678"
+        },
+        "pages": {
+          "total": 0,
+          "processed": 0
+        },
+        "tables": {
+          "total": 202,
+          "processed": 202
+        },
+        "warnings": []
+      },
+      "attempt": 1,
+      "error": null,
+      "last_event_id": 5,
+      "trace_id": "3dd2a039d17fde35475eb50f51b558c3",
+      "embed_requested": false
+    },
+    "processing": {
+      "version": "upload-processing-v1",
+      "doc_id": "3600ff10-793a-4f74-baa3-6156375af164",
+      "filename": "eslt-2024.htm",
+      "source_sha256": "4d998fe74dbe11ad9222380d24e6425d25d244110d56696903d8656b6621e657",
+      "parse": {
+        "status": "succeeded",
+        "warnings": []
+      },
+      "ingest": {
+        "job_id": "6ed8a4bc-66ee-4cc2-bb94-0ed178382427",
+        "doc_id": "3600ff10-793a-4f74-baa3-6156375af164",
+        "file_hash": "4d998fe74dbe11ad9222380d24e6425d25d244110d56696903d8656b6621e657",
+        "filename": "eslt-2024.htm",
+        "status": "succeeded",
+        "stage": "embed",
+        "progress": {
+          "chunk": {
+            "total": 1779,
+            "processed": 1779
+          },
+          "embed": {
+            "state": "skipped",
+            "total": 1779,
+            "processed": 0
+          },
+          "facts": {
+            "job_id": "f84e92fd-48fd-4d79-a795-61e1b78cb678"
+          },
+          "pages": {
+            "total": 0,
+            "processed": 0
+          },
+          "tables": {
+            "total": 202,
+            "processed": 202
+          },
+          "warnings": []
+        },
+        "attempt": 1,
+        "error": null,
+        "last_event_id": 5,
+        "trace_id": "3dd2a039d17fde35475eb50f51b558c3",
+        "embed_requested": false
+      },
+      "indexing": {
+        "status": "not_requested"
+      },
+      "facts": {
+        "job_id": "f84e92fd-48fd-4d79-a795-61e1b78cb678",
+        "doc_id": "3600ff10-793a-4f74-baa3-6156375af164",
+        "status": "succeeded",
+        "producer_version": "upload-facts-v2",
+        "producer_sha256": "709aabad5ee0b71d49e5023cc4dc90c1878f734f9396dbfa66024f290abc1815",
+        "source_file_sha256": "4d998fe74dbe11ad9222380d24e6425d25d244110d56696903d8656b6621e657",
+        "source_snapshot_sha256": "863574d19611e2ccbe7933253a73cf99e25a239ce7db290bd5d13a37fa6b53bc",
+        "entity_id": "63c372e4-0dce-4ffd-83a8-b5e2308ec54e",
+        "entity_namespace": "sec-cik",
+        "entity_value": "1027664",
+        "reason": "completed_with_gaps",
+        "issuer_evidence": {
+          "reason": "explicit_identifier",
+          "version": "upload-issuer-v2",
+          "evidence": [
+            {
+              "kind": "sec-cik",
+              "page": null,
+              "value": "1027664"
+            },
+            {
+              "kind": "registrant-name",
+              "page": null,
+              "value": "ELBIT SYSTEMS LTD."
+            }
+          ],
+          "identity": {
+            "name": "ELBIT SYSTEMS LTD.",
+            "value": "1027664",
+            "namespace": "sec-cik"
+          }
+        },
+        "confirmation": null,
+        "attempt": 1,
+        "result": {
+          "commit": {
+            "gaps": 5,
+            "written": 97,
+            "duplicates": 21,
+            "superseded": 0,
+            "conflict_details": [
+              "operating_income 2022-12-31 'Operating income'：同批已有同口径事实（值 -68918 ≠ 367484），保留先到者",
+              "operating_income 2022-12-31 'Operating income'：同批已有同口径事实（值 -1.3 ≠ 6.7），保留先到者",
+              "gross_profit 2024-12-31 'Non-GAAP gross profit'：同批已有同口径事实（值 1641.8 ≠ 1671.0），保留先到者",
+              "gross_profit 2023-12-31 'Non-GAAP gross profit'：同批已有同口径事实（值 1483.0 ≠ 1533.9），保留先到者",
+              "gross_profit 2022-12-31 'Non-GAAP gross profit'：同批已有同口径事实（值 1373.3 ≠ 1406.6），保留先到者",
+              "operating_income 2024-12-31 'Non-GAAP operating income'：同批已有同口径事实（值 489.1 ≠ 550.4），保留先到者",
+              "operating_income 2023-12-31 'Non-GAAP operating income'：同批已有同口径事实（值 369.1 ≠ 448.7），保留先到者",
+              "operating_income 2022-12-31 'Non-GAAP operating income'：同批已有同口径事实（值 367.5 ≠ 367.1），保留先到者",
+              "research_and_development 2024-12-31 'Research and development, net'：同批已有同口径事实（值 544140 ≠ 466402），保留先到者",
+              "research_and_development 2023-12-31 'Research and development, net'：同批已有同口径事实（值 502654 ≠ 424420），保留先到者",
+              "research_and_development 2022-12-31 'Research and development, net'：同批已有同口径事实（值 501777 ≠ 435650），保留先到者",
+              "operating_income 2022-12-31 'Operating income'：同批已有同口径事实（值 -68918 ≠ 367484），保留先到者"
+            ],
+            "unresolved_cells": 0,
+            "duplicate_details": [
+              "cost_of_revenue 2024-12-31 'Cost of revenues'：同批同值重复，保留先到者",
+              "cost_of_revenue 2023-12-31 'Cost of revenues'：同批同值重复，保留先到者",
+              "cost_of_revenue 2022-12-31 'Cost of revenues'：同批同值重复，保留先到者",
+              "gross_profit 2024-12-31 'Gross profit'：同批同值重复，保留先到者",
+              "gross_profit 2023-12-31 'Gross profit'：同批同值重复，保留先到者",
+              "gross_profit 2022-12-31 'Gross profit'：同批同值重复，保留先到者",
+              "marketing 2024-12-31 'Marketing and selling, net'：同批同值重复，保留先到者",
+              "marketing 2023-12-31 'Marketing and selling, net'：同批同值重复，保留先到者",
+              "marketing 2022-12-31 'Marketing and selling, net'：同批同值重复，保留先到者",
+              "general_and_administrative 2024-12-31 'General and administrative, net'：同批同值重复，保留先到者",
+              "general_and_administrative 2023-12-31 'General and administrative, net'：同批同值重复，保留先到者",
+              "general_and_administrative 2022-12-31 'General and administrative, net'：同批同值重复，保留先到者",
+              "operating_income 2022-12-31 'Other operating income, net'：同批同值重复，保留先到者",
+              "operating_income 2024-12-31 'Operating income'：同批同值重复，保留先到者",
+              "operating_income 2023-12-31 'Operating income'：同批同值重复，保留先到者",
+              "other_income 2024-12-31 'Other income (expenses), net'：同批同值重复，保留先到者",
+              "other_income 2023-12-31 'Other income (expenses), net'：同批同值重复，保留先到者",
+              "other_income 2022-12-31 'Other income (expenses), net'：同批同值重复，保留先到者",
+              "net_income 2024-12-31 'Net income'：同批同值重复，保留先到者",
+              "net_income 2023-12-31 'Net income'：同批同值重复，保留先到者",
+              "net_income 2022-12-31 'Net income'：同批同值重复，保留先到者"
+            ],
+            "rejected_conflicts": 12
+          },
+          "warnings": [
+            "LLM 补充通道未启用",
+            "未提供独立来源，交叉校验结果为 no_data"
+          ],
+          "model_calls": 0,
+          "external_requests": 0,
+          "official_reference": null,
+          "extraction_gaps_written": 329,
+          "candidate_validation_counts": {
+            "no_data": 130
+          },
+          "active_fact_validation_counts": {
+            "no_data": 97
+          },
+          "independent_source_validation": "no_data"
+        },
+        "error": null,
+        "last_event_id": 3
+      },
+      "periods": [
+        {
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2024-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2024-12-31",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2023-01-01",
+          "end": "2023-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2023-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2023-12-31",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2022-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        }
+      ],
+      "cost": {
+        "reserved": "0",
+        "actual_known": "0",
+        "unknown_batches": 0,
+        "possible_duplicate_cost": false
+      }
+    },
+    "qa_entity_confirmation": null
+  },
+  {
+    "document_id": "b23-003-can-2024",
+    "ingest": {
+      "job_id": "4cd05f2b-68bd-4539-a36d-4f158c63737a",
+      "doc_id": "59c2c1d5-1d0b-466d-b072-e6b7a4b47547",
+      "file_hash": "cc337ef02a18c1f1a8e054dbe641433b5b970feb984f6de2523f86ee7e91631c",
+      "filename": "can-2024.htm",
+      "status": "succeeded",
+      "stage": "embed",
+      "progress": {
+        "chunk": {
+          "total": 1513,
+          "processed": 1513
+        },
+        "embed": {
+          "state": "skipped",
+          "total": 1513,
+          "processed": 0
+        },
+        "facts": {
+          "job_id": "575c82e4-01db-44a8-b855-954f4c8e1db1"
+        },
+        "pages": {
+          "total": 0,
+          "processed": 0
+        },
+        "tables": {
+          "total": 74,
+          "processed": 74
+        },
+        "warnings": []
+      },
+      "attempt": 1,
+      "error": null,
+      "last_event_id": 5,
+      "trace_id": "52bc1b0500f268f7231f93647c3624b1",
+      "embed_requested": false
+    },
+    "processing": {
+      "version": "upload-processing-v1",
+      "doc_id": "59c2c1d5-1d0b-466d-b072-e6b7a4b47547",
+      "filename": "can-2024.htm",
+      "source_sha256": "cc337ef02a18c1f1a8e054dbe641433b5b970feb984f6de2523f86ee7e91631c",
+      "parse": {
+        "status": "succeeded",
+        "warnings": []
+      },
+      "ingest": {
+        "job_id": "4cd05f2b-68bd-4539-a36d-4f158c63737a",
+        "doc_id": "59c2c1d5-1d0b-466d-b072-e6b7a4b47547",
+        "file_hash": "cc337ef02a18c1f1a8e054dbe641433b5b970feb984f6de2523f86ee7e91631c",
+        "filename": "can-2024.htm",
+        "status": "succeeded",
+        "stage": "embed",
+        "progress": {
+          "chunk": {
+            "total": 1513,
+            "processed": 1513
+          },
+          "embed": {
+            "state": "skipped",
+            "total": 1513,
+            "processed": 0
+          },
+          "facts": {
+            "job_id": "575c82e4-01db-44a8-b855-954f4c8e1db1"
+          },
+          "pages": {
+            "total": 0,
+            "processed": 0
+          },
+          "tables": {
+            "total": 74,
+            "processed": 74
+          },
+          "warnings": []
+        },
+        "attempt": 1,
+        "error": null,
+        "last_event_id": 5,
+        "trace_id": "52bc1b0500f268f7231f93647c3624b1",
+        "embed_requested": false
+      },
+      "indexing": {
+        "status": "not_requested"
+      },
+      "facts": {
+        "job_id": "575c82e4-01db-44a8-b855-954f4c8e1db1",
+        "doc_id": "59c2c1d5-1d0b-466d-b072-e6b7a4b47547",
+        "status": "succeeded",
+        "producer_version": "upload-facts-v2",
+        "producer_sha256": "709aabad5ee0b71d49e5023cc4dc90c1878f734f9396dbfa66024f290abc1815",
+        "source_file_sha256": "cc337ef02a18c1f1a8e054dbe641433b5b970feb984f6de2523f86ee7e91631c",
+        "source_snapshot_sha256": "b5e4caa01f1a0752377b9f79f84d802430182c8550e496e4998ebd701bea9a7a",
+        "entity_id": "ce13755e-40cb-46e8-8699-06303eda01ce",
+        "entity_namespace": "sec-cik",
+        "entity_value": "1780652",
+        "reason": "completed_with_gaps",
+        "issuer_evidence": {
+          "reason": "explicit_identifier",
+          "version": "upload-issuer-v2",
+          "evidence": [
+            {
+              "kind": "sec-cik",
+              "page": null,
+              "value": "1780652"
+            },
+            {
+              "kind": "registrant-name",
+              "page": null,
+              "value": "Canaan Inc."
+            }
+          ],
+          "identity": {
+            "name": "Canaan Inc.",
+            "value": "1780652",
+            "namespace": "sec-cik"
+          }
+        },
+        "confirmation": null,
+        "attempt": 1,
+        "result": {
+          "commit": {
+            "gaps": 4,
+            "written": 164,
+            "duplicates": 0,
+            "superseded": 0,
+            "conflict_details": [
+              "research_and_development 2022-12-31 'Research and development expenses'：同批已有同口径事实（值 -81755 ≠ 10251），保留先到者",
+              "research_and_development 2023-12-31 'Research and development expenses'：同批已有同口径事实（值 -64845 ≠ 9098），保留先到者",
+              "research_and_development 2024-12-31 'Research and development expenses'：同批已有同口径事实（值 -61323 ≠ 7289），保留先到者",
+              "marketing 2022-12-31 'Sales and marketing expenses'：同批已有同口径事实（值 -9413 ≠ 2464），保留先到者",
+              "marketing 2023-12-31 'Sales and marketing expenses'：同批已有同口径事实（值 -8175 ≠ 234），保留先到者",
+              "marketing 2024-12-31 'Sales and marketing expenses'：同批已有同口径事实（值 -5708 ≠ 156），保留先到者",
+              "general_and_administrative 2022-12-31 'General and administrative expenses'：同批已有同口径事实（值 -88302 ≠ 50146），保留先到者",
+              "general_and_administrative 2023-12-31 'General and administrative expenses'：同批已有同口径事实（值 -71249 ≠ 32535），保留先到者",
+              "general_and_administrative 2024-12-31 'General and administrative expenses'：同批已有同口径事实（值 -71691 ≠ 23159），保留先到者",
+              "income_tax_expense 2022-12-31 'Income tax expense (benefit)'：同批已有同口径事实（值 -18450 ≠ 18450），保留先到者",
+              "income_tax_expense 2023-12-31 'Income tax expense (benefit)'：同批已有同口径事实（值 51340 ≠ -51340），保留先到者",
+              "income_tax_expense 2024-12-31 'Income tax expense (benefit)'：同批已有同口径事实（值 -77483 ≠ 77483），保留先到者"
+            ],
+            "unresolved_cells": 0,
+            "duplicate_details": [],
+            "rejected_conflicts": 12
+          },
+          "warnings": [
+            "LLM 补充通道未启用",
+            "未提供独立来源，交叉校验结果为 no_data"
+          ],
+          "model_calls": 0,
+          "external_requests": 0,
+          "official_reference": null,
+          "extraction_gaps_written": 231,
+          "candidate_validation_counts": {
+            "no_data": 176
+          },
+          "active_fact_validation_counts": {
+            "no_data": 164
+          },
+          "independent_source_validation": "no_data"
+        },
+        "error": null,
+        "last_event_id": 3
+      },
+      "periods": [
+        {
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "type": "duration",
+          "scope": "parent",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2024-12-31",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2024-12-31",
+          "type": "point_in_time",
+          "scope": "parent",
+          "currency": "USD"
+        },
+        {
+          "start": "2023-01-01",
+          "end": "2023-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2023-01-01",
+          "end": "2023-12-31",
+          "type": "duration",
+          "scope": "parent",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2023-12-31",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2023-12-31",
+          "type": "point_in_time",
+          "scope": "parent",
+          "currency": "USD"
+        },
+        {
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "type": "duration",
+          "scope": "parent",
+          "currency": "USD"
+        }
+      ],
+      "cost": {
+        "reserved": "0",
+        "actual_known": "0",
+        "unknown_batches": 0,
+        "possible_duplicate_cost": false
+      }
+    },
+    "qa_entity_confirmation": null
+  },
+  {
+    "document_id": "b23-004-eh-2024",
+    "ingest": {
+      "job_id": "0a0f4a18-600c-4c58-a5a5-637ed853cc4e",
+      "doc_id": "d224ebc1-d233-4577-92d2-e216b0cc89b6",
+      "file_hash": "c1deef50cf2218a166583f31be87c37ca311b0790b3812376b5fe2d7e819773e",
+      "filename": "eh-2024.htm",
+      "status": "succeeded",
+      "stage": "embed",
+      "progress": {
+        "chunk": {
+          "total": 1755,
+          "processed": 1755
+        },
+        "embed": {
+          "state": "skipped",
+          "total": 1755,
+          "processed": 0
+        },
+        "facts": {
+          "job_id": "a690c744-fddc-4bc8-b7b6-7a3ef020947c"
+        },
+        "pages": {
+          "total": 0,
+          "processed": 0
+        },
+        "tables": {
+          "total": 76,
+          "processed": 76
+        },
+        "warnings": []
+      },
+      "attempt": 1,
+      "error": null,
+      "last_event_id": 5,
+      "trace_id": "42eeb0cadd6f1076b41e4bfeaaafb7dd",
+      "embed_requested": false
+    },
+    "processing": {
+      "version": "upload-processing-v1",
+      "doc_id": "d224ebc1-d233-4577-92d2-e216b0cc89b6",
+      "filename": "eh-2024.htm",
+      "source_sha256": "c1deef50cf2218a166583f31be87c37ca311b0790b3812376b5fe2d7e819773e",
+      "parse": {
+        "status": "succeeded",
+        "warnings": []
+      },
+      "ingest": {
+        "job_id": "0a0f4a18-600c-4c58-a5a5-637ed853cc4e",
+        "doc_id": "d224ebc1-d233-4577-92d2-e216b0cc89b6",
+        "file_hash": "c1deef50cf2218a166583f31be87c37ca311b0790b3812376b5fe2d7e819773e",
+        "filename": "eh-2024.htm",
+        "status": "succeeded",
+        "stage": "embed",
+        "progress": {
+          "chunk": {
+            "total": 1755,
+            "processed": 1755
+          },
+          "embed": {
+            "state": "skipped",
+            "total": 1755,
+            "processed": 0
+          },
+          "facts": {
+            "job_id": "a690c744-fddc-4bc8-b7b6-7a3ef020947c"
+          },
+          "pages": {
+            "total": 0,
+            "processed": 0
+          },
+          "tables": {
+            "total": 76,
+            "processed": 76
+          },
+          "warnings": []
+        },
+        "attempt": 1,
+        "error": null,
+        "last_event_id": 5,
+        "trace_id": "42eeb0cadd6f1076b41e4bfeaaafb7dd",
+        "embed_requested": false
+      },
+      "indexing": {
+        "status": "not_requested"
+      },
+      "facts": {
+        "job_id": "a690c744-fddc-4bc8-b7b6-7a3ef020947c",
+        "doc_id": "d224ebc1-d233-4577-92d2-e216b0cc89b6",
+        "status": "succeeded",
+        "producer_version": "upload-facts-v2",
+        "producer_sha256": "709aabad5ee0b71d49e5023cc4dc90c1878f734f9396dbfa66024f290abc1815",
+        "source_file_sha256": "c1deef50cf2218a166583f31be87c37ca311b0790b3812376b5fe2d7e819773e",
+        "source_snapshot_sha256": "024cba5c2c2fac5dbda7eb120352728aef42994da987c3d0f77ce0163e3f8cb1",
+        "entity_id": "07b83c55-d6f3-4f7a-83fc-b6aa72b449cc",
+        "entity_namespace": "sec-cik",
+        "entity_value": "1759783",
+        "reason": "completed_with_gaps",
+        "issuer_evidence": {
+          "reason": "explicit_identifier",
+          "version": "upload-issuer-v2",
+          "evidence": [
+            {
+              "kind": "sec-cik",
+              "page": null,
+              "value": "1759783"
+            },
+            {
+              "kind": "registrant-name",
+              "page": null,
+              "value": "EHang Holdings Limited"
+            }
+          ],
+          "identity": {
+            "name": "EHang Holdings Limited",
+            "value": "1759783",
+            "namespace": "sec-cik"
+          }
+        },
+        "confirmation": null,
+        "attempt": 1,
+        "result": {
+          "commit": {
+            "gaps": 19,
+            "written": 68,
+            "duplicates": 31,
+            "superseded": 0,
+            "conflict_details": [
+              "deposits 2023-12-31 'Restricted short-term deposits'：同批已有同口径事实（值 14397 ≠ 33942），保留先到者",
+              "total_loans 2023-12-31 'Short-term bank loans'：同批已有同口径事实（值 4215 ≠ 69798），保留先到者",
+              "total_loans 2023-12-31 'Current portion of long-term bank loans'：同批已有同口径事实（值 4215 ≠ 3538），保留先到者",
+              "total_loans 2024-12-31 'Current portion of long-term bank loans'：同批已有同口径事实（值 64250 ≠ 10500），保留先到者",
+              "cash_and_equivalents 2023-12-31 'Cash and cash equivalents'：同批已有同口径事实（值 228250 ≠ 4113），保留先到者",
+              "cash_and_equivalents 2024-12-31 'Cash and cash equivalents'：同批已有同口径事实（值 610877 ≠ 6866），保留先到者",
+              "inventories 2023-12-31 'Inventories'：同批已有同口径事实（值 59488 ≠ 834），保留先到者",
+              "inventories 2024-12-31 'Inventories'：同批已有同口径事实（值 75687 ≠ 834），保留先到者",
+              "prepaid_and_other_current_assets 2023-12-31 'Prepayments and other current assets'：同批已有同口径事实（值 24691 ≠ 4324），保留先到者",
+              "prepaid_and_other_current_assets 2024-12-31 'Prepayments and other current assets'：同批已有同口径事实（值 68298 ≠ 3924），保留先到者",
+              "property_plant_equipment 2023-12-31 'Property and equipment, net'：同批已有同口径事实（值 44623 ≠ 6806），保留先到者",
+              "property_plant_equipment 2024-12-31 'Property and equipment, net'：同批已有同口径事实（值 60224 ≠ 3436），保留先到者",
+              "total_assets 2023-12-31 'Total assets'：同批已有同口径事实（值 598645 ≠ 30745），保留先到者",
+              "total_assets 2024-12-31 'Total assets'：同批已有同口径事实（值 1584498 ≠ 123492），保留先到者",
+              "accounts_payable 2023-12-31 'Accounts payable'：同批已有同口径事实（值 35101 ≠ 3584），保留先到者",
+              "accounts_payable 2024-12-31 'Accounts payable'：同批已有同口径事实（值 127446 ≠ 3070），保留先到者",
+              "contract_liabilities 2023-12-31 'Contract liabilities'：同批已有同口径事实（值 37169 ≠ 1677），保留先到者",
+              "contract_liabilities 2024-12-31 'Contract liabilities'：同批已有同口径事实（值 62561 ≠ 1848），保留先到者",
+              "total_loans 2023-12-31 'Current portion of long-term bank loans'：同批已有同口径事实（值 4215 ≠ 1538），保留先到者",
+              "total_loans 2024-12-31 'Current portion of long-term bank loans'：同批已有同口径事实（值 64250 ≠ 2000），保留先到者",
+              "long_term_debt 2023-12-31 'Long-term bank loans'：同批已有同口径事实（值 9308 ≠ 2308），保留先到者",
+              "long_term_debt 2024-12-31 'Long-term bank loans'：同批已有同口径事实（值 20500 ≠ 7000），保留先到者",
+              "total_liabilities 2023-12-31 'Total liabilities'：同批已有同口径事实（值 384426 ≠ 109581），保留先到者",
+              "total_liabilities 2024-12-31 'Total liabilities'：同批已有同口径事实（值 628684 ≠ 128604），保留先到者",
+              "deposits 2023-12-31 'Restricted short-term deposits'：同批已有同口径事实（值 14397 ≠ 33942），保留先到者",
+              "total_loans 2023-12-31 'Short-term bank loans'：同批已有同口径事实（值 4215 ≠ 69798），保留先到者",
+              "total_loans 2023-12-31 'Long-term loans'：同批已有同口径事实（值 4215 ≠ 9308），保留先到者",
+              "total_loans 2024-12-31 'Long-term loans'：同批已有同口径事实（值 64250 ≠ 20500），保留先到者",
+              "cfi_investing 2022-12-31 'Net cash used in investing activities'：同批已有同口径事实（值 56400 ≠ -237），保留先到者",
+              "cfi_investing 2023-12-31 'Net cash used in investing activities'：同批已有同口径事实（值 -128692 ≠ -17007），保留先到者",
+              "cfi_investing 2024-12-31 'Net cash used in investing activities'：同批已有同口径事实（值 -482508 ≠ -14096），保留先到者",
+              "cff_financing 2022-12-31 'Net cash (used in) provided by financing activities'：同批已有同口径事实（值 106740 ≠ -1000），保留先到者",
+              "cff_financing 2023-12-31 'Net cash (used in) provided by financing activities'：同批已有同口径事实（值 195480 ≠ -5154），保留先到者",
+              "cff_financing 2024-12-31 'Net cash (used in) provided by financing activities'：同批已有同口径事实（值 701357 ≠ 5154），保留先到者",
+              "net_change_in_cash 2022-12-31 'Net increase (decrease) in cash and cash equivalents'：同批已有同口径事实（值 2287 ≠ 3390），保留先到者",
+              "net_change_in_cash 2023-12-31 'Net increase (decrease) in cash and cash equivalents'：同批已有同口径事实（值 -21060 ≠ -7291），保留先到者",
+              "net_change_in_cash 2024-12-31 'Net increase (decrease) in cash and cash equivalents'：同批已有同口径事实（值 382627 ≠ 2753），保留先到者"
+            ],
+            "unresolved_cells": 0,
+            "duplicate_details": [
+              "accounts_receivable_net 2023-12-31 'Accounts receivable, net'：同批同值重复，保留先到者",
+              "accounts_receivable_net 2024-12-31 'Accounts receivable, net'：同批同值重复，保留先到者",
+              "cash_and_equivalents 2023-12-31 'Cash and cash equivalents'：同批同值重复，保留先到者",
+              "cash_and_equivalents 2024-12-31 'Cash and cash equivalents'：同批同值重复，保留先到者",
+              "deposits 2023-12-31 'Short-term deposits'：同批同值重复，保留先到者",
+              "short_term_investments 2023-12-31 'Short-term investments'：同批同值重复，保留先到者",
+              "short_term_investments 2024-12-31 'Short-term investments'：同批同值重复，保留先到者",
+              "deposits 2024-12-31 'Restricted short-term deposits'：同批同值重复，保留先到者",
+              "accounts_receivable_net 2023-12-31 'Accounts receivable, net'：同批同值重复，保留先到者",
+              "accounts_receivable_net 2024-12-31 'Accounts receivable, net'：同批同值重复，保留先到者",
+              "inventories 2023-12-31 'Inventories'：同批同值重复，保留先到者",
+              "inventories 2024-12-31 'Inventories'：同批同值重复，保留先到者",
+              "prepaid_and_other_current_assets 2023-12-31 'Prepayments and other current assets'：同批同值重复，保留先到者",
+              "prepaid_and_other_current_assets 2024-12-31 'Prepayments and other current assets'：同批同值重复，保留先到者",
+              "property_plant_equipment 2023-12-31 'Property and equipment, net and intangible assets, net'：同批同值重复，保留先到者",
+              "property_plant_equipment 2024-12-31 'Property and equipment, net and intangible assets, net'：同批同值重复，保留先到者",
+              "total_assets 2023-12-31 'Total assets'：同批同值重复，保留先到者",
+              "total_assets 2024-12-31 'Total assets'：同批同值重复，保留先到者",
+              "total_loans 2024-12-31 'Short-term bank loans'：同批同值重复，保留先到者",
+              "contract_liabilities 2023-12-31 'Contract liabilities'：同批同值重复，保留先到者",
+              "contract_liabilities 2024-12-31 'Contract liabilities'：同批同值重复，保留先到者",
+              "total_liabilities 2023-12-31 'Total liabilities'：同批同值重复，保留先到者",
+              "total_liabilities 2024-12-31 'Total liabilities'：同批同值重复，保留先到者",
+              "total_equity 2023-12-31 \"Total shareholders' equity (deficit)(2)\"：同批同值重复，保留先到者",
+              "total_equity 2024-12-31 \"Total shareholders' equity (deficit)(2)\"：同批同值重复，保留先到者",
+              "cfi_investing 2022-12-31 'Net cash provided by (used in) investing activities'：同批同值重复，保留先到者",
+              "cfi_investing 2023-12-31 'Net cash provided by (used in) investing activities'：同批同值重复，保留先到者",
+              "cfi_investing 2024-12-31 'Net cash provided by (used in) investing activities'：同批同值重复，保留先到者",
+              "fx_effect_on_cash 2022-12-31 'Effect of exchange rate changes on cash, cash equivalents and restricted cash'：同批同值重复，保留先到者",
+              "fx_effect_on_cash 2023-12-31 'Effect of exchange rate changes on cash, cash equivalents and restricted cash'：同批同值重复，保留先到者",
+              "fx_effect_on_cash 2024-12-31 'Effect of exchange rate changes on cash, cash equivalents and restricted cash'：同批同值重复，保留先到者"
+            ],
+            "rejected_conflicts": 37
+          },
+          "warnings": [
+            "LLM 补充通道未启用",
+            "未提供独立来源，交叉校验结果为 no_data"
+          ],
+          "model_calls": 0,
+          "external_requests": 0,
+          "official_reference": null,
+          "extraction_gaps_written": 182,
+          "candidate_validation_counts": {
+            "no_data": 136
+          },
+          "active_fact_validation_counts": {
+            "no_data": 68
+          },
+          "independent_source_validation": "no_data"
+        },
+        "error": null,
+        "last_event_id": 3
+      },
+      "periods": [
+        {
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        },
+        {
+          "start": null,
+          "end": "2024-12-31",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "CNY"
+        },
+        {
+          "start": "2023-01-01",
+          "end": "2023-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        },
+        {
+          "start": null,
+          "end": "2023-12-31",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "CNY"
+        },
+        {
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "CNY"
+        }
+      ],
+      "cost": {
+        "reserved": "0",
+        "actual_known": "0",
+        "unknown_batches": 0,
+        "possible_duplicate_cost": false
+      }
+    },
+    "qa_entity_confirmation": null
+  },
+  {
+    "document_id": "b23-005-forty-2024",
+    "ingest": {
+      "job_id": "6095314c-a8e3-4d5e-9cd6-008cae2a48e1",
+      "doc_id": "9fdf5cd2-b2ef-4e63-b517-7b72784c086b",
+      "file_hash": "e71b09d533ef173c31c742bcbde203c1b4bd999b92f9e68035c7b029274aa493",
+      "filename": "forty-2024.htm",
+      "status": "succeeded",
+      "stage": "embed",
+      "progress": {
+        "chunk": {
+          "total": 2460,
+          "processed": 2460
+        },
+        "embed": {
+          "state": "skipped",
+          "total": 2460,
+          "processed": 0
+        },
+        "facts": {
+          "job_id": "a7cafeab-88c8-4cc0-8f32-ac63f171e95c"
+        },
+        "pages": {
+          "total": 0,
+          "processed": 0
+        },
+        "tables": {
+          "total": 160,
+          "processed": 160
+        },
+        "warnings": []
+      },
+      "attempt": 1,
+      "error": null,
+      "last_event_id": 5,
+      "trace_id": "9fb7a8c194bbf5681a085fd239d09821",
+      "embed_requested": false
+    },
+    "processing": {
+      "version": "upload-processing-v1",
+      "doc_id": "9fdf5cd2-b2ef-4e63-b517-7b72784c086b",
+      "filename": "forty-2024.htm",
+      "source_sha256": "e71b09d533ef173c31c742bcbde203c1b4bd999b92f9e68035c7b029274aa493",
+      "parse": {
+        "status": "succeeded",
+        "warnings": []
+      },
+      "ingest": {
+        "job_id": "6095314c-a8e3-4d5e-9cd6-008cae2a48e1",
+        "doc_id": "9fdf5cd2-b2ef-4e63-b517-7b72784c086b",
+        "file_hash": "e71b09d533ef173c31c742bcbde203c1b4bd999b92f9e68035c7b029274aa493",
+        "filename": "forty-2024.htm",
+        "status": "succeeded",
+        "stage": "embed",
+        "progress": {
+          "chunk": {
+            "total": 2460,
+            "processed": 2460
+          },
+          "embed": {
+            "state": "skipped",
+            "total": 2460,
+            "processed": 0
+          },
+          "facts": {
+            "job_id": "a7cafeab-88c8-4cc0-8f32-ac63f171e95c"
+          },
+          "pages": {
+            "total": 0,
+            "processed": 0
+          },
+          "tables": {
+            "total": 160,
+            "processed": 160
+          },
+          "warnings": []
+        },
+        "attempt": 1,
+        "error": null,
+        "last_event_id": 5,
+        "trace_id": "9fb7a8c194bbf5681a085fd239d09821",
+        "embed_requested": false
+      },
+      "indexing": {
+        "status": "not_requested"
+      },
+      "facts": {
+        "job_id": "a7cafeab-88c8-4cc0-8f32-ac63f171e95c",
+        "doc_id": "9fdf5cd2-b2ef-4e63-b517-7b72784c086b",
+        "status": "succeeded",
+        "producer_version": "upload-facts-v2",
+        "producer_sha256": "709aabad5ee0b71d49e5023cc4dc90c1878f734f9396dbfa66024f290abc1815",
+        "source_file_sha256": "e71b09d533ef173c31c742bcbde203c1b4bd999b92f9e68035c7b029274aa493",
+        "source_snapshot_sha256": "0b8f78ffa8d40d994271712868e838f493e0c5914d52517afcd3e1913a77a4b4",
+        "entity_id": "85d572f1-82a1-4cc7-8222-213027758ab2",
+        "entity_namespace": "sec-cik",
+        "entity_value": "1045986",
+        "reason": "completed_with_gaps",
+        "issuer_evidence": {
+          "reason": "explicit_identifier",
+          "version": "upload-issuer-v2",
+          "evidence": [
+            {
+              "kind": "sec-cik",
+              "page": null,
+              "value": "1045986"
+            },
+            {
+              "kind": "registrant-name",
+              "page": null,
+              "value": "FORMULA SYSTEMS (1985) LTD."
+            }
+          ],
+          "identity": {
+            "name": "FORMULA SYSTEMS (1985) LTD.",
+            "value": "1045986",
+            "namespace": "sec-cik"
+          }
+        },
+        "confirmation": null,
+        "attempt": 1,
+        "result": {
+          "commit": {
+            "gaps": 10,
+            "written": 49,
+            "duplicates": 9,
+            "superseded": 0,
+            "conflict_details": [
+              "net_income 2024-12-31 'Net income (loss)'：同批已有同口径事实（值 193790 ≠ 3028），保留先到者",
+              "net_income 2023-12-31 'Net income (loss)'：同批已有同口径事实（值 165732 ≠ 2587），保留先到者",
+              "net_income 2022-12-31 'Net income (loss)'：同批已有同口径事实（值 199667 ≠ -2780），保留先到者",
+              "total_revenue 2024-12-31 'Total revenues'：同批已有同口径事实（值 2757511 ≠ 1508460），保留先到者",
+              "total_revenue 2023-12-31 'Total revenues'：同批已有同口径事实（值 2620903 ≠ 1419862），保留先到者",
+              "total_revenue 2022-12-31 'Total revenues'：同批已有同口径事实（值 2572357 ≠ 1392818），保留先到者"
+            ],
+            "unresolved_cells": 0,
+            "duplicate_details": [
+              "net_income 2024-12-31 'Net income'：同批同值重复，保留先到者",
+              "net_income 2023-12-31 'Net income'：同批同值重复，保留先到者",
+              "net_income 2022-12-31 'Net income'：同批同值重复，保留先到者",
+              "operating_income 2024-12-31 'Total operating income'：同批同值重复，保留先到者",
+              "net_income 2024-12-31 'Net income'：同批同值重复，保留先到者",
+              "operating_income 2023-12-31 'Total operating income'：同批同值重复，保留先到者",
+              "net_income 2023-12-31 'Net income'：同批同值重复，保留先到者",
+              "operating_income 2022-12-31 'Total operating income'：同批同值重复，保留先到者",
+              "net_income 2022-12-31 'Net income'：同批同值重复，保留先到者"
+            ],
+            "rejected_conflicts": 6
+          },
+          "warnings": [
+            "LLM 补充通道未启用",
+            "未提供独立来源，交叉校验结果为 no_data"
+          ],
+          "model_calls": 0,
+          "external_requests": 0,
+          "official_reference": null,
+          "extraction_gaps_written": 314,
+          "candidate_validation_counts": {
+            "no_data": 76
+          },
+          "active_fact_validation_counts": {
+            "no_data": 49
+          },
+          "independent_source_validation": "no_data"
+        },
+        "error": null,
+        "last_event_id": 3
+      },
+      "periods": [
+        {
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2024-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2024-09-30",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2023-01-01",
+          "end": "2023-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2023-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        }
+      ],
+      "cost": {
+        "reserved": "0",
+        "actual_known": "0",
+        "unknown_batches": 0,
+        "possible_duplicate_cost": false
+      }
+    },
+    "qa_entity_confirmation": null
+  },
+  {
+    "document_id": "b23-006-swk-2024",
+    "ingest": {
+      "job_id": "635cd2c9-398a-4ab2-88dc-de48b04377f5",
+      "doc_id": "8ea41bb8-9e56-46fa-bda8-c9ea0c0875a8",
+      "file_hash": "ff4862d9a773ff77d5822f2554b0cace8afcfef05276e26751be9514e447a17a",
+      "filename": "swk-2024.htm",
+      "status": "succeeded",
+      "stage": "embed",
+      "progress": {
+        "chunk": {
+          "total": 1442,
+          "processed": 1442
+        },
+        "embed": {
+          "state": "skipped",
+          "total": 1442,
+          "processed": 0
+        },
+        "facts": {
+          "job_id": "dc8147fc-3865-448f-9aad-255ef3f1056c"
+        },
+        "pages": {
+          "total": 0,
+          "processed": 0
+        },
+        "tables": {
+          "total": 121,
+          "processed": 121
+        },
+        "warnings": [
+          "HTML 唯一 inline XBRL 报告币种：USD"
+        ]
+      },
+      "attempt": 1,
+      "error": null,
+      "last_event_id": 5,
+      "trace_id": "fac7e5b08c88bd22060ef707c56faa71",
+      "embed_requested": false
+    },
+    "processing": {
+      "version": "upload-processing-v1",
+      "doc_id": "8ea41bb8-9e56-46fa-bda8-c9ea0c0875a8",
+      "filename": "swk-2024.htm",
+      "source_sha256": "ff4862d9a773ff77d5822f2554b0cace8afcfef05276e26751be9514e447a17a",
+      "parse": {
+        "status": "succeeded",
+        "warnings": [
+          "HTML 唯一 inline XBRL 报告币种：USD"
+        ]
+      },
+      "ingest": {
+        "job_id": "635cd2c9-398a-4ab2-88dc-de48b04377f5",
+        "doc_id": "8ea41bb8-9e56-46fa-bda8-c9ea0c0875a8",
+        "file_hash": "ff4862d9a773ff77d5822f2554b0cace8afcfef05276e26751be9514e447a17a",
+        "filename": "swk-2024.htm",
+        "status": "succeeded",
+        "stage": "embed",
+        "progress": {
+          "chunk": {
+            "total": 1442,
+            "processed": 1442
+          },
+          "embed": {
+            "state": "skipped",
+            "total": 1442,
+            "processed": 0
+          },
+          "facts": {
+            "job_id": "dc8147fc-3865-448f-9aad-255ef3f1056c"
+          },
+          "pages": {
+            "total": 0,
+            "processed": 0
+          },
+          "tables": {
+            "total": 121,
+            "processed": 121
+          },
+          "warnings": [
+            "HTML 唯一 inline XBRL 报告币种：USD"
+          ]
+        },
+        "attempt": 1,
+        "error": null,
+        "last_event_id": 5,
+        "trace_id": "fac7e5b08c88bd22060ef707c56faa71",
+        "embed_requested": false
+      },
+      "indexing": {
+        "status": "not_requested"
+      },
+      "facts": {
+        "job_id": "dc8147fc-3865-448f-9aad-255ef3f1056c",
+        "doc_id": "8ea41bb8-9e56-46fa-bda8-c9ea0c0875a8",
+        "status": "succeeded",
+        "producer_version": "upload-facts-v2",
+        "producer_sha256": "709aabad5ee0b71d49e5023cc4dc90c1878f734f9396dbfa66024f290abc1815",
+        "source_file_sha256": "ff4862d9a773ff77d5822f2554b0cace8afcfef05276e26751be9514e447a17a",
+        "source_snapshot_sha256": "b0803dec70370273ee34896a4df5e84ac43c23f94228e4770f4ad4ad1e85b89e",
+        "entity_id": "391deae4-816a-442d-a291-da841f667a7c",
+        "entity_namespace": "sec-cik",
+        "entity_value": "93556",
+        "reason": "completed_with_gaps",
+        "issuer_evidence": {
+          "reason": "explicit_identifier",
+          "version": "upload-issuer-v2",
+          "evidence": [
+            {
+              "kind": "sec-cik",
+              "page": null,
+              "value": "93556"
+            },
+            {
+              "kind": "registrant-name",
+              "page": null,
+              "value": "STANLEY BLACK & DECKER, INC."
+            }
+          ],
+          "identity": {
+            "name": "STANLEY BLACK & DECKER, INC.",
+            "value": "93556",
+            "namespace": "sec-cik"
+          }
+        },
+        "confirmation": null,
+        "attempt": 1,
+        "result": {
+          "commit": {
+            "gaps": 8,
+            "written": 78,
+            "duplicates": 8,
+            "superseded": 0,
+            "conflict_details": [
+              "cash_and_equivalents 2023-12-30 'Cash and cash equivalents'：同批已有同口径事实（值 449.4 ≠ 0.6），保留先到者",
+              "inventories 2023-12-30 'Inventories, net'：同批已有同口径事实（值 4738.6 ≠ 96.5），保留先到者",
+              "other_current_assets 2023-12-30 'Other current assets'：同批已有同口径事实（值 26.0 ≠ 2.4），保留先到者",
+              "property_plant_equipment 2023-12-30 'Property, plant and equipment, net'：同批已有同口径事实（值 2169.9 ≠ 70.4），保留先到者",
+              "goodwill 2023-12-30 'Goodwill'：同批已有同口径事实（值 7995.9 ≠ 389.7），保留先到者",
+              "other_assets 2023-12-30 'Other assets'：同批已有同口径事实（值 1814.3 ≠ 42.4），保留先到者",
+              "total_assets 2023-12-30 'Total assets'：同批已有同口径事实（值 23663.8 ≠ 857.6），保留先到者",
+              "accounts_payable 2023-12-30 'Accounts payable and accrued expenses'：同批已有同口径事实（值 2298.9 ≠ 44.1），保留先到者"
+            ],
+            "unresolved_cells": 0,
+            "duplicate_details": [
+              "inventories 2024-12-28 'Total'：同批同值重复，保留先到者",
+              "inventories 2023-12-30 'Total'：同批同值重复，保留先到者",
+              "property_plant_equipment 2024-12-28 'Property, plant & equipment, net'：同批同值重复，保留先到者",
+              "property_plant_equipment 2023-12-30 'Property, plant & equipment, net'：同批同值重复，保留先到者",
+              "long_term_debt_current 2024-12-28 'Less: Current maturities of long-term debt'：同批同值重复，保留先到者",
+              "long_term_debt_current 2023-12-30 'Less: Current maturities of long-term debt'：同批同值重复，保留先到者",
+              "long_term_debt 2024-12-28 'Long-term debt'：同批同值重复，保留先到者",
+              "long_term_debt 2023-12-30 'Long-term debt'：同批同值重复，保留先到者"
+            ],
+            "rejected_conflicts": 8
+          },
+          "warnings": [
+            "LLM 补充通道未启用",
+            "未提供独立来源，交叉校验结果为 no_data"
+          ],
+          "model_calls": 0,
+          "external_requests": 0,
+          "official_reference": null,
+          "extraction_gaps_written": 260,
+          "candidate_validation_counts": {
+            "no_data": 94
+          },
+          "active_fact_validation_counts": {
+            "no_data": 78
+          },
+          "independent_source_validation": "no_data"
+        },
+        "error": null,
+        "last_event_id": 3
+      },
+      "periods": [
+        {
+          "start": "2023-12-31",
+          "end": "2024-12-28",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2024-12-28",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2023-01-01",
+          "end": "2023-12-30",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2023-12-30",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2022-01-02",
+          "end": "2022-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        }
+      ],
+      "cost": {
+        "reserved": "0",
+        "actual_known": "0",
+        "unknown_batches": 0,
+        "possible_duplicate_cost": false
+      }
+    },
+    "qa_entity_confirmation": null
+  },
+  {
+    "document_id": "b23-007-emn-2024",
+    "ingest": {
+      "job_id": "a53b76d3-dffd-4c4c-9d65-9f1adaab584e",
+      "doc_id": "80a47cc9-bde8-4967-a7bf-984058d2c56c",
+      "file_hash": "e0aa343337f5c1fae71416898a03dbf84e915b52aaa70c4ca9935a8893dbb15c",
+      "filename": "emn-2024.htm",
+      "status": "succeeded",
+      "stage": "embed",
+      "progress": {
+        "chunk": {
+          "total": 1598,
+          "processed": 1598
+        },
+        "embed": {
+          "state": "skipped",
+          "total": 1598,
+          "processed": 0
+        },
+        "facts": {
+          "job_id": "8e4ba9c0-1ae1-4e11-b01a-111509c8bb62"
+        },
+        "pages": {
+          "total": 0,
+          "processed": 0
+        },
+        "tables": {
+          "total": 160,
+          "processed": 160
+        },
+        "warnings": []
+      },
+      "attempt": 1,
+      "error": null,
+      "last_event_id": 5,
+      "trace_id": "ffb42e391b620a6aa454b6234ce26383",
+      "embed_requested": false
+    },
+    "processing": {
+      "version": "upload-processing-v1",
+      "doc_id": "80a47cc9-bde8-4967-a7bf-984058d2c56c",
+      "filename": "emn-2024.htm",
+      "source_sha256": "e0aa343337f5c1fae71416898a03dbf84e915b52aaa70c4ca9935a8893dbb15c",
+      "parse": {
+        "status": "succeeded",
+        "warnings": []
+      },
+      "ingest": {
+        "job_id": "a53b76d3-dffd-4c4c-9d65-9f1adaab584e",
+        "doc_id": "80a47cc9-bde8-4967-a7bf-984058d2c56c",
+        "file_hash": "e0aa343337f5c1fae71416898a03dbf84e915b52aaa70c4ca9935a8893dbb15c",
+        "filename": "emn-2024.htm",
+        "status": "succeeded",
+        "stage": "embed",
+        "progress": {
+          "chunk": {
+            "total": 1598,
+            "processed": 1598
+          },
+          "embed": {
+            "state": "skipped",
+            "total": 1598,
+            "processed": 0
+          },
+          "facts": {
+            "job_id": "8e4ba9c0-1ae1-4e11-b01a-111509c8bb62"
+          },
+          "pages": {
+            "total": 0,
+            "processed": 0
+          },
+          "tables": {
+            "total": 160,
+            "processed": 160
+          },
+          "warnings": []
+        },
+        "attempt": 1,
+        "error": null,
+        "last_event_id": 5,
+        "trace_id": "ffb42e391b620a6aa454b6234ce26383",
+        "embed_requested": false
+      },
+      "indexing": {
+        "status": "not_requested"
+      },
+      "facts": {
+        "job_id": "8e4ba9c0-1ae1-4e11-b01a-111509c8bb62",
+        "doc_id": "80a47cc9-bde8-4967-a7bf-984058d2c56c",
+        "status": "succeeded",
+        "producer_version": "upload-facts-v2",
+        "producer_sha256": "709aabad5ee0b71d49e5023cc4dc90c1878f734f9396dbfa66024f290abc1815",
+        "source_file_sha256": "e0aa343337f5c1fae71416898a03dbf84e915b52aaa70c4ca9935a8893dbb15c",
+        "source_snapshot_sha256": "aaea36098b67534970ed52d85b58ac58021b12ff8175e6a27952bd985c4839a3",
+        "entity_id": "5ad0eda8-86a0-4225-ade9-bac8f417461c",
+        "entity_namespace": "sec-cik",
+        "entity_value": "915389",
+        "reason": "completed_with_gaps",
+        "issuer_evidence": {
+          "reason": "explicit_identifier",
+          "version": "upload-issuer-v2",
+          "evidence": [
+            {
+              "kind": "sec-cik",
+              "page": null,
+              "value": "915389"
+            },
+            {
+              "kind": "registrant-name",
+              "page": null,
+              "value": "EASTMAN CHEMICAL CO"
+            }
+          ],
+          "identity": {
+            "name": "EASTMAN CHEMICAL CO",
+            "value": "915389",
+            "namespace": "sec-cik"
+          }
+        },
+        "confirmation": null,
+        "attempt": 1,
+        "result": {
+          "commit": {
+            "gaps": 0,
+            "written": 68,
+            "duplicates": 18,
+            "superseded": 0,
+            "conflict_details": [],
+            "unresolved_cells": 0,
+            "duplicate_details": [
+              "inventories 2024-12-31 'Total inventories'：同批同值重复，保留先到者",
+              "inventories 2023-12-31 'Total inventories'：同批同值重复，保留先到者",
+              "goodwill 2023-12-31 'Balance at December 31, 2023'：同批同值重复，保留先到者",
+              "goodwill 2024-12-31 'Balance at December 31, 2024'：同批同值重复，保留先到者",
+              "long_term_debt 2024-12-31 'Long-term borrowings'：同批同值重复，保留先到者",
+              "long_term_debt 2023-12-31 'Long-term borrowings'：同批同值重复，保留先到者",
+              "cfo_operating 2024-12-31 'Net cash provided by (used in) Operating activities'：同批同值重复，保留先到者",
+              "cfo_operating 2023-12-31 'Net cash provided by (used in) Operating activities'：同批同值重复，保留先到者",
+              "cfi_investing 2024-12-31 'Net cash provided by (used in) Investing activities'：同批同值重复，保留先到者",
+              "cfi_investing 2023-12-31 'Net cash provided by (used in) Investing activities'：同批同值重复，保留先到者",
+              "cff_financing 2024-12-31 'Net cash provided by (used in) Financing activities'：同批同值重复，保留先到者",
+              "cff_financing 2023-12-31 'Net cash provided by (used in) Financing activities'：同批同值重复，保留先到者",
+              "fx_effect_on_cash 2024-12-31 'Effect of exchange rate changes on cash and cash equivalents'：同批同值重复，保留先到者",
+              "fx_effect_on_cash 2023-12-31 'Effect of exchange rate changes on cash and cash equivalents'：同批同值重复，保留先到者",
+              "cash_at_beginning_of_period 2024-12-31 'Cash and cash equivalents at beginning of period'：同批同值重复，保留先到者",
+              "cash_at_beginning_of_period 2023-12-31 'Cash and cash equivalents at beginning of period'：同批同值重复，保留先到者",
+              "cash_at_end_of_period 2024-12-31 'Cash and cash equivalents at end of period'：同批同值重复，保留先到者",
+              "cash_at_end_of_period 2023-12-31 'Cash and cash equivalents at end of period'：同批同值重复，保留先到者"
+            ],
+            "rejected_conflicts": 0
+          },
+          "warnings": [
+            "LLM 补充通道未启用",
+            "未提供独立来源，交叉校验结果为 no_data"
+          ],
+          "model_calls": 0,
+          "external_requests": 0,
+          "official_reference": null,
+          "extraction_gaps_written": 261,
+          "candidate_validation_counts": {
+            "no_data": 86
+          },
+          "active_fact_validation_counts": {
+            "no_data": 68
+          },
+          "independent_source_validation": "no_data"
+        },
+        "error": null,
+        "last_event_id": 3
+      },
+      "periods": [
+        {
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2024-12-31",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2023-01-01",
+          "end": "2023-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2023-12-31",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2022-12-31",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        }
+      ],
+      "cost": {
+        "reserved": "0",
+        "actual_known": "0",
+        "unknown_batches": 0,
+        "possible_duplicate_cost": false
+      }
+    },
+    "qa_entity_confirmation": null
+  },
+  {
+    "document_id": "b23-008-dov-2024",
+    "ingest": {
+      "job_id": "fc751a06-2d1a-4190-b343-40eff2a79356",
+      "doc_id": "44c68043-0423-4fba-b986-560ae43cee49",
+      "file_hash": "e55cd5b50baa268aded30cca0cad86fd695f56d98fcf756195aba4f91b82463f",
+      "filename": "dov-2024.htm",
+      "status": "succeeded",
+      "stage": "embed",
+      "progress": {
+        "chunk": {
+          "total": 1521,
+          "processed": 1521
+        },
+        "embed": {
+          "state": "skipped",
+          "total": 1521,
+          "processed": 0
+        },
+        "facts": {
+          "job_id": "2a78d077-7ba7-41a8-b4a9-683cf2908d0a"
+        },
+        "pages": {
+          "total": 0,
+          "processed": 0
+        },
+        "tables": {
+          "total": 115,
+          "processed": 115
+        },
+        "warnings": []
+      },
+      "attempt": 1,
+      "error": null,
+      "last_event_id": 5,
+      "trace_id": "1a9b907c8b7f9d442135696989b19adc",
+      "embed_requested": false
+    },
+    "processing": {
+      "version": "upload-processing-v1",
+      "doc_id": "44c68043-0423-4fba-b986-560ae43cee49",
+      "filename": "dov-2024.htm",
+      "source_sha256": "e55cd5b50baa268aded30cca0cad86fd695f56d98fcf756195aba4f91b82463f",
+      "parse": {
+        "status": "succeeded",
+        "warnings": []
+      },
+      "ingest": {
+        "job_id": "fc751a06-2d1a-4190-b343-40eff2a79356",
+        "doc_id": "44c68043-0423-4fba-b986-560ae43cee49",
+        "file_hash": "e55cd5b50baa268aded30cca0cad86fd695f56d98fcf756195aba4f91b82463f",
+        "filename": "dov-2024.htm",
+        "status": "succeeded",
+        "stage": "embed",
+        "progress": {
+          "chunk": {
+            "total": 1521,
+            "processed": 1521
+          },
+          "embed": {
+            "state": "skipped",
+            "total": 1521,
+            "processed": 0
+          },
+          "facts": {
+            "job_id": "2a78d077-7ba7-41a8-b4a9-683cf2908d0a"
+          },
+          "pages": {
+            "total": 0,
+            "processed": 0
+          },
+          "tables": {
+            "total": 115,
+            "processed": 115
+          },
+          "warnings": []
+        },
+        "attempt": 1,
+        "error": null,
+        "last_event_id": 5,
+        "trace_id": "1a9b907c8b7f9d442135696989b19adc",
+        "embed_requested": false
+      },
+      "indexing": {
+        "status": "not_requested"
+      },
+      "facts": {
+        "job_id": "2a78d077-7ba7-41a8-b4a9-683cf2908d0a",
+        "doc_id": "44c68043-0423-4fba-b986-560ae43cee49",
+        "status": "succeeded",
+        "producer_version": "upload-facts-v2",
+        "producer_sha256": "709aabad5ee0b71d49e5023cc4dc90c1878f734f9396dbfa66024f290abc1815",
+        "source_file_sha256": "e55cd5b50baa268aded30cca0cad86fd695f56d98fcf756195aba4f91b82463f",
+        "source_snapshot_sha256": "44720b8ced723a8e808616c3806e5e2fc0ad719da8aa0d55dedc8530f93a8e8a",
+        "entity_id": "5e97f3e9-1543-4ff1-9d60-31da368e0714",
+        "entity_namespace": "sec-cik",
+        "entity_value": "29905",
+        "reason": "completed_with_gaps",
+        "issuer_evidence": {
+          "reason": "explicit_identifier",
+          "version": "upload-issuer-v2",
+          "evidence": [
+            {
+              "kind": "sec-cik",
+              "page": null,
+              "value": "29905"
+            },
+            {
+              "kind": "registrant-name",
+              "page": null,
+              "value": "Dover Corporation"
+            }
+          ],
+          "identity": {
+            "name": "Dover Corporation",
+            "value": "29905",
+            "namespace": "sec-cik"
+          }
+        },
+        "confirmation": null,
+        "attempt": 1,
+        "result": {
+          "commit": {
+            "gaps": 9,
+            "written": 96,
+            "duplicates": 16,
+            "superseded": 0,
+            "conflict_details": [
+              "cfi_investing 2024-12-31 'Net cash provided by (used in) investing activities of discontinued operations'：同批已有同口径事实（值 -26983 ≠ 1985641），保留先到者",
+              "cfi_investing 2023-12-31 'Net cash provided by (used in) investing activities of discontinued operations'：同批已有同口径事实（值 -717715 ≠ -8915），保留先到者",
+              "cfi_investing 2022-12-31 'Net cash provided by (used in) investing activities of discontinued operations'：同批已有同口径事实（值 -520844 ≠ -20079），保留先到者",
+              "inventories 2023-12-31 'Inventories, net'：同批已有同口径事实（值 1144089 ≠ 81363），保留先到者",
+              "other_current_assets 2023-12-31 'Prepaid and other current assets'：同批已有同口径事实（值 139348 ≠ 2190），保留先到者",
+              "property_plant_equipment 2023-12-31 'Property, plant and equipment, net'：同批已有同口径事实（值 978472 ≠ 53344），保留先到者",
+              "goodwill 2023-12-31 'Goodwill'：同批已有同口径事实（值 4637564 ≠ 244123），保留先到者",
+              "intangible_assets 2023-12-31 'Intangible assets, net'：同批已有同口径事实（值 1445204 ≠ 38709），保留先到者",
+              "other_assets 2023-12-31 'Other assets and deferred charges'：同批已有同口径事实（值 555084 ≠ 5778），保留先到者",
+              "total_assets 2023-12-31 'Total assets of discontinued operations'：同批已有同口径事实（值 11348513 ≠ 536440），保留先到者",
+              "accounts_payable 2023-12-31 'Accounts payable'：同批已有同口径事实（值 854465 ≠ 104077），保留先到者"
+            ],
+            "unresolved_cells": 0,
+            "duplicate_details": [
+              "inventories 2024-12-31 'Total'：同批同值重复，保留先到者",
+              "inventories 2023-12-31 'Total'：同批同值重复，保留先到者",
+              "goodwill 2023-12-31 'Balance at December 31, 2023'：同批同值重复，保留先到者",
+              "goodwill 2024-12-31 'Balance at December 31, 2024'：同批同值重复，保留先到者",
+              "intangible_assets 2024-12-31 'Total intangible assets, net'：同批同值重复，保留先到者",
+              "intangible_assets 2023-12-31 'Total intangible assets, net'：同批同值重复，保留先到者",
+              "long_term_debt_current 2024-12-31 'Less current portion of long-term debt'：同批同值重复，保留先到者",
+              "long_term_debt_current 2023-12-31 'Less current portion of long-term debt'：同批同值重复，保留先到者",
+              "long_term_debt 2024-12-31 'Net long-term debt'：同批同值重复，保留先到者",
+              "long_term_debt 2023-12-31 'Net long-term debt'：同批同值重复，保留先到者",
+              "income_tax_expense 2024-12-31 'Provision for income taxes'：同批同值重复，保留先到者",
+              "income_tax_expense 2023-12-31 'Provision for income taxes'：同批同值重复，保留先到者",
+              "income_tax_expense 2022-12-31 'Provision for income taxes'：同批同值重复，保留先到者",
+              "income_tax_expense 2024-12-31 'Provision for income taxes'：同批同值重复，保留先到者",
+              "income_tax_expense 2023-12-31 'Provision for income taxes'：同批同值重复，保留先到者",
+              "income_tax_expense 2022-12-31 'Provision for income taxes'：同批同值重复，保留先到者"
+            ],
+            "rejected_conflicts": 11
+          },
+          "warnings": [
+            "LLM 补充通道未启用",
+            "未提供独立来源，交叉校验结果为 no_data"
+          ],
+          "model_calls": 0,
+          "external_requests": 0,
+          "official_reference": null,
+          "extraction_gaps_written": 251,
+          "candidate_validation_counts": {
+            "no_data": 123
+          },
+          "active_fact_validation_counts": {
+            "no_data": 96
+          },
+          "independent_source_validation": "no_data"
+        },
+        "error": null,
+        "last_event_id": 3
+      },
+      "periods": [
+        {
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2024-12-31",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2023-01-01",
+          "end": "2023-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2023-12-31",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        }
+      ],
+      "cost": {
+        "reserved": "0",
+        "actual_known": "0",
+        "unknown_batches": 0,
+        "possible_duplicate_cost": false
+      }
+    },
+    "qa_entity_confirmation": null
+  },
+  {
+    "document_id": "b23-009-shw-2024",
+    "ingest": {
+      "job_id": "18a790f5-cb3b-486f-abe3-5358dd51c858",
+      "doc_id": "a48580ef-d6f2-47bd-8ac1-63643cd8891b",
+      "file_hash": "580bcbcde3e167148c106f28307e0f5c8fe9bea35b27f7fe3ded855b740627ce",
+      "filename": "shw-2024.htm",
+      "status": "succeeded",
+      "stage": "embed",
+      "progress": {
+        "chunk": {
+          "total": 1341,
+          "processed": 1341
+        },
+        "embed": {
+          "state": "skipped",
+          "total": 1341,
+          "processed": 0
+        },
+        "facts": {
+          "job_id": "0b576d94-a883-4d5f-888f-3e75eae5196f"
+        },
+        "pages": {
+          "total": 0,
+          "processed": 0
+        },
+        "tables": {
+          "total": 93,
+          "processed": 93
+        },
+        "warnings": [
+          "HTML 唯一 inline XBRL 报告币种：USD"
+        ]
+      },
+      "attempt": 1,
+      "error": null,
+      "last_event_id": 5,
+      "trace_id": "cfe9ab844816aa4a7164b1648298155b",
+      "embed_requested": false
+    },
+    "processing": {
+      "version": "upload-processing-v1",
+      "doc_id": "a48580ef-d6f2-47bd-8ac1-63643cd8891b",
+      "filename": "shw-2024.htm",
+      "source_sha256": "580bcbcde3e167148c106f28307e0f5c8fe9bea35b27f7fe3ded855b740627ce",
+      "parse": {
+        "status": "succeeded",
+        "warnings": [
+          "HTML 唯一 inline XBRL 报告币种：USD"
+        ]
+      },
+      "ingest": {
+        "job_id": "18a790f5-cb3b-486f-abe3-5358dd51c858",
+        "doc_id": "a48580ef-d6f2-47bd-8ac1-63643cd8891b",
+        "file_hash": "580bcbcde3e167148c106f28307e0f5c8fe9bea35b27f7fe3ded855b740627ce",
+        "filename": "shw-2024.htm",
+        "status": "succeeded",
+        "stage": "embed",
+        "progress": {
+          "chunk": {
+            "total": 1341,
+            "processed": 1341
+          },
+          "embed": {
+            "state": "skipped",
+            "total": 1341,
+            "processed": 0
+          },
+          "facts": {
+            "job_id": "0b576d94-a883-4d5f-888f-3e75eae5196f"
+          },
+          "pages": {
+            "total": 0,
+            "processed": 0
+          },
+          "tables": {
+            "total": 93,
+            "processed": 93
+          },
+          "warnings": [
+            "HTML 唯一 inline XBRL 报告币种：USD"
+          ]
+        },
+        "attempt": 1,
+        "error": null,
+        "last_event_id": 5,
+        "trace_id": "cfe9ab844816aa4a7164b1648298155b",
+        "embed_requested": false
+      },
+      "indexing": {
+        "status": "not_requested"
+      },
+      "facts": {
+        "job_id": "0b576d94-a883-4d5f-888f-3e75eae5196f",
+        "doc_id": "a48580ef-d6f2-47bd-8ac1-63643cd8891b",
+        "status": "succeeded",
+        "producer_version": "upload-facts-v2",
+        "producer_sha256": "709aabad5ee0b71d49e5023cc4dc90c1878f734f9396dbfa66024f290abc1815",
+        "source_file_sha256": "580bcbcde3e167148c106f28307e0f5c8fe9bea35b27f7fe3ded855b740627ce",
+        "source_snapshot_sha256": "b3fd3234c2ae52675e92d118635d1a5825be87676f4c2de303ca44f11649f7ab",
+        "entity_id": "2ebef834-3d22-40d2-85d8-6fc45ff11b69",
+        "entity_namespace": "sec-cik",
+        "entity_value": "89800",
+        "reason": "completed_with_gaps",
+        "issuer_evidence": {
+          "reason": "explicit_identifier",
+          "version": "upload-issuer-v2",
+          "evidence": [
+            {
+              "kind": "sec-cik",
+              "page": null,
+              "value": "89800"
+            },
+            {
+              "kind": "registrant-name",
+              "page": null,
+              "value": "THE SHERWIN-WILLIAMS COMPANY"
+            }
+          ],
+          "identity": {
+            "name": "THE SHERWIN-WILLIAMS COMPANY",
+            "value": "89800",
+            "namespace": "sec-cik"
+          }
+        },
+        "confirmation": null,
+        "attempt": 1,
+        "result": {
+          "commit": {
+            "gaps": 0,
+            "written": 78,
+            "duplicates": 15,
+            "superseded": 0,
+            "conflict_details": [],
+            "unresolved_cells": 0,
+            "duplicate_details": [
+              "inventories 2024-12-31 'Inventories'：同批同值重复，保留先到者",
+              "inventories 2023-12-31 'Inventories'：同批同值重复，保留先到者",
+              "inventories 2022-12-31 'Inventories'：同批同值重复，保留先到者",
+              "property_plant_equipment 2024-12-31 'Property, plant and equipment, net'：同批同值重复，保留先到者",
+              "property_plant_equipment 2023-12-31 'Property, plant and equipment, net'：同批同值重复，保留先到者",
+              "property_plant_equipment 2022-12-31 'Property, plant and equipment, net'：同批同值重复，保留先到者",
+              "goodwill 2022-12-31 'Balance at December 31, 2022 (1)'：同批同值重复，保留先到者",
+              "goodwill 2023-12-31 'Balance at December 31, 2023 (1)'：同批同值重复，保留先到者",
+              "goodwill 2024-12-31 'Balance at December 31, 2024 (1)'：同批同值重复，保留先到者",
+              "long_term_debt_current 2024-12-31 'Less amounts due within one year'：同批同值重复，保留先到者",
+              "long_term_debt_current 2023-12-31 'Less amounts due within one year'：同批同值重复，保留先到者",
+              "long_term_debt_current 2022-12-31 'Less amounts due within one year'：同批同值重复，保留先到者",
+              "long_term_debt 2024-12-31 'Long-term debt'：同批同值重复，保留先到者",
+              "long_term_debt 2023-12-31 'Long-term debt'：同批同值重复，保留先到者",
+              "long_term_debt 2022-12-31 'Long-term debt'：同批同值重复，保留先到者"
+            ],
+            "rejected_conflicts": 0
+          },
+          "warnings": [
+            "LLM 补充通道未启用",
+            "未提供独立来源，交叉校验结果为 no_data"
+          ],
+          "model_calls": 0,
+          "external_requests": 0,
+          "official_reference": null,
+          "extraction_gaps_written": 271,
+          "candidate_validation_counts": {
+            "no_data": 93
+          },
+          "active_fact_validation_counts": {
+            "no_data": 78
+          },
+          "independent_source_validation": "no_data"
+        },
+        "error": null,
+        "last_event_id": 3
+      },
+      "periods": [
+        {
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2024-12-31",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2023-01-01",
+          "end": "2023-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2023-12-31",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2022-12-31",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        }
+      ],
+      "cost": {
+        "reserved": "0",
+        "actual_known": "0",
+        "unknown_batches": 0,
+        "possible_duplicate_cost": false
+      }
+    },
+    "qa_entity_confirmation": null
+  },
+  {
+    "document_id": "b23-010-qcom-2024",
+    "ingest": {
+      "job_id": "b046aef6-dea0-4837-95b7-466b93f049dd",
+      "doc_id": "40aa88b8-e7fd-40be-8413-097dc8e0a430",
+      "file_hash": "0df3f9ceeeed6af3bd8c580a02dc760cbf574570c69062442ba674cb6a447990",
+      "filename": "qcom-2024.htm",
+      "status": "succeeded",
+      "stage": "embed",
+      "progress": {
+        "chunk": {
+          "total": 989,
+          "processed": 989
+        },
+        "embed": {
+          "state": "skipped",
+          "total": 989,
+          "processed": 0
+        },
+        "facts": {
+          "job_id": "9efa539f-76f1-409e-acc8-9ac21fbee013"
+        },
+        "pages": {
+          "total": 0,
+          "processed": 0
+        },
+        "tables": {
+          "total": 66,
+          "processed": 66
+        },
+        "warnings": [
+          "HTML 唯一 inline XBRL 报告币种：USD"
+        ]
+      },
+      "attempt": 1,
+      "error": null,
+      "last_event_id": 5,
+      "trace_id": "ffa78826890ff0ba7bf62b5d1f9939ac",
+      "embed_requested": false
+    },
+    "processing": {
+      "version": "upload-processing-v1",
+      "doc_id": "40aa88b8-e7fd-40be-8413-097dc8e0a430",
+      "filename": "qcom-2024.htm",
+      "source_sha256": "0df3f9ceeeed6af3bd8c580a02dc760cbf574570c69062442ba674cb6a447990",
+      "parse": {
+        "status": "succeeded",
+        "warnings": [
+          "HTML 唯一 inline XBRL 报告币种：USD"
+        ]
+      },
+      "ingest": {
+        "job_id": "b046aef6-dea0-4837-95b7-466b93f049dd",
+        "doc_id": "40aa88b8-e7fd-40be-8413-097dc8e0a430",
+        "file_hash": "0df3f9ceeeed6af3bd8c580a02dc760cbf574570c69062442ba674cb6a447990",
+        "filename": "qcom-2024.htm",
+        "status": "succeeded",
+        "stage": "embed",
+        "progress": {
+          "chunk": {
+            "total": 989,
+            "processed": 989
+          },
+          "embed": {
+            "state": "skipped",
+            "total": 989,
+            "processed": 0
+          },
+          "facts": {
+            "job_id": "9efa539f-76f1-409e-acc8-9ac21fbee013"
+          },
+          "pages": {
+            "total": 0,
+            "processed": 0
+          },
+          "tables": {
+            "total": 66,
+            "processed": 66
+          },
+          "warnings": [
+            "HTML 唯一 inline XBRL 报告币种：USD"
+          ]
+        },
+        "attempt": 1,
+        "error": null,
+        "last_event_id": 5,
+        "trace_id": "ffa78826890ff0ba7bf62b5d1f9939ac",
+        "embed_requested": false
+      },
+      "indexing": {
+        "status": "not_requested"
+      },
+      "facts": {
+        "job_id": "9efa539f-76f1-409e-acc8-9ac21fbee013",
+        "doc_id": "40aa88b8-e7fd-40be-8413-097dc8e0a430",
+        "status": "succeeded",
+        "producer_version": "upload-facts-v2",
+        "producer_sha256": "709aabad5ee0b71d49e5023cc4dc90c1878f734f9396dbfa66024f290abc1815",
+        "source_file_sha256": "0df3f9ceeeed6af3bd8c580a02dc760cbf574570c69062442ba674cb6a447990",
+        "source_snapshot_sha256": "27e27cdaa8f12f71437bd8fc3e873eac87a89ff2a5c2ba58dbd80357318681e6",
+        "entity_id": "a4cc74fa-3f51-4776-884e-691b512fd327",
+        "entity_namespace": "sec-cik",
+        "entity_value": "804328",
+        "reason": "completed_with_gaps",
+        "issuer_evidence": {
+          "reason": "explicit_identifier",
+          "version": "upload-issuer-v2",
+          "evidence": [
+            {
+              "kind": "sec-cik",
+              "page": null,
+              "value": "804328"
+            },
+            {
+              "kind": "registrant-name",
+              "page": null,
+              "value": "QUALCOMM INC/DE"
+            }
+          ],
+          "identity": {
+            "name": "QUALCOMM INC/DE",
+            "value": "804328",
+            "namespace": "sec-cik"
+          }
+        },
+        "confirmation": null,
+        "attempt": 1,
+        "result": {
+          "commit": {
+            "gaps": 2,
+            "written": 101,
+            "duplicates": 2,
+            "superseded": 0,
+            "conflict_details": [
+              "cfi_investing 2024-09-29 'Net cash (used) provided by investing activities'：同批已有同口径事实（值 2 ≠ -3623），保留先到者",
+              "cfi_investing 2023-09-24 'Net cash (used) provided by investing activities'：同批已有同口径事实（值 1383 ≠ 762），保留先到者",
+              "cfi_investing 2022-09-25 'Net cash (used) provided by investing activities'：同批已有同口径事实（值 -16 ≠ -5804），保留先到者",
+              "cff_financing 2024-09-29 'Net cash used by financing activities'：同批已有同口径事实（值 19 ≠ -9269），保留先到者",
+              "cff_financing 2023-09-24 'Net cash used by financing activities'：同批已有同口径事实（值 -58 ≠ -6663），保留先到者",
+              "cff_financing 2022-09-25 'Net cash used by financing activities'：同批已有同口径事实（值 4 ≠ -7196），保留先到者"
+            ],
+            "unresolved_cells": 0,
+            "duplicate_details": [
+              "goodwill 2023-09-24 'Balance at September 24, 2023 (1)'：同批同值重复，保留先到者",
+              "goodwill 2024-09-29 'Balance at September 29, 2024 (1)'：同批同值重复，保留先到者"
+            ],
+            "rejected_conflicts": 6
+          },
+          "warnings": [
+            "LLM 补充通道未启用",
+            "未提供独立来源，交叉校验结果为 no_data"
+          ],
+          "model_calls": 0,
+          "external_requests": 0,
+          "official_reference": null,
+          "extraction_gaps_written": 136,
+          "candidate_validation_counts": {
+            "no_data": 109
+          },
+          "active_fact_validation_counts": {
+            "no_data": 101
+          },
+          "independent_source_validation": "no_data"
+        },
+        "error": null,
+        "last_event_id": 3
+      },
+      "periods": [
+        {
+          "start": null,
+          "end": "2024-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2023-09-25",
+          "end": "2024-09-29",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2024-09-29",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2023-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2022-09-26",
+          "end": "2023-09-24",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2023-09-24",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2021-09-27",
+          "end": "2022-09-25",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2022-09-25",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2022-09-25",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        }
+      ],
+      "cost": {
+        "reserved": "0",
+        "actual_known": "0",
+        "unknown_batches": 0,
+        "possible_duplicate_cost": false
+      }
+    },
+    "qa_entity_confirmation": null
+  },
+  {
+    "document_id": "b23-011-qdel-2024",
+    "ingest": {
+      "job_id": "99eb8201-1005-4889-bb51-936d467a37f8",
+      "doc_id": "72cf2256-8a4d-4b1f-8794-d98648c69b37",
+      "file_hash": "499879d035afa27322d7c04ae623f25d1325e392893eb5d550cee453a9c0ec6f",
+      "filename": "qdel-2024.htm",
+      "status": "succeeded",
+      "stage": "embed",
+      "progress": {
+        "chunk": {
+          "total": 1383,
+          "processed": 1383
+        },
+        "embed": {
+          "state": "skipped",
+          "total": 1383,
+          "processed": 0
+        },
+        "facts": {
+          "job_id": "70ab1eb3-9e5b-4004-8085-916a9b1b9e11"
+        },
+        "pages": {
+          "total": 0,
+          "processed": 0
+        },
+        "tables": {
+          "total": 99,
+          "processed": 99
+        },
+        "warnings": [
+          "HTML 唯一 inline XBRL 报告币种：USD"
+        ]
+      },
+      "attempt": 1,
+      "error": null,
+      "last_event_id": 5,
+      "trace_id": "d4d49a6cb44b3260282847ec02445719",
+      "embed_requested": false
+    },
+    "processing": {
+      "version": "upload-processing-v1",
+      "doc_id": "72cf2256-8a4d-4b1f-8794-d98648c69b37",
+      "filename": "qdel-2024.htm",
+      "source_sha256": "499879d035afa27322d7c04ae623f25d1325e392893eb5d550cee453a9c0ec6f",
+      "parse": {
+        "status": "succeeded",
+        "warnings": [
+          "HTML 唯一 inline XBRL 报告币种：USD"
+        ]
+      },
+      "ingest": {
+        "job_id": "99eb8201-1005-4889-bb51-936d467a37f8",
+        "doc_id": "72cf2256-8a4d-4b1f-8794-d98648c69b37",
+        "file_hash": "499879d035afa27322d7c04ae623f25d1325e392893eb5d550cee453a9c0ec6f",
+        "filename": "qdel-2024.htm",
+        "status": "succeeded",
+        "stage": "embed",
+        "progress": {
+          "chunk": {
+            "total": 1383,
+            "processed": 1383
+          },
+          "embed": {
+            "state": "skipped",
+            "total": 1383,
+            "processed": 0
+          },
+          "facts": {
+            "job_id": "70ab1eb3-9e5b-4004-8085-916a9b1b9e11"
+          },
+          "pages": {
+            "total": 0,
+            "processed": 0
+          },
+          "tables": {
+            "total": 99,
+            "processed": 99
+          },
+          "warnings": [
+            "HTML 唯一 inline XBRL 报告币种：USD"
+          ]
+        },
+        "attempt": 1,
+        "error": null,
+        "last_event_id": 5,
+        "trace_id": "d4d49a6cb44b3260282847ec02445719",
+        "embed_requested": false
+      },
+      "indexing": {
+        "status": "not_requested"
+      },
+      "facts": {
+        "job_id": "70ab1eb3-9e5b-4004-8085-916a9b1b9e11",
+        "doc_id": "72cf2256-8a4d-4b1f-8794-d98648c69b37",
+        "status": "succeeded",
+        "producer_version": "upload-facts-v2",
+        "producer_sha256": "709aabad5ee0b71d49e5023cc4dc90c1878f734f9396dbfa66024f290abc1815",
+        "source_file_sha256": "499879d035afa27322d7c04ae623f25d1325e392893eb5d550cee453a9c0ec6f",
+        "source_snapshot_sha256": "32d5b0e9cb9b5084193d7fc8ee115b1c8ae53c857394bc1e94122007443f95d7",
+        "entity_id": "d3240789-a972-495e-91d4-59d40c057339",
+        "entity_namespace": "sec-cik",
+        "entity_value": "1906324",
+        "reason": "completed_with_gaps",
+        "issuer_evidence": {
+          "reason": "explicit_identifier",
+          "version": "upload-issuer-v2",
+          "evidence": [
+            {
+              "kind": "sec-cik",
+              "page": null,
+              "value": "1906324"
+            },
+            {
+              "kind": "registrant-name",
+              "page": null,
+              "value": "QUIDELORTHO CORP"
+            }
+          ],
+          "identity": {
+            "name": "QUIDELORTHO CORP",
+            "value": "1906324",
+            "namespace": "sec-cik"
+          }
+        },
+        "confirmation": null,
+        "attempt": 1,
+        "result": {
+          "commit": {
+            "gaps": 0,
+            "written": 78,
+            "duplicates": 15,
+            "superseded": 0,
+            "conflict_details": [],
+            "unresolved_cells": 0,
+            "duplicate_details": [
+              "income_tax_expense 2024-12-29 '(Benefit from) provision for income taxes'：同批同值重复，保留先到者",
+              "income_tax_expense 2023-12-31 '(Benefit from) provision for income taxes'：同批同值重复，保留先到者",
+              "accounts_receivable_net 2024-12-29 'Total accounts receivable, net'：同批同值重复，保留先到者",
+              "accounts_receivable_net 2023-12-31 'Total accounts receivable, net'：同批同值重复，保留先到者",
+              "inventories 2024-12-29 'Inventories'：同批同值重复，保留先到者",
+              "inventories 2023-12-31 'Inventories'：同批同值重复，保留先到者",
+              "goodwill 2023-12-31 'Balance at December 31, 2023'：同批同值重复，保留先到者",
+              "goodwill 2024-12-29 'Balance at December 29, 2024'：同批同值重复，保留先到者",
+              "intangible_assets 2024-12-29 'Total intangible assets'：同批同值重复，保留先到者",
+              "intangible_assets 2023-12-31 'Total intangible assets'：同批同值重复，保留先到者",
+              "fx_effect_on_cash 2022-12-31 'Effect of exchange rates on cash'：同批同值重复，保留先到者",
+              "net_change_in_cash 2022-12-31 'Net decrease in cash, cash equivalents and restricted cash'：同批同值重复，保留先到者",
+              "total_assets 2024-12-29 'Total assets'：同批同值重复，保留先到者",
+              "total_equity 2024-12-29 \"Total stockholders' equity\"：同批同值重复，保留先到者",
+              "total_liabilities_and_equity 2024-12-29 \"Total liabilities and stockholders' equity\"：同批同值重复，保留先到者"
+            ],
+            "rejected_conflicts": 0
+          },
+          "warnings": [
+            "LLM 补充通道未启用",
+            "未提供独立来源，交叉校验结果为 no_data"
+          ],
+          "model_calls": 0,
+          "external_requests": 0,
+          "official_reference": null,
+          "extraction_gaps_written": 179,
+          "candidate_validation_counts": {
+            "no_data": 93
+          },
+          "active_fact_validation_counts": {
+            "no_data": 78
+          },
+          "independent_source_validation": "no_data"
+        },
+        "error": null,
+        "last_event_id": 3
+      },
+      "periods": [
+        {
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2024-01-01",
+          "end": "2024-12-29",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2024-12-29",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2023-01-01",
+          "end": "2023-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2023-01-02",
+          "end": "2023-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2023-12-31",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2022-01-03",
+          "end": "2023-01-01",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2023-01-01",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        }
+      ],
+      "cost": {
+        "reserved": "0",
+        "actual_known": "0",
+        "unknown_batches": 0,
+        "possible_duplicate_cost": false
+      }
+    },
+    "qa_entity_confirmation": null
+  },
+  {
+    "document_id": "b23-012-gild-2024",
+    "ingest": {
+      "job_id": "305105a2-59a6-4fde-b9d2-339ef296913e",
+      "doc_id": "39b42902-59c5-402d-b89e-cf2eaf61afd1",
+      "file_hash": "eaf6e782c7d7b35f6fb74c7bad1620f3c18cc88db86841cdba342d53eceef86d",
+      "filename": "gild-2024.htm",
+      "status": "succeeded",
+      "stage": "embed",
+      "progress": {
+        "chunk": {
+          "total": 1264,
+          "processed": 1264
+        },
+        "embed": {
+          "state": "skipped",
+          "total": 1264,
+          "processed": 0
+        },
+        "facts": {
+          "job_id": "f4c6001d-6de4-4ca4-8439-72c14b0af8b7"
+        },
+        "pages": {
+          "total": 0,
+          "processed": 0
+        },
+        "tables": {
+          "total": 94,
+          "processed": 94
+        },
+        "warnings": []
+      },
+      "attempt": 1,
+      "error": null,
+      "last_event_id": 5,
+      "trace_id": "fc97465fae232ac5715f7bfab21c3803",
+      "embed_requested": false
+    },
+    "processing": {
+      "version": "upload-processing-v1",
+      "doc_id": "39b42902-59c5-402d-b89e-cf2eaf61afd1",
+      "filename": "gild-2024.htm",
+      "source_sha256": "eaf6e782c7d7b35f6fb74c7bad1620f3c18cc88db86841cdba342d53eceef86d",
+      "parse": {
+        "status": "succeeded",
+        "warnings": []
+      },
+      "ingest": {
+        "job_id": "305105a2-59a6-4fde-b9d2-339ef296913e",
+        "doc_id": "39b42902-59c5-402d-b89e-cf2eaf61afd1",
+        "file_hash": "eaf6e782c7d7b35f6fb74c7bad1620f3c18cc88db86841cdba342d53eceef86d",
+        "filename": "gild-2024.htm",
+        "status": "succeeded",
+        "stage": "embed",
+        "progress": {
+          "chunk": {
+            "total": 1264,
+            "processed": 1264
+          },
+          "embed": {
+            "state": "skipped",
+            "total": 1264,
+            "processed": 0
+          },
+          "facts": {
+            "job_id": "f4c6001d-6de4-4ca4-8439-72c14b0af8b7"
+          },
+          "pages": {
+            "total": 0,
+            "processed": 0
+          },
+          "tables": {
+            "total": 94,
+            "processed": 94
+          },
+          "warnings": []
+        },
+        "attempt": 1,
+        "error": null,
+        "last_event_id": 5,
+        "trace_id": "fc97465fae232ac5715f7bfab21c3803",
+        "embed_requested": false
+      },
+      "indexing": {
+        "status": "not_requested"
+      },
+      "facts": {
+        "job_id": "f4c6001d-6de4-4ca4-8439-72c14b0af8b7",
+        "doc_id": "39b42902-59c5-402d-b89e-cf2eaf61afd1",
+        "status": "succeeded",
+        "producer_version": "upload-facts-v2",
+        "producer_sha256": "709aabad5ee0b71d49e5023cc4dc90c1878f734f9396dbfa66024f290abc1815",
+        "source_file_sha256": "eaf6e782c7d7b35f6fb74c7bad1620f3c18cc88db86841cdba342d53eceef86d",
+        "source_snapshot_sha256": "dd59d9d6f8b3d84abb5bccf15ad43bbcb463e484a6903f7782ae93e965331366",
+        "entity_id": "b27a36f1-71fc-40b7-9c57-8ae62c052b04",
+        "entity_namespace": "sec-cik",
+        "entity_value": "882095",
+        "reason": "completed_with_gaps",
+        "issuer_evidence": {
+          "reason": "explicit_identifier",
+          "version": "upload-issuer-v2",
+          "evidence": [
+            {
+              "kind": "sec-cik",
+              "page": null,
+              "value": "882095"
+            },
+            {
+              "kind": "registrant-name",
+              "page": null,
+              "value": "GILEAD SCIENCES, INC."
+            }
+          ],
+          "identity": {
+            "name": "GILEAD SCIENCES, INC.",
+            "value": "882095",
+            "namespace": "sec-cik"
+          }
+        },
+        "confirmation": null,
+        "attempt": 1,
+        "result": {
+          "commit": {
+            "gaps": 4,
+            "written": 93,
+            "duplicates": 27,
+            "superseded": 0,
+            "conflict_details": [
+              "research_and_development 2024-12-31 'Acquired in-process research and development expenses'：同批已有同口径事实（值 5907 ≠ 4663），保留先到者",
+              "research_and_development 2023-12-31 'Acquired in-process research and development expenses'：同批已有同口径事实（值 5718 ≠ 1155），保留先到者",
+              "research_and_development 2022-12-31 'Acquired in-process research and development expenses'：同批已有同口径事实（值 4977 ≠ 944），保留先到者",
+              "research_and_development 2024-12-31 'In-process research and development impairments'：同批已有同口径事实（值 5907 ≠ 4180），保留先到者",
+              "research_and_development 2023-12-31 'In-process research and development impairments'：同批已有同口径事实（值 5718 ≠ 50），保留先到者",
+              "research_and_development 2022-12-31 'In-process research and development impairments'：同批已有同口径事实（值 4977 ≠ 2700），保留先到者",
+              "basic_eps 2024-12-31 'Shares used in basic earnings per share attributable to Gilead calculation'：同批已有同口径事实（值 0.38 ≠ 1247），保留先到者",
+              "basic_eps 2023-12-31 'Shares used in basic earnings per share attributable to Gilead calculation'：同批已有同口径事实（值 4.54 ≠ 1248），保留先到者",
+              "basic_eps 2022-12-31 'Shares used in basic earnings per share attributable to Gilead calculation'：同批已有同口径事实（值 3.66 ≠ 1255），保留先到者",
+              "diluted_eps 2024-12-31 'Shares used in diluted earnings per share attributable to Gilead calculation'：同批已有同口径事实（值 0.38 ≠ 1255），保留先到者",
+              "diluted_eps 2023-12-31 'Shares used in diluted earnings per share attributable to Gilead calculation'：同批已有同口径事实（值 4.50 ≠ 1258），保留先到者",
+              "diluted_eps 2022-12-31 'Shares used in diluted earnings per share attributable to Gilead calculation'：同批已有同口径事实（值 3.64 ≠ 1262），保留先到者"
+            ],
+            "unresolved_cells": 0,
+            "duplicate_details": [
+              "property_plant_equipment 2024-12-31 'Total'：同批同值重复，保留先到者",
+              "property_plant_equipment 2023-12-31 'Total'：同批同值重复，保留先到者",
+              "property_plant_equipment 2024-12-31 'Total'：同批同值重复，保留先到者",
+              "property_plant_equipment 2023-12-31 'Total'：同批同值重复，保留先到者",
+              "intangible_assets 2024-12-31 'Total intangible assets'：同批同值重复，保留先到者",
+              "intangible_assets 2023-12-31 'Total intangible assets'：同批同值重复，保留先到者",
+              "accounts_receivable_net 2024-12-31 'Accounts receivable, net'：同批同值重复，保留先到者",
+              "accounts_receivable_net 2023-12-31 'Accounts receivable, net'：同批同值重复，保留先到者",
+              "inventories 2024-12-31 'Inventories'：同批同值重复，保留先到者",
+              "inventories 2023-12-31 'Inventories'：同批同值重复，保留先到者",
+              "long_term_debt 2024-12-31 'Total Long-term debt, net'：同批同值重复，保留先到者",
+              "long_term_debt 2023-12-31 'Total Long-term debt, net'：同批同值重复，保留先到者",
+              "income_tax_expense 2024-12-31 'Income tax expense'：同批同值重复，保留先到者",
+              "income_tax_expense 2023-12-31 'Income tax expense'：同批同值重复，保留先到者",
+              "income_tax_expense 2022-12-31 'Income tax expense'：同批同值重复，保留先到者",
+              "total_revenue 2024-12-31 'Total revenues'：同批同值重复，保留先到者",
+              "total_revenue 2023-12-31 'Total revenues'：同批同值重复，保留先到者",
+              "diluted_eps 2024-12-31 'Diluted earnings per share attributable to Gilead'：同批同值重复，保留先到者",
+              "diluted_eps 2023-12-31 'Diluted earnings per share attributable to Gilead'：同批同值重复，保留先到者",
+              "cfo_operating 2024-12-31 'Net cash provided by (used in) Operating activities'：同批同值重复，保留先到者",
+              "cfo_operating 2023-12-31 'Net cash provided by (used in) Operating activities'：同批同值重复，保留先到者",
+              "cfi_investing 2024-12-31 'Net cash provided by (used in) Investing activities'：同批同值重复，保留先到者",
+              "cfi_investing 2023-12-31 'Net cash provided by (used in) Investing activities'：同批同值重复，保留先到者",
+              "cff_financing 2024-12-31 'Net cash provided by (used in) Financing activities'：同批同值重复，保留先到者",
+              "cff_financing 2023-12-31 'Net cash provided by (used in) Financing activities'：同批同值重复，保留先到者",
+              "fx_effect_on_cash 2024-12-31 'Effect of exchange rate changes on cash and cash equivalents'：同批同值重复，保留先到者",
+              "fx_effect_on_cash 2023-12-31 'Effect of exchange rate changes on cash and cash equivalents'：同批同值重复，保留先到者"
+            ],
+            "rejected_conflicts": 12
+          },
+          "warnings": [
+            "LLM 补充通道未启用",
+            "未提供独立来源，交叉校验结果为 no_data"
+          ],
+          "model_calls": 0,
+          "external_requests": 0,
+          "official_reference": null,
+          "extraction_gaps_written": 203,
+          "candidate_validation_counts": {
+            "no_data": 132
+          },
+          "active_fact_validation_counts": {
+            "no_data": 93
+          },
+          "independent_source_validation": "no_data"
+        },
+        "error": null,
+        "last_event_id": 3
+      },
+      "periods": [
+        {
+          "start": "2024-01-01",
+          "end": "2024-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2024-12-31",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2023-01-01",
+          "end": "2023-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2023-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": null,
+          "end": "2023-12-31",
+          "type": "point_in_time",
+          "scope": "consolidated",
+          "currency": "USD"
+        },
+        {
+          "start": "2022-01-01",
+          "end": "2022-12-31",
+          "type": "duration",
+          "scope": "consolidated",
+          "currency": "USD"
+        }
+      ],
+      "cost": {
+        "reserved": "0",
+        "actual_known": "0",
+        "unknown_batches": 0,
+        "possible_duplicate_cost": false
+      }
+    },
+    "qa_entity_confirmation": null
+  }
+]

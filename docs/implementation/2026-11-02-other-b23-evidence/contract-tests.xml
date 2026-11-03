@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="198.718" timestamp="2026-11-03T17:15:55.636091+08:00" hostname="wyh"><testcase classname="tests.test_other_facts_integration" name="test_real_note_commit_order_rollback_and_jobs" time="197.638"><failure message="FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\.worktrees\\completed-phases-20261031\\docs\\implementation\\2026-11-02-other-b23-evidence\\contract-20261103\\contract-scenarios.json'">contract = (async_sessionmaker(class_='AsyncSession', bind=&lt;sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x000002D9C13EB35...r='html[1]&gt;body[1]&gt;div[903]&gt;div[1]&gt;div[1]#1')], warnings=[]), ...}], 'other_contract_0bdfc790fac24ceead04c55b96d81f30')
+
+    async def test_real_note_commit_order_rollback_and_jobs(contract):
+        factory, reader, sources, schema = contract
+        code = producer_digest()
+        evidence = []
+    
+        def record(name, result):
+            evidence.append({"case": name, "result": result})
+            (OUT / "contract-scenarios.json").write_text(
+                json.dumps(
+                    {
+                        "schema": schema,
+                        "app_sha256": code,
+                        "kind": "engineering_real_sources_not_new_business_samples",
+                        "cases": evidence,
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                    default=str,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+    
+        # 每个顺序场景在真实事务中执行并 rollback；不删除原始主表来制造收益。
+        for scenario in (
+            "note_first_repeat",
+            "primary_then_note",
+            "note_then_primary",
+            "forged_same_value",
+            "primary_conflict_note",
+            "note_conflict_primary",
+            "full_baseline_then_notes",
+        ):
+            totals = {
+                "written": 0,
+                "duplicates": 0,
+                "superseded": 0,
+                "gaps": 0,
+                "rejected_conflicts": 0,
+            }
+            async with factory() as session:
+                for source in sources:
+    
+                    async def commit(candidates, current_source):
+                        return await commit_facts(
+                            session,
+                            entity_id=current_source["entity"],
+                            document_id=current_source["doc"],
+                            candidates=candidates,
+                        )
+    
+                    notes, primary = source["notes"], source["primary"]
+                    if scenario == "full_baseline_then_notes":
+                        first = await commit(source["baseline"], source)
+                        await session.flush()
+                        before = {
+                            (f.metric_code, f.period_end, f.scope, f.scale): f.value_num
+                            for f in await active(session, source["entity"])
+                        }
+                        second = await commit(notes, source)
+                        after = {
+                            (f.metric_code, f.period_end, f.scope, f.scale): f.value_num
+                            for f in await active(session, source["entity"])
+                        }
+                        assert before == after and second.duplicates == len(notes)
+                        for key in totals:
+                            totals[key] += getattr(second, key)
+                        continue
+                    if scenario in {"primary_conflict_note", "note_conflict_primary"}:
+                        first = await commit(
+                            primary if scenario == "primary_conflict_note" else notes, source
+                        )
+                        await session.flush()
+                        # 故障注入到既有事实值；入站候选仍来自未改写的真实原格。
+                        for fact in await active(session, source["entity"]):
+                            fact.value_num += Decimal("1")
+                        await session.flush()
+                        second = await commit(
+                            notes if scenario == "primary_conflict_note" else primary, source
+                        )
+                        if scenario == "primary_conflict_note":
+                            assert second.rejected_conflicts == len(notes) and second.written == 0
+                        else:
+                            assert second.superseded == len(notes)
+                        for key in totals:
+                            totals[key] += getattr(second, key)
+                        continue
+                    if scenario == "note_first_repeat":
+                        first = await commit(notes, source)
+                        second = await commit(notes, source)
+                        assert first.written == second.duplicates == len(notes)
+                    elif scenario == "primary_then_note":
+                        first = await commit(primary, source)
+                        second = await commit(notes, source)
+                        assert first.written == second.duplicates == len(notes)
+                    elif scenario == "note_then_primary":
+                        first = await commit(notes, source)
+                        second = await commit(primary, source)
+                        assert second.written == second.superseded == len(notes)
+                        assert all(
+                            f.source_authority == "statement"
+                            for f in await active(session, source["entity"])
+                        )
+                    else:
+                        first = await commit(primary, source)
+                        second = await commit(
+                            [replace(n, source_authority="statement") for n in notes], source
+                        )
+                        assert second.gaps == len(notes) and second.duplicates == second.written == 0
+                    assert len(await active(session, source["entity"])) == len(notes)
+                    for key in totals:
+                        totals[key] += getattr(second, key)
+                await session.rollback()
+            async with reader() as check:
+                assert await check.scalar(select(func.count()).select_from(Fact)) == 0
+                assert await check.scalar(select(func.count()).select_from(FactGap)) == 0
+&gt;           record(scenario, totals)
+
+tests\test_other_facts_integration.py:297: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_other_facts_integration.py:188: in record
+    (OUT / "contract-scenarios.json").write_text(
+D:\develop\Miniconda3\Lib\pathlib\_local.py:555: in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\develop\Miniconda3\Lib\pathlib\_abc.py:651: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/wyh30/.zcode/workspace/default/fintrace/.worktrees/completed-phases-20261031/docs/implementation/2026-11-02-other-b23-evidence/contract-20261103/contract-scenarios.json')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\.worktrees\\completed-phases-20261031\\docs\\implementation\\2026-11-02-other-b23-evidence\\contract-20261103\\contract-scenarios.json'
+
+D:\develop\Miniconda3\Lib\pathlib\_local.py:537: FileNotFoundError</failure></testcase></testsuite></testsuites>

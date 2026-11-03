@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="28" time="113.026" timestamp="2026-11-03T16:32:06.043790+08:00" hostname="wyh"><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref174]" time="4.405" /><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref175]" time="0.001" /><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref1740]" time="1.877" /><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref1741]" time="0.001" /><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref1742]" time="0.001" /><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref1743]" time="0.000" /><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref1744]" time="0.001" /><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref1745]" time="0.001" /><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref1746]" time="0.000" /><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref1747]" time="0.000" /><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref1748]" time="0.000" /><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref1749]" time="0.000" /><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref1750]" time="0.000" /><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref1751]" time="0.000" /><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref1752]" time="0.000" /><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref1753]" time="0.000" /><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref1754]" time="0.000" /><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref1755]" time="0.001" /><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref1756]" time="0.000" /><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref1757]" time="0.000" /><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref1758]" time="0.000" /><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref1759]" time="0.000" /><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref7158]" time="1.531"><failure message="AssertionError: assert ('period_conflict' is None)">sources = &lt;tests.test_note_debt.sources.&lt;locals&gt;.Sources object at 0x000001241F982CF0&gt;
+ref = {'source': 'backend/var/samples/other-b23/ppg-2024.htm', 'table_ordinal': 75, 'row': 2, 'col': 3, ...}
+
+    @pytest.mark.parametrize("ref", REFERENCES)
+    def test_frozen_real_debt_references(sources, ref):
+        value, reason = qualify_note(
+            sources[ref["source"]][ref["table_ordinal"]], ref["row"], ref["col"]
+        )
+        if not ref["expected_qualified"]:
+            assert value is None
+            return
+&gt;       assert reason is None and value is not None
+E       AssertionError: assert ('period_conflict' is None)
+
+backend\tests\test_note_debt.py:58: AssertionError</failure></testcase><testcase classname="tests.test_note_debt" name="test_frozen_real_debt_references[ref7159]" time="0.085"><failure message="AssertionError: assert ('period_conflict' is None)">sources = &lt;tests.test_note_debt.sources.&lt;locals&gt;.Sources object at 0x000001241F982CF0&gt;
+ref = {'source': 'backend/var/samples/other-b23/ppg-2024.htm', 'table_ordinal': 75, 'row': 2, 'col': 9, ...}
+
+    @pytest.mark.parametrize("ref", REFERENCES)
+    def test_frozen_real_debt_references(sources, ref):
+        value, reason = qualify_note(
+            sources[ref["source"]][ref["table_ordinal"]], ref["row"], ref["col"]
+        )
+        if not ref["expected_qualified"]:
+            assert value is None
+            return
+&gt;       assert reason is None and value is not None
+E       AssertionError: assert ('period_conflict' is None)
+
+backend\tests\test_note_debt.py:58: AssertionError</failure></testcase><testcase classname="tests.test_note_debt" name="test_original_debt_identity_survives_persistence_without_caches[ref174]" time="0.096"><failure message="assert (None is not None)">sources = &lt;tests.test_note_debt.sources.&lt;locals&gt;.Sources object at 0x000001241F982CF0&gt;
+ref = {'source': 'backend/var/samples/other-b23/ppg-2024.htm', 'table_ordinal': 75, 'row': 2, 'col': 3, ...}
+
+    @pytest.mark.parametrize("ref", POSITIVES)
+    @pytest.mark.asyncio(loop_scope="module")
+    async def test_original_debt_identity_survives_persistence_without_caches(sources, ref):
+        table = sources[ref["source"]][ref["table_ordinal"]]
+        table_id, doc_id = uuid.uuid4(), uuid.uuid4()
+        record = SimpleNamespace(**build_table_row(table, table_id=table_id, doc_id=doc_id))
+        cells = [SimpleNamespace(**cell) for cell in build_cell_rows(table, table_id=table_id)]
+        session = SimpleNamespace(
+            scalars=AsyncMock(
+                side_effect=[
+                    SimpleNamespace(all=lambda: [record]),
+                    SimpleNamespace(all=lambda: cells),
+                ]
+            )
+        )
+        restored = (await _load_note_tables(session, doc_id, {table.ordinal}))[table.ordinal]
+        assert restored.cell_concepts == {}
+        expected, reason = qualify_note(table, ref["row"], ref["col"])
+&gt;       assert expected is not None and reason is None
+E       assert (None is not None)
+
+backend\tests\test_note_debt.py:86: AssertionError</failure></testcase><testcase classname="tests.test_note_debt" name="test_original_debt_identity_survives_persistence_without_caches[ref175]" time="0.104"><failure message="assert (None is not None)">sources = &lt;tests.test_note_debt.sources.&lt;locals&gt;.Sources object at 0x000001241F982CF0&gt;
+ref = {'source': 'backend/var/samples/other-b23/ppg-2024.htm', 'table_ordinal': 75, 'row': 2, 'col': 9, ...}
+
+    @pytest.mark.parametrize("ref", POSITIVES)
+    @pytest.mark.asyncio(loop_scope="module")
+    async def test_original_debt_identity_survives_persistence_without_caches(sources, ref):
+        table = sources[ref["source"]][ref["table_ordinal"]]
+        table_id, doc_id = uuid.uuid4(), uuid.uuid4()
+        record = SimpleNamespace(**build_table_row(table, table_id=table_id, doc_id=doc_id))
+        cells = [SimpleNamespace(**cell) for cell in build_cell_rows(table, table_id=table_id)]
+        session = SimpleNamespace(
+            scalars=AsyncMock(
+                side_effect=[
+                    SimpleNamespace(all=lambda: [record]),
+                    SimpleNamespace(all=lambda: cells),
+                ]
+            )
+        )
+        restored = (await _load_note_tables(session, doc_id, {table.ordinal}))[table.ordinal]
+        assert restored.cell_concepts == {}
+        expected, reason = qualify_note(table, ref["row"], ref["col"])
+&gt;       assert expected is not None and reason is None
+E       assert (None is not None)
+
+backend\tests\test_note_debt.py:86: AssertionError</failure></testcase><testcase classname="tests.test_note_debt" name="test_debt_maturity_and_legacy_identity_cannot_be_forged[ref174]" time="103.610"><failure message="StopIteration">sources = &lt;tests.test_note_debt.sources.&lt;locals&gt;.Sources object at 0x000001241F982CF0&gt;
+candidates = {('backend/var/samples/other-b23/emn-2024.htm', 92): (FactCandidate(metric_code='long_term_debt', value=Decimal('4567'..._DATA: 'no_data'&gt;, source_authority='note', source_format='html_table', source_concept='LongTermDebtNoncurrent')), ...}
+ref = {'source': 'backend/var/samples/other-b23/ppg-2024.htm', 'table_ordinal': 75, 'row': 2, 'col': 3, ...}
+
+    @pytest.mark.parametrize("ref", POSITIVES)
+    def test_debt_maturity_and_legacy_identity_cannot_be_forged(sources, candidates, ref):
+        table = sources[ref["source"]][ref["table_ordinal"]]
+&gt;       candidate = next(
+            c
+            for c in candidates[(ref["source"], ref["table_ordinal"])]
+            if c.source_cell == (ref["row"], ref["col"])
+        )
+E       StopIteration
+
+backend\tests\test_note_debt.py:93: StopIteration</failure></testcase><testcase classname="tests.test_note_debt" name="test_debt_maturity_and_legacy_identity_cannot_be_forged[ref175]" time="0.001"><failure message="StopIteration">sources = &lt;tests.test_note_debt.sources.&lt;locals&gt;.Sources object at 0x000001241F982CF0&gt;
+candidates = {('backend/var/samples/other-b23/emn-2024.htm', 92): (FactCandidate(metric_code='long_term_debt', value=Decimal('4567'..._DATA: 'no_data'&gt;, source_authority='note', source_format='html_table', source_concept='LongTermDebtNoncurrent')), ...}
+ref = {'source': 'backend/var/samples/other-b23/ppg-2024.htm', 'table_ordinal': 75, 'row': 2, 'col': 9, ...}
+
+    @pytest.mark.parametrize("ref", POSITIVES)
+    def test_debt_maturity_and_legacy_identity_cannot_be_forged(sources, candidates, ref):
+        table = sources[ref["source"]][ref["table_ordinal"]]
+&gt;       candidate = next(
+            c
+            for c in candidates[(ref["source"], ref["table_ordinal"])]
+            if c.source_cell == (ref["row"], ref["col"])
+        )
+E       StopIteration
+
+backend\tests\test_note_debt.py:93: StopIteration</failure></testcase></testsuite></testsuites>

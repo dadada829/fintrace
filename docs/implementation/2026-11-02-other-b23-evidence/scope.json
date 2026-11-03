@@ -1,0 +1,21 @@
+{
+  "stage": "B2.3",
+  "concepts": {
+    "ShortTermBorrowings": "short_term_borrowings",
+    "LongTermDebt": "long_term_debt_total",
+    "LongTermDebtCurrent": "long_term_debt_current",
+    "LongTermDebtNoncurrent": "long_term_debt"
+  },
+  "legacy_noncurrent_identity": "long_term_debt retains existing Noncurrent identity; no historical rewrite",
+  "supported": "Original FASB us-gaap tagged, consolidated, instant complete debt carrying balances in other HTML/iXBRL tables; same-source visible maturity and column-role proof",
+  "excluded": [
+    "future maturity buckets and contractual payments",
+    "interest, cash flows and opening/change rows",
+    "individual tranches, instruments, restricted entities and dimensions",
+    "debt including lease liabilities",
+    "commercial paper alone as total short-term borrowings",
+    "fair value and principal/face amount substituted for carrying amount",
+    "custom concepts, cross-file resources, untagged and PDF sources"
+  ],
+  "independent_exit": "Every registered metric >=2 independent issuer CIKs plus frozen positive/negative and full persisted engineering checks per ADR-0069; preserve failures and role transitions"
+}

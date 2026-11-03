@@ -1,0 +1,59 @@
+{
+  "app_sha256": "487c2cc6b82f4aeb8c70206766a27dce0172805a597dc05484714328ec779886",
+  "checks": [
+    {
+      "name": "lock",
+      "args": [
+        "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\.worktrees\\completed-phases-20261031\\scripts\\precommit_backend.py",
+        "lock"
+      ],
+      "exit_code": 0,
+      "stdout": "$ C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Scripts\\uv.exe lock --check --offline\n",
+      "stderr": "Resolved 106 packages in 1ms\n"
+    },
+    {
+      "name": "lint",
+      "args": [
+        "-m",
+        "ruff",
+        "check",
+        "app",
+        "tests",
+        "migrations",
+        "../scripts"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "name": "format",
+      "args": [
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "app",
+        "tests",
+        "migrations",
+        "../scripts"
+      ],
+      "exit_code": 0,
+      "stdout": "944 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "name": "mypy",
+      "args": [
+        "-m",
+        "mypy",
+        "app",
+        "tests"
+      ],
+      "exit_code": 0,
+      "stdout": "tests\\test_migration_file_discipline.py:85: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]\ntests\\test_migration_file_discipline.py:91: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]\ntests\\test_redaction.py:211: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]\ntests\\test_secrets.py:259: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]\ntests\\test_p3_step5_integration.py:175: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]\ntests\\test_ingest_header.py:114: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]\ntests\\test_embedding_store_integration.py:178: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]\ntests\\test_facts_query.py:156: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]\ntests\\test_p3_hydration_integration.py:266: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]\ntests\\test_timeout.py:157: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]\ntests\\test_timeout.py:209: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]\ntests\\test_timeout.py:252: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]\ntests\\test_envelope.py:283: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]\ntests\\test_envelope.py:337: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]\ntests\\test_facts_extractor.py:368: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]\ntests\\test_facts_extractor.py:582: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]\ntests\\test_facts_extractor.py:612: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]\ntests\\test_facts_extractor.py:670: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]\ntests\\test_facts_extractor.py:1332: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]\ntests\\test_facts_extractor.py:1340: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]\ntests\\test_facts_extractor.py:1375: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]\nSuccess: no issues found in 597 source files\n",
+      "stderr": ""
+    }
+  ],
+  "status": "passed"
+}

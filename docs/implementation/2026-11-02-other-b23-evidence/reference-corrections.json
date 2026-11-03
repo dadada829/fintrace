@@ -1,0 +1,35 @@
+{
+  "reason": "Original complete noncurrent long-term borrowings 4567/4305 were wrongly frozen as negatives. Raw FASB LongTermDebtNoncurrent, consolidated period, carrying amount and original noncurrent primary support the positive classification. Original oracle and 23/23 positive,277/279 negative first result retained; no correction is counted as product/business gain. Issuer already development.",
+  "original_expected_sha256": "36e4e30d539b450b6643b439a193cb4a95683b25e46bb8140e996264d204d8de",
+  "original_result": "independent-commercial/first-result.json",
+  "replacements": [
+    {
+      "source": "backend/var/samples/other-b23/emn-2024.htm",
+      "table_ordinal": 92,
+      "row": 22,
+      "col": 4,
+      "expected_qualified": true,
+      "metric_code": "long_term_debt",
+      "value": "4567",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "million",
+      "scale": 1000000,
+      "currency": "USD"
+    },
+    {
+      "source": "backend/var/samples/other-b23/emn-2024.htm",
+      "table_ordinal": 92,
+      "row": 22,
+      "col": 10,
+      "expected_qualified": true,
+      "metric_code": "long_term_debt",
+      "value": "4305",
+      "period_start": null,
+      "period_end": "2023-12-31",
+      "unit": "million",
+      "scale": 1000000,
+      "currency": "USD"
+    }
+  ]
+}

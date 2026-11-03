@@ -25,8 +25,8 @@ def provider(payload=None, directory=EVIDENCE):
     return OfficialReferenceManifest(data, hashlib.sha256(data).hexdigest(), directory)
 
 
-@pytest.mark.parametrize("index,count,investments", [(0, 76, 2), (1, 75, 0)])
-def test_real_reference_freezes_exact_accession(index, count, investments):
+@pytest.mark.parametrize("index,count,investments,debt", [(0, 78, 2, 2), (1, 75, 0, 0)])
+def test_real_reference_freezes_exact_accession(index, count, investments, debt):
     entry = manifest_payload()["entries"][index]
     frozen = provider().freeze(entry["source_file_sha256"])
     observations, accession, summary = restore_official_reference(
@@ -47,13 +47,23 @@ def test_real_reference_freezes_exact_accession(index, count, investments):
         }
     ]
     assert len(investment_observations) == investments
-    assert len(observations) - investments == (74 if index == 0 else 75)
+    debt_observations = [
+        o
+        for o in observations
+        if o.metric_code in {"long_term_debt_total", "long_term_debt_current"}
+    ]
+    assert len(debt_observations) == debt
+    assert len(observations) - investments - debt == (74 if index == 0 else 75)
     if index == 0:
         assert {
             (o.metric_code, o.value, o.period_end.isoformat()) for o in investment_observations
         } == {
             ("marketable_securities_current", 0, "2024-12-31"),
             ("marketable_securities_current", 0, "2025-12-31"),
+        }
+        assert {(o.metric_code, o.value, o.period_end.isoformat()) for o in debt_observations} == {
+            ("long_term_debt_current", 4012000000, "2024-12-31"),
+            ("long_term_debt_current", 2345000000, "2025-12-31"),
         }
     assert accession == entry["accession"]
     assert summary["response_sha256"] == entry["response_sha256"]

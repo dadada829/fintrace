@@ -1254,7 +1254,35 @@ class TestRealFilingInvariants:
                 total += 1
                 table = by_ordinal[candidate.source_table_ordinal]
                 cell = table.grid[candidate.source_cell[0]][candidate.source_cell[1]]
-                if parse_number(cell) != candidate.value:
+                visible = parse_number(cell)
+                if visible != candidate.value:
+                    from app.facts.note_debt import DEBT_METRICS
+                    from app.facts.note_semantics import note_candidate_reason
+
+                    deduction = (
+                        candidate.metric_code in {"long_term_debt_current", "short_term_borrowings"}
+                        and visible is not None
+                        and visible < 0
+                        and candidate.value == -visible
+                    )
+                    fixed_zero = candidate.value == 0 and (cell or "").strip() in {"-", "–", "—"}
+                    evidence = table.inline_source_evidence
+                    if (
+                        candidate.source_authority == "note"
+                        and candidate.metric_code in DEBT_METRICS
+                        and (deduction or fixed_zero)
+                        and evidence is not None
+                        and evidence.scope_context is not None
+                        and note_candidate_reason(
+                            table,
+                            candidate,
+                            entity_cik=evidence.scope_context["cik"],
+                            source_hash=evidence.source_sha256,
+                        )
+                        is None
+                    ):
+                        # 原格不改值；只有完整原件证明的减项余额/标准零变换可例外。
+                        continue
                     mismatches += 1
         assert total > 100, f"真实样本候选太少（{total}），测试没有覆盖力"
         assert mismatches == 0, f"{mismatches}/{total} 条候选的值与源格不一致"

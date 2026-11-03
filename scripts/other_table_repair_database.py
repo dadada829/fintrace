@@ -59,6 +59,7 @@ async def run(
     code = producer_digest()
     cfg = ConfigFile(
         ingest=IngestSection(
+            max_concurrent_jobs=concurrency,
             auto_facts_enabled=True,
             auto_embed_enabled=False,
             product_models_enabled=False,
@@ -95,6 +96,8 @@ async def run(
     ):
 
         async def upload(path: Path) -> dict:
+            fixture = next(d for d in plan["documents"] if ROOT / d["path"] == path)
+            confirmation = None
             data = await asyncio.to_thread(path.read_bytes)
             response = await client.post("/api/v1/documents", files={"file": (path.name, data)})
             response.raise_for_status()
@@ -112,12 +115,31 @@ async def run(
                         await client.get(f"/api/v1/documents/{job['doc_id']}/processing")
                     ).json()["data"]
                     fact = processing["facts"]
+                    if fact["status"] == "awaiting_entity" and fixture.get(
+                        "qa_entity_confirmation"
+                    ):
+                        if confirmation is not None:
+                            raise RuntimeError("测试主体确认后仍未续跑")
+                        # 仅隔离验收使用预登记的显式确认，产品本身仍保持待确认。
+                        # 不根据原件内容或提取结果临时选择发行人。
+                        body = fixture["qa_entity_confirmation"]
+                        confirmed = await client.post(
+                            f"/api/v1/fact-production-jobs/{fact['job_id']}/confirm-entity",
+                            json=body,
+                        )
+                        confirmed.raise_for_status()
+                        confirmation = {
+                            "before": fact,
+                            "request": body,
+                            "after": confirmed.json()["data"],
+                        }
+                        continue
                     if fact["status"] not in {"pending", "running"}:
                         break
                     await asyncio.sleep(0.2)
             if fact["status"] != "succeeded" or fact["producer_version"] != PRODUCER_VERSION:
                 raise RuntimeError("事实作业未成功或版本不符")
-            return {"ingest": job, "processing": processing}
+            return {"ingest": job, "processing": processing, "qa_entity_confirmation": confirmation}
 
         if concurrency == 1:
             for document in plan["documents"]:

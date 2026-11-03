@@ -488,6 +488,7 @@ def _explicit_balance_heading(blocks: list[dict[str, Any]], ordinal: int) -> boo
 
 
 def capture_balance_sources(parsed: Any) -> list[dict[str, Any]]:
+    from app.facts.note_debt import DEBT_RULES
     from app.facts.note_investments import INVESTMENT_RULES
     from app.facts.note_maturities import MATURITY_RULES
 
@@ -514,6 +515,7 @@ def capture_balance_sources(parsed: Any) -> list[dict[str, Any]]:
             if concept in {"IntangibleAssetsNetExcludingGoodwill", "FiniteLivedIntangibleAssetsNet"}
             or concept in MATURITY_RULES
             or concept in INVESTMENT_RULES
+            or concept in DEBT_RULES
         ]
         if cells:
             result.append(
@@ -541,10 +543,12 @@ def primary_balance_proven(
     *,
     concepts: set[str],
     label_proven: Callable[[TableData, int], bool],
+    column_proven: Callable[[TableData, int, int], bool] | None = None,
 ) -> bool:
     """原主表的语义、原始绑定与金额共同佐证附注边界，不产出新事实。"""
     from app.facts.extractor import resolve_scopes
     from app.facts.models import Scope
+    from app.facts.note_debt import DEBT_RULES
     from app.facts.note_investments import (
         INVESTMENT_RULES,
         investment_dot_decimal,
@@ -587,7 +591,9 @@ def primary_balance_proven(
             continue
         for cell in source["cells"]:
             row, col = cell["row"], cell["col"]
-            if not label_proven(original, row):
+            if not label_proven(original, row) or (
+                column_proven is not None and not column_proven(original, row, col)
+            ):
                 continue
             if len(cell["bindings"]) != 1:
                 continue
@@ -603,12 +609,14 @@ def primary_balance_proven(
             )
             if nil or attrs.get("continuedat"):
                 continue
-            fixed_zero = concept in INVESTMENT_RULES and investment_fixed_zero(
-                binding, source["grid"][row][col]
-            )
+            fixed_zero = (
+                concept in INVESTMENT_RULES or concept in DEBT_RULES
+            ) and investment_fixed_zero(binding, source["grid"][row][col])
             if attrs.get("format"):
                 fmt_prefix, _, fmt = attrs["format"].partition(":")
-                dot_decimal = concept in INVESTMENT_RULES and investment_dot_decimal(binding)
+                dot_decimal = (
+                    concept in INVESTMENT_RULES or concept in DEBT_RULES
+                ) and investment_dot_decimal(binding)
                 if (
                     fmt != "num-dot-decimal" and not fixed_zero and not dot_decimal
                 ) or not re.fullmatch(

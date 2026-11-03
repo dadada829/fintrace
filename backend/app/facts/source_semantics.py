@@ -129,6 +129,7 @@ def qualified_metric_code(code: str | None, label: str, context: dict[str, str])
 def metric_source_reason(
     code: str, label: str, concept: str = "", context: dict[str, str] | None = None
 ) -> str | None:
+    from app.facts.note_debt import DEBT_METRICS, DEBT_RULES, debt_label_boundary
     from app.facts.note_investments import (
         INVESTMENT_METRICS,
         INVESTMENT_RULES,
@@ -137,6 +138,18 @@ def metric_source_reason(
     )
 
     concept = concept.rsplit(":", 1)[-1]
+    if code in DEBT_METRICS:
+        if concept in DEBT_RULES and DEBT_RULES[concept][0] != code:
+            return "原始借款概念与债务分类口径冲突"
+        proven = (context or {}).get("debt_boundary")
+        if proven is not None and proven != code:
+            return "原始借款余额口径不匹配"
+        if (
+            code in {"long_term_debt_total", "long_term_debt_current"}
+            and proven is None
+            and debt_label_boundary(label) != code
+        ):
+            return "长期债务总额／流动部分缺少完整原始口径证明"
     if code == "marketable_securities":
         return "历史未分层可交易证券不接收新候选"
     if code in INVESTMENT_METRICS:

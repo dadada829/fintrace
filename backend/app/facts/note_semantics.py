@@ -7,7 +7,10 @@ import re
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from app.facts.extractor import ExtractionResult
 
 from app.facts.models import PeriodType, Scope
 from app.facts.note_balances import (
@@ -19,6 +22,15 @@ from app.facts.note_balances import (
     end_balance_year,
     finite_total_proven,
     row_dates,
+)
+from app.facts.note_debt import (
+    DEBT_RULES,
+    borrowing_rate_summary,
+    debt_deduction_proven,
+    debt_fiscal_year_proven,
+    debt_header,
+    debt_label_matches,
+    debt_scope_proven,
 )
 from app.facts.note_investments import (
     INVESTMENT_RULES,
@@ -47,6 +59,7 @@ _RULES = {
     **BALANCE_RULES,
     **MATURITY_RULES,
     **INVESTMENT_RULES,
+    **DEBT_RULES,
 }
 
 
@@ -208,7 +221,9 @@ def _annual_sources(parsed: Any) -> list[dict[str, Any]]:
     return sources
 
 
-def _annual_source_matches(scope: dict[str, Any], start: date, end: date) -> bool:
+def _annual_source_matches(
+    scope: dict[str, Any], start: date, end: date, *, header_year: int | None = None
+) -> bool:
     from app.ingest.header import header_path_levels
 
     for source in scope.get("annual_sources", []):
@@ -216,7 +231,9 @@ def _annual_source_matches(scope: dict[str, Any], start: date, end: date) -> boo
             continue
         grid = source["grid"]
         headings = " ".join(cell for row in grid for cell in row if cell)
-        if not re.search(r"years? ended|fiscal years?", headings, re.I):
+        if not re.search(r"years? ended|fiscal years?", headings, re.I) and header_year is None:
+            continue
+        if header_year is not None and not 350 <= (end - start).days <= 372:
             continue
         headers = header_path_levels(TableData(grid=grid, header_rows=len(grid)))
         for cell in source["cells"]:
@@ -242,7 +259,9 @@ def _annual_source_matches(scope: dict[str, Any], start: date, end: date) -> boo
             ):
                 continue
             header = " ".join(headers.get(cell["col"], []))
-            if set(re.findall(r"\b(?:19|20)\d{2}\b", header)) != {str(end.year)}:
+            if set(re.findall(r"\b(?:19|20)\d{2}\b", header)) != {
+                str(header_year if header_year is not None else end.year)
+            }:
                 continue
             dates = [
                 (month, int(match[1]))
@@ -268,6 +287,9 @@ def qualify_note(
     entity_cik: str | None = None,
     source_hash: str | None = None,
 ) -> tuple[NoteValue | None, str | None]:
+    from app.facts.note_debt import debt_value_view
+
+    table = debt_value_view(table)
     evidence = table.inline_source_evidence
     if evidence is None or evidence.scope_context is None:
         return None, "legacy_evidence_missing"
@@ -345,7 +367,9 @@ def qualify_note(
     from app.facts.source_semantics import source_row_label
 
     label = normalize_text(source_row_label(table, row)).casefold().strip()
-    if concept in INVESTMENT_RULES:
+    if concept in DEBT_RULES:
+        label_ok = debt_label_matches(table, row, col, concept)
+    elif concept in INVESTMENT_RULES:
         label_ok = investment_label_matches(table, row, col, concept)
     elif concept in MATURITY_RULES:
         label_ok = maturity_label_matches(table, row, concept, _local_introduction(table))
@@ -385,13 +409,23 @@ def qualify_note(
     from app.ingest.header import header_path_levels
 
     header = " ".join(header_path_levels(table).get(col, []))
-    if concept in BALANCE_RULES or concept in MATURITY_RULES or concept in INVESTMENT_RULES:
+    if (
+        concept in BALANCE_RULES
+        or concept in MATURITY_RULES
+        or concept in INVESTMENT_RULES
+        or concept in DEBT_RULES
+    ):
         header = (
             investment_header(table, row, col)
             if concept in INVESTMENT_RULES
+            else debt_header(table, row, col, concept, period_end)
+            if concept in DEBT_RULES
             else balance_header(table, col, row=row)
         )
-        days = balance_row_days(label)
+        rate_description = concept == "ShortTermBorrowings" and borrowing_rate_summary(
+            table, row, col
+        )
+        days = set() if rate_description else balance_row_days(label)
         dates = row_dates(label) if days else set()
         if days and days != {(period_end.month, period_end.day)}:
             return None, "period_conflict"
@@ -402,6 +436,13 @@ def qualify_note(
         if not re.search(r"\b(?:19|20)\d{2}\b", header) and concept == "Goodwill":
             header = end_balance_year(table, row) or header
     years = set(re.findall(r"\b(?:19|20)\d{2}\b", header))
+    if (
+        concept in DEBT_RULES
+        and len(years) == 1
+        and years != {str(period_end.year)}
+        and debt_fiscal_year_proven(table, int(next(iter(years))), period_end)
+    ):
+        years = {str(period_end.year)}
     if years != {str(period_end.year)}:
         return None, "period_conflict"
     for month in range(1, 13):
@@ -423,12 +464,14 @@ def qualify_note(
     ):
         return None, "unit_unsupported"
     fmt = attrs.get("format")
-    fixed_zero = concept in INVESTMENT_RULES and investment_fixed_zero(
+    fixed_zero = (concept in INVESTMENT_RULES or concept in DEBT_RULES) and investment_fixed_zero(
         binding, table.grid[row][col]
     )
     if fmt:
         pfx, _, local = fmt.partition(":")
-        dot_decimal = concept in INVESTMENT_RULES and investment_dot_decimal(binding)
+        dot_decimal = (
+            concept in INVESTMENT_RULES or concept in DEBT_RULES
+        ) and investment_dot_decimal(binding)
         if (local != "num-dot-decimal" and not fixed_zero and not dot_decimal) or not re.fullmatch(
             r"https?://www.xbrl.org/inlineXBRL/transformation/[^/]+",
             binding["namespaces"].get(pfx, ""),
@@ -447,6 +490,16 @@ def qualify_note(
     # sign 解释为负号时使用绝对量，避免可见括号导致二次取负。
     signed = -abs(raw_number) if attrs.get("sign") == "-" else raw_number
     exponent = int(attrs.get("scale", "0"))
+    if (
+        concept in {"LongTermDebtCurrent", "ShortTermBorrowings"}
+        and signed > 0
+        and visible < 0
+        and signed * Decimal(10) ** exponent == -visible * table.scale
+        and debt_deduction_proven(
+            table, row, col, period_end, -visible * table.scale, concept=concept
+        )
+    ):
+        visible = -visible
     if signed * Decimal(10) ** exponent != visible * table.scale:
         return None, "value_mismatch"
     if concept == "FiniteLivedIntangibleAssetsNet" and not finite_total_proven(
@@ -465,6 +518,11 @@ def qualify_note(
         and not investment_primary_proven(table, concept, period_end, visible * table.scale)
     ):
         return None, "investment_scope_unproven"
+    if concept in DEBT_RULES and (
+        visible < 0
+        or not debt_scope_proven(table, row, col, concept, period_end, visible * table.scale)
+    ):
+        return None, "debt_scope_unproven"
     return NoteValue(
         metric,
         visible,
@@ -484,8 +542,13 @@ def bind_note_scope(
     """在新摄取副本冻结发行人证据和原始 scope 输入；不接受候选自报范围。"""
     from app.facts.issuer import identify_issuer
 
-    identity = identify_issuer(raw, parsed).identity
-    if identity is None or identity.namespace != "sec-cik":
+    resolution = identify_issuer(raw, parsed)
+    identity = resolution.identity
+    declared_ciks = {item.value for item in resolution.evidence if item.kind == "sec-cik"}
+    multiple_registrants = (
+        identity is None and resolution.reason == "issuer_conflict" and len(declared_ciks) > 1
+    )
+    if not multiple_registrants and (identity is None or identity.namespace != "sec-cik"):
         return
     blocks = [
         {
@@ -506,9 +569,34 @@ def bind_note_scope(
             and table.statement_kind.value == "other"
             and any(table.cell_concepts.get(at) in _RULES for at in e.cells)
         ):
+            if multiple_registrants:
+                # 合订申报不自动选择文档发行人：事实作业仍待主体确认。
+                # 仅 B2.3 表的全部原始 context 共同指向唯一已声明 CIK 时
+                # 保存该表的主体证据，Committer 仍须匹配确认后的 entity_cik。
+                if not any(concept in DEBT_RULES for concept in table.cell_concepts.values()):
+                    continue
+                table_ciks = set()
+                valid_contexts = bool(e.contexts)
+                for contexts in e.contexts.values():
+                    identifier = _single(contexts[0], "identifier") if len(contexts) == 1 else None
+                    if (
+                        identifier is None
+                        or dict(identifier["attributes"]).get("scheme") != "http://www.sec.gov/CIK"
+                        or identifier["text"].strip().lstrip("0") not in declared_ciks
+                    ):
+                        valid_contexts = False
+                        break
+                    table_ciks.add(identifier["text"].strip().lstrip("0"))
+                if not valid_contexts or len(table_ciks) != 1:
+                    continue
+                table_cik = next(iter(table_ciks))
+            elif identity is not None:
+                table_cik = identity.value.lstrip("0")
+            else:
+                continue
             e.schema_version = "inline-source-v3"
             e.scope_context = {
-                "cik": identity.value.lstrip("0"),
+                "cik": table_cik,
                 "blocks": blocks,
                 "annual_sources": annual_sources,
                 "balance_sources": balance_sources,
@@ -519,13 +607,13 @@ def bind_note_scope(
             for (row, col), concept in table.cell_concepts.items():
                 if (
                     row < table.header_rows
-                    and concept in BALANCE_RULES
+                    and (concept in BALANCE_RULES or concept in DEBT_RULES)
                     and qualify_note(table, row, col)[0] is not None
                 ):
                     table.header_rows = row
 
 
-def extract_note_table(table: TableData) -> Any:
+def extract_note_table(table: TableData) -> ExtractionResult:
     from app.facts.extractor import ExtractionResult
     from app.facts.models import ExtractionGap, FactCandidate, PeriodPrecision, UnitSource
 

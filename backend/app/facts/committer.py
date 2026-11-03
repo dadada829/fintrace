@@ -328,6 +328,7 @@ async def commit_facts(
         cell, source_chunk_id = resolved
         note_value = None
         if candidate.source_table_ordinal in note_tables:
+            from app.facts.note_debt import DEBT_METRICS
             from app.facts.note_investments import INVESTMENT_METRICS
             from app.facts.note_semantics import note_candidate_reason
 
@@ -386,6 +387,7 @@ async def commit_facts(
             if (
                 candidate.metric_code in METRIC_MATURITIES
                 or candidate.metric_code in INVESTMENT_METRICS
+                or candidate.metric_code in DEBT_METRICS
             ):
                 # 普通主表行层级可能没有 Current/Noncurrent 的附注主题。
                 # 仅从刚通过完整源证据复查的原格重建口径，不信候选自报标签。
@@ -396,6 +398,8 @@ async def commit_facts(
                     metric_context = {**(metric_context or {})}
                     if note_value.metric_code in METRIC_MATURITIES:
                         metric_context["maturity"] = METRIC_MATURITIES[note_value.metric_code]
+                    elif note_value.metric_code in DEBT_METRICS:
+                        metric_context["debt_boundary"] = note_value.metric_code
                     else:
                         metric_context["investment_boundary"] = note_value.metric_code
                         if metric_context.get("subset") == "fair_value":
@@ -422,11 +426,21 @@ async def commit_facts(
         if source_value is None and note_value is not None and note_value.value == 0:
             # 可见 dash 与官方 fixed-zero 已由持久原始绑定复查，不能默认为任意空值补零。
             source_value = Decimal(0)
+        original_source_value = source_value
+        if (
+            note_value is not None
+            and note_value.metric_code in {"long_term_debt_current", "short_term_borrowings"}
+            and source_value is not None
+            and source_value < 0
+            and note_value.value == -source_value
+        ):
+            # 原始正标签、括号减项及同原件分类/桥接已由持久资格重建。
+            source_value = note_value.value
         if (
             source_value is None
             or not source_value.is_finite()
             or source_value != candidate.value
-            or (cell.value_num is not None and cell.value_num != source_value)
+            or (cell.value_num is not None and cell.value_num != original_source_value)
         ):
             if add_gap(
                 label=candidate.label,

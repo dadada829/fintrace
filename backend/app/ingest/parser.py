@@ -146,12 +146,31 @@ def _enrich_table(table: TableData) -> TableData:
     # 单位/期间/币种的线索来源：标题行 + 表头行（实测单位声明在第 1~2 行）
     hint_rows = table.grid[: max(table.header_rows, 1) + 1]
     hint_text = " ".join(cell for row in hint_rows for cell in row if cell)
-    unit, scale = detect_unit_scale(hint_text)
+    # 发行规模等具体数量不是整表量级声明；避免首个金额行污染单位。
+    unit_hint = re.sub(
+        r"(?:[$€£¥]\s*)?\b\d+(?:[.,]\d+)*\s+(?:billion|million|thousand)s?\b",
+        "",
+        hint_text,
+        flags=re.I,
+    )
+    unit, scale = detect_unit_scale(unit_hint)
     table.unit = unit or table.unit
     table.scale = scale or table.scale
     # PDF page context may already have resolved an ambiguous "$" from a
     # nearby explicit currency declaration. Keep that stronger evidence.
-    table.currency = table.currency or detect_currency(hint_text)
+    # 首个金额行的证券发行币种不是整表币种；数据行只保留金额/货币符号。
+    currency_hint = " ".join(
+        cell
+        for r, line in enumerate(hint_rows)
+        for cell in line
+        if cell
+        and (
+            r < table.header_rows
+            or parse_number(cell) is not None
+            or cell.strip() in {"$", "€", "¥", "£"}
+        )
+    )
+    table.currency = table.currency or detect_currency(currency_hint)
     if (
         table.currency is None
         and table.extractor in {Extractor.PDF_LINES, Extractor.PDF_TEXT}
@@ -201,6 +220,11 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
     from app.ingest.inline_xbrl import annotate_inline_context
 
     annotate_inline_context(tables, html)
+    # 无显式表头币种时，仅同表全部原始金额绑定的唯一币种可补证。
+    for table in tables:
+        currencies = set(table.cell_currencies.values())
+        if table.currency is None and len(currencies) == 1:
+            table.currency = next(iter(currencies))
     # inline XBRL 的唯一报告币种是显式元数据；多币种文件不能作此继承。
     measures = re.findall(r"<[^>]*measure[^>]*>\s*iso4217:([A-Z]{3})\s*</", html)
     if len(set(measures)) == 1:
