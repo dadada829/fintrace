@@ -183,3 +183,24 @@ def test_every_qualified_debt_cell_has_original_row_chunk(sources, ref):
         if visible is not None:
             rendered_numbers = {Decimal(n) for n in re.findall(r"-?\d+(?:\.\d+)?", chunks[0].text)}
             assert visible in rendered_numbers
+
+
+def test_guarantor_summary_cannot_shadow_original_consolidated_debt():
+    from app.facts.extractor import extract_facts, resolve_scopes
+    from app.facts.models import Scope
+
+    raw = (ROOT / "backend/var/samples/other-b2/dell-2025.htm").read_bytes()
+    parsed = parse_html_filing(raw)
+    scopes = resolve_scopes(parsed.tables, parsed.blocks)
+    assert 25 not in scopes
+    assert scopes[27] is Scope.CONSOLIDATED
+    assert any(table.ordinal == 25 and table.grid for table in parsed.tables)
+    candidates, _ = extract_facts(parsed.tables, parsed.blocks)
+    actual = {
+        (c.period_end.isoformat(), c.value)
+        for c in candidates
+        if c.metric_code == "long_term_debt"
+        and c.source_authority == "statement"
+        and c.scope is Scope.CONSOLIDATED
+    }
+    assert actual == {("2025-01-31", Decimal("19363")), ("2024-02-02", Decimal("19012"))}

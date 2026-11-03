@@ -207,8 +207,16 @@ _EXCLUDED_SUBSIDIARIES_RE = re.compile(
     r"(?:consolidated\s+)?subsidiar(?:y|ies)\b",
     re.I,
 )
+_RESTRICTED_FINANCIAL_GROUP_RE = re.compile(
+    r"\bsummari[sz]ed\s+(?:guarantor|obligor)\s+financial\s+information\b|"
+    r"\b(?:following|these)\s+tables?\b[^.]{0,240}"
+    r"\b(?:obligor group|(?:issuers?\s+and\s+)?guarantors?)\b",
+    re.I,
+)
 _GUARANTEE_GROUP_RE = re.compile(
-    r"\bobligor group\b|\b(?:non-)?guarantors?\b|\bcombined basis\b", re.I
+    r"\bobligor group\b|\bnon[- ]obligor\s+subsidiar(?:y|ies)\b|"
+    r"\b(?:non-)?guarantors?\b|\bcombined basis\b",
+    re.I,
 )
 
 
@@ -369,7 +377,7 @@ def resolve_scopes(tables: Iterable[TableData], blocks: Iterable[BlockData]) -> 
         text = (block.text or "").strip()
         if not text:
             continue
-        if _EXCLUDED_SUBSIDIARIES_RE.search(text):
+        if _EXCLUDED_SUBSIDIARIES_RE.search(text) or _RESTRICTED_FINANCIAL_GROUP_RE.search(text):
             excluded_group_section = True
             section_scope = None
             continue

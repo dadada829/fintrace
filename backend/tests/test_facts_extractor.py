@@ -1194,6 +1194,40 @@ class TestEntityLevelTables:
 
 
 class TestScopeResolution:
+    def test_obligor_financial_tables_and_footnotes_do_not_restore_group_scope(self):
+        tables = [_table(_REVENUE_TABLE, ordinal=i) for i in range(3)]
+        blocks = [
+            BlockData(
+                BlockKind.PARA,
+                0,
+                text="The parent company together with its consolidated subsidiaries",
+            ),
+            BlockData(BlockKind.TITLE, 1, text="Summarized Guarantor Financial Information"),
+            BlockData(BlockKind.TABLE, 2, source_table_ordinal=0),
+            BlockData(
+                BlockKind.PARA,
+                3,
+                text=(
+                    "Includes net loss from intercompany transactions with "
+                    "Non-Obligor Subsidiaries, "
+                    "consisting of interest expense and shared services."
+                ),
+            ),
+            BlockData(BlockKind.PARA, 4, text="Table of Contents"),
+            BlockData(
+                BlockKind.PARA,
+                5,
+                text=(
+                    "The following table presents summarized balance sheet information "
+                    "for the Obligor Group as of the dates indicated:"
+                ),
+            ),
+            BlockData(BlockKind.TABLE, 6, source_table_ordinal=1),
+            BlockData(BlockKind.TITLE, 7, text="Consolidated Balance Sheets"),
+            BlockData(BlockKind.TABLE, 8, source_table_ordinal=2),
+        ]
+        assert resolve_scopes(tables, blocks) == {2: Scope.CONSOLIDATED}
+
     def test_section_marker_propagates_to_following_tables(self):
         """BABA 的 `Parent company only condensed financial information` 小节标题
         必须让它后面的表拿 PARENT —— 措辞在块里，不在表内。"""
