@@ -157,6 +157,10 @@ class HtmlBlockCollector(HTMLParser):
             self._suppress += 1
             return
         if self._suppress:
+            # 表格收集器仍为隐藏区域中的真实 table 分配序号。这里不发射
+            # 隐藏块，但必须同步消耗序号，否则后续正文会绑定到另一张表。
+            if tag == "table":
+                self._table_ordinal += 1
             return
         if tag == "table":
             self._flush()

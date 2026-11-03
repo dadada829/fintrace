@@ -1,6 +1,6 @@
 # ADR-0069：other 附注事实泛化与递进扩展方案
 
-当前 other（2026-11-01）：按 ADR-0069 推进 A → B → C。A/B1/B2.1/B2.2 登记范围已通过，下一项 B2.3 借款分层；B2.2 的最终工程、独立覆盖与真实写入结果见 [阶段记录](../implementation/2026-10-31-other-table-b22.md)。整个 B2、C、C5、独立补缺业务收益、WR/F-03 与生产启用仍开放。
+当前 other（2026-11-03）：按 ADR-0069 推进 A → B → C。A/B1/B2.1/B2.2 登记范围已通过，B2.3 借款分层实施与验收中；本阶段发现的隐藏表序号错位已完成[前置修复](../implementation/2026-11-03-other-source-table-identity.md)。B2.3 四口径独立覆盖、完整工程写入及阶段退出尚未确认；整个 B2、C、C5、独立补缺业务收益、WR/F-03 与生产启用仍开放。
 
 - 日期：2026-10-30；2026-10-31 修订版 5。
 - 定位：[统一修复方案](../plans/2026-10-28-other-table-facts-repair-proposal.md)的 other 实施入口，承接[总体推进方案](../plans/2026-10-30-project-integrated-implementation-plan.md)的 WF。总方案决定项目排期，本文细化 A → B → C 扩展顺序、证据契约与验收。

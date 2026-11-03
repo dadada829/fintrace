@@ -47,6 +47,27 @@ TRICKY = """<!DOCTYPE html>
 
 
 class TestEquivalence:
+    def test_hidden_tables_preserve_visible_table_identity(self) -> None:
+        html = """<ix:header><ix:hidden>
+        <table><tr><td>hidden</td></tr></table>
+        </ix:hidden></ix:header><p>Borrowing balances</p>
+        <table><tr><td>Debt</td><td>2024</td></tr>
+        <tr><td>Total</td><td>100</td></tr></table>
+        <p>Future maturities</p>
+        <table><tr><td>2025</td><td>50</td></tr>
+        <tr><td>2026</td><td>50</td></tr></table>"""
+        tables, blocks = extract_tables_and_blocks(html)
+        visible = [block for block in blocks if block.source_table_ordinal is not None]
+        assert [block.source_table_ordinal for block in visible] == [t.ordinal for t in tables]
+        assert [block.source_table_ordinal for block in visible] == [1, 2]
+        for table in tables:
+            block_index = next(
+                i for i, block in enumerate(blocks) if block.source_table_ordinal == table.ordinal
+            )
+            assert blocks[block_index - 1].text == (
+                "Borrowing balances" if table.grid[0][0] == "Debt" else "Future maturities"
+            )
+
     def test_tables_are_field_identical(self) -> None:
         tables, _ = extract_tables_and_blocks(TRICKY)
 
