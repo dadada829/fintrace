@@ -1,0 +1,72 @@
+{
+  "status": "passed",
+  "scope": "three evidence-proven source-sign corrections, not full B3 acceptance",
+  "database": "fintrace_pdf_e54b466c4c1c",
+  "app_sha256": "c517f320d19e77d9212e6dee72d965f74bc3f592523835b6fca41359e463409c",
+  "corrected": 3,
+  "old_rows_preserved": true,
+  "other_facts_and_all_jobs_unchanged": true,
+  "before": {
+    "facts": 915,
+    "facts_sha256": "416ecb445a44c3e5307ea593add97bcc7d17eb385c4cc72dfb77b1027b937f79",
+    "job_metadata_sha256": "b5ba33e03b63d389532bbce4acf4a620a5e26b5eec745534446f67a313e410c0",
+    "documents": 9,
+    "ingest_jobs": 9,
+    "fact_jobs": 10
+  },
+  "after": {
+    "facts": 918,
+    "facts_sha256": "7f2baf7a841d8bddd014b032b46ca12e4cc13b55735513b1f0c597e5f6a6d8b0",
+    "job_metadata_sha256": "b5ba33e03b63d389532bbce4acf4a620a5e26b5eec745534446f67a313e410c0",
+    "documents": 9,
+    "ingest_jobs": 9,
+    "fact_jobs": 10
+  },
+  "checks": {
+    "ordinary_authority_preserved": true,
+    "forged_values_rejected": true,
+    "transaction_rollback_unchanged": true,
+    "targeted_replay_idempotent": true
+  },
+  "replacements": [
+    {
+      "old_fact_id": "87d82128-5fb2-4324-b8c5-f209f22f65a1",
+      "new_fact_id": "28dda442-4352-4331-a067-ad990d1b9847",
+      "new_value": "3514",
+      "metric_code": "interest_expense",
+      "period_end": "2024-05-31",
+      "source_table": 66,
+      "source_cell": [
+        11,
+        3
+      ],
+      "chosen_reason": "原来源资格复核失效：费用负展示值与原始正绑定冲突；旧行保留在版本链"
+    },
+    {
+      "old_fact_id": "890e17c6-d73a-4d7f-a8bb-30cd3164e450",
+      "new_fact_id": "a76e83da-2268-43a6-9dd1-63469a07e266",
+      "new_value": "3505",
+      "metric_code": "interest_expense",
+      "period_end": "2023-05-31",
+      "source_table": 66,
+      "source_cell": [
+        11,
+        7
+      ],
+      "chosen_reason": "原来源资格复核失效：费用负展示值与原始正绑定冲突；旧行保留在版本链"
+    },
+    {
+      "old_fact_id": "633ad300-5002-4daa-80bc-962b37d5e157",
+      "new_fact_id": "e903baf5-8a20-47ff-bf71-b800d8e46914",
+      "new_value": "2755",
+      "metric_code": "interest_expense",
+      "period_end": "2022-05-31",
+      "source_table": 66,
+      "source_cell": [
+        11,
+        11
+      ],
+      "chosen_reason": "原来源资格复核失效：费用负展示值与原始正绑定冲突；旧行保留在版本链"
+    }
+  ]
+}

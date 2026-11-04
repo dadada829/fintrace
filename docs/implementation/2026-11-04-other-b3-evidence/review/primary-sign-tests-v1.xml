@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="13" time="7.746" timestamp="2026-11-04T11:58:42.608374+08:00" hostname="wyh"><testcase classname="tests.test_note_durations" name="test_annual_primary_cannot_override_explicit_interim_header[Three months ended]" time="0.820" /><testcase classname="tests.test_note_durations" name="test_annual_primary_cannot_override_explicit_interim_header[Nine months ended]" time="0.044" /><testcase classname="tests.test_note_durations" name="test_annual_primary_cannot_override_explicit_interim_header[Year to date]" time="0.048" /><testcase classname="tests.test_note_durations" name="test_primary_display_deduction_cannot_block_qualified_note" time="4.794" /><testcase classname="tests.test_note_durations" name="test_expense_sign_conflict_requires_original_positive_binding[signed]" time="0.004" /><testcase classname="tests.test_note_durations" name="test_expense_sign_conflict_requires_original_positive_binding[hidden]" time="0.004" /><testcase classname="tests.test_note_durations" name="test_expense_sign_conflict_requires_original_positive_binding[namespace]" time="0.007" /><testcase classname="tests.test_note_durations" name="test_expense_sign_conflict_requires_original_positive_binding[multiple]" time="0.004" /><testcase classname="tests.test_note_durations" name="test_expense_sign_conflict_requires_original_positive_binding[magnitude]" time="0.004" /><testcase classname="tests.test_note_durations" name="test_existing_primary_is_invalid_only_with_positive_raw_expense[False]" time="0.011" /><testcase classname="tests.test_note_durations" name="test_existing_primary_is_invalid_only_with_positive_raw_expense[True]" time="0.012" /><testcase classname="tests.test_note_durations" name="test_committer_rejects_primary_display_sign_before_duplicate[False]" time="0.552"><failure message="AttributeError: 'types.SimpleNamespace' object has no attribute 'cell_id'">originals = &lt;functools._lru_cache_wrapper object at 0x000001EC42C912D0&gt;
+oracle_negative_primary = (TableData(grid=[['', '', '', '', '', '', '', '', '', '', '', '', ''], ['', '', 'Year Ended May 31,', None, None, None... 'text': 'iso4217:USD', 'children': []}]}]}, scope_context=None), source_fragments=[], numeric_cell_repairs=[]), 21, 3)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001EC42FE9A30&gt;
+forged_positive = False
+
+    @pytest.mark.parametrize("forged_positive", [False, True])
+    async def test_committer_rejects_primary_display_sign_before_duplicate(
+        originals, oracle_negative_primary, monkeypatch, forged_positive
+    ):
+        table, row, col = oracle_negative_primary
+        ref = next(
+            r for r in POSITIVES if r["metric_code"] == "interest_expense" and "orcl" in r["source"]
+        )
+        candidate = next(
+            c
+            for c in extract_note_table(source_table(originals, ref)).candidates
+            if c.source_cell == (ref["row"], ref["col"])
+        )
+        raw_value = parse_number(table.grid[row][col])
+        candidate = replace(
+            candidate,
+            source_table_ordinal=table.ordinal,
+            source_cell=(row, col),
+            source_authority="statement",
+            value=-raw_value if forged_positive else raw_value,
+        )
+        metadata = build_table_row(table, table_id=uuid.uuid4(), doc_id=uuid.uuid4())["extract_quality"]
+        cell = SimpleNamespace(norm_text=table.grid[row][col], value_num=raw_value)
+        monkeypatch.setattr(
+            "app.facts.committer._load_sources",
+            AsyncMock(return_value={(table.ordinal, row, col): (cell, uuid.uuid4())}),
+        )
+        monkeypatch.setattr("app.facts.committer._load_note_tables", AsyncMock(return_value={}))
+        gaps = []
+        monkeypatch.setattr(
+            "app.facts.committer._gap_writer",
+            AsyncMock(return_value=lambda **x: gaps.append(x) or True),
+        )
+        session = SimpleNamespace(
+            flush=AsyncMock(),
+            execute=AsyncMock(return_value=SimpleNamespace(all=lambda: [(table.ordinal, metadata)])),
+        )
+&gt;       report = await commit_facts(
+            session, entity_id=uuid.uuid4(), document_id=uuid.uuid4(), candidates=[candidate]
+        )
+
+tests\test_note_durations.py:448: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+session = namespace(flush=&lt;AsyncMock id='2114254305136'&gt;, execute=&lt;AsyncMock id='2114254306480'&gt;)
+entity_id = UUID('914b200d-4cd2-42c0-b4bc-5db5109cbf8f')
+document_id = UUID('a7bffef1-5985-4647-9896-9072bc78ed9b')
+candidates = [FactCandidate(metric_code='interest_expense', value=Decimal('-3514'), source_table_ordinal=35, source_cell=(21, 3), l...ement.NO_DATA: 'no_data'&gt;, source_authority='statement', source_format='html_table', source_concept='InterestExpense')]
+revalidate_existing_sources = False
+
+    async def commit_facts(
+        session: AsyncSession,
+        *,
+        entity_id: uuid.UUID,
+        document_id: uuid.UUID,
+        candidates: Sequence[FactCandidate],
+        revalidate_existing_sources: bool = False,
+    ) -&gt; CommitReport:
+        """把候选写入 `facts` / `fact_gaps`。**不 commit**（事务由调用方给）。
+    
+        四条规则见模块 docstring。任何一条不满足都不会"部分写入"：
+        溯源失败的候选写 gap（`reason` 说明原因），口径不全的写 gap，
+        冲突的拒收并留 `chosen_reason`。
+    
+        入口先 flush（F-01）：让下面的 SELECT 看见同一事务里上一次调用写的 Fact。
+        flush ≠ commit，不破坏"事务由调用方给"的约定。
+    
+        `revalidate_existing_sources` 仅用于显式来源修复：从持久原文证明旧来源失格后
+        才能按原版本链替换；不信调用者声明，不改变有效来源的优先级。
+    
+        没有 `extractor` 参数：抽取器身份是**每条候选自带的**
+        （`FactCandidate.extractor`），同一批次里规则候选与 LLM 候选本来就会混在
+        一起。早先版本收了一个 `extractor` 入参却从没读过，调用方照它传反而会
+        以为"这批候选都是这个抽取器抽的"——删掉比留着一个撒谎的参数安全。
+        """
+        report = CommitReport()
+        await session.flush()
+        # 同批次内的已写身份 → 先到者的值。**必须有这个字典**：候选里同指标同期间
+        # 同口径可以出现多次（实测 aapl 的 `Net sales Products` 与 `Net sales Services`
+        # 都匹配 `net_sales`），而基于 SELECT 的冲突检查看不到"还没插入的行"——
+        # 只查库会让同一 executemany 里的两条撞唯一索引，整批回滚。先写内存字典
+        # （顺带记下值，供 P2-3 分辨同值重复与真冲突），再查库兜底。
+        # 值类型带 None 是类型检查的折中：走到这里的候选都过了 is_complete()，
+        # value 必然非空；mypy 推不出去，写 `Decimal | None` 比加不可达分支干净。
+        seen: dict[tuple[object, ...], Decimal | None] = {}
+        # gap 写入走统一记录器（自然键去重，F-02/F-07）：本批内同一 (label, reason,
+        # table, row) 只落一行，跨调用（同事务重跑 / 多次 commit）也不翻倍。
+        add_gap = await _gap_writer(session, entity_id=entity_id, document_id=document_id)
+    
+        sources = await _load_sources(
+            session, document_id=document_id, ordinals={c.source_table_ordinal for c in candidates}
+        )
+        source_metadata = {
+            ordinal: dict(quality)
+            for ordinal, quality in (
+                await session.execute(
+                    select(Table.ordinal, Table.extract_quality).where(
+                        Table.doc_id == document_id,
+                        Table.ordinal.in_({c.source_table_ordinal for c in candidates}),
+                    )
+                )
+            ).all()
+        }
+        note_tables = await _load_note_tables(session, document_id, set(source_metadata))
+        document = await session.get(Document, document_id) if note_tables else None
+        entity = await session.get(Entity, entity_id) if note_tables else None
+        excluded_groups = (
+            await _stored_excluded_groups(session, document_id)
+            if revalidate_existing_sources
+            else set()
+        )
+        ordered = sorted(candidates, key=candidate_order_key)
+        for candidate in ordered:
+            # 规则 1：口径不全 → gaps，不写 facts
+            if not candidate.is_complete():
+                if add_gap(
+                    label=candidate.label,
+                    reason=f"口径不全：缺 {'/'.join(candidate.missing())}",
+                    table_ordinal=candidate.source_table_ordinal,
+                    row=candidate.source_cell[0] if candidate.source_cell else None,
+                    metric_code=candidate.metric_code,
+                    missing_fields=list(candidate.missing()),
+                ):
+                    report.gaps += 1
+                continue
+    
+            # 规则 1b（F-06）：来源标记未给 → gaps，不猜。
+            # `period_precision` / `unit_source` 是 FactCandidate 的显式字段
+            # （修复前 committer 用 confidence&lt;0.8 推导，一个数决定两个语义）。
+            # 通道 A 两个都填；外部候选（测试 / 未来的通道 B）忘了给就进 gaps ——
+            # 落库列 NOT NULL，猜一个值比缺口更危险。
+            if candidate.period_precision is None or candidate.unit_source is None:
+                missing = [
+                    name
+                    for name, value in (
+                        ("period_precision", candidate.period_precision),
+                        ("unit_source", candidate.unit_source),
+                    )
+                    if value is None
+                ]
+                if add_gap(
+                    label=candidate.label,
+                    reason=f"来源标记缺失：{'/'.join(missing)}",
+                    table_ordinal=candidate.source_table_ordinal,
+                    row=candidate.source_cell[0] if candidate.source_cell else None,
+                    metric_code=candidate.metric_code,
+                    missing_fields=missing,
+                ):
+                    report.gaps += 1
+                continue
+    
+            # 规则 2：溯源解析不到 → gaps，不写 facts
+            # `source_cell` 在这里必然非空（`is_complete()` 在上一条规则拦过）。
+            # 绑到局部变量 + 显式断言：既给类型检查器锚点，也守住"绕过 Committer
+            # 直调 commit_facts"时的 fail-loud（坐标为空的事实不可信，I5）。
+            source_cell = candidate.source_cell
+            if source_cell is None:  # pragma: no cover - is_complete() 已拦截
+                raise ValueError(
+                    f"{candidate.metric_code} 的 source_cell 未解析却被提交（is_complete 应已拦截）"
+                )
+            resolved = sources.get((candidate.source_table_ordinal, *source_cell))
+&gt;           cell_id = resolved[0].cell_id if resolved is not None else None
+                      ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'types.SimpleNamespace' object has no attribute 'cell_id'
+
+app\facts\committer.py:426: AttributeError</failure></testcase><testcase classname="tests.test_note_durations" name="test_committer_rejects_primary_display_sign_before_duplicate[True]" time="0.564"><failure message="AttributeError: 'types.SimpleNamespace' object has no attribute 'cell_id'">originals = &lt;functools._lru_cache_wrapper object at 0x000001EC42C912D0&gt;
+oracle_negative_primary = (TableData(grid=[['', '', '', '', '', '', '', '', '', '', '', '', ''], ['', '', 'Year Ended May 31,', None, None, None... 'text': 'iso4217:USD', 'children': []}]}]}, scope_context=None), source_fragments=[], numeric_cell_repairs=[]), 21, 3)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001EC44AD6250&gt;
+forged_positive = True
+
+    @pytest.mark.parametrize("forged_positive", [False, True])
+    async def test_committer_rejects_primary_display_sign_before_duplicate(
+        originals, oracle_negative_primary, monkeypatch, forged_positive
+    ):
+        table, row, col = oracle_negative_primary
+        ref = next(
+            r for r in POSITIVES if r["metric_code"] == "interest_expense" and "orcl" in r["source"]
+        )
+        candidate = next(
+            c
+            for c in extract_note_table(source_table(originals, ref)).candidates
+            if c.source_cell == (ref["row"], ref["col"])
+        )
+        raw_value = parse_number(table.grid[row][col])
+        candidate = replace(
+            candidate,
+            source_table_ordinal=table.ordinal,
+            source_cell=(row, col),
+            source_authority="statement",
+            value=-raw_value if forged_positive else raw_value,
+        )
+        metadata = build_table_row(table, table_id=uuid.uuid4(), doc_id=uuid.uuid4())["extract_quality"]
+        cell = SimpleNamespace(norm_text=table.grid[row][col], value_num=raw_value)
+        monkeypatch.setattr(
+            "app.facts.committer._load_sources",
+            AsyncMock(return_value={(table.ordinal, row, col): (cell, uuid.uuid4())}),
+        )
+        monkeypatch.setattr("app.facts.committer._load_note_tables", AsyncMock(return_value={}))
+        gaps = []
+        monkeypatch.setattr(
+            "app.facts.committer._gap_writer",
+            AsyncMock(return_value=lambda **x: gaps.append(x) or True),
+        )
+        session = SimpleNamespace(
+            flush=AsyncMock(),
+            execute=AsyncMock(return_value=SimpleNamespace(all=lambda: [(table.ordinal, metadata)])),
+        )
+&gt;       report = await commit_facts(
+            session, entity_id=uuid.uuid4(), document_id=uuid.uuid4(), candidates=[candidate]
+        )
+
+tests\test_note_durations.py:448: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+session = namespace(flush=&lt;AsyncMock id='2114276692992'&gt;, execute=&lt;AsyncMock id='2114276693664'&gt;)
+entity_id = UUID('c470d80b-090d-40e3-9de1-7b7152e420ea')
+document_id = UUID('249a2dc5-0129-432d-8284-811968f7a42f')
+candidates = [FactCandidate(metric_code='interest_expense', value=Decimal('3514'), source_table_ordinal=35, source_cell=(21, 3), la...ement.NO_DATA: 'no_data'&gt;, source_authority='statement', source_format='html_table', source_concept='InterestExpense')]
+revalidate_existing_sources = False
+
+    async def commit_facts(
+        session: AsyncSession,
+        *,
+        entity_id: uuid.UUID,
+        document_id: uuid.UUID,
+        candidates: Sequence[FactCandidate],
+        revalidate_existing_sources: bool = False,
+    ) -&gt; CommitReport:
+        """把候选写入 `facts` / `fact_gaps`。**不 commit**（事务由调用方给）。
+    
+        四条规则见模块 docstring。任何一条不满足都不会"部分写入"：
+        溯源失败的候选写 gap（`reason` 说明原因），口径不全的写 gap，
+        冲突的拒收并留 `chosen_reason`。
+    
+        入口先 flush（F-01）：让下面的 SELECT 看见同一事务里上一次调用写的 Fact。
+        flush ≠ commit，不破坏"事务由调用方给"的约定。
+    
+        `revalidate_existing_sources` 仅用于显式来源修复：从持久原文证明旧来源失格后
+        才能按原版本链替换；不信调用者声明，不改变有效来源的优先级。
+    
+        没有 `extractor` 参数：抽取器身份是**每条候选自带的**
+        （`FactCandidate.extractor`），同一批次里规则候选与 LLM 候选本来就会混在
+        一起。早先版本收了一个 `extractor` 入参却从没读过，调用方照它传反而会
+        以为"这批候选都是这个抽取器抽的"——删掉比留着一个撒谎的参数安全。
+        """
+        report = CommitReport()
+        await session.flush()
+        # 同批次内的已写身份 → 先到者的值。**必须有这个字典**：候选里同指标同期间
+        # 同口径可以出现多次（实测 aapl 的 `Net sales Products` 与 `Net sales Services`
+        # 都匹配 `net_sales`），而基于 SELECT 的冲突检查看不到"还没插入的行"——
+        # 只查库会让同一 executemany 里的两条撞唯一索引，整批回滚。先写内存字典
+        # （顺带记下值，供 P2-3 分辨同值重复与真冲突），再查库兜底。
+        # 值类型带 None 是类型检查的折中：走到这里的候选都过了 is_complete()，
+        # value 必然非空；mypy 推不出去，写 `Decimal | None` 比加不可达分支干净。
+        seen: dict[tuple[object, ...], Decimal | None] = {}
+        # gap 写入走统一记录器（自然键去重，F-02/F-07）：本批内同一 (label, reason,
+        # table, row) 只落一行，跨调用（同事务重跑 / 多次 commit）也不翻倍。
+        add_gap = await _gap_writer(session, entity_id=entity_id, document_id=document_id)
+    
+        sources = await _load_sources(
+            session, document_id=document_id, ordinals={c.source_table_ordinal for c in candidates}
+        )
+        source_metadata = {
+            ordinal: dict(quality)
+            for ordinal, quality in (
+                await session.execute(
+                    select(Table.ordinal, Table.extract_quality).where(
+                        Table.doc_id == document_id,
+                        Table.ordinal.in_({c.source_table_ordinal for c in candidates}),
+                    )
+                )
+            ).all()
+        }
+        note_tables = await _load_note_tables(session, document_id, set(source_metadata))
+        document = await session.get(Document, document_id) if note_tables else None
+        entity = await session.get(Entity, entity_id) if note_tables else None
+        excluded_groups = (
+            await _stored_excluded_groups(session, document_id)
+            if revalidate_existing_sources
+            else set()
+        )
+        ordered = sorted(candidates, key=candidate_order_key)
+        for candidate in ordered:
+            # 规则 1：口径不全 → gaps，不写 facts
+            if not candidate.is_complete():
+                if add_gap(
+                    label=candidate.label,
+                    reason=f"口径不全：缺 {'/'.join(candidate.missing())}",
+                    table_ordinal=candidate.source_table_ordinal,
+                    row=candidate.source_cell[0] if candidate.source_cell else None,
+                    metric_code=candidate.metric_code,
+                    missing_fields=list(candidate.missing()),
+                ):
+                    report.gaps += 1
+                continue
+    
+            # 规则 1b（F-06）：来源标记未给 → gaps，不猜。
+            # `period_precision` / `unit_source` 是 FactCandidate 的显式字段
+            # （修复前 committer 用 confidence&lt;0.8 推导，一个数决定两个语义）。
+            # 通道 A 两个都填；外部候选（测试 / 未来的通道 B）忘了给就进 gaps ——
+            # 落库列 NOT NULL，猜一个值比缺口更危险。
+            if candidate.period_precision is None or candidate.unit_source is None:
+                missing = [
+                    name
+                    for name, value in (
+                        ("period_precision", candidate.period_precision),
+                        ("unit_source", candidate.unit_source),
+                    )
+                    if value is None
+                ]
+                if add_gap(
+                    label=candidate.label,
+                    reason=f"来源标记缺失：{'/'.join(missing)}",
+                    table_ordinal=candidate.source_table_ordinal,
+                    row=candidate.source_cell[0] if candidate.source_cell else None,
+                    metric_code=candidate.metric_code,
+                    missing_fields=missing,
+                ):
+                    report.gaps += 1
+                continue
+    
+            # 规则 2：溯源解析不到 → gaps，不写 facts
+            # `source_cell` 在这里必然非空（`is_complete()` 在上一条规则拦过）。
+            # 绑到局部变量 + 显式断言：既给类型检查器锚点，也守住"绕过 Committer
+            # 直调 commit_facts"时的 fail-loud（坐标为空的事实不可信，I5）。
+            source_cell = candidate.source_cell
+            if source_cell is None:  # pragma: no cover - is_complete() 已拦截
+                raise ValueError(
+                    f"{candidate.metric_code} 的 source_cell 未解析却被提交（is_complete 应已拦截）"
+                )
+            resolved = sources.get((candidate.source_table_ordinal, *source_cell))
+&gt;           cell_id = resolved[0].cell_id if resolved is not None else None
+                      ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'types.SimpleNamespace' object has no attribute 'cell_id'
+
+app\facts\committer.py:426: AttributeError</failure></testcase></testsuite></testsuites>

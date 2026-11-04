@@ -99,7 +99,7 @@ _CURRENCY_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"人民币|RMB|CNY|￥", re.I), "CNY"),
     (re.compile(r"港元|港币|HKD|HK\$|Hong\s+Kong\s+dollars?", re.I), "HKD"),
     (re.compile(r"美元|USD|US\$|U\.?S\.?\s+dollars?", re.I), "USD"),
-    (re.compile(r"欧元|EUR|€", re.I), "EUR"),
+    (re.compile(r"欧元|\bEUR\b|€", re.I), "EUR"),
     # A bare dollar sign remains a USD fallback for existing statements whose
     # currency is shown only as "$". Explicit HKD/US dollar wording takes priority.
     (re.compile(r"\$"), "USD"),

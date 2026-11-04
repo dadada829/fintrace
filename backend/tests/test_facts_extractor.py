@@ -1291,10 +1291,12 @@ class TestRealFilingInvariants:
                 visible = parse_number(cell)
                 if visible != candidate.value:
                     from app.facts.note_debt import DEBT_METRICS
+                    from app.facts.note_durations import EXPENSE_METRICS
                     from app.facts.note_semantics import note_candidate_reason
 
                     deduction = (
-                        candidate.metric_code in {"long_term_debt_current", "short_term_borrowings"}
+                        candidate.metric_code
+                        in {"long_term_debt_current", "short_term_borrowings", *EXPENSE_METRICS}
                         and visible is not None
                         and visible < 0
                         and candidate.value == -visible
@@ -1303,7 +1305,7 @@ class TestRealFilingInvariants:
                     evidence = table.inline_source_evidence
                     if (
                         candidate.source_authority == "note"
-                        and candidate.metric_code in DEBT_METRICS
+                        and candidate.metric_code in DEBT_METRICS | EXPENSE_METRICS
                         and (deduction or fixed_zero)
                         and evidence is not None
                         and evidence.scope_context is not None
@@ -1315,7 +1317,7 @@ class TestRealFilingInvariants:
                         )
                         is None
                     ):
-                        # 原格不改值；只有完整原件证明的减项余额/标准零变换可例外。
+                        # 原格不改值；只有完整原件证明的费用/余额减项及标准零变换可例外。
                         continue
                     mismatches += 1
         assert total > 100, f"真实样本候选太少（{total}），测试没有覆盖力"

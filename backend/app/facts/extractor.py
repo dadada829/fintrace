@@ -751,6 +751,17 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
         unit_source = _UNIT_SOURCES.get(table.unit_source) if table.unit is not None else None
         for (period, cell_scope), (cell_at, value) in values.items():
             col = cell_at[1]
+            from app.facts.note_durations import expense_source_sign_conflict
+
+            evidence = table.inline_source_evidence
+            if evidence is not None and expense_source_sign_conflict(
+                metric.code, value, evidence.cells.get((row_idx, col), [])
+            ):
+                # 拒绝已证明与原绑定相反的主表费用；完整附注仍须独立通过资格门。
+                gaps.append(
+                    ExtractionGap("", "费用负展示值与原始正绑定冲突", table.ordinal, row_idx)
+                )
+                continue
             value_error = pdf_value_error(table, row_idx, col)
             if value_error is not None:
                 gaps.append(ExtractionGap(label, value_error, table.ordinal, row_idx))

@@ -32,6 +32,12 @@ from app.facts.note_debt import (
     debt_label_matches,
     debt_scope_proven,
 )
+from app.facts.note_durations import (
+    DURATION_RULES,
+    EXPENSE_METRICS,
+    duration_label_matches,
+    duration_period_matches,
+)
 from app.facts.note_investments import (
     INVESTMENT_RULES,
     investment_dot_decimal,
@@ -60,6 +66,7 @@ _RULES = {
     **MATURITY_RULES,
     **INVESTMENT_RULES,
     **DEBT_RULES,
+    **DURATION_RULES,
 }
 
 
@@ -198,17 +205,43 @@ def _total_with_topic(table: TableData, row: int, col: int, concept: str, label:
     )
 
 
+_RAW_INCOME_TITLE = re.compile(
+    r"(?:statements? of consolidated (?:income|operations|earnings)|"
+    r"consolidated results of operations)"
+    r"(?: for (?:the )?years? ended [A-Za-z]+ \d{1,2},?)?",
+    re.I,
+)
+
+
 def _annual_sources(parsed: Any) -> list[dict[str, Any]]:
     """冻结同原件年度合并利润表的原始表头、标签和上下文，不缓存准入结论。"""
+    # 部分完整利润表仍被分类为 other；只补原始独立标题证据，不提升表的权威度。
+    preceding_titles = {}
+    previous_text = ""
+    for block in parsed.blocks:
+        if block.block_type.value == "table" and _RAW_INCOME_TITLE.fullmatch(previous_text):
+            preceding_titles[block.source_table_ordinal] = previous_text
+        previous_text = normalize_text(block.text or "")
     sources = []
     for table in parsed.tables:
         evidence = table.inline_source_evidence
-        if table.statement_kind.value != "income_statement" or evidence is None:
+        if evidence is None or table.source_authority == "mda":
+            continue
+        raw_title = next(
+            (
+                normalize_text(cell)
+                for row in table.grid[: table.header_rows]
+                for cell in row
+                if cell and _RAW_INCOME_TITLE.fullmatch(normalize_text(cell))
+            ),
+            preceding_titles.get(table.ordinal),
+        )
+        if table.statement_kind.value != "income_statement" and raw_title is None:
             continue
         sources.append(
             {
                 "ordinal": table.ordinal,
-                "title": table.title,
+                "title": raw_title or table.title,
                 "grid": table.grid[: table.header_rows],
                 "cells": [
                     {"col": col, "bindings": bindings}
@@ -357,7 +390,7 @@ def qualify_note(
     if resolve_scopes([table], blocks).get(table.ordinal) is not Scope.CONSOLIDATED:
         return None, "scope_unproven"
     metric, kind = _RULES[concept]
-    if kind == "duration":
+    if concept == "IncomeTaxExpenseBenefit":
         text = " ".join(cell for line in table.grid for cell in line if cell)
         # 金额组成表可以附带一行有效税率；税率桥接/调节表仍不属于本批。
         reconciliation = re.search(r"statutory.*(?:tax|rate)|computed expected tax", text, re.I)
@@ -367,7 +400,9 @@ def qualify_note(
     from app.facts.source_semantics import source_row_label
 
     label = normalize_text(source_row_label(table, row)).casefold().strip()
-    if concept in DEBT_RULES:
+    if concept in DURATION_RULES:
+        label_ok = duration_label_matches(table, row, col, concept, _local_introduction(table))
+    elif concept in DEBT_RULES:
         label_ok = debt_label_matches(table, row, col, concept)
     elif concept in INVESTMENT_RULES:
         label_ok = investment_label_matches(table, row, col, concept)
@@ -396,7 +431,19 @@ def qualify_note(
             )
             # 年度资格来自原始列头/标题；日数只作额外拒绝异常期间的防线。
             headings = " ".join(cell for r in table.grid[: table.header_rows] for cell in r if cell)
-            if (
+            if concept in DURATION_RULES:
+                annual_ok = duration_period_matches(
+                    table,
+                    col,
+                    period_start,
+                    period_end,
+                    annual_source_matches=_annual_source_matches(
+                        evidence.scope_context, period_start, period_end
+                    ),
+                )
+                if not annual_ok:
+                    return None, "period_conflict"
+            elif (
                 not (
                     re.search(r"years? ended|fiscal years?", headings, re.I)
                     or _annual_source_matches(evidence.scope_context, period_start, period_end)
@@ -490,6 +537,16 @@ def qualify_note(
     # sign 解释为负号时使用绝对量，避免可见括号导致二次取负。
     signed = -abs(raw_number) if attrs.get("sign") == "-" else raw_number
     exponent = int(attrs.get("scale", "0"))
+    if (
+        concept in DURATION_RULES
+        and metric in EXPENSE_METRICS
+        and signed > 0
+        and visible < 0
+        and signed * Decimal(10) ** exponent == -visible * table.scale
+    ):
+        # 完整费用行、集团原始绑定及全年证据已成立；括号为利润桥接减项。
+        # 收益、损失和原始负费用绑定不走该变换，持久源格仍保留负展示值。
+        visible = -visible
     if (
         concept in {"LongTermDebtCurrent", "ShortTermBorrowings"}
         and signed > 0

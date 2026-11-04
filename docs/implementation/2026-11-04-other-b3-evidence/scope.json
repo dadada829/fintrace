@@ -1,0 +1,25 @@
+{
+  "stage": "B3",
+  "registered_at": "2026-11-04 Asia/Shanghai",
+  "concepts": {
+    "ResearchAndDevelopmentExpense": "research_and_development",
+    "SellingAndMarketingExpense": "marketing",
+    "GeneralAndAdministrativeExpense": "general_and_administrative",
+    "InvestmentIncomeInterest": "interest_income",
+    "InterestExpense": "interest_expense",
+    "InterestExpenseNonoperating": "interest_expense",
+    "InvestmentIncomeNet": "investment_income",
+    "DepreciationDepletionAndAmortization": "depreciation_amortization"
+  },
+  "supported": "Consolidated dimension-free full-year financial expense/income totals in original HTML/iXBRL; exact complete row/column roles and original context/unit required.",
+  "sign_contract": "Expense concept positive raw binding may normalize visible subtraction parentheses only after full source qualification and equal magnitude; preserve negative signed expense bindings and all income/loss signs.",
+  "excluded": [
+    "capitalized or paid-cash expense",
+    "net interest or interest/dividend-only component as full investment income",
+    "stock compensation and product/entity/instrument subsets",
+    "quarter and interim YTD",
+    "future or accumulated depreciation/amortization",
+    "custom concepts, untagged and PDF"
+  ],
+  "independent_exit": "At least two independent issuers per metric and full same-candidate persisted engineering checks; development evidence alone does not close B3."
+}

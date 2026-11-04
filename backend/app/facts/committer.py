@@ -277,6 +277,18 @@ async def _existing_source_rejection(
     context = metadata.get("inline_scope_contexts", {}).get(f"{cell.row_idx},{cell.col_idx}")
     row_context = metadata.get("source_metric_contexts", {}).get(str(cell.row_idx))
     label = metadata.get("source_row_labels", {}).get(str(cell.row_idx), "")
+    from app.facts.note_durations import EXPENSE_METRICS, expense_source_sign_conflict
+
+    if existing.metric_code in EXPENSE_METRICS:
+        visible = parse_number(cell.norm_text if cell.norm_text is not None else cell.raw_text)
+        if visible == existing.value_num and expense_source_sign_conflict(
+            existing.metric_code,
+            visible,
+            metadata.get("inline_source_evidence", {})
+            .get("cells", {})
+            .get(f"{cell.row_idx},{cell.col_idx}", []),
+        ):
+            return "费用负展示值与原始正绑定冲突"
     # 缺失或损坏的元数据不能证明旧来源失格；不把资格门的“尚未证明”当作反证。
     if (
         not isinstance(label, str)
@@ -431,6 +443,7 @@ async def commit_facts(
         note_value = None
         if candidate.source_table_ordinal in note_tables:
             from app.facts.note_debt import DEBT_METRICS
+            from app.facts.note_durations import DURATION_METRICS, EXPENSE_METRICS
             from app.facts.note_investments import INVESTMENT_METRICS
             from app.facts.note_semantics import note_candidate_reason
 
@@ -501,6 +514,7 @@ async def commit_facts(
                 candidate.metric_code in METRIC_MATURITIES
                 or candidate.metric_code in INVESTMENT_METRICS
                 or candidate.metric_code in DEBT_METRICS
+                or candidate.metric_code in DURATION_METRICS
             ):
                 # 普通主表行层级可能没有 Current/Noncurrent 的附注主题。
                 # 仅从刚通过完整源证据复查的原格重建口径，不信候选自报标签。
@@ -513,7 +527,7 @@ async def commit_facts(
                         metric_context["maturity"] = METRIC_MATURITIES[note_value.metric_code]
                     elif note_value.metric_code in DEBT_METRICS:
                         metric_context["debt_boundary"] = note_value.metric_code
-                    else:
+                    elif note_value.metric_code in INVESTMENT_METRICS:
                         metric_context["investment_boundary"] = note_value.metric_code
                         if metric_context.get("subset") == "fair_value":
                             # 完整分类列已用同原件主表证明；行名的资产合计不改变列的事实身份。
@@ -540,14 +554,35 @@ async def commit_facts(
             # 可见 dash 与官方 fixed-zero 已由持久原始绑定复查，不能默认为任意空值补零。
             source_value = Decimal(0)
         original_source_value = source_value
+        if candidate.source_table_ordinal not in note_tables:
+            from app.facts.note_durations import expense_source_sign_conflict
+
+            if expense_source_sign_conflict(
+                candidate.metric_code,
+                source_value,
+                metadata.get("inline_source_evidence", {})
+                .get("cells", {})
+                .get(f"{source_cell[0]},{source_cell[1]}", []),
+            ):
+                if add_gap(
+                    label=candidate.label,
+                    reason="费用负展示值与原始正绑定冲突",
+                    table_ordinal=candidate.source_table_ordinal,
+                    row=source_cell[0],
+                    metric_code=candidate.metric_code,
+                    missing_fields=["source_value"],
+                ):
+                    report.gaps += 1
+                continue
         if (
             note_value is not None
-            and note_value.metric_code in {"long_term_debt_current", "short_term_borrowings"}
+            and note_value.metric_code
+            in {"long_term_debt_current", "short_term_borrowings", *EXPENSE_METRICS}
             and source_value is not None
             and source_value < 0
             and note_value.value == -source_value
         ):
-            # 原始正标签、括号减项及同原件分类/桥接已由持久资格重建。
+            # 原始正绑定及借款分类/完整年度费用减项已由持久资格重建。
             source_value = note_value.value
         if (
             source_value is None
