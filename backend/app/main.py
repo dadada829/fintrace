@@ -37,6 +37,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from app import __version__
 from app.api.middleware.errors import register_exception_handlers
+from app.api.middleware.no_store import NoStoreAuthenticatedJsonMiddleware
 from app.api.middleware.timeout import RequestTimeoutMiddleware
 from app.api.middleware.trace import TraceIdMiddleware
 from app.api.product_access import AccessRegistry, ProductAccessMiddleware
@@ -512,7 +513,10 @@ def _register_middleware(app: FastAPI, manager: ConfigManager, settings: EnvSett
             expose_headers=[http_cfg.trace_header],
         )
 
-    # 最外层
+    # 认证 JSON 响应统一 no-store，避免中间缓存保存业务正文/错误细节。
+    app.add_middleware(NoStoreAuthenticatedJsonMiddleware)
+
+    # Trace 最后 add，位于最外层，记录经 no-store 处理后的最终响应。
     app.add_middleware(
         TraceIdMiddleware,
         header_name=http_cfg.trace_header,

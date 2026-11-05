@@ -106,6 +106,30 @@ class DocumentRef(FrozenContract):
     parser_version: Name
 
 
+class SubjectNameSnapshot(FrozenContract):
+    """发布版本内的企业名称快照。
+
+    名称只来自冻结申报文件本身（SEC 封面 `dei:EntityRegistrantName` 等），
+    并绑定该文件摘要；不读取可变的 `entities.name`，也不从文件名或路径推导。
+    历史报告没有此字段时保持为空，由阅读端明确提示“未记录企业名称”。
+    """
+
+    schema_version: Literal["p5-subject-name-v1"] = "p5-subject-name-v1"
+    name: str = Field(min_length=1, max_length=256)
+    source: Literal["sec-registrant-name"]
+    document_sha256: Sha256
+
+    @model_validator(mode="after")
+    def normalized_name(self) -> Self:
+        name = " ".join(self.name.split())
+        if not name or not re.search(r"[^\W\d_]", name, re.UNICODE):
+            raise ValueError("企业名称必须包含可读字符")
+        if any(ord(char) < 32 for char in name):
+            raise ValueError("企业名称不能包含控制字符")
+        object.__setattr__(self, "name", name)
+        return self
+
+
 class AnalysisScope(FrozenContract):
     schema_version: Literal["p5-analysis-scope-v1"] = "p5-analysis-scope-v1"
     entity_id: UUID
@@ -113,6 +137,9 @@ class AnalysisScope(FrozenContract):
     currency: Name
     periods: tuple[AnalysisPeriod, ...] = Field(min_length=1)
     documents: tuple[DocumentRef, ...] = Field(min_length=1, max_length=100)
+    subject_name: SubjectNameSnapshot | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def unique_scope(self) -> Self:
@@ -122,6 +149,16 @@ class AnalysisScope(FrozenContract):
             raise ValueError("重复文档身份")
         if len({d.file_sha256 for d in self.documents}) != len(self.documents):
             raise ValueError("同一文件不能以多个文档身份重复进入范围")
+        if self.subject_name is not None:
+            matched = [
+                d for d in self.documents if d.file_sha256 == self.subject_name.document_sha256
+            ]
+            if len(matched) != 1:
+                raise ValueError("企业名称必须绑定本范围内唯一冻结文件")
+            if self.subject_name.source == "sec-registrant-name" and (
+                matched[0].source_kind != "html_filing"
+            ):
+                raise ValueError("SEC 注册人名称只能绑定 HTML 申报文件")
         object.__setattr__(self, "periods", tuple(sorted(self.periods, key=lambda p: p.sha256)))
         object.__setattr__(
             self, "documents", tuple(sorted(self.documents, key=lambda d: str(d.doc_id)))

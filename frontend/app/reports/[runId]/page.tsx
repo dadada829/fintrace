@@ -13,6 +13,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { StatusView } from "@/components/StatusView";
 import { ReportView } from "@/features/reports/ReportView";
+import { SignoffStatus } from "@/features/reports/SignoffStatus";
 import { ApiError, isApiError } from "@/lib/api/errors";
 import { fetchReport, fetchReportState } from "@/lib/api/reports";
 import type { ReportDocument } from "@/lib/api/schemas";
@@ -63,20 +64,26 @@ export default function ReportPage() {
 
         if (apiError.kind === "not_found") {
           try {
-            const reportState = await store.run(
+            const access = await store.run(
               (session) => fetchReportState(runId, session),
               controller.signal,
             );
             if (controller.signal.aborted) return;
-            if (reportState === "not_published") {
+            if (access.readAccess === "granted") {
+              state = "forbidden";
+              message = "报告授权已变化，当前请求未能读取正文，请重新加载。";
+            } else if (access.readAccess === "not_published") {
               state = "not_published";
               message = "该任务尚未发布报告。";
-            } else if (reportState === "unregistered") {
+            } else if (access.readAccess === "unregistered") {
               state = "forbidden";
-              message = "报告已发布，但尚未登记当前身份的读取授权。";
-            } else if (reportState === "published") {
+              message = "报告已发布，但尚未登记不可变读取身份。";
+            } else if (access.readAccess === "never_granted") {
               state = "forbidden";
-              message = "当前身份没有该报告的读取授权。";
+              message = "报告已发布，但当前身份尚无读取授权。";
+            } else {
+              state = "forbidden";
+              message = "当前身份的读取授权已失效或被撤销。";
             }
           } catch {
             // 快照也不可读时保持后端统一的 404 语义，不推断资源是否存在。
@@ -116,7 +123,7 @@ export default function ReportPage() {
         <nav className="breadcrumb" aria-label="位置">
           <Link href="/tasks">任务</Link>
           <span aria-hidden="true">/</span>
-          <span className="mono">{runId.slice(0, 8)}</span>
+          <Link href={`/tasks/${runId}`}>任务详情</Link>
           <span aria-hidden="true">/</span>
           <span>报告</span>
         </nav>
@@ -143,13 +150,14 @@ export default function ReportPage() {
       <nav className="breadcrumb" aria-label="位置">
         <Link href="/tasks">任务</Link>
         <span aria-hidden="true">/</span>
-        <span className="mono">{runId.slice(0, 8)}</span>
+        <Link href={`/tasks/${runId}`}>任务详情</Link>
         <span aria-hidden="true">/</span>
         <span>报告</span>
       </nav>
       <article aria-labelledby="report-title">
         <ReportView report={load.report} />
       </article>
+      <SignoffStatus runId={runId} />
     </div>
   );
 }

@@ -19,7 +19,17 @@ async def build_action_registry(settings: EnvSettings, config: ConfigManager) ->
     path = config.file.runs.retrieval_manifest_path
     from app.runs.actions import Action
 
-    local: list[Action] = [DiligenceAction()] if config.file.runs.diligence_enabled else []
+    local: list[Action] = (
+        [
+            DiligenceAction(
+                settings.llm_api_key.get_secret_value()
+                if settings.llm_api_key is not None
+                else None
+            )
+        ]
+        if config.file.runs.diligence_enabled
+        else []
+    )
     if config.file.runs.diligence_attribution_enabled:
         if not config.file.runs.diligence_enabled or settings.llm_api_key is None:
             raise ConfigError("在线归因需要显式启用 P5 并设置 LLM 密钥")

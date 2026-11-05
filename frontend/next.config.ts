@@ -1,13 +1,13 @@
 import type { NextConfig } from "next";
 
 /**
- * 同源入口：浏览器只访问本站 `/api/v1/*`，由 Next.js 转发到 FastAPI。
- * FastAPI 仍是唯一业务权限执行点；这里不注入令牌、不缓存、不改写正文。
- * 后端地址只在服务端环境变量中配置，不进入浏览器构建产物。
+ * 仅用于本地只读预览：Next rewrites 把 `/api/v1/*` 转发到 FastAPI。
  *
- * 已实测的限制（F0 记录 G-01/G-02/G-03）：Next 外部转发固定改写 Host（changeOrigin），
- * 后端 Origin==Host 校验会拒绝经此入口的同源写请求；默认 30s 转发超时会截断 SSE；
- * 转发响应不附加本文件 headers()。只读页面可用；写命令/SSE 前须冻结同源反向代理方案。
+ * 已实测（F0 G-01/G-03）：Next 外部转发固定把 Host 改成后端地址，后端
+ * Origin==Host 校验会拒绝同源写请求；默认 30s 转发超时会截断 SSE。
+ * 因此创建/取消/恢复/审批与实时 SSE 的生产/验收入口必须使用
+ * `scripts/p7_same_origin_proxy.py`（保留 Host、无读超时、认证 JSON no-store）。
+ * 本文件不注入令牌、不缓存、不改写正文；后端地址只在服务端环境变量中。
  */
 const apiOrigin = process.env.FINTRACE_API_ORIGIN ?? "http://127.0.0.1:8000";
 
@@ -32,8 +32,7 @@ const nextConfig: NextConfig = {
     return [{ source: "/api/v1/:path*", destination: `${apiOrigin}/api/v1/:path*` }];
   },
   async headers() {
-    // 注意：headers() 不作用于 rewrites 转发到外部后端的 /api/v1 响应（已实测）；
-    // 认证响应的 no-store 需由同源反向代理或后端提供，见 F0 记录缺口 G-02。
+    // 页面安全头；认证 JSON 的 no-store 由后端中间件与同源代理共同保证。
     return [{ source: "/:path*", headers: securityHeaders }];
   },
 };

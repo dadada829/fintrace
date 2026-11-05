@@ -32,7 +32,7 @@ export const OUTCOME_TONES: Record<RuleOutcome, "danger" | "ok" | "note" | "warn
 };
 
 export const SECTION_STATUS_LABELS = {
-  completed: "已完成",
+  completed: "已生成",
   unassessed: "未评估",
   not_applicable: "不适用",
 } as const;
@@ -51,7 +51,7 @@ export const GAP_REASON_LABELS: Record<GapReason, string> = {
   period_incomparable: "期间不可比",
   source_mismatch: "来源不符",
   source_unavailable: "来源不可用",
-  policy_unconfigured: "政策未配置",
+  policy_unconfigured: "判断标准尚未确定",
   resource_limit: "资源上限",
   execution_error: "执行错误",
 };
@@ -137,11 +137,14 @@ export function measureName(name: string): string {
   return MEASURE_NAME_LABELS[name] ?? name;
 }
 
-/** 财务值单位：`currency` 只表示“金额”，货币代码另外显示。 */
+/** 财务值单位：常见量级译成中文，`currency` 只表示“金额”，货币代码另外显示。 */
 export function unitLabel(unit: string): string {
   if (unit === "currency") return "";
   if (unit === "ratio") return "比率";
   if (unit === "days") return "天";
+  if (unit === "million") return "百万";
+  if (unit === "billion") return "十亿";
+  if (unit === "thousand") return "千";
   return unit;
 }
 
@@ -171,17 +174,22 @@ export function gapText(gap: InputGap): string {
 
 export function citationLocator(source: CitationSource): string {
   if (source.kind === "table_cell") {
-    const header = source.header_path.length > 0 ? `，表头 ${source.header_path.join(" / ")}` : "";
-    return `表格序 ${source.table_ordinal}，行 ${source.row}，列 ${source.col}${header}`;
+    if (source.page !== null) {
+      return `PDF 第 ${source.page} 页 · ${source.bbox ? "区域定位" : "页级定位"}`;
+    }
+    const header = source.header_path.length > 0 ? ` · 表头 ${source.header_path.join(" / ")}` : "";
+    return `表 ${source.table_ordinal} · 行 ${source.row} · 列 ${source.col}${header}`;
   }
-  const page = source.page !== null ? `第 ${source.page} 页` : "无页码";
-  const anchor = source.source_anchor ? `，锚点 ${source.source_anchor}` : "";
-  return `${page}${anchor}，字符区间 ${source.start}–${source.end}`;
+  if (source.page !== null) {
+    return `PDF 第 ${source.page} 页 · 定位精度见来源页`;
+  }
+  const anchor = source.source_anchor ? ` · 锚点 ${source.source_anchor}` : "";
+  return `页码未提供${anchor}`;
 }
 
 export function receivablePrecisionText(method: ReceivableMethod): string[] {
   return method.reported_precision.map(
-    ([factId, unit, places]) => `${factId}：原单位 ${unit}，原文 ${places} 位小数`,
+    ([, unit, places]) => `原单位 ${unit}：原文 ${places} 位小数`,
   );
 }
 

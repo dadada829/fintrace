@@ -231,6 +231,14 @@ export const documentRefSchema = z.object({
 });
 export type DocumentRef = z.infer<typeof documentRefSchema>;
 
+export const subjectNameSchema = z.object({
+  schema_version: z.literal("p5-subject-name-v1"),
+  name: z.string().min(1).max(256),
+  source: z.literal("sec-registrant-name"),
+  document_sha256: sha256,
+});
+export type SubjectName = z.infer<typeof subjectNameSchema>;
+
 export const analysisScopeSchema = z.object({
   schema_version: z.literal("p5-analysis-scope-v1"),
   entity_id: uuid,
@@ -238,6 +246,8 @@ export const analysisScopeSchema = z.object({
   currency: name,
   periods: z.array(periodSchema).min(1),
   documents: z.array(documentRefSchema).min(1),
+  // 历史报告没有名称快照；缺失时阅读端明确提示，不以当前企业档案补写。
+  subject_name: subjectNameSchema.optional().nullable(),
 });
 export type AnalysisScope = z.infer<typeof analysisScopeSchema>;
 
@@ -312,10 +322,87 @@ export const reportSchema = z.object({
 });
 export type ReportViewPayload = z.infer<typeof reportSchema>;
 
+/**
+ * 受控报告成文（P7）。正文只在服务端完成结构、事实、数字和引用校验后发布；
+ * 历史报告没有该块时，阅读端明确提示“正文未生成”，不以两段模板冒充完整正文。
+ */
+const readerSectionKeySchema = z.enum([
+  "scope",
+  "executive_summary",
+  "financial_analysis",
+  "checks_and_findings",
+  "unresolved",
+  "methodology",
+]);
+export const readerMetricSchema = z.object({
+  metric_id: z.string().regex(/^m\d{2}$/),
+  label: name,
+  value: decimal,
+  unit: name,
+  display: name,
+  period: periodSchema,
+  formula: name,
+  basis: name,
+  claim_ids: z.array(uuid).min(1),
+});
+export type ReaderMetricView = z.infer<typeof readerMetricSchema>;
+
+export const readerParagraphSchema = z.object({
+  text: z.string().min(20),
+  claim_ids: z.array(uuid).default([]),
+  metric_ids: z.array(z.string()).default([]),
+  citation_ids: z.array(uuid).default([]),
+  rule_codes: z.array(name).default([]),
+  hypothesis_ids: z.array(uuid).default([]),
+});
+export type ReaderParagraphView = z.infer<typeof readerParagraphSchema>;
+
+export const readerSectionSchema = z.object({
+  key: readerSectionKeySchema,
+  title: name,
+  paragraphs: z.array(readerParagraphSchema).min(1).max(4),
+});
+export type ReaderSectionView = z.infer<typeof readerSectionSchema>;
+
+export const readerGenerationSchema = z.object({
+  schema_version: z.literal("p7-report-reader-v1"),
+  mode: z.literal("model"),
+  status: z.literal("validated"),
+  call_status: z.literal("succeeded"),
+  configured_model: name,
+  actual_model: name,
+  provider: name,
+  profile_sha256: sha256,
+  request_hash: sha256,
+  prompt_sha256: sha256,
+  report_sha256: sha256,
+  prompt_version: z.enum([
+    "p7-report-writer-prompt-v1",
+    "p7-report-writer-prompt-v2",
+    "p7-report-writer-prompt-v3",
+  ]),
+  usage: z.object({
+    prompt_tokens: z.number().int().nonnegative(),
+    completion_tokens: z.number().int().nonnegative(),
+    total_tokens: z.number().int().positive(),
+  }),
+});
+export type ReaderGenerationView = z.infer<typeof readerGenerationSchema>;
+
+export const readerSchema = z.object({
+  schema_version: z.literal("p7-report-reader-v1"),
+  report_sha256: sha256,
+  generation: readerGenerationSchema,
+  metrics: z.array(readerMetricSchema),
+  sections: z.array(readerSectionSchema).length(6),
+});
+export type ReaderView = z.infer<typeof readerSchema>;
+
 export const reportPayloadSchema = z.object({
   report: reportSchema,
   markdown: z.string().optional(),
   grounding: z.record(z.string(), z.unknown()).optional(),
+  reader: readerSchema.optional(),
 });
 export type ReportPayloadView = z.infer<typeof reportPayloadSchema>;
 

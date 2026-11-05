@@ -1,61 +1,67 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="27" failures="0" errors="0" time="6.065794">
-    <testsuite name="tests/integration/real-api.test.ts" timestamp="2026-11-02T17:35:32.787Z" hostname="wyh" tests="17" failures="0" errors="0" skipped="0" time="0.450165">
-        <testcase classname="tests/integration/real-api.test.ts" name="认证读取真实可见任务（同源入口） &gt; fe-owner 只看到自己创建的 run，响应通过前端运行时契约" time="0.0680905">
+<testsuites name="vitest tests" tests="30" failures="0" errors="0" time="8.9510375">
+    <testsuite name="tests/integration/real-api.test.ts" timestamp="2026-11-04T02:49:47.798Z" hostname="wyh" tests="17" failures="0" errors="0" skipped="0" time="0.7711505">
+        <testcase classname="tests/integration/real-api.test.ts" name="认证读取真实可见任务（同源入口） &gt; fe-owner 只看到自己创建的 run，响应通过前端运行时契约" time="0.0883009">
         </testcase>
-        <testcase classname="tests/integration/real-api.test.ts" name="认证读取真实可见任务（同源入口） &gt; fe-peer 只看到自己的 run" time="0.0313591">
+        <testcase classname="tests/integration/real-api.test.ts" name="认证读取真实可见任务（同源入口） &gt; fe-peer 只看到自己的 run" time="0.0500693">
         </testcase>
-        <testcase classname="tests/integration/real-api.test.ts" name="认证读取真实可见任务（同源入口） &gt; fe-auditor（view_all_runs）看到全部 run；键集分页无重复无遗漏" time="0.10037">
+        <testcase classname="tests/integration/real-api.test.ts" name="认证读取真实可见任务（同源入口） &gt; fe-auditor（view_all_runs）看到全部 run；键集分页无重复无遗漏" time="0.2611794">
         </testcase>
-        <testcase classname="tests/integration/real-api.test.ts" name="认证读取真实可见任务（同源入口） &gt; 状态过滤由服务端执行" time="0.0212718">
+        <testcase classname="tests/integration/real-api.test.ts" name="认证读取真实可见任务（同源入口） &gt; 状态过滤由服务端执行" time="0.0328158">
         </testcase>
-        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 缺少 Authorization → 401 SYS_1004（信封完整）" time="0.0066229">
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 缺少 Authorization → 401 SYS_1004（信封完整）" time="0.0041086">
         </testcase>
-        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 格式非法的令牌 → unauthorized" time="0.0063524">
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 格式非法的令牌 → unauthorized" time="0.0041799">
         </testcase>
-        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 格式合法但未登记的令牌 → unauthorized" time="0.0083541">
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 格式合法但未登记的令牌 → unauthorized" time="0.0115812">
         </testcase>
-        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 已禁用主体 → unauthorized" time="0.0107693">
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 已禁用主体 → unauthorized" time="0.0151582">
         </testcase>
-        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 缺 view_run → forbidden 403 SYS_1005" time="0.0211018">
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 缺 view_run → forbidden 403 SYS_1005" time="0.0277473">
         </testcase>
-        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 跨主体读取他人 run 快照 → 404（不泄露存在性），与随机 UUID 无法区分" time="0.030941">
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 跨主体读取他人 run 快照 → 404（不泄露存在性），与随机 UUID 无法区分" time="0.0686872">
         </testcase>
-        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 篡改游标 → 422 validation" time="0.0156475">
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 篡改游标 → 422 validation" time="0.0326855">
         </testcase>
-        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 旧 run 入口在 P7 开启时同样拒绝匿名/跨主体（防旁路）" time="0.0236625">
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 旧 run 入口在 P7 开启时同样拒绝匿名/跨主体（防旁路）" time="0.0252289">
         </testcase>
-        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 跨来源写请求被后端拒绝（403）" time="0.0090421">
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 跨来源写请求被后端拒绝（403）" time="0.0296343">
         </testcase>
-        <testcase classname="tests/integration/real-api.test.ts" name="同源入口行为（记录实测值，供部署冻结） &gt; 页面响应带安全头，且不暴露框架标识" time="0.0082929">
+        <testcase classname="tests/integration/real-api.test.ts" name="同源入口行为（记录实测值，供部署冻结） &gt; 页面响应带安全头，且不暴露框架标识" time="0.004005">
         </testcase>
-        <testcase classname="tests/integration/real-api.test.ts" name="同源入口行为（记录实测值，供部署冻结） &gt; API 转发不向浏览器泄露后端内部地址" time="0.0403946">
+        <testcase classname="tests/integration/real-api.test.ts" name="同源入口行为（记录实测值，供部署冻结） &gt; API 转发不向浏览器泄露后端内部地址" time="0.0530711">
         </testcase>
-        <testcase classname="tests/integration/real-api.test.ts" name="同源入口行为（记录实测值，供部署冻结） &gt; [缺口 G-02] 认证读取响应带 Cache-Control: no-store" time="0.0338544">
+        <testcase classname="tests/integration/real-api.test.ts" name="同源入口行为（记录实测值，供部署冻结） &gt; [缺口 G-02] 认证读取响应带 Cache-Control: no-store" time="0.0439808">
         </testcase>
-        <testcase classname="tests/integration/real-api.test.ts" name="同源入口行为（记录实测值，供部署冻结） &gt; [缺口 G-01] 同源写请求经同源入口通过 Origin 校验（终态 run 取消 → 409，无副作用）" time="0.0104882">
+        <testcase classname="tests/integration/real-api.test.ts" name="同源入口行为（记录实测值，供部署冻结） &gt; [缺口 G-01] 同源写请求经同源入口通过 Origin 校验（终态 run 取消 → 409，无副作用）" time="0.0152826">
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/reports.test.ts" timestamp="2026-11-02T17:35:32.802Z" hostname="wyh" tests="10" failures="0" errors="0" skipped="0" time="5.615629">
-        <testcase classname="tests/integration/reports.test.ts" name="读取真实已发布报告 &gt; fe-owner 经同源入口读取本人已发布报告，响应通过运行时契约" time="0.6392718">
+    <testsuite name="tests/integration/reports.test.ts" timestamp="2026-11-04T02:49:47.806Z" hostname="wyh" tests="13" failures="0" errors="0" skipped="0" time="8.179887">
+        <testcase classname="tests/integration/reports.test.ts" name="读取真实已发布报告 &gt; fe-owner 经同源入口读取本人已发布报告，响应通过运行时契约" time="0.6498581">
         </testcase>
-        <testcase classname="tests/integration/reports.test.ts" name="读取真实已发布报告 &gt; 计算依赖按 (runId, claimId) 读取，输入值保持字符串" time="1.2639432">
+        <testcase classname="tests/integration/reports.test.ts" name="读取真实已发布报告 &gt; HTML 引用经真实 API 返回目标单元格与稳定格身份" time="1.1288013">
         </testcase>
-        <testcase classname="tests/integration/reports.test.ts" name="读取真实已发布报告 &gt; 派生值展开后保留角色与全部输入事实" time="1.2140699">
+        <testcase classname="tests/integration/reports.test.ts" name="读取真实已发布报告 &gt; PDF 引用经真实 API 返回真实页码、bbox 与受保护原件" time="0.6874574">
         </testcase>
-        <testcase classname="tests/integration/reports.test.ts" name="读取真实已发布报告 &gt; 引用读取返回引用对象与关联数值" time="1.37723">
+        <testcase classname="tests/integration/reports.test.ts" name="读取真实已发布报告 &gt; 直接数值从冻结输入解析指标名称，文档名与报告登记身份绑定" time="1.0403375">
         </testcase>
-        <testcase classname="tests/integration/reports.test.ts" name="读取真实已发布报告 &gt; 尚未发布的 run：报告 404，但快照状态可区分 not_published" time="0.0393102">
+        <testcase classname="tests/integration/reports.test.ts" name="读取真实已发布报告 &gt; 计算依赖按 (runId, claimId) 读取，输入值保持字符串" time="0.9978649">
         </testcase>
-        <testcase classname="tests/integration/reports.test.ts" name="报告授权与资源隔离 &gt; 有报告全局能力但无该报告 read 授权 → 404（不泄露存在性）" time="0.0165673">
+        <testcase classname="tests/integration/reports.test.ts" name="读取真实已发布报告 &gt; 派生值展开后保留角色与全部输入事实" time="1.1228616">
         </testcase>
-        <testcase classname="tests/integration/reports.test.ts" name="报告授权与资源隔离 &gt; 跨主体读取他人报告 → 与随机 UUID 同为拒绝，不可区分" time="0.0305568">
+        <testcase classname="tests/integration/reports.test.ts" name="读取真实已发布报告 &gt; 引用读取返回引用对象与关联数值" time="1.0716779">
         </testcase>
-        <testcase classname="tests/integration/reports.test.ts" name="报告授权与资源隔离 &gt; 缺少 view_report_content → 403（不是 404）" time="0.013443">
+        <testcase classname="tests/integration/reports.test.ts" name="读取真实已发布报告 &gt; 尚未发布的 run：报告 404，但快照状态可区分 not_published" time="0.0962209">
         </testcase>
-        <testcase classname="tests/integration/reports.test.ts" name="报告授权与资源隔离 &gt; 跨 run 的 claim/citation 不能读取" time="1.0029494">
+        <testcase classname="tests/integration/reports.test.ts" name="报告授权与资源隔离 &gt; 有报告全局能力但无该报告 read 授权 → 404（不泄露存在性）" time="0.021401">
         </testcase>
-        <testcase classname="tests/integration/reports.test.ts" name="报告授权与资源隔离 &gt; 匿名读取 → 401" time="0.005212">
+        <testcase classname="tests/integration/reports.test.ts" name="报告授权与资源隔离 &gt; 跨主体读取他人报告 → 与随机 UUID 同为拒绝，不可区分" time="0.0418611">
+        </testcase>
+        <testcase classname="tests/integration/reports.test.ts" name="报告授权与资源隔离 &gt; 缺少 view_report_content → 403（不是 404）" time="0.0246576">
+        </testcase>
+        <testcase classname="tests/integration/reports.test.ts" name="报告授权与资源隔离 &gt; 跨 run 的 claim/citation 不能读取" time="1.2887415">
+        </testcase>
+        <testcase classname="tests/integration/reports.test.ts" name="报告授权与资源隔离 &gt; 匿名读取 → 401" time="0.0041393">
         </testcase>
     </testsuite>
 </testsuites>

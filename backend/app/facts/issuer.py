@@ -298,3 +298,20 @@ def identify_issuer(
     if parsed.source_kind in {SourceKind.NATIVE_PDF, SourceKind.SCANNED_PDF}:
         return _pdf_identity(parsed, catalog)
     return IssuerResolution(None, "issuer_source_unsupported", ())
+
+
+def source_registrant_name(raw: bytes, source_kind: SourceKind) -> tuple[str, str] | None:
+    """从冻结文件本身返回唯一注册人名称及依据；歧义或缺失时不返回。
+
+    只支持 HTML 申报文件的 SEC 封面字段，因为这里不重新解析 PDF；PDF 报告
+    宁可不显示名称，也不使用可变的公司档案或文件名补写。
+    """
+    if source_kind is not SourceKind.HTML_FILING:
+        return None
+    resolution = _sec_identity(raw)
+    if resolution.identity is None or not resolution.identity.name:
+        return None
+    name = " ".join(resolution.identity.name.split())
+    if not name:
+        return None
+    return name, "sec-registrant-name"

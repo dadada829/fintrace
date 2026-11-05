@@ -152,6 +152,7 @@ async def create_run(
     workflow_request: dict[str, Any] | None = None,
     create_request: tuple[str, uuid.UUID, str] | None = None,
     existing_request: Callable[[AsyncSession], Awaitable[Run | None]] | None = None,
+    precondition: Callable[[AsyncSession], Awaitable[None]] | None = None,
     on_create: Callable[[AsyncSession, Run], Awaitable[None]] | None = None,
 ) -> Run:
     """创建事务：先校验，再一次性写 run + 全部步骤 + 事件，同事务提交。
@@ -162,6 +163,7 @@ async def create_run(
 
     P6 的两个可选钩子必须与创建同事务：
 
+    - `precondition`：在写 run 之前、同一事务内重验主体/资源授权与预算天花板；
     - `existing_request`：先查服务端请求去重表；并发丢响应时返回原 run，而不是
       再建一个治理 run/审批/外发；
     - `on_create`：在 run/steps flush 之后、commit 之前写治理请求、审批、资源 pin、
@@ -219,6 +221,8 @@ async def create_run(
         trace_id=trace_id,
     )
     async with factory() as session:
+        if precondition is not None:
+            await precondition(session)
         if existing_request is not None:
             existing = await existing_request(session)
             if existing is not None:
@@ -790,11 +794,13 @@ async def commit_local_step(
     worker_instance: str,
     fencing_token: int,
     write_result: Callable[[AsyncSession, Run, RunStep], Awaitable[dict[str, Any]]],
+    allow_metered: bool = False,
 ) -> None:
-    """本地结果写入、步骤成功及事件一次提交；无供应商回执或虚构用量。
+    """本地结果写入、步骤成功及事件一次提交。
 
-    write_result 只执行短事务内的版本核对/领域写入，计算及读取必须事先完成。
-    回调不能自行 commit/rollback。unknown 不可通过本地提交绕过对账。
+    默认只接受无供应商回执的步骤。`allow_metered=True` 仅供同一步骤内已完成
+    MeteredContext 结算的模型成文使用：必须没有未确认发送、没有未闭合预留，
+    回执本身保留用于对账；禁止借这个开关绕过模型发送的结算。
     """
     async with factory() as session, session.begin():
         run = await lock_run(
@@ -804,16 +810,20 @@ async def commit_local_step(
         step = await session.get(RunStep, step_id, with_for_update=True)
         if step is None or step.run_id != run_id:
             raise RunNotFoundError("步骤不存在", details={"step_id": str(step_id)})
-        if step.status != StepStatus.RUNNING or step.receipt is not None:
+        if step.status != StepStatus.RUNNING:
+            raise InvalidTransitionError("本地提交只接受 running 步骤")
+        if step.receipt is not None and not allow_metered:
             raise InvalidTransitionError("本地提交只接受无外调回执的 running 步骤")
         verify_canonical_args(
             step.canonical_args,
             step.canonical_args_sha256,
             canonicalization_version=step.canonicalization_version,
         )
+        if allow_metered and pending_model_calls(step):
+            raise InvalidTransitionError("存在未确认模型发送，不能提交结果")
         if await _open_refs_with_prefix(session, run_id, ref_prefix(step.step_id, step.attempt)):
-            raise InvalidTransitionError("本地提交不能带供应商预留")
-        if (
+            raise InvalidTransitionError("存在未闭合预留，不能提交结果")
+        if not allow_metered and (
             await session.scalar(
                 select(RunEvent.event_id)
                 .where(

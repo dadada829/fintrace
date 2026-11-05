@@ -1,40 +1,42 @@
 "use client";
 
 /**
- * 结论与发现：已核实发现、待核实/被排除命题（含支持证据与反证）、风险排序。
+ * 主要结论：把读者最需要判断的三件事分开呈现：
  *
- * 后端在规则全部未触发或未评估时可能没有任何 finding/hypothesis；
- * 此时必须如实说明“未形成已核实发现”，不能把空列表当成“无风险”。
+ * 1. 已完成的检查——按规则种类列出来自真实规则记录的业务检查；
+ * 2. 检查结果——已评估的期间检查项、触发情况和已核实发现；
+ * 3. 尚无法判断的事项——未评估的规则种类、期间检查项和已知原因。
+ *
+ * 规则种类与按期间展开的检查项分开计数，不把“32 个检查项”写成“32 种规则”。
+ * 没有 finding/hypothesis 时如实说明“未形成已核实发现”，不把空列表当成“无风险”。
  */
+import {
+  citationAnchorId,
+  citationNumberLabel,
+  findingAnchorId,
+  hypothesisAnchorId,
+  type ReportIndexes,
+} from "@/lib/reports/business";
 import {
   EVIDENCE_SOURCE_KIND_LABELS,
   HYPOTHESIS_STATUS_LABELS,
   HYPOTHESIS_STATUS_TONES,
   SEVERITY_LABELS,
   SEVERITY_TONES,
-  citationLocator,
-  citationAnchor,
-  valueText,
 } from "@/lib/reports/labels";
-import type {
-  CitationViewPayload,
-  ClaimPayload,
-  HypothesisView,
-  ReportViewPayload,
-} from "@/lib/reports/payload";
+import type { HypothesisView, ReportViewPayload } from "@/lib/reports/payload";
+import { kindOutcomeText, summarizeReport } from "@/lib/reports/summary";
 
 import { FindingCard } from "./FindingCard";
 
-function claimLabel(claim: ClaimPayload | undefined, id: string): string {
-  return claim ? valueText(claim.value, claim.unit, claim.currency) : id.slice(0, 8);
-}
-
 function HypothesisCard({
   hypothesis,
-  citationById,
+  number,
+  indexes,
 }: {
   hypothesis: HypothesisView;
-  citationById: Map<string, CitationViewPayload>;
+  number: number;
+  indexes: ReportIndexes;
 }) {
   const groups = [
     { key: "supports", title: "支持证据", className: "evidence-item--supports" },
@@ -42,14 +44,12 @@ function HypothesisCard({
   ] as const;
 
   return (
-    <article className="hypothesis" aria-labelledby={`hypothesis-${hypothesis.hypothesis_id}`}>
+    <article className="hypothesis" id={hypothesisAnchorId(number)}>
       <div className="hypothesis__head">
-        <h4 id={`hypothesis-${hypothesis.hypothesis_id}`}>
-          {hypothesis.statement}
+        <h4>
+          待核实事项 {number}：{hypothesis.statement}
         </h4>
-        <span
-          className={`badge badge--${HYPOTHESIS_STATUS_TONES[hypothesis.status]}`}
-        >
+        <span className={`badge badge--${HYPOTHESIS_STATUS_TONES[hypothesis.status]}`}>
           {HYPOTHESIS_STATUS_LABELS[hypothesis.status]}
         </span>
       </div>
@@ -66,28 +66,22 @@ function HypothesisCard({
             </h5>
             <ul className="evidence-list">
               {links.map((link) => (
-                <li
-                  key={link.evidence_id}
-                  className={`evidence-item ${group.className}`}
-                >
+                <li key={link.evidence_id} className={`evidence-item ${group.className}`}>
                   <div>{link.judgment}</div>
                   <div className="claim-input__meta">
-                    来源类型：{EVIDENCE_SOURCE_KIND_LABELS[link.source_kind]}；判断者：
-                    {link.judge_id}
+                    来源类型：{EVIDENCE_SOURCE_KIND_LABELS[link.source_kind]}
                   </div>
                   <ul className="chips">
-                    {link.citation_ids.map((citationId) => {
-                      const citation = citationById.get(citationId);
-                      return (
-                        <li key={citationId}>
-                          <a className="chip" href={`#${citationAnchor(citationId)}`}>
-                            {citation
-                              ? citationLocator(citation.source)
-                              : `引用 ${citationId.slice(0, 8)}`}
-                          </a>
-                        </li>
-                      );
-                    })}
+                    {link.citation_ids.map((citationId) => (
+                      <li key={citationId}>
+                        <a
+                          className="chip"
+                          href={`#${citationAnchorId(indexes.citationNumber.get(citationId) ?? 0)}`}
+                        >
+                          {citationNumberLabel(indexes, citationId)}
+                        </a>
+                      </li>
+                    ))}
                   </ul>
                 </li>
               ))}
@@ -96,21 +90,45 @@ function HypothesisCard({
         );
       })}
       {hypothesis.status === "open" && hypothesis.evidence.length === 0 ? (
-        <p className="report-note">尚无登记证据；待核实命题不作为已核实发现。</p>
+        <p className="report-note">尚无登记证据；待核实事项不作为已核实发现。</p>
       ) : null}
     </article>
   );
 }
 
-export function FindingsList({ payload }: { payload: ReportViewPayload }) {
-  const claimById = new Map(payload.claims.map((claim) => [claim.claim_id, claim]));
-  const citationById = new Map(
-    payload.citations.map((citation) => [citation.citation_id, citation]),
-  );
+function resultSentence(payload: ReportViewPayload, summary: ReturnType<typeof summarizeReport>) {
+  if (summary.evaluatedItems === 0) return "本次没有已完成评估的期间检查项。";
+  const parts: string[] = [];
+  if (summary.triggeredItems > 0) parts.push(`触发 ${summary.triggeredItems} 项`);
+  if (summary.clearItems > 0) parts.push(`未触发 ${summary.clearItems} 项`);
+  if (summary.notApplicableItems > 0) parts.push(`不适用 ${summary.notApplicableItems} 项`);
+  const outcomes =
+    summary.triggeredItems === 0 && summary.notApplicableItems === 0
+      ? "均未触发"
+      : parts.join("、");
+  const findings =
+    payload.findings.length === 0
+      ? "未形成已核实发现"
+      : `已形成 ${payload.findings.length} 条已核实发现`;
+  const hypotheses =
+    payload.hypotheses.length === 0
+      ? "没有待核实或已排除事项"
+      : `另有 ${payload.hypotheses.length} 条待核实或已排除事项`;
+  return `${summary.evaluatedItems} 个期间检查项已评估，${outcomes}；${findings}，${hypotheses}。`;
+}
+
+export function FindingsList({
+  payload,
+  indexes,
+}: {
+  payload: ReportViewPayload;
+  indexes: ReportIndexes;
+}) {
+  const summary = summarizeReport(payload);
+  const findingById = new Map(payload.findings.map((finding) => [finding.finding_id, finding]));
   const hypothesisById = new Map(
     payload.hypotheses.map((hypothesis) => [hypothesis.hypothesis_id, hypothesis]),
   );
-  const findingById = new Map(payload.findings.map((finding) => [finding.finding_id, finding]));
 
   return (
     <section
@@ -120,42 +138,114 @@ export function FindingsList({ payload }: { payload: ReportViewPayload }) {
     >
       <div className="report-section__head">
         <h2 className="report-section__title" id="report-findings-title">
-          结论与发现
+          主要结论
         </h2>
         <span className="report-section__count">
-          已核实发现 {payload.findings.length} · 待核实及被排除命题 {payload.hypotheses.length}
+          规则 {summary.totalKinds} 类 · 期间检查项 {summary.totalItems} 个
         </span>
       </div>
 
-      {payload.findings.length === 0 ? (
-        <p className="report-note" role="status">
-          本报告未形成已核实发现；未评估规则不属于已排除风险。
-        </p>
-      ) : (
-        payload.findings.map((finding) => (
-          <FindingCard
-            key={finding.finding_id}
-            finding={finding}
-            hypothesis={hypothesisById.get(finding.hypothesis_id)}
-            claimById={claimById}
-            citationById={citationById}
-            claimLabel={claimLabel}
-          />
-        ))
-      )}
+      <div className="report-conclusions">
+        <article className="conclusion-block">
+          <h3 className="conclusion-block__title">已完成的检查</h3>
+          {summary.evaluatedKinds.length === 0 ? (
+            <p>本次没有已完成评估的检查。</p>
+          ) : (
+            <>
+              <p className="conclusion-block__summary">
+                {summary.completedKinds.length} 类业务检查已完成全部期间评估
+                {summary.partialKinds.length > 0
+                  ? `；${summary.partialKinds.length} 类仍有未评估项`
+                  : ""}
+                。
+              </p>
+              <ul className="check-list">
+                {summary.evaluatedKinds.map((kind) => (
+                  <li key={kind.code}>
+                    <span className="check-list__name">
+                      <span className="rule-code">{kind.code}</span>
+                      {kind.name}
+                    </span>
+                    <span className="check-list__result">
+                      {kind.items} 个期间检查项 · {kindOutcomeText(kind)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </article>
 
-      <h3 className="report-subtitle">待核实及被排除假设（{payload.hypotheses.length}）</h3>
-      {payload.hypotheses.length === 0 ? (
-        <p className="report-note">本报告没有待核实或已排除的命题。</p>
-      ) : (
-        payload.hypotheses.map((hypothesis) => (
-          <HypothesisCard
-            key={hypothesis.hypothesis_id}
-            hypothesis={hypothesis}
-            citationById={citationById}
-          />
-        ))
-      )}
+        <article className="conclusion-block">
+          <h3 className="conclusion-block__title">检查结果</h3>
+          <p className="conclusion-block__lead">{resultSentence(payload, summary)}</p>
+          <p className="report-note">
+            报告结构已生成 {summary.totalSections} 节（{summary.unassessedSections} 节未评估）；
+            章节已生成不等于业务检查已完成。
+          </p>
+        </article>
+
+        <article className="conclusion-block">
+          <h3 className="conclusion-block__title">尚无法判断的事项</h3>
+          {summary.unassessedItems === 0 ? (
+            <p>本次没有未评估的期间检查项。</p>
+          ) : (
+            <>
+              <p className="conclusion-block__lead">
+                {summary.unassessedKinds.length} 类业务检查、{summary.unassessedItems}{" "}
+                个期间检查项尚未评估。
+              </p>
+              <ul className="gap-list">
+                {summary.unassessedByReason.map((group) => (
+                  <li key={group.reason}>
+                    <span className="gap-list__reason">{group.label}</span>
+                    <span className="gap-list__count">{group.items} 个期间检查项</span>
+                    <p className="gap-list__kinds">
+                      {group.kinds.map((kind) => kind.name).join("、")}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+              <p className="report-note">
+                已评估项未触发只表示在现有检查规则和证据范围内未发现问题；未评估不等于没有风险，相关部分不能据此排除。
+                详细原因见“未评估事项”。
+              </p>
+            </>
+          )}
+        </article>
+      </div>
+
+      {payload.findings.length > 0 ? (
+        <div className="report-block">
+          <h3 className="report-subtitle">已核实发现（{payload.findings.length}）</h3>
+          {payload.findings.map((finding) => {
+            const number = indexes.findingNumber.get(finding.finding_id) ?? 0;
+            return (
+              <FindingCard
+                key={finding.finding_id}
+                finding={finding}
+                number={number}
+                hypothesis={hypothesisById.get(finding.hypothesis_id)}
+                indexes={indexes}
+              />
+            );
+          })}
+        </div>
+      ) : null}
+
+      {payload.hypotheses.length > 0 ? (
+        <div className="report-block">
+          <h3 className="report-subtitle">待核实与被排除事项（{payload.hypotheses.length}）</h3>
+          {payload.hypotheses.map((hypothesis) => (
+            <HypothesisCard
+              key={hypothesis.hypothesis_id}
+              hypothesis={hypothesis}
+              number={indexes.hypothesisNumber.get(hypothesis.hypothesis_id) ?? 0}
+              indexes={indexes}
+            />
+          ))}
+        </div>
+      ) : null}
 
       {payload.ranking.length > 0 ? (
         <div className="report-block">
@@ -176,13 +266,16 @@ export function FindingsList({ payload }: { payload: ReportViewPayload }) {
               <tbody>
                 {payload.ranking.map((rank) => {
                   const finding = findingById.get(rank.finding_id);
+                  const number = indexes.findingNumber.get(rank.finding_id);
                   return (
                     <tr key={rank.finding_id}>
                       <td className="wrap">
-                        {finding ? (
-                          <a href={`#finding-${rank.finding_id}`}>{finding.assertion}</a>
+                        {finding && number ? (
+                          <a href={`#${findingAnchorId(number)}`}>
+                            发现 {number}：{finding.assertion}
+                          </a>
                         ) : (
-                          rank.finding_id
+                          "未登记发现"
                         )}
                       </td>
                       <td>

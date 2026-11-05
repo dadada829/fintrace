@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * 报告主视图：先校验 payload 契约，再渲染身份、内容与未评估/限制。
+ * 报告主视图：先校验 payload 契约，再渲染面向读者的报告内容。
  *
- * 不支持的 payload 版本或结构偏差都会显式停止渲染（不猜字段、不继续错位展示），
- * 与 F0 的“未知 schema_version → 版本不兼容”约定一致。
+ * 不支持的 payload 版本或结构偏差会显式停止渲染；错误信息不展示哈希、
+ * 制品 ID 或版本号，避免把内部标识带给普通读者。
  */
 import { useMemo } from "react";
 import { ZodError } from "zod";
@@ -12,8 +12,6 @@ import { ZodError } from "zod";
 import { StatusView } from "@/components/StatusView";
 import type { ReportDocument } from "@/lib/api/schemas";
 import {
-  REPORT_PAYLOAD_V2,
-  REPORT_PAYLOAD_V3,
   isSupportedReportPayloadVersion,
   parseReportPayload,
   reportPayloadVersion,
@@ -25,64 +23,51 @@ import { ReportPayload } from "./ReportPayload";
 
 type ParsedPayload =
   | { kind: "ok"; data: ReportPayloadView }
-  | { kind: "unsupported"; version: string | null }
-  | { kind: "invalid"; issues: string[] };
+  | { kind: "unsupported" }
+  | { kind: "invalid" };
 
 export function ReportView({ report }: { report: ReportDocument }) {
   const parsed = useMemo<ParsedPayload>(() => {
     const version = reportPayloadVersion(report.payload);
-    if (!isSupportedReportPayloadVersion(version)) {
-      return { kind: "unsupported", version };
-    }
+    if (!isSupportedReportPayloadVersion(version)) return { kind: "unsupported" };
     try {
       return { kind: "ok", data: parseReportPayload(report.payload) };
     } catch (error) {
-      if (error instanceof ZodError) {
-        return {
-          kind: "invalid",
-          issues: error.issues
-            .slice(0, 5)
-            .map((issue) => `${issue.path.join(".") || "payload"}：${issue.message}`),
-        };
-      }
-      return { kind: "invalid", issues: ["报告载荷无法解析"] };
+      if (error instanceof ZodError) return { kind: "invalid" };
+      return { kind: "invalid" };
     }
   }, [report.payload]);
 
   if (parsed.kind !== "ok") {
-    const detail =
-      parsed.kind === "unsupported"
-        ? `报告载荷版本为 ${parsed.version ?? "未知"}；本页只支持 ${REPORT_PAYLOAD_V2} 与 ${REPORT_PAYLOAD_V3}。`
-        : `报告载荷结构与前端契约不符：${parsed.issues.join("；")}`;
     return (
       <div className="report">
-        <header>
+        <header className="report-heading">
           <h1 className="report-title" id="report-title">
-            已发布财务尽调报告
+            财务尽调报告
           </h1>
-          <p className="report-title__meta">
-            Run <span className="mono">{report.source_run_id}</span> · 版本 v{report.version} ·
-            发布摘要 <span className="mono">{report.published_sha256}</span>
-          </p>
+          <p className="report-period">分析对象与期间：报告内容暂不可读</p>
         </header>
-        <StatusView state="incompatible" detail={detail} />
+        <StatusView
+          state="incompatible"
+          detail={
+            parsed.kind === "unsupported"
+              ? "该报告的内容版本不受当前页面支持，请联系系统管理员或改用最新页面。"
+              : "该报告的内容结构不完整，暂时无法展示；请联系系统管理员核查。"
+          }
+        />
       </div>
     );
   }
 
   return (
     <div className="report">
-      <header>
-        <h1 className="report-title" id="report-title">
-          已发布财务尽调报告
-        </h1>
-        <p className="report-title__meta">
-          Run <span className="mono">{report.source_run_id}</span> · 版本 v{report.version} ·
-          阅读契约 {report.schema_version}
-        </p>
-      </header>
-      <ReportHeader report={report} payload={parsed.data.report} />
-      <ReportPayload payload={parsed.data} runId={report.source_run_id} />
+      <ReportHeader payload={parsed.data.report} documentNames={report.document_names} />
+      <ReportPayload
+        payload={parsed.data}
+        runId={report.source_run_id}
+        claimMetrics={report.claim_metrics}
+        documentNames={report.document_names}
+      />
     </div>
   );
 }

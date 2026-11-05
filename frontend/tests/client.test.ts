@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { apiGet } from "@/lib/api/client";
+import { apiGet, apiGetBytes } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import { listRuns } from "@/lib/api/runs";
 import { runListPageSchema } from "@/lib/api/schemas";
@@ -32,6 +32,10 @@ function envelope(code: string, message: string, data: unknown = null, details?:
   return { code, message, data, trace_id: "trace-abc", details: details ?? null };
 }
 
+function asFetch(fn: unknown): typeof fetch {
+  return fn as unknown as typeof fetch;
+}
+
 async function failure(promise: Promise<unknown>): Promise<ApiError> {
   try {
     await promise;
@@ -59,6 +63,142 @@ describe("apiGet 请求形态", () => {
     await expect(
       apiGet("https://evil.example/x", runListPageSchema, { token: TOKEN, fetchImpl: respond(200, {}) }),
     ).rejects.toThrow("同源");
+  });
+});
+
+describe("apiGetBytes 认证 Range", () => {
+  const bytes = Uint8Array.from({ length: 10 }, (_, index) => index + 1);
+
+  function rangedFetch(options?: { etag?: string; badRange?: boolean; contentType?: string }) {
+    return vi.fn(async (_input: string, init: RequestInit) => {
+      const range = new Headers(init.headers).get("Range") ?? "";
+      const match = /^bytes=(\d+)-(\d+)$/.exec(range);
+      if (!match) throw new Error("缺少 Range");
+      const start = Number(match[1]);
+      const end = Math.min(Number(match[2]), bytes.length - 1);
+      const body = bytes.slice(start, end + 1);
+      return new Response(body, {
+        status: 206,
+        headers: {
+          "Content-Type": options?.contentType ?? "application/pdf",
+          "Content-Range": options?.badRange
+            ? "bytes 0-1/10"
+            : `bytes ${start}-${end}/${bytes.length}`,
+          ETag: options?.etag ?? '"same"',
+        },
+      });
+    });
+  }
+
+  it("按 Range 分段请求、校验 Content-Range/ETag 并原样拼装", async () => {
+    const fetchImpl = rangedFetch();
+    const result = await apiGetBytes(
+      "/p7/runs/r/sources/d/file",
+      { token: TOKEN, fetchImpl: asFetch(fetchImpl) },
+      "application/pdf",
+      4,
+    );
+    expect([...new Uint8Array(result)]).toEqual([...bytes]);
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
+    for (const [, init] of fetchImpl.mock.calls as unknown as [string, RequestInit][]) {
+      expect((init.headers as Record<string, string>).Authorization).toBe(`Bearer ${TOKEN}`);
+      expect((init.headers as Record<string, string>).Range).toMatch(/^bytes=\d+-\d+$/);
+      expect(init.cache).toBe("no-store");
+    }
+  });
+
+  it("服务端忽略 Range 返回 200 时接受完整响应", async () => {
+    const fetchImpl = vi.fn(async () =>
+      new Response(bytes, {
+        status: 200,
+        headers: { "Content-Type": "application/pdf", ETag: '"full"' },
+      }),
+    );
+    const result = await apiGetBytes(
+      "/p7/runs/r/sources/d/file",
+      { token: TOKEN, fetchImpl: asFetch(fetchImpl) },
+      "application/pdf",
+      4,
+    );
+    expect([...new Uint8Array(result)]).toEqual([...bytes]);
+  });
+
+  it("Content-Range 不连续/格式非法 → incompatible", async () => {
+    const error = await failure(
+      apiGetBytes(
+        "/p7/runs/r/sources/d/file",
+        { token: TOKEN, fetchImpl: asFetch(rangedFetch({ badRange: true })) },
+        "application/pdf",
+        4,
+      ),
+    );
+    expect(error.kind).toBe("incompatible");
+  });
+
+  it("分段读取中 ETag 变化 → conflict，不混合两份原件", async () => {
+    let calls = 0;
+    const fetchImpl = vi.fn(async (_input: string, init: RequestInit) => {
+      const range = new Headers(init.headers).get("Range") ?? "";
+      const match = /^bytes=(\d+)-(\d+)$/.exec(range);
+      const start = Number(match![1]);
+      const end = Math.min(Number(match![2]), bytes.length - 1);
+      calls += 1;
+      return new Response(bytes.slice(start, end + 1), {
+        status: 206,
+        headers: {
+          "Content-Type": "application/pdf",
+          "Content-Range": `bytes ${start}-${end}/${bytes.length}`,
+          ETag: calls === 1 ? '"v1"' : '"v2"',
+        },
+      });
+    });
+    const error = await failure(
+      apiGetBytes(
+        "/p7/runs/r/sources/d/file",
+        { token: TOKEN, fetchImpl: asFetch(fetchImpl) },
+        "application/pdf",
+        4,
+      ),
+    );
+    expect(error.kind).toBe("conflict");
+  });
+
+  it("主动取消在途分段 → aborted", async () => {
+    const controller = new AbortController();
+    const fetchImpl = vi.fn(async (_input: string, init: RequestInit) => {
+      const range = new Headers(init.headers).get("Range") ?? "";
+      const match = /^bytes=(\d+)-(\d+)$/.exec(range);
+      const start = Number(match![1]);
+      if (start > 0) throw new DOMException("aborted", "AbortError");
+      return new Response(bytes.slice(0, 4), {
+        status: 206,
+        headers: {
+          "Content-Type": "application/pdf",
+          "Content-Range": `bytes 0-3/${bytes.length}`,
+          ETag: '"v1"',
+        },
+      });
+    });
+    const pending = apiGetBytes(
+      "/p7/runs/r/sources/d/file",
+      { token: TOKEN, fetchImpl: asFetch(fetchImpl), signal: controller.signal },
+      "application/pdf",
+      4,
+    );
+    controller.abort();
+    expect((await failure(pending)).kind).toBe("aborted");
+  });
+
+  it("原件类型不符 → incompatible", async () => {
+    const error = await failure(
+      apiGetBytes(
+        "/p7/runs/r/sources/d/file",
+        { token: TOKEN, fetchImpl: asFetch(rangedFetch({ contentType: "text/html" })) },
+        "application/pdf",
+        4,
+      ),
+    );
+    expect(error.kind).toBe("incompatible");
   });
 });
 

@@ -1,0 +1,40 @@
+{
+  "browser": "156.0.8078.81",
+  "base": "http://127.0.0.1:3011",
+  "schema": "p7_fe_dev_e450a6823a3847919cde6ab84f92f873",
+  "run_id": "a3632890-01a7-45fb-802c-ac3a044e468b",
+  "checks": [
+    {
+      "name": "桌面任务与左侧导航",
+      "ok": true,
+      "detail": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "sidebarWidth": 216,
+        "mainX": 216,
+        "sidebarX": 0
+      }
+    },
+    {
+      "name": "前端受理真实模型任务并保留运行身份",
+      "ok": true,
+      "detail": {
+        "run_id": "a3632890-01a7-45fb-802c-ac3a044e468b"
+      }
+    },
+    {
+      "name": "真实任务完成并使创建者可读报告",
+      "ok": false,
+      "detail": {
+        "run_id": "a3632890-01a7-45fb-802c-ac3a044e468b",
+        "status": "running",
+        "watermark": 143
+      }
+    },
+    {
+      "name": "检查执行完成",
+      "ok": false,
+      "detail": "Error: 模型任务未成功；保留运行收据，不自动重复付费创建"
+    }
+  ]
+}

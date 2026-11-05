@@ -3,16 +3,19 @@
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
 from typing import Any
 
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
+    DateTime,
     ForeignKey,
     ForeignKeyConstraint,
     Integer,
     Text,
     UniqueConstraint,
+    func,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -50,6 +53,50 @@ class DiligenceInput(Content, Base):
     sha256: Mapped[str] = mapped_column(Text, primary_key=True)
     prepared_by: Mapped[str] = mapped_column(Text, nullable=False)
     __table_args__ = content_checks()
+
+
+class DiligenceInputGrant(Base):
+    """当前主体对已登记输入的创建授权及服务端预算天花板。
+
+    输入本身是不可变内容；这里只追加“谁可以据此创建 run、最多能申请多少预算”。
+    没有授权行时 fail-closed，不能仅凭知道 `input_sha256` 创建。
+    """
+
+    __tablename__ = "diligence_input_grants"
+    input_sha256: Mapped[str] = mapped_column(
+        Text,
+        ForeignKey("diligence_inputs.sha256", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    principal_id: Mapped[str] = mapped_column(
+        Text,
+        ForeignKey("governance_principals.principal_id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    budget_limits: Mapped[dict[str, str]] = mapped_column(JSONB, nullable=False)
+    version: Mapped[int] = mapped_column(Integer, default=1, server_default="1", nullable=False)
+    granted_by: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    __table_args__ = (
+        CheckConstraint("version >= 1", name="version_positive"),
+        CheckConstraint(
+            "jsonb_typeof(budget_limits) = 'object' "
+            "AND budget_limits ? 'tokens' AND budget_limits ? 'tool_calls' "
+            "AND budget_limits ? 'replans'",
+            name="budget_dimensions",
+        ),
+        CheckConstraint(
+            "jsonb_typeof(budget_limits->'tokens') = 'string' "
+            "AND jsonb_typeof(budget_limits->'tool_calls') = 'string' "
+            "AND jsonb_typeof(budget_limits->'replans') = 'string' "
+            "AND budget_limits->>'tokens' ~ '^[0-9]+$' "
+            "AND budget_limits->>'tool_calls' ~ '^[0-9]+$' "
+            "AND budget_limits->>'replans' ~ '^[0-9]+$'",
+            name="budget_values",
+        ),
+    )
 
 
 class DiligenceCreateRequest(Base):

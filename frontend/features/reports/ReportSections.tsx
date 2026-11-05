@@ -1,84 +1,91 @@
 "use client";
 
 /**
- * 章节状态与适用限制：未评估章节、输入缺口、外部失败、政策变更与应收方法。
+ * 未评估事项与限制：只保留未被主要结论和规则结果覆盖的细节。
  *
- * 空章节、未评估与外部失败都要如实呈现；空白不等于“无风险”。
+ * 概览与主要结论已经给出“为什么不能判断”的一句话说明，这里不再重复风险
+ * 免责段落；只列未评估章节、输入缺口、完整缺口记录及政策/应收方法。
+ * 全部使用业务语言，不展示事实 ID、依赖键或原件摘要。
  */
 import {
+  claimAnchorId,
+  gapTokenLabel,
+  sectionLabel,
+  type ReportIndexes,
+} from "@/lib/reports/business";
+import {
   GAP_REASON_LABELS,
-  SECTION_STATUS_LABELS,
-  SECTION_STATUS_TONES,
   receivablePrecisionText,
 } from "@/lib/reports/labels";
 import type { ReportViewPayload } from "@/lib/reports/payload";
+import { summarizeReport } from "@/lib/reports/summary";
 
-export function ReportSections({ payload }: { payload: ReportViewPayload }) {
-  const counts = payload.sections.reduce<Record<string, number>>((acc, section) => {
-    acc[section.status] = (acc[section.status] ?? 0) + 1;
-    return acc;
-  }, {});
+export function ReportSections({
+  payload,
+  indexes,
+}: {
+  payload: ReportViewPayload;
+  indexes: ReportIndexes;
+}) {
+  const summary = summarizeReport(payload);
+  const unassessed = payload.sections.filter((section) => section.status === "unassessed");
+  const generated = payload.sections.filter((section) => section.status === "completed");
+
+  const groups = new Map<string, string[]>();
+  for (const section of unassessed) {
+    const label = section.gap
+      ? section.gap.reason === "missing_input"
+        ? "输入、判断标准或核验证据不足"
+        : GAP_REASON_LABELS[section.gap.reason]
+      : "原因未登记";
+    groups.set(label, [...(groups.get(label) ?? []), sectionLabel(section.name)]);
+  }
 
   return (
     <section className="report-section" id="report-limits" aria-labelledby="report-limits-title">
       <div className="report-section__head">
         <h2 className="report-section__title" id="report-limits-title">
-          未评估与适用限制
+          未评估事项与限制
         </h2>
         <span className="report-section__count">
-          已完成 {counts.completed ?? 0} · 未评估 {counts.unassessed ?? 0} · 不适用{" "}
-          {counts.not_applicable ?? 0}
+          未评估 {summary.unassessedSections} 节 · 已生成 {summary.completedSections} 节
         </span>
       </div>
 
-      <div className="table-scroll" role="region" aria-label="章节状态" tabIndex={0}>
-        <table className="table">
-          <caption className="visually-hidden">报告章节状态与未评估原因</caption>
-          <thead>
-            <tr>
-              <th scope="col">章节</th>
-              <th scope="col">状态</th>
-              <th scope="col" className="wrap">
-                原因与说明
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {payload.sections.map((section) => (
-              <tr key={section.name}>
-                <th scope="row">{section.name}</th>
-                <td>
-                  <span className={`badge badge--${SECTION_STATUS_TONES[section.status]}`}>
-                    {SECTION_STATUS_LABELS[section.status]}
-                  </span>
-                </td>
-                <td className="wrap">
-                  {section.gap ? (
-                    <>
-                      <div>{GAP_REASON_LABELS[section.gap.reason]}</div>
-                      <div className="report-note">{section.gap.detail}</div>
-                      {section.gap.fact_id ? (
-                        <div className="claim-input__meta mono">{section.gap.fact_id}</div>
-                      ) : null}
-                    </>
-                  ) : (
-                    <span className="muted">—</span>
-                  )}
-                </td>
-              </tr>
+      {unassessed.length > 0 ? (
+        <div className="report-block">
+          <h3 className="report-subtitle">未评估章节</h3>
+          <ul className="gap-list">
+            {[...groups.entries()].map(([reason, sections]) => (
+              <li key={reason}>
+                <span className="gap-list__reason">{reason}</span>
+                <p className="gap-list__kinds">{sections.join("、")}</p>
+              </li>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </ul>
+        </div>
+      ) : (
+        <p className="report-note">本次没有未评估章节。</p>
+      )}
+
+      {generated.length > 0 ? (
+        <details className="report-generated">
+          <summary>已生成的其他 {generated.length} 节</summary>
+          <ul className="report-list">
+            {generated.map((section) => (
+              <li key={section.name}>{sectionLabel(section.name)}</li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
 
       {payload.input_gaps.length > 0 ? (
         <div className="report-block">
           <h3 className="report-subtitle">输入缺口（{payload.input_gaps.length}）</h3>
           <ul className="rule-inputs">
             {payload.input_gaps.map((gap, index) => (
-              <li key={`${gap.reason}-${gap.fact_id ?? index}`}>
+              <li key={`${gap.reason}-${index}`}>
                 {GAP_REASON_LABELS[gap.reason]}：{gap.detail}
-                {gap.fact_id ? <span className="mono">（事实 {gap.fact_id}）</span> : null}
               </li>
             ))}
           </ul>
@@ -86,33 +93,28 @@ export function ReportSections({ payload }: { payload: ReportViewPayload }) {
       ) : null}
 
       {payload.gaps.length > 0 ? (
-        <div className="report-block">
-          <h3 className="report-subtitle">未评估与外部失败（{payload.gaps.length}）</h3>
+        <details className="report-generated">
+          <summary>完整缺口记录（{payload.gaps.length}）</summary>
           <ul className="rule-inputs">
             {payload.gaps.map((gap) => (
-              <li key={gap} className="mono">
-                {gap}
-              </li>
+              <li key={gap}>{gapTokenLabel(gap)}</li>
             ))}
           </ul>
-          <p className="report-note">
-            缺口标识由服务端生成（规则:期间:原因）；本页不把它解析成猜测结论。
-          </p>
-        </div>
+        </details>
       ) : null}
 
       {payload.external_failures.length > 0 ? (
         <div className="report-block">
           <h3 className="report-subtitle">外部任务失败（{payload.external_failures.length}）</h3>
           <p className="report-note">
-            外部任务失败，诊断记录在结构化产物中；本页不展示供应商正文，也不把失败当作业务结论。
+            外部任务失败，诊断记录已保留在后台；本页不把失败当作业务结论。
           </p>
         </div>
       ) : null}
 
       {payload.policy_changes && payload.policy_changes.length > 0 ? (
         <div className="report-block">
-          <h3 className="report-subtitle">政策变更（{payload.policy_changes.length}）</h3>
+          <h3 className="report-subtitle">会计政策变更（{payload.policy_changes.length}）</h3>
           {payload.policy_changes.map((change) => (
             <article className="hypothesis" key={change.dependency_key}>
               <div className="hypothesis__head">
@@ -138,15 +140,18 @@ export function ReportSections({ payload }: { payload: ReportViewPayload }) {
                   : "已实现影响"}
               </p>
               <div className="citation__meta">
-                <span>关联数值：</span>
+                <span>相关数值：</span>
                 {change.claim_ids.length === 0 ? (
                   <span>未登记</span>
                 ) : (
-                  change.claim_ids.map((claimId) => (
-                    <a key={claimId} href={`#claim-${claimId}`} className="mono">
-                      {claimId.slice(0, 8)}
-                    </a>
-                  ))
+                  change.claim_ids.map((claimId) => {
+                    const number = indexes.claimNumber.get(claimId);
+                    return number ? (
+                      <a key={claimId} href={`#${claimAnchorId(number)}`}>
+                        数值 {number}
+                      </a>
+                    ) : null;
+                  })
                 )}
               </div>
             </article>
@@ -158,9 +163,9 @@ export function ReportSections({ payload }: { payload: ReportViewPayload }) {
         <div className="report-block">
           <h3 className="report-subtitle">客户应收方法</h3>
           <p className="report-note">
-            信息截止 {payload.receivable_method.information_cutoff}；
-            已登记报表摘要 {payload.receivable_method.statement_hashes.length} 项、选择摘要{" "}
-            {payload.receivable_method.selection_hashes.length} 项。
+            信息截止 {payload.receivable_method.information_cutoff}；已登记报表{" "}
+            {payload.receivable_method.statement_hashes.length} 份、样本选择记录{" "}
+            {payload.receivable_method.selection_hashes.length} 份。
           </p>
           <ul className="rule-inputs">
             {receivablePrecisionText(payload.receivable_method).map((line) => (
@@ -175,8 +180,7 @@ export function ReportSections({ payload }: { payload: ReportViewPayload }) {
                     {note.period.end}：{note.exact_answer}
                   </div>
                   <div className="claim-input__meta">
-                    复核者 {note.review_actor}；判断 {note.notice_judgment}；
-                    规则金标 {note.rule_gold_label === null ? "未登记" : note.rule_gold_label ? "是" : "否"}
+                    复核者 {note.review_actor}；判断：值得单独提醒
                   </div>
                 </li>
               ))}
@@ -184,10 +188,6 @@ export function ReportSections({ payload }: { payload: ReportViewPayload }) {
           ) : null}
         </div>
       ) : null}
-
-      <p className="report-note">
-        规则的“未触发/未评估”不等于风险已排除；本页保留服务端给出的原因与限制。
-      </p>
     </section>
   );
 }

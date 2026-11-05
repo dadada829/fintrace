@@ -95,24 +95,63 @@ for (const vp of [
   await shot(page, `${vp.label}-01-tasks`);
 
   await reportLink.click();
-  await page.waitForSelector("#report-identity", { timeout: 20000 });
+  await page.waitForSelector("#report-title", { timeout: 20000 });
   record(`${vp.label}: 从任务进入已发布报告`, new URL(page.url()).pathname === `/reports/${ownerRun}`);
 
   const heading = await page.$eval("h1", (el) => el.textContent.trim());
-  record(`${vp.label}: 报告标题`, heading === "已发布财务尽调报告", heading);
-  const hashes = await page.$$eval("#report-identity .mono", (els) =>
-    els.map((el) => el.textContent.trim()),
+  record(`${vp.label}: 报告标题为业务标题`, heading === "财务尽调报告", heading);
+  const headerText = await page.$eval(".report-heading", (el) => el.innerText);
+  const summaryText = await page.$eval(".report-summary", (el) => el.innerText);
+  record(
+    `${vp.label}: 首屏先给分析对象与报告期间`,
+    headerText.includes("分析对象") &&
+      headerText.includes("企业名称未在报告中登记") &&
+      headerText.includes("报告期间"),
+    headerText.replace(/\n/g, " | ").slice(0, 120),
   );
-  record(`${vp.label}: 显示发布摘要全文`, hashes.some((value) => /^[0-9a-f]{64}$/.test(value)));
-  const schema = await page.$eval("#report-identity", (el) => el.textContent);
-  record(`${vp.label}: 显示读取契约与载荷契约`, schema.includes("p7-report-read-v1") && schema.includes("p5-diligence-report-v3"));
-  const statusText = await page.$eval("#report-identity .report-badges", (el) => el.textContent);
-  record(`${vp.label}: 报告状态有文字标签`, statusText.includes("报告降级") || statusText.includes("报告完整"), statusText.trim());
+  record(
+    `${vp.label}: 报告状态与覆盖概况用明确口径`,
+    headerText.includes("报告降级") &&
+      summaryText.includes("报告概览") &&
+      /已评估 \d+ 项/.test(summaryText) &&
+      /未评估 \d+ 项/.test(summaryText) &&
+      /已完成 \d+ 节/.test(summaryText) &&
+      /未评估 \d+ 节/.test(summaryText),
+  );
+
+  const pageText = await page.evaluate(() => document.body.innerText);
+  const uuid = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+  const sha = /[0-9a-f]{64}/i;
+  const techMarkers = [
+    "p5-diligence-report",
+    "p7-report-read",
+    "p5-analysis-scope",
+    "artifact",
+    "SnapshotFact",
+    "table_cell",
+    "published_sha",
+    "policy_sha",
+    "input_sha",
+    "p5-rule:",
+    "million",
+    "冻结政策",
+    "Decimal",
+    "服务端渲染文本",
+    "内部标识已隐藏",
+  ];
+  record(
+    `${vp.label}: 普通页面不出现 UUID/哈希/契约/内部实现说明`,
+    !uuid.test(pageText) && !sha.test(pageText) && techMarkers.every((marker) => !pageText.includes(marker)),
+    (pageText.match(uuid) ?? pageText.match(sha) ?? [""])[0],
+  );
 
   const findings = await page.$eval("#report-findings", (el) => el.textContent);
   record(
-    `${vp.label}: 无已核实发现时如实说明`,
-    findings.includes("未形成已核实发现") && findings.includes("未评估规则不属于已排除风险"),
+    `${vp.label}: 无已核实发现时说明检查范围与无法判断项`,
+    findings.includes("未形成已核实发现") &&
+      findings.includes("已评估规则") &&
+      findings.includes("无法判断") &&
+      findings.includes("不等于没有风险"),
   );
 
   const counts = await page.evaluate(() => ({
@@ -153,16 +192,25 @@ for (const vp of [
     .waitForFunction(
       () => {
         const panel = document.querySelector("#report-claims .claim__panel");
-        return !!panel && /输入（|直接来源|读取失败|不存在或无权访问/.test(panel.textContent ?? "");
+        return !!panel && /计算输入（|直接来源|读取失败|不存在或无权访问/.test(panel.textContent ?? "");
       },
       { timeout: 20000 },
     )
     .catch(() => null);
   const detailText = await page.$eval("#report-claims .claim__panel", (el) => el.textContent);
   record(
-    `${vp.label}: 依赖面板显示输入/来源与服务端说明`,
-    /输入（\d+）|直接来源/.test(detailText) && detailText.includes("页面不做单位换算或重新计算"),
-    detailText.slice(0, 80),
+    `${vp.label}: 计算依据显示指标名称、来源位置与说明`,
+    detailText.includes("销售收入") &&
+      detailText.includes("申报文件 1") &&
+      detailText.includes("页面不做单位换算或重新计算"),
+    detailText.slice(0, 90),
+  );
+  record(
+    `${vp.label}: 计算依据不出现文档 UUID/摘要或事实类型`,
+    !/[0-9a-f]{8}-[0-9a-f]{4}-/i.test(detailText) &&
+      !/[0-9a-f]{64}/i.test(detailText) &&
+      !detailText.includes("SnapshotFact") &&
+      !detailText.includes("table_cell"),
   );
   const claimCall = claimResponse?.url() ?? reportCalls.find((url) => url.includes("/claims/"));
   const claimPattern = new RegExp(
@@ -177,11 +225,51 @@ for (const vp of [
   record(`${vp.label}: 展开按钮高度 ≥ ${minTap}px`, tap.height >= minTap, JSON.stringify(tap));
   await shot(page, `${vp.label}-03-report-claims`);
 
+  await scrollTo(page, "#report-citations");
+  const citationText = await page.$eval("#report-citations", (el) => el.innerText);
+  record(
+    `${vp.label}: 引用使用文档名、表格位置与原文`,
+    citationText.includes("申报文件 1") &&
+      (citationText.includes("aapl-10k.htm") || citationText.includes("文件名未登记")) &&
+      /表 \d+/.test(citationText) &&
+      citationText.includes("引用 1") &&
+      citationText.includes("销售收入"),
+  );
+  record(
+    `${vp.label}: 引用不出现 UUID/摘要`,
+    !/[0-9a-f]{8}-[0-9a-f]{4}-/i.test(citationText) && !/[0-9a-f]{64}/i.test(citationText),
+  );
+  await shot(page, `${vp.label}-07-report-citations`);
+
+  await scrollTo(page, "#report-body");
+  const bodyText = await page.$eval("#report-body", (el) => el.innerText);
+  record(
+    `${vp.label}: 正文不含主体/摘要/声明/命题标识`,
+    !bodyText.includes("主体：") &&
+      !bodyText.includes("冻结输入：") &&
+      !bodyText.includes("；声明") &&
+      !/[0-9a-f]{8}-[0-9a-f]{4}-/i.test(bodyText) &&
+      !/[0-9a-f]{64}/i.test(bodyText),
+  );
+  record(
+    `${vp.label}: 正文转换为业务说明`,
+    bodyText.includes("输入质量") &&
+      bodyText.includes("方法与限制") &&
+      bodyText.includes("已登记输入") &&
+      bodyText.includes("精确十进制") &&
+      !bodyText.includes("冻结政策") &&
+      !bodyText.includes("Decimal") &&
+      !bodyText.includes("服务端"),
+  );
+  await shot(page, `${vp.label}-08-report-body`);
+
   await scrollTo(page, "#report-limits");
   const limits = await page.$eval("#report-limits", (el) => el.textContent);
   record(
-    `${vp.label}: 未评估章节与原因可读`,
-    limits.includes("未评估") && limits.includes("输入缺失"),
+    `${vp.label}: 未评估章节按原因组织并可读`,
+    limits.includes("未评估原因与影响") &&
+      limits.includes("未评估") &&
+      limits.includes("输入缺失"),
   );
   await shot(page, `${vp.label}-04-report-limits`);
 
@@ -242,10 +330,10 @@ for (const vp of [
   await signIn(page, token("fe-owner"));
   await page.waitForSelector(`a[href="/reports/${ownerRun}"]`, { timeout: 20000 });
   await page.click(`a[href="/reports/${ownerRun}"]`);
-  await page.waitForSelector("#report-identity", { timeout: 20000 });
+  await page.waitForSelector("#report-title", { timeout: 20000 });
   await page.click(".topbar .button:last-child");
   await page.waitForSelector("input[name=operator-token]", { timeout: 20000 });
-  record(`${vp.label}: 退出后报告内容清空`, !(await page.$("#report-identity")));
+  record(`${vp.label}: 退出后报告内容清空`, !(await page.$("#report-title")));
 
   const relevant = consoleErrors.filter((text) => !/status of 40[134]/.test(text));
   record(`${vp.label}: 无未捕获页面/控制台错误`, relevant.length === 0, relevant.join(" | "));

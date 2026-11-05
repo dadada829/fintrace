@@ -1,174 +1,154 @@
 "use client";
 
 /**
- * 报告身份与分析范围：run、发布制品、版本、摘要、读取契约、载荷契约、输入/政策身份。
+ * 报告首屏：分析对象、报告期间、可用状态与一句结论。
  *
- * 所有身份字段直接来自 `GET /p7/runs/{runId}/report` 的响应与已发布 payload，
- * 不由前端推算；金额类内容不在这里格式化。
+ * 详细覆盖统计放在可展开的“覆盖统计与说明”中，避免首屏堆叠数字和长解释。
+ * 不展示哈希、内部 UUID、制品 ID、契约版本、政策标识或解析器版本。
  */
-import type { ReactNode } from "react";
-
-import type { ReportDocument } from "@/lib/api/schemas";
-import {
-  DOCUMENT_SOURCE_KIND_LABELS,
-  SCOPE_LABELS,
-  periodText,
-} from "@/lib/reports/labels";
+import type { DocumentName } from "@/lib/api/schemas";
+import { SCOPE_LABELS, periodText } from "@/lib/reports/labels";
+import { documentLabel } from "@/lib/reports/business";
 import type { ReportViewPayload } from "@/lib/reports/payload";
-
-function Field({
-  label,
-  children,
-  mono,
-}: {
-  label: string;
-  children: ReactNode;
-  mono?: boolean;
-}) {
-  return (
-    <div className="report-field">
-      <dt>{label}</dt>
-      <dd className={mono ? "mono" : undefined}>{children}</dd>
-    </div>
-  );
-}
+import { summarizeReport } from "@/lib/reports/summary";
 
 export function ReportHeader({
-  report,
   payload,
+  documentNames = [],
 }: {
-  report: ReportDocument;
   payload: ReportViewPayload;
+  documentNames?: DocumentName[];
 }) {
   const scope = payload.analysis_scope;
+  const summary = summarizeReport(payload);
+  const durations = scope.periods.filter((period) => period.kind !== "point_in_time");
+  const primary =
+    [...(durations.length > 0 ? durations : scope.periods)].sort((left, right) =>
+      right.end.localeCompare(left.end),
+    )[0] ?? scope.periods[0]!;
+  const otherPeriods = scope.periods.length - 1;
+  const name = scope.subject_name?.name ?? null;
+  const nameByDoc = new Map(documentNames.map((item) => [item.doc_id, item.filename ?? null]));
+  const firstDocument = scope.documents[0];
+  const documentText = firstDocument
+    ? documentLabel(firstDocument.doc_id, scope.documents, nameByDoc)
+    : "申报文件未登记";
+
+  const completedText =
+    summary.partialKinds.length === 0
+      ? `已完成 ${summary.completedKinds.length} 类业务检查、${summary.evaluatedItems} 个期间检查项`
+      : `已评估 ${summary.evaluatedKinds.length} 类业务检查、${summary.evaluatedItems} 个期间检查项（其中 ${summary.partialKinds.length} 类仍有未评估项）`;
+  const resultText =
+    summary.totalItems === 0
+      ? "该报告没有规则检查记录"
+      : summary.triggeredItems > 0
+        ? `${completedText}，其中触发 ${summary.triggeredItems} 项`
+        : `${completedText}，均未触发`;
+  const findingsText =
+    summary.findings === 0
+      ? "未形成已核实发现"
+      : `已形成 ${summary.findings} 条已核实发现`;
+  const cannotText =
+    summary.totalItems === 0
+      ? "没有可用的检查项，无法判断检查结果。"
+      : summary.unassessedItems > 0
+        ? `另有 ${summary.unassessedKinds.length} 类业务检查、${summary.unassessedItems} 个期间检查项因判断标准或核验证据不足，暂无法判断。`
+        : "全部检查均已评估。";
+
   return (
     <>
-      <section
-        className="report-card"
-        id="report-identity"
-        aria-labelledby="report-identity-title"
-      >
-        <div className="report-card__head">
-          <div>
-            <h2 className="report-card__title" id="report-identity-title">
-              报告身份
-            </h2>
-            <p className="muted">
-              已发布的最终报告。页面只读取这一个固定发布版本，不把中间产物当作报告。
-            </p>
+      <header className="report-heading">
+        <div className="report-heading__top">
+          <div className="report-heading__identity">
+            <h1 className="report-title" id="report-title">
+              财务尽调报告
+            </h1>
+            <dl className="report-meta">
+              <div className="report-meta__item">
+                <dt>分析对象</dt>
+                <dd>
+                  <strong className={name ? "report-subject__name" : "report-subject__missing"}>
+                    {name ?? "本报告未记录企业名称"}
+                  </strong>
+                  <span className="report-meta__detail">
+                    {SCOPE_LABELS[scope.scope]} · {scope.currency} · 分析文件：
+                    {documentText}
+                  </span>
+                </dd>
+              </div>
+              <div className="report-meta__item">
+                <dt>报告期间</dt>
+                <dd>
+                  {periodText(primary)}
+                  {otherPeriods > 0 ? (
+                    <span className="report-meta__detail">另含 {otherPeriods} 个比较期间</span>
+                  ) : null}
+                </dd>
+              </div>
+            </dl>
           </div>
           <div className="report-badges">
             <span
-              className={`badge badge--${payload.status === "completed" ? "ok" : "warning"}`}
+              className={`badge badge--${summary.status === "completed" ? "ok" : "warning"}`}
             >
-              {payload.status === "completed" ? "报告完整" : "报告降级"}
+              <span className="visually-hidden">
+                报告状态：{summary.status === "completed" ? "完整" : "降级"}。{" "}
+              </span>
+              {summary.status === "completed" ? "分析已完成" : "部分分析未完成"}
             </span>
-            <span className={`badge badge--${report.decision_id ? "info" : "note"}`}>
-              {report.decision_id ? "已登记内容决定" : "未登记内容决定"}
-            </span>
+            <span className="badge badge--note">已发布</span>
           </div>
         </div>
-        <dl className="report-grid">
-          <Field label="Run" mono>
-            {report.source_run_id}
-          </Field>
-          <Field label="报告键" mono>
-            {report.report_key}
-          </Field>
-          <Field label="制品 ID" mono>
-            {report.artifact_id}
-          </Field>
-          <Field label="报告版本">v{report.version}</Field>
-          <Field label="读取契约" mono>
-            {report.schema_version}
-          </Field>
-          <Field label="载荷契约" mono>
-            {payload.schema_version}
-          </Field>
-          <Field label="发布摘要" mono>
-            {report.published_sha256}
-          </Field>
-          <Field label="字节摘要" mono>
-            {report.bytes_sha256}
-          </Field>
-          <Field label="字节大小">{report.byte_size.toLocaleString("zh-CN")} 字节</Field>
-          {report.decision_id ? (
-            <Field label="决定 ID" mono>
-              {report.decision_id}
-            </Field>
-          ) : null}
-          <Field label="冻结输入身份" mono>
-            {payload.input_sha256}
-          </Field>
-          <Field label="政策身份" mono>
-            {payload.policy_sha256}
-          </Field>
-          <Field label="政策依据">{payload.policy_basis}</Field>
-          <Field label="证据摘要" mono>
-            {payload.evidence_sha256}
-          </Field>
-        </dl>
-      </section>
 
-      <section className="report-card" id="report-scope" aria-labelledby="report-scope-title">
-        <h2 className="report-card__title" id="report-scope-title">
-          分析范围
-        </h2>
-        <dl className="report-grid">
-          <Field label="主体" mono>
-            {scope.entity_id}
-          </Field>
-          <Field label="口径">{SCOPE_LABELS[scope.scope]}</Field>
-          <Field label="币种">{scope.currency}</Field>
-        </dl>
-        <div className="report-block">
-          <h3 className="report-subtitle">期间（{scope.periods.length}）</h3>
-          <ul className="chips">
-            {scope.periods.map((period) => (
-              <li key={`${period.kind}-${period.end}-${period.start ?? ""}`} className="chip">
-                {periodText(period)}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="report-block">
-          <h3 className="report-subtitle">依据文档（{scope.documents.length}）</h3>
-          <div className="table-scroll" role="region" aria-label="依据文档" tabIndex={0}>
-            <table className="table">
-              <caption className="visually-hidden">报告依据的原始文档身份</caption>
-              <thead>
-                <tr>
-                  <th scope="col">文档 ID</th>
-                  <th scope="col">来源类型</th>
-                  <th scope="col" className="num">
-                    版本
-                  </th>
-                  <th scope="col" className="num">
-                    原件字节
-                  </th>
-                  <th scope="col">原件摘要</th>
-                  <th scope="col">解析器版本</th>
-                </tr>
-              </thead>
-              <tbody>
-                {scope.documents.map((document) => (
-                  <tr key={document.doc_id}>
-                    <td className="mono">{document.doc_id}</td>
-                    <td className="nowrap">{DOCUMENT_SOURCE_KIND_LABELS[document.source_kind]}</td>
-                    <td className="num">{document.version}</td>
-                    <td className="num">{document.original_bytes.toLocaleString("zh-CN")}</td>
-                    <td className="mono">{document.file_sha256}</td>
-                    <td className="mono">{document.parser_version}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <p className="report-note">
-          原件字节与精确单元格/坐标定位属于 F1b/F1c；本阶段只展示报告内登记的来源身份与摘要。
+        <p className="report-lede">
+          {resultText}，{findingsText}。{cannotText}
         </p>
-      </section>
+
+        <details className="report-coverage">
+          <summary>覆盖统计与说明</summary>
+          {name ? (
+            <p className="report-name-source">名称取自本报告使用的申报文件。</p>
+          ) : null}
+          <dl className="report-facts report-facts--compact">
+            <div>
+              <dt>业务检查</dt>
+              <dd>
+                {summary.completedKinds.length} / {summary.totalKinds} 类
+              </dd>
+              <p className="report-fact__note">
+                {summary.evaluatedItems} / {summary.totalItems} 个期间检查项已评估
+              </p>
+            </div>
+            <div>
+              <dt>报告章节</dt>
+              <dd>{summary.totalSections} 节已生成</dd>
+              <p className="report-fact__note">{summary.unassessedSections} 节未评估</p>
+            </div>
+            <div>
+              <dt>已核实发现</dt>
+              <dd>{summary.findings}</dd>
+              <p className="report-fact__note">
+                {summary.findings === 0 ? "本次未形成" : "已登记结论"}
+              </p>
+            </div>
+            <div>
+              <dt>数值声明</dt>
+              <dd>{summary.claims}</dd>
+              <p className="report-fact__note">均可展开计算依据</p>
+            </div>
+            <div>
+              <dt>证据引用</dt>
+              <dd>{summary.citations}</dd>
+              <p className="report-fact__note">含原文片段与位置</p>
+            </div>
+          </dl>
+          <p className="report-note">
+            {summary.status === "completed"
+              ? "报告状态为完整：全部章节和检查均已完成评估。"
+              : "报告状态为降级（部分分析未完成）：部分检查因缺少判断标准、输入或合格核验证据而未评估。"}
+          </p>
+        </details>
+      </header>
     </>
   );
 }

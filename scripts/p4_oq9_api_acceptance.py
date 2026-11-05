@@ -60,7 +60,7 @@ def model_spy():
             self.end_headers()
             self.wfile.write(b"model-http-forbidden")
 
-        do_GET = do_POST  # noqa: N815 - BaseHTTPRequestHandler 的协议方法名
+        do_GET = do_POST
 
         def log_message(self, *args):
             pass

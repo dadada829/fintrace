@@ -1,25 +1,29 @@
 "use client";
 
 /**
- * 计算依赖面板：读取 `/p7/runs/{runId}/claims/{claimId}`。
+ * 计算依据面板：读取 `/p7/runs/{runId}/claims/{claimId}`。
  *
- * 参数顺序固定为 (runId, claimId)；两者都是 UUID，传反不会报类型错误，
- * 只会请求到另一个 run 的资源。回归测试覆盖该顺序。
+ * 展示输入指标的中文名称、角色、数值、单位、期间与来源位置/原文；
+ * 不展示文档 UUID、原件摘要、事实 ID 或公式内部标识。
  */
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 
 import { StatusView } from "@/components/StatusView";
 import { ApiError, isApiError } from "@/lib/api/errors";
 import { fetchClaim } from "@/lib/api/reports";
-import type { ClaimDocument } from "@/lib/api/schemas";
+import type { ClaimDocument, ClaimInputView } from "@/lib/api/schemas";
 import { useSessionStore } from "@/lib/auth/session";
 import {
-  citationLocator,
-  periodText,
-  scaleText,
-  valueText,
-} from "@/lib/reports/labels";
-import type { CitationSource } from "@/lib/reports/payload";
+  citationAnchorId,
+  documentLabel,
+  formulaLabel,
+  metricName,
+  roleName,
+  sourceHref,
+} from "@/lib/reports/business";
+import { citationLocator, periodText, valueText } from "@/lib/reports/labels";
+import type { CitationSource, DocumentRef } from "@/lib/reports/payload";
 import { stateForError, type ViewState } from "@/lib/ui/states";
 
 type DetailState =
@@ -27,22 +31,147 @@ type DetailState =
   | { status: "error"; state: ViewState; error: ApiError }
   | { status: "loaded"; data: ClaimDocument };
 
-function SourceBlock({ label, source }: { label: string; source: CitationSource }) {
+function SourceAction({
+  runId,
+  docId,
+  citationIds,
+  documents,
+  citationNumbers,
+  claimNumber,
+}: {
+  runId: string;
+  docId: string;
+  citationIds: string[];
+  documents: DocumentRef[];
+  citationNumbers: Map<string, number>;
+  claimNumber: number;
+}) {
+  const document = documents.find((item) => item.doc_id === docId);
+  const citationNo = citationIds
+    .map((citationId) => citationNumbers.get(citationId))
+    .find((number): number is number => typeof number === "number");
+  if (
+    !document ||
+    !["html_filing", "native_pdf", "scanned_pdf"].includes(document.source_kind) ||
+    citationNo === undefined
+  ) {
+    return null;
+  }
+  const href = sourceHref(runId, docId, documents, citationNo, {
+    kind: "claim",
+    number: claimNumber,
+  });
+  return href ? (
+    <Link className="button button--small" href={href}>
+      查看原文
+    </Link>
+  ) : null;
+}
+
+function SourceBlock({
+  label,
+  source,
+  documents,
+  nameByDoc,
+  runId,
+  citationIds,
+  citationNumbers,
+  claimNumber,
+}: {
+  label: string;
+  source: CitationSource;
+  documents: DocumentRef[];
+  nameByDoc: Map<string, string | null>;
+  runId: string;
+  citationIds: string[];
+  citationNumbers: Map<string, number>;
+  claimNumber: number;
+}) {
   return (
     <div className="claim-input">
       <div className="claim-input__head">
         <span className="claim-input__role">{label}</span>
-        <span className="claim-input__meta">{citationLocator(source)}</span>
-      </div>
-      <div className="claim-input__meta mono">
-        文档 {source.doc_id} · 原件摘要 {source.file_sha256}
+        <span className="claim-input__meta">
+          {documentLabel(source.doc_id, documents, nameByDoc)} · {citationLocator(source)}
+        </span>
+        <SourceAction
+          runId={runId}
+          docId={source.doc_id}
+          citationIds={citationIds}
+          documents={documents}
+          citationNumbers={citationNumbers}
+          claimNumber={claimNumber}
+        />
       </div>
       <blockquote className="quote">{source.raw_text}</blockquote>
     </div>
   );
 }
 
-export function ClaimDetails({ runId, claimId }: { runId: string; claimId: string }) {
+function InputRow({
+  input,
+  documents,
+  nameByDoc,
+  runId,
+  citationNumbers,
+  claimNumber,
+}: {
+  input: ClaimInputView;
+  documents: DocumentRef[];
+  nameByDoc: Map<string, string | null>;
+  runId: string;
+  citationNumbers: Map<string, number>;
+  claimNumber: number;
+}) {
+  const label = input.metric_name ?? metricName(input.metric_code);
+  const primary = label === "指标名称未登记" ? roleName(input.role) : label;
+  return (
+    <div className="claim-input">
+      <div className="claim-input__head">
+        <span className="claim-input__role">{primary}</span>
+        {input.period ? (
+          <span className="claim-input__meta">{periodText(input.period)}</span>
+        ) : null}
+      </div>
+      <div>{valueText(input.value, input.unit, input.currency ?? null)}</div>
+      {input.source ? (
+        <>
+          <div className="claim-input__meta">
+            {documentLabel(input.source.doc_id, documents, nameByDoc)} ·{" "}
+            {citationLocator(input.source)}
+          </div>
+          <blockquote className="quote">{input.source.raw_text}</blockquote>
+          <SourceAction
+            runId={runId}
+            docId={input.source.doc_id}
+            citationIds={input.citation_ids}
+            documents={documents}
+            citationNumbers={citationNumbers}
+            claimNumber={claimNumber}
+          />
+        </>
+      ) : (
+        <p className="report-note">该输入未提供原始来源片段。</p>
+      )}
+    </div>
+  );
+}
+
+export function ClaimDetails({
+  runId,
+  claimId,
+  claimNumber,
+  documents,
+  citationNumbers,
+  nameByDoc,
+}: {
+  runId: string;
+  claimId: string;
+  claimNumber: number;
+  documents: DocumentRef[];
+  citationNumbers: Map<string, number>;
+  nameByDoc: Map<string, string | null>;
+}) {
   const store = useSessionStore();
   const [reloadKey, setReloadKey] = useState(0);
   const key = `${runId}|${claimId}|${reloadKey}`;
@@ -61,7 +190,7 @@ export function ClaimDetails({ runId, claimId }: { runId: string; claimId: strin
         if (controller.signal.aborted) return;
         const apiError = isApiError(error)
           ? error
-          : new ApiError({ kind: "unavailable", message: "读取计算依赖失败" });
+          : new ApiError({ kind: "unavailable", message: "读取计算依据失败" });
         const viewState = stateForError(apiError);
         if (!viewState) return;
         setResult({ key, state: { status: "error", state: viewState, error: apiError } });
@@ -74,7 +203,7 @@ export function ClaimDetails({ runId, claimId }: { runId: string; claimId: strin
   if (state.status === "loading") {
     return (
       <p className="report-note" role="status">
-        正在读取计算依赖…
+        正在读取计算依据…
       </p>
     );
   }
@@ -97,67 +226,64 @@ export function ClaimDetails({ runId, claimId }: { runId: string; claimId: strin
     <div>
       {claim.incomplete ? (
         <p className="report-note" role="alert">
-          该数值的部分输入事实缺失，未补造数值：{claim.missing_fact_ids.join("、") || "未标注"}
+          该数值有 {claim.missing_fact_ids.length || "若干"} 项输入缺失，相关结论可能不完整；未补造数值。
         </p>
       ) : null}
 
-      {claim.source ? <SourceBlock label="直接来源" source={claim.source} /> : null}
+      {claim.source_kind !== "calculation" ? (
+        <p className="report-note">指标：{claim.metric_name ?? "指标名称未登记"}</p>
+      ) : null}
+
+      {claim.source ? (
+        <SourceBlock
+          label="直接来源"
+          source={claim.source}
+          documents={documents}
+          nameByDoc={nameByDoc}
+          runId={runId}
+          citationIds={claim.citation_ids}
+          citationNumbers={citationNumbers}
+          claimNumber={claimNumber}
+        />
+      ) : null}
+
       {inputs.length > 0 ? (
         <div>
-          <h5 className="report-subtitle">输入（{inputs.length}）</h5>
+          <h5 className="report-subtitle">计算输入（{inputs.length}）</h5>
           {inputs.map((input) => (
-            <div className="claim-input" key={`${input.role}-${input.fact_id}`}>
-              <div className="claim-input__head">
-                <span className="claim-input__role">{input.role}</span>
-                <span className="claim-input__meta">
-                  {input.metric_code || "未标注指标"}
-                  {input.fact_kind ? ` · ${input.fact_kind}` : ""}
-                  {input.source_kind ? ` · ${input.source_kind}` : ""}
-                </span>
-              </div>
-              <div>
-                {valueText(input.value, input.unit, input.currency ?? null)}
-                {input.period ? `（${periodText(input.period)}）` : ""}
-                {input.scale !== 1 ? ` · ${scaleText(input.scale)}` : ""}
-              </div>
-              {input.source ? (
-                <>
-                  <div className="claim-input__meta">{citationLocator(input.source)}</div>
-                  <div className="claim-input__meta mono">
-                    文档 {input.source.doc_id} · 原件摘要 {input.source.file_sha256}
-                  </div>
-                  <blockquote className="quote">{input.source.raw_text}</blockquote>
-                </>
-              ) : (
-                <p className="report-note">该输入未返回原始来源片段。</p>
-              )}
-            </div>
+            <InputRow
+              key={`${input.role}-${input.fact_id}`}
+              input={input}
+              documents={documents}
+              nameByDoc={nameByDoc}
+              runId={runId}
+              citationNumbers={citationNumbers}
+              claimNumber={claimNumber}
+            />
           ))}
         </div>
       ) : claim.source ? null : (
-        <p className="report-note">该数值没有可展开的输入依赖。</p>
+        <p className="report-note">该数值没有可展开的计算输入。</p>
       )}
 
-      {claim.formula_id ? (
-        <p className="report-note">
-          公式：<span className="mono">{claim.formula_id}</span>
-          {claim.formula_version ? ` · 版本 ${claim.formula_version}` : ""}
-        </p>
+      {claim.source_kind === "calculation" ? (
+        <p className="report-note">计算依据：{formulaLabel(claim.formula_id)}</p>
       ) : null}
       {claim.citation_ids.length > 0 ? (
         <p className="report-note">
-          引用：
-          {claim.citation_ids.map((citationId) => (
-            <a key={citationId} href={`#citation-${citationId}`} className="mono">
-              {" "}
-              {citationId.slice(0, 8)}
-            </a>
-          ))}
+          相关证据：
+          {claim.citation_ids.map((citationId) => {
+            const number = citationNumbers.get(citationId);
+            return number ? (
+              <a key={citationId} href={`#${citationAnchorId(number)}`}>
+                {" "}
+                引用 {number}
+              </a>
+            ) : null;
+          })}
         </p>
       ) : null}
-      <p className="report-note">
-        输入值、单位与来源均来自服务端；页面不做单位换算或重新计算。
-      </p>
+      <p className="report-note">输入值、单位与来源均来自已发布报告；页面不做单位换算或重新计算。</p>
     </div>
   );
 }

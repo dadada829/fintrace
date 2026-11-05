@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { ApiError } from "@/lib/api/errors";
-import { fetchCitation, fetchClaim, fetchReport, fetchReportState } from "@/lib/api/reports";
+import { fetchCitation, fetchClaim, fetchInputs, fetchReport, fetchReportState, fetchSourceFile, fetchSourceHtml, fetchSourcePdf } from "@/lib/api/reports";
 import { parseReportPayload } from "@/lib/reports/payload";
 
 interface Manifest {
@@ -21,6 +21,9 @@ interface Manifest {
   runs: Record<string, string[]>;
   report_grants?: Record<string, string[]>;
   report_export?: unknown;
+  pdf_run_id?: string;
+  input_sha256?: string;
+  reader_run_id?: string;
 }
 
 const manifestPath = process.env.FINTRACE_DEV_MANIFEST;
@@ -37,6 +40,11 @@ function grantedRun(): string {
   const granted = manifest.report_grants?.["fe-owner"];
   if (!granted || granted.length === 0) throw new Error("manifest 缺少已授权报告登记");
   return granted[0]!;
+}
+
+function pdfRun(): string {
+  if (!manifest.pdf_run_id) throw new Error("manifest 缺少 PDF 报告");
+  return manifest.pdf_run_id;
 }
 
 async function failure(promise: Promise<unknown>): Promise<ApiError> {
@@ -77,6 +85,167 @@ describe("读取真实已发布报告", () => {
     expect(payload.report.citations.length).toBeGreaterThan(0);
     expect(payload.report.sections.length).toBeGreaterThan(0);
     expect(payload.markdown).toContain("# 尽调报告");
+  });
+
+  it("真实模型成文正文通过同一读取契约并覆盖六个业务章节", async (context) => {
+    if (!manifest.reader_run_id) return context.skip("隔离环境尚未登记真实模型正文运行");
+    const document = await fetchReport(manifest.reader_run_id, {
+      token: token("fe-owner"),
+      baseUrl: origin,
+    });
+    const payload = parseReportPayload(document.payload);
+    expect(payload.reader?.generation.mode).toBe("model");
+    expect(payload.reader?.generation.status).toBe("validated");
+    expect(payload.reader?.generation.actual_model).toBeTruthy();
+    expect(payload.reader?.generation.usage.total_tokens).toBeGreaterThan(0);
+    expect(payload.reader?.sections.map((section) => section.key)).toEqual([
+      "scope",
+      "executive_summary",
+      "financial_analysis",
+      "checks_and_findings",
+      "unresolved",
+      "methodology",
+    ]);
+    expect(payload.reader?.metrics.length).toBeGreaterThan(0);
+    const allText = payload.reader?.sections
+      .flatMap((section) => section.paragraphs.map((paragraph) => paragraph.text))
+      .join(" ");
+    expect(allText).toContain("Apple Inc.");
+    expect(allText).toContain("百万美元");
+    expect(allText).not.toMatch(/consolidated|million|claims|unassessed|degraded/);
+    for (const section of payload.reader?.sections ?? []) {
+      expect(section.paragraphs.length).toBeGreaterThan(0);
+      for (const paragraph of section.paragraphs) {
+        expect(paragraph.text.length).toBeGreaterThan(20);
+        for (const claimId of paragraph.claim_ids) {
+          expect(payload.report.claims.some((claim) => claim.claim_id === claimId)).toBe(true);
+        }
+      }
+    }
+  });
+
+  it("当前主体可枚举已登记输入及服务端预算天花板", async () => {
+    const inputs = await fetchInputs({ token: token("fe-owner"), baseUrl: origin });
+    expect(inputs.length).toBeGreaterThan(0);
+    const own = inputs.find((item) => item.input_sha256 === manifest.input_sha256);
+    expect(own).toBeTruthy();
+    expect(own?.budget_limits).toEqual({
+      tokens: "0",
+      tool_calls: "0",
+      replans: "2",
+    });
+    expect(own?.periods.length).toBeGreaterThan(0);
+    expect(own?.document_count).toBeGreaterThan(0);
+  });
+
+  it("HTML 引用经真实 API 返回目标单元格与稳定格身份", async () => {
+    const document = await fetchReport(grantedRun(), {
+      token: token("fe-owner"),
+      baseUrl: origin,
+    });
+    const payload = parseReportPayload(document.payload);
+    const tableCitation = payload.report.citations.find(
+      (item) => item.source.kind === "table_cell",
+    );
+    if (!tableCitation) throw new Error("expected table citation");
+    const tableSource = tableCitation.source;
+    if (tableSource.kind !== "table_cell") throw new Error("expected table source");
+    const citationNo = payload.report.citations.indexOf(tableCitation) + 1;
+    const source = await fetchSourceHtml(
+      grantedRun(),
+      tableSource.doc_id,
+      citationNo,
+      { token: token("fe-owner"), baseUrl: origin },
+    );
+    const target = source.target;
+    expect(target.kind).toBe("table_cell");
+    if (target.kind !== "table_cell") throw new Error("expected table target");
+    expect(target.cell_id).toBe(tableSource.cell_id);
+    expect(target.row).toBe(tableSource.row);
+    expect(target.col).toBe(tableSource.col);
+    expect(source.table?.cells.some((cell) => cell.cell_id === target.cell_id)).toBe(
+      true,
+    );
+    expect(source.table?.cells.some((cell) => cell.row_span > 1 || cell.col_span > 1)).toBe(
+      true,
+    );
+  });
+
+  it("PDF 引用经真实 API 返回真实页码、bbox 与受保护原件", async () => {
+    const document = await fetchReport(pdfRun(), {
+      token: token("fe-owner"),
+      baseUrl: origin,
+    });
+    const payload = parseReportPayload(document.payload);
+    const citation = payload.report.citations[0]!;
+    if (citation.source.kind !== "table_cell") throw new Error("expected PDF table citation");
+    const source = await fetchSourcePdf(pdfRun(), citation.source.doc_id, 1, {
+      token: token("fe-owner"),
+      baseUrl: origin,
+    });
+    expect(source.page_count).toBe(136);
+    expect(source.report_key).toBe(document.report_key);
+    expect(source.report_artifact_id).toBe(document.artifact_id);
+    expect(source.report_published_sha256).toBe(document.published_sha256);
+    expect(source.report_bytes_sha256).toBe(document.bytes_sha256);
+    expect(source.citation_no).toBe(1);
+    expect(source.citation_id).toBe(citation.citation_id);
+    expect(source.doc_id).toBe(citation.source.doc_id);
+    expect(source.file_sha256).toBe(citation.source.file_sha256);
+    expect(source.page.page_no).toBe(85);
+    expect(source.page.width).toBe(594);
+    expect(source.page.height).toBe(774);
+    expect(source.target.precision).toBe("region");
+    expect(source.target.page_no).toBe(85);
+    expect(source.target.bbox).toEqual([
+      expect.any(Number),
+      expect.any(Number),
+      expect.any(Number),
+      expect.any(Number),
+    ]);
+    if (!source.target.bbox) throw new Error("expected bbox");
+    expect(source.target.bbox[2]! - source.target.bbox[0]!).toBeGreaterThan(0);
+    expect(source.target.bbox[3]! - source.target.bbox[1]!).toBeGreaterThan(0);
+    const bytes = await fetchSourceFile(pdfRun(), citation.source.doc_id, {
+      token: token("fe-owner"),
+      baseUrl: origin,
+    });
+    expect(bytes.byteLength).toBe(698480);
+    expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe("%PDF-");
+    const denied = await failure(
+      fetchSourcePdf(pdfRun(), citation.source.doc_id, 1, {
+        token: token("fe-peer"),
+        baseUrl: origin,
+      }),
+    );
+    expect(denied.status).toBe(403);
+  });
+
+  it("直接数值从冻结输入解析指标名称，文档名与报告登记身份绑定", async () => {
+    const document = await fetchReport(grantedRun(), {
+      token: token("fe-owner"),
+      baseUrl: origin,
+    });
+    const payload = parseReportPayload(document.payload);
+    const direct = payload.report.claims.find((claim) => claim.source_kind === "fact")!;
+    const metric = document.claim_metrics.find((item) => item.claim_id === direct.claim_id);
+    expect(metric?.metric_code).toBeTruthy();
+    expect(metric?.metric_name).toBeTruthy();
+    const detail = await fetchClaim(grantedRun(), direct.claim_id, {
+      token: token("fe-owner"),
+      baseUrl: origin,
+    });
+    expect(detail.claim.metric_code).toBe(metric?.metric_code);
+    expect(detail.claim.metric_name).toBe(metric?.metric_name);
+
+    const documentIds = payload.report.analysis_scope.documents
+      .map((item) => item.doc_id)
+      .sort();
+    expect(document.document_names.map((item) => item.doc_id).sort()).toEqual(documentIds);
+    // 隔离环境未登记原件时文件名必须为空，不能补造。
+    for (const item of document.document_names) {
+      if (item.filename != null) expect(item.filename.length).toBeGreaterThan(0);
+    }
   });
 
   it("计算依赖按 (runId, claimId) 读取，输入值保持字符串", async () => {
@@ -137,18 +306,27 @@ describe("读取真实已发布报告", () => {
   });
 
   it("尚未发布的 run：报告 404，但快照状态可区分 not_published", async () => {
-    const canceled = manifest.runs["fe-owner"]!.find(
-      (runId) => !(manifest.report_grants?.["fe-owner"] ?? []).includes(runId),
-    )!;
+    let unpublished: string | null = null;
+    for (const runId of manifest.runs["fe-owner"] ?? []) {
+      const access = await fetchReportState(runId, {
+        token: token("fe-owner"),
+        baseUrl: origin,
+      });
+      if (access.readAccess === "not_published") {
+        unpublished = runId;
+        break;
+      }
+    }
+    expect(unpublished).not.toBeNull();
     const error = await failure(
-      fetchReport(canceled, { token: token("fe-owner"), baseUrl: origin }),
+      fetchReport(unpublished!, { token: token("fe-owner"), baseUrl: origin }),
     );
     expect(error.kind).toBe("not_found");
-    const state = await fetchReportState(canceled, {
+    const state = await fetchReportState(unpublished!, {
       token: token("fe-owner"),
       baseUrl: origin,
     });
-    expect(["not_published", "unregistered"]).toContain(state);
+    expect(state.readAccess).toBe("not_published");
   });
 });
 

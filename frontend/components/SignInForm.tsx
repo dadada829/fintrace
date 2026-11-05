@@ -29,10 +29,9 @@ export function SignInForm() {
 
   return (
     <section className="signin" aria-labelledby={titleId}>
-      <h1 id={titleId}>操作者认证</h1>
+      <h1 id={titleId}>登录 FinTrace</h1>
       <p>
-        使用运维登记的操作者令牌。令牌只保存在当前标签页内存中，刷新或关闭页面后需要重新认证；
-        权限以服务器判定为准。
+        输入管理员提供的访问令牌，进入财务尽调工作台。刷新或关闭页面后需要重新登录。
       </p>
       {notice === "expired" ? (
         <p className="status status--warning" role="alert">
@@ -40,7 +39,7 @@ export function SignInForm() {
         </p>
       ) : null}
       <form onSubmit={submit} noValidate autoComplete="off">
-        <label htmlFor={inputId}>操作者令牌</label>
+        <label htmlFor={inputId}>访问令牌</label>
         <input
           id={inputId}
           name="operator-token"
@@ -59,7 +58,7 @@ export function SignInForm() {
           </p>
         ) : null}
         <button type="submit" className="button button--primary">
-          认证
+          进入工作台
         </button>
       </form>
     </section>

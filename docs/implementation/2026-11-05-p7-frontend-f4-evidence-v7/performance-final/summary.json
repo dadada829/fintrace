@@ -1,0 +1,75 @@
+{
+  "metadata": {
+    "browser": "156.0.8078.81",
+    "machine": {
+      "platform": "win32",
+      "release": "10.0.26200",
+      "arch": "x64",
+      "cpu": "Intel(R) Core(TM) i7-14650HX",
+      "logical_cpus": 24,
+      "memory_bytes": 16944848896,
+      "node": "v24.19.0"
+    },
+    "base": "http://127.0.0.1:3011",
+    "schema": "p7_fe_dev_e450a6823a3847919cde6ab84f92f873",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "network": "same-host loopback, no throttling",
+    "concurrent_load": "local dev backend/worker and existing preview remain running; no artificial CPU isolation",
+    "samples_per_scenario": 50,
+    "cold": "new browser context: empty HTTP cache/cookies, shared OS/server caches; start before document navigation, finish authenticated task rows rendered",
+    "warm": "same context and cached assets; SPA task entry to rows rendered",
+    "replay": {
+      "run_id": "f5f0a455-f524-49c2-874d-e7c850f0171d",
+      "role": "isolated synthetic history",
+      "event_watermark": 2108,
+      "page_size": 100
+    }
+  },
+  "summary": [
+    {
+      "scenario": "cold_document_to_authenticated_tasks",
+      "valid": 50,
+      "failed": 0,
+      "failure_rate": 0,
+      "p50_ms": 250.22630000000026,
+      "p95_ms": 281.35069999999905,
+      "max_ms": 352.0385000000001
+    },
+    {
+      "scenario": "warm_tasks_navigation",
+      "valid": 50,
+      "failed": 0,
+      "failure_rate": 0,
+      "p50_ms": 189.46839999999793,
+      "p95_ms": 214.87360000000263,
+      "max_ms": 292.0411000000022
+    },
+    {
+      "scenario": "html_citation_click_to_target",
+      "valid": 50,
+      "failed": 0,
+      "failure_rate": 0,
+      "p50_ms": 1307.1208000000042,
+      "p95_ms": 1332.5194000000047,
+      "max_ms": 1376.7493000000104
+    },
+    {
+      "scenario": "pdf_citation_click_to_canvas_target",
+      "valid": 50,
+      "failed": 0,
+      "failure_rate": 0,
+      "p50_ms": 801.5443000000087,
+      "p95_ms": 815.1661999999778,
+      "max_ms": 1330.1681000000099
+    }
+  ],
+  "unchanged_run": true,
+  "page_errors": [
+    "TimeoutError: locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.task-head') to be visible\u001b[22m\n\u001b[2m    - waiting for \"http://127.0.0.1:3011/tasks/f5f0a455-f524-49c2-874d-e7c850f0171d\" navigation to finish...\u001b[22m\n\u001b[2m    - navigated to \"http://127.0.0.1:3011/tasks/f5f0a455-f524-49c2-874d-e7c850f0171d\"\u001b[22m\n"
+  ],
+  "writes": [],
+  "note": "First baseline: no prior candidate comparison or absolute latency SLA. Event timestamp-to-DOM samples are separately recorded by the live browser check; timestamps include transaction/commit delay."
+}

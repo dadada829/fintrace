@@ -1,0 +1,82 @@
+{
+  "metadata": {
+    "browser": "156.0.8078.81",
+    "machine": {
+      "platform": "win32",
+      "release": "10.0.26200",
+      "arch": "x64",
+      "cpu": "Intel(R) Core(TM) i7-14650HX",
+      "logical_cpus": 24,
+      "memory_bytes": 16944848896,
+      "node": "v24.19.0"
+    },
+    "base": "http://127.0.0.1:3011",
+    "schema": "p7_fe_dev_e450a6823a3847919cde6ab84f92f873",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "network": "same-host loopback, no throttling",
+    "concurrent_load": "local dev backend/worker and existing preview remain running; no artificial CPU isolation",
+    "samples_per_scenario": 50,
+    "cold": "new browser context: empty HTTP cache/cookies, shared OS/server caches; start before document navigation, finish authenticated task rows rendered",
+    "warm": "same context and cached assets; SPA task entry to rows rendered",
+    "replay": {
+      "run_id": "f5f0a455-f524-49c2-874d-e7c850f0171d",
+      "role": "isolated synthetic history",
+      "event_watermark": 2108,
+      "page_size": 100
+    }
+  },
+  "summary": [
+    {
+      "scenario": "cold_document_to_authenticated_tasks",
+      "valid": 50,
+      "failed": 0,
+      "failure_rate": 0,
+      "p50_ms": 267.33590000000186,
+      "p95_ms": 313.7735000000001,
+      "max_ms": 377.71120000000155
+    },
+    {
+      "scenario": "warm_tasks_navigation",
+      "valid": 50,
+      "failed": 0,
+      "failure_rate": 0,
+      "p50_ms": 101.59700000000157,
+      "p95_ms": 194.97330000000147,
+      "max_ms": 203.0648000000001
+    },
+    {
+      "scenario": "html_citation_click_to_target",
+      "valid": 50,
+      "failed": 0,
+      "failure_rate": 0,
+      "p50_ms": 1311.1721000000107,
+      "p95_ms": 1823.1132999999973,
+      "max_ms": 2345.693499999994
+    },
+    {
+      "scenario": "pdf_citation_click_to_canvas_target",
+      "valid": 50,
+      "failed": 0,
+      "failure_rate": 0,
+      "p50_ms": 807.2066999999806,
+      "p95_ms": 826.0313000000024,
+      "max_ms": 846.732400000008
+    },
+    {
+      "scenario": "replay_click_to_frozen_first_page_2108_events",
+      "valid": 50,
+      "failed": 0,
+      "failure_rate": 0,
+      "p50_ms": 102.03369999999995,
+      "p95_ms": 120.44049999999697,
+      "max_ms": 214.35840000002645
+    }
+  ],
+  "unchanged_run": true,
+  "page_errors": [],
+  "writes": [],
+  "note": "First baseline: no prior candidate comparison or absolute latency SLA. Event timestamp-to-DOM samples are separately recorded by the live browser check; timestamps include transaction/commit delay."
+}

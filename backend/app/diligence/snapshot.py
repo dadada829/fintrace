@@ -25,8 +25,11 @@ from app.diligence.contracts import (
     SnapshotArtifact,
     SnapshotFact,
     SourceEnvironment,
+    SubjectNameSnapshot,
 )
 from app.diligence.protocol import ComputationGuard, ResourcePolicy
+from app.facts.issuer import source_registrant_name
+from app.ingest.models import SourceKind
 from app.rag.facts_scope import build_scoped_fact_query
 from app.runs.isolation import EnvironmentBinding, verify_environment
 
@@ -121,6 +124,49 @@ def _gap_reason(fact: Fact, exc: ValueError) -> GapReason:
     if isinstance(exc, ValidationError):
         return GapReason.MISSING_INPUT
     return GapReason.SOURCE_MISMATCH
+
+
+def _with_subject_name(
+    analysis: AnalysisScope, originals: tuple[tuple[str, bytes], ...]
+) -> AnalysisScope:
+    """从本次冻结原件提取企业名称；冲突、缺失或非 HTML 时保持为空。
+
+    名称不是从当前 `entities.name` 读取的：发布后公司改名不能改写历史报告。
+    """
+    by_hash = dict(originals)
+    named: list[tuple[str, str, str]] = []
+    for document in analysis.documents:
+        raw = by_hash.get(document.file_sha256)
+        if raw is None:
+            continue
+        try:
+            extracted = source_registrant_name(raw, SourceKind(str(document.source_kind)))
+        except ValueError:
+            return analysis
+        if extracted is not None:
+            named.append((document.file_sha256, extracted[0], extracted[1]))
+    if not named:
+        return analysis
+    identities = {(name, source) for _, name, source in named}
+    if len(identities) != 1:
+        # 多份文件给出不同名称时不擅自择优，交给阅读端明确显示未登记。
+        return analysis
+    name, source = identities.pop()
+    document_sha256 = next(
+        sha for sha, item_name, item_source in named if (item_name, item_source) == (name, source)
+    )
+    payload = analysis.model_dump(mode="json")
+    try:
+        subject = SubjectNameSnapshot(
+            name=name,
+            source=source,
+            document_sha256=document_sha256,
+        )
+    except ValueError:
+        # 名称只是阅读辅助，不能因单个异常名称阻断事实快照。
+        return analysis
+    payload["subject_name"] = subject.model_dump(mode="json")
+    return AnalysisScope.model_validate(payload)
 
 
 async def read_snapshot(
@@ -285,7 +331,7 @@ async def _read_transaction(
                 for c in candidates
             )
     snapshot = FactsSnapshot(
-        analysis=analysis,
+        analysis=_with_subject_name(analysis, tuple(originals)),
         decimal_policy=decimal_policy,
         environment=SourceEnvironment(
             binding_sha256=binding.fingerprint,

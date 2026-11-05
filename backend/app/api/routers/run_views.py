@@ -26,20 +26,32 @@ from app.api.envelope import make_router
 from app.api.schemas.read_models import (
     DEFAULT_EVENT_LIMIT,
     DEFAULT_PAGE_SIZE,
+    MAX_APPROVAL_PAGE_SIZE,
     MAX_EVENT_LIMIT,
     MAX_PAGE_SIZE,
+    MAX_REPLAY_PAGE_SIZE,
     RUN_EVENT_SCHEMA,
     TERMINAL_RUN_STATUSES,
+    ApprovalDetail,
+    ApprovalListPage,
     CitationView,
     ClaimDocument,
     ContextAuditPage,
     CostView,
     EventPage,
+    InputListPage,
     OperationAccepted,
+    ReplayAttemptsPage,
+    ReplayPage,
     ReplayView,
     ReportDocument,
     RunListPage,
     RunSnapshot,
+    SignoffDecisionView,
+    SignoffDetail,
+    SignoffListPage,
+    SourceHtmlView,
+    SourcePdfView,
     SourceTextView,
     isoformat,
 )
@@ -57,13 +69,17 @@ from app.errors import (
     ValidationError,
 )
 from app.gating.api import current_principal, same_origin
+from app.gating.approval_read import approval_detail, approvals_page
 from app.gating.identity import Permission, Principal
+from app.gating.report_api import SignoffRequest
+from app.gating.reports import decide_signoff
 from app.gating.run_access import (
     load_run_for_operate,
     load_run_for_view,
     operate_precondition,
 )
 from app.gating.runtime import GovernanceRuntime
+from app.gating.signoff_read import decision_view, signoff_detail, signoffs_page
 from app.observability.logging import get_logger
 from app.observability.sse import SSE_MEDIA_TYPE, format_comment, format_sse
 from app.runs import cost_view as cost
@@ -150,6 +166,7 @@ async def create_p7_run(
     request: Request,
     body: CreateRunRequest,
     principal: Principal = Depends(current_principal),
+    _origin: None = Depends(same_origin),
 ) -> RunView:
     _runtime(request)
     principal.require(Permission.CREATE_RUN)
@@ -159,6 +176,18 @@ async def create_p7_run(
 
     # 复用 P4/P5 创建事务与准入；旧入口 guard 会再做一次输入登记与权限复核。
     return await create_legacy(request, body)
+
+
+@router.get("/p7/inputs", summary="P7 当前主体可用的已登记输入与预算天花板")
+async def list_inputs_endpoint(
+    request: Request,
+    principal: Principal = Depends(current_principal),
+) -> InputListPage:
+    runtime = _runtime(request)
+    from app.diligence import input_access
+
+    async with _read_transaction(runtime) as session:
+        return await input_access.list_authorized_inputs(session, principal)
 
 
 @router.get("/p7/runs", summary="P7 可见运行列表（键集分页）")
@@ -221,6 +250,137 @@ async def get_run_replay(
     runtime = _runtime(request)
     async with _read_transaction(runtime) as session:
         return await read_model.replay(session, principal, run_id, watermark=watermark)
+
+
+@router.get(
+    "/p7/runs/{run_id}/replay/page",
+    summary="P7 冻结水位回放分页（游标绑定 run/过滤/schema/水位）",
+)
+async def get_replay_page(
+    request: Request,
+    run_id: uuid.UUID,
+    cursor: str | None = Query(default=None, max_length=1024),
+    watermark: int | None = Query(default=None, ge=0),
+    after: int | None = Query(default=None, ge=0),
+    limit: int = Query(default=100, ge=1, le=MAX_REPLAY_PAGE_SIZE),
+    type: str | None = Query(default=None, max_length=128),
+    step_id: uuid.UUID | None = Query(default=None),
+    principal: Principal = Depends(current_principal),
+) -> ReplayPage:
+    runtime = _runtime(request)
+    async with _read_transaction(runtime) as session:
+        return await read_model.replay_page(
+            session,
+            principal,
+            run_id,
+            cursor=cursor,
+            watermark=watermark,
+            after=after,
+            limit=limit,
+            type_=type,
+            step_id=step_id,
+        )
+
+
+@router.get(
+    "/p7/runs/{run_id}/replay/attempts",
+    summary="P7 冻结水位内的全部历史尝试重建",
+)
+async def get_replay_attempts(
+    request: Request,
+    run_id: uuid.UUID,
+    watermark: int | None = Query(default=None, ge=0),
+    principal: Principal = Depends(current_principal),
+) -> ReplayAttemptsPage:
+    runtime = _runtime(request)
+    async with _read_transaction(runtime) as session:
+        return await read_model.replay_attempts(session, principal, run_id, watermark=watermark)
+
+
+@router.get("/p7/approvals", summary="P7 工具动作许可列表（当前主体请求范围）")
+async def list_p7_approvals(
+    request: Request,
+    statuses: str = Query(default="pending", max_length=200),
+    run_id: uuid.UUID | None = Query(default=None),
+    offset: int = Query(default=0, ge=0),
+    limit: int = Query(default=50, ge=1, le=MAX_APPROVAL_PAGE_SIZE),
+    principal: Principal = Depends(current_principal),
+) -> ApprovalListPage:
+    runtime = _runtime(request)
+    parsed = tuple(item.strip() for item in statuses.split(",") if item.strip())
+    allowed = {"pending", "approved", "denied", "expired", "invalidated"}
+    if not parsed or set(parsed) - allowed:
+        raise ValidationError("审批状态过滤非法", details={"allowed": sorted(allowed)})
+    async with _read_transaction(runtime) as session:
+        return await approvals_page(
+            session,
+            principal,
+            statuses=parsed,
+            run_id=run_id,
+            offset=offset,
+            limit=limit,
+        )
+
+
+@router.get("/p7/approvals/{approval_id}", summary="P7 审批详情与历史决定")
+async def get_p7_approval(
+    request: Request,
+    approval_id: uuid.UUID,
+    principal: Principal = Depends(current_principal),
+) -> ApprovalDetail:
+    runtime = _runtime(request)
+    async with _read_transaction(runtime) as session:
+        return await approval_detail(session, principal, approval_id)
+
+
+@router.get("/p7/signoffs", summary="P7 当前主体可审阅/签核的报告列表")
+async def list_p7_signoffs(
+    request: Request,
+    offset: int = Query(default=0, ge=0),
+    limit: int = Query(default=50, ge=1, le=MAX_APPROVAL_PAGE_SIZE),
+    principal: Principal = Depends(current_principal),
+) -> SignoffListPage:
+    runtime = _runtime(request)
+    async with _read_transaction(runtime) as session:
+        return await signoffs_page(session, principal, offset=offset, limit=limit)
+
+
+@router.get("/p7/signoffs/{run_id}", summary="P7 报告签核状态与不可变历史")
+async def get_p7_signoff(
+    request: Request,
+    run_id: uuid.UUID,
+    principal: Principal = Depends(current_principal),
+) -> SignoffDetail:
+    runtime = _runtime(request)
+    async with _read_transaction(runtime) as session:
+        return await signoff_detail(session, principal, run_id)
+
+
+@router.post(
+    "/p7/runs/{run_id}/signoff",
+    summary="P7 报告内容签核（复用 P6 版本与幂等语义，不依赖导出开关）",
+)
+async def post_p7_signoff(
+    request: Request,
+    run_id: uuid.UUID,
+    body: SignoffRequest,
+    principal: Principal = Depends(current_principal),
+    _origin: None = Depends(same_origin),
+) -> SignoffDecisionView:
+    runtime = _runtime(request)
+    async with runtime.factory() as session:
+        try:
+            row = await decide_signoff(
+                session,
+                principal,
+                source_run_id=run_id,
+                **body.model_dump(),
+                chain_id=runtime.config.audit_chain_id,
+            )
+        except (ForbiddenError, UnauthorizedError) as exc:
+            raise NotFoundError("报告不存在") from exc
+        await session.commit()
+        return decision_view(row)
 
 
 @router.get("/p7/runs/{run_id}/cost", summary="P7 用量、费用与预算敞口")
@@ -309,6 +469,38 @@ async def get_source_text(
         return await sources.source_text(
             session, principal, run_id, doc_id, offset=offset, limit=limit
         )
+
+
+@router.get(
+    "/p7/runs/{run_id}/sources/{doc_id}/html",
+    summary="P7 HTML 来源安全阅读表示与精确引用目标（F1b）",
+)
+async def get_source_html(
+    request: Request,
+    run_id: uuid.UUID,
+    doc_id: uuid.UUID,
+    citation: int = Query(..., ge=1, description="报告内 1 起的引用序号"),
+    principal: Principal = Depends(current_principal),
+) -> SourceHtmlView:
+    runtime = _runtime(request)
+    async with _read_transaction(runtime) as session:
+        return await sources.source_html(session, principal, run_id, doc_id, citation_no=citation)
+
+
+@router.get(
+    "/p7/runs/{run_id}/sources/{doc_id}/pdf",
+    summary="P7 PDF 来源页/区域定位（F1c）",
+)
+async def get_source_pdf(
+    request: Request,
+    run_id: uuid.UUID,
+    doc_id: uuid.UUID,
+    citation: int = Query(..., ge=1, description="报告内 1 起的引用序号"),
+    principal: Principal = Depends(current_principal),
+) -> SourcePdfView:
+    runtime = _runtime(request)
+    async with _read_transaction(runtime) as session:
+        return await sources.source_pdf(session, principal, run_id, doc_id, citation_no=citation)
 
 
 @router.get("/p7/runs/{run_id}/report", summary="P7 已发布报告（固定发布版本）")

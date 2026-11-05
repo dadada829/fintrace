@@ -23,7 +23,7 @@ from starlette.responses import StreamingResponse
 
 from app.api.envelope import make_router
 from app.api.schemas.runs import CreateRunRequest, ResumeRunRequest, RunView
-from app.db.models.runs import Run, RunEvent, RunStep
+from app.db.models.runs import BudgetDimension, Run, RunEvent, RunStep
 from app.errors import (
     DatabaseUnavailableError,
     ForbiddenError,
@@ -81,6 +81,21 @@ async def create_run(request: Request, body: CreateRunRequest) -> RunView:
             "suspect_after_missed_heartbeats": runtime.config.suspect_after_missed_heartbeats,
             "p7_context_audit": _context_audit_config(runtime),
         }
+        # 只有显式给了模型预算的任务才进入真实成文路径；零预算历史演示保持规则报告，
+        # 两者在任务/报告元数据中可辨认。
+        from app.diligence.report_writing import writer_settings
+        from app.runs.budget import parse_limits
+
+        manager = getattr(request.app.state, "config", None)
+        limits = parse_limits(body.budget_limits)
+        if (
+            manager is not None
+            and limits[BudgetDimension.TOKENS] > 0
+            and limits[BudgetDimension.TOOL_CALLS] > 0
+        ):
+            settings = writer_settings(manager)
+            if settings is not None:
+                execution_config["p7_report_writer"] = settings.model_dump(mode="json")
         if body.diligence is not None:
             if not runtime.config.diligence_enabled:
                 raise ValidationError("P5 尽调能力当前未启用")

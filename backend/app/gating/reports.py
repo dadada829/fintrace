@@ -66,6 +66,18 @@ async def verified_publication(session: AsyncSession, run_id: uuid.UUID) -> Publ
         "grounding"
     ) != rendered.model_dump(mode="json", exclude={"markdown"}):
         raise RunStateConflictError("报告渲染与已核验内容不一致")
+    reader = row.payload.get("reader")
+    if reader is None:
+        if verified.payload.get("reader_required") is True:
+            raise RunStateConflictError("报告缺少已校验的业务正文")
+    else:
+        from app.diligence.report_writing import ReaderDocument, validate_reader_document
+
+        try:
+            checked_reader = ReaderDocument.model_validate(reader)
+            validate_reader_document(checked_reader, report, inputs)
+        except ValueError as exc:
+            raise RunStateConflictError("报告正文未通过发布版本校验") from exc
     data = canonical_json(store.checked(row)).encode("utf-8")
     if len(data) > MAX_REPORT_BYTES:
         raise RunStateConflictError("报告超过单产物字节上限")
