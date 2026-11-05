@@ -1,0 +1,64 @@
+{
+  "reason": "v2 corrects three Publix full interest/dividend cells against official InvestmentIncomeNet definition: after accretion/amortization and investment expense, interest/dividend income on nonoperating securities. Earlier expectation wrongly required realized/fair-value gains (1223 total) beyond this concept; frozen InvestmentIncomeNet is433. Other original expectations unchanged. This is an answer correction, not new product recovery.",
+  "official_definition": {
+    "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000018230/us-gaap/InvestmentIncomeNet.json",
+    "status": 200,
+    "tag": "InvestmentIncomeNet",
+    "label": "Investment Income, Net",
+    "description": "Amount after accretion (amortization) of discount (premium), and investment expense, of interest income and dividend income on nonoperating securities."
+  },
+  "before_expected_sha256": "9a2ea54a372505da03b3745a227b2941af78f8ab5ce068cd90969c3e55aeb08f",
+  "after_expected_sha256": "9c5db480307ed76d75698a3b6850359048a0d91be893c738162d8568520a2f1f",
+  "changed_references": [
+    {
+      "source": "backend/var/samples/other-b22/publix-2024.htm",
+      "table_ordinal": 21,
+      "row": 3,
+      "col": 7,
+      "expected_qualified": true,
+      "source_label": "Interest and dividend income",
+      "source_text": "433",
+      "metric_code": "investment_income",
+      "value": "433",
+      "period_start": "2023-12-31",
+      "period_end": "2024-12-28",
+      "unit": "million",
+      "scale": 1000000,
+      "currency": "USD"
+    },
+    {
+      "source": "backend/var/samples/other-b22/publix-2024.htm",
+      "table_ordinal": 21,
+      "row": 3,
+      "col": 15,
+      "expected_qualified": true,
+      "source_label": "Interest and dividend income",
+      "source_text": "379",
+      "metric_code": "investment_income",
+      "value": "379",
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-30",
+      "unit": "million",
+      "scale": 1000000,
+      "currency": "USD"
+    },
+    {
+      "source": "backend/var/samples/other-b22/publix-2024.htm",
+      "table_ordinal": 21,
+      "row": 3,
+      "col": 24,
+      "expected_qualified": true,
+      "source_label": "Interest and dividend income",
+      "source_text": "256",
+      "metric_code": "investment_income",
+      "value": "256",
+      "period_start": "2021-12-26",
+      "period_end": "2022-12-31",
+      "unit": "million",
+      "scale": 1000000,
+      "currency": "USD"
+    }
+  ],
+  "old_measurements_preserved": true,
+  "count_as_product_recovery": false
+}

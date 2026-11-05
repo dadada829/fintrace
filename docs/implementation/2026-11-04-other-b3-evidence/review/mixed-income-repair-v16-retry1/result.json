@@ -1,0 +1,76 @@
+{
+  "status": "passed",
+  "scope": "three evidence-proven mixed-income corrections, not full B3 acceptance",
+  "database": "fintrace_pdf_e54b466c4c1c",
+  "app_sha256": "9fb130387d6e2830424a77f20b58e1ec4edb5c99852ded9fa02ae58cbc1bcb40",
+  "corrected": 3,
+  "old_rows_preserved": true,
+  "other_facts_and_all_jobs_unchanged": true,
+  "before": {
+    "facts": 1404,
+    "facts_sha256": "dc245cc2c954857410af9088c4477b69427e6eeb4c18a919e28540c5f77f75b0",
+    "job_metadata_sha256": "1145b050aef0610add484ffd03b8472f6d7bb731f899d7dfda47bace8b691b82",
+    "ingest_metadata_sha256": "0f0e13af5c7db740d35669b78afcee1f22364d1cadbc2ab5edd4a0e4377410db",
+    "document_metadata_sha256": "7913132f956ac533a85f067151bd0fc2aad19034ef7bdcf1b641d46b181fa1d4",
+    "documents": 16,
+    "ingest_jobs": 16,
+    "fact_jobs": 17
+  },
+  "after": {
+    "facts": 1407,
+    "facts_sha256": "051c4d6a8e06aca7dd485acfcacae7c09309490e39640b899d4d4be6f80d7ff7",
+    "job_metadata_sha256": "1145b050aef0610add484ffd03b8472f6d7bb731f899d7dfda47bace8b691b82",
+    "ingest_metadata_sha256": "0f0e13af5c7db740d35669b78afcee1f22364d1cadbc2ab5edd4a0e4377410db",
+    "document_metadata_sha256": "7913132f956ac533a85f067151bd0fc2aad19034ef7bdcf1b641d46b181fa1d4",
+    "documents": 16,
+    "ingest_jobs": 16,
+    "fact_jobs": 17
+  },
+  "checks": {
+    "ordinary_authority_preserved": true,
+    "forged_values_rejected": true,
+    "transaction_rollback_unchanged": true,
+    "targeted_replay_idempotent": true
+  },
+  "replacements": [
+    {
+      "old_fact_id": "e2fb20ca-a64c-4310-9702-672ba36b96ef",
+      "new_fact_id": "8e687721-a0d2-4195-a833-dad6b89cf2ce",
+      "new_value": "155321",
+      "metric_code": "interest_income",
+      "period_end": "2024-12-31",
+      "source_table": 53,
+      "source_cell": [
+        3,
+        4
+      ],
+      "chosen_reason": "原来源资格复核失效：利息及其他收益混合口径不能作为纯利息收入；旧行保留在版本链"
+    },
+    {
+      "old_fact_id": "5a3dc74f-bfc6-448b-bb02-3e988b3ccb6f",
+      "new_fact_id": "2fbdb835-654e-4aa1-880f-99d950b2d08b",
+      "new_value": "103459",
+      "metric_code": "interest_income",
+      "period_end": "2023-12-31",
+      "source_table": 53,
+      "source_cell": [
+        3,
+        10
+      ],
+      "chosen_reason": "原来源资格复核失效：利息及其他收益混合口径不能作为纯利息收入；旧行保留在版本链"
+    },
+    {
+      "old_fact_id": "01bdc2eb-f517-4e5c-88cc-0ed915712f4b",
+      "new_fact_id": "ed1040e7-ade8-4f87-9790-d3bacb2b6c56",
+      "new_value": "34931",
+      "metric_code": "interest_income",
+      "period_end": "2022-12-31",
+      "source_table": 53,
+      "source_cell": [
+        3,
+        16
+      ],
+      "chosen_reason": "原来源资格复核失效：利息及其他收益混合口径不能作为纯利息收入；旧行保留在版本链"
+    }
+  ]
+}

@@ -234,7 +234,7 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
                 table.currency = currency
         result.warnings.append(f"HTML 唯一 inline XBRL 报告币种：{currency}")
     # 最近的独立报表标题用于权威度，不依据正文引用推断审计状态。
-    from app.ingest.html_authority import section_authority
+    from app.ingest.html_authority import financial_statement_starts, section_authority
     from app.ingest.statements import STATEMENT_TITLE as _STATEMENT
     from app.ingest.statements import is_statement_title_line as _is_title_line
 
@@ -243,9 +243,13 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
         if table.inline_source_evidence is not None:
             table.inline_source_evidence.source_sha256 = hashlib.sha256(data).hexdigest()
     by_ordinal = {table.ordinal: table for table in tables}
+    layout_by_ordinal = {table.ordinal: table for table in layout_tables}
     nearby_title: str | None = None
     current_authority = "unknown"
-    for block in blocks:
+    chapter_starts = financial_statement_starts(blocks)
+    for block_index, block in enumerate(blocks):
+        if block_index in chapter_starts:
+            current_authority = "unknown"
         if block.block_type.value == "table":
             ordinal = (
                 block.source_table_ordinal
@@ -253,6 +257,25 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
                 else table_index
             )
             context_table = by_ordinal.get(ordinal)
+            section_table = context_table or layout_by_ordinal.get(ordinal)
+            if section_table is not None and not (
+                section_table.inline_source_evidence and section_table.inline_source_evidence.cells
+            ):
+                titles = {
+                    normalize_text(c)
+                    for line in section_table.grid
+                    for c in line
+                    if c and normalize_text(c)
+                }
+                # 无金额的小型章节布局标题同样终止 MD&A；不从目录行或正文猜章节。
+                if len(titles) <= 3:
+                    authorities = {
+                        authority
+                        for text in titles
+                        if (authority := section_authority(text)) is not None
+                    }
+                    if len(authorities) == 1:
+                        current_authority = next(iter(authorities))
             if context_table is not None:
                 # 真实 SEC 排版表可单独承载整行报表标题（Intel 2024 表121），
                 # 下一张表才是数值主表。只传递唯一、独立的标题，不将正文引用、
@@ -298,6 +321,17 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
     # 单位继承必须在 _enrich_table 之后：表自有单位最具体，既不被覆盖也往后传。
     # 只看 blocks 是因为单位声明写在上文的标题/段落里（TODO 5.6）。
     apply_unit_inheritance(tables, blocks)
+
+    from app.ingest.inline_units import original_monetary_scale
+
+    for table in tables:
+        if table.unit_source != "inherited" and table.unit is not None:
+            continue
+        original = original_monetary_scale(table)
+        if original is not None and original != (table.unit, table.scale):
+            table.unit, table.scale = original
+            table.unit_source = "table"
+            result.warnings.append(f"HTML 表{table.ordinal}：原始金额绑定一致量级替代继承单位")
 
     if not tables:
         # 留痕：结构化源里没找到任何数据表 —— 这是"该走回退路径"的信号，

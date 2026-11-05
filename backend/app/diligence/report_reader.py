@@ -87,6 +87,7 @@ async def citation_detail(
             details={"run_id": str(run_id), "citation_id": str(citation_id)},
         )
     facts = await _load_facts(session, run_id)
+    citation = _citation_projection(citation, facts)
     claim_by_id = {str(item.get("claim_id")): item for item in report.get("claims", [])}
     citation_ids_by_claim = _citation_ids_by_claim(report)
     claims: list[ClaimView] = []
@@ -201,7 +202,7 @@ def _claim_view(
                     missing.append(uuid.UUID(source_id))
         else:
             source_fact = direct[0]
-            direct_source = source_fact.source.model_dump(mode="json")
+            direct_source = _source_view(source_fact)
             direct_source_kind = source_fact.source.kind
 
     scale = claim.get("scale")
@@ -261,6 +262,37 @@ def _direct_fact(
     return None
 
 
+def _source_view(fact: Any) -> dict[str, Any]:
+    """引用保留原值和归一摘要；完整原表证明留在已冻结快照。"""
+    result: dict[str, Any] = fact.source.model_dump(mode="json")
+    proof = getattr(fact.source, "normalization_proof", None)
+    if proof is not None:
+        result["normalization_proof"] = {
+            "version": proof.version,
+            "payload_sha256": proof.payload_sha256,
+            "transformation": "expense_deduction",
+            "source_value": decimal_text(fact.source.cell_value),
+            "qualified_value": decimal_text(fact.value),
+        }
+    return result
+
+
+def _citation_projection(citation: dict[str, Any], facts: dict[uuid.UUID, Any]) -> dict[str, Any]:
+    """冻结报告不变；归一引用须唯一绑定原事实，再返回简明证明。"""
+    source = citation.get("source")
+    if not isinstance(source, dict) or source.get("normalization_proof") is None:
+        return citation
+    matches = [
+        fact
+        for fact in facts.values()
+        if fact.source.kind == "table_cell"
+        and str(fact.source.cell_id) == str(source.get("cell_id"))
+    ]
+    if len(matches) != 1 or matches[0].source.model_dump(mode="json") != source:
+        raise RunStateConflictError("引用归一来源未唯一绑定到同一冻结事实")
+    return citation | {"source": _source_view(matches[0])}
+
+
 def _fact_view(
     role: str, fact_id: uuid.UUID, facts: dict[uuid.UUID, Any]
 ) -> tuple[ClaimInputView, bool]:
@@ -289,7 +321,7 @@ def _fact_view(
             period=fact.period.model_dump(mode="json"),
             fact_kind=type(fact).__name__,
             source_kind=fact.source.kind,
-            source=fact.source.model_dump(mode="json"),
+            source=_source_view(fact),
         ),
         True,
     )

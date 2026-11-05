@@ -1,0 +1,1667 @@
+{
+  "app_sha256": "9fb130387d6e2830424a77f20b58e1ec4edb5c99852ded9fa02ae58cbc1bcb40",
+  "expected_sha256": "910d087a08aa5b238e07a34a1dfa16912830f6a5b0ee0d5c7a5db9aea34bdda9",
+  "sample_role": "frozen-public-sources-with-issuer-transitions",
+  "sources": [
+    {
+      "path": "backend/var/samples/other-b3-independent/allt-2024.htm",
+      "sha256": "be07519cfb67b1ba4207727a54a680a8230d51c15586163c5521b92504964e0a"
+    },
+    {
+      "path": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+      "sha256": "54971f62f94a09a4172ffb487fd3d2c1607409b2b4e78e5a1e7ea6631716ceb3"
+    }
+  ],
+  "positives": 10,
+  "correct_positive": 10,
+  "negatives": 84,
+  "correct_rejections": 84,
+  "rows": [
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 227,
+        "row": 15,
+        "col": 0,
+        "expected_qualified": false,
+        "source_label": "Research and development (net of grant participations of $ 1,595, $ 3,129 and $ 825 for the years ended December 31, 2024, 2023 and 2022, respectively)",
+        "source_text": "Research and development (net of grant participations of $ 1,595, $ 3,129 and $ 825 for the years ended December 31, 2024, 2023 and 2022, respectively)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "ambiguous_binding"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 227,
+        "row": 15,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Research and development (net of grant participations of $ 1,595, $ 3,129 and $ 825 for the years ended December 31, 2024, 2023 and 2022, respectively)",
+        "source_text": "26,112"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 227,
+        "row": 15,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Research and development (net of grant participations of $ 1,595, $ 3,129 and $ 825 for the years ended December 31, 2024, 2023 and 2022, respectively)",
+        "source_text": "39,115"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 227,
+        "row": 15,
+        "col": 11,
+        "expected_qualified": false,
+        "source_label": "Research and development (net of grant participations of $ 1,595, $ 3,129 and $ 825 for the years ended December 31, 2024, 2023 and 2022, respectively)",
+        "source_text": "49,800"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 227,
+        "row": 16,
+        "col": 3,
+        "expected_qualified": true,
+        "source_label": "Sales and marketing",
+        "source_text": "30,908",
+        "metric_code": "marketing",
+        "value": "30908",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "marketing",
+        "value": "30908",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 227,
+        "row": 16,
+        "col": 7,
+        "expected_qualified": true,
+        "source_label": "Sales and marketing",
+        "source_text": "43,850",
+        "metric_code": "marketing",
+        "value": "43850",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "marketing",
+        "value": "43850",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 227,
+        "row": 16,
+        "col": 11,
+        "expected_qualified": true,
+        "source_label": "Sales and marketing",
+        "source_text": "49,393",
+        "metric_code": "marketing",
+        "value": "49393",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "marketing",
+        "value": "49393",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 227,
+        "row": 17,
+        "col": 3,
+        "expected_qualified": true,
+        "source_label": "General and administrative",
+        "source_text": "12,684",
+        "metric_code": "general_and_administrative",
+        "value": "12684",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "general_and_administrative",
+        "value": "12684",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 227,
+        "row": 17,
+        "col": 7,
+        "expected_qualified": true,
+        "source_label": "General and administrative",
+        "source_text": "34,656",
+        "metric_code": "general_and_administrative",
+        "value": "34656",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "general_and_administrative",
+        "value": "34656",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 227,
+        "row": 17,
+        "col": 11,
+        "expected_qualified": true,
+        "source_label": "General and administrative",
+        "source_text": "15,982",
+        "metric_code": "general_and_administrative",
+        "value": "15982",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "general_and_administrative",
+        "value": "15982",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 323,
+        "row": 11,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Lab equipment",
+        "source_text": "10,944"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 323,
+        "row": 11,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Lab equipment",
+        "source_text": "9,835"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 323,
+        "row": 12,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Computers and peripheral equipment",
+        "source_text": "10,778"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 323,
+        "row": 12,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Computers and peripheral equipment",
+        "source_text": "9,041"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 323,
+        "row": 13,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Office furniture and equipment",
+        "source_text": "588"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 323,
+        "row": 13,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Office furniture and equipment",
+        "source_text": "535"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 323,
+        "row": 14,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Leasehold improvements",
+        "source_text": "1,941"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 323,
+        "row": 14,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Leasehold improvements",
+        "source_text": "1,692"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 323,
+        "row": 15,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "SECaaS equipment",
+        "source_text": "5,127"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 323,
+        "row": 15,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "SECaaS equipment",
+        "source_text": "4,275"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 323,
+        "row": 17,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "29,378"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 323,
+        "row": 17,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "25,378"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 326,
+        "row": 13,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Technology",
+        "source_text": "10,113"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 326,
+        "row": 13,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Technology",
+        "source_text": "10,113"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 326,
+        "row": 14,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Backlog",
+        "source_text": "1,877"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 326,
+        "row": 14,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Backlog",
+        "source_text": "1,877"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 326,
+        "row": 15,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Customer relationships",
+        "source_text": "3,592"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 326,
+        "row": 15,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Customer relationships",
+        "source_text": "3,592"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 326,
+        "row": 16,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Software license",
+        "source_text": "1,651"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 326,
+        "row": 16,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Software license",
+        "source_text": "1,651"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 326,
+        "row": 17,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "IP R&D",
+        "source_text": "3,354"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 326,
+        "row": 17,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "IP R&D",
+        "source_text": "2,744"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 326,
+        "row": 19,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "20,587"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 326,
+        "row": 19,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "19,977"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 329,
+        "row": 1,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "305"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 380,
+        "row": 5,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Amortization/accretion of premium/discount on marketable securities, net",
+        "source_text": "1,387"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 380,
+        "row": 5,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Amortization/accretion of premium/discount on marketable securities, net",
+        "source_text": "732"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 380,
+        "row": 5,
+        "col": 11,
+        "expected_qualified": false,
+        "source_label": "Amortization/accretion of premium/discount on marketable securities, net",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 380,
+        "row": 11,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Amortization/accretion of premium/discount on marketable securities, net - -",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 380,
+        "row": 11,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Amortization/accretion of premium/discount on marketable securities, net - -",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/allt-2024.htm",
+        "table_ordinal": 380,
+        "row": 11,
+        "col": 11,
+        "expected_qualified": false,
+        "source_label": "Amortization/accretion of premium/discount on marketable securities, net - -",
+        "source_text": "38"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 370,
+        "row": 12,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Accumulated depreciation",
+        "source_text": "(127,642"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 370,
+        "row": 12,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Accumulated depreciation",
+        "source_text": "(120,386"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 379,
+        "row": 13,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Technology",
+        "source_text": "(42,671"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 379,
+        "row": 13,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Technology",
+        "source_text": "(42,523"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 379,
+        "row": 14,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Customer relationships",
+        "source_text": "(5,285"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 379,
+        "row": 14,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Customer relationships",
+        "source_text": "(4,557"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 379,
+        "row": 15,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Marketing rights and patents",
+        "source_text": "(3,421"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 379,
+        "row": 15,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Marketing rights and patents",
+        "source_text": "(3,301"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 379,
+        "row": 16,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Backlog",
+        "source_text": "(2,410"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 379,
+        "row": 16,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Backlog",
+        "source_text": "(398"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 379,
+        "row": 17,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Trademark",
+        "source_text": "(133"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 379,
+        "row": 17,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Trademark",
+        "source_text": "(15"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 379,
+        "row": 18,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "(53,920"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 379,
+        "row": 18,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "(50,794"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 383,
+        "row": 2,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "1,150"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 383,
+        "row": 3,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "996"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 383,
+        "row": 4,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "996"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 383,
+        "row": 5,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "996"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 383,
+        "row": 6,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "2029 onwards",
+        "source_text": "8,787"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 431,
+        "row": 10,
+        "col": 4,
+        "expected_qualified": false,
+        "source_label": "Research and development costs",
+        "source_text": "7,056"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 431,
+        "row": 10,
+        "col": 8,
+        "expected_qualified": false,
+        "source_label": "Research and development costs",
+        "source_text": "5,167"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 469,
+        "row": 10,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Interest expenses",
+        "source_text": "(501"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 469,
+        "row": 10,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Interest expenses",
+        "source_text": "(232"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 469,
+        "row": 10,
+        "col": 11,
+        "expected_qualified": false,
+        "source_label": "Interest expenses",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 469,
+        "row": 11,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Exchange rate differences, net",
+        "source_text": "(839"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 469,
+        "row": 11,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Exchange rate differences, net",
+        "source_text": "(35"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 469,
+        "row": 11,
+        "col": 11,
+        "expected_qualified": false,
+        "source_label": "Exchange rate differences, net",
+        "source_text": "(2,019"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 469,
+        "row": 14,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Other",
+        "source_text": "(45"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 469,
+        "row": 14,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Other",
+        "source_text": "(398"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 469,
+        "row": 14,
+        "col": 11,
+        "expected_qualified": false,
+        "source_label": "Other",
+        "source_text": "(45"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 469,
+        "row": 16,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "(2,963"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 469,
+        "row": 16,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "(3,647"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 469,
+        "row": 16,
+        "col": 11,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "(3,816"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 486,
+        "row": 7,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Research and development expenses, net",
+        "source_text": "26,045"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 486,
+        "row": 7,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Research and development expenses, net",
+        "source_text": "9,595"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 486,
+        "row": 7,
+        "col": 11,
+        "expected_qualified": false,
+        "source_label": "Research and development expenses, net",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 486,
+        "row": 7,
+        "col": 14,
+        "expected_qualified": false,
+        "source_label": "Research and development expenses, net",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 486,
+        "row": 7,
+        "col": 19,
+        "expected_qualified": true,
+        "source_label": "Research and development expenses, net",
+        "source_text": "35,640",
+        "metric_code": "research_and_development",
+        "value": "35640",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "research_and_development",
+        "value": "35640",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 486,
+        "row": 8,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Selling and marketing expenses",
+        "source_text": "18,043"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 486,
+        "row": 8,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Selling and marketing expenses",
+        "source_text": "2,068"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 486,
+        "row": 8,
+        "col": 11,
+        "expected_qualified": false,
+        "source_label": "Selling and marketing expenses",
+        "source_text": "1,583"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 486,
+        "row": 8,
+        "col": 14,
+        "expected_qualified": false,
+        "source_label": "Selling and marketing expenses",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 486,
+        "row": 8,
+        "col": 19,
+        "expected_qualified": true,
+        "source_label": "Selling and marketing expenses",
+        "source_text": "21,694",
+        "metric_code": "marketing",
+        "value": "21694",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "marketing",
+        "value": "21694",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 486,
+        "row": 9,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "General and administrative expenses",
+        "source_text": "7,068"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 486,
+        "row": 9,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "General and administrative expenses",
+        "source_text": "5,212"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 486,
+        "row": 9,
+        "col": 11,
+        "expected_qualified": false,
+        "source_label": "General and administrative expenses",
+        "source_text": "6,132"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 486,
+        "row": 9,
+        "col": 14,
+        "expected_qualified": false,
+        "source_label": "General and administrative expenses",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 486,
+        "row": 9,
+        "col": 19,
+        "expected_qualified": true,
+        "source_label": "General and administrative expenses",
+        "source_text": "18,412",
+        "metric_code": "general_and_administrative",
+        "value": "18412",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "general_and_administrative",
+        "value": "18412",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 486,
+        "row": 19,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Depreciation and amortization expenses",
+        "source_text": "5,009"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 486,
+        "row": 19,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Depreciation and amortization expenses",
+        "source_text": "3,093"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 486,
+        "row": 19,
+        "col": 11,
+        "expected_qualified": false,
+        "source_label": "Depreciation and amortization expenses",
+        "source_text": "3,506"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 486,
+        "row": 19,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Depreciation and amortization expenses",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+        "table_ordinal": 486,
+        "row": 19,
+        "col": 19,
+        "expected_qualified": true,
+        "source_label": "Depreciation and amortization expenses",
+        "source_text": "11,608",
+        "metric_code": "depreciation_amortization",
+        "value": "11608",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "depreciation_amortization",
+        "value": "11608",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "correct": true
+    }
+  ],
+  "database_calls": 0,
+  "model_calls": 0
+}

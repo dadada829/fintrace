@@ -1,0 +1,46 @@
+{
+  "error_type": "MissingGreenlet",
+  "message": "greenlet_spawn has not been called; can't call await_only() here. Was IO attempted in an unexpected place? (Background on this error at: https://sqlalche.me/e/20/xd2s)",
+  "frames": [
+    {
+      "file": "base.py",
+      "line": 1643,
+      "function": "_execute_clauseelement"
+    },
+    {
+      "file": "base.py",
+      "line": 1848,
+      "function": "_execute_context"
+    },
+    {
+      "file": "base.py",
+      "line": 1988,
+      "function": "_exec_single_context"
+    },
+    {
+      "file": "base.py",
+      "line": 2368,
+      "function": "_handle_dbapi_exception"
+    },
+    {
+      "file": "base.py",
+      "line": 1969,
+      "function": "_exec_single_context"
+    },
+    {
+      "file": "default.py",
+      "line": 952,
+      "function": "do_execute"
+    },
+    {
+      "file": "asyncpg.py",
+      "line": 585,
+      "function": "execute"
+    },
+    {
+      "file": "_concurrency_py3k.py",
+      "line": 123,
+      "function": "await_only"
+    }
+  ]
+}

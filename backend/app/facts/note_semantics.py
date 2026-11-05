@@ -35,6 +35,8 @@ from app.facts.note_debt import (
 from app.facts.note_durations import (
     DURATION_RULES,
     EXPENSE_METRICS,
+    capture_duration_headers,
+    duration_header,
     duration_label_matches,
     duration_period_matches,
 )
@@ -206,22 +208,108 @@ def _total_with_topic(table: TableData, row: int, col: int, concept: str, label:
 
 
 _RAW_INCOME_TITLE = re.compile(
-    r"(?:statements? of consolidated (?:income|operations|earnings)|"
-    r"consolidated results of operations)"
+    r"(?:(?:consolidated stat\s*ements? of|statements? of consolidated) "
+    r"(?:income(?: \(loss\))?|operations|earnings)(?: and comprehensive income)?|"
+    r"consolidated results of operations|consolidated (?:income|earnings) statements?)"
     r"(?: for (?:the )?years? ended [A-Za-z]+ \d{1,2},?)?",
     re.I,
 )
 
 
-def _annual_sources(parsed: Any) -> list[dict[str, Any]]:
+_ANNUAL_DECLARATION = re.compile(
+    r"(?:for (?:the )?)?(?:fiscal )?years? ended "
+    r"(?:[A-Za-z]+ \d{1,2}(?:,? \d{4})?|\d{1,2} [A-Za-z]+(?: \d{4})?)"
+    r"(?:,? (?:and )?\d{4})*"
+    r"(?:(?:,? (?:and )?)[A-Za-z]+ \d{1,2},? \d{4})*,?",
+    re.I,
+)
+
+
+def _annual_declarations(texts: list[str]) -> list[str]:
+    """只拼接紧邻且语法完整的原年度声明续行；正文会截断续接。"""
+    declarations: list[str] = []
+    adjacent = False
+    for text in texts:
+        if adjacent and _ANNUAL_DECLARATION.fullmatch(declarations[-1] + " " + text):
+            declarations[-1] += " " + text
+        elif _ANNUAL_DECLARATION.fullmatch(text):
+            declarations.append(text)
+            adjacent = True
+        else:
+            adjacent = False
+    return declarations
+
+
+def _annual_dates(declaration: str) -> set[date]:
+    """完整声明可共用一个月日列举多年；不从金额 context 补日期。"""
+    shorthand = re.fullmatch(
+        r"(?:for (?:the )?)?(?:fiscal )?years? ended "
+        r"([A-Za-z]+ \d{1,2}),? (\d{4}(?:,? (?:and )?\d{4})*),?",
+        declaration,
+        re.I,
+    )
+    if shorthand:
+        return {
+            d
+            for year in re.findall(r"\b\d{4}\b", shorthand[2])
+            for d in row_dates(shorthand[1] + ", " + year)
+        }
+    return row_dates(declaration)
+
+
+def _annual_sources(
+    parsed: Any, *, layout_tables: list[TableData] | None = None
+) -> list[dict[str, Any]]:
     """冻结同原件年度合并利润表的原始表头、标签和上下文，不缓存准入结论。"""
     # 部分完整利润表仍被分类为 other；只补原始独立标题证据，不提升表的权威度。
     preceding_titles = {}
-    previous_text = ""
+    from app.ingest.normalize import detect_unit_declaration
+    from app.ingest.statements import consolidated_statement_heading
+
+    previous_title = ""
+    previous_declaration = ""
+    layout = {t.ordinal: t for t in layout_tables or []}
     for block in parsed.blocks:
-        if block.block_type.value == "table" and _RAW_INCOME_TITLE.fullmatch(previous_text):
-            preceding_titles[block.source_table_ordinal] = previous_text
-        previous_text = normalize_text(block.text or "")
+        text = normalize_text(block.text or "")
+        combined = previous_declaration + " " + text
+        declaration = (
+            text
+            if _ANNUAL_DECLARATION.fullmatch(text)
+            else combined
+            if previous_declaration and _ANNUAL_DECLARATION.fullmatch(combined)
+            else ""
+        )
+        previous_declaration = declaration
+        if block.block_type.value == "table":
+            heading = layout.get(block.source_table_ordinal)
+            texts = (
+                list(dict.fromkeys(c for line in heading.grid for c in line if c))
+                if heading
+                else []
+            )
+            texts = [normalize_text(t) for t in texts]
+            income_titles = [t for t in texts if _RAW_INCOME_TITLE.fullmatch(t)]
+            if len(income_titles) == 1 and all(
+                t == income_titles[0]
+                or detect_unit_declaration(t)[2] == "declaration"
+                or re.fullmatch(r"[A-Za-z0-9 &.,'’()\-]+ (?:and|&) subsidiaries", t, re.I)
+                for t in texts
+            ):
+                # 排版表可将发行人、独立集团标题和单位分别写在三行。
+                # 正文、其他表题或数据均不能被跳过以取得年度证明。
+                previous_title = income_titles[0]
+                continue
+            if previous_title:
+                preceding_titles[block.source_table_ordinal] = previous_title
+            previous_title = ""
+        elif _RAW_INCOME_TITLE.fullmatch(text) or consolidated_statement_heading(text) == "income":
+            previous_title = text
+        elif (
+            detect_unit_declaration(text)[2] != "declaration"
+            and not declaration
+            and text.strip("\u200b\u200c\u200d\ufeff ")
+        ):
+            previous_title = ""
     sources = []
     for table in parsed.tables:
         evidence = table.inline_source_evidence
@@ -258,12 +346,38 @@ def _annual_source_matches(
     scope: dict[str, Any], start: date, end: date, *, header_year: int | None = None
 ) -> bool:
     from app.ingest.header import header_path_levels
+    from app.ingest.statements import consolidated_statement_heading
 
     for source in scope.get("annual_sources", []):
-        if not re.search(r"\bconsolidated\b", source.get("title") or "", re.I):
+        preceding: list[str] = []
+        for block in scope.get("blocks", []):
+            if block["ordinal"] == source["ordinal"]:
+                break
+            if block["kind"] == "table":
+                preceding = []
+            elif block["text"] and block["text"].strip():
+                preceding.append(normalize_text(block["text"]))
+                preceding = preceding[-4:]
+        title = source.get("title") or ""
+        # 独立 Statement of Income + 紧邻发行人 and Subsidiaries 也是原集团标题。
+        group_title = len(preceding) >= 2 and (
+            re.fullmatch(r"statements? of (?:income|operations|earnings)", preceding[-2], re.I)
+            and re.fullmatch(r"[A-Za-z0-9 &.,'’()\-]+ (?:and|&) subsidiaries", preceding[-1], re.I)
+        )
+        if not group_title and not (
+            _RAW_INCOME_TITLE.fullmatch(title) or consolidated_statement_heading(title) == "income"
+        ):
             continue
         grid = source["grid"]
         headings = " ".join(cell for row in grid for cell in row if cell)
+        if re.search(r"\bquarter|\b(?:three|six|nine|3|6|9) months?\b", headings, re.I):
+            continue
+        annual_blocks = _annual_declarations(preceding)
+        # 原排版表可把年度声明与完整集团标题写在同一独立单元格。
+        if _RAW_INCOME_TITLE.fullmatch(title):
+            headings += " " + title
+        if len(annual_blocks) == 1:
+            headings += " " + annual_blocks[0]
         if not re.search(r"years? ended|fiscal years?", headings, re.I) and header_year is None:
             continue
         if header_year is not None and not 350 <= (end - start).days <= 372:
@@ -292,6 +406,15 @@ def _annual_source_matches(
             ):
                 continue
             header = " ".join(headers.get(cell["col"], []))
+            if not re.search(r"\b(?:19|20)\d{2}\b", header):
+                # 原年度利润表的货币符号列与值列共享左侧最近的年份列头。
+                left = [
+                    c
+                    for c, levels in headers.items()
+                    if c < cell["col"] and re.search(r"\b(?:19|20)\d{2}\b", " ".join(levels))
+                ]
+                if left:
+                    header += " " + " ".join(headers[max(left)])
             if set(re.findall(r"\b(?:19|20)\d{2}\b", header)) != {
                 str(header_year if header_year is not None else end.year)
             }:
@@ -307,6 +430,44 @@ def _annual_source_matches(
                     )
                 )
             ]
+            if _RAW_INCOME_TITLE.fullmatch(title):
+                dates += [
+                    (month, int(match[1]))
+                    for month in range(1, 13)
+                    if (
+                        match := re.search(
+                            rf"\b{calendar.month_name[month]}\s+(\d{{1,2}})\b",
+                            title,
+                            re.I,
+                        )
+                    )
+                ]
+            if annual_blocks and (full_dates := _annual_dates(annual_blocks[0])):
+                if {d for d in full_dates if d.year == end.year} != {end}:
+                    continue
+            elif annual_blocks:
+                dates += [
+                    (month, int(match[1]))
+                    for month in range(1, 13)
+                    if (
+                        match := re.search(
+                            rf"\b{calendar.month_name[month]}\s+(\d{{1,2}})\b",
+                            annual_blocks[0],
+                            re.I,
+                        )
+                    )
+                ]
+                dates += [
+                    (month, int(match[1]))
+                    for month in range(1, 13)
+                    if (
+                        match := re.search(
+                            rf"\b(\d{{1,2}})\s+{calendar.month_name[month]}\b",
+                            annual_blocks[0],
+                            re.I,
+                        )
+                    )
+                ]
             if all(day == (end.month, end.day) for day in dates):
                 return True
     return False
@@ -456,6 +617,9 @@ def qualify_note(
     from app.ingest.header import header_path_levels
 
     header = " ".join(header_path_levels(table).get(col, []))
+    if concept in DURATION_RULES:
+        # 全年合计可用同一原始表头区域的唯一完整日期；显式列年冲突仍保留。
+        header = duration_header(table, col, row=row)
     if (
         concept in BALANCE_RULES
         or concept in MATURITY_RULES
@@ -517,7 +681,7 @@ def qualify_note(
     if fmt:
         pfx, _, local = fmt.partition(":")
         dot_decimal = (
-            concept in INVESTMENT_RULES or concept in DEBT_RULES
+            concept in INVESTMENT_RULES or concept in DEBT_RULES or concept in DURATION_RULES
         ) and investment_dot_decimal(binding)
         if (local != "num-dot-decimal" and not fixed_zero and not dot_decimal) or not re.fullmatch(
             r"https?://www.xbrl.org/inlineXBRL/transformation/[^/]+",
@@ -616,14 +780,18 @@ def bind_note_scope(
         }
         for b in parsed.blocks
     ]
-    annual_sources = _annual_sources(parsed)
+    annual_sources = _annual_sources(parsed, layout_tables=layout_tables)
+    duration_headers = capture_duration_headers(parsed)
     balance_sources = capture_balance_sources(parsed)
     sections = capture_sections(parsed, layout_tables=layout_tables)
     for table in parsed.tables:
         e = table.inline_source_evidence
         if (
             e is not None
-            and table.statement_kind.value == "other"
+            and (
+                table.statement_kind.value == "other"
+                or any(concept in DURATION_RULES for concept in table.cell_concepts.values())
+            )
             and any(table.cell_concepts.get(at) in _RULES for at in e.cells)
         ):
             if multiple_registrants:
@@ -658,6 +826,7 @@ def bind_note_scope(
                 "annual_sources": annual_sources,
                 "balance_sources": balance_sources,
                 "section_tables": sections,
+                "duration_header": duration_headers.get(table.ordinal),
             }
             # 弱表头探测可能把首个“as of 日期 + 金额”余额行计作表头。
             # 仅完整资格已成立的 B1 原格可恢复数据行，先于 row chunk 构建。

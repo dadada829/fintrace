@@ -147,6 +147,25 @@ def debt_source_conflict(
     return None
 
 
+def interest_source_conflict(code: str, label: str, concept: str = "") -> str | None:
+    """原标签或标准净额概念明确冲突时，不能借短别名变成纯利息收支。"""
+    if code not in {"interest_income", "interest_expense"}:
+        return None
+    normalized = " ".join(re.sub(r"[(),]", " ", label.casefold()).split())
+    net_label = re.sub(r"\s+note \d+$", "", normalized)
+    if concept.rsplit(":", 1)[-1] == "InterestIncomeExpenseNonoperatingNet" or re.fullmatch(
+        r"net interest (?:income|expense)|interest (?:income|expense) net", net_label
+    ):
+        return "利息收支净额不能作为未抵销的纯利息收入或费用"
+    if code == "interest_income" and re.search(
+        r"\binterest(?: income)? (?:and|&|/) other\b|"
+        r"\bother(?: income| expenses?)? (?:and|&|/) interest(?: income)?\b",
+        normalized,
+    ):
+        return "利息及其他收益混合口径不能作为纯利息收入"
+    return None
+
+
 def metric_source_reason(
     code: str, label: str, concept: str = "", context: dict[str, str] | None = None
 ) -> str | None:
@@ -158,6 +177,9 @@ def metric_source_reason(
         investment_label_boundary,
     )
 
+    conflict = interest_source_conflict(code, label, concept)
+    if conflict is not None:
+        return conflict
     concept = concept.rsplit(":", 1)[-1]
     if code in DEBT_METRICS:
         conflict = debt_source_conflict(code, label, concept, context)

@@ -278,6 +278,15 @@ def _detect_section_scope(text: str) -> Scope | None:
     实测它把 baba VIE 表 / jd 母公司表后面的状态改回合并）。合并口径由表自己的
     标题（第一趟）或文档级回退给，不需要小节级重申。
     """
+    # 主体别名定义中的 parent company only 不声明下一张表的口径。
+    # 仅去掉完整括号内的独立主体别名；括号外真实的母公司披露仍须生效。
+    text = re.sub(
+        r"\([^)]*\bon a standalone basis for the parent company only,\s*"
+        r'(?:the\s+)?["“][^"”]+["”]\)',
+        "",
+        text,
+        flags=re.I,
+    )
     if (
         _SECTION_PARENT_RE.search(text)
         or _PARENTHETICAL_PARENT_HEADING_RE.fullmatch(text)

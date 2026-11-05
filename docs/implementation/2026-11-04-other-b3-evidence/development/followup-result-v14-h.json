@@ -1,0 +1,2533 @@
+{
+  "app_sha256": "14113956412df29e1ea815f491e69e3667da02554125ea6a00555e77da2e047b",
+  "expected_sha256": "afd9cf67b85dde2bd22c39374f401c138da9353c1182575bf8fabece2a8084df",
+  "sample_role": "full-frozen-denominator-after-feedback",
+  "sources": [
+    {
+      "path": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+      "sha256": "c86e0ca80c0b861e8f53b98f99247d7c88c0d52a0c2f625e0c0fca4e43735ec9"
+    },
+    {
+      "path": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+      "sha256": "ee358156f3073203d357c7396ee1c2bce5aa0758e3847790e8baf7b13bf870a5"
+    }
+  ],
+  "positives": 9,
+  "correct_positive": 9,
+  "negatives": 140,
+  "correct_rejections": 140,
+  "rows": [
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 110,
+        "row": 7,
+        "col": 4,
+        "expected_qualified": false,
+        "source_label": "SELLING, GENERAL AND ADMINISTRATIVE EXPENSES ​",
+        "source_text": "735,046"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 110,
+        "row": 7,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "SELLING, GENERAL AND ADMINISTRATIVE EXPENSES ​",
+        "source_text": "766,633"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 110,
+        "row": 7,
+        "col": 10,
+        "expected_qualified": false,
+        "source_label": "SELLING, GENERAL AND ADMINISTRATIVE EXPENSES ​",
+        "source_text": "832,079"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 110,
+        "row": 11,
+        "col": 4,
+        "expected_qualified": true,
+        "source_label": "INTEREST EXPENSE ​",
+        "source_text": "12,709",
+        "metric_code": "interest_expense",
+        "value": "12709",
+        "period_start": "2023-12-31",
+        "period_end": "2024-12-28",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "interest_expense",
+        "value": "12709",
+        "period_start": "2023-12-31",
+        "period_end": "2024-12-28",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 110,
+        "row": 11,
+        "col": 7,
+        "expected_qualified": true,
+        "source_label": "INTEREST EXPENSE ​",
+        "source_text": "12,842",
+        "metric_code": "interest_expense",
+        "value": "12842",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-30",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "interest_expense",
+        "value": "12842",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-30",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 110,
+        "row": 11,
+        "col": 10,
+        "expected_qualified": true,
+        "source_label": "INTEREST EXPENSE ​",
+        "source_text": "13,910",
+        "metric_code": "interest_expense",
+        "value": "13910",
+        "period_start": "2021-12-26",
+        "period_end": "2022-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "interest_expense",
+        "value": "13910",
+        "period_start": "2021-12-26",
+        "period_end": "2022-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 110,
+        "row": 12,
+        "col": 4,
+        "expected_qualified": false,
+        "source_label": "INTEREST AND INVESTMENT INCOME ​",
+        "source_text": "(60,533)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "value_mismatch"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 110,
+        "row": 12,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "INTEREST AND INVESTMENT INCOME ​",
+        "source_text": "(39,916)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "value_mismatch"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 110,
+        "row": 12,
+        "col": 10,
+        "expected_qualified": false,
+        "source_label": "INTEREST AND INVESTMENT INCOME ​",
+        "source_text": "(725)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "value_mismatch"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 128,
+        "row": 4,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Non-compete agreements ​",
+        "source_text": "(6,332)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 128,
+        "row": 4,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Non-compete agreements ​",
+        "source_text": "(5,966)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 128,
+        "row": 5,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Customer relationships and other ​",
+        "source_text": "(51,645)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 128,
+        "row": 5,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Customer relationships and other ​",
+        "source_text": "(43,403)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 128,
+        "row": 6,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Patents ​",
+        "source_text": "(988)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 128,
+        "row": 6,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Patents ​",
+        "source_text": "(898)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 128,
+        "row": 7,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Technology ​ ​",
+        "source_text": "(3,406)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 128,
+        "row": 7,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Technology ​ ​",
+        "source_text": "(2,173)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 128,
+        "row": 8,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Tradename ​ ​",
+        "source_text": "(15,085)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 128,
+        "row": 8,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Tradename ​ ​",
+        "source_text": "(12,320)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 128,
+        "row": 9,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Software ​ ​",
+        "source_text": "(4,340)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 128,
+        "row": 9,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Software ​ ​",
+        "source_text": "(2,679)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 128,
+        "row": 10,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Total ​",
+        "source_text": "(81,796)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 128,
+        "row": 10,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Total ​",
+        "source_text": "(67,439)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 130,
+        "row": 1,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "23,222"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 130,
+        "row": 2,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "20,825"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 130,
+        "row": 3,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "19,103"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 130,
+        "row": 4,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "17,942"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 130,
+        "row": 5,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "17,144"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 130,
+        "row": 6,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Thereafter ​",
+        "source_text": "54,262"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 141,
+        "row": 10,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Capitalized research and development costs ​ ​",
+        "source_text": "35,548"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 141,
+        "row": 10,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Capitalized research and development costs ​ ​",
+        "source_text": "28,021"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 8,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Selling, general, administrative expenses ​",
+        "source_text": "209,592"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 8,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Selling, general, administrative expenses ​",
+        "source_text": "191,757"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 8,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Selling, general, administrative expenses ​",
+        "source_text": "262,517"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 8,
+        "col": 12,
+        "expected_qualified": false,
+        "source_label": "Selling, general, administrative expenses ​",
+        "source_text": "39,940"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 8,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Selling, general, administrative expenses ​",
+        "source_text": "31,240"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 8,
+        "col": 18,
+        "expected_qualified": false,
+        "source_label": "Selling, general, administrative expenses ​",
+        "source_text": "735,046"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 12,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Interest expense ​",
+        "source_text": "116"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 12,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Interest expense ​",
+        "source_text": "14"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 12,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Interest expense ​",
+        "source_text": "50"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 12,
+        "col": 12,
+        "expected_qualified": false,
+        "source_label": "Interest expense ​",
+        "source_text": "(3,242)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 12,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Interest expense ​",
+        "source_text": "15,771"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 12,
+        "col": 18,
+        "expected_qualified": true,
+        "source_label": "Interest expense ​",
+        "source_text": "12,709",
+        "metric_code": "interest_expense",
+        "value": "12709",
+        "period_start": "2023-12-31",
+        "period_end": "2024-12-28",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "interest_expense",
+        "value": "12709",
+        "period_start": "2023-12-31",
+        "period_end": "2024-12-28",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 13,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Interest and investment income ​ ​",
+        "source_text": "(673)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 13,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Interest and investment income ​ ​",
+        "source_text": "(26)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 13,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Interest and investment income ​ ​",
+        "source_text": "(33)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 13,
+        "col": 12,
+        "expected_qualified": false,
+        "source_label": "Interest and investment income ​ ​",
+        "source_text": "(6,114)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 13,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Interest and investment income ​ ​",
+        "source_text": "(53,687)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 13,
+        "col": 18,
+        "expected_qualified": false,
+        "source_label": "Interest and investment income ​ ​",
+        "source_text": "(60,533)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "value_mismatch"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 20,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Amortization expense ​",
+        "source_text": "3,992"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 20,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Amortization expense ​",
+        "source_text": "8,840"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 20,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Amortization expense ​",
+        "source_text": "2,810"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 20,
+        "col": 12,
+        "expected_qualified": false,
+        "source_label": "Amortization expense ​",
+        "source_text": "6,124"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 20,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Amortization expense ​",
+        "source_text": "1,755"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 20,
+        "col": 18,
+        "expected_qualified": false,
+        "source_label": "Amortization expense ​",
+        "source_text": "23,521"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 21,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Depreciation expense ​ ​",
+        "source_text": "28,877"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 21,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Depreciation expense ​ ​",
+        "source_text": "34,603"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 21,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Depreciation expense ​ ​",
+        "source_text": "23,124"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 21,
+        "col": 12,
+        "expected_qualified": false,
+        "source_label": "Depreciation expense ​ ​",
+        "source_text": "3,338"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 21,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Depreciation expense ​ ​",
+        "source_text": "34,699"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 144,
+        "row": 21,
+        "col": 18,
+        "expected_qualified": false,
+        "source_label": "Depreciation expense ​ ​",
+        "source_text": "124,641"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 8,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Selling, general, administrative expenses ​ ​",
+        "source_text": "213,288"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 8,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Selling, general, administrative expenses ​ ​",
+        "source_text": "219,323"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 8,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Selling, general, administrative expenses ​ ​",
+        "source_text": "279,107"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 8,
+        "col": 12,
+        "expected_qualified": false,
+        "source_label": "Selling, general, administrative expenses ​ ​",
+        "source_text": "51,548"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 8,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Selling, general, administrative expenses ​ ​",
+        "source_text": "3,367"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 8,
+        "col": 18,
+        "expected_qualified": false,
+        "source_label": "Selling, general, administrative expenses ​ ​",
+        "source_text": "766,633"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 12,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Interest expense ​ ​",
+        "source_text": "111"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 12,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Interest expense ​ ​",
+        "source_text": "7"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 12,
+        "col": 12,
+        "expected_qualified": false,
+        "source_label": "Interest expense ​ ​",
+        "source_text": "(3,020)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 12,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Interest expense ​ ​",
+        "source_text": "15,744"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 12,
+        "col": 18,
+        "expected_qualified": true,
+        "source_label": "Interest expense ​ ​",
+        "source_text": "12,842",
+        "metric_code": "interest_expense",
+        "value": "12842",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-30",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "interest_expense",
+        "value": "12842",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-30",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 13,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Interest and investment income ​ ​",
+        "source_text": "(168)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 13,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Interest and investment income ​ ​",
+        "source_text": "(6)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 13,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Interest and investment income ​ ​",
+        "source_text": "(10)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 13,
+        "col": 12,
+        "expected_qualified": false,
+        "source_label": "Interest and investment income ​ ​",
+        "source_text": "(5,747)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 13,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Interest and investment income ​ ​",
+        "source_text": "(33,985)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 13,
+        "col": 18,
+        "expected_qualified": false,
+        "source_label": "Interest and investment income ​ ​",
+        "source_text": "(39,916)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "value_mismatch"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 20,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Amortization expense ​",
+        "source_text": "4,566"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 20,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Amortization expense ​",
+        "source_text": "8,849"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 20,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Amortization expense ​",
+        "source_text": "2,904"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 20,
+        "col": 12,
+        "expected_qualified": false,
+        "source_label": "Amortization expense ​",
+        "source_text": "3,488"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 20,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Amortization expense ​",
+        "source_text": "1,520"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 20,
+        "col": 18,
+        "expected_qualified": false,
+        "source_label": "Amortization expense ​",
+        "source_text": "21,327"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 21,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Depreciation expense ​",
+        "source_text": "25,483"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 21,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Depreciation expense ​",
+        "source_text": "32,996"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 21,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Depreciation expense ​",
+        "source_text": "19,546"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 21,
+        "col": 12,
+        "expected_qualified": false,
+        "source_label": "Depreciation expense ​",
+        "source_text": "2,454"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 21,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Depreciation expense ​",
+        "source_text": "30,084"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 145,
+        "row": 21,
+        "col": 18,
+        "expected_qualified": false,
+        "source_label": "Depreciation expense ​",
+        "source_text": "110,563"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 8,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Selling, general, administrative expenses ​ ​",
+        "source_text": "200,645"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 8,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Selling, general, administrative expenses ​ ​",
+        "source_text": "250,858"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 8,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Selling, general, administrative expenses ​ ​",
+        "source_text": "328,125"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 8,
+        "col": 12,
+        "expected_qualified": false,
+        "source_label": "Selling, general, administrative expenses ​ ​",
+        "source_text": "59,483"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 8,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Selling, general, administrative expenses ​ ​",
+        "source_text": "(7,032)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 8,
+        "col": 18,
+        "expected_qualified": false,
+        "source_label": "Selling, general, administrative expenses ​ ​",
+        "source_text": "832,079"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 12,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Interest expense ​",
+        "source_text": "177"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 12,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Interest expense ​",
+        "source_text": "(2)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 12,
+        "col": 12,
+        "expected_qualified": false,
+        "source_label": "Interest expense ​",
+        "source_text": "(1,310)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 12,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Interest expense ​",
+        "source_text": "15,045"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 12,
+        "col": 18,
+        "expected_qualified": true,
+        "source_label": "Interest expense ​",
+        "source_text": "13,910",
+        "metric_code": "interest_expense",
+        "value": "13910",
+        "period_start": "2021-12-26",
+        "period_end": "2022-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "interest_expense",
+        "value": "13910",
+        "period_start": "2021-12-26",
+        "period_end": "2022-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 13,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Interest and investment income ​ ​",
+        "source_text": "(16)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 13,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Interest and investment income ​ ​",
+        "source_text": "(23)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 13,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Interest and investment income ​ ​",
+        "source_text": "(12)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 13,
+        "col": 12,
+        "expected_qualified": false,
+        "source_label": "Interest and investment income ​ ​",
+        "source_text": "3,128"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 13,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Interest and investment income ​ ​",
+        "source_text": "(3,802)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 13,
+        "col": 18,
+        "expected_qualified": false,
+        "source_label": "Interest and investment income ​ ​",
+        "source_text": "(725)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "value_mismatch"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 20,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Amortization expense ​",
+        "source_text": "4,131"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 20,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Amortization expense ​",
+        "source_text": "6,925"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 20,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Amortization expense ​",
+        "source_text": "3,358"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 20,
+        "col": 12,
+        "expected_qualified": false,
+        "source_label": "Amortization expense ​",
+        "source_text": "4,571"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 20,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Amortization expense ​",
+        "source_text": "514"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 20,
+        "col": 18,
+        "expected_qualified": false,
+        "source_label": "Amortization expense ​",
+        "source_text": "19,499"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 21,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Depreciation expense ​",
+        "source_text": "20,980"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 21,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Depreciation expense ​",
+        "source_text": "28,191"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 21,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Depreciation expense ​",
+        "source_text": "15,364"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 21,
+        "col": 12,
+        "expected_qualified": false,
+        "source_label": "Depreciation expense ​",
+        "source_text": "1,910"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 21,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Depreciation expense ​",
+        "source_text": "27,618"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+        "table_ordinal": 146,
+        "row": 21,
+        "col": 18,
+        "expected_qualified": false,
+        "source_label": "Depreciation expense ​",
+        "source_text": "94,063"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 47,
+        "row": 5,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Research and development costs",
+        "source_text": "80,310,573"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 47,
+        "row": 5,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Research and development costs",
+        "source_text": "70,252,363"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 47,
+        "row": 7,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Excess tax over book depreciation",
+        "source_text": "14,747,529"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 47,
+        "row": 7,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Excess tax over book depreciation",
+        "source_text": "7,060,777"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 58,
+        "row": 30,
+        "col": 4,
+        "expected_qualified": false,
+        "source_label": "Automotive Products",
+        "source_text": "87,207,822"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 58,
+        "row": 30,
+        "col": 10,
+        "expected_qualified": false,
+        "source_label": "Automotive Products",
+        "source_text": "87,123,055"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 58,
+        "row": 30,
+        "col": 16,
+        "expected_qualified": false,
+        "source_label": "Automotive Products",
+        "source_text": "90,030,087"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 58,
+        "row": 31,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Other",
+        "source_text": "2,724,978"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 58,
+        "row": 31,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Other",
+        "source_text": "1,231,061"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 58,
+        "row": 31,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Other",
+        "source_text": "1,056,510"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 58,
+        "row": 32,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Corporate",
+        "source_text": "4,781,862"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 58,
+        "row": 32,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Corporate",
+        "source_text": "4,967,076"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 58,
+        "row": 32,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Corporate",
+        "source_text": "5,481,846"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 58,
+        "row": 33,
+        "col": 4,
+        "expected_qualified": true,
+        "source_label": "Total",
+        "source_text": "94,714,662",
+        "metric_code": "depreciation_amortization",
+        "value": "94714662",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "unit": "dollar",
+        "scale": 1
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "depreciation_amortization",
+        "value": "94714662",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "unit": "dollar",
+        "scale": 1
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 58,
+        "row": 33,
+        "col": 10,
+        "expected_qualified": true,
+        "source_label": "Total",
+        "source_text": "93,321,192",
+        "metric_code": "depreciation_amortization",
+        "value": "93321192",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "currency": "USD",
+        "unit": "dollar",
+        "scale": 1
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "depreciation_amortization",
+        "value": "93321192",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "currency": "USD",
+        "unit": "dollar",
+        "scale": 1
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 58,
+        "row": 33,
+        "col": 16,
+        "expected_qualified": true,
+        "source_label": "Total",
+        "source_text": "96,568,443",
+        "metric_code": "depreciation_amortization",
+        "value": "96568443",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "currency": "USD",
+        "unit": "dollar",
+        "scale": 1
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "depreciation_amortization",
+        "value": "96568443",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "currency": "USD",
+        "unit": "dollar",
+        "scale": 1
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 65,
+        "row": 3,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "HomeLink® Technology",
+        "source_text": "(168,750,000)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 65,
+        "row": 4,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Existing Customer Platforms",
+        "source_text": "(43,000,000)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 65,
+        "row": 6,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "BioCenturion Trade Names and Trademarks",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 65,
+        "row": 7,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "BioCenturion Technology",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 65,
+        "row": 8,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "eSight Technology",
+        "source_text": "(1,166,667)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 65,
+        "row": 9,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "eSight Trade Names and Trademarks",
+        "source_text": "(84,583)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 65,
+        "row": 13,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Guardian Trade Names",
+        "source_text": "(54,167)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 65,
+        "row": 14,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Guardian In-Process R&D",
+        "source_text": "(283,333)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 65,
+        "row": 15,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Total other identifiable intangible assets",
+        "source_text": "(213,338,750)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 66,
+        "row": 3,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "HomeLink® Technology",
+        "source_text": "(153,750,000)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 66,
+        "row": 4,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "Existing Customer Platforms",
+        "source_text": "(43,000,000)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 66,
+        "row": 6,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "eSight Technology",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 66,
+        "row": 7,
+        "col": 6,
+        "expected_qualified": false,
+        "source_label": "eSight Trade Names and Trademarks",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+        "table_ordinal": 66,
+        "row": 13,
+        "col": 7,
+        "expected_qualified": false,
+        "source_label": "Total other identifiable intangible assets",
+        "source_text": "(196,750,000)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    }
+  ],
+  "database_calls": 0,
+  "model_calls": 0
+}

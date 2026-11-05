@@ -1,0 +1,879 @@
+{
+  "app_sha256": "f474fc9e9b52314583a3f1c5f7c1ae4ee2759fe1f6d92776df3b7b22f278e761",
+  "expected_sha256": "df9721d75ba1506a1c71057f3977eea7cca9c7678b56997ee6d7d20fc9cb01e6",
+  "sample_role": "all-frozen-development-and-independent-role-calculated-separately",
+  "sources": [
+    {
+      "path": "backend/var/samples/other-b3-independent/itic-2024.htm",
+      "sha256": "f9ce4c9fb6be26af62196b33f3e8671f7ba93c71ab959125386f22d76e158806"
+    }
+  ],
+  "positives": 2,
+  "correct_positive": 2,
+  "negatives": 50,
+  "correct_rejections": 50,
+  "rows": [
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 28,
+        "row": 2,
+        "col": 4,
+        "expected_qualified": false,
+        "source_label": "Fixed maturity securities",
+        "source_text": "3,832"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 28,
+        "row": 2,
+        "col": 10,
+        "expected_qualified": false,
+        "source_label": "Fixed maturity securities",
+        "source_text": "2,317"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 28,
+        "row": 3,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Equity securities",
+        "source_text": "1,120"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 28,
+        "row": 3,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Equity securities",
+        "source_text": "1,078"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 28,
+        "row": 4,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Invested cash and other short-term investments",
+        "source_text": "5,703"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 28,
+        "row": 4,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Invested cash and other short-term investments",
+        "source_text": "5,659"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 28,
+        "row": 5,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Miscellaneous interest",
+        "source_text": "2"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 28,
+        "row": 5,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Miscellaneous interest",
+        "source_text": "1"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 28,
+        "row": 6,
+        "col": 4,
+        "expected_qualified": true,
+        "source_label": "Interest and dividends",
+        "source_text": "10,657",
+        "metric_code": "investment_income",
+        "value": "10657",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "investment_income",
+        "value": "10657",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 28,
+        "row": 6,
+        "col": 10,
+        "expected_qualified": true,
+        "source_label": "Interest and dividends",
+        "source_text": "9,055",
+        "metric_code": "investment_income",
+        "value": "9055",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "investment_income",
+        "value": "9055",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 38,
+        "row": 7,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Less accumulated depreciation",
+        "source_text": "(20,340)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 38,
+        "row": 7,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Less accumulated depreciation",
+        "source_text": "(18,458)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 48,
+        "row": 4,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Amortization of lease assets",
+        "source_text": "259"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 48,
+        "row": 4,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Amortization of lease assets",
+        "source_text": "237"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 53,
+        "row": 5,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Amortization of unrecognized prior service cost - -",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 53,
+        "row": 5,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Amortization of unrecognized prior service cost - -",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 53,
+        "row": 6,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Amortization of unrecognized (gain) loss -",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 53,
+        "row": 6,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Amortization of unrecognized (gain) loss -",
+        "source_text": "(37)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 56,
+        "row": 4,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Unrecognized prior service cost - -",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 56,
+        "row": 4,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Unrecognized prior service cost - -",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 57,
+        "row": 3,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Net investment income",
+        "source_text": "12,804"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 57,
+        "row": 3,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Net investment income",
+        "source_text": "358"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 57,
+        "row": 3,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Net investment income",
+        "source_text": "4,778"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 57,
+        "row": 3,
+        "col": 21,
+        "expected_qualified": false,
+        "source_label": "Net investment income",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 57,
+        "row": 3,
+        "col": 27,
+        "expected_qualified": false,
+        "source_label": "Net investment income",
+        "source_text": "17,940"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 58,
+        "row": 3,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Net investment income",
+        "source_text": "12,303"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 58,
+        "row": 3,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Net investment income",
+        "source_text": "196"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 58,
+        "row": 3,
+        "col": 15,
+        "expected_qualified": false,
+        "source_label": "Net investment income",
+        "source_text": "3,756"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 58,
+        "row": 3,
+        "col": 21,
+        "expected_qualified": false,
+        "source_label": "Net investment income",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 58,
+        "row": 3,
+        "col": 27,
+        "expected_qualified": false,
+        "source_label": "Net investment income",
+        "source_text": "16,255"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 61,
+        "row": 3,
+        "col": 4,
+        "expected_qualified": false,
+        "source_label": "Non-title services and other investment income",
+        "source_text": "2,637"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 61,
+        "row": 3,
+        "col": 10,
+        "expected_qualified": false,
+        "source_label": "Non-title services and other investment income",
+        "source_text": "4,062"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 62,
+        "row": 6,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Accumulated amortization",
+        "source_text": "(7,354)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 62,
+        "row": 6,
+        "col": 9,
+        "expected_qualified": false,
+        "source_label": "Accumulated amortization",
+        "source_text": "(6,176)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 63,
+        "row": 2,
+        "col": 4,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "1,095"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 63,
+        "row": 3,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "1,095"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 63,
+        "row": 4,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "679"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 63,
+        "row": 5,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "650"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 63,
+        "row": 6,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "526"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 63,
+        "row": 7,
+        "col": 3,
+        "expected_qualified": false,
+        "source_label": "Thereafter",
+        "source_text": "1,214"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 80,
+        "row": 3,
+        "col": 34,
+        "expected_qualified": false,
+        "source_label": "Title Insurance",
+        "source_text": "7,786"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 80,
+        "row": 3,
+        "col": 46,
+        "expected_qualified": false,
+        "source_label": "Title Insurance",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 80,
+        "row": 4,
+        "col": 33,
+        "expected_qualified": false,
+        "source_label": "All Other - - - - -",
+        "source_text": "5,153"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 80,
+        "row": 4,
+        "col": 45,
+        "expected_qualified": false,
+        "source_label": "All Other - - - - -",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 80,
+        "row": 5,
+        "col": 34,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "12,939"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 80,
+        "row": 5,
+        "col": 46,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 80,
+        "row": 8,
+        "col": 34,
+        "expected_qualified": false,
+        "source_label": "Title Insurance",
+        "source_text": "(2,926)"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 80,
+        "row": 8,
+        "col": 46,
+        "expected_qualified": false,
+        "source_label": "Title Insurance",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 80,
+        "row": 9,
+        "col": 33,
+        "expected_qualified": false,
+        "source_label": "All Other - - - - -",
+        "source_text": "3,550"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 80,
+        "row": 9,
+        "col": 45,
+        "expected_qualified": false,
+        "source_label": "All Other - - - - -",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 80,
+        "row": 10,
+        "col": 34,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "624"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b3-independent/itic-2024.htm",
+        "table_ordinal": 80,
+        "row": 10,
+        "col": 46,
+        "expected_qualified": false,
+        "source_label": "",
+        "source_text": "-"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    }
+  ],
+  "database_calls": 0,
+  "model_calls": 0
+}

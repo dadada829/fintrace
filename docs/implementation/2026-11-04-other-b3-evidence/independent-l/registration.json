@@ -1,0 +1,30 @@
+{
+  "stage": "B3",
+  "sample_role": "independent-before-body-review",
+  "exposure": "Independent full InvestmentIncomeNet sources selected from official annual public frame, not qualification results. Financial values in discovery frame already exposed; not formal unseen.",
+  "independent_sources": [
+    {
+      "path": "backend/var/samples/other-b3-independent/itic-2024.htm",
+      "sha256": "f9ce4c9fb6be26af62196b33f3e8671f7ba93c71ab959125386f22d76e158806",
+      "url": "https://www.sec.gov/Archives/edgar/data/720858/000072085825000007/itic-20241231.htm",
+      "bytes": 2123863,
+      "cik": "720858",
+      "filing": {
+        "filingDate": "2025-03-17",
+        "reportDate": "2024-12-31",
+        "accessionNumber": "0000720858-25-000007",
+        "primaryDocument": "itic-20241231.htm"
+      }
+    }
+  ],
+  "acquisition_failures": [
+    {
+      "issuer": "ftlf",
+      "error": "ConnectError('[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)')"
+    },
+    {
+      "issuer": "mhld",
+      "error": "ConnectTimeout('_ssl.c:1015: The handshake operation timed out')"
+    }
+  ]
+}

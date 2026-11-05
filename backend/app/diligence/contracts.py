@@ -11,7 +11,7 @@ import re
 from datetime import date
 from decimal import Decimal
 from enum import StrEnum
-from typing import Annotated, Literal, Self
+from typing import TYPE_CHECKING, Annotated, Any, Literal, Self
 from uuid import UUID
 
 from pydantic import (
@@ -21,12 +21,17 @@ from pydantic import (
     ConfigDict,
     Field,
     PlainSerializer,
+    SerializerFunctionWrapHandler,
+    model_serializer,
     model_validator,
 )
 
 from app.facts.models import Agreement, PeriodType, Scope
 from app.ingest.normalize import parse_number
 from app.runs.canonical import canonical_args_sha256, to_storable
+
+if TYPE_CHECKING:
+    from app.facts.note_semantics import NoteValue
 
 
 def decimal_text(value: Decimal) -> str:
@@ -144,6 +149,12 @@ class DecimalPolicy(FrozenContract):
     version: Name
 
 
+class NoteNormalizationProof(FrozenContract):
+    version: Literal["p5-b3-note-value-v1"] = "p5-b3-note-value-v1"
+    payload_json: str = Field(min_length=1, max_length=2 * 1024 * 1024)
+    payload_sha256: Sha256
+
+
 class CellSource(FrozenContract):
     kind: Literal["table_cell"] = "table_cell"
     doc_id: UUID
@@ -162,11 +173,35 @@ class CellSource(FrozenContract):
     raw_sha256: Sha256
     header_path: tuple[str, ...]
     cell_value: FinancialDecimal
+    normalization_proof: NoteNormalizationProof | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize_optional_proof(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        result: dict[str, Any] = handler(self)
+        if self.normalization_proof is None:
+            result.pop("normalization_proof", None)
+        return result
+
+    def qualified_note_value(self) -> NoteValue | None:
+        if self.normalization_proof is None:
+            return None
+        from app.diligence.note_values import qualified_note_value
+
+        return qualified_note_value(
+            self.normalization_proof.payload_json,
+            self.normalization_proof.payload_sha256,
+            self.file_sha256,
+            self.table_ordinal,
+            self.row,
+            self.col,
+            self.raw_text,
+        )
 
     @model_validator(mode="after")
     def valid_source(self) -> Self:
         if hashlib.sha256(self.raw_text.encode()).hexdigest() != self.raw_sha256:
             raise ValueError("原文内容与摘要不一致")
+        self.qualified_note_value()
         if parse_number(self.raw_text) != self.cell_value:
             raise ValueError("源格数值与保留原文不一致，不能只改值和快照摘要")
         if self.page is not None and self.bbox is None:
@@ -222,7 +257,34 @@ class SnapshotFact(FrozenContract):
 
     @model_validator(mode="after")
     def same_source_value(self) -> Self:
-        if self.value != self.source.cell_value:
+        note = self.source.qualified_note_value()
+        if note is not None:
+            if (
+                self.scope != Scope.CONSOLIDATED
+                or self.source_authority != "note"
+                or (
+                    self.metric_code,
+                    self.value,
+                    self.unit,
+                    self.scale,
+                    self.currency,
+                    self.period.kind,
+                    self.period.start,
+                    self.period.end,
+                )
+                != (
+                    note.metric_code,
+                    note.value,
+                    note.unit,
+                    note.scale,
+                    note.currency,
+                    note.period_type,
+                    note.period_start,
+                    note.period_end,
+                )
+            ):
+                raise ValueError("事实身份或金额与原始附注归一证明不一致")
+        elif self.value != self.source.cell_value:
             raise ValueError("事实原值与源格数值不一致")
         if self.xbrl_agreement == Agreement.MISMATCH:
             raise ValueError("独立来源冲突事实不能作为合格计算输入")

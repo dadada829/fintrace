@@ -1,0 +1,114 @@
+{
+  "supersedes": "reference-correction-v2.json",
+  "original_result": "initial-result.json",
+  "reason": "v2 incorrectly applied primary-source sign rejection to note sources; existing note qualifier has explicit proof-based expense normalization. Preserve all reference/result versions.",
+  "corrections": [
+    {
+      "old": {
+        "source": "backend/var/samples/other-b22/tsem-2024.htm",
+        "table_ordinal": 242,
+        "row": 1,
+        "col": 3,
+        "expected_qualified": true,
+        "source_label": "Interest expense",
+        "source_text": "(4,029",
+        "metric_code": "interest_expense",
+        "value": "-4029",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "corrected": {
+        "source": "backend/var/samples/other-b22/tsem-2024.htm",
+        "table_ordinal": 242,
+        "row": 1,
+        "col": 3,
+        "expected_qualified": true,
+        "source_label": "Interest expense",
+        "source_text": "(4,029",
+        "metric_code": "interest_expense",
+        "value": "4029",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "reason": "Existing qualify_note expense-only normalization explicitly accepts complete original notes shown as bridge subtractions when unique registered raw expense is positive. Primary-source rejection and note-source normalization are different contracts. Raw bindings have no negative sign; positive expense is the correct reference."
+    },
+    {
+      "old": {
+        "source": "backend/var/samples/other-b22/tsem-2024.htm",
+        "table_ordinal": 242,
+        "row": 1,
+        "col": 7,
+        "expected_qualified": true,
+        "source_label": "Interest expense",
+        "source_text": "(4,444",
+        "metric_code": "interest_expense",
+        "value": "-4444",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "corrected": {
+        "source": "backend/var/samples/other-b22/tsem-2024.htm",
+        "table_ordinal": 242,
+        "row": 1,
+        "col": 7,
+        "expected_qualified": true,
+        "source_label": "Interest expense",
+        "source_text": "(4,444",
+        "metric_code": "interest_expense",
+        "value": "4444",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "reason": "Existing qualify_note expense-only normalization explicitly accepts complete original notes shown as bridge subtractions when unique registered raw expense is positive. Primary-source rejection and note-source normalization are different contracts. Raw bindings have no negative sign; positive expense is the correct reference."
+    },
+    {
+      "old": {
+        "source": "backend/var/samples/other-b22/tsem-2024.htm",
+        "table_ordinal": 242,
+        "row": 1,
+        "col": 11,
+        "expected_qualified": true,
+        "source_label": "Interest expense",
+        "source_text": "(5,687",
+        "metric_code": "interest_expense",
+        "value": "-5687",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "corrected": {
+        "source": "backend/var/samples/other-b22/tsem-2024.htm",
+        "table_ordinal": 242,
+        "row": 1,
+        "col": 11,
+        "expected_qualified": true,
+        "source_label": "Interest expense",
+        "source_text": "(5,687",
+        "metric_code": "interest_expense",
+        "value": "5687",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "reason": "Existing qualify_note expense-only normalization explicitly accepts complete original notes shown as bridge subtractions when unique registered raw expense is positive. Primary-source rejection and note-source normalization are different contracts. Raw bindings have no negative sign; positive expense is the correct reference."
+    }
+  ],
+  "product_changes": false,
+  "not_repair_benefit": true
+}

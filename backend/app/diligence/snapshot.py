@@ -22,11 +22,14 @@ from app.diligence.contracts import (
     FactsSnapshot,
     GapReason,
     InputGap,
+    NoteNormalizationProof,
     SnapshotArtifact,
     SnapshotFact,
     SourceEnvironment,
 )
 from app.diligence.protocol import ComputationGuard, ResourcePolicy
+from app.ingest.models import TableData
+from app.ingest.normalize import parse_number
 from app.rag.facts_scope import build_scoped_fact_query
 from app.runs.isolation import EnvironmentBinding, verify_environment
 
@@ -44,6 +47,8 @@ def qualify_fact(
     table: Table,
     chunk: Chunk | None,
     file_hash: str,
+    *,
+    note_table: TableData | None = None,
 ) -> SnapshotFact:
     """源格/行片/事实三者必须同属一表一行；保留真实格文本。"""
     if (
@@ -70,6 +75,19 @@ def qualify_fact(
         )
     ):
         raise ValueError("事实单位、量级或币种与源表声明不一致")
+    proof = None
+    source_value = cell.value_num
+    if not isinstance(cell.raw_text, str):
+        raise ValueError("源格缺少原始文本")
+    if (
+        note_table is not None
+        and fact.source_authority == "note"
+        and (fact.value_num != cell.value_num or parse_number(cell.raw_text) != cell.value_num)
+    ):
+        from app.diligence.note_values import freeze_note_value
+
+        encoded, digest = freeze_note_value(note_table, cell.row_idx, cell.col_idx, cell.raw_text)
+        proof = NoteNormalizationProof(payload_json=encoded, payload_sha256=digest)
     return SnapshotFact.model_validate(
         {
             "fact_id": fact.fact_id,
@@ -107,7 +125,8 @@ def qualify_fact(
                 "raw_text": cell.raw_text,
                 "raw_sha256": hashlib.sha256((cell.raw_text or "").encode()).hexdigest(),
                 "header_path": tuple(cell.header_path or ()),
-                "cell_value": cell.value_num,
+                "cell_value": source_value,
+                "normalization_proof": proof,
             },
         }
     )
@@ -239,6 +258,7 @@ async def _read_transaction(
     facts: list[SnapshotFact] = []
     gaps: list[InputGap] = []
     text_bytes = 0
+    note_tables: dict[tuple[object, int], TableData | None] = {}
     for index, (fact, doc_id, file_hash) in enumerate(rows):
         if index % guard.batch == 0:
             guard.checkpoint()
@@ -258,7 +278,18 @@ async def _read_transaction(
         text_bytes += len((cell.raw_text or "").encode())
         resources.check("text_bytes", text_bytes)
         try:
-            facts.append(qualify_fact(fact, cell, table, chunk, file_hash))
+            note_table = None
+            if fact.source_authority == "note" and (
+                fact.value_num != cell.value_num or parse_number(cell.raw_text) != cell.value_num
+            ):
+                from app.facts.committer import _load_note_tables
+
+                key = table.doc_id, table.ordinal
+                if key not in note_tables:
+                    restored = await _load_note_tables(session, table.doc_id, {table.ordinal})
+                    note_tables[key] = restored.get(table.ordinal)
+                note_table = note_tables[key]
+            facts.append(qualify_fact(fact, cell, table, chunk, file_hash, note_table=note_table))
         except ValueError as exc:
             gaps.append(
                 InputGap(

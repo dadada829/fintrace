@@ -24,6 +24,40 @@ STATEMENT_TITLE = re.compile(
 _PARENTHETICAL = re.compile(r"[（(][^（）()]*[）)]")
 
 
+def consolidated_statement_heading(text: str) -> str | None:
+    """独立集团报表标题容忍单词内部排版空白，不接受正文或附加限定。"""
+    compact = re.sub(r"\s+", "", normalize_text(text)).casefold().rstrip(".:")
+    if compact in {
+        "consolidatedstatementofincome",
+        "consolidatedstatementsofincome",
+        "consolidatedstatementofoperations",
+        "consolidatedstatementsofoperations",
+        "consolidatedstatementofearnings",
+        "consolidatedstatementsofearnings",
+        "statementofconsolidatedincome",
+        "statementsofconsolidatedincome",
+        "statementofconsolidatedoperations",
+        "statementsofconsolidatedoperations",
+        "statementofconsolidatedearnings",
+        "statementsofconsolidatedearnings",
+        "consolidatedincomestatement",
+        "consolidatedincomestatements",
+    }:
+        return "income"
+    if compact in {"consolidatedbalancesheet", "consolidatedbalancesheets"}:
+        return "balance"
+    if compact in {
+        "consolidatedstatementofcashflows",
+        "consolidatedstatementsofcashflows",
+        "statementofconsolidatedcashflows",
+        "statementsofconsolidatedcashflows",
+    }:
+        return "cash_flow"
+    if compact == "notestoconsolidatedfinancialstatements":
+        return "notes"
+    return None
+
+
 def is_statement_title_line(text: str, core: str, *, registrant_name: str | None = None) -> bool:
     """整行是否就是一条（可带装饰的）报表标题行。
 

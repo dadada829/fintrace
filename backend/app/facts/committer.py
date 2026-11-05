@@ -61,7 +61,11 @@ from app.facts.authority import (
 )
 from app.facts.models import ExtractionGap, FactCandidate, PeriodType, Scope
 from app.facts.source_scope import stored_context_scope_reason
-from app.facts.source_semantics import debt_source_conflict, stored_metric_source_reason
+from app.facts.source_semantics import (
+    debt_source_conflict,
+    interest_source_conflict,
+    stored_metric_source_reason,
+)
 from app.ingest.models import BlockData, InlineSourceEvidence, StatementKind, TableData
 from app.ingest.normalize import parse_number
 
@@ -307,6 +311,11 @@ async def _existing_source_rejection(
         )
     ):
         return None
+    interest_conflict = interest_source_conflict(
+        existing.metric_code, label, (context or {}).get("concept", "")
+    )
+    if interest_conflict is not None:
+        return interest_conflict
     return debt_source_conflict(
         existing.metric_code, label, (context or {}).get("concept", ""), row_context
     )

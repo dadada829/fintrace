@@ -1,0 +1,65 @@
+{
+  "original_reference_sha256": "5b373684fcecc55077142fbbc1565a57f8a2d18eb4ad5684a293a927cd432e9a",
+  "original_result": "initial-result.json",
+  "corrections": [
+    {
+      "original": {
+        "source": "backend/var/samples/other-b22/tsem-2024.htm",
+        "table_ordinal": 242,
+        "row": 1,
+        "col": 3,
+        "expected_qualified": true,
+        "source_label": "Interest expense",
+        "source_text": "(4,029",
+        "metric_code": "interest_expense",
+        "value": "-4029",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "reason": "Visible parentheses are a net-finance bridge subtraction; original standard expense binding has no negative sign. Frozen B3 sign contract rejects conflicting negative displayed expenses rather than flipping the sign. Initial reference mistakenly treated negative expense as valid."
+    },
+    {
+      "original": {
+        "source": "backend/var/samples/other-b22/tsem-2024.htm",
+        "table_ordinal": 242,
+        "row": 1,
+        "col": 7,
+        "expected_qualified": true,
+        "source_label": "Interest expense",
+        "source_text": "(4,444",
+        "metric_code": "interest_expense",
+        "value": "-4444",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "reason": "Visible parentheses are a net-finance bridge subtraction; original standard expense binding has no negative sign. Frozen B3 sign contract rejects conflicting negative displayed expenses rather than flipping the sign. Initial reference mistakenly treated negative expense as valid."
+    },
+    {
+      "original": {
+        "source": "backend/var/samples/other-b22/tsem-2024.htm",
+        "table_ordinal": 242,
+        "row": 1,
+        "col": 11,
+        "expected_qualified": true,
+        "source_label": "Interest expense",
+        "source_text": "(5,687",
+        "metric_code": "interest_expense",
+        "value": "-5687",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "currency": "USD",
+        "unit": "thousand",
+        "scale": 1000
+      },
+      "reason": "Visible parentheses are a net-finance bridge subtraction; original standard expense binding has no negative sign. Frozen B3 sign contract rejects conflicting negative displayed expenses rather than flipping the sign. Initial reference mistakenly treated negative expense as valid."
+    }
+  ],
+  "product_changes": false,
+  "not_repair_benefit": true
+}
