@@ -246,7 +246,7 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
     layout_by_ordinal = {table.ordinal: table for table in layout_tables}
     nearby_title: str | None = None
     current_authority = "unknown"
-    chapter_starts = financial_statement_starts(blocks)
+    chapter_starts = financial_statement_starts(blocks, layout_tables=[*tables, *layout_tables])
     for block_index, block in enumerate(blocks):
         if block_index in chapter_starts:
             current_authority = "unknown"

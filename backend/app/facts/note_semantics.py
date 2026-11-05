@@ -23,7 +23,12 @@ from app.facts.note_balances import (
     finite_total_proven,
     row_dates,
 )
-from app.facts.note_cashflows import CASH_FLOW_RULES, cashflow_label_matches
+from app.facts.note_cashflows import (
+    CASH_FLOW_RULES,
+    capture_cashflow_headers,
+    cashflow_header,
+    cashflow_label_matches,
+)
 from app.facts.note_debt import (
     DEBT_RULES,
     borrowing_rate_summary,
@@ -604,6 +609,15 @@ def qualify_note(
                     period_end,
                     annual_source_matches=_annual_source_matches(
                         evidence.scope_context, period_start, period_end
+                    )
+                    or (
+                        concept in CASH_FLOW_RULES
+                        and re.search(
+                            r"\byears? ended\b|\bfiscal years?\b|\b(?:twelve|12) months ended\b",
+                            cashflow_header(table, row, col),
+                            re.I,
+                        )
+                        is not None
                     ),
                 )
                 if not annual_ok:
@@ -621,7 +635,9 @@ def qualify_note(
     from app.ingest.header import header_path_levels
 
     header = " ".join(header_path_levels(table).get(col, []))
-    if concept in DURATION_RULES or concept in CASH_FLOW_RULES:
+    if concept in CASH_FLOW_RULES:
+        header = cashflow_header(table, row, col)
+    elif concept in DURATION_RULES:
         # 全年合计可用同一原始表头区域的唯一完整日期；显式列年冲突仍保留。
         header = duration_header(table, col, row=row)
     if (
@@ -791,6 +807,7 @@ def bind_note_scope(
     ]
     annual_sources = _annual_sources(parsed, layout_tables=layout_tables)
     duration_headers = capture_duration_headers(parsed)
+    cashflow_headers = capture_cashflow_headers(parsed)
     balance_sources = capture_balance_sources(parsed)
     sections = capture_sections(parsed, layout_tables=layout_tables)
     for table in parsed.tables:
@@ -799,15 +816,21 @@ def bind_note_scope(
             e is not None
             and (
                 table.statement_kind.value == "other"
-                or any(concept in DURATION_RULES for concept in table.cell_concepts.values())
+                or any(
+                    concept in DURATION_RULES or concept in CASH_FLOW_RULES
+                    for concept in table.cell_concepts.values()
+                )
             )
             and any(table.cell_concepts.get(at) in _RULES for at in e.cells)
         ):
             if multiple_registrants:
                 # 合订申报不自动选择文档发行人：事实作业仍待主体确认。
-                # 仅 B2.3 表的全部原始 context 共同指向唯一已声明 CIK 时
+                # 仅 B2.3/B4 表的全部原始 context 共同指向唯一已声明 CIK 时
                 # 保存该表的主体证据，Committer 仍须匹配确认后的 entity_cik。
-                if not any(concept in DEBT_RULES for concept in table.cell_concepts.values()):
+                if not any(
+                    concept in DEBT_RULES or concept in CASH_FLOW_RULES
+                    for concept in table.cell_concepts.values()
+                ):
                     continue
                 table_ciks = set()
                 valid_contexts = bool(e.contexts)
@@ -835,7 +858,11 @@ def bind_note_scope(
                 "annual_sources": annual_sources,
                 "balance_sources": balance_sources,
                 "section_tables": sections,
-                "duration_header": duration_headers.get(table.ordinal),
+                "duration_header": (
+                    cashflow_headers.get(table.ordinal, duration_headers.get(table.ordinal))
+                    if any(c in CASH_FLOW_RULES for c in table.cell_concepts.values())
+                    else duration_headers.get(table.ordinal)
+                ),
             }
             # 弱表头探测可能把首个“as of 日期 + 金额”余额行计作表头。
             # 仅完整资格已成立的 B1 原格可恢复数据行，先于 row chunk 构建。

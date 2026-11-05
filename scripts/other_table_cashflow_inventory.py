@@ -59,6 +59,7 @@ def main():
                     rows.append(
                         {
                             "source": source["path"],
+                            "source_authority": table.source_authority,
                             "table_ordinal": table.ordinal,
                             "row": row,
                             "col": col,

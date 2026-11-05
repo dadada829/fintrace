@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,12 +27,18 @@ def main():
     registration = json.loads((args.batch / "registration.json").read_bytes())
     expected_bytes = (args.batch / "independent-expected.json").read_bytes()
     expected = json.loads(expected_bytes)
+    required = defaultdict(set)
+    for ref in expected["references"]:
+        required[ref["source"]].add(ref["table_ordinal"])
     tables = {}
     for source in registration["independent_sources"]:
         raw = (ROOT / source["path"]).read_bytes()
         if hashlib.sha256(raw).hexdigest() != source["sha256"]:
             raise ValueError("原件摘要漂移")
-        tables[source["path"]] = {t.ordinal: t for t in parse_html_filing(raw).tables}
+        if ordinals := required.get(source["path"]):
+            tables[source["path"]] = {
+                t.ordinal: t for t in parse_html_filing(raw).tables if t.ordinal in ordinals
+            }
     results = []
     for ref in expected["references"]:
         value, reason = qualify_note(

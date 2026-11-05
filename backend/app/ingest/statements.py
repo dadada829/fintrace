@@ -53,7 +53,10 @@ def consolidated_statement_heading(text: str) -> str | None:
         "statementsofconsolidatedcashflows",
     }:
         return "cash_flow"
-    if compact == "notestoconsolidatedfinancialstatements":
+    if compact in {
+        "notestoconsolidatedfinancialstatements",
+        "notestotheconsolidatedfinancialstatements",
+    }:
         return "notes"
     return None
 

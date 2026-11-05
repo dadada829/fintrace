@@ -2,7 +2,7 @@
 
 import re
 
-from app.ingest.models import BlockData
+from app.ingest.models import BlockData, TableData
 from app.ingest.statements import consolidated_statement_heading
 
 _MDA = re.compile(
@@ -13,7 +13,8 @@ _MDA = re.compile(
 _OTHER_ITEM = re.compile(r"item\s+\d+[a-z]?\.?(?:\s+\S.{0,200})?", re.I)
 _AUDIT = re.compile(r"report of independent registered public accounting firm", re.I)
 _FINANCIAL_STATEMENTS = re.compile(
-    r"(?:notes to )?(?:consolidated )?financial statements(?: and supplementary data)?", re.I
+    r"(?:notes to (?:the )?)?(?:consolidated )?financial statements(?: and supplementary data)?",
+    re.I,
 )
 
 
@@ -30,13 +31,22 @@ def section_authority(text: str) -> str | None:
     return None
 
 
-def financial_statement_starts(blocks: list[BlockData]) -> set[int]:
+def financial_statement_starts(
+    blocks: list[BlockData], *, layout_tables: list[TableData] | None = None
+) -> set[int]:
     """完整利润/余额/现金流及附注标题序列证明新的财务报表章，单个标题不能。"""
     starts = set()
     first: int | None = None
     seen: set[str] = set()
+    layout = {t.ordinal: t for t in layout_tables or []}
     for index, block in enumerate(blocks):
         text = block.text or ""
+        # 纯排版的独立附注标题与段落标题具有相同章节作用，目录或多行内容不充当标题。
+        if block.block_type.value == "table" and block.source_table_ordinal in layout:
+            table = layout[block.source_table_ordinal]
+            texts = {c.strip() for line in table.grid for c in line if c and c.strip()}
+            if len(texts) == 1:
+                text = next(iter(texts))
         heading = consolidated_statement_heading(text)
         if heading == "income":
             first, seen = index, {heading}

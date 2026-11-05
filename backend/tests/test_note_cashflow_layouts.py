@@ -1,0 +1,143 @@
+"""B4 追加真实来源：完整行名、金额列与年度行的持久回放。"""
+
+import copy
+import gzip
+import json
+from functools import lru_cache
+
+import pytest
+
+from app.facts.note_semantics import qualify_note
+from app.ingest.parser import parse_html_filing
+from tests.test_note_cashflows import BASE, ROOT
+from tests.test_note_durations import restore_table
+
+REFERENCES = [
+    r
+    for batch in ("independent-c", "independent-d")
+    for r in json.loads((BASE / batch / "independent-expected.json").read_bytes())["references"]
+]
+PAYMENT_CONCEPTS = {
+    "PaymentsToAcquirePropertyPlantAndEquipment",
+    "PaymentsOfDividends",
+    "PaymentsForRepurchaseOfCommonStock",
+}
+INVENTORY = [
+    r
+    for batch in ("independent-c", "independent-d")
+    for r in json.loads(
+        gzip.decompress((BASE / batch / "source-inventory-v1.json.gz").read_bytes())
+    )["rows"]
+]
+PAYMENT_CELLS = {
+    (r["source"], r["table_ordinal"], r["row"], r["col"])
+    for r in INVENTORY
+    if r["concept"] in PAYMENT_CONCEPTS
+}
+REFERENCES = [
+    r for r in REFERENCES if (r["source"], r["table_ordinal"], r["row"], r["col"]) in PAYMENT_CELLS
+]
+
+
+@pytest.fixture(scope="module")
+def originals():
+    @lru_cache(maxsize=2)
+    def load(path):
+        return {t.ordinal: t for t in parse_html_filing((ROOT / path).read_bytes()).tables}
+
+    return load
+
+
+@pytest.mark.parametrize("ref", REFERENCES)
+async def test_original_cashflow_layout_and_persisted_replay(originals, ref):
+    table = originals(ref["source"])[ref["table_ordinal"]]
+    value, reason = qualify_note(table, ref["row"], ref["col"])
+    if not ref["expected_qualified"]:
+        assert value is None
+        return
+    assert reason is None
+    assert (
+        value.metric_code,
+        str(value.value),
+        value.period_start.isoformat(),
+        value.period_end.isoformat(),
+        value.unit,
+        value.scale,
+        value.currency,
+    ) == tuple(
+        ref[k]
+        for k in (
+            "metric_code",
+            "value",
+            "period_start",
+            "period_end",
+            "unit",
+            "scale",
+            "currency",
+        )
+    )
+    restored = await restore_table(table)
+    assert not restored.cell_concepts
+    assert qualify_note(restored, ref["row"], ref["col"]) == (value, None)
+
+
+@pytest.mark.parametrize("year", ["2021", "2023 and 2024", "Three months ended 2024"])
+def test_cash_column_cannot_borrow_year_from_its_binding(originals, year):
+    ref = next(r for r in REFERENCES if r["expected_qualified"] and "/jnpr-" in r["source"])
+    table = copy.deepcopy(originals(ref["source"])[ref["table_ordinal"]])
+    # 原表按行列举 Year，金额标签在列头；改动可见年份而不改 context。
+    year_col = next(c for c, text in enumerate(table.grid[ref["row"]]) if text == "2024")
+    table.grid[ref["row"]][year_col] = year
+    assert qualify_note(table, ref["row"], ref["col"])[0] is None
+
+
+@pytest.mark.parametrize(
+    "label", ["Dividends payable", "Dividends declared", "Dividends per share"]
+)
+def test_cash_column_needs_original_paid_dividend_topic(originals, label):
+    ref = next(r for r in REFERENCES if r["expected_qualified"] and "/jnpr-" in r["source"])
+    table = copy.deepcopy(originals(ref["source"])[ref["table_ordinal"]])
+    for line in table.grid[: table.header_rows]:
+        for col, text in enumerate(line):
+            if text == "Dividends":
+                line[col] = label
+    assert qualify_note(table, ref["row"], ref["col"])[0] is None
+
+
+@pytest.mark.parametrize("change", ["missing", "interim", "different_day"])
+def test_cashflow_continuation_needs_its_original_annual_header(originals, change):
+    ref = next(r for r in REFERENCES if r["expected_qualified"] and "/intu-" in r["source"])
+    table = copy.deepcopy(originals(ref["source"])[ref["table_ordinal"]])
+    proof = table.inline_source_evidence.scope_context["duration_header"]
+    if change == "missing":
+        table.inline_source_evidence.scope_context["duration_header"] = None
+    else:
+        for line in proof["grid"]:
+            for col, text in enumerate(line):
+                if text and "Twelve Months Ended" in text:
+                    line[col] = text.replace(
+                        "Twelve Months" if change == "interim" else "July 31",
+                        "Three Months" if change == "interim" else "June 30",
+                    )
+    assert qualify_note(table, ref["row"], ref["col"])[0] is None
+
+
+def test_combined_filing_cashflow_table_cannot_bind_the_other_registrant(originals):
+    ref = next(r for r in REFERENCES if r["expected_qualified"] and "/hun-" in r["source"])
+    table = originals(ref["source"])[ref["table_ordinal"]]
+    assert qualify_note(table, ref["row"], ref["col"], entity_cik="1307954")[0] is not None
+    assert qualify_note(table, ref["row"], ref["col"], entity_cik="1089748")[1] == "entity_mismatch"
+
+
+@pytest.mark.parametrize(
+    "source,ordinal,kind",
+    [
+        ("backend/var/samples/other-b4/pep-2024.htm", 33, "cash_flow"),
+        ("backend/var/samples/other-b4/mcd-2024.htm", 39, "income_statement"),
+    ],
+)
+def test_original_financial_chapter_sequence_ends_mda(originals, source, ordinal, kind):
+    table = originals(source)[ordinal]
+    assert table.statement_kind.value == kind and table.source_authority == "statement"
+    if source.endswith("mcd-2024.htm"):
+        assert originals(source)[10].source_authority == "mda"

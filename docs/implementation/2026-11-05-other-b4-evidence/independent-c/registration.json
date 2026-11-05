@@ -1,0 +1,579 @@
+{
+  "stage": "B4",
+  "sample_role": "Independent candidates registered before B4 label inspection; issuer separation checked by original CIK before counting",
+  "exposure": "Historical public financial filings, prior-stage use possible; excludes formal holdout and p1-unseen folders and previously B4-exposed issuer filenames. Not formal unseen.",
+  "independent_sources": [
+    {
+      "path": "backend/var/samples/html/baba-20f.htm",
+      "sha256": "60203f3236b88704f60fa5c07714427c4abb01dbc1b76f00e8fd784cdce6c1b1"
+    },
+    {
+      "path": "backend/var/samples/html/jpm-10k.htm",
+      "sha256": "590d8842517749f8269017ea099d29ceed5da96fb4d202553c40af25feb03b2d"
+    },
+    {
+      "path": "backend/var/samples/html/tsla-10k.htm",
+      "sha256": "e6122f15e548b7eec7e1ce101981ed63b1c4a0cba8bb7801c74b3fe8d18346ff"
+    },
+    {
+      "path": "backend/var/samples/html-new/amzn-10k.htm",
+      "sha256": "c2556b14dd916f18bda9c13e40b63d7cd4de8bb30b225704337b8caab6e56ad3"
+    },
+    {
+      "path": "backend/var/samples/html-new/gs-10k.htm",
+      "sha256": "451cf573e5e6a7f1b4970a6fcaa9148c54e087a51664017e6c0fe958551b3141"
+    },
+    {
+      "path": "backend/var/samples/html-new/jd-20f.htm",
+      "sha256": "e022ef99fa9972c7404adc1815c7e1ea404b1f7dfb31ce7211a8f36925f779f8"
+    },
+    {
+      "path": "backend/var/samples/other-a5/amd-2024.htm",
+      "sha256": "0976f86c88616446ae0c0e4054703bc24888ecac82da79826d666270bf070693"
+    },
+    {
+      "path": "backend/var/samples/other-a5/intc-2024.htm",
+      "sha256": "60e9b3e88bb1cf3fabc0ea34c6bf6fcfd481979080a97755bb2d168788b6affc"
+    },
+    {
+      "path": "backend/var/samples/other-b1-followup/bidu-2024.htm",
+      "sha256": "ed3260c2dea5525912126b1f7dadb05f840969e0825e1b761fabd7d037636d67"
+    },
+    {
+      "path": "backend/var/samples/other-b1-followup/ntes-2024.htm",
+      "sha256": "700b5e8dcbf9a8e77c16f1ee73af968b732d6e88a6ba3701a5ddcf185fd244e8"
+    },
+    {
+      "path": "backend/var/samples/other-b1-followup/sohu-2024.htm",
+      "sha256": "cdc110a188407bcf5e57339633c219614736fcb00cf495fe56cd8c2a27c75f92"
+    },
+    {
+      "path": "backend/var/samples/other-b1-followup/wb-2024.htm",
+      "sha256": "c3c603be7d78632232a84ffbf926037b652b35f82237846b218dd72fca4a3e6f"
+    },
+    {
+      "path": "backend/var/samples/other-b1-regions/bili-2024.htm",
+      "sha256": "80ac1b22c8be35d430dfbc7b362d33cef81a78b6c8ec5e7228646c58655c6fe9"
+    },
+    {
+      "path": "backend/var/samples/other-b1-regions/bzun-2024.htm",
+      "sha256": "f04c0c6a801cf7283fa7b18b53861a5b0006c50b57239ab9e0dfa200a702e969"
+    },
+    {
+      "path": "backend/var/samples/other-b1-regions/huya-2024.htm",
+      "sha256": "2cd3e4bfc385aa4f20229739a12f9011e5242b7729625fe8ea6afb35bb7e8adf"
+    },
+    {
+      "path": "backend/var/samples/other-b1-regions/iq-2024.htm",
+      "sha256": "f06c28a965fd6d26b77162abfff8ebaaf493aa6d27f3ba4c610d7f934e316e92"
+    },
+    {
+      "path": "backend/var/samples/other-b1-regions/tcom-2024.htm",
+      "sha256": "5d3aeaa02ed446ae784ef4d84505c4694f014bf16a79792a317e35d34d3ba13b"
+    },
+    {
+      "path": "backend/var/samples/other-b1-regions/tme-2024.htm",
+      "sha256": "d5b35f045a7be86a63a4f19aabadff86bb705818c6a40c890c402d9f94ff4d86"
+    },
+    {
+      "path": "backend/var/samples/other-b1-regions/vips-2024.htm",
+      "sha256": "bba7ec8922ac3e467ba751e1c16e356c64b9b05f50a1483eb83c704cf3023715"
+    },
+    {
+      "path": "backend/var/samples/other-b2/adsk-2025.htm",
+      "sha256": "527187868289fe7a352fe631f604270854cb822df696102d9d8f044803442e36"
+    },
+    {
+      "path": "backend/var/samples/other-b2/crm-2025.htm",
+      "sha256": "4b181008a668650f4722d04347eb71ffa058ccc62a2e44f7b992d2b5261f9eaf"
+    },
+    {
+      "path": "backend/var/samples/other-b2/dell-2025.htm",
+      "sha256": "f037b20425cf52553773c8244d94e75e548a6bf80e8b725aacc20ba4845c4f94"
+    },
+    {
+      "path": "backend/var/samples/other-b2/ffiv-2024.htm",
+      "sha256": "48b447b0817c39b6970abec297fc086da53eb8e123f00e5a5aadc3db3b2d778a"
+    },
+    {
+      "path": "backend/var/samples/other-b2/intu-2025.htm",
+      "sha256": "c3cbd8cf065332ae94c4cf22c84651aba21865da3663bc32405a155e5abadbc9"
+    },
+    {
+      "path": "backend/var/samples/other-b2/jnpr-2024.htm",
+      "sha256": "89d5727d6a335835ef00a683d55b50bf5137df541f5accf541d3daa6fbfb82a3"
+    },
+    {
+      "path": "backend/var/samples/other-b2/ntap-2025.htm",
+      "sha256": "86f060e7c5ec8329b3d0ddd9ca8b2a3e677e144ebbf62a25a95fbb0439a3344e"
+    },
+    {
+      "path": "backend/var/samples/other-b2/pstg-2025.htm",
+      "sha256": "6d56477ecbe7cf2c609096003d897cd1666a6197b217e1f750de6df099ee85de"
+    },
+    {
+      "path": "backend/var/samples/other-b22/abnb-2024.htm",
+      "sha256": "8afa6bf1c30f773575c571bc44a517ff944ba45b6af4cccd322523dc81460851"
+    },
+    {
+      "path": "backend/var/samples/other-b22/akro-2024.htm",
+      "sha256": "ba1afd016c712a7a64edd98bb4d488526057325a2147b3265a7ea01398cef87c"
+    },
+    {
+      "path": "backend/var/samples/other-b22/alsn-2024.htm",
+      "sha256": "4ce2d51f307157f7baa15a75289d2e95de837b2fa6ee732ef39c2cf5d2c6f64c"
+    },
+    {
+      "path": "backend/var/samples/other-b22/artl-2024.htm",
+      "sha256": "50e3798a39623f585b84187607d0d382f1cb76c61c085b6c68268eb3534836d2"
+    },
+    {
+      "path": "backend/var/samples/other-b22/audc-2024.htm",
+      "sha256": "93a42ed94f842138e0fad0bc4dc2784e8ef403f2ca6ec5478ff0caaeaa904ec8"
+    },
+    {
+      "path": "backend/var/samples/other-b22/axon-2024.htm",
+      "sha256": "9dd2fb115809c040065ef7dd8d90873dacbf943a42b67995255cde8e21769bbb"
+    },
+    {
+      "path": "backend/var/samples/other-b22/bkng-2024.htm",
+      "sha256": "0e94eedfcdfdc0d79f16911dff8fe87c99b180da4e8e46915432b8a60fa619ba"
+    },
+    {
+      "path": "backend/var/samples/other-b22/clearone-2024.htm",
+      "sha256": "3422f278ae45ad343656646fa3a7f50ab60646d2233ca01215fdfc0b804c33ed"
+    },
+    {
+      "path": "backend/var/samples/other-b22/cort-2024.htm",
+      "sha256": "b55da9f4ff1660a826737872aff05c9b4a4f0d611d96b258d3cc09fd70d22d5c"
+    },
+    {
+      "path": "backend/var/samples/other-b22/criteo-2024.htm",
+      "sha256": "25f5795fcc3fab711a027b639a40dba95df525ee0bd53b377a12e8460e9918bb"
+    },
+    {
+      "path": "backend/var/samples/other-b22/crnt-2024.htm",
+      "sha256": "96672cf370173af10b307d281c2fee0526b1ba16e40c9e6c18737647e6a0302b"
+    },
+    {
+      "path": "backend/var/samples/other-b22/crsp-2024.htm",
+      "sha256": "28e29cd5d367052cb04e0d6f8ed245f1c122eb2cbfbdd6daeb75f250f25d339c"
+    },
+    {
+      "path": "backend/var/samples/other-b22/crwd-2025.htm",
+      "sha256": "0c292688e37cd1e3201f53f93e06b2cc0a687cb67b0298e05abc21d7836d9647"
+    },
+    {
+      "path": "backend/var/samples/other-b22/davita-2024.htm",
+      "sha256": "a047532d222bfa4ab5f191c90988d39ca8196185c48198fe032aa0d1ad9141f0"
+    },
+    {
+      "path": "backend/var/samples/other-b22/dss-2024.htm",
+      "sha256": "b6091ddfcf628b3c4de432b1fb1115773a6d52f1b08dbe5b096acba52e14da57"
+    },
+    {
+      "path": "backend/var/samples/other-b22/dvax-2024.htm",
+      "sha256": "3e613050e2e26516d51689a81f7606294f1bea5b77d5f42c0d317c58eb650eb4"
+    },
+    {
+      "path": "backend/var/samples/other-b22/else-2024.htm",
+      "sha256": "aaa09b64afd2b0195b79e439509357fbba4651c6a5e7d928660e1115da3b222c"
+    },
+    {
+      "path": "backend/var/samples/other-b22/exas-2024.htm",
+      "sha256": "67e50f3f220e3d38d6671f23a48880fbca14bb168726fb87a406669b776ed3e4"
+    },
+    {
+      "path": "backend/var/samples/other-b22/fdmt-2024.htm",
+      "sha256": "e3190f911fa9198bfe89b5ee58e6674358dae3b2812cb6fc2bf0cb0fdd715a07"
+    },
+    {
+      "path": "backend/var/samples/other-b22/form-2024.htm",
+      "sha256": "974ba8f10f349537c71612d68178d9c728e32bf3f09497cfa78c5132dfdf3a82"
+    },
+    {
+      "path": "backend/var/samples/other-b22/forr-2024.htm",
+      "sha256": "1db33438d87d0f4f9caa26c2993232973b1390c77b22b9dd9dcf3005344f8c77"
+    },
+    {
+      "path": "backend/var/samples/other-b22/fsly-2024.htm",
+      "sha256": "5fea2a973f4dac7f0080df5dafede86447d6dbaf033dae68c6bc54c041a86042"
+    },
+    {
+      "path": "backend/var/samples/other-b22/gd-2024.htm",
+      "sha256": "25cf680ecd3f9e483edc9b1b58a77ab5a7f507b47c98ef263eda868d82603586"
+    },
+    {
+      "path": "backend/var/samples/other-b22/genc-2024.htm",
+      "sha256": "62b824187318f249ec086673a2a4d3e3eb66ae90406845be8391ce282bd6d62a"
+    },
+    {
+      "path": "backend/var/samples/other-b22/gigm-2024.htm",
+      "sha256": "1c8d7051a74f8c7934e21911ae2ee95d8cfadb35f3da1c658322d7cda1d9ca04"
+    },
+    {
+      "path": "backend/var/samples/other-b22/gild-2024.htm",
+      "sha256": "eaf6e782c7d7b35f6fb74c7bad1620f3c18cc88db86841cdba342d53eceef86d"
+    },
+    {
+      "path": "backend/var/samples/other-b22/gmed-2024.htm",
+      "sha256": "3c338bfc48e6af73e0b3b40a9e48fedcd8c5c722eb4a7c3de4889b58716f310c"
+    },
+    {
+      "path": "backend/var/samples/other-b22/gnlx-2024.htm",
+      "sha256": "4c635a77c7fdcf29c73935365a11db6d72d8a89e739830d5010dd45563461ed8"
+    },
+    {
+      "path": "backend/var/samples/other-b22/ibrx-2024.htm",
+      "sha256": "f86f8e3f05b8faf587bdef05c8c8c8d38a2d4be17c7482d123bf6cdbbcbec4b8"
+    },
+    {
+      "path": "backend/var/samples/other-b22/ikt-2024.htm",
+      "sha256": "f94c8012e84bfed63c46087f1617e60628b7a91ce537281a86942dfa44802e12"
+    },
+    {
+      "path": "backend/var/samples/other-b22/inmd-2024.htm",
+      "sha256": "d79e15e2124cdd86de7c20255d63a18c3f6ef73248b097952cd991c009a813ef"
+    },
+    {
+      "path": "backend/var/samples/other-b22/intg-2024.htm",
+      "sha256": "64a0f890c3a49583f3c4d03dc1362fef6017c6cb6f17f25f4f071a6069d06dd5"
+    },
+    {
+      "path": "backend/var/samples/other-b22/invz-2024.htm",
+      "sha256": "130113113e829a3b824143d9752bd2aaa37d93b29fee015c39405e1be5259b60"
+    },
+    {
+      "path": "backend/var/samples/other-b22/isrg-2024.htm",
+      "sha256": "e6e5953e31e1177fc46a7c229d5f9d6eee2c1545684a307d9fb6426e6297e94b"
+    },
+    {
+      "path": "backend/var/samples/other-b22/izea-2024.htm",
+      "sha256": "bc7884266f5ba7c866bf22a2b35d9a00d3e10eb2330422e3c6c14151870899be"
+    },
+    {
+      "path": "backend/var/samples/other-b22/jblu-2024.htm",
+      "sha256": "647a1dc91d7514dd3fe409eba16b575ad862274fe7ccc4831b94eacfe65c1ff1"
+    },
+    {
+      "path": "backend/var/samples/other-b22/kornit-2024.htm",
+      "sha256": "3992b3f4932be8c9e8fbce265387743ec2916ab0b846447a4fbd556560e72043"
+    },
+    {
+      "path": "backend/var/samples/other-b22/krro-2024.htm",
+      "sha256": "554bdcecc8873f8b06a6e705b7ba230dd602200693390c44728d28d3f34bb163"
+    },
+    {
+      "path": "backend/var/samples/other-b22/lctx-2024.htm",
+      "sha256": "b3b73ce628714251c3c14e4eae101395ecf70a4e465e842ddd9a436e48afc181"
+    },
+    {
+      "path": "backend/var/samples/other-b22/mkxt-2024.htm",
+      "sha256": "37d8093eab13c03602c075ec449650051b52d4d0ed2067acd377bbae8b9a897c"
+    },
+    {
+      "path": "backend/var/samples/other-b22/nndm-2024.htm",
+      "sha256": "63a5626351a57e5829558e9388da7cb91c6b57a405c567b1f5210b575c3ec3c0"
+    },
+    {
+      "path": "backend/var/samples/other-b22/nve-2024.htm",
+      "sha256": "96283a1f10d1cc898f56a1b720afd7f0f268ae2d09c2a9821ba7866db52be4c4"
+    },
+    {
+      "path": "backend/var/samples/other-b22/nvmi-2024.htm",
+      "sha256": "caf85c3056f8f2377df1002d67c48b4b4dd0f91d0ed7c79ab21d79dbe76ec759"
+    },
+    {
+      "path": "backend/var/samples/other-b22/nyt-2024.htm",
+      "sha256": "7fe7bc116bfe790eb3044cd5630c954dc92417b39fed03d79c78079444891d20"
+    },
+    {
+      "path": "backend/var/samples/other-b22/orka-2024.htm",
+      "sha256": "2d7966e93a8dfc162ac02f7218a7c6cf191bcf046854920f2a3d71357c525a34"
+    },
+    {
+      "path": "backend/var/samples/other-b22/pdd-2024.htm",
+      "sha256": "21ac3dca4091809148fdc96970f86502ee12cc0807af505140fa3496f16f8fcc"
+    },
+    {
+      "path": "backend/var/samples/other-b22/pmvp-2024.htm",
+      "sha256": "3ed64a1eca75bd4f9ebc2874030894067cdc352ade0f6db6e94219f22483f8d6"
+    },
+    {
+      "path": "backend/var/samples/other-b22/powi-2024.htm",
+      "sha256": "4fad884b7a829a2462822a91c9edb818991930d5ff881f5b7f4baa68d272afaf"
+    },
+    {
+      "path": "backend/var/samples/other-b22/prax-2024.htm",
+      "sha256": "b0dba5c8bc2b97a048426022557fd14fd5b680a96c26dc6ef105121d1fbb280e"
+    },
+    {
+      "path": "backend/var/samples/other-b22/prodex-2024.htm",
+      "sha256": "6a268b160d9da41dba22c2f01490b1af064a470f2a0d9563d50b81fc66066735"
+    },
+    {
+      "path": "backend/var/samples/other-b22/ptgx-2024.htm",
+      "sha256": "5b99062f48da1f82ea1a26573cfde1f9843f171ddeed957032528461764cf49a"
+    },
+    {
+      "path": "backend/var/samples/other-b22/publix-2024.htm",
+      "sha256": "729d6f9b1e004f3c6ea2f36790520db45612d79c93b75e319d11c9317cb4d3aa"
+    },
+    {
+      "path": "backend/var/samples/other-b22/pypl-2024.htm",
+      "sha256": "3fdd9f2c5033de6d4685a18f97b3380abcfed95c557f2dafd8674df43c977e82"
+    },
+    {
+      "path": "backend/var/samples/other-b22/qcom-2024.htm",
+      "sha256": "0df3f9ceeeed6af3bd8c580a02dc760cbf574570c69062442ba674cb6a447990"
+    },
+    {
+      "path": "backend/var/samples/other-b22/qdel-2024.htm",
+      "sha256": "499879d035afa27322d7c04ae623f25d1325e392893eb5d550cee453a9c0ec6f"
+    },
+    {
+      "path": "backend/var/samples/other-b22/regn-2024.htm",
+      "sha256": "53b9dd6dc756412576acf59b68138d0e0cba0703fb725768d2e0877d70995043"
+    },
+    {
+      "path": "backend/var/samples/other-b22/rgld-2024.htm",
+      "sha256": "16f39cb98bc559787df55c393875842a00850496dfa41244a21e1d65d1ae4889"
+    },
+    {
+      "path": "backend/var/samples/other-b22/rklb-2024.htm",
+      "sha256": "fd12797e8f82ad9d1b2894bab2c8a2833f26bdf69902cdc5f872ce218f0cc8c7"
+    },
+    {
+      "path": "backend/var/samples/other-b22/rzlt-2024.htm",
+      "sha256": "3c080d17ce7c6c15db98b8eada6c847493706251ed18095b990686aacf7d86b8"
+    },
+    {
+      "path": "backend/var/samples/other-b22/sepn-2024.htm",
+      "sha256": "50565257454ffc061a040afe18f5071cd9b7e2b66c5cb61302f332a27d375643"
+    },
+    {
+      "path": "backend/var/samples/other-b22/silc-2024.htm",
+      "sha256": "22772011fae0827f3560f1b65948e7c3ed3d7820417838e374fb1b3628268f47"
+    },
+    {
+      "path": "backend/var/samples/other-b22/slno-2024.htm",
+      "sha256": "881712102f2d0b3988829a3e0955e6f81374a35f4bba26fc5a19f51e3e2a943d"
+    },
+    {
+      "path": "backend/var/samples/other-b22/slrn-2024.htm",
+      "sha256": "91981023b9cb2a7edf0d96b2530de6254ac339d8faa6f432b82ebfa8cb068fa0"
+    },
+    {
+      "path": "backend/var/samples/other-b22/swks-2024.htm",
+      "sha256": "212b82b0aa23d1a7ca68c4e613a3b679764f29d337791bc77b055fe43a5c9033"
+    },
+    {
+      "path": "backend/var/samples/other-b22/swtx-2024.htm",
+      "sha256": "4c60e167ef67513e9bea45737a21d3e37a108afbc7eb4e53b4650a4038cd80d0"
+    },
+    {
+      "path": "backend/var/samples/other-b22/tsem-2024.htm",
+      "sha256": "a7f79989e9b09e2a960b6c6933401809339b1fc3fe27495481db72589555eae3"
+    },
+    {
+      "path": "backend/var/samples/other-b22/vcyt-2024.htm",
+      "sha256": "773670d1a29ebc4ed146932aa176982b5af1a7db5d152f1e1a6f25c7c33a2ede"
+    },
+    {
+      "path": "backend/var/samples/other-b22/vrns-2024.htm",
+      "sha256": "e977e04936729a09ffc1e277b0344a0b2b89e8f99d038f4441d306c3d037e053"
+    },
+    {
+      "path": "backend/var/samples/other-b22/wmk-2024.htm",
+      "sha256": "2bb062e914ce7aa7e8f2c06695f2adc456999a7c25df065eb46024ceec7cd3cb"
+    },
+    {
+      "path": "backend/var/samples/other-b23/annual-826154-2025.htm",
+      "sha256": "3a8af14376d23cee224f4d1c6f84cda749e71a493e6e02d02058eee1b7596921"
+    },
+    {
+      "path": "backend/var/samples/other-b23/annual-91576-2024.htm",
+      "sha256": "7725389e67c39d0f3d00eb8cd68e762c33df7f887b10e0d762be9461fcaa76c2"
+    },
+    {
+      "path": "backend/var/samples/other-b23/apd-2024.htm",
+      "sha256": "2405dcba4698f16b0f80acd72a533f7c4683355e4c15847ffd26e65aa52ac664"
+    },
+    {
+      "path": "backend/var/samples/other-b23/arw-2024.htm",
+      "sha256": "51f33c3263a5c3e2b5f191909b032e884e3a2c7ff133957bf0f4dc2d2206d7bc"
+    },
+    {
+      "path": "backend/var/samples/other-b23/ati-2024.htm",
+      "sha256": "9c08fc3dde198e9d2a3e5bc67efb9b2e8d8929d01b3f53b443e9ef5de22131c8"
+    },
+    {
+      "path": "backend/var/samples/other-b23/avy-2024.htm",
+      "sha256": "179dd6f3296203b1a52fa3e660bd65d9cfafa6743cee47bb0d9edd35adbeffbf"
+    },
+    {
+      "path": "backend/var/samples/other-b23/bax-2024.htm",
+      "sha256": "6893cd400861c5cce2f0f1ffd72b4d5316c6b5c641327fb790539ce8a68bfd04"
+    },
+    {
+      "path": "backend/var/samples/other-b23/bdx-2024.htm",
+      "sha256": "32f90b06d4869e50b2976e08a4916e86ae7ff2ab9119b1a7d2f14ed77c4c7253"
+    },
+    {
+      "path": "backend/var/samples/other-b23/bsx-2024.htm",
+      "sha256": "c49e76d8ca0117f6bf3d93a283b6561d48cfd4a891a61bf972ff169eb68ab6ab"
+    },
+    {
+      "path": "backend/var/samples/other-b23/can-2024.htm",
+      "sha256": "cc337ef02a18c1f1a8e054dbe641433b5b970feb984f6de2523f86ee7e91631c"
+    },
+    {
+      "path": "backend/var/samples/other-b23/eh-2024.htm",
+      "sha256": "c1deef50cf2218a166583f31be87c37ca311b0790b3812376b5fe2d7e819773e"
+    },
+    {
+      "path": "backend/var/samples/other-b23/emn-2024.htm",
+      "sha256": "e0aa343337f5c1fae71416898a03dbf84e915b52aaa70c4ca9935a8893dbb15c"
+    },
+    {
+      "path": "backend/var/samples/other-b23/eslt-2024.htm",
+      "sha256": "4d998fe74dbe11ad9222380d24e6425d25d244110d56696903d8656b6621e657"
+    },
+    {
+      "path": "backend/var/samples/other-b23/forty-2024.htm",
+      "sha256": "e71b09d533ef173c31c742bcbde203c1b4bd999b92f9e68035c7b029274aa493"
+    },
+    {
+      "path": "backend/var/samples/other-b23/hsic-2024.htm",
+      "sha256": "b801fae965201383801bd53216989a9bad8195d5c9be2aa9d72012cf29a4b4d9"
+    },
+    {
+      "path": "backend/var/samples/other-b23/hun-2024.htm",
+      "sha256": "3f56164332c0433cc815f50e5ec7986712c1d573bdb5fccac83f218cb08c45dd"
+    },
+    {
+      "path": "backend/var/samples/other-b23/key-2024.htm",
+      "sha256": "dbe668e8760925123c779f3619eb6bf079de22d8d01685b312b13e39be02e784"
+    },
+    {
+      "path": "backend/var/samples/other-b23/khc-2024.htm",
+      "sha256": "293ab3f0a5dfd608c93df7e802a2f5fa73d0ba1a5c23efc701fc2a2cb2cd5c85"
+    },
+    {
+      "path": "backend/var/samples/other-b23/lea-2024.htm",
+      "sha256": "fc5d2ba2480394f7a9a7a95b39a01cf5ec4af62472a09a0907a615281649a75d"
+    },
+    {
+      "path": "backend/var/samples/other-b23/leg-2024.htm",
+      "sha256": "3c5c95fee0752f63197ff93c10ab9d02922d63df30721ef0f153cdce976a2c1c"
+    },
+    {
+      "path": "backend/var/samples/other-b23/oc-2024.htm",
+      "sha256": "b2a235bcca3f373e044b54e365f50a7210b0ccaa59a372113adc66cc9fd4a492"
+    },
+    {
+      "path": "backend/var/samples/other-b23/orrf-2024.htm",
+      "sha256": "391a9fd253cf2990854a7decd06829dc17772ae377f72170309d7eeb615744cb"
+    },
+    {
+      "path": "backend/var/samples/other-b23/pvh-2024.htm",
+      "sha256": "0500c3f4aea2e70d5bd2b889075a00a621997edb60d9bb0c945f473b50787333"
+    },
+    {
+      "path": "backend/var/samples/other-b23/rl-2024.htm",
+      "sha256": "3583daed169bf582733ee5bc71a99dd220fb867b394f58e80ae7062458e515fe"
+    },
+    {
+      "path": "backend/var/samples/other-b23/son-2024.htm",
+      "sha256": "222fd0cb237033f14cc5c70eae8152e244cde610d1bd5d6ee5c2e317a1b07ddc"
+    },
+    {
+      "path": "backend/var/samples/other-b23/vfc-2024.htm",
+      "sha256": "01311a49b8752b1a58850d4c8ff579cba47e9cf5e0e414f83bc5e1dc11e8926c"
+    },
+    {
+      "path": "backend/var/samples/other-b3-independent/acic-2024.htm",
+      "sha256": "f28b79dcab00560107c43d092083e494d9aa48a05779c268e23f205045c7807a"
+    },
+    {
+      "path": "backend/var/samples/other-b3-independent/all-2024.htm",
+      "sha256": "2763d1a33f5036de32fefa68e2fc43bcb350565b0c3f1ab02d590299ea497769"
+    },
+    {
+      "path": "backend/var/samples/other-b3-independent/allt-2024.htm",
+      "sha256": "be07519cfb67b1ba4207727a54a680a8230d51c15586163c5521b92504964e0a"
+    },
+    {
+      "path": "backend/var/samples/other-b3-independent/amat-2024.htm",
+      "sha256": "dfb9f8c7ea646dd1d6616d4099ad2614abde23ffd4391bd0671aba4ed5ae11b2"
+    },
+    {
+      "path": "backend/var/samples/other-b3-independent/ddog-2024.htm",
+      "sha256": "5cf308964f6caefe54ace09b13b0e14731cac48294c44d2d217e6167c4da4e87"
+    },
+    {
+      "path": "backend/var/samples/other-b3-independent/everest-2024.htm",
+      "sha256": "8bdcd5bb6c1df36314c0456c65ceb346b41c05737f0e1c0f3b84abea3dd8e3f5"
+    },
+    {
+      "path": "backend/var/samples/other-b3-independent/ftlf-2024.htm",
+      "sha256": "bd791a83e3662a00c4ce5d2356f5a00305201f6d8d52c38934d77264c4d12d4a"
+    },
+    {
+      "path": "backend/var/samples/other-b3-independent/gilt-2024.htm",
+      "sha256": "54971f62f94a09a4172ffb487fd3d2c1607409b2b4e78e5a1e7ea6631716ceb3"
+    },
+    {
+      "path": "backend/var/samples/other-b3-independent/gntx-2024.htm",
+      "sha256": "ee358156f3073203d357c7396ee1c2bce5aa0758e3847790e8baf7b13bf870a5"
+    },
+    {
+      "path": "backend/var/samples/other-b3-independent/hubs-2024.htm",
+      "sha256": "682ee20fe8190acabf36afa4f803b451728d5062e9493c56687caed4ade7c09c"
+    },
+    {
+      "path": "backend/var/samples/other-b3-independent/itic-2024.htm",
+      "sha256": "f9ce4c9fb6be26af62196b33f3e8671f7ba93c71ab959125386f22d76e158806"
+    },
+    {
+      "path": "backend/var/samples/other-b3-independent/kfs-2024.htm",
+      "sha256": "21ecccf6fb55cc73a88c2cba482f19089a5342743baa17f4825c91faa55b6e9e"
+    },
+    {
+      "path": "backend/var/samples/other-b3-independent/kins-2024.htm",
+      "sha256": "bcf9a08a37790f18ba2d169383e3877b80773fa1f18f70eb7eb9f1af8cc48f32"
+    },
+    {
+      "path": "backend/var/samples/other-b3-independent/met-2024.htm",
+      "sha256": "3b5b15e281f2bf60c20ba8fcb8ceb23e32e1b41ad95cc750ee75a20ce775f120"
+    },
+    {
+      "path": "backend/var/samples/other-b3-independent/mu-2024.htm",
+      "sha256": "1ee82b8041603bac702436f09c1435d1a088df398001c4539276d0b7075b9156"
+    },
+    {
+      "path": "backend/var/samples/other-b3-independent/net-2024.htm",
+      "sha256": "022cabe943315a1b1976c8366832a9c1266c53f61e505112f84dab7c88f8c0c3"
+    },
+    {
+      "path": "backend/var/samples/other-b3-independent/odfl-2024.htm",
+      "sha256": "e9996a722b941212985d051fa6911c78e2e2559d9ea87978b88698f31056faf1"
+    },
+    {
+      "path": "backend/var/samples/other-b3-independent/pgr-2024.htm",
+      "sha256": "9a68bb6754a92660a082c93cededf53ea1ea25a4c2d6ff5b38ad90bcedb6da04"
+    },
+    {
+      "path": "backend/var/samples/other-b3-independent/pru-2024.htm",
+      "sha256": "a7d8dac814701547ff5ece645d5495f9dfe9d5487ee37b29cab591ffc6146884"
+    },
+    {
+      "path": "backend/var/samples/other-b3-independent/trv-2024.htm",
+      "sha256": "9f99d02f85a914d8712ec9d51fc55a71936e1a896363faaf02624c296dced5a7"
+    },
+    {
+      "path": "backend/var/samples/other-b3-independent/ufpi-2024.htm",
+      "sha256": "c86e0ca80c0b861e8f53b98f99247d7c88c0d52a0c2f625e0c0fca4e43735ec9"
+    }
+  ]
+}
