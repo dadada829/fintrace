@@ -28,6 +28,7 @@ from app.diligence.contracts import (
     SourceEnvironment,
     SubjectNameSnapshot,
 )
+from app.diligence.note_values import ProofVersion
 from app.diligence.protocol import ComputationGuard, ResourcePolicy
 from app.facts.issuer import source_registrant_name
 from app.ingest.models import SourceKind, TableData
@@ -51,6 +52,7 @@ def qualify_fact(
     file_hash: str,
     *,
     note_table: TableData | None = None,
+    proof_version: ProofVersion = "p5-b3-note-value-v1",
 ) -> SnapshotFact:
     """源格/行片/事实三者必须同属一表一行；保留真实格文本。"""
     if (
@@ -87,9 +89,19 @@ def qualify_fact(
         and (fact.value_num != cell.value_num or parse_number(cell.raw_text) != cell.value_num)
     ):
         from app.diligence.note_values import freeze_note_value
+        from app.facts.note_cashflows import CASH_FLOW_METRICS
 
-        encoded, digest = freeze_note_value(note_table, cell.row_idx, cell.col_idx, cell.raw_text)
-        proof = NoteNormalizationProof(payload_json=encoded, payload_sha256=digest)
+        if fact.metric_code in CASH_FLOW_METRICS:
+            proof_version = "p5-b4-note-zero-v1"
+            if source_value is None:
+                source_value = Decimal(0)
+
+        encoded, digest = freeze_note_value(
+            note_table, cell.row_idx, cell.col_idx, cell.raw_text, proof_version=proof_version
+        )
+        proof = NoteNormalizationProof(
+            version=proof_version, payload_json=encoded, payload_sha256=digest
+        )
     return SnapshotFact.model_validate(
         {
             "fact_id": fact.fact_id,
@@ -195,6 +207,7 @@ async def read_snapshot(
     parser_version: str,
     decimal_policy: DecimalPolicy,
     resources: ResourcePolicy,
+    proof_version: ProofVersion = "p5-b3-note-value-v1",
     cancelled: Callable[[], bool] = lambda: False,
 ) -> SnapshotRead:
     """只有已绑定的普通只读副本可读取；拒绝 protected-audit 及任何回退 DSN。"""
@@ -222,6 +235,7 @@ async def read_snapshot(
                 decimal_policy,
                 resources,
                 guard,
+                proof_version,
             )
     await verify_environment(factory, binding)
     return result
@@ -234,6 +248,7 @@ async def _read_transaction(
     decimal_policy: DecimalPolicy,
     resources: ResourcePolicy,
     guard: ComputationGuard,
+    proof_version: ProofVersion = "p5-b3-note-value-v1",
 ) -> SnapshotRead:
     originals: list[tuple[str, bytes]] = []
     original_size = 0
@@ -334,7 +349,17 @@ async def _read_transaction(
                     restored = await _load_note_tables(session, table.doc_id, {table.ordinal})
                     note_tables[key] = restored.get(table.ordinal)
                 note_table = note_tables[key]
-            facts.append(qualify_fact(fact, cell, table, chunk, file_hash, note_table=note_table))
+            facts.append(
+                qualify_fact(
+                    fact,
+                    cell,
+                    table,
+                    chunk,
+                    file_hash,
+                    note_table=note_table,
+                    proof_version=proof_version,
+                )
+            )
         except ValueError as exc:
             gaps.append(
                 InputGap(

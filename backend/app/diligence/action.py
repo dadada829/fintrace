@@ -82,7 +82,7 @@ def compute(
         rules += evaluate_rules(
             inputs,
             cancelled=cancelled,
-            codes=tuple(f"R{i:02}" for i in range(6, 13)),
+            codes=tuple(f"R{i:02}" for i in range(6, 14 if inputs.interest_expense_review else 13)),
             peer_cache={
                 p.period.sha256: p
                 for p in (PeerComparison.model_validate(v) for v in prior["peers"]["comparisons"])

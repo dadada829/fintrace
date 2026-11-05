@@ -103,6 +103,43 @@ def test_original_positive_expense_keeps_negative_display_and_replays(oracle):
     assert "payload_json" not in source["normalization_proof"]
 
 
+def test_archived_proof_keeps_full_original_qualification_and_digest(oracle):
+    rows = source_rows(oracle)
+    legacy = qualify_fact(*rows, note_table=oracle)
+    archived = qualify_fact(*rows, note_table=oracle, proof_version="p5-b3-note-value-v2")
+    old_proof = legacy.source.normalization_proof
+    new_proof = archived.source.normalization_proof
+    assert old_proof.payload_sha256 == new_proof.payload_sha256
+    assert legacy.source.qualified_note_value() == archived.source.qualified_note_value()
+    assert len(new_proof.payload_json.encode()) < len(old_proof.payload_json.encode()) / 2
+    assert SnapshotFact.model_validate_json(archived.model_dump_json()) == archived
+    assert _source_view(archived)["normalization_proof"]["source_value"] == "-3514"
+    assert legacy.source.normalization_proof.version == "p5-b3-note-value-v1"
+
+
+@pytest.mark.parametrize("change", ["version", "length", "data", "digest", "outer_version"])
+def test_archived_proof_rejects_invalid_envelope_or_source_identity(oracle, change):
+    fact = qualify_fact(
+        *source_rows(oracle), note_table=oracle, proof_version="p5-b3-note-value-v2"
+    )
+    data = fact.model_dump(mode="json")
+    proof = data["source"]["normalization_proof"]
+    archive = json.loads(proof["payload_json"])
+    if change == "version":
+        archive["version"] = "unknown"
+    elif change == "length":
+        archive["decoded_bytes"] += 1
+    elif change == "data":
+        archive["zlib_base64"] = "invalid encoding!"
+    elif change == "digest":
+        proof["payload_sha256"] = "0" * 64
+    else:
+        proof["version"] = "p5-b3-note-value-v1"
+    proof["payload_json"] = json.dumps(archive)
+    with pytest.raises(ValueError):
+        SnapshotFact.model_validate(data)
+
+
 def test_missing_original_proof_does_not_authorize_absolute_value(oracle):
     with pytest.raises(ValueError):
         qualify_fact(*source_rows(oracle))

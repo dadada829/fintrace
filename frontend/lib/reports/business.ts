@@ -31,6 +31,7 @@ export const RULE_TITLES: Record<string, string> = {
   R10: "同业毛利率偏离",
   R11: "审计意见与持续经营披露",
   R12: "重大会计政策变更披露",
+  R13: "利息费用年度变化（描述性分析）",
 };
 
 export function ruleName(code: string): string {
@@ -87,6 +88,8 @@ export const ROLE_LABELS: Record<string, string> = {
   goodwill: "商誉",
   inventory: "存货",
   receivables: "应收款项",
+  current_interest_expense: "本期利息费用",
+  prior_interest_expense: "上期利息费用",
 };
 
 export function roleName(role: string): string {
@@ -95,6 +98,9 @@ export function roleName(role: string): string {
 
 const GAP_REASON_LABELS: Record<string, string> = {
   missing_input: "输入缺失",
+  missing_annual_evidence: "缺少完整年度证据",
+  negative_expense: "负费用需单独核验",
+  nonpositive_denominator: "上期金额不为正，变化率未评估",
   ambiguous: "输入存在歧义",
   source_conflict: "来源冲突",
   scope_mismatch: "口径不符",

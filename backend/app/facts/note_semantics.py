@@ -23,6 +23,7 @@ from app.facts.note_balances import (
     finite_total_proven,
     row_dates,
 )
+from app.facts.note_cashflows import CASH_FLOW_RULES, cashflow_label_matches
 from app.facts.note_debt import (
     DEBT_RULES,
     borrowing_rate_summary,
@@ -69,6 +70,7 @@ _RULES = {
     **INVESTMENT_RULES,
     **DEBT_RULES,
     **DURATION_RULES,
+    **CASH_FLOW_RULES,
 }
 
 
@@ -561,7 +563,9 @@ def qualify_note(
     from app.facts.source_semantics import source_row_label
 
     label = normalize_text(source_row_label(table, row)).casefold().strip()
-    if concept in DURATION_RULES:
+    if concept in CASH_FLOW_RULES:
+        label_ok = cashflow_label_matches(table, row, col, concept, _local_introduction(table))
+    elif concept in DURATION_RULES:
         label_ok = duration_label_matches(table, row, col, concept, _local_introduction(table))
     elif concept in DEBT_RULES:
         label_ok = debt_label_matches(table, row, col, concept)
@@ -592,7 +596,7 @@ def qualify_note(
             )
             # 年度资格来自原始列头/标题；日数只作额外拒绝异常期间的防线。
             headings = " ".join(cell for r in table.grid[: table.header_rows] for cell in r if cell)
-            if concept in DURATION_RULES:
+            if concept in DURATION_RULES or concept in CASH_FLOW_RULES:
                 annual_ok = duration_period_matches(
                     table,
                     col,
@@ -617,7 +621,7 @@ def qualify_note(
     from app.ingest.header import header_path_levels
 
     header = " ".join(header_path_levels(table).get(col, []))
-    if concept in DURATION_RULES:
+    if concept in DURATION_RULES or concept in CASH_FLOW_RULES:
         # 全年合计可用同一原始表头区域的唯一完整日期；显式列年冲突仍保留。
         header = duration_header(table, col, row=row)
     if (
@@ -675,13 +679,16 @@ def qualify_note(
     ):
         return None, "unit_unsupported"
     fmt = attrs.get("format")
-    fixed_zero = (concept in INVESTMENT_RULES or concept in DEBT_RULES) and investment_fixed_zero(
-        binding, table.grid[row][col]
-    )
+    fixed_zero = (
+        concept in INVESTMENT_RULES or concept in DEBT_RULES or concept in CASH_FLOW_RULES
+    ) and investment_fixed_zero(binding, table.grid[row][col])
     if fmt:
         pfx, _, local = fmt.partition(":")
         dot_decimal = (
-            concept in INVESTMENT_RULES or concept in DEBT_RULES or concept in DURATION_RULES
+            concept in INVESTMENT_RULES
+            or concept in DEBT_RULES
+            or concept in DURATION_RULES
+            or concept in CASH_FLOW_RULES
         ) and investment_dot_decimal(binding)
         if (local != "num-dot-decimal" and not fixed_zero and not dot_decimal) or not re.fullmatch(
             r"https?://www.xbrl.org/inlineXBRL/transformation/[^/]+",
@@ -721,7 +728,9 @@ def qualify_note(
         )
     ):
         visible = -visible
-    if signed * Decimal(10) ** exponent != visible * table.scale:
+    # B4 的正支付绑定可对应括号现金流出；事实仍保留原格符号，负绑定不冒充总支付。
+    comparison = abs(visible) if concept in CASH_FLOW_RULES else visible
+    if signed * Decimal(10) ** exponent != comparison * table.scale:
         return None, "value_mismatch"
     if concept == "FiniteLivedIntangibleAssetsNet" and not finite_total_proven(
         table, period_end, visible * table.scale

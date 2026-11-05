@@ -1,0 +1,46 @@
+{
+  "app_sha256": "5d0f99dc3555d442ee1ba8b6af1fc90241453de7e1b01bc85acfcad386da7552",
+  "backend_new": {
+    "command": "cd backend; .venv/Scripts/python.exe -X utf8 -m pytest tests/test_note_cashflows.py -ra --tb=short",
+    "passed": 166,
+    "failed": 0,
+    "seconds": 92.38
+  },
+  "backend_affected": {
+    "command": "cd backend; .venv/Scripts/python.exe -X utf8 -m pytest tests/test_note_durations.py tests/test_note_committer.py tests/test_p5_note_values.py tests/test_p5_interest_expense.py tests/test_facts_source_snapshot.py tests/test_p5_foundation.py -ra --tb=short",
+    "passed": 712,
+    "failed": 0,
+    "seconds": 126.92
+  },
+  "frontend": {
+    "commands": [
+      "npm run test -- tests/normalization-source.test.ts",
+      "npm run typecheck",
+      "npx eslint lib/reports/payload.ts features/reports/NormalizationDetails.tsx tests/normalization-source.test.ts"
+    ],
+    "tests_passed": 12,
+    "typecheck_exit": 0,
+    "targeted_eslint_exit": 0
+  },
+  "mypy": {
+    "command": "cd backend; .venv/Scripts/python.exe -X utf8 -m mypy --follow-imports=silent app/facts/note_cashflows.py app/facts/note_semantics.py app/facts/committer.py app/diligence/note_values.py app/diligence/contracts.py app/diligence/snapshot.py app/diligence/report_reader.py",
+    "source_files": 7,
+    "exit": 0,
+    "first_transitive_attempt": "Reported the new optional-evidence error (fixed), plus seven errors in unmodified rules/engine.py, diligence/analysis.py and diligence/input_access.py; not a full mypy pass."
+  },
+  "archive": {
+    "path": "independent-b/source-inventory-v1.json.gz",
+    "decoded_sha256": "fa8f1995af228d17fb47a74c5870a3f867200f9d0791f1efcba2dac88ca6879a",
+    "decoded_bytes": 2326526,
+    "compression": "gzip, lossless original inventory bytes, mtime=0"
+  },
+  "scope": "Development engineering and registered source screens; no formal unseen or B4 overall acceptance claim.",
+  "database": {
+    "command": "cd backend; set FINTRACE_OTHER_CONTRACT_PRIVATE/OUT to the registered B4 private/evidence directories; set FINTRACE_B4_DATABASE_RESULT to a new result file; .venv/Scripts/python.exe -X utf8 -m pytest tests/test_note_cashflows_integration.py -m integration -ra --tb=short",
+    "passed": 1,
+    "seconds": 333.78,
+    "active_b4_facts": 9,
+    "evidence": "database-v3/result.json",
+    "scope": "Existing registered isolated database, random schema, full originals through store_document/run_facts_pipeline, repeat and separate reader/P5; not HTTP upload/recovery/publication."
+  }
+}

@@ -1,11 +1,16 @@
-"""P5 的 B3 原格归一证明：只重放固定来源快照，不接受调用者自报正费用。"""
+"""P5 原格证明：B3 费用减项与 B4 标准零值分别重放原始资格。"""
 
 from __future__ import annotations
 
+import base64
+import binascii
 import copy
 import json
+import zlib
 from functools import lru_cache
+from typing import Literal
 
+from app.facts.note_cashflows import CASH_FLOW_METRICS
 from app.facts.note_durations import DURATION_METRICS, EXPENSE_METRICS
 from app.facts.note_semantics import NoteValue, qualify_note
 from app.facts.source_snapshot import freeze_source, restore_source
@@ -13,9 +18,60 @@ from app.ingest.models import Extractor, PageData, ParseResult, SourceKind, Stat
 from app.ingest.normalize import parse_number
 
 MAX_PROOF_BYTES = 2 * 1024 * 1024
+ProofVersion = Literal["p5-b3-note-value-v1", "p5-b3-note-value-v2", "p5-b4-note-zero-v1"]
 
 
-def freeze_note_value(table: TableData, row: int, col: int, raw_text: str) -> tuple[str, str]:
+def archive_note_payload(payload_json: str) -> str:
+    """无损封存完整来源；摘要仍绑定解包后的原始来源，不改变财务资格。"""
+    raw = payload_json.encode()
+    if len(raw) > MAX_PROOF_BYTES:
+        raise ValueError("附注归一证明超过上限")
+    return json.dumps(
+        {
+            "version": "p5-note-archive-v1",
+            "decoded_bytes": len(raw),
+            "zlib_base64": base64.b64encode(zlib.compress(raw, level=9)).decode("ascii"),
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+
+
+def _restore_note_archive(payload_json: str) -> str:
+    archive = json.loads(payload_json)
+    if (
+        not isinstance(archive, dict)
+        or set(archive) != {"version", "decoded_bytes", "zlib_base64"}
+        or archive["version"] != "p5-note-archive-v1"
+        or type(archive["decoded_bytes"]) is not int
+        or not 0 < archive["decoded_bytes"] <= MAX_PROOF_BYTES
+        or not isinstance(archive["zlib_base64"], str)
+    ):
+        raise ValueError("附注证明包版本或字节合同无效")
+    try:
+        encoded = base64.b64decode(archive["zlib_base64"], validate=True)
+        decoder = zlib.decompressobj()
+        raw = decoder.decompress(encoded, archive["decoded_bytes"] + 1)
+        if (
+            len(raw) != archive["decoded_bytes"]
+            or not decoder.eof
+            or decoder.unused_data
+            or decoder.unconsumed_tail
+        ):
+            raise ValueError("附注证明包长度或完整性不符")
+        return raw.decode("utf-8")
+    except (binascii.Error, zlib.error, UnicodeDecodeError) as error:
+        raise ValueError("附注证明包无法无损还原") from error
+
+
+def freeze_note_value(
+    table: TableData,
+    row: int,
+    col: int,
+    raw_text: str,
+    *,
+    proof_version: ProofVersion = "p5-b3-note-value-v1",
+) -> tuple[str, str]:
     """封存持久原表；原格 raw/norm 差异保留，不能改写原金额或绑定。"""
     original = copy.deepcopy(table)
     if parse_number(raw_text) != parse_number(original.grid[row][col]):
@@ -31,6 +87,8 @@ def freeze_note_value(table: TableData, row: int, col: int, raw_text: str) -> tu
     encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     if len(encoded.encode()) > MAX_PROOF_BYTES:
         raise ValueError("附注归一证明超过上限")
+    if proof_version in {"p5-b3-note-value-v2", "p5-b4-note-zero-v1"}:
+        encoded = archive_note_payload(encoded)
     return encoded, digest
 
 
@@ -43,10 +101,13 @@ def qualified_note_value(
     row: int,
     col: int,
     raw_text: str,
+    proof_version: ProofVersion = "p5-b3-note-value-v1",
 ) -> NoteValue:
     if len(payload_json.encode()) > MAX_PROOF_BYTES:
         raise ValueError("附注归一证明超过上限")
     try:
+        if proof_version in {"p5-b3-note-value-v2", "p5-b4-note-zero-v1"}:
+            payload_json = _restore_note_archive(payload_json)
         parsed = restore_source(json.loads(payload_json), payload_sha256)
         if (
             parsed.source_kind is not SourceKind.HTML_FILING
@@ -65,6 +126,10 @@ def qualified_note_value(
         ):
             raise ValueError("附注归一证明与原格身份不一致")
         value, reason = qualify_note(table, row, col, source_hash=file_sha256)
+        if proof_version == "p5-b4-note-zero-v1":
+            if value is None or value.metric_code not in CASH_FLOW_METRICS or value.value != 0:
+                raise ValueError("附注零值证明未通过 B4 原始资格：" + str(reason))
+            return value
         if value is None or value.metric_code not in DURATION_METRICS:
             raise ValueError("附注归一证明未通过 B3 原始资格：" + str(reason))
         visible = parse_number(raw_text)

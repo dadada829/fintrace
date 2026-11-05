@@ -1,0 +1,31 @@
+{
+  "run_id": "d97e01cb-69d7-4d06-bdaf-fe930ffc53a4",
+  "base": "http://127.0.0.1:3033",
+  "input_sha256": "0adbe7f4c4ac441a9d8c18fac270874467de231e4255b4a8d01fd496b8afbb03",
+  "published_sha256": "01a4ee16035c4e6c5e62e59b8cda16c9bb265df8442095420d12baee482e6c57",
+  "checks": [
+    {
+      "name": "复用原发布报告，输入与发布摘要保持一致",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "前端与已通过 172 项检查的候选逐文件一致",
+      "ok": true,
+      "detail": {
+        "changed": []
+      }
+    },
+    {
+      "name": "首屏明确分析对象、期间和部分分析未完成状态",
+      "ok": false,
+      "detail": null
+    }
+  ],
+  "errors": [],
+  "api_writes": [],
+  "http_errors": [],
+  "failure": "Error: 首屏明确分析对象、期间和部分分析未完成状态",
+  "evidence_kind": "Published Oracle B3 page acceptance; real keyboard/pointer navigation and Chromium synthesized touch; no response interception",
+  "limits": "No physical-device or screen-reader certification; text enlargement changes root font size to 200%, not browser zoom; no product signoff is submitted."
+}
