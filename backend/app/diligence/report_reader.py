@@ -361,7 +361,9 @@ def _source_view(fact: Any) -> dict[str, Any]:
         result["normalization_proof"] = {
             "version": proof.version,
             "payload_sha256": proof.payload_sha256,
-            "transformation": "expense_deduction",
+            "transformation": (
+                "fixed_zero" if proof.version == "p5-b4-note-zero-v1" else "expense_deduction"
+            ),
             "source_value": decimal_text(fact.source.cell_value),
             "qualified_value": decimal_text(fact.value),
         }

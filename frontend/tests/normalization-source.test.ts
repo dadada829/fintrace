@@ -20,6 +20,23 @@ const proof = {
 };
 
 describe("费用归一来源说明", () => {
+  it("现金支付标准零值保留破折号原文并展示零支付说明", () => {
+    const parsed = citationSourceSchema.parse({ ...source, raw_text: "-", cell_value: "0",
+      normalization_proof: { ...proof, version: "p5-b4-note-zero-v1", transformation: "fixed_zero",
+        source_value: "0", qualified_value: "0" },
+    });
+    const markup = renderToStaticMarkup(createElement(NormalizationDetails, { source: parsed }));
+    expect(markup).toContain("<dt>原格文本</dt><dd>-</dd>");
+    expect(markup).toContain("<dt>现金支付金额</dt><dd>0</dd>");
+    expect(markup).toContain("原始标准绑定已确认为零支付");
+    expect(markup).not.toContain("合格费用");
+  });
+
+  it("零值和费用摘要不能混用证明版本", () => {
+    expect(normalizationSummarySchema.safeParse({ ...proof, version: "p5-b4-note-zero-v1" }).success).toBe(false);
+    expect(normalizationSummarySchema.safeParse({ ...proof, transformation: "fixed_zero" }).success).toBe(false);
+  });
+
   it("新版无损证明包沿用服务端摘要和原始金额字符串", () => {
     const parsed = citationSourceSchema.parse({ ...source, normalization_proof: {
       ...proof, version: "p5-b3-note-value-v2",

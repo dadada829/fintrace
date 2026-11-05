@@ -69,6 +69,8 @@ B1 当前状态见顶部与[最终验收记录](../implementation/2026-10-31-oth
 | B4 现金流专项 | 资本支出、现金股利、股份回购 | 已支付/已宣告、现金/非现金、净支付/总额；不从余额变化直接推导现金流 |
 | B5 行业与特殊单位 | 银行贷款/存款、净利息/手续费、信用损失准备等，再到基本/稀释每股收益 | 各行业指标定义分别登记；每股值先补币种/股单位契约；字典中 `is_computed=True` 比率继续由公式计算 |
 
+B4 首批合同（2026-11-05）：完整年度集团现金支付仅映射 `PaymentsToAcquirePropertyPlantAndEquipment`、`PaymentsOfDividends`、`PaymentsForRepurchaseOfCommonStock`；可见标签及年度证据须分别成立，宣告/应付、非现金、股份数及组成口径不提升。事实保留原格正负展示；仅标准零值可使用独立版本 `p5-b4-note-zero-v1`，重放完整原表资格后消费为零，不扩大 B3 证明版本。实际实施、失败及独立正例缺口见 [B4 记录](../implementation/2026-11-05-other-table-b4.md)。
+
 B2 首个子批 B2.1 采用字典中已分层的递延收入，冻结 `deferred_revenue_total/current/noncurrent` 三指标及 `DeferredRevenue`、`ContractWithCustomerLiability` 各自的总额/Current/Noncurrent 六个标准概念。必须结合可见递延/未赚收入标签、直接引言和原 context，不将所有合同负债或剩余履约义务映射成递延收入；期初、本期变化、产品/服务组成、带维度余额和旧 `deferred_revenue` 保持拒绝。总额与流动/非流动分别形成事实身份，不互相覆盖。
 
 省略分类的期末递延收入行须补同原件集团主表的原始分类、同期间/币种/完整金额及标准绑定证明；与无形资产边界共用原主表校验。Committer 从持久原表重建该证明后再给共享语义门提供实际口径，不能通过改候选标签或口径字段绕过。每个指标仍须至少两个独立发行主体及完整工程验收，失败转开发前保留原测量。B2.1 通过仅关闭本子批；B2.2 投资四口径现已按登记范围验收，借款、合同及递延税余额仍须逐批登记、实现和验收，下一项 B2.3 借款分层。见 [B2 实施及证据](../implementation/2026-10-31-other-table-b2.md)。

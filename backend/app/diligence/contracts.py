@@ -187,7 +187,9 @@ class DecimalPolicy(FrozenContract):
 
 
 class NoteNormalizationProof(FrozenContract):
-    version: Literal["p5-b3-note-value-v1", "p5-b3-note-value-v2"] = "p5-b3-note-value-v1"
+    version: Literal["p5-b3-note-value-v1", "p5-b3-note-value-v2", "p5-b4-note-zero-v1"] = (
+        "p5-b3-note-value-v1"
+    )
     payload_json: str = Field(min_length=1, max_length=2 * 1024 * 1024)
     payload_sha256: Sha256
 
@@ -239,8 +241,14 @@ class CellSource(FrozenContract):
     def valid_source(self) -> Self:
         if hashlib.sha256(self.raw_text.encode()).hexdigest() != self.raw_sha256:
             raise ValueError("原文内容与摘要不一致")
-        self.qualified_note_value()
-        if parse_number(self.raw_text) != self.cell_value:
+        note = self.qualified_note_value()
+        fixed_zero = (
+            self.normalization_proof is not None
+            and self.normalization_proof.version == "p5-b4-note-zero-v1"
+            and note is not None
+            and note.value == self.cell_value == 0
+        )
+        if parse_number(self.raw_text) != self.cell_value and not fixed_zero:
             raise ValueError("源格数值与保留原文不一致，不能只改值和快照摘要")
         if self.page is not None and self.bbox is None:
             raise ValueError("PDF 页定位必须携带 bbox")

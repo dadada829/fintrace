@@ -130,17 +130,23 @@ export const claimSchema = z.object({
 });
 export type ClaimPayload = z.infer<typeof claimSchema>;
 
-export const normalizationSummarySchema = z.object({
+export const normalizationSummarySchema = z.discriminatedUnion("transformation", [z.object({
   version: z.enum(["p5-b3-note-value-v1", "p5-b3-note-value-v2"]),
   payload_sha256: sha256,
   transformation: z.literal("expense_deduction"),
   source_value: decimal,
   qualified_value: decimal,
-});
+}), z.object({
+  version: z.literal("p5-b4-note-zero-v1"),
+  payload_sha256: sha256,
+  transformation: z.literal("fixed_zero"),
+  source_value: decimal,
+  qualified_value: decimal,
+})]);
 
 // 冻结报告仍保留原始证明；浏览器不解码原表或重算金额，详情接口返回摘要。
 const frozenNormalizationSchema = z.object({
-  version: z.enum(["p5-b3-note-value-v1", "p5-b3-note-value-v2"]),
+  version: z.enum(["p5-b3-note-value-v1", "p5-b3-note-value-v2", "p5-b4-note-zero-v1"]),
   payload_sha256: sha256,
   payload_json: z.string().min(1).max(2 * 1024 * 1024),
 }).strict().transform(() => undefined);

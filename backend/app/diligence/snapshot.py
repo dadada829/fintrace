@@ -89,6 +89,12 @@ def qualify_fact(
         and (fact.value_num != cell.value_num or parse_number(cell.raw_text) != cell.value_num)
     ):
         from app.diligence.note_values import freeze_note_value
+        from app.facts.note_cashflows import CASH_FLOW_METRICS
+
+        if fact.metric_code in CASH_FLOW_METRICS:
+            proof_version = "p5-b4-note-zero-v1"
+            if source_value is None:
+                source_value = Decimal(0)
 
         encoded, digest = freeze_note_value(
             note_table, cell.row_idx, cell.col_idx, cell.raw_text, proof_version=proof_version

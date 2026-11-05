@@ -451,6 +451,7 @@ async def commit_facts(
         cell, source_chunk_id = resolved
         note_value = None
         if candidate.source_table_ordinal in note_tables:
+            from app.facts.note_cashflows import CASH_FLOW_METRICS
             from app.facts.note_debt import DEBT_METRICS
             from app.facts.note_durations import DURATION_METRICS, EXPENSE_METRICS
             from app.facts.note_investments import INVESTMENT_METRICS
@@ -524,6 +525,7 @@ async def commit_facts(
                 or candidate.metric_code in INVESTMENT_METRICS
                 or candidate.metric_code in DEBT_METRICS
                 or candidate.metric_code in DURATION_METRICS
+                or candidate.metric_code in CASH_FLOW_METRICS
             ):
                 # 普通主表行层级可能没有 Current/Noncurrent 的附注主题。
                 # 仅从刚通过完整源证据复查的原格重建口径，不信候选自报标签。
