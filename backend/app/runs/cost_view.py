@@ -25,6 +25,7 @@ from app.api.schemas.read_models import (
     CostBudgetView,
     CostCallView,
     CostCurrencyTotal,
+    CostRelatedRun,
     CostStateView,
     CostUsageView,
     CostView,
@@ -32,7 +33,7 @@ from app.api.schemas.read_models import (
 from app.db.models.runs import BudgetDimension, BudgetLedger, Run, RunStep
 from app.db.models.workflow import RunPlanRevision
 from app.gating.identity import Principal
-from app.gating.run_access import load_run_for_view
+from app.gating.run_access import load_run_for_view, run_visibility_clause
 
 _DIMENSIONS = tuple(item.value for item in BudgetDimension)
 
@@ -173,6 +174,8 @@ def build_cost_view(
     steps: list[RunStep],
     ledger: list[BudgetLedger],
     state_by_action: dict[str, uuid.UUID],
+    *,
+    related_runs: list[CostRelatedRun] | None = None,
 ) -> CostView:
     notes: list[str] = []
     totals, by_ref, ledger_details, ledger_notes = _ledger_totals(ledger)
@@ -404,6 +407,16 @@ def build_cost_view(
     )
     if zero_model_confirmed:
         notes.append("完整调用记录证明本次运行未发生可计费模型调用")
+    related = list(related_runs or [])
+    authority_run_id = getattr(run, "authority_run_id", None)
+    cross_run_note: str | None = None
+    if authority_run_id is not None:
+        cross_run_note = (
+            "本任务是受治理执行 run，费用归属本 run；来源报告只显示关联信息，"
+            "不把本 run 费用重复累加到来源报告。"
+        )
+    if related:
+        cross_run_note = "关联执行任务的费用只在其自身 run 计列；本页展示关联关系，不重复累加。"
     return CostView(
         run_id=run.run_id,
         calls=calls,
@@ -414,6 +427,9 @@ def build_cost_view(
         unknown_calls=unknown_calls,
         zero_model_confirmed=zero_model_confirmed,
         notes=list(dict.fromkeys(notes)),
+        authority_run_id=authority_run_id,
+        related_runs=related,
+        cross_run_note=cross_run_note,
     )
 
 
@@ -460,7 +476,46 @@ async def cost_view(session: AsyncSession, principal: Principal, run_id: uuid.UU
                         state_by_action[str(action["action_id"])] = state_id
                     except (ValueError, TypeError):
                         continue
-    return build_cost_view(run, steps, ledger, state_by_action)
+    related_runs: list[CostRelatedRun] = []
+    if run.authority_run_id is not None:
+        source = await session.scalar(
+            select(Run).where(
+                Run.run_id == run.authority_run_id,
+                run_visibility_clause(principal),
+            )
+        )
+        if source is not None:
+            related_runs.append(
+                CostRelatedRun(
+                    run_id=source.run_id,
+                    relationship="source",
+                    kind=source.kind,
+                    status=source.status.value,
+                )
+            )
+    else:
+        executors = list(
+            (
+                await session.scalars(
+                    select(Run)
+                    .where(
+                        Run.authority_run_id == run.run_id,
+                        run_visibility_clause(principal),
+                    )
+                    .order_by(Run.created_at)
+                )
+            ).all()
+        )
+        related_runs.extend(
+            CostRelatedRun(
+                run_id=row.run_id,
+                relationship="executor",
+                kind=row.kind,
+                status=row.status.value,
+            )
+            for row in executors
+        )
+    return build_cost_view(run, steps, ledger, state_by_action, related_runs=related_runs)
 
 
 __all__ = ["build_cost_view", "cost_view"]

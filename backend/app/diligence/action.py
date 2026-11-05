@@ -8,6 +8,7 @@ from decimal import Decimal, localcontext
 from typing import Any
 from uuid import uuid5
 
+import httpx
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -27,6 +28,7 @@ from app.diligence.evidence import EvidenceBundleRevision, apply_evidence_revisi
 from app.diligence.inputs import DiligenceInputs
 from app.diligence.peers import PeerComparison, compare_peers
 from app.diligence.plan import OPERATION, STAGES, VERSION
+from app.diligence.report_writing import ReportWriterSettings, write_reader
 from app.rules.engine import RuleResult, evaluate_rules
 from app.rules.equations import decimal_context
 from app.runs import repository
@@ -124,6 +126,15 @@ class DiligenceAction:
     execution_fingerprint = VERSION
     safe_replay = True
     risk_level = "L1"
+
+    def __init__(
+        self,
+        api_key: str | None = None,
+        *,
+        transport: httpx.AsyncBaseTransport | None = None,
+    ) -> None:
+        self._api_key = api_key
+        self._transport = transport
 
     def estimate_worst_case(self, canonical_args: dict[str, Any]) -> dict[BudgetDimension, Decimal]:
         return {}  # No supplier call or receipt; local-replan ledger is handled by P4.
@@ -256,6 +267,27 @@ class DiligenceAction:
                 )
                 if stage == "evidence":
                     payload["retrieval_results"] = prior["retrieval_results"]
+            if stage == "report":
+                writer = run.execution_config.get("p7_report_writer")
+                if writer:
+                    if not self._api_key:
+                        raise ValueError("报告成文已配置模型，但服务端缺少模型密钥")
+                    settings = ReportWriterSettings.model_validate(writer)
+                    report = DiligenceAnalysis.model_validate(payload["report"])
+                    reader = await write_reader(
+                        factory=factory,
+                        run=run,
+                        step=step,
+                        inputs=inputs,
+                        report=report,
+                        settings=settings,
+                        api_key=self._api_key,
+                        worker_instance=worker_instance,
+                        fencing_token=fencing_token,
+                        lease_uncertain=lease_uncertain,
+                        transport=self._transport,
+                    )
+                    payload["reader"] = reader.model_dump(mode="json")
         except BaseException:
             stop.set()
             raise
@@ -287,11 +319,14 @@ class DiligenceAction:
                     session, run.run_id, assemble_report(inputs, draft, evidence)
                 )
             if stage == "report":
+                verification: dict[str, Any] = {"artifact_sha256": row.sha256}
+                if locked.execution_config.get("p7_report_writer"):
+                    verification["reader_required"] = True
                 await store.save_artifact(
                     session,
                     run.run_id,
                     "verified-report",
-                    {"artifact_sha256": row.sha256},
+                    verification,
                     step_id=step.step_id,
                 )
             repository.append_event(
@@ -310,6 +345,11 @@ class DiligenceAction:
             }
 
         await repository.commit_local_step(
-            factory, run.run_id, step.step_id, **owner, write_result=write
+            factory,
+            run.run_id,
+            step.step_id,
+            **owner,
+            write_result=write,
+            allow_metered=bool(payload.get("reader")),
         )
         crash("P5_business_after_commit", run_id=str(run.run_id), stage=stage)

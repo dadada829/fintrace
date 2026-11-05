@@ -35,7 +35,9 @@ from app.diligence.protocol import (
     ResourcePolicy,
     validate_evidence_repair,
 )
-from app.diligence.snapshot import qualify_fact, read_snapshot
+from app.diligence.snapshot import _with_subject_name, qualify_fact, read_snapshot
+from app.facts.issuer import source_registrant_name
+from app.ingest.models import SourceKind
 from app.rules.catalog import rule_catalog
 from app.runs.isolation import EnvironmentBinding
 from app.workflow.domain import ActionSpec, Plan, StateSpec
@@ -75,6 +77,51 @@ def test_real_snapshot_identity_and_decimal_roundtrip(artifact):
         hashlib.sha256(f.source.raw_text.encode()).hexdigest() == f.source.raw_sha256
         for f in artifact.snapshot.facts
     )
+
+
+def test_subject_name_snapshot_is_bound_to_frozen_document(payload):
+    scope = payload["snapshot"]["analysis"]
+    document_sha256 = scope["documents"][0]["file_sha256"]
+    scope["subject_name"] = {
+        "name": "  Apple   Inc. ",
+        "source": "sec-registrant-name",
+        "document_sha256": document_sha256,
+    }
+    snapshot = FactsSnapshot.model_validate(payload["snapshot"])
+    assert snapshot.analysis.subject_name is not None
+    assert snapshot.analysis.subject_name.name == "Apple Inc."
+    assert snapshot.analysis.subject_name.document_sha256 == document_sha256
+
+    scope["subject_name"]["document_sha256"] = "0" * 64
+    with pytest.raises(ValidationError, match="企业名称"):
+        FactsSnapshot.model_validate(payload["snapshot"])
+
+
+def test_sec_registrant_name_comes_from_the_document_not_a_company_profile():
+    source = ROOT / (
+        "docs/review/2026-10-18-p5-foundation/accepted/sources/"
+        "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f.bin"
+    )
+    assert source_registrant_name(source.read_bytes(), SourceKind.HTML_FILING) == (
+        "Apple Inc.",
+        "sec-registrant-name",
+    )
+    assert source_registrant_name(b"not a filing", SourceKind.NATIVE_PDF) is None
+
+
+def test_snapshot_attaches_only_document_bound_subject_name(artifact):
+    source = ROOT / (
+        "docs/review/2026-10-18-p5-foundation/accepted/sources/"
+        "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f.bin"
+    )
+    document = artifact.snapshot.analysis.documents[0]
+    analysis = _with_subject_name(
+        artifact.snapshot.analysis, ((document.file_sha256, source.read_bytes()),)
+    )
+    assert analysis.subject_name is not None
+    assert analysis.subject_name.name == "Apple Inc."
+    assert analysis.subject_name.document_sha256 == document.file_sha256
+    assert _with_subject_name(artifact.snapshot.analysis, ()).subject_name is None
 
 
 def test_permutation_and_decimal_precision_are_not_new_semantic_inputs(payload, artifact):

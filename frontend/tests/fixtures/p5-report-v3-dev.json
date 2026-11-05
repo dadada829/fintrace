@@ -1,0 +1,3295 @@
+{
+  "report": {
+    "schema_version": "p5-diligence-report-v3",
+    "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+    "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+    "policy_basis": "公开 AAPL 开发样例的工程运行政策；net_sales 取自已生产事实。严重度/影响面仅中性演示分档，不是经真实标签校准的风险政策。所有新比较阈值、同业样本门及人工/自动核验资格保持未配置，禁止用猜测常数充已冻结业务政策。",
+    "input_gaps": [],
+    "analysis_scope": {
+      "schema_version": "p5-analysis-scope-v1",
+      "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+      "scope": "consolidated",
+      "currency": "USD",
+      "periods": [
+        {
+          "kind": "duration",
+          "start": "2022-09-25",
+          "end": "2023-09-30"
+        },
+        {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-09-28"
+        },
+        {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-09-27"
+        },
+        {
+          "kind": "duration",
+          "start": "2024-09-29",
+          "end": "2025-09-27"
+        },
+        {
+          "kind": "duration",
+          "start": "2023-10-01",
+          "end": "2024-09-28"
+        }
+      ],
+      "documents": [
+        {
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "version": 1,
+          "source_kind": "html_filing",
+          "original_bytes": 1520322,
+          "parser_version": "p3-public-production-23c38e9caf2dd19a"
+        }
+      ]
+    },
+    "status": "degraded",
+    "sections": [
+      {
+        "name": "分析范围与版本",
+        "status": "completed",
+        "gap": null
+      },
+      {
+        "name": "输入质量",
+        "status": "unassessed",
+        "gap": {
+          "reason": "missing_input",
+          "detail": "相应输入、政策或命题证据尚未齐备",
+          "fact_id": null
+        }
+      },
+      {
+        "name": "勾稽",
+        "status": "unassessed",
+        "gap": {
+          "reason": "missing_input",
+          "detail": "相应输入、政策或命题证据尚未齐备",
+          "fact_id": null
+        }
+      },
+      {
+        "name": "异动",
+        "status": "unassessed",
+        "gap": {
+          "reason": "missing_input",
+          "detail": "相应输入、政策或命题证据尚未齐备",
+          "fact_id": null
+        }
+      },
+      {
+        "name": "同业",
+        "status": "unassessed",
+        "gap": {
+          "reason": "missing_input",
+          "detail": "相应输入、政策或命题证据尚未齐备",
+          "fact_id": null
+        }
+      },
+      {
+        "name": "治理披露",
+        "status": "unassessed",
+        "gap": {
+          "reason": "missing_input",
+          "detail": "相应输入、政策或命题证据尚未齐备",
+          "fact_id": null
+        }
+      },
+      {
+        "name": "重大及一般发现",
+        "status": "completed",
+        "gap": null
+      },
+      {
+        "name": "待核实及被排除假设",
+        "status": "completed",
+        "gap": null
+      },
+      {
+        "name": "未评估与外部失败",
+        "status": "completed",
+        "gap": null
+      },
+      {
+        "name": "方法与限制",
+        "status": "completed",
+        "gap": null
+      },
+      {
+        "name": "数字与引用清单",
+        "status": "completed",
+        "gap": null
+      }
+    ],
+    "rules": [
+      {
+        "code": "R01",
+        "version": "2",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-09-28"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "clear",
+        "reason": null,
+        "explanation": "在冻结政策和合格输入范围内未触发此规则",
+        "inputs": [
+          {
+            "role": "assets",
+            "fact_id": "f5b88f1c-8d8e-487b-bc1b-3718bb9374a4"
+          },
+          {
+            "role": "liabilities",
+            "fact_id": "bc2fab4c-673f-4c13-8b16-2dcd1cc6a90b"
+          },
+          {
+            "role": "equity",
+            "fact_id": "663131e0-bc93-43e3-8fee-42599e7795c7"
+          }
+        ],
+        "measures": [
+          {
+            "name": "residual",
+            "value": "0",
+            "unit": "currency",
+            "inputs": [
+              {
+                "role": "assets",
+                "fact_id": "f5b88f1c-8d8e-487b-bc1b-3718bb9374a4"
+              },
+              {
+                "role": "liabilities",
+                "fact_id": "bc2fab4c-673f-4c13-8b16-2dcd1cc6a90b"
+              },
+              {
+                "role": "equity",
+                "fact_id": "663131e0-bc93-43e3-8fee-42599e7795c7"
+              }
+            ]
+          },
+          {
+            "name": "tolerance",
+            "value": "364980",
+            "unit": "currency",
+            "inputs": [
+              {
+                "role": "assets",
+                "fact_id": "f5b88f1c-8d8e-487b-bc1b-3718bb9374a4"
+              },
+              {
+                "role": "liabilities",
+                "fact_id": "bc2fab4c-673f-4c13-8b16-2dcd1cc6a90b"
+              },
+              {
+                "role": "equity",
+                "fact_id": "663131e0-bc93-43e3-8fee-42599e7795c7"
+              }
+            ]
+          }
+        ],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R01",
+        "version": "2",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-09-27"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "clear",
+        "reason": null,
+        "explanation": "在冻结政策和合格输入范围内未触发此规则",
+        "inputs": [
+          {
+            "role": "assets",
+            "fact_id": "66513fce-d476-45d0-8a62-91c59e95416d"
+          },
+          {
+            "role": "liabilities",
+            "fact_id": "cd14c1c5-0f5e-498d-8589-b369effcc24a"
+          },
+          {
+            "role": "equity",
+            "fact_id": "2a642138-38aa-48be-9795-796f39821a96"
+          }
+        ],
+        "measures": [
+          {
+            "name": "residual",
+            "value": "0",
+            "unit": "currency",
+            "inputs": [
+              {
+                "role": "assets",
+                "fact_id": "66513fce-d476-45d0-8a62-91c59e95416d"
+              },
+              {
+                "role": "liabilities",
+                "fact_id": "cd14c1c5-0f5e-498d-8589-b369effcc24a"
+              },
+              {
+                "role": "equity",
+                "fact_id": "2a642138-38aa-48be-9795-796f39821a96"
+              }
+            ]
+          },
+          {
+            "name": "tolerance",
+            "value": "359241",
+            "unit": "currency",
+            "inputs": [
+              {
+                "role": "assets",
+                "fact_id": "66513fce-d476-45d0-8a62-91c59e95416d"
+              },
+              {
+                "role": "liabilities",
+                "fact_id": "cd14c1c5-0f5e-498d-8589-b369effcc24a"
+              },
+              {
+                "role": "equity",
+                "fact_id": "2a642138-38aa-48be-9795-796f39821a96"
+              }
+            ]
+          }
+        ],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R02",
+        "version": "2",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-09-28"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "clear",
+        "reason": null,
+        "explanation": "在冻结政策和合格输入范围内未触发此规则",
+        "inputs": [
+          {
+            "role": "assets",
+            "fact_id": "f5b88f1c-8d8e-487b-bc1b-3718bb9374a4"
+          },
+          {
+            "role": "current",
+            "fact_id": "2a685ee2-fff9-4b1a-add9-e1b5a865b2fe"
+          },
+          {
+            "role": "noncurrent",
+            "fact_id": "3f5a4f43-d523-42be-ac22-57f0acf6b81a"
+          }
+        ],
+        "measures": [
+          {
+            "name": "residual",
+            "value": "0",
+            "unit": "currency",
+            "inputs": [
+              {
+                "role": "assets",
+                "fact_id": "f5b88f1c-8d8e-487b-bc1b-3718bb9374a4"
+              },
+              {
+                "role": "current",
+                "fact_id": "2a685ee2-fff9-4b1a-add9-e1b5a865b2fe"
+              },
+              {
+                "role": "noncurrent",
+                "fact_id": "3f5a4f43-d523-42be-ac22-57f0acf6b81a"
+              }
+            ]
+          },
+          {
+            "name": "tolerance",
+            "value": "364980",
+            "unit": "currency",
+            "inputs": [
+              {
+                "role": "assets",
+                "fact_id": "f5b88f1c-8d8e-487b-bc1b-3718bb9374a4"
+              },
+              {
+                "role": "current",
+                "fact_id": "2a685ee2-fff9-4b1a-add9-e1b5a865b2fe"
+              },
+              {
+                "role": "noncurrent",
+                "fact_id": "3f5a4f43-d523-42be-ac22-57f0acf6b81a"
+              }
+            ]
+          }
+        ],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R02",
+        "version": "2",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-09-27"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "clear",
+        "reason": null,
+        "explanation": "在冻结政策和合格输入范围内未触发此规则",
+        "inputs": [
+          {
+            "role": "assets",
+            "fact_id": "66513fce-d476-45d0-8a62-91c59e95416d"
+          },
+          {
+            "role": "current",
+            "fact_id": "add7342a-66b6-487d-8f70-c09f27fe2349"
+          },
+          {
+            "role": "noncurrent",
+            "fact_id": "92a58e5c-24be-428a-8494-b068f9f38847"
+          }
+        ],
+        "measures": [
+          {
+            "name": "residual",
+            "value": "0",
+            "unit": "currency",
+            "inputs": [
+              {
+                "role": "assets",
+                "fact_id": "66513fce-d476-45d0-8a62-91c59e95416d"
+              },
+              {
+                "role": "current",
+                "fact_id": "add7342a-66b6-487d-8f70-c09f27fe2349"
+              },
+              {
+                "role": "noncurrent",
+                "fact_id": "92a58e5c-24be-428a-8494-b068f9f38847"
+              }
+            ]
+          },
+          {
+            "name": "tolerance",
+            "value": "359241",
+            "unit": "currency",
+            "inputs": [
+              {
+                "role": "assets",
+                "fact_id": "66513fce-d476-45d0-8a62-91c59e95416d"
+              },
+              {
+                "role": "current",
+                "fact_id": "add7342a-66b6-487d-8f70-c09f27fe2349"
+              },
+              {
+                "role": "noncurrent",
+                "fact_id": "92a58e5c-24be-428a-8494-b068f9f38847"
+              }
+            ]
+          }
+        ],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R03",
+        "version": "2",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-09-28"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "clear",
+        "reason": null,
+        "explanation": "在冻结政策和合格输入范围内未触发此规则",
+        "inputs": [
+          {
+            "role": "liabilities",
+            "fact_id": "bc2fab4c-673f-4c13-8b16-2dcd1cc6a90b"
+          },
+          {
+            "role": "current",
+            "fact_id": "c7ad04d4-7101-42d9-ad20-81e98951fdf5"
+          },
+          {
+            "role": "noncurrent",
+            "fact_id": "31150f23-b4c6-4eda-b144-5768fbeb40e6"
+          }
+        ],
+        "measures": [
+          {
+            "name": "residual",
+            "value": "0",
+            "unit": "currency",
+            "inputs": [
+              {
+                "role": "liabilities",
+                "fact_id": "bc2fab4c-673f-4c13-8b16-2dcd1cc6a90b"
+              },
+              {
+                "role": "current",
+                "fact_id": "c7ad04d4-7101-42d9-ad20-81e98951fdf5"
+              },
+              {
+                "role": "noncurrent",
+                "fact_id": "31150f23-b4c6-4eda-b144-5768fbeb40e6"
+              }
+            ]
+          },
+          {
+            "name": "tolerance",
+            "value": "308030",
+            "unit": "currency",
+            "inputs": [
+              {
+                "role": "liabilities",
+                "fact_id": "bc2fab4c-673f-4c13-8b16-2dcd1cc6a90b"
+              },
+              {
+                "role": "current",
+                "fact_id": "c7ad04d4-7101-42d9-ad20-81e98951fdf5"
+              },
+              {
+                "role": "noncurrent",
+                "fact_id": "31150f23-b4c6-4eda-b144-5768fbeb40e6"
+              }
+            ]
+          }
+        ],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R03",
+        "version": "2",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-09-27"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "clear",
+        "reason": null,
+        "explanation": "在冻结政策和合格输入范围内未触发此规则",
+        "inputs": [
+          {
+            "role": "liabilities",
+            "fact_id": "cd14c1c5-0f5e-498d-8589-b369effcc24a"
+          },
+          {
+            "role": "current",
+            "fact_id": "21c82aa2-a587-43cc-a4af-6e2bd8e62a16"
+          },
+          {
+            "role": "noncurrent",
+            "fact_id": "4e518426-6dee-486d-ae4c-4ff383d3e886"
+          }
+        ],
+        "measures": [
+          {
+            "name": "residual",
+            "value": "0",
+            "unit": "currency",
+            "inputs": [
+              {
+                "role": "liabilities",
+                "fact_id": "cd14c1c5-0f5e-498d-8589-b369effcc24a"
+              },
+              {
+                "role": "current",
+                "fact_id": "21c82aa2-a587-43cc-a4af-6e2bd8e62a16"
+              },
+              {
+                "role": "noncurrent",
+                "fact_id": "4e518426-6dee-486d-ae4c-4ff383d3e886"
+              }
+            ]
+          },
+          {
+            "name": "tolerance",
+            "value": "285508",
+            "unit": "currency",
+            "inputs": [
+              {
+                "role": "liabilities",
+                "fact_id": "cd14c1c5-0f5e-498d-8589-b369effcc24a"
+              },
+              {
+                "role": "current",
+                "fact_id": "21c82aa2-a587-43cc-a4af-6e2bd8e62a16"
+              },
+              {
+                "role": "noncurrent",
+                "fact_id": "4e518426-6dee-486d-ae4c-4ff383d3e886"
+              }
+            ]
+          }
+        ],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R04",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2022-09-25",
+          "end": "2023-09-30"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "clear",
+        "reason": null,
+        "explanation": "在冻结政策和合格输入范围内未触发此规则",
+        "inputs": [
+          {
+            "role": "revenue",
+            "fact_id": "e6e6bab2-3c15-478b-9413-9fcb354d1e3b"
+          },
+          {
+            "role": "cost",
+            "fact_id": "c142232e-a9e5-4427-912d-574de06fcd2a"
+          },
+          {
+            "role": "gross_profit",
+            "fact_id": "ead08e01-edf7-4699-bbc8-8995c43c61b0"
+          }
+        ],
+        "measures": [
+          {
+            "name": "residual",
+            "value": "0",
+            "unit": "currency",
+            "inputs": [
+              {
+                "role": "revenue",
+                "fact_id": "e6e6bab2-3c15-478b-9413-9fcb354d1e3b"
+              },
+              {
+                "role": "cost",
+                "fact_id": "c142232e-a9e5-4427-912d-574de06fcd2a"
+              },
+              {
+                "role": "gross_profit",
+                "fact_id": "ead08e01-edf7-4699-bbc8-8995c43c61b0"
+              }
+            ]
+          },
+          {
+            "name": "tolerance",
+            "value": "383285",
+            "unit": "currency",
+            "inputs": [
+              {
+                "role": "revenue",
+                "fact_id": "e6e6bab2-3c15-478b-9413-9fcb354d1e3b"
+              },
+              {
+                "role": "cost",
+                "fact_id": "c142232e-a9e5-4427-912d-574de06fcd2a"
+              },
+              {
+                "role": "gross_profit",
+                "fact_id": "ead08e01-edf7-4699-bbc8-8995c43c61b0"
+              }
+            ]
+          }
+        ],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R04",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2023-10-01",
+          "end": "2024-09-28"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "clear",
+        "reason": null,
+        "explanation": "在冻结政策和合格输入范围内未触发此规则",
+        "inputs": [
+          {
+            "role": "revenue",
+            "fact_id": "f1e8a8d8-d799-4e87-8b18-5a7fdbbd4d1f"
+          },
+          {
+            "role": "cost",
+            "fact_id": "07a0f815-c5c0-47bd-bdc1-5646d980cb2f"
+          },
+          {
+            "role": "gross_profit",
+            "fact_id": "7a4494bb-71fc-4a64-bab5-e8297e126de9"
+          }
+        ],
+        "measures": [
+          {
+            "name": "residual",
+            "value": "0",
+            "unit": "currency",
+            "inputs": [
+              {
+                "role": "revenue",
+                "fact_id": "f1e8a8d8-d799-4e87-8b18-5a7fdbbd4d1f"
+              },
+              {
+                "role": "cost",
+                "fact_id": "07a0f815-c5c0-47bd-bdc1-5646d980cb2f"
+              },
+              {
+                "role": "gross_profit",
+                "fact_id": "7a4494bb-71fc-4a64-bab5-e8297e126de9"
+              }
+            ]
+          },
+          {
+            "name": "tolerance",
+            "value": "391035",
+            "unit": "currency",
+            "inputs": [
+              {
+                "role": "revenue",
+                "fact_id": "f1e8a8d8-d799-4e87-8b18-5a7fdbbd4d1f"
+              },
+              {
+                "role": "cost",
+                "fact_id": "07a0f815-c5c0-47bd-bdc1-5646d980cb2f"
+              },
+              {
+                "role": "gross_profit",
+                "fact_id": "7a4494bb-71fc-4a64-bab5-e8297e126de9"
+              }
+            ]
+          }
+        ],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R04",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2024-09-29",
+          "end": "2025-09-27"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "clear",
+        "reason": null,
+        "explanation": "在冻结政策和合格输入范围内未触发此规则",
+        "inputs": [
+          {
+            "role": "revenue",
+            "fact_id": "f9af7060-f0be-4c25-a9b9-4e7814c18c10"
+          },
+          {
+            "role": "cost",
+            "fact_id": "493d4f33-b6c3-43d1-9786-855dbd1cab1c"
+          },
+          {
+            "role": "gross_profit",
+            "fact_id": "7f0ee562-e2d4-4432-9e84-3f377e668b71"
+          }
+        ],
+        "measures": [
+          {
+            "name": "residual",
+            "value": "0",
+            "unit": "currency",
+            "inputs": [
+              {
+                "role": "revenue",
+                "fact_id": "f9af7060-f0be-4c25-a9b9-4e7814c18c10"
+              },
+              {
+                "role": "cost",
+                "fact_id": "493d4f33-b6c3-43d1-9786-855dbd1cab1c"
+              },
+              {
+                "role": "gross_profit",
+                "fact_id": "7f0ee562-e2d4-4432-9e84-3f377e668b71"
+              }
+            ]
+          },
+          {
+            "name": "tolerance",
+            "value": "416161",
+            "unit": "currency",
+            "inputs": [
+              {
+                "role": "revenue",
+                "fact_id": "f9af7060-f0be-4c25-a9b9-4e7814c18c10"
+              },
+              {
+                "role": "cost",
+                "fact_id": "493d4f33-b6c3-43d1-9786-855dbd1cab1c"
+              },
+              {
+                "role": "gross_profit",
+                "fact_id": "7f0ee562-e2d4-4432-9e84-3f377e668b71"
+              }
+            ]
+          }
+        ],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R05",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2022-09-25",
+          "end": "2023-09-30"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "unassessed",
+        "reason": "unqualified_evidence",
+        "explanation": "现金完整组成项尚无唯一合格核验记录",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R05",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2023-10-01",
+          "end": "2024-09-28"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "unassessed",
+        "reason": "unqualified_evidence",
+        "explanation": "现金完整组成项尚无唯一合格核验记录",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R05",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2024-09-29",
+          "end": "2025-09-27"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "unassessed",
+        "reason": "unqualified_evidence",
+        "explanation": "现金完整组成项尚无唯一合格核验记录",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R06",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2022-09-25",
+          "end": "2023-09-30"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "unassessed",
+        "reason": "policy_unconfigured",
+        "explanation": "未冻结此规则阈值",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R06",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2023-10-01",
+          "end": "2024-09-28"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "unassessed",
+        "reason": "policy_unconfigured",
+        "explanation": "未冻结此规则阈值",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R06",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2024-09-29",
+          "end": "2025-09-27"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "unassessed",
+        "reason": "policy_unconfigured",
+        "explanation": "未冻结此规则阈值",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R07",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2022-09-25",
+          "end": "2023-09-30"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "unassessed",
+        "reason": "policy_unconfigured",
+        "explanation": "未冻结此规则阈值",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R07",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2023-10-01",
+          "end": "2024-09-28"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "unassessed",
+        "reason": "policy_unconfigured",
+        "explanation": "未冻结此规则阈值",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R07",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2024-09-29",
+          "end": "2025-09-27"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "unassessed",
+        "reason": "policy_unconfigured",
+        "explanation": "未冻结此规则阈值",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R08",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2022-09-25",
+          "end": "2023-09-30"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "unassessed",
+        "reason": "policy_unconfigured",
+        "explanation": "未冻结此规则阈值",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R08",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2023-10-01",
+          "end": "2024-09-28"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "unassessed",
+        "reason": "policy_unconfigured",
+        "explanation": "未冻结此规则阈值",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R08",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2024-09-29",
+          "end": "2025-09-27"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "unassessed",
+        "reason": "policy_unconfigured",
+        "explanation": "未冻结此规则阈值",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R09",
+        "version": "2",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-09-28"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "unassessed",
+        "reason": "policy_unconfigured",
+        "explanation": "未冻结此规则阈值",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R09",
+        "version": "2",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-09-27"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "unassessed",
+        "reason": "policy_unconfigured",
+        "explanation": "未冻结此规则阈值",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R10",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2022-09-25",
+          "end": "2023-09-30"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "unassessed",
+        "reason": "policy_unconfigured",
+        "explanation": "同业样本量及离群政策尚未冻结",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R10",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2023-10-01",
+          "end": "2024-09-28"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "unassessed",
+        "reason": "policy_unconfigured",
+        "explanation": "同业样本量及离群政策尚未冻结",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R10",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2024-09-29",
+          "end": "2025-09-27"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "unassessed",
+        "reason": "policy_unconfigured",
+        "explanation": "同业样本量及离群政策尚未冻结",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R11",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2022-09-25",
+          "end": "2023-09-30"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "unassessed",
+        "reason": "unqualified_evidence",
+        "explanation": "没有针对该期间和命题的合格文本核验",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R11",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2023-10-01",
+          "end": "2024-09-28"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "unassessed",
+        "reason": "unqualified_evidence",
+        "explanation": "没有针对该期间和命题的合格文本核验",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R11",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2024-09-29",
+          "end": "2025-09-27"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "unassessed",
+        "reason": "unqualified_evidence",
+        "explanation": "没有针对该期间和命题的合格文本核验",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R12",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2022-09-25",
+          "end": "2023-09-30"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "unassessed",
+        "reason": "unqualified_evidence",
+        "explanation": "没有针对该期间和命题的合格文本核验",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R12",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2023-10-01",
+          "end": "2024-09-28"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "unassessed",
+        "reason": "unqualified_evidence",
+        "explanation": "没有针对该期间和命题的合格文本核验",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R12",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2024-09-29",
+          "end": "2025-09-27"
+        },
+        "input_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "policy_sha256": "2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98",
+        "outcome": "unassessed",
+        "reason": "unqualified_evidence",
+        "explanation": "没有针对该期间和命题的合格文本核验",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      }
+    ],
+    "claims": [
+      {
+        "claim_id": "038e6ae2-b03d-546c-9213-31f445d0686f",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "391035",
+        "unit": "currency",
+        "scale": 1,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2023-10-01",
+          "end": "2024-09-28"
+        },
+        "source_kind": "calculation",
+        "source_id": null,
+        "formula_id": "p5-rule:R04:tolerance",
+        "formula_version": "2",
+        "inputs": [
+          {
+            "role": "revenue",
+            "fact_id": "f1e8a8d8-d799-4e87-8b18-5a7fdbbd4d1f"
+          },
+          {
+            "role": "cost",
+            "fact_id": "07a0f815-c5c0-47bd-bdc1-5646d980cb2f"
+          },
+          {
+            "role": "gross_profit",
+            "fact_id": "7a4494bb-71fc-4a64-bab5-e8297e126de9"
+          }
+        ]
+      },
+      {
+        "claim_id": "03fc1473-6177-5660-82a7-bee5d51e000d",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "383285",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2022-09-25",
+          "end": "2023-09-30"
+        },
+        "source_kind": "fact",
+        "source_id": "e6e6bab2-3c15-478b-9413-9fcb354d1e3b",
+        "formula_id": null,
+        "formula_version": null,
+        "inputs": []
+      },
+      {
+        "claim_id": "24ab3855-9c87-5323-b31f-1c7bee884a4c",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "180683",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2023-10-01",
+          "end": "2024-09-28"
+        },
+        "source_kind": "fact",
+        "source_id": "7a4494bb-71fc-4a64-bab5-e8297e126de9",
+        "formula_id": null,
+        "formula_version": null,
+        "inputs": []
+      },
+      {
+        "claim_id": "27185e8f-9647-5f67-9c66-d91f1cea0644",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "364980",
+        "unit": "currency",
+        "scale": 1,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-09-28"
+        },
+        "source_kind": "calculation",
+        "source_id": null,
+        "formula_id": "p5-rule:R02:tolerance",
+        "formula_version": "2",
+        "inputs": [
+          {
+            "role": "assets",
+            "fact_id": "f5b88f1c-8d8e-487b-bc1b-3718bb9374a4"
+          },
+          {
+            "role": "current",
+            "fact_id": "2a685ee2-fff9-4b1a-add9-e1b5a865b2fe"
+          },
+          {
+            "role": "noncurrent",
+            "fact_id": "3f5a4f43-d523-42be-ac22-57f0acf6b81a"
+          }
+        ]
+      },
+      {
+        "claim_id": "2f734fc9-a8c8-55d0-b86e-993cfcb47569",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "176392",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-09-28"
+        },
+        "source_kind": "fact",
+        "source_id": "c7ad04d4-7101-42d9-ad20-81e98951fdf5",
+        "formula_id": null,
+        "formula_version": null,
+        "inputs": []
+      },
+      {
+        "claim_id": "39878740-f31d-5b7b-bf11-d439dadf7717",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "391035",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2023-10-01",
+          "end": "2024-09-28"
+        },
+        "source_kind": "fact",
+        "source_id": "f1e8a8d8-d799-4e87-8b18-5a7fdbbd4d1f",
+        "formula_id": null,
+        "formula_version": null,
+        "inputs": []
+      },
+      {
+        "claim_id": "3bb32493-a72b-5a79-93d4-2044a738e97f",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "308030",
+        "unit": "currency",
+        "scale": 1,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-09-28"
+        },
+        "source_kind": "calculation",
+        "source_id": null,
+        "formula_id": "p5-rule:R03:tolerance",
+        "formula_version": "2",
+        "inputs": [
+          {
+            "role": "liabilities",
+            "fact_id": "bc2fab4c-673f-4c13-8b16-2dcd1cc6a90b"
+          },
+          {
+            "role": "current",
+            "fact_id": "c7ad04d4-7101-42d9-ad20-81e98951fdf5"
+          },
+          {
+            "role": "noncurrent",
+            "fact_id": "31150f23-b4c6-4eda-b144-5768fbeb40e6"
+          }
+        ]
+      },
+      {
+        "claim_id": "3bbbf3c6-18a9-5fb0-9ed8-c7b28e9b1efe",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "285508",
+        "unit": "currency",
+        "scale": 1,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-09-27"
+        },
+        "source_kind": "calculation",
+        "source_id": null,
+        "formula_id": "p5-rule:R03:tolerance",
+        "formula_version": "2",
+        "inputs": [
+          {
+            "role": "liabilities",
+            "fact_id": "cd14c1c5-0f5e-498d-8589-b369effcc24a"
+          },
+          {
+            "role": "current",
+            "fact_id": "21c82aa2-a587-43cc-a4af-6e2bd8e62a16"
+          },
+          {
+            "role": "noncurrent",
+            "fact_id": "4e518426-6dee-486d-ae4c-4ff383d3e886"
+          }
+        ]
+      },
+      {
+        "claim_id": "432d1874-c95d-5bd9-9ad1-6749a0eab275",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "0",
+        "unit": "currency",
+        "scale": 1,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-09-27"
+        },
+        "source_kind": "calculation",
+        "source_id": null,
+        "formula_id": "p5-rule:R02:residual",
+        "formula_version": "2",
+        "inputs": [
+          {
+            "role": "assets",
+            "fact_id": "66513fce-d476-45d0-8a62-91c59e95416d"
+          },
+          {
+            "role": "current",
+            "fact_id": "add7342a-66b6-487d-8f70-c09f27fe2349"
+          },
+          {
+            "role": "noncurrent",
+            "fact_id": "92a58e5c-24be-428a-8494-b068f9f38847"
+          }
+        ]
+      },
+      {
+        "claim_id": "487b7a84-37b0-5a94-8f94-293c0fd46144",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "0",
+        "unit": "currency",
+        "scale": 1,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-09-28"
+        },
+        "source_kind": "calculation",
+        "source_id": null,
+        "formula_id": "p5-rule:R03:residual",
+        "formula_version": "2",
+        "inputs": [
+          {
+            "role": "liabilities",
+            "fact_id": "bc2fab4c-673f-4c13-8b16-2dcd1cc6a90b"
+          },
+          {
+            "role": "current",
+            "fact_id": "c7ad04d4-7101-42d9-ad20-81e98951fdf5"
+          },
+          {
+            "role": "noncurrent",
+            "fact_id": "31150f23-b4c6-4eda-b144-5768fbeb40e6"
+          }
+        ]
+      },
+      {
+        "claim_id": "4e264b5a-18a8-5728-81af-675a0bd0d0a5",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "0",
+        "unit": "currency",
+        "scale": 1,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-09-28"
+        },
+        "source_kind": "calculation",
+        "source_id": null,
+        "formula_id": "p5-rule:R01:residual",
+        "formula_version": "2",
+        "inputs": [
+          {
+            "role": "assets",
+            "fact_id": "f5b88f1c-8d8e-487b-bc1b-3718bb9374a4"
+          },
+          {
+            "role": "liabilities",
+            "fact_id": "bc2fab4c-673f-4c13-8b16-2dcd1cc6a90b"
+          },
+          {
+            "role": "equity",
+            "fact_id": "663131e0-bc93-43e3-8fee-42599e7795c7"
+          }
+        ]
+      },
+      {
+        "claim_id": "4fadcc14-5656-59b2-975b-6d8b14854846",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "214137",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2022-09-25",
+          "end": "2023-09-30"
+        },
+        "source_kind": "fact",
+        "source_id": "c142232e-a9e5-4427-912d-574de06fcd2a",
+        "formula_id": null,
+        "formula_version": null,
+        "inputs": []
+      },
+      {
+        "claim_id": "5731ae1b-1027-503a-87a0-d27f5a8eddb9",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "147957",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-09-27"
+        },
+        "source_kind": "fact",
+        "source_id": "add7342a-66b6-487d-8f70-c09f27fe2349",
+        "formula_id": null,
+        "formula_version": null,
+        "inputs": []
+      },
+      {
+        "claim_id": "579d3a00-ee2a-55e0-b280-da1564e986ea",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "152987",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-09-28"
+        },
+        "source_kind": "fact",
+        "source_id": "2a685ee2-fff9-4b1a-add9-e1b5a865b2fe",
+        "formula_id": null,
+        "formula_version": null,
+        "inputs": []
+      },
+      {
+        "claim_id": "6ede74fe-8811-5dbc-94dd-3e29b4519c77",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "119877",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-09-27"
+        },
+        "source_kind": "fact",
+        "source_id": "4e518426-6dee-486d-ae4c-4ff383d3e886",
+        "formula_id": null,
+        "formula_version": null,
+        "inputs": []
+      },
+      {
+        "claim_id": "7bbfeae9-3006-516a-bfca-d03db20f1166",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "0",
+        "unit": "currency",
+        "scale": 1,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-09-27"
+        },
+        "source_kind": "calculation",
+        "source_id": null,
+        "formula_id": "p5-rule:R01:residual",
+        "formula_version": "2",
+        "inputs": [
+          {
+            "role": "assets",
+            "fact_id": "66513fce-d476-45d0-8a62-91c59e95416d"
+          },
+          {
+            "role": "liabilities",
+            "fact_id": "cd14c1c5-0f5e-498d-8589-b369effcc24a"
+          },
+          {
+            "role": "equity",
+            "fact_id": "2a642138-38aa-48be-9795-796f39821a96"
+          }
+        ]
+      },
+      {
+        "claim_id": "89a6bb08-af8a-539a-b2eb-fd133bf4adad",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "220960",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2024-09-29",
+          "end": "2025-09-27"
+        },
+        "source_kind": "fact",
+        "source_id": "493d4f33-b6c3-43d1-9786-855dbd1cab1c",
+        "formula_id": null,
+        "formula_version": null,
+        "inputs": []
+      },
+      {
+        "claim_id": "8da5eb32-14a2-5666-b6d0-fdf55d3a082a",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "359241",
+        "unit": "currency",
+        "scale": 1,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-09-27"
+        },
+        "source_kind": "calculation",
+        "source_id": null,
+        "formula_id": "p5-rule:R01:tolerance",
+        "formula_version": "2",
+        "inputs": [
+          {
+            "role": "assets",
+            "fact_id": "66513fce-d476-45d0-8a62-91c59e95416d"
+          },
+          {
+            "role": "liabilities",
+            "fact_id": "cd14c1c5-0f5e-498d-8589-b369effcc24a"
+          },
+          {
+            "role": "equity",
+            "fact_id": "2a642138-38aa-48be-9795-796f39821a96"
+          }
+        ]
+      },
+      {
+        "claim_id": "8dd2d1ef-16ad-521f-878c-14f51ec94732",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "131638",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-09-28"
+        },
+        "source_kind": "fact",
+        "source_id": "31150f23-b4c6-4eda-b144-5768fbeb40e6",
+        "formula_id": null,
+        "formula_version": null,
+        "inputs": []
+      },
+      {
+        "claim_id": "9a62d068-6b02-566b-a4ae-beabcc865297",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "195201",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2024-09-29",
+          "end": "2025-09-27"
+        },
+        "source_kind": "fact",
+        "source_id": "7f0ee562-e2d4-4432-9e84-3f377e668b71",
+        "formula_id": null,
+        "formula_version": null,
+        "inputs": []
+      },
+      {
+        "claim_id": "9bc2d042-77a4-56f9-a472-cbabf8fa8808",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "0",
+        "unit": "currency",
+        "scale": 1,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-09-27"
+        },
+        "source_kind": "calculation",
+        "source_id": null,
+        "formula_id": "p5-rule:R03:residual",
+        "formula_version": "2",
+        "inputs": [
+          {
+            "role": "liabilities",
+            "fact_id": "cd14c1c5-0f5e-498d-8589-b369effcc24a"
+          },
+          {
+            "role": "current",
+            "fact_id": "21c82aa2-a587-43cc-a4af-6e2bd8e62a16"
+          },
+          {
+            "role": "noncurrent",
+            "fact_id": "4e518426-6dee-486d-ae4c-4ff383d3e886"
+          }
+        ]
+      },
+      {
+        "claim_id": "9f3ba312-c954-532c-ba98-865b09c14fed",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "169148",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2022-09-25",
+          "end": "2023-09-30"
+        },
+        "source_kind": "fact",
+        "source_id": "ead08e01-edf7-4699-bbc8-8995c43c61b0",
+        "formula_id": null,
+        "formula_version": null,
+        "inputs": []
+      },
+      {
+        "claim_id": "a79247ca-f1d0-513a-9297-54668c04d09f",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "285508",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-09-27"
+        },
+        "source_kind": "fact",
+        "source_id": "cd14c1c5-0f5e-498d-8589-b369effcc24a",
+        "formula_id": null,
+        "formula_version": null,
+        "inputs": []
+      },
+      {
+        "claim_id": "a8231758-374d-5a3d-8b4f-d3afb2f2612c",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "383285",
+        "unit": "currency",
+        "scale": 1,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2022-09-25",
+          "end": "2023-09-30"
+        },
+        "source_kind": "calculation",
+        "source_id": null,
+        "formula_id": "p5-rule:R04:tolerance",
+        "formula_version": "2",
+        "inputs": [
+          {
+            "role": "revenue",
+            "fact_id": "e6e6bab2-3c15-478b-9413-9fcb354d1e3b"
+          },
+          {
+            "role": "cost",
+            "fact_id": "c142232e-a9e5-4427-912d-574de06fcd2a"
+          },
+          {
+            "role": "gross_profit",
+            "fact_id": "ead08e01-edf7-4699-bbc8-8995c43c61b0"
+          }
+        ]
+      },
+      {
+        "claim_id": "b018fb87-550b-596b-a709-cc59c87054ac",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "211993",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-09-28"
+        },
+        "source_kind": "fact",
+        "source_id": "3f5a4f43-d523-42be-ac22-57f0acf6b81a",
+        "formula_id": null,
+        "formula_version": null,
+        "inputs": []
+      },
+      {
+        "claim_id": "b3ad7f62-9c9b-5666-8e8a-baa1e723401d",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "56950",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-09-28"
+        },
+        "source_kind": "fact",
+        "source_id": "663131e0-bc93-43e3-8fee-42599e7795c7",
+        "formula_id": null,
+        "formula_version": null,
+        "inputs": []
+      },
+      {
+        "claim_id": "ba463562-3537-50c5-bc22-86c5fb604dde",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "0",
+        "unit": "currency",
+        "scale": 1,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2022-09-25",
+          "end": "2023-09-30"
+        },
+        "source_kind": "calculation",
+        "source_id": null,
+        "formula_id": "p5-rule:R04:residual",
+        "formula_version": "2",
+        "inputs": [
+          {
+            "role": "revenue",
+            "fact_id": "e6e6bab2-3c15-478b-9413-9fcb354d1e3b"
+          },
+          {
+            "role": "cost",
+            "fact_id": "c142232e-a9e5-4427-912d-574de06fcd2a"
+          },
+          {
+            "role": "gross_profit",
+            "fact_id": "ead08e01-edf7-4699-bbc8-8995c43c61b0"
+          }
+        ]
+      },
+      {
+        "claim_id": "bd65fc3d-6cc1-543c-9836-34db6f0d2632",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "416161",
+        "unit": "currency",
+        "scale": 1,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2024-09-29",
+          "end": "2025-09-27"
+        },
+        "source_kind": "calculation",
+        "source_id": null,
+        "formula_id": "p5-rule:R04:tolerance",
+        "formula_version": "2",
+        "inputs": [
+          {
+            "role": "revenue",
+            "fact_id": "f9af7060-f0be-4c25-a9b9-4e7814c18c10"
+          },
+          {
+            "role": "cost",
+            "fact_id": "493d4f33-b6c3-43d1-9786-855dbd1cab1c"
+          },
+          {
+            "role": "gross_profit",
+            "fact_id": "7f0ee562-e2d4-4432-9e84-3f377e668b71"
+          }
+        ]
+      },
+      {
+        "claim_id": "cb45ee66-ab5d-52c3-a7e8-94da195956c6",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "165631",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-09-27"
+        },
+        "source_kind": "fact",
+        "source_id": "21c82aa2-a587-43cc-a4af-6e2bd8e62a16",
+        "formula_id": null,
+        "formula_version": null,
+        "inputs": []
+      },
+      {
+        "claim_id": "cba611a1-f87d-5e2e-8aef-b002903c1e44",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "73733",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-09-27"
+        },
+        "source_kind": "fact",
+        "source_id": "2a642138-38aa-48be-9795-796f39821a96",
+        "formula_id": null,
+        "formula_version": null,
+        "inputs": []
+      },
+      {
+        "claim_id": "d8e9fb1c-b3a7-5848-a220-7d7ae3791ac8",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "0",
+        "unit": "currency",
+        "scale": 1,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2023-10-01",
+          "end": "2024-09-28"
+        },
+        "source_kind": "calculation",
+        "source_id": null,
+        "formula_id": "p5-rule:R04:residual",
+        "formula_version": "2",
+        "inputs": [
+          {
+            "role": "revenue",
+            "fact_id": "f1e8a8d8-d799-4e87-8b18-5a7fdbbd4d1f"
+          },
+          {
+            "role": "cost",
+            "fact_id": "07a0f815-c5c0-47bd-bdc1-5646d980cb2f"
+          },
+          {
+            "role": "gross_profit",
+            "fact_id": "7a4494bb-71fc-4a64-bab5-e8297e126de9"
+          }
+        ]
+      },
+      {
+        "claim_id": "da44e7e5-9e5f-5d69-8d07-0d84a50e896c",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "364980",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-09-28"
+        },
+        "source_kind": "fact",
+        "source_id": "f5b88f1c-8d8e-487b-bc1b-3718bb9374a4",
+        "formula_id": null,
+        "formula_version": null,
+        "inputs": []
+      },
+      {
+        "claim_id": "deeef8cb-f5f7-54c2-91ce-c4119f5a7f67",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "0",
+        "unit": "currency",
+        "scale": 1,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2024-09-29",
+          "end": "2025-09-27"
+        },
+        "source_kind": "calculation",
+        "source_id": null,
+        "formula_id": "p5-rule:R04:residual",
+        "formula_version": "2",
+        "inputs": [
+          {
+            "role": "revenue",
+            "fact_id": "f9af7060-f0be-4c25-a9b9-4e7814c18c10"
+          },
+          {
+            "role": "cost",
+            "fact_id": "493d4f33-b6c3-43d1-9786-855dbd1cab1c"
+          },
+          {
+            "role": "gross_profit",
+            "fact_id": "7f0ee562-e2d4-4432-9e84-3f377e668b71"
+          }
+        ]
+      },
+      {
+        "claim_id": "df911a57-aede-5357-9c2b-238a293e7407",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "210352",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2023-10-01",
+          "end": "2024-09-28"
+        },
+        "source_kind": "fact",
+        "source_id": "07a0f815-c5c0-47bd-bdc1-5646d980cb2f",
+        "formula_id": null,
+        "formula_version": null,
+        "inputs": []
+      },
+      {
+        "claim_id": "dfa1b45d-c6a8-507c-bb8c-ddabab1360ff",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "359241",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-09-27"
+        },
+        "source_kind": "fact",
+        "source_id": "66513fce-d476-45d0-8a62-91c59e95416d",
+        "formula_id": null,
+        "formula_version": null,
+        "inputs": []
+      },
+      {
+        "claim_id": "dfe381a5-6db6-56d5-8714-5c94fb623d6c",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "359241",
+        "unit": "currency",
+        "scale": 1,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-09-27"
+        },
+        "source_kind": "calculation",
+        "source_id": null,
+        "formula_id": "p5-rule:R02:tolerance",
+        "formula_version": "2",
+        "inputs": [
+          {
+            "role": "assets",
+            "fact_id": "66513fce-d476-45d0-8a62-91c59e95416d"
+          },
+          {
+            "role": "current",
+            "fact_id": "add7342a-66b6-487d-8f70-c09f27fe2349"
+          },
+          {
+            "role": "noncurrent",
+            "fact_id": "92a58e5c-24be-428a-8494-b068f9f38847"
+          }
+        ]
+      },
+      {
+        "claim_id": "e47b3234-d39c-5991-962a-3d7893e906a3",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "416161",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "duration",
+          "start": "2024-09-29",
+          "end": "2025-09-27"
+        },
+        "source_kind": "fact",
+        "source_id": "f9af7060-f0be-4c25-a9b9-4e7814c18c10",
+        "formula_id": null,
+        "formula_version": null,
+        "inputs": []
+      },
+      {
+        "claim_id": "e80694c2-660a-59ad-becf-76cd8fd426d9",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "364980",
+        "unit": "currency",
+        "scale": 1,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-09-28"
+        },
+        "source_kind": "calculation",
+        "source_id": null,
+        "formula_id": "p5-rule:R01:tolerance",
+        "formula_version": "2",
+        "inputs": [
+          {
+            "role": "assets",
+            "fact_id": "f5b88f1c-8d8e-487b-bc1b-3718bb9374a4"
+          },
+          {
+            "role": "liabilities",
+            "fact_id": "bc2fab4c-673f-4c13-8b16-2dcd1cc6a90b"
+          },
+          {
+            "role": "equity",
+            "fact_id": "663131e0-bc93-43e3-8fee-42599e7795c7"
+          }
+        ]
+      },
+      {
+        "claim_id": "f0b287cc-5bbd-5aa5-876c-dbe4db094f88",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "211284",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2025-09-27"
+        },
+        "source_kind": "fact",
+        "source_id": "92a58e5c-24be-428a-8494-b068f9f38847",
+        "formula_id": null,
+        "formula_version": null,
+        "inputs": []
+      },
+      {
+        "claim_id": "f90d75e2-617e-5839-b8bc-c00c9a650cc1",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "0",
+        "unit": "currency",
+        "scale": 1,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-09-28"
+        },
+        "source_kind": "calculation",
+        "source_id": null,
+        "formula_id": "p5-rule:R02:residual",
+        "formula_version": "2",
+        "inputs": [
+          {
+            "role": "assets",
+            "fact_id": "f5b88f1c-8d8e-487b-bc1b-3718bb9374a4"
+          },
+          {
+            "role": "current",
+            "fact_id": "2a685ee2-fff9-4b1a-add9-e1b5a865b2fe"
+          },
+          {
+            "role": "noncurrent",
+            "fact_id": "3f5a4f43-d523-42be-ac22-57f0acf6b81a"
+          }
+        ]
+      },
+      {
+        "claim_id": "ff044f88-71ac-55ff-a148-6224e6ebcee9",
+        "snapshot_sha256": "2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0",
+        "value": "308030",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "entity_id": "c1cd26e3-00e1-4be2-b2d3-c499317ea756",
+        "scope": "consolidated",
+        "period": {
+          "kind": "point_in_time",
+          "start": null,
+          "end": "2024-09-28"
+        },
+        "source_kind": "fact",
+        "source_id": "bc2fab4c-673f-4c13-8b16-2dcd1cc6a90b",
+        "formula_id": null,
+        "formula_version": null,
+        "inputs": []
+      }
+    ],
+    "citations": [
+      {
+        "citation_id": "20d2c514-2fa4-5245-af1a-ba2d4c1a0f0d",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "table_id": "75849b32-b173-4c97-969b-e4dea900444e",
+          "table_ordinal": 24,
+          "cell_id": "d6b7e895-64c4-409c-a4b7-57a98455bbfd",
+          "row": 26,
+          "col": 3,
+          "chunk_id": "d1afbee5-8de2-4225-a381-ed5057e03c8f",
+          "page": null,
+          "bbox": null,
+          "raw_text": "165,631 ",
+          "raw_sha256": "6b748e56e0f06b75d5178ef4cbee35e9aac0323a66dfae98fcb7bd13cbf3754f",
+          "header_path": [
+            "September 27, 2025",
+            "ASSETS:"
+          ],
+          "cell_value": "165631"
+        },
+        "claim_ids": [
+          "3bbbf3c6-18a9-5fb0-9ed8-c7b28e9b1efe",
+          "9bc2d042-77a4-56f9-a472-cbabf8fa8808",
+          "cb45ee66-ab5d-52c3-a7e8-94da195956c6"
+        ],
+        "supports": "核对直接值及全部派生输入，不独立证明异常成因"
+      },
+      {
+        "citation_id": "25ee816f-a3f6-52bb-9313-60c301afda2c",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "table_id": "6f205a92-4869-4bff-ad98-2a724808a21d",
+          "table_ordinal": 22,
+          "cell_id": "e3e470f3-ee15-454e-908d-71c162256c6f",
+          "row": 6,
+          "col": 3,
+          "chunk_id": "cf6d30eb-cb83-423f-a92b-7c9e8772ab64",
+          "page": null,
+          "bbox": null,
+          "raw_text": "416,161 ",
+          "raw_sha256": "7e64d389bea4cf1a082340f76b944a6a7a31f49142edc888c04ab9492d24a976",
+          "header_path": [
+            "Years ended",
+            "September 27, 2025"
+          ],
+          "cell_value": "416161"
+        },
+        "claim_ids": [
+          "bd65fc3d-6cc1-543c-9836-34db6f0d2632",
+          "deeef8cb-f5f7-54c2-91ce-c4119f5a7f67",
+          "e47b3234-d39c-5991-962a-3d7893e906a3"
+        ],
+        "supports": "核对直接值及全部派生输入，不独立证明异常成因"
+      },
+      {
+        "citation_id": "2a2d5cbc-11f7-5eaa-a2bb-a167ba6a23af",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "table_id": "75849b32-b173-4c97-969b-e4dea900444e",
+          "table_ordinal": 24,
+          "cell_id": "a690da40-af14-4865-b418-f953c94828b3",
+          "row": 31,
+          "col": 3,
+          "chunk_id": "c82fa61f-f35b-442c-87d0-922dd66eb0e0",
+          "page": null,
+          "bbox": null,
+          "raw_text": "119,877 ",
+          "raw_sha256": "4f4ba94bd8f4d44d306efe766152bf8543d5dd73ebb6dff2648654c105e540c7",
+          "header_path": [
+            "September 27, 2025",
+            "ASSETS:"
+          ],
+          "cell_value": "119877"
+        },
+        "claim_ids": [
+          "3bbbf3c6-18a9-5fb0-9ed8-c7b28e9b1efe",
+          "6ede74fe-8811-5dbc-94dd-3e29b4519c77",
+          "9bc2d042-77a4-56f9-a472-cbabf8fa8808"
+        ],
+        "supports": "核对直接值及全部派生输入，不独立证明异常成因"
+      },
+      {
+        "citation_id": "2f7312aa-276d-5640-9779-fa0ef62c1b9a",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "table_id": "75849b32-b173-4c97-969b-e4dea900444e",
+          "table_ordinal": 24,
+          "cell_id": "7dbaaaed-4659-435f-82d2-22dc14eaad9c",
+          "row": 26,
+          "col": 9,
+          "chunk_id": "d1afbee5-8de2-4225-a381-ed5057e03c8f",
+          "page": null,
+          "bbox": null,
+          "raw_text": "176,392 ",
+          "raw_sha256": "9541038e5ac1bedd5975daecc2654fde3fd0de22014d8fa87a21ecae6d759d4a",
+          "header_path": [
+            "September 28, 2024",
+            "ASSETS:"
+          ],
+          "cell_value": "176392"
+        },
+        "claim_ids": [
+          "2f734fc9-a8c8-55d0-b86e-993cfcb47569",
+          "3bb32493-a72b-5a79-93d4-2044a738e97f",
+          "487b7a84-37b0-5a94-8f94-293c0fd46144"
+        ],
+        "supports": "核对直接值及全部派生输入，不独立证明异常成因"
+      },
+      {
+        "citation_id": "3bc99c3b-5154-5460-a7f9-853f8deb38fc",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "table_id": "6f205a92-4869-4bff-ad98-2a724808a21d",
+          "table_ordinal": 22,
+          "cell_id": "deab85d4-22db-449d-9737-49d57ec989ab",
+          "row": 11,
+          "col": 3,
+          "chunk_id": "36377351-cdb9-4fe9-b386-aa57d0429de6",
+          "page": null,
+          "bbox": null,
+          "raw_text": "220,960 ",
+          "raw_sha256": "7e1507fc75c631dddfb0a7061ff386f69db6f644ffb08c42ff7440e34efe55ff",
+          "header_path": [
+            "Years ended",
+            "September 27, 2025"
+          ],
+          "cell_value": "220960"
+        },
+        "claim_ids": [
+          "89a6bb08-af8a-539a-b2eb-fd133bf4adad",
+          "bd65fc3d-6cc1-543c-9836-34db6f0d2632",
+          "deeef8cb-f5f7-54c2-91ce-c4119f5a7f67"
+        ],
+        "supports": "核对直接值及全部派生输入，不独立证明异常成因"
+      },
+      {
+        "citation_id": "6490574a-586b-5ed3-b14d-d86eab58a0ff",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "table_id": "75849b32-b173-4c97-969b-e4dea900444e",
+          "table_ordinal": 24,
+          "cell_id": "c1dcf231-be45-4b13-b285-a2e0adc9b7de",
+          "row": 40,
+          "col": 3,
+          "chunk_id": "a327f069-a5b2-4999-b792-f4be9e6cc87b",
+          "page": null,
+          "bbox": null,
+          "raw_text": "73,733 ",
+          "raw_sha256": "323d938ffed8e45bb49e0c508781c48457dddcca351de4548934850a87221734",
+          "header_path": [
+            "September 27, 2025",
+            "ASSETS:"
+          ],
+          "cell_value": "73733"
+        },
+        "claim_ids": [
+          "7bbfeae9-3006-516a-bfca-d03db20f1166",
+          "8da5eb32-14a2-5666-b6d0-fdf55d3a082a",
+          "cba611a1-f87d-5e2e-8aef-b002903c1e44"
+        ],
+        "supports": "核对直接值及全部派生输入，不独立证明异常成因"
+      },
+      {
+        "citation_id": "6503f727-9c3e-57d2-99bd-25059b75c7ad",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "table_id": "75849b32-b173-4c97-969b-e4dea900444e",
+          "table_ordinal": 24,
+          "cell_id": "d160075c-1c05-47f0-ad6c-f95ee9226bdf",
+          "row": 16,
+          "col": 3,
+          "chunk_id": "2791e7bc-8268-46e9-8d3e-52b26e20b68d",
+          "page": null,
+          "bbox": null,
+          "raw_text": "211,284 ",
+          "raw_sha256": "6b6d53612a0a9f30c1e4b10686caa27f77ad3479c072a9f993db385e294c6e12",
+          "header_path": [
+            "September 27, 2025",
+            "ASSETS:"
+          ],
+          "cell_value": "211284"
+        },
+        "claim_ids": [
+          "432d1874-c95d-5bd9-9ad1-6749a0eab275",
+          "dfe381a5-6db6-56d5-8714-5c94fb623d6c",
+          "f0b287cc-5bbd-5aa5-876c-dbe4db094f88"
+        ],
+        "supports": "核对直接值及全部派生输入，不独立证明异常成因"
+      },
+      {
+        "citation_id": "8099e347-0f18-55e8-ae97-58ccf65eef13",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "table_id": "6f205a92-4869-4bff-ad98-2a724808a21d",
+          "table_ordinal": 22,
+          "cell_id": "9eba44d8-54d9-4461-bfef-530ae45ac2c8",
+          "row": 12,
+          "col": 9,
+          "chunk_id": "75162924-b21f-4624-ba27-3f29f95b4819",
+          "page": null,
+          "bbox": null,
+          "raw_text": "180,683 ",
+          "raw_sha256": "b7762c378b6636a904094893d443a93892885600491d4d7b00c1adecf084c845",
+          "header_path": [
+            "Years ended",
+            "September 28, 2024"
+          ],
+          "cell_value": "180683"
+        },
+        "claim_ids": [
+          "038e6ae2-b03d-546c-9213-31f445d0686f",
+          "24ab3855-9c87-5323-b31f-1c7bee884a4c",
+          "d8e9fb1c-b3a7-5848-a220-7d7ae3791ac8"
+        ],
+        "supports": "核对直接值及全部派生输入，不独立证明异常成因"
+      },
+      {
+        "citation_id": "810d7ac6-8e9d-58be-b035-436c8a0e382d",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "table_id": "75849b32-b173-4c97-969b-e4dea900444e",
+          "table_ordinal": 24,
+          "cell_id": "b6e87dbc-f136-4854-852b-e1de26280fd3",
+          "row": 17,
+          "col": 10,
+          "chunk_id": "e82a71e0-071a-4de2-86c4-fc99321e3079",
+          "page": null,
+          "bbox": null,
+          "raw_text": "364,980 ",
+          "raw_sha256": "ae2c90afede0ea5811f238decc2712b185d4055105278d57a27dd508a8c0ed60",
+          "header_path": [
+            "September 28, 2024",
+            "ASSETS:"
+          ],
+          "cell_value": "364980"
+        },
+        "claim_ids": [
+          "27185e8f-9647-5f67-9c66-d91f1cea0644",
+          "4e264b5a-18a8-5728-81af-675a0bd0d0a5",
+          "da44e7e5-9e5f-5d69-8d07-0d84a50e896c",
+          "e80694c2-660a-59ad-becf-76cd8fd426d9",
+          "f90d75e2-617e-5839-b8bc-c00c9a650cc1"
+        ],
+        "supports": "核对直接值及全部派生输入，不独立证明异常成因"
+      },
+      {
+        "citation_id": "8bf14106-595c-581a-b0d6-91ad99a3e592",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "table_id": "75849b32-b173-4c97-969b-e4dea900444e",
+          "table_ordinal": 24,
+          "cell_id": "1a3e594e-9749-4515-b2ab-d471d11c3c17",
+          "row": 32,
+          "col": 9,
+          "chunk_id": "448f0bd4-811b-44bf-b09c-62e24084bdd6",
+          "page": null,
+          "bbox": null,
+          "raw_text": "308,030 ",
+          "raw_sha256": "4a975e3284505451ef5c75c8c97c5620fb02b42268303687658a62aa0fa9bf97",
+          "header_path": [
+            "September 28, 2024",
+            "ASSETS:"
+          ],
+          "cell_value": "308030"
+        },
+        "claim_ids": [
+          "3bb32493-a72b-5a79-93d4-2044a738e97f",
+          "487b7a84-37b0-5a94-8f94-293c0fd46144",
+          "4e264b5a-18a8-5728-81af-675a0bd0d0a5",
+          "e80694c2-660a-59ad-becf-76cd8fd426d9",
+          "ff044f88-71ac-55ff-a148-6224e6ebcee9"
+        ],
+        "supports": "核对直接值及全部派生输入，不独立证明异常成因"
+      },
+      {
+        "citation_id": "912f89ee-d8d8-5f38-8eee-04bd997cea3a",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "table_id": "75849b32-b173-4c97-969b-e4dea900444e",
+          "table_ordinal": 24,
+          "cell_id": "0538b9e7-5a50-4356-8231-ab9aedb64e43",
+          "row": 10,
+          "col": 9,
+          "chunk_id": "e17f8064-8d6d-4681-9ac2-25b89b4ffa44",
+          "page": null,
+          "bbox": null,
+          "raw_text": "152,987 ",
+          "raw_sha256": "0ee67924ed4027b41f0210bc145c2151f2718dbb7c948e8c66911d22b18aa7ef",
+          "header_path": [
+            "September 28, 2024",
+            "ASSETS:"
+          ],
+          "cell_value": "152987"
+        },
+        "claim_ids": [
+          "27185e8f-9647-5f67-9c66-d91f1cea0644",
+          "579d3a00-ee2a-55e0-b280-da1564e986ea",
+          "f90d75e2-617e-5839-b8bc-c00c9a650cc1"
+        ],
+        "supports": "核对直接值及全部派生输入，不独立证明异常成因"
+      },
+      {
+        "citation_id": "9a537c94-12b7-534b-8f53-8216f491234b",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "table_id": "75849b32-b173-4c97-969b-e4dea900444e",
+          "table_ordinal": 24,
+          "cell_id": "66a27c4c-e9f5-434a-80e7-8ddb8bea94d7",
+          "row": 31,
+          "col": 9,
+          "chunk_id": "c82fa61f-f35b-442c-87d0-922dd66eb0e0",
+          "page": null,
+          "bbox": null,
+          "raw_text": "131,638 ",
+          "raw_sha256": "0be26b01b21cc8ae8bb990848fc751ff4aa6ef0f0263ec5d0af53690813ced70",
+          "header_path": [
+            "September 28, 2024",
+            "ASSETS:"
+          ],
+          "cell_value": "131638"
+        },
+        "claim_ids": [
+          "3bb32493-a72b-5a79-93d4-2044a738e97f",
+          "487b7a84-37b0-5a94-8f94-293c0fd46144",
+          "8dd2d1ef-16ad-521f-878c-14f51ec94732"
+        ],
+        "supports": "核对直接值及全部派生输入，不独立证明异常成因"
+      },
+      {
+        "citation_id": "a406f917-49f3-500e-9a13-1997c99c6fa8",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "table_id": "6f205a92-4869-4bff-ad98-2a724808a21d",
+          "table_ordinal": 22,
+          "cell_id": "2e326286-1e29-484b-aa3f-130a5ca147cd",
+          "row": 11,
+          "col": 15,
+          "chunk_id": "36377351-cdb9-4fe9-b386-aa57d0429de6",
+          "page": null,
+          "bbox": null,
+          "raw_text": "214,137 ",
+          "raw_sha256": "9ae0d70f1f45f8ab7875a20d70f32be9db921dd347f0985caa585a4a3c41b0f6",
+          "header_path": [
+            "Years ended",
+            "September 30, 2023"
+          ],
+          "cell_value": "214137"
+        },
+        "claim_ids": [
+          "4fadcc14-5656-59b2-975b-6d8b14854846",
+          "a8231758-374d-5a3d-8b4f-d3afb2f2612c",
+          "ba463562-3537-50c5-bc22-86c5fb604dde"
+        ],
+        "supports": "核对直接值及全部派生输入，不独立证明异常成因"
+      },
+      {
+        "citation_id": "a44733b8-c449-5eb5-a5d5-3b66d247c497",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "table_id": "75849b32-b173-4c97-969b-e4dea900444e",
+          "table_ordinal": 24,
+          "cell_id": "a7c03f05-3a8d-4d8a-9e31-580c3e2b3e6e",
+          "row": 17,
+          "col": 4,
+          "chunk_id": "e82a71e0-071a-4de2-86c4-fc99321e3079",
+          "page": null,
+          "bbox": null,
+          "raw_text": "359,241 ",
+          "raw_sha256": "e8c5a141e7883dfc43ac26f19e19438a1bdf46189d00d0b67e65482de48e5f7f",
+          "header_path": [
+            "September 27, 2025",
+            "ASSETS:"
+          ],
+          "cell_value": "359241"
+        },
+        "claim_ids": [
+          "432d1874-c95d-5bd9-9ad1-6749a0eab275",
+          "7bbfeae9-3006-516a-bfca-d03db20f1166",
+          "8da5eb32-14a2-5666-b6d0-fdf55d3a082a",
+          "dfa1b45d-c6a8-507c-bb8c-ddabab1360ff",
+          "dfe381a5-6db6-56d5-8714-5c94fb623d6c"
+        ],
+        "supports": "核对直接值及全部派生输入，不独立证明异常成因"
+      },
+      {
+        "citation_id": "a6f4877a-3392-57c4-b249-725ea5d65aab",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "table_id": "6f205a92-4869-4bff-ad98-2a724808a21d",
+          "table_ordinal": 22,
+          "cell_id": "58336b59-bbae-4abd-ba9f-361fc1c438ef",
+          "row": 12,
+          "col": 3,
+          "chunk_id": "75162924-b21f-4624-ba27-3f29f95b4819",
+          "page": null,
+          "bbox": null,
+          "raw_text": "195,201 ",
+          "raw_sha256": "c8255799d9c01dc1eec1140c05c50e34d962ca751672867a5ab482d66be25d7e",
+          "header_path": [
+            "Years ended",
+            "September 27, 2025"
+          ],
+          "cell_value": "195201"
+        },
+        "claim_ids": [
+          "9a62d068-6b02-566b-a4ae-beabcc865297",
+          "bd65fc3d-6cc1-543c-9836-34db6f0d2632",
+          "deeef8cb-f5f7-54c2-91ce-c4119f5a7f67"
+        ],
+        "supports": "核对直接值及全部派生输入，不独立证明异常成因"
+      },
+      {
+        "citation_id": "b36d6768-97b6-5434-a3bd-3becf76beffc",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "table_id": "75849b32-b173-4c97-969b-e4dea900444e",
+          "table_ordinal": 24,
+          "cell_id": "54bf6063-4067-4dae-af34-068de334a27b",
+          "row": 32,
+          "col": 3,
+          "chunk_id": "448f0bd4-811b-44bf-b09c-62e24084bdd6",
+          "page": null,
+          "bbox": null,
+          "raw_text": "285,508 ",
+          "raw_sha256": "f726201f1f0fd165e6793ad4854f4a5e1a48c7cf4c66070f2ce5b76f66d100a5",
+          "header_path": [
+            "September 27, 2025",
+            "ASSETS:"
+          ],
+          "cell_value": "285508"
+        },
+        "claim_ids": [
+          "3bbbf3c6-18a9-5fb0-9ed8-c7b28e9b1efe",
+          "7bbfeae9-3006-516a-bfca-d03db20f1166",
+          "8da5eb32-14a2-5666-b6d0-fdf55d3a082a",
+          "9bc2d042-77a4-56f9-a472-cbabf8fa8808",
+          "a79247ca-f1d0-513a-9297-54668c04d09f"
+        ],
+        "supports": "核对直接值及全部派生输入，不独立证明异常成因"
+      },
+      {
+        "citation_id": "c86398e4-fd79-5364-a8e5-7f902d6dd3de",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "table_id": "6f205a92-4869-4bff-ad98-2a724808a21d",
+          "table_ordinal": 22,
+          "cell_id": "58950e31-1a66-4922-b077-2b4a14246faf",
+          "row": 6,
+          "col": 9,
+          "chunk_id": "cf6d30eb-cb83-423f-a92b-7c9e8772ab64",
+          "page": null,
+          "bbox": null,
+          "raw_text": "391,035 ",
+          "raw_sha256": "80cc7283aeec07f9ed806f33f8d45ac5a97b546e90a47421e68d29471102235e",
+          "header_path": [
+            "Years ended",
+            "September 28, 2024"
+          ],
+          "cell_value": "391035"
+        },
+        "claim_ids": [
+          "038e6ae2-b03d-546c-9213-31f445d0686f",
+          "39878740-f31d-5b7b-bf11-d439dadf7717",
+          "d8e9fb1c-b3a7-5848-a220-7d7ae3791ac8"
+        ],
+        "supports": "核对直接值及全部派生输入，不独立证明异常成因"
+      },
+      {
+        "citation_id": "cdd7da89-2966-5bf6-a08d-9877b3c9e7b5",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "table_id": "75849b32-b173-4c97-969b-e4dea900444e",
+          "table_ordinal": 24,
+          "cell_id": "02183c4b-803c-46a1-981d-8fba0c48ebaa",
+          "row": 10,
+          "col": 3,
+          "chunk_id": "e17f8064-8d6d-4681-9ac2-25b89b4ffa44",
+          "page": null,
+          "bbox": null,
+          "raw_text": "147,957 ",
+          "raw_sha256": "915598772cfe0496fa50901d582d46e6f142346b1a1baadfce80603e914ed5c8",
+          "header_path": [
+            "September 27, 2025",
+            "ASSETS:"
+          ],
+          "cell_value": "147957"
+        },
+        "claim_ids": [
+          "432d1874-c95d-5bd9-9ad1-6749a0eab275",
+          "5731ae1b-1027-503a-87a0-d27f5a8eddb9",
+          "dfe381a5-6db6-56d5-8714-5c94fb623d6c"
+        ],
+        "supports": "核对直接值及全部派生输入，不独立证明异常成因"
+      },
+      {
+        "citation_id": "d132ee40-7ad0-58cc-acea-a55da33c9057",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "table_id": "75849b32-b173-4c97-969b-e4dea900444e",
+          "table_ordinal": 24,
+          "cell_id": "742a84db-e65e-44b9-ba7c-7a3b82206bfc",
+          "row": 16,
+          "col": 9,
+          "chunk_id": "2791e7bc-8268-46e9-8d3e-52b26e20b68d",
+          "page": null,
+          "bbox": null,
+          "raw_text": "211,993 ",
+          "raw_sha256": "10b617c28a95dfdcf5fe57f066c478586324ce67c9a1bcde249dbb2c2bed884f",
+          "header_path": [
+            "September 28, 2024",
+            "ASSETS:"
+          ],
+          "cell_value": "211993"
+        },
+        "claim_ids": [
+          "27185e8f-9647-5f67-9c66-d91f1cea0644",
+          "b018fb87-550b-596b-a709-cc59c87054ac",
+          "f90d75e2-617e-5839-b8bc-c00c9a650cc1"
+        ],
+        "supports": "核对直接值及全部派生输入，不独立证明异常成因"
+      },
+      {
+        "citation_id": "d8671a32-ea40-546b-9c31-9fd7778fe360",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "table_id": "6f205a92-4869-4bff-ad98-2a724808a21d",
+          "table_ordinal": 22,
+          "cell_id": "a277c300-3cb5-4547-bb15-6226833b90a2",
+          "row": 12,
+          "col": 15,
+          "chunk_id": "75162924-b21f-4624-ba27-3f29f95b4819",
+          "page": null,
+          "bbox": null,
+          "raw_text": "169,148 ",
+          "raw_sha256": "c845c758241f964c90cc37a89a774a7933f84a03b46f6cc9a61669789560e002",
+          "header_path": [
+            "Years ended",
+            "September 30, 2023"
+          ],
+          "cell_value": "169148"
+        },
+        "claim_ids": [
+          "9f3ba312-c954-532c-ba98-865b09c14fed",
+          "a8231758-374d-5a3d-8b4f-d3afb2f2612c",
+          "ba463562-3537-50c5-bc22-86c5fb604dde"
+        ],
+        "supports": "核对直接值及全部派生输入，不独立证明异常成因"
+      },
+      {
+        "citation_id": "dc250440-ef5f-59e1-8063-890f8454d58b",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "table_id": "75849b32-b173-4c97-969b-e4dea900444e",
+          "table_ordinal": 24,
+          "cell_id": "e711cf82-40ff-4de1-929e-b253511d9b80",
+          "row": 40,
+          "col": 9,
+          "chunk_id": "a327f069-a5b2-4999-b792-f4be9e6cc87b",
+          "page": null,
+          "bbox": null,
+          "raw_text": "56,950 ",
+          "raw_sha256": "54eb3161758006db78685878272b5a63ac7ec7b659cf091e28712db665a43288",
+          "header_path": [
+            "September 28, 2024",
+            "ASSETS:"
+          ],
+          "cell_value": "56950"
+        },
+        "claim_ids": [
+          "4e264b5a-18a8-5728-81af-675a0bd0d0a5",
+          "b3ad7f62-9c9b-5666-8e8a-baa1e723401d",
+          "e80694c2-660a-59ad-becf-76cd8fd426d9"
+        ],
+        "supports": "核对直接值及全部派生输入，不独立证明异常成因"
+      },
+      {
+        "citation_id": "e683558c-9f3e-5223-b0c6-5d67db4586a4",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "table_id": "6f205a92-4869-4bff-ad98-2a724808a21d",
+          "table_ordinal": 22,
+          "cell_id": "7eb86ceb-3808-4c89-b892-6ff84b2cb28b",
+          "row": 6,
+          "col": 15,
+          "chunk_id": "cf6d30eb-cb83-423f-a92b-7c9e8772ab64",
+          "page": null,
+          "bbox": null,
+          "raw_text": "383,285 ",
+          "raw_sha256": "b34ac78f59aef9f8b22a1f5d4a6d87ed624876cc09d114eb03f6355f79ea4d63",
+          "header_path": [
+            "Years ended",
+            "September 30, 2023"
+          ],
+          "cell_value": "383285"
+        },
+        "claim_ids": [
+          "03fc1473-6177-5660-82a7-bee5d51e000d",
+          "a8231758-374d-5a3d-8b4f-d3afb2f2612c",
+          "ba463562-3537-50c5-bc22-86c5fb604dde"
+        ],
+        "supports": "核对直接值及全部派生输入，不独立证明异常成因"
+      },
+      {
+        "citation_id": "f35bc1d3-5d54-57e2-acdd-3d97e8920f5a",
+        "source": {
+          "kind": "table_cell",
+          "doc_id": "222ca8df-f03f-42fa-968f-a1c2d32e5e7b",
+          "file_sha256": "ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f",
+          "table_id": "6f205a92-4869-4bff-ad98-2a724808a21d",
+          "table_ordinal": 22,
+          "cell_id": "2418089d-9096-441f-92ab-384215aa0d1b",
+          "row": 11,
+          "col": 9,
+          "chunk_id": "36377351-cdb9-4fe9-b386-aa57d0429de6",
+          "page": null,
+          "bbox": null,
+          "raw_text": "210,352 ",
+          "raw_sha256": "3d6d3942338895f7c4017de443fb85397987c50c5f8f4b9810010bdee5b6c85a",
+          "header_path": [
+            "Years ended",
+            "September 28, 2024"
+          ],
+          "cell_value": "210352"
+        },
+        "claim_ids": [
+          "038e6ae2-b03d-546c-9213-31f445d0686f",
+          "d8e9fb1c-b3a7-5848-a220-7d7ae3791ac8",
+          "df911a57-aede-5357-9c2b-238a293e7407"
+        ],
+        "supports": "核对直接值及全部派生输入，不独立证明异常成因"
+      }
+    ],
+    "hypotheses": [],
+    "hypothesis_history": [],
+    "findings": [],
+    "ranking": [],
+    "evidence_sha256": "bac0ea822c549dc2a47385fb7a75ffc0f0483aed371e91739ff5aff05e903ea3",
+    "gaps": [
+      "R05:2023-09-30:unqualified_evidence",
+      "R05:2024-09-28:unqualified_evidence",
+      "R05:2025-09-27:unqualified_evidence",
+      "R06:2023-09-30:policy_unconfigured",
+      "R06:2024-09-28:policy_unconfigured",
+      "R06:2025-09-27:policy_unconfigured",
+      "R07:2023-09-30:policy_unconfigured",
+      "R07:2024-09-28:policy_unconfigured",
+      "R07:2025-09-27:policy_unconfigured",
+      "R08:2023-09-30:policy_unconfigured",
+      "R08:2024-09-28:policy_unconfigured",
+      "R08:2025-09-27:policy_unconfigured",
+      "R09:2024-09-28:policy_unconfigured",
+      "R09:2025-09-27:policy_unconfigured",
+      "R10:2023-09-30:policy_unconfigured",
+      "R10:2024-09-28:policy_unconfigured",
+      "R10:2025-09-27:policy_unconfigured",
+      "R11:2023-09-30:unqualified_evidence",
+      "R11:2024-09-28:unqualified_evidence",
+      "R11:2025-09-27:unqualified_evidence",
+      "R12:2023-09-30:unqualified_evidence",
+      "R12:2024-09-28:unqualified_evidence",
+      "R12:2025-09-27:unqualified_evidence"
+    ],
+    "external_failures": [],
+    "source_validation": [
+      [
+        "0004145e-bc9e-422b-a531-3cf538cf67f3",
+        "no_data"
+      ],
+      [
+        "033cd598-c5a4-41fe-b174-bf60c02c032f",
+        "no_data"
+      ],
+      [
+        "04a4ef62-99ea-4521-bdf0-05cd3ec48b86",
+        "no_data"
+      ],
+      [
+        "07218af5-d5af-42fc-a552-17d9fe4e8e3f",
+        "no_data"
+      ],
+      [
+        "07a0f815-c5c0-47bd-bdc1-5646d980cb2f",
+        "no_data"
+      ],
+      [
+        "0a524f69-f284-4ec0-a62e-7eca024180f2",
+        "no_data"
+      ],
+      [
+        "11203874-e37c-4c53-9174-1803c8518554",
+        "no_data"
+      ],
+      [
+        "116073e0-ee31-492c-a876-0a6f34e871b3",
+        "no_data"
+      ],
+      [
+        "12475daa-dbaa-4e35-bf18-925f1880d6ca",
+        "no_data"
+      ],
+      [
+        "1987b046-3e23-4b5e-904a-b94494d5a4d0",
+        "no_data"
+      ],
+      [
+        "1b13b046-c04a-4c59-b3ab-032686664f0c",
+        "no_data"
+      ],
+      [
+        "21c82aa2-a587-43cc-a4af-6e2bd8e62a16",
+        "no_data"
+      ],
+      [
+        "2476d980-232b-49f1-a06c-accdaaa2b6d2",
+        "no_data"
+      ],
+      [
+        "2a642138-38aa-48be-9795-796f39821a96",
+        "no_data"
+      ],
+      [
+        "2a685ee2-fff9-4b1a-add9-e1b5a865b2fe",
+        "no_data"
+      ],
+      [
+        "31150f23-b4c6-4eda-b144-5768fbeb40e6",
+        "no_data"
+      ],
+      [
+        "322198ca-fec9-4fdd-99a6-ffaf2e0fb37f",
+        "no_data"
+      ],
+      [
+        "33ea6c68-c639-4c19-977d-9b226f36da91",
+        "no_data"
+      ],
+      [
+        "368d876d-d0dd-438b-9ec2-cbd9b1503bbf",
+        "no_data"
+      ],
+      [
+        "387febd2-aa43-4363-888b-5e4d039647b7",
+        "no_data"
+      ],
+      [
+        "3b0831c5-d3ff-48f7-8e9e-fa44e4135cce",
+        "no_data"
+      ],
+      [
+        "3b8084e6-9b5e-40b8-844f-4c52025047ed",
+        "no_data"
+      ],
+      [
+        "3f5a4f43-d523-42be-ac22-57f0acf6b81a",
+        "no_data"
+      ],
+      [
+        "42968703-ccb2-4be8-a0ec-d3abf441abc7",
+        "no_data"
+      ],
+      [
+        "430c0160-6361-429f-80dd-07422e7008b3",
+        "no_data"
+      ],
+      [
+        "493d4f33-b6c3-43d1-9786-855dbd1cab1c",
+        "no_data"
+      ],
+      [
+        "49c22976-030a-41d8-b98c-09e2257bc2ee",
+        "no_data"
+      ],
+      [
+        "4c5bb945-9627-4669-aba7-6cd3f962478f",
+        "no_data"
+      ],
+      [
+        "4e142a01-23d7-4bf4-906a-6851d8187c50",
+        "no_data"
+      ],
+      [
+        "4e518426-6dee-486d-ae4c-4ff383d3e886",
+        "no_data"
+      ],
+      [
+        "55e44c68-1966-43e3-a8ec-24106bcd98fb",
+        "no_data"
+      ],
+      [
+        "5956ef5d-49bb-490b-a7b0-e535e8092f25",
+        "no_data"
+      ],
+      [
+        "6516ac99-f385-4c0a-a251-9c57651c9cb8",
+        "no_data"
+      ],
+      [
+        "663131e0-bc93-43e3-8fee-42599e7795c7",
+        "no_data"
+      ],
+      [
+        "66513fce-d476-45d0-8a62-91c59e95416d",
+        "no_data"
+      ],
+      [
+        "6ae69d64-abc4-47b6-b6c2-14614bb0029b",
+        "no_data"
+      ],
+      [
+        "75cba90a-ca55-4675-ada1-b491382203eb",
+        "no_data"
+      ],
+      [
+        "7740f403-cf51-4d69-971f-28ce040cdadc",
+        "no_data"
+      ],
+      [
+        "78c6764a-68cc-4b01-acdf-427bdf5f81a6",
+        "no_data"
+      ],
+      [
+        "7a4494bb-71fc-4a64-bab5-e8297e126de9",
+        "no_data"
+      ],
+      [
+        "7ac6bc03-4353-4d5e-abff-c54478f4c15a",
+        "no_data"
+      ],
+      [
+        "7f0ee562-e2d4-4432-9e84-3f377e668b71",
+        "no_data"
+      ],
+      [
+        "80adc3a0-5f6e-4aad-b376-4c3d6aa866ec",
+        "no_data"
+      ],
+      [
+        "8315538a-9d2e-49d2-b03d-7038dbc3c1ad",
+        "no_data"
+      ],
+      [
+        "8782a720-041d-4796-8326-f96574a56b26",
+        "no_data"
+      ],
+      [
+        "904d409d-6b68-4dd9-8a07-297db0fe0610",
+        "no_data"
+      ],
+      [
+        "92a58e5c-24be-428a-8494-b068f9f38847",
+        "no_data"
+      ],
+      [
+        "93a760d5-0513-4895-bce8-589b1c281372",
+        "no_data"
+      ],
+      [
+        "95c9f2b1-a318-44f0-aecc-c3ca1c06a4ab",
+        "no_data"
+      ],
+      [
+        "97da0367-e0fb-4487-9e7a-601139489d29",
+        "no_data"
+      ],
+      [
+        "98aaaf22-5f2f-490e-837e-c5731ba4f796",
+        "no_data"
+      ],
+      [
+        "a7dd36cf-14ce-45fa-a441-201c000a6695",
+        "no_data"
+      ],
+      [
+        "a9847024-36ea-4875-9018-894ad2437609",
+        "no_data"
+      ],
+      [
+        "aaf58f46-f784-4ff2-9e2d-042b9e6980eb",
+        "no_data"
+      ],
+      [
+        "aca0526b-ce62-4e1c-8f10-2970f20f0d2d",
+        "no_data"
+      ],
+      [
+        "add7342a-66b6-487d-8f70-c09f27fe2349",
+        "no_data"
+      ],
+      [
+        "b43b432b-53fd-4c0e-ae26-35146cd3668d",
+        "no_data"
+      ],
+      [
+        "b77844bd-fcfa-42d0-ae23-e0ba806e5875",
+        "no_data"
+      ],
+      [
+        "b898a3c5-a615-412a-a588-60f94089df2b",
+        "no_data"
+      ],
+      [
+        "bc2fab4c-673f-4c13-8b16-2dcd1cc6a90b",
+        "no_data"
+      ],
+      [
+        "bf98b7c2-b61f-469d-876a-24ef56e72fe4",
+        "no_data"
+      ],
+      [
+        "c142232e-a9e5-4427-912d-574de06fcd2a",
+        "no_data"
+      ],
+      [
+        "c50cdfa4-5911-4ed3-ae25-aa371e59d3ae",
+        "no_data"
+      ],
+      [
+        "c7ad04d4-7101-42d9-ad20-81e98951fdf5",
+        "no_data"
+      ],
+      [
+        "c854b213-05c6-467b-8e97-484abbc5ecdd",
+        "no_data"
+      ],
+      [
+        "cd14c1c5-0f5e-498d-8589-b369effcc24a",
+        "no_data"
+      ],
+      [
+        "cdf639fc-4dcd-4899-8787-cd121837d943",
+        "no_data"
+      ],
+      [
+        "d0291992-8d36-4c67-9b17-14a174c6f1d9",
+        "no_data"
+      ],
+      [
+        "d55d9e5b-01be-4f03-a3f5-4b9892e4c18b",
+        "no_data"
+      ],
+      [
+        "de74a3a9-d4cc-4f90-8568-2f14dedf8d58",
+        "no_data"
+      ],
+      [
+        "e0c34ae1-4208-4869-b24a-536202f18d46",
+        "no_data"
+      ],
+      [
+        "e3d636bc-7ab7-4c33-b12f-f3edcbee90bb",
+        "no_data"
+      ],
+      [
+        "e4abde0e-a0c7-417b-81fc-064f0329433f",
+        "no_data"
+      ],
+      [
+        "e520e299-2d82-4c59-83d2-b81d2e8f4026",
+        "no_data"
+      ],
+      [
+        "e63fc9ce-7fc3-41d3-bd44-99644bbf576d",
+        "no_data"
+      ],
+      [
+        "e6e6bab2-3c15-478b-9413-9fcb354d1e3b",
+        "no_data"
+      ],
+      [
+        "e7ac8594-907b-4a9c-9e22-de2111662cd0",
+        "no_data"
+      ],
+      [
+        "e9b47c6e-4b3c-4231-870d-1c28a2ff2323",
+        "no_data"
+      ],
+      [
+        "ead08e01-edf7-4699-bbc8-8995c43c61b0",
+        "no_data"
+      ],
+      [
+        "ec5c0bd4-929f-4e3a-b44b-d78b6fcda3e6",
+        "no_data"
+      ],
+      [
+        "ee7bed8c-0fd6-4fe9-bcb7-f2c76cbf5cd5",
+        "no_data"
+      ],
+      [
+        "f1e8a8d8-d799-4e87-8b18-5a7fdbbd4d1f",
+        "no_data"
+      ],
+      [
+        "f2ec1003-4c64-44a5-9d5d-a17b69c7c5f4",
+        "no_data"
+      ],
+      [
+        "f5b88f1c-8d8e-487b-bc1b-3718bb9374a4",
+        "no_data"
+      ],
+      [
+        "f9af7060-f0be-4c25-a9b9-4e7814c18c10",
+        "no_data"
+      ],
+      [
+        "fa82355e-e7e2-442f-967b-522a65be0814",
+        "no_data"
+      ],
+      [
+        "fcc08e59-26c2-4aa5-8dc3-f2801104a3c2",
+        "no_data"
+      ],
+      [
+        "ff4b9336-0459-4296-b4a2-1c6f86ec8e9c",
+        "no_data"
+      ]
+    ]
+  },
+  "markdown": "# 尽调报告\n\n覆盖状态：degraded\n\n主体：`c1cd26e3-00e1-4be2-b2d3-c499317ea756`；口径：consolidated；币种：USD\n冻结输入：`2a9c8b1cba49a989b6ce56ddc7a5509d8bdf475817b8f262bd071b94e0f728b0`\n政策：`2276ea7e6524b130389e44cd05b5ada2221c0d6d20f07640413df9d7baec4f98`\n\n## 分析范围与版本\n\n章节状态：completed\n\n- 文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n\n## 输入质量\n\n章节状态：unassessed\n\n独立来源核验未覆盖全部输入；相关数值仍按原件抽取呈现，核验状态列在数字声明下。\n\n## 勾稽\n\n章节状态：unassessed\n\n- R01 / `2024-09-28`：clear；在冻结政策和合格输入范围内未触发此规则\n- R01 / `2025-09-27`：clear；在冻结政策和合格输入范围内未触发此规则\n- R02 / `2024-09-28`：clear；在冻结政策和合格输入范围内未触发此规则\n- R02 / `2025-09-27`：clear；在冻结政策和合格输入范围内未触发此规则\n- R03 / `2024-09-28`：clear；在冻结政策和合格输入范围内未触发此规则\n- R03 / `2025-09-27`：clear；在冻结政策和合格输入范围内未触发此规则\n- R04 / `2023-09-30`：clear；在冻结政策和合格输入范围内未触发此规则\n- R04 / `2024-09-28`：clear；在冻结政策和合格输入范围内未触发此规则\n- R04 / `2025-09-27`：clear；在冻结政策和合格输入范围内未触发此规则\n- R05 / `2023-09-30`：unassessed；现金完整组成项尚无唯一合格核验记录\n- R05 / `2024-09-28`：unassessed；现金完整组成项尚无唯一合格核验记录\n- R05 / `2025-09-27`：unassessed；现金完整组成项尚无唯一合格核验记录\n\n## 异动\n\n章节状态：unassessed\n\n- R06 / `2023-09-30`：unassessed；未冻结此规则阈值\n- R06 / `2024-09-28`：unassessed；未冻结此规则阈值\n- R06 / `2025-09-27`：unassessed；未冻结此规则阈值\n- R07 / `2023-09-30`：unassessed；未冻结此规则阈值\n- R07 / `2024-09-28`：unassessed；未冻结此规则阈值\n- R07 / `2025-09-27`：unassessed；未冻结此规则阈值\n- R08 / `2023-09-30`：unassessed；未冻结此规则阈值\n- R08 / `2024-09-28`：unassessed；未冻结此规则阈值\n- R08 / `2025-09-27`：unassessed；未冻结此规则阈值\n- R09 / `2024-09-28`：unassessed；未冻结此规则阈值\n- R09 / `2025-09-27`：unassessed；未冻结此规则阈值\n\n## 同业\n\n章节状态：unassessed\n\n- R10 / `2023-09-30`：unassessed；同业样本量及离群政策尚未冻结\n- R10 / `2024-09-28`：unassessed；同业样本量及离群政策尚未冻结\n- R10 / `2025-09-27`：unassessed；同业样本量及离群政策尚未冻结\n\n## 治理披露\n\n章节状态：unassessed\n\n- R11 / `2023-09-30`：unassessed；没有针对该期间和命题的合格文本核验\n- R11 / `2024-09-28`：unassessed；没有针对该期间和命题的合格文本核验\n- R11 / `2025-09-27`：unassessed；没有针对该期间和命题的合格文本核验\n- R12 / `2023-09-30`：unassessed；没有针对该期间和命题的合格文本核验\n- R12 / `2024-09-28`：unassessed；没有针对该期间和命题的合格文本核验\n- R12 / `2025-09-27`：unassessed；没有针对该期间和命题的合格文本核验\n\n## 重大及一般发现\n\n章节状态：completed\n\n没有形成已核实发现；未评估规则不属于已排除风险。\n\n## 待核实及被排除假设\n\n章节状态：completed\n\n\n## 未评估与外部失败\n\n章节状态：completed\n\n- 缺口：`R05:2023-09-30:unqualified_evidence`\n- 缺口：`R05:2024-09-28:unqualified_evidence`\n- 缺口：`R05:2025-09-27:unqualified_evidence`\n- 缺口：`R06:2023-09-30:policy_unconfigured`\n- 缺口：`R06:2024-09-28:policy_unconfigured`\n- 缺口：`R06:2025-09-27:policy_unconfigured`\n- 缺口：`R07:2023-09-30:policy_unconfigured`\n- 缺口：`R07:2024-09-28:policy_unconfigured`\n- 缺口：`R07:2025-09-27:policy_unconfigured`\n- 缺口：`R08:2023-09-30:policy_unconfigured`\n- 缺口：`R08:2024-09-28:policy_unconfigured`\n- 缺口：`R08:2025-09-27:policy_unconfigured`\n- 缺口：`R09:2024-09-28:policy_unconfigured`\n- 缺口：`R09:2025-09-27:policy_unconfigured`\n- 缺口：`R10:2023-09-30:policy_unconfigured`\n- 缺口：`R10:2024-09-28:policy_unconfigured`\n- 缺口：`R10:2025-09-27:policy_unconfigured`\n- 缺口：`R11:2023-09-30:unqualified_evidence`\n- 缺口：`R11:2024-09-28:unqualified_evidence`\n- 缺口：`R11:2025-09-27:unqualified_evidence`\n- 缺口：`R12:2023-09-30:unqualified_evidence`\n- 缺口：`R12:2024-09-28:unqualified_evidence`\n- 缺口：`R12:2025-09-27:unqualified_evidence`\n\n## 方法与限制\n\n章节状态：completed\n\n规则观察与成因分开核验。没有证据不是反证；无法评估不等于低风险。数值由冻结输入和 Decimal 计算产生，模型不能改值。风险等级取自绑定的政策配置，其依据保存在结构化产物中。\n\n## 数字与引用清单\n\n章节状态：completed\n\n<a id=\"claim-038e6ae2-b03d-546c-9213-31f445d0686f\"></a>\n- [391035](#claim-038e6ae2-b03d-546c-9213-31f445d0686f) currency；声明 `038e6ae2-b03d-546c-9213-31f445d0686f`\n  - 派生值的输入核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-03fc1473-6177-5660-82a7-bee5d51e000d\"></a>\n- [383285](#claim-03fc1473-6177-5660-82a7-bee5d51e000d) million；声明 `03fc1473-6177-5660-82a7-bee5d51e000d`\n  - 独立来源核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-24ab3855-9c87-5323-b31f-1c7bee884a4c\"></a>\n- [180683](#claim-24ab3855-9c87-5323-b31f-1c7bee884a4c) million；声明 `24ab3855-9c87-5323-b31f-1c7bee884a4c`\n  - 独立来源核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-27185e8f-9647-5f67-9c66-d91f1cea0644\"></a>\n- [364980](#claim-27185e8f-9647-5f67-9c66-d91f1cea0644) currency；声明 `27185e8f-9647-5f67-9c66-d91f1cea0644`\n  - 派生值的输入核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-2f734fc9-a8c8-55d0-b86e-993cfcb47569\"></a>\n- [176392](#claim-2f734fc9-a8c8-55d0-b86e-993cfcb47569) million；声明 `2f734fc9-a8c8-55d0-b86e-993cfcb47569`\n  - 独立来源核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-39878740-f31d-5b7b-bf11-d439dadf7717\"></a>\n- [391035](#claim-39878740-f31d-5b7b-bf11-d439dadf7717) million；声明 `39878740-f31d-5b7b-bf11-d439dadf7717`\n  - 独立来源核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-3bb32493-a72b-5a79-93d4-2044a738e97f\"></a>\n- [308030](#claim-3bb32493-a72b-5a79-93d4-2044a738e97f) currency；声明 `3bb32493-a72b-5a79-93d4-2044a738e97f`\n  - 派生值的输入核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-3bbbf3c6-18a9-5fb0-9ed8-c7b28e9b1efe\"></a>\n- [285508](#claim-3bbbf3c6-18a9-5fb0-9ed8-c7b28e9b1efe) currency；声明 `3bbbf3c6-18a9-5fb0-9ed8-c7b28e9b1efe`\n  - 派生值的输入核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-432d1874-c95d-5bd9-9ad1-6749a0eab275\"></a>\n- [0](#claim-432d1874-c95d-5bd9-9ad1-6749a0eab275) currency；声明 `432d1874-c95d-5bd9-9ad1-6749a0eab275`\n  - 派生值的输入核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-487b7a84-37b0-5a94-8f94-293c0fd46144\"></a>\n- [0](#claim-487b7a84-37b0-5a94-8f94-293c0fd46144) currency；声明 `487b7a84-37b0-5a94-8f94-293c0fd46144`\n  - 派生值的输入核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-4e264b5a-18a8-5728-81af-675a0bd0d0a5\"></a>\n- [0](#claim-4e264b5a-18a8-5728-81af-675a0bd0d0a5) currency；声明 `4e264b5a-18a8-5728-81af-675a0bd0d0a5`\n  - 派生值的输入核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-4fadcc14-5656-59b2-975b-6d8b14854846\"></a>\n- [214137](#claim-4fadcc14-5656-59b2-975b-6d8b14854846) million；声明 `4fadcc14-5656-59b2-975b-6d8b14854846`\n  - 独立来源核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-5731ae1b-1027-503a-87a0-d27f5a8eddb9\"></a>\n- [147957](#claim-5731ae1b-1027-503a-87a0-d27f5a8eddb9) million；声明 `5731ae1b-1027-503a-87a0-d27f5a8eddb9`\n  - 独立来源核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-579d3a00-ee2a-55e0-b280-da1564e986ea\"></a>\n- [152987](#claim-579d3a00-ee2a-55e0-b280-da1564e986ea) million；声明 `579d3a00-ee2a-55e0-b280-da1564e986ea`\n  - 独立来源核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-6ede74fe-8811-5dbc-94dd-3e29b4519c77\"></a>\n- [119877](#claim-6ede74fe-8811-5dbc-94dd-3e29b4519c77) million；声明 `6ede74fe-8811-5dbc-94dd-3e29b4519c77`\n  - 独立来源核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-7bbfeae9-3006-516a-bfca-d03db20f1166\"></a>\n- [0](#claim-7bbfeae9-3006-516a-bfca-d03db20f1166) currency；声明 `7bbfeae9-3006-516a-bfca-d03db20f1166`\n  - 派生值的输入核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-89a6bb08-af8a-539a-b2eb-fd133bf4adad\"></a>\n- [220960](#claim-89a6bb08-af8a-539a-b2eb-fd133bf4adad) million；声明 `89a6bb08-af8a-539a-b2eb-fd133bf4adad`\n  - 独立来源核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-8da5eb32-14a2-5666-b6d0-fdf55d3a082a\"></a>\n- [359241](#claim-8da5eb32-14a2-5666-b6d0-fdf55d3a082a) currency；声明 `8da5eb32-14a2-5666-b6d0-fdf55d3a082a`\n  - 派生值的输入核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-8dd2d1ef-16ad-521f-878c-14f51ec94732\"></a>\n- [131638](#claim-8dd2d1ef-16ad-521f-878c-14f51ec94732) million；声明 `8dd2d1ef-16ad-521f-878c-14f51ec94732`\n  - 独立来源核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-9a62d068-6b02-566b-a4ae-beabcc865297\"></a>\n- [195201](#claim-9a62d068-6b02-566b-a4ae-beabcc865297) million；声明 `9a62d068-6b02-566b-a4ae-beabcc865297`\n  - 独立来源核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-9bc2d042-77a4-56f9-a472-cbabf8fa8808\"></a>\n- [0](#claim-9bc2d042-77a4-56f9-a472-cbabf8fa8808) currency；声明 `9bc2d042-77a4-56f9-a472-cbabf8fa8808`\n  - 派生值的输入核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-9f3ba312-c954-532c-ba98-865b09c14fed\"></a>\n- [169148](#claim-9f3ba312-c954-532c-ba98-865b09c14fed) million；声明 `9f3ba312-c954-532c-ba98-865b09c14fed`\n  - 独立来源核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-a79247ca-f1d0-513a-9297-54668c04d09f\"></a>\n- [285508](#claim-a79247ca-f1d0-513a-9297-54668c04d09f) million；声明 `a79247ca-f1d0-513a-9297-54668c04d09f`\n  - 独立来源核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-a8231758-374d-5a3d-8b4f-d3afb2f2612c\"></a>\n- [383285](#claim-a8231758-374d-5a3d-8b4f-d3afb2f2612c) currency；声明 `a8231758-374d-5a3d-8b4f-d3afb2f2612c`\n  - 派生值的输入核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-b018fb87-550b-596b-a709-cc59c87054ac\"></a>\n- [211993](#claim-b018fb87-550b-596b-a709-cc59c87054ac) million；声明 `b018fb87-550b-596b-a709-cc59c87054ac`\n  - 独立来源核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-b3ad7f62-9c9b-5666-8e8a-baa1e723401d\"></a>\n- [56950](#claim-b3ad7f62-9c9b-5666-8e8a-baa1e723401d) million；声明 `b3ad7f62-9c9b-5666-8e8a-baa1e723401d`\n  - 独立来源核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-ba463562-3537-50c5-bc22-86c5fb604dde\"></a>\n- [0](#claim-ba463562-3537-50c5-bc22-86c5fb604dde) currency；声明 `ba463562-3537-50c5-bc22-86c5fb604dde`\n  - 派生值的输入核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-bd65fc3d-6cc1-543c-9836-34db6f0d2632\"></a>\n- [416161](#claim-bd65fc3d-6cc1-543c-9836-34db6f0d2632) currency；声明 `bd65fc3d-6cc1-543c-9836-34db6f0d2632`\n  - 派生值的输入核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-cb45ee66-ab5d-52c3-a7e8-94da195956c6\"></a>\n- [165631](#claim-cb45ee66-ab5d-52c3-a7e8-94da195956c6) million；声明 `cb45ee66-ab5d-52c3-a7e8-94da195956c6`\n  - 独立来源核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-cba611a1-f87d-5e2e-8aef-b002903c1e44\"></a>\n- [73733](#claim-cba611a1-f87d-5e2e-8aef-b002903c1e44) million；声明 `cba611a1-f87d-5e2e-8aef-b002903c1e44`\n  - 独立来源核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-d8e9fb1c-b3a7-5848-a220-7d7ae3791ac8\"></a>\n- [0](#claim-d8e9fb1c-b3a7-5848-a220-7d7ae3791ac8) currency；声明 `d8e9fb1c-b3a7-5848-a220-7d7ae3791ac8`\n  - 派生值的输入核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-da44e7e5-9e5f-5d69-8d07-0d84a50e896c\"></a>\n- [364980](#claim-da44e7e5-9e5f-5d69-8d07-0d84a50e896c) million；声明 `da44e7e5-9e5f-5d69-8d07-0d84a50e896c`\n  - 独立来源核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-deeef8cb-f5f7-54c2-91ce-c4119f5a7f67\"></a>\n- [0](#claim-deeef8cb-f5f7-54c2-91ce-c4119f5a7f67) currency；声明 `deeef8cb-f5f7-54c2-91ce-c4119f5a7f67`\n  - 派生值的输入核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-df911a57-aede-5357-9c2b-238a293e7407\"></a>\n- [210352](#claim-df911a57-aede-5357-9c2b-238a293e7407) million；声明 `df911a57-aede-5357-9c2b-238a293e7407`\n  - 独立来源核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-dfa1b45d-c6a8-507c-bb8c-ddabab1360ff\"></a>\n- [359241](#claim-dfa1b45d-c6a8-507c-bb8c-ddabab1360ff) million；声明 `dfa1b45d-c6a8-507c-bb8c-ddabab1360ff`\n  - 独立来源核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-dfe381a5-6db6-56d5-8714-5c94fb623d6c\"></a>\n- [359241](#claim-dfe381a5-6db6-56d5-8714-5c94fb623d6c) currency；声明 `dfe381a5-6db6-56d5-8714-5c94fb623d6c`\n  - 派生值的输入核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-e47b3234-d39c-5991-962a-3d7893e906a3\"></a>\n- [416161](#claim-e47b3234-d39c-5991-962a-3d7893e906a3) million；声明 `e47b3234-d39c-5991-962a-3d7893e906a3`\n  - 独立来源核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-e80694c2-660a-59ad-becf-76cd8fd426d9\"></a>\n- [364980](#claim-e80694c2-660a-59ad-becf-76cd8fd426d9) currency；声明 `e80694c2-660a-59ad-becf-76cd8fd426d9`\n  - 派生值的输入核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-f0b287cc-5bbd-5aa5-876c-dbe4db094f88\"></a>\n- [211284](#claim-f0b287cc-5bbd-5aa5-876c-dbe4db094f88) million；声明 `f0b287cc-5bbd-5aa5-876c-dbe4db094f88`\n  - 独立来源核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-f90d75e2-617e-5839-b8bc-c00c9a650cc1\"></a>\n- [0](#claim-f90d75e2-617e-5839-b8bc-c00c9a650cc1) currency；声明 `f90d75e2-617e-5839-b8bc-c00c9a650cc1`\n  - 派生值的输入核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n<a id=\"claim-ff044f88-71ac-55ff-a148-6224e6ebcee9\"></a>\n- [308030](#claim-ff044f88-71ac-55ff-a148-6224e6ebcee9) million；声明 `ff044f88-71ac-55ff-a148-6224e6ebcee9`\n  - 独立来源核验：未验证。\n  - 来源文档 `222ca8df-f03f-42fa-968f-a1c2d32e5e7b`；原件摘要 `ea53d6054844f0754bdc4f32c1aa30484991e81e4f2811de14d78321157f700f`\n"
+}

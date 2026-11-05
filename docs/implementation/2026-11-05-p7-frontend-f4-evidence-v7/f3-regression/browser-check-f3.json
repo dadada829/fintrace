@@ -1,0 +1,233 @@
+{
+  "browser": "Chrome/156.0.8078.81",
+  "origin": "http://127.0.0.1:3011",
+  "generated_at": "2026-11-05T09:12:40.864Z",
+  "passed": 34,
+  "failed": 0,
+  "total": 34,
+  "results": [
+    {
+      "name": "desktop: 登录后展示任务列表",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 创建者报告无需手工授权即出现“阅读报告”",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 创建者可直接打开已发布报告正文",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 报告页展示内容签核状态",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 终态成功任务不再显示租约操作提示",
+      "ok": true,
+      "detail": "财务尽调任务 已成功 分析任务已完成，报告可阅读。具体覆盖范围与待补材料请查看报告说明。 阅读已发布报告 运行回放 审批与签核 任务信息 · 849ab245"
+    },
+    {
+      "name": "desktop: SSE 追平后显示“同步完成”而非红色失败",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 回放页明确只读、不触发执行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 失败后成功的两次尝试分别保留",
+      "ok": true,
+      "detail": [
+        "fixture/attempts #0 · a82cd892 第 1 次 failed #3–#5 引用 fixture-ref-1 fixture transient failure 2026/11/05 GMT+8 14:48:13 → 2026/11/05 GMT+8 14:48:13",
+        "fixture/attempts #0 · a82cd892 第 2 次 succeeded #6–#7 未提供 2026/11/05 GMT+8 14:48:13 → 2026/11/05 GMT+8 14:48:13"
+      ]
+    },
+    {
+      "name": "desktop: 费用/预算面板显示未知项与币种规则",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 上下文面板如实显示原文审计/未启用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 回放首屏只加载一页，不一次加载全部事件",
+      "ok": true,
+      "detail": {
+        "loaded": 100,
+        "watermark": 2108
+      }
+    },
+    {
+      "name": "desktop: >2000 事件可按冻结水位有界翻页至末尾",
+      "ok": true,
+      "detail": {
+        "loaded": 2108,
+        "watermark": 2108,
+        "pages": 21
+      }
+    },
+    {
+      "name": "desktop: 翻页游标未造成重复/漏项",
+      "ok": true,
+      "detail": {
+        "guard": 21
+      }
+    },
+    {
+      "name": "desktop: 浏览回放不改变 run 状态/水位/工具调用",
+      "ok": true,
+      "detail": {
+        "before": {
+          "status": "succeeded",
+          "watermark": 2108,
+          "calls": 0
+        },
+        "after": {
+          "status": "succeeded",
+          "watermark": 2108,
+          "calls": 0
+        }
+      }
+    },
+    {
+      "name": "desktop: 审批页区分工具许可与报告签核",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 审批页显示过期待办",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 审批详情展示目标/范围/预算/期限/历史",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 批准后只显示服务端最终状态",
+      "ok": true,
+      "detail": {
+        "approvedBefore": 28,
+        "approvedCount": 29
+      }
+    },
+    {
+      "name": "desktop: 真实 API 中审批状态为 approved",
+      "ok": true,
+      "detail": {
+        "approvedCount": 29
+      }
+    },
+    {
+      "name": "desktop: 拒绝决定记录到权威历史",
+      "ok": true,
+      "detail": {
+        "deniedBefore": 11,
+        "deniedCount": 12
+      }
+    },
+    {
+      "name": "desktop: 审批响应丢失后不盲目重试、查询权威状态",
+      "ok": true,
+      "detail": {
+        "approvedBeforeLoss": 29,
+        "approvedAfterLoss": 30
+      }
+    },
+    {
+      "name": "desktop: 响应丢失后服务端确实记录了决定",
+      "ok": true,
+      "detail": {
+        "approvedAfterLoss": 30
+      }
+    },
+    {
+      "name": "desktop: 过期审批不提供可提交的批准按钮",
+      "ok": true,
+      "detail": "动作 导入文档 风险 L2 需人工确认 执行状态 已拒绝 调用版本 v1 审批期限 2000/01/01 GMT+8 08:00:00 调用截止 2026/11/05 GMT+8 17:06:18 预算范围 tokens: 0；replans: 0；tool_calls: 1 资源范围 id: fixture://p7"
+    },
+    {
+      "name": "desktop: 打开报告签核详情",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 内容签核独立记录且不触发导出",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 真实 API 报告签核历史包含批准",
+      "ok": true,
+      "detail": [
+        "approve",
+        "approve",
+        "approve",
+        "approve"
+      ]
+    },
+    {
+      "name": "desktop: 无未处理控制台错误",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "mobile: 任务列表无页面级横向溢出",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390
+      }
+    },
+    {
+      "name": "mobile: 报告页无页面级横向溢出",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390
+      }
+    },
+    {
+      "name": "mobile: 回放页无页面级横向溢出",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390
+      }
+    },
+    {
+      "name": "mobile: 回放分页按钮可通过键盘聚焦",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile: 键盘可操作回放分页",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile: 审批页无页面级横向溢出",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390
+      }
+    },
+    {
+      "name": "mobile: 无未处理控制台错误",
+      "ok": true,
+      "detail": []
+    }
+  ]
+}

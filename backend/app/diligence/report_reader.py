@@ -23,17 +23,26 @@ from app.api.schemas.read_models import (
     CitationView,
     ClaimDocument,
     ClaimInputView,
+    ClaimMetricView,
     ClaimView,
+    DocumentNameView,
     ReportDocument,
     decimal_text,
 )
+from app.db.models.ingest import Document
 from app.db.models.runs import Run
 from app.diligence import store
 from app.errors import NotFoundError, PayloadTooLargeError, RunStateConflictError
+from app.facts.metric_dict import by_code
 from app.gating.identity import Principal
 from app.gating.run_access import authorize_published_report
 
 _T = TypeVar("_T", bound=BaseModel)
+
+
+def _metric_name(metric_code: str) -> str | None:
+    definition = by_code(metric_code)
+    return definition.name_cn if definition is not None else None
 
 
 async def report_document(
@@ -45,6 +54,42 @@ async def report_document(
     payload = json.loads(data)
     if not isinstance(payload, dict) or not isinstance(payload.get("report"), dict):
         raise RunStateConflictError("已发布报告缺少 report 对象")
+    report = payload["report"]
+
+    # 指标名称只从该报告冻结输入的事实解析；输入不可用时留空，不从当前事实表补。
+    try:
+        facts = await _load_facts(session, run_id)
+    except (NotFoundError, RunStateConflictError):
+        facts = {}
+    claim_metrics: list[ClaimMetricView] = []
+    for claim in report.get("claims", []):
+        source_kind = str(claim.get("source_kind"))
+        if source_kind == "calculation":
+            continue
+        direct = _direct_fact(claim, source_kind, facts)
+        if direct is None:
+            continue
+        metric_code = str(direct[0].metric_code)
+        claim_metrics.append(
+            ClaimMetricView(
+                claim_id=uuid.UUID(str(claim["claim_id"])),
+                metric_code=metric_code,
+                metric_name=_metric_name(metric_code),
+            )
+        )
+
+    # 文件名只在 doc_id 与原件摘要都与报告登记一致时返回；否则明确缺名。
+    document_names: list[DocumentNameView] = []
+    for item in (report.get("analysis_scope") or {}).get("documents", []):
+        doc_id = uuid.UUID(str(item["doc_id"]))
+        row = await session.get(Document, doc_id)
+        filename = (
+            row.filename
+            if row is not None and row.file_hash == str(item.get("file_sha256"))
+            else None
+        )
+        document_names.append(DocumentNameView(doc_id=doc_id, filename=filename))
+
     return ReportDocument(
         source_run_id=run_id,
         report_key=head.report_key,
@@ -55,6 +100,8 @@ async def report_document(
         version=head.version,
         decision_id=head.decision_id,
         payload=payload,
+        claim_metrics=claim_metrics,
+        document_names=document_names,
     )
 
 
@@ -90,6 +137,7 @@ async def citation_detail(
     citation = _citation_projection(citation, facts)
     claim_by_id = {str(item.get("claim_id")): item for item in report.get("claims", [])}
     citation_ids_by_claim = _citation_ids_by_claim(report)
+    citation_ids_by_source = _citation_ids_by_source(report)
     claims: list[ClaimView] = []
     incomplete = False
     for claim_id in citation.get("claim_ids", []):
@@ -97,7 +145,7 @@ async def citation_detail(
         if claim is None:
             incomplete = True
             continue
-        view = _claim_view(claim, facts, citation_ids_by_claim)
+        view = _claim_view(claim, facts, citation_ids_by_claim, citation_ids_by_source)
         incomplete = incomplete or view.incomplete
         claims.append(view)
     finding_ids = [
@@ -140,7 +188,12 @@ async def claim_detail(
         ClaimDocument(
             run_id=run_id,
             report_sha256=document.published_sha256,
-            claim=_claim_view(claim, facts, _citation_ids_by_claim(report)),
+            claim=_claim_view(
+                claim,
+                facts,
+                _citation_ids_by_claim(report),
+                _citation_ids_by_source(report),
+            ),
         )
     )
 
@@ -168,10 +221,28 @@ def _citation_ids_by_claim(report: dict[str, Any]) -> dict[str, list[uuid.UUID]]
     return result
 
 
+def _citation_ids_by_source(report: dict[str, Any]) -> dict[tuple[str, str], list[uuid.UUID]]:
+    """按 claim + 来源身份建立引用索引；输入行只链接完全一致的来源。"""
+    result: dict[tuple[str, str], list[uuid.UUID]] = {}
+    for citation in report.get("citations", []):
+        source = citation.get("source")
+        if not isinstance(source, dict):
+            continue
+        try:
+            citation_id = uuid.UUID(str(citation["citation_id"]))
+        except (KeyError, ValueError, TypeError):
+            continue
+        key = json.dumps(source, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        for claim_id in citation.get("claim_ids", []):
+            result.setdefault((str(claim_id), key), []).append(citation_id)
+    return result
+
+
 def _claim_view(
     claim: dict[str, Any],
     facts: dict[uuid.UUID, Any],
     citation_ids_by_claim: dict[str, list[uuid.UUID]],
+    citation_ids_by_source: dict[tuple[str, str], list[uuid.UUID]] | None = None,
 ) -> ClaimView:
     claim_id = uuid.UUID(str(claim["claim_id"]))
     source_kind = str(claim.get("source_kind"))
@@ -179,6 +250,8 @@ def _claim_view(
     missing: list[uuid.UUID] = []
     direct_source: dict[str, Any] | None = None
     direct_source_kind: str | None = None
+    metric_code: str | None = None
+    metric_name: str | None = None
 
     for raw in claim.get("inputs", []):
         try:
@@ -204,10 +277,24 @@ def _claim_view(
             source_fact = direct[0]
             direct_source = _source_view(source_fact)
             direct_source_kind = source_fact.source.kind
+            metric_code = str(source_fact.metric_code)
+            metric_name = _metric_name(metric_code)
 
     scale = claim.get("scale")
     if type(scale) is not int:
         raise RunStateConflictError("数字声明缺少整数 scale")
+
+    if citation_ids_by_source:
+        for input_view in inputs:
+            if input_view.source is None:
+                continue
+            key = json.dumps(
+                input_view.source,
+                sort_keys=True,
+                separators=(",", ":"),
+                ensure_ascii=False,
+            )
+            input_view.citation_ids = citation_ids_by_source.get((str(claim_id), key), [])
 
     view = ClaimView(
         claim_id=claim_id,
@@ -218,6 +305,8 @@ def _claim_view(
         period=dict(claim.get("period") or {}),
         source_kind=source_kind,
         source_id=_optional_uuid(claim.get("source_id")),
+        metric_code=metric_code,
+        metric_name=metric_name,
         formula_id=claim.get("formula_id"),
         formula_version=claim.get("formula_version"),
         inputs=inputs,
@@ -314,6 +403,7 @@ def _fact_view(
             role=role,
             fact_id=fact_id,
             metric_code=str(fact.metric_code),
+            metric_name=_metric_name(str(fact.metric_code)),
             value=decimal_text(fact.value),
             unit=str(fact.unit),
             scale=int(fact.scale),

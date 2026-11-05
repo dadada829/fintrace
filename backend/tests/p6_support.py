@@ -126,5 +126,6 @@ def make_p6_app(
         config=ConfigManager(effective, file_config=config_file),
         configure_logging=False,
         load_db_overrides=False,
+        ingest_session_factory=factory,
         runs_session_factory=factory,
     )

@@ -113,7 +113,10 @@ ignore = [
 #   S603  subprocess —— dev.py 只执行本文件内硬编码的命令数组，无外部拼接
 #   S310  urlopen    —— smoke.py 的 URL 来自命令行参数，本就是"让用户指定目标"的脚本
 #   E402  延后导入     —— 独立脚本先把 backend/ 加进 sys.path，再导入 app；这是启动协议
-"../scripts/**" = ["T201", "S105", "S603", "S310", "E402"]
+#   S101  assert       —— 这些脚本的 assert 是 CLI 自检与夹具前置条件，不是生产不变量
+#   N815  do_GET 等    —— BaseHTTPRequestHandler 的 HTTP 方法名由标准库约定，不能改名
+#   ASYNC240           —— dev stack 的一次性脚本在 async 入口做本地路径操作，不进入服务请求路径
+"../scripts/**" = ["T201", "S105", "S603", "S310", "E402", "S101", "N815", "ASYNC240"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["app"]

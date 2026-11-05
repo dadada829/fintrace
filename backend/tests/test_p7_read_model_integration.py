@@ -283,6 +283,94 @@ async def test_replay_marks_missing_attempt_fields_and_rebuilds_retry(p7) -> Non
     assert broken_replay["attempts"] == []
 
 
+async def _append_many(
+    factory, run_id: uuid.UUID, type_: str, payload: dict[str, Any], count: int
+) -> None:
+    async with factory() as session:
+        run = await session.get(Run, run_id, with_for_update=True)
+        assert run is not None
+        for index in range(count):
+            repository.append_event(session, run, type_, {**payload, "index": index})
+        await session.commit()
+
+
+async def test_replay_page_freezes_watermark_and_bounds_large_history(p7) -> None:
+    run_id = await _create_run(p7.factory, kind="governed_tools")
+    await _set_owner(p7.factory, run_id, "principal-a")
+    await _build_retry_history(p7.factory, run_id)
+    await _append_many(p7.factory, run_id, "workflow_progress", {"marker": "bulk"}, 2100)
+
+    response = await p7.client.get(f"/api/v1/p7/runs/{run_id}", headers=_headers(P6_TOKEN))
+    frozen = response.json()["data"]["event_watermark"]
+    assert frozen > 2000
+
+    response = await p7.client.get(
+        f"/api/v1/p7/runs/{run_id}/replay/page?limit=200",
+        headers=_headers(P6_TOKEN),
+    )
+    assert response.status_code == 200, response.text
+    first = response.json()["data"]
+    assert first["schema_version"] == "p7-replay-paged-v1"
+    assert first["watermark"] == frozen
+    assert first["event_total"] == frozen
+    assert len(first["timeline"]) == 200
+    assert first["has_more"] is True
+    assert first["next_cursor"]
+    assert "step_started" in first["event_types"]
+
+    # 第一页之后追加事件：冻结水位页不能包含它们，也不能造成重复/漏项。
+    await _append_many(p7.factory, run_id, "workflow_progress", {"marker": "late"}, 7)
+
+    seen: list[int] = [item["event_id"] for item in first["timeline"]]
+    cursor = first["next_cursor"]
+    pages = 1
+    while cursor is not None:
+        response = await p7.client.get(
+            f"/api/v1/p7/runs/{run_id}/replay/page?cursor={cursor}",
+            headers=_headers(P6_TOKEN),
+        )
+        assert response.status_code == 200, response.text
+        page = response.json()["data"]
+        assert page["watermark"] == frozen
+        assert page["event_total"] == frozen
+        seen.extend(item["event_id"] for item in page["timeline"])
+        cursor = page["next_cursor"]
+        pages += 1
+        assert pages < 30
+
+    assert seen == list(range(1, frozen + 1))
+    assert len(seen) == len(set(seen))
+    assert max(seen) == frozen
+
+    response = await p7.client.get(
+        f"/api/v1/p7/runs/{run_id}/replay/attempts?watermark={frozen}",
+        headers=_headers(P6_TOKEN),
+    )
+    assert response.status_code == 200, response.text
+    attempts = response.json()["data"]
+    assert attempts["event_total"] == frozen
+    assert [(item["attempt"], item["status"]) for item in attempts["attempts"]] == [
+        (1, "failed"),
+        (2, "succeeded"),
+    ]
+    assert attempts["incomplete"] is False
+
+    # 过滤条件与游标绑定：换过滤或换水位必须重新查询。
+    response = await p7.client.get(
+        f"/api/v1/p7/runs/{run_id}/replay/page?cursor={first['next_cursor']}&type=step_started",
+        headers=_headers(P6_TOKEN),
+    )
+    assert response.status_code == 422
+    assert "过滤条件" in response.json()["message"]
+
+    response = await p7.client.get(
+        f"/api/v1/p7/runs/{run_id}/replay/page?type=step_started&limit=200",
+        headers=_headers(P6_TOKEN),
+    )
+    assert response.status_code == 200
+    assert all(item["type"] == "step_started" for item in response.json()["data"]["timeline"])
+
+
 async def test_cancel_scope_and_duplicate_command(p7) -> None:
     run_id = await _create_run(p7.factory)
 

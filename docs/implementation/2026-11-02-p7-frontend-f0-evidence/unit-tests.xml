@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="38" failures="0" errors="0" time="0.0556308">
+    <testsuite name="tests/client.test.ts" timestamp="2026-11-02T11:51:49.965Z" hostname="wyh" tests="16" failures="0" errors="0" skipped="0" time="0.0324292">
+        <testcase classname="tests/client.test.ts" name="apiGet 请求形态 &gt; 令牌只在 Authorization header，禁止缓存/Cookie/重定向" time="0.0225264">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="apiGet 请求形态 &gt; 拒绝非同源相对路径" time="0.0011588">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; 成功信封通过运行时校验，允许后端新增可忽略字段" time="0.00162">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; HTTP 401 / SYS_1004 → unauthorized" time="0.0006354">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; HTTP 403 / SYS_1005 → forbidden" time="0.0003409">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; HTTP 404 / SYS_1002 → not_found" time="0.0003323">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; HTTP 404 / RUN_4001 → not_found" time="0.0003225">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; HTTP 409 / RUN_4002 → conflict" time="0.0003119">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; HTTP 422 / SYS_1001 → validation" time="0.0003537">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; HTTP 500 / SYS_1007 → not_enabled" time="0.0003977">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; HTTP 503 / INF_2001 → unavailable" time="0.0003783">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; HTTP 500 / SYS_1000 → unavailable" time="0.0002463">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; 代理返回非 JSON 的 502 视为服务不可用，而不是没有数据" time="0.0002925">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; 未知 schema_version → incompatible，不猜字段继续渲染" time="0.0007933">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; 字段类型偏差 → incompatible" time="0.0006206">
+        </testcase>
+        <testcase classname="tests/client.test.ts" name="响应解析与错误分类 &gt; 网络失败 → network；主动中止 → aborted" time="0.0006229">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/contract.test.ts" timestamp="2026-11-02T11:51:49.969Z" hostname="wyh" tests="5" failures="0" errors="0" skipped="0" time="0.0048934">
+        <testcase classname="tests/contract.test.ts" name="前端 schema 与后端 OpenAPI 快照一致 &gt; RunListPage 字段集合与必填性一致" time="0.0025123">
+        </testcase>
+        <testcase classname="tests/contract.test.ts" name="前端 schema 与后端 OpenAPI 快照一致 &gt; RunSummary 字段集合与必填性一致" time="0.0006813">
+        </testcase>
+        <testcase classname="tests/contract.test.ts" name="前端 schema 与后端 OpenAPI 快照一致 &gt; RunListPage.schema_version 与后端常量一致" time="0.0001453">
+        </testcase>
+        <testcase classname="tests/contract.test.ts" name="前端 schema 与后端 OpenAPI 快照一致 &gt; 列表端点存在，且前端分页上限不超过服务端上限" time="0.000178">
+        </testcase>
+        <testcase classname="tests/contract.test.ts" name="前端 schema 与后端 OpenAPI 快照一致 &gt; 快照仅含 /api/v1/p7 路径，不暴露其他接口" time="0.00022">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/session.test.ts" timestamp="2026-11-02T11:51:49.970Z" hostname="wyh" tests="11" failures="0" errors="0" skipped="0" time="0.0091896">
+        <testcase classname="tests/session.test.ts" name="令牌格式预检（与后端 token_digest 一致） &gt; 过短 的令牌被拒绝" time="0.0017341">
+        </testcase>
+        <testcase classname="tests/session.test.ts" name="令牌格式预检（与后端 token_digest 一致） &gt; 过长 的令牌被拒绝" time="0.0001631">
+        </testcase>
+        <testcase classname="tests/session.test.ts" name="令牌格式预检（与后端 token_digest 一致） &gt; 含空格 的令牌被拒绝" time="0.0001662">
+        </testcase>
+        <testcase classname="tests/session.test.ts" name="令牌格式预检（与后端 token_digest 一致） &gt; 合法令牌通过" time="0.0002017">
+        </testcase>
+        <testcase classname="tests/session.test.ts" name="SessionStore 内存会话 &gt; 未认证时不发请求" time="0.0017865">
+        </testcase>
+        <testcase classname="tests/session.test.ts" name="SessionStore 内存会话 &gt; 请求获得当前令牌；登录推进 epoch 并通知订阅者" time="0.0009925">
+        </testcase>
+        <testcase classname="tests/session.test.ts" name="SessionStore 内存会话 &gt; 退出时中止在途请求，迟到结果被丢弃" time="0.0006032">
+        </testcase>
+        <testcase classname="tests/session.test.ts" name="SessionStore 内存会话 &gt; 身份切换：旧身份的迟到响应不会交给新视图" time="0.0004128">
+        </testcase>
+        <testcase classname="tests/session.test.ts" name="SessionStore 内存会话 &gt; 401 清空会话并标记 expired，不自动重试" time="0.0008853">
+        </testcase>
+        <testcase classname="tests/session.test.ts" name="SessionStore 内存会话 &gt; 403 不清空会话（缺能力 ≠ 凭证失效）" time="0.0003725">
+        </testcase>
+        <testcase classname="tests/session.test.ts" name="SessionStore 内存会话 &gt; 外部 signal 中止（切换视图）同样丢弃结果" time="0.0003203">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/ui.test.ts" timestamp="2026-11-02T11:51:49.972Z" hostname="wyh" tests="6" failures="0" errors="0" skipped="0" time="0.0091186">
+        <testcase classname="tests/ui.test.ts" name="状态规范 &gt; 每类服务错误都映射到有文字标签的状态，且都不是“无可见记录”" time="0.0026595">
+        </testcase>
+        <testcase classname="tests/ui.test.ts" name="状态规范 &gt; 主动中止不渲染任何状态" time="0.000162">
+        </testcase>
+        <testcase classname="tests/ui.test.ts" name="状态规范 &gt; 404 文案不区分不存在与无权访问" time="0.0001006">
+        </testcase>
+        <testcase classname="tests/ui.test.ts" name="展示格式化保真 &gt; 十进制字符串分组不经过 Number，不丢精度" time="0.0003838">
+        </testcase>
+        <testcase classname="tests/ui.test.ts" name="展示格式化保真 &gt; 无法解析的时间原样返回" time="0.0001581">
+        </testcase>
+        <testcase classname="tests/ui.test.ts" name="令牌不落持久化存储（源码扫描） &gt; 源码不使用 Web Storage / Cookie / 令牌查询参数" time="0.0042466">
+        </testcase>
+    </testsuite>
+</testsuites>

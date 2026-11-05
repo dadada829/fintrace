@@ -22,7 +22,7 @@ from sqlalchemy import text
 
 from app.api.schemas.runs import CreateRunRequest
 from app.errors import ConfigError, ValidationError
-from app.gating.api import current_principal
+from app.gating.api import current_principal, same_origin
 from app.gating.identity import Permission, Principal
 from app.gating.run_access import (
     authorize_published_report,
@@ -73,6 +73,8 @@ async def protect_legacy_run_operate(request: Request, run_id: uuid.UUID) -> Any
 async def protect_legacy_create(request: Request, body: CreateRunRequest) -> Principal | None:
     if not _enabled(request):
         return None
+    # P7 开启后，旧创建入口同样是写路径；不能让知道旧 URL 的跨来源请求绕过同源检查。
+    same_origin(request)
     runtime = _runtime(request)
     principal = await current_principal(request)
     principal.require(Permission.CREATE_RUN)

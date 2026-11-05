@@ -23,12 +23,45 @@ from sqlalchemy import ColumnElement, false, func, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.report_exports import ReportAuthority, ReportGrant
-from app.db.models.runs import Run
+from app.db.models.runs import Run, RunStatus
 from app.errors import NotFoundError, RunStateConflictError, UnauthorizedError
 from app.gating.identity import Permission, Principal, load_principal
 
 ViewScope = Literal["all", "owner", "denied"]
 OperateScope = Literal["all", "owner", "denied"]
+ReportReadAccess = Literal["not_published", "unregistered", "never_granted", "revoked", "granted"]
+
+
+async def report_read_access(
+    session: AsyncSession,
+    principal: Principal,
+    run_id: UUID,
+    authority: ReportAuthority | None,
+) -> tuple[ReportReadAccess, bool, int | None]:
+    """当前主体对该 run 已发布报告的读取状态（不读取正文）。
+
+    - `not_published`：没有发布记录；
+    - `unregistered`：已发布但尚未登记不可变报告身份（历史缺口）；
+    - `never_granted`：已登记，但当前主体从未有授权行；
+    - `revoked`：授权行存在但不再包含 `read`（显式撤权保留行）；
+    - `granted`：可进入正文，仍受全局 `view_report_content` 约束。
+
+    第三个返回值是当前主体授权版本，便于页面提示“已变化”，不是权限凭据。
+    """
+    from app.db.models.diligence import DiligencePublication
+
+    publication = await session.get(DiligencePublication, run_id)
+    if publication is None:
+        return "not_published", False, None
+    if authority is None:
+        return "unregistered", False, None
+    grant = await session.get(ReportGrant, (authority.report_key, principal.principal_id))
+    if grant is None:
+        return "never_granted", False, None
+    rights = set(grant.rights or ())
+    if "read" in rights:
+        return "granted", True, grant.version
+    return "revoked", False, grant.version
 
 
 def view_scope(principal: Principal, *, run_principal_id: str | None) -> ViewScope:
@@ -93,6 +126,34 @@ async def load_run_for_operate(session: AsyncSession, principal: Principal, run_
     return run
 
 
+def allowed_run_operations(
+    principal: Principal, run: Run, *, workflow_resumable: bool
+) -> list[str]:
+    """快照里返回**建议**的操作许可；命令端点仍是最终判定点。
+
+    只做与命令入口相同的最小条件判断，供前端决定是否显示按钮，避免前端另写
+    一套与服务端冲突的状态规则：
+
+    - 取消：非终态即可；已登记取消时重复请求是幂等的（`duplicate=true`）。
+    - 恢复：仅尽调工作流、服务端判定该挂起可恢复、未停止消耗且当前无 lease。
+
+    该列表不改变任何服务端授权；前端点击后仍会收到 403/409，必须以后者为准。
+    """
+    if operate_scope(principal, run_principal_id=_owner(run)) == "denied":
+        return []
+    if run.status in (RunStatus.SUCCEEDED, RunStatus.FAILED, RunStatus.CANCELED):
+        return []
+    operations = ["cancel"]
+    if (
+        run.kind == "due_diligence"
+        and workflow_resumable
+        and not run.consumption_stopped
+        and run.lease_owner is None
+    ):
+        operations.append("resume")
+    return operations
+
+
 def operate_precondition(
     principal: Principal,
 ) -> Callable[[AsyncSession, Run], Awaitable[None]]:
@@ -139,12 +200,15 @@ async def authorize_published_report(
 
 __all__ = [
     "OperateScope",
+    "ReportReadAccess",
     "ViewScope",
+    "allowed_run_operations",
     "authorize_published_report",
     "load_run_for_operate",
     "load_run_for_view",
     "operate_precondition",
     "operate_scope",
+    "report_read_access",
     "run_visibility_clause",
     "view_scope",
 ]

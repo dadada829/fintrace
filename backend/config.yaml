@@ -185,7 +185,9 @@ llm:
   # 实际使用 DeepSeek：base_url=https://api.deepseek.com, model=deepseek-flash
   base_url: https://api.openai.com/v1
   model: gpt-4o-mini
-  timeout_s: 60.0
+  # 报告成文一次生成约 8k completion tokens，实测耗时 57～70 秒；60 秒会把
+  # 正常生成判成超时并留下 unknown 调用。上限调到 180 秒，仍低于 writer 允许的 300 秒。
+  timeout_s: 180.0
   # 是否在 /readyz 里真实发一次 HTTP 探活。
   #
   # 默认 false，且建议保持 false：readiness 探针每几秒被调用一次，

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="54" failures="2" errors="0" time="25.9679243">
+    <testsuite name="tests/integration/f2.test.ts" timestamp="2026-11-05T06:52:37.154Z" hostname="wyh" tests="9" failures="1" errors="0" skipped="0" time="16.9208255">
+        <testcase classname="tests/integration/f2.test.ts" name="F2 快照与事件 &gt; 终态任务的快照包含水位且不提供写操作" time="0.20698">
+        </testcase>
+        <testcase classname="tests/integration/f2.test.ts" name="F2 快照与事件 &gt; 事件分页从快照水位衔接，序号严格递增且无重复" time="0.2171723">
+            <failure message="expected false to be true // Object.is equality" type="AssertionError">
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/integration/f2.test.ts:113:29
+            </failure>
+        </testcase>
+        <testcase classname="tests/integration/f2.test.ts" name="F2 快照与事件 &gt; SSE 从 0 追平全部持久事件后发送 : terminal" time="0.4681499">
+        </testcase>
+        <testcase classname="tests/integration/f2.test.ts" name="F2 快照与事件 &gt; 断线后从最后应用事件续读，不重复已应用事件" time="0.4537944">
+        </testcase>
+        <testcase classname="tests/integration/f2.test.ts" name="F2 创建 / 取消 / 恢复（真实写命令） &gt; 创建返回真实 run；同一请求身份重放返回同一任务" time="13.5141205">
+        </testcase>
+        <testcase classname="tests/integration/f2.test.ts" name="F2 创建 / 取消 / 恢复（真实写命令） &gt; 取消返回 202/已登记语义；最终状态由快照确认" time="0.8389555">
+        </testcase>
+        <testcase classname="tests/integration/f2.test.ts" name="F2 创建 / 取消 / 恢复（真实写命令） &gt; 重复取消由服务端去重，不产生第二个命令效果" time="0.9603705">
+        </testcase>
+        <testcase classname="tests/integration/f2.test.ts" name="F2 创建 / 取消 / 恢复（真实写命令） &gt; 恢复终态任务返回 409 冲突（真实状态条件）" time="0.1266526">
+        </testcase>
+        <testcase classname="tests/integration/f2.test.ts" name="F2 创建输入枚举 &gt; 只返回当前主体可用输入与预算天花板，不含事实/来源正文" time="0.1295615">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/f3.test.ts" timestamp="2026-11-05T06:52:37.161Z" hostname="wyh" tests="7" failures="0" errors="0" skipped="0" time="0.8579764">
+        <testcase classname="tests/integration/f3.test.ts" name="创建者报告读取闭环 &gt; 列表中的报告可读状态与快照一致" time="0.0867543">
+        </testcase>
+        <testcase classname="tests/integration/f3.test.ts" name="创建者报告读取闭环 &gt; 无需手工授权脚本即可读取正文" time="0.3868069">
+        </testcase>
+        <testcase classname="tests/integration/f3.test.ts" name="审批与签核真实读模型 &gt; 审批列表包含服务端真实字段" time="0.0242276">
+        </testcase>
+        <testcase classname="tests/integration/f3.test.ts" name="审批与签核真实读模型 &gt; 审批详情返回目标、范围、期限与只读历史" time="0.0451206">
+        </testcase>
+        <testcase classname="tests/integration/f3.test.ts" name="审批与签核真实读模型 &gt; 报告签核状态与历史可读，不依赖导出开关" time="0.0431902">
+        </testcase>
+        <testcase classname="tests/integration/f3.test.ts" name="冻结水位回放、费用与上下文 &gt; 超过 2000 事件按冻结水位分页且尝试保留" time="0.2169848">
+        </testcase>
+        <testcase classname="tests/integration/f3.test.ts" name="冻结水位回放、费用与上下文 &gt; 费用与上下文审计按只读投影返回" time="0.0525241">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/proxy.test.ts" timestamp="2026-11-05T06:52:37.164Z" hostname="wyh" tests="6" failures="0" errors="0" skipped="0" time="0.4270032">
+        <testcase classname="tests/integration/proxy.test.ts" name="同源反向代理（F2 前置） &gt; 认证 JSON 带 no-store，Host/Origin 保持浏览器同源" time="0.037045">
+        </testcase>
+        <testcase classname="tests/integration/proxy.test.ts" name="同源反向代理（F2 前置） &gt; 创建预算超天花板经代理返回 422，而不是 Origin 403" time="0.2240011">
+        </testcase>
+        <testcase classname="tests/integration/proxy.test.ts" name="同源反向代理（F2 前置） &gt; 取消终态 run 经代理到达后端（409），不是跨来源 403" time="0.0217983">
+        </testcase>
+        <testcase classname="tests/integration/proxy.test.ts" name="同源反向代理（F2 前置） &gt; 恢复终态 run 经代理到达后端（409）" time="0.0237035">
+        </testcase>
+        <testcase classname="tests/integration/proxy.test.ts" name="同源反向代理（F2 前置） &gt; 跨来源写请求仍由后端拒绝（403）" time="0.0086226">
+        </testcase>
+        <testcase classname="tests/integration/proxy.test.ts" name="同源反向代理（F2 前置） &gt; 终态 run 的 SSE 经代理追平后以 : terminal 收流" time="0.1096571">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/real-api.test.ts" timestamp="2026-11-05T06:52:37.165Z" hostname="wyh" tests="17" failures="0" errors="0" skipped="0" time="0.5582171">
+        <testcase classname="tests/integration/real-api.test.ts" name="认证读取真实可见任务（同源入口） &gt; fe-owner 只看到自己创建的 run，响应通过前端运行时契约" time="0.0873158">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="认证读取真实可见任务（同源入口） &gt; fe-peer 只看到自己的 run" time="0.0491736">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="认证读取真实可见任务（同源入口） &gt; fe-auditor（view_all_runs）看到全部 run；键集分页无重复无遗漏" time="0.2550701">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="认证读取真实可见任务（同源入口） &gt; 状态过滤由服务端执行" time="0.0146248">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 缺少 Authorization → 401 SYS_1004（信封完整）" time="0.0043389">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 格式非法的令牌 → unauthorized" time="0.0042312">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 格式合法但未登记的令牌 → unauthorized" time="0.0079559">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 已禁用主体 → unauthorized" time="0.0065104">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 缺 view_run → forbidden 403 SYS_1005" time="0.0099676">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 跨主体读取他人 run 快照 → 404（不泄露存在性），与随机 UUID 无法区分" time="0.0211356">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 篡改游标 → 422 validation" time="0.009753">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 旧 run 入口在 P7 开启时同样拒绝匿名/跨主体（防旁路）" time="0.0199825">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="拒绝路径 &gt; 跨来源写请求被后端拒绝（403）" time="0.006733">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="同源入口行为（记录实测值，供部署冻结） &gt; 页面响应带安全头，且不暴露框架标识" time="0.0041635">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="同源入口行为（记录实测值，供部署冻结） &gt; API 转发不向浏览器泄露后端内部地址" time="0.0199238">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="同源入口行为（记录实测值，供部署冻结） &gt; 认证读取响应带 Cache-Control: no-store（G-02 已由后端 no-store 中间件修复）" time="0.0180242">
+        </testcase>
+        <testcase classname="tests/integration/real-api.test.ts" name="同源入口行为（记录实测值，供部署冻结） &gt; [G-01] 同源写请求通过 Origin 校验（终态 run 取消 → 409，无副作用）" time="0.0159357">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/reports.test.ts" timestamp="2026-11-05T06:52:37.171Z" hostname="wyh" tests="15" failures="1" errors="0" skipped="0" time="7.2039021">
+        <testcase classname="tests/integration/reports.test.ts" name="读取真实已发布报告 &gt; fe-owner 经同源入口读取本人已发布报告，响应通过运行时契约" time="0.5466932">
+        </testcase>
+        <testcase classname="tests/integration/reports.test.ts" name="读取真实已发布报告 &gt; 真实模型成文正文通过同一读取契约并覆盖六个业务章节" time="0.0002015">
+        </testcase>
+        <testcase classname="tests/integration/reports.test.ts" name="读取真实已发布报告 &gt; 当前主体可枚举已登记输入及服务端预算天花板" time="0.0982394">
+        </testcase>
+        <testcase classname="tests/integration/reports.test.ts" name="读取真实已发布报告 &gt; HTML 引用经真实 API 返回目标单元格与稳定格身份" time="1.1171612">
+        </testcase>
+        <testcase classname="tests/integration/reports.test.ts" name="读取真实已发布报告 &gt; PDF 引用经真实 API 返回真实页码、bbox 与受保护原件" time="0.0021141">
+            <failure message="manifest 缺少 PDF 报告" type="Error">
+Error: manifest 缺少 PDF 报告
+ ❯ pdfRun tests/integration/reports.test.ts:46:35
+ ❯ tests/integration/reports.test.ts:175:40
+            </failure>
+        </testcase>
+        <testcase classname="tests/integration/reports.test.ts" name="读取真实已发布报告 &gt; 直接数值从冻结输入解析指标名称，文档名与报告登记身份绑定" time="1.0196155">
+        </testcase>
+        <testcase classname="tests/integration/reports.test.ts" name="读取真实已发布报告 &gt; 计算依赖按 (runId, claimId) 读取，输入值保持字符串" time="1.0400237">
+        </testcase>
+        <testcase classname="tests/integration/reports.test.ts" name="读取真实已发布报告 &gt; 派生值展开后保留角色与全部输入事实" time="1.0928864">
+        </testcase>
+        <testcase classname="tests/integration/reports.test.ts" name="读取真实已发布报告 &gt; 引用读取返回引用对象与关联数值" time="1.1218714">
+        </testcase>
+        <testcase classname="tests/integration/reports.test.ts" name="读取真实已发布报告 &gt; 尚未发布的 run：报告 404，但快照状态可区分 not_published" time="0.2597447">
+        </testcase>
+        <testcase classname="tests/integration/reports.test.ts" name="报告授权与资源隔离 &gt; 有报告全局能力但无该报告 read 授权 → 404（不泄露存在性）" time="0.0171093">
+        </testcase>
+        <testcase classname="tests/integration/reports.test.ts" name="报告授权与资源隔离 &gt; 跨主体读取他人报告 → 与随机 UUID 同为拒绝，不可区分" time="0.0250453">
+        </testcase>
+        <testcase classname="tests/integration/reports.test.ts" name="报告授权与资源隔离 &gt; 缺少 view_report_content → 403（不是 404）" time="0.012112">
+        </testcase>
+        <testcase classname="tests/integration/reports.test.ts" name="报告授权与资源隔离 &gt; 跨 run 的 claim/citation 不能读取" time="0.8441528">
+        </testcase>
+        <testcase classname="tests/integration/reports.test.ts" name="报告授权与资源隔离 &gt; 匿名读取 → 401" time="0.002605">
+        </testcase>
+    </testsuite>
+</testsuites>

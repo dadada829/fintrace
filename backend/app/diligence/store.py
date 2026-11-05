@@ -255,13 +255,23 @@ async def publish_locked(session: AsyncSession, run: Run, wf: RunWorkflow) -> di
         {"artifact_id": str(row.artifact_id), "sha256": row.sha256},
     )
     await session.flush()
-    session.add(
-        DiligencePublication(
-            run_id=run.run_id,
-            artifact_id=row.artifact_id,
-            sha256=row.sha256,
-            event_id=run.event_seq,
-        )
+    publication = DiligencePublication(
+        run_id=run.run_id,
+        artifact_id=row.artifact_id,
+        sha256=row.sha256,
+        event_id=run.event_seq,
+    )
+    session.add(publication)
+    # 先落 publication 行，满足 report_authorities 的同事务外键；随后在同一事务
+    # 内登记发布身份并授予创建者 read。任一步失败都回滚发布，不留授权缺口。
+    await session.flush()
+    from app.diligence.report_access import ensure_publication_access
+
+    await ensure_publication_access(
+        session,
+        run,
+        artifact_id=row.artifact_id,
+        published_sha256=row.sha256,
     )
     return {
         "completed": True,

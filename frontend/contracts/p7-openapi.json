@@ -1,0 +1,7292 @@
+{
+  "components": {
+    "schemas": {
+      "ApiResponse_ApprovalDetail_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalDetail"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[ApprovalDetail]",
+        "type": "object"
+      },
+      "ApiResponse_ApprovalListPage_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalListPage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[ApprovalListPage]",
+        "type": "object"
+      },
+      "ApiResponse_CitationView_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CitationView"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[CitationView]",
+        "type": "object"
+      },
+      "ApiResponse_ClaimDocument_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClaimDocument"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[ClaimDocument]",
+        "type": "object"
+      },
+      "ApiResponse_ContextAuditPage_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContextAuditPage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[ContextAuditPage]",
+        "type": "object"
+      },
+      "ApiResponse_CostView_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CostView"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[CostView]",
+        "type": "object"
+      },
+      "ApiResponse_EventPage_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventPage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[EventPage]",
+        "type": "object"
+      },
+      "ApiResponse_InputListPage_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InputListPage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[InputListPage]",
+        "type": "object"
+      },
+      "ApiResponse_OperationAccepted_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OperationAccepted"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[OperationAccepted]",
+        "type": "object"
+      },
+      "ApiResponse_ReplayAttemptsPage_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReplayAttemptsPage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[ReplayAttemptsPage]",
+        "type": "object"
+      },
+      "ApiResponse_ReplayPage_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReplayPage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[ReplayPage]",
+        "type": "object"
+      },
+      "ApiResponse_ReplayView_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReplayView"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[ReplayView]",
+        "type": "object"
+      },
+      "ApiResponse_ReportDocument_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportDocument"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[ReportDocument]",
+        "type": "object"
+      },
+      "ApiResponse_RunListPage_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunListPage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[RunListPage]",
+        "type": "object"
+      },
+      "ApiResponse_RunSnapshot_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[RunSnapshot]",
+        "type": "object"
+      },
+      "ApiResponse_RunView_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunView"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[RunView]",
+        "type": "object"
+      },
+      "ApiResponse_SignoffDecisionView_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignoffDecisionView"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[SignoffDecisionView]",
+        "type": "object"
+      },
+      "ApiResponse_SignoffDetail_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignoffDetail"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[SignoffDetail]",
+        "type": "object"
+      },
+      "ApiResponse_SignoffListPage_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignoffListPage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[SignoffListPage]",
+        "type": "object"
+      },
+      "ApiResponse_SourceHtmlView_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceHtmlView"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[SourceHtmlView]",
+        "type": "object"
+      },
+      "ApiResponse_SourcePdfView_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourcePdfView"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[SourcePdfView]",
+        "type": "object"
+      },
+      "ApiResponse_SourceTextView_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceTextView"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[SourceTextView]",
+        "type": "object"
+      },
+      "ApprovalCallView": {
+        "additionalProperties": false,
+        "properties": {
+          "args_preview": {
+            "additionalProperties": true,
+            "title": "Args Preview",
+            "type": "object"
+          },
+          "attempt": {
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "call_id": {
+            "format": "uuid",
+            "title": "Call Id",
+            "type": "string"
+          },
+          "capability_family": {
+            "title": "Capability Family",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "deadline_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline At"
+          },
+          "dispatched_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dispatched At"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "operation": {
+            "title": "Operation",
+            "type": "string"
+          },
+          "receipt": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt"
+          },
+          "result_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Digest"
+          },
+          "risk": {
+            "title": "Risk",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "step_id": {
+            "format": "uuid",
+            "title": "Step Id",
+            "type": "string"
+          },
+          "tool": {
+            "title": "Tool",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "call_id",
+          "step_id",
+          "tool",
+          "operation",
+          "capability_family",
+          "risk",
+          "status",
+          "attempt",
+          "version",
+          "args_preview",
+          "created_at"
+        ],
+        "title": "ApprovalCallView",
+        "type": "object"
+      },
+      "ApprovalDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "approval": {
+            "$ref": "#/components/schemas/ApprovalSummary"
+          },
+          "call": {
+            "$ref": "#/components/schemas/ApprovalCallView"
+          },
+          "decision_blockers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Decision Blockers",
+            "type": "array"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovalHistoryItem"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": "p7-approval-read-v1",
+            "default": "p7-approval-read-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "server_time": {
+            "title": "Server Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "server_time",
+          "approval",
+          "call",
+          "history"
+        ],
+        "title": "ApprovalDetail",
+        "type": "object"
+      },
+      "ApprovalGrantRef": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
+          },
+          "grant_id": {
+            "format": "uuid",
+            "title": "Grant Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grant_id",
+          "status",
+          "expires_at",
+          "attempts"
+        ],
+        "title": "ApprovalGrantRef",
+        "type": "object"
+      },
+      "ApprovalHistoryItem": {
+        "additionalProperties": false,
+        "properties": {
+          "approval_id": {
+            "format": "uuid",
+            "title": "Approval Id",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "expected_version": {
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
+          },
+          "generation": {
+            "title": "Generation",
+            "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "renewal_count": {
+            "title": "Renewal Count",
+            "type": "integer"
+          },
+          "risk": {
+            "title": "Risk",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approval_id",
+          "generation",
+          "status",
+          "risk",
+          "expected_version",
+          "created_at",
+          "expires_at",
+          "renewal_count"
+        ],
+        "title": "ApprovalHistoryItem",
+        "type": "object"
+      },
+      "ApprovalListPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovalSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Offset"
+          },
+          "schema_version": {
+            "const": "p7-approval-read-v1",
+            "default": "p7-approval-read-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "server_time": {
+            "title": "Server Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "server_time",
+          "items"
+        ],
+        "title": "ApprovalListPage",
+        "type": "object"
+      },
+      "ApprovalReportRef": {
+        "additionalProperties": false,
+        "properties": {
+          "approver_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approver Id"
+          },
+          "report_key": {
+            "title": "Report Key",
+            "type": "string"
+          },
+          "signoff_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signoff Id"
+          },
+          "signoff_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signoff Version"
+          },
+          "source_run_id": {
+            "format": "uuid",
+            "title": "Source Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report_key",
+          "source_run_id"
+        ],
+        "title": "ApprovalReportRef",
+        "type": "object"
+      },
+      "ApprovalSummary": {
+        "additionalProperties": false,
+        "description": "工具动作许可的只读摘要；当前有效待办与历史决定共用同一投影。",
+        "properties": {
+          "approval_id": {
+            "format": "uuid",
+            "title": "Approval Id",
+            "type": "string"
+          },
+          "budget_scope": {
+            "additionalProperties": true,
+            "title": "Budget Scope",
+            "type": "object"
+          },
+          "call_attempt": {
+            "title": "Call Attempt",
+            "type": "integer"
+          },
+          "call_deadline_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Call Deadline At"
+          },
+          "call_id": {
+            "format": "uuid",
+            "title": "Call Id",
+            "type": "string"
+          },
+          "call_status": {
+            "title": "Call Status",
+            "type": "string"
+          },
+          "call_version": {
+            "title": "Call Version",
+            "type": "integer"
+          },
+          "can_decide": {
+            "title": "Can Decide",
+            "type": "boolean"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "expected_version": {
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
+          },
+          "generation": {
+            "title": "Generation",
+            "type": "integer"
+          },
+          "grant": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalGrantRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "impact_summary": {
+            "title": "Impact Summary",
+            "type": "string"
+          },
+          "intent_sha256": {
+            "title": "Intent Sha256",
+            "type": "string"
+          },
+          "is_expired": {
+            "title": "Is Expired",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "renewal_count": {
+            "title": "Renewal Count",
+            "type": "integer"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalReportRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource_scope": {
+            "additionalProperties": true,
+            "title": "Resource Scope",
+            "type": "object"
+          },
+          "risk": {
+            "title": "Risk",
+            "type": "string"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "run_kind": {
+            "title": "Run Kind",
+            "type": "string"
+          },
+          "run_status": {
+            "title": "Run Status",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "target_scope": {
+            "additionalProperties": true,
+            "title": "Target Scope",
+            "type": "object"
+          },
+          "tool": {
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approval_id",
+          "run_id",
+          "call_id",
+          "status",
+          "tool",
+          "risk",
+          "generation",
+          "intent_sha256",
+          "impact_summary",
+          "resource_scope",
+          "target_scope",
+          "budget_scope",
+          "expires_at",
+          "expected_version",
+          "renewal_count",
+          "created_at",
+          "call_status",
+          "call_attempt",
+          "call_version",
+          "run_status",
+          "run_kind",
+          "is_expired",
+          "can_decide"
+        ],
+        "title": "ApprovalSummary",
+        "type": "object"
+      },
+      "AttemptView": {
+        "additionalProperties": false,
+        "description": "由持久事件重建的一次逻辑动作尝试；不读取 run_steps 的“当前结果”冒充历史。",
+        "properties": {
+          "attempt": {
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "complete": {
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "event_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Event Ids",
+            "type": "array"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "logical_step_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logical Step Id"
+          },
+          "refs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Refs",
+            "type": "array"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "step_id": {
+            "title": "Step Id",
+            "type": "string"
+          },
+          "step_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step Seq"
+          }
+        },
+        "required": [
+          "step_id",
+          "attempt",
+          "status",
+          "event_ids",
+          "complete"
+        ],
+        "title": "AttemptView",
+        "type": "object"
+      },
+      "CitationView": {
+        "additionalProperties": false,
+        "properties": {
+          "citation": {
+            "additionalProperties": true,
+            "title": "Citation",
+            "type": "object"
+          },
+          "citation_id": {
+            "format": "uuid",
+            "title": "Citation Id",
+            "type": "string"
+          },
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimView"
+            },
+            "title": "Claims",
+            "type": "array"
+          },
+          "finding_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Finding Ids",
+            "type": "array"
+          },
+          "incomplete": {
+            "default": false,
+            "title": "Incomplete",
+            "type": "boolean"
+          },
+          "report_sha256": {
+            "title": "Report Sha256",
+            "type": "string"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "p7-claim-read-v1",
+            "default": "p7-claim-read-v1",
+            "title": "Schema Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "report_sha256",
+          "citation_id",
+          "citation",
+          "claims"
+        ],
+        "title": "CitationView",
+        "type": "object"
+      },
+      "ClaimDocument": {
+        "additionalProperties": false,
+        "properties": {
+          "claim": {
+            "$ref": "#/components/schemas/ClaimView"
+          },
+          "report_sha256": {
+            "title": "Report Sha256",
+            "type": "string"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "p7-claim-read-v1",
+            "default": "p7-claim-read-v1",
+            "title": "Schema Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "report_sha256",
+          "claim"
+        ],
+        "title": "ClaimDocument",
+        "type": "object"
+      },
+      "ClaimInputView": {
+        "additionalProperties": false,
+        "properties": {
+          "citation_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Citation Ids",
+            "type": "array"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "fact_id": {
+            "format": "uuid",
+            "title": "Fact Id",
+            "type": "string"
+          },
+          "fact_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fact Kind"
+          },
+          "metric_code": {
+            "title": "Metric Code",
+            "type": "string"
+          },
+          "metric_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metric Name"
+          },
+          "period": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "scale": {
+            "title": "Scale",
+            "type": "integer"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "source_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Kind"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "fact_id",
+          "metric_code",
+          "value",
+          "unit",
+          "scale"
+        ],
+        "title": "ClaimInputView",
+        "type": "object"
+      },
+      "ClaimMetricView": {
+        "additionalProperties": false,
+        "description": "从冻结输入事实解析出的指标身份；不改变已发布报告内容。",
+        "properties": {
+          "claim_id": {
+            "format": "uuid",
+            "title": "Claim Id",
+            "type": "string"
+          },
+          "metric_code": {
+            "title": "Metric Code",
+            "type": "string"
+          },
+          "metric_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metric Name"
+          }
+        },
+        "required": [
+          "claim_id",
+          "metric_code"
+        ],
+        "title": "ClaimMetricView",
+        "type": "object"
+      },
+      "ClaimView": {
+        "additionalProperties": false,
+        "properties": {
+          "citation_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Citation Ids",
+            "type": "array"
+          },
+          "claim_id": {
+            "format": "uuid",
+            "title": "Claim Id",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "formula_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formula Id"
+          },
+          "formula_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formula Version"
+          },
+          "incomplete": {
+            "default": false,
+            "title": "Incomplete",
+            "type": "boolean"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimInputView"
+            },
+            "title": "Inputs",
+            "type": "array"
+          },
+          "metric_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metric Code"
+          },
+          "metric_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metric Name"
+          },
+          "missing_fact_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Missing Fact Ids",
+            "type": "array"
+          },
+          "period": {
+            "additionalProperties": true,
+            "title": "Period",
+            "type": "object"
+          },
+          "scale": {
+            "title": "Scale",
+            "type": "integer"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
+          "source_kind": {
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "source_kind_detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Kind Detail"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "claim_id",
+          "value",
+          "unit",
+          "scale",
+          "currency",
+          "period",
+          "source_kind"
+        ],
+        "title": "ClaimView",
+        "type": "object"
+      },
+      "ContextAuditPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ContextAuditView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "p7-context-audit-v1",
+            "default": "p7-context-audit-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "step_id": {
+            "format": "uuid",
+            "title": "Step Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "step_id",
+          "items"
+        ],
+        "title": "ContextAuditPage",
+        "type": "object"
+      },
+      "ContextAuditSummary": {
+        "additionalProperties": false,
+        "description": "run 级上下文审计摘要；只报告已冻结配置与实际产物计数。",
+        "properties": {
+          "audit_count": {
+            "default": 0,
+            "title": "Audit Count",
+            "type": "integer"
+          },
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "policy_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Version"
+          },
+          "template_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Version"
+          }
+        },
+        "title": "ContextAuditSummary",
+        "type": "object"
+      },
+      "ContextAuditView": {
+        "additionalProperties": false,
+        "properties": {
+          "after_bytes": {
+            "title": "After Bytes",
+            "type": "integer"
+          },
+          "after_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After Tokens"
+          },
+          "before_bytes": {
+            "title": "Before Bytes",
+            "type": "integer"
+          },
+          "before_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before Tokens"
+          },
+          "input_sha256": {
+            "title": "Input Sha256",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "output_sha256": {
+            "title": "Output Sha256",
+            "type": "string"
+          },
+          "policy_version": {
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "protected_fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Protected Fields",
+            "type": "array"
+          },
+          "reduction_ratio": {
+            "title": "Reduction Ratio",
+            "type": "string"
+          },
+          "removed": {
+            "items": {
+              "$ref": "#/components/schemas/ContextRemovedView"
+            },
+            "title": "Removed",
+            "type": "array"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "p7-context-audit-v1",
+            "default": "p7-context-audit-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "state_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Id"
+          },
+          "status": {
+            "enum": [
+              "unchanged",
+              "compressed",
+              "fallback",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "step_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step Id"
+          },
+          "template_version": {
+            "title": "Template Version",
+            "type": "string"
+          },
+          "token_counter_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token Counter Id"
+          },
+          "token_counter_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token Counter Version"
+          },
+          "token_metrics_available": {
+            "default": false,
+            "title": "Token Metrics Available",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "run_id",
+          "policy_version",
+          "template_version",
+          "input_sha256",
+          "output_sha256",
+          "before_bytes",
+          "after_bytes",
+          "reduction_ratio",
+          "status"
+        ],
+        "title": "ContextAuditView",
+        "type": "object"
+      },
+      "ContextRemovedView": {
+        "additionalProperties": false,
+        "properties": {
+          "chars": {
+            "title": "Chars",
+            "type": "integer"
+          },
+          "digest": {
+            "title": "Digest",
+            "type": "string"
+          },
+          "item_id": {
+            "title": "Item Id",
+            "type": "string"
+          },
+          "source_refs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Refs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "item_id",
+          "digest",
+          "chars"
+        ],
+        "title": "ContextRemovedView",
+        "type": "object"
+      },
+      "CostBudgetView": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Available",
+            "type": "object"
+          },
+          "exposure": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Exposure",
+            "type": "object"
+          },
+          "limits": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Limits",
+            "type": "object"
+          },
+          "release_total": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Release Total",
+            "type": "object"
+          },
+          "reserve_total": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Reserve Total",
+            "type": "object"
+          },
+          "reserved": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Reserved",
+            "type": "object"
+          },
+          "settle_total": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Settle Total",
+            "type": "object"
+          },
+          "spent": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Spent",
+            "type": "object"
+          },
+          "unknown_ref_count": {
+            "title": "Unknown Ref Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "limits",
+          "spent",
+          "reserved",
+          "available",
+          "reserve_total",
+          "settle_total",
+          "release_total",
+          "unknown_ref_count",
+          "exposure"
+        ],
+        "title": "CostBudgetView",
+        "type": "object"
+      },
+      "CostCallView": {
+        "additionalProperties": false,
+        "properties": {
+          "attempt": {
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "attempt_index": {
+            "title": "Attempt Index",
+            "type": "integer"
+          },
+          "budget_outstanding": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Budget Outstanding",
+            "type": "object"
+          },
+          "budget_settled": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Budget Settled",
+            "type": "object"
+          },
+          "computed_cost": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Computed Cost"
+          },
+          "cost_status": {
+            "enum": [
+              "computed",
+              "unknown_price",
+              "unknown",
+              "not_sent"
+            ],
+            "title": "Cost Status",
+            "type": "string"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "logical_step_id": {
+            "title": "Logical Step Id",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "price_basis_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Basis Sha256"
+          },
+          "profile_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Sha256"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "state_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "step_id": {
+            "format": "uuid",
+            "title": "Step Id",
+            "type": "string"
+          },
+          "step_seq": {
+            "title": "Step Seq",
+            "type": "integer"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/CostUsageView"
+          }
+        },
+        "required": [
+          "step_id",
+          "logical_step_id",
+          "step_seq",
+          "attempt",
+          "attempt_index",
+          "ref",
+          "status",
+          "usage",
+          "cost_status"
+        ],
+        "title": "CostCallView",
+        "type": "object"
+      },
+      "CostCurrencyTotal": {
+        "additionalProperties": false,
+        "properties": {
+          "call_count": {
+            "title": "Call Count",
+            "type": "integer"
+          },
+          "computed_cost": {
+            "title": "Computed Cost",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "unknown_calls": {
+            "title": "Unknown Calls",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "currency",
+          "computed_cost",
+          "call_count",
+          "unknown_calls"
+        ],
+        "title": "CostCurrencyTotal",
+        "type": "object"
+      },
+      "CostRelatedRun": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "relationship": {
+            "enum": [
+              "source",
+              "executor"
+            ],
+            "title": "Relationship",
+            "type": "string"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "relationship",
+          "kind",
+          "status"
+        ],
+        "title": "CostRelatedRun",
+        "type": "object"
+      },
+      "CostStateView": {
+        "additionalProperties": false,
+        "properties": {
+          "call_count": {
+            "title": "Call Count",
+            "type": "integer"
+          },
+          "currency_totals": {
+            "items": {
+              "$ref": "#/components/schemas/CostCurrencyTotal"
+            },
+            "title": "Currency Totals",
+            "type": "array"
+          },
+          "state_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Id"
+          },
+          "unknown_calls": {
+            "title": "Unknown Calls",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "call_count",
+          "unknown_calls"
+        ],
+        "title": "CostStateView",
+        "type": "object"
+      },
+      "CostUsageView": {
+        "additionalProperties": false,
+        "description": "供应商回执中的原始计量字段；不把缺失值补成 0。",
+        "properties": {
+          "billable_tokens": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Billable Tokens"
+          },
+          "completion_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completion Tokens"
+          },
+          "prompt_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Tokens"
+          },
+          "reasoning_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reasoning Tokens"
+          },
+          "total_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Tokens"
+          }
+        },
+        "title": "CostUsageView",
+        "type": "object"
+      },
+      "CostView": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_run_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authority Run Id"
+          },
+          "budget": {
+            "$ref": "#/components/schemas/CostBudgetView"
+          },
+          "calls": {
+            "items": {
+              "$ref": "#/components/schemas/CostCallView"
+            },
+            "title": "Calls",
+            "type": "array"
+          },
+          "cross_run_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cross Run Note"
+          },
+          "currency_totals": {
+            "items": {
+              "$ref": "#/components/schemas/CostCurrencyTotal"
+            },
+            "title": "Currency Totals",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "related_runs": {
+            "items": {
+              "$ref": "#/components/schemas/CostRelatedRun"
+            },
+            "title": "Related Runs",
+            "type": "array"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "p7-cost-read-v1",
+            "default": "p7-cost-read-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "states": {
+            "items": {
+              "$ref": "#/components/schemas/CostStateView"
+            },
+            "title": "States",
+            "type": "array"
+          },
+          "unallocated": {
+            "$ref": "#/components/schemas/CostStateView"
+          },
+          "unknown_calls": {
+            "title": "Unknown Calls",
+            "type": "integer"
+          },
+          "zero_model_confirmed": {
+            "title": "Zero Model Confirmed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "run_id",
+          "calls",
+          "currency_totals",
+          "states",
+          "unallocated",
+          "budget",
+          "unknown_calls",
+          "zero_model_confirmed",
+          "notes"
+        ],
+        "title": "CostView",
+        "type": "object"
+      },
+      "CreateRunRequest": {
+        "additionalProperties": false,
+        "description": "POST /runs 请求体。",
+        "properties": {
+          "budget_limits": {
+            "additionalProperties": true,
+            "title": "Budget Limits",
+            "type": "object"
+          },
+          "diligence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DiligenceReference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inject": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inject"
+          },
+          "kind": {
+            "default": "linear_audit",
+            "maxLength": 64,
+            "title": "Kind",
+            "type": "string"
+          },
+          "plan": {
+            "items": {
+              "$ref": "#/components/schemas/PlanStepRequest"
+            },
+            "maxItems": 500,
+            "title": "Plan",
+            "type": "array"
+          },
+          "workflow": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowRequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "budget_limits"
+        ],
+        "title": "CreateRunRequest",
+        "type": "object"
+      },
+      "DiligenceReference": {
+        "additionalProperties": false,
+        "properties": {
+          "create_request_id": {
+            "format": "uuid",
+            "title": "Create Request Id",
+            "type": "string"
+          },
+          "input_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Input Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "create_request_id",
+          "input_sha256"
+        ],
+        "title": "DiligenceReference",
+        "type": "object"
+      },
+      "DocumentNameView": {
+        "additionalProperties": false,
+        "description": "与报告登记文档同 doc_id 且同 file_sha256 的已登记文件名。",
+        "properties": {
+          "doc_id": {
+            "format": "uuid",
+            "title": "Doc Id",
+            "type": "string"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          }
+        },
+        "required": [
+          "doc_id"
+        ],
+        "title": "DocumentNameView",
+        "type": "object"
+      },
+      "EventPage": {
+        "additionalProperties": false,
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/EventView"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "next_after": {
+            "title": "Next After",
+            "type": "integer"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "p7-run-read-v1",
+            "default": "p7-run-read-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "terminal": {
+            "title": "Terminal",
+            "type": "boolean"
+          },
+          "watermark": {
+            "title": "Watermark",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "watermark",
+          "terminal",
+          "next_after",
+          "events"
+        ],
+        "title": "EventPage",
+        "type": "object"
+      },
+      "EventView": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "event_id": {
+            "title": "Event Id",
+            "type": "integer"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          },
+          "schema_version": {
+            "const": "p7-run-event-v1",
+            "default": "p7-run-event-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id",
+          "type",
+          "created_at",
+          "payload"
+        ],
+        "title": "EventView",
+        "type": "object"
+      },
+      "Goal": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_doc_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Allowed Doc Ids",
+            "type": "array"
+          },
+          "manifest_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Manifest Sha256",
+            "type": "string"
+          },
+          "parser_version": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Parser Version",
+            "type": "string"
+          },
+          "peers": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Peers",
+            "type": "array"
+          },
+          "periods": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Periods",
+            "type": "array"
+          },
+          "subject": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "periods",
+          "allowed_doc_ids",
+          "parser_version",
+          "manifest_sha256"
+        ],
+        "title": "Goal",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "InputListPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InputSummaryView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": "p7-input-read-v1",
+            "default": "p7-input-read-v1",
+            "title": "Schema Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "InputListPage",
+        "type": "object"
+      },
+      "InputPeriodView": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          }
+        },
+        "required": [
+          "kind",
+          "end"
+        ],
+        "title": "InputPeriodView",
+        "type": "object"
+      },
+      "InputSummaryView": {
+        "additionalProperties": false,
+        "description": "当前主体可用于创建 run 的已登记输入；不返回事实/来源正文。",
+        "properties": {
+          "budget_limits": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Budget Limits",
+            "type": "object"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "document_count": {
+            "title": "Document Count",
+            "type": "integer"
+          },
+          "entity_id": {
+            "format": "uuid",
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "grant_version": {
+            "title": "Grant Version",
+            "type": "integer"
+          },
+          "input_sha256": {
+            "title": "Input Sha256",
+            "type": "string"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/InputPeriodView"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
+          "schema_version": {
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "subject_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Name"
+          }
+        },
+        "required": [
+          "input_sha256",
+          "schema_version",
+          "entity_id",
+          "currency",
+          "periods",
+          "document_count",
+          "budget_limits",
+          "grant_version"
+        ],
+        "title": "InputSummaryView",
+        "type": "object"
+      },
+      "OperationAccepted": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "boolean"
+          },
+          "cancel_requested_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Requested At"
+          },
+          "detail": {
+            "additionalProperties": true,
+            "title": "Detail",
+            "type": "object"
+          },
+          "duplicate": {
+            "default": false,
+            "title": "Duplicate",
+            "type": "boolean"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "accepted",
+          "status"
+        ],
+        "title": "OperationAccepted",
+        "type": "object"
+      },
+      "PlanStepRequest": {
+        "description": "计划内一个逻辑动作（未落库的业务参数）。",
+        "properties": {
+          "canonical_args": {
+            "additionalProperties": true,
+            "title": "Canonical Args",
+            "type": "object"
+          },
+          "logical_step_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Logical Step Id",
+            "type": "string"
+          },
+          "operation": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Operation",
+            "type": "string"
+          }
+        },
+        "required": [
+          "logical_step_id",
+          "operation"
+        ],
+        "title": "PlanStepRequest",
+        "type": "object"
+      },
+      "ReplayAttemptsPage": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "items": {
+              "$ref": "#/components/schemas/AttemptView"
+            },
+            "title": "Attempts",
+            "type": "array"
+          },
+          "event_total": {
+            "title": "Event Total",
+            "type": "integer"
+          },
+          "incomplete": {
+            "title": "Incomplete",
+            "type": "boolean"
+          },
+          "incomplete_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Incomplete Reasons",
+            "type": "array"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "p7-replay-paged-v1",
+            "default": "p7-replay-paged-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "watermark": {
+            "title": "Watermark",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "watermark",
+          "event_total",
+          "incomplete",
+          "incomplete_reasons",
+          "attempts"
+        ],
+        "title": "ReplayAttemptsPage",
+        "type": "object"
+      },
+      "ReplayPage": {
+        "additionalProperties": false,
+        "description": "冻结水位下的回放事件分页。\n\n`watermark` 在首次请求时冻结；后续游标同时绑定 run、过滤条件、schema 与水位，\n追加事件不会改变该历史页，也不会造成重复或漏项。",
+        "properties": {
+          "after": {
+            "title": "After",
+            "type": "integer"
+          },
+          "event_total": {
+            "title": "Event Total",
+            "type": "integer"
+          },
+          "event_types": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Event Types",
+            "type": "array"
+          },
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "next_after": {
+            "title": "Next After",
+            "type": "integer"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "p7-replay-paged-v1",
+            "default": "p7-replay-paged-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "step_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step Id"
+          },
+          "timeline": {
+            "items": {
+              "$ref": "#/components/schemas/EventView"
+            },
+            "title": "Timeline",
+            "type": "array"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
+          "watermark": {
+            "title": "Watermark",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "watermark",
+          "event_total",
+          "after",
+          "limit",
+          "next_after",
+          "has_more",
+          "timeline"
+        ],
+        "title": "ReplayPage",
+        "type": "object"
+      },
+      "ReplayView": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "items": {
+              "$ref": "#/components/schemas/AttemptView"
+            },
+            "title": "Attempts",
+            "type": "array"
+          },
+          "current_state": {
+            "$ref": "#/components/schemas/RunSnapshot"
+          },
+          "incomplete": {
+            "title": "Incomplete",
+            "type": "boolean"
+          },
+          "incomplete_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Incomplete Reasons",
+            "type": "array"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "p7-replay-v1",
+            "default": "p7-replay-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "timeline": {
+            "items": {
+              "$ref": "#/components/schemas/EventView"
+            },
+            "title": "Timeline",
+            "type": "array"
+          },
+          "watermark": {
+            "title": "Watermark",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "watermark",
+          "incomplete",
+          "incomplete_reasons",
+          "timeline",
+          "attempts",
+          "current_state"
+        ],
+        "title": "ReplayView",
+        "type": "object"
+      },
+      "ReportDocument": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "format": "uuid",
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "byte_size": {
+            "title": "Byte Size",
+            "type": "integer"
+          },
+          "bytes_sha256": {
+            "title": "Bytes Sha256",
+            "type": "string"
+          },
+          "claim_metrics": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimMetricView"
+            },
+            "title": "Claim Metrics",
+            "type": "array"
+          },
+          "decision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Id"
+          },
+          "document_names": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentNameView"
+            },
+            "title": "Document Names",
+            "type": "array"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          },
+          "published_sha256": {
+            "title": "Published Sha256",
+            "type": "string"
+          },
+          "report_key": {
+            "title": "Report Key",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "p7-report-read-v1",
+            "default": "p7-report-read-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "source_run_id": {
+            "format": "uuid",
+            "title": "Source Run Id",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source_run_id",
+          "report_key",
+          "artifact_id",
+          "published_sha256",
+          "bytes_sha256",
+          "byte_size",
+          "version",
+          "payload"
+        ],
+        "title": "ReportDocument",
+        "type": "object"
+      },
+      "ReportRef": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artifact Id"
+          },
+          "decision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Id"
+          },
+          "grant_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grant Version"
+          },
+          "published_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published Sha256"
+          },
+          "read_access": {
+            "default": "not_published",
+            "enum": [
+              "not_published",
+              "unregistered",
+              "never_granted",
+              "revoked",
+              "granted"
+            ],
+            "title": "Read Access",
+            "type": "string"
+          },
+          "readable": {
+            "default": false,
+            "title": "Readable",
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "published",
+              "unregistered",
+              "not_published"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "title": "ReportRef",
+        "type": "object"
+      },
+      "ResumeBody": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "minimum": 0.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "expected_version"
+        ],
+        "title": "ResumeBody",
+        "type": "object"
+      },
+      "RunListPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RunSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "schema_version": {
+            "const": "p7-run-read-v1",
+            "default": "p7-run-read-v1",
+            "title": "Schema Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "RunListPage",
+        "type": "object"
+      },
+      "RunSnapshot": {
+        "additionalProperties": false,
+        "description": "run 的当前状态；历史重建见 ReplayView，两者不混用。",
+        "properties": {
+          "allowed_operations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Allowed Operations",
+            "type": "array"
+          },
+          "budget_limits": {
+            "additionalProperties": true,
+            "title": "Budget Limits",
+            "type": "object"
+          },
+          "budget_snapshot": {
+            "additionalProperties": true,
+            "title": "Budget Snapshot",
+            "type": "object"
+          },
+          "cancel_requested_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Requested At"
+          },
+          "consumption_stopped": {
+            "title": "Consumption Stopped",
+            "type": "boolean"
+          },
+          "context_audit": {
+            "$ref": "#/components/schemas/ContextAuditSummary"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "event_watermark": {
+            "title": "Event Watermark",
+            "type": "integer"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "lease_expires_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lease Expires At"
+          },
+          "lease_held": {
+            "title": "Lease Held",
+            "type": "boolean"
+          },
+          "report": {
+            "$ref": "#/components/schemas/ReportRef"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "p7-run-read-v1",
+            "default": "p7-run-read-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/StepState"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace Id"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "workflow": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workflow"
+          }
+        },
+        "required": [
+          "run_id",
+          "kind",
+          "status",
+          "created_at",
+          "updated_at",
+          "consumption_stopped",
+          "lease_held",
+          "budget_limits",
+          "budget_snapshot",
+          "event_watermark",
+          "steps",
+          "report"
+        ],
+        "title": "RunSnapshot",
+        "type": "object"
+      },
+      "RunStepView": {
+        "properties": {
+          "attempt": {
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "logical_step_id": {
+            "title": "Logical Step Id",
+            "type": "string"
+          },
+          "operation": {
+            "title": "Operation",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "step_id": {
+            "format": "uuid",
+            "title": "Step Id",
+            "type": "string"
+          },
+          "step_seq": {
+            "title": "Step Seq",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "step_id",
+          "step_seq",
+          "logical_step_id",
+          "operation",
+          "status",
+          "attempt"
+        ],
+        "title": "RunStepView",
+        "type": "object"
+      },
+      "RunSummary": {
+        "additionalProperties": false,
+        "description": "运行列表的一行；不包含 lease owner、令牌或供应商正文。",
+        "properties": {
+          "cancel_requested_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Requested At"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "report_available": {
+            "title": "Report Available",
+            "type": "boolean"
+          },
+          "report_grant_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Grant Version"
+          },
+          "report_read_access": {
+            "default": "not_published",
+            "enum": [
+              "not_published",
+              "unregistered",
+              "never_granted",
+              "revoked",
+              "granted"
+            ],
+            "title": "Report Read Access",
+            "type": "string"
+          },
+          "report_readable": {
+            "default": false,
+            "title": "Report Readable",
+            "type": "boolean"
+          },
+          "report_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Version"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "workflow_phase": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workflow Phase"
+          }
+        },
+        "required": [
+          "run_id",
+          "kind",
+          "status",
+          "created_at",
+          "updated_at",
+          "report_available"
+        ],
+        "title": "RunSummary",
+        "type": "object"
+      },
+      "RunView": {
+        "description": "GET /runs/{id} 的 data。",
+        "properties": {
+          "budget_limits": {
+            "additionalProperties": true,
+            "title": "Budget Limits",
+            "type": "object"
+          },
+          "budget_snapshot": {
+            "additionalProperties": true,
+            "title": "Budget Snapshot",
+            "type": "object"
+          },
+          "cancel_requested_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Requested At"
+          },
+          "fencing_token": {
+            "title": "Fencing Token",
+            "type": "integer"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal"
+          },
+          "goal_locked_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal Locked At"
+          },
+          "goal_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal Sha256"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_event_id": {
+            "title": "Last Event Id",
+            "type": "integer"
+          },
+          "lease_expires_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lease Expires At"
+          },
+          "lease_held": {
+            "default": false,
+            "title": "Lease Held",
+            "type": "boolean"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/RunStepView"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace Id"
+          },
+          "workflow": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workflow"
+          }
+        },
+        "required": [
+          "run_id",
+          "kind",
+          "status",
+          "last_event_id",
+          "budget_limits",
+          "budget_snapshot",
+          "fencing_token"
+        ],
+        "title": "RunView",
+        "type": "object"
+      },
+      "SignoffDecisionView": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "bytes_sha256": {
+            "title": "Bytes Sha256",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "decision": {
+            "title": "Decision",
+            "type": "string"
+          },
+          "decision_id": {
+            "format": "uuid",
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "policy_version": {
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "report_key": {
+            "title": "Report Key",
+            "type": "string"
+          },
+          "serialization_version": {
+            "title": "Serialization Version",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "decision_id",
+          "report_key",
+          "version",
+          "decision",
+          "actor_id",
+          "reason",
+          "bytes_sha256",
+          "serialization_version",
+          "policy_version",
+          "created_at"
+        ],
+        "title": "SignoffDecisionView",
+        "type": "object"
+      },
+      "SignoffDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "blockers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Blockers",
+            "type": "array"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/SignoffDecisionView"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "item": {
+            "$ref": "#/components/schemas/SignoffSummary"
+          },
+          "schema_version": {
+            "const": "p7-signoff-read-v1",
+            "default": "p7-signoff-read-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "server_time": {
+            "title": "Server Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "server_time",
+          "item",
+          "history"
+        ],
+        "title": "SignoffDetail",
+        "type": "object"
+      },
+      "SignoffListPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SignoffSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Offset"
+          },
+          "schema_version": {
+            "const": "p7-signoff-read-v1",
+            "default": "p7-signoff-read-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "server_time": {
+            "title": "Server Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "server_time",
+          "items"
+        ],
+        "title": "SignoffListPage",
+        "type": "object"
+      },
+      "SignoffRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "bytes_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Bytes Sha256",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "approve",
+              "reject",
+              "withdraw"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "expected_version": {
+            "minimum": 0.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "published_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Published Sha256",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "expected_version",
+          "published_sha256",
+          "bytes_sha256",
+          "decision",
+          "reason"
+        ],
+        "title": "SignoffRequest",
+        "type": "object"
+      },
+      "SignoffSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "format": "uuid",
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "bytes_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bytes Sha256"
+          },
+          "can_read": {
+            "title": "Can Read",
+            "type": "boolean"
+          },
+          "can_sign": {
+            "title": "Can Sign",
+            "type": "boolean"
+          },
+          "current_decision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Decision"
+          },
+          "decision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Id"
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignoffDecisionView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "published_sha256": {
+            "title": "Published Sha256",
+            "type": "string"
+          },
+          "read_grant_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read Grant Version"
+          },
+          "report_key": {
+            "title": "Report Key",
+            "type": "string"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "run_kind": {
+            "title": "Run Kind",
+            "type": "string"
+          },
+          "run_status": {
+            "title": "Run Status",
+            "type": "string"
+          },
+          "signoff_grant_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signoff Grant Version"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "report_key",
+          "artifact_id",
+          "published_sha256",
+          "version",
+          "can_read",
+          "can_sign",
+          "run_status",
+          "run_kind"
+        ],
+        "title": "SignoffSummary",
+        "type": "object"
+      },
+      "SourceBlockView": {
+        "additionalProperties": false,
+        "properties": {
+          "bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bbox"
+          },
+          "block_id": {
+            "format": "uuid",
+            "title": "Block Id",
+            "type": "string"
+          },
+          "block_type": {
+            "title": "Block Type",
+            "type": "string"
+          },
+          "order_index": {
+            "title": "Order Index",
+            "type": "integer"
+          },
+          "page_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page No"
+          },
+          "source_anchor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Anchor"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "block_id",
+          "order_index",
+          "block_type",
+          "text"
+        ],
+        "title": "SourceBlockView",
+        "type": "object"
+      },
+      "SourceCellView": {
+        "additionalProperties": false,
+        "properties": {
+          "cell_id": {
+            "format": "uuid",
+            "title": "Cell Id",
+            "type": "string"
+          },
+          "col": {
+            "title": "Col",
+            "type": "integer"
+          },
+          "col_span": {
+            "default": 1,
+            "title": "Col Span",
+            "type": "integer"
+          },
+          "header_path": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Header Path",
+            "type": "array"
+          },
+          "is_header": {
+            "default": false,
+            "title": "Is Header",
+            "type": "boolean"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          },
+          "row_span": {
+            "default": 1,
+            "title": "Row Span",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "value_type": {
+            "title": "Value Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cell_id",
+          "row",
+          "col",
+          "text",
+          "value_type"
+        ],
+        "title": "SourceCellView",
+        "type": "object"
+      },
+      "SourceHtmlView": {
+        "additionalProperties": false,
+        "properties": {
+          "citation_id": {
+            "format": "uuid",
+            "title": "Citation Id",
+            "type": "string"
+          },
+          "citation_no": {
+            "title": "Citation No",
+            "type": "integer"
+          },
+          "doc_id": {
+            "format": "uuid",
+            "title": "Doc Id",
+            "type": "string"
+          },
+          "file_sha256": {
+            "title": "File Sha256",
+            "type": "string"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "paragraphs": {
+            "items": {
+              "$ref": "#/components/schemas/SourceParagraphView"
+            },
+            "title": "Paragraphs",
+            "type": "array"
+          },
+          "renderer_version": {
+            "const": "p7-safe-json-v1",
+            "default": "p7-safe-json-v1",
+            "title": "Renderer Version",
+            "type": "string"
+          },
+          "report_artifact_id": {
+            "format": "uuid",
+            "title": "Report Artifact Id",
+            "type": "string"
+          },
+          "report_bytes_sha256": {
+            "title": "Report Bytes Sha256",
+            "type": "string"
+          },
+          "report_key": {
+            "title": "Report Key",
+            "type": "string"
+          },
+          "report_published_sha256": {
+            "title": "Report Published Sha256",
+            "type": "string"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "p7-source-html-v1",
+            "default": "p7-source-html-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "source_kind": {
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "supports": {
+            "title": "Supports",
+            "type": "string"
+          },
+          "table": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceTableView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceTableTargetView"
+              },
+              {
+                "$ref": "#/components/schemas/SourceNarrativeTargetView"
+              }
+            ],
+            "title": "Target"
+          }
+        },
+        "required": [
+          "run_id",
+          "report_key",
+          "report_artifact_id",
+          "report_published_sha256",
+          "report_bytes_sha256",
+          "doc_id",
+          "file_sha256",
+          "source_kind",
+          "citation_no",
+          "citation_id",
+          "supports",
+          "target"
+        ],
+        "title": "SourceHtmlView",
+        "type": "object"
+      },
+      "SourceNarrativeTargetView": {
+        "additionalProperties": false,
+        "properties": {
+          "block_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Block Ids",
+            "type": "array"
+          },
+          "end": {
+            "title": "End",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "narrative",
+            "default": "narrative",
+            "title": "Kind",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "raw_text": {
+            "title": "Raw Text",
+            "type": "string"
+          },
+          "source_anchor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Anchor"
+          },
+          "start": {
+            "title": "Start",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "block_ids",
+          "start",
+          "end",
+          "raw_text"
+        ],
+        "title": "SourceNarrativeTargetView",
+        "type": "object"
+      },
+      "SourceParagraphView": {
+        "additionalProperties": false,
+        "properties": {
+          "block_id": {
+            "format": "uuid",
+            "title": "Block Id",
+            "type": "string"
+          },
+          "block_type": {
+            "title": "Block Type",
+            "type": "string"
+          },
+          "highlight_end_utf16": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Highlight End Utf16"
+          },
+          "highlight_start_utf16": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Highlight Start Utf16"
+          },
+          "is_target": {
+            "default": false,
+            "title": "Is Target",
+            "type": "boolean"
+          },
+          "order_index": {
+            "title": "Order Index",
+            "type": "integer"
+          },
+          "page_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page No"
+          },
+          "source_anchor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Anchor"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "block_id",
+          "order_index",
+          "block_type",
+          "text"
+        ],
+        "title": "SourceParagraphView",
+        "type": "object"
+      },
+      "SourcePdfPageView": {
+        "additionalProperties": false,
+        "description": "未旋转 CropBox 的页面几何；bbox 只在该坐标系内解释。\n\n- `cropbox`/`mediabox` 为 PyMuPDF 的 top-left/y-down 表示；\n- `width`/`height` 是未旋转 CropBox 宽高，不含 `/Rotate`；\n- 目标 bbox 以未旋转 CropBox 左上角为原点、x 向右、y 向下；不要用\n  `cropbox[3]` 直接作为 PDF.js 的纵向基准（见前端 `pdf-geometry.ts`）。",
+        "properties": {
+          "coordinate_system": {
+            "const": "pdf_points_top_left",
+            "default": "pdf_points_top_left",
+            "title": "Coordinate System",
+            "type": "string"
+          },
+          "cropbox": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Cropbox",
+            "type": "array"
+          },
+          "height": {
+            "title": "Height",
+            "type": "number"
+          },
+          "mediabox": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Mediabox",
+            "type": "array"
+          },
+          "page_no": {
+            "title": "Page No",
+            "type": "integer"
+          },
+          "rotation": {
+            "title": "Rotation",
+            "type": "integer"
+          },
+          "width": {
+            "title": "Width",
+            "type": "number"
+          }
+        },
+        "required": [
+          "page_no",
+          "width",
+          "height",
+          "rotation",
+          "cropbox",
+          "mediabox"
+        ],
+        "title": "SourcePdfPageView",
+        "type": "object"
+      },
+      "SourcePdfTargetView": {
+        "additionalProperties": false,
+        "properties": {
+          "bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bbox"
+          },
+          "bbox_source": {
+            "enum": [
+              "citation",
+              "block",
+              "none"
+            ],
+            "title": "Bbox Source",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "table_cell",
+              "narrative",
+              "page"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "page_no": {
+            "title": "Page No",
+            "type": "integer"
+          },
+          "precision": {
+            "enum": [
+              "region",
+              "page"
+            ],
+            "title": "Precision",
+            "type": "string"
+          },
+          "raw_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Text"
+          }
+        },
+        "required": [
+          "kind",
+          "page_no",
+          "precision",
+          "bbox_source"
+        ],
+        "title": "SourcePdfTargetView",
+        "type": "object"
+      },
+      "SourcePdfView": {
+        "additionalProperties": false,
+        "properties": {
+          "citation_id": {
+            "format": "uuid",
+            "title": "Citation Id",
+            "type": "string"
+          },
+          "citation_no": {
+            "title": "Citation No",
+            "type": "integer"
+          },
+          "doc_id": {
+            "format": "uuid",
+            "title": "Doc Id",
+            "type": "string"
+          },
+          "file_sha256": {
+            "title": "File Sha256",
+            "type": "string"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "page": {
+            "$ref": "#/components/schemas/SourcePdfPageView"
+          },
+          "page_count": {
+            "title": "Page Count",
+            "type": "integer"
+          },
+          "renderer_version": {
+            "const": "p7-safe-pdf-v1",
+            "default": "p7-safe-pdf-v1",
+            "title": "Renderer Version",
+            "type": "string"
+          },
+          "report_artifact_id": {
+            "format": "uuid",
+            "title": "Report Artifact Id",
+            "type": "string"
+          },
+          "report_bytes_sha256": {
+            "title": "Report Bytes Sha256",
+            "type": "string"
+          },
+          "report_key": {
+            "title": "Report Key",
+            "type": "string"
+          },
+          "report_published_sha256": {
+            "title": "Report Published Sha256",
+            "type": "string"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "p7-source-pdf-v1",
+            "default": "p7-source-pdf-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "source_kind": {
+            "enum": [
+              "native_pdf",
+              "scanned_pdf"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "supports": {
+            "title": "Supports",
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/SourcePdfTargetView"
+          }
+        },
+        "required": [
+          "run_id",
+          "report_key",
+          "report_artifact_id",
+          "report_published_sha256",
+          "report_bytes_sha256",
+          "doc_id",
+          "file_sha256",
+          "source_kind",
+          "citation_no",
+          "citation_id",
+          "supports",
+          "page_count",
+          "page",
+          "target"
+        ],
+        "title": "SourcePdfView",
+        "type": "object"
+      },
+      "SourceTableTargetView": {
+        "additionalProperties": false,
+        "properties": {
+          "cell_id": {
+            "format": "uuid",
+            "title": "Cell Id",
+            "type": "string"
+          },
+          "col": {
+            "title": "Col",
+            "type": "integer"
+          },
+          "column_header": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column Header"
+          },
+          "header_path": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Header Path",
+            "type": "array"
+          },
+          "kind": {
+            "const": "table_cell",
+            "default": "table_cell",
+            "title": "Kind",
+            "type": "string"
+          },
+          "raw_text": {
+            "title": "Raw Text",
+            "type": "string"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          },
+          "row_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Label"
+          },
+          "table_id": {
+            "format": "uuid",
+            "title": "Table Id",
+            "type": "string"
+          },
+          "table_ordinal": {
+            "title": "Table Ordinal",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "table_id",
+          "table_ordinal",
+          "row",
+          "col",
+          "cell_id",
+          "raw_text"
+        ],
+        "title": "SourceTableTargetView",
+        "type": "object"
+      },
+      "SourceTableView": {
+        "additionalProperties": false,
+        "properties": {
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/SourceCellView"
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "header_rows": {
+            "title": "Header Rows",
+            "type": "integer"
+          },
+          "n_cols": {
+            "title": "N Cols",
+            "type": "integer"
+          },
+          "n_rows": {
+            "title": "N Rows",
+            "type": "integer"
+          },
+          "ordinal": {
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "period_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Hint"
+          },
+          "scale": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scale"
+          },
+          "statement_kind": {
+            "title": "Statement Kind",
+            "type": "string"
+          },
+          "table_id": {
+            "format": "uuid",
+            "title": "Table Id",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "table_id",
+          "ordinal",
+          "n_rows",
+          "n_cols",
+          "header_rows",
+          "statement_kind",
+          "cells"
+        ],
+        "title": "SourceTableView",
+        "type": "object"
+      },
+      "SourceTextView": {
+        "additionalProperties": false,
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/SourceBlockView"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "doc_id": {
+            "format": "uuid",
+            "title": "Doc Id",
+            "type": "string"
+          },
+          "file_sha256": {
+            "title": "File Sha256",
+            "type": "string"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "page_count": {
+            "title": "Page Count",
+            "type": "integer"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "p7-source-text-v1",
+            "default": "p7-source-text-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "source_kind": {
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "total_blocks": {
+            "title": "Total Blocks",
+            "type": "integer"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "run_id",
+          "doc_id",
+          "file_sha256",
+          "source_kind",
+          "page_count",
+          "total_blocks",
+          "offset",
+          "limit",
+          "truncated",
+          "blocks"
+        ],
+        "title": "SourceTextView",
+        "type": "object"
+      },
+      "StepState": {
+        "additionalProperties": false,
+        "properties": {
+          "attempt": {
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "logical_step_id": {
+            "title": "Logical Step Id",
+            "type": "string"
+          },
+          "operation": {
+            "title": "Operation",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "step_id": {
+            "format": "uuid",
+            "title": "Step Id",
+            "type": "string"
+          },
+          "step_seq": {
+            "title": "Step Seq",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "step_id",
+          "step_seq",
+          "logical_step_id",
+          "operation",
+          "status",
+          "attempt"
+        ],
+        "title": "StepState",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "WorkflowRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "diligence_input_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diligence Input Sha256"
+          },
+          "goal": {
+            "$ref": "#/components/schemas/Goal"
+          },
+          "scenario": {
+            "default": "pass",
+            "enum": [
+              "pass",
+              "repair",
+              "approval"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "title": "WorkflowRequest",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "note": "P7 读取面子集；由 scripts/export_p7_openapi.py 生成，勿手改",
+    "title": "FinTrace API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/p7/approvals": {
+      "get": {
+        "operationId": "list_p7_approvals_api_v1_p7_approvals_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "statuses",
+            "required": false,
+            "schema": {
+              "default": "pending",
+              "maxLength": 200,
+              "title": "Statuses",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "run_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Run Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ApprovalListPage_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "P7 工具动作许可列表（当前主体请求范围）",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/approvals/{approval_id}": {
+      "get": {
+        "operationId": "get_p7_approval_api_v1_p7_approvals__approval_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "approval_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Approval Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ApprovalDetail_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "P7 审批详情与历史决定",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/inputs": {
+      "get": {
+        "operationId": "list_inputs_endpoint_api_v1_p7_inputs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_InputListPage_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "P7 当前主体可用的已登记输入与预算天花板",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/runs": {
+      "get": {
+        "operationId": "list_runs_endpoint_api_v1_p7_runs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "report_available",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Report Available"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_RunListPage_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "P7 可见运行列表（键集分页）",
+        "tags": [
+          "p7"
+        ]
+      },
+      "post": {
+        "operationId": "create_p7_run_api_v1_p7_runs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_RunView_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "P7 创建服务端已登记输入的尽调",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/runs/{run_id}": {
+      "get": {
+        "operationId": "get_run_snapshot_api_v1_p7_runs__run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_RunSnapshot_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "P7 运行快照（当前状态 + 事件水位）",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/runs/{run_id}/cancel": {
+      "post": {
+        "operationId": "cancel_run_endpoint_api_v1_p7_runs__run_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_OperationAccepted_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "登记 P7 取消意图（不等待终态）",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/runs/{run_id}/citations/{citation_id}": {
+      "get": {
+        "operationId": "get_citation_api_v1_p7_runs__run_id__citations__citation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "citation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Citation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CitationView_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "P7 引用与计算依赖展开",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/runs/{run_id}/claims/{claim_id}": {
+      "get": {
+        "operationId": "get_claim_api_v1_p7_runs__run_id__claims__claim_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "claim_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Claim Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ClaimDocument_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "P7 数字声明与输入来源",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/runs/{run_id}/contexts/{step_id}": {
+      "get": {
+        "operationId": "get_context_audits_api_v1_p7_runs__run_id__contexts__step_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "step_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Step Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ContextAuditPage_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "P7 步骤上下文组装/压缩审计",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/runs/{run_id}/cost": {
+      "get": {
+        "operationId": "get_run_cost_api_v1_p7_runs__run_id__cost_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CostView_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "P7 用量、费用与预算敞口",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/runs/{run_id}/events": {
+      "get": {
+        "operationId": "get_run_events_api_v1_p7_runs__run_id__events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "After",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 256,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_EventPage_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "P7 事件分页（run 内游标）",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/runs/{run_id}/replay": {
+      "get": {
+        "operationId": "get_run_replay_api_v1_p7_runs__run_id__replay_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "watermark",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Watermark"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ReplayView_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "P7 历史回放（冻结水位，零执行）",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/runs/{run_id}/replay/attempts": {
+      "get": {
+        "operationId": "get_replay_attempts_api_v1_p7_runs__run_id__replay_attempts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "watermark",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Watermark"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ReplayAttemptsPage_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "P7 冻结水位内的全部历史尝试重建",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/runs/{run_id}/replay/page": {
+      "get": {
+        "operationId": "get_replay_page_api_v1_p7_runs__run_id__replay_page_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 1024,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "watermark",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Watermark"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 256,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "step_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Step Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ReplayPage_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "P7 冻结水位回放分页（游标绑定 run/过滤/schema/水位）",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/runs/{run_id}/report": {
+      "get": {
+        "operationId": "get_run_report_api_v1_p7_runs__run_id__report_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ReportDocument_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "P7 已发布报告（固定发布版本）",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/runs/{run_id}/resume": {
+      "post": {
+        "operationId": "resume_run_endpoint_api_v1_p7_runs__run_id__resume_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResumeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_OperationAccepted_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "登记 P7 恢复意图（复用 P4-B 命令语义）",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/runs/{run_id}/signoff": {
+      "post": {
+        "operationId": "post_p7_signoff_api_v1_p7_runs__run_id__signoff_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignoffRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_SignoffDecisionView_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "P7 报告内容签核（复用 P6 版本与幂等语义，不依赖导出开关）",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/runs/{run_id}/sources/{doc_id}/file": {
+      "get": {
+        "operationId": "get_source_file_api_v1_p7_runs__run_id__sources__doc_id__file_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "doc_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Doc Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Range",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Range"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "P7 原件字节（Range；仅限报告引用到的来源）",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/runs/{run_id}/sources/{doc_id}/html": {
+      "get": {
+        "operationId": "get_source_html_api_v1_p7_runs__run_id__sources__doc_id__html_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "doc_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Doc Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "报告内 1 起的引用序号",
+            "in": "query",
+            "name": "citation",
+            "required": true,
+            "schema": {
+              "description": "报告内 1 起的引用序号",
+              "minimum": 1,
+              "title": "Citation",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_SourceHtmlView_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "P7 HTML 来源安全阅读表示与精确引用目标（F1b）",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/runs/{run_id}/sources/{doc_id}/pdf": {
+      "get": {
+        "operationId": "get_source_pdf_api_v1_p7_runs__run_id__sources__doc_id__pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "doc_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Doc Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "报告内 1 起的引用序号",
+            "in": "query",
+            "name": "citation",
+            "required": true,
+            "schema": {
+              "description": "报告内 1 起的引用序号",
+              "minimum": 1,
+              "title": "Citation",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_SourcePdfView_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "P7 PDF 来源页/区域定位（F1c）",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/runs/{run_id}/sources/{doc_id}/text": {
+      "get": {
+        "operationId": "get_source_text_api_v1_p7_runs__run_id__sources__doc_id__text_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "doc_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Doc Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_SourceTextView_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "P7 原件安全块文本（HTML/PDF 段落定位）",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/runs/{run_id}/stream": {
+      "get": {
+        "operationId": "stream_run_events_api_v1_p7_runs__run_id__stream_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "After",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "last-event-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last-Event-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "P7 认证 SSE（每批重验权限，终态追平后收流）",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/signoffs": {
+      "get": {
+        "operationId": "list_p7_signoffs_api_v1_p7_signoffs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_SignoffListPage_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "P7 当前主体可审阅/签核的报告列表",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/signoffs/{run_id}": {
+      "get": {
+        "operationId": "get_p7_signoff_api_v1_p7_signoffs__run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_SignoffDetail_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "P7 报告签核状态与不可变历史",
+        "tags": [
+          "p7"
+        ]
+      }
+    }
+  }
+}

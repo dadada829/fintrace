@@ -20,9 +20,14 @@ from app.api.schemas.read_models import (
     MAX_EVENT_LIMIT,
     MAX_PAGE_SIZE,
     MAX_REPLAY_EVENTS,
+    MAX_REPLAY_PAGE_SIZE,
+    MAX_REPLAY_SCAN_EVENTS,
     SSE_BATCH,
     TERMINAL_RUN_STATUSES,
+    ContextAuditSummary,
     EventPage,
+    ReplayAttemptsPage,
+    ReplayPage,
     ReplayView,
     ReportRef,
     RunListPage,
@@ -31,14 +36,19 @@ from app.api.schemas.read_models import (
     StepState,
     isoformat,
 )
-from app.db.models.diligence import DiligencePublication
-from app.db.models.report_exports import ReportAuthority
+from app.db.models.diligence import DiligenceArtifact, DiligencePublication
+from app.db.models.report_exports import ReportAuthority, ReportGrant
 from app.db.models.runs import Run, RunEvent, RunStatus, RunStep
 from app.db.models.workflow import RunWorkflow
 from app.errors import ValidationError
 from app.gating.identity import Permission, Principal
-from app.gating.run_access import load_run_for_view
+from app.gating.run_access import (
+    allowed_run_operations,
+    load_run_for_view,
+    report_read_access,
+)
 from app.runs import cursor as cursor_module
+from app.runs import replay_cursor
 from app.runs.event_projection import build_attempts, event_view
 
 
@@ -131,6 +141,22 @@ async def list_runs(
         if run_ids
         else {}
     )
+    report_keys = [row.report_key for row in authorities.values()]
+    grants = (
+        {
+            row.report_key: row
+            for row in (
+                await session.scalars(
+                    select(ReportGrant).where(
+                        ReportGrant.report_key.in_(report_keys),
+                        ReportGrant.principal_id == principal.principal_id,
+                    )
+                )
+            ).all()
+        }
+        if report_keys
+        else {}
+    )
     workflows = (
         {
             row.run_id: row
@@ -141,21 +167,42 @@ async def list_runs(
         if run_ids
         else {}
     )
-    items = [
-        RunSummary(
-            run_id=row.run_id,
-            kind=row.kind,
-            status=row.status.value,
-            created_at=isoformat(row.created_at) or "",
-            updated_at=isoformat(row.updated_at) or "",
-            finished_at=isoformat(row.finished_at),
-            cancel_requested_at=isoformat(row.cancel_requested_at),
-            report_available=row.run_id in published,
-            report_version=(authorities[row.run_id].version if row.run_id in authorities else None),
-            workflow_phase=(workflows[row.run_id].phase if row.run_id in workflows else None),
+
+    def read_state(row: Run) -> tuple[bool, str, int | None]:
+        if row.run_id not in published:
+            return False, "not_published", None
+        authority = authorities.get(row.run_id)
+        if authority is None:
+            return False, "unregistered", None
+        grant = grants.get(authority.report_key)
+        if grant is None:
+            return False, "never_granted", None
+        if "read" in set(grant.rights or ()):
+            return True, "granted", grant.version
+        return False, "revoked", grant.version
+
+    items = []
+    for row in page:
+        readable, read_access, grant_version = read_state(row)
+        items.append(
+            RunSummary(
+                run_id=row.run_id,
+                kind=row.kind,
+                status=row.status.value,
+                created_at=isoformat(row.created_at) or "",
+                updated_at=isoformat(row.updated_at) or "",
+                finished_at=isoformat(row.finished_at),
+                cancel_requested_at=isoformat(row.cancel_requested_at),
+                report_available=row.run_id in published,
+                report_version=(
+                    authorities[row.run_id].version if row.run_id in authorities else None
+                ),
+                workflow_phase=(workflows[row.run_id].phase if row.run_id in workflows else None),
+                report_readable=readable,
+                report_read_access=read_access,
+                report_grant_version=grant_version,
+            )
         )
-        for row in page
-    ]
     return RunListPage(items=items, next_cursor=next_cursor)
 
 
@@ -171,10 +218,21 @@ async def run_snapshot(
         ).all()
     )
     workflow: dict[str, Any] | None = None
+    workflow_resumable = False
     if run.kind == "due_diligence":
+        from app.workflow.domain import Phase
         from app.workflow.repository import read_progress
 
         workflow = await read_progress(session, run_id)
+        wf = await session.get(RunWorkflow, run_id)
+        # 与 workflow.resume 的前提一致：只有服务端登记了恢复阶段、且不是等待
+        # 外部审批的挂起，才把 resume 作为建议操作返回。
+        workflow_resumable = (
+            wf is not None
+            and wf.phase == Phase.SUSPENDED
+            and wf.resume_phase is not None
+            and wf.block_reason != "approval_required"
+        )
     elif run.kind == "governed_tools":
         row = await session.get(RunWorkflow, run_id)
         workflow = (
@@ -190,13 +248,17 @@ async def run_snapshot(
     authority = await session.scalar(
         select(ReportAuthority).where(ReportAuthority.source_run_id == run_id)
     )
+    read_access, readable, grant_version = await report_read_access(
+        session, principal, run_id, authority
+    )
     if publication is None:
-        report = ReportRef(state="not_published")
+        report = ReportRef(state="not_published", read_access="not_published")
     elif authority is None:
         report = ReportRef(
             state="unregistered",
             artifact_id=publication.artifact_id,
             published_sha256=publication.sha256,
+            read_access=read_access,
         )
     else:
         report = ReportRef(
@@ -205,6 +267,30 @@ async def run_snapshot(
             published_sha256=authority.published_sha256,
             version=authority.version,
             decision_id=authority.decision_id,
+            readable=readable,
+            read_access=read_access,
+            grant_version=grant_version,
+        )
+    audit_config = (run.execution_config or {}).get("p7_context_audit")
+    audit_summary = ContextAuditSummary()
+    if isinstance(audit_config, dict):
+        audit_count = await session.scalar(
+            select(func.count())
+            .select_from(DiligenceArtifact)
+            .where(
+                DiligenceArtifact.run_id == run_id,
+                DiligenceArtifact.business_key.like("p7-context/%"),
+            )
+        )
+        audit_summary = ContextAuditSummary(
+            enabled=bool(audit_config.get("enabled")) if "enabled" in audit_config else None,
+            policy_version=audit_config.get("policy_version")
+            if isinstance(audit_config.get("policy_version"), str)
+            else None,
+            template_version=audit_config.get("template_version")
+            if isinstance(audit_config.get("template_version"), str)
+            else None,
+            audit_count=int(audit_count or 0),
         )
     return RunSnapshot(
         run_id=run.run_id,
@@ -237,6 +323,10 @@ async def run_snapshot(
         ],
         workflow=workflow,
         report=report,
+        allowed_operations=allowed_run_operations(
+            principal, run, workflow_resumable=workflow_resumable
+        ),
+        context_audit=audit_summary,
     )
 
 
@@ -342,10 +432,168 @@ async def replay(
     )
 
 
+async def replay_page(
+    session: AsyncSession,
+    principal: Principal,
+    run_id: uuid.UUID,
+    *,
+    cursor: str | None,
+    watermark: int | None,
+    after: int | None,
+    limit: int,
+    type_: str | None,
+    step_id: uuid.UUID | None,
+) -> ReplayPage:
+    """冻结水位的事件分页；游标绑定 run/过滤条件/schema/水位。"""
+    run = await load_run_for_view(session, principal, run_id)
+    if not 1 <= limit <= MAX_REPLAY_PAGE_SIZE:
+        raise ValidationError("回放分页大小超出上限", details={"max_limit": MAX_REPLAY_PAGE_SIZE})
+    if type_ is not None and (not type_.strip() or len(type_) > 128):
+        raise ValidationError("事件类型过滤非法")
+    type_ = type_.strip() if type_ is not None else None
+
+    bound: int
+    position: int
+    try:
+        if cursor is not None:
+            peeked = replay_cursor.peek_replay_cursor(cursor)
+            if peeked.run_id != run_id:
+                raise replay_cursor.ReplayCursorError("回放游标不属于当前任务")
+            if watermark is not None and watermark != peeked.watermark:
+                raise replay_cursor.ReplayCursorError("回放游标水位与请求参数不一致")
+            bound = peeked.watermark
+            position = peeked.after
+        else:
+            bound = run.event_seq if watermark is None else watermark
+            position = 0 if after is None else after
+    except replay_cursor.ReplayCursorError as exc:
+        raise ValidationError(str(exc)) from exc
+
+    if bound < 0 or bound > run.event_seq:
+        raise ValidationError(
+            "回放水位超出当前 run 范围",
+            details={"watermark": bound, "current": run.event_seq},
+        )
+    if position < 0 or position > bound:
+        raise ValidationError(
+            "回放游标超出冻结水位范围",
+            details={"after": position, "watermark": bound},
+        )
+    digest = replay_cursor.filter_sha256(type_=type_, step_id=step_id, watermark=bound)
+    if cursor is not None:
+        try:
+            decoded = replay_cursor.decode_replay_cursor(
+                cursor, run_id=run_id, expected_filters_sha256=digest
+            )
+        except replay_cursor.ReplayCursorError as exc:
+            raise ValidationError(str(exc)) from exc
+        position = decoded.after
+
+    conditions = [RunEvent.run_id == run_id, RunEvent.event_id <= bound]
+    if type_ is not None:
+        conditions.append(RunEvent.type == type_)
+    if step_id is not None:
+        conditions.append(RunEvent.payload["step_id"].astext == str(step_id))
+
+    total = await session.scalar(select(func.count()).select_from(RunEvent).where(*conditions))
+    rows = list(
+        (
+            await session.scalars(
+                select(RunEvent)
+                .where(*conditions, RunEvent.event_id > position)
+                .order_by(RunEvent.event_id)
+                .limit(limit + 1)
+            )
+        ).all()
+    )
+    has_more = len(rows) > limit
+    page = rows[:limit]
+    next_after = page[-1].event_id if page else position
+    event_types = list(
+        (
+            await session.scalars(
+                select(RunEvent.type)
+                .where(RunEvent.run_id == run_id, RunEvent.event_id <= bound)
+                .distinct()
+                .order_by(RunEvent.type)
+            )
+        ).all()
+    )
+    return ReplayPage(
+        run_id=run_id,
+        watermark=bound,
+        event_total=int(total or 0),
+        after=position,
+        limit=limit,
+        type=type_,
+        step_id=step_id,
+        event_types=event_types,
+        next_after=next_after,
+        next_cursor=(
+            replay_cursor.encode_replay_cursor(
+                run_id=run_id, watermark=bound, after=next_after, filters_sha256=digest
+            )
+            if has_more
+            else None
+        ),
+        has_more=has_more,
+        timeline=[event_view(row) for row in page],
+    )
+
+
+async def replay_attempts(
+    session: AsyncSession,
+    principal: Principal,
+    run_id: uuid.UUID,
+    *,
+    watermark: int | None,
+) -> ReplayAttemptsPage:
+    """在冻结水位内重建全部尝试；超过扫描上限时受控失败，不静默截断。"""
+    run = await load_run_for_view(session, principal, run_id)
+    bound = run.event_seq if watermark is None else watermark
+    if bound < 0 or bound > run.event_seq:
+        raise ValidationError(
+            "回放水位超出当前 run 范围",
+            details={"watermark": bound, "current": run.event_seq},
+        )
+    total = await session.scalar(
+        select(func.count())
+        .select_from(RunEvent)
+        .where(RunEvent.run_id == run_id, RunEvent.event_id <= bound)
+    )
+    event_total = int(total or 0)
+    if event_total > MAX_REPLAY_SCAN_EVENTS:
+        raise ValidationError(
+            "回放尝试重建超过扫描上限，请缩小回放范围",
+            details={"events": event_total, "max_events": MAX_REPLAY_SCAN_EVENTS},
+        )
+    events = list(
+        (
+            await session.scalars(
+                select(RunEvent)
+                .where(RunEvent.run_id == run_id, RunEvent.event_id <= bound)
+                .order_by(RunEvent.event_id)
+            )
+        ).all()
+    )
+    attempts, reasons, _ = build_attempts(events)
+    reasons = list(dict.fromkeys(reasons))
+    return ReplayAttemptsPage(
+        run_id=run_id,
+        watermark=bound,
+        event_total=event_total,
+        incomplete=bool(reasons) or any(not item.complete for item in attempts),
+        incomplete_reasons=reasons,
+        attempts=attempts,
+    )
+
+
 __all__ = [
     "events_page",
     "list_runs",
     "raw_events_after",
     "replay",
+    "replay_attempts",
+    "replay_page",
     "run_snapshot",
 ]

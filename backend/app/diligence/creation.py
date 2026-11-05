@@ -93,6 +93,19 @@ async def create_diligence(
             )
         return await existing_request(session, namespace, request_id, digest)
 
+    async def authorized_create(session: AsyncSession) -> None:
+        if creator is None:
+            return
+        from app.diligence import input_access
+
+        await input_access.authorize_create_in_transaction(
+            session,
+            principal=creator,
+            input_sha256=input_sha256,
+            budget_limits=budget_limits,
+            expected_inputs=inputs,
+        )
+
     return await core.create_run(
         factory,
         kind="due_diligence",
@@ -109,4 +122,5 @@ async def create_diligence(
         workflow_request=body.model_dump(mode="json"),
         create_request=(namespace, request_id, digest),
         existing_request=authorized_existing if creator is not None else None,
+        precondition=authorized_create,
     )
