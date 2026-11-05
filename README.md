@@ -332,6 +332,8 @@ GET /api/v1/meta/config        # 生效值（密钥只显示 configured/missing�
 
 ## 质量门
 
+当前后端验证按代码变化选择受影响模块和相关回归，复用仍有效的已有结果；提交时保留锁文件、密钥、格式等轻量检查，不自动跑全量测试。需要全量非集成测试时使用 `pre-commit run backend-pytest-fast --hook-stage manual --all-files`；完整质量门入口仍为 `make check` 或 `python scripts/dev.py check`。
+
 下表是 2026-09-30 P0 关闭时的同源快照，不是当前工作树的全量测试成绩。后续限定范围结果分别见
 [P3 基础离线交付](docs/implementation/2026-10-16-p3-basic-rag-delivery.md)和[P4 最新工程验收](docs/implementation/2026-10-17-p4-cancel-and-live-sse.md)；
 不能相加或拼成新的全项目通过结论。本次文档同步仅做静态/证据核对，不重跑业务或数据库验收。

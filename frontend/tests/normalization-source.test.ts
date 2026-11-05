@@ -20,6 +20,14 @@ const proof = {
 };
 
 describe("费用归一来源说明", () => {
+  it("新版无损证明包沿用服务端摘要和原始金额字符串", () => {
+    const parsed = citationSourceSchema.parse({ ...source, normalization_proof: {
+      ...proof, version: "p5-b3-note-value-v2",
+    } });
+    const markup = renderToStaticMarkup(createElement(NormalizationDetails, { source: parsed }));
+    expect(markup).toContain("<dt>原格数值</dt><dd>-3514</dd>");
+    expect(markup).toContain("<dt>合格费用</dt><dd>3514</dd>");
+  });
   it("详情契约保留服务端摘要并显示两项原始字符串", () => {
     const claim = claimViewSchema.parse({
       claim_id: source.cell_id, value: "3514", unit: "million", scale: 1000000,

@@ -187,7 +187,7 @@ class DecimalPolicy(FrozenContract):
 
 
 class NoteNormalizationProof(FrozenContract):
-    version: Literal["p5-b3-note-value-v1"] = "p5-b3-note-value-v1"
+    version: Literal["p5-b3-note-value-v1", "p5-b3-note-value-v2"] = "p5-b3-note-value-v1"
     payload_json: str = Field(min_length=1, max_length=2 * 1024 * 1024)
     payload_sha256: Sha256
 
@@ -232,6 +232,7 @@ class CellSource(FrozenContract):
             self.row,
             self.col,
             self.raw_text,
+            self.normalization_proof.version,
         )
 
     @model_validator(mode="after")
@@ -399,7 +400,7 @@ class RuleInput(FrozenContract):
 
 
 class RuleDefinition(FrozenContract):
-    code: Annotated[str, Field(pattern=r"^R(?:0[1-9]|1[0-2])$")]
+    code: Annotated[str, Field(pattern=r"^R(?:0[1-9]|1[0-3])$")]
     version: Literal["1"] = "1"
     title: Name
     inputs: tuple[RuleInput, ...]

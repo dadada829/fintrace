@@ -102,7 +102,9 @@ export function RuleResults({
                           ) : null}
                         </td>
                         <td className="wrap">
-                          {rule.outcome === "clear" || rule.outcome === "unassessed" ? (
+                          {rule.code === "R13" ? (
+                            businessText(rule.explanation)
+                          ) : rule.outcome === "clear" || rule.outcome === "unassessed" ? (
                             <span className="muted">—</span>
                           ) : (
                             businessText(rule.explanation)
@@ -184,8 +186,8 @@ export function RuleResults({
       )}
       <p className="report-note">
         规则结果按已登记输入与已确定的分析标准计算；本页只展示结果与派生指标，不重新计算。
-        直接输入按原文单位列示，派生指标按基础货币单位（{payload.analysis_scope.currency}
-        ，绝对额）列示；两者口径不同，页面不做换算。
+        直接输入按原文单位列示，派生金额按基础货币单位（{payload.analysis_scope.currency}
+        ，绝对额）列示，比率不带货币单位；页面不做换算。
       </p>
       {hasEquationMeasures ? (
         <p className="report-note">

@@ -135,7 +135,7 @@ def readable_text(text: str) -> str:
     return re.sub(r"[ \t]{2,}", " ", result).strip()
 
 
-_RULE_CODE = re.compile(r"R(?:0[1-9]|1[0-2])")
+_RULE_CODE = re.compile(r"R(?:0[1-9]|1[0-3])")
 
 
 def _decimal(value: Decimal) -> Decimal:

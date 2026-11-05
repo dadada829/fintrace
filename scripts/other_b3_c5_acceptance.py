@@ -18,7 +18,11 @@ from app.db.models.fact_jobs import FactProductionJob
 from app.db.models.ingest import Document
 from app.diligence.analysis import analyze_diligence
 from app.diligence.contracts import AnalysisScope, SnapshotArtifact
-from app.diligence.inputs import BusinessPolicy, DiligenceInputs
+from app.diligence.inputs import (
+    AnnualInterestExpenseReview,
+    BusinessPolicy,
+    DiligenceInputs,
+)
 from app.diligence.protocol import ResourcePolicy
 from app.diligence.snapshot import read_snapshot
 from app.facts.production import producer_digest
@@ -90,7 +94,10 @@ def ui_fixture(private: Path) -> None:
             "run_id": run_id,
             "report_sha256": inputs.sha256,
             "claim": _claim_view(
-                claim, facts, _citation_ids_by_claim(report), _citation_ids_by_source(report, facts)
+                claim,
+                facts,
+                _citation_ids_by_claim(report),
+                _citation_ids_by_source(report, facts),
             ).model_dump(mode="json"),
         }
         for claim in report["claims"]
@@ -198,8 +205,10 @@ async def freeze(args: argparse.Namespace) -> None:
             policy = ResourcePolicy(
                 profile="bounded-b3-c5-qa-v1",
                 basis=(
-                    "Existing QA original; bounded 32 MiB snapshot, 1 MiB report "
-                    "and 300s compute; not production capacity.",
+                    (
+                        "Existing QA original; bounded 32 MiB snapshot, 1 MiB report "
+                        "and 300s compute; not production capacity."
+                    ),
                 ),
                 max_documents=1,
                 max_peer_documents=0,
@@ -223,6 +232,7 @@ async def freeze(args: argparse.Namespace) -> None:
             parser_version="registered-qa-original",
             decimal_policy=business_policy.equations.decimal,
             resources=policy,
+            proof_version=args.proof_version,
         )
         replay = SnapshotArtifact.model_validate_json(result.artifact.model_dump_json())
         if replay != result.artifact:
@@ -262,10 +272,35 @@ async def freeze(args: argparse.Namespace) -> None:
                 },
             )
             raise ValueError("原冻结 B3 参考或来源存在缺口")
+        expense_review = None
+        if args.interest_expense_review:
+            annual_periods = tuple(
+                sorted(
+                    {
+                        f.period
+                        for f in replay.snapshot.facts
+                        if f.metric_code == "interest_expense"
+                    },
+                    key=lambda p: p.end,
+                )
+            )
+            # 此开发样例的年度资格沿真实 B3 原始证明离线重放，不从日期长度推断。
+            for fact in replay.snapshot.facts:
+                if (
+                    fact.metric_code == "interest_expense"
+                    and fact.source.qualified_note_value() is None
+                ):
+                    raise ValueError("本次 Oracle 年度登记缺少原始 B3 年度证明")
+            expense_review = AnnualInterestExpenseReview(
+                annual_periods=annual_periods,
+                max_period_day_difference=7,
+                basis="原冻结 Oracle B3 年度原表资格；允许 52/53 周年度的天数差，不按天数推断年度",
+            )
         inputs = DiligenceInputs(
             target=replay,
             resources=policy,
             policy=business_policy,
+            interest_expense_review=expense_review,
         )
         report = analyze_diligence(inputs)
         normalized = [f for f in replay.snapshot.facts if f.source.normalization_proof is not None]
@@ -327,6 +362,12 @@ def main() -> None:
     parser.add_argument("--private", required=True, type=Path)
     parser.add_argument("--evidence", required=True, type=Path)
     parser.add_argument("--ui-fixture-only", action="store_true")
+    parser.add_argument(
+        "--proof-version",
+        choices=("p5-b3-note-value-v1", "p5-b3-note-value-v2"),
+        default="p5-b3-note-value-v1",
+    )
+    parser.add_argument("--interest-expense-review", action="store_true")
     args = parser.parse_args()
     if args.ui_fixture_only:
         ui_fixture(args.private)

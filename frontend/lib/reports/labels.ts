@@ -126,6 +126,8 @@ export const MEASURE_UNIT_LABELS = {
 /** 报告内 measure.name 的展示名；未知名称原样显示（不猜语义）。 */
 export const MEASURE_NAME_LABELS: Record<string, string> = {
   residual: "残差",
+  change_amount: "利息费用变化金额",
+  change_rate: "利息费用变化率",
   tolerance: "容差",
   days_increase: "周转天数差",
   current_days: "本年周转天数",
@@ -156,7 +158,8 @@ export function periodText(period: AnalysisPeriodView): string {
 
 /** 数值 + 单位 + 币种；不乘 scale。 */
 export function valueText(value: string, unit: string, currency: string | null): string {
-  return [groupDecimal(value), unitLabel(unit), currency ?? ""].filter((part) => part !== "").join(" ");
+  const monetaryCurrency = unit === "ratio" || unit === "days" ? "" : currency ?? "";
+  return [groupDecimal(value), unitLabel(unit), monetaryCurrency].filter((part) => part !== "").join(" ");
 }
 
 export function measureText(value: string, unit: keyof typeof MEASURE_UNIT_LABELS): string {

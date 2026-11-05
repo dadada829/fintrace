@@ -134,5 +134,13 @@ RULES: tuple[RuleDefinition, ...] = (
 )
 
 
-def rule_catalog() -> tuple[RuleDefinition, ...]:
-    return RULES
+INTEREST_EXPENSE_REVIEW = RuleDefinition(
+    code="R13",
+    title="利息费用年度变化（描述性分析）",
+    inputs=(_input("interest_expense", "interest_expense", periods=2, kind=D),),
+    policies_required=("annual-interest-expense-v1",),
+)
+
+
+def rule_catalog(*, include_interest_expense: bool = False) -> tuple[RuleDefinition, ...]:
+    return (*RULES, INTEREST_EXPENSE_REVIEW) if include_interest_expense else RULES

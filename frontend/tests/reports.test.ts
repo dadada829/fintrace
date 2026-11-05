@@ -44,6 +44,12 @@ import {
 } from "@/lib/reports/business";
 import { kindOutcomeText, summarizeReport } from "@/lib/reports/summary";
 
+it("比率和天数不附加货币单位，保留原始小数字符串", () => {
+  expect(valueText("0.00256776034236804564907275321", "ratio", "USD"))
+    .toBe("0.00256776034236804564907275321 比率");
+  expect(valueText("12.5", "days", "USD")).toBe("12.5 天");
+});
+
 const FIXTURE = JSON.parse(
   readFileSync(path.join(import.meta.dirname, "fixtures", "p5-report-v3-dev.json"), "utf-8"),
 ) as Record<string, unknown>;

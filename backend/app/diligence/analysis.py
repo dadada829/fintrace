@@ -474,6 +474,10 @@ def assemble_report(
         "同业": ("R10",),
         "治理披露": ("R11", "R12"),
     }
+    section_names = SECTION_NAMES
+    if inputs.interest_expense_review is not None:
+        grouped["年度费用"] = ("R13",)
+        section_names = (*SECTION_NAMES[:4], "年度费用", *SECTION_NAMES[4:])
     disclose_validation = inputs.schema_version in (
         "p5-diligence-inputs-v2",
         "p5-diligence-inputs-v3",
@@ -496,7 +500,7 @@ def assemble_report(
         not source_validation or any(state == Agreement.NO_DATA for _, state in source_validation)
     )
     sections = []
-    for name in SECTION_NAMES:
+    for name in section_names:
         missing = (
             (
                 any(r.code in grouped[name] for r in unassessed)
@@ -647,12 +651,13 @@ def render_diligence(
                 if not validation or Agreement.NO_DATA in validation.values()
                 else "已记录输入的独立来源比对状态；具体状态列在数字声明下，仍须核对口径及原件。"
             )
-        elif section.name in ("勾稽", "异动", "同业", "治理披露"):
+        elif section.name in ("勾稽", "异动", "同业", "治理披露", "年度费用"):
             codes = {
                 "勾稽": {f"R{i:02}" for i in range(1, 6)},
                 "异动": {f"R{i:02}" for i in range(6, 10)},
                 "同业": {"R10"},
                 "治理披露": {"R11", "R12"},
+                "年度费用": {"R13"},
             }[section.name]
             for rule in report.rules:
                 if rule.code in codes:
@@ -660,6 +665,37 @@ def render_diligence(
                         f"- {rule.code} / `{rule.period.end}`：{rule.outcome.value}；"
                         f"{rule.explanation}"
                     )
+                    if rule.code == "R13":
+                        for role in rule.inputs:
+                            cid = identity(report.input_sha256, "fact", role.fact_id)
+                            label = (
+                                "本期利息费用"
+                                if role.role == "current_interest_expense"
+                                else "上期利息费用"
+                            )
+                            value = display_value(claims[cid], policy)
+                            lines.append(
+                                f"  - {label}：[{value}](#claim-{cid}) "
+                                f"{claims[cid].unit} {claims[cid].currency}"
+                            )
+                        for measure in rule.measures:
+                            cid = identity(
+                                report.input_sha256,
+                                "measure",
+                                rule.code,
+                                rule.period.sha256,
+                                measure.name,
+                            )
+                            label = (
+                                "变化金额"
+                                if measure.name == "change_amount"
+                                else "变化率（小数比率）"
+                            )
+                            unit = (
+                                report.analysis_scope.currency if measure.unit == "currency" else ""
+                            )
+                            value = display_value(claims[cid], policy)
+                            lines.append(f"  - {label}：[{value}](#claim-{cid}) {unit}")
                     if rule.code == "R07" and rule.version == "3":
                         labels = {
                             "current_days": "本年客户周转估算",
@@ -838,7 +874,7 @@ def render_diligence(
     if any(code not in metadata for code in re.findall(r"`([^`]*)`", remainder)):
         raise ValueError("报告包含未登记的代码片段元数据")
     remainder = re.sub(r"`[^`]*`|<a id=\"claim-[0-9a-f-]+\"></a>", "", remainder)
-    if re.search(r"\d", re.sub(r"R(?:0[1-9]|1[0-2])", "", remainder)):
+    if re.search(r"\d", re.sub(r"R(?:0[1-9]|1[0-3])", "", remainder)):
         raise ValueError("报告包含未绑定数字")
     if {o.claim_id for o in occurrences} != claims.keys():
         raise ValueError("渲染遗漏数字声明")

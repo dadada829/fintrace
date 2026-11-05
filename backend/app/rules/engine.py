@@ -25,7 +25,7 @@ from app.diligence.peers import PeerComparison, compare_peers
 from app.diligence.protocol import ComputationGuard
 from app.facts.calculations import check_equation
 from app.grounding.text import verify_text_numbers
-from app.rules.catalog import RULES
+from app.rules.catalog import rule_catalog
 from app.rules.equations import as_fact_view, compute_equation, decimal_context
 
 
@@ -171,6 +171,35 @@ def _numeric(
     policy, period = select.bundle.policy, select.period
     qualifications: tuple[str, ...] = ()
     peers = None
+    if code == "R13":
+        review = select.bundle.interest_expense_review
+        if review is None or period not in review.annual_periods:
+            raise InputUnavailableError("missing_annual_evidence", "未登记该期间的完整年度证据")
+        current = select.value("current_interest_expense", "interest_expense")
+        previous = [p for p in review.annual_periods if p.end < period.end]
+        if not previous:
+            raise InputUnavailableError("missing_input", "缺少上一完整年度利息费用")
+        prior = max(previous, key=lambda p: p.end)
+        if (
+            period.start is None
+            or prior.start is None
+            or prior.end != period.start - timedelta(days=1)
+        ):
+            raise InputUnavailableError("period_incomparable", "年度比较期间不连续")
+        if (
+            abs((period.end - period.start).days - (prior.end - prior.start).days)
+            > review.max_period_day_difference
+        ):
+            raise InputUnavailableError("period_incomparable", "年度天数差超过费用比较政策")
+        previous_value = select.value("prior_interest_expense", "interest_expense", prior)
+        if current < 0 or previous_value < 0:
+            raise InputUnavailableError("negative_expense", "费用为负，未按普通费用变化处理")
+        measures = (select.measure("change_amount", current - previous_value, "currency"),)
+        if previous_value > 0:
+            measures += (
+                select.measure("change_rate", (current - previous_value) / previous_value, "ratio"),
+            )
+        return False, measures, (), None
     if code in ("R01", "R02", "R03"):
         equation = compute_equation(
             select.bundle.target.snapshot, policy.equations, rule_code=code, period=period
@@ -474,15 +503,18 @@ def evaluate_rules(
     codes: tuple[str, ...] | None = None,
     peer_cache: dict[str, PeerComparison] | None = None,
 ) -> tuple[RuleResult, ...]:
+    definitions = rule_catalog(include_interest_expense=inputs.interest_expense_review is not None)
     if codes is not None and (
-        not codes or len(set(codes)) != len(codes) or not set(codes) <= {r.code for r in RULES}
+        not codes
+        or len(set(codes)) != len(codes)
+        or not set(codes) <= {r.code for r in definitions}
     ):
         raise ValueError("规则选择为空、重复或未登记")
     guard = ComputationGuard(inputs.resources, cancelled)
     input_sha, policy_sha = inputs.sha256, inputs.policy.sha256
     results = []
     with localcontext(decimal_context(inputs.policy.equations.decimal)):
-        for definition in RULES:
+        for definition in definitions:
             if codes is not None and definition.code not in codes:
                 continue
             kind = (
@@ -610,6 +642,11 @@ def evaluate_rules(
                         if triggered
                         else "在冻结政策和合格输入范围内未触发此规则"
                     )
+                    if definition.code == "R13":
+                        explanation = "利息费用年度变化仅描述已披露金额，不作风险或成因判断"
+                        if not any(m.name == "change_rate" for m in measures):
+                            outcome, reason = RuleOutcome.UNASSESSED, "nonpositive_denominator"
+                            explanation += "；上期为零，保留变化金额，同比未评估"
                 except InputUnavailableError as exc:
                     outcome, reason, explanation = RuleOutcome.UNASSESSED, exc.reason, exc.detail
                     peers = exc.peers

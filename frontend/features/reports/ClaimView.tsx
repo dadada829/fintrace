@@ -64,7 +64,9 @@ export function ClaimView({
             <span>{periodText(claim.period)}</span>
             <span>{label}</span>
             <span>{derived ? "派生值" : "直接值"}</span>
-            <span>{derived ? `金额口径：${basis}` : `原文单位：${basis}`}</span>
+            <span>{derived && claim.unit === "ratio" ? "比率（无量纲）"
+              : derived && claim.unit === "days" ? "期间单位：天"
+              : derived ? `金额口径：${basis}` : `原文单位：${basis}`}</span>
           </div>
         </div>
         <div className="claim__actions">

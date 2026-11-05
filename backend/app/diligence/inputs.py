@@ -427,6 +427,23 @@ def observation_id(target_sha: str, code: str, period: AnalysisPeriod) -> UUID:
     return uuid5(NAMESPACE_URL, f"fintrace:p5:observation-v2:{target_sha}:{code}:{period.sha256}")
 
 
+class AnnualInterestExpenseReview(FrozenContract):
+    """准备者按原始年度证据登记的比较窗口；不从裸年份或天数猜测年度。"""
+
+    version: Literal["annual-interest-expense-v1"] = "annual-interest-expense-v1"
+    annual_periods: tuple[AnalysisPeriod, ...] = Field(min_length=2)
+    max_period_day_difference: int = Field(ge=0, strict=True)
+    basis: Name
+
+    @model_validator(mode="after")
+    def annual_windows(self) -> Self:
+        if len(set(self.annual_periods)) != len(self.annual_periods) or any(
+            p.kind != "duration" or p.start is None for p in self.annual_periods
+        ):
+            raise ValueError("年度费用政策必须登记不同的完整发生额期间")
+        return self
+
+
 class DiligenceInputs(FrozenContract):
     # 新输入要求报告披露独立来源状态；显式v1保留历史输入/报告的逐字重放。
     schema_version: Literal[
@@ -459,9 +476,19 @@ class DiligenceInputs(FrozenContract):
     )
     policy: BusinessPolicy
     resources: ResourcePolicy
+    interest_expense_review: AnnualInterestExpenseReview | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def coherent_inputs(self) -> Self:
+        if self.interest_expense_review is not None:
+            if self.schema_version == "p5-diligence-inputs-v1":
+                raise ValueError("旧 v1 输入不接受年度费用分析政策")
+            if not set(self.interest_expense_review.annual_periods) <= set(
+                self.target.snapshot.analysis.periods
+            ):
+                raise ValueError("年度费用期间超出冻结目标范围")
         if self.schema_version == "p5-diligence-inputs-v1" and (
             "r04_cost_presentations" in self.model_fields_set
             or "r04_cost_basis" in self.policy.model_fields_set
