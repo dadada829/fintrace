@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * 报告载荷编排：正文优先，随后是检查、规则、数值、证据和未评估事项。
+ * 报告载荷编排：正文与结论优先，随后是数值、证据、规则和未评估事项。
  *
  * 正文来自服务端已校验的 reader；结构化章节保留为可展开的核查依据。
  */
@@ -19,9 +19,9 @@ import { RuleResults } from "./RuleResults";
 const TOC = [
   { id: "report-body", label: "报告正文" },
   { id: "report-findings", label: "检查与发现" },
-  { id: "report-rules", label: "规则结果" },
   { id: "report-claims", label: "数值与依据" },
   { id: "report-citations", label: "证据与引用" },
+  { id: "report-rules", label: "规则结果" },
   { id: "report-limits", label: "未评估事项" },
 ] as const;
 
@@ -56,7 +56,6 @@ export function ReportPayload({
       <div className="report__content">
         <ReportBody reader={payload.reader} indexes={indexes} />
         <FindingsList payload={payload.report} indexes={indexes} />
-        <RuleResults payload={payload.report} indexes={indexes} />
         <Claims
           payload={payload.report}
           indexes={indexes}
@@ -71,6 +70,7 @@ export function ReportPayload({
           nameByDoc={nameByDoc}
           runId={runId}
         />
+        <RuleResults payload={payload.report} indexes={indexes} />
         <ReportSections payload={payload.report} indexes={indexes} />
       </div>
     </div>

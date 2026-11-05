@@ -54,130 +54,133 @@ export function RuleResults({
       {payload.rules.length === 0 ? (
         <p className="report-note">该报告没有规则结果记录。</p>
       ) : (
-        <div className="table-scroll" role="region" aria-label="规则结果" tabIndex={0}>
-          <table className="table">
-            <caption className="visually-hidden">
-              按规则种类分组的期间检查项、结果、说明与财务指标
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">期间</th>
-                <th scope="col">结果</th>
-                <th scope="col" className="wrap">
-                  说明
-                </th>
-                <th scope="col">指标（派生值）</th>
-              </tr>
-            </thead>
-            {summary.kinds.map((kind) => {
-              const rules = payload.rules.filter((rule) => rule.code === kind.code);
-              return (
-                <tbody key={kind.code}>
-                  <tr className="rule-group">
-                    <th scope="colgroup" colSpan={4}>
-                      <span className="rule-code">{kind.code}</span>
-                      {kind.name}
-                      <span className="rule-group__count">
-                        {kind.items} 个期间检查项 · {kindOutcomeText(kind)}
-                        {kind.reasons.length > 0 ? ` · ${kind.reasons.join("、")}` : ""}
-                      </span>
-                    </th>
-                  </tr>
-                  {rules.map((rule) => (
-                    <tr
-                      key={`${rule.code}-${rule.period.kind}-${rule.period.start ?? ""}-${rule.period.end}`}
-                      className={rule.outcome === "triggered" ? "rule-row--triggered" : undefined}
-                    >
-                      <th scope="row" className="nowrap">
-                        {periodText(rule.period)}
+        <details className="report-rule-details" open={summary.triggeredItems > 0}>
+          <summary>按期间查看规则明细（{summary.totalItems} 项）</summary>
+          <div className="table-scroll" role="region" aria-label="规则结果" tabIndex={0}>
+            <table className="table">
+              <caption className="visually-hidden">
+                按规则种类分组的期间检查项、结果、说明与财务指标
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">期间</th>
+                  <th scope="col">结果</th>
+                  <th scope="col" className="wrap">
+                    说明
+                  </th>
+                  <th scope="col">指标（派生值）</th>
+                </tr>
+              </thead>
+              {summary.kinds.map((kind) => {
+                const rules = payload.rules.filter((rule) => rule.code === kind.code);
+                return (
+                  <tbody key={kind.code}>
+                    <tr className="rule-group">
+                      <th scope="colgroup" colSpan={4}>
+                        <span className="rule-code">{kind.code}</span>
+                        {kind.name}
+                        <span className="rule-group__count">
+                          {kind.items} 个期间检查项 · {kindOutcomeText(kind)}
+                          {kind.reasons.length > 0 ? ` · ${kind.reasons.join("、")}` : ""}
+                        </span>
                       </th>
-                      <td>
-                        <EvaluationBadge outcome={rule.outcome} />
-                        {rule.outcome === "unassessed" &&
-                        rule.reason &&
-                        kind.reasons.length > 1 ? (
-                          <div className="claim-input__meta">{reasonLabel(rule.reason)}</div>
-                        ) : null}
-                      </td>
-                      <td className="wrap">
-                        {rule.outcome === "clear" || rule.outcome === "unassessed" ? (
-                          <span className="muted">—</span>
-                        ) : (
-                          businessText(rule.explanation)
-                        )}
-                        {rule.inputs.length > 0 ? (
-                          <details>
-                            <summary>涉及的输入（{rule.inputs.length}）</summary>
-                            <ul className="rule-inputs">
-                              {rule.inputs.map((input) => {
-                                const claimId = claimByFactId.get(input.fact_id);
-                                return (
-                                  <li key={`${input.role}-${input.fact_id}`}>
-                                    {roleName(input.role)}
-                                    {claimId ? (
-                                      <>
-                                        {"："}
-                                        <a href={`#claim-${indexes.claimNumber.get(claimId)}`}>
-                                          {claimNumberLabel(indexes, claimId)}
-                                        </a>
-                                      </>
-                                    ) : null}
-                                  </li>
-                                );
-                              })}
-                            </ul>
-                          </details>
-                        ) : null}
-                      </td>
-                      <td>
-                        {rule.measures.length === 0 ? (
-                          <span className="muted">未提供</span>
-                        ) : (
-                          <ul className="measure-list">
-                            {rule.measures.map((measure) => (
-                              <li key={`${rule.code}-${measure.name}`}>
-                                <span>{measureName(measure.name)}</span>
-                                <span className="num">
-                                  {measure.unit === "currency"
-                                    ? `${groupDecimal(measure.value)} ${payload.analysis_scope.currency}`
-                                    : measureText(measure.value, measure.unit)}
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                        {rule.peer_comparison ? (
-                          <details>
-                            <summary>同业比较</summary>
-                            <div className="claim-input__meta">
-                              第一四分位 {rule.peer_comparison.q1 ?? "未提供"}；第三四分位{" "}
-                              {rule.peer_comparison.q3 ?? "未提供"}
-                              {rule.peer_comparison.reason
-                                ? `；说明：${rule.peer_comparison.reason}`
-                                : ""}
-                            </div>
-                            <ul className="rule-inputs">
-                              {rule.peer_comparison.values.map((value) => (
-                                <li key={value.entity_id}>
-                                  {value.economic_group}：{value.value}
-                                </li>
-                              ))}
-                              {rule.peer_comparison.exclusions.map((exclusion) => (
-                                <li key={exclusion.entity_id}>
-                                  排除同业样本：{exclusion.reason}
-                                </li>
-                              ))}
-                            </ul>
-                          </details>
-                        ) : null}
-                      </td>
                     </tr>
-                  ))}
-                </tbody>
-              );
-            })}
-          </table>
-        </div>
+                    {rules.map((rule) => (
+                      <tr
+                        key={`${rule.code}-${rule.period.kind}-${rule.period.start ?? ""}-${rule.period.end}`}
+                        className={rule.outcome === "triggered" ? "rule-row--triggered" : undefined}
+                      >
+                        <th scope="row" className="nowrap">
+                          {periodText(rule.period)}
+                        </th>
+                        <td>
+                          <EvaluationBadge outcome={rule.outcome} />
+                          {rule.outcome === "unassessed" &&
+                          rule.reason &&
+                          kind.reasons.length > 1 ? (
+                            <div className="claim-input__meta">{reasonLabel(rule.reason)}</div>
+                          ) : null}
+                        </td>
+                        <td className="wrap">
+                          {rule.outcome === "clear" || rule.outcome === "unassessed" ? (
+                            <span className="muted">—</span>
+                          ) : (
+                            businessText(rule.explanation)
+                          )}
+                          {rule.inputs.length > 0 ? (
+                            <details>
+                              <summary>涉及的输入（{rule.inputs.length}）</summary>
+                              <ul className="rule-inputs">
+                                {rule.inputs.map((input) => {
+                                  const claimId = claimByFactId.get(input.fact_id);
+                                  return (
+                                    <li key={`${input.role}-${input.fact_id}`}>
+                                      {roleName(input.role)}
+                                      {claimId ? (
+                                        <>
+                                          {"："}
+                                          <a href={`#claim-${indexes.claimNumber.get(claimId)}`}>
+                                            {claimNumberLabel(indexes, claimId)}
+                                          </a>
+                                        </>
+                                      ) : null}
+                                    </li>
+                                  );
+                                })}
+                              </ul>
+                            </details>
+                          ) : null}
+                        </td>
+                        <td>
+                          {rule.measures.length === 0 ? (
+                            <span className="muted">未提供</span>
+                          ) : (
+                            <ul className="measure-list">
+                              {rule.measures.map((measure) => (
+                                <li key={`${rule.code}-${measure.name}`}>
+                                  <span>{measureName(measure.name)}</span>
+                                  <span className="num">
+                                    {measure.unit === "currency"
+                                      ? `${groupDecimal(measure.value)} ${payload.analysis_scope.currency}`
+                                      : measureText(measure.value, measure.unit)}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                          {rule.peer_comparison ? (
+                            <details>
+                              <summary>同业比较</summary>
+                              <div className="claim-input__meta">
+                                第一四分位 {rule.peer_comparison.q1 ?? "未提供"}；第三四分位{" "}
+                                {rule.peer_comparison.q3 ?? "未提供"}
+                                {rule.peer_comparison.reason
+                                  ? `；说明：${rule.peer_comparison.reason}`
+                                  : ""}
+                              </div>
+                              <ul className="rule-inputs">
+                                {rule.peer_comparison.values.map((value) => (
+                                  <li key={value.entity_id}>
+                                    {value.economic_group}：{value.value}
+                                  </li>
+                                ))}
+                                {rule.peer_comparison.exclusions.map((exclusion) => (
+                                  <li key={exclusion.entity_id}>
+                                    排除同业样本：{exclusion.reason}
+                                  </li>
+                                ))}
+                              </ul>
+                            </details>
+                          ) : null}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                );
+              })}
+            </table>
+          </div>
+        </details>
       )}
       <p className="report-note">
         规则结果按已登记输入与已确定的分析标准计算；本页只展示结果与派生指标，不重新计算。

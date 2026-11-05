@@ -40,7 +40,7 @@ export function ReportView({ report }: { report: ReportDocument }) {
 
   if (parsed.kind !== "ok") {
     return (
-      <div className="report">
+      <div className="report-view">
         <header className="report-heading">
           <h1 className="report-title" id="report-title">
             财务尽调报告
@@ -60,7 +60,7 @@ export function ReportView({ report }: { report: ReportDocument }) {
   }
 
   return (
-    <div className="report">
+    <div className="report-view">
       <ReportHeader payload={parsed.data.report} documentNames={report.document_names} />
       <ReportPayload
         payload={parsed.data}

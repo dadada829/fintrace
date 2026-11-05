@@ -1,0 +1,74 @@
+{
+  "evidence_kind": "real P7 rules-only UI regression, not B3 publication",
+  "checks": [
+    {
+      "name": "真实规则任务成功且报告可读",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "用量接口确认没有模型调用与模型消耗",
+      "ok": true,
+      "detail": {
+        "zero_model_confirmed": true,
+        "calls": 0,
+        "limits": {
+          "tokens": "0",
+          "replans": "2",
+          "tool_calls": "0"
+        },
+        "spent": {
+          "tokens": "0",
+          "tool_calls": "0",
+          "replans": "0"
+        }
+      }
+    },
+    {
+      "name": "筛选与创建入口分组清晰",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "键盘顺序与可见焦点保留",
+      "ok": true,
+      "detail": {
+        "focused": true,
+        "outline": "solid",
+        "width": "3px"
+      }
+    },
+    {
+      "name": "主要文字与状态配色对比度达到 4.5:1",
+      "ok": false,
+      "detail": [
+        {
+          "name": "正文",
+          "ratio": null
+        },
+        {
+          "name": "辅助文字",
+          "ratio": 5.67
+        },
+        {
+          "name": "主按钮",
+          "ratio": 6.83
+        },
+        {
+          "name": "警告",
+          "ratio": 6.43
+        },
+        {
+          "name": "成功",
+          "ratio": 5.84
+        },
+        {
+          "name": "错误",
+          "ratio": 7.14
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "failure": "主要文字与状态配色对比度达到 4.5:1"
+}

@@ -137,7 +137,7 @@ async def citation_detail(
     citation = _citation_projection(citation, facts)
     claim_by_id = {str(item.get("claim_id")): item for item in report.get("claims", [])}
     citation_ids_by_claim = _citation_ids_by_claim(report)
-    citation_ids_by_source = _citation_ids_by_source(report)
+    citation_ids_by_source = _citation_ids_by_source(report, facts)
     claims: list[ClaimView] = []
     incomplete = False
     for claim_id in citation.get("claim_ids", []):
@@ -192,7 +192,7 @@ async def claim_detail(
                 claim,
                 facts,
                 _citation_ids_by_claim(report),
-                _citation_ids_by_source(report),
+                _citation_ids_by_source(report, facts),
             ),
         )
     )
@@ -221,11 +221,13 @@ def _citation_ids_by_claim(report: dict[str, Any]) -> dict[str, list[uuid.UUID]]
     return result
 
 
-def _citation_ids_by_source(report: dict[str, Any]) -> dict[tuple[str, str], list[uuid.UUID]]:
+def _citation_ids_by_source(
+    report: dict[str, Any], facts: dict[uuid.UUID, Any]
+) -> dict[tuple[str, str], list[uuid.UUID]]:
     """按 claim + 来源身份建立引用索引；输入行只链接完全一致的来源。"""
     result: dict[tuple[str, str], list[uuid.UUID]] = {}
     for citation in report.get("citations", []):
-        source = citation.get("source")
+        source = _citation_projection(citation, facts).get("source")
         if not isinstance(source, dict):
             continue
         try:
