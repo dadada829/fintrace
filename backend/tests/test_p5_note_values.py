@@ -237,6 +237,34 @@ async def test_citation_detail_summarizes_proof_without_mutating_frozen_report(o
     assert len(view.model_dump_json().encode()) < len(json.dumps(frozen).encode())
 
 
+@pytest.mark.parametrize("endpoint", ["claim", "citation"])
+async def test_normalized_calculation_input_keeps_its_exact_source_link(
+    oracle, monkeypatch, endpoint
+):
+    fact = qualified(oracle)
+    document, citation_id = citation_fixture(monkeypatch, fact)
+    claim = document.payload["report"]["claims"][0]
+    claim.update(
+        source_kind="calculation",
+        source_id=None,
+        formula_id="isolated-source-link-fixture",
+        formula_version="test-only",
+        inputs=[{"role": "fixture_input", "fact_id": str(fact.fact_id)}],
+    )
+    frozen = copy.deepcopy(document.payload)
+    if endpoint == "claim":
+        detail = await report_reader.claim_detail(
+            None, None, uuid.uuid4(), uuid.UUID(claim["claim_id"])
+        )
+        view = detail.claim
+    else:
+        detail = await report_reader.citation_detail(None, None, uuid.uuid4(), citation_id)
+        view = detail.claims[0]
+    assert view.inputs[0].citation_ids == [citation_id]
+    assert view.inputs[0].source == _source_view(fact)
+    assert document.payload == frozen
+
+
 @pytest.mark.parametrize("change", ["missing_fact", "file", "cell"])
 async def test_citation_proof_requires_the_exact_frozen_fact(oracle, monkeypatch, change):
     fact = qualified(oracle)

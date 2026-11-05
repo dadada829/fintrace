@@ -134,7 +134,7 @@ export function RunList() {
   const reportId = `${filterId}-report`;
 
   return (
-    <section aria-labelledby={`${filterId}-title`}>
+    <section className="tasks-page" aria-labelledby={`${filterId}-title`}>
       <div className="page-header">
         <div>
           <h1 id={`${filterId}-title`}>任务</h1>
@@ -144,7 +144,11 @@ export function RunList() {
           <Link className="button button--primary" href="/tasks/new">
             创建任务
           </Link>
-          <div className="filters">
+        </div>
+      </div>
+
+      <div className="filters task-filters" role="group" aria-label="筛选任务">
+        <div className="filter-field">
           <label htmlFor={filterId}>执行状态</label>
           <select
             id={filterId}
@@ -161,7 +165,8 @@ export function RunList() {
               </option>
             ))}
           </select>
-
+        </div>
+        <div className="filter-field">
           <label htmlFor={kindId}>任务类型</label>
           <select id={kindId} value={kind} onChange={(event) => setKind(event.target.value)}>
             <option value="">全部</option>
@@ -171,7 +176,8 @@ export function RunList() {
               </option>
             ))}
           </select>
-
+        </div>
+        <div className="filter-field">
           <label htmlFor={reportId}>报告</label>
           <select
             id={reportId}
@@ -185,12 +191,10 @@ export function RunList() {
             <option value="yes">已发布报告</option>
             <option value="no">未发布报告</option>
           </select>
-
-          <button type="button" className="button" onClick={retry}>
-            刷新
-          </button>
-          </div>
         </div>
+        <button type="button" className="button" onClick={retry}>
+          刷新
+        </button>
       </div>
 
       {load.phase === "loading" ? <StatusView state="loading" /> : null}
@@ -205,7 +209,7 @@ export function RunList() {
       {load.phase === "ready" && load.items.length === 0 ? <StatusView state="empty" /> : null}
       {load.phase === "ready" && load.items.length > 0 ? (
         <>
-          <p className="muted" role="status">
+          <p className="task-list-count" role="status">
             当前显示 {load.items.length} 个任务{load.nextCursor ? "，可继续加载" : ""}。
           </p>
           <RunTable items={load.items} statusLabels={RUN_STATUS_LABELS} />

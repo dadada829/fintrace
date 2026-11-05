@@ -1,0 +1,51 @@
+{
+  "run_id": "1a68ba6d-433d-4df8-8900-5f2ee8bbbbee",
+  "checks": [
+    {
+      "name": "规则任务的模型用量与调用额度均为零",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "创建页: 左栏保留且页面无横向溢出",
+      "ok": true,
+      "detail": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "sidebarWidth": 216,
+        "mainX": 216,
+        "sidebarX": 0
+      }
+    },
+    {
+      "name": "创建请求由真实服务端受理",
+      "ok": true,
+      "detail": {
+        "status": 202
+      }
+    },
+    {
+      "name": "真实规则任务成功且报告可读",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "用量接口确认没有模型调用与模型消耗",
+      "ok": true,
+      "detail": {
+        "zero_model_confirmed": true,
+        "calls": 0,
+        "limits": {
+          "tokens": "0",
+          "replans": "2",
+          "tool_calls": "0"
+        },
+        "spent": {
+          "tokens": "0",
+          "tool_calls": "0",
+          "replans": "0"
+        }
+      }
+    }
+  ]
+}

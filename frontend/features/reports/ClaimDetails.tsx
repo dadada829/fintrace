@@ -26,6 +26,8 @@ import { citationLocator, periodText, valueText } from "@/lib/reports/labels";
 import type { CitationSource, DocumentRef } from "@/lib/reports/payload";
 import { stateForError, type ViewState } from "@/lib/ui/states";
 
+import { NormalizationDetails } from "./NormalizationDetails";
+
 type DetailState =
   | { status: "loading" }
   | { status: "error"; state: ViewState; error: ApiError }
@@ -104,6 +106,7 @@ function SourceBlock({
         />
       </div>
       <blockquote className="quote">{source.raw_text}</blockquote>
+      <NormalizationDetails source={source} />
     </div>
   );
 }
@@ -141,6 +144,7 @@ function InputRow({
             {citationLocator(input.source)}
           </div>
           <blockquote className="quote">{input.source.raw_text}</blockquote>
+          <NormalizationDetails source={input.source} />
           <SourceAction
             runId={runId}
             docId={input.source.doc_id}

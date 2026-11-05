@@ -68,7 +68,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
         </header>
         <nav id="primary-nav" className="sidenav" aria-label="主导航" hidden={!session.signedIn}>
-          <p className="sidenav__heading">导航</p>
           <ul>
             {NAV_ITEMS.map((item) => {
               const current =
