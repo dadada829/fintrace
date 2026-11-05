@@ -1,0 +1,40 @@
+{
+  "checks": [
+    {
+      "name": "规则表可用键盘横向滚动，金额和长比率可完整阅读",
+      "ok": true,
+      "detail": {
+        "left": 59,
+        "width": 908,
+        "scrollWidth": 967,
+        "focus": true
+      }
+    },
+    {
+      "name": "200% 根字号时金额仍完整且没有页面横向溢出",
+      "ok": true,
+      "detail": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "sidebarWidth": 216,
+        "mainX": 216,
+        "sidebarX": 0
+      }
+    },
+    {
+      "name": "手机原格高亮自动进入视口且未被固定列遮挡",
+      "ok": true,
+      "detail": {
+        "text": "目标单元格(3,514",
+        "x": 216.671875,
+        "y": 719.453125,
+        "width": 128.140625,
+        "height": 52.40625,
+        "inViewport": true,
+        "unobscured": true
+      }
+    }
+  ],
+  "failure": null,
+  "evidence_kind": "Targeted reading supplement; keyboard table scroll, CSS root font enlargement, visible original-cell target"
+}
