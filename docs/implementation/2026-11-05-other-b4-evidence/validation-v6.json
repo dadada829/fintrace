@@ -1,0 +1,55 @@
+{
+  "application_sha256": "127161ced2b8995f4d8d22527f490e86a6eeb045593bf129077bc98a6eab42bc",
+  "scope": "B4 column metric/group total, original year-row and recipient-label follow-up. No report/schema/frontend changes; not full backend, formal unseen evaluation or B4 closure.",
+  "checks": [
+    {
+      "command": "pytest tests/test_note_cashflow_layouts.py tests/test_note_cashflows.py tests/test_p5_cash_payments.py",
+      "result": "375 passed, 3 failed",
+      "receipt": "targeted-tests-v9.xml",
+      "failure": "Three historical c LEA references contradict h and original full CFO. All other tests, including new h original/persisted replay and refusal boundaries, passed."
+    },
+    {
+      "command": "pytest tests/test_note_cashflow_layouts.py::test_original_cashflow_layout_and_persisted_replay[ref91/ref92/ref93]",
+      "result": "3 passed",
+      "receipt": "targeted-tests-v10.xml",
+      "reuse": "Only the three reference answers corrected with original full CFO evidence. No application code changed after v9; other v9 passes reused, not claimed as a single all-pass run."
+    },
+    {
+      "command": "mypy app/facts/note_cashflows.py --follow-imports=silent",
+      "result": "1 source file passed"
+    },
+    {
+      "command": "ruff check and ruff format --check on note_cashflows.py, test_note_cashflow_layouts.py and other_table_registered_probe.py",
+      "result": "passed"
+    }
+  ],
+  "measurements": {
+    "h": {
+      "first": "independent-h/independent-result-v1.json",
+      "development_replay": "independent-h/development-result-v2.json",
+      "positives": 12,
+      "correct_positive": 12,
+      "negatives": 258,
+      "correct_rejections": 258,
+      "independent_credit": 0,
+      "issuer_notes": "DSWL and BELFB informed changes; LEA was already exposed in c and also development. BELFB repurchase passes do not retain issuer-level independent credit."
+    },
+    "i": {
+      "first": "independent-i/independent-result-v1.json",
+      "source_count": 14,
+      "positives": 0,
+      "negatives": 451,
+      "correct_rejections": 451
+    }
+  },
+  "reference_correction": "independent-c/reference-correction-v1.json",
+  "unchanged_paths": "Previous publication-v1 browser-v4 (26 checks) validates unchanged frontend/report rendering on candidate 46451387. PM/KO source qualification and P5 reuse checked in v9. No repeated upload/report creation or claim of new-candidate full live acceptance.",
+  "independent_coverage": {
+    "capital_expenditure": 0,
+    "cash_dividends_paid": 0,
+    "share_repurchases": 1,
+    "minimum_per_metric": 2,
+    "counted_issuer": "MO"
+  },
+  "next": "New issuer batch j acquisition registered before label inspection; not counted until full frozen references and first measurement."
+}

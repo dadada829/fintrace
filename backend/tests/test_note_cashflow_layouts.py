@@ -12,10 +12,27 @@ from app.ingest.parser import parse_html_filing
 from tests.test_note_cashflows import BASE, ROOT
 from tests.test_note_durations import restore_table
 
+
+def expected_references(batch):
+    filename = (
+        "independent-expected-v2.json.gz"
+        if batch == "independent-c"
+        else "independent-expected.json"
+    )
+    raw = (BASE / batch / filename).read_bytes()
+    return json.loads(gzip.decompress(raw) if filename.endswith(".gz") else raw)["references"]
+
+
 REFERENCES = [
     r
-    for batch in ("independent-c", "independent-d", "independent-f", "independent-g")
-    for r in json.loads((BASE / batch / "independent-expected.json").read_bytes())["references"]
+    for batch in (
+        "independent-c",
+        "independent-d",
+        "independent-f",
+        "independent-g",
+        "independent-h",
+    )
+    for r in expected_references(batch)
 ]
 PAYMENT_CONCEPTS = {
     "PaymentsToAcquirePropertyPlantAndEquipment",
@@ -24,7 +41,13 @@ PAYMENT_CONCEPTS = {
 }
 INVENTORY = [
     r
-    for batch in ("independent-c", "independent-d", "independent-f", "independent-g")
+    for batch in (
+        "independent-c",
+        "independent-d",
+        "independent-f",
+        "independent-g",
+        "independent-h",
+    )
     for r in json.loads(
         gzip.decompress((BASE / batch / "source-inventory-v1.json.gz").read_bytes())
     )["rows"]
@@ -103,12 +126,59 @@ def test_group_payment_concept_cannot_override_nonpayment_context(originals, tit
 
 
 @pytest.mark.parametrize("year", ["2021", "2023 and 2024", "Three months ended 2024"])
-def test_cash_column_cannot_borrow_year_from_its_binding(originals, year):
-    ref = next(r for r in REFERENCES if r["expected_qualified"] and "/jnpr-" in r["source"])
+@pytest.mark.parametrize("ticker", ["jnpr", "lea"])
+def test_cash_column_cannot_borrow_year_from_its_binding(originals, year, ticker):
+    ref = next(r for r in REFERENCES if r["expected_qualified"] and f"/{ticker}-" in r["source"])
     table = copy.deepcopy(originals(ref["source"])[ref["table_ordinal"]])
     # 原表按行列举 Year，金额标签在列头；改动可见年份而不改 context。
     year_col = next(c for c, text in enumerate(table.grid[ref["row"]]) if text == "2024")
     table.grid[ref["row"]][year_col] = year
+    assert qualify_note(table, ref["row"], ref["col"])[0] is None
+
+
+@pytest.mark.parametrize(
+    "header",
+    ["For the year ended June 30,", "For the three months ended December 31,"],
+)
+def test_year_row_cash_payment_preserves_original_period_declaration(originals, header):
+    ref = next(r for r in REFERENCES if r["expected_qualified"] and "/lea-" in r["source"])
+    table = copy.deepcopy(originals(ref["source"])[ref["table_ordinal"]])
+    table.grid[1][0] = header
+    assert qualify_note(table, ref["row"], ref["col"])[0] is None
+
+
+@pytest.mark.parametrize(
+    "header", ["Aggregate Repurchases (1)", "Number of Shares", "Average Price per Share (1)"]
+)
+def test_repurchase_transaction_and_share_columns_cannot_be_cash_payment(originals, header):
+    ref = next(r for r in REFERENCES if r["expected_qualified"] and "/lea-" in r["source"])
+    table = copy.deepcopy(originals(ref["source"])[ref["table_ordinal"]])
+    table.grid[1][9] = header
+    assert qualify_note(table, ref["row"], ref["col"])[0] is None
+
+
+@pytest.mark.parametrize("label", ["Segment Totals", "Injection molded plastic parts"])
+def test_payment_metric_column_needs_explicit_group_total_row(originals, label):
+    ref = next(r for r in REFERENCES if r["expected_qualified"] and "/dswl-" in r["source"])
+    table = copy.deepcopy(originals(ref["source"])[ref["table_ordinal"]])
+    table.grid[ref["row"]][0] = label
+    assert qualify_note(table, ref["row"], ref["col"])[0] is None
+
+
+def test_recipient_wording_does_not_promote_common_stock_dividend_component(originals):
+    ref = next(
+        r
+        for r in REFERENCES
+        if r["expected_qualified"]
+        and "/belfb-" in r["source"]
+        and r["metric_code"] == "cash_dividends_paid"
+    )
+    table = copy.deepcopy(originals(ref["source"])[ref["table_ordinal"]])
+    binding = table.inline_source_evidence.cells[(ref["row"], ref["col"])][0]
+    binding["attributes"] = [
+        (key, "us-gaap:PaymentsOfDividendsCommonStock" if key == "name" else value)
+        for key, value in binding["attributes"]
+    ]
     assert qualify_note(table, ref["row"], ref["col"])[0] is None
 
 

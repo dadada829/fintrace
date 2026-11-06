@@ -1,6 +1,7 @@
 """ADR-0069：测量已登记且已冻结预期的批次，禁止覆盖原结果。"""
 
 import argparse
+import gzip
 import hashlib
 import json
 import sys
@@ -19,13 +20,17 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("batch", type=Path)
     parser.add_argument("--output", default="independent-result.json")
+    parser.add_argument("--expected", default="independent-expected.json")
     args = parser.parse_args()
     output = args.batch / args.output
     if output.exists():
         raise ValueError("保留历史结果；请登记新的测量文件")
     code = producer_digest()
     registration = json.loads((args.batch / "registration.json").read_bytes())
-    expected_bytes = (args.batch / "independent-expected.json").read_bytes()
+    expected_path = args.batch / args.expected
+    expected_bytes = expected_path.read_bytes()
+    if expected_path.suffix == ".gz":
+        expected_bytes = gzip.decompress(expected_bytes)
     expected = json.loads(expected_bytes)
     required = defaultdict(set)
     for ref in expected["references"]:

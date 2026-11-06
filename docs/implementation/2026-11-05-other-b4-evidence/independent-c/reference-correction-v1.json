@@ -1,0 +1,112 @@
+{
+  "correction_kind": "Truthful reference correction supported by original full financial statements; not product repair credit or an independent trial.",
+  "original_expected_file": "independent-expected.json",
+  "original_expected_sha256": "d788bf64e5f181dc0d7e50f84bb3b4b82cb107a1709d9ba80f106489edf5d9cf",
+  "corrected_expected_file": "independent-expected-v2.json.gz",
+  "decompressed_sha256": "f01151fe0a7b3265f513988ec13579b4fbb5171cea0731ee0f1cb3d11e8e089f",
+  "discovered_by": "targeted-tests-v9.xml rejects original c labels at ref91/ref92/ref93 while h freezes the same disclosure as positive.",
+  "original_history_retained": true,
+  "source_evidence": {
+    "original_c_source_sha256": "fc5d2ba2480394f7a9a7a95b39a01cf5ec4af62472a09a0907a615281649a75d",
+    "h_source_sha256": "78d572b89a1fbabbb670ccd93b46b00ec3104f9a074b7a80f199c142c4097791",
+    "cashflow_table": 41,
+    "cashflow_row": 26,
+    "cashflow_label": "Repurchases of common stock",
+    "cashflow_annual_display": [
+      "(416.7)",
+      "(296.5)",
+      "(100.3)"
+    ],
+    "cashflow_concept": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "note_table": 97,
+    "note_column": 10,
+    "note_header": "Cash paid for Repurchases (1), (2)",
+    "original_footnotes": [
+      "(1) Excludes excise tax and commissions",
+      "(2) Includes $16.6 million of 2023 share repurchases paid for in the first quarter of 2024"
+    ],
+    "reason": "The original c rejection conflated separately withheld equity award shares with the standard consolidated cash repurchase amount. The complete CFO discloses the same standard annual cash-payment values. Actual cash settlement differs from aggregate transaction amounts, so only original cash-paid column is positive."
+  },
+  "issuer_exposure": "LEA was already included in development batch c before h; h re-acquisition is not independent. No independent credit is claimed.",
+  "changes": [
+    {
+      "before": {
+        "source": "backend/var/samples/other-b23/lea-2024.htm",
+        "table_ordinal": 97,
+        "row": 2,
+        "col": 10,
+        "expected_qualified": false,
+        "basis": "Repurchase-program cash column excludes separately disclosed shares withheld for tax; not full ordinary-stock cash repurchase total."
+      },
+      "after": {
+        "source": "backend/var/samples/other-b23/lea-2024.htm",
+        "table_ordinal": 97,
+        "row": 2,
+        "col": 10,
+        "expected_qualified": true,
+        "metric_code": "share_repurchases",
+        "value": "416.7",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "basis": "Original annual cash-paid repurchase column equals the consolidated cash flow statement repurchases of common stock for the same group annual contexts. Separately withheld award shares do not invalidate these standard repurchase cash payments; aggregate transaction, share-count and per-share columns remain negative."
+      }
+    },
+    {
+      "before": {
+        "source": "backend/var/samples/other-b23/lea-2024.htm",
+        "table_ordinal": 97,
+        "row": 3,
+        "col": 10,
+        "expected_qualified": false,
+        "basis": "Repurchase-program cash column excludes separately disclosed shares withheld for tax; not full ordinary-stock cash repurchase total."
+      },
+      "after": {
+        "source": "backend/var/samples/other-b23/lea-2024.htm",
+        "table_ordinal": 97,
+        "row": 3,
+        "col": 10,
+        "expected_qualified": true,
+        "metric_code": "share_repurchases",
+        "value": "296.5",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "basis": "Original annual cash-paid repurchase column equals the consolidated cash flow statement repurchases of common stock for the same group annual contexts. Separately withheld award shares do not invalidate these standard repurchase cash payments; aggregate transaction, share-count and per-share columns remain negative."
+      }
+    },
+    {
+      "before": {
+        "source": "backend/var/samples/other-b23/lea-2024.htm",
+        "table_ordinal": 97,
+        "row": 4,
+        "col": 10,
+        "expected_qualified": false,
+        "basis": "Repurchase-program cash column excludes separately disclosed shares withheld for tax; not full ordinary-stock cash repurchase total."
+      },
+      "after": {
+        "source": "backend/var/samples/other-b23/lea-2024.htm",
+        "table_ordinal": 97,
+        "row": 4,
+        "col": 10,
+        "expected_qualified": true,
+        "metric_code": "share_repurchases",
+        "value": "100.3",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "unit": "million",
+        "scale": 1000000,
+        "currency": "USD",
+        "basis": "Original annual cash-paid repurchase column equals the consolidated cash flow statement repurchases of common stock for the same group annual contexts. Separately withheld award shares do not invalidate these standard repurchase cash payments; aggregate transaction, share-count and per-share columns remain negative."
+      }
+    }
+  ],
+  "corrected_counts": {
+    "positives": 72,
+    "negatives": 2999
+  }
+}

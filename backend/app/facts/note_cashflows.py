@@ -19,7 +19,8 @@ _LABELS = {
     "capital_expenditure": r"capital expenditures?|"
     r"payments? for capital expenditures?|"
     r"(?:purchases? of|payments? to acquire|additions to) property(?: plant)? and equipment",
-    "cash_dividends_paid": r"(?:cash )?dividends(?: and dividend rights)? paid|"
+    "cash_dividends_paid": r"(?:cash )?dividends(?: and dividend rights)? paid"
+    r"(?: to (?:common|ordinary) shareholders)?|"
     r"payments? of (?:cash )?dividends|dividend distribution|"
     r"distribution of (?:cash )?dividends?",
     "share_repurchases": r"(?:cash paid for |payments? for )?"
@@ -40,25 +41,28 @@ _EXCLUDED = re.compile(
 def _cashflow_label(text: str) -> str:
     text = normalize_text(text).casefold()
     text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
-    text = re.sub(r"\s*\((?:[a-z]|\d{1,2})\)\s*$", "", text)
+    text = re.sub(r"(?:\s*,?\s*\((?:[a-z]|\d{1,2})\))+\s*$", "", text)
     text = re.sub(r"(?:\s+[-–—])+$", "", text)
     return " ".join(re.sub(r"[,():*]", " ", text.replace("&", " and ")).split())
 
 
-def _row_year(table: TableData, row: int) -> str:
-    """列指标布局只从标为 Year 的原始行格取年，不借金额 context。"""
+def _row_year_header(table: TableData, row: int) -> str:
+    """年度行须同时保留原始年份列头的月日，不借金额 context。"""
     for col, levels in header_path_levels(table).items():
-        if _cashflow_label(" ".join(levels)) == "year":
+        header = " ".join(levels)
+        if re.fullmatch(
+            r"year|(?:for (?:the )?)?year ended [a-z]+ \d{1,2}", _cashflow_label(header)
+        ):
             text = table.grid[row][col] or ""
             if re.fullmatch(r"(?:19|20)\d{2}", text):
-                return text
+                return header + " " + text
     return ""
 
 
 def cashflow_header(table: TableData, row: int, col: int) -> str:
     from app.facts.note_durations import duration_header
 
-    header = duration_header(table, col, row=row) + " " + _row_year(table, row)
+    header = duration_header(table, col, row=row) + " " + _row_year_header(table, row)
     evidence = table.inline_source_evidence
     proof = (evidence.scope_context or {}).get("duration_header") if evidence else None
     if proof:
@@ -165,21 +169,31 @@ def cashflow_label_matches(
     metric = CASH_FLOW_RULES[concept][0]
     header = " ".join(header_path_levels(table).get(col, []))
     # 金额、每股、股份数可并列；列标题与直接引言须共同证明实际支付金额。
-    column_dividends = (
+    column_payment = (
         metric == "cash_dividends_paid"
-        and bool(_row_year(table, row))
+        and bool(_row_year_header(table, row))
         and _cashflow_label(header) == "dividends amount"
         and re.search(r"\bdividends paid\b", introduction, re.I) is not None
+    ) or (
+        metric == "share_repurchases"
+        and bool(_row_year_header(table, row))
+        and _cashflow_label(header) == "cash paid for repurchases"
+        and re.search(r"\bshare repurchases\b", introduction, re.I) is not None
+    )
+    column_total = re.fullmatch(r"consolidated totals?", label) and any(
+        re.fullmatch(_LABELS[metric], _cashflow_label(level))
+        for level in header_path_levels(table).get(col, [])
     )
     if not (
         re.fullmatch(r"(?:total )?(?:" + _LABELS[metric] + r")", label)
         or (label == "total" and _total_topic(table, row, metric))
-        or column_dividends
+        or column_payment
+        or column_total
     ):
         return False
     # 并列表可在单位声明中注明每股单位；它不否定 Amount 列的现金金额。
     introduction = re.sub(
-        r"\bexcept (?:for )?(?:number of shares and )?per share (?:amounts|data)\)?",
+        r"\bexcept (?:for )?(?:(?:number of )?shares and )?per share (?:amounts|data)\)?",
         "",
         introduction,
         flags=re.I,
