@@ -43,6 +43,7 @@ from app.diligence.inputs import (
 )
 from app.diligence.report import NumericOccurrence, RenderedReport, RenderPolicy, display_value
 from app.facts.models import Agreement
+from app.facts.note_cashflows import CASH_FLOW_METRICS
 from app.grounding.text import verify_text_numbers
 from app.rules.engine import RuleResult, evaluate_rules
 
@@ -181,29 +182,33 @@ def prepare_draft(inputs: DiligenceInputs, rules: tuple[RuleResult, ...]) -> Bus
     claims: dict[UUID, NumericClaim] = {}
     claim_inputs: dict[UUID, set[UUID]] = {}
     per_rule_claims: dict[tuple[str, str], list[UUID]] = {}
+
+    def add_fact_claim(fact_id: UUID) -> UUID:
+        fact = facts[fact_id]
+        claim_id = identity(input_sha, "fact", fact.fact_id)
+        claims[claim_id] = NumericClaim(
+            claim_id=claim_id,
+            snapshot_sha256=input_sha,
+            value=fact.value,
+            unit=fact.unit,
+            scale=fact.scale,
+            currency=fact.currency,
+            entity_id=fact.entity_id,
+            scope=fact.scope,
+            period=fact.period,
+            source_kind="fact",
+            source_id=fact.fact_id,
+            formula_id=None,
+            formula_version=None,
+        )
+        claim_inputs[claim_id] = {fact.fact_id}
+        return claim_id
+
     for result in rules:
         key = result.code, result.period.sha256
         per_rule_claims[key] = []
         for role in result.inputs:
-            fact = facts[role.fact_id]
-            claim_id = identity(input_sha, "fact", fact.fact_id)
-            claims[claim_id] = NumericClaim(
-                claim_id=claim_id,
-                snapshot_sha256=input_sha,
-                value=fact.value,
-                unit=fact.unit,
-                scale=fact.scale,
-                currency=fact.currency,
-                entity_id=fact.entity_id,
-                scope=fact.scope,
-                period=fact.period,
-                source_kind="fact",
-                source_id=fact.fact_id,
-                formula_id=None,
-                formula_version=None,
-            )
-            claim_inputs[claim_id] = {fact.fact_id}
-            per_rule_claims[key].append(claim_id)
+            per_rule_claims[key].append(add_fact_claim(role.fact_id))
         for measure in result.measures:
             claim_id = identity(
                 input_sha, "measure", result.code, result.period.sha256, measure.name
@@ -227,6 +232,11 @@ def prepare_draft(inputs: DiligenceInputs, rules: tuple[RuleResult, ...]) -> Bus
             )
             claim_inputs[claim_id] = {i.fact_id for i in measure.inputs}
             per_rule_claims[key].append(claim_id)
+    if inputs.cash_payment_summary:
+        # 已冻结目标范围的原值直接列入数字与引用清单，不凭支付金额推断风险。
+        for fact in inputs.target.snapshot.facts:
+            if fact.metric_code in CASH_FLOW_METRICS:
+                add_fact_claim(fact.fact_id)
     citations: dict[UUID, Citation] = {}
     for fact_id in sorted({f for fs in claim_inputs.values() for f in fs}, key=str):
         citation_id = identity(input_sha, "cell", fact_id)

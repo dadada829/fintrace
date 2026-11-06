@@ -417,6 +417,11 @@ def resolve_scopes(
             section_scope = None
             vie_section = True
             continue
+        if _is_full_group_statement_heading(text):
+            # 正式独立合并报表标题结束前文母公司披露，续页沿用新口径。
+            section_scope = Scope.CONSOLIDATED
+            vie_section = False
+            continue
         # 强标记先于家具判据：母公司小节标题本身可能很短（baba [1813] 53 字符），
         # 被当页眉家具跳过的话 VIE 状态就永远盖不掉了。
         marker = _detect_section_scope(text)

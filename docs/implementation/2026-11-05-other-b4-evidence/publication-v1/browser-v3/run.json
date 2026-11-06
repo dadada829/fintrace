@@ -1,0 +1,333 @@
+{
+  "schema_version": "p7-run-read-v1",
+  "run_id": "e01d8991-dc14-4da6-b83f-1e5aad408bdb",
+  "kind": "due_diligence",
+  "status": "succeeded",
+  "trace_id": "9b2811bdc39d8bf98a31e006b6441b56",
+  "created_at": "2026-11-06T02:32:18.872809+00:00",
+  "updated_at": "2026-11-06T02:32:31.591962+00:00",
+  "finished_at": "2026-11-06T02:32:31.826912+00:00",
+  "cancel_requested_at": null,
+  "consumption_stopped": false,
+  "lease_held": true,
+  "lease_expires_at": "2026-11-06T02:33:19.287810+00:00",
+  "budget_limits": {
+    "tokens": "0",
+    "replans": "2",
+    "tool_calls": "0"
+  },
+  "budget_snapshot": {
+    "tokens": {
+      "limit": "0",
+      "spent": "0",
+      "released": "0",
+      "reserved": "0",
+      "available": "0"
+    },
+    "replans": {
+      "limit": "2",
+      "spent": "0",
+      "released": "0",
+      "reserved": "0",
+      "available": "2"
+    },
+    "tool_calls": {
+      "limit": "0",
+      "spent": "0",
+      "released": "0",
+      "reserved": "0",
+      "available": "0"
+    }
+  },
+  "event_watermark": 155,
+  "steps": [
+    {
+      "step_id": "834a71d7-92be-4c3d-8e62-12d355c83914",
+      "step_seq": 0,
+      "logical_step_id": "workflow/bootstrap",
+      "operation": "workflow.control@1",
+      "status": "succeeded",
+      "attempt": 1,
+      "error": null,
+      "started_at": "2026-11-06T02:32:19.493419+00:00",
+      "finished_at": "2026-11-06T02:32:19.493419+00:00"
+    },
+    {
+      "step_id": "4c0cfdbf-60d6-5114-bce5-3f5cecf9865d",
+      "step_seq": 1,
+      "logical_step_id": "workflow/ingest_gate/1",
+      "operation": "workflow.control@1",
+      "status": "succeeded",
+      "attempt": 1,
+      "error": null,
+      "started_at": "2026-11-06T02:32:19.620451+00:00",
+      "finished_at": "2026-11-06T02:32:19.620451+00:00"
+    },
+    {
+      "step_id": "924f24e1-2176-5f61-8567-95ad25ebd954",
+      "step_seq": 2,
+      "logical_step_id": "workflow/entity_resolve/2",
+      "operation": "workflow.control@1",
+      "status": "succeeded",
+      "attempt": 1,
+      "error": null,
+      "started_at": "2026-11-06T02:32:19.687935+00:00",
+      "finished_at": "2026-11-06T02:32:19.687935+00:00"
+    },
+    {
+      "step_id": "b5e58d95-5e76-5a13-bb58-67dbf50861eb",
+      "step_seq": 3,
+      "logical_step_id": "workflow/goal_lock/3",
+      "operation": "workflow.control@1",
+      "status": "succeeded",
+      "attempt": 1,
+      "error": null,
+      "started_at": "2026-11-06T02:32:19.753388+00:00",
+      "finished_at": "2026-11-06T02:32:19.753388+00:00"
+    },
+    {
+      "step_id": "c0bed379-c15d-524a-bd39-94999868d1af",
+      "step_seq": 4,
+      "logical_step_id": "workflow/plan_generation/4",
+      "operation": "workflow.control@1",
+      "status": "succeeded",
+      "attempt": 1,
+      "error": null,
+      "started_at": "2026-11-06T02:32:20.121523+00:00",
+      "finished_at": "2026-11-06T02:32:20.121523+00:00"
+    },
+    {
+      "step_id": "edf80e9c-22b0-5480-8673-d0108988e048",
+      "step_seq": 5,
+      "logical_step_id": "edf80e9c-22b0-5480-8673-d0108988e048",
+      "operation": "p5.local@2",
+      "status": "succeeded",
+      "attempt": 1,
+      "error": null,
+      "started_at": "2026-11-06T02:32:21.110736+00:00",
+      "finished_at": "2026-11-06T02:32:21.226377+00:00"
+    },
+    {
+      "step_id": "5bfade60-714d-5c55-82f5-bd54497fc677",
+      "step_seq": 6,
+      "logical_step_id": "5bfade60-714d-5c55-82f5-bd54497fc677",
+      "operation": "p5.local@2",
+      "status": "succeeded",
+      "attempt": 1,
+      "error": null,
+      "started_at": "2026-11-06T02:32:22.413704+00:00",
+      "finished_at": "2026-11-06T02:32:22.495117+00:00"
+    },
+    {
+      "step_id": "4853810b-e474-57fa-b529-ffb63496301c",
+      "step_seq": 7,
+      "logical_step_id": "4853810b-e474-57fa-b529-ffb63496301c",
+      "operation": "p5.local@2",
+      "status": "succeeded",
+      "attempt": 1,
+      "error": null,
+      "started_at": "2026-11-06T02:32:23.636676+00:00",
+      "finished_at": "2026-11-06T02:32:23.714981+00:00"
+    },
+    {
+      "step_id": "06262b9b-d033-5568-8e43-38ef199784ec",
+      "step_seq": 8,
+      "logical_step_id": "06262b9b-d033-5568-8e43-38ef199784ec",
+      "operation": "p5.local@2",
+      "status": "succeeded",
+      "attempt": 1,
+      "error": null,
+      "started_at": "2026-11-06T02:32:24.907007+00:00",
+      "finished_at": "2026-11-06T02:32:24.975790+00:00"
+    },
+    {
+      "step_id": "09dfc39d-67b5-5284-8f02-6e25414ba76a",
+      "step_seq": 9,
+      "logical_step_id": "09dfc39d-67b5-5284-8f02-6e25414ba76a",
+      "operation": "p5.local@2",
+      "status": "succeeded",
+      "attempt": 1,
+      "error": null,
+      "started_at": "2026-11-06T02:32:26.066371+00:00",
+      "finished_at": "2026-11-06T02:32:26.218101+00:00"
+    },
+    {
+      "step_id": "9edd7ce7-45b0-58a7-a84d-c94aa11479f7",
+      "step_seq": 10,
+      "logical_step_id": "9edd7ce7-45b0-58a7-a84d-c94aa11479f7",
+      "operation": "p5.local@2",
+      "status": "succeeded",
+      "attempt": 1,
+      "error": null,
+      "started_at": "2026-11-06T02:32:27.451405+00:00",
+      "finished_at": "2026-11-06T02:32:27.704111+00:00"
+    },
+    {
+      "step_id": "db6e9a74-af0b-59a6-b50a-af08820abd8c",
+      "step_seq": 11,
+      "logical_step_id": "db6e9a74-af0b-59a6-b50a-af08820abd8c",
+      "operation": "p5.local@2",
+      "status": "succeeded",
+      "attempt": 1,
+      "error": null,
+      "started_at": "2026-11-06T02:32:29.015661+00:00",
+      "finished_at": "2026-11-06T02:32:29.197715+00:00"
+    },
+    {
+      "step_id": "ad43703b-79c5-5b3f-9993-0c7412069d66",
+      "step_seq": 12,
+      "logical_step_id": "ad43703b-79c5-5b3f-9993-0c7412069d66",
+      "operation": "p5.local@2",
+      "status": "succeeded",
+      "attempt": 1,
+      "error": null,
+      "started_at": "2026-11-06T02:32:30.482726+00:00",
+      "finished_at": "2026-11-06T02:32:30.790459+00:00"
+    },
+    {
+      "step_id": "b8bdda44-4a27-5527-9b74-ebce6b698168",
+      "step_seq": 13,
+      "logical_step_id": "workflow/final_verify/85",
+      "operation": "workflow.control@1",
+      "status": "succeeded",
+      "attempt": 1,
+      "error": null,
+      "started_at": "2026-11-06T02:32:31.564659+00:00",
+      "finished_at": "2026-11-06T02:32:31.564659+00:00"
+    },
+    {
+      "step_id": "003d07ce-090f-538c-a4e1-d11a9fa1929d",
+      "step_seq": 14,
+      "logical_step_id": "workflow/done/86",
+      "operation": "workflow.control@1",
+      "status": "succeeded",
+      "attempt": 1,
+      "error": null,
+      "started_at": "2026-11-06T02:32:31.845971+00:00",
+      "finished_at": "2026-11-06T02:32:31.845971+00:00"
+    }
+  ],
+  "workflow": {
+    "schema_version": "workflow-progress-v1",
+    "phase": "done",
+    "current_state_id": "37f011f9-39c1-5107-a83c-de38cea734ad",
+    "cursor": 7,
+    "active_plan_revision": 1,
+    "version": 87,
+    "block_reason": null,
+    "summary": {
+      "sha256": "b07a0bad2bcefce76cad29a6b7edc75464c2b1753d968788e40b1d7f0c0e35ed",
+      "completed": true,
+      "artifact_id": "e96d7d8f-83a6-56e6-9110-39ce960782df",
+      "input_sha256": "8ba848530c08ea501bdd2ef09c05cf642ef52385911a80ed1114d0edbf34dcf7",
+      "report_status": "degraded"
+    },
+    "states": [
+      {
+        "state_id": "37f011f9-39c1-5107-a83c-de38cea734ad",
+        "kind": "analysis",
+        "status": "passed",
+        "inner_phase": "done",
+        "group_id": null,
+        "assessment": {
+          "outcome": "pass",
+          "protocol_fixture_only": false
+        }
+      },
+      {
+        "state_id": "5f6eadf2-91a1-5321-a47f-4ca75261ec76",
+        "kind": "analysis",
+        "status": "passed",
+        "inner_phase": "done",
+        "group_id": null,
+        "assessment": {
+          "outcome": "pass",
+          "protocol_fixture_only": false
+        }
+      },
+      {
+        "state_id": "83ab5f0f-bf72-537f-81f3-2642926bbc2c",
+        "kind": "analysis",
+        "status": "passed",
+        "inner_phase": "done",
+        "group_id": null,
+        "assessment": {
+          "outcome": "pass",
+          "protocol_fixture_only": false
+        }
+      },
+      {
+        "state_id": "a14e4e67-97f7-546b-84c1-218a18357c7d",
+        "kind": "evidence",
+        "status": "passed",
+        "inner_phase": "done",
+        "group_id": null,
+        "assessment": {
+          "outcome": "pass",
+          "protocol_fixture_only": false
+        }
+      },
+      {
+        "state_id": "a3200a8b-8ad9-5dbd-a2e5-484d0b3101a8",
+        "kind": "analysis",
+        "status": "passed",
+        "inner_phase": "done",
+        "group_id": null,
+        "assessment": {
+          "outcome": "pass",
+          "protocol_fixture_only": false
+        }
+      },
+      {
+        "state_id": "c8928548-dc39-5f49-a804-ecb9dd92e888",
+        "kind": "evidence",
+        "status": "passed",
+        "inner_phase": "done",
+        "group_id": null,
+        "assessment": {
+          "outcome": "pass",
+          "protocol_fixture_only": false
+        }
+      },
+      {
+        "state_id": "e89b834a-241a-59d1-8bf6-90e78c6225b2",
+        "kind": "analysis",
+        "status": "passed",
+        "inner_phase": "done",
+        "group_id": null,
+        "assessment": {
+          "outcome": "pass",
+          "protocol_fixture_only": false
+        }
+      },
+      {
+        "state_id": "ff670436-264e-578e-8f47-66ce8d1ef03b",
+        "kind": "evidence",
+        "status": "passed",
+        "inner_phase": "done",
+        "group_id": null,
+        "assessment": {
+          "outcome": "pass",
+          "protocol_fixture_only": false
+        }
+      }
+    ]
+  },
+  "report": {
+    "state": "published",
+    "artifact_id": "e96d7d8f-83a6-56e6-9110-39ce960782df",
+    "published_sha256": "b07a0bad2bcefce76cad29a6b7edc75464c2b1753d968788e40b1d7f0c0e35ed",
+    "version": 0,
+    "decision_id": null,
+    "readable": true,
+    "read_access": "granted",
+    "grant_version": 1
+  },
+  "allowed_operations": [],
+  "context_audit": {
+    "enabled": false,
+    "policy_version": "p7-context-v1",
+    "template_version": null,
+    "audit_count": 0
+  }
+}

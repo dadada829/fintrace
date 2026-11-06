@@ -1194,6 +1194,22 @@ class TestEntityLevelTables:
 
 
 class TestScopeResolution:
+    @pytest.mark.parametrize(
+        "heading,scope",
+        [
+            ("CONSOLIDATED STATEMENTS OF CASH FLOWS", Scope.CONSOLIDATED),
+            ("See the consolidated statements of cash flows.", Scope.PARENT),
+        ],
+    )
+    def test_full_group_heading_ends_parent_disclosure(self, heading, scope):
+        tables = [_table(_REVENUE_TABLE, ordinal=0)]
+        blocks = [
+            BlockData(BlockKind.TITLE, 0, text="Parent company only financial information"),
+            BlockData(BlockKind.PARA, 1, text=heading),
+            BlockData(BlockKind.TABLE, 2),
+        ]
+        assert resolve_scopes(tables, blocks) == {0: scope}
+
     def test_obligor_financial_tables_and_footnotes_do_not_restore_group_scope(self):
         tables = [_table(_REVENUE_TABLE, ordinal=i) for i in range(3)]
         blocks = [
@@ -1277,6 +1293,7 @@ class TestRealFilingInvariants:
 
     def test_source_cell_matches_value(self, samples_html):
         mismatches = 0
+        mismatch_details = []
         total = 0
         for path in samples_html:
             result = parse_html_filing(path.read_bytes(), filename=path.name)
@@ -1290,6 +1307,7 @@ class TestRealFilingInvariants:
                 cell = table.grid[candidate.source_cell[0]][candidate.source_cell[1]]
                 visible = parse_number(cell)
                 if visible != candidate.value:
+                    from app.facts.note_cashflows import CASH_FLOW_METRICS
                     from app.facts.note_debt import DEBT_METRICS
                     from app.facts.note_durations import EXPENSE_METRICS
                     from app.facts.note_semantics import note_candidate_reason
@@ -1305,7 +1323,8 @@ class TestRealFilingInvariants:
                     evidence = table.inline_source_evidence
                     if (
                         candidate.source_authority == "note"
-                        and candidate.metric_code in DEBT_METRICS | EXPENSE_METRICS
+                        and candidate.metric_code
+                        in DEBT_METRICS | EXPENSE_METRICS | CASH_FLOW_METRICS
                         and (deduction or fixed_zero)
                         and evidence is not None
                         and evidence.scope_context is not None
@@ -1320,8 +1339,17 @@ class TestRealFilingInvariants:
                         # 原格不改值；只有完整原件证明的费用/余额减项及标准零变换可例外。
                         continue
                     mismatches += 1
+                    mismatch_details.append(
+                        (
+                            path.name,
+                            candidate.metric_code,
+                            candidate.source_cell,
+                            cell,
+                            candidate.value,
+                        )
+                    )
         assert total > 100, f"真实样本候选太少（{total}），测试没有覆盖力"
-        assert mismatches == 0, f"{mismatches}/{total} 条候选的值与源格不一致"
+        assert mismatches == 0, f"{mismatches}/{total} 条候选的值与源格不一致：{mismatch_details}"
 
     def test_every_candidate_has_complete_caliber(self, samples_html):
         """除实体级表外，每个候选的口径必须齐备。

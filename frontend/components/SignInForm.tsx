@@ -42,7 +42,6 @@ export function SignInForm() {
         <label htmlFor={inputId}>访问令牌</label>
         <input
           id={inputId}
-          name="operator-token"
           type="password"
           autoComplete="off"
           spellCheck={false}
@@ -57,7 +56,7 @@ export function SignInForm() {
             {error}
           </p>
         ) : null}
-        <button type="submit" className="button button--primary">
+        <button type="submit" className="button button--primary" disabled={!value.trim()}>
           进入工作台
         </button>
       </form>

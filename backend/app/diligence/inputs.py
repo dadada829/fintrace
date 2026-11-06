@@ -479,9 +479,17 @@ class DiligenceInputs(FrozenContract):
     interest_expense_review: AnnualInterestExpenseReview | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    cash_payment_summary: bool = Field(
+        default=False, strict=True, exclude_if=lambda value: not value
+    )
 
     @model_validator(mode="after")
     def coherent_inputs(self) -> Self:
+        if (
+            self.schema_version == "p5-diligence-inputs-v1"
+            and "cash_payment_summary" in self.model_fields_set
+        ):
+            raise ValueError("旧 v1 输入不接受现金支付来源汇总")
         if self.interest_expense_review is not None:
             if self.schema_version == "p5-diligence-inputs-v1":
                 raise ValueError("旧 v1 输入不接受年度费用分析政策")

@@ -1,0 +1,68 @@
+{
+  "application_sha256": "464513876517721196eb7a0358fa3177ac651ed7532bf739f400072d6317eaab",
+  "scope": "B4 complete-label and group annual proof follow-up, optional grounded cash-payment summary and real publication/browser acceptance; not full backend, formal unseen evaluation, production activation or B4 closure.",
+  "checks": [
+    {
+      "command": "pytest tests/test_p5_cash_payments.py tests/test_p5_business.py tests/test_p5_interest_expense.py",
+      "result": "24 passed",
+      "receipt": "report-tests-v1.xml",
+      "application_sha256": "bf1121798a9dd71964d5d06886e429464eedb11333c1cd2a055496e4a221721f",
+      "reuse": "Unchanged report/input paths; updated cash-summary coverage also included in targeted-tests-v8."
+    },
+    {
+      "command": "pytest tests/test_note_cashflow_layouts.py tests/test_note_cashflows.py tests/test_note_durations.py tests/test_facts_extractor.py tests/test_p5_cash_payments.py tests/test_p5_business.py tests/test_p5_foundation.py",
+      "result": "1102 passed, 1 failed",
+      "receipt": "targeted-tests-v7.xml",
+      "application_sha256": "ccbae7c2490eaf368db6cb4307dd918d1d6fabaf876819eb5c17f2064324f5f4",
+      "failure": "Legacy source-value invariant omitted the accepted B4 fixed-zero exception; corrected only with full original note qualification, preserving numeric-source invariant."
+    },
+    {
+      "command": "pytest tests/test_note_cashflow_layouts.py tests/test_facts_extractor.py::TestRealFilingInvariants::test_source_cell_matches_value tests/test_p5_cash_payments.py tests/test_p5_note_values.py",
+      "result": "219 passed",
+      "receipt": "targeted-tests-v8.xml",
+      "application_sha256": "464513876517721196eb7a0358fa3177ac651ed7532bf739f400072d6317eaab",
+      "reuse": "v7 unaffected scopes reused; not reclassified as a same-candidate full run."
+    },
+    {
+      "command": "mypy app/facts/extractor.py app/facts/note_cashflows.py app/facts/note_semantics.py app/diligence/inputs.py --follow-imports=silent",
+      "result": "4 source files passed"
+    },
+    {
+      "command": "mypy app/diligence/analysis.py --follow-imports=silent",
+      "result": "One pre-existing tuple inference error at current line 490, reproduced on HEAD baseline line 480; no full typecheck pass claimed"
+    },
+    {
+      "command": "Ruff on 9 task Python files; node --check scripts/other_b4_publication_check.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "npx tsc --noEmit; npx eslint components/SignInForm.tsx; next build --webpack",
+      "result": "passed; optimized production build used for browser check"
+    }
+  ],
+  "publication": {
+    "input_receipt": "publication-v1/runtime-input.json",
+    "browser_receipt": "publication-v1/browser-v4/browser.json",
+    "publication_receipt": "publication-v1/browser-v4/publication.json",
+    "complete_snapshot_facts": 51,
+    "snapshot_gaps": 0,
+    "cash_payment_claims": 6,
+    "citations": 6,
+    "standard_zeros": 2,
+    "browser_checks": 26,
+    "javascript_errors": 0,
+    "model_calls": 0,
+    "production": false,
+    "schema_initialization": "Isolated QA schema built from ORM metadata plus audit/guard DDL, explicit b4-orm-bootstrap-v1 marker; not production migration execution.",
+    "retries": "One real uploaded original and one published run reused. v1/v2 dev-mode hydration failures and v3 collapsed-detail navigation script failure retained; v4 uses production frontend and expands source details."
+  },
+  "independent_coverage": {
+    "capital_expenditure": 0,
+    "cash_dividends_paid": 0,
+    "share_repurchases": 1,
+    "minimum_per_metric": 2,
+    "counted_issuer": "MO",
+    "f_and_g": "All positive issuer groups used for adjustments, recorded before code changes; no independent positive credit.",
+    "h": "Frozen first result pending follow-up, not counted as closure."
+  }
+}

@@ -14,7 +14,7 @@ from tests.test_note_durations import restore_table
 
 REFERENCES = [
     r
-    for batch in ("independent-c", "independent-d")
+    for batch in ("independent-c", "independent-d", "independent-f", "independent-g")
     for r in json.loads((BASE / batch / "independent-expected.json").read_bytes())["references"]
 ]
 PAYMENT_CONCEPTS = {
@@ -24,7 +24,7 @@ PAYMENT_CONCEPTS = {
 }
 INVENTORY = [
     r
-    for batch in ("independent-c", "independent-d")
+    for batch in ("independent-c", "independent-d", "independent-f", "independent-g")
     for r in json.loads(
         gzip.decompress((BASE / batch / "source-inventory-v1.json.gz").read_bytes())
     )["rows"]
@@ -79,6 +79,27 @@ async def test_original_cashflow_layout_and_persisted_replay(originals, ref):
     restored = await restore_table(table)
     assert not restored.cell_concepts
     assert qualify_note(restored, ref["row"], ref["col"]) == (value, None)
+
+
+@pytest.mark.parametrize("change", ["missing", "quarterly"])
+def test_year_only_payment_needs_original_full_group_annual_statement(originals, change):
+    ref = next(r for r in REFERENCES if r["expected_qualified"] and "/sptn-" in r["source"])
+    table = copy.deepcopy(originals(ref["source"])[ref["table_ordinal"]])
+    sources = table.inline_source_evidence.scope_context["annual_sources"]
+    if change == "missing":
+        sources.clear()
+    else:
+        for source in sources:
+            source["title"] = "Consolidated quarterly statements of earnings"
+    assert qualify_note(table, ref["row"], ref["col"])[0] is None
+
+
+@pytest.mark.parametrize("title", ["Remaining capital expenditure commitments", "Noncash payments"])
+def test_group_payment_concept_cannot_override_nonpayment_context(originals, title):
+    ref = next(r for r in REFERENCES if r["expected_qualified"] and "/imkta-" in r["source"])
+    table = copy.deepcopy(originals(ref["source"])[ref["table_ordinal"]])
+    table.title = title
+    assert qualify_note(table, ref["row"], ref["col"])[0] is None
 
 
 @pytest.mark.parametrize("year", ["2021", "2023 and 2024", "Three months ended 2024"])

@@ -20,16 +20,19 @@ _LABELS = {
     r"payments? for capital expenditures?|"
     r"(?:purchases? of|payments? to acquire|additions to) property(?: plant)? and equipment",
     "cash_dividends_paid": r"(?:cash )?dividends(?: and dividend rights)? paid|"
-    r"payments? of (?:cash )?dividends|dividend distribution",
+    r"payments? of (?:cash )?dividends|dividend distribution|"
+    r"distribution of (?:cash )?dividends?",
     "share_repurchases": r"(?:cash paid for |payments? for )?"
     r"(?:(?:repurchases?|repurchasing) of (?:(?:common|ordinary) )?(?:stock|shares)|"
     r"share repurchases|(?:purchases?|acquisitions?) of treasury stock)|"
     r"treasury stock acquired in connection with share repurchases|"
+    r"(?:common|ordinary) (?:stock|shares) repurchased|"
     r"shares purchased under share repurchase and deferred compensation plans",
 }
 _EXCLUDED = re.compile(
     r"\bnon[- ]?cash\b|\bdeclared\b|\bpayable\b|\bauthoriz(?:ed|ation)\b|"
-    r"\bremaining\b|\bplanned\b|\bper share\b|\bnet of\b|\bpercentage\b|%",
+    r"\bremaining (?:authoriz\w*|repurchas\w*|shares?|stock|capital|cash|payments?|dividends?)\b|"
+    r"\bplanned\b|\bper share\b|\bnet of\b|\bpercentage\b|%",
     re.I,
 )
 

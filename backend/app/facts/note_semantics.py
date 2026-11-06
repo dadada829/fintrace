@@ -216,7 +216,7 @@ def _total_with_topic(table: TableData, row: int, col: int, concept: str, label:
 
 _RAW_INCOME_TITLE = re.compile(
     r"(?:(?:consolidated stat\s*ements? of|statements? of consolidated) "
-    r"(?:income(?: \(loss\))?|operations|earnings)(?: and comprehensive income)?|"
+    r"(?:income(?: \(loss\))?|operations|earnings)(?: and (?:other )?comprehensive income)?|"
     r"consolidated results of operations|consolidated (?:income|earnings) statements?)"
     r"(?: for (?:the )?years? ended [A-Za-z]+ \d{1,2},?)?",
     re.I,
@@ -608,7 +608,10 @@ def qualify_note(
                     period_start,
                     period_end,
                     annual_source_matches=_annual_source_matches(
-                        evidence.scope_context, period_start, period_end
+                        evidence.scope_context,
+                        period_start,
+                        period_end,
+                        header_year=period_end.year if concept in CASH_FLOW_RULES else None,
                     )
                     or (
                         concept in CASH_FLOW_RULES
