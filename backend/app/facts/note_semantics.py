@@ -811,6 +811,11 @@ def bind_note_scope(
     annual_sources = _annual_sources(parsed, layout_tables=layout_tables)
     duration_headers = capture_duration_headers(parsed)
     cashflow_headers = capture_cashflow_headers(parsed)
+    source_tables = {t.ordinal: t for t in parsed.tables}
+    for table in parsed.tables:
+        if table.currency is None and (proof := cashflow_headers.get(table.ordinal)):
+            # Same original CFO continuation; preserve its canonical currency with the header.
+            table.currency = source_tables[proof["ordinal"]].currency
     balance_sources = capture_balance_sources(parsed)
     sections = capture_sections(parsed, layout_tables=layout_tables)
     for table in parsed.tables:

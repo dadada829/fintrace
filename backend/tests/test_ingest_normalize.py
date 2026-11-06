@@ -18,11 +18,43 @@ from app.ingest.normalize import (
     detect_explicit_currency,
     detect_period_hint,
     detect_report_currency,
+    detect_unit_declaration,
     detect_unit_scale,
     is_blank,
     normalize_text,
     parse_number,
 )
+
+
+@pytest.mark.parametrize(
+    "declaration",
+    [
+        '(Amounts in Renminbi ("RMB") and U.S. dollars ("US$"), '
+        "except for number of shares and per share data)",
+        "Amounts in Renminbi",
+    ],
+)
+def test_explicit_unscaled_renminbi_declaration(declaration):
+    assert detect_unit_scale(declaration) == ("元", 1)
+    assert detect_unit_declaration(declaration) == ("元", 1, "declaration")
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["We report amounts in Renminbi", "Renminbi", "Amounts in Renminbi are estimates"],
+)
+def test_currency_mention_does_not_imply_unscaled_unit(text):
+    assert detect_unit_scale(text) == (None, None)
+    assert detect_unit_declaration(text) == (None, None, "none")
+
+
+def test_renminbi_scaled_declaration_remains_scaled():
+    assert detect_unit_declaration("(Amounts in Renminbi in thousands)") == (
+        "thousand",
+        1000,
+        "declaration",
+    )
+    assert detect_currency("(Renminbi in millions, unless otherwise stated)") == "CNY"
 
 
 class TestNormalizeText:

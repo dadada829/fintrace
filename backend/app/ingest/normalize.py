@@ -74,6 +74,12 @@ _UNIT_PATTERNS: tuple[tuple[re.Pattern[str], str, int], ...] = (
     (re.compile(r"(?<![千百亿萬万美])\b元\b|元整|(?<=人民币)元\b"), "元", 1),
 )
 _MONETARY_SCALE = re.compile(r"\bdollars\s+in\s+(thousands|millions|billions)\b", re.I)
+_UNSCALED_RENMINBI = re.compile(
+    r'\(?Amounts in Renminbi(?: \("RMB"\))?'
+    r'(?: and U\.S\. dollars(?: \("US\$"\))?)?'
+    r"(?:, except for (?:number of )?shares and per share (?:data|amounts))?\)?",
+    re.I,
+)
 _ENGLISH_SCALES = {
     "thousands": ("thousand", 1_000),
     "millions": ("million", 1_000_000),
@@ -96,7 +102,7 @@ _UNIT_DECLARATION_LOOKBACK = 24
 UnitDeclarationKind = Literal["none", "declaration", "prose"]
 
 _CURRENCY_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
-    (re.compile(r"人民币|RMB|CNY|￥", re.I), "CNY"),
+    (re.compile(r"人民币|RMB|\bRenminbi\b|CNY|￥", re.I), "CNY"),
     (re.compile(r"港元|港币|HKD|HK\$|Hong\s+Kong\s+dollars?", re.I), "HKD"),
     (re.compile(r"美元|USD|US\$|U\.?S\.?\s+dollars?", re.I), "USD"),
     (re.compile(r"欧元|\bEUR\b|€", re.I), "EUR"),
@@ -240,6 +246,8 @@ def detect_unit_scale(text: str | None) -> tuple[str | None, int | None]:
     monetary = {_ENGLISH_SCALES[m[1].lower()] for m in _MONETARY_SCALE.finditer(normalized)}
     if monetary:
         return next(iter(monetary)) if len(monetary) == 1 else (None, None)
+    if _UNSCALED_RENMINBI.fullmatch(normalized):
+        return "元", 1
     for pattern, label, scale in _UNIT_PATTERNS:
         if pattern.search(normalized):
             return label, scale
@@ -269,6 +277,8 @@ def detect_unit_declaration(text: str | None) -> tuple[str | None, int | None, U
     if not text:
         return None, None, "none"
     normalized = normalize_text(text)
+    if _UNSCALED_RENMINBI.fullmatch(normalized):
+        return "元", 1, "declaration"
     best_start = -1
     best_label: str | None = None
     best_scale: int | None = None

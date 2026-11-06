@@ -18,15 +18,16 @@ CASH_FLOW_METRICS = frozenset(metric for metric, _ in CASH_FLOW_RULES.values())
 _LABELS = {
     "capital_expenditure": r"capital expenditures?|"
     r"payments? for capital expenditures?|"
-    r"(?:purchases? of|payments? to acquire|additions to) "
+    r"(?:(?:payments? for )?purchases? of|payments? to acquire|additions to) "
     r"property(?: plant)?(?: and)? equipment(?: and mine development)?",
     "cash_dividends_paid": r"(?:cash )?dividends(?: and dividend rights)? paid"
     r"(?: to (?:common|ordinary) shareholders)?|"
-    r"payments? of (?:cash )?dividends|dividend distribution|"
+    r"payments? (?:of|for) (?:cash )?dividends|dividend distribution|"
     r"distribution of (?:cash )?dividends?",
-    "share_repurchases": r"(?:cash paid for |payments? for )?"
+    "share_repurchases": r"(?:cash paid for |payments? (?:for|of) )?"
     r"(?:(?:repurchases?|repurchasing) of (?:(?:common|ordinary) )?(?:stock|shares)|"
-    r"share repurchases|(?:purchases?|acquisitions?) of treasury (?:stock|shares)(?: at cost)?)|"
+    r"shares? repurchases?|(?:purchases?|acquisitions?) of treasury (?:stock|shares)(?: at cost)?)|"
+    r"payments? to repurchase treasury (?:stock|shares)|"
     r"treasury stock acquired in connection with share repurchases|"
     r"(?:common|ordinary) (?:stock|shares) (?:repurchased|repurchases)|"
     r"shares purchased under share repurchase and deferred compensation plans",
@@ -41,7 +42,7 @@ _EXCLUDED = re.compile(
 
 def _cashflow_label(text: str) -> str:
     text = normalize_text(text).casefold()
-    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
+    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text).strip()
     text = re.sub(r"(?:\s*,?\s*\((?:[a-z]|\d{1,2})\))+\s*$", "", text)
     text = re.sub(r"(?:\s+[-–—])+$", "", text)
     return " ".join(re.sub(r"[,():*]", " ", text.replace("&", " and ")).split())
@@ -106,13 +107,16 @@ def cashflow_header(table: TableData, row: int, col: int) -> str:
 
 def capture_cashflow_headers(parsed: Any) -> dict[int, dict[str, Any]]:
     """同名合并现金流续页可跨越纯页脚和目录链接，正文或不同表题立即截断。"""
+    from app.facts.note_regions import standalone_label
+
     tables = {t.ordinal: t for t in parsed.tables}
     previous: TableData | None = None
     previous_title = ""
     result = {}
     for block in parsed.blocks:
         if block.block_type.value != "table":
-            if normalize_text(block.text or "").casefold() not in {"", "table of contents"}:
+            text = _cashflow_label(block.text or "")
+            if text not in {"", "table of contents"} and not re.fullmatch(r"f-?\d{1,4}", text):
                 previous = None
             continue
         table = tables.get(block.source_table_ordinal)
@@ -135,6 +139,22 @@ def capture_cashflow_headers(parsed: Any) -> dict[int, dict[str, Any]]:
             ),
             "",
         )
+        if (
+            not title
+            and table.title
+            and re.search(r"consolidated statements? of cash flows", table.title, re.I)
+        ):
+            title = normalize_text(table.title).casefold()
+        if not title and previous is not None and table.title is None:
+            continuation = any(
+                re.fullmatch(
+                    r"(?:cash flows from )?(?:financing|investing) activities",
+                    _cashflow_label(standalone_label(table, r)),
+                )
+                for r in range(table.header_rows)
+            )
+            if continuation:
+                title = previous_title
         if not title:
             previous = None
             continue
@@ -142,7 +162,7 @@ def capture_cashflow_headers(parsed: Any) -> dict[int, dict[str, Any]]:
             previous_title == title
             and previous.n_cols == table.n_cols
             and (previous.currency, previous.unit, previous.scale)
-            == (table.currency, table.unit, table.scale)
+            == (table.currency or previous.currency, table.unit, table.scale)
         ):
             grid = previous.grid[: previous.header_rows]
             if re.search(r"\b(?:19|20)\d{2}\b", " ".join(c for r in grid for c in r if c)):
@@ -213,7 +233,8 @@ def cashflow_label_matches(
         return False
     # 并列表可在单位声明中注明每股单位；它不否定 Amount 列的现金金额。
     introduction = re.sub(
-        r"\bexcept (?:for )?(?:(?:number of )?shares and )?per share (?:amounts|data)\)?",
+        r"\bexcept (?:for )?(?:(?:(?:number of )?shares|share data) and )?"
+        r"per share (?:amounts|data)\)?",
         "",
         introduction,
         flags=re.I,

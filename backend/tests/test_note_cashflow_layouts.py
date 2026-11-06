@@ -33,6 +33,7 @@ REFERENCES = [
         "independent-h",
         "independent-j",
         "independent-k",
+        "independent-l",
     )
     for r in expected_references(batch)
 ]
@@ -51,6 +52,7 @@ INVENTORY = [
         "independent-h",
         "independent-j",
         "independent-k",
+        "independent-l",
     )
     for r in json.loads(
         gzip.decompress((BASE / batch / "source-inventory-v1.json.gz").read_bytes())

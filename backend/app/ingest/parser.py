@@ -245,6 +245,7 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
     by_ordinal = {table.ordinal: table for table in tables}
     layout_by_ordinal = {table.ordinal: table for table in layout_tables}
     nearby_title: str | None = None
+    statement_currency: str | None = None
     current_authority = "unknown"
     chapter_starts = financial_statement_starts(blocks, layout_tables=[*tables, *layout_tables])
     for block_index, block in enumerate(blocks):
@@ -292,6 +293,7 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
                         )
                     ):
                         nearby_title = heading
+                        statement_currency = None
                         table_index += 1
                         continue
                 if current_authority == "mda":
@@ -302,9 +304,12 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
                         # 独立标题可能是唯一报表锚点；挂上标题后重新按分类补齐表头。
                         _enrich_table(context_table)
                     context_table.source_authority = "statement"
+                    if statement_currency is not None:
+                        context_table.currency = statement_currency
             table_index += 1
             if context_table is not None:
                 nearby_title = None
+                statement_currency = None
         else:
             text = (block.text or "").strip()
             if (declared_authority := section_authority(text)) is not None:
@@ -316,8 +321,21 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
                 and _is_title_line(text, match.group(0), registrant_name=registrant_name)
             ):
                 nearby_title = text
+                statement_currency = None
+            elif (
+                nearby_title
+                and re.search(r"consolidated statements? of cash flows", nearby_title, re.I)
+                and re.fullmatch(
+                    r"\(?Renminbi in (?:thousands|millions|billions)"
+                    r"(?:, unless otherwise stated)?\)?",
+                    text,
+                    re.I,
+                )
+            ):
+                statement_currency = detect_currency(text)
             elif text and len(text) > 200:
                 nearby_title = None
+                statement_currency = None
     # 单位继承必须在 _enrich_table 之后：表自有单位最具体，既不被覆盖也往后传。
     # 只看 blocks 是因为单位声明写在上文的标题/段落里（TODO 5.6）。
     apply_unit_inheritance(tables, blocks)

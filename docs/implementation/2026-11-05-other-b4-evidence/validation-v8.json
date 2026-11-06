@@ -1,0 +1,73 @@
+{
+  "application_sha256": "79d875dea7fe7011e0ff4c9d991687eaa9942f84ca2d8de071c6fa0e62269fa3",
+  "scope": "B4 original Renminbi units/currency, complete original CFO continuation and cash-payment labels. Independent issuer exposure correction, full frozen m/n baseline. B4 stays open.",
+  "checks": [
+    {
+      "command": "pytest tests/test_ingest_normalize.py tests/test_ingest_unit_inherit.py tests/test_ingest_parser.py tests/test_facts_extractor.py tests/test_note_cashflow_layouts.py tests/test_note_cashflows.py tests/test_p5_cash_payments.py tests/test_facts_source_snapshot.py",
+      "result": "683 passed",
+      "receipt": "targeted-tests-v14.xml"
+    },
+    {
+      "command": "Earlier targeted-tests-v13 used nonexistent tests/test_source_snapshot.py",
+      "result": "exit 1; no tests executed; failure retained, corrected path in v14",
+      "receipt": "targeted-tests-v13.xml"
+    },
+    {
+      "command": "mypy --follow-imports=silent app/facts/note_cashflows.py app/facts/note_semantics.py app/ingest/normalize.py app/ingest/parser.py",
+      "result": "Success: no issues found in 4 source files"
+    },
+    {
+      "command": "Ruff check and format --check on four changed modules, normalization/layout tests and draft independent integration test",
+      "result": "passed; draft integration test not yet executed"
+    }
+  ],
+  "measurements": {
+    "l": {
+      "app_sha256": "c021d16c78b1e0663d03b84859ed87ae13d301c91704977d258957b101fadaf7",
+      "positives": 38,
+      "correct_positive": 22,
+      "negatives": 636,
+      "correct_rejections": 636,
+      "source_count": 27,
+      "first": "independent-l/independent-result-v1.json",
+      "replay": "independent-l/development-result-v3.json",
+      "replay_correct_positive": 38,
+      "replay_correct_rejections": 636
+    },
+    "m": {
+      "app_sha256": "79d875dea7fe7011e0ff4c9d991687eaa9942f84ca2d8de071c6fa0e62269fa3",
+      "positives": 15,
+      "correct_positive": 6,
+      "negatives": 769,
+      "correct_rejections": 769,
+      "source_count": 21,
+      "first": "independent-m/independent-result-v1.json"
+    },
+    "n": {
+      "app_sha256": "79d875dea7fe7011e0ff4c9d991687eaa9942f84ca2d8de071c6fa0e62269fa3",
+      "positives": 0,
+      "correct_positive": 0,
+      "negatives": 490,
+      "correct_rejections": 490,
+      "source_count": 26,
+      "first": "independent-n/independent-result-v1.json"
+    }
+  },
+  "independent_coverage": {
+    "capital_expenditure": [
+      "CVR"
+    ],
+    "cash_dividends_paid": [],
+    "share_repurchases": [
+      "MO",
+      "RDWR",
+      "MLI",
+      "KC"
+    ],
+    "minimum_per_metric": 2,
+    "formal_unseen": false
+  },
+  "exposure_correction": "issuer-exposure-correction-v1.json",
+  "reused_scope": "Unchanged report/frontend: publication-v1/browser-v4 historical 26/26 checks only. No claim that new parser candidate repeated upload/publication/browser.",
+  "next": "Repair m after issuer transition; inspect o originals only after rules stabilize, freeze references before first measurement. Final independent full-write/read-only P5 acceptance remains pending."
+}
