@@ -18,16 +18,17 @@ CASH_FLOW_METRICS = frozenset(metric for metric, _ in CASH_FLOW_RULES.values())
 _LABELS = {
     "capital_expenditure": r"capital expenditures?|"
     r"payments? for capital expenditures?|"
-    r"(?:purchases? of|payments? to acquire|additions to) property(?: plant)? and equipment",
+    r"(?:purchases? of|payments? to acquire|additions to) "
+    r"property(?: plant)?(?: and)? equipment(?: and mine development)?",
     "cash_dividends_paid": r"(?:cash )?dividends(?: and dividend rights)? paid"
     r"(?: to (?:common|ordinary) shareholders)?|"
     r"payments? of (?:cash )?dividends|dividend distribution|"
     r"distribution of (?:cash )?dividends?",
     "share_repurchases": r"(?:cash paid for |payments? for )?"
     r"(?:(?:repurchases?|repurchasing) of (?:(?:common|ordinary) )?(?:stock|shares)|"
-    r"share repurchases|(?:purchases?|acquisitions?) of treasury stock)|"
+    r"share repurchases|(?:purchases?|acquisitions?) of treasury (?:stock|shares)(?: at cost)?)|"
     r"treasury stock acquired in connection with share repurchases|"
-    r"(?:common|ordinary) (?:stock|shares) repurchased|"
+    r"(?:common|ordinary) (?:stock|shares) (?:repurchased|repurchases)|"
     r"shares purchased under share repurchase and deferred compensation plans",
 }
 _EXCLUDED = re.compile(
@@ -61,8 +62,27 @@ def _row_year_header(table: TableData, row: int) -> str:
 
 def cashflow_header(table: TableData, row: int, col: int) -> str:
     from app.facts.note_durations import duration_header
+    from app.facts.note_regions import standalone_label
 
     header = duration_header(table, col, row=row) + " " + _row_year_header(table, row)
+    sections = [
+        match[1]
+        for r in range(row)
+        if (
+            match := re.fullmatch(
+                r"(?:for (?:the )?)?year ended ([a-z]+ \d{1,2},? (?:19|20)\d{2}):?",
+                standalone_label(table, r),
+                re.I,
+            )
+        )
+    ]
+    if sections:
+        # 整列复用的年度区块替换首段日期；显式列年不能被区块覆盖。
+        column_header = " ".join(header_path_levels(table).get(col, []))
+        if sections[0] in header and not re.search(r"\b(?:19|20)\d{2}\b", column_header):
+            header = header.replace(sections[0], sections[-1])
+        else:
+            header += " " + sections[-1]
     evidence = table.inline_source_evidence
     proof = (evidence.scope_context or {}).get("duration_header") if evidence else None
     if proof:

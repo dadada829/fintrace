@@ -31,6 +31,8 @@ REFERENCES = [
         "independent-f",
         "independent-g",
         "independent-h",
+        "independent-j",
+        "independent-k",
     )
     for r in expected_references(batch)
 ]
@@ -47,6 +49,8 @@ INVENTORY = [
         "independent-f",
         "independent-g",
         "independent-h",
+        "independent-j",
+        "independent-k",
     )
     for r in json.loads(
         gzip.decompress((BASE / batch / "source-inventory-v1.json.gz").read_bytes())
@@ -179,6 +183,32 @@ def test_recipient_wording_does_not_promote_common_stock_dividend_component(orig
         (key, "us-gaap:PaymentsOfDividendsCommonStock" if key == "name" else value)
         for key, value in binding["attributes"]
     ]
+    assert qualify_note(table, ref["row"], ref["col"])[0] is None
+
+
+@pytest.mark.parametrize(
+    "section",
+    ["", "Three months ended October 31, 2023:", "Year ended October 30, 2023:"],
+)
+def test_payment_section_requires_its_original_complete_annual_date(originals, section):
+    ref = next(
+        r
+        for r in REFERENCES
+        if r["expected_qualified"] and "/hei-" in r["source"] and r["period_end"] == "2023-10-31"
+    )
+    table = copy.deepcopy(originals(ref["source"])[ref["table_ordinal"]])
+    table.grid[10][0] = section
+    assert qualify_note(table, ref["row"], ref["col"])[0] is None
+
+
+def test_payment_section_cannot_override_conflicting_original_column_year(originals):
+    ref = next(
+        r
+        for r in REFERENCES
+        if r["expected_qualified"] and "/hei-" in r["source"] and r["period_end"] == "2023-10-31"
+    )
+    table = copy.deepcopy(originals(ref["source"])[ref["table_ordinal"]])
+    table.grid[2][24] += " 2024"
     assert qualify_note(table, ref["row"], ref["col"])[0] is None
 
 

@@ -1,0 +1,81 @@
+{
+  "application_sha256": "c021d16c78b1e0663d03b84859ed87ae13d301c91704977d258957b101fadaf7",
+  "scope": "B4 treasury-share wording and original complete annual sections; no report/schema/frontend changes or B4 closure.",
+  "checks": [
+    {
+      "command": "pytest tests/test_note_cashflows.py tests/test_p5_cash_payments.py plus all j target-cash layout reference cases",
+      "result": "195 passed",
+      "receipt": "targeted-tests-v11.xml",
+      "application_sha256": "96bd73d6ab88b0b548812d6b64ac7a1490a0a88c61af8aac961ee931af536436"
+    },
+    {
+      "command": "pytest tests/test_note_cashflow_layouts.py tests/test_note_cashflows.py tests/test_p5_cash_payments.py",
+      "result": "431 passed",
+      "receipt": "targeted-tests-v12.xml",
+      "application_sha256": "c021d16c78b1e0663d03b84859ed87ae13d301c91704977d258957b101fadaf7"
+    },
+    {
+      "command": "mypy app/facts/note_cashflows.py --follow-imports=silent; Ruff check and format on changed cashflow module/layout tests",
+      "result": "passed"
+    }
+  ],
+  "measurements": {
+    "j": {
+      "source_count": 25,
+      "first_positive": 14,
+      "positives": 20,
+      "negatives": 284,
+      "first_correct_rejections": 284,
+      "first": "independent-j/independent-result-v1.json",
+      "development_replay": "independent-j/development-result-v2.json",
+      "replay_positive": 20,
+      "replay_correct_rejections": 284,
+      "development_issuer_groups": [
+        "CHKP",
+        "NICE"
+      ],
+      "independent_issuer_groups": [
+        "CVR",
+        "GILT",
+        "AUDC",
+        "RDWR"
+      ]
+    },
+    "k": {
+      "source_count": 21,
+      "first_positive": 4,
+      "positives": 12,
+      "negatives": 515,
+      "first_correct_rejections": 515,
+      "first": "independent-k/independent-result-v1.json",
+      "development_replay": "independent-k/development-result-v2.json",
+      "replay_positive": 12,
+      "replay_correct_rejections": 515,
+      "development_issuer_groups": [
+        "BTU",
+        "HEI"
+      ],
+      "independent_issuer_groups": [
+        "MLI"
+      ],
+      "period_coverage": "MLI original 52/53-week annual periods; HEI non-calendar full annual sections are development coverage, not independent credit."
+    }
+  },
+  "independent_coverage": {
+    "capital_expenditure": [
+      "CVR",
+      "GILT"
+    ],
+    "cash_dividends_paid": [
+      "AUDC"
+    ],
+    "share_repurchases": [
+      "MO",
+      "AUDC",
+      "RDWR",
+      "MLI"
+    ],
+    "minimum_per_metric": 2
+  },
+  "next": "l sources acquired before label inspection and inventoried after k stabilization; freeze original expectations before first qualification. Independent complete write/read-side acceptance is pending; existing publication/frontend paths unchanged."
+}
