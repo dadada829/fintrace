@@ -15,19 +15,27 @@ CASH_FLOW_RULES = {
     "PaymentsForRepurchaseOfCommonStock": ("share_repurchases", "duration"),
 }
 CASH_FLOW_METRICS = frozenset(metric for metric, _ in CASH_FLOW_RULES.values())
+_CASHFLOW_TITLE = r"consolidated statem\s*ents? of cash flows"
 _LABELS = {
     "capital_expenditure": r"capital expenditures?|"
     r"payments? for capital expenditures?|"
     r"(?:(?:payments? for )?purchases? of|payments? to acquire|additions to) "
-    r"property(?: plant)?(?: and)? equipment(?: and mine development)?",
-    "cash_dividends_paid": r"(?:cash )?dividends(?: and dividend rights)? paid"
-    r"(?: to (?:common|ordinary) shareholders)?|"
-    r"payments? (?:of|for) (?:cash )?dividends|dividend distribution|"
+    r"(?:property(?: plant)?(?: and)? equipment(?: and (?:mine development|software))?|"
+    r"premises and equipment)",
+    "cash_dividends_paid": r"(?:cash )?dividends?(?: and dividend rights)? paid"
+    r"(?: to (?:common|ordinary) shareholders| on common and preferred stock)?|"
+    r"dividends declared and paid to common shareholders|"
+    r"(?:payments? (?:of|for)|cash paid for) (?:cash )?dividends?|"
+    r"(?:shareholder )?dividend distributions?|"
     r"distribution of (?:cash )?dividends?",
     "share_repurchases": r"(?:cash paid for |payments? (?:for|of) )?"
-    r"(?:(?:repurchases?|repurchasing) of (?:(?:common|ordinary) )?(?:stock|shares)|"
-    r"shares? repurchases?|(?:purchases?|acquisitions?) of treasury (?:stock|shares)(?: at cost)?)|"
-    r"payments? to repurchase treasury (?:stock|shares)|"
+    r"(?:(?:repurchases?|repurchasing) of (?:(?:common|ordinary) )?(?:stock|shares)"
+    r"(?: to be held as treasury shares)?|purchases? of (?:common|ordinary) (?:stock|shares)|"
+    r"shares? repurchases?|"
+    r"(?:purchases?|acquisitions?) of treasury (?:stocks?|shares)"
+    r"(?: at cost| and restricted stock unit withholdings)?)|"
+    r"payments? to repurchase treasury (?:stocks?|shares)|"
+    r"repurchases? of adss?|"
     r"treasury stock acquired in connection with share repurchases|"
     r"(?:common|ordinary) (?:stock|shares) (?:repurchased|repurchases)|"
     r"shares purchased under share repurchase and deferred compensation plans",
@@ -66,6 +74,35 @@ def cashflow_header(table: TableData, row: int, col: int) -> str:
     from app.facts.note_regions import standalone_label
 
     header = duration_header(table, col, row=row) + " " + _row_year_header(table, row)
+    levels = header_path_levels(table).get(col, [])
+    evidence = table.inline_source_evidence
+    proof = (evidence.scope_context or {}).get("duration_header") if evidence else None
+    if (
+        proof
+        and proof["n_cols"] != table.n_cols
+        and not re.search(r"\b(?:19|20)\d{2}\b", header)
+        and all(
+            not c
+            for line in table.grid[table.header_rows :]
+            for c in line[min(proof["n_cols"], table.n_cols) :]
+        )
+    ):
+        # 续页仅多出标题排版空列；原金额列坐标保持一致，原表头不裁剪或改写。
+        view = TableData(grid=proof["grid"], header_rows=len(proof["grid"]))
+        header += " " + duration_header(view, col)
+        levels += header_path_levels(view).get(col, [])
+    column_years = {level for level in levels if re.fullmatch(r"(?:19|20)\d{2}", level)}
+    if len(column_years) == 1:
+        for level in levels:
+            declaration = re.fullmatch(
+                r"((?:for (?:the )?)?(?:fiscal )?years? ended [a-z]+ \d{1,2}),? "
+                r"((?:19|20)\d{2}(?:,? (?:and )?(?:19|20)\d{2})+)",
+                level,
+                re.I,
+            )
+            if declaration and column_years <= set(re.findall(r"\d{4}", declaration[2])):
+                # 跨列年度清单声明月日，独立金额子列声明年份；不以清单覆盖冲突列年。
+                header = header.replace(level, declaration[1])
     sections = [
         match[1]
         for r in range(row)
@@ -84,8 +121,6 @@ def cashflow_header(table: TableData, row: int, col: int) -> str:
             header = header.replace(sections[0], sections[-1])
         else:
             header += " " + sections[-1]
-    evidence = table.inline_source_evidence
-    proof = (evidence.scope_context or {}).get("duration_header") if evidence else None
     if proof:
         # 续页前的单一完整年度声明覆盖并列年份，不能只给最左侧年份补上月日。
         declarations = {
@@ -102,7 +137,45 @@ def cashflow_header(table: TableData, row: int, col: int) -> str:
         }
         if len(declarations) == 1:
             header += " " + next(iter(declarations))
+    if re.fullmatch(r"\s*(?:19|20)\d{2}\s*", header) and evidence and evidence.scope_context:
+        preceding: list[str] = []
+        for block in evidence.scope_context["blocks"]:
+            if block["ordinal"] == table.ordinal:
+                break
+            if block["kind"] == "table":
+                preceding = []
+            elif block["text"]:
+                preceding.append(_cashflow_label(block["text"]))
+        declarations = {
+            text
+            for text in preceding
+            if re.fullmatch(r"(?:for (?:the )?)?(?:fiscal )?years? ended [a-z]+ \d{1,2}", text)
+        }
+        if len(declarations) == 1 and any(
+            re.fullmatch(_CASHFLOW_TITLE + r"(?:[ -]*continued)?", text) for text in preceding
+        ):
+            # 同一原现金流表前的独立年度段落补月日，年份仍取原金额列。
+            header += " " + next(iter(declarations))
     return header
+
+
+def _cashflow_columns_match(left: TableData, right: TableData) -> bool:
+    if left.n_cols == right.n_cols:
+        return True
+    if left.inline_source_evidence is None or right.inline_source_evidence is None:
+        return False
+    width = min(left.n_cols, right.n_cols)
+    return (
+        bool(left.inline_source_evidence.cells)
+        and {c for _, c in left.inline_source_evidence.cells}
+        == {c for _, c in right.inline_source_evidence.cells}
+        and all(
+            not c
+            for table in (left, right)
+            for line in table.grid[table.header_rows :]
+            for c in line[width:]
+        )
+    )
 
 
 def capture_cashflow_headers(parsed: Any) -> dict[int, dict[str, Any]]:
@@ -112,11 +185,18 @@ def capture_cashflow_headers(parsed: Any) -> dict[int, dict[str, Any]]:
     tables = {t.ordinal: t for t in parsed.tables}
     previous: TableData | None = None
     previous_title = ""
+    nearby_title = ""
     result = {}
     for block in parsed.blocks:
         if block.block_type.value != "table":
             text = _cashflow_label(block.text or "")
-            if text not in {"", "table of contents"} and not re.fullmatch(r"f-?\d{1,4}", text):
+            if re.fullmatch(_CASHFLOW_TITLE, text):
+                nearby_title = text
+            elif not re.fullmatch(r"dollars in (?:thousands|millions|billions)", text):
+                nearby_title = ""
+            if text not in {"", "table of contents"} and not re.fullmatch(
+                r"f-?\d{1,4}|\d{1,3}", text
+            ):
                 previous = None
             continue
         table = tables.get(block.source_table_ordinal)
@@ -135,32 +215,42 @@ def capture_cashflow_headers(parsed: Any) -> dict[int, dict[str, Any]]:
                 normalize_text(c).casefold()
                 for line in table.grid[: table.header_rows]
                 for c in line
-                if c and re.search(r"consolidated statements? of cash flows", c, re.I)
+                if c and re.search(_CASHFLOW_TITLE, c, re.I)
             ),
             "",
         )
-        if (
-            not title
-            and table.title
-            and re.search(r"consolidated statements? of cash flows", table.title, re.I)
-        ):
+        if not title and table.title and re.search(_CASHFLOW_TITLE, table.title, re.I):
             title = normalize_text(table.title).casefold()
+        title = title or nearby_title
+        nearby_title = ""
         if not title and previous is not None and table.title is None:
+            previous_last_row = next(
+                (r for r in range(previous.n_rows - 1, -1, -1) if any(previous.grid[r])),
+                previous.n_rows - 1,
+            )
             continuation = any(
                 re.fullmatch(
                     r"(?:cash flows from )?(?:financing|investing) activities",
-                    _cashflow_label(standalone_label(table, r)),
+                    _cashflow_label(standalone_label(source, r)),
                 )
-                for r in range(table.header_rows)
+                for source, r in [
+                    *((table, r) for r in range(table.header_rows)),
+                    (previous, previous_last_row),
+                ]
             )
             if continuation:
                 title = previous_title
         if not title:
             previous = None
             continue
+        title = re.sub(
+            r"^.*?" + _CASHFLOW_TITLE + r"(?:[- ]*\(continued\))?$",
+            "consolidated statements of cash flows",
+            title,
+        )
         if previous is not None and (
             previous_title == title
-            and previous.n_cols == table.n_cols
+            and _cashflow_columns_match(previous, table)
             and (previous.currency, previous.unit, previous.scale)
             == (table.currency or previous.currency, table.unit, table.scale)
         ):
@@ -191,7 +281,8 @@ def cashflow_label_matches(
     from app.facts.source_semantics import source_metric_contexts
     from app.ingest.periods import source_column_roles
 
-    if source_column_roles(table).get(str(col)) in {"note_reference", "entity_subset"}:
+    column_roles = source_column_roles(table)
+    if column_roles.get(str(col)) in {"note_reference", "entity_subset"}:
         return False
     if source_metric_contexts(table).get(str(row), {}).get("subset"):
         return False
@@ -202,8 +293,10 @@ def cashflow_label_matches(
     first = min(c for r, c in evidence.cells if r == row)
     label = " ".join(
         c
-        for c in table.grid[row][table.label_column : first]
-        if c and c.strip() not in {"$", "¥", "€", "£"}
+        for i, c in enumerate(table.grid[row][table.label_column : first], table.label_column)
+        if c
+        and c.strip() not in {"$", "¥", "€", "£"}
+        and column_roles.get(str(i)) != "note_reference"
     )
     label = _cashflow_label(label)
     metric = CASH_FLOW_RULES[concept][0]
@@ -233,8 +326,8 @@ def cashflow_label_matches(
         return False
     # 并列表可在单位声明中注明每股单位；它不否定 Amount 列的现金金额。
     introduction = re.sub(
-        r"\bexcept (?:for )?(?:(?:(?:number of )?shares|share data) and )?"
-        r"per share (?:amounts|data)\)?",
+        r"\bexcept (?:for )?(?:(?:(?:number of )?shares?|share data)(?: and |, ))?"
+        r"per share (?:amounts|data)(?: or otherwise noted)?\)?",
         "",
         introduction,
         flags=re.I,

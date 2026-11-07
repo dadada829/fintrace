@@ -1,0 +1,98 @@
+{
+  "client_date": "2026-11-07",
+  "application_sha256": "0ee39d71202c1aa7606ecd7e6466d28cfe334544dd70e96a1b60525168f4b2e9",
+  "status": "B4 first-batch contract accepted",
+  "scope": "HTML/iXBRL, standard FASB us-gaap, complete annual actual group cash payments for the three frozen concepts; public historical originals, not formal unseen.",
+  "checks": [
+    {
+      "command": "pytest tests/test_note_cashflow_layouts.py tests/test_note_cashflows.py tests/test_p5_cash_payments.py",
+      "application_sha256": "0ee39d71202c1aa7606ecd7e6466d28cfe334544dd70e96a1b60525168f4b2e9",
+      "result": "622 passed; one existing third-party deprecation warning",
+      "receipt": "targeted-tests-v25.xml"
+    },
+    {
+      "command": "pytest tests/test_note_cashflow_layouts.py tests/test_note_cashflows.py tests/test_p5_cash_payments.py tests/test_note_durations.py tests/test_p5_note_values.py",
+      "application_sha256": "67ee5612332a9cd774d10532cf58b60a37ca3ac7889229dca1da55e459bc91b5",
+      "result": "1246 passed at prior candidate; reuse only unchanged B3 duration/P5 note paths (610 + 35 checks); B4 checks replaced by v25, not summed as one invocation",
+      "receipt": "targeted-tests-v22.xml"
+    },
+    {
+      "command": "mypy --follow-imports=silent app/facts/note_cashflows.py",
+      "result": "Success: no issues in one source file; not whole backend mypy"
+    },
+    {
+      "command": "ruff check and format --check app/facts/note_cashflows.py tests/test_note_cashflow_layouts.py tests/test_note_cashflow_independent_integration.py",
+      "result": "passed"
+    },
+    {
+      "command": "pytest tests/test_note_cashflow_independent_integration.py -m integration with the explicitly registered resume schema",
+      "result": "1 passed, 0 failed/errors/skipped; existing QA schema resumed and removed after success",
+      "receipt": "independent-acceptance-v1/database-tests-v2.xml"
+    }
+  ],
+  "independent_coverage": {
+    "capital_expenditure": [
+      "CVR",
+      "VNET"
+    ],
+    "share_repurchases": [
+      "MO",
+      "RDWR",
+      "MLI",
+      "KC",
+      "BEKE",
+      "CIVB",
+      "HBIA",
+      "BUSE"
+    ],
+    "cash_dividends_paid": [
+      "HBIA",
+      "BUSE"
+    ]
+  },
+  "minimum_per_metric": 2,
+  "final_independent_replay": {
+    "positives": 35,
+    "correct_positive": 35,
+    "negatives": 253,
+    "correct_rejections": 253
+  },
+  "final_independent_replay_receipt": "independent-acceptance-v1/qualification-result-v1.json",
+  "database": {
+    "complete_originals": 6,
+    "reused_documents": 5,
+    "newly_ingested_documents": 1,
+    "verified_references": 23,
+    "adjudications": {
+      "active_note": 23
+    },
+    "repeat_new_or_superseded": 0,
+    "model_calls": 0,
+    "owned_schema_removed": true,
+    "environment": "Existing registered QA database, owned ORM schema. First run interrupted without completion receipt. Resume reuses five persisted originals, ingests only BUSE. No new database, production migration or production activation claim.",
+    "interruption": "independent-acceptance-v1/database-interruption-v1.json",
+    "result": "independent-acceptance-v1/database-result-v2.json"
+  },
+  "retained_failures": [
+    {
+      "receipt": "targeted-tests-v15-interrupted.json",
+      "result": "interrupted earlier development run; no pass claim"
+    },
+    {
+      "receipt": "targeted-tests-v23.xml",
+      "result": "595 passed, 15 failed under withdrawn broad segment-word rejection; original complete-company positives retained and final v25 passes"
+    },
+    {
+      "receipt": "independent-u/reference-correction-v1.json",
+      "result": "All 82 coordinates retained; three POR original reference errors corrected using matching consolidated CFO binding/context/unit/scale/displayed value. No repair benefit or restored independent credit."
+    }
+  ],
+  "reused_scope": "Unchanged ingest parser/normalization checks from v14 apply to those components. Unchanged report/frontend publication-v1/browser-v4 historical 26/26 at 46451387... applies only to that page/report contract; no claim of repeated current-candidate HTTP upload/publication/browser.",
+  "formal_unseen": false,
+  "still_separate": [
+    "WR/F-03",
+    "formal evaluation",
+    "production activation"
+  ],
+  "next_stage": "B5 requires its own scope and sample registration; not started by this acceptance."
+}

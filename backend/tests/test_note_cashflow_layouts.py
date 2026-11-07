@@ -4,6 +4,7 @@ import copy
 import gzip
 import json
 from functools import lru_cache
+from pathlib import Path
 
 import pytest
 
@@ -14,11 +15,10 @@ from tests.test_note_durations import restore_table
 
 
 def expected_references(batch):
-    filename = (
-        "independent-expected-v2.json.gz"
-        if batch == "independent-c"
-        else "independent-expected.json"
-    )
+    filename = {
+        "independent-c": "independent-expected-v2.json.gz",
+        "independent-u": "independent-expected-v2.json",
+    }.get(batch, "independent-expected.json")
     raw = (BASE / batch / filename).read_bytes()
     return json.loads(gzip.decompress(raw) if filename.endswith(".gz") else raw)["references"]
 
@@ -34,6 +34,13 @@ REFERENCES = [
         "independent-j",
         "independent-k",
         "independent-l",
+        "independent-m",
+        "independent-o",
+        "independent-p",
+        "independent-q",
+        "independent-s",
+        "independent-u",
+        "independent-w",
     )
     for r in expected_references(batch)
 ]
@@ -53,6 +60,13 @@ INVENTORY = [
         "independent-j",
         "independent-k",
         "independent-l",
+        "independent-m",
+        "independent-o",
+        "independent-p",
+        "independent-q",
+        "independent-s",
+        "independent-u",
+        "independent-w",
     )
     for r in json.loads(
         gzip.decompress((BASE / batch / "source-inventory-v1.json.gz").read_bytes())
@@ -77,7 +91,11 @@ def originals():
     return load
 
 
-@pytest.mark.parametrize("ref", REFERENCES)
+@pytest.mark.parametrize(
+    "ref",
+    REFERENCES,
+    ids=lambda r: f"{Path(r['source']).stem}-{r['table_ordinal']}-{r['row']}-{r['col']}",
+)
 async def test_original_cashflow_layout_and_persisted_replay(originals, ref):
     table = originals(ref["source"])[ref["table_ordinal"]]
     value, reason = qualify_note(table, ref["row"], ref["col"])
@@ -110,6 +128,27 @@ async def test_original_cashflow_layout_and_persisted_replay(originals, ref):
     assert qualify_note(restored, ref["row"], ref["col"]) == (value, None)
 
 
+@pytest.mark.parametrize(
+    "declaration",
+    [
+        "for the years ended December 31, 2023, 2022 and 2021",
+        "for the years ended June 30, 2024, 2023 and 2022",
+        "for the three months ended December 31, 2024, 2023 and 2022",
+    ],
+)
+def test_spanning_annual_payment_declaration_preserves_column_year_and_end_day(
+    originals, declaration
+):
+    ref = next(
+        r
+        for r in REFERENCES
+        if r["expected_qualified"] and "/prk-" in r["source"] and r["col"] == 6
+    )
+    table = copy.deepcopy(originals(ref["source"])[ref["table_ordinal"]])
+    table.grid[3][0] = declaration
+    assert qualify_note(table, ref["row"], ref["col"])[0] is None
+
+
 @pytest.mark.parametrize("change", ["missing", "quarterly"])
 def test_year_only_payment_needs_original_full_group_annual_statement(originals, change):
     ref = next(r for r in REFERENCES if r["expected_qualified"] and "/sptn-" in r["source"])
@@ -120,6 +159,61 @@ def test_year_only_payment_needs_original_full_group_annual_statement(originals,
     else:
         for source in sources:
             source["title"] = "Consolidated quarterly statements of earnings"
+    assert qualify_note(table, ref["row"], ref["col"])[0] is None
+
+
+@pytest.mark.parametrize("heading", ["Quantity", "Year"])
+def test_payment_label_only_skips_original_note_reference_column(originals, heading):
+    ref = next(r for r in REFERENCES if r["expected_qualified"] and "/futu-" in r["source"])
+    table = copy.deepcopy(originals(ref["source"])[ref["table_ordinal"]])
+    table.grid[2][2] = heading
+    assert qualify_note(table, ref["row"], ref["col"])[0] is None
+
+
+@pytest.mark.parametrize("change", ["missing_header", "extra_amount", "conflicting_year"])
+def test_padded_cashflow_continuation_keeps_original_year_and_amount_columns(originals, change):
+    ref = next(r for r in REFERENCES if r["expected_qualified"] and "/nxpi-" in r["source"])
+    table = copy.deepcopy(originals(ref["source"])[ref["table_ordinal"]])
+    if change == "missing_header":
+        table.inline_source_evidence.scope_context.pop("duration_header", None)
+    elif change == "extra_amount":
+        table.grid[ref["row"]][18] = "1"
+    else:
+        table.grid[2][ref["col"]] = "2023"
+    assert qualify_note(table, ref["row"], ref["col"])[0] is None
+
+
+@pytest.mark.parametrize(
+    "label",
+    [
+        "Dividends declared to common shareholders",
+        "Dividends payable to common shareholders",
+        "Cash dividends paid on common stock",
+        "Cash dividends paid on preferred stock",
+    ],
+)
+def test_paid_dividend_total_cannot_be_declaration_payable_or_component(originals, label):
+    ref = next(
+        r
+        for r in REFERENCES
+        if r["expected_qualified"]
+        and "/ebc-" in r["source"]
+        and r["metric_code"] == "cash_dividends_paid"
+    )
+    table = copy.deepcopy(originals(ref["source"])[ref["table_ordinal"]])
+    table.grid[ref["row"]][0] = label
+    assert qualify_note(table, ref["row"], ref["col"])[0] is None
+
+
+@pytest.mark.parametrize(
+    "declaration", ["", "For the Three Months Ended December 31", "For the Years Ended June 30"]
+)
+def test_cashflow_paragraph_requires_original_full_annual_month_day(originals, declaration):
+    ref = next(r for r in REFERENCES if r["expected_qualified"] and "/ava-" in r["source"])
+    table = copy.deepcopy(originals(ref["source"])[ref["table_ordinal"]])
+    for block in table.inline_source_evidence.scope_context["blocks"]:
+        if block["text"] == "For the Years Ended December 31":
+            block["text"] = declaration
     assert qualify_note(table, ref["row"], ref["col"])[0] is None
 
 

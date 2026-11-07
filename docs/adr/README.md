@@ -1,6 +1,6 @@
 # ADR 索引
 
-当前 other（2026-11-03）：按 ADR-0069 推进 A → B → C。A/B1/B2.1/B2.2 登记范围已通过，B2.3 借款四口径工程已通过，正在完成独立泛化与真实写入最后验收；B2.3 尚未关闭，整个 B2、C、C5、独立补缺收益、WR/F-03 与生产启用仍开放。见[当前借款记录](../implementation/2026-11-02-other-table-b23.md)。
+当前 other（2026-11-07）：**B2、B3 整体验收关闭（用户确认）；B4 首批三类现金支付验收通过**。原始失败与分候选证据保留，未覆盖的扩展不追认为已支持。WR/F-03、正式评测及生产仍开放；后续为 B5 与 C 来源扩展。见[B4 验收记录](../implementation/2026-11-05-other-table-b4.md)。
 
 实施顺序与分批门槛见 [ADR-0069](0069-first-batch-note-evidence-contract.md)；历史及当前阶段分别见 [B2.1](../implementation/2026-10-31-other-table-b2.md)、[B2.2](../implementation/2026-10-31-other-table-b22.md)、[B2.3](../implementation/2026-11-02-other-table-b23.md)。
 

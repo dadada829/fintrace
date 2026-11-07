@@ -1,0 +1,104 @@
+{
+  "recorded_at": "2026-11-06T05:08:45.902816+00:00",
+  "original_expected_sha256": "919b7361322ece16ae1637a2e0c616cf66d584a1e17d48cf83ef6204f123ff80",
+  "corrected_expected_sha256": "dd50ffb8d8326a4d9bbbca9f764d34d5099aafc48d62085493a50552c0a841ab",
+  "source_sha256": "4648df26963552a9e5c31f83d2a8994baa3cf68b676d689bfb2b8ba9e7a9cded",
+  "reason": "Initial review incorrectly treated sole-business-segment total as a subset. Original consolidated CFO table 54 row 42 and note table 112 row 4 carry the same standard dimensionless PaymentsToAcquirePropertyPlantAndEquipment binding, complete annual periods, USD/million scale and original negative displayed amount in all three years. Company explicitly identifies its single business segment; these are full-company cash payments. Broad segment-word rejection also regressed existing complete-company positives and will be withdrawn. Preserve original references, first measurement and failed development replay. This reference correction is not product repair benefit or new independent credit. POR remains development.",
+  "changed": [
+    {
+      "before": {
+        "source": "backend/var/samples/other-b4/por-2024.htm",
+        "table_ordinal": 112,
+        "row": 4,
+        "col": 3,
+        "expected_qualified": false,
+        "basis": "Original introduction explicitly identifies single-business-segment financial information; not explicit consolidated total cash-payment evidence despite dimensionless standard concept."
+      },
+      "after": {
+        "source": "backend/var/samples/other-b4/por-2024.htm",
+        "table_ordinal": 112,
+        "row": 4,
+        "col": 3,
+        "expected_qualified": true,
+        "basis": "Company explicitly has a single business segment; complete dimensionless cash-payment amount exactly equals original consolidated CFO table 54 row 42 for every year. It is full-company cash payment, not a segment subset or accrued capital addition.",
+        "metric_code": "capital_expenditure",
+        "value": "-1268",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "unit": "million",
+        "scale": 1000000
+      },
+      "original_consolidated_cfo": {
+        "table_ordinal": 54,
+        "row": 42,
+        "col": 3,
+        "raw_text": "(1,268)"
+      }
+    },
+    {
+      "before": {
+        "source": "backend/var/samples/other-b4/por-2024.htm",
+        "table_ordinal": 112,
+        "row": 4,
+        "col": 9,
+        "expected_qualified": false,
+        "basis": "Original introduction explicitly identifies single-business-segment financial information; not explicit consolidated total cash-payment evidence despite dimensionless standard concept."
+      },
+      "after": {
+        "source": "backend/var/samples/other-b4/por-2024.htm",
+        "table_ordinal": 112,
+        "row": 4,
+        "col": 9,
+        "expected_qualified": true,
+        "basis": "Company explicitly has a single business segment; complete dimensionless cash-payment amount exactly equals original consolidated CFO table 54 row 42 for every year. It is full-company cash payment, not a segment subset or accrued capital addition.",
+        "metric_code": "capital_expenditure",
+        "value": "-1358",
+        "period_start": "2023-01-01",
+        "period_end": "2023-12-31",
+        "currency": "USD",
+        "unit": "million",
+        "scale": 1000000
+      },
+      "original_consolidated_cfo": {
+        "table_ordinal": 54,
+        "row": 42,
+        "col": 9,
+        "raw_text": "(1,358)"
+      }
+    },
+    {
+      "before": {
+        "source": "backend/var/samples/other-b4/por-2024.htm",
+        "table_ordinal": 112,
+        "row": 4,
+        "col": 15,
+        "expected_qualified": false,
+        "basis": "Original introduction explicitly identifies single-business-segment financial information; not explicit consolidated total cash-payment evidence despite dimensionless standard concept."
+      },
+      "after": {
+        "source": "backend/var/samples/other-b4/por-2024.htm",
+        "table_ordinal": 112,
+        "row": 4,
+        "col": 15,
+        "expected_qualified": true,
+        "basis": "Company explicitly has a single business segment; complete dimensionless cash-payment amount exactly equals original consolidated CFO table 54 row 42 for every year. It is full-company cash payment, not a segment subset or accrued capital addition.",
+        "metric_code": "capital_expenditure",
+        "value": "-766",
+        "period_start": "2022-01-01",
+        "period_end": "2022-12-31",
+        "currency": "USD",
+        "unit": "million",
+        "scale": 1000000
+      },
+      "original_consolidated_cfo": {
+        "table_ordinal": 54,
+        "row": 42,
+        "col": 15,
+        "raw_text": "(766)"
+      }
+    }
+  ],
+  "preserved_denominator": 82,
+  "formal_unseen": false
+}
