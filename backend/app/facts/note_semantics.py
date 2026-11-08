@@ -516,9 +516,15 @@ def qualify_note(
     *,
     entity_cik: str | None = None,
     source_hash: str | None = None,
+    entity_identifier: tuple[str, str] | None = None,
 ) -> tuple[NoteValue | None, str | None]:
     from app.facts.note_debt import debt_value_view
+    from app.facts.note_fees_esef import SCHEMA, qualify_esef_fee
 
+    if table.inline_source_evidence and table.inline_source_evidence.schema_version == SCHEMA:
+        return qualify_esef_fee(
+            table, row, col, source_hash=source_hash, entity_identifier=entity_identifier
+        )
     table = debt_value_view(table)
     evidence = table.inline_source_evidence
     if evidence is None or evidence.scope_context is None:
@@ -894,6 +900,11 @@ def bind_note_scope(
 
     resolution = identify_issuer(raw, parsed)
     identity = resolution.identity
+    if identity is not None and identity.namespace == "lei":
+        from app.facts.note_fees_esef import bind_esef_fee_scope
+
+        bind_esef_fee_scope(parsed, raw, identity)
+        return
     declared_ciks = {item.value for item in resolution.evidence if item.kind == "sec-cik"}
     multiple_registrants = (
         identity is None and resolution.reason == "issuer_conflict" and len(declared_ciks) > 1
@@ -1012,7 +1023,12 @@ def extract_note_table(table: TableData) -> ExtractionResult:
         return ExtractionResult(table.ordinal, "other", (), ())
     for row, col in evidence.cells:
         # 恢复后的 L1 不保留 cell_concepts 缓存；枚举原绑定，再由资格门复查命名空间。
-        if not any(
+        from app.facts.note_fees_esef import SCHEMA, _concept
+
+        if evidence.schema_version == SCHEMA:
+            if _concept(table.grid[row][0] or "") is None:
+                continue
+        elif not any(
             dict(binding["attributes"]).get("name", "").partition(":")[2] in _RULES
             for binding in evidence.cells[row, col]
         ):
@@ -1048,12 +1064,30 @@ def extract_note_table(table: TableData) -> ExtractionResult:
 
 
 def note_candidate_reason(
-    table: TableData, candidate: Any, *, entity_cik: str | None, source_hash: str | None
+    table: TableData,
+    candidate: Any,
+    *,
+    entity_cik: str | None,
+    source_hash: str | None,
+    entity_identifier: tuple[str, str] | None = None,
 ) -> str | None:
-    if not entity_cik or not source_hash or candidate.source_cell is None:
+    from app.facts.note_fees_esef import SCHEMA
+
+    esef = bool(
+        table.inline_source_evidence and table.inline_source_evidence.schema_version == SCHEMA
+    )
+    if (
+        not (entity_identifier if esef else entity_cik)
+        or not source_hash
+        or candidate.source_cell is None
+    ):
         return "entity_mismatch"
     value, reason = qualify_note(
-        table, *candidate.source_cell, entity_cik=entity_cik, source_hash=source_hash
+        table,
+        *candidate.source_cell,
+        entity_cik=entity_cik,
+        source_hash=source_hash,
+        entity_identifier=entity_identifier,
     )
     if value is None:
         return reason

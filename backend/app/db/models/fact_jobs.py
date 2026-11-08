@@ -32,12 +32,14 @@ class EntityIdentifier(Base):
     __table_args__ = (
         UniqueConstraint("namespace", "value", "entity_id", name="uq_entity_identifier_binding"),
         CheckConstraint(
-            "namespace IN ('sec-cik','cn-sse','cn-szse','cn-bse')",
+            "namespace IN ('sec-cik','cn-sse','cn-szse','cn-bse','lei')",
             name="ck_entity_identifier_namespace",
         ),
         CheckConstraint(
             "(namespace = 'sec-cik' AND value ~ '^[1-9][0-9]{0,9}$') OR "
-            "(namespace <> 'sec-cik' AND value ~ '^[0-9]{6}$' AND value <> '000000')",
+            "(namespace IN ('cn-sse','cn-szse','cn-bse') AND value ~ '^[0-9]{6}$' "
+            "AND value <> '000000') OR "
+            "(namespace = 'lei' AND value ~ '^[A-Z0-9]{18}[0-9]{2}$')",
             name="ck_entity_identifier_value",
         ),
     )

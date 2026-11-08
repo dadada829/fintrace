@@ -18,7 +18,7 @@ from app.ingest.models import ParseResult, SourceKind
 from app.ingest.parser import _decode_html
 
 IDENTITY_VERSION = "upload-issuer-v2"
-IdentityNamespace = Literal["sec-cik", "cn-sse", "cn-szse", "cn-bse"]
+IdentityNamespace = Literal["sec-cik", "cn-sse", "cn-szse", "cn-bse", "lei"]
 
 
 @dataclass(frozen=True)
@@ -48,6 +48,16 @@ def canonical_cik(value: str) -> str:
     if not re.fullmatch(r"[0-9]{1,10}", value) or int(value) == 0:
         raise ValueError("CIK 必须是非零的一至十位十进制标识")
     return str(int(value))
+
+
+def canonical_lei(value: str) -> str:
+    value = value.strip().upper()
+    if not re.fullmatch(r"[A-Z0-9]{18}[0-9]{2}", value):
+        raise ValueError("LEI 必须是二十位 ASCII 标识")
+    digits = "".join(str(ord(c) - 55) if c.isalpha() else c for c in value)
+    if int(digits) % 97 != 1:
+        raise ValueError("LEI 校验码无效")
+    return value
 
 
 def _name_key(value: str) -> str:
@@ -120,6 +130,8 @@ class _InlineIssuer(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.names: set[str] = set()
         self.ciks: set[str] = set()
+        self.leis: set[str] = set()
+        self.ifrs_names: set[str] = set()
         self.invalid = False
         self.namespaces: dict[str, str] = {}
         self.active: list[tuple[str, str, list[str]]] = []
@@ -158,6 +170,19 @@ class _InlineIssuer(HTMLParser):
             }
         ):
             kind = "cik"
+        if (
+            tag.endswith(":identifier")
+            and tag_namespace == "http://www.xbrl.org/2003/instance"
+            and attributes.get("scheme") == "http://standards.iso.org/iso/17442"
+        ):
+            kind = "lei"
+        if (
+            tag.endswith(":nonnumeric")
+            and tag_namespace == "http://www.xbrl.org/2013/inlineXBRL"
+            and dei == "https://xbrl.ifrs.org/taxonomy/2022-03-24/ifrs-full"
+            and local == "NameOfReportingEntityOrOtherMeansOfIdentification"
+        ):
+            kind = "ifrs-name"
         if kind:
             self.active.append((tag, kind, []))
 
@@ -177,6 +202,14 @@ class _InlineIssuer(HTMLParser):
         if kind == "name":
             if value:
                 self.names.add(value)
+        elif kind == "ifrs-name":
+            if value:
+                self.ifrs_names.add(value)
+        elif kind == "lei":
+            try:
+                self.leis.add(canonical_lei(value))
+            except ValueError:
+                self.invalid = True
         else:
             try:
                 self.ciks.add(canonical_cik(value))
@@ -191,6 +224,23 @@ def _sec_identity(raw: bytes) -> IssuerResolution:
     parser = _InlineIssuer()
     parser.feed(html)
     parser.close()
+    if parser.leis:
+        evidence = tuple(IssuerEvidence("lei", lei) for lei in sorted(parser.leis)) + tuple(
+            IssuerEvidence("ifrs-entity-name", name) for name in sorted(parser.ifrs_names)
+        )
+        if (
+            parser.invalid
+            or parser.active
+            or parser.ciks
+            or len(parser.leis) != 1
+            or len(parser.ifrs_names) != 1
+        ):
+            return IssuerResolution(None, "issuer_conflict", evidence)
+        return IssuerResolution(
+            IssuerIdentity("lei", next(iter(parser.leis)), next(iter(parser.ifrs_names))),
+            "explicit_identifier",
+            evidence,
+        )
     evidence = tuple(IssuerEvidence("sec-cik", cik) for cik in sorted(parser.ciks)) + tuple(
         IssuerEvidence("registrant-name", name) for name in sorted(parser.names)
     )
@@ -303,7 +353,7 @@ def identify_issuer(
 def source_registrant_name(raw: bytes, source_kind: SourceKind) -> tuple[str, str] | None:
     """从冻结文件本身返回唯一注册人名称及依据；歧义或缺失时不返回。
 
-    只支持 HTML 申报文件的 SEC 封面字段，因为这里不重新解析 PDF；PDF 报告
+    支持 HTML 申报文件的 SEC 封面和 IFRS 主体字段；这里不重新解析 PDF，PDF 报告
     宁可不显示名称，也不使用可变的公司档案或文件名补写。
     """
     if source_kind is not SourceKind.HTML_FILING:
@@ -314,4 +364,6 @@ def source_registrant_name(raw: bytes, source_kind: SourceKind) -> tuple[str, st
     name = " ".join(resolution.identity.name.split())
     if not name:
         return None
-    return name, "sec-registrant-name"
+    return name, (
+        "ifrs-entity-name" if resolution.identity.namespace == "lei" else "sec-registrant-name"
+    )

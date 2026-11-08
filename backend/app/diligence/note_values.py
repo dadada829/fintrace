@@ -21,9 +21,14 @@ from app.ingest.normalize import parse_number
 MAX_PROOF_BYTES = 2 * 1024 * 1024
 MAX_FEE_DECODED_BYTES = 8 * 1024 * 1024
 ProofVersion = Literal[
-    "p5-b3-note-value-v1", "p5-b3-note-value-v2", "p5-b4-note-zero-v1", "p5-b52-fee-expense-v1"
+    "p5-b3-note-value-v1",
+    "p5-b3-note-value-v2",
+    "p5-b4-note-zero-v1",
+    "p5-b52-fee-expense-v1",
+    "p5-b52-esef-fee-expense-v1",
 ]
-_ARCHIVED = {"p5-b3-note-value-v2", "p5-b4-note-zero-v1", "p5-b52-fee-expense-v1"}
+_FEE_PROOFS = {"p5-b52-fee-expense-v1", "p5-b52-esef-fee-expense-v1"}
+_ARCHIVED = {"p5-b3-note-value-v2", "p5-b4-note-zero-v1", *_FEE_PROOFS}
 
 
 def archive_note_payload(payload_json: str, *, max_decoded_bytes: int = MAX_PROOF_BYTES) -> str:
@@ -90,9 +95,7 @@ def freeze_note_value(
         )
     )
     encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    max_decoded = (
-        MAX_FEE_DECODED_BYTES if proof_version == "p5-b52-fee-expense-v1" else MAX_PROOF_BYTES
-    )
+    max_decoded = MAX_FEE_DECODED_BYTES if proof_version in _FEE_PROOFS else MAX_PROOF_BYTES
     if len(encoded.encode()) > max_decoded:
         raise ValueError("附注归一证明超过上限")
     if proof_version in _ARCHIVED:
@@ -120,9 +123,7 @@ def qualified_note_value(
             payload_json = _restore_note_archive(
                 payload_json,
                 max_decoded_bytes=(
-                    MAX_FEE_DECODED_BYTES
-                    if proof_version == "p5-b52-fee-expense-v1"
-                    else MAX_PROOF_BYTES
+                    MAX_FEE_DECODED_BYTES if proof_version in _FEE_PROOFS else MAX_PROOF_BYTES
                 ),
             )
         parsed = restore_source(json.loads(payload_json), payload_sha256)
@@ -142,12 +143,19 @@ def qualified_note_value(
             or table.raw_text_at(row, col) != raw_text
         ):
             raise ValueError("附注归一证明与原格身份不一致")
+        from app.facts.note_fees_esef import SCHEMA
+
+        esef = bool(
+            table.inline_source_evidence and table.inline_source_evidence.schema_version == SCHEMA
+        )
+        if esef != (proof_version == "p5-b52-esef-fee-expense-v1"):
+            raise ValueError("附注证明版本与 ESEF 来源格式不匹配")
         value, reason = qualify_note(table, row, col, source_hash=file_sha256)
         if proof_version == "p5-b4-note-zero-v1":
             if value is None or value.metric_code not in CASH_FLOW_METRICS or value.value != 0:
                 raise ValueError("附注零值证明未通过 B4 原始资格：" + str(reason))
             return value
-        if proof_version == "p5-b52-fee-expense-v1":
+        if proof_version in _FEE_PROOFS:
             visible = parse_number(raw_text)
             if (
                 value is None

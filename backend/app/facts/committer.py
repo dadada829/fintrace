@@ -378,6 +378,26 @@ async def commit_facts(
     note_tables = await _load_note_tables(session, document_id, set(source_metadata))
     document = await session.get(Document, document_id) if note_tables else None
     entity = await session.get(Entity, entity_id) if note_tables else None
+    from app.facts.note_fees_esef import SCHEMA
+
+    entity_identifier = None
+    if any(
+        t.inline_source_evidence and t.inline_source_evidence.schema_version == SCHEMA
+        for t in note_tables.values()
+    ):
+        from app.db.models.fact_jobs import EntityIdentifier
+
+        identifiers = list(
+            (
+                await session.scalars(
+                    select(EntityIdentifier).where(
+                        EntityIdentifier.entity_id == entity_id, EntityIdentifier.namespace == "lei"
+                    )
+                )
+            ).all()
+        )
+        if len(identifiers) == 1:
+            entity_identifier = (identifiers[0].namespace, identifiers[0].value)
     excluded_groups = (
         await _stored_excluded_groups(session, document_id)
         if revalidate_existing_sources
@@ -463,6 +483,7 @@ async def commit_facts(
                 note_tables[candidate.source_table_ordinal],
                 candidate,
                 entity_cik=entity.cik if entity is not None else None,
+                entity_identifier=entity_identifier,
                 source_hash=document.file_hash if document is not None else None,
             )
             if reason is not None:

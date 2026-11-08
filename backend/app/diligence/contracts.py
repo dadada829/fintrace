@@ -121,7 +121,7 @@ class SubjectNameSnapshot(FrozenContract):
 
     schema_version: Literal["p5-subject-name-v1"] = "p5-subject-name-v1"
     name: str = Field(min_length=1, max_length=256)
-    source: Literal["sec-registrant-name"]
+    source: Literal["sec-registrant-name", "ifrs-entity-name"]
     document_sha256: Sha256
 
     @model_validator(mode="after")
@@ -160,10 +160,8 @@ class AnalysisScope(FrozenContract):
             ]
             if len(matched) != 1:
                 raise ValueError("企业名称必须绑定本范围内唯一冻结文件")
-            if self.subject_name.source == "sec-registrant-name" and (
-                matched[0].source_kind != "html_filing"
-            ):
-                raise ValueError("SEC 注册人名称只能绑定 HTML 申报文件")
+            if matched[0].source_kind != "html_filing":
+                raise ValueError("申报主体名称只能绑定 HTML 申报文件")
         object.__setattr__(self, "periods", tuple(sorted(self.periods, key=lambda p: p.sha256)))
         object.__setattr__(
             self, "documents", tuple(sorted(self.documents, key=lambda d: str(d.doc_id)))
@@ -188,7 +186,11 @@ class DecimalPolicy(FrozenContract):
 
 class NoteNormalizationProof(FrozenContract):
     version: Literal[
-        "p5-b3-note-value-v1", "p5-b3-note-value-v2", "p5-b4-note-zero-v1", "p5-b52-fee-expense-v1"
+        "p5-b3-note-value-v1",
+        "p5-b3-note-value-v2",
+        "p5-b4-note-zero-v1",
+        "p5-b52-fee-expense-v1",
+        "p5-b52-esef-fee-expense-v1",
     ] = "p5-b3-note-value-v1"
     payload_json: str = Field(min_length=1, max_length=2 * 1024 * 1024)
     payload_sha256: Sha256

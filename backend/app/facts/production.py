@@ -97,6 +97,10 @@ def checked_identity(namespace: str, value: str, name: str | None) -> IssuerIden
             raise ValueError("公司名称无效")
     if namespace == "sec-cik":
         return IssuerIdentity("sec-cik", canonical_cik(value), name)
+    if namespace == "lei":
+        from app.facts.issuer import canonical_lei
+
+        return IssuerIdentity("lei", canonical_lei(value), name)
     if (
         namespace not in {"cn-sse", "cn-szse", "cn-bse"}
         or len(value) != 6
@@ -122,16 +126,29 @@ async def _entity(
             raise RunStateConflictError("主体标识已绑定其他公司")
         return await session.get(Entity, registered.entity_id)
     if selected is not None:
-        entity = await session.get(Entity, selected)
+        entity = await session.get(Entity, selected, with_for_update=True)
         if entity is None:
             raise NotFoundError("确认的公司不存在")
+        if identity.namespace == "lei":
+            existing_lei = await session.scalar(
+                select(EntityIdentifier.value).where(
+                    EntityIdentifier.entity_id == selected,
+                    EntityIdentifier.namespace == "lei",
+                )
+            )
+            if existing_lei is not None and existing_lei != identity.value:
+                raise RunStateConflictError("确认公司与已登记 LEI 冲突")
         if (
             identity.namespace == "sec-cik"
             and entity.cik
             and canonical_cik(entity.cik) != identity.value
         ):
             raise RunStateConflictError("确认公司与明确 CIK 冲突")
-        if identity.namespace != "sec-cik" and entity.ticker and entity.ticker != identity.value:
+        if (
+            identity.namespace.startswith("cn-")
+            and entity.ticker
+            and entity.ticker != identity.value
+        ):
             raise RunStateConflictError("确认公司与证券代码冲突")
     else:
         if identity.namespace == "sec-cik":
@@ -142,6 +159,9 @@ async def _entity(
                     )
                 ).all()
             )
+        elif identity.namespace == "lei":
+            # LEI 只按已登记的稳定标识关联；不按公司名猜测现有实体。
+            candidates = []
         else:
             market = identity.namespace.removeprefix("cn-").upper()
             candidates = list(
@@ -169,9 +189,11 @@ async def _entity(
             entity = Entity(
                 name=identity.name,
                 cik=identity.value if identity.namespace == "sec-cik" else None,
-                ticker=identity.value if identity.namespace != "sec-cik" else None,
+                ticker=identity.value if identity.namespace.startswith("cn-") else None,
                 market="US"
                 if identity.namespace == "sec-cik"
+                else None
+                if identity.namespace == "lei"
                 else identity.namespace.removeprefix("cn-").upper(),
             )
             session.add(entity)
@@ -604,6 +626,9 @@ class FactProductionRuntime:
             }
             if known and (identity.namespace != "sec-cik" or identity.value not in known):
                 raise RunStateConflictError("确认不能覆盖文件中的明确主体标识")
+            leis = {e["value"] for e in job.issuer_evidence["evidence"] if e["kind"] == "lei"}
+            if leis and (identity.namespace != "lei" or identity.value not in leis):
+                raise RunStateConflictError("确认不能覆盖文件中的明确 LEI")
             codes = {
                 e["value"]
                 for e in job.issuer_evidence["evidence"]

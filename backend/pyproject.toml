@@ -32,6 +32,7 @@ dependencies = [
     "jinja2>=3.1.6,<4",
     # P6：独立审计锚点的 Ed25519 签名/验证。不能用无密钥 hash 冒充签名。
     "cryptography>=42",
+    "defusedxml>=0.7.1,<0.8",
 ]
 
 [project.optional-dependencies]
@@ -199,3 +200,8 @@ branch = true
 # 而没人会注意到（同 R-07 的"数字漂移"）。
 # 基线或实现范围变化后可以上调；下调必须有新的实测记录和 ADR/审查说明。
 fail_under = 90
+
+[dependency-groups]
+dev = [
+    "types-defusedxml>=0.7.0.20260504",
+]

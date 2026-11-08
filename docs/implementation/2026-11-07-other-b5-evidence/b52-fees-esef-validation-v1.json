@@ -1,0 +1,68 @@
+{
+  "application_sha256": "9a7eb39c875b226319492f638c98612b291d1bb653836c45220d3dbc7bd5296c",
+  "candidate": "b52-fees-esef-candidate-v1.json",
+  "engineering_passed": true,
+  "independent_passed": false,
+  "checks": [
+    {
+      "path": "b52-fees-esef-shared-v1.xml",
+      "sha256": "8413d53d0f5faf3d72c9e861fa335a4f571d864457132a3065501ca956667a38",
+      "role": "ESEF source and shared contracts",
+      "tests": 307,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "b52-fees-esef-name-compat-v1.xml",
+      "sha256": "3fe656087f31bbc5581def8711be4d754c26ec7b5e38a4af0a33fb4ac0d4c1fe",
+      "role": "Existing P5 subject-name compatibility",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "development": {
+    "positive": 6,
+    "correct_positive": 6,
+    "negative": 171,
+    "correct_negative": 171
+  },
+  "database": {
+    "path": "b52-fees-esef-database-v1/result.json",
+    "complete_originals": 1,
+    "references": 6,
+    "unique_active_facts": 6,
+    "unique_active_note_facts": 6,
+    "migration_upgrade": true,
+    "owned_schema_removed": true,
+    "model_calls": 0
+  },
+  "independent": {
+    "path": "b52-fees-esef-independent-a/qualification-v1.json",
+    "positive": 8,
+    "correct_positive": 0,
+    "negative": 844,
+    "correct_negative": 844,
+    "coverage_added": 0
+  },
+  "existing_coverage": {
+    "income": 0,
+    "expense": 1,
+    "net": 0,
+    "required_per_metric": 2,
+    "role": "Historical v15 coverage retained, not revalidated as v1 ESEF independent achievement"
+  },
+  "static_checks": {
+    "ruff": "passed",
+    "format": "passed",
+    "mypy": "11 affected files passed"
+  },
+  "limits": "No production migration/deployment or global business increment measured. Existing SEC full-original receipts are historical, not ESEF results.",
+  "commands": [
+    "cd backend; uv run pytest tests/test_note_fees_esef.py tests/test_note_semantics.py tests/test_p5_note_values.py tests/test_facts_source_snapshot.py tests/test_note_committer.py tests/test_fact_production_contracts.py tests/test_fact_production_terminal_state.py -q",
+    "cd backend; uv run pytest tests/test_p5_foundation.py -q",
+    "Set FINTRACE_OTHER_CONTRACT_PRIVATE/OUT and FINTRACE_B52_ESEF_DATABASE_PLAN/PROGRESS/RESULT to a newly owned output directory and frozen plan, then uv run pytest tests/test_note_fees_esef_integration.py -q -m integration"
+  ]
+}

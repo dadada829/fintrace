@@ -97,7 +97,14 @@ def qualify_fact(
             if source_value is None:
                 source_value = Decimal(0)
         elif fact.metric_code == FEE_EXPENSE_METRIC:
-            proof_version = "p5-b52-fee-expense-v1"
+            from app.facts.note_fees_esef import SCHEMA
+
+            proof_version = (
+                "p5-b52-esef-fee-expense-v1"
+                if note_table.inline_source_evidence
+                and note_table.inline_source_evidence.schema_version == SCHEMA
+                else "p5-b52-fee-expense-v1"
+            )
 
         encoded, digest = freeze_note_value(
             note_table, cell.row_idx, cell.col_idx, cell.raw_text, proof_version=proof_version
