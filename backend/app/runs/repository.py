@@ -185,7 +185,10 @@ async def create_run(
         limits = parse_limits(budget_limits)
     except BudgetError as exc:
         raise ValidationError(str(exc), details={"field": "budget_limits"}) from exc
-    if kind in ("linear_audit", "governed_tools") and limits[BudgetDimension.REPLANS] != 0:
+    if (
+        kind in ("linear_audit", "governed_tools", "report_acquisition")
+        and limits[BudgetDimension.REPLANS] != 0
+    ):
         raise ValidationError("该内核的 replans 上限必须为 0")
 
     prepared: list[tuple[PlanStep, dict[str, Any] | list[Any], str, str]] = []
@@ -381,6 +384,7 @@ async def list_claimable_run_ids(
     limit: int = 16,
     exclude: Sequence[uuid.UUID] = (),
     include_workflows: bool = False,
+    include_acquisitions: bool = False,
 ) -> list[uuid.UUID]:
     """scanner 候选：未领取（pending）或 lease 已过期的 run；终态永不领取。
 
@@ -402,6 +406,8 @@ async def list_claimable_run_ids(
                 )
                 .exists()
             )
+        if not include_acquisitions:
+            condition = condition & (Run.kind != "report_acquisition")
         rows = (
             await session.execute(
                 select(Run.run_id)
@@ -454,6 +460,7 @@ async def claim_run(
     worker_instance: str,
     lease_ttl_s: int,
     include_workflows: bool = False,
+    include_acquisitions: bool = False,
 ) -> tuple[int, datetime] | None:
     """首次领取与到期接管共用同一 CAS；只有提交成功者才可执行。
 
@@ -463,6 +470,8 @@ async def claim_run(
     async with factory() as session:
         # 新 kind 先持相同父锁核对挂起状态；HTTP resume 不能借领取绕过审批。
         kind = await session.scalar(select(Run.kind).where(Run.run_id == run_id))
+        if kind == "report_acquisition" and not include_acquisitions:
+            return None
         if kind in ("due_diligence", "governed_tools"):
             if not include_workflows:
                 return None

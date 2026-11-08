@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="4.537" timestamp="2026-11-08T19:03:05.305882+08:00" hostname="wyh"><testcase classname="tests.test_acquisition_persistence_integration" name="test_request_replay_freezes_cutoff_and_rejects_changes" time="3.739"><failure message="sqlalchemy.exc.IntegrityError: (sqlalchemy.dialects.postgresql.asyncpg.IntegrityError) &lt;class 'asyncpg.exceptions.CheckViolationError'&gt;: new row for relation &quot;runs&quot; violates check constraint &quot;ck_runs_goal_by_kind&quot;&#10;DETAIL:  Failing row contains (5c06f786-35ae-4db4-ae5b-559e8ab988be, null, report_acquisition, null, null, pending, null, null, null, f, {&quot;lease_ttl_s&quot;: 60, &quot;source_policy&quot;: {&quot;version&quot;: &quot;cninfo-acquisi..., {&quot;tokens&quot;: &quot;0&quot;, &quot;replans&quot;: &quot;0&quot;, &quot;tool_calls&quot;: &quot;6&quot;}, {&quot;tokens&quot;: {&quot;limit&quot;: &quot;0&quot;, &quot;spent&quot;: &quot;0&quot;, &quot;released&quot;: &quot;0&quot;, &quot;reserv..., null, null, 0, 0, null, 2026-11-08 11:03:08.913546+00, 2026-11-08 11:03:08.913546+00, null).&#10;[SQL: INSERT INTO runs (run_id, trace_id, kind, principal_id, authority_run_id, status, goal, goal_locked_at, goal_sha256, consumption_stopped, execution_config, budget_limits, budget_snapshot, lease_owner, lease_expires_at, event_seq, cancel_requested_at, finished_at) VALUES ($1::UUID, $2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::UUID, $6, $7::JSONB, $8::TIMESTAMP WITH TIME ZONE, $9::VARCHAR, $10::BOOLEAN, $11::JSONB, $12::JSONB, $13::JSONB, $14::VARCHAR, $15::TIMESTAMP WITH TIME ZONE, $16::BIGINT, $17::TIMESTAMP WITH TIME ZONE, $18::TIMESTAMP WITH TIME ZONE) RETURNING runs.fencing_token, runs.created_at, runs.updated_at]&#10;[parameters: (UUID('5c06f786-35ae-4db4-ae5b-559e8ab988be'), None, 'report_acquisition', None, None, 'pending', None, None, None, False, '{&quot;lease_ttl_s&quot;: 60, &quot;execution_profile&quot;: &quot;acquisition-v1&quot;, &quot;action_registry_version&quot;: &quot;registry-87ad2e726ab34f6f&quot;, &quot;source_policy_sha256&quot;: &quot;085fce710 ... (694 characters truncated) ... -test&quot;}, &quot;issuer_record_sha256&quot;: &quot;8e0e7afac5e1660cb872688bcac8d35cf68d37a6eca731b9f34d7907d2f1ddaf&quot;, &quot;governance_requester_authorization_version&quot;: 1}', '{&quot;tokens&quot;: &quot;0&quot;, &quot;tool_calls&quot;: &quot;6&quot;, &quot;replans&quot;: &quot;0&quot;}', '{&quot;tokens&quot;: {&quot;limit&quot;: &quot;0&quot;, &quot;spent&quot;: &quot;0&quot;, &quot;reserved&quot;: &quot;0&quot;, &quot;released&quot;: &quot;0&quot;, &quot;available&quot;: &quot;0&quot;}, &quot;tool_calls&quot;: {&quot;limit&quot;: &quot;6&quot;, &quot;spent&quot;: &quot;0&quot;, &quot;reserved&quot;: &quot;0&quot;, &quot;released&quot;: &quot;0&quot;, &quot;available&quot;: &quot;6&quot;}, &quot;replans&quot;: {&quot;limit&quot;: &quot;0&quot;, &quot;spent&quot;: &quot;0&quot;, &quot;reserved&quot;: &quot;0&quot;, &quot;released&quot;: &quot;0&quot;, &quot;available&quot;: &quot;0&quot;}}', None, None, 0, None, None)]&#10;(Background on this error at: https://sqlalche.me/e/20/gkpj)">.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:550: in _prepare_and_execute
+    self._rows = deque(await prepared_stmt.fetch(*parameters))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\asyncpg\prepared_stmt.py:177: in fetch
+    data = await self.__bind_execute(args, 0, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\asyncpg\prepared_stmt.py:268: in __bind_execute
+    data, status, _ = await self.__do_execute(
+.venv\Lib\site-packages\asyncpg\prepared_stmt.py:257: in __do_execute
+    return await executor(protocol)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+asyncpg/protocol/protocol.pyx:205: in bind_execute
+    ???
+E   asyncpg.exceptions.CheckViolationError: new row for relation "runs" violates check constraint "ck_runs_goal_by_kind"
+E   DETAIL:  Failing row contains (5c06f786-35ae-4db4-ae5b-559e8ab988be, null, report_acquisition, null, null, pending, null, null, null, f, {"lease_ttl_s": 60, "source_policy": {"version": "cninfo-acquisi..., {"tokens": "0", "replans": "0", "tool_calls": "6"}, {"tokens": {"limit": "0", "spent": "0", "released": "0", "reserv..., null, null, 0, 0, null, 2026-11-08 11:03:08.913546+00, 2026-11-08 11:03:08.913546+00, null).
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1969: in _exec_single_context
+    self.dialect.do_execute(
+.venv\Lib\site-packages\sqlalchemy\engine\default.py:952: in do_execute
+    cursor.execute(statement, parameters)
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:585: in execute
+    self._adapt_connection.await_(
+.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py:132: in await_only
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py:196: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:563: in _prepare_and_execute
+    self._handle_exception(error)
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:513: in _handle_exception
+    self._adapt_connection._handle_exception(error)
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:797: in _handle_exception
+    raise translated_error from error
+E   sqlalchemy.dialects.postgresql.asyncpg.AsyncAdapt_asyncpg_dbapi.IntegrityError: &lt;class 'asyncpg.exceptions.CheckViolationError'&gt;: new row for relation "runs" violates check constraint "ck_runs_goal_by_kind"
+E   DETAIL:  Failing row contains (5c06f786-35ae-4db4-ae5b-559e8ab988be, null, report_acquisition, null, null, pending, null, null, null, f, {"lease_ttl_s": 60, "source_policy": {"version": "cninfo-acquisi..., {"tokens": "0", "replans": "0", "tool_calls": "6"}, {"tokens": {"limit": "0", "spent": "0", "released": "0", "reserv..., null, null, 0, 0, null, 2026-11-08 11:03:08.913546+00, 2026-11-08 11:03:08.913546+00, null).
+
+The above exception was the direct cause of the following exception:
+tests\test_acquisition_persistence_integration.py:156: in test_request_replay_freezes_cutoff_and_rejects_changes
+    one = await accept(factory, request=request)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_acquisition_persistence_integration.py:90: in accept
+    return await create_acquisition(
+app\acquisition\repository.py:164: in create_acquisition
+    run = await core.create_run(
+app\runs\repository.py:240: in create_run
+    await session.flush()  # 先拿 run_id 供步骤/事件引用
+    ^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\ext\asyncio\session.py:787: in flush
+    await greenlet_spawn(self.sync_session.flush, objects=objects)
+.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py:203: in greenlet_spawn
+    result = context.switch(value)
+             ^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\orm\session.py:4353: in flush
+    self._flush(objects)
+.venv\Lib\site-packages\sqlalchemy\orm\session.py:4488: in _flush
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\util\langhelpers.py:122: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+.venv\Lib\site-packages\sqlalchemy\orm\session.py:4449: in _flush
+    flush_context.execute()
+.venv\Lib\site-packages\sqlalchemy\orm\unitofwork.py:465: in execute
+    rec.execute(self)
+.venv\Lib\site-packages\sqlalchemy\orm\unitofwork.py:641: in execute
+    util.preloaded.orm_persistence.save_obj(
+.venv\Lib\site-packages\sqlalchemy\orm\persistence.py:94: in save_obj
+    _emit_insert_statements(
+.venv\Lib\site-packages\sqlalchemy\orm\persistence.py:1234: in _emit_insert_statements
+    result = connection.execute(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:526: in _execute_on_connection
+    return connection._execute_clauseelement(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1643: in _execute_clauseelement
+    ret = self._execute_context(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1848: in _execute_context
+    return self._exec_single_context(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1988: in _exec_single_context
+    self._handle_dbapi_exception(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2365: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1969: in _exec_single_context
+    self.dialect.do_execute(
+.venv\Lib\site-packages\sqlalchemy\engine\default.py:952: in do_execute
+    cursor.execute(statement, parameters)
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:585: in execute
+    self._adapt_connection.await_(
+.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py:132: in await_only
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py:196: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:563: in _prepare_and_execute
+    self._handle_exception(error)
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:513: in _handle_exception
+    self._adapt_connection._handle_exception(error)
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:797: in _handle_exception
+    raise translated_error from error
+E   sqlalchemy.exc.IntegrityError: (sqlalchemy.dialects.postgresql.asyncpg.IntegrityError) &lt;class 'asyncpg.exceptions.CheckViolationError'&gt;: new row for relation "runs" violates check constraint "ck_runs_goal_by_kind"
+E   DETAIL:  Failing row contains (5c06f786-35ae-4db4-ae5b-559e8ab988be, null, report_acquisition, null, null, pending, null, null, null, f, {"lease_ttl_s": 60, "source_policy": {"version": "cninfo-acquisi..., {"tokens": "0", "replans": "0", "tool_calls": "6"}, {"tokens": {"limit": "0", "spent": "0", "released": "0", "reserv..., null, null, 0, 0, null, 2026-11-08 11:03:08.913546+00, 2026-11-08 11:03:08.913546+00, null).
+E   [SQL: INSERT INTO runs (run_id, trace_id, kind, principal_id, authority_run_id, status, goal, goal_locked_at, goal_sha256, consumption_stopped, execution_config, budget_limits, budget_snapshot, lease_owner, lease_expires_at, event_seq, cancel_requested_at, finished_at) VALUES ($1::UUID, $2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::UUID, $6, $7::JSONB, $8::TIMESTAMP WITH TIME ZONE, $9::VARCHAR, $10::BOOLEAN, $11::JSONB, $12::JSONB, $13::JSONB, $14::VARCHAR, $15::TIMESTAMP WITH TIME ZONE, $16::BIGINT, $17::TIMESTAMP WITH TIME ZONE, $18::TIMESTAMP WITH TIME ZONE) RETURNING runs.fencing_token, runs.created_at, runs.updated_at]
+E   [parameters: (UUID('5c06f786-35ae-4db4-ae5b-559e8ab988be'), None, 'report_acquisition', None, None, 'pending', None, None, None, False, '{"lease_ttl_s": 60, "execution_profile": "acquisition-v1", "action_registry_version": "registry-87ad2e726ab34f6f", "source_policy_sha256": "085fce710 ... (694 characters truncated) ... -test"}, "issuer_record_sha256": "8e0e7afac5e1660cb872688bcac8d35cf68d37a6eca731b9f34d7907d2f1ddaf", "governance_requester_authorization_version": 1}', '{"tokens": "0", "tool_calls": "6", "replans": "0"}', '{"tokens": {"limit": "0", "spent": "0", "reserved": "0", "released": "0", "available": "0"}, "tool_calls": {"limit": "6", "spent": "0", "reserved": "0", "released": "0", "available": "6"}, "replans": {"limit": "0", "spent": "0", "reserved": "0", "released": "0", "available": "0"}}', None, None, 0, None, None)]
+E   (Background on this error at: https://sqlalche.me/e/20/gkpj)</failure></testcase></testsuite></testsuites>

@@ -227,9 +227,9 @@ class Run(Base):
         ),
         # OQ7（2026-10-12 拍板）：P4-A goal 恒为 NULL；P4-B 定义 goal_lock 时替换本约束。
         # P6 的 governed_tools run 是“专用单工具组模板”，不冒充 P5 八 State，也不带
-        # 业务 goal；它也必须与 linear_audit 一样保持 goal 三列全 NULL。
+        # 业务 goal；report_acquisition 使用独立获取意图，三列同样保持 NULL。
         CheckConstraint(
-            "(kind IN ('linear_audit', 'governed_tools') AND goal IS NULL "
+            "(kind IN ('linear_audit', 'governed_tools', 'report_acquisition') AND goal IS NULL "
             "AND goal_locked_at IS NULL AND goal_sha256 IS NULL)"
             " OR (kind = 'due_diligence' AND goal IS NOT NULL AND jsonb_typeof(goal) = 'object')",
             name="goal_by_kind",
@@ -239,6 +239,8 @@ class Run(Base):
         # 历史 P4/P5 run 保持 NULL，不能自动冒认为当前用户。
         CheckConstraint(
             "principal_id IS NULL OR kind = 'governed_tools' OR "
+            "(kind = 'report_acquisition' AND "
+            "coalesce(execution_config->>'execution_profile', '') = 'acquisition-v1') OR "
             "(kind = 'due_diligence' AND "
             "coalesce(jsonb_typeof(execution_config->'workflow_governance'), '') = 'object')",
             name="principal_requires_governance",

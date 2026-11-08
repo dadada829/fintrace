@@ -1643,8 +1643,10 @@ class GovernedToolAction:
     safe_replay = False
     risk_level = "governed"
 
-    def __init__(self, gateway: Gateway) -> None:
+    def __init__(self, gateway: Gateway, *, execution_fingerprint: str | None = None) -> None:
         self.gateway = gateway
+        if execution_fingerprint is not None:
+            self.execution_fingerprint = execution_fingerprint
 
     def validate_args(self, canonical_args: dict[str, Any]) -> tuple[ToolSpec, dict[str, Any]]:
         tool = canonical_args.get("tool")

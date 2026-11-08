@@ -28,6 +28,7 @@ from typing import Any
 import sqlalchemy as sa
 from sqlalchemy import (
     Boolean,
+    CheckConstraint,
     DateTime,
     ForeignKey,
     Index,
@@ -67,6 +68,11 @@ class JobStage(StrEnum):
     PARSE = "parse"
     CHUNK = "chunk"
     EMBED = "embed"
+
+
+class ProcessingPolicy(StrEnum):
+    UPLOAD = "upload"
+    PARSE_ONLY = "parse_only"
 
 
 class IngestJob(Base):
@@ -116,6 +122,14 @@ class IngestJob(Base):
     embed_requested: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=sa.text("false")
     )
+    processing_policy: Mapped[ProcessingPolicy] = mapped_column(
+        enum_column(ProcessingPolicy, "ingest_processing_policy"),
+        nullable=False,
+        server_default=sa.text("'upload'"),
+    )
+    supersedes_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("documents.doc_id"), nullable=True
+    )
     event_seq: Mapped[int] = mapped_column(Integer, nullable=False, server_default=sa.text("0"))
     trace_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
     owner_token: Mapped[str | None] = mapped_column(String(36), nullable=True)
@@ -128,6 +142,9 @@ class IngestJob(Base):
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     __table_args__ = (
+        CheckConstraint(
+            "processing_policy != 'parse_only' OR NOT embed_requested", name="parse_only_no_embed"
+        ),
         # 同一份文件同时只允许一个未结束的任务（幂等/续跑的基础）。
         # 条件用字面量写：索引条件的枚举值必须与 JobStatus 的 value 一致 ——
         # 改成别的值时要同步改这里（DB 侧的 CHECK 用的是同一个枚举，两边会一起被测试盯住）。
@@ -157,4 +174,4 @@ class IngestEvent(Base):
     )
 
 
-__all__ = ["IngestEvent", "IngestJob", "JobStage", "JobStatus"]
+__all__ = ["IngestEvent", "IngestJob", "JobStage", "JobStatus", "ProcessingPolicy"]

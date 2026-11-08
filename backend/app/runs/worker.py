@@ -35,10 +35,11 @@ import signal
 import socket
 import uuid
 from collections.abc import Callable
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.db.models.runs import Run
 from app.diligence.online import OPERATION as ATTRIBUTION_OPERATION
 from app.diligence.online import AttributionAction
 from app.errors import ValidationError
@@ -56,6 +57,9 @@ from app.runs.recovery import reconcile_orphaned_steps, reconcile_unknown_steps
 from app.runs.retrieval import RETRIEVAL_OPERATION, RetrievalAction
 
 Factory = async_sessionmaker[AsyncSession]
+
+if TYPE_CHECKING:
+    from app.runs.executor import ActionExecutor
 
 _logger = get_logger("fintrace.runs.worker")
 
@@ -131,6 +135,7 @@ class RunWorker:
         factory: Factory,
         *,
         registry: ActionRegistry | None = None,
+        acquisition_registry: ActionRegistry | None = None,
         provider_root: str = "./var/p4-fake-provider",
         provider_factory: Callable[..., FakeProvider] | None = None,
         lease_ttl_s: int = 60,
@@ -144,6 +149,7 @@ class RunWorker:
     ) -> None:
         self._factory = factory
         self._registry = registry or ActionRegistry()
+        self._acquisition_registry = acquisition_registry
         # 每个 run 一个回执文件：崩溃矩阵按 run 隔离对账，也便于测试断言。
         # provider_factory 允许矩阵注入"无查询协议"等外部不确定性变体。
         self._provider_root = provider_root
@@ -171,6 +177,17 @@ class RunWorker:
             provider_factory=self._make_provider,
             injections=self._injections,
         )
+        self._acquisition_executor = (
+            ActionExecutor(
+                self._factory,
+                acquisition_registry,
+                instance_id=self._instance,
+                provider_factory=self._make_provider,
+                injections=self._injections,
+            )
+            if acquisition_registry is not None
+            else None
+        )
         self._stopping = asyncio.Event()
         self._wake = asyncio.Event()
         self._inflight: set[asyncio.Task[None]] = set()
@@ -180,6 +197,21 @@ class RunWorker:
     @property
     def instance_id(self) -> str:
         return self._instance
+
+    def _execution_for(self, run: Run) -> tuple[ActionRegistry, ActionExecutor]:
+        """固定获取配置与既有配置各自持有执行器；并发时不修改共享状态。"""
+        profile = run.execution_config.get("execution_profile")
+        if run.kind == "report_acquisition":
+            if (
+                profile != "acquisition-v1"
+                or self._acquisition_registry is None
+                or self._acquisition_executor is None
+            ):
+                raise ValidationError("获取任务的冻结执行配置不可用")
+            return self._acquisition_registry, self._acquisition_executor
+        if profile is not None:
+            raise ValidationError("运行类型与冻结执行配置不相容")
+        return self._registry, self._executor
 
     def notify_new_run(self) -> None:
         """创建接口提交计划后唤醒 scanner（同进程部署）；不等下一轮轮询。"""
@@ -212,7 +244,10 @@ class RunWorker:
     async def _scan_and_claim(self) -> int:
         claimed = 0
         for run_id in await repository.list_claimable_run_ids(
-            self._factory, exclude=tuple(self._active), include_workflows=self._workflow_enabled
+            self._factory,
+            exclude=tuple(self._active),
+            include_workflows=self._workflow_enabled,
+            include_acquisitions=self._acquisition_registry is not None,
         ):
             if self._stopping.is_set():
                 break
@@ -238,6 +273,7 @@ class RunWorker:
                 worker_instance=self._instance,
                 lease_ttl_s=lease_ttl_s,
                 include_workflows=self._workflow_enabled,
+                include_acquisitions=self._acquisition_registry is not None,
             )
             if outcome is None:
                 continue  # 竞争失败：别的 worker 已接管
@@ -272,6 +308,7 @@ class RunWorker:
         run = await repository.get_run(self._factory, run_id)
         if run.kind in ("due_diligence", GOVERNED_KIND) and not self._workflow_enabled:
             return
+        registry, executor = self._execution_for(run)
         lease_ttl_s, heartbeat_interval_s, max_attempts, suspect_after = _frozen_params(
             run.execution_config,
             defaults=(
@@ -300,7 +337,7 @@ class RunWorker:
                 run.kind == "due_diligence"
                 and run.cancel_requested_at is None
                 and run.execution_config.get("action_registry_version")
-                != registry_version(self._registry)
+                != registry_version(registry)
             ):
                 from app.workflow.repository import suspend_unavailable_registry
 
@@ -315,7 +352,7 @@ class RunWorker:
             if run.kind == GOVERNED_KIND:
                 from app.gating.engine import GovernedRunEngine
 
-                await GovernedRunEngine(self._factory, self._executor).run(
+                await GovernedRunEngine(self._factory, executor).run(
                     run_id,
                     owner={"worker_instance": self._instance, "fencing_token": fencing_token},
                     max_attempts=max_attempts,
@@ -328,7 +365,7 @@ class RunWorker:
                     return
                 from app.workflow.engine import WorkflowEngine
 
-                await WorkflowEngine(self._factory, self._executor).run(
+                await WorkflowEngine(self._factory, executor).run(
                     run_id,
                     owner={"worker_instance": self._instance, "fencing_token": fencing_token},
                     max_attempts=max_attempts,
@@ -350,7 +387,7 @@ class RunWorker:
                 if step is None:
                     break
                 try:
-                    await self._executor.execute(
+                    await executor.execute(
                         run_id,
                         fencing_token,
                         step,
@@ -396,6 +433,7 @@ class RunWorker:
         *,
         lease_uncertain: asyncio.Event | None = None,
     ) -> None:
+        registry, _executor = self._execution_for(await repository.get_run(self._factory, run_id))
         for step in await repository.list_steps(self._factory, run_id):
             if step.operation not in (
                 RETRIEVAL_OPERATION,
@@ -407,7 +445,7 @@ class RunWorker:
             ):
                 continue
             try:
-                action = self._registry.get(step.operation)
+                action = registry.get(step.operation)
             except ValidationError:
                 action = None
             if not isinstance(action, (RetrievalAction, AttributionAction, GovernedToolAction)):
@@ -421,9 +459,7 @@ class RunWorker:
                 )
                 continue
             run = await repository.get_run(self._factory, run_id)
-            if run.execution_config.get("action_registry_version") != registry_version(
-                self._registry
-            ):
+            if run.execution_config.get("action_registry_version") != registry_version(registry):
                 # 恢复入口也必须遵守创建时的动作版本，不能在普通执行检查之前先发对账请求。
                 if isinstance(action, GovernedToolAction):
                     await action.gateway.block_recovery(

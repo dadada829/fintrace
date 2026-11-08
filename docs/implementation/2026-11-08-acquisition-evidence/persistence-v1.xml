@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="8" failures="0" skipped="0" tests="8" time="0.241" timestamp="2026-11-08T19:01:04.436796+08:00" hostname="wyh"><testcase classname="tests.test_acquisition_persistence_integration" name="test_request_replay_freezes_cutoff_and_rejects_changes" time="0.001"><error message="failed on setup with &quot;file C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py, line 148&#10;  async def test_request_replay_freezes_cutoff_and_rejects_changes(factory):&#10;      request = AcquisitionRequest(request_id=uuid.uuid4(), issuer=ISSUER, fiscal_year=2024)&#10;      one = await accept(factory, request=request)&#10;      replay = await accept(factory, request=request)&#10;      assert (one.acquisition_id, one.run_id, one.intent) == (&#10;          replay.acquisition_id,&#10;          replay.run_id,&#10;          replay.intent,&#10;      )&#10;      with pytest.raises(RunStateConflictError, match=&quot;参数&quot;):&#10;          await accept(factory, request=request.model_copy(update={&quot;fiscal_year&quot;: 2023}))&#10;      with pytest.raises(NotFoundError):&#10;          await get_acquisition(factory, one.acquisition_id, creator=&quot;another-user&quot;)&#10;      async with factory() as session:&#10;          assert await session.scalar(select(func.count()).select_from(Run)) == 1&#10;E       fixture 'factory' not found&#10;&gt;       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, cov, degraded_client, doctest_namespace, echo_router, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, p6_factory, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, samples_html, subtests, tmp_app_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unready_client, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory&#10;&gt;       use 'pytest --fixtures [testpath]' for help on them.&#10;&#10;C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py:148&quot;">file C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py, line 148
+  async def test_request_replay_freezes_cutoff_and_rejects_changes(factory):
+      request = AcquisitionRequest(request_id=uuid.uuid4(), issuer=ISSUER, fiscal_year=2024)
+      one = await accept(factory, request=request)
+      replay = await accept(factory, request=request)
+      assert (one.acquisition_id, one.run_id, one.intent) == (
+          replay.acquisition_id,
+          replay.run_id,
+          replay.intent,
+      )
+      with pytest.raises(RunStateConflictError, match="参数"):
+          await accept(factory, request=request.model_copy(update={"fiscal_year": 2023}))
+      with pytest.raises(NotFoundError):
+          await get_acquisition(factory, one.acquisition_id, creator="another-user")
+      async with factory() as session:
+          assert await session.scalar(select(func.count()).select_from(Run)) == 1
+E       fixture 'factory' not found
+&gt;       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, cov, degraded_client, doctest_namespace, echo_router, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, p6_factory, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, samples_html, subtests, tmp_app_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unready_client, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory
+&gt;       use 'pytest --fixtures [testpath]' for help on them.
+
+C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py:148</error></testcase><testcase classname="tests.test_acquisition_persistence_integration" name="test_concurrent_same_request_creates_one_run" time="0.000"><error message="failed on setup with &quot;file C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py, line 165&#10;  async def test_concurrent_same_request_creates_one_run(factory):&#10;      # Seed before concurrent acceptance, so account setup is not the race under test.&#10;      principal = await seed_principal(factory)&#10;      request = AcquisitionRequest(request_id=uuid.uuid4(), issuer=ISSUER, fiscal_year=2024)&#10;      issuer = IssuerRecord(&#10;          issuer=ISSUER,&#10;          name=&quot;synthetic&quot;,&#10;          org_id=&quot;gssh-synthetic&quot;,&#10;          observed_at=datetime.now(UTC),&#10;          source_record_sha256=&quot;0&quot; * 64,&#10;      )&#10;&#10;      async def no_network_binding(session, run, step):&#10;          pass&#10;&#10;      async def create():&#10;          return await create_acquisition(&#10;              factory,&#10;              creator=&quot;user&quot;,&#10;              principal=principal,&#10;              request=request,&#10;              policy=POLICY,&#10;              issuer=issuer,&#10;              registry=offline_registry(),&#10;              execution_config={},&#10;              on_create=no_network_binding,&#10;          )&#10;&#10;      jobs = await asyncio.gather(create(), create(), create())&#10;      assert len({j.acquisition_id for j in jobs}) == len({j.run_id for j in jobs}) == 1&#10;E       fixture 'factory' not found&#10;&gt;       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, cov, degraded_client, doctest_namespace, echo_router, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, p6_factory, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, samples_html, subtests, tmp_app_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unready_client, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory&#10;&gt;       use 'pytest --fixtures [testpath]' for help on them.&#10;&#10;C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py:165&quot;">file C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py, line 165
+  async def test_concurrent_same_request_creates_one_run(factory):
+      # Seed before concurrent acceptance, so account setup is not the race under test.
+      principal = await seed_principal(factory)
+      request = AcquisitionRequest(request_id=uuid.uuid4(), issuer=ISSUER, fiscal_year=2024)
+      issuer = IssuerRecord(
+          issuer=ISSUER,
+          name="synthetic",
+          org_id="gssh-synthetic",
+          observed_at=datetime.now(UTC),
+          source_record_sha256="0" * 64,
+      )
+
+      async def no_network_binding(session, run, step):
+          pass
+
+      async def create():
+          return await create_acquisition(
+              factory,
+              creator="user",
+              principal=principal,
+              request=request,
+              policy=POLICY,
+              issuer=issuer,
+              registry=offline_registry(),
+              execution_config={},
+              on_create=no_network_binding,
+          )
+
+      jobs = await asyncio.gather(create(), create(), create())
+      assert len({j.acquisition_id for j in jobs}) == len({j.run_id for j in jobs}) == 1
+E       fixture 'factory' not found
+&gt;       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, cov, degraded_client, doctest_namespace, echo_router, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, p6_factory, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, samples_html, subtests, tmp_app_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unready_client, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory
+&gt;       use 'pytest --fixtures [testpath]' for help on them.
+
+C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py:165</error></testcase><testcase classname="tests.test_acquisition_persistence_integration" name="test_registration_failure_rolls_back_run_and_acquisition" time="0.000"><error message="failed on setup with &quot;file C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py, line 197&#10;  async def test_registration_failure_rolls_back_run_and_acquisition(factory):&#10;      async def fail(session, run, step):&#10;          raise RuntimeError(&quot;synthetic registration failure&quot;)&#10;&#10;      with pytest.raises(RuntimeError, match=&quot;registration&quot;):&#10;          await accept(factory, hook=fail)&#10;      async with factory() as session:&#10;          for model in (Run, AcquisitionJob, core.RunStep, core.RunEvent):&#10;              assert await session.scalar(select(func.count()).select_from(model)) == 0&#10;E       fixture 'factory' not found&#10;&gt;       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, cov, degraded_client, doctest_namespace, echo_router, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, p6_factory, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, samples_html, subtests, tmp_app_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unready_client, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory&#10;&gt;       use 'pytest --fixtures [testpath]' for help on them.&#10;&#10;C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py:197&quot;">file C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py, line 197
+  async def test_registration_failure_rolls_back_run_and_acquisition(factory):
+      async def fail(session, run, step):
+          raise RuntimeError("synthetic registration failure")
+
+      with pytest.raises(RuntimeError, match="registration"):
+          await accept(factory, hook=fail)
+      async with factory() as session:
+          for model in (Run, AcquisitionJob, core.RunStep, core.RunEvent):
+              assert await session.scalar(select(func.count()).select_from(model)) == 0
+E       fixture 'factory' not found
+&gt;       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, cov, degraded_client, doctest_namespace, echo_router, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, p6_factory, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, samples_html, subtests, tmp_app_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unready_client, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory
+&gt;       use 'pytest --fixtures [testpath]' for help on them.
+
+C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py:197</error></testcase><testcase classname="tests.test_acquisition_persistence_integration" name="test_atomic_handoff_replays_exact_job_and_retains_retry_history" time="0.000"><error message="failed on setup with &quot;file C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py, line 208&#10;  async def test_atomic_handoff_replays_exact_job_and_retains_retry_history(factory):&#10;      job, owner, binding = await prepared(factory)&#10;      first = await handoff_to_ingest(factory, job.acquisition_id, data=REAL_HTML, owner=owner)&#10;      repeated = await handoff_to_ingest(factory, job.acquisition_id, data=REAL_HTML, owner=owner)&#10;      assert first.job_id == repeated.job_id&#10;      assert first.processing_policy == ProcessingPolicy.PARSE_ONLY and not first.embed_requested&#10;      async with factory() as session:&#10;          stored = await session.get(IngestJob, first.job_id)&#10;          stored.status = JobStatus.FAILED&#10;          await session.commit()&#10;      unchanged = await handoff_to_ingest(factory, job.acquisition_id, data=REAL_HTML, owner=owner)&#10;      assert unchanged.job_id == first.job_id&#10;      successor = await handoff_to_ingest(&#10;          factory,&#10;          job.acquisition_id,&#10;          data=REAL_HTML,&#10;          owner=owner,&#10;          retry_failed=True,&#10;      )&#10;      saved = await get_acquisition(factory, job.acquisition_id, creator=job.creator)&#10;      assert saved.ingest_job_id == successor.job_id != first.job_id&#10;      assert successor.attempt == 2&#10;      assert [a[&quot;ingest_job_id&quot;] for a in saved.handoff_history] == [&#10;          str(first.job_id),&#10;          str(successor.job_id),&#10;      ]&#10;      assert not saved.access_granted&#10;E       fixture 'factory' not found&#10;&gt;       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, cov, degraded_client, doctest_namespace, echo_router, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, p6_factory, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, samples_html, subtests, tmp_app_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unready_client, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory&#10;&gt;       use 'pytest --fixtures [testpath]' for help on them.&#10;&#10;C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py:208&quot;">file C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py, line 208
+  async def test_atomic_handoff_replays_exact_job_and_retains_retry_history(factory):
+      job, owner, binding = await prepared(factory)
+      first = await handoff_to_ingest(factory, job.acquisition_id, data=REAL_HTML, owner=owner)
+      repeated = await handoff_to_ingest(factory, job.acquisition_id, data=REAL_HTML, owner=owner)
+      assert first.job_id == repeated.job_id
+      assert first.processing_policy == ProcessingPolicy.PARSE_ONLY and not first.embed_requested
+      async with factory() as session:
+          stored = await session.get(IngestJob, first.job_id)
+          stored.status = JobStatus.FAILED
+          await session.commit()
+      unchanged = await handoff_to_ingest(factory, job.acquisition_id, data=REAL_HTML, owner=owner)
+      assert unchanged.job_id == first.job_id
+      successor = await handoff_to_ingest(
+          factory,
+          job.acquisition_id,
+          data=REAL_HTML,
+          owner=owner,
+          retry_failed=True,
+      )
+      saved = await get_acquisition(factory, job.acquisition_id, creator=job.creator)
+      assert saved.ingest_job_id == successor.job_id != first.job_id
+      assert successor.attempt == 2
+      assert [a["ingest_job_id"] for a in saved.handoff_history] == [
+          str(first.job_id),
+          str(successor.job_id),
+      ]
+      assert not saved.access_granted
+E       fixture 'factory' not found
+&gt;       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, cov, degraded_client, doctest_namespace, echo_router, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, p6_factory, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, samples_html, subtests, tmp_app_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unready_client, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory
+&gt;       use 'pytest --fixtures [testpath]' for help on them.
+
+C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py:208</error></testcase><testcase classname="tests.test_acquisition_persistence_integration" name="test_outer_rollback_removes_handoff_association_job_and_event" time="0.000"><error message="failed on setup with &quot;file C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py, line 237&#10;  async def test_outer_rollback_removes_handoff_association_job_and_event(factory):&#10;      job, owner, binding = await prepared(factory)&#10;      before = await core.list_events(factory, job.run_id, after=0)&#10;      async with factory() as session:&#10;          run, locked = await locked_acquisition(session, job.acquisition_id, owner=owner)&#10;          await handoff_locked(session, run, locked, data=REAL_HTML)&#10;          await session.rollback()&#10;      saved = await get_acquisition(factory, job.acquisition_id, creator=job.creator)&#10;      assert saved.ingest_job_id is None and saved.handoff_history == []&#10;      async with factory() as session:&#10;          assert await session.scalar(select(func.count()).select_from(IngestJob)) == 0&#10;      assert len(await core.list_events(factory, job.run_id, after=0)) == len(before)&#10;E       fixture 'factory' not found&#10;&gt;       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, cov, degraded_client, doctest_namespace, echo_router, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, p6_factory, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, samples_html, subtests, tmp_app_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unready_client, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory&#10;&gt;       use 'pytest --fixtures [testpath]' for help on them.&#10;&#10;C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py:237&quot;">file C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py, line 237
+  async def test_outer_rollback_removes_handoff_association_job_and_event(factory):
+      job, owner, binding = await prepared(factory)
+      before = await core.list_events(factory, job.run_id, after=0)
+      async with factory() as session:
+          run, locked = await locked_acquisition(session, job.acquisition_id, owner=owner)
+          await handoff_locked(session, run, locked, data=REAL_HTML)
+          await session.rollback()
+      saved = await get_acquisition(factory, job.acquisition_id, creator=job.creator)
+      assert saved.ingest_job_id is None and saved.handoff_history == []
+      async with factory() as session:
+          assert await session.scalar(select(func.count()).select_from(IngestJob)) == 0
+      assert len(await core.list_events(factory, job.run_id, after=0)) == len(before)
+E       fixture 'factory' not found
+&gt;       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, cov, degraded_client, doctest_namespace, echo_router, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, p6_factory, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, samples_html, subtests, tmp_app_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unready_client, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory
+&gt;       use 'pytest --fixtures [testpath]' for help on them.
+
+C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py:237</error></testcase><testcase classname="tests.test_acquisition_persistence_integration" name="test_existing_document_handoff_has_no_manufactured_ingest_job" time="0.000"><error message="failed on setup with &quot;file C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py, line 251&#10;  async def test_existing_document_handoff_has_no_manufactured_ingest_job(factory):&#10;      existing = await run_shared(factory, await parse_job(factory))&#10;      job, owner, binding = await prepared(factory)&#10;      assert await handoff_to_ingest(factory, job.acquisition_id, data=REAL_HTML, owner=owner) is None&#10;      assert await handoff_to_ingest(factory, job.acquisition_id, data=REAL_HTML, owner=owner) is None&#10;      saved = await get_acquisition(factory, job.acquisition_id, creator=job.creator)&#10;      async with factory() as session:&#10;          bound = await session.get(ReportDocumentBinding, binding.binding_id)&#10;          assert bound.doc_id == existing.doc_id and bound.status == &quot;bytes_verified&quot;&#10;          assert await session.scalar(select(func.count()).select_from(IngestJob)) == 1&#10;      assert saved.ingest_job_id is None and saved.stage == &quot;content_verification&quot;&#10;      assert len(saved.handoff_history) == 1 and not saved.access_granted&#10;E       fixture 'factory' not found&#10;&gt;       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, cov, degraded_client, doctest_namespace, echo_router, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, p6_factory, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, samples_html, subtests, tmp_app_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unready_client, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory&#10;&gt;       use 'pytest --fixtures [testpath]' for help on them.&#10;&#10;C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py:251&quot;">file C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py, line 251
+  async def test_existing_document_handoff_has_no_manufactured_ingest_job(factory):
+      existing = await run_shared(factory, await parse_job(factory))
+      job, owner, binding = await prepared(factory)
+      assert await handoff_to_ingest(factory, job.acquisition_id, data=REAL_HTML, owner=owner) is None
+      assert await handoff_to_ingest(factory, job.acquisition_id, data=REAL_HTML, owner=owner) is None
+      saved = await get_acquisition(factory, job.acquisition_id, creator=job.creator)
+      async with factory() as session:
+          bound = await session.get(ReportDocumentBinding, binding.binding_id)
+          assert bound.doc_id == existing.doc_id and bound.status == "bytes_verified"
+          assert await session.scalar(select(func.count()).select_from(IngestJob)) == 1
+      assert saved.ingest_job_id is None and saved.stage == "content_verification"
+      assert len(saved.handoff_history) == 1 and not saved.access_granted
+E       fixture 'factory' not found
+&gt;       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, cov, degraded_client, doctest_namespace, echo_router, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, p6_factory, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, samples_html, subtests, tmp_app_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unready_client, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory
+&gt;       use 'pytest --fixtures [testpath]' for help on them.
+
+C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py:251</error></testcase><testcase classname="tests.test_acquisition_persistence_integration" name="test_worker_keeps_same_operation_in_separate_concurrent_profiles" time="0.000"><error message="failed on setup with &quot;file C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py, line 265&#10;  async def test_worker_keeps_same_operation_in_separate_concurrent_profiles(factory, tmp_path):&#10;      acquisition_registry = offline_registry()&#10;      legacy_registry = ActionRegistry([SyntheticAction(&quot;p6.tool@1&quot;, &quot;legacy&quot;)])&#10;      job = await accept(factory, registry=acquisition_registry)&#10;      legacy = await core.create_run(&#10;          factory,&#10;          kind=&quot;linear_audit&quot;,&#10;          plan=[core.PlanStep(logical_step_id=&quot;legacy&quot;, operation=&quot;p6.tool@1&quot;, canonical_args={})],&#10;          budget_limits={&quot;tokens&quot;: &quot;1000&quot;, &quot;tool_calls&quot;: &quot;1&quot;, &quot;replans&quot;: &quot;0&quot;},&#10;          execution_config={&quot;action_registry_version&quot;: registry_version(legacy_registry)},&#10;      )&#10;      # The synthetic acquisition registry uses the fake provider's declared bound.&#10;      async with factory() as session:&#10;          run = await session.get(Run, job.run_id)&#10;          run.budget_limits = {&quot;tokens&quot;: &quot;5000&quot;, &quot;tool_calls&quot;: &quot;6&quot;, &quot;replans&quot;: &quot;0&quot;}&#10;          await session.commit()&#10;      assert job.run_id not in await core.list_claimable_run_ids(factory)&#10;      assert (&#10;          await core.claim_run(factory, job.run_id, worker_instance=&quot;legacy&quot;, lease_ttl_s=60) is None&#10;      )&#10;      worker = RunWorker(&#10;          factory,&#10;          registry=legacy_registry,&#10;          acquisition_registry=acquisition_registry,&#10;          provider_root=str(tmp_path / &quot;synthetic-provider&quot;),&#10;          instance_id=&quot;dual-worker&quot;,&#10;      )&#10;      acquisition_owner = await claim(factory, job, worker.instance_id)&#10;      legacy_owner = await core.claim_run(&#10;          factory, legacy.run_id, worker_instance=worker.instance_id, lease_ttl_s=60&#10;      )&#10;      await asyncio.gather(&#10;          worker.execute_run(job.run_id, acquisition_owner[&quot;fencing_token&quot;]),&#10;          worker.execute_run(legacy.run_id, legacy_owner[0]),&#10;      )&#10;      for run_id in (job.run_id, legacy.run_id):&#10;          assert (await core.get_run(factory, run_id)).status == RunStatus.SUCCEEDED&#10;          assert all(s.status == StepStatus.SUCCEEDED for s in await core.list_steps(factory, run_id))&#10;      assert worker._registry is legacy_registry&#10;E       fixture 'factory' not found&#10;&gt;       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, cov, degraded_client, doctest_namespace, echo_router, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, p6_factory, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, samples_html, subtests, tmp_app_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unready_client, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory&#10;&gt;       use 'pytest --fixtures [testpath]' for help on them.&#10;&#10;C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py:265&quot;">file C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py, line 265
+  async def test_worker_keeps_same_operation_in_separate_concurrent_profiles(factory, tmp_path):
+      acquisition_registry = offline_registry()
+      legacy_registry = ActionRegistry([SyntheticAction("p6.tool@1", "legacy")])
+      job = await accept(factory, registry=acquisition_registry)
+      legacy = await core.create_run(
+          factory,
+          kind="linear_audit",
+          plan=[core.PlanStep(logical_step_id="legacy", operation="p6.tool@1", canonical_args={})],
+          budget_limits={"tokens": "1000", "tool_calls": "1", "replans": "0"},
+          execution_config={"action_registry_version": registry_version(legacy_registry)},
+      )
+      # The synthetic acquisition registry uses the fake provider's declared bound.
+      async with factory() as session:
+          run = await session.get(Run, job.run_id)
+          run.budget_limits = {"tokens": "5000", "tool_calls": "6", "replans": "0"}
+          await session.commit()
+      assert job.run_id not in await core.list_claimable_run_ids(factory)
+      assert (
+          await core.claim_run(factory, job.run_id, worker_instance="legacy", lease_ttl_s=60) is None
+      )
+      worker = RunWorker(
+          factory,
+          registry=legacy_registry,
+          acquisition_registry=acquisition_registry,
+          provider_root=str(tmp_path / "synthetic-provider"),
+          instance_id="dual-worker",
+      )
+      acquisition_owner = await claim(factory, job, worker.instance_id)
+      legacy_owner = await core.claim_run(
+          factory, legacy.run_id, worker_instance=worker.instance_id, lease_ttl_s=60
+      )
+      await asyncio.gather(
+          worker.execute_run(job.run_id, acquisition_owner["fencing_token"]),
+          worker.execute_run(legacy.run_id, legacy_owner[0]),
+      )
+      for run_id in (job.run_id, legacy.run_id):
+          assert (await core.get_run(factory, run_id)).status == RunStatus.SUCCEEDED
+          assert all(s.status == StepStatus.SUCCEEDED for s in await core.list_steps(factory, run_id))
+      assert worker._registry is legacy_registry
+E       fixture 'factory' not found
+&gt;       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, cov, degraded_client, doctest_namespace, echo_router, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, p6_factory, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, samples_html, subtests, tmp_app_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unready_client, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory
+&gt;       use 'pytest --fixtures [testpath]' for help on them.
+
+C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py:265</error></testcase><testcase classname="tests.test_acquisition_persistence_integration" name="test_acquisition_schema_migration_roundtrip" time="0.000"><error message="failed on setup with &quot;file C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py, line 306&#10;  async def test_acquisition_schema_migration_roundtrip(factory):&#10;      path = Path(__file__).parents[1] / &quot;migrations/versions/20261108_2100_report_acquisition.py&quot;&#10;      spec = importlib.util.spec_from_file_location(&quot;acquisition_domain_migration&quot;, path)&#10;      migration = importlib.util.module_from_spec(spec)&#10;      spec.loader.exec_module(migration)&#10;      async with factory() as session:&#10;          connection = await session.connection()&#10;&#10;          def migrate(conn):&#10;E       fixture 'factory' not found&#10;&gt;       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, cov, degraded_client, doctest_namespace, echo_router, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, p6_factory, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, samples_html, subtests, tmp_app_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unready_client, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory&#10;&gt;       use 'pytest --fixtures [testpath]' for help on them.&#10;&#10;C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py:306&quot;">file C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py, line 306
+  async def test_acquisition_schema_migration_roundtrip(factory):
+      path = Path(__file__).parents[1] / "migrations/versions/20261108_2100_report_acquisition.py"
+      spec = importlib.util.spec_from_file_location("acquisition_domain_migration", path)
+      migration = importlib.util.module_from_spec(spec)
+      spec.loader.exec_module(migration)
+      async with factory() as session:
+          connection = await session.connection()
+
+          def migrate(conn):
+E       fixture 'factory' not found
+&gt;       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, cov, degraded_client, doctest_namespace, echo_router, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, p6_factory, platformdirs_isolated, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, samples_html, subtests, tmp_app_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unready_client, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory
+&gt;       use 'pytest --fixtures [testpath]' for help on them.
+
+C:\Users\wyh30\.zcode\workspace\default\fintrace\backend\tests\test_acquisition_persistence_integration.py:306</error></testcase></testsuite></testsuites>

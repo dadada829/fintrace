@@ -17,11 +17,11 @@ from app.db.models.chunk_embeddings import ChunkEmbedding
 from app.db.models.chunks import Chunk
 from app.db.models.fact_jobs import FactProductionJob
 from app.db.models.ingest import Document, Table
-from app.db.models.jobs import IngestEvent, IngestJob, JobStage, JobStatus
+from app.db.models.jobs import IngestEvent, IngestJob, JobStage, JobStatus, ProcessingPolicy
 from app.embed.client import EmbeddingClient
 from app.embed.jobs import IndexRuntime
 from app.embed.store import build_embedding_rows, select_pending_chunks, upsert_embeddings
-from app.errors import NotFoundError, RunStateConflictError
+from app.errors import NotFoundError, RunStateConflictError, ValidationError
 from app.facts.production import FactProductionRuntime
 from app.ingest.models import ParseResult
 from app.ingest.parser import parse_document
@@ -62,6 +62,8 @@ def job_info(job: IngestJob) -> dict[str, Any]:
         "last_event_id": job.event_seq,
         "trace_id": job.trace_id,
         "embed_requested": job.embed_requested,
+        "processing_policy": job.processing_policy.value,
+        "supersedes_id": str(job.supersedes_id) if job.supersedes_id else None,
     }
 
 
@@ -94,47 +96,79 @@ async def submit_job(
     embed: bool,
     trace_id: str | None,
     attempt: int = 1,
+    processing_policy: ProcessingPolicy = ProcessingPolicy.UPLOAD,
+    supersedes_id: uuid.UUID | None = None,
 ) -> IngestJob:
-    digest = content_hash(data)
     async with factory() as session:
-        job = IngestJob(
-            job_id=uuid.uuid4(),
-            file_hash=digest,
+        job = await register_job(
+            session,
+            data=data,
             filename=filename,
-            source_data=data,
-            status=JobStatus.PENDING,
-            stage=JobStage.PARSE,
-            progress={},
-            attempt=attempt,
-            embed_requested=embed,
-            event_seq=0,
+            embed=embed,
             trace_id=trace_id,
+            attempt=attempt,
+            processing_policy=processing_policy,
+            supersedes_id=supersedes_id,
         )
-        session.add(job)
-        try:
+        await session.commit()
+        return job
+
+
+async def register_job(
+    session: AsyncSession,
+    *,
+    data: bytes,
+    filename: str,
+    embed: bool,
+    trace_id: str | None,
+    attempt: int = 1,
+    processing_policy: ProcessingPolicy = ProcessingPolicy.UPLOAD,
+    supersedes_id: uuid.UUID | None = None,
+) -> IngestJob:
+    """登记但不提交；获取侧可在同事务内保存准确的作业关联。"""
+    if processing_policy == ProcessingPolicy.PARSE_ONLY and embed:
+        raise ValidationError("仅解析任务不能请求向量化")
+    digest = content_hash(data)
+    try:
+        async with session.begin_nested():
+            job = IngestJob(
+                job_id=uuid.uuid4(),
+                file_hash=digest,
+                filename=filename,
+                source_data=data,
+                status=JobStatus.PENDING,
+                stage=JobStage.PARSE,
+                progress={},
+                attempt=attempt,
+                embed_requested=embed,
+                processing_policy=processing_policy,
+                supersedes_id=supersedes_id,
+                event_seq=0,
+                trace_id=trace_id,
+            )
+            session.add(job)
             await session.flush()
             append_event(session, job, "queued")
-            await session.commit()
-            return job
-        except IntegrityError:
-            await session.rollback()
-            active = await session.scalar(
-                select(IngestJob).where(
-                    IngestJob.file_hash == digest,
-                    IngestJob.status.in_([JobStatus.PENDING, JobStatus.RUNNING]),
-                )
+        return job
+    except IntegrityError:
+        active = await session.scalar(
+            select(IngestJob).where(
+                IngestJob.file_hash == digest,
+                IngestJob.status.in_([JobStatus.PENDING, JobStatus.RUNNING]),
             )
-            if active is None:
-                raise
-            if active.embed_requested != embed:
-                # RUN_4002（任务状态冲突）而不是 SYS_1001：冲突主体是**已有任务
-                # 的状态**，不是这次请求的参数——换个请求体也修不好，要么等那个
-                # 任务结束，要么用同样的向量化选项复用它。HTTP 状态仍是 409。
-                raise RunStateConflictError(
-                    "同一文件正在处理，向量化选项与现有任务不同",
-                    details={"active_job_id": str(active.job_id), "requested_embed": embed},
-                ) from None
-            return active
+        )
+        if active is None:
+            raise
+        if (active.embed_requested, active.processing_policy, active.supersedes_id) != (
+            embed,
+            processing_policy,
+            supersedes_id,
+        ):
+            raise RunStateConflictError(
+                "同一文件正在处理，向量化选项、处理策略或版本上下文与现有任务不同",
+                details={"active_job_id": str(active.job_id), "requested_embed": embed},
+            ) from None
+        return active
 
 
 async def retry_job(factory: Factory, job_id: uuid.UUID) -> IngestJob:
@@ -156,6 +190,8 @@ async def retry_job(factory: Factory, job_id: uuid.UUID) -> IngestJob:
         embed=job.embed_requested,
         trace_id=job.trace_id,
         attempt=job.attempt + 1,
+        processing_policy=job.processing_policy,
+        supersedes_id=job.supersedes_id,
     )
 
 
@@ -277,14 +313,16 @@ class IngestRuntime:
             await session.commit()
             filename = job.filename or "upload"
             embed = job.embed_requested
+            facts = self.facts if job.processing_policy == ProcessingPolicy.UPLOAD else None
+            indexing = self.indexing if job.processing_policy == ProcessingPolicy.UPLOAD else None
             digest = job.file_hash
             existing = await session.scalar(select(Document).where(Document.file_hash == digest))
             existing_fact_job = None
-            if self.facts is not None and existing is not None:
+            if facts is not None and existing is not None:
                 existing_fact_job = await session.scalar(
                     select(FactProductionJob).where(
                         FactProductionJob.doc_id == existing.doc_id,
-                        FactProductionJob.producer_version == self.facts.producer_version,
+                        FactProductionJob.producer_version == facts.producer_version,
                     )
                 )
             data = await session.scalar(
@@ -293,7 +331,7 @@ class IngestRuntime:
         if data is None or content_hash(data) != digest:
             raise ValueError("持久上传内容缺失或 hash 不一致")
         parsed = None
-        if existing is None or (self.facts is not None and existing_fact_job is None):
+        if existing is None or (facts is not None and existing_fact_job is None):
             loop = asyncio.get_running_loop()
 
             def report_page(processed: int, total: int) -> None:
@@ -324,7 +362,13 @@ class IngestRuntime:
         async with self.factory() as session:
             job = await owned_job(session, job_id, token)
             if parsed is not None:
-                outcome = await store_document(session, data=data, result=parsed, filename=filename)
+                outcome = await store_document(
+                    session,
+                    data=data,
+                    result=parsed,
+                    filename=filename,
+                    supersedes_id=job.supersedes_id,
+                )
                 job.doc_id = outcome.doc_id
             else:
                 if existing is None:
@@ -369,17 +413,17 @@ class IngestRuntime:
                 },
                 "warnings": doc.parse_warnings,
             }
-            if self.facts is not None:
+            if facts is not None:
                 facts_job: FactProductionJob | None
                 if parsed is not None:
-                    facts_job = await self.facts.enqueue(
+                    facts_job = await facts.enqueue(
                         session, doc, parsed, data, check_existing=existing is not None
                     )
                 else:
                     facts_job = await session.scalar(
                         select(FactProductionJob).where(
                             FactProductionJob.doc_id == doc.doc_id,
-                            FactProductionJob.producer_version == self.facts.producer_version,
+                            FactProductionJob.producer_version == facts.producer_version,
                         )
                     )
                     if facts_job is None:
@@ -387,8 +431,8 @@ class IngestRuntime:
                 fact_job_id = facts_job.job_id
                 # enqueue 已 flush；JSONB 的原地修改不会被 ORM 跟踪，必须重新赋值。
                 job.progress = {**job.progress, "facts": {"job_id": str(fact_job_id)}}
-            if embed and self.indexing is not None:
-                index_job = await self.indexing.enqueue(session, doc)
+            if embed and indexing is not None:
+                index_job = await indexing.enqueue(session, doc)
                 index_job_id = index_job.job_id
                 job.progress = {**job.progress, "indexing": {"job_id": str(index_job_id)}}
             append_event(session, job, "parsed")
@@ -396,11 +440,11 @@ class IngestRuntime:
             append_event(session, job, "chunked")
             await session.commit()
             doc_id = job.doc_id
-        if self.facts is not None and fact_job_id is not None:
-            self.facts.start(fact_job_id)
-        if self.indexing is not None and index_job_id is not None:
-            self.indexing.start(index_job_id)
-        if embed and self.indexing is None:
+        if facts is not None and fact_job_id is not None:
+            facts.start(fact_job_id)
+        if indexing is not None and index_job_id is not None:
+            indexing.start(index_job_id)
+        if embed and indexing is None:
             await self._embed(job_id, doc_id, chunks, token)
         async with self.factory() as session:
             job = await owned_job(session, job_id, token)

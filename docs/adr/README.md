@@ -48,6 +48,7 @@ P5 [方案自审与优化](../review/2026-10-17-p5-plan-review.md)保留原稿�
 
 | 编号 | 决策 | 状态 | 关联阶段 |
 |---|---|---|---|
+| [0072](./0072-report-auto-acquisition.md) | 官方年报发现与获取；复用已有问答/P5，补 P4 执行接线、P1 任务级处理与原子交接、内容核对及访问资格 | 修订版 4 已采纳、实施中；已落地元数据发现及持久交接基础，G1/G2 未关闭（[记录](../implementation/2026-11-08-report-acquisition.md)） | P1/P4/P6，衔接 P2/P3/P5/P7 |
 | [0071](./0071-p7-creator-report-read-grant.md) | 发布事务内登记报告身份并授予服务端可证明创建者 `read`；幂等、不恢复显式撤权 | 已采纳；F2 创建者阅读闭环，F3 审批/回放复用（[记录](../implementation/2026-11-04-p7-frontend-f3.md)） | P7 F2/F3 |
 | [0070](./0070-p7-input-authorization-and-budget-ceiling.md) | P7 已登记输入的当前主体创建授权与服务端预算天花板；创建事务内复核 | 已采纳；F2 创建前置；F2 页面/实时状态已完成（[记录](../implementation/2026-11-04-p7-frontend-f2.md)），正式验收开放 | P7 F2 |
 | [0065](./0065-p5-r10-multisource-profile-binding.md) | R10 多来源画像证据包、冻结资格与输入版本兼容 | 已采纳；CRWD／OKTA完整开发画像已独立签收并登记，后继6缺口；S／RBRK、统计／生产仍开放 | P5 R10 |

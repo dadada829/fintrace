@@ -1,0 +1,121 @@
+"""Assembly for the fixed acquisition execution profile.
+
+The application supplies its independent MCP pool and domain actions. This module
+does not silently enable a source or fall back to fake acquisition actions.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any
+from uuid import UUID, uuid5
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.acquisition.contracts import AcquisitionRequest, IssuerRecord, SourcePolicy, digest
+from app.acquisition.repository import create_acquisition
+from app.acquisition.tools import build_tool_registry
+from app.config.models import RunsSection
+from app.db.models.acquisition import AcquisitionJob
+from app.db.models.runs import Run, RunStep
+from app.gating.gateway import Gateway, GovernedToolAction
+from app.gating.identity import Principal
+from app.gating.repository import ensure_chain, register_governed_step_locked
+from app.mcp.client import McpClientPool
+from app.runs import repository as core
+from app.runs.actions import Action, ActionRegistry, registry_version
+
+
+class AcquisitionRuntime:
+    def __init__(
+        self,
+        factory: core.Factory,
+        *,
+        policy: SourcePolicy,
+        client: McpClientPool,
+        actions: list[Action],
+        runs_config: RunsSection,
+        chain_id: str = "report-acquisition",
+    ) -> None:
+        self.factory, self.policy, self.client = factory, policy, client
+        self.runs_config, self.chain_id = runs_config, chain_id
+        self.tools = build_tool_registry(policy)
+        self.gateway = Gateway(factory, registry=self.tools, client=client, chain_id=chain_id)
+        action = GovernedToolAction(
+            self.gateway,
+            execution_fingerprint=digest(
+                {
+                    "profile": "acquisition-v1",
+                    "policy": self.tools.policy_version,
+                    "chain": chain_id,
+                }
+            ),
+        )
+        self.registry = ActionRegistry([action, *actions])
+        self._wake: Callable[[UUID], None] | None = None
+
+    def set_waker(self, wake: Callable[[UUID], None]) -> None:
+        self._wake = wake
+
+    async def start(self) -> None:
+        async with self.factory() as session:
+            await ensure_chain(session, self.chain_id)
+            await session.commit()
+
+    async def close(self) -> None:
+        await self.registry.close()
+        await self.client.close()
+
+    def execution_config(self) -> dict[str, Any]:
+        return {
+            "execution_profile": "acquisition-v1",
+            "action_registry_version": registry_version(self.registry),
+            "acquisition_tool_policy": self.tools.policy_version,
+            "audit_chain_id": self.chain_id,
+            "lease_ttl_s": self.runs_config.lease_ttl_s,
+            "heartbeat_interval_s": self.runs_config.heartbeat_interval_s,
+            "max_attempts": self.runs_config.max_attempts,
+            "suspect_after_missed_heartbeats": self.runs_config.suspect_after_missed_heartbeats,
+        }
+
+    async def create_request(
+        self,
+        *,
+        creator: str,
+        principal: Principal,
+        request: AcquisitionRequest,
+        issuer: IssuerRecord,
+        trace_id: str | None = None,
+    ) -> AcquisitionJob:
+        async def register(session: AsyncSession, run: Run, step: RunStep) -> None:
+            await register_governed_step_locked(
+                session,
+                run,
+                step,
+                registry=self.tools,
+                principal=principal,
+                namespace=f"acquisition:{creator}",
+                create_request_id=uuid5(request.request_id, "discover"),
+                authority_run_id=None,
+                budget_limits=run.budget_limits,
+                chain_id=self.chain_id,
+                approval_ttl_s=self.gateway.approval_ttl_s,
+                call_deadline_s=self.gateway.call_deadline_s,
+                max_pending_approvals=100,
+            )
+
+        job = await create_acquisition(
+            self.factory,
+            creator=creator,
+            principal=principal,
+            request=request,
+            policy=self.policy,
+            issuer=issuer,
+            registry=self.registry,
+            execution_config=self.execution_config(),
+            on_create=register,
+            trace_id=trace_id,
+        )
+        if self._wake is not None:
+            self._wake(job.run_id)
+        return job

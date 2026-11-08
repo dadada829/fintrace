@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="13" time="85.098" timestamp="2026-11-08T18:45:39.163455+08:00" hostname="wyh"><testcase classname="tests.test_acquisition_ingest_integration" name="test_shared_runtime_recovery_respects_persisted_policy" time="10.549" /><testcase classname="tests.test_acquisition_ingest_integration" name="test_transaction_rollback_removes_job_and_queued_event" time="3.847" /><testcase classname="tests.test_acquisition_ingest_integration" name="test_policy_conflicts_do_not_reuse_active_upload_job" time="3.644" /><testcase classname="tests.test_acquisition_ingest_integration" name="test_revision_context_survives_retry_and_reaches_store" time="6.545" /><testcase classname="tests.test_acquisition_ingest_integration" name="test_nested_duplicate_registration_preserves_outer_transaction" time="3.198" /><testcase classname="tests.test_ingest_jobs_integration" name="test_http_real_source_store_preview_sse_and_replay" time="9.669" /><testcase classname="tests.test_ingest_jobs_integration" name="test_active_file_identity_and_option_conflict" time="4.134"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: '向量化选项'&#10;  Actual message: '[RUN_4002] 同一文件正在处理，处理策略或版本上下文与现有任务不同'">factory = async_sessionmaker(class_='AsyncSession', bind=&lt;sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x000002BF666EAE50&gt;, autoflush=False, expire_on_commit=False)
+
+    async def test_active_file_identity_and_option_conflict(factory):
+        kwargs = {"data": REAL_HTML, "filename": "jpm.htm", "embed": False, "trace_id": "fixture-trace"}
+        first, second = await asyncio.gather(
+            submit_job(factory, **kwargs), submit_job(factory, **kwargs)
+        )
+        assert first.job_id == second.job_id
+        # RUN_4002（任务状态冲突）而不是 SYS_1001：冲突主体是**已有任务的状态**，
+        # 不是这次请求的参数——换个请求体也修不好，要么等那个任务结束，要么用同样的
+        # 向量化选项复用它。HTTP 状态仍是 409（2026-10-10 代码审查定的语义）。
+&gt;       with pytest.raises(RunStateConflictError, match="向量化选项"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: '向量化选项'
+E         Actual message: '[RUN_4002] 同一文件正在处理，处理策略或版本上下文与现有任务不同'
+
+tests\test_ingest_jobs_integration.py:160: AssertionError</failure></testcase><testcase classname="tests.test_ingest_jobs_integration" name="test_embedding_partial_commit_retry_uses_real_persisted_watermark[7]" time="14.186" /><testcase classname="tests.test_ingest_jobs_integration" name="test_embedding_partial_commit_retry_uses_real_persisted_watermark[32]" time="13.580" /><testcase classname="tests.test_ingest_jobs_integration" name="test_running_job_recovers_and_stale_owner_cannot_write" time="5.606" /><testcase classname="tests.test_ingest_jobs_integration" name="test_missing_or_tampered_persisted_input_fails_explicitly" time="2.612" /><testcase classname="tests.test_ingest_jobs_integration" name="test_sse_disconnect_during_read_keeps_database_cleanup" time="3.358" /><testcase classname="tests.test_ingest_jobs_integration" name="test_figure_only_result_fails_without_persisting_unsearchable_document" time="3.546" /></testsuite></testsuites>

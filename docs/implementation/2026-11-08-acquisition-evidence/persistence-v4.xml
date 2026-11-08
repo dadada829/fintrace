@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="8" time="35.935" timestamp="2026-11-08T19:04:06.909676+08:00" hostname="wyh"><testcase classname="tests.test_acquisition_persistence_integration" name="test_request_replay_freezes_cutoff_and_rejects_changes" time="2.472" /><testcase classname="tests.test_acquisition_persistence_integration" name="test_concurrent_same_request_creates_one_run" time="3.160" /><testcase classname="tests.test_acquisition_persistence_integration" name="test_registration_failure_rolls_back_run_and_acquisition" time="4.031" /><testcase classname="tests.test_acquisition_persistence_integration" name="test_atomic_handoff_replays_exact_job_and_retains_retry_history" time="4.152" /><testcase classname="tests.test_acquisition_persistence_integration" name="test_outer_rollback_removes_handoff_association_job_and_event" time="4.455" /><testcase classname="tests.test_acquisition_persistence_integration" name="test_existing_document_handoff_has_no_manufactured_ingest_job" time="7.276" /><testcase classname="tests.test_acquisition_persistence_integration" name="test_worker_keeps_same_operation_in_separate_concurrent_profiles" time="5.236" /><testcase classname="tests.test_acquisition_persistence_integration" name="test_acquisition_schema_migration_roundtrip" time="4.305"><failure message="sqlalchemy.exc.ProgrammingError: (sqlalchemy.dialects.postgresql.asyncpg.ProgrammingError) &lt;class 'asyncpg.exceptions.UndefinedObjectError'&gt;: constraint &quot;ck_runs_goal_by_kind&quot; of relation &quot;runs&quot; does not exist&#10;[SQL: ALTER TABLE runs DROP CONSTRAINT ck_runs_goal_by_kind]&#10;(Background on this error at: https://sqlalche.me/e/20/f405)">.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:550: in _prepare_and_execute
+    self._rows = deque(await prepared_stmt.fetch(*parameters))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\asyncpg\prepared_stmt.py:177: in fetch
+    data = await self.__bind_execute(args, 0, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\asyncpg\prepared_stmt.py:268: in __bind_execute
+    data, status, _ = await self.__do_execute(
+.venv\Lib\site-packages\asyncpg\prepared_stmt.py:257: in __do_execute
+    return await executor(protocol)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+asyncpg/protocol/protocol.pyx:205: in bind_execute
+    ???
+E   asyncpg.exceptions.UndefinedObjectError: constraint "ck_runs_goal_by_kind" of relation "runs" does not exist
+
+The above exception was the direct cause of the following exception:
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1969: in _exec_single_context
+    self.dialect.do_execute(
+.venv\Lib\site-packages\sqlalchemy\engine\default.py:952: in do_execute
+    cursor.execute(statement, parameters)
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:585: in execute
+    self._adapt_connection.await_(
+.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py:132: in await_only
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py:196: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:563: in _prepare_and_execute
+    self._handle_exception(error)
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:513: in _handle_exception
+    self._adapt_connection._handle_exception(error)
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:797: in _handle_exception
+    raise translated_error from error
+E   sqlalchemy.dialects.postgresql.asyncpg.AsyncAdapt_asyncpg_dbapi.ProgrammingError: &lt;class 'asyncpg.exceptions.UndefinedObjectError'&gt;: constraint "ck_runs_goal_by_kind" of relation "runs" does not exist
+
+The above exception was the direct cause of the following exception:
+tests\test_acquisition_persistence_integration.py:330: in test_acquisition_schema_migration_roundtrip
+    await connection.run_sync(migrate)
+.venv\Lib\site-packages\sqlalchemy\ext\asyncio\engine.py:888: in run_sync
+    return await greenlet_spawn(
+.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py:201: in greenlet_spawn
+    result = context.throw(*sys.exc_info())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_acquisition_persistence_integration.py:326: in migrate
+    migration.upgrade()
+migrations\versions\20261108_2100_report_acquisition.py:14: in upgrade
+    op.drop_constraint(op.f("ck_runs_goal_by_kind"), "runs", type_="check")
+&lt;string&gt;:8: in drop_constraint
+    ???
+&lt;string&gt;:3: in drop_constraint
+    ???
+.venv\Lib\site-packages\alembic\operations\ops.py:227: in drop_constraint
+    return operations.invoke(op)
+           ^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\alembic\operations\base.py:448: in invoke
+    return fn(self, operation)
+           ^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\alembic\operations\toimpl.py:232: in drop_constraint
+    operations.impl.drop_constraint(
+.venv\Lib\site-packages\alembic\ddl\impl.py:418: in drop_constraint
+    self._exec(schema.DropConstraint(const, **kw))
+.venv\Lib\site-packages\alembic\ddl\impl.py:252: in _exec
+    return conn.execute(construct, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1532: in _execute_ddl
+    ret = self._execute_context(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1848: in _execute_context
+    return self._exec_single_context(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1988: in _exec_single_context
+    self._handle_dbapi_exception(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2365: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1969: in _exec_single_context
+    self.dialect.do_execute(
+.venv\Lib\site-packages\sqlalchemy\engine\default.py:952: in do_execute
+    cursor.execute(statement, parameters)
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:585: in execute
+    self._adapt_connection.await_(
+.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py:132: in await_only
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\util\_concurrency_py3k.py:196: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:563: in _prepare_and_execute
+    self._handle_exception(error)
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:513: in _handle_exception
+    self._adapt_connection._handle_exception(error)
+.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py:797: in _handle_exception
+    raise translated_error from error
+E   sqlalchemy.exc.ProgrammingError: (sqlalchemy.dialects.postgresql.asyncpg.ProgrammingError) &lt;class 'asyncpg.exceptions.UndefinedObjectError'&gt;: constraint "ck_runs_goal_by_kind" of relation "runs" does not exist
+E   [SQL: ALTER TABLE runs DROP CONSTRAINT ck_runs_goal_by_kind]
+E   (Background on this error at: https://sqlalche.me/e/20/f405)</failure></testcase></testsuite></testsuites>
