@@ -31,7 +31,7 @@ from app.diligence.contracts import (
 from app.diligence.note_values import ProofVersion
 from app.diligence.protocol import ComputationGuard, ResourcePolicy
 from app.facts.issuer import source_registrant_name
-from app.ingest.models import SourceKind, TableData
+from app.ingest.models import Extractor, SourceKind, TableData
 from app.ingest.normalize import parse_number
 from app.rag.facts_scope import build_scoped_fact_query
 from app.runs.isolation import EnvironmentBinding, verify_environment
@@ -80,19 +80,33 @@ def qualify_fact(
     ):
         raise ValueError("事实单位、量级或币种与源表声明不一致")
     proof = None
+    text_source = table.extractor is Extractor.HTML_TEXT
+    locator = None
+    if text_source:
+        if note_table is None:
+            raise ValueError("定位文本缺少持久原文来源")
+        from app.facts.note_fees_esef_text import text_source_anchor
+
+        locator = text_source_anchor(note_table, cell.row_idx, cell.col_idx)
     source_value = cell.value_num
     if not isinstance(cell.raw_text, str):
         raise ValueError("源格缺少原始文本")
     if (
         note_table is not None
         and fact.source_authority == "note"
-        and (fact.value_num != cell.value_num or parse_number(cell.raw_text) != cell.value_num)
+        and (
+            text_source
+            or fact.value_num != cell.value_num
+            or parse_number(cell.raw_text) != cell.value_num
+        )
     ):
         from app.diligence.note_values import freeze_note_value
         from app.facts.note_cashflows import CASH_FLOW_METRICS
         from app.facts.note_fees import FEE_EXPENSE_METRIC
 
-        if fact.metric_code in CASH_FLOW_METRICS:
+        if text_source:
+            proof_version = "p5-b52-esef-text-fee-v1"
+        elif fact.metric_code in CASH_FLOW_METRICS:
             proof_version = "p5-b4-note-zero-v1"
             if source_value is None:
                 source_value = Decimal(0)
@@ -136,6 +150,8 @@ def qualify_fact(
             "source_authority": fact.source_authority,
             "source_format": fact.source_format,
             "source": {
+                "kind": "html_text" if text_source else "table_cell",
+                "text_locator": locator,
                 "doc_id": table.doc_id,
                 "file_sha256": file_hash,
                 "table_id": table.table_id,
@@ -350,7 +366,9 @@ async def _read_transaction(
         try:
             note_table = None
             if fact.source_authority == "note" and (
-                fact.value_num != cell.value_num or parse_number(cell.raw_text) != cell.value_num
+                table.extractor is Extractor.HTML_TEXT
+                or fact.value_num != cell.value_num
+                or parse_number(cell.raw_text) != cell.value_num
             ):
                 from app.facts.committer import _load_note_tables
 

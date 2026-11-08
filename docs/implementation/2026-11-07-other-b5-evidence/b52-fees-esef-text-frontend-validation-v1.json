@@ -1,0 +1,58 @@
+{
+  "candidate": "b52-fees-esef-text-candidate-v2.json",
+  "checks": [
+    {
+      "command": [
+        "npm.cmd",
+        "run",
+        "typecheck"
+      ],
+      "exit_code": 0,
+      "log_sha256": "cab61bccbe25a2505a1a9c9acb2e2db120224fe66648d105f854593b249fa7cc"
+    },
+    {
+      "command": [
+        "npx.cmd",
+        "eslint",
+        "features/reports/TextAmountSource.tsx",
+        "features/reports/NormalizationDetails.tsx",
+        "features/reports/Citations.tsx",
+        "lib/api/schemas.ts",
+        "lib/reports/payload.ts",
+        "lib/reports/labels.ts",
+        "tests/normalization-source.test.ts",
+        "app/reports/[runId]/source/[doc]/page.tsx"
+      ],
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "npx.cmd",
+        "vitest",
+        "run",
+        "tests/normalization-source.test.ts",
+        "tests/reports.test.ts",
+        "tests/reports-render.test.ts",
+        "tests/source-identity.test.ts",
+        "tests/contract.test.ts",
+        "--reporter=json",
+        "--outputFile=C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\docs\\implementation\\2026-11-07-other-b5-evidence\\b52-fees-esef-text-frontend-tests-v1.json"
+      ],
+      "exit_code": 0,
+      "log_sha256": "a89bf572d47c766d5e8247d30ea49b1b2b8898db73ef12452fe5b3d18560bd4e"
+    },
+    {
+      "command": [
+        "npm.cmd",
+        "run",
+        "build",
+        "--",
+        "--webpack"
+      ],
+      "exit_code": 0,
+      "log_sha256": "b52b37f41308c08f8dfd6f6683cc95ac5c7a7f418320dc820527f65ded95ff29"
+    }
+  ],
+  "default_turbopack_build": "Earlier default build stopped at Next package resolution in this workspace; production build validated using the supported --webpack option. No deployment performed."
+}

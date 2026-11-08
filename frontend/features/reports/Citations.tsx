@@ -85,7 +85,7 @@ export function Citations({
               <div className="citation__head">
                 <span className="citation__id">引用 {number}</span>
                 <span className="badge badge--note">
-                  {citation.source.kind === "table_cell"
+                  {citation.source.kind === "html_text" ? "原文金额" : citation.source.kind === "table_cell"
                     ? citation.source.page !== null
                       ? "PDF 表格区域"
                       : "表格单元格"

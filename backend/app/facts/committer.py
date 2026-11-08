@@ -378,11 +378,11 @@ async def commit_facts(
     note_tables = await _load_note_tables(session, document_id, set(source_metadata))
     document = await session.get(Document, document_id) if note_tables else None
     entity = await session.get(Entity, entity_id) if note_tables else None
-    from app.facts.note_fees_esef import SCHEMA
+    from app.facts.note_fees_esef import ESEF_SCHEMAS
 
     entity_identifier = None
     if any(
-        t.inline_source_evidence and t.inline_source_evidence.schema_version == SCHEMA
+        t.inline_source_evidence and t.inline_source_evidence.schema_version in ESEF_SCHEMAS
         for t in note_tables.values()
     ):
         from app.db.models.fact_jobs import EntityIdentifier

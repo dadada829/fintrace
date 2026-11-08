@@ -9,7 +9,7 @@
  */
 import { z } from "zod";
 
-import { citationSourceSchema, periodSchema } from "@/lib/reports/payload";
+import { citationSourceSchema, periodSchema, textSourceLocatorSchema } from "@/lib/reports/payload";
 
 export const RUN_READ_SCHEMA = "p7-run-read-v1" as const;
 
@@ -372,6 +372,10 @@ export const sourceNarrativeTargetSchema = z.object({
   page: z.number().int().nullable().optional(),
   source_anchor: z.string().nullable().optional(),
 });
+export const sourceTextTargetSchema = sourceTableTargetSchema.extend({
+  kind: z.literal("html_text"),
+  text_locator: textSourceLocatorSchema,
+});
 
 export const sourceParagraphSchema = z.object({
   block_id: z.string().uuid(),
@@ -474,6 +478,7 @@ export const sourceHtmlSchema = z.object({
   supports: z.string(),
   target: z.discriminatedUnion("kind", [
     sourceTableTargetSchema,
+    sourceTextTargetSchema,
     sourceNarrativeTargetSchema,
   ]),
   table: sourceTableSchema.nullable().optional(),

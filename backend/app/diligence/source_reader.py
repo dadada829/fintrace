@@ -545,8 +545,12 @@ async def _pdf_target(
         )
         if len(blocks) != len(block_ids):
             raise NotFoundError("报告引用的 PDF 段落块不存在")
-        boxes = [_bbox(block.bbox) for block in blocks if block.page_no == page.page_no]
-        boxes = [box for box in boxes if box is not None]
+        boxes = [
+            box
+            for block in blocks
+            if block.page_no == page.page_no
+            if (box := _bbox(block.bbox)) is not None
+        ]
         if len(boxes) == len(blocks) and boxes:
             union = [
                 min(box[0] for box in boxes),
@@ -630,7 +634,7 @@ async def source_html(
     citation_id = uuid.UUID(str(citation["citation_id"]))
     supports = str(citation.get("supports") or "")
 
-    if source.get("kind") == "table_cell":
+    if source.get("kind") in {"table_cell", "html_text"}:
         table_id = uuid.UUID(str(source["table_id"]))
         table = await session.get(Table, table_id)
         if table is None or table.doc_id != doc_id:
@@ -648,6 +652,35 @@ async def source_html(
             raise RunStateConflictError("来源单元格坐标与报告引用不一致")
         if target_cell.value_type is CellKind.COVERED:
             raise RunStateConflictError("引用定位到被合并覆盖的格，无法安全高亮")
+        locator = None
+        if source["kind"] == "html_text":
+            from app.facts.committer import _load_note_tables
+            from app.facts.note_fees_esef_text import text_source_anchor
+            from app.facts.note_semantics import qualify_note
+
+            restored = await _load_note_tables(session, doc_id, {table.ordinal})
+            note_table = restored.get(table.ordinal)
+            if note_table is None:
+                raise RunStateConflictError("定位文本缺少持久原文")
+            value, _ = qualify_note(
+                note_table, target_cell.row_idx, target_cell.col_idx, source_hash=file_hash
+            )
+            locator = (
+                text_source_anchor(
+                    note_table,
+                    target_cell.row_idx,
+                    target_cell.col_idx,
+                )
+                if value is not None
+                else None
+            )
+            if (
+                locator is None
+                or source.get("text_locator") != locator
+                or target_cell.raw_text != source.get("raw_text")
+                or locator["row_text"][locator["start"] : locator["end"]] != target_cell.raw_text
+            ):
+                raise RunStateConflictError("定位文本的原始节点或金额区间与报告引用不一致")
         cells = list(
             (
                 await session.scalars(
@@ -663,6 +696,8 @@ async def source_html(
                 details={"cells": len(cells), "max_cells": MAX_SOURCE_TABLE_CELLS},
             )
         target: SourceTableTargetView | SourceNarrativeTargetView = SourceTableTargetView(
+            kind=source["kind"],
+            text_locator=locator,
             table_id=table_id,
             table_ordinal=table.ordinal,
             row=target_cell.row_idx,

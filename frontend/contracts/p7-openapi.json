@@ -5400,8 +5400,11 @@
             "type": "array"
           },
           "kind": {
-            "const": "table_cell",
             "default": "table_cell",
+            "enum": [
+              "table_cell",
+              "html_text"
+            ],
             "title": "Kind",
             "type": "string"
           },
@@ -5432,6 +5435,16 @@
           "table_ordinal": {
             "title": "Table Ordinal",
             "type": "integer"
+          },
+          "text_locator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceTextLocatorView"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -5546,6 +5559,40 @@
           "cells"
         ],
         "title": "SourceTableView",
+        "type": "object"
+      },
+      "SourceTextLocatorView": {
+        "additionalProperties": false,
+        "properties": {
+          "disclosure_id": {
+            "title": "Disclosure Id",
+            "type": "string"
+          },
+          "element_id": {
+            "title": "Element Id",
+            "type": "string"
+          },
+          "end": {
+            "title": "End",
+            "type": "integer"
+          },
+          "row_text": {
+            "title": "Row Text",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "disclosure_id",
+          "element_id",
+          "start",
+          "end",
+          "row_text"
+        ],
+        "title": "SourceTextLocatorView",
         "type": "object"
       },
       "SourceTextView": {

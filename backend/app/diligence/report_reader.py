@@ -362,7 +362,11 @@ def _source_view(fact: Any) -> dict[str, Any]:
             "version": proof.version,
             "payload_sha256": proof.payload_sha256,
             "transformation": (
-                "fixed_zero" if proof.version == "p5-b4-note-zero-v1" else "expense_deduction"
+                "fixed_zero"
+                if proof.version == "p5-b4-note-zero-v1"
+                else "text_amount"
+                if proof.version == "p5-b52-esef-text-fee-v1"
+                else "expense_deduction"
             ),
             "source_value": decimal_text(fact.source.cell_value),
             "qualified_value": decimal_text(fact.value),
@@ -378,7 +382,7 @@ def _citation_projection(citation: dict[str, Any], facts: dict[uuid.UUID, Any]) 
     matches = [
         fact
         for fact in facts.values()
-        if fact.source.kind == "table_cell"
+        if fact.source.kind in {"table_cell", "html_text"}
         and str(fact.source.cell_id) == str(source.get("cell_id"))
     ]
     if len(matches) != 1 or matches[0].source.model_dump(mode="json") != source:

@@ -630,8 +630,16 @@ class SourceTableView(_Response):
     cells: list[SourceCellView]
 
 
+class SourceTextLocatorView(_Response):
+    disclosure_id: str
+    element_id: str
+    start: int
+    end: int
+    row_text: str
+
+
 class SourceTableTargetView(_Response):
-    kind: Literal["table_cell"] = "table_cell"
+    kind: Literal["table_cell", "html_text"] = "table_cell"
     table_id: UUID
     table_ordinal: int
     row: int
@@ -643,6 +651,7 @@ class SourceTableTargetView(_Response):
     row_label: str | None = None
     #: 覆盖目标列的最具体表头（优先跨度较小、层级较深）；不把整表跨列标题当分组。
     column_header: str | None = None
+    text_locator: SourceTextLocatorView | None = None
 
 
 class SourceNarrativeTargetView(_Response):

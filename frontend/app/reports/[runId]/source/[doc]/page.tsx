@@ -12,6 +12,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefO
 
 import { StatusView } from "@/components/StatusView";
 import { PdfSourceViewer } from "@/features/reports/PdfSourceViewer";
+import { TextAmountSource } from "@/features/reports/TextAmountSource";
 import { ApiError, isApiError } from "@/lib/api/errors";
 import {
   fetchReport,
@@ -336,6 +337,7 @@ function SourceParagraphs({
   );
 }
 
+
 export default function SourcePage() {
   const params = useParams();
   const search = useSearchParams();
@@ -439,7 +441,7 @@ export default function SourcePage() {
     const target = load.source.target;
     const frame = window.requestAnimationFrame(() => {
       const node =
-        target.kind === "table_cell"
+        target.kind !== "narrative"
           ? cellRefs.current.get(target.cell_id)
           : paragraphRefs.current.get(target.block_ids[0]!);
       if (!node) return;
@@ -550,7 +552,7 @@ export default function SourcePage() {
   const citation = payload.citations[load.citationNo - 1]!;
   const target = source.target;
   const targetPosition =
-    target.kind === "table_cell"
+    target.kind === "html_text" ? "原文金额 · 精确字符定位" : target.kind === "table_cell"
       ? `表 ${target.table_ordinal} · 第 ${target.row + 1} 行第 ${target.col + 1} 列`
       : `段落块${target.page ? ` · 第 ${target.page} 页` : ""}`;
   const claimNumbers = citation.claim_ids
@@ -585,10 +587,10 @@ export default function SourcePage() {
   const businessLabel =
     directLabels.length === 1
       ? directLabels[0]!
-      : target.kind === "table_cell"
+      : target.kind !== "narrative"
         ? (target.row_label ?? "行标签未登记")
         : "目标段落";
-  const originalRow = target.kind === "table_cell" ? target.row_label : null;
+  const originalRow = target.kind !== "narrative" ? target.row_label : null;
   const targetPeriods = [
     ...new Set(
       claimNumbers.map((number) => periodShort(payload.claims[number - 1]!.period)),
@@ -600,9 +602,9 @@ export default function SourcePage() {
       : targetPeriods.length > 1
         ? "多个期间"
         : "期间未登记";
-  const targetValue = target.kind === "table_cell" ? target.raw_text.trim() : null;
+  const targetValue = target.kind !== "narrative" ? target.raw_text.trim() : null;
   const targetUnit = source.table?.unit ? businessUnit(source.table.unit) : null;
-  const columnHeader = target.kind === "table_cell" ? target.column_header : null;
+  const columnHeader = target.kind !== "narrative" ? target.column_header : null;
 
   return (
     <div className="report source-page">
@@ -650,7 +652,13 @@ export default function SourcePage() {
         ) : null}
       </section>
 
-      {source.target.kind === "table_cell" ? (
+      {source.target.kind === "html_text" ? (
+        <>
+          <h2 className="source-section-title">原文金额</h2>
+          <p className="report-note">已高亮原始行文中的对应金额，保留原文数字格式。</p>
+          <TextAmountSource source={source} cellRefs={cellRefs} />
+        </>
+      ) : source.target.kind === "table_cell" ? (
         <>
           <h2 className="source-section-title">
             表格原文 · {source.table?.title ?? `表 ${source.target.table_ordinal}`}

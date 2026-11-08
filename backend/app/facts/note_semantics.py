@@ -519,9 +519,9 @@ def qualify_note(
     entity_identifier: tuple[str, str] | None = None,
 ) -> tuple[NoteValue | None, str | None]:
     from app.facts.note_debt import debt_value_view
-    from app.facts.note_fees_esef import SCHEMA, qualify_esef_fee
+    from app.facts.note_fees_esef import ESEF_SCHEMAS, qualify_esef_fee
 
-    if table.inline_source_evidence and table.inline_source_evidence.schema_version == SCHEMA:
+    if table.inline_source_evidence and table.inline_source_evidence.schema_version in ESEF_SCHEMAS:
         return qualify_esef_fee(
             table, row, col, source_hash=source_hash, entity_identifier=entity_identifier
         )
@@ -1023,10 +1023,10 @@ def extract_note_table(table: TableData) -> ExtractionResult:
         return ExtractionResult(table.ordinal, "other", (), ())
     for row, col in evidence.cells:
         # 恢复后的 L1 不保留 cell_concepts 缓存；枚举原绑定，再由资格门复查命名空间。
-        from app.facts.note_fees_esef import SCHEMA
+        from app.facts.note_fees_esef import ESEF_SCHEMAS
         from app.facts.note_fees_esef_layout import fee_targets
 
-        if evidence.schema_version == SCHEMA:
+        if evidence.schema_version in ESEF_SCHEMAS:
             if (row, col) not in fee_targets(table, evidence.scope_context or {}):
                 continue
         elif not any(
@@ -1055,7 +1055,7 @@ def extract_note_table(table: TableData) -> ExtractionResult:
                 scale=value.scale,
                 currency=value.currency,
                 source_authority="note",
-                source_format="html_table",
+                source_format=table.extractor.value,
                 source_concept=value.concept,
                 period_precision=PeriodPrecision.EXACT,
                 unit_source=UnitSource(table.unit_source),
@@ -1072,10 +1072,10 @@ def note_candidate_reason(
     source_hash: str | None,
     entity_identifier: tuple[str, str] | None = None,
 ) -> str | None:
-    from app.facts.note_fees_esef import SCHEMA
+    from app.facts.note_fees_esef import ESEF_SCHEMAS
 
     esef = bool(
-        table.inline_source_evidence and table.inline_source_evidence.schema_version == SCHEMA
+        table.inline_source_evidence and table.inline_source_evidence.schema_version in ESEF_SCHEMAS
     )
     if (
         not (entity_identifier if esef else entity_cik)
@@ -1094,7 +1094,7 @@ def note_candidate_reason(
         return reason
     if (candidate.source_authority, candidate.source_format, candidate.extractor.value) != (
         "note",
-        "html_table",
+        table.extractor.value,
         "rule",
     ):
         return "authority_mismatch"

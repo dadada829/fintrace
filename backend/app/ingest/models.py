@@ -75,6 +75,7 @@ class Extractor(StrEnum):
     """
 
     HTML_TABLE = "html_table"
+    HTML_TEXT = "html_text"
     PDF_LINES = "pdf_lines"
     PDF_TEXT = "pdf_text"
     RAPIDOCR = "rapidocr"

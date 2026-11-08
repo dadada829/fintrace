@@ -8,13 +8,15 @@ from decimal import Decimal
 from typing import Any, cast
 
 from app.facts.note_fees import FEE_EXPENSE, FEE_INCOME, FEE_NET, FEE_RULES
-from app.ingest.models import TableData
+from app.ingest.models import Extractor, TableData
+from app.ingest.normalize import parse_number
 
 PROJECTION_VERSION = "esef-fee-column-projection-v1"
 _LABELS = {
     "provisionsintäkter": FEE_INCOME,
     "provisionskostnader": FEE_EXPENSE,
     "provisionsnetto": FEE_NET,
+    "provisionernetto": FEE_NET,
     "avgifts-ochprovisionsintäkter": FEE_INCOME,
     "avgifts-ochprovisionskostnader": FEE_EXPENSE,
     "avgifts-ochprovisionsnetto": FEE_NET,
@@ -38,6 +40,8 @@ def swedish_amount(text: str | None) -> Decimal | None:
 
 def declared_note_currency(text: str) -> str | None:
     declaration = compact(text)
+    if declaration.startswith("visasimiljonersek(msek)omingetannatanges."):
+        return "SEK"
     if declaration == "mkr,omingetannatanges.":
         return "SEK"
     if declaration.startswith("angivnabeloppinoterär") and (
@@ -130,7 +134,23 @@ def inherited_columns(table: TableData, scope: dict[str, Any]) -> dict[str, int]
 
 
 def fee_targets(table: TableData, scope: dict[str, Any]) -> dict[tuple[int, int], tuple[str, int]]:
-    rows = [(fee_concept(line[0] or ""), r) for r, line in enumerate(table.grid)]
+    rows = []
+    section = None
+    for row, line in enumerate(table.grid):
+        concept = fee_concept(line[0] or "")
+        numeric = any(
+            (parse_number(c) if table.extractor is Extractor.HTML_TEXT else swedish_amount(c))
+            is not None
+            for c in line[1:]
+        )
+        if concept and not numeric:
+            section = concept
+        if row < table.header_rows:
+            continue
+        if numeric and compact(line[0] or "") in {"summa", "totalt"} and section:
+            concept = section
+        if numeric:
+            rows.append((concept, row))
     totals = {concept: row for concept, row in rows if concept}
     if totals.keys() == {FEE_INCOME, FEE_EXPENSE} and "provisionsnetto" in compact(
         scope.get("disclosure_title", "")

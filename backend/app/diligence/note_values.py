@@ -12,7 +12,9 @@ from typing import Literal
 
 from app.facts.note_cashflows import CASH_FLOW_METRICS
 from app.facts.note_durations import DURATION_METRICS, EXPENSE_METRICS
-from app.facts.note_fees import FEE_EXPENSE_METRIC
+from app.facts.note_fees import FEE_EXPENSE_METRIC, FEE_METRICS
+from app.facts.note_fees_esef_layout import swedish_amount
+from app.facts.note_fees_esef_text import TEXT_PROOF, TEXT_SCHEMA, text_source_anchor
 from app.facts.note_semantics import NoteValue, qualify_note
 from app.facts.source_snapshot import freeze_source, restore_source
 from app.ingest.models import Extractor, PageData, ParseResult, SourceKind, StatementKind, TableData
@@ -26,8 +28,9 @@ ProofVersion = Literal[
     "p5-b4-note-zero-v1",
     "p5-b52-fee-expense-v1",
     "p5-b52-esef-fee-expense-v1",
+    "p5-b52-esef-text-fee-v1",
 ]
-_FEE_PROOFS = {"p5-b52-fee-expense-v1", "p5-b52-esef-fee-expense-v1"}
+_FEE_PROOFS = {"p5-b52-fee-expense-v1", "p5-b52-esef-fee-expense-v1", TEXT_PROOF}
 _ARCHIVED = {"p5-b3-note-value-v2", "p5-b4-note-zero-v1", *_FEE_PROOFS}
 
 
@@ -84,13 +87,14 @@ def freeze_note_value(
 ) -> tuple[str, str]:
     """封存持久原表；原格 raw/norm 差异保留，不能改写原金额或绑定。"""
     original = copy.deepcopy(table)
-    if parse_number(raw_text) != parse_number(original.grid[row][col]):
+    visible = swedish_amount(raw_text) if proof_version == TEXT_PROOF else parse_number(raw_text)
+    if visible != parse_number(original.grid[row][col]):
         raise ValueError("原格文本与持久表数值不一致")
     original.raw_overrides[row, col] = raw_text
     payload, digest = freeze_source(
         ParseResult(
             source_kind=SourceKind.HTML_FILING,
-            extractor=Extractor.HTML_TABLE,
+            extractor=original.extractor,
             pages=[PageData(page_no=1, tables=[original])],
         )
     )
@@ -129,7 +133,8 @@ def qualified_note_value(
         parsed = restore_source(json.loads(payload_json), payload_sha256)
         if (
             parsed.source_kind is not SourceKind.HTML_FILING
-            or parsed.extractor is not Extractor.HTML_TABLE
+            or parsed.extractor
+            is not (Extractor.HTML_TEXT if proof_version == TEXT_PROOF else Extractor.HTML_TABLE)
             or len(parsed.pages) != 1
             or len(parsed.tables) != 1
             or parsed.blocks
@@ -148,9 +153,19 @@ def qualified_note_value(
         esef = bool(
             table.inline_source_evidence and table.inline_source_evidence.schema_version == SCHEMA
         )
-        if esef != (proof_version == "p5-b52-esef-fee-expense-v1"):
+        text = bool(
+            table.inline_source_evidence
+            and table.inline_source_evidence.schema_version == TEXT_SCHEMA
+        )
+        if esef != (proof_version == "p5-b52-esef-fee-expense-v1") or text != (
+            proof_version == TEXT_PROOF
+        ):
             raise ValueError("附注证明版本与 ESEF 来源格式不匹配")
         value, reason = qualify_note(table, row, col, source_hash=file_sha256)
+        if proof_version == TEXT_PROOF:
+            if value is None or value.metric_code not in FEE_METRICS:
+                raise ValueError("ESEF 定位文本金额未通过原始资格：" + str(reason))
+            return value
         if proof_version == "p5-b4-note-zero-v1":
             if value is None or value.metric_code not in CASH_FLOW_METRICS or value.value != 0:
                 raise ValueError("附注零值证明未通过 B4 原始资格：" + str(reason))
@@ -180,3 +195,13 @@ def qualified_note_value(
         return value
     except (KeyError, IndexError, TypeError, AttributeError, OverflowError) as error:
         raise ValueError("附注归一证明格式无效") from error
+
+
+@lru_cache(maxsize=32)
+def qualified_text_anchor(
+    payload_json: str, payload_sha256: str, row: int, col: int
+) -> dict[str, str | int]:
+    """由已通过财务资格的证明取得原始 DOM 定位，不从逻辑坐标推造。"""
+    payload = _restore_note_archive(payload_json, max_decoded_bytes=MAX_FEE_DECODED_BYTES)
+    table = restore_source(json.loads(payload), payload_sha256).tables[0]
+    return text_source_anchor(table, row, col)

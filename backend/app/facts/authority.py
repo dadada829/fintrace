@@ -12,7 +12,14 @@ from app.ingest.statements import STATEMENT_TITLE as _STATEMENT
 from app.ingest.statements import is_statement_title_line
 
 AUTHORITY_RANK = {"official": 4, "statement": 3, "note": 2, "mda": 1, "unknown": 0}
-FORMAT_RANK = {"xbrl": 3, "html_table": 2, "pdf_lines": 1, "pdf_text": 1, "unknown": 0}
+FORMAT_RANK = {
+    "xbrl": 3,
+    "html_table": 2,
+    "html_text": 1,
+    "pdf_lines": 1,
+    "pdf_text": 1,
+    "unknown": 0,
+}
 EXTRACTOR_RANK = {"xbrl": 3, "rule": 2, "llm": 1}
 
 _MANAGEMENT = re.compile(

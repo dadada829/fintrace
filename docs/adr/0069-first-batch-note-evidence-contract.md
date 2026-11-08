@@ -1,6 +1,6 @@
 # ADR-0069：other 附注事实泛化与递进扩展方案
 
-截至 2026-11-08，**other 的 B2、B3 整体验收关闭（用户确认），B4 首批三类现金支付验收通过**。**B5.1 贷款与存款、B5.2 集团年度净利息均通过冻结范围的独立与隔离真库验收**。手续费三口径通过同候选工程验收，独立发行人覆盖仍未达标。信用损失及每股收益仍开放。WR/F-03、正式评测及生产启用单列。见[B2 记录](../implementation/2026-10-31-other-table-b2.md)、[B3 记录](../implementation/2026-11-04-other-table-b3.md)、[B4 记录](../implementation/2026-11-05-other-table-b4.md)及[B5 当前记录](../implementation/2026-11-07-other-table-b5.md)。
+截至 2026-11-08，**other 的 B2、B3 整体验收关闭（用户确认），B4 首批三类现金支付验收通过**。**B5.1 贷款与存款、B5.2 集团年度净利息均通过冻结范围的独立与隔离真库验收**。手续费既有表格来源通过工程验证，新增原文定位链路已贯通；开发正例与独立发行人覆盖仍有缺口。信用损失及每股收益仍开放。WR/F-03、正式评测及生产启用单列。见[B2 记录](../implementation/2026-10-31-other-table-b2.md)、[B3 记录](../implementation/2026-11-04-other-table-b3.md)、[B4 记录](../implementation/2026-11-05-other-table-b4.md)及[B5 当前记录](../implementation/2026-11-07-other-table-b5.md)。
 
 - 日期：2026-10-30；2026-10-31 修订版 5。
 - 定位：[统一修复方案](../plans/2026-10-28-other-table-facts-repair-proposal.md)的 other 实施入口，承接[总体推进方案](../plans/2026-10-30-project-integrated-implementation-plan.md)的 WF。总方案决定项目排期，本文细化 A → B → C 扩展顺序、证据契约与验收。
@@ -74,6 +74,8 @@ B4 首批合同（2026-11-05）：完整年度集团现金支付仅映射 `Payme
 B5.1 合同（2026-11-07）：`total_loans` 只接收集团期末持有投资贷款账面余额（不含应计利息、未扣信用损失准备）；`deposits` 只接收集团期末吸收存款负债总额。平均余额、准备、净额和组成不得以主表权威或相同概念进入该身份。续页须按原始表头、日期和主题重建，宽度不兼容时不继承。旧 L1 与事实不自动升级；真库结果、作废的旧通过及后续边界见 [B5 记录](../implementation/2026-11-07-other-table-b5.md)。
 
 B5.2 首批净利息使用 `InterestIncomeExpenseNet`，要求原附注完整年度集团口径和原值。年度分区内的合并列、续页表头、同原件主表对账或完整利息收支，按原格能证明的形态复查。扣除信用损失计提后的净利息不能进入计提前净利息、纯利息收支或计提身份。手续费三口径按 IFRS 2024 标准概念及完整集团年度原格分别映射。括号支出保留版本隔离的归一证明，净额按单独披露的原格核对。费用按性质分类附注中的手续费支出需有相邻年度题注、集团口径和覆盖成本及其他经营费用的合计说明。开发回归、真库复查及独立发行人覆盖分开判定，当前手续费仍开放。见[B5 记录](../implementation/2026-11-07-other-table-b5.md)。
+
+B5.2 欧洲来源扩展（2026-11-08，用户授权）：将有标准披露块、但没有物理 HTML 表格的瑞典语年报原文定位与回查提前纳入本批。使用独立 `html_text` 来源、`inline-source-esef-text-fees-v1` 证据和 `p5-b52-esef-text-fee-v1` 证明，保存并重放原始 DOM 节点、续接链和金额字符区间；持久逻辑表格不得冒称原始 td/th 或逐格数值标签。初期复用同原件可独立核验的集团主表绑定，各口径分别证明；无表格主表及缺少完整支出标准绑定的来源仍保留缺口，不映射较窄概念或计算差额补数。原有表格来源、旧快照字段及旧报告身份保持兼容。具体边界见[合同 v21](../implementation/2026-11-07-other-b5-evidence/b52-fees-contract-v21.json)、[v22](../implementation/2026-11-07-other-b5-evidence/b52-fees-contract-v22.json)和[B5 验证记录](../implementation/2026-11-07-other-table-b5.md)；这不代表 C 阶段整体完成。
 
 B2 首个子批 B2.1 采用字典中已分层的递延收入，冻结 `deferred_revenue_total/current/noncurrent` 三指标及 `DeferredRevenue`、`ContractWithCustomerLiability` 各自的总额/Current/Noncurrent 六个标准概念。必须结合可见递延/未赚收入标签、直接引言和原 context，不将所有合同负债或剩余履约义务映射成递延收入；期初、本期变化、产品/服务组成、带维度余额和旧 `deferred_revenue` 保持拒绝。总额与流动/非流动分别形成事实身份，不互相覆盖。
 

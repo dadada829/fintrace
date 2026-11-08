@@ -3,7 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { NormalizationDetails } from "@/features/reports/NormalizationDetails";
-import { claimViewSchema } from "@/lib/api/schemas";
+import { TextAmountSource } from "@/features/reports/TextAmountSource";
+import { claimViewSchema, sourceHtmlSchema, type SourceHtml } from "@/lib/api/schemas";
 import { citationSourceSchema, normalizationSummarySchema } from "@/lib/reports/payload";
 
 const source = {
@@ -20,6 +21,38 @@ const proof = {
 };
 
 describe("费用归一来源说明", () => {
+  it("定位文本金额保留逗号小数，并与支出归一说明区分", () => {
+    const parsed = citationSourceSchema.parse({ ...source, kind: "html_text",
+      raw_text: "3  068,6", cell_value: "3068.6",
+      text_locator: { disclosure_id: "fact-433", element_id: "original-row",
+        start: 0, end: 8, row_text: "3  068,6" },
+      normalization_proof: { ...proof, version: "p5-b52-esef-text-fee-v1",
+        transformation: "text_amount", source_value: "3068.6", qualified_value: "3068.6" },
+    });
+    const markup = renderToStaticMarkup(createElement(NormalizationDetails, { source: parsed }));
+    expect(markup).toContain("<dt>原文金额</dt><dd>3  068,6</dd>");
+    expect(markup).toContain("<dt>核验金额</dt><dd>3068.6</dd>");
+    expect(markup).not.toContain("费用扣减");
+  });
+
+  it("原文金额按字符区间高亮，前置非 BMP 字符不改变位置", () => {
+    // 隔离合成 Unicode 排版用例，不作为发行人验收证据。
+    const source = { target: { kind: "html_text", cell_id: "fixture-cell", header_path: ["2024"],
+      text_locator: { disclosure_id: "fixture-note", element_id: "fixture-row",
+        start: 7, end: 12, row_text: "😀 Netto–54,0 –34,0" },
+    } } as SourceHtml;
+    const markup = renderToStaticMarkup(createElement(TextAmountSource, {
+      source, cellRefs: { current: new Map() },
+    }));
+    expect(markup).toContain('<mark class="source-highlight">–54,0</mark>');
+    expect(markup).toContain("fixture-row");
+    expect(markup).not.toContain("表格原文");
+  });
+
+  it("原文金额来源缺少 DOM 定位时拒绝", () => {
+    expect(citationSourceSchema.safeParse({ ...source, kind: "html_text" }).success).toBe(false);
+    expect(sourceHtmlSchema.safeParse({ target: { kind: "html_text" } }).success).toBe(false);
+  });
   it("现金支付标准零值保留破折号原文并展示零支付说明", () => {
     const parsed = citationSourceSchema.parse({ ...source, raw_text: "-", cell_value: "0",
       normalization_proof: { ...proof, version: "p5-b4-note-zero-v1", transformation: "fixed_zero",

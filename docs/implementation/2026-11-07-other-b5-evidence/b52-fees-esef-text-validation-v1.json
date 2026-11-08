@@ -1,0 +1,114 @@
+{
+  "candidate": "b52-fees-esef-text-candidate-v2.json",
+  "application_sha256": "3fb66e536474ce6674ca2b6821458233df5543194ad319e57d59be535207f7ba",
+  "raw_text_location_chain_passed": true,
+  "engineering_passed": false,
+  "independent_passed": false,
+  "engineering_boundary": "Full financial target gate remains open: 36/38 original development positives. Only the extraction/persistence/P2/P5/source-reader chain for the 36 qualified references passed. Two Nordnet expenses remain unqualified, never dropped or reclassified.",
+  "checks": [
+    {
+      "path": "b52-fees-esef-text-targeted-v3.xml",
+      "sha256": "bdd57c68690b7e709d8f4f90d2931201d3382d5a1ecf066c6ba23a3bcd10d3e2",
+      "tests": 1867,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "b52-fees-esef-text-shared-v4.xml",
+      "sha256": "f6ce833227d3dfd9c148f66ca570721b468a5956a5e416cbf91691a8b29394ae",
+      "tests": 163,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "development_text": {
+    "positive": 12,
+    "correct_positive": 10,
+    "negative": 48,
+    "correct_negative": 48
+  },
+  "same_candidate_physical_table_regression": {
+    "positive": 26,
+    "correct_positive": 26,
+    "negative": 1609,
+    "correct_negative": 1609,
+    "evidence": "test_note_fees_esef.py within targeted-v3.xml"
+  },
+  "database": {
+    "path": "b52-fees-esef-text-database-v1/result.json",
+    "complete_originals": 7,
+    "original_positive_targets": 38,
+    "qualified_references": 36,
+    "unqualified_positive_targets": 2,
+    "unique_active_facts": 36,
+    "unique_active_note_facts": 36,
+    "original_dom_views": 10,
+    "repeat_execution": "passed",
+    "p2_p5": "passed",
+    "migration_upgrade": true,
+    "owned_schema_removed": true,
+    "model_calls": 0,
+    "source_reader_scope": "Actual original and persisted source data under an explicitly isolated synthetic report envelope. No real report publication/auth acceptance claimed."
+  },
+  "frontend": {
+    "tests": 94,
+    "passed": 94,
+    "typecheck": "passed",
+    "targeted_lint": "passed",
+    "production_build": "passed with --webpack",
+    "default_turbopack": "Earlier local package-resolution failure retained as a limitation; not claimed fixed.",
+    "evidence": "b52-fees-esef-text-frontend-validation-v1.json"
+  },
+  "static_checks": {
+    "ruff": "16 affected application/test files passed",
+    "format": "16 affected application/test files passed",
+    "mypy": "13 affected application files passed"
+  },
+  "independent_g": {
+    "positive": 11,
+    "correct_positive": 0,
+    "negative": 30,
+    "correct_negative": 30
+  },
+  "independent_g_boundary": "Two Hoist positive income references lie outside the declared root-language contract (en despite visible Swedish); nine Svensk Exportkredit targets expose three-year subsection layout and net-only primary bindings. Enity provides four main-statement negatives, no original fee-note positive. None used for implementation.",
+  "existing_coverage": {
+    "income": 0,
+    "expense": 1,
+    "net": 0,
+    "required_per_metric": 2,
+    "role": "Historical v15 independent coverage only; no new independent success"
+  },
+  "historical_runs": [
+    {
+      "path": "b52-fees-esef-text-targeted-v1.xml",
+      "status": "failed",
+      "scope": "Prerelease: P5 source fixture missing required extractor metadata; not final candidate evidence"
+    },
+    {
+      "path": "b52-fees-esef-text-targeted-v2.xml",
+      "status": "failed",
+      "scope": "Prior candidate: unnecessary NumericClaim enum expansion changed archived schema; expansion reverted, golden retained unchanged"
+    },
+    {
+      "path": "b52-fees-esef-text-shared-v2.xml",
+      "status": "collection_error",
+      "scope": "Incorrect selected test name; no executed test score"
+    },
+    {
+      "status": "interrupted",
+      "scope": "Broad shared selections v1/v3 stopped before completion to avoid rerunning unrelated bank/SEC eligibility denominators; no pass count retained or added"
+    }
+  ],
+  "legacy_qualification": "Historical complete SEC 3671/3671 is not a final-candidate score. Unchanged original eligibility denominator not rerun; affected fee proof and P5 paths covered by shared-v4.",
+  "pending": [
+    "Nordnet complete expense semantic qualification",
+    "Table-free group primary statements for Resurs/Svea/Norion",
+    "F batch thousand-EUR and cross-table group total layouts",
+    "G source language and original subsection/three-year layouts",
+    "Two independent issuers per fee metric",
+    "Later credit loss and EPS batches",
+    "Production/WR/F-03 and real published-report acceptance"
+  ]
+}

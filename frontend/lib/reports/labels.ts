@@ -176,6 +176,10 @@ export function gapText(gap: InputGap): string {
 }
 
 export function citationLocator(source: CitationSource): string {
+  if (source.kind === "html_text") {
+    const locator = source.text_locator;
+    return `原文金额 · 节点 ${locator.element_id} · 字符 ${locator.start}–${locator.end}`;
+  }
   if (source.kind === "table_cell") {
     if (source.page !== null) {
       return `PDF 第 ${source.page} 页 · ${source.bbox ? "区域定位" : "页级定位"}`;

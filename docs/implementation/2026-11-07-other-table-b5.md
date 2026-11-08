@@ -208,3 +208,17 @@ Nordea、Swedbank 在修复前整体转开发；SEB、Avanza 的[独立首测](2
 Aktia、OP Osuuskunta 先登记瑞典语原件，人工冻结集团、母公司、分部及季度边界，再测同候选。[独立首测](2026-11-07-other-b5-evidence/b52-fees-esef-independent-f/qualification-v1.json)为 **0/12 正例、1435/1435 反例拒绝**。漏收涉及千欧元、按收支小节列示的合计、跨表披露及明确集团总计列；这些结果不增加独立覆盖。
 
 另取得 Nordnet、SBAB、Resurs、Svea、Norion 五家完整电子年报。手续费附注为定位文本，没有可引用的原始表格单元格；逐份保留[批次 c](2026-11-07-other-b5-evidence/b52-fees-esef-independent-c/layout-gap-v1.json)、[批次 d](2026-11-07-other-b5-evidence/b52-fees-esef-independent-d/layout-gap-v1.json)、[批次 e](2026-11-07-other-b5-evidence/b52-fees-esef-independent-e/layout-gap-v1.json)的来源缺口。它们尚未作逐格资格测量，不计反例通过或独立成功。用户已明确授权把这类年报的原文定位与回查提前纳入当前 B5.2；该来源适配仍待实现，必须保留真实 DOM 锚点、原文区间及独立来源类型，不能伪造物理单元格或数值标签。手续费独立覆盖仍为 **收入 0/2、支出 1/2、净额 0/2 家**，手续费与 B5 保持开放。
+
+### 定位文本来源与持久原文回查（2026-11-08）
+
+按用户授权与实施前登记的[合同 v21](2026-11-07-other-b5-evidence/b52-fees-contract-v21.json)、[v22](2026-11-07-other-b5-evidence/b52-fees-contract-v22.json)，接通 `html_text` 来源及专用 P5 证明。保留真实披露块、续接节点、原 XML、原文与金额字符区间；重建逻辑视图后逐项核对主体、年度、单位和主表原始标准绑定。原件明确声明的数字变换分别解释；非数值披露块可绑定可见比较年度，但目标金额仍核对自身同年的主表 context。旧物理表格的期间合同不变。页面以“原文金额”展示和高亮真实行文，原始定位可展开查看，不冒称原表格单元格。
+
+上述五家在实现前整体转开发。[C 批参考 v2](2026-11-07-other-b5-evidence/b52-fees-esef-independent-c/text-development-expected-v2.json)保留 v1 全部 52 条参考，开发诊断后另补 8 个数字独立成行的组成金额反例；不是实现前未见集。最终候选 `3fb66e53…` 的[开发实测](2026-11-07-other-b5-evidence/b52-fees-esef-independent-c/text-development-result-v2.json)为 **10/12 正例、48/48 反例拒绝**。SBAB 三口径和 Nordnet 收入、净额通过；Nordnet 两个支出目标仍缺完整标准绑定，原主表 `OtherFeeAndCommissionExpense` 不被改成完整手续费支出，也不由差额补数。既有五家表格来源在同候选定向回归保持 **26/26 正例、1609/1609 反例拒绝**；合计财务资格为 **36/38 正例**，未按测试断言通过掩盖两个原始正例失败。
+
+[定向检查](2026-11-07-other-b5-evidence/b52-fees-esef-text-targeted-v3.xml) **1867/1867**、[受影响共享检查](2026-11-07-other-b5-evidence/b52-fees-esef-text-shared-v4.xml) **163/163** 通过，Ruff、格式和 13 个应用文件 mypy 通过。共享检查覆盖既有费用归一、银行和现金支付的 P5 输入；未重复完整 SEC 资格分母或全量后端测试。初次失败、旧声明类型兼容失败和检查范围调整另存于验证汇总，不拼接旧候选成绩。[前端 94/94 检查](2026-11-07-other-b5-evidence/b52-fees-esef-text-frontend-tests-v1.json)、类型检查和定向 lint 通过；默认构建遇到本地依赖目录解析问题，使用受支持的 `--webpack` 完成生产构建，未部署。
+
+[真库验证](2026-11-07-other-b5-evidence/b52-fees-esef-text-database-v1/result.json)使用七份完整原件：**36/36 条已合格参考**写入与回读通过，对应 **36 条唯一活跃附注事实**；原分母的另 **2 条支出目标仍拒收**，没有作为通过格计入。重复执行、LEI 和来源类型约束迁移、P2/P5 回读通过，10 条文本金额的 DOM 定位经持久读侧复查并输出来源阅读 JSON。来源阅读使用明确隔离的合成报告壳，原件、持久格及原文证据来自真实数据库；这不替代报告实际发布或权限验收。模型调用零，自有 schema 已回收，未计生产生效或旧库业务新增。结果见[验证汇总](2026-11-07-other-b5-evidence/b52-fees-esef-text-validation-v1.json)。
+
+新登记 Hoist Finance、Svensk Exportkredit、Enity 三份原件，先冻结原格参考，再测同候选。[G 批首测](2026-11-07-other-b5-evidence/b52-fees-esef-independent-g/qualification-v1.json)为 **0/11 正例、30/30 反例拒绝**：Hoist 的两个收入目标还受原件 `xml:lang=en` 与可见瑞典语不一致的语言合同缺口限制，不冒称已支持来源的泛化成绩；Svensk Exportkredit 的九格涉及三年列示、收入/支出小节和净额单口径主表；Enity 只有主表四格，没有可计本批正例的完整手续费附注。没有用本批修规则，首测及全部分母保留。
+
+**手续费与 B5 仍未关闭**。历史独立覆盖仍为 **收入 0/2、支出 1/2、净额 0/2 家**；新开发来源和 G 批不增加独立成功。后续缺口包括 Nordnet 完整支出语义、Resurs/Svea/Norion 的无表格主表、F 批千欧元及跨表集团总计、G 批已登记来源形态。使用独立失败来源修规则前仍须先登记整家转开发，再找未参与调整的发行人；信用损失和每股收益继续开放。

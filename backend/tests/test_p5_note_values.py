@@ -39,6 +39,7 @@ def source_rows(original, row=11, col=3):
         doc_id=doc,
         table_id=table_id,
         ordinal=original.ordinal,
+        extractor=original.extractor,
         unit=original.unit,
         scale=original.scale,
         currency=original.currency,

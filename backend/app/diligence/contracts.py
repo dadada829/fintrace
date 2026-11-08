@@ -11,7 +11,7 @@ import re
 from datetime import date
 from decimal import Decimal
 from enum import StrEnum
-from typing import TYPE_CHECKING, Annotated, Any, Literal, Self
+from typing import TYPE_CHECKING, Annotated, Any, Literal, Self, cast
 from uuid import UUID
 
 from pydantic import (
@@ -191,13 +191,22 @@ class NoteNormalizationProof(FrozenContract):
         "p5-b4-note-zero-v1",
         "p5-b52-fee-expense-v1",
         "p5-b52-esef-fee-expense-v1",
+        "p5-b52-esef-text-fee-v1",
     ] = "p5-b3-note-value-v1"
     payload_json: str = Field(min_length=1, max_length=2 * 1024 * 1024)
     payload_sha256: Sha256
 
 
+class TextSourceLocator(FrozenContract):
+    disclosure_id: str = Field(min_length=1)
+    element_id: str = Field(min_length=1)
+    start: int = Field(ge=0, strict=True)
+    end: int = Field(gt=0, strict=True)
+    row_text: str = Field(min_length=1)
+
+
 class CellSource(FrozenContract):
-    kind: Literal["table_cell"] = "table_cell"
+    kind: Literal["table_cell", "html_text"] = "table_cell"
     doc_id: UUID
     file_sha256: Sha256
     table_id: UUID
@@ -215,12 +224,15 @@ class CellSource(FrozenContract):
     header_path: tuple[str, ...]
     cell_value: FinancialDecimal
     normalization_proof: NoteNormalizationProof | None = None
+    text_locator: TextSourceLocator | None = None
 
     @model_serializer(mode="wrap")
     def serialize_optional_proof(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         result: dict[str, Any] = handler(self)
         if self.normalization_proof is None:
             result.pop("normalization_proof", None)
+        if self.text_locator is None:
+            result.pop("text_locator", None)
         return result
 
     def qualified_note_value(self) -> NoteValue | None:
@@ -244,13 +256,34 @@ class CellSource(FrozenContract):
         if hashlib.sha256(self.raw_text.encode()).hexdigest() != self.raw_sha256:
             raise ValueError("原文内容与摘要不一致")
         note = self.qualified_note_value()
+        from app.facts.note_fees_esef_text import TEXT_PROOF
+
+        text_proof = self.normalization_proof is not None and (
+            self.normalization_proof.version == TEXT_PROOF
+        )
+        if (self.kind == "html_text") != text_proof or (
+            self.text_locator is not None
+        ) != text_proof:
+            raise ValueError("定位文本必须携带专用原文证明和 DOM 定位")
+        visible = parse_number(self.raw_text)
+        if text_proof:
+            from app.diligence.note_values import qualified_text_anchor
+            from app.facts.note_fees_esef_layout import swedish_amount
+
+            proof = cast(NoteNormalizationProof, self.normalization_proof)
+            locator = cast(TextSourceLocator, self.text_locator)
+            if locator.model_dump() != qualified_text_anchor(
+                proof.payload_json, proof.payload_sha256, self.row, self.col
+            ):
+                raise ValueError("DOM 定位与冻结原始文本不一致")
+            visible = swedish_amount(self.raw_text)
         fixed_zero = (
             self.normalization_proof is not None
             and self.normalization_proof.version == "p5-b4-note-zero-v1"
             and note is not None
             and note.value == self.cell_value == 0
         )
-        if parse_number(self.raw_text) != self.cell_value and not fixed_zero:
+        if visible != self.cell_value and not fixed_zero:
             raise ValueError("源格数值与保留原文不一致，不能只改值和快照摘要")
         if self.page is not None and self.bbox is None:
             raise ValueError("PDF 页定位必须携带 bbox")
