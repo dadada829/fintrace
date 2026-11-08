@@ -9,7 +9,7 @@ import json
 import os
 import re
 import socket
-from collections.abc import Iterable
+from collections.abc import Awaitable, Callable, Iterable
 from pathlib import Path
 from typing import Any, Literal
 
@@ -102,6 +102,7 @@ class SourceHTTP:
         url: str,
         *,
         payload: dict[str, str] | None = None,
+        before_send: Callable[[], Awaitable[None]] | None = None,
     ) -> dict[str, Any]:
         folder = self.validate_target(method, url)
         limit = (
@@ -128,6 +129,8 @@ class SourceHTTP:
             await self.store.pace()
             try:
                 self.store.require_enabled()
+                if before_send is not None:
+                    await before_send()
                 async with (
                     asyncio.timeout(self.policy.timeout_s),
                     self.client.stream(
@@ -205,7 +208,13 @@ class QualifiedReportDownloader:
         self.http = http
 
     async def download(
-        self, task_id: str, action_fingerprint: str, intent: AcquisitionIntent, candidate: Candidate
+        self,
+        task_id: str,
+        action_fingerprint: str,
+        intent: AcquisitionIntent,
+        candidate: Candidate,
+        *,
+        before_send: Callable[[], Awaitable[None]] | None = None,
     ) -> dict[str, Any]:
         if (
             candidate.issuer != intent.issuer
@@ -216,7 +225,14 @@ class QualifiedReportDownloader:
         ):
             raise ValueError("获选公告与冻结的年报获取意图不一致")
         url = self.http.policy.attachment_origin + "/" + candidate.attachment_id
-        receipt = await self.http.request(task_id, action_fingerprint, "GET", url)
+        receipt = await self.http.request(
+            task_id, action_fingerprint, "GET", url, before_send=before_send
+        )
+        return self.verify_receipt(receipt, candidate)
+
+    def verify_receipt(self, receipt: dict[str, Any], candidate: Candidate) -> dict[str, Any]:
+        if receipt["url"] != self.http.policy.attachment_origin + "/" + candidate.attachment_id:
+            raise ValueError("原下载回执与获选附件身份不一致")
         if receipt["status_code"] != 200 or receipt["content_type"] != "application/pdf":
             raise ValueError("官方附件状态或文件类型不符合 PDF 来源契约")
         body = self.http.read_body(receipt)

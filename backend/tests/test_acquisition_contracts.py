@@ -108,3 +108,26 @@ async def test_multiple_full_versions_require_revision_evidence(tmp_path):
     )
     varied = result.model_copy(update={"candidates": (*result.candidates, revised)})
     assert select_candidate(intent, varied).status == "awaiting_confirmation"
+
+
+@pytest.mark.parametrize("mode", ["captured_numeric", "wrong_legacy_exchange", "ambiguous"])
+async def test_numeric_official_org_id_is_opaque_and_still_requires_unique_record(tmp_path, mode):
+    rows = json.loads((FIXTURES / "issuer-603195-v1.json").read_bytes())
+    if mode == "wrong_legacy_exchange":
+        rows[0]["orgId"] = "gssz0603195"
+    elif mode == "ambiguous":
+        rows.append({**rows[0], "orgId": "9900000000"})
+
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda _: httpx.Response(200, json=rows))
+    ) as client:
+        source = CninfoDiscovery(
+            SourcePolicy(qualification_reference="captured-numeric-org"), tmp_path, client
+        )
+        intent = request("603195").freeze(datetime(2026, 11, 8, tzinfo=UTC))
+        if mode == "captured_numeric":
+            issuer = await source.resolve(intent)
+            assert issuer.org_id == "9900037723" and issuer.name == "公牛集团"
+        else:
+            with pytest.raises(ValueError, match="无法唯一定位"):
+                await source.resolve(intent)

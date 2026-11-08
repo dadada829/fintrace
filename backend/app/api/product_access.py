@@ -14,6 +14,7 @@ from sqlalchemy import select
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.responses import JSONResponse, Response
 
+from app.db.models.acquisition import AcquisitionJob, ReportDocumentBinding
 from app.db.models.fact_jobs import FactProductionJob
 from app.db.models.index_jobs import IndexJob, ProductUpload
 from app.db.models.jobs import IngestJob
@@ -67,7 +68,20 @@ async def allowed_documents(factory: Any, entry: AccessEntry) -> set[uuid.UUID]:
                 .where(ProductUpload.principal == entry.principal, IngestJob.doc_id.is_not(None))
             )
         ).all()
-    return set(entry.doc_ids) | {d for d in uploaded if d is not None}
+        acquired = (
+            await session.scalars(
+                select(ReportDocumentBinding.doc_id)
+                .join(AcquisitionJob, AcquisitionJob.binding_id == ReportDocumentBinding.binding_id)
+                .where(
+                    AcquisitionJob.creator == entry.principal,
+                    AcquisitionJob.access_granted.is_(True),
+                    AcquisitionJob.stage == "completed",
+                    ReportDocumentBinding.status == "content_verified",
+                    ReportDocumentBinding.doc_id.is_not(None),
+                )
+            )
+        ).all()
+    return set(entry.doc_ids) | {d for d in (*uploaded, *acquired) if d is not None}
 
 
 class ProductAccessMiddleware(BaseHTTPMiddleware):

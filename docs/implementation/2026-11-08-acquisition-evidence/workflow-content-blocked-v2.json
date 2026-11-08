@@ -1,0 +1,2044 @@
+{
+  "version": "acquisition-user-workflow-v1",
+  "question": "帮我找公牛集团（603195）2024年的官方年报全文，我想接着问它的营收和利润。",
+  "database": "fintrace_acq_actions_44299dfb30b9",
+  "candidate": {
+    "backend/app/acquisition/__init__.py": "f28fe013fffd0d1d395fdfce84050283e465576787f4ac4941cf83a5b4d44314",
+    "backend/app/acquisition/actions.py": "e1824ff6437eb475c49f20df99301b6a379945563452a69223dae6e90d1c32e4",
+    "backend/app/acquisition/cninfo.py": "d799beabfe42772ea0dd6197ca8c7795514c26f0b23f1eaafd3a890da4daf18d",
+    "backend/app/acquisition/contracts.py": "f8e5892aa8e2381ae6d714517b39260ae6f84fe46357c088a6a6b3549171cca2",
+    "backend/app/acquisition/http.py": "0577bbaa625369eaa2ec9a0cf5520ce1ea328b6540189d22983edbff7fc376c3",
+    "backend/app/acquisition/repository.py": "cb5bad4a7478735da82a1758abcdf5cb45a18a14e4520976c2b13253158901af",
+    "backend/app/acquisition/runtime.py": "f88c325e6046a1fd1494ed4aac83e648866ccc2127bc9a3fb283fab0ff70d232",
+    "backend/app/acquisition/service.py": "414272f9cdf4800fc2a96c5cdd6e814500ebab0c85c1a81362261702492bab84",
+    "backend/app/acquisition/source_store.py": "55130231e59f41fdbb3561a3cb72dfe8dbbc2b150ef9041ef611821637ea8f5d",
+    "backend/app/acquisition/tools.py": "4943bace982b490a9d389a592ba6684bad2eb971df9b4148555617cb2c18a49c",
+    "backend/app/acquisition/verification.py": "cc3262b444cac3127e2b9fe731829e4932599322358f720a8bb595fb4b41ba54",
+    "backend/app/runs/executor.py": "5c3497da7aa4499054b6e5fbcbb01b16c29ff9cda64d90fbfa0cba91fb345451",
+    "backend/app/runs/worker.py": "bf07d71eac1c0491ab85e2af5142e6596c978d53f1102bbebdb1eacc67813d8f",
+    "backend/app/runs/repository.py": "9c7e9428b0c8463b5f94171e4704ddb6b7b308fd3d4fbf5ff05e5ba519e3aea0",
+    "backend/app/api/product_access.py": "ef23c23ede0e42f9939131e0b69c8fe515b357e0a198eed2ebfecf3cbf3455a4",
+    "backend/app/ingest/jobs.py": "ffed5863aa070582b82c572d3a431e6155b0a1638fe65d371296b20fb6cbb479"
+  },
+  "development_only": true,
+  "natural_language_endpoint_tested": false,
+  "g1_closed": false,
+  "g2_closed": false,
+  "acquisition_id": "036efc6b-d74f-47b5-8c2c-4505b3bdc2a7",
+  "run_id": "3098deb7-3070-489a-a02c-ab86e840723a",
+  "source_usage_before": {
+    "http_requests": 0,
+    "confirmed_bytes": 0,
+    "unconfirmed_requests": 0,
+    "observed_bytes": 0
+  },
+  "after_acquisition_stage": "ingest_wait",
+  "unregistered_check": {
+    "checked_at": "2026-11-08T12:03:25.225060+00:00",
+    "file_sha256": "a99c2b87f0157db947574d0b037c9525741fccef41f32b2bd4ccf7eebe5f3ebc",
+    "business_document_matches": 0,
+    "business_database_read_only": true
+  },
+  "stage": "awaiting_confirmation",
+  "reason": "issuer_identity_unproven_or_conflicting",
+  "run_status": "running",
+  "access_granted": false,
+  "steps": [
+    {
+      "id": "discover",
+      "status": "succeeded",
+      "attempt": 1,
+      "error": null,
+      "result": {
+        "issuer": {
+          "name": "公牛集团",
+          "issuer": {
+            "value": "603195",
+            "namespace": "cn-sse"
+          },
+          "org_id": "9900037723",
+          "observed_at": "2026-11-08T12:03:21.567620Z",
+          "source_record_sha256": "52a709f648b7f107a5ab2642c7f9e6a8b89ffc781b02dbe1a306e1252b5b40f3"
+        },
+        "discovery": {
+          "pages": 1,
+          "candidates": [
+            {
+              "title": "公牛集团股份有限公司2025年年度报告（英文）",
+              "issuer": {
+                "value": "603195",
+                "namespace": "cn-sse"
+              },
+              "org_id": "9900037723",
+              "language": "other",
+              "source_id": "cninfo",
+              "fiscal_year": 2025,
+              "observed_at": "2026-11-08T12:03:22.704036Z",
+              "report_type": "annual_full",
+              "candidate_id": "1225300196",
+              "disclosed_at": "2026-05-12T16:00:00Z",
+              "evidence_ref": "aa4f8bd32d55ea9b8621cecbbaf640b65621deae5610609ca9ded84e5037c3be",
+              "attachment_id": "finalpage/2026-05-13/1225300196.PDF",
+              "revision_kind": "original",
+              "schema_version": "acquisition-candidate-v1",
+              "timestamp_precision": "date",
+              "source_record_sha256": "fcd214af5e2dbff9b35ac97cb19c5362f3c7d3d3512402b9fea6dfc6e75d9b2d"
+            },
+            {
+              "title": "公牛集团股份有限公司2025年年度报告摘要",
+              "issuer": {
+                "value": "603195",
+                "namespace": "cn-sse"
+              },
+              "org_id": "9900037723",
+              "language": "zh",
+              "source_id": "cninfo",
+              "fiscal_year": 2025,
+              "observed_at": "2026-11-08T12:03:22.704171Z",
+              "report_type": "other",
+              "candidate_id": "1225265204",
+              "disclosed_at": "2026-04-29T16:00:00Z",
+              "evidence_ref": "aa4f8bd32d55ea9b8621cecbbaf640b65621deae5610609ca9ded84e5037c3be",
+              "attachment_id": "finalpage/2026-04-30/1225265204.PDF",
+              "revision_kind": "original",
+              "schema_version": "acquisition-candidate-v1",
+              "timestamp_precision": "date",
+              "source_record_sha256": "03eeddc4acdeef12a90384a3d2a3e443fade8b13c64424e732a55db39d3fa0f8"
+            },
+            {
+              "title": "公牛集团股份有限公司2025年年度报告",
+              "issuer": {
+                "value": "603195",
+                "namespace": "cn-sse"
+              },
+              "org_id": "9900037723",
+              "language": "zh",
+              "source_id": "cninfo",
+              "fiscal_year": 2025,
+              "observed_at": "2026-11-08T12:03:22.704206Z",
+              "report_type": "annual_full",
+              "candidate_id": "1225265197",
+              "disclosed_at": "2026-04-29T16:00:00Z",
+              "evidence_ref": "aa4f8bd32d55ea9b8621cecbbaf640b65621deae5610609ca9ded84e5037c3be",
+              "attachment_id": "finalpage/2026-04-30/1225265197.PDF",
+              "revision_kind": "original",
+              "schema_version": "acquisition-candidate-v1",
+              "timestamp_precision": "date",
+              "source_record_sha256": "3e898a08caf83a8a60641aa683fc9245d70641a184f8cd44d1b5fa78feba2c68"
+            },
+            {
+              "title": "公牛集团股份有限公司2024年年度报告（英文版）",
+              "issuer": {
+                "value": "603195",
+                "namespace": "cn-sse"
+              },
+              "org_id": "9900037723",
+              "language": "other",
+              "source_id": "cninfo",
+              "fiscal_year": 2024,
+              "observed_at": "2026-11-08T12:03:22.704231Z",
+              "report_type": "annual_full",
+              "candidate_id": "1223493495",
+              "disclosed_at": "2025-05-08T16:00:00Z",
+              "evidence_ref": "aa4f8bd32d55ea9b8621cecbbaf640b65621deae5610609ca9ded84e5037c3be",
+              "attachment_id": "finalpage/2025-05-09/1223493495.PDF",
+              "revision_kind": "original",
+              "schema_version": "acquisition-candidate-v1",
+              "timestamp_precision": "date",
+              "source_record_sha256": "ecf94564dd5d7d00a6fa251c3ccc620bd740836e005fb48cb7239ff8d719dce3"
+            },
+            {
+              "title": "公牛集团股份有限公司2024年年度报告",
+              "issuer": {
+                "value": "603195",
+                "namespace": "cn-sse"
+              },
+              "org_id": "9900037723",
+              "language": "zh",
+              "source_id": "cninfo",
+              "fiscal_year": 2024,
+              "observed_at": "2026-11-08T12:03:22.704251Z",
+              "report_type": "annual_full",
+              "candidate_id": "1223284030",
+              "disclosed_at": "2025-04-24T16:00:00Z",
+              "evidence_ref": "aa4f8bd32d55ea9b8621cecbbaf640b65621deae5610609ca9ded84e5037c3be",
+              "attachment_id": "finalpage/2025-04-25/1223284030.PDF",
+              "revision_kind": "original",
+              "schema_version": "acquisition-candidate-v1",
+              "timestamp_precision": "date",
+              "source_record_sha256": "f5dfbd9c3bb8678c0d267f60b8836fc6918c1635637ed89e10096ea0d6662d7f"
+            },
+            {
+              "title": "公牛集团股份有限公司2024年年度报告摘要",
+              "issuer": {
+                "value": "603195",
+                "namespace": "cn-sse"
+              },
+              "org_id": "9900037723",
+              "language": "zh",
+              "source_id": "cninfo",
+              "fiscal_year": 2024,
+              "observed_at": "2026-11-08T12:03:22.704273Z",
+              "report_type": "other",
+              "candidate_id": "1223283992",
+              "disclosed_at": "2025-04-24T16:00:00Z",
+              "evidence_ref": "aa4f8bd32d55ea9b8621cecbbaf640b65621deae5610609ca9ded84e5037c3be",
+              "attachment_id": "finalpage/2025-04-25/1223283992.PDF",
+              "revision_kind": "original",
+              "schema_version": "acquisition-candidate-v1",
+              "timestamp_precision": "date",
+              "source_record_sha256": "31239c93a8e316765009b46ad291da24a073dcbb3e1ec587a0ed9a010b832099"
+            },
+            {
+              "title": "公牛集团股份有限公司2023年年度报告（英文版）",
+              "issuer": {
+                "value": "603195",
+                "namespace": "cn-sse"
+              },
+              "org_id": "9900037723",
+              "language": "other",
+              "source_id": "cninfo",
+              "fiscal_year": 2023,
+              "observed_at": "2026-11-08T12:03:22.704291Z",
+              "report_type": "annual_full",
+              "candidate_id": "1219981547",
+              "disclosed_at": "2024-05-06T16:00:00Z",
+              "evidence_ref": "aa4f8bd32d55ea9b8621cecbbaf640b65621deae5610609ca9ded84e5037c3be",
+              "attachment_id": "finalpage/2024-05-07/1219981547.PDF",
+              "revision_kind": "original",
+              "schema_version": "acquisition-candidate-v1",
+              "timestamp_precision": "date",
+              "source_record_sha256": "eb1ad24c366b69381ec2b62e6f9b9b59477dc2ea25cc322d6d252586ee5c536c"
+            },
+            {
+              "title": "公牛集团股份有限公司2023年年度报告摘要",
+              "issuer": {
+                "value": "603195",
+                "namespace": "cn-sse"
+              },
+              "org_id": "9900037723",
+              "language": "zh",
+              "source_id": "cninfo",
+              "fiscal_year": 2023,
+              "observed_at": "2026-11-08T12:03:22.704379Z",
+              "report_type": "other",
+              "candidate_id": "1219840353",
+              "disclosed_at": "2024-04-25T16:00:00Z",
+              "evidence_ref": "aa4f8bd32d55ea9b8621cecbbaf640b65621deae5610609ca9ded84e5037c3be",
+              "attachment_id": "finalpage/2024-04-26/1219840353.PDF",
+              "revision_kind": "original",
+              "schema_version": "acquisition-candidate-v1",
+              "timestamp_precision": "date",
+              "source_record_sha256": "be0b26c633ddea313b33965ae5756a51f07f9337da0656938caf312e86a35ff2"
+            },
+            {
+              "title": "公牛集团股份有限公司2023年年度报告",
+              "issuer": {
+                "value": "603195",
+                "namespace": "cn-sse"
+              },
+              "org_id": "9900037723",
+              "language": "zh",
+              "source_id": "cninfo",
+              "fiscal_year": 2023,
+              "observed_at": "2026-11-08T12:03:22.704415Z",
+              "report_type": "annual_full",
+              "candidate_id": "1219840341",
+              "disclosed_at": "2024-04-25T16:00:00Z",
+              "evidence_ref": "aa4f8bd32d55ea9b8621cecbbaf640b65621deae5610609ca9ded84e5037c3be",
+              "attachment_id": "finalpage/2024-04-26/1219840341.PDF",
+              "revision_kind": "original",
+              "schema_version": "acquisition-candidate-v1",
+              "timestamp_precision": "date",
+              "source_record_sha256": "3ce0d0ea40b12429e5acab4472c957fd5cb62be401f7c6b816959b86d5811e71"
+            }
+          ],
+          "observed_at": "2026-11-08T12:03:22.706530Z",
+          "evidence_refs": [
+            "aa4f8bd32d55ea9b8621cecbbaf640b65621deae5610609ca9ded84e5037c3be"
+          ],
+          "http_requests": 2,
+          "coverage_complete": true
+        },
+        "source_usage": {
+          "http_requests": 2,
+          "observed_bytes": 6349,
+          "confirmed_bytes": 6349,
+          "unconfirmed_requests": 0
+        },
+        "evidence_refs": [
+          "849ac95bb949b23e09a1126efd12c39653313f6b6d6672ecdf0c48c9c9b77548",
+          "aa4f8bd32d55ea9b8621cecbbaf640b65621deae5610609ca9ded84e5037c3be"
+        ]
+      }
+    },
+    {
+      "id": "select",
+      "status": "succeeded",
+      "attempt": 1,
+      "error": null,
+      "result": {
+        "reason": "唯一合格全文",
+        "status": "selected",
+        "candidate": {
+          "title": "公牛集团股份有限公司2024年年度报告",
+          "issuer": {
+            "value": "603195",
+            "namespace": "cn-sse"
+          },
+          "org_id": "9900037723",
+          "language": "zh",
+          "source_id": "cninfo",
+          "fiscal_year": 2024,
+          "observed_at": "2026-11-08T12:03:22.704251Z",
+          "report_type": "annual_full",
+          "candidate_id": "1223284030",
+          "disclosed_at": "2025-04-24T16:00:00Z",
+          "evidence_ref": "aa4f8bd32d55ea9b8621cecbbaf640b65621deae5610609ca9ded84e5037c3be",
+          "attachment_id": "finalpage/2025-04-25/1223284030.PDF",
+          "revision_kind": "original",
+          "schema_version": "acquisition-candidate-v1",
+          "timestamp_precision": "date",
+          "source_record_sha256": "f5dfbd9c3bb8678c0d267f60b8836fc6918c1635637ed89e10096ea0d6662d7f"
+        }
+      }
+    },
+    {
+      "id": "download",
+      "status": "succeeded",
+      "attempt": 1,
+      "error": null,
+      "result": {
+        "sha256": "a99c2b87f0157db947574d0b037c9525741fccef41f32b2bd4ccf7eebe5f3ebc",
+        "byte_count": 1515956
+      }
+    },
+    {
+      "id": "handoff",
+      "status": "succeeded",
+      "attempt": 1,
+      "error": null,
+      "result": {
+        "binding_id": "1ccc5752-e3f4-4b74-ae64-dbdf657f3a3b",
+        "ingest_job_id": "7345339b-5e0f-42b7-b0c2-0126791a9ea5",
+        "processing_policy": "parse_only"
+      }
+    },
+    {
+      "id": "verify",
+      "status": "running",
+      "attempt": 1,
+      "error": null,
+      "result": null
+    }
+  ],
+  "p1": {
+    "job_id": "7345339b-5e0f-42b7-b0c2-0126791a9ea5",
+    "status": "succeeded",
+    "processing_policy": "parse_only",
+    "progress": {
+      "chunk": {
+        "total": 1722,
+        "processed": 1722
+      },
+      "embed": {
+        "state": "skipped",
+        "total": 1722,
+        "processed": 0
+      },
+      "pages": {
+        "total": 237,
+        "processed": 237
+      },
+      "tables": {
+        "total": 226,
+        "processed": 226
+      },
+      "warnings": [
+        "跨页续表合并：表136 → 表134，页[92]",
+        "跨页续表合并：表137 → 表135，页[92]",
+        "跨页续表合并：表138 → 表134，页[93]",
+        "跨页续表合并：表141 → 表139，页[94]",
+        "跨页续表合并：表143 → 表139，页[95]",
+        "跨页续表合并：表146 → 表144，页[96]",
+        "跨页续表合并：表148 → 表144，页[97]",
+        "跨页续表合并：表151 → 表149，页[98]",
+        "跨页续表合并：表153 → 表149，页[99]",
+        "跨页续表合并：表155 → 表149，页[100]",
+        "跨页续表合并：表157 → 表154，页[100]",
+        "跨页续表合并：表158 → 表156，页[101]",
+        "跨页续表合并：表159 → 表154，页[101]",
+        "跨页续表合并：表160 → 表156，页[102]",
+        "跨页续表合并：表161 → 表154，页[102]",
+        "PDF 低质量表转正文：页[6]，表0，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[6]，表1，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[7]，表2，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[8]，表3，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[8]，表4，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[8]，表5，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[8]，表6，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[8]，表7，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[8]，表8，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[8]，表9，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[9]，表10，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[9]，表13，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[11]，表17，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[27]，表28，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[28]，表32，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[29]，表35，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[31]，表36，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[32]，表38，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[33]，表39，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[33]，表41，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[37]，表42，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[37]，表43，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[38]，表44，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[38]，表45，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[39]，表47，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[40]，表49，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[41]，表51，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[41]，表52，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[42]，表53，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[42]，表54，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[43]，表55，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[43]，表56，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[43]，表57，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[44]，表58，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[44]，表59，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[44]，表60，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[45]，表61，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[45]，表62，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[46]，表63，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[46]，表64，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[46]，表65，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[47]，表68，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[47]，表69，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[47]，表70，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[48]，表71，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[48]，表72，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[48]，表73，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[49]，表74，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[49]，表75，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[49]，表77，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[51]，表79，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[52]，表82，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[52]，表83，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[53]，表84，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[56]，表86，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[57]，表87，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[57]，表88，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[57]，表89，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[59]，表91，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[59]，表92，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[60]，表93，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[60]，表94，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[61]，表95，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[61]，表96，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[62]，表97，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[62]，表98，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[63]，表99，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[63]，表100，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[68]，表104，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[70]，表106，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[70]，表107，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[71]，表109，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[72]，表111，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[75]，表115，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[76]，表117，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[78]，表120，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[79]，表121，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[79]，表123，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[81]，表126，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[81]，表128，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[82]，表129，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[82]，表130，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[82]，表131，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[83]，表132，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[84]，表133，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[91, 92]，表135，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[93]，表140，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[96]，表147，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[97]，表150，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[98]，表152，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[99, 100, 101, 102]，表154，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[103]，表163，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[104]，表165，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[105]，表167，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[106]，表168，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[107]，表171，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[108]，表173，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[109]，表175，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[110]，表177，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[111]，表178，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[112]，表179，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[112]，表181，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[113]，表184，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[114]，表186，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[115]，表187，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[116]，表188，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[117]，表189，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[118]，表190，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[118]，表191，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[123]，表192，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[129]，表195，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[130]，表196，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[141]，表197，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[143]，表203，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[145]，表210，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[145]，表211，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[146]，表214，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[147]，表217，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[148]，表221，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[149]，表225，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[149]，表226，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[150]，表228，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[152]，表232，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[153]，表234，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[155]，表237，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[155]，表238，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[156]，表241，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[157]，表244，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[158]，表247，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[158]，表248，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[159]，表249，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[159]，表251，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[160]，表253，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[163]，表256，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[164]，表261，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[165]，表263，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[166]，表265，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[167]，表267，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[169]，表269，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[170]，表272，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[171]，表275，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[172]，表278，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[172]，表279，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[172]，表280，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[173]，表284，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[174]，表287，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[174]，表288，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[175]，表292，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[175]，表293，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[176]，表295，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[176]，表297，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[177]，表299，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[178]，表302，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[178]，表303，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[179]，表307，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[180]，表309，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[181]，表312，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[183]，表315，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[183]，表316，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[184]，表320，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[186]，表322，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[186]，表323，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[187]，表325，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[189]，表330，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[190]，表334，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[191]，表338，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[192]，表339，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[192]，表340，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[192]，表341，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[192]，表342，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[193]，表347，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[194]，表351，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[195]，表356，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[197]，表362，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[198]，表363，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[198]，表367，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[200]，表374，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[201]，表377，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[202]，表380，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[204]，表382，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[205]，表385，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[208]，表389，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[209]，表391，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[209]，表392，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[210]，表393，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[211]，表394，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[211]，表395，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[212]，表396，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[214]，表398，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[214]，表400，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[215]，表402，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[216]，表403，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[216]，表404，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[218]，表409，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[218]，表410，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[221]，表414，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[222]，表415，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[224]，表418，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[225]，表421，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[226]，表424，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[227]，表427，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[228]，表429，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[229]，表431，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[230]，表435，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[230]，表436，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[231]，表439，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[232]，表442，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[233]，表444，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[234]，表447，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[235]，表448，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[235]，表449，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[235]，表450，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[236]，表451，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[236]，表452，抽取器pdf_text，原因numeric_ratio_below_0.15"
+      ]
+    },
+    "error": null
+  },
+  "binding": {
+    "id": "1ccc5752-e3f4-4b74-ae64-dbdf657f3a3b",
+    "status": "rejected",
+    "file_sha256": "a99c2b87f0157db947574d0b037c9525741fccef41f32b2bd4ccf7eebe5f3ebc",
+    "bytes": 1515956,
+    "doc_id": "eee34015-c450-46be-b7b7-525d890a9929",
+    "parser": {
+      "warnings": [
+        "跨页续表合并：表136 → 表134，页[92]",
+        "跨页续表合并：表137 → 表135，页[92]",
+        "跨页续表合并：表138 → 表134，页[93]",
+        "跨页续表合并：表141 → 表139，页[94]",
+        "跨页续表合并：表143 → 表139，页[95]",
+        "跨页续表合并：表146 → 表144，页[96]",
+        "跨页续表合并：表148 → 表144，页[97]",
+        "跨页续表合并：表151 → 表149，页[98]",
+        "跨页续表合并：表153 → 表149，页[99]",
+        "跨页续表合并：表155 → 表149，页[100]",
+        "跨页续表合并：表157 → 表154，页[100]",
+        "跨页续表合并：表158 → 表156，页[101]",
+        "跨页续表合并：表159 → 表154，页[101]",
+        "跨页续表合并：表160 → 表156，页[102]",
+        "跨页续表合并：表161 → 表154，页[102]",
+        "PDF 低质量表转正文：页[6]，表0，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[6]，表1，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[7]，表2，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[8]，表3，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[8]，表4，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[8]，表5，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[8]，表6，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[8]，表7，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[8]，表8，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[8]，表9，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[9]，表10，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[9]，表13，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[11]，表17，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[27]，表28，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[28]，表32，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[29]，表35，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[31]，表36，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[32]，表38，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[33]，表39，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[33]，表41，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[37]，表42，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[37]，表43，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[38]，表44，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[38]，表45，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[39]，表47，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[40]，表49，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[41]，表51，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[41]，表52，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[42]，表53，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[42]，表54，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[43]，表55，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[43]，表56，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[43]，表57，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[44]，表58，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[44]，表59，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[44]，表60，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[45]，表61，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[45]，表62，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[46]，表63，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[46]，表64，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[46]，表65，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[47]，表68，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[47]，表69，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[47]，表70，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[48]，表71，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[48]，表72，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[48]，表73，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[49]，表74，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[49]，表75，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[49]，表77，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[51]，表79，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[52]，表82，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[52]，表83，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[53]，表84，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[56]，表86，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[57]，表87，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[57]，表88，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[57]，表89，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[59]，表91，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[59]，表92，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[60]，表93，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[60]，表94，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[61]，表95，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[61]，表96，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[62]，表97，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[62]，表98，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[63]，表99，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[63]，表100，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[68]，表104，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[70]，表106，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[70]，表107，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[71]，表109，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[72]，表111，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[75]，表115，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[76]，表117，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[78]，表120，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[79]，表121，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[79]，表123，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[81]，表126，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[81]，表128，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[82]，表129，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[82]，表130，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[82]，表131，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[83]，表132，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[84]，表133，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[91, 92]，表135，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[93]，表140，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[96]，表147，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[97]，表150，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[98]，表152，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[99, 100, 101, 102]，表154，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[103]，表163，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[104]，表165，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[105]，表167，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[106]，表168，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[107]，表171，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[108]，表173，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[109]，表175，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[110]，表177，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[111]，表178，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[112]，表179，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[112]，表181，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[113]，表184，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[114]，表186，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[115]，表187，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[116]，表188，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[117]，表189，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[118]，表190，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[118]，表191，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[123]，表192，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[129]，表195，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[130]，表196，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[141]，表197，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[143]，表203，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[145]，表210，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[145]，表211，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[146]，表214，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[147]，表217，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[148]，表221，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[149]，表225，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[149]，表226，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[150]，表228，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[152]，表232，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[153]，表234，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[155]，表237，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[155]，表238，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[156]，表241，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[157]，表244，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[158]，表247，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[158]，表248，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[159]，表249，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[159]，表251，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[160]，表253，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[163]，表256，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[164]，表261，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[165]，表263，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[166]，表265，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[167]，表267，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[169]，表269，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[170]，表272，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[171]，表275，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[172]，表278，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[172]，表279，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[172]，表280，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[173]，表284，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[174]，表287，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[174]，表288，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[175]，表292，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[175]，表293，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[176]，表295，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[176]，表297，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[177]，表299，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[178]，表302，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[178]，表303，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[179]，表307，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[180]，表309，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[181]，表312，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[183]，表315，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[183]，表316，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[184]，表320，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[186]，表322，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[186]，表323，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[187]，表325，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[189]，表330，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[190]，表334，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[191]，表338，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[192]，表339，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[192]，表340，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[192]，表341，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[192]，表342，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[193]，表347，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[194]，表351，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[195]，表356，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[197]，表362，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[198]，表363，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[198]，表367，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[200]，表374，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[201]，表377，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[202]，表380，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[204]，表382，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[205]，表385，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[208]，表389，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[209]，表391，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[209]，表392，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[210]，表393，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[211]，表394，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[211]，表395，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[212]，表396，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[214]，表398，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[214]，表400，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[215]，表402，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[216]，表403，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[216]，表404，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[218]，表409，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[218]，表410，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[221]，表414，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[222]，表415，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[224]，表418，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[225]，表421，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[226]，表424，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[227]，表427，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[228]，表429，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[229]，表431，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[230]，表435，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[230]，表436，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[231]，表439，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[232]，表442，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[233]，表444，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[234]，表447，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[235]，表448，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[235]，表449，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[235]，表450，抽取器pdf_text，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[236]，表451，抽取器pdf_lines，原因numeric_ratio_below_0.15",
+        "PDF 低质量表转正文：页[236]，表452，抽取器pdf_text，原因numeric_ratio_below_0.15"
+      ],
+      "extractor": "pdf_lines",
+      "page_count": 237,
+      "source_kind": "native_pdf"
+    },
+    "verification": {
+      "doc_id": "eee34015-c450-46be-b7b7-525d890a9929",
+      "issuer": {
+        "reason": "issuer_identifier_missing",
+        "version": "upload-issuer-v2",
+        "evidence": [],
+        "identity": null
+      },
+      "meaning": "report identity only; facts and retrieval readiness remain separate",
+      "reasons": [
+        "issuer_identity_unproven_or_conflicting"
+      ],
+      "version": "acquisition-content-v1",
+      "qualified": false,
+      "statements": [
+        {
+          "kind": "income_statement",
+          "page": 9,
+          "table_id": "3e6adde6-1f51-4188-ba78-015971bac23d"
+        },
+        {
+          "kind": "income_statement",
+          "page": 10,
+          "table_id": "70958f54-0579-48cf-aee6-9a35b788fc49"
+        },
+        {
+          "kind": "cash_flow",
+          "page": 25,
+          "table_id": "59ae691a-569d-483e-806f-8ffe7b68ea08"
+        },
+        {
+          "kind": "cash_flow",
+          "page": 28,
+          "table_id": "f8049020-a61c-4f43-b4b8-5ebc361bc16c"
+        },
+        {
+          "kind": "income_statement",
+          "page": 32,
+          "table_id": "85412b9a-2adc-4693-b74a-b942df32a997"
+        },
+        {
+          "kind": "balance_sheet",
+          "page": 91,
+          "table_id": "f2cbe1eb-1ad0-4a65-a7af-4cf13cbf644c"
+        },
+        {
+          "kind": "balance_sheet",
+          "page": 93,
+          "table_id": "c63ca51f-89bc-4b8a-835d-f958083ac97a"
+        },
+        {
+          "kind": "balance_sheet",
+          "page": 94,
+          "table_id": "180d93fc-44df-4ba1-b130-ee88facd32c8"
+        },
+        {
+          "kind": "income_statement",
+          "page": 95,
+          "table_id": "567e4760-2c64-414f-a7f5-ef921676f701"
+        },
+        {
+          "kind": "income_statement",
+          "page": 97,
+          "table_id": "560b6786-93b7-4126-878c-b394b205ec42"
+        },
+        {
+          "kind": "cash_flow",
+          "page": 100,
+          "table_id": "bada716e-0004-4296-bd59-f5c5974a8f6a"
+        },
+        {
+          "kind": "cash_flow",
+          "page": 197,
+          "table_id": "25dd605c-7086-4d22-a266-b9aebb23e9d1"
+        },
+        {
+          "kind": "balance_sheet",
+          "page": 224,
+          "table_id": "10ca83f3-3ebc-4ca6-93ff-fdb376519134"
+        }
+      ],
+      "file_sha256": "a99c2b87f0157db947574d0b037c9525741fccef41f32b2bd4ccf7eebe5f3ebc",
+      "source_text": [
+        {
+          "bbox": [
+            231.47999572753906,
+            42.845001220703125,
+            388.79998779296875,
+            54.805999755859375
+          ],
+          "page": 1,
+          "text": "公牛集团股份有限公司 2024 年年度报告",
+          "block_id": "b2171872-35cf-4796-99ef-fb7da04c2b79",
+          "text_sha256": "119458fbade6bfedda6a4414c80bbf2be965e35cfe53a8480e1ef57cb899e9a2"
+        },
+        {
+          "bbox": [
+            89.87999725341797,
+            83.82935333251953,
+            530.7691040039062,
+            94.27935028076172
+          ],
+          "page": 1,
+          "text": "公司代码：603195 公司简称：公牛集团",
+          "block_id": "b784378b-bf7d-4ff0-a246-b629ebd9906f",
+          "text_sha256": "1ea795fb1d471027db1cf295b1f0083e846ff2b4690592c678ebf44bb53de91f"
+        },
+        {
+          "bbox": [
+            199.8000030517578,
+            214.1149444580078,
+            421.2520751953125,
+            264.83319091796875
+          ],
+          "page": 1,
+          "text": "公牛集团股份有限公司 GONEO GROUP CO.,LTD.",
+          "block_id": "6d3f9038-0d1a-479f-9f1d-7f6bfd55e1a4",
+          "text_sha256": "b489792429641b0df1d6c645d7d28fb945fea62a525d57f71db179096e593226"
+        },
+        {
+          "bbox": [
+            230.52000427246094,
+            465.27496337890625,
+            390.5888671875,
+            487.55419921875
+          ],
+          "page": 1,
+          "text": "2024 年年度报告",
+          "block_id": "619daa65-95ac-45dc-b0c2-5844135dc32e",
+          "text_sha256": "98b812db9b7f66aa7f10c2771fafb544186bd834ebf7d94f3eb5db819fbfc06b"
+        },
+        {
+          "bbox": [
+            296.8800048828125,
+            781.2160034179688,
+            324.3224182128906,
+            793.7529907226562
+          ],
+          "page": 1,
+          "text": "1 / 237",
+          "block_id": "84acc6da-99cf-4d54-ab2d-bfa40854e21f",
+          "text_sha256": "c4cd248d437b6184a5841c1d5a362c7c505aa7c07e5b4ab431d8878ef312ec2d"
+        },
+        {
+          "bbox": [
+            205.44000244140625,
+            42.845001220703125,
+            362.6400146484375,
+            54.805999755859375
+          ],
+          "page": 2,
+          "text": "公牛集团股份有限公司 2024 年年度报告",
+          "block_id": "4531f67a-c10a-4994-9df8-f94cb9d8c7d5",
+          "text_sha256": "119458fbade6bfedda6a4414c80bbf2be965e35cfe53a8480e1ef57cb899e9a2"
+        },
+        {
+          "bbox": [
+            256.44000244140625,
+            101.62104797363281,
+            312.60955810546875,
+            115.88180541992188
+          ],
+          "page": 2,
+          "text": "重要提示",
+          "block_id": "8ad73041-514e-4c65-a48e-1f45137b4e60",
+          "text_sha256": "037cac86af2af68c898009b348f9d2cd09c41038f97723094421a51748bf44d6"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            133.27035522460938,
+            507.0090026855469,
+            143.72035217285156
+          ],
+          "page": 2,
+          "text": "一、本公司董事会、监事会及董事、监事、高级管理人员保证年度报告内容的真实性、准确性、",
+          "block_id": "8a73d06b-97d9-4741-a48e-d7e0d9431ead",
+          "text_sha256": "069a08a76dae10af1b75105d66d06da5ea1b8ed44842dcf7c64d3e2fb2e52765"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            153.67034912109375,
+            453.7123107910156,
+            164.12034606933594
+          ],
+          "page": 2,
+          "text": "完整性，不存在虚假记载、误导性陈述或重大遗漏，并承担个别和连带的法律责任。",
+          "block_id": "dad0a267-4066-401b-a4ab-f7b577971d20",
+          "text_sha256": "27fb0e33009f1a90f02b51c6c8863941ccfa1d7f393130a095b24647d556f675"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            188.47035217285156,
+            232.92312622070312,
+            198.92034912109375
+          ],
+          "page": 2,
+          "text": "二、公司全体董事出席董事会会议。",
+          "block_id": "67129df8-5005-46b3-8008-2b7633734397",
+          "text_sha256": "706036c3cb79e7a8d91287c7d5f5f80a4feb9be245cb16a478c9dd31ea65c146"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            223.27035522460938,
+            464.7674255371094,
+            233.72035217285156
+          ],
+          "page": 2,
+          "text": "三、天健会计师事务所（特殊普通合伙）为本公司出具了标准无保留意见的审计报告。",
+          "block_id": "38944266-d614-43c0-9b78-ff742f835544",
+          "text_sha256": "002b67b347f64080df392ccc5a3461993dea2c6aa4d004b7e7daa62b733f9a17"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            257.2293701171875,
+            505.3277893066406,
+            267.6793518066406
+          ],
+          "page": 2,
+          "text": "四、公司负责人阮立平、主管会计工作负责人刘圣松及会计机构负责人（会计主管人员）沈科伟",
+          "block_id": "16b9f572-e190-4c51-b6d7-eb67650846ce",
+          "text_sha256": "9e8c30058f2a7f068757882336a1473e6228cc110c3ae6cd21e44b50e030de1f"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            277.6293640136719,
+            316.6780090332031,
+            288.079345703125
+          ],
+          "page": 2,
+          "text": "声明：保证年度报告中财务报告的真实、准确、完整。",
+          "block_id": "69e2391f-3769-4205-8525-2958f8ff141b",
+          "text_sha256": "01740aa16a3f5d98486b05e33e3855a448ccff0a6d243d14da72d128e44aaed6"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            311.7103576660156,
+            380.5155334472656,
+            322.16033935546875
+          ],
+          "page": 2,
+          "text": "五、董事会决议通过的本报告期利润分配预案或公积金转增股本预案",
+          "block_id": "1610094a-5579-4d88-9997-0665e36d8ddf",
+          "text_sha256": "02693076a58dc30db6f31d0a9ebc086fa0392cb217876252a5d399a31606317f"
+        },
+        {
+          "bbox": [
+            85.08000183105469,
+            335.9503479003906,
+            505.32952880859375,
+            346.40032958984375
+          ],
+          "page": 2,
+          "text": "经天健会计师事务所（特殊普通合伙）审计，公司2024年度实现归属于母公司股东净利润",
+          "block_id": "d3d68f8b-a159-49c9-99ae-e5b1aecac07c",
+          "text_sha256": "e35cfd05396dc8e6c749081909eb0a1b85bb9c1b35134ef9c3dd7dbf4ae0afb6"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            353.9503479003906,
+            505.44940185546875,
+            364.40032958984375
+          ],
+          "page": 2,
+          "text": "4,272,204,565.03元，截至2024年12月31日，母公司累计可供分配利润为4,871,650,229.62元。",
+          "block_id": "d012e394-711c-46a7-982c-fdc1be6dcb8c",
+          "text_sha256": "ad1714489204f0052943519e37fb882d4ed1a2cf01697aab4010f00cfd0a6205"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            371.9503479003906,
+            505.4335021972656,
+            382.40032958984375
+          ],
+          "page": 2,
+          "text": "公司2024年度利润分配方案如下：以实施权益分派股权登记日登记的总股本扣除公司回购专用账",
+          "block_id": "9d532479-7159-4b17-a0ba-07dc597a5807",
+          "text_sha256": "ff09ef40d25ba4415a537d87727221cdbeab1468157e733bf4af58aed6456738"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            389.9503479003906,
+            505.264404296875,
+            400.40032958984375
+          ],
+          "page": 2,
+          "text": "户中的股份为基数，拟向全体股东每10股派发现金红利24.00元（含税），同时向全体股东每10",
+          "block_id": "f3112b81-2157-494b-a4a2-115a36a24f91",
+          "text_sha256": "434f0eb29155bd35f1b8ced78462ffdc531425bfb0b13d94da60a4d8f17d022d"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            407.9503479003906,
+            194.8898468017578,
+            418.40032958984375
+          ],
+          "page": 2,
+          "text": "股以资本公积金转增4.0股。",
+          "block_id": "72bc4946-44bc-4946-8504-6752bfe272c8",
+          "text_sha256": "6584051b7679aff4b050b6160732f5aacb6bd9c27193b88cdc1c69b382981af0"
+        },
+        {
+          "bbox": [
+            84.83999633789062,
+            425.9503479003906,
+            505.4492492675781,
+            436.40032958984375
+          ],
+          "page": 2,
+          "text": "以截至本报告批准报出日公司总股本1,292,158,890股扣除回购专用账户的股份73股，合计拟",
+          "block_id": "12acae40-50a2-4d49-b030-3fe4c4709dfe",
+          "text_sha256": "2a4f576dce0ba3f72475dd36ae10bbfd40f1da2b8a673626a85fa12201215e53"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            443.9503479003906,
+            505.4492492675781,
+            454.40032958984375
+          ],
+          "page": 2,
+          "text": "派发现金红利3,101,181,160.80元（含税），转增后公司总股本增加至1,809,022,417股（公司总",
+          "block_id": "cb51dd50-a568-4712-ac36-f78a27bd3f71",
+          "text_sha256": "d168f9fb13d82fbace974aaabeb577681a7b8c4773922366f87561246aa0eb52"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            461.9503479003906,
+            505.4320068359375,
+            472.40032958984375
+          ],
+          "page": 2,
+          "text": "股本数以中国证券登记结算有限责任公司上海分公司最终登记结果为准，如有尾差，系取整所致",
+          "block_id": "79f1bda1-4dc5-4e1d-8db0-a6e5c8edee67",
+          "text_sha256": "7e5c426b997d316ec2c685ede34fb126b047ae9dc8a562faac2b5e34a236eeff"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            479.9503479003906,
+            84.72984313964844,
+            490.40032958984375
+          ],
+          "page": 2,
+          "text": "）。",
+          "block_id": "c093956f-a276-404f-b858-f44284632075",
+          "text_sha256": "b631f1370bf39ec8d4d14d71ba0c311ad0f6875b778d9c3dd9eb2f8f5544350a"
+        },
+        {
+          "bbox": [
+            84.83999633789062,
+            497.9503479003906,
+            505.4327392578125,
+            508.40032958984375
+          ],
+          "page": 2,
+          "text": "在实施权益分派的股权登记日前公司总股本发生变动的，拟维持每股分配及转增比例不变，",
+          "block_id": "47dfac41-1e48-444b-b0d0-08e49ae04689",
+          "text_sha256": "408a489f5258d643f4b24066b82f391def73462ee83636fb89c5b4becd0e3cc3"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            515.9503173828125,
+            189.72610473632812,
+            526.4003295898438
+          ],
+          "page": 2,
+          "text": "相应调整分配和转增总额。",
+          "block_id": "f97433f4-54e4-45bd-b937-78d92593cdc4",
+          "text_sha256": "3235189e3e302fdb563b5b35706c7418ac8458d50fcc5202212238fea108a7ca"
+        },
+        {
+          "bbox": [
+            84.83999633789062,
+            533.9503173828125,
+            284.1668701171875,
+            544.4003295898438
+          ],
+          "page": 2,
+          "text": "本方案尚需公司2024年度股东会审议通过。",
+          "block_id": "ed2a96dc-7822-40a2-9920-733282bce57a",
+          "text_sha256": "408b0c604a025b331e5caf64c4216fa8653cbb07abf691554d3047535d865e66"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            566.1103515625,
+            190.80506896972656,
+            576.5603637695312
+          ],
+          "page": 2,
+          "text": "六、前瞻性陈述的风险声明",
+          "block_id": "4b508b14-dcc6-43b2-82a9-9834fd2ac92b",
+          "text_sha256": "ed1e936595039299857482ea20b9ccd06333d623bafb94a61139839b3d8ebd07"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            586.5103149414062,
+            142.44924926757812,
+            596.9603271484375
+          ],
+          "page": 2,
+          "text": "√适用□不适用",
+          "block_id": "bc6c65c0-2b03-4605-adcc-6f66705183d3",
+          "text_sha256": "1917c64ba3f39fed28eb9e5de64aa6352fd3a3d5e0d1358852b7b63913b58a7a"
+        },
+        {
+          "bbox": [
+            84.83999633789062,
+            600.1893310546875,
+            505.4327392578125,
+            610.6393432617188
+          ],
+          "page": 2,
+          "text": "本年度报告中涉及的未来计划、发展战略等前瞻性陈述，不构成公司对投资者的实质承诺，",
+          "block_id": "b8b038e3-22a3-432c-b684-2dacd9919e52",
+          "text_sha256": "1739540c3c30158ff2cb8ec0aebfc1b0d5f86a1d02068a8376a5b10be05549f1"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            620.5892944335938,
+            473.2756652832031,
+            631.039306640625
+          ],
+          "page": 2,
+          "text": "敬请投资者及相关人士对此保持足够的风险认识，并理解计划、预测与承诺之间的差异。",
+          "block_id": "24bf9d5b-6988-4103-9bfb-6eabb57e1e88",
+          "text_sha256": "ae1bcc9d238c58a943788908372b904eae61f661ff726ffa4c58f68083246c23"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            658.9893188476562,
+            348.8373718261719,
+            669.4393310546875
+          ],
+          "page": 2,
+          "text": "七、是否存在被控股股东及其他关联方非经营性占用资金情况",
+          "block_id": "d92ea4b1-b583-4ecd-a901-566719847c5b",
+          "text_sha256": "71e6e15678f169ffea7574acbbd562ed1c0ea9cf31e60a0cd5d81d6bf0bfa848"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            683.2293090820312,
+            74.29000091552734,
+            693.6793212890625
+          ],
+          "page": 2,
+          "text": "否",
+          "block_id": "6a28bdea-4aa9-42cc-90fe-259c3fd05288",
+          "text_sha256": "971d445754221cfb494e93ad47d251e91817e7e8e762739092f9008ad84cee23"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            715.3893432617188,
+            306.7193603515625,
+            725.83935546875
+          ],
+          "page": 2,
+          "text": "八、是否存在违反规定决策程序对外提供担保的情况",
+          "block_id": "f7ca5cfb-86fc-413c-b288-68e7322c2b81",
+          "text_sha256": "5f27817bcfddd7dd815287bb22f0442f9bc34b50583c3447e5a50b895dc67702"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            735.9103393554688,
+            74.29000091552734,
+            746.3603515625
+          ],
+          "page": 2,
+          "text": "否",
+          "block_id": "ceaab46f-a707-427c-8f09-53c033cb047b",
+          "text_sha256": "971d445754221cfb494e93ad47d251e91817e7e8e762739092f9008ad84cee23"
+        },
+        {
+          "bbox": [
+            270.8399963378906,
+            781.2160034179688,
+            298.2834167480469,
+            793.7529907226562
+          ],
+          "page": 2,
+          "text": "2 / 237",
+          "block_id": "1e0193e2-f44b-45e1-b6c8-64101d2a3bc3",
+          "text_sha256": "ce754b496f98e7a316be2410c0dbbc428a4b239cee8c280d24d67fc95cf5ceca"
+        },
+        {
+          "bbox": [
+            205.44000244140625,
+            42.845001220703125,
+            362.6400146484375,
+            54.805999755859375
+          ],
+          "page": 3,
+          "text": "公牛集团股份有限公司 2024 年年度报告",
+          "block_id": "3a1b7616-1c45-4341-b65b-313c8b66dbec",
+          "text_sha256": "119458fbade6bfedda6a4414c80bbf2be965e35cfe53a8480e1ef57cb899e9a2"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            73.5103530883789,
+            454.31170654296875,
+            83.9603500366211
+          ],
+          "page": 3,
+          "text": "九、是否存在半数以上董事无法保证公司所披露年度报告的真实性、准确性和完整性",
+          "block_id": "1c381940-33f6-49e1-bdc5-ddc7362ec434",
+          "text_sha256": "234282ef2ccee1337f5177b28235bae5825a57fe71eba9b365bcdfa6af995004"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            93.91035461425781,
+            148.5674591064453,
+            118.04035186767578
+          ],
+          "page": 3,
+          "text": "否 十、重大风险提示",
+          "block_id": "2278d928-30d0-4459-a5c2-ff0d4cb7a1bb",
+          "text_sha256": "bea3ddf4843c0adfe4c04c826dd7e686e5ea8b554aedca6f132e4b1934e15870"
+        },
+        {
+          "bbox": [
+            84.83999633789062,
+            127.9903564453125,
+            505.447265625,
+            138.4403533935547
+          ],
+          "page": 3,
+          "text": "公司已在本年度报告中描述可能存在的相关风险，敬请投资者查阅第三节\"管理层讨论与分",
+          "block_id": "ac04319f-956b-4046-96a6-a188b9f2f28f",
+          "text_sha256": "f4dde78dc14390248992d4920d6714122ccf4ba3733068f4e259cb70dc23267b"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            148.39035034179688,
+            294.7283630371094,
+            158.84034729003906
+          ],
+          "page": 3,
+          "text": "析\"六（四）中\"可能面对的风险\"部分的内容。",
+          "block_id": "88681111-ad79-4735-852c-7b8668387b91",
+          "text_sha256": "2259db7e2802dfb350feae287a8ef9f831e94e55c57cb251469c56c2e4f1693b"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            182.47035217285156,
+            126.84939575195312,
+            192.92034912109375
+          ],
+          "page": 3,
+          "text": "十一、 其他",
+          "block_id": "b1236f59-951b-4210-bfad-d3aac272a82c",
+          "text_sha256": "17bb9511588a0d58cd0cd943785e5c8000ac07286bc29dcf12cf6c46a8d16cf6"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            202.870361328125,
+            142.44924926757812,
+            213.3203582763672
+          ],
+          "page": 3,
+          "text": "□适用√不适用",
+          "block_id": "d57bf87c-ce93-4f8e-9d71-4fec2afa9c5e",
+          "text_sha256": "29eea94370d043dce4778373579f8ff6f6cd317e1b08f785b08b3a44266168bb"
+        },
+        {
+          "bbox": [
+            270.8399963378906,
+            781.2160034179688,
+            298.2834167480469,
+            793.7529907226562
+          ],
+          "page": 3,
+          "text": "3 / 237",
+          "block_id": "e650c5b4-4a43-4a89-a82e-7bd0030fb954",
+          "text_sha256": "76f65f903e8cebbf4b6297a489039b3c88ac008cbb3736c0aeaa5e31d74af970"
+        },
+        {
+          "bbox": [
+            205.44000244140625,
+            42.845001220703125,
+            362.6400146484375,
+            54.805999755859375
+          ],
+          "page": 4,
+          "text": "公牛集团股份有限公司 2024 年年度报告",
+          "block_id": "58d0be7e-4e25-49a7-aa4b-4a81902cb5ba",
+          "text_sha256": "119458fbade6bfedda6a4414c80bbf2be965e35cfe53a8480e1ef57cb899e9a2"
+        },
+        {
+          "bbox": [
+            184.1999969482422,
+            74.4242172241211,
+            384.9481506347656,
+            90.37422180175781
+          ],
+          "page": 4,
+          "text": "致股东--三十而立开启新程",
+          "block_id": "2748e3ce-23c4-4ab2-a8ae-1dff7f771647",
+          "text_sha256": "cea930b892f91371ac141ed23e95d5ab357895ff9bb59a0fb3e36f93f0ab5618"
+        },
+        {
+          "bbox": [
+            84.83999633789062,
+            127.9903564453125,
+            505.3252868652344,
+            138.4403533935547
+          ],
+          "page": 4,
+          "text": "2024 年，我们克服了经营环境的高度不确定性和多重挑战，实现了营业收入和净利润的双增",
+          "block_id": "6ee3ab5c-244c-49f2-83a2-99c46d682fe3",
+          "text_sha256": "8ca79b4d2fc1cc72034666cd3618c9ebb119d63f8dfb3ca178876392b95aeed2"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            148.39035034179688,
+            510.6090087890625,
+            158.84034729003906
+          ],
+          "page": 4,
+          "text": "长，全年实现营业收入168.31 亿元，同比增长7.24%；归母净利润42.72 亿元，同比增长10.39%。，",
+          "block_id": "a6f85e3c-5654-4ede-ba11-88fa4a03284c",
+          "text_sha256": "b73c00e6ad15830f3b2cf1fbe7231f55b2d03310b3cbe3bca853e5eb1327ed4d"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            168.9103546142578,
+            200.28550720214844,
+            179.3603515625
+          ],
+          "page": 4,
+          "text": "保持了持续稳健增长的态势。",
+          "block_id": "d4af2ec5-ad99-4494-8bc5-b848e77824e5",
+          "text_sha256": "de12a28f4fd462dc392f4fe4123ee7c2e872ce0d966182da75f9d15d7697a402"
+        },
+        {
+          "bbox": [
+            84.83999633789062,
+            189.3103485107422,
+            510.6090087890625,
+            199.76034545898438
+          ],
+          "page": 4,
+          "text": "1995 年，公牛从家庭作坊起步，逐步成长为行业领先的上市企业。逐梦三十载，奋斗正当时。",
+          "block_id": "965e9ba1-d0a4-4215-a504-a66c79065785",
+          "text_sha256": "4585092ee3d5dc3bae97a7958c3f15a3afe75f5e03592b34a3e4b5ea0bda8aba"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            209.71035766601562,
+            452.27642822265625,
+            220.1603546142578
+          ],
+          "page": 4,
+          "text": "站在而立之年的重要里程碑，我们以创业初心致敬来时路，以必胜信念开启新征程。",
+          "block_id": "ffa9d30f-dbce-44e8-b702-69a92e1a8e26",
+          "text_sha256": "0ee26588aa5b027d5f8487a2a5f7053df235d706e16d6770775908d2bc8592dd"
+        },
+        {
+          "bbox": [
+            84.83999633789062,
+            230.1103515625,
+            169.0862579345703,
+            240.5603485107422
+          ],
+          "page": 4,
+          "text": "以匠心构筑竞争力",
+          "block_id": "d5ab4ce8-e9fa-4aad-bc74-253966922894",
+          "text_sha256": "b776641ed7a18d47ae13653443c5e7fd0f88ce3773f5d3489fd49d68b6b962a6"
+        },
+        {
+          "bbox": [
+            84.83999633789062,
+            250.51034545898438,
+            505.4327392578125,
+            260.9603271484375
+          ],
+          "page": 4,
+          "text": "三十年来，我们聚焦用电产业，通过系统化的能力构建与持续创新，构筑了长期发展的综合",
+          "block_id": "c1a7d461-4c17-43fc-8b66-15f49cb8a3f1",
+          "text_sha256": "1ebce3437e47e7553dfa5169ac92c7b0399d92deeb3cae7c9df1f3e4bccf5249"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            270.9103698730469,
+            505.45001220703125,
+            281.3603515625
+          ],
+          "page": 4,
+          "text": "竞争力。从\"用不坏的插座\"到\"安全用电专家\"，公牛品牌已成为国民心目中\"品质\"与\"安",
+          "block_id": "0c40a64f-4109-421c-99ec-5e3ba955cf1e",
+          "text_sha256": "ff143bf2e504356b9c91c4779a60a234649c5ac893dea0925aa08cee759660eb"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            291.4293518066406,
+            326.28173828125,
+            301.87933349609375
+          ],
+          "page": 4,
+          "text": "全\"的代名词，这份信任源于公牛始终不渝的匠心坚守。",
+          "block_id": "b2701f6e-81ee-4f54-9dc3-052b711010f8",
+          "text_sha256": "879e0bc8ac13c0bee90d45ba9a80fd14232e6ea100e0a1112bfb353821adb4b6"
+        },
+        {
+          "bbox": [
+            84.83999633789062,
+            311.829345703125,
+            505.4327392578125,
+            322.2793273925781
+          ],
+          "page": 4,
+          "text": "我们专注于将传统的产品做到极致，以用户需求为原点，将创新技术与应用场景深度融合，",
+          "block_id": "a74cae24-4988-4fc3-9fc9-9a83053fa78f",
+          "text_sha256": "cb88f6097c15ec4915c3183349cf972355acba874d33bbd7cd3f16b5f64c4d98"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            332.2293701171875,
+            505.4320068359375,
+            342.6793518066406
+          ],
+          "page": 4,
+          "text": "通过持续的研发投入和产品迭代，不断突破行业边界，重塑用电体验新标准，温暖守护每一个家",
+          "block_id": "631004a8-f8eb-4cdb-b149-04daf43f0a10",
+          "text_sha256": "66d06b56db8557e28859761024d22c989a2c586c18bf5a0585463e033b80dcc2"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            352.7503662109375,
+            505.4320068359375,
+            363.2003479003906
+          ],
+          "page": 4,
+          "text": "庭；我们持续优化营销渠道，加速数字化转型，让消费者更便捷地购买产品，享受舒心的服务；",
+          "block_id": "e390f81f-01e4-47be-8319-482072874b67",
+          "text_sha256": "23536232e22007f2cbb98f84ba4df63789ecb1c99dcb8ac153b6479c7ce10cd2"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            373.1503601074219,
+            505.4320068359375,
+            383.600341796875
+          ],
+          "page": 4,
+          "text": "我们打造卓越供应链体系，依托全球最大的转换器和墙壁开关生产基地，构建端到端的智慧化供",
+          "block_id": "240b0a8b-eb40-48ea-a432-eccd943ed586",
+          "text_sha256": "1ae7bb5ebae6d0897ff9b4ae638fd151b046af02fb737d196a6bd1cdc1ecfb09"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            393.55035400390625,
+            505.4320068359375,
+            404.0003356933594
+          ],
+          "page": 4,
+          "text": "应链生态，为全球用户提供高效、优质的交付体验；我们以专业专注实现资源聚焦，以系统思维",
+          "block_id": "a30f8bfb-0153-4d7e-aa18-596939900899",
+          "text_sha256": "2cc5b742fa3ff857d03cf8fa2e385462e21e747d979bf0d898133ac4834c7fca"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            413.9503479003906,
+            505.4320068359375,
+            424.40032958984375
+          ],
+          "page": 4,
+          "text": "实现能力协同，以前瞻布局践行长期主义，使企业在复杂环境中始终掌握战略主动权，在周期波",
+          "block_id": "34924dac-30f7-41bb-b2e6-35feadaaabed",
+          "text_sha256": "e02b87b95e3083549c47301ccdbbe41904d76866a13b12230ec3951d839c8516"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            434.4703674316406,
+            137.28775024414062,
+            444.92034912109375
+          ],
+          "page": 4,
+          "text": "动中稳健前行。",
+          "block_id": "b9db9ae6-37ee-4337-8117-0d7c3392d01d",
+          "text_sha256": "4fb9ad6d396c96d59e79ebb5f540a8acab731f1a9b14629abee76d7fce66371b"
+        },
+        {
+          "bbox": [
+            84.83999633789062,
+            454.870361328125,
+            169.0862579345703,
+            465.3203430175781
+          ],
+          "page": 4,
+          "text": "以使命照亮新征途",
+          "block_id": "c13bf69c-f32c-43e5-827f-104dc1ed38c7",
+          "text_sha256": "26cc1070e4b3d56b743b80f785246d024b35340f5d20d46d52ff05a262d306f4"
+        },
+        {
+          "bbox": [
+            84.83999633789062,
+            475.2703552246094,
+            505.4327392578125,
+            485.7203369140625
+          ],
+          "page": 4,
+          "text": "今天，我们身处百年未有之大变局，在全球政治经济格局、国际贸易规则深刻重构，国内产",
+          "block_id": "e047ea53-3ab0-4365-943f-dab2f49c7f46",
+          "text_sha256": "a71e92b4ace406cd1d526364dec2628f179e46e090fbb5e78a24364dac9cfda0"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            495.67034912109375,
+            505.4320068359375,
+            506.1203308105469
+          ],
+          "page": 4,
+          "text": "业与消费形态加速演变的大背景下，如何从不确定性中抓住确定性的机遇，保持发展的稳定性和",
+          "block_id": "072f393c-f718-46c2-bef3-12e550ec06ab",
+          "text_sha256": "b6af71179e5c999f2489361d7c4b6519f3fb18c99198f4780f75f47a7c7812a5"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            516.0703125,
+            505.45001220703125,
+            526.5203247070312
+          ],
+          "page": 4,
+          "text": "长期性，是时代给予我们的必答题。2025 年，我们将始终以成为\"国际民用电工行业领导者\"为",
+          "block_id": "77429583-c224-492e-963b-ad4a5bafe8cd",
+          "text_sha256": "797da7db30e178fa1371530576dddc657b40289a7f637edb40ed84df44712da7"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            536.4703369140625,
+            505.44024658203125,
+            546.9203491210938
+          ],
+          "page": 4,
+          "text": "愿景，聚焦\"智能生态、新能源、国际化\"三大战略方向，以系统性能力构建和创新思维，在变",
+          "block_id": "c556d11a-c545-45c5-a089-5a474629a71d",
+          "text_sha256": "a6e63d6b1cf644d7192acb25b52f690cecf4e7dc642afed186ff526ba2792fcb"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            556.9893188476562,
+            420.7178039550781,
+            567.4393310546875
+          ],
+          "page": 4,
+          "text": "革中把握机遇，以创新引领和品牌建设为全球消费者提供卓越的产品和服务。",
+          "block_id": "8bc41979-6e76-41e3-872e-a7025de1166b",
+          "text_sha256": "7d17ef95cd30e044c39ceb3ed3dc15568aba488e8e0cfa7a11efbb1f492baca1"
+        },
+        {
+          "bbox": [
+            84.83999633789062,
+            576.9859008789062,
+            284.88177490234375,
+            588.5645141601562
+          ],
+          "page": 4,
+          "text": " 智能生态：以光和智能，推动产业升级",
+          "block_id": "d1334dbf-0d83-476e-a27a-382c5fefe92b",
+          "text_sha256": "7c8b245536a61dc2cd6c8a74efd53d3b7a361178a4cee701289f24588db61ffd"
+        },
+        {
+          "bbox": [
+            84.83999633789062,
+            597.789306640625,
+            505.4327392578125,
+            608.2393188476562
+          ],
+          "page": 4,
+          "text": "智能化浪潮正重塑家庭用电场景，消费者对安全、舒适、健康、智能的需求日益增长。在这",
+          "block_id": "6433e0ec-4552-4e45-bc9e-b632e66b271e",
+          "text_sha256": "863da0dc2527824f971096c12c82b76a3c6a5b80e2c35b14e14967117056af5e"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            618.1893310546875,
+            505.3291015625,
+            628.6393432617188
+          ],
+          "page": 4,
+          "text": "一趋势下，公牛将以健康照明为锚点，融合AI 智能技术，打造全屋安全用电解决方案，为消费者",
+          "block_id": "8b7939bf-ca69-4161-a2c5-fcab201ada14",
+          "text_sha256": "8564e1c513dc472e95f7598a7822224acd374412b9d4dad9f188d26e48e69685"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            638.7103271484375,
+            284.28253173828125,
+            649.1603393554688
+          ],
+          "page": 4,
+          "text": "构建安全、舒适、健康、智能的家庭用电生态。",
+          "block_id": "5bc6857f-ff8a-4d76-ac5d-e1fe34863198",
+          "text_sha256": "2c2d0e77fe3f598375dd23cce8d91dbb0a1eed2615a50892466317c1eae15826"
+        },
+        {
+          "bbox": [
+            84.83999633789062,
+            658.7059326171875,
+            306.00054931640625,
+            670.2845458984375
+          ],
+          "page": 4,
+          "text": " 新能源：以产品与服务创新，实现行业领先",
+          "block_id": "31e4032c-52a8-4380-8a4d-87e34abbaaa7",
+          "text_sha256": "34da3966a5c5a5c48cfe17706c1b477001ce32a0dd43bc608047aad3695342fe"
+        },
+        {
+          "bbox": [
+            84.83999633789062,
+            679.5103149414062,
+            505.4327392578125,
+            689.9603271484375
+          ],
+          "page": 4,
+          "text": "能源结构的变化趋势持续深化，新能源正深刻改变消费者的生活方式。公牛将以充电业务为",
+          "block_id": "f1a12e95-4306-4484-bf09-ca349e2ca14d",
+          "text_sha256": "1e44c2de870f78ed8a5b6d5e33a048faeea9e14d983b29d194250a070973814c"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            699.9103393554688,
+            505.4320068359375,
+            710.3603515625
+          ],
+          "page": 4,
+          "text": "核心，通过技术突破、产品创新和服务创新，实现国内充电市场的行业领先。在储能领域，公牛",
+          "block_id": "c4d55c2d-9519-47a2-bd96-2cae912744c5",
+          "text_sha256": "05d7156b78766e16c1d4aec7fc5974eb8fae15cc203198ed09f7733d3919bf22"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            720.310302734375,
+            505.4320068359375,
+            730.7603149414062
+          ],
+          "page": 4,
+          "text": "将加快产业拓展，以产品竞争力为核心，在产业周期调整中捕捉确定性机遇，构建全方位综合竞",
+          "block_id": "99b36565-4ff1-4e3e-a7de-99bf3ec9b766",
+          "text_sha256": "017a685be3c0c5a8949015d7e19ccfde05eb1dbe9a68aad408e60a3d1769021f"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            740.7103271484375,
+            95.28924560546875,
+            751.1603393554688
+          ],
+          "page": 4,
+          "text": "争力。",
+          "block_id": "861dd5a4-920b-4175-8dd2-e64e1799df29",
+          "text_sha256": "d6f8f15fb89d206157eef4eab23dd4e6d1423aa38d200d533f9489ffa1f14f8c"
+        },
+        {
+          "bbox": [
+            270.8399963378906,
+            781.2160034179688,
+            298.2834167480469,
+            793.7529907226562
+          ],
+          "page": 4,
+          "text": "4 / 237",
+          "block_id": "824a1cad-6878-4d5c-8f48-b8496a16a6b4",
+          "text_sha256": "34e118191d987640705ab2039a414df8537f4577b2c23a2083213b85af481c3d"
+        },
+        {
+          "bbox": [
+            205.44000244140625,
+            42.845001220703125,
+            362.6400146484375,
+            54.805999755859375
+          ],
+          "page": 5,
+          "text": "公牛集团股份有限公司 2024 年年度报告",
+          "block_id": "1ecf436c-ec04-49fe-8158-c04e25ee84a0",
+          "text_sha256": "119458fbade6bfedda6a4414c80bbf2be965e35cfe53a8480e1ef57cb899e9a2"
+        },
+        {
+          "bbox": [
+            84.83999633789062,
+            73.22489929199219,
+            284.88177490234375,
+            84.80349731445312
+          ],
+          "page": 5,
+          "text": " 国际化：以本土化布局，构建全球版图",
+          "block_id": "66fba199-f108-47f3-81e2-074275e3ad86",
+          "text_sha256": "3e57f194ddfea20e0d1853d3126b6a98385e4080ab01aac797e948bfc0249f3b"
+        },
+        {
+          "bbox": [
+            84.83999633789062,
+            93.91035461425781,
+            505.4327392578125,
+            104.3603515625
+          ],
+          "page": 5,
+          "text": "全球化，对我们来说不是选择题，而是必答题。公牛构建全球化业务版图，推动电连接、智",
+          "block_id": "2ed06a41-d169-4378-a726-23a8708faac7",
+          "text_sha256": "af160a1bb80c8bc7101183d8789dbe1ddac0d63b04aae529cfe6c94670694d73"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            114.42935180664062,
+            505.4320068359375,
+            124.87934875488281
+          ],
+          "page": 5,
+          "text": "能电工、新能源业务的本地化深耕，以精细化渠道管理能力驱动商业模式创新，让世界见证中国",
+          "block_id": "bd6d4475-6979-4027-ad4d-8dc0b425a2f8",
+          "text_sha256": "221c6762aacf98f0f7d926009b9af9c9eca1649c45bef138e89636473ebb138e"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            134.82936096191406,
+            158.28700256347656,
+            145.27935791015625
+          ],
+          "page": 5,
+          "text": "品牌的品质与创新。",
+          "block_id": "6701df31-d6b4-4115-8206-be5f25fa00db",
+          "text_sha256": "44f68a5d33768d129073b65ed3578a209a2035c72f2ccbbc6adc7d91053e79d9"
+        },
+        {
+          "bbox": [
+            84.83999633789062,
+            155.22935485839844,
+            505.44940185546875,
+            165.67935180664062
+          ],
+          "page": 5,
+          "text": "未来，无论时局如何变化，公牛将一如既往地坚持以\"专业专注、只做第一、走远路\"的精",
+          "block_id": "036078f8-0041-472d-9050-fa9c975ff510",
+          "text_sha256": "0684cac644ce30d10244bb970942ec54bbdb1878e2b098a28aedec487d203444"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            175.6293487548828,
+            494.27490234375,
+            186.079345703125
+          ],
+          "page": 5,
+          "text": "神，与每一位股东、员工、合作伙伴并肩同行，为社会创造更大价值，行稳致远，共赴未来！",
+          "block_id": "9c74c35a-1f75-4d9d-ae7a-8d171a11bb29",
+          "text_sha256": "e63edb3500798f6108f715ec12322fbd599472dc9f10e3184e3e4abd8ae7cd29"
+        },
+        {
+          "bbox": [
+            369.0,
+            236.95034790039062,
+            505.4454345703125,
+            247.4003448486328
+          ],
+          "page": 5,
+          "text": "公牛集团股份有限公司董事会",
+          "block_id": "f6215dd6-2bc1-4b49-a91b-5274038a81ab",
+          "text_sha256": "224661e0303c789b5ecbc45cd28137b093de5eef3d9fa397e67d89f409b7f83f"
+        },
+        {
+          "bbox": [
+            450.239990234375,
+            257.350341796875,
+            505.33001708984375,
+            267.8003234863281
+          ],
+          "page": 5,
+          "text": "2025 年4 月",
+          "block_id": "94e8c781-454a-4fd9-aa2d-a66cf0947520",
+          "text_sha256": "d73a67be4e028c53c3194878ddf01ae91c5052564ec432f78c9aff3b9254a8bf"
+        },
+        {
+          "bbox": [
+            270.8399963378906,
+            781.2160034179688,
+            298.2834167480469,
+            793.7529907226562
+          ],
+          "page": 5,
+          "text": "5 / 237",
+          "block_id": "dd2f82d0-337e-4b7a-a01a-f456cb24b05d",
+          "text_sha256": "7c69bdbf09dbb5d80041d950bf5f6d5e54c661634716b0ff44777d57ff27d690"
+        }
+      ],
+      "cover_titles": [
+        {
+          "page": 1,
+          "text": "2024年年度报告",
+          "fiscal_year": 2024
+        },
+        {
+          "page": 1,
+          "text": "2024年年度报告",
+          "fiscal_year": 2024
+        },
+        {
+          "page": 2,
+          "text": "2024年年度报告",
+          "fiscal_year": 2024
+        }
+      ],
+      "statement_headings": [
+        {
+          "kind": "balance_sheet",
+          "page": 91,
+          "text": "合并资产负债表",
+          "block_id": "4a51f32a-f68b-4649-ad8f-9fda0d922dbc"
+        },
+        {
+          "kind": "cash_flow",
+          "page": 98,
+          "text": "合并现金流量表",
+          "block_id": "dc2cbeef-aa89-4d8d-89b1-31134a3f8651"
+        }
+      ]
+    },
+    "download_receipt": {
+      "url": "https://static.cninfo.com.cn/finalpage/2025-04-25/1223284030.PDF",
+      "method": "GET",
+      "sha256": "a99c2b87f0157db947574d0b037c9525741fccef41f32b2bd4ccf7eebe5f3ebc",
+      "task_id": "036efc6b-d74f-47b5-8c2c-4505b3bdc2a7",
+      "version": "acquisition-http-receipt-v1",
+      "byte_count": 1515956,
+      "finished_at": "2026-11-08T12:03:24.456124+00:00",
+      "request_key": "05185ca01012c8b53191c317638c8a2a2a800303b6c6a6f94e086b9ba0f995b1",
+      "status_code": 200,
+      "tls_version": "TLSv1.2",
+      "candidate_id": "1223284030",
+      "content_type": "application/pdf",
+      "peer_address": [
+        "120.241.31.80",
+        443
+      ],
+      "attachment_id": "finalpage/2025-04-25/1223284030.PDF",
+      "deployment_id": "7e3d85ae7aa349b1848ec408b8099360",
+      "policy_sha256": "a6823d94ba92b74747353582f7b0897e750fd535de2a40f7a54c554f1b003cc0"
+    }
+  },
+  "counts": {
+    "pages": 237,
+    "blocks": 4643,
+    "tables": 226,
+    "chunks": 1722,
+    "fact_production_jobs": 0,
+    "index_jobs": 0,
+    "table_cells": 11123
+  },
+  "page_count": 237,
+  "creator_doc_ids": [],
+  "other_doc_ids": [],
+  "create_replay_same_acquisition": true,
+  "qa_ready": false,
+  "qa_reason": "parse_only: no facts/index publication; acquisition is not an answer",
+  "model_requests": 0,
+  "source_usage_after": {
+    "http_requests": 3,
+    "confirmed_bytes": 1522305,
+    "unconfirmed_requests": 0,
+    "observed_bytes": 1522305
+  },
+  "directory_usage": {
+    "http_requests": 1,
+    "confirmed_bytes": 148,
+    "unconfirmed_requests": 0,
+    "observed_bytes": 148
+  },
+  "new_http_requests": 3
+}

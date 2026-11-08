@@ -214,6 +214,15 @@ class SourceStore:
                 (byte_count, request_key),
             )
 
+    def request_receipt(self, request_key: str) -> dict[str, Any] | None:
+        with self.connect() as conn:
+            row = conn.execute(
+                "SELECT state,receipt FROM requests WHERE request_key=?", (request_key,)
+            ).fetchone()
+            if row is None or row["state"] != "completed":
+                return None
+            return cast(dict[str, Any], json.loads(row["receipt"]))
+
     def finish(self, request_key: str, receipt: dict[str, Any]) -> None:
         with self.connect() as conn:
             conn.execute(

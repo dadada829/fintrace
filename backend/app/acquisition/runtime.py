@@ -6,14 +6,18 @@ does not silently enable a source or fall back to fake acquisition actions.
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Callable
 from typing import Any
 from uuid import UUID, uuid5
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.acquisition.actions import build_actions
 from app.acquisition.contracts import AcquisitionRequest, IssuerRecord, SourcePolicy, digest
+from app.acquisition.http import QualifiedReportDownloader, SourceHTTP, source_client
 from app.acquisition.repository import create_acquisition
+from app.acquisition.source_store import SourceStore
 from app.acquisition.tools import build_tool_registry
 from app.config.models import RunsSection
 from app.db.models.acquisition import AcquisitionJob
@@ -36,9 +40,12 @@ class AcquisitionRuntime:
         actions: list[Action],
         runs_config: RunsSection,
         chain_id: str = "report-acquisition",
+        source: SourceStore | None = None,
     ) -> None:
         self.factory, self.policy, self.client = factory, policy, client
         self.runs_config, self.chain_id = runs_config, chain_id
+        self.source = source
+        self._source_http: SourceHTTP | None = None
         self.tools = build_tool_registry(policy)
         self.gateway = Gateway(factory, registry=self.tools, client=client, chain_id=chain_id)
         action = GovernedToolAction(
@@ -54,6 +61,42 @@ class AcquisitionRuntime:
         self.registry = ActionRegistry([action, *actions])
         self._wake: Callable[[UUID], None] | None = None
 
+    @classmethod
+    def from_source(
+        cls,
+        factory: core.Factory,
+        source: SourceStore,
+        *,
+        runs_config: RunsSection,
+        wake_ingest: Callable[[UUID], None] | None = None,
+    ) -> AcquisitionRuntime:
+        policy = source.manifest.policy
+        http = SourceHTTP(source, source_client())
+        client = McpClientPool(
+            registry=build_tool_registry(policy),
+            command=[
+                sys.executable,
+                "-m",
+                "app.mcp.acquisition_server",
+                "--manifest",
+                str(source.path),
+                "--sha256",
+                source.expected_sha256,
+            ],
+            call_timeout_s=(policy.timeout_s + policy.request_interval_s) * policy.max_http_requests
+            + 5,
+        )
+        runtime = cls(
+            factory,
+            policy=policy,
+            client=client,
+            actions=build_actions(QualifiedReportDownloader(http), wake_ingest=wake_ingest),
+            runs_config=runs_config,
+            source=source,
+        )
+        runtime._source_http = http
+        return runtime
+
     def set_waker(self, wake: Callable[[UUID], None]) -> None:
         self._wake = wake
 
@@ -65,9 +108,11 @@ class AcquisitionRuntime:
     async def close(self) -> None:
         await self.registry.close()
         await self.client.close()
+        if self._source_http is not None:
+            await self._source_http.client.aclose()
 
     def execution_config(self) -> dict[str, Any]:
-        return {
+        result = {
             "execution_profile": "acquisition-v1",
             "action_registry_version": registry_version(self.registry),
             "acquisition_tool_policy": self.tools.policy_version,
@@ -77,6 +122,12 @@ class AcquisitionRuntime:
             "max_attempts": self.runs_config.max_attempts,
             "suspect_after_missed_heartbeats": self.runs_config.suspect_after_missed_heartbeats,
         }
+        if self.source is not None:
+            result.update(
+                source_deployment_id=self.source.manifest.deployment_id,
+                source_manifest_sha256=self.source.expected_sha256,
+            )
+        return result
 
     async def create_request(
         self,

@@ -103,11 +103,16 @@ class CninfoDiscovery:
             row
             for row in records
             if row.get("code") == intent.issuer.value
-            and str(row.get("orgId", "")).startswith(ORG_PREFIXES[intent.issuer.namespace])
+            # Newer issuers use opaque numeric orgIds. They carry no exchange
+            # evidence; the report body must still prove the requested exchange.
+            and (
+                str(row.get("orgId", "")).startswith(ORG_PREFIXES[intent.issuer.namespace])
+                or (str(row.get("orgId", "")).isascii() and str(row.get("orgId", "")).isdecimal())
+            )
             and row.get("category") == "A股"
         ]
         if len(matches) != 1:
-            raise ValueError("官方主体目录无法唯一匹配证券代码及交易所")
+            raise ValueError("官方主体目录无法唯一定位 A 股证券代码及机构记录")
         row = matches[0]
         return IssuerRecord(
             issuer=intent.issuer,

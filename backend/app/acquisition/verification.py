@@ -1,0 +1,215 @@
+"""Report identity from persisted P1 text and tables, never query/file-name guesses."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import asdict
+from typing import Any
+
+from sqlalchemy import or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.acquisition.contracts import AcquisitionIntent, digest
+from app.db.models.ingest import Block, Document, Table
+from app.facts.issuer import (
+    IdentityNamespace,
+    IssuerEvidence,
+    IssuerIdentity,
+    IssuerResolution,
+    identify_issuer,
+)
+from app.ingest.models import BlockKind, PageData, ParseResult, SourceKind, StatementKind
+
+VERSION = "acquisition-content-v1"
+
+
+def report_issuer(blocks: list[Block], source_kind: SourceKind) -> IssuerResolution:
+    """Use the cover and explicitly titled company-information section only.
+
+    P1 can retain a non-numeric stock overview as one narrative block. Its
+    explicit headers still identify the unique exchange/code row; arbitrary
+    mentions elsewhere in the report are not issuer declarations.
+    """
+    section = []
+    active = False
+    for block in blocks:
+        compact = re.sub(r"\s", "", block.text or "")
+        if block.block_type is BlockKind.TITLE:
+            if re.fullmatch(
+                r"(?:第[一二三四五六七八九十0-9]+节)?公司(?:简介(?:和主要财务指标)?|概况|信息|资料)",
+                compact,
+            ):
+                active = True
+            elif re.match(r"第[一二三四五六七八九十0-9]+节", compact):
+                active = False
+        if active:
+            section.append(block)
+    resolutions = []
+    for region in ([b for b in blocks if b.page_no is not None and b.page_no <= 5], section):
+        pages: dict[int, list[str]] = {}
+        for block in region:
+            if block.page_no is not None and block.text:
+                pages.setdefault(block.page_no, []).append(block.text)
+        resolutions.append(
+            identify_issuer(
+                b"",
+                ParseResult(
+                    source_kind=source_kind,
+                    pages=[
+                        PageData(page_no=no, text="\n".join(text))
+                        for no, text in sorted(pages.items())
+                    ],
+                ),
+            )
+        )
+    identities = {(r.identity.namespace, r.identity.value) for r in resolutions if r.identity}
+    evidence = [e for r in resolutions for e in r.evidence]
+    for block in section:
+        compact = re.sub(r"\s", "", block.text or "")
+        if not (
+            "公司股票简况" in compact
+            and "股票种类" in compact
+            and "股票上市交易所" in compact
+            and "股票代码" in compact
+            and "A股" in compact
+        ):
+            continue
+        exchanges: dict[str, IdentityNamespace] = {
+            "上海证券交易所": "cn-sse",
+            "深圳证券交易所": "cn-szse",
+            "北京证券交易所": "cn-bse",
+        }
+        markets = {namespace for exchange, namespace in exchanges.items() if exchange in compact}
+        codes = set(re.findall(r"(?<!\d)[0-9]{6}(?!\d)", compact))
+        evidence.append(IssuerEvidence("cn-stock-overview", block.text or "", block.page_no))
+        if len(markets) != 1 or len(codes) != 1:
+            return IssuerResolution(None, "issuer_conflict", tuple(evidence))
+        identities.add((next(iter(markets)), next(iter(codes))))
+    if len(identities) > 1 or any(r.reason == "issuer_conflict" for r in resolutions):
+        return IssuerResolution(None, "issuer_conflict", tuple(evidence))
+    if not identities:
+        return IssuerResolution(None, "issuer_identifier_missing", tuple(evidence))
+    namespace, code = next(iter(identities))
+    # Names are optional; identity comes from the explicit exchange and code.
+    return IssuerResolution(
+        IssuerIdentity(namespace, code, None),
+        "explicit_report_company_information",
+        tuple(evidence),
+    )
+
+
+async def verify_document(
+    session: AsyncSession, document: Document, intent: AcquisitionIntent
+) -> dict[str, Any]:
+    blocks = (
+        await session.scalars(
+            select(Block).where(Block.doc_id == document.doc_id).order_by(Block.order_index)
+        )
+    ).all()
+    pages: dict[int, list[str]] = {}
+    for block in blocks:
+        if block.page_no is not None and block.page_no <= 5 and block.text:
+            pages.setdefault(block.page_no, []).append(block.text)
+    parsed = ParseResult(
+        source_kind=document.source_kind,
+        pages=[PageData(page_no=no, text="\n".join(text)) for no, text in sorted(pages.items())],
+    )
+    identity = report_issuer(list(blocks), document.source_kind)
+    titles = []
+    for page in parsed.pages[:2]:
+        compact = re.sub(r"\s", "", page.text)
+        for title in re.finditer(r"(?<!\d)((?:19|20)\d{2})年?(?:年度报告|年报)(?!摘要)", compact):
+            if "摘要" in compact[title.start() : title.end() + 4]:
+                continue
+            titles.append({"page": page.page_no, "text": title[0], "fiscal_year": int(title[1])})
+    statements = (
+        await session.execute(
+            select(Table.table_id, Table.statement_kind, Table.page_no)
+            .where(
+                Table.doc_id == document.doc_id,
+                Table.statement_kind.in_(
+                    [
+                        StatementKind.BALANCE_SHEET,
+                        StatementKind.INCOME_STATEMENT,
+                        StatementKind.CASH_FLOW,
+                    ]
+                ),
+            )
+            .order_by(Table.ordinal)
+        )
+    ).all()
+    required = {
+        StatementKind.BALANCE_SHEET,
+        StatementKind.INCOME_STATEMENT,
+        StatementKind.CASH_FLOW,
+    }
+    headings = (
+        await session.scalars(
+            select(Block)
+            .where(
+                Block.doc_id == document.doc_id,
+                or_(
+                    *(Block.text.contains(term) for term in ("资产负债表", "利润表", "现金流量表"))
+                ),
+            )
+            .order_by(Block.order_index)
+        )
+    ).all()
+    heading_evidence: list[dict[str, Any]] = []
+    for block in headings:
+        compact = re.sub(r"\s", "", block.text or "")
+        for label, kind in (
+            ("合并资产负债表", StatementKind.BALANCE_SHEET),
+            ("合并利润表", StatementKind.INCOME_STATEMENT),
+            ("合并现金流量表", StatementKind.CASH_FLOW),
+        ):
+            if label in compact:
+                heading_evidence.append(
+                    {
+                        "block_id": str(block.block_id),
+                        "page": block.page_no,
+                        "text": label,
+                        "kind": kind.value,
+                    }
+                )
+    reasons = []
+    if document.source_kind not in (SourceKind.NATIVE_PDF, SourceKind.SCANNED_PDF):
+        reasons.append("report_source_unsupported")
+    if identity.identity is None or (identity.identity.namespace, identity.identity.value) != (
+        intent.issuer.namespace,
+        intent.issuer.value,
+    ):
+        reasons.append("issuer_identity_unproven_or_conflicting")
+    if {title["fiscal_year"] for title in titles} != {intent.fiscal_year}:
+        reasons.append("cover_fiscal_year_unproven_or_conflicting")
+    if {row.statement_kind for row in statements} | {
+        StatementKind(e["kind"]) for e in heading_evidence
+    } != required:
+        reasons.append("full_annual_statements_unproven")
+    return {
+        "version": VERSION,
+        "qualified": not reasons,
+        "reasons": reasons,
+        "doc_id": str(document.doc_id),
+        "file_sha256": document.file_hash,
+        "issuer": asdict(identity),
+        "cover_titles": titles,
+        "statements": [
+            {"table_id": str(row.table_id), "kind": row.statement_kind.value, "page": row.page_no}
+            for row in statements
+        ],
+        "statement_headings": heading_evidence,
+        "source_text": [
+            {
+                "block_id": str(b.block_id),
+                "page": b.page_no,
+                "bbox": b.bbox,
+                "text": b.text,
+                "text_sha256": digest(b.text),
+            }
+            for b in blocks
+            if b.text
+            and (b.page_no in pages or any(e.page == b.page_no for e in identity.evidence))
+        ],
+        "meaning": "report identity only; facts and retrieval readiness remain separate",
+    }

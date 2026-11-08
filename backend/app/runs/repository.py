@@ -408,6 +408,19 @@ async def list_claimable_run_ids(
             )
         if not include_acquisitions:
             condition = condition & (Run.kind != "report_acquisition")
+        else:
+            from app.db.models.acquisition import AcquisitionJob
+
+            condition = condition & (
+                (Run.kind != "report_acquisition")
+                | Run.cancel_requested_at.is_not(None)
+                | select(AcquisitionJob.acquisition_id)
+                .where(
+                    AcquisitionJob.run_id == Run.run_id,
+                    AcquisitionJob.stage != "awaiting_confirmation",
+                )
+                .exists()
+            )
         rows = (
             await session.execute(
                 select(Run.run_id)

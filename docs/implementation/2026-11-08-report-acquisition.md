@@ -7,10 +7,10 @@
 | 工作包 | 本次落地 | 尚未满足的退出条件 |
 |---|---|---|
 | WP01 | 冻结来源/容量契约、沪深北开发主体与独立预留名册；实际发现三家 FY2024 全文公告 | 自动化使用规则与生产来源资格、完整主体目录、解析容量测量仍开放 |
-| WP02 | 获取三表、固定五步计划、创建幂等与时点冻结、P4 配置路由、P6 调用及审计同事务登记、P1 持久 `parse_only` 与原子交接 | 实际领域动作、两套真实 stdio MCP 同时装配、生产启动接线及完整暂停/确认/恢复尚未接齐；工作包未关闭 |
-| WP03 | 真实 stdio 两项业务工具及 P6 回执查询、单机跨进程 HTTP 账目/共享限速、有界内部下载与内容寻址暂存；沪深北三家开发原件取得并原身份重放 | 尚未由完整 P4 获取计划驱动下载与 P1；生产来源资格、暂停/确认后的全链恢复仍开放 |
-| WP04 | 原件绑定与访问发布字段已迁移；已有文档复用不制造空摄取作业 | 正文主体/财年/全文身份核对、发布与产品访问接线尚未实现 |
-| WP05 | 工程定向检查有证据 | 尚无本候选实际下载原件，未开始独立 G1/G2 测量 |
+| WP02 | 获取三表、固定五步领域动作、P6 持久结果消费、真实 Runtime 装配、P1 原子交接与等待恢复 | 生产启动/API 接线及完整暂停/确认/恢复尚未接齐；工作包未关闭 |
+| WP03 | 真实 stdio 两项业务工具及 P6 回执查询、共享 HTTP 账目与有界下载；P4 实际驱动公牛年报获取和完整 P1，原回执恢复不重复下载 | 生产来源资格、暂停/确认后的产品全链恢复仍开放 |
+| WP04 | 从持久 P1 核对主体/财年/全文，绑定与步骤同事务发布，按创建者增加产品文档资格；真实产品列表/处理状态回查通过 | 获取 API 与正式 app 装配、来源停用后的未来消费接线尚未完成 |
+| WP05 | 72 个不同定向检查通过；新开发公司完成真实获取及现有问答入口测量 | 实际数字问题返回主体歧义，未给出数字；未开始独立 G1/G2 测量 |
 
 主要代码：`backend/app/acquisition/`、`backend/app/db/models/acquisition.py`、`backend/app/ingest/jobs.py`、`backend/app/runs/worker.py`。迁移顺序为 `20261108_2000_ingest_policy` → `20261108_2100_acquisition`；仅在测试库与随机测试 schema 执行，未做生产迁移。
 
@@ -27,7 +27,11 @@
 
 worker 以局部变量选定整套注册表与执行器，执行、恢复使用同一选择；未装配获取配置的 worker 不领取获取任务。现有报告导出的注册表保持独立。获取动作指纹包含工具政策、来源配置和审计链，既有治理动作的默认指纹保持兼容。
 
-`search_reports`、`get_report_metadata` 是两项获取业务工具；`get_tool_receipt` 是沿用的 P6 对账协议。真实获取服务见 `app/mcp/acquisition_server.py`；Runtime 的产品装配仍需领域动作与独立 MCP pool 接线。测试用动作与传输替身只在测试文件内；未作为产品回退路径。
+`search_reports`、`get_report_metadata` 是两项获取业务工具；`get_tool_receipt` 是沿用的 P6 对账协议。真实获取服务见 `app/mcp/acquisition_server.py`；`AcquisitionRuntime.from_source` 已装配独立真实 MCP pool 和领域动作，正式 app/API 启动接线仍开放。测试用动作与传输替身只在测试文件内；未作为产品回退路径。
+
+领域动作见 `actions.py`。选择消费 P6 内联结果或受管产物；下载先登记 P4 发送意图，再交给共享来源请求器，完成绑定与预算结算同事务提交。已有发送意图只查原来源完整回执，缺失时保留 unknown 和消耗。内部 HTTP 在 P4 的 tokens/tool_calls 为 0，实际 HTTP/字节另按来源账目记录，不冒称 MCP 调用。取消后已完成的下载只结算，不提前绑定或授权。等待 P1 或确认时释放租约；待确认任务不由 scanner 反复领取。
+
+正文核对见 `verification.py`，使用持久 blocks/tables 和原件摘要。身份取自封面或明确标题的公司信息章节；无数值的股票简况表即使被 P1 转为正文，仍可通过其明确表头、唯一交易所/代码行定位，不接受其他章节中的公司提及。合格后同事务写入 `content_verified`、创建者访问资格和最后步骤成功；报告身份通过不代表表格质量、事实生产或索引验收通过。
 
 发现输入新增服务端 `acquisition_id`，作为来源 HTTP 账目的任务身份，避免不同创建者复用相同 request_id 时串账。Schema 与工具政策摘要随之变化；不改写旧任务的冻结计划或既有指纹。
 
@@ -67,6 +71,29 @@ worker 以局部变量选定整套注册表与执行器，执行、恢复使用�
 
 601919、002353、832885 仅列独立预留，尚未下载、标注或测量；正式独立资格仍需完成历史曝光核对。开发成功不计为这三家的独立通过。生产来源资格、全市场覆盖与本项目容量上限的实测仍有缺口。
 
+### 新用户场景：公牛集团 603195，FY2024
+
+用户要求选未登记年报模拟真实提问。本次获取问题为：“帮我找公牛集团（603195）2024年的官方年报全文，我想接着问它的营收和利润。”获取要求由探针明确映射为结构化请求，**未实现或测量自然语言获取入口**。现有问答接口随后直接接收“公牛集团2024年营业收入是多少？”，未额外指定 entity、指标或答案。
+
+在已查名册/测试资料中未发现该公司；下载后按实际文件 SHA 在当前配置业务库只读核查，同摘要文档数为 **0**。全部写入仅发生在本任务专用验收库，未向业务库登记。这个样本从首次失败起即为用户流程开发样本，不计为独立首次测量。
+
+| 项目 | 实际结果 |
+|---|---|
+| 官方全文 | 公告 `1223284030`，PDF **1,515,956 字节、237 页** |
+| 原件 SHA-256 | `a99c2b87f0157db947574d0b037c9525741fccef41f32b2bd4ccf7eebe5f3ebc` |
+| 完整 P1 | **237 页、4,643 blocks、226 张保留表、11,123 单元格、1,722 chunks**；低质量表转正文等警告保留，不声称所有表均达质量门 |
+| 获取发布 | 固定五步均成功，Run succeeded；正文主体 `cn-sse:603195`、FY2024 与全文证据一致；创建者列表 1 份、其他用户列表 0 份 |
+| 外部消耗 | 目录准备 **1 次 HTTP / 148 字节**，获取任务 **3 次 HTTP / 1,522,305 字节**；合计 **4 次 / 1,522,453 字节**，unknown 0 |
+| 修复后回读与重启 | 复用原请求、原件、完整 P1 和 doc_id；正文修复后新增 HTTP **0**，另进程重启回读新增 HTTP **0** |
+| 下游状态 | facts/indexing 均为 `not_requested`，模型请求 **0** |
+| 真实数字问题 | `/answers` HTTP 200，业务充分性 **ambiguous**；明确返回“主体无法唯一解析（缺 entity 或名字查不到），不查全库”，**0 引用、未生成数字答案** |
+
+实测修复了两个共性漏收：① 官方目录的机构编号可为纯数字，不能要求旧交易所前缀；数字机构编号只作目录定位，交易所仍由正文证明。② 公司信息可位于第 5 页之后，股票标签和值可按整行表格排列，不能只靠封面前 5 页的相邻字段规则。没有按公司名、文件名或固定页码放行。对应真实目录响应、持久公司信息片段进入开发回归；目录不唯一、目录交易所前缀不符、目录条目/非公司章节及冲突封面继续拒绝。
+
+初次目录失败及首次正文核对失败均保留。正文修复不改变 P1 解析器，最终候选对原来已完成的完整 P1 做持久回查，没有再次下载或重解析。`actions`/`content-v1` 契约兼容修复沿用原 Run；探针直接调用受信任 worker 入口接续，**不代表产品确认/resume API 已实现**。
+
+探针：`scripts/acquisition_workflow_probe.py`、`scripts/acquisition_consumer_probe.py`。精简结论见 [workflow-acceptance-v1.json](2026-11-08-acquisition-evidence/workflow-acceptance-v1.json)，完整最终候选与首次失败/重启/消费证据见同目录 `workflow-*` 文件。三个冻结请求另保留无损 `.json.gz` 原始字节，供前驱状态摘要核对；可读 JSON 按仓库规范统一换行。问答路由与中间件为真实代码，临时 ASGI app 只绑定本任务库和关闭模型的配置，未做正式 app 启动或浏览器验收。
+
 ## 检查与证据
 
 按实际修改定向运行，没有默认运行全量后端检查。重复用例不累计成新增验收数量。
@@ -87,6 +114,12 @@ worker 以局部变量选定整套注册表与执行器，执行、恢复使用�
 | [source-persistence-v2.xml](2026-11-08-acquisition-evidence/source-persistence-v2.xml) | 12 passed：获取持久化及 Runtime 定向回归；新增不同创建者相同 request_id 的独立来源任务身份检查 |
 | [source-quality-v1.json](2026-11-08-acquisition-evidence/source-quality-v1.json) | 本次定向 Ruff/格式、mypy 与依赖锁检查结果；只增 httpcore 直接依赖，未升级已锁定版本 |
 | [source-resource-cleanup-v1.json](2026-11-08-acquisition-evidence/source-resource-cleanup-v1.json) | 回收本次登记的一个临时测试库，未改生产库 |
+| [actions-affected-v3.xml](2026-11-08-acquisition-evidence/actions-affected-v3.xml) | 34 passed、2 skipped：领域动作、持久化、共享 P1、P4 和原报告导出恢复；上传产品两项需专用资源 |
+| [actions-upload-v1.xml](2026-11-08-acquisition-evidence/actions-upload-v1.xml) | 在新登记低权限上传兼容库补齐上述 **2/2**；跳过不计通过 |
+| [actions-unit-v2.xml](2026-11-08-acquisition-evidence/actions-unit-v2.xml) | 32 passed：来源、目录/选择契约、原报告 stdio 与 worker 启动；含纯数字机构编号回归 |
+| [actions-final-v5.xml](2026-11-08-acquisition-evidence/actions-final-v5.xml) | 最终正文修复后 **11/11**：7 项领域动作重测、4 项真实公司信息片段及章节/冲突边界检查 |
+| [actions-quality-v1.json](2026-11-08-acquisition-evidence/actions-quality-v1.json) | **72 个不同检查通过**；最终修复相关 43 项实跑，29 项未受两项修复影响的本轮兼容结果复用。定向 Ruff/格式、15 源码文件 mypy 通过；未跑全量 |
+| [actions-resource-cleanup-v1.json](2026-11-08-acquisition-evidence/actions-resource-cleanup-v1.json) | 完成证据回读后，仅回收本任务登记的 2 个临时库和 2 个低权限角色；原件与来源账目保留 |
 
 新增获取持久化文件的 **11 个不同用例**均已在上述最终补测中通过。获取 Runtime 的传输和后续动作使用明确隔离的替身，证明事务及执行路由，不证明两个真实 MCP 服务共存、官方原件获取或 G1/G2 达标。原报告导出回归使用其真实 stdio/SQLite 链。
 
@@ -94,6 +127,8 @@ worker 以局部变量选定整套注册表与执行器，执行、恢复使用�
 
 本次 [source-persistence-v1.xml.gz](2026-11-08-acquisition-evidence/source-persistence-v1.xml.gz) 为 **12 项环境 setup error**：新测试库未先安装完整迁移依赖，缺少 jiebacfg 与 FTS 函数，未进入测试逻辑。只在该测试库补齐至 head 后，原 12 项在 v2 全部通过；v1 原始记录保留。`source-unit-v1.xml` 为前期 22 项子集通过，不累计为新增验收数量。
 
+新增领域动作初测的 [actions-v1.xml.gz](2026-11-08-acquisition-evidence/actions-v1.xml.gz) 为 **7 failed**：隔离测试传输缺少 MCP `ensure()`，未进入领域动作。补齐测试适配器后 `actions-v2.xml.gz` 的 7 项通过；最终相关项再次在 v5 通过。真实来源的两次业务失败另见 `workflow-directory-failed-v1.json` 与 `workflow-content-blocked-v2.json`，没有删除失败后只汇报成功。
+
 ## 接续顺序
 
-继续实现 WP02/WP03 的真实领域动作及 API/worker 装配：P6 发现结果持久交给候选选择，下载动作以原 P4 指纹回读来源账目，完成后原子交给 P1。随后完成 P1 结果回读、正文身份核对和创建者访问发布。冻结完整候选后再消费预留独立原件；G1、G2 分开给出结论，不改动 P3/P5 的既有质量门。
+补齐获取 API/正式 app 与独立 worker 启动装配，以及产品确认/resume/来源停用接线。消费侧沿用独立处理请求，将已核对的正文主体交给既有事实/索引流程，再复测真实数字问答和 P5；不能为让问答“看起来成功”而把获取的 `parse_only` 改成自动全处理。冻结完整候选后再消费预留独立原件；**G1、G2 仍未关闭**，不改动 P3/P5 的既有质量门。

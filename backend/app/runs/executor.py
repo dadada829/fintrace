@@ -8,6 +8,7 @@ from collections.abc import Callable
 from decimal import Decimal
 from typing import Any
 
+from app.acquisition.actions import AcquisitionAction
 from app.db.models.runs import BudgetDimension, RunStep
 from app.diligence.action import DiligenceAction
 from app.diligence.online import AttributionAction
@@ -111,6 +112,16 @@ class ActionExecutor:
             )
             return
         if isinstance(action, GovernedToolAction):
+            await action.execute_step(
+                self._factory,
+                run,
+                step,
+                worker_instance=self._instance,
+                fencing_token=fencing_token,
+                lease_uncertain=lease_uncertain,
+            )
+            return
+        if isinstance(action, AcquisitionAction):
             await action.execute_step(
                 self._factory,
                 run,

@@ -233,96 +233,117 @@ async def bind_download(
     receipt: dict[str, Any],
     owner: core.LeaseOwner,
 ) -> ReportDocumentBinding:
-    """Persist an internally verified completed transfer, not arbitrary tool output."""
-    from app.acquisition.contracts import AcquisitionIntent
-
     async with factory() as session, session.begin():
         run, job = await locked_acquisition(session, acquisition_id, owner=owner)
-        if job.binding_id is not None:
-            binding = (
-                await session.scalars(
-                    select(ReportDocumentBinding).where(
-                        ReportDocumentBinding.binding_id == job.binding_id
-                    )
-                )
-            ).one()
-            if binding.file_sha256 != file_sha256 or binding.byte_count != byte_count:
-                raise RunStateConflictError("已冻结的原件绑定不能替换")
-            disclosure = (
-                await session.scalars(
-                    select(ReportDisclosure).where(
-                        ReportDisclosure.disclosure_id == binding.disclosure_id
-                    )
-                )
-            ).one()
-            if (
-                disclosure.source_id,
-                disclosure.candidate_id,
-                disclosure.attachment_id,
-                disclosure.source_record_sha256,
-            ) != (
-                candidate.source_id,
-                candidate.candidate_id,
-                candidate.attachment_id,
-                candidate.source_record_sha256,
-            ):
-                raise RunStateConflictError("已冻结的公告观察版本不能替换")
-            return binding
-        selection = select_candidate(
-            AcquisitionIntent.model_validate(job.intent),
-            DiscoveryResult.model_validate(job.discovery),
+        return await bind_download_locked(
+            session,
+            run,
+            job,
+            candidate,
+            file_sha256=file_sha256,
+            byte_count=byte_count,
+            receipt=receipt,
         )
-        if selection.status != "selected" or selection.candidate != candidate:
-            raise ValidationError("原件不属于当前完整检索所选的合格候选")
-        policy = SourcePolicy.model_validate(job.source_policy)
-        if byte_count <= 0 or byte_count > policy.max_file_bytes:
-            raise ValidationError("原件大小不符合冻结交接容量")
-        disclosure_id = uuid.uuid4()
-        await session.execute(
-            insert(ReportDisclosure)
-            .values(
-                disclosure_id=disclosure_id,
-                source_id=candidate.source_id,
-                candidate_id=candidate.candidate_id,
-                attachment_id=candidate.attachment_id,
-                source_record_sha256=candidate.source_record_sha256,
-                candidate=candidate.model_dump(mode="json"),
-                observed_at=candidate.observed_at,
-            )
-            .on_conflict_do_nothing()
-        )
-        disclosure = (
+
+
+async def bind_download_locked(
+    session: AsyncSession,
+    run: Run,
+    job: AcquisitionJob,
+    candidate: Candidate,
+    *,
+    file_sha256: str,
+    byte_count: int,
+    receipt: dict[str, Any],
+) -> ReportDocumentBinding:
+    """Caller holds Run then acquisition locks; binding shares P4 settlement."""
+    from app.acquisition.contracts import AcquisitionIntent
+
+    if job.binding_id is not None:
+        binding = (
             await session.scalars(
-                select(ReportDisclosure).where(
-                    ReportDisclosure.source_id == candidate.source_id,
-                    ReportDisclosure.candidate_id == candidate.candidate_id,
-                    ReportDisclosure.attachment_id == candidate.attachment_id,
-                    ReportDisclosure.source_record_sha256 == candidate.source_record_sha256,
+                select(ReportDocumentBinding).where(
+                    ReportDocumentBinding.binding_id == job.binding_id
                 )
             )
         ).one()
-        binding = ReportDocumentBinding(
-            binding_id=uuid.uuid4(),
-            disclosure_id=disclosure.disclosure_id,
-            file_sha256=file_sha256,
-            byte_count=byte_count,
-            download_receipt=receipt,
-        )
-        session.add(binding)
-        await session.flush()
-        job.binding_id, job.stage = binding.binding_id, "handoff"
-        job.version += 1
-        core.append_event(
-            session,
-            run,
-            "acquisition_bytes_verified",
-            {
-                "binding_id": str(binding.binding_id),
-                "file_sha256": file_sha256,
-                "byte_count": byte_count,
-            },
-        )
+        if binding.file_sha256 != file_sha256 or binding.byte_count != byte_count:
+            raise RunStateConflictError("已冻结的原件绑定不能替换")
+        disclosure = (
+            await session.scalars(
+                select(ReportDisclosure).where(
+                    ReportDisclosure.disclosure_id == binding.disclosure_id
+                )
+            )
+        ).one()
+        if (
+            disclosure.source_id,
+            disclosure.candidate_id,
+            disclosure.attachment_id,
+            disclosure.source_record_sha256,
+        ) != (
+            candidate.source_id,
+            candidate.candidate_id,
+            candidate.attachment_id,
+            candidate.source_record_sha256,
+        ):
+            raise RunStateConflictError("已冻结的公告观察版本不能替换")
         return binding
+    selection = select_candidate(
+        AcquisitionIntent.model_validate(job.intent),
+        DiscoveryResult.model_validate(job.discovery),
+    )
+    if selection.status != "selected" or selection.candidate != candidate:
+        raise ValidationError("原件不属于当前完整检索所选的合格候选")
+    policy = SourcePolicy.model_validate(job.source_policy)
+    if byte_count <= 0 or byte_count > policy.max_file_bytes:
+        raise ValidationError("原件大小不符合冻结交接容量")
+    disclosure_id = uuid.uuid4()
+    await session.execute(
+        insert(ReportDisclosure)
+        .values(
+            disclosure_id=disclosure_id,
+            source_id=candidate.source_id,
+            candidate_id=candidate.candidate_id,
+            attachment_id=candidate.attachment_id,
+            source_record_sha256=candidate.source_record_sha256,
+            candidate=candidate.model_dump(mode="json"),
+            observed_at=candidate.observed_at,
+        )
+        .on_conflict_do_nothing()
+    )
+    disclosure = (
+        await session.scalars(
+            select(ReportDisclosure).where(
+                ReportDisclosure.source_id == candidate.source_id,
+                ReportDisclosure.candidate_id == candidate.candidate_id,
+                ReportDisclosure.attachment_id == candidate.attachment_id,
+                ReportDisclosure.source_record_sha256 == candidate.source_record_sha256,
+            )
+        )
+    ).one()
+    binding = ReportDocumentBinding(
+        binding_id=uuid.uuid4(),
+        disclosure_id=disclosure.disclosure_id,
+        file_sha256=file_sha256,
+        byte_count=byte_count,
+        download_receipt=receipt,
+    )
+    session.add(binding)
+    await session.flush()
+    job.binding_id, job.stage = binding.binding_id, "handoff"
+    job.version += 1
+    core.append_event(
+        session,
+        run,
+        "acquisition_bytes_verified",
+        {
+            "binding_id": str(binding.binding_id),
+            "file_sha256": file_sha256,
+            "byte_count": byte_count,
+        },
+    )
+    return binding
 
 
 async def handoff_locked(
@@ -409,3 +430,18 @@ async def handoff_to_ingest(
     async with factory() as session, session.begin():
         run, job = await locked_acquisition(session, acquisition_id, owner=owner)
         return await handoff_locked(session, run, job, data=data, retry_failed=retry_failed)
+
+
+async def yield_waiting_lease(
+    factory: core.Factory, run_id: uuid.UUID, *, owner: core.LeaseOwner
+) -> None:
+    async with factory() as session, session.begin():
+        run = await core.lock_run(session, run_id, **owner)
+        job = await session.scalar(select(AcquisitionJob).where(AcquisitionJob.run_id == run_id))
+        if job is None or job.stage not in ("ingest_wait", "awaiting_confirmation"):
+            return
+        run.lease_owner = None
+        run.lease_expires_at = None
+        core.append_event(
+            session, run, "acquisition_waiting", {"stage": job.stage, "reason": job.reason}
+        )

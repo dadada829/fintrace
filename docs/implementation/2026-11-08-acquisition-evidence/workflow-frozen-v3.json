@@ -1,0 +1,53 @@
+{
+  "version": "acquisition-user-workflow-v1",
+  "question": "帮我找公牛集团（603195）2024年的官方年报全文，我想接着问它的营收和利润。",
+  "mapping": "operator-mapped; no natural-language endpoint claimed",
+  "request": {
+    "request_id": "96ae26af-33da-4a98-9806-dd2e32c1a33e",
+    "issuer": {
+      "namespace": "cn-sse",
+      "value": "603195"
+    },
+    "fiscal_year": 2024,
+    "report_type": "annual",
+    "source_id": "cninfo",
+    "as_of": "2026-11-08T12:00:19.355347Z",
+    "version_policy": "latest_qualified_as_of"
+  },
+  "directory_task_id": "5fc18fca-3494-40e5-b727-1aa39b9ccac0",
+  "creator": "workflow-user-01c2e7c6b5c24fd7bb6f4a692c11e805",
+  "principal_id": "workflow-operator-7d61e58144534efc925b28228deb7147",
+  "database": "fintrace_acq_actions_44299dfb30b9",
+  "source_manifest_sha256": "c44e62c0b58f160f897c97fc39411d35e754681915a284b7f8e40e5620171543",
+  "candidate": {
+    "backend/app/acquisition/__init__.py": "f28fe013fffd0d1d395fdfce84050283e465576787f4ac4941cf83a5b4d44314",
+    "backend/app/acquisition/actions.py": "e1824ff6437eb475c49f20df99301b6a379945563452a69223dae6e90d1c32e4",
+    "backend/app/acquisition/cninfo.py": "d799beabfe42772ea0dd6197ca8c7795514c26f0b23f1eaafd3a890da4daf18d",
+    "backend/app/acquisition/contracts.py": "f8e5892aa8e2381ae6d714517b39260ae6f84fe46357c088a6a6b3549171cca2",
+    "backend/app/acquisition/http.py": "0577bbaa625369eaa2ec9a0cf5520ce1ea328b6540189d22983edbff7fc376c3",
+    "backend/app/acquisition/repository.py": "cb5bad4a7478735da82a1758abcdf5cb45a18a14e4520976c2b13253158901af",
+    "backend/app/acquisition/runtime.py": "f88c325e6046a1fd1494ed4aac83e648866ccc2127bc9a3fb283fab0ff70d232",
+    "backend/app/acquisition/service.py": "414272f9cdf4800fc2a96c5cdd6e814500ebab0c85c1a81362261702492bab84",
+    "backend/app/acquisition/source_store.py": "55130231e59f41fdbb3561a3cb72dfe8dbbc2b150ef9041ef611821637ea8f5d",
+    "backend/app/acquisition/tools.py": "4943bace982b490a9d389a592ba6684bad2eb971df9b4148555617cb2c18a49c",
+    "backend/app/acquisition/verification.py": "b46d655ff42c2fa20de0ca1da3b028d349a72a92e3b93cbfe63dd38aefa38628",
+    "backend/app/runs/executor.py": "5c3497da7aa4499054b6e5fbcbb01b16c29ff9cda64d90fbfa0cba91fb345451",
+    "backend/app/runs/worker.py": "bf07d71eac1c0491ab85e2af5142e6596c978d53f1102bbebdb1eacc67813d8f",
+    "backend/app/runs/repository.py": "9c7e9428b0c8463b5f94171e4704ddb6b7b308fd3d4fbf5ff05e5ba519e3aea0",
+    "backend/app/api/product_access.py": "ef23c23ede0e42f9939131e0b69c8fe515b357e0a198eed2ebfecf3cbf3455a4",
+    "backend/app/ingest/jobs.py": "ffed5863aa070582b82c572d3a431e6155b0a1638fe65d371296b20fb6cbb479"
+  },
+  "expectations": [
+    "new file SHA in business DB",
+    "full P1",
+    "content verified",
+    "creator access",
+    "other user no access",
+    "no model calls",
+    "replay no HTTP",
+    "parse_only is not Q&A readiness"
+  ],
+  "sample_role": "new user-flow development sample; not independent G1/G2",
+  "predecessor_state_sha256": "43f45a909cafcf5f1bef12675e32bcbb7a89bb88627ebdbb097ae28e4a79a12e",
+  "candidate_change_reason": "compatible identity bugfix: explicitly titled company section and stock-overview row; reuse original request, full P1 and original download receipt"
+}

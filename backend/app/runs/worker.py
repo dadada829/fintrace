@@ -39,6 +39,7 @@ from typing import TYPE_CHECKING, Any
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.acquisition.actions import DOWNLOAD_OPERATION, AcquisitionAction
 from app.db.models.runs import Run
 from app.diligence.online import OPERATION as ATTRIBUTION_OPERATION
 from app.diligence.online import AttributionAction
@@ -413,6 +414,15 @@ class RunWorker:
             heartbeat_task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await heartbeat_task
+            if run.kind == "report_acquisition":
+                from app.acquisition.repository import yield_waiting_lease
+
+                with contextlib.suppress(repository.LeaseLostError):
+                    await yield_waiting_lease(
+                        self._factory,
+                        run_id,
+                        owner={"worker_instance": self._instance, "fencing_token": fencing_token},
+                    )
             if run.kind in ("due_diligence", GOVERNED_KIND):
                 from app.workflow.repository import yield_suspended_lease
 
@@ -439,6 +449,7 @@ class RunWorker:
                 RETRIEVAL_OPERATION,
                 ATTRIBUTION_OPERATION,
                 GOVERNED_OPERATION,
+                DOWNLOAD_OPERATION,
             ) or step.status not in (
                 repository.StepStatus.RUNNING,
                 repository.StepStatus.UNKNOWN,
@@ -448,7 +459,9 @@ class RunWorker:
                 action = registry.get(step.operation)
             except ValidationError:
                 action = None
-            if not isinstance(action, (RetrievalAction, AttributionAction, GovernedToolAction)):
+            if not isinstance(
+                action, (RetrievalAction, AttributionAction, GovernedToolAction, AcquisitionAction)
+            ):
                 await repository.record_recovery_blocked(
                     self._factory,
                     run_id,
@@ -468,7 +481,7 @@ class RunWorker:
                         owner={"worker_instance": self._instance, "fencing_token": fencing_token},
                         reason="治理动作注册表版本已变化，保留在途调用/效果占位待对账",
                     )
-                elif repository.pending_model_calls(step):
+                elif isinstance(action, AcquisitionAction) or repository.pending_model_calls(step):
                     await repository.record_recovery_blocked(
                         self._factory,
                         run_id,
@@ -498,21 +511,34 @@ class RunWorker:
         run = await repository.get_run(self._factory, run_id)
         if run.status in repository.TERMINAL_RUN:
             return
-        provider = self._make_provider(run_id)
         report = await reconcile_orphaned_steps(
             self._factory,
             run_id,
             worker_instance=self._instance,
             fencing_token=fencing_token,
-            exclude_operations=(RETRIEVAL_OPERATION, ATTRIBUTION_OPERATION, GOVERNED_OPERATION),
+            exclude_operations=(
+                RETRIEVAL_OPERATION,
+                ATTRIBUTION_OPERATION,
+                GOVERNED_OPERATION,
+                DOWNLOAD_OPERATION,
+            ),
         )
-        resolutions = await reconcile_unknown_steps(
-            self._factory,
-            run_id,
-            worker_instance=self._instance,
-            fencing_token=fencing_token,
-            provider=provider,
-            exclude_operations=(RETRIEVAL_OPERATION, ATTRIBUTION_OPERATION, GOVERNED_OPERATION),
+        resolutions = (
+            []
+            if run.kind == "report_acquisition"
+            else await reconcile_unknown_steps(
+                self._factory,
+                run_id,
+                worker_instance=self._instance,
+                fencing_token=fencing_token,
+                provider=self._make_provider(run_id),
+                exclude_operations=(
+                    RETRIEVAL_OPERATION,
+                    ATTRIBUTION_OPERATION,
+                    GOVERNED_OPERATION,
+                    DOWNLOAD_OPERATION,
+                ),
+            )
         )
         if report.decisions or resolutions:
             _logger.info(
