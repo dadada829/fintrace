@@ -1,0 +1,76 @@
+{
+  "application_sha256": "0ec6884230ae3339b816793531e7ac6303558b39c484f899816802e462cad3c7",
+  "candidate": "b52-fees-esef-candidate-v2.json",
+  "engineering_passed": true,
+  "independent_passed": false,
+  "checks": [
+    {
+      "path": "b52-fees-esef-shared-v3.xml",
+      "sha256": "4f1bd6a4d1fbe5198e72668d1d01d5a2ba30e6569e0102205cf47c41ad28fe3c",
+      "tests": 1775,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "b52-fees-esef-legacy-fees-v2.xml",
+      "sha256": "5233a060e105c2f6127301dc2b8a86afeccba4b2481e1ad993989351fda78846",
+      "tests": 3671,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "development": {
+    "positive": 26,
+    "correct_positive": 26,
+    "negative": 1609,
+    "correct_negative": 1609
+  },
+  "database": {
+    "path": "b52-fees-esef-database-v3/result.json",
+    "complete_originals": 5,
+    "references": 26,
+    "unique_active_facts": 26,
+    "unique_active_note_facts": 26,
+    "repeat_execution": "passed",
+    "p2_p5": "passed",
+    "migration_upgrade": true,
+    "owned_schema_removed": true,
+    "model_calls": 0
+  },
+  "static_checks": {
+    "ruff": "passed",
+    "format": "passed",
+    "mypy": "4 affected application files passed"
+  },
+  "independent_f": {
+    "application_sha256": "0ec6884230ae3339b816793531e7ac6303558b39c484f899816802e462cad3c7",
+    "expectations_sha256": "7ead25ed25aaaab4ce4474e2fb4ed916fa4d6f1cfe0ce7e7c480741e32e0528c",
+    "positive": 12,
+    "correct_positive": 0,
+    "negative": 1435,
+    "correct_negative": 1435,
+    "results": "See separately retained qualification-v1.json"
+  },
+  "existing_coverage": {
+    "income": 0,
+    "expense": 1,
+    "net": 0,
+    "required_per_metric": 2,
+    "role": "Historical v15 coverage; no new independent success"
+  },
+  "layout_gaps": {
+    "sources": 5,
+    "batches": [
+      "c",
+      "d",
+      "e"
+    ],
+    "measurement_performed": false,
+    "negative_references_added": 0,
+    "coverage_added": 0
+  },
+  "failed_run_retained": "b52-fees-esef-database-v2; source_mismatch after raw fragments lost; schema removed",
+  "limits": "No production deployment or global business increment measured. Newly authorized positioned-text source adapter remains pending; frozen failed independent sources do not become successes."
+}

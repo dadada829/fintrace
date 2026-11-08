@@ -126,11 +126,10 @@ async def test_original_esef_job_persists_and_replays(contract):
                 )
                 assert repeat.commit.written == repeat.commit.superseded == 0
                 # 明确标记为隔离边界检查；不能给所选实体追加另一 LEI。
-                other_lei = next(
-                    lei
-                    for lei in ("529900ODI3047E2LIV03", "NHBDILHZTYCNBV5UYZ31")
-                    if lei != source["lei"]
-                )
+                # 明确为隔离合成标识，不占用任何真实发行人的注册记录。
+                prefix = "TEST" + "0" * 14
+                digits = "".join(str(ord(c) - 55) if c.isalpha() else c for c in prefix)
+                other_lei = prefix + f"{98 - int(digits + '00') % 97:02d}"
                 async with session.begin_nested():
                     with pytest.raises(RunStateConflictError, match="LEI"):
                         await _entity(

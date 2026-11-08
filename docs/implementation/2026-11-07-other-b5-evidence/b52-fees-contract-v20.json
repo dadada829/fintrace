@@ -1,0 +1,11 @@
+{
+  "registered_at": "2026-11-08T09:00:48.777463+00:00",
+  "registered_before_implementation": true,
+  "scope": "Extend Swedish IFRS2022 group fee notes with explicit group/parent column headings, primary headings inside the original table, and MSEK monetary-unit spelling. Preserve income, expense and reported net separately, including rounding differences.",
+  "group_primary": "Use original table header cells plus adjacent captions; recognize Swedish letter spacing and Koncernens/Koncernen inflection. Resolve years from the original full header region, never from the numeric context alone. Parent columns remain excluded even when amounts happen to match group.",
+  "units": "MSEK and Mkr mean SEK millions only when explicitly stated in the target header (including MSEK - Koncernen) or the preceding original declaration Mkr, om inget annat anges. No inference from bare numbers.",
+  "net": "A complete original three-amount annual note may use its visible net total without a separate primary net numeric tag only when the original note explicitly proves group scope, year, unit and true IFRS disclosure block, and the two separate original primary income/expense standard amounts both agree. Read net directly from its own total cell; never compute or require equality with rounded income minus expense. Net-only notes still require original primary net binding.",
+  "total_label": "Summa can denote reported net only as the unique terminal total of an explicit fee-net note, with complete separate income and expense totals and original group annual scope. It cannot turn component or parent sums into group net.",
+  "persistence": "Restore raw text differences from persisted TableCell in _load_note_tables. Column projections must retain exact original numeric fragments through write, reconstruction and P5 proof replay. Preserve failed database-v2 and its cleanup receipt.",
+  "acceptance": "Preserve all 26 development positives and 1609 development negatives across five issuers, including historical independent failures; retain old independent pools separately. Freeze and measure new issuers only after rules stabilize."
+}

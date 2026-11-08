@@ -840,9 +840,12 @@ async def _load_note_tables(
     for table in records:
         grid: list[list[str | None]] = [[None] * table.n_cols for _ in range(table.n_rows)]
         spans = {}
+        raw_overrides = {}
         for cell in cells:
             if cell.table_id == table.table_id:
                 grid[cell.row_idx][cell.col_idx] = cell.norm_text
+                if cell.raw_text is not None and cell.raw_text != cell.norm_text:
+                    raw_overrides[cell.row_idx, cell.col_idx] = cell.raw_text
                 if cell.row_span > 1 or cell.col_span > 1:
                     spans[cell.row_idx, cell.col_idx] = (cell.row_span, cell.col_span)
         evidence = table.extract_quality.get("inline_source_evidence")
@@ -855,6 +858,7 @@ async def _load_note_tables(
             parsed_evidence = InlineSourceEvidence(**fields)
         restored[table.ordinal] = TableData(
             grid=grid,
+            raw_overrides=raw_overrides,
             spans=spans,
             title=table.title,
             ordinal=table.ordinal,

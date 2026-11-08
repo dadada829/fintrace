@@ -14,7 +14,23 @@ from typing import TYPE_CHECKING, Any
 from defusedxml.ElementTree import iterparse
 
 from app.facts.issuer import IssuerIdentity
-from app.facts.note_fees import FEE_EXPENSE, FEE_RULES
+from app.facts.note_fees import FEE_EXPENSE, FEE_INCOME, FEE_NET, FEE_RULES
+from app.facts.note_fees_esef_layout import (
+    column_scope,
+    compact,
+    declared_note_currency,
+    fee_columns,
+    fee_targets,
+    note_currency,
+    project_column_amounts,
+    projection_matches,
+)
+from app.facts.note_fees_esef_layout import (
+    fee_concept as _concept,
+)
+from app.facts.note_fees_esef_layout import (
+    swedish_amount as _number,
+)
 from app.ingest.models import InlineSourceEvidence, TableData
 
 if TYPE_CHECKING:
@@ -26,26 +42,6 @@ DISCLOSURE = "DisclosureOfFeeAndCommissionIncomeExpenseExplanatory"
 LEI_SCHEME = "http://standards.iso.org/iso/17442"
 _IX = "{http://www.xbrl.org/2013/inlineXBRL}"
 _XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
-_LABELS = {
-    "provisionsintäkter": "FeeAndCommissionIncome",
-    "provisionskostnader": FEE_EXPENSE,
-    "provisionsnetto": "FeeAndCommissionIncomeExpense",
-}
-
-
-def _text(value: str) -> str:
-    return " ".join(value.casefold().split())
-
-
-def _concept(label: str) -> str | None:
-    return _LABELS.get(_text(label).removeprefix("summa "))
-
-
-def _number(text: str | None) -> Decimal | None:
-    value = re.sub(r"\s+", "", text or "").replace("−", "-")
-    if not re.fullmatch(r"-?\d+(?:,\d+)?", value):
-        return None
-    return Decimal(value.replace(",", "."))
 
 
 def _preceding(parsed: Any, ordinal: int) -> list[str]:
@@ -53,22 +49,24 @@ def _preceding(parsed: Any, ordinal: int) -> list[str]:
     return [b.text for b in parsed.blocks[max(0, index - 18) : index] if b.text]
 
 
-def _group_primary(captions: list[str]) -> bool:
-    text = " ".join(captions).casefold().replace("koncer nen", "koncernen")
-    group, parent = text.rfind("koncernen"), text.rfind("moderbolaget")
-    return group > parent and "resultaträkning" in text[max(0, group - 65) : group + 65]
+def _group_primary(captions: list[str], reporting_name: str = "") -> bool:
+    text = compact(" ".join(captions))
+    group, parent = text.rfind("koncernen"), text.rfind("moderbolag")
+    statement = text.rfind("resultaträkning")
+    return (group > parent and statement >= 0 and abs(statement - group) < 65) or (
+        compact(reporting_name).endswith("koncernen") and statement > parent
+    )
 
 
 def _annual_declaration(captions: list[str]) -> bool:
     return any(
-        re.search(r"års(?:redovisning|[- ] och hållbarhetsredovisning)\s+(?:19|20)\d{2}", c, re.I)
+        re.search(
+            r"års(?:redovisning(?:ochhållbarhetsrapport)?|-ochhållbarhetsredovisning)"
+            r"(?:19|20)\d{2}",
+            compact(c),
+        )
         for c in captions
     )
-
-
-def _local_scale(table: TableData) -> int | None:
-    headers = {_text(c) for row in table.grid[: table.header_rows] for c in row if c}
-    return 1000000 if headers & {"mkr", "mnkr", "miljoner kronor"} else None
 
 
 def bind_esef_fee_scope(parsed: Any, raw: bytes, identity: IssuerIdentity) -> None:
@@ -106,19 +104,40 @@ def bind_esef_fee_scope(parsed: Any, raw: bytes, identity: IssuerIdentity) -> No
         return
     by_id: dict[str, list[ET.Element]] = {}
     original_tables: dict[int, int] = {}
+    table_nodes: list[ET.Element] = []
     for node in root.iter():
         if node.get("id"):
             by_id.setdefault(node.attrib["id"], []).append(node)
         if node.tag.rsplit("}", 1)[-1] == "table":
             original_tables[id(node)] = len(original_tables)
+            table_nodes.append(node)
     language = root.get(_XML_LANG, root.get("lang", ""))
     if language != "sv":
         return
     primary = []
     for table in parsed.tables:
         evidence = table.inline_source_evidence
-        if evidence is None or not _group_primary(_preceding(parsed, table.ordinal)):
+        captions = _preceding(parsed, table.ordinal) + [
+            " ".join(c or "" for c in line) for line in table.grid[: table.header_rows]
+        ]
+        if evidence is None or not _group_primary(captions, identity.name or ""):
             continue
+        if not _annual_declaration(captions):
+            block_index = next(
+                i
+                for i, block in enumerate(parsed.blocks)
+                if block.source_table_ordinal == table.ordinal
+            )
+            annual = next(
+                (
+                    b.text
+                    for b in reversed(parsed.blocks[:block_index])
+                    if b.text and _annual_declaration([b.text])
+                ),
+                None,
+            )
+            if annual:
+                captions.append(annual)
         primary_cells = [
             {"row": r, "col": c, "bindings": bindings}
             for (r, c), bindings in evidence.cells.items()
@@ -130,7 +149,7 @@ def bind_esef_fee_scope(parsed: Any, raw: bytes, identity: IssuerIdentity) -> No
                     "ordinal": table.ordinal,
                     "grid": table.grid,
                     "header_rows": table.header_rows,
-                    "captions": _preceding(parsed, table.ordinal),
+                    "captions": captions,
                     "cells": primary_cells,
                     "contexts": evidence.contexts,
                     "units": evidence.units,
@@ -186,6 +205,39 @@ def bind_esef_fee_scope(parsed: Any, raw: bytes, identity: IssuerIdentity) -> No
         for table in parsed.tables:
             if table.ordinal not in ordinals:
                 continue
+            scope: dict[str, Any] = {
+                "identity": {"namespace": "lei", "value": identity.value},
+                "language": language,
+                "reporting_entity_name": identity.name or "",
+                "disclosure_title": "".join(disclosure.itertext()),
+                "disclosure_chain": chain,
+                "primary_sources": primary,
+            }
+            block_index = next(
+                i
+                for i, block in enumerate(parsed.blocks)
+                if block.source_table_ordinal == table.ordinal
+            )
+            declarations = [
+                {"block_order": i, "text": block.text}
+                for i, block in enumerate(parsed.blocks[:block_index])
+                if block.text and declared_note_currency(block.text)
+            ]
+            if declarations:
+                scope["note_unit_declaration"] = declarations[-1]
+            previous = next((t for t in parsed.tables if t.ordinal == table.ordinal - 1), None)
+            if (
+                previous is not None
+                and previous.ordinal in ordinals
+                and fee_columns(previous.grid[: previous.header_rows])
+            ):
+                scope["fee_column_header"] = {
+                    "ordinal": previous.ordinal,
+                    "headers": previous.grid[: previous.header_rows],
+                }
+            projections = project_column_amounts(table, table_nodes[table.ordinal])
+            if projections:
+                scope["cell_projections"] = projections
             binding = {
                 "attributes": list(disclosure.attrib.items()),
                 "namespaces": {prefix: NAMESPACE},
@@ -200,20 +252,15 @@ def bind_esef_fee_scope(parsed: Any, raw: bytes, identity: IssuerIdentity) -> No
                 for c, value in enumerate(line)
                 if c > 0 and _number(value) is not None
             }
-            scale = _local_scale(table)
-            if scale is not None:
-                table.scale, table.unit, table.unit_source = scale, "million", "table"
+            if note_currency(table, scope) is not None:
+                table.scale, table.unit = 1000000, "million"
+                table.unit_source = "table" if note_currency(table, {}) else "inherited"
             table.inline_source_evidence = InlineSourceEvidence(
                 schema_version=SCHEMA,
                 source_sha256=hashlib.sha256(raw).hexdigest(),
                 cells=cells,
                 contexts={context_id: [copy.deepcopy(context)]},
-                scope_context={
-                    "identity": {"namespace": "lei", "value": identity.value},
-                    "language": language,
-                    "disclosure_chain": chain,
-                    "primary_sources": primary,
-                },
+                scope_context=scope,
             )
 
 
@@ -222,7 +269,9 @@ def _primary_values(scope: dict[str, Any], year: int) -> dict[str, tuple[Decimal
 
     result = {}
     for source in scope["primary_sources"]:
-        if not _group_primary(source["captions"]) or not _annual_declaration(source["captions"]):
+        if not _group_primary(source["captions"], scope.get("reporting_entity_name", "")) or not (
+            _annual_declaration(source["captions"])
+        ):
             continue
         for cell in source["cells"]:
             if len(cell["bindings"]) != 1:
@@ -236,7 +285,12 @@ def _primary_values(scope: dict[str, Any], year: int) -> dict[str, tuple[Decimal
                 or binding.get("hidden")
                 or attrs.get("continuedat")
                 or _concept(source["grid"][cell["row"]][0] or "") != concept
-                or source["grid"][0][cell["col"]] != str(year)
+                or {
+                    c
+                    for line in source["grid"][: source["header_rows"]]
+                    if (c := line[cell["col"]]) and re.fullmatch(r"(?:19|20)\d{2}", c)
+                }
+                != {str(year)}
             ):
                 continue
             contexts = source["contexts"].get(attrs.get("contextref"), [])
@@ -331,6 +385,7 @@ def qualify_esef_fee(
         concept != DISCLOSURE
         or binding["namespaces"].get(prefix) != NAMESPACE
         or binding.get("hidden")
+        or ("disclosure_title" in scope and scope["disclosure_title"] != binding["text"])
     ):
         return None, "unsupported_type"
     chain = scope.get("disclosure_chain", [])
@@ -357,26 +412,20 @@ def qualify_esef_fee(
         return None, "entity_mismatch"
     if not _plain_context(context):
         return None, "dimension_unsupported"
-    # 完整三口径表才证明费用总额；分部表即使 Total 同额也不获得集团资格。
-    total_rows = [
-        (_concept(line[0] or ""), r) for r, line in enumerate(table.grid) if _concept(line[0] or "")
-    ]
-    totals = {concept: r for concept, r in total_rows if concept is not None}
-    if set(totals) != FEE_RULES.keys() or len(total_rows) != 3 or _local_scale(table) != 1000000:
+    targets = fee_targets(table, scope)
+    if not targets:
         return None, "scope_unproven"
-    target = _concept(table.grid[row][0] or "")
-    if (
-        target is None
-        or totals.get(target) != row
-        or (table.grid[0][0] or "").casefold() not in {"mkr", "mnkr", "miljoner kronor"}
-    ):
+    if (row, col) not in targets:
         return None, "unsupported_type"
-    header = table.grid[0][col]
-    if not header or not re.fullmatch(r"(?:19|20)\d{2}", header):
-        return None, "period_conflict"
-    year = int(header)
+    target, year = targets[row, col]
     context_first, context_last = (_single(context, k) for k in ("startdate", "enddate"))
-    years = {int(c) for c in table.grid[0][1:] if c and re.fullmatch(r"(?:19|20)\d{2}", c)}
+    years = {
+        int(c)
+        for source in scope["primary_sources"]
+        for line in source["grid"][: source["header_rows"]]
+        for c in line
+        if c and re.fullmatch(r"(?:19|20)\d{2}", c)
+    }
     if (
         context_first is None
         or context_last is None
@@ -387,18 +436,44 @@ def qualify_esef_fee(
         return None, "period_conflict"
     values = _primary_values(scope, year)
     if values.keys() != FEE_RULES.keys():
-        return None, "scope_unproven"
+        # 完整原附注的净额可独立报告；不能用两个舍入金额相减替代原格。
+        year_targets = {name for name, target_year in targets.values() if target_year == year}
+        if (
+            values.keys() != {FEE_INCOME, FEE_EXPENSE}
+            or year_targets != FEE_RULES.keys()
+            or any(
+                column_scope(table, c) != "group" for (_, c), (_, y) in targets.items() if y == year
+            )
+        ):
+            return None, "scope_unproven"
+        net_cell = next(cell for cell, item in targets.items() if item == (FEE_NET, year))
+        reported_net = _number(table.grid[net_cell[0]][net_cell[1]])
+        if reported_net is None:
+            return None, "value_mismatch"
+        _, primary_currency, start, end = values[FEE_INCOME]
+        values[FEE_NET] = reported_net, primary_currency, start, end
     if len({value[1] for value in values.values()}) != 1:
         return None, "unit_unsupported"
-    for name, r in totals.items():
-        note = _number(table.grid[r][col])
+    for (r, c), (name, target_year) in targets.items():
+        if target_year != year:
+            continue
+        if not projection_matches(table, scope, r, c):
+            return None, "source_mismatch"
+        note = _number(table.grid[r][c])
+        if note is None or _number(table.raw_text_at(r, c)) != note:
+            return None, "source_mismatch"
         standard = values[name][0]
         if note is None or (
             note != standard and not (name == FEE_EXPENSE and standard > 0 and note == -standard)
         ):
             return None, "value_mismatch"
     amount, currency, first, last = values[target]
-    if table.currency != currency or table.scale != 1000000 or table.unit != "million":
+    if (
+        note_currency(table, scope) != currency
+        or table.currency != currency
+        or table.scale != 1000000
+        or table.unit != "million"
+    ):
         return None, "unit_unsupported"
     return NoteValue(
         FEE_RULES[target][0],
