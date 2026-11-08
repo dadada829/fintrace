@@ -8,6 +8,8 @@ from decimal import Decimal
 from typing import Any
 
 from app.facts.note_balances import balance_topic
+from app.facts.note_fees import FEE_EXPENSE_METRIC, FEE_NAMESPACE, FEE_RULES
+from app.facts.note_net_interest import NET_INTEREST
 from app.facts.note_regions import balance_header, row_dates, standalone_label
 from app.ingest.header import header_path_levels
 from app.ingest.models import TableData
@@ -22,9 +24,10 @@ DURATION_RULES = {
     "InterestExpenseNonoperating": ("interest_expense", "duration"),
     "InvestmentIncomeNet": ("investment_income", "duration"),
     "DepreciationDepletionAndAmortization": ("depreciation_amortization", "duration"),
+    NET_INTEREST: ("net_interest_income", "duration"),
 }
 DURATION_METRICS = frozenset(metric for metric, _ in DURATION_RULES.values())
-EXPENSE_METRICS = DURATION_METRICS - {"interest_income", "investment_income"}
+EXPENSE_METRICS = DURATION_METRICS - {"interest_income", "investment_income", "net_interest_income"}
 _LABELS = {
     "research_and_development": r"(?:research and (?:product )?development|"
     r"research development and engineering|"
@@ -188,23 +191,33 @@ def expense_source_sign_conflict(
     metric: str, visible: Decimal | None, bindings: list[dict[str, Any]]
 ) -> bool:
     """只证明负展示格不能直接作负费用；不据此准入或修改主表金额。"""
-    if metric not in EXPENSE_METRICS or visible is None or visible >= 0:
+    if (
+        (metric not in EXPENSE_METRICS and metric != FEE_EXPENSE_METRIC)
+        or visible is None
+        or visible >= 0
+    ):
         return False
     if len(bindings) != 1:
         return False
     binding = bindings[0]
     attrs = dict(binding["attributes"])
     prefix, _, concept = attrs.get("name", "").partition(":")
+    fee = metric == FEE_EXPENSE_METRIC
+    namespace = binding["namespaces"].get(prefix, "")
+    rule = (FEE_RULES if fee else DURATION_RULES).get(concept)
+    namespace_valid = (
+        namespace == FEE_NAMESPACE
+        if fee
+        else bool(re.fullmatch(r"https?://fasb.org/us-gaap/[^/]+", namespace))
+    )
     if (
         len(attrs) != len(binding["attributes"])
         or binding.get("hidden")
         or attrs.get("continuedat")
         or attrs.get("sign", "") != ""
         or any(k.endswith(":nil") and v in {"true", "1"} for k, v in attrs.items())
-        or DURATION_RULES.get(concept) != (metric, "duration")
-        or not re.fullmatch(
-            r"https?://fasb.org/us-gaap/[^/]+", binding["namespaces"].get(prefix, "")
-        )
+        or rule != (metric, "duration")
+        or not namespace_valid
         or not re.fullmatch(r"-?\d{1,2}", attrs.get("scale", "0"))
     ):
         return False
@@ -262,11 +275,19 @@ def duration_label_matches(
 
 
 def duration_period_matches(
-    table: TableData, col: int, start: date, end: date, *, annual_source_matches: bool
+    table: TableData,
+    col: int,
+    start: date,
+    end: date,
+    *,
+    annual_source_matches: bool,
+    local_period: str | None = None,
 ) -> bool:
     """局部中期声明优先拒绝；同原件全年主表不能覆盖冲突列头。"""
-    header = " ".join(header_path_levels(table).get(col, []))
-    headings = " ".join(c for line in table.grid[: table.header_rows] for c in line if c)
+    header = local_period or " ".join(header_path_levels(table).get(col, []))
+    headings = local_period or " ".join(
+        c for line in table.grid[: table.header_rows] for c in line if c
+    )
     if _INTERIM.search(header):
         return False
     local_annual = bool(_ANNUAL.search(header))

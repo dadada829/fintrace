@@ -1,0 +1,12 @@
+{
+  "role": "development",
+  "issuer_ciks": ["811589"],
+  "before_rule_change": true,
+  "original_measurement": "qualification-v1.json",
+  "trigger": "../database-result-v1.json",
+  "reason": "Full-original replay revealed that legacy statement extraction classifies the untagged Average Balances and Net Interest Income Analysis table as balance_sheet. Its Loans row under Average Volume wins over qualified period-end note balances. FBNC exits all independent credit before correcting original column-role semantics; the earlier 8/8 note qualification and successful engineering assertions remain historical, not final business acceptance. PFS is not used for this adjustment.",
+  "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+  "average_cells": [[12,6,4],[12,6,22]],
+  "incorrect_active_values": ["8046681","7902628"],
+  "expected_period_end_values": ["8094676","8150102"]
+}

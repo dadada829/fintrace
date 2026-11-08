@@ -38,6 +38,10 @@ class InlineEvidenceCollector:
         self.resource_id: str | None = None
         self.fact: dict[str, Any] | None = None
 
+    @property
+    def hidden(self) -> bool:
+        return bool(self.stack and self.stack[-1][2])
+
     def start(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         namespace = dict(self.stack[-1][1]) if self.stack else {}
         values = dict(attrs)
@@ -46,7 +50,7 @@ class InlineEvidenceCollector:
                 namespace[name[6:]] = value
         style = "".join((values.get("style") or "").lower().split())
         hidden = (
-            bool(self.stack and self.stack[-1][2])
+            self.hidden
             or tag == "ix:hidden"
             or ("display:none" in style or "visibility:hidden" in style or "hidden" in values)
         )

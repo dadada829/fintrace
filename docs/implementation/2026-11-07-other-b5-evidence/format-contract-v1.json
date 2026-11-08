@@ -1,0 +1,20 @@
+{
+  "registered_before_implementation": true,
+  "schema": "inline-source-v3; optional scope_context.banking_header",
+  "reason": "Real BHRB/HBT continuations lack repeated dates/column roles and repeat plain complete date rows. Preserve original source headers and direct loan introduction across contiguous tables; never derive a visible date from the numeric context.",
+  "fields": {
+    "ordinal": "original header table ordinal",
+    "n_cols": "original header source width",
+    "grid": "unaltered original header rows",
+    "spans": "original header span entries as [coordinate,span] pairs",
+    "introduction": "unaltered direct original paragraph retained across adjacent bank tables and pure page furniture"
+  },
+  "boundaries": [
+    "New substantive paragraph or unrelated table resets continuation",
+    "Only matching original column widths reuse column roles",
+    "Local complete repeated-date region supersedes earlier region; explicit column-year conflicts remain rejected",
+    "Full-width standalone body subtitles are excluded only from the column-header view; original rows remain intact",
+    "Legacy missing banking_header may still qualify complete self-contained tables; missing continuation evidence rejects",
+    "No database or source dataclass field migration; old snapshots retain their original bytes"
+  ]
+}

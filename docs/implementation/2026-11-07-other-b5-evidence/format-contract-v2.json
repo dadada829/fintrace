@@ -1,0 +1,21 @@
+{
+  "registered_before_implementation": true,
+  "schema": "inline-source-v3; optional scope_context.banking_header",
+  "reason": "TCBK retained original has 12 extra entirely empty layout columns on an intervening continuation. Bound amount columns remain below the original header width; every first failure is retained and TCBK already belongs to development.",
+  "fields": {
+    "ordinal": "original header table ordinal",
+    "n_cols": "original header source width",
+    "grid": "unaltered original header rows",
+    "spans": "original header span entries as [coordinate,span] pairs",
+    "introduction": "unaltered direct original paragraph retained across adjacent bank tables and pure page furniture"
+  },
+  "boundaries": [
+    "New substantive paragraph or unrelated table resets continuation",
+    "Reuse original column roles at matching width, or across strictly additional entirely empty trailing layout columns; any nonempty trailing cell breaks inheritance. Preserve original source width and column coordinates.",
+    "Local complete repeated-date region supersedes earlier region; explicit column-year conflicts remain rejected",
+    "Full-width standalone body subtitles are excluded only from the column-header view; original rows remain intact",
+    "Legacy missing banking_header may still qualify complete self-contained tables; missing continuation evidence rejects",
+    "No database or source dataclass field migration; old snapshots retain their original bytes"
+  ],
+  "revision": "v2, before empty-layout-column implementation"
+}

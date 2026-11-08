@@ -1,0 +1,64 @@
+{
+  "application_sha256": "e08effe48f662d660fd3253797830b48c32c71307943da851eaf8fb198678608",
+  "status": "failed full engineering acceptance",
+  "junit": "b52-fees-database-tests-v4.xml",
+  "junit_sha256": "0125e98b7708cde7a3e5bfcc55487668898d08f90b6f39258799a12120e265d8",
+  "cleanup": "b52-fees-database-cleanup-v4.json",
+  "source": {
+    "ticker": "nu",
+    "cik": "1691493",
+    "sha256": "9fae78cfcfdfbd5515ea617e9cc09403ff81a296dd7a27230be679bb0ab81941",
+    "path": "backend/var/samples/other-b52-fees/nu-2024.htm"
+  },
+  "reproduced_original_source_candidates": [
+    {
+      "table": 1039,
+      "role": "rounded selected consolidated data",
+      "authority": "unknown",
+      "usd_millions": [
+        "1886.0",
+        "1589.3",
+        "1237.0"
+      ]
+    },
+    {
+      "table": 1159,
+      "role": "rounded results of operations",
+      "authority": "unknown",
+      "usd_millions": [
+        "1886.0",
+        "1589.3"
+      ]
+    },
+    {
+      "table": 1175,
+      "role": "rounded results of operations",
+      "authority": "unknown",
+      "usd_millions": [
+        "1589.3",
+        "1237.0"
+      ]
+    },
+    {
+      "table": 1604,
+      "role": "audited original group income statement",
+      "authority": "statement",
+      "usd_thousands": [
+        "1886032",
+        "1589264",
+        "1237018"
+      ]
+    },
+    {
+      "table": 1784,
+      "role": "independent original fee note",
+      "authority": "note",
+      "usd_thousands": [
+        "1886032",
+        "1589264",
+        "1237018"
+      ]
+    }
+  ],
+  "observed_database_failure": "Query after original full ingest and repeat returned two active fact views for the same issuer/metric/annual/currency/scope; the second had unknown authority. P2 identity includes original scale, so a rounded summary remains separately active even when statement and exact note correctly deduplicate. Original separate QA schema cleaned."
+}

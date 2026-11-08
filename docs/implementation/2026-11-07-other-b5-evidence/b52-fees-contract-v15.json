@@ -1,0 +1,13 @@
+{
+  "registered_before_implementation": true,
+  "extends": "b52-fees-contract-v14.json",
+  "changes": [
+    "Standalone original gross earnings/incurred subheadings can supply the metric of the existing bounded final Total row. Retain group, annual, concept, unit, and original binding checks.",
+    "Complete net-fee-expense row uses the net metric only when the original standard credit concept is explicitly signed negative and agrees with the visible original amount. Distinct positive-debit gross expense normalization is unchanged.",
+    "A Total column with attached currency multiplier (e.g. Total£m) needs exact same-original statutory primary binding. Currency/scale remain independently checked. Named business or component columns are not expanded."
+  ],
+  "development_sources": [
+    "b52-fees-independent-p/role-transition-v1.json",
+    "b52-fees-independent-q/role-transition-v1.json"
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "app_sha256": "bbb2619765a6772267b87f9c9c93f56768b8b5db7eb0d0509800e7b588b26046",
+  "expected_sha256": "231cf36cfc3b9a6d9dcce61524bce867c693885664be1ab127591088b400a655",
+  "positives": 0,
+  "correct_positive": 0,
+  "negatives": 2,
+  "correct_rejections": 2,
+  "rows": [
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/wsbf-2024.htm",
+        "table_ordinal": 137,
+        "row": 6,
+        "col": 3,
+        "concept": "TimeDeposits",
+        "label": "",
+        "raw_text": "905,539",
+        "expected_qualified": false,
+        "basis": "Dimension, net/fee boundary, component or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/ophc-2024.htm",
+        "table_ordinal": 109,
+        "row": 4,
+        "col": 3,
+        "concept": "TimeDeposits",
+        "label": "Total",
+        "raw_text": "281,940",
+        "expected_qualified": false,
+        "basis": "Dimension, net/fee boundary, component or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    }
+  ],
+  "formal_unseen": false,
+  "database_calls": 0,
+  "model_calls": 0,
+  "sample_role": "See registration and later role transitions; a replay is not a new independent trial"
+}

@@ -63,7 +63,7 @@ async def test_note_validation_precedes_same_value_duplicate(cases, monkeypatch,
         ),
         execute=AsyncMock(
             side_effect=[
-                SimpleNamespace(all=lambda: [(table.ordinal, metadata)]),
+                SimpleNamespace(all=lambda: [(table.ordinal, table.extractor, metadata)]),
                 SimpleNamespace(scalar_one_or_none=lambda: existing),
             ]
         ),

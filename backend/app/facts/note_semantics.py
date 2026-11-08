@@ -23,6 +23,12 @@ from app.facts.note_balances import (
     finite_total_proven,
     row_dates,
 )
+from app.facts.note_banking import (
+    BANKING_RULES,
+    banking_header,
+    banking_label_matches,
+    capture_banking_headers,
+)
 from app.facts.note_cashflows import (
     CASH_FLOW_RULES,
     capture_cashflow_headers,
@@ -46,6 +52,17 @@ from app.facts.note_durations import (
     duration_label_matches,
     duration_period_matches,
 )
+from app.facts.note_fees import (
+    FEE_EXPENSE,
+    FEE_NAMESPACE,
+    FEE_RULES,
+    capture_fee_primary_sources,
+    capture_fee_sections,
+    fee_annual_period_matches,
+    fee_nature_expense_annual,
+    fee_period_header,
+    fee_scope_matches,
+)
 from app.facts.note_investments import (
     INVESTMENT_RULES,
     investment_dot_decimal,
@@ -61,6 +78,14 @@ from app.facts.note_maturities import (
     maturity_primary_proven,
     maturity_primary_required,
 )
+from app.facts.note_net_interest import (
+    NET_INTEREST,
+    capture_net_interest_headers,
+    net_interest_bridge_agrees,
+    net_interest_column_proof,
+    net_interest_primary_agrees,
+    net_interest_region,
+)
 from app.facts.note_regions import balance_row_days
 from app.ingest.models import BlockData, BlockKind, Extractor, TableData
 from app.ingest.normalize import normalize_text, parse_number
@@ -75,7 +100,9 @@ _RULES = {
     **INVESTMENT_RULES,
     **DEBT_RULES,
     **DURATION_RULES,
+    **FEE_RULES,
     **CASH_FLOW_RULES,
+    **BANKING_RULES,
 }
 
 
@@ -216,9 +243,11 @@ def _total_with_topic(table: TableData, row: int, col: int, concept: str, label:
 
 _RAW_INCOME_TITLE = re.compile(
     r"(?:(?:consolidated stat\s*ements? of|statements? of consolidated) "
-    r"(?:income(?: \(loss\))?|operations|earnings)(?: and (?:other )?comprehensive income)?|"
+    r"(?:income(?: \(loss\))?|profit or loss|operations|earnings)"
+    r"(?: and (?:other )?comprehensive income)?|"
     r"consolidated results of operations|consolidated (?:income|earnings) statements?)"
-    r"(?: for (?:the )?years? ended [A-Za-z]+ \d{1,2},?)?",
+    r"(?: for (?:the )?years? ended (?:[A-Za-z]+ \d{1,2},?|\d{1,2} [A-Za-z]+)"
+    r"(?: \d{4}(?:,? (?:and )?\d{4})*)?)?",
     re.I,
 )
 
@@ -516,9 +545,12 @@ def qualify_note(
     name = attrs.get("name", "")
     prefix, _, concept = name.partition(":")
     namespace = binding["namespaces"].get(prefix)
-    if concept not in _RULES or not re.fullmatch(
-        r"https?://fasb.org/us-gaap/[^/]+", namespace or ""
-    ):
+    namespace_valid = (
+        namespace == FEE_NAMESPACE
+        if concept in FEE_RULES
+        else bool(re.fullmatch(r"https?://fasb.org/us-gaap/[^/]+", namespace or ""))
+    )
+    if concept not in _RULES or not namespace_valid:
         return None, "unsupported_type"
     if binding.get("hidden") or attrs.get("continuedat") or attrs.get("xsi:nil") in {"true", "1"}:
         return None, "ambiguous_binding"
@@ -555,7 +587,14 @@ def qualify_note(
         )
         for b in evidence.scope_context["blocks"]
     ]
-    if resolve_scopes([table], blocks).get(table.ordinal) is not Scope.CONSOLIDATED:
+    excluded: set[int] = set()
+    group_scope = (
+        resolve_scopes([table], blocks, excluded_groups=excluded).get(table.ordinal)
+        is Scope.CONSOLIDATED
+    )
+    if table.ordinal in excluded or (
+        not group_scope and concept != NET_INTEREST and concept not in FEE_RULES
+    ):
         return None, "scope_unproven"
     metric, kind = _RULES[concept]
     if concept == "IncomeTaxExpenseBenefit":
@@ -568,7 +607,39 @@ def qualify_note(
     from app.facts.source_semantics import source_row_label
 
     label = normalize_text(source_row_label(table, row)).casefold().strip()
-    if concept in CASH_FLOW_RULES:
+    net_interest_proof = None
+    net_interest_period = None
+    nature_expense_annual = False
+    if concept == NET_INTEREST:
+        net_interest_header, net_interest_period = net_interest_region(table, row)
+        net_interest_proof = net_interest_column_proof(
+            table,
+            net_interest_header,
+            col,
+            label,
+            _local_introduction(table),
+            group_scope=group_scope,
+        )
+        label_ok = net_interest_proof is not None
+    elif concept in FEE_RULES:
+        nature_expense_annual = (
+            concept == FEE_EXPENSE
+            and group_scope
+            and fee_nature_expense_annual(table, row, label, context)
+        )
+        label_ok = fee_scope_matches(
+            table,
+            row,
+            col,
+            concept,
+            label,
+            attrs["contextref"],
+            group_scope=group_scope,
+            nature_expense_annual=nature_expense_annual,
+        )
+    elif concept in BANKING_RULES:
+        label_ok = banking_label_matches(table, row, col, concept, _local_introduction(table))
+    elif concept in CASH_FLOW_RULES:
         label_ok = cashflow_label_matches(table, row, col, concept, _local_introduction(table))
     elif concept in DURATION_RULES:
         label_ok = duration_label_matches(table, row, col, concept, _local_introduction(table))
@@ -601,17 +672,29 @@ def qualify_note(
             )
             # 年度资格来自原始列头/标题；日数只作额外拒绝异常期间的防线。
             headings = " ".join(cell for r in table.grid[: table.header_rows] for cell in r if cell)
-            if concept in DURATION_RULES or concept in CASH_FLOW_RULES:
+            if concept in DURATION_RULES or concept in CASH_FLOW_RULES or concept in FEE_RULES:
                 annual_ok = duration_period_matches(
                     table,
                     col,
                     period_start,
                     period_end,
+                    local_period=net_interest_period,
                     annual_source_matches=_annual_source_matches(
                         evidence.scope_context,
                         period_start,
                         period_end,
-                        header_year=period_end.year if concept in CASH_FLOW_RULES else None,
+                        header_year=(
+                            period_end.year
+                            if concept in CASH_FLOW_RULES or concept in FEE_RULES
+                            else None
+                        ),
+                    )
+                    or nature_expense_annual
+                    or (
+                        concept in FEE_RULES
+                        and fee_annual_period_matches(
+                            evidence.scope_context, period_start, period_end
+                        )
                     )
                     or (
                         concept in CASH_FLOW_RULES
@@ -640,17 +723,24 @@ def qualify_note(
     header = " ".join(header_path_levels(table).get(col, []))
     if concept in CASH_FLOW_RULES:
         header = cashflow_header(table, row, col)
-    elif concept in DURATION_RULES:
+    elif concept in DURATION_RULES or concept in FEE_RULES:
         # 全年合计可用同一原始表头区域的唯一完整日期；显式列年冲突仍保留。
-        header = duration_header(table, col, row=row)
+        header = (
+            fee_period_header(table, row, col)
+            if concept in FEE_RULES
+            else net_interest_period or duration_header(table, col, row=row)
+        )
     if (
         concept in BALANCE_RULES
         or concept in MATURITY_RULES
         or concept in INVESTMENT_RULES
         or concept in DEBT_RULES
+        or concept in BANKING_RULES
     ):
         header = (
-            investment_header(table, row, col)
+            banking_header(table, row, col)
+            if concept in BANKING_RULES
+            else investment_header(table, row, col)
             if concept in INVESTMENT_RULES
             else debt_header(table, row, col, concept, period_end)
             if concept in DEBT_RULES
@@ -708,6 +798,8 @@ def qualify_note(
             or concept in DEBT_RULES
             or concept in DURATION_RULES
             or concept in CASH_FLOW_RULES
+            or concept in BANKING_RULES
+            or concept in FEE_RULES
         ) and investment_dot_decimal(binding)
         if (local != "num-dot-decimal" and not fixed_zero and not dot_decimal) or not re.fullmatch(
             r"https?://www.xbrl.org/inlineXBRL/transformation/[^/]+",
@@ -728,8 +820,7 @@ def qualify_note(
     signed = -abs(raw_number) if attrs.get("sign") == "-" else raw_number
     exponent = int(attrs.get("scale", "0"))
     if (
-        concept in DURATION_RULES
-        and metric in EXPENSE_METRICS
+        (concept == FEE_EXPENSE or (concept in DURATION_RULES and metric in EXPENSE_METRICS))
         and signed > 0
         and visible < 0
         and signed * Decimal(10) ** exponent == -visible * table.scale
@@ -751,6 +842,14 @@ def qualify_note(
     comparison = abs(visible) if concept in CASH_FLOW_RULES else visible
     if signed * Decimal(10) ** exponent != comparison * table.scale:
         return None, "value_mismatch"
+    if net_interest_proof == "primary" and not net_interest_primary_agrees(
+        table, attrs, visible * table.scale
+    ):
+        return None, "scope_unproven"
+    if net_interest_proof == "bridge" and not net_interest_bridge_agrees(
+        table, row, col, attrs, visible * table.scale
+    ):
+        return None, "scope_unproven"
     if concept == "FiniteLivedIntangibleAssetsNet" and not finite_total_proven(
         table, period_end, visible * table.scale
     ):
@@ -772,6 +871,8 @@ def qualify_note(
         or not debt_scope_proven(table, row, col, concept, period_end, visible * table.scale)
     ):
         return None, "debt_scope_unproven"
+    if concept in BANKING_RULES and visible < 0:
+        return None, "value_mismatch"
     return NoteValue(
         metric,
         visible,
@@ -810,7 +911,9 @@ def bind_note_scope(
     ]
     annual_sources = _annual_sources(parsed, layout_tables=layout_tables)
     duration_headers = capture_duration_headers(parsed)
+    net_interest_headers = capture_net_interest_headers(parsed.tables, duration_headers)
     cashflow_headers = capture_cashflow_headers(parsed)
+    banking_headers = capture_banking_headers(parsed)
     source_tables = {t.ordinal: t for t in parsed.tables}
     for table in parsed.tables:
         if table.currency is None and (proof := cashflow_headers.get(table.ordinal)):
@@ -818,6 +921,10 @@ def bind_note_scope(
             table.currency = source_tables[proof["ordinal"]].currency
     balance_sources = capture_balance_sources(parsed)
     sections = capture_sections(parsed, layout_tables=layout_tables)
+    fee_sections = capture_fee_sections(parsed, layout_tables or [])
+    fee_primary_sources = capture_fee_primary_sources(
+        parsed, layout_tables or [], identity.name if identity and identity.name else ""
+    )
     for table in parsed.tables:
         e = table.inline_source_evidence
         if (
@@ -825,7 +932,7 @@ def bind_note_scope(
             and (
                 table.statement_kind.value == "other"
                 or any(
-                    concept in DURATION_RULES or concept in CASH_FLOW_RULES
+                    concept in DURATION_RULES or concept in CASH_FLOW_RULES or concept in FEE_RULES
                     for concept in table.cell_concepts.values()
                 )
             )
@@ -872,6 +979,18 @@ def bind_note_scope(
                     else duration_headers.get(table.ordinal)
                 ),
             }
+            if table.ordinal in banking_headers:
+                e.scope_context["banking_header"] = banking_headers[table.ordinal]
+            if table.ordinal in net_interest_headers:
+                e.scope_context["net_interest_group_header"] = net_interest_headers[table.ordinal]
+            if (
+                identity
+                and identity.name
+                and any(c in FEE_RULES for c in table.cell_concepts.values())
+            ):
+                e.scope_context["fee_issuer_name"] = identity.name
+                e.scope_context["fee_section_tables"] = fee_sections
+                e.scope_context["fee_primary_sources"] = fee_primary_sources
             # 弱表头探测可能把首个“as of 日期 + 金额”余额行计作表头。
             # 仅完整资格已成立的 B1 原格可恢复数据行，先于 row chunk 构建。
             for (row, col), concept in table.cell_concepts.items():

@@ -1,0 +1,9 @@
+{
+  "registered_before_implementation": true,
+  "extends": "b52-fees-contract-v2.json",
+  "reason": "Full original fee proof diagnostics exceed the historical 2 MiB decoded cap: DB 3728942 bytes, HSBC 3882710, BARC 3620106; zlib sizes are 513978, 646495, 630753 bytes respectively. These are diagnostic source snapshots, not final acceptance results.",
+  "fee_proof_version": "p5-b52-fee-expense-v1",
+  "decoded_fee_payload_limit_bytes": 8388608,
+  "encoded_payload_limit_bytes": 2097152,
+  "compatibility": "Only the new fee proof uses the 8 MiB decoded envelope. Existing B3/B4 proof versions retain the original 2 MiB decoded bound. Preserve complete original blocks, source bindings, units and raw geometry with lossless compression; no evidence trimming, inferred flags or financial value changes. Qualify the restored original again before admitting the sign transform."
+}

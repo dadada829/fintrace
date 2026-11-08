@@ -43,7 +43,9 @@ from app.ingest.models import (
 )
 from app.ingest.normalize import (
     detect_currency,
+    detect_explicit_currency,
     detect_period_hint,
+    detect_report_currencies,
     detect_unit_scale,
     normalize_text,
     parse_number,
@@ -124,7 +126,24 @@ def detect_source_kind(data: bytes, filename: str | None = None) -> SourceKind:
     return SourceKind.UNKNOWN
 
 
-def _enrich_table(table: TableData) -> TableData:
+def _visible_currency_hint(table: TableData, hidden_rows: set[int] | None) -> str:
+    # 排版隐藏行不提供币种线索，原表网格及坐标保留。
+    # 首个金额行只保留金额及货币符号，剔除可能声明另一币种的行名。
+    return " ".join(
+        cell
+        for r, line in enumerate(table.grid[: max(table.header_rows, 1) + 1])
+        if hidden_rows is None or r not in hidden_rows
+        for cell in line
+        if cell
+        and (
+            r < table.header_rows
+            or parse_number(cell) is not None
+            or cell.strip() in {"$", "€", "¥", "£"}
+        )
+    )
+
+
+def _enrich_table(table: TableData, *, hidden_rows: set[int] | None = None) -> TableData:
     """给单张表补齐分类、质量、表头、口径线索。
 
     顺序有依赖，不能随手调换：
@@ -158,19 +177,7 @@ def _enrich_table(table: TableData) -> TableData:
     table.scale = scale or table.scale
     # PDF page context may already have resolved an ambiguous "$" from a
     # nearby explicit currency declaration. Keep that stronger evidence.
-    # 首个金额行的证券发行币种不是整表币种；数据行只保留金额/货币符号。
-    currency_hint = " ".join(
-        cell
-        for r, line in enumerate(hint_rows)
-        for cell in line
-        if cell
-        and (
-            r < table.header_rows
-            or parse_number(cell) is not None
-            or cell.strip() in {"$", "€", "¥", "£"}
-        )
-    )
-    table.currency = table.currency or detect_currency(currency_hint)
+    table.currency = table.currency or detect_currency(_visible_currency_hint(table, hidden_rows))
     if (
         table.currency is None
         and table.extractor in {Extractor.PDF_LINES, Extractor.PDF_TEXT}
@@ -212,19 +219,40 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
     result.warnings.extend(decode_warnings)
     registrant_names: set[str] = set()
     layout_tables: list[TableData] = []
+    hidden_rows: dict[int, set[int]] = {}
     raw_tables, blocks = extract_tables_and_blocks(
-        html, registrant_names=registrant_names, layout_tables=layout_tables
+        html,
+        registrant_names=registrant_names,
+        layout_tables=layout_tables,
+        hidden_rows=hidden_rows,
     )
     registrant_name = next(iter(registrant_names)) if len(registrant_names) == 1 else None
-    tables = [_enrich_table(table) for table in raw_tables]
+    tables = [
+        _enrich_table(table, hidden_rows=hidden_rows.get(table.ordinal)) for table in raw_tables
+    ]
     from app.ingest.inline_xbrl import annotate_inline_context
 
     annotate_inline_context(tables, html)
+    report_currencies = {
+        currency for block in blocks for currency in detect_report_currencies(block.text)
+    }
     # 无显式表头币种时，仅同表全部原始金额绑定的唯一币种可补证。
     for table in tables:
         currencies = set(table.cell_currencies.values())
-        if table.currency is None and len(currencies) == 1:
-            table.currency = next(iter(currencies))
+        if len(currencies) != 1:
+            continue
+        currency = next(iter(currencies))
+        if table.currency is None or (
+            table.currency == "USD"
+            and currency in {"AUD", "CAD", "HKD", "NZD", "SGD"}
+            and currencies == report_currencies
+            and detect_explicit_currency(
+                _visible_currency_hint(table, hidden_rows.get(table.ordinal))
+            )
+            is None
+        ):
+            # 明确列报币种与同表原始金额绑定共同解释裸美元符号。
+            table.currency = currency
     # inline XBRL 的唯一报告币种是显式元数据；多币种文件不能作此继承。
     measures = re.findall(r"<[^>]*measure[^>]*>\s*iso4217:([A-Z]{3})\s*</", html)
     if len(set(measures)) == 1:
@@ -302,7 +330,9 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
                     if context_table.title is None:
                         context_table.title = nearby_title
                         # 独立标题可能是唯一报表锚点；挂上标题后重新按分类补齐表头。
-                        _enrich_table(context_table)
+                        _enrich_table(
+                            context_table, hidden_rows=hidden_rows.get(context_table.ordinal)
+                        )
                     context_table.source_authority = "statement"
                     if statement_currency is not None:
                         context_table.currency = statement_currency

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="5.469" timestamp="2026-11-07T17:15:08.527839+08:00" hostname="wyh"><testcase classname="tests.test_note_fees" name="test_bare_net_total_needs_complete_original_trio" time="4.950"><failure message="AssertionError: assert ('unsupported_type' is None)">def test_bare_net_total_needs_complete_original_trio():
+        ref = reference("blx", "net_fee_commission_income")
+        table = copy.deepcopy(source_table(ref))
+        value, reason = qualify_note(table, ref["row"], ref["col"])
+&gt;       assert reason is None and value.value == Decimal(ref["value"])
+E       AssertionError: assert ('unsupported_type' is None)
+
+tests\test_note_fees.py:235: AssertionError</failure></testcase></testsuite></testsuites>

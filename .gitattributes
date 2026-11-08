@@ -90,9 +90,9 @@ docs/implementation/2026-10-3*-other-*/** -text -whitespace
 docs/implementation/2026-10-30-pdf-text-recovery-evidence/** -text -whitespace
 
 # B2.2 生产器身份绑定验收源字节；这三份 CRLF 源码逐字交付。
-backend/app/facts/note_balances.py -text
-backend/app/facts/note_semantics.py -text
-backend/app/facts/source_snapshot.py -text
+backend/app/facts/note_balances.py -text whitespace=cr-at-eol
+backend/app/facts/note_semantics.py -text whitespace=cr-at-eol
+backend/app/facts/source_snapshot.py -text whitespace=cr-at-eol
 
 # B2.3 frozen original reference and validation receipts.
 docs/implementation/2026-11-02-other-b23-evidence/** -text -whitespace
@@ -105,3 +105,5 @@ docs/implementation/2026-11-05-other-b3-c5-evidence/** -text -whitespace
 
 # B4 冻结预期、失败与真实流水线收据按原始字节封存。
 docs/implementation/2026-11-05-other-b4-evidence/** -text -whitespace
+docs/implementation/2026-11-07-other-b5-evidence/** -text -whitespace
+backend/tests/test_note_fees_integration.py -text whitespace=cr-at-eol

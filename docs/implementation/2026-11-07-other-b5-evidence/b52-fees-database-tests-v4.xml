@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2415.345" timestamp="2026-11-07T18:26:12.709877+08:00" hostname="wyh"><testcase classname="tests.test_note_fees_integration" name="test_original_fees_persist_and_replay[contract0]" time="2414.384"><failure message="AssertionError: assert (2 == 1)&#10; +  where 2 = len([FactView(fact_id=UUID('19249fdd-af45-444e-b444-fc4c10314091'), entity_id=UUID('0fc6f28b-286c-46af-aa94-a25fc2b641fc')...('aaec6dce-a1b4-4e73-ba0c-eb5737f0f12b')), chosen_reason=None, source_authority='unknown', source_format='html_table')])">contract = (async_sessionmaker(class_='AsyncSession', bind=&lt;sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x000001B39215F11...at 0x000001B3922C7450&gt;, autoflush=True, expire_on_commit=False), [], 'other_contract_8117869e035c413d83bb5d9d0ac4c9f8')
+
+    @pytest.mark.parametrize("contract", [set()], indirect=True)
+    async def test_original_fees_persist_and_replay(contract):
+        factory, reader, _, schema = contract
+        code = producer_digest()
+        plan_path = Path(
+            os.environ.get("FINTRACE_B52_FEES_DATABASE_PLAN", BASE / "b52-fees-database-plan-v1.json")
+        )
+        plan_bytes = await asyncio.to_thread(plan_path.read_bytes)
+        plan = json.loads(plan_bytes)
+        test_bytes = await asyncio.to_thread(Path(__file__).read_bytes)
+        assert plan["application_sha256"] == code
+        assert plan["test_sha256"] == hashlib.sha256(test_bytes).hexdigest()
+        for expected in plan["frozen_expectations"]:
+            expected_bytes = await asyncio.to_thread((ROOT / expected["path"]).read_bytes)
+            assert hashlib.sha256(expected_bytes).hexdigest() == expected["sha256"]
+        receipts = []
+        for source in plan["sources"]:
+            raw = await asyncio.to_thread((ROOT / source["path"]).read_bytes)
+            assert hashlib.sha256(raw).hexdigest() == source["sha256"]
+            parsed = parse_html_filing(raw)
+            replay = restore_source(*freeze_source(parsed))
+            candidates, _ = extract_facts(replay.tables, replay.blocks)
+            del replay
+            notes = {
+                (c.source_table_ordinal, c.source_cell): c
+                for c in candidates
+                if c.source_authority == "note" and c.metric_code in FEE_METRICS
+            }
+            refs = source["references"]
+            assert all((r["table_ordinal"], (r["row"], r["col"])) in notes for r in refs)
+            async with factory() as session:
+                outcome = await store_document(session, data=raw, result=parsed)
+                assert outcome.created
+                entity = Entity(name="B5.2 手续费隔离验收", cik=source["cik"])
+                session.add(entity)
+                await session.flush()
+                first = await run_facts_pipeline(
+                    session,
+                    entity_id=entity.entity_id,
+                    document_id=outcome.doc_id,
+                    parsed=parsed,
+                    entity_key=source["cik"],
+                    llm=None,
+                )
+                assert first.commit.written &gt; 0
+                await session.commit()
+            async with factory() as session:
+                repeated = await run_facts_pipeline(
+                    session,
+                    entity_id=entity.entity_id,
+                    document_id=outcome.doc_id,
+                    parsed=parsed,
+                    entity_key=source["cik"],
+                    llm=None,
+                )
+                assert repeated.commit.written == repeated.commit.superseded == 0
+                for candidate in {c.metric_code: c for c in notes.values()}.values():
+                    for metric in FEE_METRICS - {candidate.metric_code}:
+                        # gap 按原格和原因去重；每个指标变异独立回滚，再断言新拒绝收据。
+                        async with session.begin_nested() as trial:
+                            forged = await commit_facts(
+                                session,
+                                entity_id=entity.entity_id,
+                                document_id=outcome.doc_id,
+                                candidates=[replace(candidate, metric_code=metric)],
+                            )
+                            assert forged.gaps == 1 and forged.written == forged.duplicates == 0
+                            await trial.rollback()
+                await session.rollback()
+            verified = []
+            async with reader() as session:
+                tables = await _load_note_tables(
+                    session, outcome.doc_id, {ref["table_ordinal"] for ref in refs}
+                )
+                for ref in refs:
+                    table = tables[ref["table_ordinal"]]
+                    assert not table.cell_concepts
+                    note, reason = qualify_note(
+                        table,
+                        ref["row"],
+                        ref["col"],
+                        entity_cik=source["cik"],
+                        source_hash=source["sha256"],
+                    )
+                    assert reason is None
+                    assert (note.metric_code, note.value, note.unit, note.scale, note.currency) == (
+                        ref["metric_code"],
+                        Decimal(ref["value"]),
+                        ref["unit"],
+                        ref["scale"],
+                        ref["currency"],
+                    )
+                    start, end = (date.fromisoformat(ref[k]) for k in ("period_start", "period_end"))
+                    assert (note.period_start, note.period_end) == (start, end)
+                    views = await query_facts(
+                        session,
+                        entity_id=entity.entity_id,
+                        metric_code=note.metric_code,
+                        period_start=start,
+                        period_end=end,
+                        period_type="duration",
+                        scope="consolidated",
+                        currency=note.currency,
+                    )
+&gt;                   assert len(views) == 1 and views[0].scaled_value == note.value * note.scale
+E                   AssertionError: assert (2 == 1)
+E                    +  where 2 = len([FactView(fact_id=UUID('19249fdd-af45-444e-b444-fc4c10314091'), entity_id=UUID('0fc6f28b-286c-46af-aa94-a25fc2b641fc')...('aaec6dce-a1b4-4e73-ba0c-eb5737f0f12b')), chosen_reason=None, source_authority='unknown', source_format='html_table')])
+
+tests\test_note_fees_integration.py:141: AssertionError</failure></testcase></testsuite></testsuites>

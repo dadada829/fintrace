@@ -61,6 +61,7 @@ class _RawTable:
     context_refs: dict[tuple[int, int], str] = field(default_factory=dict)
     concepts: dict[tuple[int, int], str] = field(default_factory=dict)
     inline_bindings: dict[tuple[int, int], list[dict[str, Any]]] = field(default_factory=dict)
+    hidden_rows: set[int] = field(default_factory=set)
 
 
 class TableCollector(HTMLParser):
@@ -128,6 +129,8 @@ class TableCollector(HTMLParser):
             self._row = []
             self._col = 0
             self._row_index = len(self._stack[-1].rows)
+            if self.inline.hidden:
+                self._stack[-1].hidden_rows.add(self._row_index)
             # 新行开头可能有上一行 rowspan 继承下来的格子（占据第 0 列起）
             self._emit_inherited_at_current_col()
         elif tag in ("td", "th") and self._row is not None and self._stack:

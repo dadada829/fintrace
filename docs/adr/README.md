@@ -1,6 +1,6 @@
 # ADR 索引
 
-当前 other（2026-11-07）：**B2、B3 整体验收关闭（用户确认）；B4 首批三类现金支付验收通过**。原始失败与分候选证据保留，未覆盖的扩展不追认为已支持。WR/F-03、正式评测及生产仍开放；后续为 B5 与 C 来源扩展。见[B4 验收记录](../implementation/2026-11-05-other-table-b4.md)。
+截至 2026-11-08，**other 的 B2、B3 整体验收关闭（用户确认），B4 首批三类现金支付验收通过**。**B5.1 贷款与存款、B5.2 净利息的独立与隔离真库验收通过**。手续费 v15 工程验收通过，独立支出覆盖为 1/2 家，收入和净额各为 0/2 家。WR/F-03、正式评测与生产启用单列。见[B5 当前记录](../implementation/2026-11-07-other-table-b5.md)。
 
 实施顺序与分批门槛见 [ADR-0069](0069-first-batch-note-evidence-contract.md)；历史及当前阶段分别见 [B2.1](../implementation/2026-10-31-other-table-b2.md)、[B2.2](../implementation/2026-10-31-other-table-b22.md)、[B2.3](../implementation/2026-11-02-other-table-b23.md)。
 

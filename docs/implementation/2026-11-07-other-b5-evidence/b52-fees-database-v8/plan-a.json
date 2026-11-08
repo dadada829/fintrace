@@ -1,0 +1,273 @@
+{
+  "application_sha256": "be2b457f12107d2bd491e312a6e477ba9855829be2876223f4e9d410b676bf96",
+  "test_sha256": "46c1f56fc32553666e79189fe841957cd5ad7f12c38a867ecaff88071ebd9e17",
+  "candidate": "b52-fees-candidate-v13.json",
+  "scope": "Eleven complete raw filings in existing QA database, three independently owned temporary schemas; preserves the entire v12 scope and adds the newly repaired Marex original. Same normal full ingestion, duplicate checks, write gates, P2/P5 and source readback.",
+  "frozen_expectations": [
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-development-expected-v1.json",
+      "sha256": "6c954241563bd3c2816a0dd5e70ec79c2bfee4c6305eeb351c34350618da2de4"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-d/independent-expected.json",
+      "sha256": "e9d353c256ce6a351513bf623a0a873d8e9a5516c63bfb2ca9be3f43363f1275"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-h/independent-expected.json",
+      "sha256": "18442788660633b95894560c1042b02f49d2bdd161dfac8fd3a2ab4c43a740fe"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-i/independent-expected.json",
+      "sha256": "041373465af87a6a5165e9fcb136d71f2e27ae17a09debafe3c65b0b4d9e5249"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-m/independent-expected.json",
+      "sha256": "7e829109499127177388e3e6e08693f908af344df8fbbfec606f48c3fc4169e4"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-l/independent-expected.json",
+      "sha256": "6d4a7e94b05a83f88c935bca4af7bdbbc5693b79bb6e158316edf0a89191a06d"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-o/independent-expected.json",
+      "sha256": "f6486516e9b7ee97e14c58c0b3723c0e1ca487d9b2b68d5ed82d5e0c69ef6893"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-p/independent-expected.json",
+      "sha256": "6c509f476fd399ac7dff1fe6b354ec3360183bce68e838c64438c96e00b76a56"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-q/independent-expected.json",
+      "sha256": "ed6267f088dc4b627884bc46e43b37c0dae18d9d721c6913ac8cf6e04787a071"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-s/independent-expected.json",
+      "sha256": "193b6f894e3325a8ec133e6879be173d55e8d6b001c19b67bf899b3e992602d3"
+    }
+  ],
+  "sources": [
+    {
+      "ticker": "san",
+      "cik": "891478",
+      "url": "https://www.sec.gov/Archives/edgar/data/891478/000089147825000054/san-20241231.htm",
+      "path": "backend/var/samples/other-b52-fees/san-2024.htm",
+      "sha256": "9b94a76738afbec9fb1bc210db889c086b77f55144d2207c0530c59d00796ba8",
+      "bytes": 50422839,
+      "name": "Banco Santander, S.A.",
+      "role": "development-mechanism-regression",
+      "references": [
+        {
+          "source": "backend/var/samples/other-b52-fees/san-2024.htm",
+          "table_ordinal": 2028,
+          "row": 27,
+          "col": 3,
+          "concept": "FeeAndCommissionIncome",
+          "label": "",
+          "raw_text": "17,602",
+          "expected_qualified": true,
+          "metric_code": "fee_commission_income",
+          "value": "17602",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "EUR",
+          "basis": "Complete annual original consolidated fee total or statutory reconciliation. Amount is the original standardized binding with visible source sign preserved as evidence. Independently reported net amount."
+        },
+        {
+          "source": "backend/var/samples/other-b52-fees/san-2024.htm",
+          "table_ordinal": 2029,
+          "row": 11,
+          "col": 3,
+          "concept": "FeeAndCommissionExpense",
+          "label": "",
+          "raw_text": "4,592",
+          "expected_qualified": true,
+          "metric_code": "fee_commission_expense",
+          "value": "4592",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "EUR",
+          "basis": "Complete annual original consolidated fee total or statutory reconciliation. Amount is the original standardized binding with visible source sign preserved as evidence. Independently reported net amount."
+        },
+        {
+          "source": "backend/var/samples/other-b52-fees/san-2024.htm",
+          "table_ordinal": 2151,
+          "row": 5,
+          "col": 3,
+          "concept": "FeeAndCommissionIncomeExpense",
+          "label": "Net fee income",
+          "raw_text": "13,010",
+          "expected_qualified": true,
+          "metric_code": "net_fee_commission_income",
+          "value": "13010",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "EUR",
+          "basis": "Complete annual original consolidated fee total or statutory reconciliation. Amount is the original standardized binding with visible source sign preserved as evidence. Independently reported net amount."
+        }
+      ]
+    },
+    {
+      "ticker": "sek",
+      "cik": "352960",
+      "url": "https://www.sec.gov/Archives/edgar/data/352960/000141057825000200/sek-20241231x20f.htm",
+      "path": "backend/var/samples/other-b52-fees/sek-2024.htm",
+      "sha256": "86771d03d22bfea04d516eff62703d0e82a99f3f9e5733f27a0b5622dfbbabaf",
+      "bytes": 9873313,
+      "name": "SWEDISH EXPORT CREDIT CORP /SWED/",
+      "form": "20-F",
+      "role": "development-original-repair-regression",
+      "references": [
+        {
+          "source": "backend/var/samples/other-b52-fees/sek-2024.htm",
+          "table_ordinal": 131,
+          "row": 4,
+          "col": 2,
+          "concept": "FeeAndCommissionIncome",
+          "label": "Total",
+          "raw_text": " 6",
+          "expected_qualified": true,
+          "metric_code": "fee_commission_income",
+          "value": "6",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "SEK",
+          "basis": "Complete original Group annual note 3, with separate income and gross-expense totals and the independently bound net expense. The gross expense presentation is a debit deduction, while the original credit balance net result has sign=- and remains negative."
+        },
+        {
+          "source": "backend/var/samples/other-b52-fees/sek-2024.htm",
+          "table_ordinal": 131,
+          "row": 10,
+          "col": 2,
+          "concept": "FeeAndCommissionExpense",
+          "label": "Total",
+          "raw_text": " -52",
+          "expected_qualified": true,
+          "metric_code": "fee_commission_expense",
+          "value": "52",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "SEK",
+          "basis": "Complete original Group annual note 3, with separate income and gross-expense totals and the independently bound net expense. The gross expense presentation is a debit deduction, while the original credit balance net result has sign=- and remains negative."
+        },
+        {
+          "source": "backend/var/samples/other-b52-fees/sek-2024.htm",
+          "table_ordinal": 131,
+          "row": 11,
+          "col": 2,
+          "concept": "FeeAndCommissionIncomeExpense",
+          "label": "Net fee and commissions expense1 ​",
+          "raw_text": " -46",
+          "expected_qualified": true,
+          "metric_code": "net_fee_commission_income",
+          "value": "-46",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "SEK",
+          "basis": "Complete original Group annual note 3, with separate income and gross-expense totals and the independently bound net expense. The gross expense presentation is a debit deduction, while the original credit balance net result has sign=- and remains negative."
+        }
+      ]
+    },
+    {
+      "ticker": "smfg",
+      "cik": "1022837",
+      "url": "https://www.sec.gov/Archives/edgar/data/1022837/000119312525149706/d927785d20f.htm",
+      "path": "backend/var/samples/other-b52-fees/smfg-2025.htm",
+      "sha256": "446ff17a094de0d91c428eba15a1b1d0d3f7c00f97ee052f250c83e9cb2b6559",
+      "bytes": 12880216,
+      "name": "SUMITOMO MITSUI FINANCIAL GROUP, INC.",
+      "form": "20-F",
+      "role": "development-original-repair-regression",
+      "references": [
+        {
+          "source": "backend/var/samples/other-b52-fees/smfg-2025.htm",
+          "table_ordinal": 621,
+          "row": 18,
+          "col": 3,
+          "concept": "FeeAndCommissionIncome",
+          "label": "Total fee and commission income",
+          "raw_text": "1,631,319",
+          "expected_qualified": true,
+          "basis": "Original group annual note 28; full fee-income total, fiscal years April 1 to March 31, printed JPY symbols, independent JPY unit binding, millions. Original leading dollar signs belong to a visibility:hidden layout spacer and are not a USD declaration. Expense total and net in this note use issuer extensions and remain out of the frozen three-standard-element scope. Income-statement originals are not note candidates; other bindings are components, parent or loans adjustments.",
+          "metric_code": "fee_commission_income",
+          "value": "1631319",
+          "period_start": "2024-04-01",
+          "period_end": "2025-03-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "JPY"
+        },
+        {
+          "source": "backend/var/samples/other-b52-fees/smfg-2025.htm",
+          "table_ordinal": 621,
+          "row": 18,
+          "col": 7,
+          "concept": "FeeAndCommissionIncome",
+          "label": "Total fee and commission income",
+          "raw_text": "1,469,847",
+          "expected_qualified": true,
+          "basis": "Original group annual note 28; full fee-income total, fiscal years April 1 to March 31, printed JPY symbols, independent JPY unit binding, millions. Original leading dollar signs belong to a visibility:hidden layout spacer and are not a USD declaration. Expense total and net in this note use issuer extensions and remain out of the frozen three-standard-element scope. Income-statement originals are not note candidates; other bindings are components, parent or loans adjustments.",
+          "metric_code": "fee_commission_income",
+          "value": "1469847",
+          "period_start": "2023-04-01",
+          "period_end": "2024-03-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "JPY"
+        },
+        {
+          "source": "backend/var/samples/other-b52-fees/smfg-2025.htm",
+          "table_ordinal": 621,
+          "row": 18,
+          "col": 11,
+          "concept": "FeeAndCommissionIncome",
+          "label": "Total fee and commission income",
+          "raw_text": "1,262,734",
+          "expected_qualified": true,
+          "basis": "Original group annual note 28; full fee-income total, fiscal years April 1 to March 31, printed JPY symbols, independent JPY unit binding, millions. Original leading dollar signs belong to a visibility:hidden layout spacer and are not a USD declaration. Expense total and net in this note use issuer extensions and remain out of the frozen three-standard-element scope. Income-statement originals are not note candidates; other bindings are components, parent or loans adjustments.",
+          "metric_code": "fee_commission_income",
+          "value": "1262734",
+          "period_start": "2022-04-01",
+          "period_end": "2023-03-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "JPY"
+        }
+      ]
+    }
+  ],
+  "previous_plan": "b52-fees-database-plan-v1.json",
+  "change": "No application, original, selected expectation or source-reference change. Correct test isolation: each forged metric runs inside a rolled-back savepoint so natural-key gap idempotency does not suppress the second new-gap assertion. Preserve failed v1 and zero remaining schema cleanup.",
+  "shards": {
+    "a": [
+      "san",
+      "sek",
+      "smfg"
+    ],
+    "b": [
+      "db",
+      "wbc",
+      "blx",
+      "marex"
+    ],
+    "c": [
+      "nu",
+      "kspi",
+      "aeg",
+      "lbk-audited"
+    ]
+  },
+  "shard": "a",
+  "full_plan_sha256": "0a1abbc33a383ed20fea3e739e5b03a44fe1d04a8db482b5bbca25fbbae060d0"
+}

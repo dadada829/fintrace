@@ -70,6 +70,7 @@ from app.facts.models import (
     UnitSource,
     default_period_type,
 )
+from app.facts.note_fees import fee_statement_source_reason
 from app.facts.pdf_guard import (
     canonical_label,
     is_standalone_pdf_revenue,
@@ -623,6 +624,7 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
     section = ""
     period_type = default_period_type(table.statement_kind)
     column_scopes = resolve_column_scopes(table, scope)
+    source_authority = table_authority(table)
 
     for row_idx, row in enumerate(table.grid):
         label = _row_label(row, table.label_column)
@@ -753,6 +755,11 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
         if metric.is_computed:
             gaps.append(ExtractionGap(label, "可计算指标不直接抽取", table.ordinal, row_idx))
             continue
+        if source_reason := fee_statement_source_reason(
+            metric.code, table.extractor, source_authority
+        ):
+            gaps.append(ExtractionGap(label, source_reason, table.ordinal, row_idx))
+            continue
 
         structure_error = pdf_row_error(table, row_idx, metric, set(periods), label=candidate_label)
         if structure_error is not None:
@@ -818,7 +825,7 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
                         else table.unit,
                         scale=1 if metric.code in {"basic_eps", "diluted_eps"} else table.scale,
                         currency=table.cell_currencies.get((row_idx, col), table.currency),
-                        source_authority=table_authority(table),
+                        source_authority=source_authority,
                         source_format=table.extractor.value,
                         source_concept=table.cell_concepts.get((row_idx, col)),
                         unit_source=unit_source,

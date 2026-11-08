@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="125" time="235.701" timestamp="2026-11-07T19:12:51.924743+08:00" hostname="wyh"><testcase classname="tests.test_facts_extractor.TestMonthParsing" name="test_full_month_names" time="0.001" /><testcase classname="tests.test_facts_extractor.TestMonthParsing" name="test_three_letter_abbreviations" time="0.000" /><testcase classname="tests.test_facts_extractor.TestMonthParsing" name="test_chinese_dates_and_years" time="0.000" /><testcase classname="tests.test_facts_extractor.TestMonthParsing" name="test_chinese_year_is_detected_in_period_columns" time="0.001" /><testcase classname="tests.test_facts_extractor.TestMonthParsing" name="test_chinese_month_range_sets_quarter_end_and_start" time="0.000" /><testcase classname="tests.test_facts_extractor.TestMonthParsing" name="test_chinese_quarter_words_override_year_only_pdf_hints[2024 \u5e74\u7b2c\u4e00\u5b63\u5ea6-2023 \u5e74\u7b2c\u4e00\u5b63\u5ea6-current_end0-current_start0]" time="0.001" /><testcase classname="tests.test_facts_extractor.TestMonthParsing" name="test_chinese_quarter_words_override_year_only_pdf_hints[2024 \u5e74\u524d\u4e09\u5b63\u5ea6\uff081-9 \u6708\uff09-2023 \u5e74\u524d\u4e09\u5b63\u5ea6\uff081-9 \u6708\uff09-current_end1-current_start1]" time="0.001" /><testcase classname="tests.test_facts_extractor.TestMonthParsing" name="test_quarter_filing_context_maps_standard_a_share_headers[balance_sheet-\u671f\u672b\u4f59\u989d-\u671f\u521d\u4f59\u989d-current_end0-prior_end0]" time="0.001" /><testcase classname="tests.test_facts_extractor.TestMonthParsing" name="test_quarter_filing_context_maps_standard_a_share_headers[income_statement-\u672c\u671f\u53d1\u751f\u989d-\u4e0a\u671f\u53d1\u751f\u989d-current_end1-prior_end1]" time="0.001" /><testcase classname="tests.test_facts_extractor.TestMonthParsing" name="test_pdf_year_header_to_right_of_amount_maps_each_year_correctly" time="0.016" /><testcase classname="tests.test_facts_extractor.TestMonthParsing" name="test_word_starting_with_month_name_is_not_a_month" time="0.000" /><testcase classname="tests.test_facts_extractor.TestSourceMarking" name="test_precision_follows_column" time="0.003" /><testcase classname="tests.test_facts_extractor.TestSourceMarking" name="test_unit_source_follows_table_marking" time="0.002" /><testcase classname="tests.test_facts_extractor.TestSourceMarking" name="test_unit_missing_leaves_unit_source_unmarked" time="0.001" /><testcase classname="tests.test_facts_extractor.TestMonthYearSwallowing" name="test_month_plus_year_has_no_day" time="0.000" /><testcase classname="tests.test_facts_extractor.TestMonthYearSwallowing" name="test_month_only_uses_real_month_end_not_thirty_first" time="0.000" /><testcase classname="tests.test_facts_extractor.TestMonthYearSwallowing" name="test_detect_period_columns_month_year_header" time="0.000" /><testcase classname="tests.test_facts_extractor.TestMonthYearSwallowing" name="test_pure_year_without_any_month_is_still_year_precision" time="0.001" /><testcase classname="tests.test_facts_extractor.TestMonthYearSwallowing" name="test_detect_period_columns_bare_month_with_year_does_not_crash" time="0.000" /><testcase classname="tests.test_facts_extractor.TestMetricMatching" name="test_exact_label_hits_first" time="0.001" /><testcase classname="tests.test_facts_extractor.TestMetricMatching" name="test_word_boundary_prevents_cross_word_alias" time="0.000" /><testcase classname="tests.test_facts_extractor.TestMetricMatching" name="test_section_prefix_does_not_steal_the_match" time="0.001" /><testcase classname="tests.test_facts_extractor.TestMetricMatching" name="test_segment_rows_do_not_match_total_revenue" time="0.002" /><testcase classname="tests.test_facts_extractor.TestMetricMatching" name="test_unknown_label_returns_none" time="0.001" /><testcase classname="tests.test_facts_extractor.TestMetricMatching" name="test_dictionary_has_no_duplicate_aliases" time="0.000" /><testcase classname="tests.test_facts_extractor.TestMetricMatching" name="test_computed_metrics_have_formula" time="0.000" /><testcase classname="tests.test_facts_extractor.TestMetricMatching" name="test_metric_name_en_matches_its_own_definition" time="0.007" /><testcase classname="tests.test_facts_extractor.TestMetricMatching" name="test_exclude_entries_are_normalized" time="0.000" /><testcase classname="tests.test_facts_extractor.TestExcludeList" name="test_liabilities_plus_mezzanine_is_not_total_liabilities" time="0.002" /><testcase classname="tests.test_facts_extractor.TestExcludeList" name="test_allowance_ratio_row_is_not_total_loans" time="0.001" /><testcase classname="tests.test_facts_extractor.TestExcludeList" name="test_acquired_or_fair_value_rows_are_not_total_assets" time="0.003" /><testcase classname="tests.test_facts_extractor.TestExcludeList" name="test_exclude_skips_to_next_longer_candidate" time="0.000" /><testcase classname="tests.test_facts_extractor.TestExcludeList" name="test_deposits_keeps_merchant_deposits" time="0.001" /><testcase classname="tests.test_facts_extractor.TestExcludeList" name="test_income_tax_expense_excludes_before_variant" time="0.001" /><testcase classname="tests.test_facts_extractor.TestExcludeList" name="test_net_income_excludes_attributable_and_per_share" time="0.003" /><testcase classname="tests.test_facts_extractor.TestExcludeList" name="test_net_income_excludes_chinese_non_recurring" time="0.002" /><testcase classname="tests.test_facts_extractor.TestExcludeList" name="test_cash_and_equivalents_excludes_combined_row" time="0.001" /><testcase classname="tests.test_facts_extractor.TestExcludeList" name="test_combined_cash_row_excluded_with_comma_too" time="0.002" /><testcase classname="tests.test_facts_extractor.TestExcludeList" name="test_total_stockholders_equity_apostrophe_variant" time="0.000" /><testcase classname="tests.test_facts_extractor.TestExcludeList" name="test_acquired_and_assumed_rows_are_not_totals" time="0.002" /><testcase classname="tests.test_facts_extractor.TestTotalRowPriority" name="test_total_row_wins_over_segment_rows" time="0.008" /><testcase classname="tests.test_facts_extractor.TestTotalRowPriority" name="test_total_row_wins_over_section_pollution_rows" time="0.008" /><testcase classname="tests.test_facts_extractor.TestTotalRowPriority" name="test_combined_total_row_does_not_take_pure_metric" time="0.008" /><testcase classname="tests.test_facts_extractor.TestTotalRowPriority" name="test_rows_without_own_total_row_all_survive" time="0.003" /><testcase classname="tests.test_facts_extractor.TestTotalRowPriority" name="test_combined_total_row_before_pure_total_row" time="0.004" /><testcase classname="tests.test_facts_extractor.TestTotalRowPriority" name="test_section_fallback_cannot_steal_a_total_row_of_another_metric" time="0.003" /><testcase classname="tests.test_facts_extractor.TestExtractTable" name="test_period_column_group_expansion" time="0.001" /><testcase classname="tests.test_facts_extractor.TestExtractTable" name="test_tied_left_and_right_period_layout_emits_warning" time="0.001" /><testcase classname="tests.test_facts_extractor.TestExtractTable" name="test_extracts_both_periods_of_a_row" time="0.003" /><testcase classname="tests.test_facts_extractor.TestExtractTable" name="test_caliber_fields_come_from_table" time="0.003" /><testcase classname="tests.test_facts_extractor.TestExtractTable" name="test_balance_sheet_is_point_in_time" time="0.001" /><testcase classname="tests.test_facts_extractor.TestExtractTable" name="test_segment_columns_only_take_consolidated" time="0.002" /><testcase classname="tests.test_facts_extractor.TestExtractTable" name="test_other_tables_are_skipped_with_reason" time="0.000" /><testcase classname="tests.test_facts_extractor.TestExtractTable" name="test_unmatched_label_becomes_gap" time="0.004" /><testcase classname="tests.test_facts_extractor.TestExtractTable" name="test_missing_unit_lands_in_gap_not_in_facts" time="0.003" /><testcase classname="tests.test_facts_extractor.TestExtractionGaps" name="test_row_level_gap_carries_table_and_row" time="0.004" /><testcase classname="tests.test_facts_extractor.TestExtractionGaps" name="test_table_level_gap_has_no_row" time="0.000" /><testcase classname="tests.test_facts_extractor.TestExtractionGaps" name="test_extract_facts_gaps_carry_each_tables_ordinal" time="0.007" /><testcase classname="tests.test_facts_extractor.TestStatementKindGate" name="test_cash_flow_change_row_does_not_make_balance_sheet_metric" time="0.004" /><testcase classname="tests.test_facts_extractor.TestStatementKindGate" name="test_cash_flow_statement_keeps_its_own_metrics" time="0.003" /><testcase classname="tests.test_facts_extractor.TestStatementKindGate" name="test_net_income_row_in_cash_flow_is_gated_out" time="0.003" /><testcase classname="tests.test_facts_extractor.TestStatementKindGate" name="test_balance_sheet_metric_from_balance_sheet_table_passes" time="0.003" /><testcase classname="tests.test_facts_extractor.TestBareLabelBeforeSectionPrefix" name="test_section_name_alias_does_not_steal_the_row" time="0.005" /><testcase classname="tests.test_facts_extractor.TestBareLabelBeforeSectionPrefix" name="test_section_prefix_still_rescues_generic_row_labels" time="0.005" /><testcase classname="tests.test_facts_extractor.TestBareLabelBeforeSectionPrefix" name="test_restrictive_attribution_section_overrides_bare_net_income_label" time="0.002" /><testcase classname="tests.test_facts_extractor.TestBareLabelBeforeSectionPrefix" name="test_direct_metric_match_keeps_raw_label_without_stale_section_prefix" time="0.002" /><testcase classname="tests.test_facts_extractor.TestBareLabelBeforeSectionPrefix" name="test_total_row_ends_section_prefix_before_unrelated_rows" time="0.009" /><testcase classname="tests.test_facts_extractor.TestEntityLevelTables" name="test_vie_intro_suppresses_document_fallback" time="0.000" /><testcase classname="tests.test_facts_extractor.TestEntityLevelTables" name="test_vie_state_survives_page_furniture_only" time="0.001" /><testcase classname="tests.test_facts_extractor.TestEntityLevelTables" name="test_substantive_text_ends_vie_state" time="0.000" /><testcase classname="tests.test_facts_extractor.TestEntityLevelTables" name="test_parent_disclosure_beats_later_consolidated_mention" time="0.000" /><testcase classname="tests.test_facts_extractor.TestEntityLevelTables" name="test_bare_parent_mention_is_not_a_marker" time="0.000" /><testcase classname="tests.test_facts_extractor.TestEntityLevelTables" name="test_condensed_entity_title_is_parent" time="0.000" /><testcase classname="tests.test_facts_extractor.TestEntityLevelTables" name="test_condensed_consolidated_title_is_not_parent" time="0.000" /><testcase classname="tests.test_facts_extractor.TestEntityLevelTables" name="test_strong_parent_marker_overrides_vie_state" time="0.000" /><testcase classname="tests.test_facts_extractor.TestEntityLevelTables" name="test_free_text_vie_mention_is_not_an_intro" time="0.000" /><testcase classname="tests.test_facts_extractor.TestScopeResolution" name="test_full_group_heading_ends_parent_disclosure[CONSOLIDATED STATEMENTS OF CASH FLOWS-consolidated]" time="0.001" /><testcase classname="tests.test_facts_extractor.TestScopeResolution" name="test_full_group_heading_ends_parent_disclosure[See the consolidated statements of cash flows.-parent]" time="0.001" /><testcase classname="tests.test_facts_extractor.TestScopeResolution" name="test_obligor_financial_tables_and_footnotes_do_not_restore_group_scope" time="0.000" /><testcase classname="tests.test_facts_extractor.TestScopeResolution" name="test_section_marker_propagates_to_following_tables" time="0.000" /><testcase classname="tests.test_facts_extractor.TestScopeResolution" name="test_document_level_fallback" time="0.000" /><testcase classname="tests.test_facts_extractor.TestScopeResolution" name="test_table_own_marker_wins" time="0.000" /><testcase classname="tests.test_facts_extractor.TestScopeResolution" name="test_no_signal_stays_unresolved" time="0.000" /><testcase classname="tests.test_facts_extractor.TestRealFilingInvariants" name="test_source_cell_matches_value" time="66.594" /><testcase classname="tests.test_facts_extractor.TestRealFilingInvariants" name="test_every_candidate_has_complete_caliber" time="64.965" /><testcase classname="tests.test_facts_extractor.TestRealFilingInvariants" name="test_total_row_wins_within_table" time="33.017" /><testcase classname="tests.test_facts_extractor.TestRealFilingInvariants" name="test_named_conflicts_stay_separated" time="64.955" /><testcase classname="tests.test_facts_extractor.TestRealFilingInvariants" name="test_missing_currency_lands_in_gap_not_in_facts" time="0.004" /><testcase classname="tests.test_facts_extractor.TestRealFilingInvariants" name="test_non_positive_scale_is_reported_independently_of_currency" time="0.004" /><testcase classname="tests.test_facts_extractor.TestRealFilingInvariants" name="test_both_scale_and_currency_gaps_are_reported_together" time="0.003" /><testcase classname="tests.test_note_committer" name="test_note_validation_precedes_same_value_duplicate[False]" time="5.098"><failure message="ValueError: not enough values to unpack (expected 3, got 2)">cases = [(TableData(grid=[['', '', '', '', '', '', '', '', ''], ['(In millions)', None, None, None, None, None, None, None, ''..., source_fragments=[], numeric_cell_repairs=[]), {'table_ordinal': 41, 'row': 8, 'col': 4, 'value': '5282', ...}), ...]
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000016A4C322520&gt;
+forged = False
+
+    @pytest.mark.parametrize("forged", [False, True])
+    async def test_note_validation_precedes_same_value_duplicate(cases, monkeypatch, forged):
+        table, ref = cases[0]
+        candidate = next(
+            c for c in extract_table(table).candidates if c.source_cell == (ref["row"], ref["col"])
+        )
+        e = table.inline_source_evidence
+        doc_id, entity_id, cell_id = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+        metadata = build_table_row(table, table_id=uuid.uuid4(), doc_id=doc_id)["extract_quality"]
+        cell = SimpleNamespace(
+            cell_id=cell_id,
+            norm_text=table.grid[ref["row"]][ref["col"]],
+            raw_text="",
+            value_num=candidate.value,
+        )
+        monkeypatch.setattr(
+            "app.facts.committer._load_sources",
+            AsyncMock(return_value={(table.ordinal, ref["row"], ref["col"]): (cell, uuid.uuid4())}),
+        )
+        monkeypatch.setattr(
+            "app.facts.committer._load_note_tables", AsyncMock(return_value={table.ordinal: table})
+        )
+        gaps = []
+    
+        def add_gap(**fields):
+            gaps.append(fields)
+            return True
+    
+        monkeypatch.setattr("app.facts.committer._gap_writer", AsyncMock(return_value=add_gap))
+        existing = SimpleNamespace(
+            currency=candidate.currency,
+            period_type=candidate.period_type.value,
+            period_start=candidate.period_start,
+            value_num=candidate.value,
+            source_authority="statement",
+            source_format="html_table",
+            extractor="rule",
+        )
+        session = SimpleNamespace(
+            flush=AsyncMock(),
+            get=AsyncMock(
+                side_effect=[
+                    SimpleNamespace(file_hash=e.source_sha256),
+                    SimpleNamespace(cik=e.scope_context["cik"]),
+                ]
+            ),
+            execute=AsyncMock(
+                side_effect=[
+                    SimpleNamespace(all=lambda: [(table.ordinal, metadata)]),
+                    SimpleNamespace(scalar_one_or_none=lambda: existing),
+                ]
+            ),
+        )
+        if forged:
+            candidate = replace(candidate, source_authority="statement")
+&gt;       result = await commit_facts(
+            session, entity_id=entity_id, document_id=doc_id, candidates=[candidate]
+        )
+
+tests\test_note_committer.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+session = namespace(flush=&lt;AsyncMock id='1556127529152'&gt;, get=&lt;AsyncMock id='1556058489248'&gt;, execute=&lt;AsyncMock id='1556058489920'&gt;)
+entity_id = UUID('f60ce5d2-861e-411d-b46d-3973068e1407')
+document_id = UUID('c69e88ab-5f2f-4457-ba41-2ca9e582e0a7')
+candidates = [FactCandidate(metric_code='property_plant_equipment', value=Decimal('204966'), source_table_ordinal=42, source_cell=(..._DATA: 'no_data'&gt;, source_authority='note', source_format='html_table', source_concept='PropertyPlantAndEquipmentNet')]
+revalidate_existing_sources = False
+
+    async def commit_facts(
+        session: AsyncSession,
+        *,
+        entity_id: uuid.UUID,
+        document_id: uuid.UUID,
+        candidates: Sequence[FactCandidate],
+        revalidate_existing_sources: bool = False,
+    ) -&gt; CommitReport:
+        """把候选写入 `facts` / `fact_gaps`。**不 commit**（事务由调用方给）。
+    
+        四条规则见模块 docstring。任何一条不满足都不会"部分写入"：
+        溯源失败的候选写 gap（`reason` 说明原因），口径不全的写 gap，
+        冲突的拒收并留 `chosen_reason`。
+    
+        入口先 flush（F-01）：让下面的 SELECT 看见同一事务里上一次调用写的 Fact。
+        flush ≠ commit，不破坏"事务由调用方给"的约定。
+    
+        `revalidate_existing_sources` 仅用于显式来源修复：从持久原文证明旧来源失格后
+        才能按原版本链替换；不信调用者声明，不改变有效来源的优先级。
+    
+        没有 `extractor` 参数：抽取器身份是**每条候选自带的**
+        （`FactCandidate.extractor`），同一批次里规则候选与 LLM 候选本来就会混在
+        一起。早先版本收了一个 `extractor` 入参却从没读过，调用方照它传反而会
+        以为"这批候选都是这个抽取器抽的"——删掉比留着一个撒谎的参数安全。
+        """
+        report = CommitReport()
+        await session.flush()
+        # 同批次内的已写身份 → 先到者的值。**必须有这个字典**：候选里同指标同期间
+        # 同口径可以出现多次（实测 aapl 的 `Net sales Products` 与 `Net sales Services`
+        # 都匹配 `net_sales`），而基于 SELECT 的冲突检查看不到"还没插入的行"——
+        # 只查库会让同一 executemany 里的两条撞唯一索引，整批回滚。先写内存字典
+        # （顺带记下值，供 P2-3 分辨同值重复与真冲突），再查库兜底。
+        # 值类型带 None 是类型检查的折中：走到这里的候选都过了 is_complete()，
+        # value 必然非空；mypy 推不出去，写 `Decimal | None` 比加不可达分支干净。
+        seen: dict[tuple[object, ...], Decimal | None] = {}
+        # gap 写入走统一记录器（自然键去重，F-02/F-07）：本批内同一 (label, reason,
+        # table, row) 只落一行，跨调用（同事务重跑 / 多次 commit）也不翻倍。
+        add_gap = await _gap_writer(session, entity_id=entity_id, document_id=document_id)
+    
+        sources = await _load_sources(
+            session, document_id=document_id, ordinals={c.source_table_ordinal for c in candidates}
+        )
+        source_metadata = {
+            ordinal: (extractor, dict(quality))
+&gt;           for ordinal, extractor, quality in (
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                await session.execute(
+                    select(Table.ordinal, Table.extractor, Table.extract_quality).where(
+                        Table.doc_id == document_id,
+                        Table.ordinal.in_({c.source_table_ordinal for c in candidates}),
+                    )
+                )
+            ).all()
+        }
+E       ValueError: not enough values to unpack (expected 3, got 2)
+
+app\facts\committer.py:369: ValueError</failure></testcase><testcase classname="tests.test_note_committer" name="test_note_validation_precedes_same_value_duplicate[True]" time="0.124"><failure message="ValueError: not enough values to unpack (expected 3, got 2)">cases = [(TableData(grid=[['', '', '', '', '', '', '', '', ''], ['(In millions)', None, None, None, None, None, None, None, ''..., source_fragments=[], numeric_cell_repairs=[]), {'table_ordinal': 41, 'row': 8, 'col': 4, 'value': '5282', ...}), ...]
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000016A4BCC1B50&gt;
+forged = True
+
+    @pytest.mark.parametrize("forged", [False, True])
+    async def test_note_validation_precedes_same_value_duplicate(cases, monkeypatch, forged):
+        table, ref = cases[0]
+        candidate = next(
+            c for c in extract_table(table).candidates if c.source_cell == (ref["row"], ref["col"])
+        )
+        e = table.inline_source_evidence
+        doc_id, entity_id, cell_id = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+        metadata = build_table_row(table, table_id=uuid.uuid4(), doc_id=doc_id)["extract_quality"]
+        cell = SimpleNamespace(
+            cell_id=cell_id,
+            norm_text=table.grid[ref["row"]][ref["col"]],
+            raw_text="",
+            value_num=candidate.value,
+        )
+        monkeypatch.setattr(
+            "app.facts.committer._load_sources",
+            AsyncMock(return_value={(table.ordinal, ref["row"], ref["col"]): (cell, uuid.uuid4())}),
+        )
+        monkeypatch.setattr(
+            "app.facts.committer._load_note_tables", AsyncMock(return_value={table.ordinal: table})
+        )
+        gaps = []
+    
+        def add_gap(**fields):
+            gaps.append(fields)
+            return True
+    
+        monkeypatch.setattr("app.facts.committer._gap_writer", AsyncMock(return_value=add_gap))
+        existing = SimpleNamespace(
+            currency=candidate.currency,
+            period_type=candidate.period_type.value,
+            period_start=candidate.period_start,
+            value_num=candidate.value,
+            source_authority="statement",
+            source_format="html_table",
+            extractor="rule",
+        )
+        session = SimpleNamespace(
+            flush=AsyncMock(),
+            get=AsyncMock(
+                side_effect=[
+                    SimpleNamespace(file_hash=e.source_sha256),
+                    SimpleNamespace(cik=e.scope_context["cik"]),
+                ]
+            ),
+            execute=AsyncMock(
+                side_effect=[
+                    SimpleNamespace(all=lambda: [(table.ordinal, metadata)]),
+                    SimpleNamespace(scalar_one_or_none=lambda: existing),
+                ]
+            ),
+        )
+        if forged:
+            candidate = replace(candidate, source_authority="statement")
+&gt;       result = await commit_facts(
+            session, entity_id=entity_id, document_id=doc_id, candidates=[candidate]
+        )
+
+tests\test_note_committer.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+session = namespace(flush=&lt;AsyncMock id='1556058497984'&gt;, get=&lt;AsyncMock id='1556058498656'&gt;, execute=&lt;AsyncMock id='1556058499328'&gt;)
+entity_id = UUID('51190e93-a0cb-4bef-8b5c-920d675d25fb')
+document_id = UUID('7dd4a0f9-c24f-4096-84e2-34a2fabddb58')
+candidates = [FactCandidate(metric_code='property_plant_equipment', value=Decimal('204966'), source_table_ordinal=42, source_cell=(...: 'no_data'&gt;, source_authority='statement', source_format='html_table', source_concept='PropertyPlantAndEquipmentNet')]
+revalidate_existing_sources = False
+
+    async def commit_facts(
+        session: AsyncSession,
+        *,
+        entity_id: uuid.UUID,
+        document_id: uuid.UUID,
+        candidates: Sequence[FactCandidate],
+        revalidate_existing_sources: bool = False,
+    ) -&gt; CommitReport:
+        """把候选写入 `facts` / `fact_gaps`。**不 commit**（事务由调用方给）。
+    
+        四条规则见模块 docstring。任何一条不满足都不会"部分写入"：
+        溯源失败的候选写 gap（`reason` 说明原因），口径不全的写 gap，
+        冲突的拒收并留 `chosen_reason`。
+    
+        入口先 flush（F-01）：让下面的 SELECT 看见同一事务里上一次调用写的 Fact。
+        flush ≠ commit，不破坏"事务由调用方给"的约定。
+    
+        `revalidate_existing_sources` 仅用于显式来源修复：从持久原文证明旧来源失格后
+        才能按原版本链替换；不信调用者声明，不改变有效来源的优先级。
+    
+        没有 `extractor` 参数：抽取器身份是**每条候选自带的**
+        （`FactCandidate.extractor`），同一批次里规则候选与 LLM 候选本来就会混在
+        一起。早先版本收了一个 `extractor` 入参却从没读过，调用方照它传反而会
+        以为"这批候选都是这个抽取器抽的"——删掉比留着一个撒谎的参数安全。
+        """
+        report = CommitReport()
+        await session.flush()
+        # 同批次内的已写身份 → 先到者的值。**必须有这个字典**：候选里同指标同期间
+        # 同口径可以出现多次（实测 aapl 的 `Net sales Products` 与 `Net sales Services`
+        # 都匹配 `net_sales`），而基于 SELECT 的冲突检查看不到"还没插入的行"——
+        # 只查库会让同一 executemany 里的两条撞唯一索引，整批回滚。先写内存字典
+        # （顺带记下值，供 P2-3 分辨同值重复与真冲突），再查库兜底。
+        # 值类型带 None 是类型检查的折中：走到这里的候选都过了 is_complete()，
+        # value 必然非空；mypy 推不出去，写 `Decimal | None` 比加不可达分支干净。
+        seen: dict[tuple[object, ...], Decimal | None] = {}
+        # gap 写入走统一记录器（自然键去重，F-02/F-07）：本批内同一 (label, reason,
+        # table, row) 只落一行，跨调用（同事务重跑 / 多次 commit）也不翻倍。
+        add_gap = await _gap_writer(session, entity_id=entity_id, document_id=document_id)
+    
+        sources = await _load_sources(
+            session, document_id=document_id, ordinals={c.source_table_ordinal for c in candidates}
+        )
+        source_metadata = {
+            ordinal: (extractor, dict(quality))
+&gt;           for ordinal, extractor, quality in (
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                await session.execute(
+                    select(Table.ordinal, Table.extractor, Table.extract_quality).where(
+                        Table.doc_id == document_id,
+                        Table.ordinal.in_({c.source_table_ordinal for c in candidates}),
+                    )
+                )
+            ).all()
+        }
+E       ValueError: not enough values to unpack (expected 3, got 2)
+
+app\facts\committer.py:369: ValueError</failure></testcase><testcase classname="tests.test_ingest_store.TestContentHash" name="test_is_hex_sha256_and_content_addressed" time="0.000" /><testcase classname="tests.test_ingest_store.TestTableRow" name="test_maps_quality_kind_and_column_range" time="0.002" /><testcase classname="tests.test_ingest_store.TestTableRow" name="test_pdf_table_keeps_page_and_spans_pages" time="0.001" /><testcase classname="tests.test_ingest_store.TestTableRow" name="test_table_row_persists_pdf_filing_period_context" time="0.001" /><testcase classname="tests.test_ingest_store.TestTableRow" name="test_source_pages_preserves_cross_page_logical_rows_and_bboxes" time="0.001" /><testcase classname="tests.test_ingest_store.TestCellRows" name="test_three_states_of_emptiness" time="0.001" /><testcase classname="tests.test_ingest_store.TestCellRows" name="test_value_num_is_decimal_and_percent_keeps_number" time="0.000" /><testcase classname="tests.test_ingest_store.TestCellRows" name="test_header_path_is_levels_not_joined_string" time="0.005" /><testcase classname="tests.test_ingest_store.TestCellRows" name="test_is_header_follows_header_rows" time="0.002" /><testcase classname="tests.test_ingest_store.TestCellRows" name="test_covered_cell_inherits_anchor_bbox_and_span" time="0.000" /><testcase classname="tests.test_ingest_store.TestCellRows" name="test_covered_cell_without_bboxes_never_scans_spans" time="0.000" /><testcase classname="tests.test_ingest_store.TestCellRows" name="test_iter_cells_reads_n_cols_once_per_table" time="0.000" /><testcase classname="tests.test_ingest_store.TestCellRows" name="test_raw_text_keeps_original_when_normalization_rewrote_it" time="0.000" /><testcase classname="tests.test_ingest_store.TestCellRows" name="test_cell_count_equals_expanded_matrix" time="0.002" /><testcase classname="tests.test_ingest_store.TestSourceKindMapping" name="test_html_filing_is_recorded_as_source_kind" time="0.001" /><testcase classname="tests.test_ingest_store.TestBlockRows" name="test_title_tree_parents" time="0.000" /><testcase classname="tests.test_ingest_store.TestBlockRows" name="test_order_index_and_text" time="0.000" /><testcase classname="tests.test_ingest_store.TestBlockRows" name="test_blocks_without_headings_have_no_parent" time="0.000" /><testcase classname="tests.test_ingest_store.TestChunkRows" name="test_filing_produces_row_and_intro_chunks" time="0.002" /><testcase classname="tests.test_ingest_store.TestChunkRows" name="test_row_chunk_text_is_self_contained" time="0.007" /><testcase classname="tests.test_ingest_store.TestChunkRows" name="test_degenerate_table_has_no_header_path_flag" time="0.000" /><testcase classname="tests.test_ingest_store.TestTextChunkRows" name="test_block_span_is_persisted" time="0.001" /><testcase classname="tests.test_ingest_store.TestTextChunkRows" name="test_block_id_stays_none_span_columns_carry_the_range" time="0.001" /><testcase classname="tests.test_ingest_store.TestTextChunkRows" name="test_heading_boundary_splits_the_span" time="0.000" /><testcase classname="tests.test_ingest_store.TestTextChunkRows" name="test_empty_blocks_produce_no_rows" time="0.000" /><testcase classname="tests.test_facts_source_snapshot" name="test_frozen_parse_round_trip_preserves_financial_source_identity" time="0.001" /><testcase classname="tests.test_facts_source_snapshot" name="test_v2_requires_dimensions_field_and_v1_allows_only_that_legacy_default" time="0.001" /><testcase classname="tests.test_facts_source_snapshot" name="test_deterministic_snapshot_and_tamper_rejection" time="0.001" /><testcase classname="tests.test_facts_source_snapshot" name="test_even_correct_hash_cannot_instantiate_arbitrary_class" time="0.001" /><testcase classname="tests.test_facts_committer_rank.TestExistingRankFallback" name="test_known_extractor_keeps_its_rank" time="0.024" /><testcase classname="tests.test_facts_committer_rank.TestExistingRankFallback" name="test_unknown_extractor_falls_back_to_lowest_rank" time="0.001" /><testcase classname="tests.test_facts_committer_rank.TestExistingRankFallback" name="test_unknown_authority_and_format_also_fall_back" time="0.000" /><testcase classname="tests.test_facts_committer_rank.TestExistingRankFallback" name="test_xbrl_extractor_gets_authority_boost" time="0.000" /></testsuite></testsuites>

@@ -14,6 +14,12 @@ def context_scope_reason(
         return "业务合并取得资产／承担负债的交易分配，不是集团完整余额"
     for axis, member in dimensions:
         if concept.rsplit(":", 1)[-1] in {
+            "FeeAndCommissionIncome",
+            "FeeAndCommissionExpense",
+            "FeeAndCommissionIncomeExpense",
+        }:
+            return "带维度的手续费组成不作为完整集团金额"
+        if concept.rsplit(":", 1)[-1] in {
             "AccountsReceivableNetCurrent",
             "Goodwill",
             "IntangibleAssetsNetExcludingGoodwill",

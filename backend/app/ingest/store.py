@@ -44,9 +44,10 @@ from app.chunking.tables import ChunkType, chunk_table
 from app.chunking.text import TextChunk, text_chunks
 from app.db.models.chunks import Chunk
 from app.db.models.ingest import Block, Document, Page, Table, TableCell
+from app.facts.authority import table_authority
 from app.facts.source_semantics import source_metric_contexts, source_row_label
 from app.ingest.header import header_path_levels
-from app.ingest.models import BlockData, BlockKind, ParseResult, TableData
+from app.ingest.models import BlockData, BlockKind, Extractor, ParseResult, StatementKind, TableData
 from app.ingest.normalize import classify_cell, parse_number
 from app.ingest.periods import source_column_roles
 from app.observability.logging import get_logger
@@ -105,6 +106,12 @@ def build_table_row(
         "extract_quality": {
             **_inline_evidence_metadata(table),
             **table.quality.as_dict(),
+            **(
+                {"fee_statement_authority": table_authority(table)}
+                if table.extractor is Extractor.HTML_TABLE
+                and table.statement_kind is StatementKind.INCOME_STATEMENT
+                else {}
+            ),
             "source_row_labels": {
                 str(row): label
                 for row in range(table.n_rows)

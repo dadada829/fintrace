@@ -1,0 +1,1850 @@
+{
+  "app_sha256": "be2b457f12107d2bd491e312a6e477ba9855829be2876223f4e9d410b676bf96",
+  "expected_sha256": "81a64dd9a9f5f0a2ea79054bfebf5a763b6efe149ab5770f519035ef414157f5",
+  "positives": 0,
+  "correct_positive": 0,
+  "negatives": 102,
+  "correct_rejections": 102,
+  "rows": [
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000121390024099131-1.htm",
+        "table_ordinal": 340,
+        "row": 17,
+        "col": 11,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Legal expense -",
+        "raw_text": "(5,270",
+        "expected_qualified": false,
+        "basis": "Original row is legal expense; other exact fee tags are hidden placeholders."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000149315224038900-2.htm",
+        "table_ordinal": 125,
+        "row": 2,
+        "col": 2,
+        "concept": "FeeAndCommissionIncome",
+        "label": "ii. On March 1, 2023, the Company closed its initial ‎public offering (the \"IPO\") of common shares of the Company (\"Common ‎Shares\") raising aggregate gross proceeds of $6,037,500. The IPO consisted of a total of 8,050,000 common shares (including full exercise of the over-allotment option) issued at a purchase price of $0.75 per common share. The Company paid $362,250 in broker commissions, $63,448 legal fees and issued 483,000 broker warrants to purchase common shares at $0.75 per share until March 1, 2026.The broker warrants were valued using the Black-Scholes model resulting in fair value of $242,575.",
+        "raw_text": "On March 1, 2023, the Company closed its initial ‎public offering (the “IPO”) of common shares of the Company (“Common ‎Shares”) raising aggregate gross proceeds of $6,037,500. The IPO consisted of a total of 8,050,000 common shares (including full exercise of the over-allotment option) issued at a purchase price of $0.75 per common share. The Company paid $362,250 in broker commissions, $63,448 legal fees and issued 483,000 broker warrants to purchase common shares at $0.75 per share until March 1, 2026.The broker warrants were valued using the Black-Scholes model resulting in fair value of $242,575. ",
+        "expected_qualified": false,
+        "basis": "Issuer paid IPO broker commissions. The one-day offering context and payment narrative do not establish annual fee income."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000110465925029853-1.htm",
+        "table_ordinal": 378,
+        "row": 6,
+        "col": 4,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Platform commissions",
+        "raw_text": " (91,272)",
+        "expected_qualified": false,
+        "basis": "Platform-specific commissions and fees retained on digital-goods purchases. Other occurrences are interim/restated; the 6-K exhibit lacks its own context/unit resources."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000110465925029853-1.htm",
+        "table_ordinal": 378,
+        "row": 6,
+        "col": 6,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Platform commissions",
+        "raw_text": " (109,020)",
+        "expected_qualified": false,
+        "basis": "Platform-specific commissions and fees retained on digital-goods purchases. Other occurrences are interim/restated; the 6-K exhibit lacks its own context/unit resources."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000110465925029853-1.htm",
+        "table_ordinal": 378,
+        "row": 6,
+        "col": 8,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Platform commissions",
+        "raw_text": " (129,623)",
+        "expected_qualified": false,
+        "basis": "Platform-specific commissions and fees retained on digital-goods purchases. Other occurrences are interim/restated; the 6-K exhibit lacks its own context/unit resources."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000110465925029853-1.htm",
+        "table_ordinal": 535,
+        "row": 7,
+        "col": 4,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Platform commissions 7,25",
+        "raw_text": " (46,408)",
+        "expected_qualified": false,
+        "basis": "Platform-specific commissions and fees retained on digital-goods purchases. Other occurrences are interim/restated; the 6-K exhibit lacks its own context/unit resources."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000110465925029853-1.htm",
+        "table_ordinal": 535,
+        "row": 7,
+        "col": 8,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Platform commissions 7,25",
+        "raw_text": " (46,408)",
+        "expected_qualified": false,
+        "basis": "Platform-specific commissions and fees retained on digital-goods purchases. Other occurrences are interim/restated; the 6-K exhibit lacks its own context/unit resources."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000110465925029874-1.htm",
+        "table_ordinal": 380,
+        "row": 4,
+        "col": 4,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Commissions ​ ​",
+        "raw_text": " (3,997,596)",
+        "expected_qualified": false,
+        "basis": "The accounting policy distinguishes address commissions charged against revenue from third-party brokerage commissions on charter contracts. The tagged expense is that brokerage component."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000110465925029874-1.htm",
+        "table_ordinal": 380,
+        "row": 4,
+        "col": 6,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Commissions ​ ​",
+        "raw_text": " (5,757,159)",
+        "expected_qualified": false,
+        "basis": "The accounting policy distinguishes address commissions charged against revenue from third-party brokerage commissions on charter contracts. The tagged expense is that brokerage component."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000110465925029874-1.htm",
+        "table_ordinal": 380,
+        "row": 4,
+        "col": 8,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Commissions ​ ​",
+        "raw_text": " (3,382,419)",
+        "expected_qualified": false,
+        "basis": "The accounting policy distinguishes address commissions charged against revenue from third-party brokerage commissions on charter contracts. The tagged expense is that brokerage component."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000141057825000406-2.htm",
+        "table_ordinal": 2,
+        "row": 12,
+        "col": 4,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Transfer agent and regulatory fees ​ ​",
+        "raw_text": " 446,384",
+        "expected_qualified": false,
+        "basis": "Transfer-agent and regulatory fees only, and the numeric exhibit has no context/unit resources in the same HTML."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000141057825000406-2.htm",
+        "table_ordinal": 2,
+        "row": 12,
+        "col": 6,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Transfer agent and regulatory fees ​ ​",
+        "raw_text": " 635,848",
+        "expected_qualified": false,
+        "basis": "Transfer-agent and regulatory fees only, and the numeric exhibit has no context/unit resources in the same HTML."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000091329025000003-1.htm",
+        "table_ordinal": 47,
+        "row": 7,
+        "col": 12,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Voyage expenses and commissions",
+        "raw_text": "773,434 ",
+        "expected_qualified": false,
+        "basis": "Voyage expenses include bunker and other operating costs. Commission-only rows are dimensional components of the voyage disclosure; the separate 6-K periods are interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000091329025000003-1.htm",
+        "table_ordinal": 47,
+        "row": 7,
+        "col": 18,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Voyage expenses and commissions",
+        "raw_text": "618,595 ",
+        "expected_qualified": false,
+        "basis": "Voyage expenses include bunker and other operating costs. Commission-only rows are dimensional components of the voyage disclosure; the separate 6-K periods are interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000091329025000003-1.htm",
+        "table_ordinal": 47,
+        "row": 7,
+        "col": 24,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Voyage expenses and commissions",
+        "raw_text": "605,544 ",
+        "expected_qualified": false,
+        "basis": "Voyage expenses include bunker and other operating costs. Commission-only rows are dimensional components of the voyage disclosure; the separate 6-K periods are interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000091329025000003-1.htm",
+        "table_ordinal": 64,
+        "row": 2,
+        "col": 6,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Commissions",
+        "raw_text": "72,699 ",
+        "expected_qualified": false,
+        "basis": "Voyage expenses include bunker and other operating costs. Commission-only rows are dimensional components of the voyage disclosure; the separate 6-K periods are interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000091329025000003-1.htm",
+        "table_ordinal": 64,
+        "row": 2,
+        "col": 12,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Commissions",
+        "raw_text": "62,764 ",
+        "expected_qualified": false,
+        "basis": "Voyage expenses include bunker and other operating costs. Commission-only rows are dimensional components of the voyage disclosure; the separate 6-K periods are interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000091329025000003-1.htm",
+        "table_ordinal": 64,
+        "row": 2,
+        "col": 18,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Commissions",
+        "raw_text": "46,029 ",
+        "expected_qualified": false,
+        "basis": "Voyage expenses include bunker and other operating costs. Commission-only rows are dimensional components of the voyage disclosure; the separate 6-K periods are interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000091329025000003-1.htm",
+        "table_ordinal": 64,
+        "row": 3,
+        "col": 6,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Bunkers",
+        "raw_text": "529,585 ",
+        "expected_qualified": false,
+        "basis": "Voyage expenses include bunker and other operating costs. Commission-only rows are dimensional components of the voyage disclosure; the separate 6-K periods are interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000091329025000003-1.htm",
+        "table_ordinal": 64,
+        "row": 3,
+        "col": 12,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Bunkers",
+        "raw_text": "390,658 ",
+        "expected_qualified": false,
+        "basis": "Voyage expenses include bunker and other operating costs. Commission-only rows are dimensional components of the voyage disclosure; the separate 6-K periods are interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000091329025000003-1.htm",
+        "table_ordinal": 64,
+        "row": 3,
+        "col": 18,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Bunkers",
+        "raw_text": "416,830 ",
+        "expected_qualified": false,
+        "basis": "Voyage expenses include bunker and other operating costs. Commission-only rows are dimensional components of the voyage disclosure; the separate 6-K periods are interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000091329025000003-1.htm",
+        "table_ordinal": 64,
+        "row": 4,
+        "col": 6,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Other voyage related expenses",
+        "raw_text": "171,150 ",
+        "expected_qualified": false,
+        "basis": "Voyage expenses include bunker and other operating costs. Commission-only rows are dimensional components of the voyage disclosure; the separate 6-K periods are interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000091329025000003-1.htm",
+        "table_ordinal": 64,
+        "row": 4,
+        "col": 12,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Other voyage related expenses",
+        "raw_text": "165,173 ",
+        "expected_qualified": false,
+        "basis": "Voyage expenses include bunker and other operating costs. Commission-only rows are dimensional components of the voyage disclosure; the separate 6-K periods are interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000091329025000003-1.htm",
+        "table_ordinal": 64,
+        "row": 4,
+        "col": 18,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Other voyage related expenses",
+        "raw_text": "142,685 ",
+        "expected_qualified": false,
+        "basis": "Voyage expenses include bunker and other operating costs. Commission-only rows are dimensional components of the voyage disclosure; the separate 6-K periods are interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000091329025000003-1.htm",
+        "table_ordinal": 64,
+        "row": 5,
+        "col": 6,
+        "concept": "FeeAndCommissionExpense",
+        "label": "",
+        "raw_text": "773,434 ",
+        "expected_qualified": false,
+        "basis": "Voyage expenses include bunker and other operating costs. Commission-only rows are dimensional components of the voyage disclosure; the separate 6-K periods are interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000091329025000003-1.htm",
+        "table_ordinal": 64,
+        "row": 5,
+        "col": 12,
+        "concept": "FeeAndCommissionExpense",
+        "label": "",
+        "raw_text": "618,595 ",
+        "expected_qualified": false,
+        "basis": "Voyage expenses include bunker and other operating costs. Commission-only rows are dimensional components of the voyage disclosure; the separate 6-K periods are interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000091329025000003-1.htm",
+        "table_ordinal": 64,
+        "row": 5,
+        "col": 18,
+        "concept": "FeeAndCommissionExpense",
+        "label": "",
+        "raw_text": "605,544 ",
+        "expected_qualified": false,
+        "basis": "Voyage expenses include bunker and other operating costs. Commission-only rows are dimensional components of the voyage disclosure; the separate 6-K periods are interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000114036125019335-1.htm",
+        "table_ordinal": 518,
+        "row": 11,
+        "col": 7,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Fees",
+        "raw_text": "\n                151,697,897\n              ",
+        "expected_qualified": false,
+        "basis": "Fees within direct and SG&A expense detail. The same annual statement lists sales commissions, management fees and administrative fees separately."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000114036125019335-1.htm",
+        "table_ordinal": 518,
+        "row": 11,
+        "col": 11,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Fees",
+        "raw_text": "\n                81,161,295\n              ",
+        "expected_qualified": false,
+        "basis": "Fees within direct and SG&A expense detail. The same annual statement lists sales commissions, management fees and administrative fees separately."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000114036125019335-1.htm",
+        "table_ordinal": 518,
+        "row": 11,
+        "col": 15,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Fees",
+        "raw_text": "67,534,391",
+        "expected_qualified": false,
+        "basis": "Fees within direct and SG&A expense detail. The same annual statement lists sales commissions, management fees and administrative fees separately."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000119312525101730-1.htm",
+        "table_ordinal": 379,
+        "row": 10,
+        "col": 7,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Commission",
+        "raw_text": "5,564,289",
+        "expected_qualified": false,
+        "basis": "The consolidated expense line reports commissions in the operating-cost presentation. The audited revenue-recognition policy ties these costs to acquiring and renewing telecom subscriber contracts through stores and dealers. No complete fee-and-commission expense total is disclosed by this line."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000119312525101730-1.htm",
+        "table_ordinal": 379,
+        "row": 10,
+        "col": 11,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Commission",
+        "raw_text": "5,549,899",
+        "expected_qualified": false,
+        "basis": "The consolidated expense line reports commissions in the operating-cost presentation. The audited revenue-recognition policy ties these costs to acquiring and renewing telecom subscriber contracts through stores and dealers. No complete fee-and-commission expense total is disclosed by this line."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000119312525101730-1.htm",
+        "table_ordinal": 379,
+        "row": 10,
+        "col": 15,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Commission",
+        "raw_text": "5,518,786",
+        "expected_qualified": false,
+        "basis": "The consolidated expense line reports commissions in the operating-cost presentation. The audited revenue-recognition policy ties these costs to acquiring and renewing telecom subscriber contracts through stores and dealers. No complete fee-and-commission expense total is disclosed by this line."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281425001707-1.htm",
+        "table_ordinal": 965,
+        "row": 12,
+        "col": 1,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Tuition, digital content and app subscription fees - Transferred over time",
+        "raw_text": "3,242,035 ",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281425001707-1.htm",
+        "table_ordinal": 965,
+        "row": 12,
+        "col": 2,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Tuition, digital content and app subscription fees - Transferred over time",
+        "raw_text": "2,821,251",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281425001707-1.htm",
+        "table_ordinal": 965,
+        "row": 12,
+        "col": 3,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Tuition, digital content and app subscription fees - Transferred over time",
+        "raw_text": "2,273,578",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281425001707-1.htm",
+        "table_ordinal": 966,
+        "row": 8,
+        "col": 1,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "2,877,731",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281425001707-1.htm",
+        "table_ordinal": 966,
+        "row": 8,
+        "col": 2,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "218,573",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281425001707-1.htm",
+        "table_ordinal": 966,
+        "row": 8,
+        "col": 3,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "154,319",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281425001707-1.htm",
+        "table_ordinal": 966,
+        "row": 8,
+        "col": 4,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "(8,588)",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281425001707-1.htm",
+        "table_ordinal": 966,
+        "row": 8,
+        "col": 5,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "3,242,035",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281425001707-1.htm",
+        "table_ordinal": 967,
+        "row": 7,
+        "col": 1,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "2,494,121",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281425001707-1.htm",
+        "table_ordinal": 967,
+        "row": 7,
+        "col": 2,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "206,098",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281425001707-1.htm",
+        "table_ordinal": 967,
+        "row": 7,
+        "col": 3,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "132,249",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281425001707-1.htm",
+        "table_ordinal": 967,
+        "row": 7,
+        "col": 4,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "(11,217)",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281425001707-1.htm",
+        "table_ordinal": 967,
+        "row": 7,
+        "col": 5,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "2,821,251",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281425001707-1.htm",
+        "table_ordinal": 968,
+        "row": 7,
+        "col": 1,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "2,024,373",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281425001707-1.htm",
+        "table_ordinal": 968,
+        "row": 7,
+        "col": 2,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "145,799",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281425001707-1.htm",
+        "table_ordinal": 968,
+        "row": 7,
+        "col": 3,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "108,946",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281425001707-1.htm",
+        "table_ordinal": 968,
+        "row": 7,
+        "col": 4,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "(5,540)",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281425001707-1.htm",
+        "table_ordinal": 968,
+        "row": 7,
+        "col": 5,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "2,273,578",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000137647425000503-1.htm",
+        "table_ordinal": 25,
+        "row": 4,
+        "col": 2,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Consulting fees - related party (Note 10) -",
+        "raw_text": "-\n",
+        "expected_qualified": false,
+        "basis": "Related-party consulting fee line, a specific fee class. No context/unit resources in the numeric HTML."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000137647425000503-1.htm",
+        "table_ordinal": 25,
+        "row": 4,
+        "col": 4,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Consulting fees - related party (Note 10) -",
+        "raw_text": "900\n",
+        "expected_qualified": false,
+        "basis": "Related-party consulting fee line, a specific fee class. No context/unit resources in the numeric HTML."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000137647425000503-1.htm",
+        "table_ordinal": 25,
+        "row": 4,
+        "col": 6,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Consulting fees - related party (Note 10) -",
+        "raw_text": "1,125\n",
+        "expected_qualified": false,
+        "basis": "Related-party consulting fee line, a specific fee class. No context/unit resources in the numeric HTML."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000162828025016393-1.htm",
+        "table_ordinal": 127,
+        "row": 15,
+        "col": 6,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Transaction fees",
+        "raw_text": "— ",
+        "expected_qualified": false,
+        "basis": "Transaction fees tied to a specific acquisition or other transaction, not a group-wide annual fee and commission total."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000162828025016393-1.htm",
+        "table_ordinal": 127,
+        "row": 15,
+        "col": 12,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Transaction fees",
+        "raw_text": "— ",
+        "expected_qualified": false,
+        "basis": "Transaction fees tied to a specific acquisition or other transaction, not a group-wide annual fee and commission total."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000162828025016393-1.htm",
+        "table_ordinal": 127,
+        "row": 15,
+        "col": 18,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Transaction fees",
+        "raw_text": "(22,969)",
+        "expected_qualified": false,
+        "basis": "Transaction fees tied to a specific acquisition or other transaction, not a group-wide annual fee and commission total."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000162828025017760-1.htm",
+        "table_ordinal": 171,
+        "row": 5,
+        "col": 2,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Guarantee fees received",
+        "raw_text": "6",
+        "expected_qualified": false,
+        "basis": "Guarantee fee income is a specific finance-income component."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000162828025017760-1.htm",
+        "table_ordinal": 171,
+        "row": 5,
+        "col": 4,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Guarantee fees received",
+        "raw_text": "5",
+        "expected_qualified": false,
+        "basis": "Guarantee fee income is a specific finance-income component."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000162828025017760-1.htm",
+        "table_ordinal": 171,
+        "row": 5,
+        "col": 6,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Guarantee fees received",
+        "raw_text": "4",
+        "expected_qualified": false,
+        "basis": "Guarantee fee income is a specific finance-income component."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000164117225010956-1.htm",
+        "table_ordinal": 487,
+        "row": 4,
+        "col": 7,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Management fee paid to a shareholder -",
+        "raw_text": "(3,500",
+        "expected_qualified": false,
+        "basis": "Management fee paid to a particular shareholder. Income tag disagrees with payment row; other target bindings are nil placeholders."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000164117225010956-1.htm",
+        "table_ordinal": 487,
+        "row": 4,
+        "col": 11,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Management fee paid to a shareholder -",
+        "raw_text": "(45,500",
+        "expected_qualified": false,
+        "basis": "Management fee paid to a particular shareholder. Income tag disagrees with payment row; other target bindings are nil placeholders."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000164117225010997-1.htm",
+        "table_ordinal": 287,
+        "row": 2,
+        "col": 1,
+        "concept": "FeeAndCommissionExpense",
+        "label": "",
+        "raw_text": "On May 8, 2025, the Company entered into Securities Purchase Agreements for the issuance of convertible promissory note to an institutional\ninvestor, RBW Capital Markets LLC (the “RBW”), as follows: Unsecured note in the principal amount of $6,875, and purchase\nprice (cash in) amount of $5,500, before transaction cost for legal and agents fees in the amount of $855. The RBW note carries an original\nissue discount (OID) of 20%, bears 0% interest per year. RBW has the right to convert the outstanding principal into Company Ordinary\nShares at a 15% discount based on the lowest daily weighted average price during the 7 trading days before immediately prior to the date\nof the conversion. As of the date of this report, the Company was funded with $1,375.",
+        "expected_qualified": false,
+        "basis": "One-day underwriting proceeds or nonadjusting-event financing payment."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000119312525307982-3.htm",
+        "table_ordinal": 9,
+        "row": 16,
+        "col": 3,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Securities commissions and fees",
+        "raw_text": "1,169",
+        "expected_qualified": false,
+        "basis": "Securities commissions and fees are one revenue category; underwriting and other fee categories are separate. Numeric exhibit has no context/unit resources in the same HTML. The 6-K is interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000119312525307982-3.htm",
+        "table_ordinal": 9,
+        "row": 16,
+        "col": 7,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Securities commissions and fees",
+        "raw_text": "1,106",
+        "expected_qualified": false,
+        "basis": "Securities commissions and fees are one revenue category; underwriting and other fee categories are separate. Numeric exhibit has no context/unit resources in the same HTML. The 6-K is interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281426002013-1.htm",
+        "table_ordinal": 961,
+        "row": 8,
+        "col": 1,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "3,239,729 ",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281426002013-1.htm",
+        "table_ordinal": 961,
+        "row": 8,
+        "col": 2,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "223,774 ",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281426002013-1.htm",
+        "table_ordinal": 961,
+        "row": 8,
+        "col": 3,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "168,696 ",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281426002013-1.htm",
+        "table_ordinal": 961,
+        "row": 8,
+        "col": 4,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "(13,965)",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281426002013-1.htm",
+        "table_ordinal": 961,
+        "row": 8,
+        "col": 5,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "3,618,234 ",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281426002013-1.htm",
+        "table_ordinal": 962,
+        "row": 7,
+        "col": 1,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "2,877,731",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281426002013-1.htm",
+        "table_ordinal": 962,
+        "row": 7,
+        "col": 2,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "218,573",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281426002013-1.htm",
+        "table_ordinal": 962,
+        "row": 7,
+        "col": 3,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "154,319",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281426002013-1.htm",
+        "table_ordinal": 962,
+        "row": 7,
+        "col": 4,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "(8,588)",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281426002013-1.htm",
+        "table_ordinal": 962,
+        "row": 7,
+        "col": 5,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "3,242,035",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281426002013-1.htm",
+        "table_ordinal": 965,
+        "row": 7,
+        "col": 1,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "2,494,121",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281426002013-1.htm",
+        "table_ordinal": 965,
+        "row": 7,
+        "col": 2,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "206,098",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281426002013-1.htm",
+        "table_ordinal": 965,
+        "row": 7,
+        "col": 3,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "132,249",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281426002013-1.htm",
+        "table_ordinal": 965,
+        "row": 7,
+        "col": 4,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "(11,217)",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000129281426002013-1.htm",
+        "table_ordinal": 965,
+        "row": 7,
+        "col": 5,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Transferred over time",
+        "raw_text": "2,821,251",
+        "expected_qualified": false,
+        "basis": "Tuition, digital content and subscription amounts recognized over time under the revenue disaggregation, also repeated for dimensional education products."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000149315226023306-1.htm",
+        "table_ordinal": 512,
+        "row": 4,
+        "col": 11,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Management fee paid to a shareholder - -",
+        "raw_text": "(3,500",
+        "expected_qualified": false,
+        "basis": "Management fee paid to a particular shareholder. Income tag disagrees with payment row; other target bindings are nil placeholders."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000091329025000017-1.htm",
+        "table_ordinal": 10,
+        "row": 8,
+        "col": 18,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Voyage expenses and commissions",
+        "raw_text": "374,569 ",
+        "expected_qualified": false,
+        "basis": "Voyage expenses include bunker and other operating costs. Commission-only rows are dimensional components of the voyage disclosure; the separate 6-K periods are interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000091329025000017-1.htm",
+        "table_ordinal": 10,
+        "row": 8,
+        "col": 21,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Voyage expenses and commissions",
+        "raw_text": "404,983 ",
+        "expected_qualified": false,
+        "basis": "Voyage expenses include bunker and other operating costs. Commission-only rows are dimensional components of the voyage disclosure; the separate 6-K periods are interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000119312525188616-2.htm",
+        "table_ordinal": 0,
+        "row": 17,
+        "col": 3,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Securities commissions and fees",
+        "raw_text": "286",
+        "expected_qualified": false,
+        "basis": "Securities commissions and fees are one revenue category; underwriting and other fee categories are separate. Numeric exhibit has no context/unit resources in the same HTML. The 6-K is interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000119312525188616-2.htm",
+        "table_ordinal": 0,
+        "row": 17,
+        "col": 7,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Securities commissions and fees",
+        "raw_text": "275",
+        "expected_qualified": false,
+        "basis": "Securities commissions and fees are one revenue category; underwriting and other fee categories are separate. Numeric exhibit has no context/unit resources in the same HTML. The 6-K is interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000119312525188616-2.htm",
+        "table_ordinal": 0,
+        "row": 17,
+        "col": 11,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Securities commissions and fees",
+        "raw_text": "278",
+        "expected_qualified": false,
+        "basis": "Securities commissions and fees are one revenue category; underwriting and other fee categories are separate. Numeric exhibit has no context/unit resources in the same HTML. The 6-K is interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000119312525188616-2.htm",
+        "table_ordinal": 0,
+        "row": 17,
+        "col": 15,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Securities commissions and fees",
+        "raw_text": "849",
+        "expected_qualified": false,
+        "basis": "Securities commissions and fees are one revenue category; underwriting and other fee categories are separate. Numeric exhibit has no context/unit resources in the same HTML. The 6-K is interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000119312525188616-2.htm",
+        "table_ordinal": 0,
+        "row": 17,
+        "col": 19,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Securities commissions and fees",
+        "raw_text": "818",
+        "expected_qualified": false,
+        "basis": "Securities commissions and fees are one revenue category; underwriting and other fee categories are separate. Numeric exhibit has no context/unit resources in the same HTML. The 6-K is interim."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000121390025059880-1.htm",
+        "table_ordinal": 116,
+        "row": 17,
+        "col": 7,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Legal expense -",
+        "raw_text": "\t(5,270\t",
+        "expected_qualified": false,
+        "basis": "Original row is legal expense; other exact fee tags are hidden placeholders."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000155837025011833-2.htm",
+        "table_ordinal": 2,
+        "row": 6,
+        "col": 4,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Platform commissions",
+        "raw_text": " (45,662)",
+        "expected_qualified": false,
+        "basis": "Platform-specific commissions and fees retained on digital-goods purchases. Other occurrences are interim/restated; the 6-K exhibit lacks its own context/unit resources."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "resource_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000155837025011833-2.htm",
+        "table_ordinal": 2,
+        "row": 6,
+        "col": 6,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Platform commissions",
+        "raw_text": " (46,408)",
+        "expected_qualified": false,
+        "basis": "Platform-specific commissions and fees retained on digital-goods purchases. Other occurrences are interim/restated; the 6-K exhibit lacks its own context/unit resources."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "resource_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000155837025011833-2.htm",
+        "table_ordinal": 2,
+        "row": 6,
+        "col": 8,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Platform commissions",
+        "raw_text": " (25,208)",
+        "expected_qualified": false,
+        "basis": "Platform-specific commissions and fees retained on digital-goods purchases. Other occurrences are interim/restated; the 6-K exhibit lacks its own context/unit resources."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "resource_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000155837025011833-2.htm",
+        "table_ordinal": 2,
+        "row": 6,
+        "col": 10,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Platform commissions",
+        "raw_text": " (22,993)",
+        "expected_qualified": false,
+        "basis": "Platform-specific commissions and fees retained on digital-goods purchases. Other occurrences are interim/restated; the 6-K exhibit lacks its own context/unit resources."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "resource_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000155837025011833-2.htm",
+        "table_ordinal": 91,
+        "row": 7,
+        "col": 4,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Platform commissions 7,25",
+        "raw_text": " (46,408)",
+        "expected_qualified": false,
+        "basis": "Platform-specific commissions and fees retained on digital-goods purchases. Other occurrences are interim/restated; the 6-K exhibit lacks its own context/unit resources."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "resource_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000155837025011833-2.htm",
+        "table_ordinal": 91,
+        "row": 7,
+        "col": 8,
+        "concept": "FeeAndCommissionExpense",
+        "label": "Platform commissions 7,25",
+        "raw_text": " (46,408)",
+        "expected_qualified": false,
+        "basis": "Platform-specific commissions and fees retained on digital-goods purchases. Other occurrences are interim/restated; the 6-K exhibit lacks its own context/unit resources."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "resource_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000164117225026615-1.htm",
+        "table_ordinal": 348,
+        "row": 10,
+        "col": 2,
+        "concept": "FeeAndCommissionExpense",
+        "label": "● On March 17, 2025, the Company signed two binding memorandum of understanding with Nomas Global Investments-LLC-S.P.C. and Al Noor Legal Consultants FZE (the \"MOUs\") to pursue a broad strategic relationship to facilitate Diginex with its planned expansion in the UAE and the broader Gulf Cooperation Council region (\"GCC\"), which includes assisting the Company with a dual listing of the Ordinary Shares on the Abu Dhabi Securities Exchange and a potential capital raise of up to USD$250,000,000 focused on large institutional investors based in the GCC. At March 31, 2025, Diginex paid $650,000 in relation to the underlying activity associated with MOU's and held $399,400 in an escrow account, as restricted bank balances, for future expenses.",
+        "raw_text": "On\n                                            March 17, 2025, the Company signed two binding memorandum of understanding with  Nomas\n                                            Global Investments-LLC-S.P.C.  and Al Noor Legal Consultants\n                                            FZE (the “MOUs”)\n                                            to pursue a broad strategic relationship to facilitate Diginex with its planned expansion\n                                            in the UAE and the broader Gulf Cooperation Council region (“GCC”), which includes\n                                            assisting the Company with a dual listing of the Ordinary Shares on the Abu Dhabi Securities\n                                            Exchange  and a potential capital raise of up to USD$250,000,000 focused\n                                            on large institutional investors based in the GCC. At March 31, 2025, Diginex paid $650,000 in relation to the underlying activity associated with MOU’s\nand held $399,400 in an escrow account, as restricted bank balances, for future expenses.\n    ",
+        "expected_qualified": false,
+        "basis": "Payments for individual capital-raising or strategic memoranda of understanding, with counterparty dimensions."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000149315226000790-1.htm",
+        "table_ordinal": 655,
+        "row": 6,
+        "col": 3,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Agent commission",
+        "raw_text": "39,392",
+        "expected_qualified": false,
+        "basis": "Individual related-entity/director agent commission with dimensions, including interim periods."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000149315226000790-1.htm",
+        "table_ordinal": 655,
+        "row": 6,
+        "col": 7,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Agent commission",
+        "raw_text": "142,809",
+        "expected_qualified": false,
+        "basis": "Individual related-entity/director agent commission with dimensions, including interim periods."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000149315226000790-1.htm",
+        "table_ordinal": 869,
+        "row": 5,
+        "col": 3,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Agent commission",
+        "raw_text": "196,531",
+        "expected_qualified": false,
+        "basis": "Individual related-entity/director agent commission with dimensions, including interim periods."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000149315226000790-1.htm",
+        "table_ordinal": 869,
+        "row": 5,
+        "col": 7,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Agent commission",
+        "raw_text": "120,189",
+        "expected_qualified": false,
+        "basis": "Individual related-entity/director agent commission with dimensions, including interim periods."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000149315226000790-1.htm",
+        "table_ordinal": 869,
+        "row": 10,
+        "col": 3,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Agent commission",
+        "raw_text": "45,590",
+        "expected_qualified": false,
+        "basis": "Individual related-entity/director agent commission with dimensions, including interim periods."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b52-fees/y-000149315226000790-1.htm",
+        "table_ordinal": 869,
+        "row": 10,
+        "col": 7,
+        "concept": "FeeAndCommissionIncome",
+        "label": "Agent commission",
+        "raw_text": "18,102",
+        "expected_qualified": false,
+        "basis": "Individual related-entity/director agent commission with dimensions, including interim periods."
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    }
+  ],
+  "formal_unseen": false,
+  "database_calls": 0,
+  "model_calls": 0,
+  "sample_role": "See registration and later role transitions; a replay is not a new independent trial"
+}

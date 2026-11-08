@@ -67,6 +67,7 @@ def extract_tables_and_blocks(
     *,
     registrant_names: set[str] | None = None,
     layout_tables: list[TableData] | None = None,
+    hidden_rows: dict[int, set[int]] | None = None,
 ) -> tuple[list[TableData], list[BlockData]]:
     """单遍解析：返回 `(tables, blocks)`，与分别调用两个抽取函数的结果**逐字段相同**。
 
@@ -82,6 +83,10 @@ def extract_tables_and_blocks(
     parser.close()
     if registrant_names is not None:
         registrant_names.update(registrant_sink.names)
+    if hidden_rows is not None:
+        hidden_rows.update(
+            (raw.ordinal, raw.hidden_rows) for raw in table_sink.tables if raw.hidden_rows
+        )
     tables = tables_from(table_sink)
     if layout_tables is not None:
         retained = {table.ordinal for table in tables}

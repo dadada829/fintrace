@@ -1,0 +1,120 @@
+{
+  "application_sha256": "bcfa510d4b8581cfb76170c82050116bd707b8fba6a2c00caec389b98c7b4d38",
+  "scope": "B5.1 frozen loan/deposit contract; bounded public historical validation",
+  "commands": {
+    "cwd": "backend; use .venv/Scripts/python.exe",
+    "targeted": "-m pytest tests/test_note_banking.py tests/test_upload_metric_regression.py tests/test_facts_extractor.py::TestMetricMatching -q --junitxml=../docs/implementation/2026-11-07-other-b5-evidence/targeted-tests-v6.xml",
+    "shared": "-m pytest tests/test_note_semantics.py tests/test_note_committer.py tests/test_note_balances.py tests/test_facts_committer_rank.py tests/test_facts_extractor.py tests/test_facts_authority.py tests/test_facts_llm_extractor.py tests/test_facts_query.py tests/test_facts_source_snapshot.py tests/test_debt_source_repair.py tests/test_note_maturities.py::test_persisted_note_rebuilds_all_three_maturities_without_cache tests/test_note_investments.py::test_matching_amount_does_not_make_partial_or_cost_column_a_full_balance tests/test_note_debt.py::test_empty_numeric_decoration_cannot_conceal_another_binding tests/test_note_durations.py::test_duration_identity_and_display_sign_survive_persistence tests/test_note_cashflows.py::test_committer_rechecks_cash_payments_before_writing tests/test_p5_note_values.py -q --junitxml=../docs/implementation/2026-11-07-other-b5-evidence/shared-tests-v3.xml",
+    "independent": "From repo root: backend/.venv/Scripts/python.exe scripts/other_table_registered_probe.py docs/implementation/2026-11-07-other-b5-evidence/independent-acceptance-v1 --output <new-receipt>.json",
+    "database": "-m pytest tests/test_note_banking_integration.py -m integration -q --junitxml=<new-receipt>.xml",
+    "database_environment": {
+      "FINTRACE_B5_DATABASE_PLAN": "docs/implementation/2026-11-07-other-b5-evidence/database-plan-v2.json (absolute)",
+      "FINTRACE_OTHER_CONTRACT_PRIVATE": "backend/var/other-b4-20261105/database-v4 (absolute, private)",
+      "FINTRACE_OTHER_CONTRACT_OUT": "owned new output directory under docs/implementation",
+      "FINTRACE_B5_DATABASE_RESULT": "owned new result path under docs/implementation"
+    },
+    "mypy": "-m mypy app/facts/note_banking.py app/facts/note_semantics.py app/facts/source_semantics.py app/facts/committer.py app/facts/metric_dict.py --follow-imports=silent"
+  },
+  "current_candidate_checks": [
+    {
+      "receipt": "targeted-tests-v6.xml",
+      "sha256": "e54068b2748294db766416eb3c3c7963a6c772f94860567f2265e233029bef0c",
+      "tests": 2503,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    {
+      "receipt": "shared-tests-v3.xml",
+      "sha256": "63d9f855387d6218514c3c8204dbdba12cdca281c9afed3fa6174f8e01ebd3e6",
+      "tests": 792,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    {
+      "receipt": "database-tests-v1.xml",
+      "sha256": "17ca9aeee9b494b2239df43a5a2c5c2cb3e33b55d8f97e2781cc468e55ecfbe1",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    }
+  ],
+  "test_count_note": "Selections overlap TestMetricMatching; do not sum as unique tests",
+  "ruff": {
+    "check_exit": 0,
+    "format_check_exit": 0,
+    "scope": "app tests migrations ../scripts",
+    "formatted_files": 1013
+  },
+  "mypy": {
+    "exit": 0,
+    "source_files": 5,
+    "follow_imports": "silent"
+  },
+  "development": {
+    "issuers": 9,
+    "positives": 58,
+    "negatives": 2146,
+    "result": "all included in targeted-tests-v6.xml"
+  },
+  "independent": {
+    "qualification": "independent-acceptance-v1/qualification-v2.json",
+    "positive_correct": 12,
+    "positive_total": 12,
+    "rejections_correct": 91,
+    "negative_total": 91,
+    "issuers_per_metric": [
+      "1178970",
+      "811589"
+    ],
+    "coverage": "independent-acceptance-v1/coverage-v2.json",
+    "formal_unseen": false,
+    "new_independent_trial": false
+  },
+  "database": {
+    "receipt": "database-result-v1.json",
+    "full_originals": 2,
+    "verified_references": 12,
+    "unique_active_facts": 8,
+    "metrics": {
+      "total_loans": {
+        "references": 8,
+        "unique_active_facts": 4,
+        "unique_active_note_facts": 2,
+        "reference_adjudications": {
+          "active_note": 2,
+          "primary_conflict_preserved": 6
+        }
+      },
+      "deposits": {
+        "references": 4,
+        "unique_active_facts": 4,
+        "unique_active_note_facts": 2,
+        "reference_adjudications": {
+          "active_note": 2,
+          "primary_same_value": 2
+        }
+      }
+    },
+    "model_calls": 0,
+    "schema_remaining": 0,
+    "old_new_business_baseline": "not measured; active note count is not an old-database net gain"
+  },
+  "reuse": {
+    "generic_transaction_jobs": "Unchanged; historical C4 rollback/concurrency/job receipts are not relabeled as this B5 candidate",
+    "publication_browser": "Unchanged rendering contract only; no B5-specific HTTP/publication/browser execution claimed"
+  },
+  "remaining": [
+    "B5 net interest and fee boundaries",
+    "credit-loss provision vs period-end allowance",
+    "basic/diluted EPS currency-per-share contract",
+    "B5-specific publication/browser",
+    "historical total_loans data rebuild and business delta",
+    "WR/F-03",
+    "formal evaluation",
+    "production activation"
+  ],
+  "b5_overall_closed": false
+}

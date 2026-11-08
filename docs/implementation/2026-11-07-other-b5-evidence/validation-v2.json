@@ -1,0 +1,115 @@
+{
+  "application_sha256": "adea9c8642025ba760830c3ef88eb713b3978f836eaca44df7e10264ac5a9d1c",
+  "scope": "Final bounded B5.1 qualification and complete original QA database write/query/read-only P5 check; no production or formal evaluation claim",
+  "commands": {
+    "cwd": "backend, .venv/Scripts/python.exe",
+    "targeted": "-m pytest tests/test_note_banking.py tests/test_upload_metric_regression.py tests/test_facts_extractor.py::TestMetricMatching -q --junitxml=../docs/implementation/2026-11-07-other-b5-evidence/targeted-tests-v9.xml",
+    "shared": "Same selection as validation-v1.json commands.shared, output shared-tests-v6.xml",
+    "independent": "From repo root: backend/.venv/Scripts/python.exe scripts/other_table_registered_probe.py docs/implementation/2026-11-07-other-b5-evidence/independent-acceptance-v2 --output qualification-v2.json",
+    "database": "-m pytest tests/test_note_banking_integration.py -m integration -q --junitxml=../docs/implementation/2026-11-07-other-b5-evidence/database-tests-v2.xml",
+    "database_plan": "FINTRACE_B5_DATABASE_PLAN points to database-plan-v4.json, same registered QA resources as validation-v1; new database-result-v2.json output",
+    "mypy": "-m mypy app/facts/note_banking.py app/facts/note_semantics.py app/facts/source_semantics.py app/facts/committer.py app/facts/metric_dict.py --follow-imports=silent"
+  },
+  "checks": [
+    {
+      "receipt": "targeted-tests-v9.xml",
+      "sha256": "192f00f6146367f6450100e4a422516af35a59435ff21a58b46b673af214b635",
+      "tests": 12919,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    {
+      "receipt": "shared-tests-v6.xml",
+      "sha256": "9f0aea0d4196082d328bb784557c66745863678e837b403b9ffb5cb2bf530156",
+      "tests": 792,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    {
+      "receipt": "database-tests-v2.xml",
+      "sha256": "b741a7f6789510fdc54da36c55e58fc128433ebccf55abca63a0ac4067b0c8df",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    }
+  ],
+  "test_counts_overlap": true,
+  "ruff_and_format": "Scoped changed code passed",
+  "mypy": "Five affected application modules passed",
+  "development": {
+    "issuers": 18,
+    "positive_cells": 117,
+    "negative_references": 12246,
+    "unique_negative_cells": 12236,
+    "all_passed_in": "targeted-tests-v9.xml"
+  },
+  "independent": {
+    "issuers": 7,
+    "positive_correct": 12,
+    "positive_total": 12,
+    "rejections_correct": 2171,
+    "negative_references": 2171,
+    "unique_negative_cells": 2163,
+    "coverage": "independent-acceptance-v2/coverage-v2.json",
+    "qualification": "independent-acceptance-v2/qualification-v2.json",
+    "formal_unseen": false,
+    "new_trial": false
+  },
+  "database": {
+    "plan": "database-plan-v4.json",
+    "result": "database-result-v2.json",
+    "cleanup": "database-cleanup-v2.json",
+    "full_originals": 5,
+    "reference_roles": {
+      "independent": 12,
+      "development": 8
+    },
+    "references": 20,
+    "unique_verified_active_facts": 16,
+    "unique_verified_active_note_facts": 8,
+    "reference_adjudications": {
+      "active_note": 8,
+      "primary_same_value": 12
+    },
+    "metrics": {
+      "total_loans": {
+        "references": 10,
+        "unique_verified_active_facts": 6,
+        "unique_verified_active_note_facts": 4,
+        "reference_adjudications": {
+          "active_note": 4,
+          "primary_same_value": 6
+        }
+      },
+      "deposits": {
+        "references": 10,
+        "unique_verified_active_facts": 10,
+        "unique_verified_active_note_facts": 4,
+        "reference_adjudications": {
+          "active_note": 4,
+          "primary_same_value": 6
+        }
+      }
+    },
+    "corrected_fbnc_loan_values": {
+      "2024-12-31": "8094676",
+      "2023-12-31": "8150102"
+    },
+    "model_calls": 0,
+    "schema_remaining": 0,
+    "old_new_business_baseline": "Not measured; verified active note identities do not quantify net gain versus the old producer"
+  },
+  "remaining": [
+    "B5 net interest and fee income/expense/net",
+    "B5 credit loss provision versus period-end allowances",
+    "B5 basic/diluted EPS currency per share",
+    "B5-specific HTTP publication and browser",
+    "Historical L1/total_loans explicit rebuild and old/new business delta",
+    "WR/F-03, formal evaluation and production"
+  ],
+  "b5_1_frozen_scope_passed": true,
+  "b5_overall_closed": false
+}

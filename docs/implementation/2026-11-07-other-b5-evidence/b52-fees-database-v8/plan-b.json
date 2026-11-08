@@ -1,0 +1,407 @@
+{
+  "application_sha256": "be2b457f12107d2bd491e312a6e477ba9855829be2876223f4e9d410b676bf96",
+  "test_sha256": "46c1f56fc32553666e79189fe841957cd5ad7f12c38a867ecaff88071ebd9e17",
+  "candidate": "b52-fees-candidate-v13.json",
+  "scope": "Eleven complete raw filings in existing QA database, three independently owned temporary schemas; preserves the entire v12 scope and adds the newly repaired Marex original. Same normal full ingestion, duplicate checks, write gates, P2/P5 and source readback.",
+  "frozen_expectations": [
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-development-expected-v1.json",
+      "sha256": "6c954241563bd3c2816a0dd5e70ec79c2bfee4c6305eeb351c34350618da2de4"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-d/independent-expected.json",
+      "sha256": "e9d353c256ce6a351513bf623a0a873d8e9a5516c63bfb2ca9be3f43363f1275"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-h/independent-expected.json",
+      "sha256": "18442788660633b95894560c1042b02f49d2bdd161dfac8fd3a2ab4c43a740fe"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-i/independent-expected.json",
+      "sha256": "041373465af87a6a5165e9fcb136d71f2e27ae17a09debafe3c65b0b4d9e5249"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-m/independent-expected.json",
+      "sha256": "7e829109499127177388e3e6e08693f908af344df8fbbfec606f48c3fc4169e4"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-l/independent-expected.json",
+      "sha256": "6d4a7e94b05a83f88c935bca4af7bdbbc5693b79bb6e158316edf0a89191a06d"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-o/independent-expected.json",
+      "sha256": "f6486516e9b7ee97e14c58c0b3723c0e1ca487d9b2b68d5ed82d5e0c69ef6893"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-p/independent-expected.json",
+      "sha256": "6c509f476fd399ac7dff1fe6b354ec3360183bce68e838c64438c96e00b76a56"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-q/independent-expected.json",
+      "sha256": "ed6267f088dc4b627884bc46e43b37c0dae18d9d721c6913ac8cf6e04787a071"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-s/independent-expected.json",
+      "sha256": "193b6f894e3325a8ec133e6879be173d55e8d6b001c19b67bf899b3e992602d3"
+    }
+  ],
+  "sources": [
+    {
+      "ticker": "db",
+      "cik": "1159508",
+      "url": "https://www.sec.gov/Archives/edgar/data/1159508/000115950825000020/deutschebankag-20241231.htm",
+      "path": "backend/var/samples/other-b52-fees/db-2024.htm",
+      "sha256": "60d44100048f81ce07d033041a33e94098646985ed8e1d6c8e69674e74718d49",
+      "bytes": 38616260,
+      "name": "DEUTSCHE BANK AKTIENGESELLSCHAFT",
+      "role": "development-mechanism-regression",
+      "references": [
+        {
+          "source": "backend/var/samples/other-b52-fees/db-2024.htm",
+          "table_ordinal": 872,
+          "row": 15,
+          "col": 12,
+          "concept": "FeeAndCommissionExpense",
+          "label": "Commissions and fee expense",
+          "raw_text": "(2,818)",
+          "expected_qualified": true,
+          "metric_code": "fee_commission_expense",
+          "value": "2818",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "EUR",
+          "basis": "Complete annual original consolidated fee total or statutory reconciliation. Amount is the original standardized binding with visible source sign preserved as evidence. Independently reported net amount."
+        },
+        {
+          "source": "backend/var/samples/other-b52-fees/db-2024.htm",
+          "table_ordinal": 873,
+          "row": 14,
+          "col": 12,
+          "concept": "FeeAndCommissionIncome",
+          "label": "Total commissions and fee income",
+          "raw_text": "11,657",
+          "expected_qualified": true,
+          "metric_code": "fee_commission_income",
+          "value": "11657",
+          "period_start": "2023-01-01",
+          "period_end": "2023-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "EUR",
+          "basis": "Complete annual original consolidated fee total or statutory reconciliation. Amount is the original standardized binding with visible source sign preserved as evidence. Independently reported net amount."
+        },
+        {
+          "source": "backend/var/samples/other-b52-fees/db-2024.htm",
+          "table_ordinal": 873,
+          "row": 15,
+          "col": 12,
+          "concept": "FeeAndCommissionExpense",
+          "label": "Commissions and fee expense",
+          "raw_text": "(2,452)",
+          "expected_qualified": true,
+          "metric_code": "fee_commission_expense",
+          "value": "2452",
+          "period_start": "2023-01-01",
+          "period_end": "2023-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "EUR",
+          "basis": "Complete annual original consolidated fee total or statutory reconciliation. Amount is the original standardized binding with visible source sign preserved as evidence. Independently reported net amount."
+        },
+        {
+          "source": "backend/var/samples/other-b52-fees/db-2024.htm",
+          "table_ordinal": 873,
+          "row": 16,
+          "col": 12,
+          "concept": "FeeAndCommissionIncomeExpense",
+          "label": "Net commissions and fee income",
+          "raw_text": "9,206",
+          "expected_qualified": true,
+          "metric_code": "net_fee_commission_income",
+          "value": "9206",
+          "period_start": "2023-01-01",
+          "period_end": "2023-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "EUR",
+          "basis": "Complete annual original consolidated fee total or statutory reconciliation. Amount is the original standardized binding with visible source sign preserved as evidence. Independently reported net amount."
+        }
+      ]
+    },
+    {
+      "ticker": "wbc",
+      "cik": "719245",
+      "year": "2025",
+      "url": "https://www.sec.gov/Archives/edgar/data/719245/000110465925105894/webnf-20250930x20f.htm",
+      "name": "WESTPAC BANKING CORP",
+      "path": "backend/var/samples/other-b52-fees/wbc-2025.htm",
+      "sha256": "1408295493d62ce06f32c0931d540e794293802eae62f6b5474e180fd9c2f998",
+      "bytes": 17389047,
+      "role": "development-original-repair-regression",
+      "references": [
+        {
+          "source": "backend/var/samples/other-b52-fees/wbc-2025.htm",
+          "table_ordinal": 68,
+          "row": 5,
+          "col": 16,
+          "concept": "FeeAndCommissionIncomeExpense",
+          "label": "Net fee income",
+          "raw_text": " 1,732",
+          "expected_qualified": true,
+          "metric_code": "net_fee_commission_income",
+          "value": "1732",
+          "period_start": "2024-10-01",
+          "period_end": "2025-09-30",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "AUD",
+          "basis": "Note 4 visible consolidated column with the three complete fee totals and the original annual AUD context; parentheses show positive debit expense. Note 2 statutory Income Statement column is a separate complete Group reconciliation; its original net matches the audited primary exactly. Retain the original net as printed."
+        },
+        {
+          "source": "backend/var/samples/other-b52-fees/wbc-2025.htm",
+          "table_ordinal": 97,
+          "row": 7,
+          "col": 2,
+          "concept": "FeeAndCommissionIncome",
+          "label": "Fee income",
+          "raw_text": " 2,116",
+          "expected_qualified": true,
+          "metric_code": "fee_commission_income",
+          "value": "2116",
+          "period_start": "2024-10-01",
+          "period_end": "2025-09-30",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "AUD",
+          "basis": "Note 4 visible consolidated column with the three complete fee totals and the original annual AUD context; parentheses show positive debit expense. Note 2 statutory Income Statement column is a separate complete Group reconciliation; its original net matches the audited primary exactly. Retain the original net as printed."
+        },
+        {
+          "source": "backend/var/samples/other-b52-fees/wbc-2025.htm",
+          "table_ordinal": 97,
+          "row": 10,
+          "col": 2,
+          "concept": "FeeAndCommissionExpense",
+          "label": "Fee expenses",
+          "raw_text": " (384)",
+          "expected_qualified": true,
+          "metric_code": "fee_commission_expense",
+          "value": "384",
+          "period_start": "2024-10-01",
+          "period_end": "2025-09-30",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "AUD",
+          "basis": "Note 4 visible consolidated column with the three complete fee totals and the original annual AUD context; parentheses show positive debit expense. Note 2 statutory Income Statement column is a separate complete Group reconciliation; its original net matches the audited primary exactly. Retain the original net as printed."
+        },
+        {
+          "source": "backend/var/samples/other-b52-fees/wbc-2025.htm",
+          "table_ordinal": 97,
+          "row": 11,
+          "col": 2,
+          "concept": "FeeAndCommissionIncomeExpense",
+          "label": "Net fees",
+          "raw_text": " 1,732",
+          "expected_qualified": true,
+          "metric_code": "net_fee_commission_income",
+          "value": "1732",
+          "period_start": "2024-10-01",
+          "period_end": "2025-09-30",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "AUD",
+          "basis": "Note 4 visible consolidated column with the three complete fee totals and the original annual AUD context; parentheses show positive debit expense. Note 2 statutory Income Statement column is a separate complete Group reconciliation; its original net matches the audited primary exactly. Retain the original net as printed."
+        }
+      ]
+    },
+    {
+      "ticker": "blx",
+      "cik": "890541",
+      "url": "https://www.sec.gov/Archives/edgar/data/890541/000162828025017888/blx-20241231.htm",
+      "path": "backend/var/samples/other-b52-fees/blx-2024.htm",
+      "sha256": "3bb48f8d1e6d612be6c93264e15fc4c66ed033282331de61e575633a5a571113",
+      "bytes": 8654020,
+      "name": "BLADEX, INC.",
+      "form": "20-F",
+      "role": "development-mechanism-regression",
+      "references": [
+        {
+          "source": "backend/var/samples/other-b52-fees/blx-2024.htm",
+          "table_ordinal": 306,
+          "row": 7,
+          "col": 3,
+          "concept": "FeeAndCommissionIncome",
+          "label": "Total fee and commission income",
+          "raw_text": "45,483 ",
+          "expected_qualified": true,
+          "basis": "BLX complete Group fee note has three annual income totals, parenthesized expense totals and independently printed final net Total corroborated by original primary net; no net subtraction. Other bindings are primary, dimensional/related-party components or non-fee concepts. XP commission-fee line is a component of service revenue alongside brokerage, management and insurance fees; commission-and-incentive costs is a broader cost identity, not a complete unambiguous fee-expense total under the frozen contract. Retain all references.",
+          "metric_code": "fee_commission_income",
+          "value": "45483",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD"
+        },
+        {
+          "source": "backend/var/samples/other-b52-fees/blx-2024.htm",
+          "table_ordinal": 306,
+          "row": 8,
+          "col": 3,
+          "concept": "FeeAndCommissionExpense",
+          "label": "Fees and commissions expenses",
+          "raw_text": "(1,082)",
+          "expected_qualified": true,
+          "basis": "BLX complete Group fee note has three annual income totals, parenthesized expense totals and independently printed final net Total corroborated by original primary net; no net subtraction. Other bindings are primary, dimensional/related-party components or non-fee concepts. XP commission-fee line is a component of service revenue alongside brokerage, management and insurance fees; commission-and-incentive costs is a broader cost identity, not a complete unambiguous fee-expense total under the frozen contract. Retain all references.",
+          "metric_code": "fee_commission_expense",
+          "value": "1082",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD"
+        },
+        {
+          "source": "backend/var/samples/other-b52-fees/blx-2024.htm",
+          "table_ordinal": 306,
+          "row": 9,
+          "col": 3,
+          "concept": "FeeAndCommissionIncomeExpense",
+          "label": "Total",
+          "raw_text": "44,401 ",
+          "expected_qualified": true,
+          "basis": "BLX complete Group fee note has three annual income totals, parenthesized expense totals and independently printed final net Total corroborated by original primary net; no net subtraction. Other bindings are primary, dimensional/related-party components or non-fee concepts. XP commission-fee line is a component of service revenue alongside brokerage, management and insurance fees; commission-and-incentive costs is a broader cost identity, not a complete unambiguous fee-expense total under the frozen contract. Retain all references.",
+          "metric_code": "net_fee_commission_income",
+          "value": "44401",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD"
+        }
+      ]
+    },
+    {
+      "adsh": "0001997464-25-000015",
+      "cik": "1997464",
+      "name": "MAREX GROUP PLC",
+      "form": "20-F",
+      "period": "20241231",
+      "filed": "20250321",
+      "instance": "mar-20241231_htm.xml",
+      "concepts": [
+        [
+          "FeeAndCommissionExpense",
+          ""
+        ],
+        [
+          "FeeAndCommissionExpense",
+          "IS"
+        ],
+        [
+          "FeeAndCommissionIncome",
+          ""
+        ],
+        [
+          "FeeAndCommissionIncome",
+          "IS"
+        ],
+        [
+          "FeeAndCommissionIncomeExpense",
+          ""
+        ],
+        [
+          "FeeAndCommissionIncomeExpense",
+          "IS"
+        ]
+      ],
+      "ticker": "marex",
+      "url": "https://www.sec.gov/Archives/edgar/data/1997464/000199746425000015/mar-20241231.htm",
+      "path": "backend/var/samples/other-b52-fees/marex-2024.htm",
+      "status": "downloaded",
+      "sha256": "9d389102fc52ef7121537a2cce79479de6c4ec95a31838a39660b77443885d2b",
+      "bytes": 13331578,
+      "role": "development-original-repair-regression",
+      "references": [
+        {
+          "source": "backend/var/samples/other-b52-fees/marex-2024.htm",
+          "table_ordinal": 87,
+          "row": 3,
+          "col": 11,
+          "concept": "FeeAndCommissionIncome",
+          "label": "Commission and fee income",
+          "raw_text": "1,618.1",
+          "expected_qualified": true,
+          "metric_code": "fee_commission_income",
+          "value": "1618.1",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "basis": "Annual segment note explicit Total covers all segments and matches the same fiscal year and unit of a separately printed and bound audited consolidated statement amount. Original parenthesized expense corresponds to positive debit. Note caption prints fiscal year separately per table."
+        },
+        {
+          "source": "backend/var/samples/other-b52-fees/marex-2024.htm",
+          "table_ordinal": 87,
+          "row": 4,
+          "col": 11,
+          "concept": "FeeAndCommissionExpense",
+          "label": "Commission and fee expense",
+          "raw_text": "(762.0)",
+          "expected_qualified": true,
+          "metric_code": "fee_commission_expense",
+          "value": "762.0",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "basis": "Annual segment note explicit Total covers all segments and matches the same fiscal year and unit of a separately printed and bound audited consolidated statement amount. Original parenthesized expense corresponds to positive debit. Note caption prints fiscal year separately per table."
+        },
+        {
+          "source": "backend/var/samples/other-b52-fees/marex-2024.htm",
+          "table_ordinal": 87,
+          "row": 5,
+          "col": 11,
+          "concept": "FeeAndCommissionIncomeExpense",
+          "label": "Net commission income/(expense)",
+          "raw_text": "856.1",
+          "expected_qualified": true,
+          "metric_code": "net_fee_commission_income",
+          "value": "856.1",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "USD",
+          "basis": "Annual segment note explicit Total covers all segments and matches the same fiscal year and unit of a separately printed and bound audited consolidated statement amount. Original parenthesized expense corresponds to positive debit. Note caption prints fiscal year separately per table."
+        }
+      ]
+    }
+  ],
+  "previous_plan": "b52-fees-database-plan-v1.json",
+  "change": "No application, original, selected expectation or source-reference change. Correct test isolation: each forged metric runs inside a rolled-back savepoint so natural-key gap idempotency does not suppress the second new-gap assertion. Preserve failed v1 and zero remaining schema cleanup.",
+  "shards": {
+    "a": [
+      "san",
+      "sek",
+      "smfg"
+    ],
+    "b": [
+      "db",
+      "wbc",
+      "blx",
+      "marex"
+    ],
+    "c": [
+      "nu",
+      "kspi",
+      "aeg",
+      "lbk-audited"
+    ]
+  },
+  "shard": "b",
+  "full_plan_sha256": "0a1abbc33a383ed20fea3e739e5b03a44fe1d04a8db482b5bbca25fbbae060d0"
+}

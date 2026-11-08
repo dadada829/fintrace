@@ -175,15 +175,13 @@ _METRICS: tuple[MetricDef, ...] = (
     ),
     MetricDef(
         "total_loans",
-        "贷款及垫款",
-        "Total loans",
+        "持有投资贷款（未扣信用损失准备）",
+        "Loans held for investment, before allowance for credit losses",
         StatementKind.BALANCE_SHEET,
         _PIT,
         ("total loans", "loans", "贷款及垫款", "贷款和垫款"),
-        # 实测 2026-09-22：jpm 信用质量附注的
-        # `Allowance for loan losses to total retained loans`（1.83%）以裸别名
-        # "loans" 命中，与真值 1,493,429 撞唯一索引 —— 比率行不是贷款余额。
-        exclude=("allowance for loan losses",),
+        # B5 的共享原始语义门区分 before allowance 的完整贷款、准备及比率行；
+        # 不能用 allowance 短语一刀切，否则会误伤明确的未扣准备余额。
     ),
     MetricDef(
         "goodwill",

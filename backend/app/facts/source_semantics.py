@@ -36,8 +36,10 @@ def source_row_label(table: TableData, row: int) -> str:
 
 def source_metric_contexts(table: TableData) -> dict[str, dict[str, str]]:
     """只记录原表可证明的行层级；勾稽用于证明组成关系，不产出新金额。"""
+    from app.facts.note_banking import banking_average_table
     from app.facts.note_investments import investment_row_boundary
 
+    banking_average = banking_average_table(table)
     labels = [source_row_label(table, r).casefold().rstrip(":：") for r in range(table.n_rows)]
     stock = any(label == "total stock-based compensation expense" for label in labels)
     headers = " ".join(labels[: table.header_rows])
@@ -53,6 +55,8 @@ def source_metric_contexts(table: TableData) -> dict[str, dict[str, str]]:
     current = False
     for row, label in enumerate(labels):
         context: dict[str, str] = {}
+        if banking_average:
+            context["banking_period"] = "average"
         investment = investment_row_boundary(table, row)
         if investment is not None:
             context["investment_boundary"] = investment
@@ -149,12 +153,28 @@ def debt_source_conflict(
 
 def interest_source_conflict(code: str, label: str, concept: str = "") -> str | None:
     """原标签或标准净额概念明确冲突时，不能借短别名变成纯利息收支。"""
-    if code not in {"interest_income", "interest_expense"}:
+    gross = code in {"interest_income", "interest_expense"}
+    if not gross and code not in {"net_interest_income", "provision_for_credit_losses"}:
         return None
+    concept = concept.rsplit(":", 1)[-1]
     normalized = " ".join(re.sub(r"[(),]", " ", label.casefold()).split())
+    if concept == "InterestIncomeExpenseAfterProvisionForLoanLoss" or re.search(
+        r"\bnet interest (?:income|loss|expense)\b.*\b(?:after|less)\b.*\bprovision\b",
+        normalized,
+    ):
+        return "扣除信用损失计提后的净利息不能作为计提前净利息、纯利息收支或计提金额"
     net_label = re.sub(r"\s+note \d+$", "", normalized)
-    if concept.rsplit(":", 1)[-1] == "InterestIncomeExpenseNonoperatingNet" or re.fullmatch(
-        r"net interest (?:income|expense)|interest (?:income|expense) net", net_label
+    if code == "provision_for_credit_losses" and (
+        concept in {"InterestIncomeExpenseNet", "InterestIncomeExpenseNonoperatingNet"}
+        or re.match(r"(?:total )?net interest (?:income|expense|loss)\b", net_label)
+    ):
+        return "完整净利息不是信用损失计提金额"
+    if gross and (
+        concept in {"InterestIncomeExpenseNet", "InterestIncomeExpenseNonoperatingNet"}
+        or re.fullmatch(
+            r"net interest (?:income(?: loss| expense)?|expense)|interest (?:income|expense) net",
+            net_label,
+        )
     ):
         return "利息收支净额不能作为未抵销的纯利息收入或费用"
     if code == "interest_income" and re.search(
@@ -169,7 +189,9 @@ def interest_source_conflict(code: str, label: str, concept: str = "") -> str | 
 def metric_source_reason(
     code: str, label: str, concept: str = "", context: dict[str, str] | None = None
 ) -> str | None:
+    from app.facts.note_banking import BANKING_METRICS, banking_source_conflict
     from app.facts.note_debt import DEBT_METRICS, debt_label_boundary
+    from app.facts.note_fees import FEE_METRICS, FEE_RULES, fee_label_metric
     from app.facts.note_investments import (
         INVESTMENT_METRICS,
         INVESTMENT_RULES,
@@ -177,10 +199,22 @@ def metric_source_reason(
         investment_label_boundary,
     )
 
+    conflict = (
+        banking_source_conflict(code, label, concept, context) if code in BANKING_METRICS else None
+    )
+    if conflict is not None:
+        return conflict
     conflict = interest_source_conflict(code, label, concept)
     if conflict is not None:
         return conflict
     concept = concept.rsplit(":", 1)[-1]
+    if code in FEE_METRICS:
+        fee_concept = FEE_RULES.get(concept)
+        fee_label = fee_label_metric(label)
+        if (fee_concept and fee_concept[0] != code) or (
+            fee_label is not None and fee_label != code
+        ):
+            return "手续费原始收入、支出或净额口径与所选事实身份不一致"
     if code in DEBT_METRICS:
         conflict = debt_source_conflict(code, label, concept, context)
         if conflict is not None:

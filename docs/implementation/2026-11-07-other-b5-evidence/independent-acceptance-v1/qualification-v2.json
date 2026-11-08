@@ -1,0 +1,2036 @@
+{
+  "app_sha256": "bcfa510d4b8581cfb76170c82050116bd707b8fba6a2c00caec389b98c7b4d38",
+  "expected_sha256": "c61f529ee1cd6ac9cfbec8f81dc22a407f0ac3b5b87a2514bb7a5ac93897546f",
+  "positives": 12,
+  "correct_positive": 12,
+  "negatives": 91,
+  "correct_rejections": 91,
+  "rows": [
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/wsbf-2024.htm",
+        "table_ordinal": 137,
+        "row": 6,
+        "col": 3,
+        "concept": "TimeDeposits",
+        "label": "",
+        "raw_text": "905,539",
+        "expected_qualified": false,
+        "basis": "Dimension, net/fee boundary, component or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/ophc-2024.htm",
+        "table_ordinal": 109,
+        "row": 4,
+        "col": 3,
+        "concept": "TimeDeposits",
+        "label": "Total",
+        "raw_text": "281,940",
+        "expected_qualified": false,
+        "basis": "Dimension, net/fee boundary, component or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 50,
+        "row": 15,
+        "col": 4,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Total loans",
+        "raw_text": "18,659,370",
+        "expected_qualified": true,
+        "basis": "Complete group held-investment loan balance or deposit liability total, original numeric cell and instant context",
+        "metric_code": "total_loans",
+        "value": "18659370",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "unit": "thousand",
+        "currency": "USD",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "total_loans",
+        "value": "18659370",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 50,
+        "row": 15,
+        "col": 9,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Total loans",
+        "raw_text": "10,871,916",
+        "expected_qualified": true,
+        "basis": "Complete group held-investment loan balance or deposit liability total, original numeric cell and instant context",
+        "metric_code": "total_loans",
+        "value": "10871916",
+        "period_start": null,
+        "period_end": "2023-12-31",
+        "unit": "thousand",
+        "currency": "USD",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "total_loans",
+        "value": "10871916",
+        "period_start": null,
+        "period_end": "2023-12-31",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 74,
+        "row": 7,
+        "col": 4,
+        "concept": "Deposits",
+        "label": "Total deposits",
+        "raw_text": "18,623,813",
+        "expected_qualified": true,
+        "basis": "Complete group held-investment loan balance or deposit liability total, original numeric cell and instant context",
+        "metric_code": "deposits",
+        "value": "18623813",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "unit": "thousand",
+        "currency": "USD",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "deposits",
+        "value": "18623813",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 74,
+        "row": 7,
+        "col": 16,
+        "concept": "Deposits",
+        "label": "Total deposits",
+        "raw_text": "10,292,514",
+        "expected_qualified": true,
+        "basis": "Complete group held-investment loan balance or deposit liability total, original numeric cell and instant context",
+        "metric_code": "deposits",
+        "value": "10292514",
+        "period_start": null,
+        "period_end": "2023-12-31",
+        "unit": "thousand",
+        "currency": "USD",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "deposits",
+        "value": "10292514",
+        "period_start": null,
+        "period_end": "2023-12-31",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 104,
+        "row": 22,
+        "col": 3,
+        "concept": "FinancingReceivableExcludingAccruedInterestAfterAllowanceForCreditLoss",
+        "label": "Loans, net of allowance for credit losses",
+        "raw_text": "18,628,391",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, non-target concept or prose cell containing several different tagged amounts"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 104,
+        "row": 22,
+        "col": 9,
+        "concept": "FinancingReceivableExcludingAccruedInterestAfterAllowanceForCreditLoss",
+        "label": "Loans, net of allowance for credit losses",
+        "raw_text": "18,442,167",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, non-target concept or prose cell containing several different tagged amounts"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 104,
+        "row": 22,
+        "col": 15,
+        "concept": "FinancingReceivableExcludingAccruedInterestAfterAllowanceForCreditLoss",
+        "label": "Loans, net of allowance for credit losses",
+        "raw_text": "-",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, non-target concept or prose cell containing several different tagged amounts"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 104,
+        "row": 22,
+        "col": 21,
+        "concept": "FinancingReceivableExcludingAccruedInterestAfterAllowanceForCreditLoss",
+        "label": "Loans, net of allowance for credit losses",
+        "raw_text": "-",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, non-target concept or prose cell containing several different tagged amounts"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 104,
+        "row": 22,
+        "col": 27,
+        "concept": "FinancingReceivableExcludingAccruedInterestAfterAllowanceForCreditLoss",
+        "label": "Loans, net of allowance for credit losses",
+        "raw_text": "18,442,167",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, non-target concept or prose cell containing several different tagged amounts"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 104,
+        "row": 28,
+        "col": 4,
+        "concept": "Deposits",
+        "label": "Total deposits",
+        "raw_text": "18,623,813",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, non-target concept or prose cell containing several different tagged amounts"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 104,
+        "row": 28,
+        "col": 9,
+        "concept": "Deposits",
+        "label": "Total deposits",
+        "raw_text": "18,623,874",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, non-target concept or prose cell containing several different tagged amounts"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 104,
+        "row": 28,
+        "col": 15,
+        "concept": "Deposits",
+        "label": "Total deposits",
+        "raw_text": "15,455,658",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, non-target concept or prose cell containing several different tagged amounts"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 104,
+        "row": 28,
+        "col": 21,
+        "concept": "Deposits",
+        "label": "Total deposits",
+        "raw_text": "3,168,216",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, non-target concept or prose cell containing several different tagged amounts"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 104,
+        "row": 28,
+        "col": 27,
+        "concept": "Deposits",
+        "label": "Total deposits",
+        "raw_text": "-",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, non-target concept or prose cell containing several different tagged amounts"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 105,
+        "row": 22,
+        "col": 3,
+        "concept": "FinancingReceivableExcludingAccruedInterestAfterAllowanceForCreditLoss",
+        "label": "Loans, net of allowance for credit losses",
+        "raw_text": "10,766,501",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, non-target concept or prose cell containing several different tagged amounts"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 105,
+        "row": 22,
+        "col": 9,
+        "concept": "FinancingReceivableExcludingAccruedInterestAfterAllowanceForCreditLoss",
+        "label": "Loans, net of allowance for credit losses",
+        "raw_text": "10,437,204",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, non-target concept or prose cell containing several different tagged amounts"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 105,
+        "row": 22,
+        "col": 15,
+        "concept": "FinancingReceivableExcludingAccruedInterestAfterAllowanceForCreditLoss",
+        "label": "Loans, net of allowance for credit losses",
+        "raw_text": "-",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, non-target concept or prose cell containing several different tagged amounts"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 105,
+        "row": 22,
+        "col": 21,
+        "concept": "FinancingReceivableExcludingAccruedInterestAfterAllowanceForCreditLoss",
+        "label": "Loans, net of allowance for credit losses",
+        "raw_text": "-",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, non-target concept or prose cell containing several different tagged amounts"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 105,
+        "row": 22,
+        "col": 27,
+        "concept": "FinancingReceivableExcludingAccruedInterestAfterAllowanceForCreditLoss",
+        "label": "Loans, net of allowance for credit losses",
+        "raw_text": "10,437,204",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, non-target concept or prose cell containing several different tagged amounts"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "unsupported_type"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 105,
+        "row": 28,
+        "col": 4,
+        "concept": "Deposits",
+        "label": "Total deposits",
+        "raw_text": "10,292,514",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, non-target concept or prose cell containing several different tagged amounts"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 105,
+        "row": 28,
+        "col": 9,
+        "concept": "Deposits",
+        "label": "Total deposits",
+        "raw_text": "10,289,697",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, non-target concept or prose cell containing several different tagged amounts"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 105,
+        "row": 28,
+        "col": 15,
+        "concept": "Deposits",
+        "label": "Total deposits",
+        "raw_text": "9,196,572",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, non-target concept or prose cell containing several different tagged amounts"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 105,
+        "row": 28,
+        "col": 21,
+        "concept": "Deposits",
+        "label": "Total deposits",
+        "raw_text": "1,093,125",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, non-target concept or prose cell containing several different tagged amounts"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/pfs-2024.htm",
+        "table_ordinal": 105,
+        "row": 28,
+        "col": 27,
+        "concept": "Deposits",
+        "label": "Total deposits",
+        "raw_text": "-",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, non-target concept or prose cell containing several different tagged amounts"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 48,
+        "row": 13,
+        "col": 7,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Total loans",
+        "raw_text": "8,094,676",
+        "expected_qualified": true,
+        "basis": "Complete group loan or deposit total, independently visible original numeric cell and instant context",
+        "metric_code": "total_loans",
+        "value": "8094676",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "unit": "thousand",
+        "currency": "USD",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "total_loans",
+        "value": "8094676",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 48,
+        "row": 13,
+        "col": 19,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Total loans",
+        "raw_text": "8,150,102",
+        "expected_qualified": true,
+        "basis": "Complete group loan or deposit total, independently visible original numeric cell and instant context",
+        "metric_code": "total_loans",
+        "value": "8150102",
+        "period_start": null,
+        "period_end": "2023-12-31",
+        "unit": "thousand",
+        "currency": "USD",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "total_loans",
+        "value": "8150102",
+        "period_start": null,
+        "period_end": "2023-12-31",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 49,
+        "row": 2,
+        "col": 7,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Guaranteed portions of SBA Loans included in table above",
+        "raw_text": "34,095",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 49,
+        "row": 2,
+        "col": 13,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Guaranteed portions of SBA Loans included in table above",
+        "raw_text": "35,462",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 49,
+        "row": 3,
+        "col": 6,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Unguaranteed portions of SBA Loans included in table above",
+        "raw_text": "101,356",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 49,
+        "row": 3,
+        "col": 12,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Unguaranteed portions of SBA Loans included in table above",
+        "raw_text": "107,784",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 49,
+        "row": 4,
+        "col": 7,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Total SBA loans included in the table above",
+        "raw_text": "135,451",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 49,
+        "row": 4,
+        "col": 13,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Total SBA loans included in the table above",
+        "raw_text": "143,246",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 49,
+        "row": 6,
+        "col": 7,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Sold portions of SBA loans with servicing retained - not included in table above",
+        "raw_text": "330,482",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 49,
+        "row": 6,
+        "col": 13,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Sold portions of SBA loans with servicing retained - not included in table above",
+        "raw_text": "349,275",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 50,
+        "row": 6,
+        "col": 6,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Total nonperforming loans",
+        "raw_text": "41,952",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 50,
+        "row": 6,
+        "col": 12,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Total nonperforming loans",
+        "raw_text": "43,927",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 2,
+        "col": 7,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Commercial and industrial",
+        "raw_text": "906,903",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 2,
+        "col": 13,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Commercial and industrial",
+        "raw_text": "2,442",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 2,
+        "col": 19,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Commercial and industrial",
+        "raw_text": "541",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 3,
+        "col": 6,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Construction, development & other land loans",
+        "raw_text": "647,077",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 3,
+        "col": 12,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Construction, development & other land loans",
+        "raw_text": "-",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 3,
+        "col": 18,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Construction, development & other land loans",
+        "raw_text": "-",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 4,
+        "col": 6,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Commercial real estate - owner occupied",
+        "raw_text": "1,236,396",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 4,
+        "col": 12,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Commercial real estate - owner occupied",
+        "raw_text": "2,073",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 4,
+        "col": 18,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Commercial real estate - owner occupied",
+        "raw_text": "976",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 5,
+        "col": 6,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Commercial real estate - non owner occupied",
+        "raw_text": "2,614,843",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 5,
+        "col": 12,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Commercial real estate - non owner occupied",
+        "raw_text": "9,678",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 5,
+        "col": 18,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Commercial real estate - non owner occupied",
+        "raw_text": "146",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 6,
+        "col": 6,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Multi-family real estate",
+        "raw_text": "506,407",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 6,
+        "col": 12,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Multi-family real estate",
+        "raw_text": "-",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 6,
+        "col": 18,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Multi-family real estate",
+        "raw_text": "-",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 7,
+        "col": 6,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Residential 1-4 family real estate",
+        "raw_text": "1,699,800",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 7,
+        "col": 12,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Residential 1-4 family real estate",
+        "raw_text": "12,973",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 7,
+        "col": 18,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Residential 1-4 family real estate",
+        "raw_text": "7,062",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 8,
+        "col": 6,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Home equity loans/lines of credit",
+        "raw_text": "342,551",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 8,
+        "col": 12,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Home equity loans/lines of credit",
+        "raw_text": "1,118",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 8,
+        "col": 18,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Home equity loans/lines of credit",
+        "raw_text": "419",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 9,
+        "col": 6,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Consumer loans",
+        "raw_text": "69,775",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 9,
+        "col": 12,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Consumer loans",
+        "raw_text": "317",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 9,
+        "col": 18,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Consumer loans",
+        "raw_text": "212",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 10,
+        "col": 7,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Total",
+        "raw_text": "8,023,752",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 10,
+        "col": 13,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Total",
+        "raw_text": "28,601",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 10,
+        "col": 19,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Total",
+        "raw_text": "9,356",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 54,
+        "row": 12,
+        "col": 37,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Total loans",
+        "raw_text": "8,094,676",
+        "expected_qualified": true,
+        "basis": "Complete group loan or deposit total, independently visible original numeric cell and instant context",
+        "metric_code": "total_loans",
+        "value": "8094676",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "unit": "thousand",
+        "currency": "USD",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "total_loans",
+        "value": "8094676",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 2,
+        "col": 7,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Commercial and industrial",
+        "raw_text": "892,003",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 2,
+        "col": 13,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Commercial and industrial",
+        "raw_text": "3,726",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 2,
+        "col": 19,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Commercial and industrial",
+        "raw_text": "257",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 3,
+        "col": 6,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Construction, development & other land loans",
+        "raw_text": "992,084",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 3,
+        "col": 12,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Construction, development & other land loans",
+        "raw_text": "241",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 3,
+        "col": 18,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Construction, development & other land loans",
+        "raw_text": "256",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 4,
+        "col": 6,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Commercial real estate - owner occupied",
+        "raw_text": "1,250,670",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 4,
+        "col": 12,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Commercial real estate - owner occupied",
+        "raw_text": "906",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 4,
+        "col": 18,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Commercial real estate - owner occupied",
+        "raw_text": "404",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 5,
+        "col": 6,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Commercial real estate - non owner occupied",
+        "raw_text": "2,520,496",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 5,
+        "col": 12,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Commercial real estate - non owner occupied",
+        "raw_text": "361",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 5,
+        "col": 18,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Commercial real estate - non owner occupied",
+        "raw_text": "-",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 6,
+        "col": 6,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Multi-family real estate",
+        "raw_text": "421,376",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 6,
+        "col": 12,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Multi-family real estate",
+        "raw_text": "-",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 6,
+        "col": 18,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Multi-family real estate",
+        "raw_text": "-",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 7,
+        "col": 6,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Residential 1-4 family real estate",
+        "raw_text": "1,612,357",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 7,
+        "col": 12,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Residential 1-4 family real estate",
+        "raw_text": "18,868",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 7,
+        "col": 18,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Residential 1-4 family real estate",
+        "raw_text": "3,401",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 8,
+        "col": 6,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Home equity loans/lines of credit",
+        "raw_text": "331,413",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 8,
+        "col": 12,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Home equity loans/lines of credit",
+        "raw_text": "603",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 8,
+        "col": 18,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Home equity loans/lines of credit",
+        "raw_text": "349",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 9,
+        "col": 6,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Consumer loans",
+        "raw_text": "67,900",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 9,
+        "col": 12,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Consumer loans",
+        "raw_text": "270",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 9,
+        "col": 18,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Consumer loans",
+        "raw_text": "131",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 10,
+        "col": 7,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Total",
+        "raw_text": "8,088,299",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 10,
+        "col": 13,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Total",
+        "raw_text": "24,975",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 10,
+        "col": 19,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Total",
+        "raw_text": "4,798",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "dimension_unsupported"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 55,
+        "row": 12,
+        "col": 37,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Total loans",
+        "raw_text": "8,150,102",
+        "expected_qualified": true,
+        "basis": "Complete group loan or deposit total, independently visible original numeric cell and instant context",
+        "metric_code": "total_loans",
+        "value": "8150102",
+        "period_start": null,
+        "period_end": "2023-12-31",
+        "unit": "thousand",
+        "currency": "USD",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "total_loans",
+        "value": "8150102",
+        "period_start": null,
+        "period_end": "2023-12-31",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 62,
+        "row": 55,
+        "col": 46,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Total loans, net of deferred loan fees",
+        "raw_text": "8,094,676",
+        "expected_qualified": true,
+        "basis": "Complete group loan or deposit total, independently visible original numeric cell and instant context",
+        "metric_code": "total_loans",
+        "value": "8094676",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "unit": "thousand",
+        "currency": "USD",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "total_loans",
+        "value": "8094676",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 63,
+        "row": 54,
+        "col": 46,
+        "concept": "FinancingReceivableExcludingAccruedInterestBeforeAllowanceForCreditLoss",
+        "label": "Total loans, net of deferred loan fees",
+        "raw_text": "8,150,102",
+        "expected_qualified": true,
+        "basis": "Complete group loan or deposit total, independently visible original numeric cell and instant context",
+        "metric_code": "total_loans",
+        "value": "8150102",
+        "period_start": null,
+        "period_end": "2023-12-31",
+        "unit": "thousand",
+        "currency": "USD",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "total_loans",
+        "value": "8150102",
+        "period_start": null,
+        "period_end": "2023-12-31",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 81,
+        "row": 10,
+        "col": 7,
+        "concept": "Deposits",
+        "label": "Total deposits",
+        "raw_text": "10,530,525",
+        "expected_qualified": true,
+        "basis": "Complete group loan or deposit total, independently visible original numeric cell and instant context",
+        "metric_code": "deposits",
+        "value": "10530525",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "unit": "thousand",
+        "currency": "USD",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "deposits",
+        "value": "10530525",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 81,
+        "row": 10,
+        "col": 13,
+        "concept": "Deposits",
+        "label": "Total deposits",
+        "raw_text": "10,031,599",
+        "expected_qualified": true,
+        "basis": "Complete group loan or deposit total, independently visible original numeric cell and instant context",
+        "metric_code": "deposits",
+        "value": "10031599",
+        "period_start": null,
+        "period_end": "2023-12-31",
+        "unit": "thousand",
+        "currency": "USD",
+        "scale": 1000
+      },
+      "actual": {
+        "qualified": true,
+        "reason": null,
+        "metric_code": "deposits",
+        "value": "10031599",
+        "period_start": null,
+        "period_end": "2023-12-31",
+        "unit": "thousand",
+        "scale": 1000,
+        "currency": "USD"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 82,
+        "row": 8,
+        "col": 7,
+        "concept": "TimeDeposits",
+        "label": "",
+        "raw_text": "936,968",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 101,
+        "row": 7,
+        "col": 12,
+        "concept": "FinancingReceivableExcludingAccruedInterestAfterAllowanceForCreditLoss",
+        "label": "Total loans, net of allowance Level 3",
+        "raw_text": "7,972,104",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 101,
+        "row": 7,
+        "col": 18,
+        "concept": "FinancingReceivableExcludingAccruedInterestAfterAllowanceForCreditLoss",
+        "label": "Total loans, net of allowance Level 3",
+        "raw_text": "7,514,505",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 101,
+        "row": 7,
+        "col": 24,
+        "concept": "FinancingReceivableExcludingAccruedInterestAfterAllowanceForCreditLoss",
+        "label": "Total loans, net of allowance Level 3",
+        "raw_text": "8,040,249",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    },
+    {
+      "expected": {
+        "source": "backend/var/samples/other-b5/fbnc-2024.htm",
+        "table_ordinal": 101,
+        "row": 7,
+        "col": 30,
+        "concept": "FinancingReceivableExcludingAccruedInterestAfterAllowanceForCreditLoss",
+        "label": "Total loans, net of allowance Level 3",
+        "raw_text": "7,379,079",
+        "expected_qualified": false,
+        "basis": "Dimension, component, net/fee boundary, prose or non-target concept"
+      },
+      "actual": {
+        "qualified": false,
+        "reason": "legacy_evidence_missing"
+      },
+      "correct": true
+    }
+  ],
+  "formal_unseen": false,
+  "database_calls": 0,
+  "model_calls": 0,
+  "sample_role": "See registration and later role transitions; a replay is not a new independent trial"
+}

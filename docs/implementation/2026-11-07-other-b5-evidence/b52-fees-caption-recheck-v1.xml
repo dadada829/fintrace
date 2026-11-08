@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="12.932" timestamp="2026-11-07T17:10:11.202072+08:00" hostname="wyh"><testcase classname="tests.test_note_fees" name="test_caption_total_net_requires_independent_primary_original" time="4.911"><failure message="AssertionError: assert ('unsupported_type' is None)">def test_caption_total_net_requires_independent_primary_original():
+        ref = reference("kspi", "net_fee_commission_income")
+        table = copy.deepcopy(source_table(ref))
+        value, reason = qualify_note(table, ref["row"], ref["col"])
+&gt;       assert reason is None and value.value == Decimal(ref["value"])
+E       AssertionError: assert ('unsupported_type' is None)
+
+tests\test_note_fees.py:215: AssertionError</failure></testcase><testcase classname="tests.test_note_fees" name="test_service_fee_segment_column_cannot_become_group_total" time="7.514" /></testsuite></testsuites>

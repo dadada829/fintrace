@@ -1,0 +1,56 @@
+{
+  "application_sha256": "70bef2c2e468b0141dc5e28add952d8b6c2ab696cdb348e5451701c7223f8fc1",
+  "candidate": "b52-fees-candidate-v10.json",
+  "candidate_sha256": "900e1032bfc9c7f684b321f7815d29020a7d4470313c2361a7b1a01842acfbc3",
+  "scope": "Focused engineering recheck after full v4 business rejection. Eight-source same-candidate acceptance and independent issuer coverage remain open.",
+  "development": {
+    "NU_targeted": {
+      "receipt": "b52-fees-nu-targeted-v11.xml",
+      "sha256": "d76ff50b3b4d06a74b5024a98a5844749411c24142c043c15323ed1ad9a57357",
+      "passed": 25,
+      "total": 25
+    },
+    "shared": {
+      "initial_receipt": "b52-fees-source-authority-shared-v10.xml",
+      "initial_sha256": "fea8c7a1548fd011415b9b66cb0a065738a857316f7fc51d9daac2ff5fa393ed",
+      "first_passed": 123,
+      "recheck_receipt": "b52-fees-source-authority-recheck-v10.xml",
+      "recheck_sha256": "859da4220bd9b6cf3ee50151297b51160b749633f982a97bfb0f1dafb8a13d64",
+      "recheck_passed": 2,
+      "final_distinct_passed": 125,
+      "cause": "Two mocks still returned the prior two-column SQL row shape. Updated mock rows only; the app and integration candidate did not change."
+    },
+    "quality": {
+      "ruff": "passed",
+      "mypy": "passed four changed app modules"
+    }
+  },
+  "database": {
+    "plan": "b52-fees-database-plan-v5.json",
+    "test": "b52-fees-database-tests-v5.xml",
+    "result": "b52-fees-database-result-v5.json",
+    "cleanup": "b52-fees-database-cleanup-v5.json",
+    "originals": 3,
+    "references": 8,
+    "unique_active_facts": 8,
+    "unique_active_note_facts": 5,
+    "model_calls": 0,
+    "new_owned_schema_remaining": 0
+  },
+  "independent": {
+    "receipt": "b52-fees-independent-acceptance-v3/qualification-v1.json",
+    "correct_positive": 0,
+    "positives": 18,
+    "correct_rejections": 751,
+    "negatives": 751,
+    "qualifying_issuer_counts": {
+      "income": 0,
+      "expense": 0,
+      "net": 0
+    },
+    "required_issuers_per_metric": 2,
+    "threshold_met": false
+  },
+  "failed_full_run": "b52-fees-database-business-rejection-v4.json",
+  "scope_not_completed": "Eight-source same-candidate acceptance, SEK and Lloyds Bank unsupported original shapes, independent coverage."
+}

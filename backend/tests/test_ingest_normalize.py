@@ -264,3 +264,15 @@ class TestClassifyCell:
         assert classify_cell("12.5%") == "percent"
         assert classify_cell("Cash and cash equivalents") == "text"
         assert classify_cell("2025-09-27") == "date"
+
+
+@pytest.mark.parametrize("text", ["R$ thousands", "BRL", "Brazilian reais"])
+def test_brazilian_real_is_not_a_bare_us_dollar(text):
+    assert detect_currency(text) == "BRL"
+    assert detect_explicit_currency(text) == "BRL"
+
+
+@pytest.mark.parametrize("text", ["MCh$", "Ch$", "CLP", "Chilean pesos"])
+def test_chilean_peso_is_not_a_bare_us_dollar(text):
+    assert detect_currency(text) == "CLP"
+    assert detect_explicit_currency(text) == "CLP"

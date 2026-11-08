@@ -60,6 +60,7 @@ from app.facts.authority import (
     candidate_rank,
 )
 from app.facts.models import ExtractionGap, FactCandidate, PeriodType, Scope
+from app.facts.note_fees import FEE_EXPENSE_METRIC, FEE_METRICS, fee_statement_source_reason
 from app.facts.source_scope import stored_context_scope_reason
 from app.facts.source_semantics import (
     debt_source_conflict,
@@ -364,10 +365,10 @@ async def commit_facts(
         session, document_id=document_id, ordinals={c.source_table_ordinal for c in candidates}
     )
     source_metadata = {
-        ordinal: dict(quality)
-        for ordinal, quality in (
+        ordinal: (extractor, dict(quality))
+        for ordinal, extractor, quality in (
             await session.execute(
-                select(Table.ordinal, Table.extract_quality).where(
+                select(Table.ordinal, Table.extractor, Table.extract_quality).where(
                     Table.doc_id == document_id,
                     Table.ordinal.in_({c.source_table_ordinal for c in candidates}),
                 )
@@ -451,6 +452,7 @@ async def commit_facts(
         cell, source_chunk_id = resolved
         note_value = None
         if candidate.source_table_ordinal in note_tables:
+            from app.facts.note_banking import BANKING_METRICS
             from app.facts.note_cashflows import CASH_FLOW_METRICS
             from app.facts.note_debt import DEBT_METRICS
             from app.facts.note_durations import DURATION_METRICS, EXPENSE_METRICS
@@ -485,7 +487,24 @@ async def commit_facts(
             ):
                 report.gaps += 1
             continue
-        metadata = source_metadata.get(candidate.source_table_ordinal, {})
+        source_extractor, metadata = source_metadata.get(candidate.source_table_ordinal, (None, {}))
+        if candidate.source_table_ordinal not in note_tables and (
+            reason := fee_statement_source_reason(
+                candidate.metric_code,
+                source_extractor,
+                metadata.get("fee_statement_authority", metadata.get("note_origin_authority")),
+            )
+        ):
+            if add_gap(
+                label=candidate.label,
+                reason=reason,
+                table_ordinal=candidate.source_table_ordinal,
+                row=source_cell[0],
+                metric_code=candidate.metric_code,
+                missing_fields=["source_authority"],
+            ):
+                report.gaps += 1
+            continue
         column_role = metadata.get("source_column_roles", {}).get(str(source_cell[1]))
         if column_role == "note_reference" or (
             column_role == "entity_subset" and candidate.scope == Scope.CONSOLIDATED
@@ -526,6 +545,8 @@ async def commit_facts(
                 or candidate.metric_code in DEBT_METRICS
                 or candidate.metric_code in DURATION_METRICS
                 or candidate.metric_code in CASH_FLOW_METRICS
+                or candidate.metric_code in BANKING_METRICS
+                or candidate.metric_code in FEE_METRICS
             ):
                 # 普通主表行层级可能没有 Current/Noncurrent 的附注主题。
                 # 仅从刚通过完整源证据复查的原格重建口径，不信候选自报标签。
@@ -536,6 +557,8 @@ async def commit_facts(
                     metric_context = {**(metric_context or {})}
                     if note_value.metric_code in METRIC_MATURITIES:
                         metric_context["maturity"] = METRIC_MATURITIES[note_value.metric_code]
+                    elif note_value.metric_code in BANKING_METRICS:
+                        metric_context["banking_boundary"] = note_value.metric_code
                     elif note_value.metric_code in DEBT_METRICS:
                         metric_context["debt_boundary"] = note_value.metric_code
                     elif note_value.metric_code in INVESTMENT_METRICS:
@@ -588,7 +611,12 @@ async def commit_facts(
         if (
             note_value is not None
             and note_value.metric_code
-            in {"long_term_debt_current", "short_term_borrowings", *EXPENSE_METRICS}
+            in {
+                "long_term_debt_current",
+                "short_term_borrowings",
+                FEE_EXPENSE_METRIC,
+                *EXPENSE_METRICS,
+            }
             and source_value is not None
             and source_value < 0
             and note_value.value == -source_value

@@ -86,6 +86,40 @@ class TestPdfPathEnrichment:
         assert result.pages[0].tables[0].page_no == 1
 
 
+def test_original_reporting_currency_disambiguates_bare_dollars():
+    html = b"""
+    <html><p>The consolidated financial statements are presented in Australian dollars.</p>
+    <xbrli:unit id="report"><xbrli:measure>iso4217:AUD</xbrli:measure></xbrli:unit>
+    <table>
+      <tr><td>$m</td><td>2025</td></tr>
+      <tr><td>Fee income</td><td><ix:nonfraction unitRef="report">120</ix:nonfraction></td></tr>
+    </table></html>
+    """
+    assert parse_html_filing(html).tables[0].currency == "AUD"
+    assert parse_html_filing(html.replace(b"$m", b"US$m")).tables[0].currency == "USD"
+    assert (
+        parse_html_filing(html.replace(b"iso4217:AUD", b"iso4217:CAD")).tables[0].currency == "USD"
+    )
+
+
+def test_hidden_dollar_row_does_not_override_original_monetary_unit():
+    html = b"""
+    <html><xbrli:unit id="JPY"><xbrli:measure>iso4217:JPY</xbrli:measure></xbrli:unit>
+    <table>
+      <tr style="visibility: hidden"><td></td><td>$</td><td></td></tr>
+      <tr><td></td><td colspan="2">2024 (In millions)</td></tr>
+      <tr><td>Fee income</td><td>&#165;</td>
+          <td><ix:nonfraction unitRef="JPY">120</ix:nonfraction></td></tr>
+    </table></html>
+    """
+    hidden = parse_html_filing(html).tables[0]
+    shown = parse_html_filing(html.replace(b"visibility: hidden", b"visibility: visible")).tables[0]
+    assert hidden.grid == shown.grid
+    assert hidden.raw_text_at(0, 1) == "$"
+    assert hidden.currency == "JPY"
+    assert shown.currency == "USD"
+
+
 class TestHtmlDecoding:
     """编码探测回归（F-04）：GBK 按 UTF-8 硬解码会把中文整体静默删除。"""
 

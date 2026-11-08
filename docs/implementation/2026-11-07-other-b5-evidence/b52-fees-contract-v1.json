@@ -1,0 +1,33 @@
+{
+  "registered_before_implementation": true,
+  "taxonomy": {
+    "schema_url": "https://xbrl.ifrs.org/taxonomy/2024-03-27/full_ifrs/full_ifrs-cor_2024-03-27.xsd",
+    "schema_sha256": "50f853021fd4268e4944ef01bc21aad84cb5f8e69d85fcb2b0ceec3951fe384c",
+    "namespace": "https://xbrl.ifrs.org/taxonomy/2024-03-27/ifrs-full",
+    "concepts": [
+      {
+        "local_name": "FeeAndCommissionIncome",
+        "metric_code": "fee_commission_income",
+        "period_type": "duration",
+        "balance": "credit"
+      },
+      {
+        "local_name": "FeeAndCommissionIncomeExpense",
+        "metric_code": "net_fee_commission_income",
+        "period_type": "duration",
+        "balance": "credit"
+      },
+      {
+        "local_name": "FeeAndCommissionExpense",
+        "metric_code": "fee_commission_expense",
+        "period_type": "duration",
+        "balance": "debit"
+      }
+    ]
+  },
+  "scope": "B5.2 three IFRS 2024 standard elements only, complete original annual fee and commission income, debit expense and independently reported net. Original group column or explicitly introduced complete fee note is required. Component, IFRS 15 subset, adjusted result, parent, interim and missing or ambiguous original binding are excluded. No inferred net or new ratio.",
+  "sign": "Expense display parentheses can normalize to the positive original debit binding only on a fully qualified expense original. Negative actual debit binding remains negative if visible text agrees. Preserve raw text, currency, scale, exact Decimal and original coordinate.",
+  "format": "Optional issuer_name in inline-source-v3 only on IFRS fee evidence. Preserve standard scope blocks, annual source evidence and raw table geometry. No migration. New compressed p5-b52-fee-expense-v1 replays only the registered IFRS fee expense sign transform; historical B3/B4 proof versions remain isolated.",
+  "frozen_development_references": 236,
+  "frozen_development_positives": 36
+}

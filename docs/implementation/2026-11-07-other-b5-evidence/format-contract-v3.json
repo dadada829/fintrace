@@ -1,0 +1,8 @@
+{
+  "registered_before_implementation": true,
+  "schema": "Existing source_metric_contexts row map; optional derived banking_period discriminator",
+  "reason": "Original full-width average-balance analysis heading explicitly contradicts a period-end bank balance, even where the legacy parser classifies the table as balance_sheet.",
+  "derivation": "Only an original standalone full-width header beginning Average balance(s) or Average balance sheet(s) proves an all-table average role. A mixed table's individual Average column cannot mark all rows as average. Reuse existing raw table grid/spans and persisted semantic row map, no new source snapshot field or database migration.",
+  "consumer": "Only total_loans and deposits reject banking_period=average before source ranking and duplicate adjudication. The same source_metric_contexts producer is used by extraction and L1 store; Committer reads original persisted metadata rather than candidate labels.",
+  "legacy": "Missing derived role in old L1 is not guessed or automatically upgraded. Historical bank facts require explicit source reingestion/rebuild assessment. Old successful receipts retain their identity."
+}

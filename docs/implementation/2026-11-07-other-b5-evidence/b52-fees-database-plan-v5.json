@@ -1,0 +1,235 @@
+{
+  "application_sha256": "70bef2c2e468b0141dc5e28add952d8b6c2ab696cdb348e5451701c7223f8fc1",
+  "test_sha256": "eb10368e70de745afed26fb260aa5147f2174fcc2b4eb8ce62b96749bb1e6bad",
+  "candidate": "b52-fees-candidate-v10.json",
+  "scope": "Focused repeat of the v4 failing NU and subsequent unexecuted Kaspi/BLX sources. Eight references. Strict original statement authority, repeat, false statement claim, P2/P5 and owned schema cleanup. Does not replace full eight-source acceptance.",
+  "frozen_expectations": [
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-development-expected-v1.json",
+      "sha256": "6c954241563bd3c2816a0dd5e70ec79c2bfee4c6305eeb351c34350618da2de4"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-d/independent-expected.json",
+      "sha256": "e9d353c256ce6a351513bf623a0a873d8e9a5516c63bfb2ca9be3f43363f1275"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-h/independent-expected.json",
+      "sha256": "18442788660633b95894560c1042b02f49d2bdd161dfac8fd3a2ab4c43a740fe"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-i/independent-expected.json",
+      "sha256": "041373465af87a6a5165e9fcb136d71f2e27ae17a09debafe3c65b0b4d9e5249"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-m/independent-expected.json",
+      "sha256": "7e829109499127177388e3e6e08693f908af344df8fbbfec606f48c3fc4169e4"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-l/independent-expected.json",
+      "sha256": "6d4a7e94b05a83f88c935bca4af7bdbbc5693b79bb6e158316edf0a89191a06d"
+    },
+    {
+      "path": "docs/implementation/2026-11-07-other-b5-evidence/b52-fees-independent-o/independent-expected.json",
+      "sha256": "f6486516e9b7ee97e14c58c0b3723c0e1ca487d9b2b68d5ed82d5e0c69ef6893"
+    }
+  ],
+  "sources": [
+    {
+      "ticker": "nu",
+      "cik": "1691493",
+      "url": "https://www.sec.gov/Archives/edgar/data/1691493/000129281425001517/nuform20f_2024.htm",
+      "path": "backend/var/samples/other-b52-fees/nu-2024.htm",
+      "sha256": "9fae78cfcfdfbd5515ea617e9cc09403ff81a296dd7a27230be679bb0ab81941",
+      "bytes": 7403412,
+      "name": "Nu Holdings Ltd.",
+      "role": "development-chain-regression",
+      "references": [
+        {
+          "source": "backend/var/samples/other-b52-fees/nu-2024.htm",
+          "table_ordinal": 1784,
+          "row": 9,
+          "col": 2,
+          "concept": "FeeAndCommissionIncome",
+          "label": "Total fee and commission income",
+          "raw_text": "1,886,032",
+          "expected_qualified": true,
+          "metric_code": "fee_commission_income",
+          "value": "1886032",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "currency": "USD",
+          "unit": "thousand",
+          "scale": 1000,
+          "basis": "Complete original group annual fee revenue total. INTR revenue is presented after revenue reductions (loyalty/cashback), not a derived fee net identity; the original standard income binding and own income total control. NU has full fee income row and complete note caption. Not fee expenses or independent net coverage."
+        },
+        {
+          "source": "backend/var/samples/other-b52-fees/nu-2024.htm",
+          "table_ordinal": 1784,
+          "row": 9,
+          "col": 4,
+          "concept": "FeeAndCommissionIncome",
+          "label": "Total fee and commission income",
+          "raw_text": "1,589,264",
+          "expected_qualified": true,
+          "metric_code": "fee_commission_income",
+          "value": "1589264",
+          "period_start": "2023-01-01",
+          "period_end": "2023-12-31",
+          "currency": "USD",
+          "unit": "thousand",
+          "scale": 1000,
+          "basis": "Complete original group annual fee revenue total. INTR revenue is presented after revenue reductions (loyalty/cashback), not a derived fee net identity; the original standard income binding and own income total control. NU has full fee income row and complete note caption. Not fee expenses or independent net coverage."
+        },
+        {
+          "source": "backend/var/samples/other-b52-fees/nu-2024.htm",
+          "table_ordinal": 1784,
+          "row": 9,
+          "col": 6,
+          "concept": "FeeAndCommissionIncome",
+          "label": "Total fee and commission income",
+          "raw_text": "1,237,018",
+          "expected_qualified": true,
+          "metric_code": "fee_commission_income",
+          "value": "1237018",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "currency": "USD",
+          "unit": "thousand",
+          "scale": 1000,
+          "basis": "Complete original group annual fee revenue total. INTR revenue is presented after revenue reductions (loyalty/cashback), not a derived fee net identity; the original standard income binding and own income total control. NU has full fee income row and complete note caption. Not fee expenses or independent net coverage."
+        }
+      ],
+      "rejected_summaries": [
+        {
+          "metric_code": "fee_commission_income",
+          "period_end": "2024-12-31",
+          "table_ordinal": 1039,
+          "cell": [
+            4,
+            2
+          ],
+          "value": "1886.0",
+          "scale": 1000000,
+          "unit": "million"
+        }
+      ]
+    },
+    {
+      "ticker": "kspi",
+      "cik": "1985487",
+      "url": "https://www.sec.gov/Archives/edgar/data/1985487/000095017025035904/kspi-20241231.htm",
+      "path": "backend/var/samples/other-b52-fees/kspi-2024.htm",
+      "sha256": "5a98e00ec5702d5608cd5737c34ae35b7056dc82f9fac08233ea33e38355cee9",
+      "bytes": 11411092,
+      "name": "Joint Stock Co Kaspi.kz",
+      "role": "development-mechanism-regression",
+      "references": [
+        {
+          "source": "backend/var/samples/other-b52-fees/kspi-2024.htm",
+          "table_ordinal": 66,
+          "row": 4,
+          "col": 11,
+          "concept": "FeeAndCommissionIncome",
+          "label": "Fee revenue",
+          "raw_text": "1,329,350",
+          "expected_qualified": true,
+          "basis": "Complete Group annual Fee revenue row under Revenue note, or independently reported Net fee revenue in full financial-statement-caption Total column; original years, KZT million and contexts agree. All dimensional, parent, payment/marketplace/fintech components, US-GAAP and extension fee concepts remain negative.",
+          "metric_code": "fee_commission_income",
+          "value": "1329350",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "KZT"
+        },
+        {
+          "source": "backend/var/samples/other-b52-fees/kspi-2024.htm",
+          "table_ordinal": 113,
+          "row": 5,
+          "col": 23,
+          "concept": "FeeAndCommissionIncomeExpense",
+          "label": "Net fee revenue -",
+          "raw_text": "1,275,125",
+          "expected_qualified": true,
+          "basis": "Complete Group annual Fee revenue row under Revenue note, or independently reported Net fee revenue in full financial-statement-caption Total column; original years, KZT million and contexts agree. All dimensional, parent, payment/marketplace/fintech components, US-GAAP and extension fee concepts remain negative.",
+          "metric_code": "net_fee_commission_income",
+          "value": "1275125",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "million",
+          "scale": 1000000,
+          "currency": "KZT"
+        }
+      ]
+    },
+    {
+      "ticker": "blx",
+      "cik": "890541",
+      "url": "https://www.sec.gov/Archives/edgar/data/890541/000162828025017888/blx-20241231.htm",
+      "path": "backend/var/samples/other-b52-fees/blx-2024.htm",
+      "sha256": "3bb48f8d1e6d612be6c93264e15fc4c66ed033282331de61e575633a5a571113",
+      "bytes": 8654020,
+      "name": "BLADEX, INC.",
+      "form": "20-F",
+      "role": "development-mechanism-regression",
+      "references": [
+        {
+          "source": "backend/var/samples/other-b52-fees/blx-2024.htm",
+          "table_ordinal": 306,
+          "row": 7,
+          "col": 3,
+          "concept": "FeeAndCommissionIncome",
+          "label": "Total fee and commission income",
+          "raw_text": "45,483 ",
+          "expected_qualified": true,
+          "basis": "BLX complete Group fee note has three annual income totals, parenthesized expense totals and independently printed final net Total corroborated by original primary net; no net subtraction. Other bindings are primary, dimensional/related-party components or non-fee concepts. XP commission-fee line is a component of service revenue alongside brokerage, management and insurance fees; commission-and-incentive costs is a broader cost identity, not a complete unambiguous fee-expense total under the frozen contract. Retain all references.",
+          "metric_code": "fee_commission_income",
+          "value": "45483",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD"
+        },
+        {
+          "source": "backend/var/samples/other-b52-fees/blx-2024.htm",
+          "table_ordinal": 306,
+          "row": 8,
+          "col": 3,
+          "concept": "FeeAndCommissionExpense",
+          "label": "Fees and commissions expenses",
+          "raw_text": "(1,082)",
+          "expected_qualified": true,
+          "basis": "BLX complete Group fee note has three annual income totals, parenthesized expense totals and independently printed final net Total corroborated by original primary net; no net subtraction. Other bindings are primary, dimensional/related-party components or non-fee concepts. XP commission-fee line is a component of service revenue alongside brokerage, management and insurance fees; commission-and-incentive costs is a broader cost identity, not a complete unambiguous fee-expense total under the frozen contract. Retain all references.",
+          "metric_code": "fee_commission_expense",
+          "value": "1082",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD"
+        },
+        {
+          "source": "backend/var/samples/other-b52-fees/blx-2024.htm",
+          "table_ordinal": 306,
+          "row": 9,
+          "col": 3,
+          "concept": "FeeAndCommissionIncomeExpense",
+          "label": "Total",
+          "raw_text": "44,401 ",
+          "expected_qualified": true,
+          "basis": "BLX complete Group fee note has three annual income totals, parenthesized expense totals and independently printed final net Total corroborated by original primary net; no net subtraction. Other bindings are primary, dimensional/related-party components or non-fee concepts. XP commission-fee line is a component of service revenue alongside brokerage, management and insurance fees; commission-and-incentive costs is a broader cost identity, not a complete unambiguous fee-expense total under the frozen contract. Retain all references.",
+          "metric_code": "net_fee_commission_income",
+          "value": "44401",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "unit": "thousand",
+          "scale": 1000,
+          "currency": "USD"
+        }
+      ]
+    }
+  ],
+  "previous_plan": "b52-fees-database-plan-v1.json",
+  "change": "No application, original, selected expectation or source-reference change. Correct test isolation: each forged metric runs inside a rolled-back savepoint so natural-key gap idempotency does not suppress the second new-gap assertion. Preserve failed v1 and zero remaining schema cleanup."
+}

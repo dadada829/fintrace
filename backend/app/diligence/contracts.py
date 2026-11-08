@@ -187,9 +187,9 @@ class DecimalPolicy(FrozenContract):
 
 
 class NoteNormalizationProof(FrozenContract):
-    version: Literal["p5-b3-note-value-v1", "p5-b3-note-value-v2", "p5-b4-note-zero-v1"] = (
-        "p5-b3-note-value-v1"
-    )
+    version: Literal[
+        "p5-b3-note-value-v1", "p5-b3-note-value-v2", "p5-b4-note-zero-v1", "p5-b52-fee-expense-v1"
+    ] = "p5-b3-note-value-v1"
     payload_json: str = Field(min_length=1, max_length=2 * 1024 * 1024)
     payload_sha256: Sha256
 

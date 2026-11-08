@@ -90,11 +90,14 @@ def qualify_fact(
     ):
         from app.diligence.note_values import freeze_note_value
         from app.facts.note_cashflows import CASH_FLOW_METRICS
+        from app.facts.note_fees import FEE_EXPENSE_METRIC
 
         if fact.metric_code in CASH_FLOW_METRICS:
             proof_version = "p5-b4-note-zero-v1"
             if source_value is None:
                 source_value = Decimal(0)
+        elif fact.metric_code == FEE_EXPENSE_METRIC:
+            proof_version = "p5-b52-fee-expense-v1"
 
         encoded, digest = freeze_note_value(
             note_table, cell.row_idx, cell.col_idx, cell.raw_text, proof_version=proof_version

@@ -106,6 +106,9 @@ _CURRENCY_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"港元|港币|HKD|HK\$|Hong\s+Kong\s+dollars?", re.I), "HKD"),
     (re.compile(r"美元|USD|US\$|U\.?S\.?\s+dollars?", re.I), "USD"),
     (re.compile(r"欧元|\bEUR\b|€", re.I), "EUR"),
+    (re.compile(r"\bBRL\b|\bBrazilian reais\b|\bR\$", re.I), "BRL"),
+    (re.compile(r"\bCLP\b|\b(?:M)?Ch\$|\bChilean pesos?\b", re.I), "CLP"),
+    (re.compile(r"\bAUD\b|\bA\$|\bAustralian dollars?\b", re.I), "AUD"),
     # A bare dollar sign remains a USD fallback for existing statements whose
     # currency is shown only as "$". Explicit HKD/US dollar wording takes priority.
     (re.compile(r"\$"), "USD"),
@@ -127,6 +130,11 @@ _CN_REPORT_CURRENCY_RE = re.compile(
 _REPORTING_CURRENCY_RE = re.compile(
     r"\bour\s+reporting\s+currency\s+is\s+(?:the\s+)?"
     r"(?P<currency>U\.?S\.?\s+dollars?|USD)\b",
+    re.I,
+)
+_STATEMENT_PRESENTATION_CURRENCY_RE = re.compile(
+    r"\b(?:the )?consolidated financial statements are presented in "
+    r"(?P<currency>Australian dollars?|AUD)\b",
     re.I,
 )
 
@@ -334,7 +342,12 @@ def detect_report_currencies(text: str | None) -> frozenset[str]:
     normalized = normalize_text(text)
     return frozenset(
         currency
-        for pattern in (_REPORT_CURRENCY_RE, _CN_REPORT_CURRENCY_RE, _REPORTING_CURRENCY_RE)
+        for pattern in (
+            _REPORT_CURRENCY_RE,
+            _CN_REPORT_CURRENCY_RE,
+            _REPORTING_CURRENCY_RE,
+            _STATEMENT_PRESENTATION_CURRENCY_RE,
+        )
         for match in pattern.finditer(normalized)
         if (currency := detect_explicit_currency(match.group("currency"))) is not None
     )

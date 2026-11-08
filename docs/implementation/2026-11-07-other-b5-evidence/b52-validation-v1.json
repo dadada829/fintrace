@@ -1,0 +1,95 @@
+{
+  "application_sha256": "f8b8d30ca5856061ca58fb1b5a132e19438db904c1d33f1d6910757cf5f874b9",
+  "scope": "Bounded annual pre-provision net interest B5.2. Same frozen candidate. Independent qualification, normal fact persistence, P2 and P5 reader.",
+  "checks": {
+    "b52-targeted-v3.xml": {
+      "tests": 584,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "sha256": "66f1a6b0526c2b20444112b428f8476d454d848af8838150a6fa392070437dcc"
+    },
+    "b52-banking-compat-v1.xml": {
+      "tests": 11,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "sha256": "e5d87b2d28c1194c5c14e09b62e71d571df3bdd3660828de4d05e1393c4b577b"
+    },
+    "b52-shared-v1.xml": {
+      "tests": 3023,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "sha256": "1d23ac1c3d7cdc2c5fcbce8e5ffa4672896a5d4e5f5b9379aa5734730f705b30"
+    },
+    "b52-database-tests-v1.xml": {
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "sha256": "d7c3f97d37d1d1ac17f7ab226830a45e6e3f252a7a273f31cb58fbeb5eb68377"
+    }
+  },
+  "ruff_and_format": "Changed application and tests passed",
+  "mypy": "Five affected application modules passed",
+  "development": {
+    "registered_originals": 28,
+    "positive_references": 39,
+    "negative_references": 540,
+    "unique_negative_cells": 540,
+    "regression": "b52-targeted-v3.xml"
+  },
+  "independent": {
+    "registered_originals": 25,
+    "positive_issuers": [
+      "fnb",
+      "axp"
+    ],
+    "correct_positive": 6,
+    "positive_references": 6,
+    "correct_negative": 340,
+    "negative_references": 340,
+    "unique_negative_cells": 340,
+    "result": "b52-independent-acceptance-v1/qualification-v1.json"
+  },
+  "database": {
+    "plan": "b52-database-plan-v1.json",
+    "result": "b52-database-result-v1.json",
+    "cleanup": "b52-database-cleanup-v1.json",
+    "originals": 4,
+    "roles": {
+      "independent": 6,
+      "development": 9
+    },
+    "references": 15,
+    "unique_verified_active_facts": 12,
+    "unique_verified_active_note_facts": 6,
+    "references_by_active_authority": {
+      "statement": 6,
+      "note": 9
+    },
+    "model_calls": 0,
+    "schema_remaining": 0,
+    "historical_old_new_delta": "Not measured"
+  },
+  "remaining": [
+    "Fee income, expense and net admission following the separately recorded IFRS C0 inventory",
+    "Credit loss provision versus allowance and EPS",
+    "B5-specific publication, WR/F-03, formal evaluation and production"
+  ],
+  "commands": {
+    "workdir": "backend unless specified",
+    "targeted": ".venv/Scripts/python.exe -m pytest tests/test_note_net_interest.py -q",
+    "banking_compat": ".venv/Scripts/python.exe -m pytest tests/test_note_banking.py -k \"average or continuation\" -q",
+    "shared": ".venv/Scripts/python.exe -m pytest tests/test_ingest_parser.py tests/test_note_semantics.py tests/test_note_durations.py tests/test_note_duration_feedback.py tests/test_note_committer.py tests/test_facts_extractor.py tests/test_facts_source_snapshot.py tests/test_p5_note_values.py tests/test_upload_metric_regression.py -q",
+    "independent": "From repository root: backend/.venv/Scripts/python.exe scripts/other_table_registered_probe.py docs/implementation/2026-11-07-other-b5-evidence/b52-independent-acceptance-v1 --output <new-receipt>.json",
+    "database": ".venv/Scripts/python.exe -m pytest tests/test_note_net_interest_integration.py -m integration -q",
+    "database_environment": {
+      "FINTRACE_B52_DATABASE_PLAN": "absolute path to b52-database-plan-v1.json",
+      "FINTRACE_B52_DATABASE_RESULT": "absolute new output under docs/implementation",
+      "FINTRACE_OTHER_CONTRACT_PRIVATE": "absolute path to backend/var/other-b4-20261105/database-v4",
+      "FINTRACE_OTHER_CONTRACT_OUT": "absolute owned output directory under docs/implementation"
+    }
+  }
+}

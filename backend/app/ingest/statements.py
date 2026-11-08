@@ -42,6 +42,7 @@ def consolidated_statement_heading(text: str) -> str | None:
         "statementsofconsolidatedearnings",
         "consolidatedincomestatement",
         "consolidatedincomestatements",
+        "consolidatedstatementsofoperationsandcomprehensiveincome(loss)",
     }:
         return "income"
     if compact in {"consolidatedbalancesheet", "consolidatedbalancesheets"}:

@@ -1,0 +1,123 @@
+{
+  "application_sha256": "e45839698c5d15b81a05a1b8dd16e74a004e15c4a34e48aa5a95cba372dbb4f2",
+  "candidate": "b52-fees-candidate-v12.json",
+  "candidate_sha256": "e2b218b6afe3dbd1686319cf7e1c0289092bf1ea43be16b444de1f4151a82dd6",
+  "scope": "Same-candidate engineering acceptance for the ten frozen original filings. Independent issuer coverage remains open.",
+  "checks": [
+    {
+      "path": "b52-fees-targeted-shared-v12.xml",
+      "sha256": "51dfc1dd3cb873314bf332d09c10ea5f2f483d323cc5c4ff0c1922cc5cc20e07",
+      "tests": 3665,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    {
+      "path": "b52-fees-new-shapes-targeted-v12.xml",
+      "sha256": "f31d389db8adf6b8f9fd6df07baca4dc671552893aad1a347510165a058200f0",
+      "tests": 176,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    }
+  ],
+  "development": {
+    "positives": 224,
+    "negatives": 3325
+  },
+  "quality": {
+    "ruff": "Passed changed paths",
+    "mypy": "Passed note_fees.py"
+  },
+  "database": {
+    "full_plan": "b52-fees-database-plan-v7.json",
+    "full_plan_sha256": "dcfec8ac586d95b4f356a9bc0130b44c2e62212c440903b996a3d2209ed3de4f",
+    "complete_originals": 10,
+    "references": 31,
+    "unique_active_facts": 30,
+    "unique_active_note_facts": 25,
+    "by_metric": {
+      "fee_commission_income": {
+        "references": 16,
+        "unique_active_facts": 16,
+        "unique_active_note_facts": 12
+      },
+      "fee_commission_expense": {
+        "references": 7,
+        "unique_active_facts": 7,
+        "unique_active_note_facts": 7
+      },
+      "net_fee_commission_income": {
+        "references": 8,
+        "unique_active_facts": 7,
+        "unique_active_note_facts": 6
+      }
+    },
+    "shards": [
+      {
+        "shard": "a",
+        "plan": "b52-fees-database-v7/plan-a.json",
+        "result": "b52-fees-database-v7/result-a.json",
+        "cleanup": "b52-fees-database-v7/cleanup-a.json",
+        "test": {
+          "path": "b52-fees-database-v7/tests-a.xml",
+          "sha256": "28788d5ea4f607bfeded39a3fb850971cd7cb151a1055c4deacdf6c99a4e42a2",
+          "tests": 1,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "originals": 3,
+        "references": 9
+      },
+      {
+        "shard": "b",
+        "plan": "b52-fees-database-v7/plan-b.json",
+        "result": "b52-fees-database-v7/result-b.json",
+        "cleanup": "b52-fees-database-v7/cleanup-b.json",
+        "test": {
+          "path": "b52-fees-database-v7/tests-b.xml",
+          "sha256": "034af93bad6c577590b83bd1e1c50bdf5df1f245334444335446bb066cc02f84",
+          "tests": 1,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "originals": 3,
+        "references": 11
+      },
+      {
+        "shard": "c",
+        "plan": "b52-fees-database-v7/plan-c.json",
+        "result": "b52-fees-database-v7/result-c.json",
+        "cleanup": "b52-fees-database-v7/cleanup-c.json",
+        "test": {
+          "path": "b52-fees-database-v7/tests-c.xml",
+          "sha256": "135efafc61417fc110bfad54fccbee69827cadc768ae1fc6ce228723053b9ba3",
+          "tests": 1,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "originals": 4,
+        "references": 11
+      }
+    ],
+    "model_calls": 0,
+    "owned_schemas_removed": 3
+  },
+  "independent": {
+    "path": "b52-fees-independent-coverage-v12.json",
+    "sha256": "fdf650410e116c99be197223c1fed3cb23a285c5582e2df8c2c31993739d2b22",
+    "correct_positive": 0,
+    "positives": 9,
+    "correct_rejections": 908,
+    "negatives": 908,
+    "qualifying_issuers": {
+      "fee_commission_income": 0,
+      "fee_commission_expense": 0,
+      "net_fee_commission_income": 0
+    },
+    "all_met": false
+  }
+}

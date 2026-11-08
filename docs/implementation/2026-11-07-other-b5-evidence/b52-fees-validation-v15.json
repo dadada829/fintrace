@@ -1,0 +1,105 @@
+{
+  "application_sha256": "1f26ff378c01104946c889798687a554aea1035e7a6b3cce77f95e04895a786e",
+  "candidate": "b52-fees-candidate-v15.json",
+  "candidate_sha256": "4e0f9535021a962c50c6418711d35fbcd6d73c84e5e6189e366a85d8429734cd",
+  "checks": [
+    {
+      "path": "b52-fees-targeted-shared-v15.xml",
+      "sha256": "8a4c5090b00cbfd543feac603ea01b5997637d8e0f529b4b610fa801ac208bd6",
+      "tests": 3764,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "quality": {
+    "ruff": "passed",
+    "mypy": "passed on two changed app modules"
+  },
+  "database": {
+    "full_plan": "b52-fees-database-plan-v9.json",
+    "full_plan_sha256": "13c932409bb5da0342c2076d284f159f9278a47ba83dffa7d4fcd6093be8c9f3",
+    "complete_originals": 14,
+    "references": 43,
+    "unique_active_facts": 42,
+    "unique_active_note_facts": 37,
+    "model_calls": 0,
+    "owned_schemas_removed": 4,
+    "shards": [
+      {
+        "shard": "a",
+        "plan": "b52-fees-database-v9/plan-a.json",
+        "result": "b52-fees-database-v9/result-a.json",
+        "cleanup": "b52-fees-database-v9/cleanup-a.json",
+        "test": {
+          "path": "b52-fees-database-v9/tests-a.xml",
+          "sha256": "f65577b5e89f4f997ca3db82ec9256d484ea6fd8a3f66f40a6e0123f5ed23657",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "originals": 3,
+        "references": 9
+      },
+      {
+        "shard": "b",
+        "plan": "b52-fees-database-v9/plan-b.json",
+        "result": "b52-fees-database-v9/result-b.json",
+        "cleanup": "b52-fees-database-v9/cleanup-b.json",
+        "test": {
+          "path": "b52-fees-database-v9/tests-b.xml",
+          "sha256": "4713073764d120c8218cedb26109839c358461dce57d924b83ce3aa271e67c2d",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "originals": 4,
+        "references": 14
+      },
+      {
+        "shard": "c",
+        "plan": "b52-fees-database-v9/plan-c.json",
+        "result": "b52-fees-database-v9/result-c.json",
+        "cleanup": "b52-fees-database-v9/cleanup-c.json",
+        "test": {
+          "path": "b52-fees-database-v9/tests-c.xml",
+          "sha256": "145c5a89b1fc1ca30f2823578f7254ad12114e4ca8db47723faefdc1a5616c8c",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "originals": 4,
+        "references": 11
+      },
+      {
+        "shard": "d",
+        "plan": "b52-fees-database-v9/plan-d.json",
+        "result": "b52-fees-database-v9/result-d.json",
+        "cleanup": "b52-fees-database-v9/cleanup-d.json",
+        "test": {
+          "path": "b52-fees-database-v9/tests-d.xml",
+          "sha256": "fd1c065d3c2e69f15fdb118cacffba05ff6e49b0341eb0459dcf24f8e849e743",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "originals": 3,
+        "references": 9
+      }
+    ]
+  },
+  "independent": {
+    "path": "b52-fees-independent-coverage-v15.json",
+    "sha256": "8c7978c6be679dfd80ef3bce4f0bf2445a6092e7fa1bac541af70a891f242bb3",
+    "qualifying_issuers": {
+      "fee_commission_income": 0,
+      "fee_commission_expense": 1,
+      "net_fee_commission_income": 0
+    },
+    "all_met": false
+  }
+}
