@@ -10,6 +10,7 @@ from app.mcp.types import FrozenInput, GetToolReceiptInput, ToolOutput, ToolRegi
 
 
 class SearchReportsInput(FrozenInput):
+    acquisition_id: str = Field(pattern=r"^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$")
     intent: AcquisitionIntent
     issuer: IssuerRecord
     source_policy_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")

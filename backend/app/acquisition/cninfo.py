@@ -7,9 +7,12 @@ import hashlib
 import json
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import httpx
+
+if TYPE_CHECKING:
+    from app.acquisition.http import SourceHTTP
 
 from app.acquisition.contracts import (
     AcquisitionIntent,
@@ -28,17 +31,38 @@ CHINA = timezone(timedelta(hours=8))
 
 
 class CninfoDiscovery:
-    def __init__(self, policy: SourcePolicy, evidence_dir: Path, client: httpx.AsyncClient) -> None:
+    def __init__(
+        self,
+        policy: SourcePolicy,
+        evidence_dir: Path,
+        client: httpx.AsyncClient,
+        *,
+        requester: SourceHTTP | None = None,
+        task_id: str | None = None,
+    ) -> None:
         self.policy, self.evidence_dir, self.client = policy, evidence_dir, client
-        self.http_requests = 0
+        self.requester, self.task_id = requester, task_id
+        if requester is not None and (task_id is None or requester.policy != policy):
+            raise ValueError("共享来源请求器必须绑定同一策略与获取任务")
+        self._http_requests = 0
         self.evidence_refs: list[str] = []
 
+    @property
+    def http_requests(self) -> int:
+        if self.requester is not None and self.task_id is not None:
+            return int(self.requester.store.usage(self.task_id)["http_requests"])
+        return self._http_requests
+
     async def _post(self, url: str, payload: dict[str, str]) -> tuple[Any, str]:
+        if self.requester is not None and self.task_id is not None:
+            body, ref = await self.requester.post(self.task_id, url, payload)
+            self.evidence_refs.append(ref)
+            return body, ref
         if self.http_requests >= self.policy.max_http_requests:
             raise ValueError("获取任务 HTTP 请求额度已耗尽")
         if self.http_requests:
             await asyncio.sleep(self.policy.request_interval_s)
-        self.http_requests += 1
+        self._http_requests += 1
         async with self.client.stream(
             "POST",
             url,

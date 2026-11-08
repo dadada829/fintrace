@@ -103,6 +103,7 @@ async def create_acquisition(
                 {
                     "tool": "search_reports",
                     "input": {
+                        "acquisition_id": str(acquisition_id),
                         "intent": intent.model_dump(mode="json"),
                         "issuer": issuer.model_dump(mode="json"),
                         "source_policy_sha256": policy.sha256,

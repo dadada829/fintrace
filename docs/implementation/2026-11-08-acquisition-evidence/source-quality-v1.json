@@ -1,0 +1,40 @@
+{
+  "version": "acquisition-source-quality-v1",
+  "scope": "affected acquisition / new MCP source / probe; no full backend rerun",
+  "checks": [
+    {
+      "command": "cd backend && .venv/Scripts/python.exe -m ruff check app/acquisition app/mcp/acquisition_server.py tests/test_acquisition_source.py tests/test_acquisition_persistence_integration.py ../scripts/acquisition_source_probe.py",
+      "exit_code": 0,
+      "result": "All checks passed!"
+    },
+    {
+      "command": "cd backend && .venv/Scripts/python.exe -m ruff format --check app/acquisition app/mcp/acquisition_server.py tests/test_acquisition_source.py tests/test_acquisition_persistence_integration.py ../scripts/acquisition_source_probe.py",
+      "exit_code": 0,
+      "result": "13 files already formatted"
+    },
+    {
+      "command": "cd backend && .venv/Scripts/python.exe -m mypy app/acquisition app/mcp/acquisition_server.py tests/test_acquisition_source.py tests/test_acquisition_persistence_integration.py",
+      "exit_code": 0,
+      "result": "Success: no issues found in 12 source files"
+    },
+    {
+      "command": "cd backend && .venv/Scripts/python.exe -m uv lock --check --offline",
+      "environment": "UV_CACHE_DIR=task-local uv-cache",
+      "exit_code": 0,
+      "result": "Resolved 108 packages in 1ms"
+    }
+  ],
+  "validation_evidence": [
+    "source-unit-v2.xml",
+    "source-persistence-v2.xml",
+    "source-live-v1.json",
+    "source-live-replay-v1.json"
+  ],
+  "dependency_change": "httpcore declared directly; existing locked version 1.0.9 retained",
+  "earlier_setup_errors": [
+    "initial offline resolution lacked cached metadata; normal resolution completed without package upgrades",
+    "one lock check used inaccessible global cache; repeated with the existing task-local cache passed"
+  ],
+  "g1_closed": false,
+  "g2_closed": false
+}

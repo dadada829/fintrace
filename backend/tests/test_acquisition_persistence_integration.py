@@ -37,6 +37,7 @@ from app.acquisition.repository import (
     save_discovery,
 )
 from app.acquisition.runtime import AcquisitionRuntime
+from app.acquisition.tools import SearchReportsInput
 from app.config.models import RunsSection
 from app.db.models.acquisition import AcquisitionJob, ReportDisclosure, ReportDocumentBinding
 from app.db.models.governance import ToolCall, ToolCallStatus
@@ -175,6 +176,23 @@ async def test_request_replay_freezes_cutoff_and_rejects_changes(factory):
         await get_acquisition(factory, one.acquisition_id, creator="another-user")
     async with factory() as session:
         assert await session.scalar(select(func.count()).select_from(Run)) == 1
+
+
+async def test_source_task_identity_is_acquisition_scoped_across_creators(factory):
+    request = AcquisitionRequest(request_id=uuid.uuid4(), issuer=ISSUER, fiscal_year=2024)
+    one = await accept(factory, request=request, creator="creator-one")
+    two = await accept(factory, request=request, creator="creator-two")
+    assert one.acquisition_id != two.acquisition_id
+    async with factory() as session:
+        for job in (one, two):
+            step = await session.scalar(
+                select(core.RunStep).where(
+                    core.RunStep.run_id == job.run_id, core.RunStep.step_seq == 0
+                )
+            )
+            wire = SearchReportsInput.model_validate(step.canonical_args["input"])
+            assert wire.acquisition_id == str(job.acquisition_id)
+            assert wire.intent.request_id == request.request_id
 
 
 async def test_concurrent_same_request_creates_one_run(factory):
