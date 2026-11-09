@@ -209,7 +209,11 @@ worker 以局部变量选定整套注册表与执行器，执行、恢复使用�
 
 两文件的定向 Ruff/格式、单源码 mypy 通过；相关费用、ASCII/中文 UTF-8 字节边界及原文选择检查 **19/19** 通过，提交时复用结果，未跑全量后端。初次新增测试因参数 ID 过长触及 Windows 环境变量长度限制，修正为短 ID 后通过，原失败 XML 随最终 XML 一并归档。复测保守预留 **0.59072512 元**；连同首测未知重排费用 **0.48627712 元**，两次合计 **1.07700224 元**，不等同供应商账单，未知费用未退回。
 
-见 [复测结果](2026-11-08-acquisition-evidence/live-question-64k-v1.json)、[19 项检查](2026-11-08-acquisition-evidence/live-question-64k-checks-v1.json) 和 [复测原字节归档](2026-11-08-acquisition-evidence/live-question-64k-evidence-v1.json)。归档后两次临时库均已回收，未新增角色；原冻结库的提问/模型调用记录及旧来源账目未变，见 [首测清理](2026-11-08-acquisition-evidence/live-question-cleanup-v1.json) 与 [复测清理](2026-11-08-acquisition-evidence/live-question-64k-cleanup-v1.json)。后续需恢复模型连接并补齐适用的重排校准，当前只确认输入上限调整生效。
+见 [复测结果](2026-11-08-acquisition-evidence/live-question-64k-v1.json)、[19 项检查](2026-11-08-acquisition-evidence/live-question-64k-checks-v1.json) 和 [复测原字节归档](2026-11-08-acquisition-evidence/live-question-64k-evidence-v1.json)。归档后两次临时库均已回收，未新增角色；原冻结库的提问/模型调用记录及旧来源账目未变，见 [首测清理](2026-11-08-acquisition-evidence/live-question-cleanup-v1.json) 与 [复测清理](2026-11-08-acquisition-evidence/live-question-64k-cleanup-v1.json)。这次复测只确认输入上限调整生效。
+
+用户随后要求再尝试一次。在相同源码、相同问题和 64,000 字节上限下，使用新登记的克隆库重试，**三个模型均 HTTP 200**，`deepseek-flash` 连接恢复。LLM 输入 **10,203 tokens**、输出 **25 tokens**，成功选择 3 段原文；最终返回 **3 条引用**，对应 PDF 页 **91、69、91**，逐条核对所选片段、回答原文、引用及文档归属一致。API 仍为 `insufficient`，保留 `score_uncalibrated`，只展示待核对原文，不能宣称充分性或完整问答验收通过。
+
+此次重试新增保守预留 **0.59072512 元**，三次累计 **1.66772736 元**，原 5 元额度剩余 **3.33227264 元**；旧未知费用未退回。按既有单价及返回 usage 估算本次 LLM 费用 **0.0154545 元**，不是供应商确认账单。没有改产品源码或重跑后端检查，复用同候选 19 项结果。详见 [重试结果](2026-11-08-acquisition-evidence/live-question-64k-retry-v1.json)、[原字节归档](2026-11-08-acquisition-evidence/live-question-64k-retry-evidence-v1.json) 和 [临时库回收回执](2026-11-08-acquisition-evidence/live-question-64k-retry-cleanup-v1.json)。未自动重试，原冻结库和旧来源账目未变，剩余业务缺口为适用的重排校准。
 
 ## 检查与证据
 
