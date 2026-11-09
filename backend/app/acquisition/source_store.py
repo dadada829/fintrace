@@ -32,6 +32,15 @@ class SourceUnknownError(RuntimeError):
     pass
 
 
+STATUS_DDL = """
+    CREATE TABLE IF NOT EXISTS source_status_events (
+        version INTEGER PRIMARY KEY AUTOINCREMENT,
+        enabled INTEGER NOT NULL CHECK(enabled IN (0,1)),
+        reason TEXT NOT NULL, actor TEXT NOT NULL, changed_at REAL NOT NULL
+    )
+"""
+
+
 class SourceDeployment(FrozenModel):
     version: Literal["acquisition-source-v1"] = "acquisition-source-v1"
     deployment_id: str = Field(pattern=r"^[0-9a-f]{32}$")
@@ -104,6 +113,45 @@ class SourceStore:
     def require_enabled(self) -> None:
         if not self.read_manifest().enabled:
             raise SourceLimitError("该来源当前停用")
+        with self.connect() as conn:
+            exists = conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='source_status_events'"
+            ).fetchone()
+            status = (
+                conn.execute(
+                    "SELECT enabled FROM source_status_events ORDER BY version DESC LIMIT 1"
+                ).fetchone()
+                if exists
+                else None
+            )
+        if status is not None and not status[0]:
+            raise SourceLimitError("该来源当前停用")
+
+    async def set_enabled(self, enabled: bool, *, actor: str, reason: str) -> dict[str, Any]:
+        """仅供部署方 CLI；显式追加可回查状态，不修改不可变清单或补充配额。"""
+        if not actor.strip() or not reason.strip():
+            raise ValueError("来源状态变更需要操作者与原因")
+        async with self.transfer_lock():
+            manifest = self.read_manifest()
+            if enabled and not manifest.enabled:
+                raise SourceLimitError("不可用状态记录启用未获部署清单授权的来源")
+            with self.connect() as conn:
+                conn.execute("BEGIN IMMEDIATE")
+                # 旧账目只在显式管理操作中升级，普通启动/读取从不创建表。
+                conn.execute(STATUS_DDL)
+                changed_at = time.time()
+                cursor = conn.execute(
+                    "INSERT INTO source_status_events(enabled,reason,actor,changed_at) "
+                    "VALUES (?,?,?,?)",
+                    (int(enabled), reason, actor, changed_at),
+                )
+                return {
+                    "version": cursor.lastrowid,
+                    "enabled": enabled,
+                    "actor": actor,
+                    "reason": reason,
+                    "changed_at": changed_at,
+                }
 
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:

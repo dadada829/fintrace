@@ -120,17 +120,41 @@ class DiscoveryResult(FrozenModel):
     evidence_refs: tuple[str, ...]
 
 
+class ControlRequest(FrozenModel):
+    request_id: uuid.UUID
+    expected_version: int = Field(ge=1)
+
+
+class ConfirmRequest(ControlRequest):
+    candidate_id: str = Field(min_length=1, max_length=200)
+    source_record_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    reason: str = Field(min_length=3, max_length=2000)
+
+
+class ResumeRequest(ControlRequest):
+    retry_ingest: bool = False
+
+
+class SelectionDecision(FrozenModel):
+    request_id: uuid.UUID
+    candidate: Candidate
+    discovery_sha256: str
+    actor: str
+    reason: str
+    confirmed_at: datetime
+
+
 class Selection(FrozenModel):
     status: Literal["selected", "not_found", "awaiting_confirmation", "coverage_incomplete"]
     candidate: Candidate | None = None
     reason: str
 
 
-def select_candidate(intent: AcquisitionIntent, result: DiscoveryResult) -> Selection:
-    if not result.coverage_complete:
-        return Selection(status="coverage_incomplete", reason="官方候选检索范围尚未完整")
+def eligible_candidates(
+    intent: AcquisitionIntent, result: DiscoveryResult
+) -> tuple[Candidate, ...]:
     matches = {
-        c.candidate_id: c
+        (c.candidate_id, c.source_record_sha256): c
         for c in result.candidates
         if c.issuer == intent.issuer
         and c.fiscal_year == intent.fiscal_year
@@ -138,6 +162,36 @@ def select_candidate(intent: AcquisitionIntent, result: DiscoveryResult) -> Sele
         and c.language == "zh"
         and c.available_at(intent.as_of)
     }
+    return tuple(matches.values())
+
+
+def select_candidate(
+    intent: AcquisitionIntent, result: DiscoveryResult, *, decision: SelectionDecision | None = None
+) -> Selection:
+    if not result.coverage_complete:
+        return Selection(status="coverage_incomplete", reason="官方候选检索范围尚未完整")
+    observations: dict[str, dict[str, Any]] = {}
+    for candidate in result.candidates:
+        identity = candidate.model_dump(exclude={"observed_at", "evidence_ref"})
+        prior = observations.setdefault(candidate.candidate_id, identity)
+        if prior != identity:
+            if decision is not None:
+                raise ValueError("同一公告的来源身份存在冲突，候选确认不能覆盖")
+            return Selection(status="awaiting_confirmation", reason="同一公告的来源身份存在冲突")
+    matches = {
+        (c.candidate_id, c.source_record_sha256): c for c in eligible_candidates(intent, result)
+    }
+    if decision is not None:
+        if (
+            decision.discovery_sha256 != digest(result.model_dump(mode="json"))
+            or decision.candidate not in matches.values()
+        ):
+            raise ValueError("确认与冻结候选、检索范围或截止时点不一致")
+        return Selection(
+            status="selected",
+            candidate=decision.candidate,
+            reason="操作者确认合格全文版本；原始候选与修订证据保留",
+        )
     if len(matches) == 1:
         return Selection(
             status="selected", candidate=next(iter(matches.values())), reason="唯一合格全文"

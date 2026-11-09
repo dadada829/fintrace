@@ -1,6 +1,7 @@
 """Explicit fact processing consumes published acquisition identity; synthetic P1 only."""
 
 import uuid
+from pathlib import Path
 
 import httpx
 import pytest
@@ -9,6 +10,7 @@ from fastapi import FastAPI
 from sqlalchemy import func, select
 
 from app.acquisition.consumption import verified_fact_issuer
+from app.acquisition.source_store import SourceStore
 from app.api.middleware.errors import register_exception_handlers
 from app.api.product_access import AccessRegistry, ProductAccessMiddleware
 from app.api.routers import fact_production
@@ -308,5 +310,50 @@ async def test_missing_replay_identity_uses_published_company_section(
         result = await get_job(p6_factory, job.job_id)
         assert result.status == "succeeded", job_info(result)
         assert result.confirmation is None
+    finally:
+        await facts.close()
+
+
+async def test_queued_official_facts_stop_before_parse_and_retry_after_source_restoration(
+    p6_factory, acquired, monkeypatch
+):
+    doc = await document(p6_factory, acquired)
+    facts = FactProductionRuntime(p6_factory)
+    try:
+        async with p6_factory() as session:
+            proof = await verified_fact_issuer(session, doc, creator="product-user")
+            job = await facts.enqueue_history(
+                session,
+                doc,
+                acquired[0].ingest_job_id,
+                "annual.pdf",
+                ocr_enabled=False,
+                issuer_evidence=proof,
+            )
+            await session.commit()
+        config = proof["acquisition"]["source_execution_config"]
+        source = SourceStore(Path(config["source_manifest_file"]), config["source_manifest_sha256"])
+        usage = source.usage(str(acquired[0].acquisition_id))
+        await source.set_enabled(False, actor="deployment", reason="isolated source disable")
+        async with p6_factory() as session:
+            assert await verified_fact_issuer(session, doc, creator="product-user") is None
+
+        def must_not_parse(*a, **kw):
+            raise AssertionError("disabled source reached fact parsing")
+
+        monkeypatch.setattr("app.facts.production.parse_document", must_not_parse)
+        await facts.run(job.job_id)
+        failed = await get_job(p6_factory, job.job_id)
+        assert failed.status == "failed" and failed.reason == "source_unavailable"
+        async with p6_factory() as session:
+            assert await session.scalar(select(func.count()).select_from(Fact)) == 0
+            assert await session.scalar(select(func.count()).select_from(Entity)) == 0
+        await source.set_enabled(True, actor="deployment", reason="isolated source restoration")
+        monkeypatch.setattr("app.facts.production.parse_document", synthetic_parse)
+        await facts.retry(job.job_id)
+        result = await wait_facts(p6_factory, job.job_id)
+        assert result.status == "succeeded", job_info(result)
+        assert result.source_snapshot_sha256 == job.source_snapshot_sha256
+        assert source.usage(str(acquired[0].acquisition_id)) == usage
     finally:
         await facts.close()

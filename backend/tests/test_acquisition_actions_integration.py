@@ -74,6 +74,23 @@ class LocalToolClient:
                 output["result"]["discovery"]["candidates"] = []
             elif self.result_mode == "artifact":
                 output["result"]["isolated_test_padding"] = "x" * 20000
+            elif self.result_mode == "ambiguous":
+                candidates = output["result"]["discovery"]["candidates"]
+                original = next(
+                    c
+                    for c in candidates
+                    if c["report_type"] == "annual_full"
+                    and c["fiscal_year"] == arguments["intent"]["fiscal_year"]
+                    and c["language"] == "zh"
+                )
+                candidates.append(
+                    {
+                        **original,
+                        "candidate_id": "synthetic-revision",
+                        "revision_kind": "revised",
+                        "source_record_sha256": "f" * 64,
+                    }
+                )
         return McpCallResult(
             structured=output,
             content_text="isolated synthetic transport",

@@ -135,6 +135,7 @@ class AcquisitionRuntime:
             result.update(
                 source_deployment_id=self.source.manifest.deployment_id,
                 source_manifest_sha256=self.source.expected_sha256,
+                source_manifest_file=str(self.source.path),
             )
         if self.directory is not None:
             result.update(

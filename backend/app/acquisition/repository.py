@@ -14,11 +14,15 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.acquisition.availability import source_access
 from app.acquisition.contracts import (
+    AcquisitionIntent,
     AcquisitionRequest,
     Candidate,
     DiscoveryResult,
     IssuerRecord,
+    Selection,
+    SelectionDecision,
     SourcePolicy,
     digest,
     select_candidate,
@@ -43,6 +47,14 @@ OPERATIONS = (
     ("handoff", "acquisition.handoff@1"),
     ("verify", "acquisition.verify@1"),
 )
+
+
+def job_selection(job: AcquisitionJob) -> Selection:
+    return select_candidate(
+        AcquisitionIntent.model_validate(job.intent),
+        DiscoveryResult.model_validate(job.discovery),
+        decision=SelectionDecision.model_validate(job.confirmation) if job.confirmation else None,
+    )
 
 
 async def get_acquisition(
@@ -105,6 +117,7 @@ async def acquisition_view(
         binding = (
             await session.get(ReportDocumentBinding, job.binding_id) if job.binding_id else None
         )
+        available, source_reason = source_access(run.execution_config)
         return {
             "acquisition_id": job.acquisition_id,
             "request_id": job.request_id,
@@ -118,6 +131,9 @@ async def acquisition_view(
             "created_at": job.created_at,
             "processing_policy": "parse_only",
             "access_granted": job.access_granted,
+            "consumption_allowed": job.access_granted and available,
+            "consumption_reason": source_reason,
+            "confirmation": job.confirmation,
             "doc_id": binding.doc_id if binding and job.access_granted else None,
             "ingest_job_id": job.ingest_job_id,
             "binding_status": binding.status if binding else None,
@@ -324,7 +340,6 @@ async def bind_download_locked(
     receipt: dict[str, Any],
 ) -> ReportDocumentBinding:
     """Caller holds Run then acquisition locks; binding shares P4 settlement."""
-    from app.acquisition.contracts import AcquisitionIntent
 
     if job.binding_id is not None:
         binding = (
@@ -356,10 +371,7 @@ async def bind_download_locked(
         ):
             raise RunStateConflictError("已冻结的公告观察版本不能替换")
         return binding
-    selection = select_candidate(
-        AcquisitionIntent.model_validate(job.intent),
-        DiscoveryResult.model_validate(job.discovery),
-    )
+    selection = job_selection(job)
     if selection.status != "selected" or selection.candidate != candidate:
         raise ValidationError("原件不属于当前完整检索所选的合格候选")
     policy = SourcePolicy.model_validate(job.source_policy)
@@ -505,10 +517,30 @@ async def yield_waiting_lease(
     async with factory() as session, session.begin():
         run = await core.lock_run(session, run_id, **owner)
         job = await session.scalar(select(AcquisitionJob).where(AcquisitionJob.run_id == run_id))
-        if job is None or job.stage not in ("ingest_wait", "awaiting_confirmation"):
+        if job is None or job.stage not in ("ingest_wait", "awaiting_confirmation", "paused"):
             return
         run.lease_owner = None
         run.lease_expires_at = None
         core.append_event(
             session, run, "acquisition_waiting", {"stage": job.stage, "reason": job.reason}
         )
+
+
+async def pause_unavailable_source(
+    factory: core.Factory, run_id: uuid.UUID, *, owner: core.LeaseOwner
+) -> bool:
+    """Stop a new discovery before its governed send; receipt recovery stays separate."""
+    async with factory() as session, session.begin():
+        run = await core.lock_run(session, run_id, **owner)
+        core._reject_cancel_and_failure(run)
+        if source_access(run.execution_config)[0]:
+            return False
+        job = (
+            await session.scalars(
+                select(AcquisitionJob).where(AcquisitionJob.run_id == run_id).with_for_update()
+            )
+        ).one()
+        job.stage, job.reason = "paused", "source_unavailable"
+        job.version += 1
+        core.append_event(session, run, "acquisition_paused", {"reason": job.reason})
+        return True

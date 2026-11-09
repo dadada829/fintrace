@@ -103,21 +103,25 @@ def application(p6_factory, tmp_path, monkeypatch, unpaced):
             async def close(self):
                 await self.service.http.client.aclose()
 
-        return LocalClient(AcquisitionToolService(source, SourceHTTP(source, http_client())), "")
+        return LocalClient(
+            AcquisitionToolService(source, SourceHTTP(source, http_client())), current_mode[0]
+        )
 
     class OfflineIngest(IngestRuntime):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, parser=synthetic_parse, **kwargs)
 
     current_source = []
+    current_mode = []
     monkeypatch.setattr("app.acquisition.runtime.source_client", http_client)
     monkeypatch.setattr("app.acquisition.runtime.McpClientPool", mcp_client)
     monkeypatch.setattr("app.main.IngestRuntime", OfflineIngest)
     monkeypatch.setattr("app.main._init_database", lambda _: p6_factory.kw["bind"])
 
     @asynccontextmanager
-    async def start(source, config, *, inline=False):
+    async def start(source, config, *, inline=False, result_mode=""):
         current_source[:] = [source]
+        current_mode[:] = [result_mode]
         config.runs.inline_worker = inline
         settings = make_env()
         app = create_app(

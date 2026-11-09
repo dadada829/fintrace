@@ -13,9 +13,9 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.acquisition import repository as store
-from app.acquisition.contracts import AcquisitionIntent, DiscoveryResult, digest, select_candidate
+from app.acquisition.contracts import AcquisitionIntent, DiscoveryResult, digest
 from app.acquisition.http import QualifiedReportDownloader
-from app.acquisition.source_store import SourceUnknownError
+from app.acquisition.source_store import SourceLimitError, SourceUnknownError
 from app.acquisition.verification import VERSION, verify_document
 from app.db.models.acquisition import AcquisitionJob, ReportDocumentBinding
 from app.db.models.ingest import Document
@@ -52,7 +52,7 @@ class AcquisitionAction:
         source = downloader.http.store
         self.execution_fingerprint = digest(
             {
-                "version": "acquisition-actions-v1",
+                "version": "acquisition-actions-v2",
                 "verification": VERSION,
                 "source_deployment": source.manifest.deployment_id,
                 "source_manifest": source.expected_sha256,
@@ -102,10 +102,29 @@ class AcquisitionAction:
             return
         try:
             await self._local(factory, run, step, acquisition_id, owner)
+        except SourceLimitError:
+            await self._pause(factory, run, acquisition_id, owner, reason="source_unavailable")
         except (ValueError, OSError, RunStateConflictError) as exc:
             await core.fail_step(
                 factory, run.run_id, step.step_id, **owner, error=str(exc), confirmed_not_sent=True
             )
+
+    async def _pause(
+        self,
+        factory: core.Factory,
+        run: Run,
+        acquisition_id: uuid.UUID,
+        owner: core.LeaseOwner,
+        *,
+        reason: str,
+    ) -> None:
+        async with factory() as session, session.begin():
+            locked = await core.lock_run(session, run.run_id, **owner)
+            core._reject_cancel_and_failure(locked)
+            job = await self._job(session, locked, acquisition_id)
+            job.stage, job.reason = "paused", reason
+            job.version += 1
+            core.append_event(session, locked, "acquisition_paused", {"reason": reason})
 
     async def _job(
         self,
@@ -149,6 +168,7 @@ class AcquisitionAction:
         async with factory() as session, session.begin():
             locked = await core.lock_run(session, run.run_id, **owner)
             core._reject_cancel_and_failure(locked)
+            self.downloader.http.store.require_enabled()
             job = await self._job(session, locked, acquisition_id)
             current = await session.get(RunStep, step.step_id, with_for_update=True)
             if current is None or current.status is not StepStatus.RUNNING:
@@ -171,7 +191,7 @@ class AcquisitionAction:
                 if job.discovery is not None and job.discovery != snapshot:
                     raise RunStateConflictError("原获取候选不能覆盖")
                 job.discovery = snapshot
-                chosen = select_candidate(AcquisitionIntent.model_validate(job.intent), result)
+                chosen = store.job_selection(job)
                 job.reason = chosen.reason
                 if chosen.status in ("awaiting_confirmation", "coverage_incomplete"):
                     job.stage = "awaiting_confirmation"
@@ -213,7 +233,15 @@ class AcquisitionAction:
                         job.stage = "ingest_wait"
                         return
                     if ingest.status is not JobStatus.SUCCEEDED or ingest.doc_id is None:
-                        raise ValueError("P1 摄取未成功；原关联保留，重试须显式登记后继作业")
+                        job.stage, job.reason = "paused", "ingest_failed"
+                        job.version += 1
+                        core.append_event(
+                            session,
+                            locked,
+                            "acquisition_paused",
+                            {"reason": "ingest_failed", "ingest_job_id": str(ingest.job_id)},
+                        )
+                        return
                     binding.doc_id = ingest.doc_id
                 document = await session.get(Document, binding.doc_id)
                 if document is None or (document.file_hash, document.byte_size) != (
@@ -286,7 +314,7 @@ class AcquisitionAction:
             locked = await core.lock_run(session, run.run_id, **owner)
             job = await self._job(session, locked, acquisition_id)
             intent = AcquisitionIntent.model_validate(job.intent)
-            chosen = select_candidate(intent, DiscoveryResult.model_validate(job.discovery))
+            chosen = store.job_selection(job)
             prior = await _attempt_intent(session, run.run_id, step.step_id, step.attempt)
         if chosen.status == "not_found":
 
@@ -300,6 +328,12 @@ class AcquisitionAction:
         if chosen.status != "selected" or chosen.candidate is None:
             raise ValueError("下载只接受完整检索后的唯一获选公告")
         candidate = chosen.candidate
+        if prior is None:
+            try:
+                self.downloader.http.store.require_enabled()
+            except SourceLimitError:
+                await self._pause(factory, run, acquisition_id, owner, reason="source_unavailable")
+                return
         fingerprint = request_fingerprint(
             run_id=str(run.run_id),
             logical_step_id=step.logical_step_id,

@@ -5,12 +5,19 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from fastapi import Request
+from fastapi import Query, Request
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.acquisition import repository
-from app.acquisition.contracts import AcquisitionRequest
+from app.acquisition import control, repository
+from app.acquisition.contracts import (
+    AcquisitionIntent,
+    AcquisitionRequest,
+    ConfirmRequest,
+    DiscoveryResult,
+    ResumeRequest,
+    eligible_candidates,
+)
 from app.acquisition.runtime import AcquisitionRuntime
 from app.api.envelope import make_router
 from app.db.models.acquisition import AcquisitionJob
@@ -77,6 +84,97 @@ async def get(request: Request, acquisition_id: uuid.UUID) -> dict[str, Any]:
     return await repository.acquisition_view(
         _runtime(request).factory, acquisition_id, creator=_creator(request)
     )
+
+
+@router.get("/report-acquisitions/{acquisition_id}/candidates", summary="查看本人任务的冻结候选")
+async def candidates(request: Request, acquisition_id: uuid.UUID) -> dict[str, Any]:
+    await _principal(request, Permission.VIEW)
+    job = await repository.get_acquisition(
+        _runtime(request).factory, acquisition_id, creator=_creator(request)
+    )
+    discovery = DiscoveryResult.model_validate(job.discovery) if job.discovery else None
+    eligible = (
+        eligible_candidates(AcquisitionIntent.model_validate(job.intent), discovery)
+        if discovery
+        else ()
+    )
+    return {
+        "acquisition_id": job.acquisition_id,
+        "version": job.version,
+        "discovery": discovery.model_dump(mode="json") if discovery else None,
+        "eligible": [c.model_dump(mode="json") for c in eligible],
+        "selection": repository.job_selection(job).model_dump(mode="json") if discovery else None,
+        "confirmation": job.confirmation,
+    }
+
+
+@router.get("/report-acquisitions/{acquisition_id}/events", summary="按持久游标读取本人获取事件")
+async def events(
+    request: Request,
+    acquisition_id: uuid.UUID,
+    after: int = Query(default=0, ge=0),
+    limit: int = Query(default=256, ge=1, le=1000),
+) -> dict[str, Any]:
+    await _principal(request, Permission.VIEW)
+    runtime = _runtime(request)
+    job = await repository.get_acquisition(
+        runtime.factory, acquisition_id, creator=_creator(request)
+    )
+    rows = await core.list_events(runtime.factory, job.run_id, after=after, limit=limit)
+    return {
+        "events": [
+            {
+                "event_id": e.event_id,
+                "event_type": e.type,
+                "data": e.payload,
+                "created_at": e.created_at,
+            }
+            for e in rows
+        ],
+        "next_cursor": rows[-1].event_id if rows else after,
+    }
+
+
+@router.post(
+    "/report-acquisitions/{acquisition_id}/confirm",
+    status_code=202,
+    summary="确认冻结检索中的全文版本",
+)
+async def confirm(
+    request: Request, acquisition_id: uuid.UUID, body: ConfirmRequest
+) -> dict[str, Any]:
+    principal = await _principal(request, Permission.SUBMIT_INTENT)
+    runtime = _runtime(request)
+    result = await control.confirm(
+        runtime, acquisition_id, creator=_creator(request), principal=principal, body=body
+    )
+    job = await repository.get_acquisition(
+        runtime.factory, acquisition_id, creator=_creator(request)
+    )
+    runtime.wake_worker(job.run_id)
+    return result
+
+
+@router.post(
+    "/report-acquisitions/{acquisition_id}/resume",
+    status_code=202,
+    summary="沿原范围和额度继续可恢复任务",
+)
+async def resume(
+    request: Request, acquisition_id: uuid.UUID, body: ResumeRequest
+) -> dict[str, Any]:
+    principal = await _principal(request, Permission.SUBMIT_INTENT)
+    runtime = _runtime(request)
+    result = await control.resume(
+        runtime, acquisition_id, creator=_creator(request), principal=principal, body=body
+    )
+    if result["ingest_job_id"] is not None:
+        request.app.state.ingest.start(uuid.UUID(result["ingest_job_id"]))
+    job = await repository.get_acquisition(
+        runtime.factory, acquisition_id, creator=_creator(request)
+    )
+    runtime.wake_worker(job.run_id)
+    return result
 
 
 @router.post(

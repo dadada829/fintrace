@@ -459,6 +459,12 @@ async def test_acquisition_schema_migration_roundtrip(factory):
     spec = importlib.util.spec_from_file_location("acquisition_domain_migration", path)
     migration = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(migration)
+    confirmation_spec = importlib.util.spec_from_file_location(
+        "acquisition_confirmation_migration",
+        path.with_name("20261109_1200_acquisition_confirmation.py"),
+    )
+    confirmation_migration = importlib.util.module_from_spec(confirmation_spec)
+    confirmation_spec.loader.exec_module(confirmation_migration)
     async with factory() as session:
         connection = await session.connection()
 
@@ -468,8 +474,10 @@ async def test_acquisition_schema_migration_roundtrip(factory):
             with Operations.context(
                 MigrationContext.configure(conn, opts={"target_metadata": Run.metadata})
             ):
+                confirmation_migration.downgrade()
                 migration.downgrade()
                 migration.upgrade()
+                confirmation_migration.upgrade()
             tables = set(inspect(conn).get_table_names(schema=schema))
             assert {"acquisition_jobs", "report_disclosures", "report_document_bindings"} <= tables
 

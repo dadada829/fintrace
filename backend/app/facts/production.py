@@ -18,6 +18,8 @@ from typing import Any
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.acquisition.availability import source_access
+from app.acquisition.source_store import SourceLimitError
 from app.db.models.fact_jobs import EntityIdentifier, FactProductionEvent, FactProductionJob
 from app.db.models.facts import Entity, Fact
 from app.db.models.ingest import Document, Table, TableCell
@@ -474,6 +476,8 @@ class FactProductionRuntime:
                             job.finished_at = datetime.now(UTC)
                             if isinstance(exc, RunStateConflictError):
                                 job.reason = "source_or_producer_conflict"
+                            elif isinstance(exc, SourceLimitError):
+                                job.reason = "source_unavailable"
                             _event(session, job, "failed")
                             await session.commit()
                 finally:
@@ -509,6 +513,12 @@ class FactProductionRuntime:
                 or snapshot_digest(payload) != job.source_snapshot_sha256
             ):
                 raise RunStateConflictError("事实作业冻结输入摘要不匹配")
+            verified = payload.get("verified_acquisition_issuer")
+            if (
+                verified is not None
+                and not source_access(verified["acquisition"].get("source_execution_config", {}))[0]
+            ):
+                raise SourceLimitError("获取来源当前不可消费，冻结作业保留，可在来源恢复后重试")
             if payload.get("version") == "facts-original-reference-v1":
                 source = (
                     await session.execute(

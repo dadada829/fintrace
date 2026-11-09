@@ -417,7 +417,7 @@ async def list_claimable_run_ids(
                 | select(AcquisitionJob.acquisition_id)
                 .where(
                     AcquisitionJob.run_id == Run.run_id,
-                    AcquisitionJob.stage != "awaiting_confirmation",
+                    AcquisitionJob.stage.not_in(("awaiting_confirmation", "paused")),
                 )
                 .exists()
             )

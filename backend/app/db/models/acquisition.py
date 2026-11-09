@@ -83,6 +83,7 @@ class AcquisitionJob(Base):
     reason: Mapped[str | None] = mapped_column(sa.Text)
     version: Mapped[int] = mapped_column(sa.Integer, nullable=False, server_default="1")
     discovery: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    confirmation: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     binding_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), sa.ForeignKey("report_document_bindings.binding_id")
     )

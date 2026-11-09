@@ -388,6 +388,22 @@ class RunWorker:
                 if step is None:
                     break
                 try:
+                    if (
+                        run.kind == "report_acquisition"
+                        and step.logical_step_id == "discover"
+                        and "source_deployment_id" in run.execution_config
+                    ):
+                        from app.acquisition.repository import pause_unavailable_source
+
+                        if await pause_unavailable_source(
+                            self._factory,
+                            run_id,
+                            owner={
+                                "worker_instance": self._instance,
+                                "fencing_token": fencing_token,
+                            },
+                        ):
+                            break
                     await executor.execute(
                         run_id,
                         fencing_token,
