@@ -10,6 +10,8 @@
 
 主实施记录：[问答校准加载、召回修复与真实测量](2026-11-09-answer-calibration.md)。最终事实依据：[完整测量汇总](2026-11-09-answer-calibration-evidence/repair-measurement-v2.json)。
 
+后续新增目标见 [两路词法切换 BM25 的交接](2026-11-09-bm25-switch-handoff.md)。当前生产仍为 ts_rank，尚未切换；后续校准须绑定最终 BM25 与完整性逻辑候选，不能直接复用本文旧评分成绩出具新资格。
+
 ## 已完成与未完成
 
 | 项目 | 已验证结果 | 边界 |
