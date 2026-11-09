@@ -1,0 +1,100 @@
+{
+  "version": "live-model-question-v1",
+  "question": "Rubrik 如何描述其订阅合同的收入确认政策？请引用年报原文。",
+  "document": {
+    "doc_id": "6c89b967-329e-443e-8ef0-f5b2f83b7120",
+    "filename": "rbrk-annual.pdf",
+    "file_hash": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3"
+  },
+  "baseline_commit": "41ef3003",
+  "backend_app_sha256": "2745707c200ce84c2afb5ffaacba142596bc057bd1f1479eb3bf85dc07d55c0b",
+  "new_questions": 1,
+  "scope": "existing /answers product endpoint after report selection; not natural-language report acquisition",
+  "transport": "real ASGI application routes and middleware; provider HTTP real; model sender wrapper observes requests/responses and delegates unchanged",
+  "reuses_existing_index": true,
+  "new_official_downloads": 0,
+  "business_database_writes": 0,
+  "original_database_question_and_call_records_unchanged": true,
+  "result": {
+    "http_status": 200,
+    "sufficiency": "insufficient",
+    "answer": "现有证据不足以给出确定回答，具体缺口见证据明细。",
+    "citations": 0,
+    "retrieved_evidence_items": 8,
+    "gaps": [
+      "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+    ],
+    "warnings": [
+      "parser_version 未由调用方显式钉死：按应用版本绑定（app 0.1.0）；P1 解析器版本字段落地后应经 manifest 传入",
+      "模型证据选择不可用；本次展示检索原文，不生成推断"
+    ],
+    "passed": false
+  },
+  "configured_models": {
+    "embedding": {
+      "model": "BAAI/bge-m3",
+      "provider_host": "api.siliconflow.cn",
+      "credential_available": true
+    },
+    "rerank": {
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "provider_host": "api.siliconflow.cn",
+      "credential_available": true
+    },
+    "llm": {
+      "model": "deepseek-flash",
+      "provider_host": "tokenflux.dev",
+      "credential_available": true
+    }
+  },
+  "provider_calls": [
+    {
+      "role": "embedding",
+      "model": "BAAI/bge-m3",
+      "reserved": "0",
+      "actual": "0",
+      "usage": {
+        "total_tokens": 22,
+        "prompt_tokens": 22,
+        "completion_tokens": 0
+      },
+      "state": "provider_succeeded"
+    },
+    {
+      "role": "rerank",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "reserved": "0.48627712",
+      "actual": null,
+      "usage": null,
+      "state": "provider_succeeded"
+    }
+  ],
+  "provider_http_requests": 2,
+  "llm": {
+    "model": "deepseek-flash",
+    "provider_host": "tokenflux.dev",
+    "prepared_message_bytes": 50776,
+    "application_message_limit_bytes": 32000,
+    "provider_request_sent": false,
+    "reason": "BudgetSender.bound rejects prepared messages before reserving/sending; not provider context rejection"
+  },
+  "new_conservative_reservation_cny": "0.48627712",
+  "actual_provider_charge_confirmed": false,
+  "budget": {
+    "limit_cny": "7.12885504",
+    "reserved_or_known_cny": "2.61513216",
+    "remaining_cny": "4.51372288",
+    "meaning": "保守预留与已知用量的较大值；未知结果不退回，不等同供应商账单"
+  },
+  "price_policy": "existing registered prices reused; reservation is not a confirmed provider invoice",
+  "acceptance": {
+    "real_model_call_exercised": true,
+    "qualified_answer": false,
+    "full_G1_closed": false,
+    "full_G2_closed": false
+  },
+  "remaining": [
+    "bound quote-selection input to the application budget without arbitrary text truncation",
+    "supply applicable independently qualified rerank calibration; do not force sufficiency"
+  ]
+}

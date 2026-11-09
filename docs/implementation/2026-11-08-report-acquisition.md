@@ -199,6 +199,18 @@ worker 以局部变量选定整套注册表与执行器，执行、恢复使用�
 
 检查、候选摘要、截图与持久回读见 [页面与 worker 验收汇总](2026-11-08-acquisition-evidence/ui-checks-v1.json) 和 [原字节归档清单](2026-11-08-acquisition-evidence/ui-evidence-v1.json)；可复用合成浏览器探针为 `scripts/acquisition_browser_check.mjs`。归档后仅回收本任务的临时库，保留新来源原件/账目和证据；旧来源账目 SHA 保持 `0be90fc1d4907370d75c88a221d8fd99e96c5f76c94e9bdc7341a44c3543d4f3`，见 [回收回执](2026-11-08-acquisition-evidence/ui-resource-cleanup-v1.json)。默认配置关闭、来源为 development，未生产启用。
 
+## 真实模型提问与输入上限（2026-11-09）
+
+以“Rubrik 如何描述其订阅合同的收入确认政策？请引用年报原文。”调用真实应用的 `/answers` 路由与中间件，只传自然语言和用户选定文档范围。复用已有 Rubrik 完整年报索引，每次从冻结库克隆到独立登记的临时库；没有重新下载或向业务库、原冻结库写入，不代表自然语言获取入口已完成。模型请求记录器只观察并原样委托真实发送器。
+
+首次实测中，`BAAI/bge-m3` 和 `Qwen/Qwen3-Reranker-8B` 均返回成功；`deepseek-flash` 准备的消息为 **50,776 字节**，被项目原 **32,000 字节**上限在费用预留和供应商发送前拦住，并非模型服务返回上下文超限。API 返回 HTTP 200，但业务为 `insufficient`、8 条检索证据、0 引用；另有 `score_uncalibrated` 缺口。见 [首测结果](2026-11-08-acquisition-evidence/live-question-v1.json) 与 [首测原字节归档](2026-11-08-acquisition-evidence/live-question-evidence-v1.json)。
+
+按用户要求，消息上限翻倍为 **64,000 字节**，输入费用预留上界同步由 32,768 调到 **65,536 tokens**，输出仍为 1,024 tokens。复测同一道问题时，50,776 字节消息通过容量检查并完成费用预留，随后 `deepseek-flash` 的实际发送尝试发生 **`ConnectError`**，没有取得供应商响应，无法确认送达或实际扣费。向量和重排两次调用成功；没有自动重试。API 仍为 `insufficient`、8 条检索证据、0 引用，重排校准缺口保留，**不宣称模型回答通过或 G1/G2 关闭**。首测与复测源码不同，分别保存，不合并为同候选通过。
+
+两文件的定向 Ruff/格式、单源码 mypy 通过；相关费用、ASCII/中文 UTF-8 字节边界及原文选择检查 **19/19** 通过，提交时复用结果，未跑全量后端。初次新增测试因参数 ID 过长触及 Windows 环境变量长度限制，修正为短 ID 后通过，原失败 XML 随最终 XML 一并归档。复测保守预留 **0.59072512 元**；连同首测未知重排费用 **0.48627712 元**，两次合计 **1.07700224 元**，不等同供应商账单，未知费用未退回。
+
+见 [复测结果](2026-11-08-acquisition-evidence/live-question-64k-v1.json)、[19 项检查](2026-11-08-acquisition-evidence/live-question-64k-checks-v1.json) 和 [复测原字节归档](2026-11-08-acquisition-evidence/live-question-64k-evidence-v1.json)。归档后两次临时库均已回收，未新增角色；原冻结库的提问/模型调用记录及旧来源账目未变，见 [首测清理](2026-11-08-acquisition-evidence/live-question-cleanup-v1.json) 与 [复测清理](2026-11-08-acquisition-evidence/live-question-64k-cleanup-v1.json)。后续需恢复模型连接并补齐适用的重排校准，当前只确认输入上限调整生效。
+
 ## 检查与证据
 
 按实际修改定向运行，没有默认运行全量后端检查。重复用例不累计成新增验收数量。

@@ -59,7 +59,7 @@ def sender(role):
     [
         ("embedding", {"input": ["a"]}, "0"),
         ("rerank", {"query": "a", "documents": ["b", "c"]}, "0.01835008"),
-        ("llm", {"messages": [], "max_tokens": 1024}, "0.055296"),
+        ("llm", {"messages": [], "max_tokens": 1024}, "0.104448"),
     ],
 )
 def test_model_upper_bounds(role, body, expected):
@@ -71,13 +71,23 @@ def test_model_upper_bounds(role, body, expected):
     [
         ("embedding", {"input": ["x" * 8193]}),
         ("rerank", {"query": "q", "documents": ["x"] * 101}),
-        ("llm", {"messages": ["x" * 32001]}),
+        ("llm", {"messages": ["x" * 64001]}),
         ("llm", {"messages": [], "max_tokens": 99999}),
     ],
 )
 def test_request_capacity_cannot_be_bypassed(role, body):
     with pytest.raises(RunStateConflictError):
         sender(role).bound(body)
+
+
+@pytest.mark.parametrize("text", ["x" * 63996, "中" * 21332], ids=["ascii", "utf8"])
+def test_llm_64k_byte_boundary_and_reservation(text):
+    body = {"messages": [text], "max_tokens": 1024}
+    assert len(str(body["messages"]).encode()) == 64000
+    assert sender("llm").bound(body)[0] == Decimal("0.104448")
+    body["messages"] = [text + "x"]
+    with pytest.raises(RunStateConflictError, match="输入上界"):
+        sender("llm").bound(body)
 
 
 def bundle(**changes):

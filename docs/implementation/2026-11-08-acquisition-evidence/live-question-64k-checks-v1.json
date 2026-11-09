@@ -1,0 +1,26 @@
+{
+  "version": "live-question-64k-checks-v1",
+  "backend_app_sha256": "c4571015b91dfcffc96861a96b5dc6210718ced282d427ecd838fcc33e0d630d",
+  "pytest": {
+    "passed": 19,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "xml_sha256": "7257e0d08b9c16c1bd4fa2b63246222de544c3738c4ef9225792f4f110a753fa",
+    "files": [
+      "tests/test_upload_product_contracts.py",
+      "tests/test_upload_quote_selection.py"
+    ]
+  },
+  "quality": {
+    "ruff_check": "passed",
+    "ruff_format": "passed",
+    "mypy": "app/api/product_budget.py --follow-imports=silent: passed",
+    "provenance": "completed earlier in this same task on unchanged source; not rerun"
+  },
+  "prior_test_harness_failure": "64k-unit-v1.xml: 17 passed, 4 setup/teardown errors; long parametrized IDs exceeded Windows environment limit; fixed with short IDs",
+  "source_sha256": {
+    "backend/app/api/product_budget.py": "d80affe5755cc7421b068a8c765d2e95f517e7f0cf8f817395376437d8cd25d4",
+    "backend/tests/test_upload_product_contracts.py": "1271b275dfd197d34520f6902a5de9eb43d45b4bbc1aa1933c24623b21ee3d13"
+  }
+}

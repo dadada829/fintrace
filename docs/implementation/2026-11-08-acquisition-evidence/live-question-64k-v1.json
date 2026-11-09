@@ -1,0 +1,119 @@
+{
+  "version": "live-model-question-64k-v1",
+  "question": "Rubrik 如何描述其订阅合同的收入确认政策？请引用年报原文。",
+  "document": {
+    "doc_id": "6c89b967-329e-443e-8ef0-f5b2f83b7120",
+    "filename": "rbrk-annual.pdf",
+    "file_hash": "cbe9c44544d65c84119d1dca27041c00672f45f84333a8addd4df3cdf2935bc3"
+  },
+  "baseline_commit": "41ef3003",
+  "backend_app_sha256": "c4571015b91dfcffc96861a96b5dc6210718ced282d427ecd838fcc33e0d630d",
+  "scope": "existing /answers product endpoint after report selection; not natural-language report acquisition",
+  "transport": "real ASGI application routes and middleware; real provider HTTP; observing sender delegates unchanged",
+  "reuses_existing_index": true,
+  "new_official_downloads": 0,
+  "business_database_writes": 0,
+  "original_database_question_and_call_records_unchanged": true,
+  "old_source_ledger_sha256": "0be90fc1d4907370d75c88a221d8fd99e96c5f76c94e9bdc7341a44c3543d4f3",
+  "new_questions": 1,
+  "provider_post_attempts": 3,
+  "successful_provider_responses": 2,
+  "automatic_retries": 0,
+  "configured_models": {
+    "embedding": {
+      "model": "BAAI/bge-m3",
+      "provider_host": "api.siliconflow.cn",
+      "credential_available": true
+    },
+    "rerank": {
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "provider_host": "api.siliconflow.cn",
+      "credential_available": true
+    },
+    "llm": {
+      "model": "deepseek-flash",
+      "provider_host": "tokenflux.dev",
+      "credential_available": true
+    }
+  },
+  "provider_calls": [
+    {
+      "role": "embedding",
+      "model": "BAAI/bge-m3",
+      "reserved": "0",
+      "actual": "0",
+      "usage": {
+        "total_tokens": 22,
+        "prompt_tokens": 22,
+        "completion_tokens": 0
+      },
+      "state": "provider_succeeded"
+    },
+    {
+      "role": "rerank",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "reserved": "0.48627712",
+      "actual": null,
+      "usage": null,
+      "state": "provider_succeeded"
+    },
+    {
+      "role": "llm",
+      "model": "deepseek-flash",
+      "reserved": "0.104448",
+      "actual": null,
+      "usage": null,
+      "state": "reserved_unknown"
+    }
+  ],
+  "llm": {
+    "model": "deepseek-flash",
+    "provider_host": "tokenflux.dev",
+    "prepared_message_bytes": 50776,
+    "application_message_limit_bytes": 64000,
+    "input_token_reservation_bound": 65536,
+    "output_token_bound": 1024,
+    "capacity_check_passed": true,
+    "budget_reserved": true,
+    "client_post_attempted": true,
+    "provider_delivery_confirmed": false,
+    "provider_response_received": false,
+    "error_type": "ConnectError",
+    "actual_charge_unknown": true
+  },
+  "result": {
+    "http_status": 200,
+    "sufficiency": "insufficient",
+    "citations": 0,
+    "retrieved_evidence_items": 8,
+    "gaps": [
+      "评分路径 rerank 无适用校准（score_uncalibrated）：候选非空不判充分"
+    ],
+    "warnings": [
+      "parser_version 未由调用方显式钉死：按应用版本绑定（app 0.1.0）；P1 解析器版本字段落地后应经 manifest 传入",
+      "模型证据选择不可用；本次展示检索原文，不生成推断"
+    ],
+    "passed": false
+  },
+  "new_conservative_reservation_cny": "0.59072512",
+  "prior_trial_conservative_reservation_cny": "0.48627712",
+  "combined_trials_conservative_reservation_cny": "1.07700224",
+  "actual_provider_charge_confirmed": false,
+  "budget": {
+    "limit_cny": "6.64257792",
+    "reserved_or_known_cny": "2.71958016",
+    "remaining_cny": "3.92299776",
+    "meaning": "保守预留与已知用量的较大值；未知结果不退回，不等同供应商账单"
+  },
+  "price_policy": "existing registered prices reused; reservations are not confirmed provider invoices; unknown costs retained",
+  "acceptance": {
+    "input_limit_doubled": true,
+    "qualified_answer": false,
+    "full_G1_closed": false,
+    "full_G2_closed": false
+  },
+  "remaining": [
+    "deepseek-flash connection failure; no successful response in this trial",
+    "applicable rerank calibration missing (score_uncalibrated)"
+  ]
+}

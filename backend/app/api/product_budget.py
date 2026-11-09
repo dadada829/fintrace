@@ -71,9 +71,9 @@ class BudgetSender:
             price = c.product_llm_input_price_per_million
             out_price = c.product_llm_output_price_per_million
             # UTF-8 字节数 + 模板预留，作为文本 tokenizer 的保守上界；禁用图片/工具。
-            if len(str(body.get("messages", [])).encode()) > 32000:
+            if len(str(body.get("messages", [])).encode()) > 64000:
                 raise RunStateConflictError("回答证据超过输入上界")
-            tokens, output = 32768, body.get("max_tokens", 1024)
+            tokens, output = 65536, body.get("max_tokens", 1024)
             if output != 1024:
                 raise RunStateConflictError("回答输出上界改变")
         if price is None or out_price is None:
