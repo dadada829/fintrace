@@ -341,6 +341,19 @@ class RunsSection(_Section):
         return self
 
 
+class RetrievalSection(_Section):
+    """静态校准产物；修改路径或摘要后重启，由应用独立加载。"""
+
+    calibration_file: str | None = None
+    calibration_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+
+    @model_validator(mode="after")
+    def check_calibration_pair(self) -> RetrievalSection:
+        if (self.calibration_file is None) != (self.calibration_sha256 is None):
+            raise ValueError("retrieval.calibration_file 与 calibration_sha256 必须同时配置")
+        return self
+
+
 class RerankSection(_Section):
     """重排（cross-encoder `/rerank`）。选型实测见 docs/reviews/2026-09-20-p3-reranker-ab.md。
 
@@ -390,6 +403,7 @@ class ConfigFile(BaseModel):
     llm: LLMSection = Field(default_factory=LLMSection)
     embedding: EmbeddingSection = Field(default_factory=EmbeddingSection)
     rerank: RerankSection = Field(default_factory=RerankSection)
+    retrieval: RetrievalSection = Field(default_factory=RetrievalSection)
 
     @model_validator(mode="after")
     def _p7_requires_governance(self) -> ConfigFile:

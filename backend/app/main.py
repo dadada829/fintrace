@@ -82,6 +82,7 @@ from app.health.service import HealthService
 from app.ingest.jobs import IngestRuntime
 from app.llm.client import LLMClient, get_llm_or_none, init_llm, reset_llm
 from app.observability.logging import get_logger, setup_logging
+from app.rag.calibration import load_calibrations
 from app.rerank.client import RerankClient, get_rerank_or_none, init_rerank, reset_rerank
 from app.runs.runtime import RunsRuntime
 from app.runs.wiring import build_action_registry
@@ -147,6 +148,14 @@ def create_app(
     )
 
     started_at = time.monotonic()
+    calibration_config = manager.file.retrieval
+    calibrations = load_calibrations(
+        calibration_config.calibration_file, calibration_config.calibration_sha256
+    )
+    _logger.info(
+        "score_calibrations_loaded",
+        extra={"calibration_refs": [entry.ref for entry in calibrations.all()]},
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -362,6 +371,7 @@ def create_app(
         openapi_url="/openapi.json",
     )
     app.state.config = manager
+    app.state.calibrations = calibrations
     app.state.p7_enabled = manager.file.p7.enabled
     app.state.started_at_monotonic = started_at
 

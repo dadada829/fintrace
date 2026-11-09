@@ -37,8 +37,8 @@ from __future__ import annotations
 
 import time
 import uuid
-from collections.abc import Collection
-from dataclasses import dataclass
+from collections.abc import Collection, Mapping
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from fastapi import Request
@@ -62,7 +62,9 @@ from app.errors import (
     ValidationError,
 )
 from app.observability.logging import get_logger
+from app.rag.calibration import corpus_digest, runtime_config
 from app.rag.evaluation import (
+    CalibrationRegistry,
     CombinationOutcome,
     EvaluationInput,
     EvidenceBundle,
@@ -131,6 +133,8 @@ class RetrievalDeps:
     rerank: Any | None  # app.rerank.client.RerankClient（duck-typed）
     embedding: Any | None  # app.embed.client.EmbeddingClient（duck-typed）
     original_source: OriginalSourceLoader | None = None
+    calibrations: CalibrationRegistry | None = None
+    calibration_config: Mapping[str, object] = field(default_factory=dict)
 
 
 def _deps(request: Request) -> RetrievalDeps:
@@ -160,11 +164,18 @@ def _deps(request: Request) -> RetrievalDeps:
                 .limit(1)
             )
 
+    calibrations = getattr(request.app.state, "calibrations", None)
     return RetrievalDeps(
         session_factory=sessions,
         rerank=getattr(resources, "rerank", None),
         embedding=getattr(resources, "embedding", None),
         original_source=original_source,
+        calibrations=calibrations,
+        calibration_config=(
+            runtime_config(request.app.state.config)
+            if calibrations is not None and calibrations.all()
+            else {}
+        ),
     )
 
 
@@ -479,6 +490,20 @@ async def run_evidence_retrieval(
     }
 
     chain = retrieval.rerank.chain if retrieval.rerank is not None else None
+    if chain is not None and deps.calibrations is not None and deps.calibrations.all():
+        async with deps.session_factory() as session:
+            corpus_sha256 = await corpus_digest(session)
+        chain = replace(
+            chain,
+            config_ref={
+                **deps.calibration_config,
+                **chain.config_ref,
+                "corpus_sha256": corpus_sha256,
+                "parser_version": parser_version,
+                "intent": parsed.intent.value,
+                "route": outcome.channel.value,
+            },
+        )
     rerank_result = retrieval.rerank
     channel_runs = retrieval.fanout.by_channel() if retrieval.fanout is not None else {}
     return evaluate(
@@ -488,6 +513,7 @@ async def run_evidence_retrieval(
             ranking_hydration=retrieval.ranking_hydration,
             structured_hydration=structured_hydration,
             chain=chain,
+            calibrations=deps.calibrations,
             channel_runs=channel_runs,
             rrf_total=retrieval.rrf.total_before_truncation if retrieval.rrf else 0,
             rrf_truncated=retrieval.rrf.truncated if retrieval.rrf else 0,

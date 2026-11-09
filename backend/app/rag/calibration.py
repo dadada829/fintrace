@@ -1,0 +1,171 @@
+"""冻结校准产物加载及适用身份；应用各自持有注册表，不改进程默认表。"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.config.manager import ConfigManager
+from app.config.settings import resolve_backend_path
+from app.errors import ConfigError
+from app.rag.evaluation import CalibrationRegistry, ScoreCalibration
+
+SHA256 = r"^[0-9a-f]{64}$"
+
+
+class CalibrationBinding(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    pipeline_sha256: str = Field(pattern=SHA256)
+    corpus_sha256: str = Field(pattern=SHA256)
+    parser_version: str = Field(min_length=1)
+    intent: Literal["text_evidence"]
+    route: Literal["text_retrieval"]
+    embedding_model: str = Field(min_length=1)
+    embedding_dim: int = Field(gt=0)
+    embedding_provider: str = Field(min_length=1)
+    rerank_provider: str = Field(min_length=1)
+    rrf_k: int = Field(gt=0)
+    rrf_top_n: int = Field(gt=0)
+    rerank_top_n: int = Field(gt=0)
+    deliver_top_n: int = Field(gt=0)
+
+
+class CalibrationMetrics(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    positive: int = Field(ge=0)
+    negative: int = Field(ge=0)
+    scored_positive: int = Field(ge=0)
+    scored_negative: int = Field(ge=0)
+    true_positive: int = Field(ge=0)
+    false_positive: int = Field(ge=0)
+    failed: int = Field(ge=0)
+    unlabeled: int = Field(ge=0)
+
+    def qualified(self, minimum: int, *, validate: bool) -> bool:
+        return (
+            0 <= self.true_positive <= self.scored_positive <= self.positive
+            and 0 <= self.false_positive <= self.scored_negative <= self.negative
+            and min(self.scored_positive, self.scored_negative) >= minimum
+            and self.failed == self.unlabeled == 0
+            and self.false_positive * 20 <= self.negative
+            and (not validate or self.true_positive * 5 >= self.positive * 4)
+        )
+
+
+class CalibrationEntry(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    scoring_path: Literal["rerank"]
+    model: str = Field(min_length=1)
+    threshold: float
+    config_ref: CalibrationBinding
+    trained_on: str = Field(min_length=1)
+    train_sha256: str = Field(pattern=SHA256)
+    validation_sha256: str = Field(pattern=SHA256)
+    train: CalibrationMetrics
+    validation: CalibrationMetrics
+
+    @model_validator(mode="after")
+    def check_qualification(self) -> CalibrationEntry:
+        # 与 protocol-adopted-v2 的单路门一致；失败/未标注不从分母中删除。
+        if not self.train.qualified(20, validate=False) or not self.validation.qualified(
+            10, validate=True
+        ):
+            raise ValueError("校准未通过 train/dev 样本数、误报率或召回率门槛")
+        return self
+
+
+class CalibrationArtifact(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    schema_version: Literal["score-calibration-artifact-v1"]
+    gate_ref: Literal["p3-calibration-gates-v2"]
+    entries: list[CalibrationEntry] = Field(min_length=1)
+
+
+def load_calibrations(path: str | None, expected_sha256: str | None) -> CalibrationRegistry:
+    registry = CalibrationRegistry()
+    if path is None:
+        return registry
+    try:
+        raw = resolve_backend_path(path).read_bytes()
+        actual = hashlib.sha256(raw).hexdigest()
+        if actual != expected_sha256:
+            raise ValueError("校准文件摘要不匹配")
+        artifact = CalibrationArtifact.model_validate_json(raw)
+    except (OSError, ValueError) as exc:
+        raise ConfigError(f"评分校准加载失败：{exc}") from exc
+    for entry in artifact.entries:
+        registry.register(
+            ScoreCalibration(
+                scoring_path=entry.scoring_path,
+                model=entry.model,
+                config_ref=entry.config_ref.model_dump(),
+                trained_on=f"{entry.trained_on}@{actual}",
+                min_relevant_score=entry.threshold,
+            )
+        )
+    return registry
+
+
+def pipeline_digest() -> str:
+    """只绑定会改变检索、回查及充分性判断的实现，不绑定无关的产品页面。"""
+    app = Path(__file__).parents[1]
+    paths = [
+        *sorted((app / "rag").glob("*.py")),
+        app / "api/routers/retrieve.py",
+        app / "embed/client.py",
+        app / "embed/store.py",
+        app / "rerank/client.py",
+    ]
+    digest = hashlib.sha256()
+    for path in paths:
+        digest.update(path.relative_to(app).as_posix().encode())
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+def runtime_config(manager: ConfigManager) -> dict[str, object]:
+    return {
+        "pipeline_sha256": pipeline_digest(),
+        "embedding_model": manager.embedding_model,
+        "embedding_dim": manager.file.embedding.dim,
+        "embedding_provider": manager.embedding_base_url.rstrip("/"),
+        "rerank_provider": manager.rerank_base_url.rstrip("/"),
+    }
+
+
+async def corpus_digest(session: AsyncSession) -> str:
+    """绑定当前持久检索快照；不把历史解析器追认为当前源码的产物。
+
+    切片包括实际正文、定位、词项；向量版本使用正常 upsert 会更新的生成时间。
+    新文档、重切片、重新索引均使旧校准失效，不需要另建公司白名单。
+    """
+    digest = hashlib.sha256()
+    queries = (
+        "SELECT doc_id, file_hash, version, source_kind, extractor FROM documents ORDER BY doc_id",
+        "SELECT chunk_id, doc_id, table_id, chunk_type, row_idx, min_block_order, "
+        "max_block_order, has_header_path, text, content_tsv::text FROM chunks ORDER BY chunk_id",
+        "SELECT chunk_id, model, created_at FROM chunk_embeddings ORDER BY chunk_id",
+        "SELECT doc_id, identity, manifest, status FROM index_jobs ORDER BY doc_id, identity",
+    )
+    for query in queries:
+        rows = (await session.execute(text(query))).all()
+        digest.update(
+            json.dumps(
+                [tuple(row) for row in rows],
+                sort_keys=True,
+                ensure_ascii=False,
+                default=str,
+                separators=(",", ":"),
+            ).encode()
+        )
+    return digest.hexdigest()

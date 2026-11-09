@@ -606,8 +606,10 @@ def lookup_calibration(
     *,
     model: str | None = None,
     config_ref: Mapping[str, object] | None = None,
+    registry: CalibrationRegistry | None = None,
 ) -> ScoreCalibration | None:
-    return DEFAULT_CALIBRATIONS.lookup(path, model=model, config_ref=config_ref)
+    registry = registry if registry is not None else DEFAULT_CALIBRATIONS
+    return registry.lookup(path, model=model, config_ref=config_ref)
 
 
 # ---------------------------------------------------------------------------
@@ -726,6 +728,7 @@ class EvaluationInput:
     evaluation_schema_ref: Mapping[str, object] = field(default_factory=dict)
     input_warnings: tuple[str, ...] = ()  # 调用方观察到的缺口提示（如版本绑定方式）
     bundle_id: uuid.UUID | None = None
+    calibrations: CalibrationRegistry | None = None
 
 
 def _constraints_view(parsed: ParsedQuery) -> dict[str, object]:
@@ -1595,6 +1598,7 @@ def _check_requirements(
         path,
         model=chain.model if chain else None,
         config_ref=chain.config_ref if chain else None,
+        registry=input.calibrations,
     )
 
     checked: list[tuple[Requirement, AnswerSlot | None]] = []
@@ -1889,7 +1893,9 @@ def _ranking_record(
         return None
     chain = input.chain
     path = actual_scoring_path(chain, input.channel_runs)
-    calibration = lookup_calibration(path, model=chain.model, config_ref=chain.config_ref)
+    calibration = lookup_calibration(
+        path, model=chain.model, config_ref=chain.config_ref, registry=input.calibrations
+    )
     delivered = list(retrieval_items)
     return RankingRecord(
         pre_rerank_total=input.rrf_total,

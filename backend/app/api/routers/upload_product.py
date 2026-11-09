@@ -6,6 +6,7 @@ import asyncio
 import json
 import time
 import uuid
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -242,7 +243,7 @@ async def answer(request: Request, body: RetrieveRequest) -> dict[str, Any]:
             max_retries=0,
             request_sender=BudgetSender(runtime.factory, c, principal, "rerank"),
         )
-    deps = retrieve.RetrievalDeps(deps.session_factory, rerank, embedding, deps.original_source)
+    deps = replace(deps, rerank=rerank, embedding=embedding)
 
     try:
         bundle = await retrieve.run_evidence_retrieval(

@@ -1,0 +1,61 @@
+{
+  "scope": "application calibration loading and offline preparation; not live model or business acceptance",
+  "pytest": {
+    "unique_passed": 221,
+    "failed": 0,
+    "skipped": 0,
+    "current_loading_checks": 23,
+    "reused_unaffected_checks": 198,
+    "additional_upload_recheck": 1,
+    "additional_upload_recheck_not_counted_twice": true,
+    "current_xml": [
+      "loading-v3.xml",
+      "upload-v4.xml"
+    ],
+    "reused_xml": "targeted-v1.xml",
+    "reuse_basis": "only calibration loader/export qualifications and new tests changed after initial run; existing evaluation, request, configuration, lifecycle and upload regressions unchanged",
+    "initial": {
+      "tests": 216,
+      "failed": 1
+    },
+    "initial_failure": "supported test used a diagnostic query, outside text-only calibration; test query corrected and diagnostic rejection retained"
+  },
+  "quality": {
+    "ruff_check": {
+      "files": 8,
+      "exit_code": 0
+    },
+    "ruff_format": {
+      "files": 8,
+      "exit_code": 0
+    },
+    "mypy": {
+      "source_files": 6,
+      "exit_code": 0
+    },
+    "full_backend_run": false
+  },
+  "source_sha256": {
+    "backend/app/rag/calibration.py": "50cf328e5542ace4eef43357110d5054c1e53620dbd5e18803adf78a5a888f66",
+    "backend/app/rag/evaluation.py": "48ed320016339d025bbfaa8f920f66d08488e132206b41f1e3ae1dce8a99a354",
+    "backend/app/api/routers/retrieve.py": "6c15a0b7e13ac46410104b8fc43c022a3854222cb60a7bc515ed5181eb88dc31",
+    "backend/app/api/routers/upload_product.py": "4803ed5d4685b9f4d6e61ccad154648d5719be7e5b4fd47a141e7d6aa27309e3",
+    "backend/app/config/models.py": "b5d0424eb14e1eb08f21b859d07d70ab65a1473703c00df31e3783fd0d50bb03",
+    "backend/app/main.py": "ab01f6b4370c0189bcdf0531b2797abc021105076d1f964f36359b9937f37cea",
+    "backend/config.yaml": "5cfe406494931d30a658a47c47acdb7ead5dd44fefe119bb1895d48fc1ea049b",
+    "backend/tests/test_calibration_loading.py": "c404ff0c03425286b57ff53657593ab1ecd4b5b4646d6821ccf7b1f25f058a03",
+    "scripts/export_score_calibration.py": "ed2ba97fd55519243f648882349e64a7e1fbae4021869c3b8059e4b40a5ff196"
+  },
+  "runtime_binding_verified": true,
+  "source_snapshot_unchanged": true,
+  "source_questions": 8,
+  "source_model_calls": 9,
+  "source_ledger_sha256": "0be90fc1d4907370d75c88a221d8fd99e96c5f76c94e9bdc7341a44c3543d4f3",
+  "new_model_calls": 0,
+  "new_databases": 0,
+  "new_roles": 0,
+  "budget_remaining_cny": "3.33227264",
+  "fitted_real_thresholds": 0,
+  "qualified_real_calibration_artifacts": 0,
+  "production_calibrations_registered": 0
+}

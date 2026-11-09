@@ -98,6 +98,11 @@ storage:
   # 可用空间低于该值即判定磁盘检查失败（单位 MB）
   min_free_mb: 512
 
+retrieval:
+  # 只配置已通过独立验证且与当前语料/模型/检索版本匹配的产物；默认未校准。
+  calibration_file: null
+  calibration_sha256: null
+
 runs:
   # OQ9：显式登记供应商能力、冻结语料与独立只读连接后才启用；默认不注册真实检索动作。
   retrieval_manifest_path: null

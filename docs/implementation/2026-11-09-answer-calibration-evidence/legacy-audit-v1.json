@@ -1,0 +1,34 @@
+{
+  "source": "docs/implementation/2026-10-14-p3-accuracy-preaccept-evidence/calibration-measurement-v2-summary.json",
+  "source_sha256": "2549957d0da285e0c8e356b69dfe30f43fe2335fb56665e69f86710bc8880410",
+  "total_old_calls": 880,
+  "rerank_validation": {
+    "scored_counts": {
+      "positive": 42,
+      "negative": 10
+    },
+    "metrics": {
+      "registered": 55,
+      "positive": 42,
+      "negative": 13,
+      "unlabeled": 0,
+      "failed": 0,
+      "true_positive": 41,
+      "false_positive": 2,
+      "true_positive_rate": 0.9761904761904762,
+      "false_positive_rate": 0.15384615384615385,
+      "denominator_preserved": true
+    },
+    "passed": false,
+    "threshold": 0.9439706206321716,
+    "threshold_changed_on_dev": false
+  },
+  "old_corpus_sha256": "4d28a23b3f1bb0182c4ced5b6d3809aa4e3b9e1e204a55df0f97f993330983d8",
+  "current_corpus_sha256": "bba2421986435992375d1707b97a273db4df7c1707384be7cb1f96dd7696d271",
+  "reusable": false,
+  "reasons": [
+    "independent validation failed (2/13 false positives > 5%)",
+    "corpus and retrieval pipeline differ"
+  ],
+  "new_model_calls": 0
+}
