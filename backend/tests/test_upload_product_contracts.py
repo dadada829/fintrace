@@ -66,6 +66,19 @@ def test_model_upper_bounds(role, body, expected):
     assert sender(role).bound(body)[0] == Decimal(expected)
 
 
+@pytest.mark.parametrize("query,documents", [("q", ["short", "中" * 40]), ("q", ["x" * 32767])])
+def test_qwen_rerank_reservation_uses_input_bytes_and_template(query, documents):
+    body = {"model": "Qwen/Qwen3-Reranker-8B", "query": query, "documents": documents}
+    tokens = sum(min(32768, len((query + doc).encode()) + 1024) for doc in documents)
+    assert sender("rerank").bound(body)[0] == Decimal(tokens) * Decimal(".28") / 1000000
+    # 未核对模板的模型继续采用原容量上限。
+    body["model"] = "other-reranker"
+    assert (
+        sender("rerank").bound(body)[0]
+        == Decimal(len(documents) * 32768) * Decimal(".28") / 1000000
+    )
+
+
 @pytest.mark.parametrize(
     "role,body",
     [

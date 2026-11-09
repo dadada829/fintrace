@@ -66,7 +66,13 @@ class BudgetSender:
                 )
             ):
                 raise RunStateConflictError("重排输入超过容量上界")
-            tokens, output, out_price = len(documents) * 32768, 0, Decimal(0)
+            tokens = len(documents) * 32768
+            if body.get("model") == "Qwen/Qwen3-Reranker-8B":
+                # 当前文本模型：UTF-8 字节数覆盖正文 token，再为每对输入预留
+                # 1024 tokens 的指令/分隔模板；仍受供应商单对 32768 上限约束。
+                # 其他模型沿用原上限，旧调用的预留记录不重新计价。
+                tokens = sum(min(32768, len((query + t).encode()) + 1024) for t in documents)
+            output, out_price = 0, Decimal(0)
         else:
             price = c.product_llm_input_price_per_million
             out_price = c.product_llm_output_price_per_million

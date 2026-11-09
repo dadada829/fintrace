@@ -1,0 +1,201 @@
+{
+  "status": "train_qualification_failed_no_threshold_or_artifact",
+  "original_questions": {
+    "train_positive": 20,
+    "train_negative": 20,
+    "dev_positive": 10,
+    "dev_negative": 10,
+    "regression_positive": 2,
+    "regression_negative": 2
+  },
+  "measured_questions": 40,
+  "model_calls": 80,
+  "model_http_200": 80,
+  "models_by_role": {
+    "embedding": 40,
+    "rerank": 40
+  },
+  "complete_support_delivered": {
+    "positive_questions": 20,
+    "passed": 12,
+    "failed": 8,
+    "by_issuer": {
+      "CVX": {
+        "positive": 7,
+        "supported": 6
+      },
+      "WMT": {
+        "positive": 7,
+        "supported": 6
+      },
+      "OKTA": {
+        "positive": 6,
+        "supported": 0
+      }
+    }
+  },
+  "calibration_rows": {
+    "positive": 12,
+    "negative": 28
+  },
+  "label_contract": "original question answerability unchanged; support_label measures reference completeness of actual delivered evidence",
+  "fitted_thresholds": 0,
+  "qualified_artifacts": 0,
+  "dev_used_for_selection": false,
+  "unmeasured": [
+    {
+      "query_id": "upload-calibration-dev-MSFT-021",
+      "split": "dev",
+      "reason": "train_qualification_failed"
+    },
+    {
+      "query_id": "upload-calibration-dev-MSFT-022",
+      "split": "dev",
+      "reason": "train_qualification_failed"
+    },
+    {
+      "query_id": "upload-calibration-dev-MSFT-023",
+      "split": "dev",
+      "reason": "train_qualification_failed"
+    },
+    {
+      "query_id": "upload-calibration-dev-MSFT-024",
+      "split": "dev",
+      "reason": "train_qualification_failed"
+    },
+    {
+      "query_id": "upload-calibration-dev-MSFT-025",
+      "split": "dev",
+      "reason": "train_qualification_failed"
+    },
+    {
+      "query_id": "upload-calibration-dev-NVDA-026",
+      "split": "dev",
+      "reason": "train_qualification_failed"
+    },
+    {
+      "query_id": "upload-calibration-dev-NVDA-027",
+      "split": "dev",
+      "reason": "train_qualification_failed"
+    },
+    {
+      "query_id": "upload-calibration-dev-NVDA-028",
+      "split": "dev",
+      "reason": "train_qualification_failed"
+    },
+    {
+      "query_id": "upload-calibration-dev-NVDA-029",
+      "split": "dev",
+      "reason": "train_qualification_failed"
+    },
+    {
+      "query_id": "upload-calibration-dev-NVDA-030",
+      "split": "dev",
+      "reason": "train_qualification_failed"
+    },
+    {
+      "query_id": "upload-calibration-regression-RBRK-031",
+      "split": "regression",
+      "reason": "train_qualification_failed"
+    },
+    {
+      "query_id": "upload-calibration-regression-RBRK-032",
+      "split": "regression",
+      "reason": "train_qualification_failed"
+    },
+    {
+      "query_id": "upload-calibration-dev-MSFT-053",
+      "split": "dev",
+      "reason": "train_qualification_failed"
+    },
+    {
+      "query_id": "upload-calibration-dev-MSFT-054",
+      "split": "dev",
+      "reason": "train_qualification_failed"
+    },
+    {
+      "query_id": "upload-calibration-dev-MSFT-055",
+      "split": "dev",
+      "reason": "train_qualification_failed"
+    },
+    {
+      "query_id": "upload-calibration-dev-MSFT-056",
+      "split": "dev",
+      "reason": "train_qualification_failed"
+    },
+    {
+      "query_id": "upload-calibration-dev-MSFT-057",
+      "split": "dev",
+      "reason": "train_qualification_failed"
+    },
+    {
+      "query_id": "upload-calibration-dev-NVDA-058",
+      "split": "dev",
+      "reason": "train_qualification_failed"
+    },
+    {
+      "query_id": "upload-calibration-dev-NVDA-059",
+      "split": "dev",
+      "reason": "train_qualification_failed"
+    },
+    {
+      "query_id": "upload-calibration-dev-NVDA-060",
+      "split": "dev",
+      "reason": "train_qualification_failed"
+    },
+    {
+      "query_id": "upload-calibration-dev-NVDA-061",
+      "split": "dev",
+      "reason": "train_qualification_failed"
+    },
+    {
+      "query_id": "upload-calibration-dev-NVDA-062",
+      "split": "dev",
+      "reason": "train_qualification_failed"
+    },
+    {
+      "query_id": "upload-calibration-regression-RBRK-063",
+      "split": "regression",
+      "reason": "train_qualification_failed"
+    },
+    {
+      "query_id": "upload-calibration-regression-RBRK-064",
+      "split": "regression",
+      "reason": "train_qualification_failed"
+    }
+  ],
+  "false_positive_rate_after_calibration": null,
+  "production_enabled": false,
+  "F02_closed": false,
+  "budget": {
+    "cap_cny": "3.33227264",
+    "new_reserved_or_known_cny": "1.46802684",
+    "remaining_cny": "1.86424580",
+    "meaning": "conservative reservation, not confirmed provider invoice; rerank usage unavailable; prior unknown costs unchanged"
+  },
+  "source_receipt": {
+    "clone": {
+      "questions": 8,
+      "calls": 89
+    },
+    "source": {
+      "questions": 8,
+      "calls": 9
+    }
+  },
+  "corpus_unchanged": true,
+  "source_ledger_sha256": "0be90fc1d4907370d75c88a221d8fd99e96c5f76c94e9bdc7341a44c3543d4f3",
+  "checks": {
+    "pytest_passed": 21,
+    "failed": 0,
+    "skipped": 0,
+    "ruff_files": 2,
+    "mypy_files": 1,
+    "full_backend": false
+  },
+  "source_sha256": {
+    "backend/app/api/product_budget.py": "9e5329a41cd58c913b96143d4559f304f47a73470542e1886a471ddab77c2ba0",
+    "backend/tests/test_upload_product_contracts.py": "fc5170b66288287ff34f9091453df501acc29e80fdcde2152a411ab181952769"
+  },
+  "next_step": "repair missing coherent PDF accounting-policy text in searchable chunks and cross-language candidate recall; remeasure fixed train before opening Dev"
+}
