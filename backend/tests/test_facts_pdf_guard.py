@@ -3,9 +3,38 @@
 from datetime import date
 from decimal import Decimal
 
+import pytest
+
 from app.facts.extractor import extract_table
 from app.facts.models import Scope
 from app.ingest.models import Extractor, ExtractQuality, StatementKind, TableData
+
+
+@pytest.mark.parametrize(
+    "note,accepted",
+    [
+        ("五、（三十 八）", True),
+        ("五、(三十八)", True),
+        ("五、（三十 八", False),
+        ("五、（三十八）收入", False),
+        ("五、（三十甲）", False),
+    ],
+)
+def test_complete_chinese_note_reference_is_not_a_label_fragment(note, accepted):
+    table = TableData(
+        grid=[["项目", "附注", "2024年度"], ["营业收入", note, "100"]],
+        title="合并利润表",
+        extractor=Extractor.PDF_LINES,
+        statement_kind=StatementKind.INCOME_STATEMENT,
+        quality=ExtractQuality(numeric_ratio=0.3),
+        header_rows=1,
+        unit="元",
+        scale=1,
+        currency="CNY",
+    )
+    result = extract_table(table, scope=Scope.CONSOLIDATED)
+    assert bool(result.candidates) is accepted
+    assert table.grid[1][1] == note
 
 
 def pdf_table(label: str, *, tail: str = "") -> TableData:

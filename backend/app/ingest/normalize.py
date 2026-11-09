@@ -71,7 +71,14 @@ _UNIT_PATTERNS: tuple[tuple[re.Pattern[str], str, int], ...] = (
     (re.compile(r"\$m\b", re.I), "million", 1_000_000),
     (re.compile(r"\bmillions?\b", re.I), "million", 1_000_000),
     (re.compile(r"\bbillions?\b", re.I), "billion", 1_000_000_000),
-    (re.compile(r"(?<![千百亿萬万美])\b元\b|元整|(?<=人民币)元\b"), "元", 1),
+    # Chinese PDF fields can be adjacent: 元币种：人民币 still ends the unit.
+    (
+        re.compile(
+            r"(?<![千百亿萬万美])\b元(?=\b|币种\s*[:：])|元整|(?<=人民币)元(?=\b|币种\s*[:：])"
+        ),
+        "元",
+        1,
+    ),
 )
 _MONETARY_SCALE = re.compile(r"\bdollars\s+in\s+(thousands|millions|billions)\b", re.I)
 _UNSCALED_RENMINBI = re.compile(
@@ -126,6 +133,15 @@ _CN_REPORT_CURRENCY_RE = re.compile(
     r"(?:所采用的货币|的列报货币)(?:均)?(?:为|是)"
     r"(?P<currency>人民币|美元|港元|港币|CNY|RMB|USD|HKD)",
     re.I,
+)
+_CN_PRESENTATION_CURRENCY_RE = re.compile(
+    r"本(?:合并)?财务报表以(?P<currency>人民币|美元|港元|港币|CNY|RMB|USD|HKD)(?:列示|列报)",
+    re.I,
+)
+_CN_GLOSSARY_CURRENCY_RE = re.compile(
+    r"(?<!\w)元(?:[、，,]\s*(?:单位\s*[:：]\s*)?(?:万元|亿元)){0,2}[、，,]?\s*指\s*"
+    r"(?:单位\s*[:：]\s*)?(?P<currency>人民币)元"
+    r"(?:[、，,]\s*(?:单位\s*[:：]\s*)?人民币(?:万元|亿元)){0,2}(?!\s*[、，,])"
 )
 _REPORTING_CURRENCY_RE = re.compile(
     r"\bour\s+reporting\s+currency\s+is\s+(?:the\s+)?"
@@ -345,6 +361,8 @@ def detect_report_currencies(text: str | None) -> frozenset[str]:
         for pattern in (
             _REPORT_CURRENCY_RE,
             _CN_REPORT_CURRENCY_RE,
+            _CN_PRESENTATION_CURRENCY_RE,
+            _CN_GLOSSARY_CURRENCY_RE,
             _REPORTING_CURRENCY_RE,
             _STATEMENT_PRESENTATION_CURRENCY_RE,
         )

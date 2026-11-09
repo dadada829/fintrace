@@ -328,6 +328,22 @@ def numeric_column_for_header(
 
 def _has_explicit_cn_annual_year(table: TableData, col: int, year: int) -> bool:
     """Whether a nearby header cell explicitly labels this value column as a year."""
+    context = table.quality.extraction_parameters
+    # A bare year may use the report's explicitly defined Jan-Dec period only
+    # for a standalone primary flow statement. Keep the literal declaration in
+    # the persisted extraction metadata; never infer a period from a filename.
+    if (
+        context.get("report_period_start") == f"{year}-01-01"
+        and context.get("report_period_end") == f"{year}-12-31"
+        and re.fullmatch(
+            r"(?:合并|母公司|银行|公司)(?:利润表|损益表|现金流量表)", table.title or ""
+        )
+        and not re.search(
+            r"季度|半年度|个月|[1-9一二三四五六七八九十]+月",
+            " ".join(cell or "" for row in table.grid[: table.header_rows] for cell in row),
+        )
+    ):
+        return True
     pattern = re.compile(r"(?:19|20)\d{2}\s*年度")
     start = max(table.label_column + 1, col - 2)
     end = min(table.n_cols, col + 3)

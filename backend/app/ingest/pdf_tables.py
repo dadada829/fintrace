@@ -16,6 +16,7 @@ pymupdf 是可选导入：没装时本模块给出明确错误，而不是让整
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from typing import Any
 
@@ -34,6 +35,12 @@ from app.ingest.normalize import detect_explicit_currency, detect_report_currenc
 from app.observability.logging import get_logger
 
 _logger = get_logger("fintrace.ingest")
+
+_REPORT_PERIOD = re.compile(
+    r"报告期(?:内)?(?:、(?:本期|本年))*\s*指\s*"
+    r"(?P<year>(?:19|20)\d{2})\s*年\s*1\s*月\s*1\s*日\s*(?:至|到)\s*"
+    r"(?P=year)\s*年\s*12\s*月\s*31\s*日"
+)
 
 # 页级文本抽取上限：整份 PDF 的文本用于检索，但单页超长时截断，
 # 避免异常 PDF 把内存吃光（实测最大样本 643 页）。
@@ -154,12 +161,13 @@ def extract_pages(
 ) -> ParseResult:
     """解析 PDF：逐页抽文本 + 表格。
 
-    策略顺序 `lines → text`：先试线框（对**真正的**线框表有效），
-    再试文本对齐。两者都会经过质量闸门。
+    先保留线框与文本对齐视图；线框质量不足时补充忽略填充矩形的
+    `lines_strict` 视图。所有视图都会经过质量闸门。
     """
     pymupdf = _import_pymupdf()
     result = ParseResult(source_kind=SourceKind.NATIVE_PDF, extractor=Extractor.PDF_LINES)
     report_currencies: set[str] = set()
+    report_periods: dict[str, dict[str, str | int]] = {}
     current_authority = "unknown"
 
     with pymupdf.open(stream=data, filetype="pdf") as doc:
@@ -173,6 +181,15 @@ def extract_pages(
             # from the front matter. Only plain text is read on skipped pages.
             raw_text = page.get_text()
             report_currencies.update(detect_report_currencies(raw_text))
+            if page_index < 5:
+                for match in _REPORT_PERIOD.finditer(raw_text):
+                    year = match["year"]
+                    report_periods[year] = {
+                        "report_period_start": f"{year}-01-01",
+                        "report_period_end": f"{year}-12-31",
+                        "report_period_text": match[0],
+                        "report_period_page": page_index + 1,
+                    }
             if page_numbers is not None and page_index + 1 not in page_numbers:
                 for text in raw_text.splitlines():
                     if (authority := section_authority(text)) is not None:
@@ -245,6 +262,10 @@ def extract_pages(
             if on_page is not None:
                 on_page(len(result.pages), doc.page_count)
 
+    if len(report_periods) == 1:
+        for table in result.tables:
+            table.quality.extraction_parameters.update(next(iter(report_periods.values())))
+
     if len(report_currencies) == 1:
         report_currency = next(iter(report_currencies))
         for table in result.tables:
@@ -280,7 +301,7 @@ def extract_pages(
 def _extract_page_tables(
     page: object, page_no: int, *, start_ordinal: int
 ) -> tuple[list[TableData], list[BBox]]:
-    """在一页上按 `lines → text` 顺序抽取表格。
+    """在一页上保留线框、文本及必要的严格线框视图。
 
     两个策略的结果**都**保留（而不是"lines 有结果就丢弃 text"）：
     实测两者识别的表集合并不互相包含，丢弃任一方都会丢数据；
@@ -295,9 +316,11 @@ def _extract_page_tables(
     table_bboxes: list[BBox] = []
     ordinal = start_ordinal
     from app.ingest.pdf_quality import source_word_fragments
+    from app.ingest.quality import compute_quality
 
     words = page.get_text("words")  # type: ignore[attr-defined]
-    for strategy, extractor in (("lines", Extractor.PDF_LINES), ("text", Extractor.PDF_TEXT)):
+    strategies = [("lines", Extractor.PDF_LINES), ("text", Extractor.PDF_TEXT)]
+    for strategy, extractor in strategies:
         try:
             finder = page.find_tables(strategy=strategy)  # type: ignore[attr-defined]
         except Exception as exc:  # noqa: BLE001 -- 隔离 PyMuPDF 单策略失败并继续保留另一策略结果
@@ -311,11 +334,17 @@ def _extract_page_tables(
         for raw_table in finder.tables:
             table = _table_from_pymupdf(raw_table, page_no, ordinal, extractor)
             table.source_fragments = source_word_fragments(table, words)
+            if strategy == "lines_strict":
+                table.quality.extraction_parameters = {"strategy": strategy}
             tables.append(table)
             bbox = getattr(raw_table, "bbox", None)
             if bbox is not None:
                 table_bboxes.append(BBox(*[float(v) for v in bbox]))
             ordinal += 1
+        if strategy == "lines" and any(compute_quality(table).needs_review for table in tables):
+            # Filled rectangles can create false boundaries. Keep the original
+            # view and its failures; the strict view must pass the same gates.
+            strategies.append(("lines_strict", Extractor.PDF_LINES))
     if _needs_aligned_text_fallback(page, tables):
         try:
             finder = page.find_tables(strategy="text", min_words_vertical=5)  # type: ignore[attr-defined]

@@ -10,7 +10,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.acquisition.contracts import AcquisitionIntent, digest
-from app.db.models.ingest import Block, Document, Table
+from app.db.models.ingest import Block, Document, Table, TableCell
 from app.facts.issuer import (
     IdentityNamespace,
     IssuerEvidence,
@@ -23,33 +23,41 @@ from app.ingest.models import BlockKind, PageData, ParseResult, SourceKind, Stat
 VERSION = "acquisition-content-v1"
 
 
-def report_issuer(blocks: list[Block], source_kind: SourceKind) -> IssuerResolution:
-    """Use the cover and explicitly titled company-information section only.
-
-    P1 can retain a non-numeric stock overview as one narrative block. Its
-    explicit headers still identify the unique exchange/code row; arbitrary
-    mentions elsewhere in the report are not issuer declarations.
-    """
+def _company_section(blocks: list[Block]) -> list[Block]:
     section = []
     active = False
     for block in blocks:
         compact = re.sub(r"\s", "", block.text or "")
         if block.block_type is BlockKind.TITLE:
             if re.fullmatch(
-                r"(?:第[一二三四五六七八九十0-9]+节)?公司(?:简介(?:和主要财务指标)?|概况|信息|资料)",
+                r"(?:第[一二三四五六七八九十0-9]+[章节])?公司(?:简介(?:和主要财务指标)?|概况|信息|资料)",
                 compact,
             ):
                 active = True
-            elif re.match(r"第[一二三四五六七八九十0-9]+节", compact):
+            elif re.match(r"第[一二三四五六七八九十0-9]+[章节]", compact):
                 active = False
         if active:
             section.append(block)
+    return section
+
+
+def report_issuer(
+    blocks: list[Block], source_kind: SourceKind, *, table_texts: dict[int, str] | None = None
+) -> IssuerResolution:
+    """Use the cover and explicitly titled company-information section only.
+
+    Text and retained table cells share the same section boundary. A numeric
+    enterprise-information table must not hide its explicit exchange field.
+    """
+    section = _company_section(blocks)
+    table_texts = table_texts or {}
     resolutions = []
     for region in ([b for b in blocks if b.page_no is not None and b.page_no <= 5], section):
         pages: dict[int, list[str]] = {}
         for block in region:
-            if block.page_no is not None and block.text:
-                pages.setdefault(block.page_no, []).append(block.text)
+            text = table_texts.get(block.source_table_ordinal, block.text)  # type: ignore[arg-type]
+            if block.page_no is not None and text:
+                pages.setdefault(block.page_no, []).append(text)
         resolutions.append(
             identify_issuer(
                 b"",
@@ -98,6 +106,35 @@ def report_issuer(blocks: list[Block], source_kind: SourceKind) -> IssuerResolut
     )
 
 
+def report_cover_titles(blocks: list[Block]) -> list[dict[str, Any]]:
+    pages: dict[int, list[Block]] = {}
+    for block in blocks:
+        if block.page_no in {1, 2} and block.text:
+            pages.setdefault(block.page_no, []).append(block)
+    titles = []
+    for page_no, region in pages.items():
+        lines = [re.sub(r"\s", "", b.text or "") for b in region]
+        compact = "".join(lines)
+        for title in re.finditer(r"(?<!\d)((?:19|20)\d{2})年?(?:年度报告|年报)(?!摘要)", compact):
+            if "摘要" not in compact[title.start() : title.end() + 4]:
+                titles.append({"page": page_no, "text": title[0], "fiscal_year": int(title[1])})
+        # Covers can place the year below a standalone report title. Keep the
+        # original block boundaries so a page number cannot become a fifth digit.
+        if any(line in {"年度报告", "年报"} for line in lines) and "摘要" not in compact:
+            for block, line in zip(region, lines, strict=True):
+                if year := re.fullmatch(r"((?:19|20)\d{2})年?", line):
+                    titles.append(
+                        {
+                            "page": page_no,
+                            "text": line,
+                            "fiscal_year": int(year[1]),
+                            "year_block_id": str(block.block_id),
+                            "layout": "split_cover",
+                        }
+                    )
+    return titles
+
+
 async def verify_document(
     session: AsyncSession, document: Document, intent: AcquisitionIntent
 ) -> dict[str, Any]:
@@ -110,18 +147,44 @@ async def verify_document(
     for block in blocks:
         if block.page_no is not None and block.page_no <= 5 and block.text:
             pages.setdefault(block.page_no, []).append(block.text)
-    parsed = ParseResult(
-        source_kind=document.source_kind,
-        pages=[PageData(page_no=no, text="\n".join(text)) for no, text in sorted(pages.items())],
+    ordinals = [
+        b.source_table_ordinal
+        for b in _company_section(list(blocks))
+        if b.source_table_ordinal is not None
+    ]
+    cells = (
+        (
+            await session.execute(
+                select(Table.ordinal, Table.table_id, Table.page_no, TableCell)
+                .join(TableCell, TableCell.table_id == Table.table_id)
+                .where(Table.doc_id == document.doc_id, Table.ordinal.in_(ordinals))
+                .order_by(Table.ordinal, TableCell.row_idx, TableCell.col_idx)
+            )
+        ).all()
+        if ordinals
+        else []
     )
-    identity = report_issuer(list(blocks), document.source_kind)
-    titles = []
-    for page in parsed.pages[:2]:
-        compact = re.sub(r"\s", "", page.text)
-        for title in re.finditer(r"(?<!\d)((?:19|20)\d{2})年?(?:年度报告|年报)(?!摘要)", compact):
-            if "摘要" in compact[title.start() : title.end() + 4]:
-                continue
-            titles.append({"page": page.page_no, "text": title[0], "fiscal_year": int(title[1])})
+    rows: dict[int, dict[int, list[str]]] = {}
+    issuer_tables = []
+    for ordinal, table_id, page_no, cell in cells:
+        rows.setdefault(ordinal, {}).setdefault(cell.row_idx, []).append(cell.norm_text or "")
+        issuer_tables.append(
+            {
+                "table_id": str(table_id),
+                "ordinal": ordinal,
+                "page": page_no,
+                "cell_id": str(cell.cell_id),
+                "row": cell.row_idx,
+                "col": cell.col_idx,
+                "raw_text": cell.raw_text,
+            }
+        )
+    table_texts = {
+        ordinal: "\n".join(" ".join(row) for row in table_rows.values())
+        for ordinal, table_rows in rows.items()
+    }
+    identity = report_issuer(list(blocks), document.source_kind, table_texts=table_texts)
+    titles = report_cover_titles(list(blocks))
     statements = (
         await session.execute(
             select(Table.table_id, Table.statement_kind, Table.page_no)
@@ -193,6 +256,7 @@ async def verify_document(
         "doc_id": str(document.doc_id),
         "file_sha256": document.file_hash,
         "issuer": asdict(identity),
+        "issuer_tables": issuer_tables,
         "cover_titles": titles,
         "statements": [
             {"table_id": str(row.table_id), "kind": row.statement_kind.value, "page": row.page_no}

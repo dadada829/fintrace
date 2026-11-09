@@ -112,6 +112,27 @@ def checked_identity(namespace: str, value: str, name: str | None) -> IssuerIden
     return IssuerIdentity(namespace, value, name)  # type: ignore[arg-type]
 
 
+def _check_identity_evidence(identity: IssuerIdentity, evidence: dict[str, Any]) -> None:
+    declared = evidence.get("identity")
+    if declared and (identity.namespace, identity.value) != (
+        declared["namespace"],
+        declared["value"],
+    ):
+        raise RunStateConflictError("确认不能覆盖已核对的主体标识")
+    known = {e["value"] for e in evidence["evidence"] if e["kind"] in {"sec-cik", "catalog-cik"}}
+    if known and (identity.namespace != "sec-cik" or identity.value not in known):
+        raise RunStateConflictError("确认不能覆盖文件中的明确主体标识")
+    leis = {e["value"] for e in evidence["evidence"] if e["kind"] == "lei"}
+    if leis and (identity.namespace != "lei" or identity.value not in leis):
+        raise RunStateConflictError("确认不能覆盖文件中的明确 LEI")
+    codes = {e["value"] for e in evidence["evidence"] if e["kind"] == "cn-security-code"}
+    markets = {e["value"] for e in evidence["evidence"] if e["kind"] == "cn-exchange"}
+    if codes and (identity.namespace == "sec-cik" or identity.value not in codes):
+        raise RunStateConflictError("确认不能覆盖明确证券代码")
+    if markets and identity.namespace not in markets:
+        raise RunStateConflictError("确认不能覆盖明确交易所")
+
+
 async def _entity(
     session: AsyncSession, identity: IssuerIdentity, selected: uuid.UUID | None = None
 ) -> Entity | None:
@@ -330,6 +351,7 @@ class FactProductionRuntime:
         filename: str,
         *,
         ocr_enabled: bool,
+        issuer_evidence: dict[str, Any] | None = None,
     ) -> FactProductionJob:
         await session.execute(
             text("SELECT pg_advisory_xact_lock(:key)"),
@@ -343,12 +365,16 @@ class FactProductionRuntime:
         )
         if existing:
             return existing
-        payload = {
+        payload: dict[str, Any] = {
             "version": "facts-original-reference-v1",
             "ingest_job_id": str(source_id),
             "filename": filename,
             "ocr_enabled": ocr_enabled,
         }
+        if issuer_evidence is not None:
+            # Supplied by the server's verified acquisition binding, never the
+            # client. Freeze provenance with the original source for recovery.
+            payload["verified_acquisition_issuer"] = issuer_evidence
         if self.official_references is not None:
             payload["official_reference"] = await asyncio.to_thread(
                 self.official_references.freeze, doc.file_hash
@@ -361,7 +387,7 @@ class FactProductionRuntime:
             source_file_sha256=doc.file_hash,
             source_snapshot=payload,
             source_snapshot_sha256=snapshot_digest(payload),
-            issuer_evidence={"identity": None, "evidence": []},
+            issuer_evidence=issuer_evidence or {"identity": None, "evidence": []},
             status="pending",
             reason="historical_source_pending",
             attempt=0,
@@ -506,7 +532,14 @@ class FactProductionRuntime:
                 )
                 await verify_stored_source(session, job.doc_id, parsed)
                 resolution = identify_issuer(source[0], parsed, catalog=self.catalog)
-                job.issuer_evidence = asdict(resolution)
+                verified = payload.get("verified_acquisition_issuer")
+                if verified is not None:
+                    if resolution.reason in {"issuer_conflict", "issuer_identifier_invalid"}:
+                        raise RunStateConflictError("重放原件的主体证据存在冲突")
+                    _check_identity_evidence(
+                        checked_identity(**verified["identity"]), asdict(resolution)
+                    )
+                job.issuer_evidence = verified or asdict(resolution)
             else:
                 parsed = restore_source(payload, job.source_snapshot_sha256)
             if job.entity_id is None:
@@ -619,28 +652,7 @@ class FactProductionRuntime:
                 or job.producer_version != self.producer_version
             ):
                 raise RunStateConflictError("事实处理版本变化")
-            known = {
-                e["value"]
-                for e in job.issuer_evidence["evidence"]
-                if e["kind"] in {"sec-cik", "catalog-cik"}
-            }
-            if known and (identity.namespace != "sec-cik" or identity.value not in known):
-                raise RunStateConflictError("确认不能覆盖文件中的明确主体标识")
-            leis = {e["value"] for e in job.issuer_evidence["evidence"] if e["kind"] == "lei"}
-            if leis and (identity.namespace != "lei" or identity.value not in leis):
-                raise RunStateConflictError("确认不能覆盖文件中的明确 LEI")
-            codes = {
-                e["value"]
-                for e in job.issuer_evidence["evidence"]
-                if e["kind"] == "cn-security-code"
-            }
-            markets = {
-                e["value"] for e in job.issuer_evidence["evidence"] if e["kind"] == "cn-exchange"
-            }
-            if codes and (identity.namespace == "sec-cik" or identity.value not in codes):
-                raise RunStateConflictError("确认不能覆盖明确证券代码")
-            if markets and identity.namespace not in markets:
-                raise RunStateConflictError("确认不能覆盖明确交易所")
+            _check_identity_evidence(identity, job.issuer_evidence)
             entity = await _entity(session, identity, entity_id)
             if entity is None:
                 raise RunStateConflictError("公司登记仍有歧义或缺少名称")

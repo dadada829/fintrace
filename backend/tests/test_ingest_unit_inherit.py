@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from typing import Literal
 
+import pytest
+
 from app.ingest.models import BlockData, BlockKind, Extractor, TableData
 from app.ingest.normalize import detect_unit_declaration, detect_unit_scale
 from app.ingest.parser import parse_html_filing, parse_pdf
@@ -121,6 +123,25 @@ class TestDetectUnitDeclaration:
 
 class TestApplyUnitInheritance:
     """阅读顺序上的三级规则。"""
+
+    @pytest.mark.parametrize(
+        "text", ["单位：元币种：人民币", "单位:元币种:人民币", "单位： 元币种：人民币"]
+    )
+    def test_adjacent_currency_field_resets_previous_scale(self, text):
+        # Actual public-report page 95 has no space between 元 and 币种.
+        table = _table(ordinal=0)
+        blocks = [
+            _block(BlockKind.PARA, "单位：万元"),
+            _block(BlockKind.PARA, text),
+            _block(BlockKind.TABLE, order=2),
+        ]
+        apply_unit_inheritance([table], blocks)
+        assert (table.unit, table.scale) == ("元", 1)
+        assert table.currency is None  # Currency is intentionally not inherited here.
+
+    @pytest.mark.parametrize("text", ["单位：元器件", "元气", "公司有数百万元存款"])
+    def test_adjacent_currency_fix_does_not_turn_prose_into_declaration(self, text):
+        assert detect_unit_declaration(text)[2] != "declaration"
 
     def test_inherits_from_preceding_title_block(self):
         table = _table(ordinal=0)
@@ -389,7 +410,10 @@ class TestWiringInParser:
 
     def test_pdf_path_inherits_from_page_text(self, monkeypatch):
         """PDF 的 ordinal 文档级连续、表格区域与表格同一迭代顺序 → 对齐同样成立。"""
+        from app.ingest import pdf_demote
+
         monkeypatch.setattr("app.ingest.pdf_tables._import_pymupdf", lambda: _FakePymupdf)
+        monkeypatch.setattr(pdf_demote, "_import_pymupdf", lambda: _FakePymupdf)
         result = parse_pdf(b"%PDF-1.7", filename="stub.pdf")
         assert result.tables
         # 每页 lines/text 两策略各一张表，共 4 张；单位来自页首标题的 (in millions)

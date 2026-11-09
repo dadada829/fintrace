@@ -9,6 +9,7 @@ from fastapi import Query, Request
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import select
 
+from app.acquisition.consumption import verified_fact_issuer
 from app.api.envelope import make_router
 from app.db.models.fact_jobs import FactProductionEvent, FactProductionJob
 from app.db.models.ingest import Document
@@ -121,7 +122,14 @@ async def produce_document_facts(request: Request, doc_id: uuid.UUID) -> dict[st
         if doc is None:
             raise NotFoundError("文档不存在")
         job = await runtime.enqueue_history(
-            session, doc, source_id, filename or "upload", ocr_enabled=ingest.config.ocr_enabled
+            session,
+            doc,
+            source_id,
+            filename or "upload",
+            ocr_enabled=ingest.config.ocr_enabled,
+            issuer_evidence=await verified_fact_issuer(
+                session, doc, creator=getattr(request.state, "product_principal", None)
+            ),
         )
         await session.commit()
     runtime.start(job.job_id)

@@ -1,0 +1,2476 @@
+{
+  "unique_passed": 492,
+  "current_targeted": 128,
+  "evidence_counts": {
+    "facts-affected-unit-v7.xml": 314,
+    "facts-link-unit-v2.xml": 14,
+    "facts-link-integration-v1.xml": 18,
+    "facts-link-integration-v2.xml": 2,
+    "facts-shared-integration-v3.xml": 15,
+    "facts-table-proof-integration-v4.xml": 1,
+    "facts-glossary-repair-v4.xml": 128
+  },
+  "reuse_boundary": "Final presentation/glossary currency and test-patch cleanup: rerun affected 128 cases. Earlier unchanged identity, guards, header/period, upload and shared-contract checks reused by impact; four obsolete verification names excluded.",
+  "cases": [
+    {
+      "classname": "tests.test_acquisition_actions_integration",
+      "name": "test_actual_actions_wait_for_p1_and_publish_only_creator",
+      "evidence": "facts-shared-integration-v3.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_actions_integration",
+      "name": "test_download_receipt_recovers_after_lost_settlement_without_new_http[False]",
+      "evidence": "facts-shared-integration-v3.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_actions_integration",
+      "name": "test_download_receipt_recovers_after_lost_settlement_without_new_http[True]",
+      "evidence": "facts-shared-integration-v3.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_actions_integration",
+      "name": "test_partial_http_stays_unknown_after_takeover",
+      "evidence": "facts-shared-integration-v3.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_actions_integration",
+      "name": "test_unqualified_discovery_never_downloads_or_grants[incomplete]",
+      "evidence": "facts-shared-integration-v3.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_actions_integration",
+      "name": "test_unqualified_discovery_never_downloads_or_grants[not_found]",
+      "evidence": "facts-shared-integration-v3.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_actions_integration",
+      "name": "test_wrong_cover_year_cannot_publish",
+      "evidence": "facts-shared-integration-v3.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_consumption_integration",
+      "name": "test_explicit_fact_request_registers_verified_identity_once",
+      "evidence": "facts-shared-integration-v3.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_consumption_integration",
+      "name": "test_frozen_identity_survives_worker_restart",
+      "evidence": "facts-shared-integration-v3.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_consumption_integration",
+      "name": "test_manual_resolution_retains_published_identity",
+      "evidence": "facts-shared-integration-v3.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_consumption_integration",
+      "name": "test_missing_replay_identity_uses_published_company_section",
+      "evidence": "facts-shared-integration-v3.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_consumption_integration",
+      "name": "test_replay_conflict_cannot_be_overwritten[explicit_identifier-evidence0]",
+      "evidence": "facts-shared-integration-v3.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_consumption_integration",
+      "name": "test_replay_conflict_cannot_be_overwritten[explicit_identifier-evidence1]",
+      "evidence": "facts-shared-integration-v3.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_consumption_integration",
+      "name": "test_replay_conflict_cannot_be_overwritten[issuer_conflict-evidence2]",
+      "evidence": "facts-shared-integration-v3.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_consumption_integration",
+      "name": "test_replay_conflict_cannot_be_overwritten[issuer_identifier_invalid-evidence3]",
+      "evidence": "facts-shared-integration-v3.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_consumption_integration",
+      "name": "test_retained_company_table_identity_is_recoverable_from_stored_cells",
+      "evidence": "facts-table-proof-integration-v4.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_verification",
+      "name": "test_real_stock_overview_after_cover_requires_company_section[000001-9-absent]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_verification",
+      "name": "test_real_stock_overview_after_cover_requires_company_section[000001-9-actual]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_verification",
+      "name": "test_real_stock_overview_after_cover_requires_company_section[000001-9-conflicting_cover]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_verification",
+      "name": "test_real_stock_overview_after_cover_requires_company_section[000001-9-contents_entry]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_verification",
+      "name": "test_real_stock_overview_after_cover_requires_company_section[603195-8-absent]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_verification",
+      "name": "test_real_stock_overview_after_cover_requires_company_section[603195-8-actual]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_verification",
+      "name": "test_real_stock_overview_after_cover_requires_company_section[603195-8-conflicting_cover]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_verification",
+      "name": "test_real_stock_overview_after_cover_requires_company_section[603195-8-contents_entry]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_verification",
+      "name": "test_retained_company_table_uses_the_same_section_boundary[actual]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_verification",
+      "name": "test_retained_company_table_uses_the_same_section_boundary[conflict]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_verification",
+      "name": "test_retained_company_table_uses_the_same_section_boundary[missing_exchange]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_verification",
+      "name": "test_retained_company_table_uses_the_same_section_boundary[outside_section]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_verification",
+      "name": "test_split_cover_preserves_year_block_boundary[actual]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_verification",
+      "name": "test_split_cover_preserves_year_block_boundary[conflicting_year]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_verification",
+      "name": "test_split_cover_preserves_year_block_boundary[no_title]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_acquisition_verification",
+      "name": "test_split_cover_preserves_year_block_boundary[summary]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_fact_production_contracts",
+      "name": "test_catalog_path_and_digest_are_one_binding[values0]",
+      "evidence": "facts-link-unit-v2.xml"
+    },
+    {
+      "classname": "tests.test_fact_production_contracts",
+      "name": "test_catalog_path_and_digest_are_one_binding[values1]",
+      "evidence": "facts-link-unit-v2.xml"
+    },
+    {
+      "classname": "tests.test_fact_production_contracts",
+      "name": "test_confirmation_cannot_have_blank_audit_declaration[actor]",
+      "evidence": "facts-link-unit-v2.xml"
+    },
+    {
+      "classname": "tests.test_fact_production_contracts",
+      "name": "test_confirmation_cannot_have_blank_audit_declaration[reason]",
+      "evidence": "facts-link-unit-v2.xml"
+    },
+    {
+      "classname": "tests.test_fact_production_contracts",
+      "name": "test_confirmation_has_no_paid_or_arbitrary_write_target_options",
+      "evidence": "facts-link-unit-v2.xml"
+    },
+    {
+      "classname": "tests.test_fact_production_contracts",
+      "name": "test_existing_instances_do_not_silently_start_writing_facts",
+      "evidence": "facts-link-unit-v2.xml"
+    },
+    {
+      "classname": "tests.test_fact_production_contracts",
+      "name": "test_manual_confirmation_cannot_bypass_identifier_validation[cn-sse-000000]",
+      "evidence": "facts-link-unit-v2.xml"
+    },
+    {
+      "classname": "tests.test_fact_production_contracts",
+      "name": "test_manual_confirmation_cannot_bypass_identifier_validation[cn-szse-\\uff11\\uff12\\uff13\\uff14\\uff15\\uff16]",
+      "evidence": "facts-link-unit-v2.xml"
+    },
+    {
+      "classname": "tests.test_fact_production_contracts",
+      "name": "test_manual_confirmation_cannot_bypass_identifier_validation[sec-cik-0]",
+      "evidence": "facts-link-unit-v2.xml"
+    },
+    {
+      "classname": "tests.test_fact_production_contracts",
+      "name": "test_manual_confirmation_cannot_bypass_identifier_validation[unknown-123456]",
+      "evidence": "facts-link-unit-v2.xml"
+    },
+    {
+      "classname": "tests.test_fact_production_terminal_state",
+      "name": "test_exception_only_marks_current_running_job_failed[awaiting_entity]",
+      "evidence": "facts-link-unit-v2.xml"
+    },
+    {
+      "classname": "tests.test_fact_production_terminal_state",
+      "name": "test_exception_only_marks_current_running_job_failed[failed]",
+      "evidence": "facts-link-unit-v2.xml"
+    },
+    {
+      "classname": "tests.test_fact_production_terminal_state",
+      "name": "test_exception_only_marks_current_running_job_failed[running]",
+      "evidence": "facts-link-unit-v2.xml"
+    },
+    {
+      "classname": "tests.test_fact_production_terminal_state",
+      "name": "test_exception_only_marks_current_running_job_failed[succeeded]",
+      "evidence": "facts-link-unit-v2.xml"
+    },
+    {
+      "classname": "tests.test_facts_authority",
+      "name": "test_higher_authority_precedes_earlier_table_and_input_order",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_authority",
+      "name": "test_management_performance_summary_does_not_get_statement_rank",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_authority",
+      "name": "test_same_authority_uses_source_coordinates_as_stable_tiebreaker",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_authority",
+      "name": "test_untitled_primary_balance_sheet_uses_top_level_sections",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_authority",
+      "name": "test_vie_entity_breakdown_is_a_note_not_an_audited_statement",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestBareLabelBeforeSectionPrefix",
+      "name": "test_direct_metric_match_keeps_raw_label_without_stale_section_prefix",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestBareLabelBeforeSectionPrefix",
+      "name": "test_restrictive_attribution_section_overrides_bare_net_income_label",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestBareLabelBeforeSectionPrefix",
+      "name": "test_section_name_alias_does_not_steal_the_row",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestBareLabelBeforeSectionPrefix",
+      "name": "test_section_prefix_still_rescues_generic_row_labels",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestBareLabelBeforeSectionPrefix",
+      "name": "test_total_row_ends_section_prefix_before_unrelated_rows",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestEntityLevelTables",
+      "name": "test_bare_parent_mention_is_not_a_marker",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestEntityLevelTables",
+      "name": "test_condensed_consolidated_title_is_not_parent",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestEntityLevelTables",
+      "name": "test_condensed_entity_title_is_parent",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestEntityLevelTables",
+      "name": "test_free_text_vie_mention_is_not_an_intro",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestEntityLevelTables",
+      "name": "test_parent_disclosure_beats_later_consolidated_mention",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestEntityLevelTables",
+      "name": "test_strong_parent_marker_overrides_vie_state",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestEntityLevelTables",
+      "name": "test_substantive_text_ends_vie_state",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestEntityLevelTables",
+      "name": "test_vie_intro_suppresses_document_fallback",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestEntityLevelTables",
+      "name": "test_vie_state_survives_page_furniture_only",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExcludeList",
+      "name": "test_acquired_and_assumed_rows_are_not_totals",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExcludeList",
+      "name": "test_acquired_or_fair_value_rows_are_not_total_assets",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExcludeList",
+      "name": "test_allowance_ratio_row_is_not_total_loans",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExcludeList",
+      "name": "test_cash_and_equivalents_excludes_combined_row",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExcludeList",
+      "name": "test_combined_cash_row_excluded_with_comma_too",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExcludeList",
+      "name": "test_deposits_keeps_merchant_deposits",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExcludeList",
+      "name": "test_exclude_skips_to_next_longer_candidate",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExcludeList",
+      "name": "test_income_tax_expense_excludes_before_variant",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExcludeList",
+      "name": "test_liabilities_plus_mezzanine_is_not_total_liabilities",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExcludeList",
+      "name": "test_net_income_excludes_attributable_and_per_share",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExcludeList",
+      "name": "test_net_income_excludes_chinese_non_recurring",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExcludeList",
+      "name": "test_total_stockholders_equity_apostrophe_variant",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExtractTable",
+      "name": "test_balance_sheet_is_point_in_time",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExtractTable",
+      "name": "test_caliber_fields_come_from_table",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExtractTable",
+      "name": "test_extracts_both_periods_of_a_row",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExtractTable",
+      "name": "test_missing_unit_lands_in_gap_not_in_facts",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExtractTable",
+      "name": "test_other_tables_are_skipped_with_reason",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExtractTable",
+      "name": "test_period_column_group_expansion",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExtractTable",
+      "name": "test_segment_columns_only_take_consolidated",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExtractTable",
+      "name": "test_tied_left_and_right_period_layout_emits_warning",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExtractTable",
+      "name": "test_unmatched_label_becomes_gap",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExtractionGaps",
+      "name": "test_extract_facts_gaps_carry_each_tables_ordinal",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExtractionGaps",
+      "name": "test_row_level_gap_carries_table_and_row",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestExtractionGaps",
+      "name": "test_table_level_gap_has_no_row",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMetricMatching",
+      "name": "test_computed_metrics_have_formula",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMetricMatching",
+      "name": "test_dictionary_has_no_duplicate_aliases",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMetricMatching",
+      "name": "test_exact_label_hits_first",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMetricMatching",
+      "name": "test_exclude_entries_are_normalized",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMetricMatching",
+      "name": "test_metric_name_en_matches_its_own_definition",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMetricMatching",
+      "name": "test_section_prefix_does_not_steal_the_match",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMetricMatching",
+      "name": "test_segment_rows_do_not_match_total_revenue",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMetricMatching",
+      "name": "test_unknown_label_returns_none",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMetricMatching",
+      "name": "test_word_boundary_prevents_cross_word_alias",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMonthParsing",
+      "name": "test_chinese_dates_and_years",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMonthParsing",
+      "name": "test_chinese_month_range_sets_quarter_end_and_start",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMonthParsing",
+      "name": "test_chinese_quarter_words_override_year_only_pdf_hints[2024 \\u5e74\\u524d\\u4e09\\u5b63\\u5ea6\\uff081-9 \\u6708\\uff09-2023 \\u5e74\\u524d\\u4e09\\u5b63\\u5ea6\\uff081-9 \\u6708\\uff09-current_end1-current_start1]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMonthParsing",
+      "name": "test_chinese_quarter_words_override_year_only_pdf_hints[2024 \\u5e74\\u7b2c\\u4e00\\u5b63\\u5ea6-2023 \\u5e74\\u7b2c\\u4e00\\u5b63\\u5ea6-current_end0-current_start0]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMonthParsing",
+      "name": "test_chinese_year_is_detected_in_period_columns",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMonthParsing",
+      "name": "test_full_month_names",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMonthParsing",
+      "name": "test_pdf_year_header_to_right_of_amount_maps_each_year_correctly",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMonthParsing",
+      "name": "test_quarter_filing_context_maps_standard_a_share_headers[balance_sheet-\\u671f\\u672b\\u4f59\\u989d-\\u671f\\u521d\\u4f59\\u989d-current_end0-prior_end0]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMonthParsing",
+      "name": "test_quarter_filing_context_maps_standard_a_share_headers[income_statement-\\u672c\\u671f\\u53d1\\u751f\\u989d-\\u4e0a\\u671f\\u53d1\\u751f\\u989d-current_end1-prior_end1]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMonthParsing",
+      "name": "test_three_letter_abbreviations",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMonthParsing",
+      "name": "test_word_starting_with_month_name_is_not_a_month",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMonthYearSwallowing",
+      "name": "test_detect_period_columns_bare_month_with_year_does_not_crash",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMonthYearSwallowing",
+      "name": "test_detect_period_columns_month_year_header",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMonthYearSwallowing",
+      "name": "test_month_only_uses_real_month_end_not_thirty_first",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMonthYearSwallowing",
+      "name": "test_month_plus_year_has_no_day",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestMonthYearSwallowing",
+      "name": "test_pure_year_without_any_month_is_still_year_precision",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestRealFilingInvariants",
+      "name": "test_both_scale_and_currency_gaps_are_reported_together",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestRealFilingInvariants",
+      "name": "test_every_candidate_has_complete_caliber",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestRealFilingInvariants",
+      "name": "test_missing_currency_lands_in_gap_not_in_facts",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestRealFilingInvariants",
+      "name": "test_named_conflicts_stay_separated",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestRealFilingInvariants",
+      "name": "test_non_positive_scale_is_reported_independently_of_currency",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestRealFilingInvariants",
+      "name": "test_source_cell_matches_value",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestRealFilingInvariants",
+      "name": "test_total_row_wins_within_table",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestScopeResolution",
+      "name": "test_document_level_fallback",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestScopeResolution",
+      "name": "test_full_group_heading_ends_parent_disclosure[CONSOLIDATED STATEMENTS OF CASH FLOWS-consolidated]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestScopeResolution",
+      "name": "test_full_group_heading_ends_parent_disclosure[See the consolidated statements of cash flows.-parent]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestScopeResolution",
+      "name": "test_no_signal_stays_unresolved",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestScopeResolution",
+      "name": "test_obligor_financial_tables_and_footnotes_do_not_restore_group_scope",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestScopeResolution",
+      "name": "test_section_marker_propagates_to_following_tables",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestScopeResolution",
+      "name": "test_table_own_marker_wins",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestSourceMarking",
+      "name": "test_precision_follows_column",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestSourceMarking",
+      "name": "test_unit_missing_leaves_unit_source_unmarked",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestSourceMarking",
+      "name": "test_unit_source_follows_table_marking",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestStatementKindGate",
+      "name": "test_balance_sheet_metric_from_balance_sheet_table_passes",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestStatementKindGate",
+      "name": "test_cash_flow_change_row_does_not_make_balance_sheet_metric",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestStatementKindGate",
+      "name": "test_cash_flow_statement_keeps_its_own_metrics",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestStatementKindGate",
+      "name": "test_net_income_row_in_cash_flow_is_gated_out",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestTotalRowPriority",
+      "name": "test_combined_total_row_before_pure_total_row",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestTotalRowPriority",
+      "name": "test_combined_total_row_does_not_take_pure_metric",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestTotalRowPriority",
+      "name": "test_rows_without_own_total_row_all_survive",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestTotalRowPriority",
+      "name": "test_section_fallback_cannot_steal_a_total_row_of_another_metric",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestTotalRowPriority",
+      "name": "test_total_row_wins_over_section_pollution_rows",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_extractor.TestTotalRowPriority",
+      "name": "test_total_row_wins_over_segment_rows",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_pdf_guard",
+      "name": "test_complete_chinese_note_reference_is_not_a_label_fragment[\\u4e94\\u3001(\\u4e09\\u5341\\u516b)-True]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_pdf_guard",
+      "name": "test_complete_chinese_note_reference_is_not_a_label_fragment[\\u4e94\\u3001\\uff08\\u4e09\\u5341 \\u516b-False]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_pdf_guard",
+      "name": "test_complete_chinese_note_reference_is_not_a_label_fragment[\\u4e94\\u3001\\uff08\\u4e09\\u5341 \\u516b\\uff09-True]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_pdf_guard",
+      "name": "test_complete_chinese_note_reference_is_not_a_label_fragment[\\u4e94\\u3001\\uff08\\u4e09\\u5341\\u516b\\uff09\\u6536\\u5165-False]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_pdf_guard",
+      "name": "test_complete_chinese_note_reference_is_not_a_label_fragment[\\u4e94\\u3001\\uff08\\u4e09\\u5341\\u7532\\uff09-False]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_pdf_guard",
+      "name": "test_horizontal_fragment_is_rejected_even_when_label_matches",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_pdf_guard",
+      "name": "test_html_fallback_matching_is_unchanged",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_pdf_guard",
+      "name": "test_intact_pdf_row_passes_with_source_cell",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_pdf_guard",
+      "name": "test_low_quality_pdf_is_not_accepted_by_facts",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_pdf_guard",
+      "name": "test_pdf_accepts_horizontally_split_eps_label_and_per_share_unit",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_pdf_guard",
+      "name": "test_pdf_accepts_split_parent_attribution_when_full_label_is_reconstructed",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_pdf_guard",
+      "name": "test_pdf_ignores_unselected_trailing_period_values_after_q3_columns",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_pdf_guard",
+      "name": "test_qualified_prefix_match_is_not_proof_of_pdf_label_integrity",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_pdf_guard",
+      "name": "test_split_negative_value_is_rejected",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_pdf_guard.TestOutOfRangeCoordinates",
+      "name": "test_in_range_coordinates_still_pass",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_pdf_guard.TestOutOfRangeCoordinates",
+      "name": "test_negative_column_is_rejected",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_pdf_guard.TestOutOfRangeCoordinates",
+      "name": "test_negative_row_idx_in_row_error_is_rejected",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_pdf_guard.TestOutOfRangeCoordinates",
+      "name": "test_negative_row_is_rejected_not_wrapped",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_pdf_guard.TestOutOfRangeCoordinates",
+      "name": "test_pdf_row_error_out_of_range_row_is_a_reason",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_pdf_guard.TestOutOfRangeCoordinates",
+      "name": "test_pdf_value_error_out_of_range_column_is_a_reason",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_pdf_guard.TestOutOfRangeCoordinates",
+      "name": "test_pdf_value_error_out_of_range_is_a_reason_not_a_crash",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_source_snapshot",
+      "name": "test_deterministic_snapshot_and_tamper_rejection",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_source_snapshot",
+      "name": "test_even_correct_hash_cannot_instantiate_arbitrary_class",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_source_snapshot",
+      "name": "test_frozen_parse_round_trip_preserves_financial_source_identity",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_facts_source_snapshot",
+      "name": "test_v2_requires_dimensions_field_and_v1_allows_only_that_legacy_default",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_layout_statement_heading",
+      "name": "test_layout_heading_is_consumed_once",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_layout_statement_heading",
+      "name": "test_management_section_still_overrides_layout_heading",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_layout_statement_heading",
+      "name": "test_note_classification_does_not_become_a_primary_statement",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_layout_statement_heading",
+      "name": "test_numbered_titles_still_require_a_complete_standalone_heading[3 \\u3001\\u5408\\u5e76\\u5229\\u6da6\\u8868-True]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_layout_statement_heading",
+      "name": "test_numbered_titles_still_require_a_complete_standalone_heading[3. \\u5408\\u5e76\\u5229\\u6da6\\u8868-True]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_layout_statement_heading",
+      "name": "test_numbered_titles_still_require_a_complete_standalone_heading[3\\u3001\\u5408\\u5e76\\u5229\\u6da6\\u8868-True]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_layout_statement_heading",
+      "name": "test_numbered_titles_still_require_a_complete_standalone_heading[3\\u3001\\u5408\\u5e76\\u5229\\u6da6\\u8868\\u4e2d\\u7684\\u6536\\u5165\\u5206\\u6790-False]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_layout_statement_heading",
+      "name": "test_numbered_titles_still_require_a_complete_standalone_heading[3\\u3001\\u5408\\u5e76\\u5229\\u6da6\\u8868\\uff08\\u6458\\u8981\\uff09\\u8bf4\\u660e-False]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_layout_statement_heading",
+      "name": "test_numbered_titles_still_require_a_complete_standalone_heading[3\\u3001\\u8bf7\\u53c2\\u89c1\\u5408\\u5e76\\u5229\\u6da6\\u8868-False]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_layout_statement_heading",
+      "name": "test_numbered_titles_still_require_a_complete_standalone_heading[\\u4e09\\u3001\\u5408\\u5e76\\u5229\\u6da6\\u8868-True]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_layout_statement_heading",
+      "name": "test_original_intel_layout_heading_binds_next_income_statement",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_layout_statement_heading",
+      "name": "test_prose_reference_is_not_a_standalone_statement_heading",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_layout_statement_heading",
+      "name": "test_table_with_an_additional_value_is_not_a_pure_heading",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize",
+      "name": "test_brazilian_real_is_not_a_bare_us_dollar[BRL]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize",
+      "name": "test_brazilian_real_is_not_a_bare_us_dollar[Brazilian reais]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize",
+      "name": "test_brazilian_real_is_not_a_bare_us_dollar[R$ thousands]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize",
+      "name": "test_chilean_peso_is_not_a_bare_us_dollar[CLP]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize",
+      "name": "test_chilean_peso_is_not_a_bare_us_dollar[Ch$]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize",
+      "name": "test_chilean_peso_is_not_a_bare_us_dollar[Chilean pesos]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize",
+      "name": "test_chilean_peso_is_not_a_bare_us_dollar[MCh$]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize",
+      "name": "test_currency_mention_does_not_imply_unscaled_unit[Amounts in Renminbi are estimates]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize",
+      "name": "test_currency_mention_does_not_imply_unscaled_unit[Renminbi]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize",
+      "name": "test_currency_mention_does_not_imply_unscaled_unit[We report amounts in Renminbi]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize",
+      "name": "test_explicit_unscaled_renminbi_declaration[(Amounts in Renminbi (\"RMB\") and U.S. dollars (\"US$\"), except for number of shares and per share data)]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize",
+      "name": "test_explicit_unscaled_renminbi_declaration[Amounts in Renminbi]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize",
+      "name": "test_renminbi_scaled_declaration_remains_scaled",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestClassifyCell",
+      "name": "test_empty_vs_covered",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestClassifyCell",
+      "name": "test_none_is_covered",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestClassifyCell",
+      "name": "test_number_percent_text_date",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestCurrencyAndPeriod",
+      "name": "test_currency_detected",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestCurrencyAndPeriod",
+      "name": "test_currency_unknown_is_none_not_default",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestCurrencyAndPeriod",
+      "name": "test_glossary_defines_report_units_but_functional_currency_does_not[\\u5143 \\u6307 \\u4eba\\u6c11\\u5e01\\u5143\\u3001\\u7f8e\\u5143\\u4e07\\u5143-None]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestCurrencyAndPeriod",
+      "name": "test_glossary_defines_report_units_but_functional_currency_does_not[\\u5143\\n\\u6307\\n\\u4eba\\u6c11\\u5e01\\u5143-CNY]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestCurrencyAndPeriod",
+      "name": "test_glossary_defines_report_units_but_functional_currency_does_not[\\u5143\\u3001\\u4e07\\u5143 \\u6307 \\u4eba\\u6c11\\u5e01\\u5143\\u3001\\u4eba\\u6c11\\u5e01\\u4e07\\u5143-CNY]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestCurrencyAndPeriod",
+      "name": "test_glossary_defines_report_units_but_functional_currency_does_not[\\u5143\\u3001\\u4e07\\u5143 \\u6307 \\u4eba\\u6c11\\u5e01\\u5143\\u3001\\u7f8e\\u5143\\u4e07\\u5143-None]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestCurrencyAndPeriod",
+      "name": "test_glossary_defines_report_units_but_functional_currency_does_not[\\u5143\\u3001\\u4e07\\u5143\\u3001\\n\\u6307\\n\\u4eba\\u6c11\\u5e01\\u5143\\u3001\\u4eba\\u6c11\\u5e01\\u4e07\\u5143-CNY]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestCurrencyAndPeriod",
+      "name": "test_glossary_defines_report_units_but_functional_currency_does_not[\\u5143\\u3001\\u4e07\\u5143\\u3001\\u4ebf\\u5143\\n\\u6307\\n\\u4eba\\u6c11\\u5e01\\u5143\\u3001\\u4eba\\u6c11\\u5e01\\u4e07\\u5143\\u3001\\u4eba\\u6c11\\u5e01\\u4ebf\\u5143-CNY]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestCurrencyAndPeriod",
+      "name": "test_glossary_defines_report_units_but_functional_currency_does_not[\\u5355\\u4f4d\\uff1a\\u5143\\u3001\\u5355\\u4f4d\\uff1a\\u4e07\\u5143 \\u6307 \\u5355\\u4f4d\\uff1a\\u4eba\\u6c11\\u5e01\\u5143\\u3001\\u5355\\u4f4d\\uff1a\\u4eba\\u6c11\\u5e01\\u4e07\\u5143-CNY]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestCurrencyAndPeriod",
+      "name": "test_glossary_defines_report_units_but_functional_currency_does_not[\\u5355\\u4f4d\\uff1a\\u5143\\u3001\\u5355\\u4f4d\\uff1a\\u4e07\\u5143 \\u6307 \\u5355\\u4f4d\\uff1a\\u4eba\\u6c11\\u5e01\\u5143\\u3001\\u5355\\u4f4d\\uff1a\\u7f8e\\u5143\\u4e07\\u5143-None]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestCurrencyAndPeriod",
+      "name": "test_glossary_defines_report_units_but_functional_currency_does_not[\\u5883\\u5916\\u5b50\\u516c\\u53f8\\u4ee5\\u7f8e\\u5143\\u4e3a\\u8bb0\\u8d26\\u672c\\u4f4d\\u5e01-None]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestCurrencyAndPeriod",
+      "name": "test_glossary_defines_report_units_but_functional_currency_does_not[\\u672c\\u516c\\u53f8\\u4ee5\\u4eba\\u6c11\\u5e01\\u4e3a\\u8bb0\\u8d26\\u672c\\u4f4d\\u5e01-None]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestCurrencyAndPeriod",
+      "name": "test_glossary_defines_report_units_but_functional_currency_does_not[\\u672c\\u5408\\u5e76\\u8d22\\u52a1\\u62a5\\u8868\\u4ee5\\u7f8e\\u5143\\u5217\\u62a5\\u3002-USD]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestCurrencyAndPeriod",
+      "name": "test_glossary_defines_report_units_but_functional_currency_does_not[\\u672c\\u8d22\\u52a1\\u62a5\\u8868\\u4ee5\\u4eba\\u6c11\\u5e01\\u5217\\u793a\\u3002-CNY]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestCurrencyAndPeriod",
+      "name": "test_glossary_defines_report_units_but_functional_currency_does_not[\\u91d1\\u989d\\u4ee5\\u4eba\\u6c11\\u5e01\\u5143\\u5217\\u793a\\u7684\\u4f8b\\u5b50-None]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestCurrencyAndPeriod",
+      "name": "test_period_hints",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestCurrencyAndPeriod",
+      "name": "test_report_currency_requires_a_report_wide_declaration",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestIsBlank",
+      "name": "test_empty_and_whitespace_are_blank",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestIsBlank",
+      "name": "test_none_is_blank",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestIsBlank",
+      "name": "test_null_tokens_are_blank",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestIsBlank",
+      "name": "test_zero_is_not_blank",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestNormalizeText",
+      "name": "test_curly_quotes_become_ascii",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestNormalizeText",
+      "name": "test_dashes_and_spaces_folded",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestNormalizeText",
+      "name": "test_does_not_change_case_or_strip_punctuation",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestNormalizeText",
+      "name": "test_empty_input",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestNormalizeText",
+      "name": "test_whitespace_collapsed_and_trimmed",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_european_decimal_comma_is_rejected_not_misread",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_non_finite_decimal_values_are_not_numbers[+Infinity]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_non_finite_decimal_values_are_not_numbers[-Infinity]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_non_finite_decimal_values_are_not_numbers[Infinity]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_non_finite_decimal_values_are_not_numbers[NaN]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_non_finite_decimal_values_are_not_numbers[nan]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_null_tokens_are_not_numbers[   ]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_null_tokens_are_not_numbers[--]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_null_tokens_are_not_numbers[-]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_null_tokens_are_not_numbers[/]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_null_tokens_are_not_numbers[N/A]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_null_tokens_are_not_numbers[\\u2014]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_null_tokens_are_not_numbers[]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_null_tokens_are_not_numbers[n/a]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_parses_real_world_forms[$1,234-expected3]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_parses_real_world_forms[(0.5)-expected7]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_parses_real_world_forms[(1,234)-expected1]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_parses_real_world_forms[0-expected6]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_parses_real_world_forms[1 234-expected4]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_parses_real_world_forms[1,234-expected0]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_parses_real_world_forms[12.5%-expected2]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_parses_real_world_forms[\\uff11\\uff12\\uff13\\uff14-expected5]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_returns_decimal_not_float",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_text_is_not_a_number",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_unclosed_paren_negative_is_parsed",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestParseNumber",
+      "name": "test_unclosed_paren_non_numeric_is_still_rejected",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestUnitAndScale",
+      "name": "test_billions_is_not_millions",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestUnitAndScale",
+      "name": "test_chinese_units",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestUnitAndScale",
+      "name": "test_currency_prefixed_dollar_m_suffix_is_millions[HK$m]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestUnitAndScale",
+      "name": "test_currency_prefixed_dollar_m_suffix_is_millions[RMB$m]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestUnitAndScale",
+      "name": "test_currency_prefixed_dollar_m_suffix_is_millions[US$m]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestUnitAndScale",
+      "name": "test_dollar_m_suffix_is_millions",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestUnitAndScale",
+      "name": "test_english_units",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestUnitAndScale",
+      "name": "test_singular_million_is_supported",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestUnitAndScale",
+      "name": "test_specific_unit_wins_over_generic",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestUnitAndScale",
+      "name": "test_unit_labels_and_scales_are_paired",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_normalize.TestUnitAndScale",
+      "name": "test_unknown_returns_none_not_one",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_parser",
+      "name": "test_hidden_dollar_row_does_not_override_original_monetary_unit",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_parser",
+      "name": "test_original_reporting_currency_disambiguates_bare_dollars",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_parser.TestDetectSourceKind",
+      "name": "test_extension_is_fallback_only",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_parser.TestDetectSourceKind",
+      "name": "test_html_table_content_wins_over_extension",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_parser.TestDetectSourceKind",
+      "name": "test_pdf_magic_bytes",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_parser.TestDetectSourceKind",
+      "name": "test_unknown_when_nothing_matches",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_parser.TestHtmlDecoding",
+      "name": "test_declared_charset_in_meta_is_honored",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_parser.TestHtmlDecoding",
+      "name": "test_declared_encoding_in_xml_declaration_is_honored",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_parser.TestHtmlDecoding",
+      "name": "test_undeclared_non_utf8_degrades_with_warning_not_silently",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_parser.TestHtmlDecoding",
+      "name": "test_utf8_bom_is_consumed",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_parser.TestHtmlDecoding",
+      "name": "test_wrong_declaration_falls_back_with_warning",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_parser.TestPdfPathEnrichment",
+      "name": "test_page_no_is_preserved",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_parser.TestPdfPathEnrichment",
+      "name": "test_quality_gate_runs_on_pdf_tables",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_parser.TestStripTags",
+      "name": "test_comments_removed_even_with_gt_inside",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_parser.TestStripTags",
+      "name": "test_entities_are_decoded",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_parser.TestStripTags",
+      "name": "test_entity_escaped_markup_stays_text",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_parser.TestStripTags",
+      "name": "test_script_and_style_removed",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_parser.TestUnknownSource",
+      "name": "test_unknown_source_has_no_extractor",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_context",
+      "name": "test_continuation_does_not_merge_parent_or_different_currency",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_context",
+      "name": "test_continuation_uses_explicit_filing_period_when_date_labels_are_absent",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_context",
+      "name": "test_english_statement_heading_sets_hkd_and_million_from_local_context",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_context",
+      "name": "test_explicit_pdf_currency_context_survives_ambiguous_dollar_table_header",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_context",
+      "name": "test_pdf_context_does_not_choose_between_conflicting_quarter_titles",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_context",
+      "name": "test_pdf_context_reads_unique_quarter_report_title[\\u5b81\\u5fb7\\u65f6\\u4ee3\\u65b0\\u80fd\\u6e90\\u79d1\\u6280\\u80a1\\u4efd\\u6709\\u9650\\u516c\\u53f82024 \\u5e74\\u7b2c\\u4e00\\u5b63\\u5ea6\\u62a5\\u544a-expected0]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_context",
+      "name": "test_pdf_context_reads_unique_quarter_report_title[\\u5b81\\u5fb7\\u65f6\\u4ee3\\u65b0\\u80fd\\u6e90\\u79d1\\u6280\\u80a1\\u4efd\\u6709\\u9650\\u516c\\u53f82024 \\u5e74\\u7b2c\\u4e09\\u5b63\\u5ea6\\u62a5\\u544a-expected1]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_context",
+      "name": "test_pdf_period_hint_keeps_quarter_month_range",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_context",
+      "name": "test_real_coordinates_keep_current_year_and_exclude_notes[0]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_context",
+      "name": "test_real_coordinates_keep_current_year_and_exclude_notes[1]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_context",
+      "name": "test_real_coordinates_keep_current_year_and_exclude_notes[2]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_context",
+      "name": "test_real_merged_row_sources_survive_storage",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_context",
+      "name": "test_statement_context_recognizes_combined_and_company_titles[2024\\u5e74\\u5ea6\\u5408\\u5e76\\u53ca\\u516c\\u53f8\\u5229\\u6da6\\u8868]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_context",
+      "name": "test_statement_context_recognizes_combined_and_company_titles[\\u5408\\u5e76\\u53ca\\u516c\\u53f8\\u8d44\\u4ea7\\u8d1f\\u503a\\u8868]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_context",
+      "name": "test_statement_context_recognizes_combined_and_company_titles[\\u5408\\u5e76\\u53ca\\u6bcd\\u516c\\u53f8\\u73b0\\u91d1\\u6d41\\u91cf\\u8868]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_context",
+      "name": "test_statement_context_recognizes_english_titles[Consolidated Income Statement-income_statement]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_context",
+      "name": "test_statement_context_recognizes_english_titles[Consolidated Statement of Cash Flows-cash_flow]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_context",
+      "name": "test_statement_context_recognizes_english_titles[Consolidated Statement of Financial Position-balance_sheet]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_context",
+      "name": "test_ytd_statement_titles_are_recognized_and_classified[2\\u3001\\u5408\\u5e76\\u5e74\\u521d\\u5230\\u62a5\\u544a\\u671f\\u672b\\u5229\\u6da6\\u8868-income_statement]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_context",
+      "name": "test_ytd_statement_titles_are_recognized_and_classified[3\\u3001\\u5408\\u5e76\\u5e74\\u521d\\u5230\\u62a5\\u544a\\u671f\\u672b\\u73b0\\u91d1\\u6d41\\u91cf\\u8868-cash_flow]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_context",
+      "name": "test_ytd_statement_titles_are_recognized_and_classified[\\u5408\\u5e76\\u5e74\\u521d\\u81f3\\u62a5\\u544a\\u671f\\u672b\\u5229\\u6da6\\u8868-income_statement]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_tables",
+      "name": "test_bare_year_needs_the_matching_full_report_period_and_primary_statement[different_year]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_tables",
+      "name": "test_bare_year_needs_the_matching_full_report_period_and_primary_statement[interim]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_tables",
+      "name": "test_bare_year_needs_the_matching_full_report_period_and_primary_statement[missing]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_tables",
+      "name": "test_bare_year_needs_the_matching_full_report_period_and_primary_statement[unqualified_title]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_tables",
+      "name": "test_explicit_presentation_currency_in_original_accounting_policy",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_tables",
+      "name": "test_numbered_original_statement_and_glossary_keep_both_revenue_periods",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_tables",
+      "name": "test_pdf_table_records_row_source_pages_and_cell_bboxes",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_tables",
+      "name": "test_repeated_unit_prefix_in_original_glossary_keeps_currency",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_tables",
+      "name": "test_report_currency_preserves_nearer_local_currency_hint[Amounts in US dollars-USD]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_tables",
+      "name": "test_report_currency_preserves_nearer_local_currency_hint[None-HKD]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_tables",
+      "name": "test_spaced_number_and_single_unit_glossary_keep_original_revenue",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_tables",
+      "name": "test_strict_lines_is_supplementary_and_keeps_quality_gate",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_tables",
+      "name": "test_strict_lines_recovers_original_income_cells_and_coordinates",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_tables.TestOrdinalIsDocumentScoped",
+      "name": "test_ordinals_continue_across_pages",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_tables.TestOrdinalIsDocumentScoped",
+      "name": "test_page_no_and_extractor_are_recorded",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_pdf_tables.TestOrdinalIsDocumentScoped",
+      "name": "test_pages_carry_text_layer_flag",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestBlockRows",
+      "name": "test_blocks_without_headings_have_no_parent",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestBlockRows",
+      "name": "test_order_index_and_text",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestBlockRows",
+      "name": "test_title_tree_parents",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestCellRows",
+      "name": "test_cell_count_equals_expanded_matrix",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestCellRows",
+      "name": "test_covered_cell_inherits_anchor_bbox_and_span",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestCellRows",
+      "name": "test_covered_cell_without_bboxes_never_scans_spans",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestCellRows",
+      "name": "test_header_path_is_levels_not_joined_string",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestCellRows",
+      "name": "test_is_header_follows_header_rows",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestCellRows",
+      "name": "test_iter_cells_reads_n_cols_once_per_table",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestCellRows",
+      "name": "test_raw_text_keeps_original_when_normalization_rewrote_it",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestCellRows",
+      "name": "test_three_states_of_emptiness",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestCellRows",
+      "name": "test_value_num_is_decimal_and_percent_keeps_number",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestChunkRows",
+      "name": "test_degenerate_table_has_no_header_path_flag",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestChunkRows",
+      "name": "test_filing_produces_row_and_intro_chunks",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestChunkRows",
+      "name": "test_row_chunk_text_is_self_contained",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestContentHash",
+      "name": "test_is_hex_sha256_and_content_addressed",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestSourceKindMapping",
+      "name": "test_html_filing_is_recorded_as_source_kind",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestTableRow",
+      "name": "test_maps_quality_kind_and_column_range",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestTableRow",
+      "name": "test_pdf_table_keeps_page_and_spans_pages",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestTableRow",
+      "name": "test_source_pages_preserves_cross_page_logical_rows_and_bboxes",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestTableRow",
+      "name": "test_table_row_persists_pdf_filing_period_context",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestTextChunkRows",
+      "name": "test_block_id_stays_none_span_columns_carry_the_range",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestTextChunkRows",
+      "name": "test_block_span_is_persisted",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestTextChunkRows",
+      "name": "test_empty_blocks_produce_no_rows",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_store.TestTextChunkRows",
+      "name": "test_heading_boundary_splits_the_span",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestApplyUnitInheritance",
+      "name": "test_adjacent_currency_field_resets_previous_scale[\\u5355\\u4f4d:\\u5143\\u5e01\\u79cd:\\u4eba\\u6c11\\u5e01]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestApplyUnitInheritance",
+      "name": "test_adjacent_currency_field_resets_previous_scale[\\u5355\\u4f4d\\uff1a \\u5143\\u5e01\\u79cd\\uff1a\\u4eba\\u6c11\\u5e01]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestApplyUnitInheritance",
+      "name": "test_adjacent_currency_field_resets_previous_scale[\\u5355\\u4f4d\\uff1a\\u5143\\u5e01\\u79cd\\uff1a\\u4eba\\u6c11\\u5e01]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestApplyUnitInheritance",
+      "name": "test_adjacent_currency_fix_does_not_turn_prose_into_declaration[\\u5143\\u6c14]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestApplyUnitInheritance",
+      "name": "test_adjacent_currency_fix_does_not_turn_prose_into_declaration[\\u516c\\u53f8\\u6709\\u6570\\u767e\\u4e07\\u5143\\u5b58\\u6b3e]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestApplyUnitInheritance",
+      "name": "test_adjacent_currency_fix_does_not_turn_prose_into_declaration[\\u5355\\u4f4d\\uff1a\\u5143\\u5668\\u4ef6]",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestApplyUnitInheritance",
+      "name": "test_currency_is_not_inherited",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestApplyUnitInheritance",
+      "name": "test_empty_inputs",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestApplyUnitInheritance",
+      "name": "test_filtered_table_does_not_shift_alignment",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestApplyUnitInheritance",
+      "name": "test_header_footer_figure_blocks_are_ignored",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestApplyUnitInheritance",
+      "name": "test_idempotent",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestApplyUnitInheritance",
+      "name": "test_inherited_tables_are_marked",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestApplyUnitInheritance",
+      "name": "test_inherits_from_preceding_title_block",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestApplyUnitInheritance",
+      "name": "test_no_declaration_anywhere_stays_none",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestApplyUnitInheritance",
+      "name": "test_own_unit_is_never_overridden",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestApplyUnitInheritance",
+      "name": "test_preceding_table_own_unit_propagates_section_switch",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestApplyUnitInheritance",
+      "name": "test_prose_block_is_not_a_source",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestApplyUnitInheritance",
+      "name": "test_unfilled_table_keeps_default_marking",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestDetectUnitDeclaration",
+      "name": "test_apple_eps_multi_unit_sentence_picks_millions",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestDetectUnitDeclaration",
+      "name": "test_chinese_declaration_is_recognized",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestDetectUnitDeclaration",
+      "name": "test_chinese_prose_is_rejected",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestDetectUnitDeclaration",
+      "name": "test_detect_unit_scale_keeps_pattern_order_contract",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestDetectUnitDeclaration",
+      "name": "test_dollars_in_and_per_are_guides",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestDetectUnitDeclaration",
+      "name": "test_empty_and_none",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestDetectUnitDeclaration",
+      "name": "test_no_unit_word_at_all",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestDetectUnitDeclaration",
+      "name": "test_plain_declaration",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestDetectUnitDeclaration",
+      "name": "test_prose_billions_of_people_is_not_a_declaration",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestDetectUnitDeclaration",
+      "name": "test_prose_still_reports_the_word_it_saw",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestDetectUnitDeclaration",
+      "name": "test_prose_thousands_of_parts_is_not_a_declaration",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestWiringInParser",
+      "name": "test_html_path_apple_sentence_gives_millions_not_thousands",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestWiringInParser",
+      "name": "test_html_path_inherits_from_paragraph",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestWiringInParser",
+      "name": "test_html_path_without_declaration_stays_none",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_ingest_unit_inherit.TestWiringInParser",
+      "name": "test_pdf_path_inherits_from_page_text",
+      "evidence": "facts-glossary-repair-v4.xml"
+    },
+    {
+      "classname": "tests.test_oracle_revenues_authority",
+      "name": "test_actual_plural_revenues_primary_statement_is_qualified",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_oracle_revenues_authority",
+      "name": "test_actual_segment_and_comprehensive_income_controls_keep_authority[13-unknown]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_oracle_revenues_authority",
+      "name": "test_actual_segment_and_comprehensive_income_controls_keep_authority[14-unknown]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_oracle_revenues_authority",
+      "name": "test_actual_segment_and_comprehensive_income_controls_keep_authority[36-statement]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_oracle_revenues_authority",
+      "name": "test_existing_lower_authority_guards_take_precedence[Management financial performance-mda]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_oracle_revenues_authority",
+      "name": "test_existing_lower_authority_guards_take_precedence[Primary beneficiaries of major VIEs-note]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_oracle_revenues_authority",
+      "name": "test_income_labels_do_not_override_wrong_statement_kind[balance_sheet]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_oracle_revenues_authority",
+      "name": "test_income_labels_do_not_override_wrong_statement_kind[other]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_oracle_revenues_authority",
+      "name": "test_missing_required_primary_section_is_rejected[Net income]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_oracle_revenues_authority",
+      "name": "test_missing_required_primary_section_is_rejected[Revenues:]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_oracle_revenues_authority",
+      "name": "test_revenue_amount_without_detailed_section_cannot_gain_authority",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_p2_extension_regressions",
+      "name": "test_extension_regression_source_bytes_remain_frozen",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_p2_extension_regressions",
+      "name": "test_hk_date_inheritance_requires_one_valid_complete_statement_declaration[contradictory]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_p2_extension_regressions",
+      "name": "test_hk_date_inheritance_requires_one_valid_complete_statement_declaration[invalid]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_p2_extension_regressions",
+      "name": "test_hk_date_inheritance_requires_one_valid_complete_statement_declaration[year_only]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_p2_extension_regressions",
+      "name": "test_original_continuation_repair_proofs_follow_logical_cell_coordinates",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_p2_extension_regressions",
+      "name": "test_original_hk_statement_date_supplies_exact_month_and_day_to_year_positions[0]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_p2_extension_regressions",
+      "name": "test_original_hk_statement_date_supplies_exact_month_and_day_to_year_positions[3]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_p2_extension_regressions",
+      "name": "test_original_pdf_review_grid_is_reproduced_without_reverting_production_repair",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_p2_extension_regressions",
+      "name": "test_quarterly_multiple_original_amounts_cannot_be_joined_by_either_channel",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_annual_header",
+      "name": "test_actual_annual_heading_supplies_exact_period_and_keeps_amounts[OKTA-transfer]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_annual_header",
+      "name": "test_actual_annual_heading_supplies_exact_period_and_keeps_amounts[RBRK]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_annual_header",
+      "name": "test_actual_annual_heading_supplies_exact_period_and_keeps_amounts[S]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_annual_header",
+      "name": "test_ambiguous_or_unrelated_annual_heading_is_not_borrowed[conflicting]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_annual_header",
+      "name": "test_ambiguous_or_unrelated_annual_heading_is_not_borrowed[distant]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_annual_header",
+      "name": "test_ambiguous_or_unrelated_annual_heading_is_not_borrowed[off_column]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_annual_header",
+      "name": "test_conflicting_column_month_days_are_not_overridden_by_shared_annual_heading",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_annual_header",
+      "name": "test_nonannual_or_invalid_heading_never_upgrades_year_precision[As of January 31,]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_annual_header",
+      "name": "test_nonannual_or_invalid_heading_never_upgrades_year_precision[Three Months Ended January 31,]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_annual_header",
+      "name": "test_nonannual_or_invalid_heading_never_upgrades_year_precision[Year Ended January 32,]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_monetary_input",
+      "name": "test_actual_percentage_tables_reject_rule_and_grounded_model_amounts[OKTA-transfer]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_monetary_input",
+      "name": "test_actual_percentage_tables_reject_rule_and_grounded_model_amounts[RBRK]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_monetary_input",
+      "name": "test_actual_percentage_tables_reject_rule_and_grounded_model_amounts[S-transfer]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_monetary_input",
+      "name": "test_continuation_cannot_cross_the_management_source_boundary[False]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_monetary_input",
+      "name": "test_continuation_cannot_cross_the_management_source_boundary[True]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_monetary_input",
+      "name": "test_gross_margin_definition_does_not_reclassify_a_monetary_statement",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_monetary_input",
+      "name": "test_large_grid_enclosing_management_heading_does_not_get_primary_rank",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_monetary_input",
+      "name": "test_real_management_summary_remains_lower_authority",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_monetary_input",
+      "name": "test_real_primary_keeps_amounts_and_statement_authority",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_monetary_input",
+      "name": "test_real_reporting_currency_declaration_is_distinct_from_functional_currency",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_monetary_input",
+      "name": "test_report_currency_conflicts_are_preserved_for_document_aggregation",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_monetary_input",
+      "name": "test_section_reset_only_applies_to_tables_after_the_heading",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_alignment",
+      "name": "test_bare_revenue_does_not_escape_primary_statement_structure[extra_revenue]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_alignment",
+      "name": "test_bare_revenue_does_not_escape_primary_statement_structure[mda]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_alignment",
+      "name": "test_bare_revenue_does_not_escape_primary_statement_structure[missing_gross]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_alignment",
+      "name": "test_bare_revenue_does_not_escape_primary_statement_structure[nonconsolidated]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_alignment",
+      "name": "test_bare_revenue_does_not_escape_primary_statement_structure[revenue_component]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_alignment",
+      "name": "test_conflicting_explicit_monetary_scales_remain_unknown",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_alignment",
+      "name": "test_fallback_does_not_run_on_pages_without_a_standalone_statement_title",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_alignment",
+      "name": "test_first_monetary_row_does_not_override_an_explicit_currency",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_alignment",
+      "name": "test_healthy_text_view_does_not_trigger_another_extraction",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_alignment",
+      "name": "test_new_strategy_failure_keeps_both_original_views_and_logs",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_alignment",
+      "name": "test_new_text_strategy_cannot_merge_okta_comprehensive_income_into_operations",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_alignment",
+      "name": "test_no_currency_symbol_means_no_invented_currency",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_alignment",
+      "name": "test_original_two_views_keep_their_source_grid_and_coordinates",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_alignment",
+      "name": "test_real_mixed_money_and_share_units_use_explicit_monetary_scale",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_alignment",
+      "name": "test_revenue_is_not_added_as_an_unrestricted_dictionary_alias",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_alignment",
+      "name": "test_three_real_statements_restore_all_periods_and_monetary_caliber[CRWD]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_alignment",
+      "name": "test_three_real_statements_restore_all_periods_and_monetary_caliber[OKTA]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_alignment",
+      "name": "test_three_real_statements_restore_all_periods_and_monetary_caliber[S]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_recovery",
+      "name": "test_demote_after_merge_preserves_recoverable_low_density_continuation",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_recovery",
+      "name": "test_html_low_density_structure_is_unchanged",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_recovery",
+      "name": "test_overlap_and_missing_bbox_do_not_suppress_or_duplicate_text",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_recovery",
+      "name": "test_quality_boundary_and_reasons[grid0-True]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_recovery",
+      "name": "test_quality_boundary_and_reasons[grid1-True]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_recovery",
+      "name": "test_quality_boundary_and_reasons[grid2-False]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_recovery",
+      "name": "test_quality_boundary_and_reasons[grid3-False]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_recovery",
+      "name": "test_real_pages_restore_native_paragraphs_once_in_reading_order[ashare-000333-2024-page58]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_pdf_text_recovery",
+      "name": "test_real_pages_restore_native_paragraphs_once_in_reading_order[ashare-002594-2024-page28]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_average_balance_reuses_full_validation[override0]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_average_balance_reuses_full_validation[override1]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_average_balance_reuses_full_validation[override2]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_average_balance_reuses_full_validation[override3]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_average_balance_reuses_full_validation[override4]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_console_logging_redacts_keyed_secrets",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_deep_redaction_does_not_stringify_hidden_passwords",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_embedding_rejects_invalid_indices[indices0]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_embedding_rejects_invalid_indices[indices1]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_embedding_rejects_invalid_indices[indices2]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_embedding_rejects_invalid_indices[indices3]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_embedding_rejects_invalid_indices[indices4]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_embedding_rejects_unusable_values[vector0]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_embedding_rejects_unusable_values[vector1]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_embedding_rejects_unusable_values[vector2]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_embedding_rejects_unusable_values[vector3]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_embedding_requires_explicit_indices",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_generator_scope_input_can_be_consumed_more_than_once",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_html_end_of_input_preserves_unwrapped_text",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_http_exception_keeps_authentication_headers",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_invalid_dynamic_override_keeps_last_good_snapshot",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_invalid_header_date_is_diagnosed_without_crashing",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_nested_table_ordinals_match_opening_order_and_scope",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_refresh_without_database_still_applies_new_file",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_rerank_rejects_invalid_top_n_before_network[-1]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_rerank_rejects_invalid_top_n_before_network[0]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_rerank_rejects_invalid_top_n_before_network[1.5]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_rerank_rejects_invalid_top_n_before_network[True]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_rerank_requires_finite_scores[-inf]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_rerank_requires_finite_scores[inf]",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_structural_configuration_change_requires_restart",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_review_regressions",
+      "name": "test_total_row_preference_keeps_distinct_duration_identities",
+      "evidence": "facts-affected-unit-v7.xml"
+    },
+    {
+      "classname": "tests.test_upload_facts_integration",
+      "name": "test_changed_manifest_cannot_resume_old_job",
+      "evidence": "facts-link-integration-v1.xml"
+    },
+    {
+      "classname": "tests.test_upload_facts_integration",
+      "name": "test_changed_producer_refuses_resume_and_confirm_cannot_overwrite_cik",
+      "evidence": "facts-link-integration-v2.xml"
+    },
+    {
+      "classname": "tests.test_upload_facts_integration",
+      "name": "test_committer_rechecks_original_metric_boundaries[deposits-Time deposits-TimeDepositsAtCarryingValue-BALANCE SHEETS]",
+      "evidence": "facts-link-integration-v1.xml"
+    },
+    {
+      "classname": "tests.test_upload_facts_integration",
+      "name": "test_committer_rechecks_original_metric_boundaries[general_and_administrative-General and administrative-SellingGeneralAndAdministrativeExpense-STATEMENTS OF OPERATIONS]",
+      "evidence": "facts-link-integration-v1.xml"
+    },
+    {
+      "classname": "tests.test_upload_facts_integration",
+      "name": "test_committer_rechecks_original_metric_boundaries[general_and_administrative-Selling, general and administrative expenses--STATEMENTS OF OPERATIONS]",
+      "evidence": "facts-link-integration-v1.xml"
+    },
+    {
+      "classname": "tests.test_upload_facts_integration",
+      "name": "test_committer_rechecks_stored_entity_scope_for_external_candidate",
+      "evidence": "facts-link-integration-v1.xml"
+    },
+    {
+      "classname": "tests.test_upload_facts_integration",
+      "name": "test_duplicate_upload_and_parallel_run_do_not_duplicate_facts",
+      "evidence": "facts-link-integration-v1.xml"
+    },
+    {
+      "classname": "tests.test_upload_facts_integration",
+      "name": "test_embedding_failure_does_not_block_fact_production",
+      "evidence": "facts-link-integration-v1.xml"
+    },
+    {
+      "classname": "tests.test_upload_facts_integration",
+      "name": "test_fact_failure_rolls_back_and_retries_without_reingesting",
+      "evidence": "facts-link-integration-v1.xml"
+    },
+    {
+      "classname": "tests.test_upload_facts_integration",
+      "name": "test_historical_backfill_freezes_official_reference",
+      "evidence": "facts-link-integration-v1.xml"
+    },
+    {
+      "classname": "tests.test_upload_facts_integration",
+      "name": "test_historical_targeted_backfill_and_source_drift_rejection",
+      "evidence": "facts-link-integration-v1.xml"
+    },
+    {
+      "classname": "tests.test_upload_facts_integration",
+      "name": "test_http_upload_status_events_and_idempotent_backfill",
+      "evidence": "facts-link-integration-v1.xml"
+    },
+    {
+      "classname": "tests.test_upload_facts_integration",
+      "name": "test_missing_currency_is_a_visible_gap_not_a_guessed_fact",
+      "evidence": "facts-link-integration-v1.xml"
+    },
+    {
+      "classname": "tests.test_upload_facts_integration",
+      "name": "test_official_recovery_uses_frozen_input_without_cache",
+      "evidence": "facts-link-integration-v1.xml"
+    },
+    {
+      "classname": "tests.test_upload_facts_integration",
+      "name": "test_official_reference_persists_match_and_mismatch",
+      "evidence": "facts-link-integration-v1.xml"
+    },
+    {
+      "classname": "tests.test_upload_facts_integration",
+      "name": "test_official_wrong_issuer_rejects_entire_fact_transaction",
+      "evidence": "facts-link-integration-v1.xml"
+    },
+    {
+      "classname": "tests.test_upload_facts_integration",
+      "name": "test_recovery_claims_abandoned_job_and_replays_original_snapshot",
+      "evidence": "facts-link-integration-v1.xml"
+    },
+    {
+      "classname": "tests.test_upload_facts_integration",
+      "name": "test_reference_configuration_does_not_rewrite_existing_facts",
+      "evidence": "facts-link-integration-v1.xml"
+    },
+    {
+      "classname": "tests.test_upload_facts_integration",
+      "name": "test_unidentified_upload_preserves_document_then_confirm_auto_resumes",
+      "evidence": "facts-link-integration-v2.xml"
+    },
+    {
+      "classname": "tests.test_upload_facts_integration",
+      "name": "test_upload_auto_registers_and_produces_source_bound_facts",
+      "evidence": "facts-link-integration-v1.xml"
+    }
+  ]
+}

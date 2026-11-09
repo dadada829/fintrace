@@ -1,0 +1,25 @@
+{
+  "version": "acquisition-facts-capacity-adjustment-v1",
+  "changed_at": "2026-11-09T03:25:19.749942+00:00",
+  "old_manifest_sha256": "c44e62c0b58f160f897c97fc39411d35e754681915a284b7f8e40e5620171543",
+  "new_manifest_sha256": "5bc47328825013bb0c1e0b25bdf6f50e0a43abdb1cef6bd9f6ad61e8f17e2095",
+  "old_max_staging_bytes": 67108864,
+  "new_max_staging_bytes": 134217728,
+  "scope": "Task-owned acceptance source store only; same deployment ID, root and SQLite ledger; original manifest and all requests/partial bytes retained. Existing unknown calls are not retried or reclassified. New measurements use new task identities and the explicitly revised capacity.",
+  "ledger_states_before": [
+    [
+      "completed",
+      145,
+      135474879,
+      135474879
+    ],
+    [
+      "dispatched",
+      9,
+      null,
+      5187884
+    ]
+  ],
+  "reason": "13 original PDFs occupy 61,991,614 bytes; a 5,045,622-byte partial fills the old 64MiB staging limit, preventing even already-known originals from completing another transfer. Capacity is doubled, not cleared or reset.",
+  "old_unknown_requests": 9
+}

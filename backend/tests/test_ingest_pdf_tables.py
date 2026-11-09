@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from types import SimpleNamespace
 from typing import ClassVar, Literal
 
@@ -72,7 +73,7 @@ class _FakePage:
 
     def find_tables(self, strategy: str) -> _FakeFinder:
         # 两个策略各返回同样多的表：真实路径会把两者的结果都保留
-        return _FakeFinder(self._count)
+        return _FakeFinder(0 if strategy == "lines_strict" else self._count)
 
 
 class _FakeDoc:
@@ -216,3 +217,188 @@ def test_report_currency_preserves_nearer_local_currency_hint(
     result = extract_pages(b"%PDF-1.7", filename="currency-context.pdf")
 
     assert result.tables[0].currency == expected_currency
+
+
+def test_strict_lines_recovers_original_income_cells_and_coordinates():
+    pytest.importorskip("pymupdf")
+    from app.ingest import parse_pdf
+
+    raw = (
+        Path(__file__).parent / "fixtures/acquisition/832885-income-pages5-70-71.pdf"
+    ).read_bytes()
+    result = parse_pdf(raw)
+    tables = [
+        table
+        for table in result.tables
+        if table.quality.extraction_parameters.get("strategy") == "lines_strict"
+        and table.title == "合并利润表"
+    ]
+    assert len(tables) == 1
+    table = tables[0]
+    row_index, row = next(
+        (i, row) for i, row in enumerate(table.grid) if row[0] == "其中：营业收入"
+    )
+    assert row[2:] == ["147,159,277.43", "135,067,945.88"]
+    assert (table.unit, table.scale) == ("元", 1)
+    assert table.pages == [2, 3]
+    assert table.row_pages[row_index] == [2]
+    assert table.row_bboxes[row_index][2] is not None
+    assert table.extractor is Extractor.PDF_LINES
+    assert not table.quality.needs_review
+    from app.facts.extractor import extract_facts
+
+    candidates, _gaps = extract_facts(result.tables, result.blocks)
+    current = [
+        c
+        for c in candidates
+        if c.metric_code == "total_revenue" and str(c.period_end) == "2024-12-31"
+    ]
+    assert len(current) == 1
+    assert str(current[0].value) == "147159277.43"
+    assert (str(current[0].period_start), current[0].currency) == ("2024-01-01", "CNY")
+    # The fragmented lines view remains a visible failure, rather than having
+    # its threshold lowered to admit the damaged grid.
+    assert any("numeric_ratio_below_0.15" in warning for warning in result.warnings)
+
+
+@pytest.mark.parametrize("case", ["missing", "different_year", "interim", "unqualified_title"])
+def test_bare_year_needs_the_matching_full_report_period_and_primary_statement(case):
+    pytest.importorskip("pymupdf")
+    from app.ingest import parse_pdf
+    from app.ingest.periods import detect_period_columns
+
+    raw = (
+        Path(__file__).parent / "fixtures/acquisition/832885-income-pages5-70-71.pdf"
+    ).read_bytes()
+    table = parse_pdf(raw).tables[0]
+    if case == "missing":
+        table.quality.extraction_parameters.clear()
+    elif case == "different_year":
+        table.quality.extraction_parameters.update(
+            report_period_start="2025-01-01", report_period_end="2025-12-31"
+        )
+    elif case == "interim":
+        table.grid[0][0] = "项目 第一季度"
+    else:
+        table.title = "利润分析"
+    assert detect_period_columns(table)[2].period_start is None
+
+
+def test_strict_lines_is_supplementary_and_keeps_quality_gate():
+    pymupdf = pytest.importorskip("pymupdf")
+    from app.ingest import parse_pdf
+
+    with pymupdf.open() as document:
+        page = document.new_page()
+        # A low-density text-only grid must still be rejected by every view.
+        for y in (80, 110, 140):
+            page.draw_line((40, y), (350, y))
+        for x in (40, 240, 350):
+            page.draw_line((x, 80), (x, 140))
+        for y, label, value in ((100, "Label", "Text"), (130, "Other label", "More text")):
+            page.insert_text((50, y), label)
+            page.insert_text((250, y), value)
+        raw = document.tobytes()
+    extracted = extract_pages(raw)
+    assert any(
+        t.quality.extraction_parameters == {"strategy": "lines_strict"} for t in extracted.tables
+    )
+    parsed = parse_pdf(raw)
+    assert not parsed.tables
+    assert any("Label" in (b.text or "") for b in parsed.blocks)
+
+
+def test_numbered_original_statement_and_glossary_keep_both_revenue_periods():
+    from decimal import Decimal
+
+    pytest.importorskip("pymupdf")
+    from app.facts.extractor import extract_facts
+    from app.ingest import parse_pdf
+
+    raw = (
+        Path(__file__).parent / "fixtures/acquisition/002353-income-pages5-110-111.pdf"
+    ).read_bytes()
+    parsed = parse_pdf(raw)
+    candidates, _gaps = extract_facts(parsed.tables, parsed.blocks)
+    revenue = [candidate for candidate in candidates if candidate.metric_code == "total_revenue"]
+    assert {(str(c.period_end), c.value) for c in revenue} == {
+        ("2024-12-31", Decimal("13354918639.62")),
+        ("2023-12-31", Decimal("13912093668.10")),
+    }
+    assert all(
+        (c.currency, c.unit, c.scale, c.scope) == ("CNY", "元", 1, "consolidated") for c in revenue
+    )
+    assert all(c.source_authority == "statement" for c in revenue)
+    assert all(c.source_cell is not None for c in revenue)
+
+
+def test_spaced_number_and_single_unit_glossary_keep_original_revenue():
+    from decimal import Decimal
+
+    pytest.importorskip("pymupdf")
+    from app.facts.extractor import extract_facts
+    from app.ingest import parse_pdf
+
+    raw = (
+        Path(__file__).parent / "fixtures/acquisition/002050-income-pages5-90-91.pdf"
+    ).read_bytes()
+    parsed = parse_pdf(raw)
+    candidates, _gaps = extract_facts(parsed.tables, parsed.blocks)
+    revenue = [candidate for candidate in candidates if candidate.metric_code == "total_revenue"]
+    assert {(str(c.period_end), c.value) for c in revenue} == {
+        ("2024-12-31", Decimal("27947164515.93")),
+        ("2023-12-31", Decimal("24557802066.59")),
+    }
+    assert all(
+        (c.currency, c.unit, c.scale, c.scope) == ("CNY", "元", 1, "consolidated") for c in revenue
+    )
+    assert all(c.source_authority == "statement" for c in revenue)
+    assert all(c.source_cell is not None for c in revenue)
+
+
+def test_repeated_unit_prefix_in_original_glossary_keeps_currency():
+    from decimal import Decimal
+
+    pytest.importorskip("pymupdf")
+    from app.facts.extractor import extract_facts
+    from app.ingest import parse_pdf
+
+    raw = (
+        Path(__file__).parent / "fixtures/acquisition/002008-income-pages5-77-78.pdf"
+    ).read_bytes()
+    parsed = parse_pdf(raw)
+    candidates, _gaps = extract_facts(parsed.tables, parsed.blocks)
+    revenue = [candidate for candidate in candidates if candidate.metric_code == "total_revenue"]
+    assert {(str(c.period_end), c.value) for c in revenue} == {
+        ("2024-12-31", Decimal("14771215354.04")),
+        ("2023-12-31", Decimal("14091101814.42")),
+    }
+    assert all(
+        (c.currency, c.unit, c.scale, c.scope) == ("CNY", "元", 1, "consolidated") for c in revenue
+    )
+    assert all(c.source_authority == "statement" for c in revenue)
+    assert all(c.source_cell is not None for c in revenue)
+
+
+def test_explicit_presentation_currency_in_original_accounting_policy():
+    from decimal import Decimal
+
+    pytest.importorskip("pymupdf")
+    from app.facts.extractor import extract_facts
+    from app.ingest import parse_pdf
+
+    raw = (
+        Path(__file__).parent / "fixtures/acquisition/002236-income-pages147-148-164.pdf"
+    ).read_bytes()
+    parsed = parse_pdf(raw)
+    candidates, _gaps = extract_facts(parsed.tables, parsed.blocks)
+    revenue = [candidate for candidate in candidates if candidate.metric_code == "total_revenue"]
+    assert {(str(c.period_end), c.value) for c in revenue} == {
+        ("2024-12-31", Decimal("32180931827.17")),
+        ("2023-12-31", Decimal("32218317636.77")),
+    }
+    assert all(
+        (c.currency, c.unit, c.scale, c.scope) == ("CNY", "元", 1, "consolidated") for c in revenue
+    )
+    assert all(c.source_authority == "statement" for c in revenue)
+    assert all(c.source_cell is not None for c in revenue)

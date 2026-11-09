@@ -25,6 +25,9 @@ _CN_NOTE_PARENTHESIZED = re.compile(
     r"^[（(][一二三四五六七八九十]+[）)]\s*\d{1,3}"
     r"(?:[,，]\s*[（(][一二三四五六七八九十]+[）)]\s*\d{1,3})*$"
 )
+_CN_NOTE_SUBITEM = re.compile(
+    r"^[一二三四五六七八九十]+、(?:（[一二三四五六七八九十]+）|\([一二三四五六七八九十]+\))$"
+)
 _PER_SHARE_UNIT = re.compile(r"[（(]\s*(?:人民币)?元\s*/\s*(?:股|每股)\s*[）)]$")
 _ALLOWANCE_AMOUNT = r"\$(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
 _RECEIVABLE_NET_ALLOWANCES = re.compile(
@@ -159,7 +162,9 @@ def pdf_row_error(
             # 例如“43 (”：括号被抽表边界带进附注格，但本行原页完整金额已单独证明。
             continue
         if col < min(value_cols, default=table.n_cols) and (
-            _CN_NOTE.fullmatch(cell.strip()) or _CN_NOTE_PARENTHESIZED.fullmatch(cell.strip())
+            _CN_NOTE.fullmatch(cell.strip())
+            or _CN_NOTE_PARENTHESIZED.fullmatch(cell.strip())
+            or _CN_NOTE_SUBITEM.fullmatch(re.sub(r"\s+", "", cell))
         ):
             continue
         if parse_number(cell) is None and cell.strip() not in normalize_label(raw_label):

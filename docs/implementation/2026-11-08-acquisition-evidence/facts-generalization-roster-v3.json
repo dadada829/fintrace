@@ -1,0 +1,102 @@
+{
+  "version": "acquisition-facts-generalization-roster-v3",
+  "registered_on": "2026-11-08",
+  "scope": "ADR-0072 explicit issuer registration and fact processing; annual consolidated revenue question across SSE, SZSE and BSE",
+  "positive_contract": [
+    "acquisition remains parse_only until an explicit fact-production request",
+    "published verified namespace and code bind the existing fact producer to an entity",
+    "original-source replay and existing P2 quality checks still run",
+    "the natural-language answer agrees with the separately frozen original annual consolidated revenue cell, period, scope, currency and scale",
+    "repeat requests and worker restart preserve the job and do not duplicate active facts",
+    "zero model requests"
+  ],
+  "negative_contract": [
+    "no identity handoff without a creator-owned completed and content-verified acquisition",
+    "replayed explicit identifier conflicts cannot be overwritten",
+    "manual legacy-entity resolution retains the verified issuer identifier",
+    "ordinary uploads retain their existing behavior"
+  ],
+  "development": [
+    {
+      "namespace": "cn-sse",
+      "code": "603195",
+      "name": "公牛集团",
+      "fiscal_year": 2024,
+      "exposure": "current user-flow development; reference already read"
+    },
+    {
+      "namespace": "cn-sse",
+      "code": "600519",
+      "name": "贵州茅台",
+      "fiscal_year": 2024,
+      "exposure": "existing P2 and acquisition development"
+    },
+    {
+      "namespace": "cn-szse",
+      "code": "000001",
+      "name": "平安银行",
+      "fiscal_year": 2024,
+      "exposure": "existing P2 and acquisition development"
+    },
+    {
+      "namespace": "cn-bse",
+      "code": "835185",
+      "name": "贝特瑞",
+      "fiscal_year": 2024,
+      "exposure": "existing acquisition development"
+    },
+    {
+      "namespace": "cn-bse",
+      "code": "832885",
+      "name": "星辰科技",
+      "fiscal_year": 2024,
+      "exposure": "First acquisition failed; subsequently used to repair cover/company-table and strict-line extraction rules."
+    }
+  ],
+  "independent_first_measurement_candidates": [
+    {
+      "namespace": "cn-sse",
+      "code": "601919",
+      "name": "中远海控",
+      "fiscal_year": 2024
+    },
+    {
+      "namespace": "cn-szse",
+      "code": "002353",
+      "name": "杰瑞股份",
+      "fiscal_year": 2024
+    },
+    {
+      "namespace": "cn-bse",
+      "code": "832225",
+      "name": "利通科技",
+      "fiscal_year": 2024,
+      "status": "registered before official directory lookup, download, reference and measurement; qualification pending"
+    },
+    {
+      "namespace": "cn-bse",
+      "code": "835179",
+      "name": "凯德石英",
+      "fiscal_year": 2024,
+      "status": "registered before official lookup, download, reference and measurement; qualification pending"
+    }
+  ],
+  "exposure_audit": "Names and codes only appeared in the ADR-0072 reserved roster and its implementation note in the searched tracked tests/scripts/docs. Numeric embedding-vector substring matches are not source exposure. Existing protected P3/P5 evaluation sets are excluded.",
+  "independence_rule": "Freeze the candidate and original reference before fact measurement. A company used to repair a rule becomes development and its original independent failure stays in the denominator; no first-measurement success may be claimed for its repair rerun.",
+  "gate_boundary": "This is a scoped identity/facts/answers generalization check, not closure of ADR-0072 G1/G2, production startup, P5 analysis, or full-market coverage.",
+  "amendment": "832885 first independent acquisition failed at content proof; issuer table/cover and PDF income grid used for general rule repair. Original failure retained; repaired runs are development only.",
+  "independent_failures_retained": [
+    {
+      "namespace": "cn-bse",
+      "code": "832885",
+      "original_role": "independent first measurement",
+      "acquisition": "failed: issuer_identity_unproven_or_conflicting; cover_fiscal_year_unproven_or_conflicting",
+      "facts": "not reached; discovered low-quality income grid during diagnosis",
+      "new_role": "development",
+      "source_sha256": "ef05810ea43551a1cab731526fa6c1529808fccb1fbf04f1e7fea8a08d553e1d"
+    }
+  ],
+  "replacement_exposure_audit": "Before registration, exact name/code searches in tests/scripts/docs returned no matches. Readable backend/var source metadata also had no match; p1-pytest-cache and p1-pytest-temp could not be read. Not a claim of exhaustive inaccessible-cache audit.",
+  "amendment_v3": "832225 independently acquired source has image-only primary financial statements; retain its outcome and reference, do not repair source reconstruction in this identity/facts handoff task. Add a separately registered native-table candidate; no source substitution or removed denominator.",
+  "additional_exposure_audit": "凯德石英 name absent in searched tests/scripts/docs. Numeric substrings 835179 occurred only as unrelated financial amounts in other issuers, not a source registration. No independent qualification claim based on protected or inaccessible caches."
+}

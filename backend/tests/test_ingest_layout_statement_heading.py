@@ -2,10 +2,30 @@
 
 from pathlib import Path
 
+import pytest
+
 from app.facts.authority import table_authority
 from app.ingest.parser import parse_document
 
 FIXTURE = Path(__file__).parent / "fixtures/p3/original-source-context-v1/intel-layout-heading.html"
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("3、合并利润表", True),
+        ("3 、合并利润表", True),
+        ("三、合并利润表", True),
+        ("3. 合并利润表", True),
+        ("3、请参见合并利润表", False),
+        ("3、合并利润表中的收入分析", False),
+        ("3、合并利润表（摘要）说明", False),
+    ],
+)
+def test_numbered_titles_still_require_a_complete_standalone_heading(text, expected):
+    from app.ingest.statements import is_statement_title_line
+
+    assert is_statement_title_line(text, "合并利润表") is expected
 
 
 def parse(html: str):

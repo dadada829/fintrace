@@ -1,0 +1,189 @@
+{
+  "version": "acquisition-facts-generalization-roster-v7",
+  "registered_on": "2026-11-08",
+  "scope": "ADR-0072 explicit issuer registration and fact processing; annual consolidated revenue question across SSE, SZSE and BSE",
+  "positive_contract": [
+    "acquisition remains parse_only until an explicit fact-production request",
+    "published verified namespace and code bind the existing fact producer to an entity",
+    "original-source replay and existing P2 quality checks still run",
+    "the natural-language answer agrees with the separately frozen original annual consolidated revenue cell, period, scope, currency and scale",
+    "repeat requests and worker restart preserve the job and do not duplicate active facts",
+    "zero model requests"
+  ],
+  "negative_contract": [
+    "no identity handoff without a creator-owned completed and content-verified acquisition",
+    "replayed explicit identifier conflicts cannot be overwritten",
+    "manual legacy-entity resolution retains the verified issuer identifier",
+    "ordinary uploads retain their existing behavior"
+  ],
+  "development": [
+    {
+      "namespace": "cn-sse",
+      "code": "603195",
+      "name": "公牛集团",
+      "fiscal_year": 2024,
+      "exposure": "current user-flow development; reference already read"
+    },
+    {
+      "namespace": "cn-sse",
+      "code": "600519",
+      "name": "贵州茅台",
+      "fiscal_year": 2024,
+      "exposure": "existing P2 and acquisition development"
+    },
+    {
+      "namespace": "cn-szse",
+      "code": "000001",
+      "name": "平安银行",
+      "fiscal_year": 2024,
+      "exposure": "existing P2 and acquisition development"
+    },
+    {
+      "namespace": "cn-bse",
+      "code": "835185",
+      "name": "贝特瑞",
+      "fiscal_year": 2024,
+      "exposure": "existing acquisition development"
+    },
+    {
+      "namespace": "cn-bse",
+      "code": "832885",
+      "name": "星辰科技",
+      "fiscal_year": 2024,
+      "exposure": "First acquisition failed; subsequently used to repair cover/company-table and strict-line extraction rules."
+    },
+    {
+      "namespace": "cn-szse",
+      "code": "002353",
+      "name": "杰瑞股份",
+      "fiscal_year": 2024,
+      "exposure": "Independent fact measurement failed; numbered heading and glossary currency were used to repair common rules."
+    },
+    {
+      "namespace": "cn-szse",
+      "code": "002050",
+      "name": "三花智控",
+      "fiscal_year": 2024,
+      "status": "registered before lookup/download/reference/measurement; qualification pending",
+      "exposure": "v4 first fact measurement failed; spaced numeric heading and single-unit glossary used to fix common rules"
+    },
+    {
+      "namespace": "cn-szse",
+      "code": "002008",
+      "name": "大族激光",
+      "fiscal_year": 2024,
+      "status": "registered before official directory lookup/download/reference/fact measurement; no exact company or issuer-code declaration in searched tracked tests/scripts/docs",
+      "exposure": "v5 first fact measurement failed (currency missing); repeated 单位： glossary prefixes used for common rule repair"
+    },
+    {
+      "namespace": "cn-szse",
+      "code": "002236",
+      "name": "大华股份",
+      "fiscal_year": 2024,
+      "status": "registered before official directory lookup/download/reference/measurement; exact company or issuer declaration absent from searched tracked tests/scripts/docs",
+      "exposure": "v6 first fact measurement failed; explicit 本财务报表以人民币列示 declaration used to fix presentation-currency recognition"
+    }
+  ],
+  "independent_first_measurement_candidates": [
+    {
+      "namespace": "cn-sse",
+      "code": "601919",
+      "name": "中远海控",
+      "fiscal_year": 2024
+    },
+    {
+      "namespace": "cn-bse",
+      "code": "832225",
+      "name": "利通科技",
+      "fiscal_year": 2024,
+      "status": "registered before official directory lookup, download, reference and measurement; qualification pending"
+    },
+    {
+      "namespace": "cn-bse",
+      "code": "835179",
+      "name": "凯德石英",
+      "fiscal_year": 2024,
+      "status": "registered before official lookup, download, reference and measurement; qualification pending"
+    },
+    {
+      "namespace": "cn-bse",
+      "code": "833533",
+      "name": "骏创科技",
+      "fiscal_year": 2024,
+      "status": "registered before lookup/download/reference/measurement; qualification pending"
+    }
+  ],
+  "exposure_audit": "Names and codes only appeared in the ADR-0072 reserved roster and its implementation note in the searched tracked tests/scripts/docs. Numeric embedding-vector substring matches are not source exposure. Existing protected P3/P5 evaluation sets are excluded.",
+  "independence_rule": "Freeze the candidate and original reference before fact measurement. A company used to repair a rule becomes development and its original independent failure stays in the denominator; no first-measurement success may be claimed for its repair rerun.",
+  "gate_boundary": "This is a scoped identity/facts/answers generalization check, not closure of ADR-0072 G1/G2, production startup, P5 analysis, or full-market coverage.",
+  "amendment": "All seven original failures remain in the cumulative first-measurement denominator. Final retained independent samples are 601919 and 833533; SZSE independent positive coverage is still missing and full G1/G2 cannot close. No additional sample quota or market-wide claim is introduced.",
+  "independent_failures_retained": [
+    {
+      "namespace": "cn-bse",
+      "code": "832885",
+      "original_role": "independent first measurement",
+      "acquisition": "failed: issuer_identity_unproven_or_conflicting; cover_fiscal_year_unproven_or_conflicting",
+      "facts": "not reached; discovered low-quality income grid during diagnosis",
+      "new_role": "development",
+      "source_sha256": "ef05810ea43551a1cab731526fa6c1529808fccb1fbf04f1e7fea8a08d553e1d"
+    },
+    {
+      "namespace": "cn-szse",
+      "code": "002353",
+      "original_role": "independent first measurement",
+      "acquisition": "passed",
+      "facts": "failed: no consolidated revenue fact; heading and currency not recognized; 0 facts written",
+      "new_role": "development"
+    },
+    {
+      "namespace": "cn-bse",
+      "code": "832225",
+      "original_role": "independent first measurement",
+      "acquisition": "failed: image-only title/issuer and primary statements not proven after full P1/OCR",
+      "facts": "not reached",
+      "new_role": "independent failure retained; no rule repair"
+    },
+    {
+      "namespace": "cn-bse",
+      "code": "835179",
+      "original_role": "independent first measurement",
+      "acquisition": "failed: annual-report title is an image; cover year alone does not prove report type",
+      "facts": "not reached",
+      "new_role": "independent failure retained; no rule repair"
+    },
+    {
+      "namespace": "cn-szse",
+      "code": "002050",
+      "original_role": "independent first measurement",
+      "acquisition": "completed",
+      "facts": "v4 succeeded with zero facts; scope/currency incomplete",
+      "new_role": "development",
+      "source_sha256": "4f5d1b40f0856c4bcb16a46b7149ef94a1e36e23e7699f180063ca7cc658d763"
+    },
+    {
+      "namespace": "cn-szse",
+      "code": "002008",
+      "original_role": "independent first measurement",
+      "acquisition": "completed",
+      "facts": "v5 zero facts; missing currency despite explicit glossary",
+      "new_role": "development",
+      "source_sha256": "cdd6a6642387b2620298e6c0fa9ad6288eb74b29c762663ed17bf929fed48469"
+    },
+    {
+      "namespace": "cn-szse",
+      "code": "002236",
+      "original_role": "independent first measurement",
+      "acquisition": "completed",
+      "facts": "v6 zero facts; explicit presentation currency not recognized",
+      "new_role": "development",
+      "source_sha256": "493c32cc390bf5b5ddbdfc1105347a58d840b90518b94c83fad91b760f065f2d"
+    }
+  ],
+  "replacement_exposure_audit": "Before registration, exact name/code searches in tests/scripts/docs returned no matches. Readable backend/var source metadata also had no match; p1-pytest-cache and p1-pytest-temp could not be read. Not a claim of exhaustive inaccessible-cache audit.",
+  "amendment_v3": "832225 independently acquired source has image-only primary financial statements; retain its outcome and reference, do not repair source reconstruction in this identity/facts handoff task. Add a separately registered native-table candidate; no source substitution or removed denominator.",
+  "additional_exposure_audit": "凯德石英 name absent in searched tests/scripts/docs. Numeric substrings 835179 occurred only as unrelated financial amounts in other issuers, not a source registration. No independent qualification claim based on protected or inaccessible caches.",
+  "amendment_v4": "002353 first fact measurement failed; numbered primary-statement title and explicit glossary currency used for repair. Retain v2 failure and move company to development. Image-only primary statements (832225) and image annual-cover title (835179) remain observed independent failures; no OCR structure/cover-reconstruction repair or pass claimed.",
+  "additional_exposure_audit_v4": "Exact company names not present in searched tests/scripts/docs. Numeric code substrings inspected separately; unrelated numbers are not issuer exposure. Protected evaluation sources excluded; no inaccessible-cache audit claim.",
+  "registered_at": "2026-11-09T03:25:19.742523+00:00",
+  "predecessor_sha256": "59473713c4623ecb14bc3adbabdaee492d954811272ab6da1ee8bdb04c99a753"
+}

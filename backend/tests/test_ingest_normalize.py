@@ -221,6 +221,27 @@ class TestUnitAndScale:
 
 
 class TestCurrencyAndPeriod:
+    @pytest.mark.parametrize(
+        "text,expected",
+        [
+            ("元\n指\n人民币元", "CNY"),
+            ("本财务报表以人民币列示。", "CNY"),
+            ("本合并财务报表以美元列报。", "USD"),
+            ("元 指 人民币元、美元万元", None),
+            ("单位：元、单位：万元 指 单位：人民币元、单位：人民币万元", "CNY"),
+            ("单位：元、单位：万元 指 单位：人民币元、单位：美元万元", None),
+            ("元、万元、亿元\n指\n人民币元、人民币万元、人民币亿元", "CNY"),
+            ("元、万元 指 人民币元、人民币万元", "CNY"),
+            ("元、万元、\n指\n人民币元、人民币万元", "CNY"),
+            ("本公司以人民币为记账本位币", None),
+            ("境外子公司以美元为记账本位币", None),
+            ("金额以人民币元列示的例子", None),
+            ("元、万元 指 人民币元、美元万元", None),
+        ],
+    )
+    def test_glossary_defines_report_units_but_functional_currency_does_not(self, text, expected):
+        assert detect_report_currency(text) == expected
+
     def test_currency_detected(self):
         assert detect_currency("单位：人民币千元") == "CNY"
         assert detect_currency("USD $") == "USD"

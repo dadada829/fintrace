@@ -41,6 +41,7 @@ from app.db.models.index_jobs import IndexJob
 from app.db.models.ingest import Block, Document, Page, Table, TableCell
 from app.db.models.jobs import IngestJob
 from app.embed.client import EmbeddingClient
+from app.facts.production import producer_digest
 from app.gating.identity import load_principal, new_token, upsert_principal
 from app.ingest.jobs import IngestRuntime
 from app.runs import repository as core
@@ -64,13 +65,21 @@ def candidate() -> dict:
                 "app/runs/repository.py",
                 "app/api/product_access.py",
                 "app/ingest/jobs.py",
+                "app/api/routers/fact_production.py",
+                "app/api/routers/upload_product.py",
+                "app/facts/production.py",
             )
         ),
     ]
-    return {
+    result = {
         str(p.relative_to(ROOT)).replace("\\", "/"): hashlib.sha256(p.read_bytes()).hexdigest()
         for p in paths
     }
+    result["facts_producer_sha256"] = producer_digest()
+    for name in ("acquisition_workflow_probe.py", "acquisition_consumer_probe.py"):
+        path = ROOT / "scripts" / name
+        result["scripts/" + name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return result
 
 
 async def probe(args: argparse.Namespace) -> dict:
@@ -85,7 +94,7 @@ async def probe(args: argparse.Namespace) -> dict:
     if not state_path.exists():
         request = AcquisitionRequest(
             request_id=uuid.uuid4(),
-            issuer=IssuerKey(namespace="cn-sse", value=args.code),
+            issuer=IssuerKey(namespace=args.namespace, value=args.code),
             fiscal_year=args.year,
             as_of=datetime.now(UTC),
         )
@@ -112,7 +121,7 @@ async def probe(args: argparse.Namespace) -> dict:
                     "replay no HTTP",
                     "parse_only is not Q&A readiness",
                 ],
-                "sample_role": "new user-flow development sample; not independent G1/G2",
+                "sample_role": args.sample_role,
             },
         )
     state = json.loads(state_path.read_bytes())
@@ -124,6 +133,15 @@ async def probe(args: argparse.Namespace) -> dict:
         raise ValueError("冻结候选、来源或验收库已变化；不能混用原测量")
     request = AcquisitionRequest.model_validate(state["request"])
     issuer_path = args.output / "issuer.json"
+    if not issuer_path.exists() and args.issuer_record:
+        raw = args.issuer_record.read_bytes()
+        reused = json.loads(raw)
+        reused["reuse"] = {
+            "record_path": str(args.issuer_record),
+            "record_sha256": hashlib.sha256(raw).hexdigest(),
+            "note": "reuse directory evidence only; original source_usage retained, not new HTTP",
+        }
+        save(issuer_path, reused)
     if not issuer_path.exists():
         directory_id = state["directory_task_id"]
         source.register_task(
@@ -187,17 +205,24 @@ async def probe(args: argparse.Namespace) -> dict:
         "question": state["question"],
         "database": database,
         "candidate": state["candidate"],
-        "development_only": True,
+        "sample_role": state["sample_role"],
         "natural_language_endpoint_tested": False,
         "g1_closed": False,
         "g2_closed": False,
+        "directory_input": json.loads(issuer_path.read_bytes()),
     }
     try:
         await runtime.start()
         job = await runtime.create_request(
-            creator=state["creator"], principal=principal, request=request, issuer=issuer
+            creator=state["creator"],
+            principal=principal,
+            request=request,
+            issuer=issuer,
         )
-        report["acquisition_id"], report["run_id"] = str(job.acquisition_id), str(job.run_id)
+        report["acquisition_id"], report["run_id"] = (
+            str(job.acquisition_id),
+            str(job.run_id),
+        )
         before = source.usage(str(job.acquisition_id))
         report["source_usage_before"] = before
         worker = RunWorker(
@@ -297,7 +322,14 @@ async def probe(args: argparse.Namespace) -> dict:
                 if binding.doc_id is not None:
                     doc_id = binding.doc_id
                     report["counts"] = {}
-                    for model in (Page, Block, Table, Chunk, FactProductionJob, IndexJob):
+                    for model in (
+                        Page,
+                        Block,
+                        Table,
+                        Chunk,
+                        FactProductionJob,
+                        IndexJob,
+                    ):
                         report["counts"][model.__tablename__] = await session.scalar(
                             select(func.count()).select_from(model).where(model.doc_id == doc_id)
                         )
@@ -313,12 +345,16 @@ async def probe(args: argparse.Namespace) -> dict:
             factory, AccessEntry(principal=state["creator"], token_sha256="0" * 64)
         )
         others = await allowed_documents(
-            factory, AccessEntry(principal="different-workflow-user", token_sha256="1" * 64)
+            factory,
+            AccessEntry(principal="different-workflow-user", token_sha256="1" * 64),
         )
         report["creator_doc_ids"] = sorted(map(str, mine))
         report["other_doc_ids"] = sorted(map(str, others))
         replay = await runtime.create_request(
-            creator=state["creator"], principal=principal, request=request, issuer=issuer
+            creator=state["creator"],
+            principal=principal,
+            request=request,
+            issuer=issuer,
         )
         report["create_replay_same_acquisition"] = replay.acquisition_id == job.acquisition_id
         report["full_qa_readiness_proven"] = False
@@ -351,8 +387,13 @@ def main():
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--sha256", required=True)
     parser.add_argument("--database-record", type=Path, required=True)
+    parser.add_argument(
+        "--issuer-record", type=Path, help="Reuse a frozen official directory record"
+    )
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--code", default="603195")
+    parser.add_argument("--namespace", choices=["cn-sse", "cn-szse", "cn-bse"], default="cn-sse")
+    parser.add_argument("--sample-role", default="development; not independent G1/G2")
     parser.add_argument("--year", type=int, default=2024)
     parser.add_argument(
         "--question",

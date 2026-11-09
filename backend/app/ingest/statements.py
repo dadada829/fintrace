@@ -74,6 +74,9 @@ def is_statement_title_line(text: str, core: str, *, registrant_name: str | None
     正文和附注提及报表名称，即使以名称结尾，也不能得到主表权威度。
     """
     normalized = normalize_text(text).casefold().strip(" .:")
+    # Numbered primary-statement headings are still standalone titles. Strip
+    # only the list marker; the rest must pass the same exact-title checks.
+    normalized = re.sub(r"^(?:[0-9]+|[一二三四五六七八九十]+)\s*[、．.]\s*", "", normalized)
     core = normalize_text(core).casefold().strip(" .:")
     if normalized == core:
         return True
