@@ -35,6 +35,7 @@
   line-height: 1.6;
 }
 
+
 * {
   box-sizing: border-box;
 }
@@ -521,7 +522,8 @@ html {
   white-space: nowrap;
 }
 
-.visually-hidden {
+.visually-hidden,
+.sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -2687,6 +2689,261 @@ summary {
 
   .cost-currency {
     min-width: 0;
+    width: 100%;
+  }
+}
+
+/* 年报获取：范围输入、处理进度与人工版本核对。 */
+.acquisition-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding: 0;
+  margin: 24px 0 0;
+  border: 0;
+}
+
+.acquisition-fields label,
+.acquisition-cutoff label,
+.acquisition-reason {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.acquisition-fields input,
+.acquisition-fields select {
+  width: 100%;
+}
+
+.acquisition-cutoff {
+  margin: 20px 0 24px;
+}
+
+.acquisition-cutoff label {
+  max-width: 360px;
+  margin-top: 12px;
+}
+
+.acquisition-cutoff p,
+.acquisition-create > p {
+  font-size: 0.9rem;
+}
+
+.acquisition-create > p {
+  margin: 0;
+}
+
+.acquisition-cutoff summary,
+.acquisition-cancel summary,
+.acquisition-result summary,
+.acquisition-records summary {
+  display: list-item;
+  width: fit-content;
+  min-height: 44px;
+  padding-block: 10px;
+  cursor: pointer;
+}
+
+.acquisition-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.acquisition-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.acquisition-name {
+  display: inline-block;
+  padding-block: 4px;
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.acquisition-name:hover {
+  text-decoration: underline;
+}
+
+.acquisition-list p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+}
+
+.acquisition-empty {
+  padding: 32px 0;
+  border-top: 1px solid var(--border);
+}
+
+.acquisition-empty h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.acquisition-empty p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.acquisition-back {
+  display: inline-block;
+  min-height: 44px;
+  margin-bottom: 12px;
+  padding-block: 10px;
+  font-size: 0.9rem;
+}
+
+.acquisition-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+
+.acquisition-status > span {
+  font-size: 0.85rem;
+}
+
+.acquisition-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0;
+  margin: 24px 0;
+  list-style: none;
+}
+
+.acquisition-steps li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.acquisition-steps li > span {
+  font-variant-numeric: tabular-nums;
+}
+
+.acquisition-steps li[data-complete="true"] {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.acquisition-steps li[aria-current="step"] {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.acquisition-action {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.acquisition-cancel {
+  margin-top: 12px;
+}
+
+.acquisition-candidates {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  margin: 20px 0;
+  border: 0;
+}
+
+.acquisition-reason {
+  margin-bottom: 20px;
+}
+
+.acquisition-reason textarea {
+  width: 100%;
+  min-height: 100px;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+}
+
+.acquisition-reason textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.acquisition-result .kv {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.acquisition-result .kv__item {
+  flex-wrap: wrap;
+}
+
+.acquisition-event-list {
+  display: grid;
+  gap: 20px;
+  padding-left: 24px;
+  overflow-wrap: anywhere;
+}
+
+.acquisition-event-list time {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.acquisition-event-list pre {
+  max-width: 100%;
+  overflow: auto;
+  padding: 12px;
+  background: var(--surface-2);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 900px) {
+  .acquisition-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .acquisition-create,
+  .acquisition-progress,
+  .acquisition-result,
+  .acquisition-confirmation {
+    padding: 18px;
+  }
+
+  .acquisition-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+  }
+
+  .acquisition-list li > div {
     width: 100%;
   }
 }

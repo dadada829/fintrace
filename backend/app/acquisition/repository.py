@@ -117,29 +117,54 @@ async def acquisition_view(
         binding = (
             await session.get(ReportDocumentBinding, job.binding_id) if job.binding_id else None
         )
-        available, source_reason = source_access(run.execution_config)
-        return {
-            "acquisition_id": job.acquisition_id,
-            "request_id": job.request_id,
-            "run_id": job.run_id,
-            "intent": job.intent,
-            "stage": job.stage,
-            "reason": job.reason,
-            "version": job.version,
-            "run_status": run.status,
-            "cancel_requested": run.cancel_requested_at is not None,
-            "created_at": job.created_at,
-            "processing_policy": "parse_only",
-            "access_granted": job.access_granted,
-            "consumption_allowed": job.access_granted and available,
-            "consumption_reason": source_reason,
-            "confirmation": job.confirmation,
-            "doc_id": binding.doc_id if binding and job.access_granted else None,
-            "ingest_job_id": job.ingest_job_id,
-            "binding_status": binding.status if binding else None,
-            "verification": binding.verification if binding else None,
-            "downstream": "事实处理、索引与分析需通过各自入口另行发起并查询就绪状态",
-        }
+        return _view(job, run, binding)
+
+
+async def list_acquisitions(
+    factory: core.Factory, *, creator: str, limit: int
+) -> list[dict[str, Any]]:
+    async with factory() as session:
+        rows = (
+            await session.execute(
+                select(AcquisitionJob, Run, ReportDocumentBinding)
+                .join(Run, Run.run_id == AcquisitionJob.run_id)
+                .outerjoin(
+                    ReportDocumentBinding,
+                    ReportDocumentBinding.binding_id == AcquisitionJob.binding_id,
+                )
+                .where(AcquisitionJob.creator == creator)
+                .order_by(AcquisitionJob.created_at.desc(), AcquisitionJob.acquisition_id.desc())
+                .limit(limit)
+            )
+        ).all()
+        return [_view(job, run, binding) for job, run, binding in rows]
+
+
+def _view(job: AcquisitionJob, run: Run, binding: ReportDocumentBinding | None) -> dict[str, Any]:
+    available, source_reason = source_access(run.execution_config)
+    return {
+        "acquisition_id": job.acquisition_id,
+        "request_id": job.request_id,
+        "run_id": job.run_id,
+        "intent": job.intent,
+        "issuer_name": job.issuer_record["name"],
+        "stage": job.stage,
+        "reason": job.reason,
+        "version": job.version,
+        "run_status": run.status,
+        "cancel_requested": run.cancel_requested_at is not None,
+        "created_at": job.created_at,
+        "processing_policy": "parse_only",
+        "access_granted": job.access_granted,
+        "consumption_allowed": job.access_granted and available,
+        "consumption_reason": source_reason,
+        "confirmation": job.confirmation,
+        "doc_id": binding.doc_id if binding and job.access_granted else None,
+        "ingest_job_id": job.ingest_job_id,
+        "binding_status": binding.status if binding else None,
+        "verification": binding.verification if binding else None,
+        "downstream": "事实处理、索引与分析需通过各自入口另行发起并查询就绪状态",
+    }
 
 
 async def create_acquisition(

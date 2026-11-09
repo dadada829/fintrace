@@ -86,6 +86,17 @@ async def get(request: Request, acquisition_id: uuid.UUID) -> dict[str, Any]:
     )
 
 
+@router.get("/report-acquisitions", summary="查看本人最近的年报获取任务")
+async def list_recent(
+    request: Request, limit: int = Query(default=50, ge=1, le=100)
+) -> dict[str, Any]:
+    await _principal(request, Permission.VIEW)
+    items = await repository.list_acquisitions(
+        _runtime(request).factory, creator=_creator(request), limit=limit
+    )
+    return {"acquisitions": items, "limit": limit}
+
+
 @router.get("/report-acquisitions/{acquisition_id}/candidates", summary="查看本人任务的冻结候选")
 async def candidates(request: Request, acquisition_id: uuid.UUID) -> dict[str, Any]:
     await _principal(request, Permission.VIEW)

@@ -200,6 +200,9 @@ async def test_inline_app_publishes_parse_only_and_survives_reconstruction(
         assert status["stage"] == "completed" and status["access_granted"]
         assert status["binding_status"] == "content_verified"
         assert status["doc_id"] is not None
+        recent = (await client.get("/api/v1/report-acquisitions")).json()["data"]
+        assert recent["acquisitions"] == [status]
+        assert recent["limit"] == 50
         docs = (await client.get("/api/v1/product-documents")).json()["data"]["documents"]
         assert [d["doc_id"] for d in docs] == [status["doc_id"]]
         assert len(calls) == 3
@@ -212,6 +215,38 @@ async def test_inline_app_publishes_parse_only_and_survives_reconstruction(
         assert p1.processing_policy is ProcessingPolicy.PARSE_ONLY
         for model in (FactProductionJob, IndexJob, ProductModelCall):
             assert await session.scalar(select(func.count()).select_from(model)) == 0
+
+
+async def test_recent_acquisitions_names_order_limit_and_creator(
+    p6_factory, deployment, application
+):
+    source, args, config = deployment
+    await seed_principal(p6_factory)
+    async with application(source, config) as (_, client, calls):
+        assert (await client.get("/api/v1/report-acquisitions")).json()["data"][
+            "acquisitions"
+        ] == []
+        jobs = []
+        for year in (2023, 2024):
+            body = {**args["intent"], "request_id": str(uuid.uuid4()), "fiscal_year": year}
+            result = await client.post("/api/v1/report-acquisitions", json=body)
+            assert result.status_code == 202, result.text
+            jobs.append(result.json()["data"])
+        recent = (await client.get("/api/v1/report-acquisitions?limit=1")).json()["data"]
+        assert recent == {"acquisitions": [jobs[-1]], "limit": 1}
+        assert recent["acquisitions"][0]["issuer_name"] == args["issuer"]["name"]
+        all_recent = (await client.get("/api/v1/report-acquisitions")).json()["data"]
+        assert all_recent["acquisitions"] == list(reversed(jobs))
+        other = await client.get(
+            "/api/v1/report-acquisitions", headers={"Authorization": "Bearer " + OTHER_TOKEN}
+        )
+        assert other.status_code == 200
+        assert other.json()["data"]["acquisitions"] == []
+        for limit in (0, 101):
+            assert (
+                await client.get(f"/api/v1/report-acquisitions?limit={limit}")
+            ).status_code == 422
+        assert not calls
 
 
 async def test_concurrent_runtime_start_has_one_genesis(p6_factory, deployment):

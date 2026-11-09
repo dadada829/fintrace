@@ -1,0 +1,184 @@
+{
+  "version": "acquisition-ui-and-standalone-v1",
+  "baseline_commit": "7dd2aa5cce4a1fa4e6998b6f97efa379db32fda1",
+  "backend_app_sha256": "2745707c200ce84c2afb5ffaacba142596bc057bd1f1479eb3bf85dc07d55c0b",
+  "candidate_hashes_file": "evidence/candidate-hashes-v1.json",
+  "engineering": {
+    "passed_unique": 76,
+    "frontend_passed": 42,
+    "backend_passed": 34,
+    "failures": 0,
+    "skips": 0,
+    "frontend_groups": [
+      {
+        "file": "acquisitions.test.ts",
+        "passed": 20
+      },
+      {
+        "file": "session.test.ts",
+        "passed": 11
+      },
+      {
+        "file": "tasks-render.test.ts",
+        "passed": 11
+      }
+    ],
+    "backend_command": "pytest -m integration tests/test_acquisition_api_integration.py tests/test_acquisition_control_integration.py tests/test_acquisition_persistence_integration.py -k \"not standalone_worker_boots\"",
+    "prior_stage_results_added_to_denominator": false
+  },
+  "synthetic_browser": {
+    "passed": 10,
+    "checks": [
+      "creation-disconnect-retries-identical-frozen-request; keyboard-field-order",
+      "confirmation-disconnect-retries-identical-decision-and-version",
+      "confirmation-conflict-refreshes-authoritative-terminal-state",
+      "parse-retry-is-explicit-and-preserves-request-on-disconnect",
+      "all-three-terminal-states-offer-no-resume-or-cancel",
+      "incomplete-coverage-remains-unconfirmable",
+      "cancel-requires-explicit-second-action",
+      "source-disabled-history-and-cursor-based-event-reading",
+      "four-viewports-and-mobile-confirmation-have-no-horizontal-overflow",
+      "list-failure-is-visible-and-never-rendered-as-empty"
+    ],
+    "page_errors": [],
+    "viewports": [
+      1440,
+      768,
+      390,
+      360
+    ],
+    "visual_inspection": "desktop create, mobile confirmation, official completed desktop and mobile list images inspected"
+  },
+  "quality": {
+    "observation_kind": "results observed from actual tool runs; no reconstructed raw command output",
+    "frontend": {
+      "typecheck": true,
+      "directed_eslint": true,
+      "build_command": "npm run build -- --webpack",
+      "build_passed": true,
+      "default_turbopack_build": false,
+      "default_build_reason": "node_modules junction targets sibling worktree; Next package resolution failed",
+      "browser_build": "same successful production output",
+      "design_detector_findings": []
+    },
+    "backend": {
+      "ruff": true,
+      "format": true,
+      "mypy_source_files": 2,
+      "mypy_passed": true,
+      "full_backend_run": false
+    },
+    "initial_check_notes": [
+      "First frontend mock inferred a zero-argument tuple (TS2493) and an unused binding; corrected before final typecheck and 42-test result.",
+      "First mypy invocation had a wrong relative working path and did not inspect source; corrected invocation checked both changed modules."
+    ],
+    "live_probe_failures": [
+      {
+        "version": 1,
+        "reason": "browser TEMP directory EPERM; no acquisition request"
+      },
+      {
+        "version": 2,
+        "reason": "probe output directory existed after interrupted preparation; no acquisition request"
+      },
+      {
+        "version": 3,
+        "reason": "official acquisition succeeded; final UI locator matched two headings; no implementation change"
+      },
+      {
+        "version": 4,
+        "result": "same request and task after restart; remaining browser assertions passed; no new acquisition or parsing"
+      }
+    ]
+  },
+  "official": {
+    "sample_role": "603195 FY2024; already exposed; not independent G1/G2",
+    "acquisition_id": "0499bc6d-bee0-4346-a336-a76903123344",
+    "run_id": "4785c82f-feee-4005-aa3b-2c03cd11c96b",
+    "doc_id": "cca620c2-b6e7-4d4b-9d1c-be20c17de96f",
+    "source_deployment": "0789f58a0fc5452f9bff59d7961aaa75",
+    "file_sha256": "a99c2b87f0157db947574d0b037c9525741fccef41f32b2bd4ccf7eebe5f3ebc",
+    "pdf_bytes": 1515956,
+    "pdf_pages": 237,
+    "counts": {
+      "pages": 237,
+      "blocks": 4695,
+      "tables": 278,
+      "table_cells": 13011,
+      "chunks": 2026,
+      "fact_production_jobs": 0,
+      "index_jobs": 0,
+      "product_model_calls": 0
+    },
+    "http_usage": {
+      "http_requests": 3,
+      "confirmed_bytes": 1522305,
+      "unconfirmed_requests": 0,
+      "observed_bytes": 1522305
+    },
+    "steps": [
+      {
+        "logical_step_id": "discover",
+        "operation": "p6.tool@1",
+        "status": "succeeded",
+        "attempt": 1,
+        "error": null
+      },
+      {
+        "logical_step_id": "select",
+        "operation": "acquisition.select@1",
+        "status": "succeeded",
+        "attempt": 1,
+        "error": null
+      },
+      {
+        "logical_step_id": "download",
+        "operation": "acquisition.download@1",
+        "status": "succeeded",
+        "attempt": 1,
+        "error": null
+      },
+      {
+        "logical_step_id": "handoff",
+        "operation": "acquisition.handoff@1",
+        "status": "succeeded",
+        "attempt": 1,
+        "error": null
+      },
+      {
+        "logical_step_id": "verify",
+        "operation": "acquisition.verify@1",
+        "status": "succeeded",
+        "attempt": 1,
+        "error": null
+      }
+    ],
+    "standalone_worker_module": "app.runs.worker",
+    "actual_worker_instance": "wyh:36252:a44fe766",
+    "inline_worker": false,
+    "real_p1": true,
+    "same_request_after_restart": true,
+    "raw_persistence": "evidence/live-persistence-v1.json",
+    "original_source_unchanged": true,
+    "original_source_sha256": "0be90fc1d4907370d75c88a221d8fd99e96c5f76c94e9bdc7341a44c3543d4f3"
+  },
+  "boundaries": {
+    "business_database_writes": 0,
+    "paid_model_requests": 0,
+    "new_sql_roles": 0,
+    "temporary_database_count": 1,
+    "processing_policy": "parse_only",
+    "default_enabled": false,
+    "source_mode": "development",
+    "G1_closed": false,
+    "G2_closed": false,
+    "independent_samples": 0,
+    "remaining": [
+      "natural-language acquisition entry",
+      "official pause/multiple-version confirmation flow",
+      "image-source qualification",
+      "index/P5 consumption and source-disable controls",
+      "full cross-company independent G1/G2"
+    ]
+  }
+}
