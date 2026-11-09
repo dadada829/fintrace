@@ -1,0 +1,137 @@
+{
+  "status": "dev_false_positive_gate_failed_no_loadable_artifact",
+  "app_sha256": "7976cb168919bf4e9006e18218e8481a2e1915fe14448dffc9f2ea84b17eb618",
+  "ingestion_app_sha256": "0d67398badc1ad0102086502d26c52948b0d6ffcdb9a00073e883871237773fa",
+  "corpus_sha256": "82764e06eca6839daf58bc997ac4fff4a1314231debe113d92797cfc1a4fd02e",
+  "original_questions": {
+    "train_positive": 20,
+    "train_negative": 20,
+    "dev_positive": 10,
+    "dev_negative": 10,
+    "regression_positive": 2,
+    "regression_negative": 2
+  },
+  "candidate_coverage": {
+    "passed": 38,
+    "total": 38,
+    "original_train_positive": 20,
+    "natural_variants": 18,
+    "intent_mismatches": [],
+    "window": {
+      "narrative_lexical": 40,
+      "table_lexical": 30,
+      "narrative_vector": 40,
+      "table_vector": 30
+    },
+    "rrf_top_n": 100,
+    "rerank_top_n": 10,
+    "deliver_top_n": 8
+  },
+  "actual_delivery_precheck": {
+    "passed": 14,
+    "total": 14,
+    "actual_path": "rerank",
+    "previous_misses": 8,
+    "natural_variants": 6
+  },
+  "train": {
+    "registered": 40,
+    "score_counts": {
+      "positive": 20,
+      "negative": 20
+    },
+    "threshold": 0.8953128457069397,
+    "metrics": {
+      "registered": 40,
+      "positive": 20,
+      "negative": 20,
+      "unlabeled": 0,
+      "failed": 0,
+      "true_positive": 20,
+      "false_positive": 0,
+      "true_positive_rate": 1.0,
+      "false_positive_rate": 0.0,
+      "denominator_preserved": true
+    },
+    "complete_reference_support": 20,
+    "reused_new_corpus_precheck": 8,
+    "old_v1_scores_reused": 0
+  },
+  "dev": {
+    "registered": 20,
+    "status_counts": {
+      "executed": 20
+    },
+    "complete_reference_support": 10,
+    "expected_positive": 10,
+    "report": {
+      "schema_version": "score-calibration-validation-v1",
+      "path": "rerank",
+      "passed": false,
+      "result": {
+        "scored_counts": {
+          "positive": 10,
+          "negative": 10
+        },
+        "metrics": {
+          "registered": 20,
+          "positive": 10,
+          "negative": 10,
+          "unlabeled": 0,
+          "failed": 0,
+          "true_positive": 10,
+          "false_positive": 1,
+          "true_positive_rate": 1.0,
+          "false_positive_rate": 0.1,
+          "denominator_preserved": true
+        },
+        "passed": false,
+        "threshold": 0.8953128457069397,
+        "threshold_changed_on_dev": false
+      },
+      "train_sha256": "0b1ad382881450f4c38e695871c477c6f09c453034804c2b5bfc2c4de07667c5",
+      "validation_sha256": "920387b35c9387bdb21466f55a701a3a6e91b21673f21f7c2cfb034c4a0957d8",
+      "issuer_groups": [
+        "MSFT",
+        "NVDA"
+      ],
+      "threshold_changed_on_dev": false
+    },
+    "reused_executed_rows": 13,
+    "new_rows_after_budget_grant": 7
+  },
+  "regression": {
+    "registered": 4,
+    "executed": 0,
+    "reason": "complete Dev false positive rate 1/10 exceeds 5%; no qualified artifact"
+  },
+  "qualified_artifacts": 0,
+  "production_enabled": false,
+  "F02_closed": false,
+  "source_database_receipt": {
+    "database": "fintrace_upload_index_f20f2ca9edcf",
+    "questions": 8,
+    "calls": 9,
+    "corpus_unchanged": true
+  },
+  "source_ledger_sha256": "0be90fc1d4907370d75c88a221d8fd99e96c5f76c94e9bdc7341a44c3543d4f3",
+  "budget": {
+    "cap_cny": "6.86424580",
+    "new_reserved_or_known_cny": "2.04761032",
+    "remaining_cny": "4.81663548"
+  },
+  "checks": {
+    "pytest_passed": 258,
+    "failed": 0,
+    "skipped": 0,
+    "ruff_files": 2,
+    "mypy_files": 1,
+    "full_backend": false
+  },
+  "source_sha256": {
+    "backend/app/rag/query_analysis.py": "50003ee3c6f8825f0dd1ad4d5d9180d6cf1d078c483a027dbfcb9d8d9c15d978",
+    "backend/tests/test_rag_retrieval_query_focus.py": "5e40a7ccd13cba53ae8c9b544ff2f7bd82b79cb2f7b9cf2604d64c46aa3dce6f"
+  },
+  "interpretation": "development repair and held-out-issuer validation; natural variants are development regression, not independent samples; no production migration",
+  "next_step": "retain failed Dev as observed regression; improve general evidence completeness evaluation, freeze a new independent validation set before first measurement; never tune threshold on failed Dev"
+}

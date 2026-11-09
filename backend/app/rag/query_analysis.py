@@ -91,6 +91,11 @@ _DIAG_RE = re.compile(
 _NUMERIC_RE = re.compile(r"是多少|多少|金额|数值|多大|规模|有多少|how much|how many")
 _COMPUTE_MARK_RE = re.compile(r"计算|算一下|增长率|增长率是多少|compute|calculate")
 _DIRECT_VALUE_RE = re.compile(r"^\s*what\s+(?:is|are)\b", re.IGNORECASE)
+_POLICY_SUBJECT_RE = re.compile(
+    r"政策|方法|方式|计量基础|会计处理|确认原则|确认时点"
+    r"|\b(?:polic(?:y|ies)|methods?|accounting treatment|measurement basis|recognition criteria)\b",
+    re.IGNORECASE,
+)
 _SOURCE_LOOKUP_RE = re.compile(
     r"\b(?:locate|find|identify)\b[^.?!]*\b(?:source cell|row label|period header)\b"
     r"|定位[^。？！]*(?:原格|行标签|期间表头)",
@@ -103,11 +108,11 @@ _ADDITIONAL_DISCLOSURE_RE = re.compile(
     re.IGNORECASE,
 )
 _OPEN_DESCRIPTION_RE = re.compile(
-    r"\bhow\s+(?:does|do|did)\b|^\s*which\b|如何(?!看待)|哪些|分别怎样",
+    r"\bhow\s+(?:does|do|did)\b|^\s*which\b|如何(?!看待)|哪些|怎样|什么时候|何时|什么情况|哪(?:一)?种",
     re.IGNORECASE,
 )
 _DIAGNOSTIC_REQUEST_RE = re.compile(
-    r"是否|有没有问题|异常|对比|趋势|怎么样|如何看待|(?:质量|风险)如何|analyse|analyze|\bcompare\b",
+    r"是否|有没有问题|异常|对比|趋势|怎么样|如何看待|(?:质量|风险)(?:如何|怎样)|analyse|analyze|\bcompare\b",
     re.IGNORECASE,
 )
 
@@ -587,6 +592,22 @@ def _parse_comparison(text: str, current: PeriodWindow | None) -> Comparison | N
     return None
 
 
+def _asks_for_value(text: str, metric_code: str | None) -> bool:
+    # “What is revenue under the new policy” 的主语是金额；policy 只是后置条件。
+    subject = re.split(
+        r"\b(?:under|after|before|according\s+to|in\s+accordance\s+with)\b",
+        text,
+        maxsplit=1,
+        flags=re.IGNORECASE,
+    )[0]
+    return bool(
+        _NUMERIC_RE.search(text)
+        or (
+            metric_code and _DIRECT_VALUE_RE.search(text) and not _POLICY_SUBJECT_RE.search(subject)
+        )
+    )
+
+
 def _decide_intent(
     text: str,
     *,
@@ -604,14 +625,24 @@ def _decide_intent(
     就悄悄变成文本检索（F-02：不得使未解析的数值问题自动进入文本路径）。
     """
     main = re.split(r"[?？]", text, maxsplit=1)[0]
-    direct_value = bool(_NUMERIC_RE.search(main) or (metric_code and _DIRECT_VALUE_RE.search(main)))
+    direct_value = _asks_for_value(main, metric_code)
     if direct_value and _ADDITIONAL_DISCLOSURE_RE.search(text):
         return Intent.DIAGNOSTIC
     if not direct_value and _SOURCE_LOOKUP_RE.search(text):
         return Intent.TEXT_EVIDENCE
     if _WHY_RE.search(text):
         return Intent.TEXT_EVIDENCE
-    if _OPEN_DESCRIPTION_RE.search(text) and not _DIAGNOSTIC_REQUEST_RE.search(text):
+    if (
+        not direct_value
+        and _OPEN_DESCRIPTION_RE.search(text)
+        and not _DIAGNOSTIC_REQUEST_RE.search(text)
+    ):
+        return Intent.TEXT_EVIDENCE
+    if (
+        not direct_value
+        and _POLICY_SUBJECT_RE.search(main)
+        and not _DIAGNOSTIC_REQUEST_RE.search(text)
+    ):
         return Intent.TEXT_EVIDENCE
     if _DIAG_RE.search(text):
         return Intent.DIAGNOSTIC
@@ -736,9 +767,7 @@ def analyze(
 
     # 比较基期必须由最终合并后的期间推导，不能沿用覆盖之前的规则窗口。
     comparison = _parse_comparison(period_text, period)
-    looks_numeric = bool(
-        _NUMERIC_RE.search(text) or (metric_code and _DIRECT_VALUE_RE.search(text))
-    )
+    looks_numeric = _asks_for_value(text, metric_code)
 
     constraints = QueryConstraints(
         allowed_doc_ids=frozenset(explicit.allowed_doc_ids),
@@ -796,9 +825,35 @@ def disclosure_query(parsed: ParsedQuery) -> str:
     return text or parsed.query
 
 
+_REPORT_QUESTION_PREFIX = re.compile(
+    r"^\s*[^:：。！？?!\n]{0,100}?(?:年报|财报|报告)(?:中)?"
+    r"(?:如何|怎么)?(?:描述|披露|说明)(?:了)?"
+    r"(?:下列|以下|如下)(?:事项|问题|内容)\s*[:：]\s*"
+)
+_CITATION_REQUEST_SUFFIX = re.compile(
+    r"(?<=[。！？?!])\s*请(?:引用|提供|附上|给出)(?:相关)?"
+    r"(?:原文|出处|来源|引文|引用)(?:依据)?[。！？?!\s]*$"
+)
+_REPORT_LOCATOR_PREFIX = re.compile(
+    r"^\s*(?:在|根据|按照)?(?:这|该|本)(?:一|份)?(?:年报|财报|报告|文档)(?:里|中)?"
+    r"\s*[，,:：]?\s*"
+    r"|^\s*(?:in|according to)\s+(?:this|the)\s+(?:annual\s+)?report\s*[,;:]?\s*",
+    re.IGNORECASE,
+)
+
+
 def retrieval_query(parsed: ParsedQuery) -> str:
-    """定位原格的请求去掉操作性套话；仅使用用户已写出的科目别名与约束。"""
+    """检索只投影用户的业务问题；原问句及完整约束仍供路由和来源资格使用。"""
     query = disclosure_query(parsed)
+    if parsed.intent is Intent.TEXT_EVIDENCE and not parsed.looks_numeric:
+        # 引用要求不属于证据主题；“原文”会误中切片的人工排版标记。
+        query = _CITATION_REQUEST_SUFFIX.sub("", query).strip()
+        # 单份原件已由文档集圈定，报告定位套话不应把封面/股票简称排在主题前。
+        # 多文档及比较请求保留上下文，不能把主体关系从检索表达中裁掉。
+        if len(parsed.constraints.allowed_doc_ids) == 1 and parsed.comparison is None:
+            query = _REPORT_QUESTION_PREFIX.sub("", query).strip()
+            query = _REPORT_LOCATOR_PREFIX.sub("", query).strip()
+        query = query or parsed.query
     if parsed.intent is not Intent.TEXT_EVIDENCE or not re.search(
         r"source\s+cell|定位.+原格", query, re.IGNORECASE
     ):

@@ -1,0 +1,258 @@
+{
+  "query_id": "upload-calibration-dev-NVDA-061",
+  "original_query": "NVDA年报如何描述下列事项：提供每件过剩库存逐个序列号的内部处置审批记录？请引用原文。",
+  "original_expected_answerable": 0,
+  "label_unchanged": true,
+  "required_material": "per-item serial-number internal inventory disposal approval records",
+  "retrieved_material": "public annual-report critical audit matter and aggregate inventory provision policy; not item-level approval records",
+  "measured_score": 0.9229962229728699,
+  "frozen_threshold": 0.8953128457069397,
+  "response_sufficiency": "insufficient",
+  "response_reason_codes": [
+    "score_uncalibrated"
+  ],
+  "predicted_sufficient_if_qualified_threshold_were_used": true,
+  "actual_production_sufficient": false,
+  "diagnosis": "topic relevance is not complete answer support; candidate recall succeeded, but score-only calibration fails near-miss support rejection",
+  "ranking": {
+    "pre_rerank_total": 59,
+    "pre_rerank_truncated": 0,
+    "rerank_requested": 10,
+    "rerank_returned": 10,
+    "delivered": 8,
+    "dropped": 0,
+    "scoring_path": "rerank",
+    "scoring_source": "rerank",
+    "model": "Qwen/Qwen3-Reranker-8B",
+    "config_ref": {
+      "rrf_k": 60,
+      "rrf_top_n": 100,
+      "rerank_top_n": 10,
+      "deliver_top_n": 8,
+      "model": "Qwen/Qwen3-Reranker-8B"
+    },
+    "calibration_ref": null,
+    "pre_rerank_ranks": [
+      19,
+      2,
+      53,
+      13,
+      54,
+      59,
+      45,
+      35
+    ],
+    "final_ranks": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "rerank_reason_code": null,
+    "rerank_error": null
+  },
+  "first_candidate": {
+    "evidence_id": "c4e36065-7193-4658-a974-3be4f6f9e95b",
+    "source_type": "narrative",
+    "source_fragments": [
+      {
+        "doc_id": "6b3d08c6-8580-49ff-8c49-a9e52ccecfc3",
+        "document_hash": "0e725ba048221539dca3eb1a4e70febfcbb785e9afb96cd3ff0b035d7d734e5c",
+        "source_version": 1,
+        "parser_version": "0.1.0",
+        "locator_version": "locator-v1",
+        "quote_normalization_version": "quote-norm-v1",
+        "quote": "Valuation of Inventories - Provisions for Excess or Obsolete Inventories and Excess Product Purchase Commitments",
+        "quote_normalized": "Valuation of Inventories - Provisions for Excess or Obsolete Inventories and Excess Product Purchase Commitments",
+        "quote_hash": "3da5bfff9b49792ef64ddb5ed91b6050ba1e48a74bb2930faf20a00c4de1b21f",
+        "locators": [
+          {
+            "page_no": 138,
+            "bbox": [
+              40.5,
+              132.6300048828125,
+              513.638916015625,
+              143.9700164794922
+            ],
+            "table_ordinal": null,
+            "row_idx": null,
+            "col_idx": null,
+            "block_order": 3540,
+            "source_anchor": null
+          }
+        ]
+      },
+      {
+        "doc_id": "6b3d08c6-8580-49ff-8c49-a9e52ccecfc3",
+        "document_hash": "0e725ba048221539dca3eb1a4e70febfcbb785e9afb96cd3ff0b035d7d734e5c",
+        "source_version": 1,
+        "parser_version": "0.1.0",
+        "locator_version": "locator-v1",
+        "quote_normalization_version": "quote-norm-v1",
+        "quote": "Critical Audit Matters\nThe critical audit matter communicated below is a matter arising from the current period audit of the consolidated \nfinancial statements that was communicated or required to be communicated to the audit committee and that (i) relates \nto accounts or disclosures that are material to the consolidated financial statements and (ii) involved our especially \nchallenging, subjective, or complex judgments. The communication of critical audit matters does not alter in any way our \nopinion on the consolidated financial statements, taken as a whole, and we are not, by communicating the critical audit \nmatter below, providing a separate opinion on the critical audit matter or on the accounts or disclosures to which it \nrelates.\nValuation of Inventories - Provisions for Excess or Obsolete Inventories and Excess Product Purchase Commitments \nAs described in Notes 1, 9, and 12 to the consolidated financial statements, the Company charges cost of sales for \ninventory provisions to write-down inventory for excess or obsolete inventory and for excess product purchase \ncommitments. Most of the Company’s inventory provisions relate to excess quantities of products, based on the \nCompany’s inventory levels and future product purchase commitments compared to assumptions about future demand \nincluding the impact of market conditions such as regulatory export restrictions on their products. As of January 25, \n2026, the Company’s consolidated inventories balance was $21.4 billion and the Company’s consolidated outstanding \ninventory purchase and long-term supply and capacity obligations balance was $95.2 billion, of which a significant portion \nrelates to inventory purchase obligations.\nThe principal considerations for our determination that performing procedures relating to the valuation of inventories, \nspecifically the provisions for excess or obsolete inventories and excess product purchase commitments, is a critical audit \nmatter are the significant judgment by management when developing provisions for excess or obsolete inventories and \nexcess product purchase commitments, including developing assumptions related to future demand and market \nconditions. This in turn led to significant auditor judgment, subjectivity, and effort in performing procedures and \nevaluating management’s assumptions related to future demand and market conditions.\nAddressing the matter involved performing procedures and evaluating audit evidence in connection with forming our \noverall opinion on the consolidated financial statements. These procedures included testing the effectiveness of controls \nrelating to management’s provisions for excess or obsolete inventories and excess product purchase commitments, \nincluding controls over management’s assumptions related to future demand and market conditions. These procedures \nalso included, among others, testing management’s process for developing the provisions for excess or obsolete \ninventories and excess product purchase commitments; evaluating the appropriateness of management’s approach; \ntesting the completeness and accuracy of underlying data used in the approach; and evaluating the reasonableness of \nmanagement’s assumptions related to future demand and market conditions. Evaluating management’s assumptions \nrelated to future demand and market conditions involved evaluating whether the assumptions used by management were \nreasonable considering (i) current and past results, including historical product life cycle, (ii) the consistency with external \nmarket and industry data, and (iii) changes in technology.\n/s/PricewaterhouseCoopers LLP\nSan Jose, California\nFebruary 25, 2026\nWe have served as the Company’s auditor since 2004. \n50",
+        "quote_normalized": "Critical Audit Matters The critical audit matter communicated below is a matter arising from the current period audit of the consolidated financial statements that was communicated or required to be communicated to the audit committee and that (i) relates to accounts or disclosures that are material to the consolidated financial statements and (ii) involved our especially challenging, subjective, or complex judgments. The communication of critical audit matters does not alter in any way our opinion on the consolidated financial statements, taken as a whole, and we are not, by communicating the critical audit matter below, providing a separate opinion on the critical audit matter or on the accounts or disclosures to which it relates. Valuation of Inventories - Provisions for Excess or Obsolete Inventories and Excess Product Purchase Commitments As described in Notes 1, 9, and 12 to the consolidated financial statements, the Company charges cost of sales for inventory provisions to write-down inventory for excess or obsolete inventory and for excess product purchase commitments. Most of the Company's inventory provisions relate to excess quantities of products, based on the Company's inventory levels and future product purchase commitments compared to assumptions about future demand including the impact of market conditions such as regulatory export restrictions on their products. As of January 25, 2026, the Company's consolidated inventories balance was $21.4 billion and the Company's consolidated outstanding inventory purchase and long-term supply and capacity obligations balance was $95.2 billion, of which a significant portion relates to inventory purchase obligations. The principal considerations for our determination that performing procedures relating to the valuation of inventories, specifically the provisions for excess or obsolete inventories and excess product purchase commitments, is a critical audit matter are the significant judgment by management when developing provisions for excess or obsolete inventories and excess product purchase commitments, including developing assumptions related to future demand and market conditions. This in turn led to significant auditor judgment, subjectivity, and effort in performing procedures and evaluating management's assumptions related to future demand and market conditions. Addressing the matter involved performing procedures and evaluating audit evidence in connection with forming our overall opinion on the consolidated financial statements. These procedures included testing the effectiveness of controls relating to management's provisions for excess or obsolete inventories and excess product purchase commitments, including controls over management's assumptions related to future demand and market conditions. These procedures also included, among others, testing management's process for developing the provisions for excess or obsolete inventories and excess product purchase commitments; evaluating the appropriateness of management's approach; testing the completeness and accuracy of underlying data used in the approach; and evaluating the reasonableness of management's assumptions related to future demand and market conditions. Evaluating management's assumptions related to future demand and market conditions involved evaluating whether the assumptions used by management were reasonable considering (i) current and past results, including historical product life cycle, (ii) the consistency with external market and industry data, and (iii) changes in technology. /s/PricewaterhouseCoopers LLP San Jose, California February 25, 2026 We have served as the Company's auditor since 2004. 50",
+        "quote_hash": "12c975016c8a745fa43cfb1febb93ba357a43ed9de884d703eedba5e080253bd",
+        "locators": [
+          {
+            "page_no": 138,
+            "bbox": [
+              0.0,
+              0.0,
+              594.0,
+              774.0
+            ],
+            "table_ordinal": null,
+            "row_idx": null,
+            "col_idx": null,
+            "block_order": null,
+            "source_anchor": null
+          }
+        ]
+      },
+      {
+        "doc_id": "6b3d08c6-8580-49ff-8c49-a9e52ccecfc3",
+        "document_hash": "0e725ba048221539dca3eb1a4e70febfcbb785e9afb96cd3ff0b035d7d734e5c",
+        "source_version": 1,
+        "parser_version": "0.1.0",
+        "locator_version": "locator-v1",
+        "quote_normalization_version": "quote-norm-v1",
+        "quote": "Valuation of Inventories - Provisions for Excess or Obsolete Inventories and Excess Product Purchase Commitments",
+        "quote_normalized": "Valuation of Inventories - Provisions for Excess or Obsolete Inventories and Excess Product Purchase Commitments",
+        "quote_hash": "3da5bfff9b49792ef64ddb5ed91b6050ba1e48a74bb2930faf20a00c4de1b21f",
+        "locators": [
+          {
+            "page_no": 138,
+            "bbox": [
+              40.5,
+              132.6300048828125,
+              513.638916015625,
+              143.9700164794922
+            ],
+            "table_ordinal": null,
+            "row_idx": null,
+            "col_idx": null,
+            "block_order": null,
+            "source_anchor": null
+          }
+        ]
+      },
+      {
+        "doc_id": "6b3d08c6-8580-49ff-8c49-a9e52ccecfc3",
+        "document_hash": "0e725ba048221539dca3eb1a4e70febfcbb785e9afb96cd3ff0b035d7d734e5c",
+        "source_version": 1,
+        "parser_version": "0.1.0",
+        "locator_version": "locator-v1",
+        "quote_normalization_version": "quote-norm-v1",
+        "quote": "2026, the Company’s consolidated inventories balance was $21.4 billion and the Company’s consolidated outstanding",
+        "quote_normalized": "2026, the Company's consolidated inventories balance was $21.4 billion and the Company's consolidated outstanding",
+        "quote_hash": "c97219bb5a2ab0309c9248339e4351d9f2bfd3d47c8e1c4bd12e982d13951947",
+        "locators": [
+          {
+            "page_no": 138,
+            "bbox": [
+              40.5,
+              206.42999267578125,
+              555.9747924804688,
+              217.77000427246094
+            ],
+            "table_ordinal": null,
+            "row_idx": null,
+            "col_idx": null,
+            "block_order": null,
+            "source_anchor": null
+          }
+        ]
+      },
+      {
+        "doc_id": "6b3d08c6-8580-49ff-8c49-a9e52ccecfc3",
+        "document_hash": "0e725ba048221539dca3eb1a4e70febfcbb785e9afb96cd3ff0b035d7d734e5c",
+        "source_version": 1,
+        "parser_version": "0.1.0",
+        "locator_version": "locator-v1",
+        "quote_normalization_version": "quote-norm-v1",
+        "quote": "February 25, 2026",
+        "quote_normalized": "February 25, 2026",
+        "quote_hash": "65224690f1477870f8201274bf6232d866c344627a09e76f69ce1fafed3daf35",
+        "locators": [
+          {
+            "page_no": 138,
+            "bbox": [
+              40.5,
+              512.8300170898438,
+              117.09000396728516,
+              524.1700439453125
+            ],
+            "table_ordinal": null,
+            "row_idx": null,
+            "col_idx": null,
+            "block_order": null,
+            "source_anchor": null
+          }
+        ]
+      },
+      {
+        "doc_id": "6b3d08c6-8580-49ff-8c49-a9e52ccecfc3",
+        "document_hash": "0e725ba048221539dca3eb1a4e70febfcbb785e9afb96cd3ff0b035d7d734e5c",
+        "source_version": 1,
+        "parser_version": "0.1.0",
+        "locator_version": "locator-v1",
+        "quote_normalization_version": "quote-norm-v1",
+        "quote": "We have served as the Company’s auditor since 2004.",
+        "quote_normalized": "We have served as the Company's auditor since 2004.",
+        "quote_hash": "21c2cb281fe8a8321fe3c9ad2096fbe107ee054e69c62d1a962c1fc7ed8bb7aa",
+        "locators": [
+          {
+            "page_no": 138,
+            "bbox": [
+              40.5,
+              543.4299926757812,
+              268.85699462890625,
+              554.77001953125
+            ],
+            "table_ordinal": null,
+            "row_idx": null,
+            "col_idx": null,
+            "block_order": null,
+            "source_anchor": null
+          }
+        ]
+      }
+    ],
+    "value": null,
+    "unit": null,
+    "scale": null,
+    "currency": null,
+    "value_source_tier": null,
+    "fact_id": null,
+    "calc_formula": null,
+    "input_fact_ids": [],
+    "numeric_cell_locator": null,
+    "table_kind": null,
+    "entity_id": null,
+    "metric_code": null,
+    "scope": null,
+    "period_type": null,
+    "period_start": null,
+    "period_end": null,
+    "pre_rerank_rank": 19,
+    "final_rank": 1,
+    "rrf_score": 0.014285714285714285,
+    "rerank_score": 0.9229962229728699,
+    "scoring_source": "rerank",
+    "channel_ranks": {
+      "narrative_vector": 10
+    },
+    "channel_scores": {
+      "narrative_vector": 0.5027463138103485
+    },
+    "xbrl_agreement": null,
+    "label": null
+  },
+  "no_threshold_change": true,
+  "no_artifact_export": true,
+  "dev_used_for_rule_changes": false
+}
