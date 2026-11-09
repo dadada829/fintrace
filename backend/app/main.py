@@ -36,12 +36,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from app import __version__
+from app.acquisition.runtime import assemble_acquisition
 from app.api.middleware.errors import register_exception_handlers
 from app.api.middleware.no_store import NoStoreAuthenticatedJsonMiddleware
 from app.api.middleware.timeout import RequestTimeoutMiddleware
 from app.api.middleware.trace import TraceIdMiddleware
 from app.api.product_access import AccessRegistry, ProductAccessMiddleware
 from app.api.routers import (
+    acquisition,
     documents,
     fact_production,
     governance,
@@ -298,39 +300,54 @@ def create_app(
             app.state.governance = governance_runtime
         else:
             app.state.governance = None
-        app.state.runs = (
-            RunsRuntime(
-                runs_session_factory
-                or async_sessionmaker(engine, expire_on_commit=False, autoflush=False),
-                manager.file.runs,
-                registry=action_registry,
-                worker_workflow_enabled=(
-                    manager.file.runs.workflow_enabled or (governance_runtime is not None)
-                ),
-            )
-            if engine is not None
-            else None
-        )
-        if governance_runtime is not None and app.state.runs is not None:
-            governance_runtime.set_waker(app.state.runs.wake_worker)
-        if app.state.runs is not None and manager.file.runs.inline_worker:
-            app.state.runs.start_inline_worker()
-        _logger.info("app_started", extra={"health_checks": registry.names()})
-
+        app.state.acquisition = None
+        app.state.runs = None
         try:
+            if engine is not None:
+                app.state.acquisition = await assemble_acquisition(
+                    runs_session_factory
+                    or async_sessionmaker(engine, expire_on_commit=False, autoflush=False),
+                    manager.file,
+                    wake_ingest=app.state.ingest.start,
+                )
+                app.state.runs = RunsRuntime(
+                    runs_session_factory
+                    or async_sessionmaker(engine, expire_on_commit=False, autoflush=False),
+                    manager.file.runs,
+                    registry=action_registry,
+                    acquisition_registry=(
+                        app.state.acquisition.registry
+                        if app.state.acquisition is not None
+                        else None
+                    ),
+                    worker_workflow_enabled=(
+                        manager.file.runs.workflow_enabled or (governance_runtime is not None)
+                    ),
+                )
+            if governance_runtime is not None and app.state.runs is not None:
+                governance_runtime.set_waker(app.state.runs.wake_worker)
+            if app.state.acquisition is not None and app.state.runs is not None:
+                app.state.acquisition.set_waker(app.state.runs.wake_worker)
+            if app.state.runs is not None and manager.file.runs.inline_worker:
+                app.state.runs.start_inline_worker()
+            _logger.info("app_started", extra={"health_checks": registry.names()})
             yield
         finally:
+            # 先让执行中的步骤收尾，再关闭它们依赖的 MCP、下载和 P1 客户端。
+            if app.state.runs is not None:
+                await app.state.runs.close()
+            elif action_registry is not None:
+                await action_registry.close()
+            if app.state.acquisition is not None:
+                await app.state.acquisition.close()
+            if governance_runtime is not None:
+                await governance_runtime.close()
             if app.state.ingest is not None:
                 await app.state.ingest.close()
             if app.state.facts is not None:
                 await app.state.facts.close()
             if app.state.indexing is not None:
                 await app.state.indexing.close()
-            # 先停治理扫描器/MCP 客户端，再停 worker，避免关闭期间仍产生唤醒。
-            if getattr(app.state, "governance", None) is not None:
-                await app.state.governance.close()
-            if getattr(app.state, "runs", None) is not None:
-                await app.state.runs.close()
             manager.unregister_reload_hook(reload_resources)
             _logger.info("app_stopping")
             await _shutdown_dependencies(deps)
@@ -537,6 +554,7 @@ def _register_routes(app: FastAPI, manager: ConfigManager) -> None:
     app.include_router(meta.router, prefix=prefix)
     app.include_router(documents.router, prefix=prefix)
     app.include_router(fact_production.router, prefix=prefix)
+    app.include_router(acquisition.router, prefix=prefix)
     app.include_router(retrieve.router, prefix=prefix)
     app.include_router(runs.router, prefix=prefix)
     app.include_router(governance.router, prefix=prefix)

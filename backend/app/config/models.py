@@ -252,6 +252,29 @@ class GovernanceSection(_Section):
         return self
 
 
+class AcquisitionSection(_Section):
+    """ADR-0072 固定来源装配；部署清单和目录均由部署方冻结。"""
+
+    enabled: bool = False
+    source_manifest_file: str | None = None
+    source_manifest_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    issuer_directory_file: str | None = None
+    issuer_directory_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+
+    @model_validator(mode="after")
+    def _required_files(self) -> AcquisitionSection:
+        if self.enabled and not all(
+            (
+                self.source_manifest_file,
+                self.source_manifest_sha256,
+                self.issuer_directory_file,
+                self.issuer_directory_sha256,
+            )
+        ):
+            raise ValueError("启用 acquisition 需要来源部署清单、主体目录及各自摘要")
+        return self
+
+
 class RunsSection(_Section):
     """P4 编排内核（ADR-0034 D3，OQ5 已于 2026-10-12 拍板预登记）。
 
@@ -362,6 +385,7 @@ class ConfigFile(BaseModel):
     ingest: IngestSection = Field(default_factory=IngestSection)
     runs: RunsSection = Field(default_factory=RunsSection)
     governance: GovernanceSection = Field(default_factory=GovernanceSection)
+    acquisition: AcquisitionSection = Field(default_factory=AcquisitionSection)
     p7: P7Section = Field(default_factory=P7Section)
     llm: LLMSection = Field(default_factory=LLMSection)
     embedding: EmbeddingSection = Field(default_factory=EmbeddingSection)
@@ -371,4 +395,8 @@ class ConfigFile(BaseModel):
     def _p7_requires_governance(self) -> ConfigFile:
         if self.p7.enabled and not self.governance.enabled:
             raise ValueError("p7.enabled 需要 governance.enabled：P7 不建立第二套身份")
+        if self.acquisition.enabled and not (
+            self.ingest.product_access_file and self.ingest.product_access_sha256
+        ):
+            raise ValueError("acquisition.enabled 需要产品访问清单及摘要")
         return self

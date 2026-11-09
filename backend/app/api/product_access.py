@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import Request
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import select
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.responses import JSONResponse, Response
@@ -25,7 +25,15 @@ class AccessEntry(BaseModel):
     principal: str = Field(min_length=1, max_length=128)
     token_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     upload: bool = False
+    acquire: bool = False
+    governance_principal_id: str | None = Field(default=None, min_length=1, max_length=200)
     doc_ids: list[uuid.UUID] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def acquisition_identity(self) -> AccessEntry:
+        if self.acquire and self.governance_principal_id is None:
+            raise ValueError("允许获取年报的身份需要显式映射治理主体")
+        return self
 
 
 class AccessRegistry(BaseModel):
@@ -151,6 +159,10 @@ class ProductAccessMiddleware(BaseHTTPMiddleware):
         if route[0] == "documents" and len(route) == 1 and request.method == "POST":
             if not entry.upload:
                 return denied("此身份不允许上传")
+        elif route[0] == "report-acquisitions":
+            if not entry.acquire:
+                return denied("此身份不允许获取年报")
+            request.state.acquisition_principal_id = entry.governance_principal_id
         elif (
             route[0] in {"product-documents", "product-budget"}
             and len(route) == 1

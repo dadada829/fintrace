@@ -59,6 +59,73 @@ async def get_acquisition(
         return job
 
 
+async def existing_request(
+    factory: core.Factory, *, creator: str, principal: Principal, request: AcquisitionRequest
+) -> AcquisitionJob | None:
+    """重试先返回原冻结任务，不依赖目录更新或来源当前是否停用。"""
+    async with factory() as session:
+        row = (
+            await session.execute(
+                select(AcquisitionJob, Run)
+                .join(Run, Run.run_id == AcquisitionJob.run_id)
+                .where(
+                    AcquisitionJob.creator == creator,
+                    AcquisitionJob.request_id == request.request_id,
+                )
+            )
+        ).first()
+        if row is None:
+            return None
+        job: AcquisitionJob = row[0]
+        run: Run = row[1]
+        if job.request_sha256 != digest(request.model_dump(mode="json")) or (
+            run.principal_id != principal.principal_id
+        ):
+            raise RunStateConflictError("同一获取请求标识的参数或执行身份发生变化")
+        return job
+
+
+async def acquisition_view(
+    factory: core.Factory, acquisition_id: uuid.UUID, *, creator: str
+) -> dict[str, Any]:
+    async with factory() as session:
+        row = (
+            await session.execute(
+                select(AcquisitionJob, Run)
+                .join(Run, Run.run_id == AcquisitionJob.run_id)
+                .where(
+                    AcquisitionJob.acquisition_id == acquisition_id,
+                    AcquisitionJob.creator == creator,
+                )
+            )
+        ).first()
+        if row is None:
+            raise NotFoundError("获取任务不存在")
+        job, run = row
+        binding = (
+            await session.get(ReportDocumentBinding, job.binding_id) if job.binding_id else None
+        )
+        return {
+            "acquisition_id": job.acquisition_id,
+            "request_id": job.request_id,
+            "run_id": job.run_id,
+            "intent": job.intent,
+            "stage": job.stage,
+            "reason": job.reason,
+            "version": job.version,
+            "run_status": run.status,
+            "cancel_requested": run.cancel_requested_at is not None,
+            "created_at": job.created_at,
+            "processing_policy": "parse_only",
+            "access_granted": job.access_granted,
+            "doc_id": binding.doc_id if binding and job.access_granted else None,
+            "ingest_job_id": job.ingest_job_id,
+            "binding_status": binding.status if binding else None,
+            "verification": binding.verification if binding else None,
+            "downstream": "事实处理、索引与分析需通过各自入口另行发起并查询就绪状态",
+        }
+
+
 async def create_acquisition(
     factory: core.Factory,
     *,

@@ -643,12 +643,14 @@ async def serve(
     suspect_after_missed_heartbeats: int = 2,
     injections: InjectionRegistry | None = None,
     registry: ActionRegistry | None = None,
+    acquisition_registry: ActionRegistry | None = None,
     workflow_enabled: bool = False,
 ) -> None:
     """独立进程入口：`python -m app.runs.worker`。"""
     worker = RunWorker(
         factory,
         registry=registry,
+        acquisition_registry=acquisition_registry,
         provider_root=provider_root,
         lease_ttl_s=lease_ttl_s,
         heartbeat_interval_s=heartbeat_interval_s,
@@ -681,6 +683,7 @@ async def serve(
 def _main() -> None:
     import asyncio
 
+    from app.acquisition.runtime import assemble_acquisition
     from app.config.manager import ConfigManager
     from app.config.settings import EnvSettings
     from app.db.session import dispose_engine, get_session_factory, init_engine
@@ -705,6 +708,7 @@ def _main() -> None:
         )
         registry = None
         governance: GovernanceRuntime | None = None
+        acquisition = None
         try:
             registry = await build_action_registry(settings, config)
             if config.file.governance.enabled:
@@ -712,9 +716,11 @@ def _main() -> None:
                 registry.register(governance.action)
                 governance.bind_action_registry(registry)
                 await governance.start()
+            acquisition = await assemble_acquisition(get_session_factory(), config.file)
             await serve(
                 get_session_factory(),
                 registry=registry,
+                acquisition_registry=acquisition.registry if acquisition is not None else None,
                 provider_root=runs.fake_provider_dir,
                 lease_ttl_s=runs.lease_ttl_s,
                 heartbeat_interval_s=runs.heartbeat_interval_s,
@@ -725,14 +731,18 @@ def _main() -> None:
             )
         finally:
             try:
-                if governance is not None:
-                    await governance.close()
+                if acquisition is not None:
+                    await acquisition.close()
             finally:
                 try:
-                    if registry is not None:
-                        await registry.close()
+                    if governance is not None:
+                        await governance.close()
                 finally:
-                    await dispose_engine(engine)
+                    try:
+                        if registry is not None:
+                            await registry.close()
+                    finally:
+                        await dispose_engine(engine)
 
     asyncio.run(run_worker())
 

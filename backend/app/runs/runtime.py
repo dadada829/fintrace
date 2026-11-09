@@ -35,12 +35,14 @@ class RunsRuntime:
         config: RunsSection,
         *,
         registry: ActionRegistry | None = None,
+        acquisition_registry: ActionRegistry | None = None,
         provider: FakeProvider | None = None,
         worker_workflow_enabled: bool | None = None,
     ) -> None:
         self.factory = factory
         self.config = config
         self.registry = registry or ActionRegistry()
+        self.acquisition_registry = acquisition_registry
         # P6 的 governed_tools 也走原生 RunWorkflow，但不必因此开放 P4-B
         # due_diligence 的 API 入口；允许调用方单独覆盖 worker 的工作流开关。
         self.worker_workflow_enabled = (
@@ -72,6 +74,7 @@ class RunsRuntime:
         self._worker = RunWorker(
             self.factory,
             registry=self.registry,
+            acquisition_registry=self.acquisition_registry,
             provider_root=self.provider_root,
             lease_ttl_s=self.config.lease_ttl_s,
             heartbeat_interval_s=self.config.heartbeat_interval_s,

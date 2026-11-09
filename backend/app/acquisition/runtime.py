@@ -8,18 +8,20 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Callable
-from typing import Any
+from typing import Any, cast
 from uuid import UUID, uuid5
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.acquisition.actions import build_actions
 from app.acquisition.contracts import AcquisitionRequest, IssuerRecord, SourcePolicy, digest
+from app.acquisition.directory import IssuerDirectory
 from app.acquisition.http import QualifiedReportDownloader, SourceHTTP, source_client
 from app.acquisition.repository import create_acquisition
 from app.acquisition.source_store import SourceStore
 from app.acquisition.tools import build_tool_registry
-from app.config.models import RunsSection
+from app.config.models import ConfigFile, RunsSection
+from app.config.settings import resolve_backend_path
 from app.db.models.acquisition import AcquisitionJob
 from app.db.models.runs import Run, RunStep
 from app.gating.gateway import Gateway, GovernedToolAction
@@ -41,10 +43,13 @@ class AcquisitionRuntime:
         runs_config: RunsSection,
         chain_id: str = "report-acquisition",
         source: SourceStore | None = None,
+        directory: IssuerDirectory | None = None,
     ) -> None:
         self.factory, self.policy, self.client = factory, policy, client
         self.runs_config, self.chain_id = runs_config, chain_id
         self.source = source
+        self.directory = directory
+        self.directory_sha256: str | None = None
         self._source_http: SourceHTTP | None = None
         self.tools = build_tool_registry(policy)
         self.gateway = Gateway(factory, registry=self.tools, client=client, chain_id=chain_id)
@@ -100,6 +105,10 @@ class AcquisitionRuntime:
     def set_waker(self, wake: Callable[[UUID], None]) -> None:
         self._wake = wake
 
+    def wake_worker(self, run_id: UUID) -> None:
+        if self._wake is not None:
+            self._wake(run_id)
+
     async def start(self) -> None:
         async with self.factory() as session:
             await ensure_chain(session, self.chain_id)
@@ -126,6 +135,11 @@ class AcquisitionRuntime:
             result.update(
                 source_deployment_id=self.source.manifest.deployment_id,
                 source_manifest_sha256=self.source.expected_sha256,
+            )
+        if self.directory is not None:
+            result.update(
+                issuer_directory_version=self.directory.version,
+                issuer_directory_sha256=self.directory_sha256,
             )
         return result
 
@@ -167,6 +181,36 @@ class AcquisitionRuntime:
             on_create=register,
             trace_id=trace_id,
         )
-        if self._wake is not None:
-            self._wake(job.run_id)
+        self.wake_worker(job.run_id)
         return job
+
+
+async def assemble_acquisition(
+    factory: core.Factory,
+    config: ConfigFile,
+    *,
+    wake_ingest: Callable[[UUID], None] | None = None,
+) -> AcquisitionRuntime | None:
+    """API 与独立 worker 使用同一不可变清单；启动绝不新建来源账目。"""
+    cfg = config.acquisition
+    if not cfg.enabled:
+        return None
+    directory = IssuerDirectory.load(
+        resolve_backend_path(cast(str, cfg.issuer_directory_file)),
+        cast(str, cfg.issuer_directory_sha256),
+    )
+    source = SourceStore(
+        resolve_backend_path(cast(str, cfg.source_manifest_file)),
+        cast(str, cfg.source_manifest_sha256),
+    )
+    runtime = AcquisitionRuntime.from_source(
+        factory, source, runs_config=config.runs, wake_ingest=wake_ingest
+    )
+    runtime.directory = directory
+    runtime.directory_sha256 = cfg.issuer_directory_sha256
+    try:
+        await runtime.start()
+    except BaseException:
+        await runtime.close()
+        raise
+    return runtime

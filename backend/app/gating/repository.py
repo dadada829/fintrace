@@ -99,6 +99,14 @@ async def db_now(session: AsyncSession) -> datetime:
 
 
 async def ensure_chain(session: AsyncSession, chain_id: str) -> None:
+    # 首次启动还没有可锁的链头；API 与独立 worker 共享事务锁后再登记 genesis。
+    await session.execute(
+        text(
+            "SELECT pg_advisory_xact_lock("
+            "hashtextextended(current_schema() || '/audit-genesis/' || :chain, 0))"
+        ),
+        {"chain": chain_id},
+    )
     await session.execute(text("SELECT ft_audit_genesis(:chain)"), {"chain": chain_id})
 
 

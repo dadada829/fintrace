@@ -174,6 +174,15 @@ governance:
   # 最小本地审批页（P7 才建设完整工作台）。
   page_enabled: true
 
+acquisition:
+  # 默认关闭。API 与独立 worker 读取同一来源清单和主体目录；不在启动时新建来源账目。
+  # 当前来源清单仅支持 development，不代表来源生产资格或 G1/G2 已通过。
+  enabled: false
+  source_manifest_file: null
+  source_manifest_sha256: null
+  issuer_directory_file: null
+  issuer_directory_sha256: null
+
 p7:
   # P7 读取面。默认关闭：关闭时保持 P4/P6 既有端点行为；
   # 开启后 /p7 路由可用，且旧 /runs 读取/命令端点也要求同一套身份与资源授权。
