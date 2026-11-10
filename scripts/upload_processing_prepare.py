@@ -83,6 +83,11 @@ def main() -> None:
                     sql.Identifier(role)
                 )
             )
+            conn.execute(
+                sql.SQL("GRANT SELECT ON fts.bm25_stats_v1, fts.bm25_chunk_v1 TO {}").format(
+                    sql.Identifier(role)
+                )
+            )
             if kind == "reader":
                 conn.execute(
                     sql.SQL("ALTER ROLE {} SET default_transaction_read_only=on").format(
