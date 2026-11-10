@@ -385,6 +385,12 @@ class P7Section(_Section):
     enabled: bool = False
 
 
+class AnswerPresentationSection(_Section):
+    """ADR-0073 确定性回答展示。"""
+
+    enabled: bool = False
+
+
 class ConfigFile(BaseModel):
     """config.yaml 的根结构。"""
 
@@ -404,6 +410,9 @@ class ConfigFile(BaseModel):
     embedding: EmbeddingSection = Field(default_factory=EmbeddingSection)
     rerank: RerankSection = Field(default_factory=RerankSection)
     retrieval: RetrievalSection = Field(default_factory=RetrievalSection)
+    answer_presentation: AnswerPresentationSection = Field(
+        default_factory=AnswerPresentationSection
+    )
 
     @model_validator(mode="after")
     def _p7_requires_governance(self) -> ConfigFile:

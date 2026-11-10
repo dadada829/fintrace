@@ -106,24 +106,42 @@ async def test_authorization_upload_processing_and_numeric_answer(factory):
                 "scope": "consolidated",
                 "currency": "USD",
             } in state["periods"]
-            answer = await client.post(
-                "/api/v1/answers",
-                json={
-                    "query": "2025 revenue",
-                    "allowed_doc_ids": [doc_id],
-                    "entity_id": state["facts"]["entity_id"],
-                    "metric_code": "total_revenue",
-                    "scope": "consolidated",
-                    "period_start": "2025-01-01",
-                    "period_end": "2025-12-31",
-                    "period_type": "duration",
-                    "currency": "USD",
-                },
-            )
+            question = {
+                "query": "2025 revenue",
+                "allowed_doc_ids": [doc_id],
+                "entity_id": state["facts"]["entity_id"],
+                "metric_code": "total_revenue",
+                "scope": "consolidated",
+                "period_start": "2025-01-01",
+                "period_end": "2025-12-31",
+                "period_type": "duration",
+                "currency": "USD",
+            }
+            answer = await client.post("/api/v1/answers", json=question)
             assert answer.status_code == 200, answer.text
             body = answer.json()["data"]
             assert body["citations"] and "100" in body["answer"] and "2025-12-31" in body["answer"]
             assert "no_data" in body["answer"] and not calls
+            assert "presentation_version" not in body
+            app.state.config.file.answer_presentation.enabled = True
+            enhanced = await client.post("/api/v1/answers", json=question)
+            assert enhanced.status_code == 200, enhanced.text
+            displayed = enhanced.json()["data"]
+            assert displayed["version"] == body["version"]
+            assert displayed["answer_mode"] == "deterministic"
+            assert displayed["synthesis_status"] == "not_required"
+            assert displayed["sufficiency"] == "sufficient"
+            segment = displayed["segments"][0]
+            assert "营业收入" in segment["text"]
+            assert (
+                Decimal(segment["numeric"]["exact_value"])
+                == Decimal(100) * body["citations"][0]["scale"]
+            )
+            assert segment["numeric"]["scope"] == "consolidated"
+            assert segment["numeric"]["xbrl_agreement"] == "no_data"
+            assert displayed["sources"][0]["label"] == "annual.html"
+            assert segment["source_refs"][0] == displayed["sources"][0]["source_ref"]
+            assert not calls
             client.cookies.clear()
             client.headers["Authorization"] = "Bearer bob-fixture"
             assert (await client.get("/api/v1/product-documents")).json()["data"]["documents"] == []

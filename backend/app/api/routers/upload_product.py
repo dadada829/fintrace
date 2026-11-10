@@ -16,6 +16,7 @@ from fastapi import Request
 from sqlalchemy import func, select, text
 from starlette.responses import HTMLResponse
 
+from app.answer.service import present_answer
 from app.api.envelope import make_router
 from app.api.product_budget import LLM_MAX_MESSAGE_BYTES, BudgetSender, spent
 from app.api.product_quotes import (
@@ -296,8 +297,11 @@ async def answer(request: Request, body: RetrieveRequest) -> dict[str, Any]:
             deps, body=body, deadline=time.monotonic() + retrieve._request_budget_s(request)
         )
         model = retrieve.bundle_to_model(bundle)
+        evidence_scope = (
+            set(body.allowed_doc_ids) if config.file.answer_presentation.enabled else allowed
+        )
         if any(
-            uuid.UUID(f.doc_id) not in allowed
+            uuid.UUID(f.doc_id) not in evidence_scope
             for item in model.items
             for f in item.source_fragments
         ):
@@ -327,7 +331,10 @@ async def answer(request: Request, body: RetrieveRequest) -> dict[str, Any]:
             apply_text_coverage(model, decision.coverage)
         if bundle_exit(bundle) is CombinationOutcome.FAILURE_ONLY:
             model.warnings.append("检索必需通道失败，本次不能给出确定结论")
-        return render_answer(model, selected)
+        baseline = render_answer(model, selected)
+        if config.file.answer_presentation.enabled:
+            return await present_answer(model, baseline, runtime.factory, evidence_scope)
+        return baseline
     finally:
         if embedding:
             await embedding.close()
