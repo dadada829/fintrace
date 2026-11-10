@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import uuid
 
 import pytest
@@ -27,6 +28,11 @@ async def test_nonempty_rank_column_with_real_async_orm(
         pytest.skip("需要已授权的开发库；不在其他目标创建临时表")
     # 此项验证 ORM 列映射，不依赖 pg_jieba 扩展；分词规则不属于本回归的变量。
     monkeypatch.setattr(lexical, "JIEBA_CONFIG", "pg_catalog.simple")
+    monkeypatch.setattr(
+        lexical,
+        "RANK_SQL",
+        lexical.RANK_SQL.replace("public.chunks", "pg_temp.chunks").replace("fts.", "pg_temp."),
+    )
     allowed, outside = uuid.uuid4(), uuid.uuid4()
     engine = create_async_engine(dsn, connect_args={"timeout": 10})
     try:
@@ -39,6 +45,18 @@ async def test_nonempty_rank_column_with_real_async_orm(
                         "chunk_type text NOT NULL,text text NOT NULL,content_tsv tsvector "
                         "GENERATED ALWAYS AS(to_tsvector('pg_catalog.simple',text)) STORED) "
                         "ON COMMIT DROP"
+                    )
+                )
+                await conn.execute(
+                    text(
+                        "CREATE TEMP TABLE bm25_stats_v1 (doc_id uuid, chunk_type varchar, "
+                        "lexeme text, frequency bigint, total_length bigint) ON COMMIT DROP"
+                    )
+                )
+                await conn.execute(
+                    text(
+                        "CREATE TEMP TABLE bm25_chunk_v1 (chunk_id uuid PRIMARY KEY, "
+                        "dl integer, tf jsonb) ON COMMIT DROP"
                     )
                 )
                 expected = {}
@@ -59,6 +77,19 @@ async def test_nonempty_rank_column_with_real_async_orm(
                         )
                         if document == allowed:
                             expected[kind] = identifier
+                await conn.execute(
+                    text(
+                        "INSERT INTO bm25_stats_v1 SELECT doc_id, chunk_type, '', 1, 2 "
+                        "FROM chunks UNION ALL SELECT doc_id, chunk_type, 'scoreprobe', 1, 0 "
+                        "FROM chunks"
+                    )
+                )
+                await conn.execute(
+                    text(
+                        "INSERT INTO bm25_chunk_v1 SELECT chunk_id, 2, "
+                        "jsonb_build_object('scoreprobe', 2) FROM chunks"
+                    )
+                )
                 async with AsyncSession(bind=conn) as session:
                     result = await lexical.retrieve_lexical_channel(
                         session, "scoreprobe", allowed_doc_ids={allowed}, space=space, limit=10
@@ -70,7 +101,9 @@ async def test_nonempty_rank_column_with_real_async_orm(
                     == expected["text" if space is EvidenceSpace.NARRATIVE else "row"]
                 )
                 assert candidate.text == "scoreprobe scoreprobe"
-                assert 0 < candidate.score < 1
+                k1, _ = lexical.PARAMETERS[space]
+                assert candidate.score == pytest.approx(math.log(4 / 3) * 2 * (k1 + 1) / (2 + k1))
+                assert result.scoring_source == "lexical_bm25"
                 assert candidate.channel == lexical.channel_name(space)
             finally:
                 await transaction.rollback()

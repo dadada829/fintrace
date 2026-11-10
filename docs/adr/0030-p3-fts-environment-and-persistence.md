@@ -111,7 +111,7 @@ v1 候选保留方案中的“去千分位、整数与小数分别输出词项�
 1. `content_tsv` 是可重建 L2 切片的派生层，数据库生成能让所有写入路径共享一个权威入口，避免正文与普通词项列双写漂移。
 2. 所有环境验证同一镜像和 schema，CI 对生成列、扩展、函数和索引的验证才有实际价值；扩展供给问题通过供给环境解决。
 3. 版本化函数、固定词典和完整迁移让存量词项与新版查询规则一致，并为候选 manifest 与回退提供可核验对象。
-4. 原生 `ts_rank` / `ts_rank_cd` 提供基于词频或 cover density 的排序。本方案称 **Lexical Retrieval**，不称真正 BM25，也不预先承诺召回增益；只有工程可见 train/dev 消融证明它成为主要瓶颈，才重评排序实现。[PostgreSQL 16 排序函数](https://www.postgresql.org/docs/16/textsearch-controls.html)
+4. 初版词法检索采用原生 `ts_rank` 排序。后续两路切换候选采用基于已存 FTS 位置的 BM25，继续用本 ADR 的分词、`@@` 匹配和 GIN 索引。实现、参数和验收状态见[两路 BM25 交接及接续记录](../implementation/2026-11-09-bm25-switch-handoff.md)。
 
 ## 备选方案
 

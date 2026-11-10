@@ -62,7 +62,7 @@ def _lexical_result(space: EvidenceSpace) -> LexicalChannelResult:
         requested=DEFAULT_LIMITS[channel_name(space)],
         returned=1,
         rule_version="v1",
-        scoring_source="lexical_ts_rank",
+        scoring_source="lexical_bm25",
         jieba_branch=True,
         numeric_branch=False,
         shortfall_reason=None,

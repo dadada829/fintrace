@@ -76,3 +76,7 @@ bash build.sh
 - 缺 pg_jieba、列/函数/索引不符合 revision、指纹与登记不符：阻断 FTS 候选
   发布与 CI/验收，不改 schema、不静默空结果（ADR-0030 §1/§6）。
 - 词典与源版本变更 = 新 revision + 全量重算 + 索引更新（ADR-0030 §4）。
+
+## 分词冷启动
+
+[Compose](../docker-compose.yml) 让 PostgreSQL 主进程预加载 `pg_jieba`，Linux 下新建的后端进程继承已加载的词典。该配置沿用锁定镜像和默认词典路径。使用其他启动方式时，把 `pg_jieba` 加入现有的 `shared_preload_libraries` 列表。参数在 PostgreSQL 启动时生效，部署后用 `SHOW shared_preload_libraries` 核对。[锁定版本的初始化实现](https://github.com/jaiminpan/pg_jieba/blob/d0ffac8028328b2566a889ff4db3d74ba63d1b42/pg_jieba.c) · [PostgreSQL 16 预加载配置](https://www.postgresql.org/docs/16/runtime-config-client.html#GUC-SHARED-PRELOAD-LIBRARIES)

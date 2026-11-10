@@ -648,7 +648,7 @@ def item_path_score(item: EvidenceItem, path: str) -> float | None:
 
     - rerank：同次 rerank 分（越高越好）；
     - rrf：RRF 分（越高越好）；
-    - lexical：词法两路原始分的较大者（ts_rank，越高越好）；
+    - lexical：词法两路原始分的较大者（用于未校准路径的诊断）；
     - vector：向量两路距离的较小者（cosine 距离，**越低越好**）。
     """
     if path == PATH_RERANK:

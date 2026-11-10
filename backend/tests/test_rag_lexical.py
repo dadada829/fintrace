@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import struct
 import uuid
 from typing import cast
 
@@ -26,6 +27,17 @@ from app.rag.lexical import (
 from app.rag.vector import EvidenceSpace
 
 _DOC = uuid.uuid4()
+
+
+def tsquery_binary(*words: str) -> bytes:
+    """PG tsquerysend fixture with one OR node between each operand."""
+    if not words:
+        return bytes(4)
+    return (
+        struct.pack("!I", 2 * len(words) - 1)
+        + b"\x02\x02" * (len(words) - 1)
+        + b"".join(b"\x01\0\0" + word.encode() + b"\0" for word in words)
+    )
 
 
 class TestBranchCombination:
@@ -105,17 +117,18 @@ class TestCandidateUnion:
                             "auto",
                             "force_custom_plan",
                             "'source' & 'disclosure' | 'source' | 'disclosure'",
+                            tsquery_binary("source", "disclosure", "source", "disclosure"),
                         )
                     )
                 if "set_config('plan_cache_mode'" in str(statement):
                     return SimpleNamespace(scalar_one=lambda: "auto")
                 self.calls += 1
                 sql = str(statement.compile(dialect=postgresql.dialect()))
-                assert "doc_id IN" in sql and "chunk_type IN" in sql
+                assert "chunks.doc_id = ANY" in sql and "chunks.chunk_type = ANY" in sql
                 assert params == {
                     "previous_mode": "auto",
                     "prepared_tsquery": "'disclosure' | 'source'",
-                    "score_tsquery": "'disclosure' | 'source'",
+                    "terms": ["disclosure", "source"],
                 }
                 return SimpleNamespace(all=lambda: rows)
 
@@ -149,10 +162,10 @@ class TestStatementShape:
             allowed_doc_ids={_DOC}, space=EvidenceSpace.NARRATIVE, limit=10, tsq=tsq
         )
         sql = str(stmt.compile(dialect=postgresql.dialect()))
-        assert "doc_id IN" in sql
-        assert "chunk_type IN" in sql
+        assert "chunks.doc_id = ANY" in sql
+        assert "chunks.chunk_type = ANY" in sql
         assert "@@" in sql
-        assert "ts_rank" in sql
+        assert "ts_rank" not in sql and "fts.bm25_stats_v1" in sql
         assert "ORDER BY" in sql
 
     def test_table_space_uses_row_and_intro(self) -> None:
@@ -161,10 +174,7 @@ class TestStatementShape:
         stmt = build_lexical_stmt(
             allowed_doc_ids={_DOC}, space=EvidenceSpace.TABLE, limit=10, tsq=tsq
         )
-        sql = str(
-            stmt.compile(dialect=postgresql.dialect(), compile_kwargs={"literal_binds": True})
-        )
-        assert "'row'" in sql and "'intro'" in sql
+        assert stmt.compile(dialect=postgresql.dialect()).params["types"] == ["row", "intro"]
 
     def test_empty_doc_scope_rejected(self) -> None:
         with pytest.raises(ValueError, match="allowed_doc_ids"):

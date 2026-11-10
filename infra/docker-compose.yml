@@ -8,6 +8,8 @@ services:
     # 一起改，不是换个 tag。
     image: crpi-i56p0n8zj6pcavvi.cn-shanghai.personal.cr.aliyuncs.com/fintrace/fintrace-pg16-fts@sha256:832b8a6abf54644b6dec3712d048d849457650bf5370608906d7b5aa8857bf5d
     container_name: fintrace-postgres
+    # 在 PostgreSQL 主进程加载分词词典，让新连接继承，避免首条词法查询初始化。
+    command: ["postgres", "-c", "shared_preload_libraries=pg_jieba"]
     environment:
       POSTGRES_USER: fintrace
       POSTGRES_PASSWORD: fintrace

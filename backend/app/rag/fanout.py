@@ -182,6 +182,7 @@ async def _run_lexical(
         candidates=_lexical_candidates(result),
         requested=result.requested,
         shortfall_reason=result.shortfall_reason,
+        scan_config={"scoring_source": result.scoring_source},
     )
 
 

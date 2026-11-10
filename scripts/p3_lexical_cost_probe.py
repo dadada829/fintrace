@@ -25,9 +25,7 @@ from app.observability.redaction import redact_text
 from app.rag.lexical import (
     _custom_lexical_plan,
     build_candidate_tsquery,
-    build_lexical_stmt,
     default_limit_for,
-    retrieve_lexical_channel,
 )
 from app.rag.vector import EvidenceSpace
 from scripts.p3_corpus_guard import ValidatedCorpus, corpus_guard
@@ -35,6 +33,8 @@ from scripts.p3_gold_contract import canonical_sha256, content_sha256
 from scripts.p3_lexical_plan_probe import engineering_identity, load_queries
 from scripts.p3_public_rank_experiment import percentile
 from scripts.p3_split_gold import write_new
+from scripts.p3_ts_rank import build_lexical_stmt
+from scripts.p3_ts_rank import retrieve_ts_rank as retrieve_lexical_channel
 
 ARMS = ("baseline", "bound_auto", "bound_custom", "scalar_auto")
 LATE_ARMS = ("baseline", "bound_custom", "late_custom", "bound_late_custom")

@@ -25,9 +25,7 @@ from app.api.schemas.retrieve import RetrieveRequest
 from app.observability.redaction import redact_text
 from app.rag.lexical import (
     build_candidate_tsquery,
-    build_lexical_stmt,
     default_limit_for,
-    retrieve_lexical_channel,
 )
 from app.rag.query_analysis import retrieval_query
 from app.rag.vector import EvidenceSpace
@@ -35,6 +33,8 @@ from scripts.p3_corpus_guard import ValidatedCorpus, corpus_guard
 from scripts.p3_gold_contract import canonical_sha256, load_gold
 from scripts.p3_public_rank_experiment import percentile
 from scripts.p3_split_gold import write_new
+from scripts.p3_ts_rank import build_lexical_stmt
+from scripts.p3_ts_rank import retrieve_ts_rank as retrieve_lexical_channel
 
 _COUNTERS = text(
     "SELECT name,generic_plans,custom_plans FROM pg_prepared_statements "

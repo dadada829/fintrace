@@ -12,15 +12,15 @@ from sqlalchemy.exc import DBAPIError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from scripts import p3_lexical_restore_probe as probe
+from scripts.p3_ts_rank import _build_restoring_stmt
+from scripts.p3_ts_rank import retrieve_ts_rank as retrieve_lexical_channel
 
-from app.rag.lexical import _build_restoring_stmt, retrieve_lexical_channel
 
-
-@pytest.fixture(params=["prototype", "production", "table_absorbed"])
+@pytest.fixture(params=["prototype", "prior_default", "table_absorbed"])
 def implementation(request):
     return {
         "prototype": probe.retrieve_restoring,
-        "production": retrieve_lexical_channel,
+        "prior_default": retrieve_lexical_channel,
         "table_absorbed": probe.retrieve_table_absorbed,
     }[request.param]
 

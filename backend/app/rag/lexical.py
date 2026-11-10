@@ -27,14 +27,15 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from sqlalchemy import Float, Select, bindparam, func, select, text, true
+from sqlalchemy import Float, Select, bindparam, column, func, select, text, true
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.sql.selectable import TextualSelect
 
 from app.db.models.chunks import Chunk
 from app.observability.logging import get_logger
+from app.rag.bm25 import PARAMETERS, RANK_SQL, query_lexemes
 from app.rag.lexical_filter import absorbed_or_filter
-from app.rag.lexical_score import unique_or_score_query
 from app.rag.models import NARRATIVE_DEFAULT_LIMIT, TABLE_DEFAULT_LIMIT
 from app.rag.vector import EvidenceSpace
 
@@ -164,7 +165,7 @@ def build_candidate_tsquery(query: str) -> tuple[bool, bool, str | None]:
     """严格查询与正文 OR 的候选并集；不由其他切片是否命中决定来源资格。
 
     纯数字仍保留原严格规则。文本问句的严格命中也全部保留；扩大后的
-    原 tsquery 保留为权威骨架；过滤仅允许集合等价简化，评分仅允许等分值压缩。
+    原 tsquery 保留为权威骨架；过滤仅允许集合等价简化，评分从原查询提取词项。
     """
     has_text, has_digit, strict = build_tsquery(query)
     if strict is None or not has_text:
@@ -182,34 +183,21 @@ def build_lexical_stmt(
     space: EvidenceSpace,
     limit: int,
     tsq: str,
-    score_tsq: str | None = None,
-) -> Select:
-    """词法查询语句（纯函数：拆出来为了能编译断言，见 tests/test_rag_lexical.py）。
-
-    tsq/score_tsq 只接受模块生成的 SQL 骨架；所有查询值参数化绑定。
-    score_tsq 可指定等分值的评分输入，不能替换候选过滤 tsq。
-    """
+) -> TextualSelect:
+    """在 FTS 匹配后按 BM25 排序。tsq 只接受本模块的 SQL 骨架。"""
     if not allowed_doc_ids:
         raise ValueError("allowed_doc_ids 为空：空集合不是全库（方案 F-01）")
-    if not space.chunk_types:
-        raise ValueError("证据空间为空：空集合不过滤任何空间")
-    # text() 片段里的 :query 会被 SQLAlchemy 解析成绑定参数（literal_column
-    # 不会——它按字面量渲染，绑定点会漏成裸 :query 造成 SQL 语法错误）。
-    # 裸 text("... AS score") 虽能生成 SQL，但不登记 ORM 结果列；非空命中时
-    # AsyncSession 的 row.score 会 AttributeError。显式类型与 label 保留列映射，
-    # tsquery 中的 :query 仍由 text() 注册绑定，排序/分支规则不变。
-    score = func.ts_rank(
-        Chunk.content_tsv, text(score_tsq if score_tsq is not None else tsq), type_=Float()
-    ).label("score")
+    k1, b = PARAMETERS[space]
     return (
-        select(Chunk.chunk_id, Chunk.text, score)
-        .where(
-            Chunk.doc_id.in_(list(allowed_doc_ids)),
-            Chunk.chunk_type.in_(list(space.chunk_types)),
-            text(f"chunks.content_tsv @@ {tsq}"),
+        text(RANK_SQL.format(tsq=tsq))
+        .bindparams(
+            bindparam("docs", sorted(allowed_doc_ids)),
+            bindparam("types", list(space.chunk_types)),
+            bindparam("limit", limit),
+            bindparam("k1", k1, type_=Float()),
+            bindparam("b", b, type_=Float()),
         )
-        .order_by(score.desc(), Chunk.chunk_id.asc())
-        .limit(limit)
+        .columns(Chunk.chunk_id, Chunk.text, column("score", Float()))
     )
 
 
@@ -236,12 +224,11 @@ def _build_restoring_stmt(
         space=space,
         limit=limit,
         tsq="CAST(:prepared_tsquery AS tsquery)",
-        score_tsq="CAST(:score_tsquery AS tsquery)",
     ).lateral("ranked")
     return (
         select(ranked.c.chunk_id, ranked.c.text, ranked.c.score, restored.c.restored_mode)
         .select_from(restored.outerjoin(ranked, true()))
-        .order_by(ranked.c.score.desc(), ranked.c.chunk_id.asc())
+        .order_by(ranked.c.score.desc().nulls_first(), ranked.c.chunk_id.asc())
     )
 
 
@@ -250,10 +237,15 @@ async def _retrieve_restored_rows(
 ) -> Sequence[Any]:
     enter = text(
         _ENTER_CUSTOM_PLAN.text.replace(
-            " FROM previous", f", CAST({tsq} AS text) AS candidate_tsquery FROM previous"
+            "SELECT previous.mode",
+            f", original AS MATERIALIZED (SELECT {tsq} AS value) SELECT previous.mode",
+        ).replace(
+            " FROM previous",
+            ", CAST(original.value AS text), tsquerysend(original.value)"
+            " FROM previous CROSS JOIN original",
         )
     )
-    previous, _mode, original = (await session.execute(enter, {"query": query})).one()
+    previous, _mode, original, binary = (await session.execute(enter, {"query": query})).one()
     try:
         if not isinstance(original, str):
             raise TypeError("database candidate_tsquery must be text")
@@ -265,7 +257,7 @@ async def _retrieve_restored_rows(
                 {
                     "previous_mode": previous,
                     "prepared_tsquery": filtered,
-                    "score_tsquery": unique_or_score_query(original).value,
+                    "terms": query_lexemes(binary),
                 },
             )
         ).all()
@@ -310,7 +302,7 @@ async def retrieve_lexical_channel(
             requested=limit,
             returned=0,
             rule_version=LEXICAL_RULE_VERSION,
-            scoring_source="lexical_ts_rank",
+            scoring_source="lexical_bm25",
             jieba_branch=False,
             numeric_branch=False,
             shortfall_reason=None,
@@ -323,6 +315,8 @@ async def retrieve_lexical_channel(
         limit=limit,
     )
     rows = await _retrieve_restored_rows(session, stmt, tsq=tsq, query=query)
+    if any(row.chunk_id is not None and row.score is None for row in rows):
+        raise ValueError("bm25_stats_or_positions_unavailable")
     candidates = tuple(
         LexicalCandidate(
             chunk_id=row.chunk_id,
@@ -340,7 +334,7 @@ async def retrieve_lexical_channel(
         requested=limit,
         returned=len(candidates),
         rule_version=LEXICAL_RULE_VERSION,
-        scoring_source="lexical_ts_rank",
+        scoring_source="lexical_bm25",
         jieba_branch=has_jieba,
         numeric_branch=has_numeric,
         shortfall_reason="lexical_corpus_exhausted" if len(candidates) < limit else None,

@@ -23,12 +23,12 @@ from typing import cast
 import pytest
 from alembic.migration import MigrationContext
 from alembic.operations import Operations
+from scripts.p3_ts_rank import retrieve_ts_rank
 from sqlalchemy import create_engine, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config.settings import EnvSettings
 from app.embed.constants import EMBEDDING_DIM
-from app.rag.lexical import retrieve_lexical_channel
 from app.rag.rrf import NARRATIVE_LEXICAL, NARRATIVE_VECTOR, RankedCandidate, fuse_channels
 from app.rag.vector import EvidenceSpace, retrieve_vector_channel
 
@@ -114,7 +114,7 @@ def _query_vector() -> list[float]:
 
 
 async def _lexical(conn, doc_id: uuid.UUID, query: str, space: EvidenceSpace):
-    return await retrieve_lexical_channel(
+    return await retrieve_ts_rank(
         cast("AsyncSession", _AsyncSessionAdapter(conn)),
         query,
         allowed_doc_ids={doc_id},

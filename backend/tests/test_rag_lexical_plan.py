@@ -12,6 +12,7 @@ from sqlalchemy.exc import DBAPIError
 
 from app.rag.lexical import retrieve_lexical_channel
 from app.rag.vector import EvidenceSpace
+from tests.test_rag_lexical import tsquery_binary
 
 DOC = uuid.UUID(int=1)
 CHUNK = uuid.UUID(int=2)
@@ -26,10 +27,10 @@ class PlanSession:
         error=None,
         restore_error=None,
         prepared="'regulatory' & '2025' | 'regulatory'",
-        expected_parameters=None,
+        binary=tsquery_binary("regulatory", "2025", "regulatory"),
     ):
         self.prepared = prepared
-        self.expected_parameters = expected_parameters
+        self.binary = binary
         self.mode = mode
         self.error = error
         self.restore_error = restore_error
@@ -49,12 +50,10 @@ class PlanSession:
                 raise self.error
             assert params["previous_mode"] == self.previous_modes[-1]
             parameters = {k: v for k, v in params.items() if k != "previous_mode"}
-            assert parameters in (
-                {"query": "regulatory jurisdictions 2025"},
-                {"prepared_tsquery": self.prepared, "score_tsquery": "'2025' | 'regulatory'"},
-                {"prepared_tsquery": "'regulatory'", "score_tsquery": "'2025' | 'regulatory'"},
-                self.expected_parameters,
-            )
+            assert parameters == {
+                "prepared_tsquery": "'regulatory'",
+                "terms": ["2025", "regulatory"],
+            }
             if self.restore_error is not None:
                 raise self.restore_error
             self.mode = params["previous_mode"]
@@ -73,7 +72,9 @@ class PlanSession:
                 return SimpleNamespace(scalar_one=lambda: previous)
             assert params == {"query": "regulatory jurisdictions 2025"}
             assert "CAST(" in sql and "plainto_tsquery" in sql
-            return SimpleNamespace(one=lambda: (previous, "force_custom_plan", self.prepared))
+            return SimpleNamespace(
+                one=lambda: (previous, "force_custom_plan", self.prepared, self.binary)
+            )
         if self.restore_error is not None:
             raise self.restore_error
         self.mode = params["previous_mode"]
@@ -162,13 +163,14 @@ async def test_preparation_and_setting_share_one_roundtrip_and_use_equivalent_fi
     assert len(session.calls) == 2
     sql = str(session.calls[1][0])
     assert "chunks.content_tsv @@ CAST(:prepared_tsquery AS tsquery)" in sql
-    assert "ts_rank(chunks.content_tsv, CAST(:score_tsquery AS tsquery))" in sql
-    assert "ORDER BY score DESC, chunks.chunk_id ASC" in sql
+    assert "ts_rank" not in sql and "fts.bm25_stats_v1" in sql
+    assert "document.chunk_id = ANY (ARRAY(SELECT chunk_id FROM matched))" in sql
+    assert "ORDER BY scores.score DESC NULLS FIRST, matched.chunk_id ASC" in sql
     assert session.calls[0][1] == {"query": "regulatory jurisdictions 2025"}
     assert session.calls[1][1] == {
         "previous_mode": "auto",
         "prepared_tsquery": "'regulatory'",
-        "score_tsquery": "'2025' | 'regulatory'",
+        "terms": ["2025", "regulatory"],
     }
 
 
@@ -192,7 +194,7 @@ async def test_both_spaces_absorb_filter_but_retain_numeric_score_operand(space)
     assert session.calls[1][1] == {
         "previous_mode": "auto",
         "prepared_tsquery": "'regulatory'",
-        "score_tsquery": "'2025' | 'regulatory'",
+        "terms": ["2025", "regulatory"],
     }
     assert " || " in str(session.calls[0][0]) and "replace(plainto_tsquery" in str(
         session.calls[0][0]
@@ -209,17 +211,18 @@ async def test_table_preparation_restores_all_caller_modes(mode):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize(
-    "value",
-    [
-        "'regulatory':* | 'regulatory'",
-        "!'regulatory' | 'regulatory'",
-        "'regulatory' <-> '2025'",
-        "'regulatory' & '2025'",
-    ],
-)
-async def test_narrative_unsupported_native_query_preserves_filter_and_score(value):
-    expected = {"prepared_tsquery": value, "score_tsquery": value}
-    session = PlanSession(prepared=value, expected_parameters=expected)
-    await retrieve(session)
-    assert session.calls[1][1] == {"previous_mode": "auto", **expected} and session.mode == "auto"
+async def test_unsupported_native_nodes_restore_setting_and_fail():
+    session = PlanSession(binary=b"\0\0\0\1\x02\x01")
+    with pytest.raises(ValueError, match="operator_not_registered"):
+        await retrieve(session)
+    assert len(session.calls) == 2 and session.plans == []
+    assert session.mode == "auto"
+
+
+@pytest.mark.asyncio
+async def test_matched_chunk_without_statistics_fails_after_restoration():
+    session = PlanSession()
+    session.rows[0].score = None
+    with pytest.raises(ValueError, match="bm25_stats_or_positions_unavailable"):
+        await retrieve(session)
+    assert len(session.calls) == 2 and session.mode == "auto"

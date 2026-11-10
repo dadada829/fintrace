@@ -34,6 +34,7 @@ from scripts.p3_public_rank_env import PublicRankEnvironment
 from scripts.p3_rank_metrics import METRIC_VERSION, aggregate, ranked_metrics
 from scripts.p3_retrieval_trace import RetrievalTrace, activate, observe_production
 from scripts.p3_split_gold import write_new
+from scripts.p3_ts_rank import retrieve_ts_rank
 
 
 def percentile(values: list[float], fraction: float) -> float | None:
@@ -307,13 +308,15 @@ async def compare(
     seed: int,
 ) -> dict[str, Any]:
     cases = [c for c in env.gold.cases if c.split == "dev"]
-    random.Random(seed).shuffle(cases)  # noqa: S311 — 可复现的评测顺序，非密码学。
+    random.Random(seed).shuffle(cases)  # noqa: S311 — deterministic evaluation order.
     deps = env.model_dependencies()
     deadline = float(env.config.file.http.request_timeout_s)
     arms = {}
     for arm in ("ts_rank", "bm25"):
         ranker = (
-            PublicBm25Ranker(env.ctx, reference, frozen["parameters"]) if arm == "bm25" else None
+            PublicBm25Ranker(env.ctx, reference, frozen["parameters"])
+            if arm == "bm25"
+            else retrieve_ts_rank
         )
         rows = []
         with observe_production(ranker):

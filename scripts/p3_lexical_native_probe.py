@@ -18,11 +18,11 @@ from app.rag.lexical import (
     LexicalCandidate,
     LexicalChannelResult,
     build_candidate_tsquery,
-    build_lexical_stmt,
     channel_name,
     default_limit_for,
 )
 from app.rag.vector import EvidenceSpace
+from scripts.p3_ts_rank import build_lexical_stmt
 
 
 def native_query_cte(query: str) -> CTE:

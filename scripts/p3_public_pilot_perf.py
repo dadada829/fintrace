@@ -34,11 +34,12 @@ from app.facts.models import PeriodType, Scope
 from app.facts.pipeline import run_facts_pipeline
 from app.ingest.parser import parse_document
 from app.ingest.store import store_document
-from app.rag.lexical import retrieve_lexical_channel
 from app.rag.vector import EvidenceSpace
 from app.rerank.client import RerankClient
 from scripts.p3_eval_roles import READER, TARGET, WRITE_TABLES, WRITER
 from scripts.p3_gold_contract import canonical_sha256, content_sha256, load_gold
+from scripts.p3_retrieval_trace import observe_production
+from scripts.p3_ts_rank import retrieve_ts_rank
 
 ROOT = Path(__file__).resolve().parents[1]
 PILOT_DB = "fintrace_p3_public_pilot"
@@ -237,7 +238,7 @@ async def measure(output: Path) -> dict:
 
         async def lexical_one(space: EvidenceSpace, query: str) -> None:
             async with reader() as session:
-                await retrieve_lexical_channel(
+                await retrieve_ts_rank(
                     session,
                     query,
                     allowed_doc_ids=[doc_id],
@@ -246,12 +247,16 @@ async def measure(output: Path) -> dict:
                 )
 
         async def whole(body: RetrieveRequest) -> object:
-            return await asyncio.wait_for(
-                run_evidence_retrieval(
-                    deps, body=body, deadline=time.monotonic() + config.file.http.request_timeout_s
-                ),
-                timeout=config.file.http.request_timeout_s,
-            )
+            # This historical pilot pins a pre-BM25 schema and baseline.
+            with observe_production(retrieve_ts_rank):
+                return await asyncio.wait_for(
+                    run_evidence_retrieval(
+                        deps,
+                        body=body,
+                        deadline=time.monotonic() + config.file.http.request_timeout_s,
+                    ),
+                    timeout=config.file.http.request_timeout_s,
+                )
 
         for _, body in requests * 2:
             await asyncio.gather(

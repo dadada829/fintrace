@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import math
-import struct
 import sys
 from collections.abc import Collection
 from pathlib import Path
@@ -17,6 +16,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "backend")]
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.rag.bm25 import FORMULA_VERSION, query_lexemes
 from app.rag.lexical import (
     LEXICAL_RULE_VERSION,
     LexicalCandidate,
@@ -28,44 +28,6 @@ from app.rag.lexical import (
 from app.rag.vector import EvidenceSpace
 from scripts.p3_corpus_guard import ValidatedCorpus
 from scripts.p3_gold_contract import canonical_sha256
-
-FORMULA_VERSION = "stored-fts-bm25-v1"
-
-
-def query_lexemes(binary: bytes) -> list[str]:
-    """解码 PG16 tsquerysend 的原生节点，不对文本重分词或拆引号。
-
-    当前 plainto/AND/OR 骨架没有 NOT、前缀、权重或短语；未知格式显式拒绝。
-    https://github.com/postgres/postgres/blob/REL_16_STABLE/src/backend/utils/adt/tsquery.c
-    """
-    if len(binary) < 4:
-        raise ValueError("tsquery_binary_truncated")
-    count = struct.unpack_from("!I", binary)[0]
-    offset, pending = 4, int(count > 0)
-    words = set()
-    for _ in range(count):
-        if pending <= 0 or offset >= len(binary):
-            raise ValueError("tsquery_binary_invalid_tree")
-        kind = binary[offset]
-        offset += 1
-        if kind == 1:
-            if binary[offset : offset + 2] != b"\0\0":
-                raise ValueError("tsquery_weight_or_prefix_not_registered")
-            offset += 2
-            end = binary.find(b"\0", offset)
-            if end < 0 or end == offset:
-                raise ValueError("tsquery_operand_missing")
-            words.add(binary[offset:end].decode("utf-8"))
-            offset, pending = end + 1, pending - 1
-        elif kind == 2:
-            if offset >= len(binary) or binary[offset] not in (2, 3):
-                raise ValueError("tsquery_operator_not_registered")
-            offset, pending = offset + 1, pending + 1
-        else:
-            raise ValueError("tsquery_node_not_registered")
-    if offset != len(binary) or pending:
-        raise ValueError("tsquery_binary_invalid_length")
-    return sorted(words)
 
 
 def build_reference(ctx: ValidatedCorpus) -> dict[str, Any]:
@@ -180,7 +142,7 @@ CROSS JOIN LATERAL (
  FROM query_terms q WHERE f.frequencies ? q.lexeme
 ) s
 ORDER BY score DESC,m.chunk_id ASC LIMIT :limit
-"""  # noqa: S608 — tsq 仅来自生产骨架，用户文本始终参数绑定。
+"""  # noqa: S608 — tsq uses registered skeletons.
 
 
 class PublicBm25Ranker:

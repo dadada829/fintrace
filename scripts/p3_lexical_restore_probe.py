@@ -20,14 +20,14 @@ from app.rag.lexical import (
     LexicalChannelResult,
     _custom_lexical_plan,
     build_candidate_tsquery,
-    build_lexical_stmt,
     channel_name,
     default_limit_for,
-    retrieve_lexical_channel,
 )
 from app.rag.lexical_filter import absorbed_or_filter
 from app.rag.lexical_score import unique_or_score_query
 from app.rag.vector import EvidenceSpace
+from scripts.p3_ts_rank import build_lexical_stmt
+from scripts.p3_ts_rank import retrieve_ts_rank as retrieve_lexical_channel
 
 logger = get_logger(__name__)
 
