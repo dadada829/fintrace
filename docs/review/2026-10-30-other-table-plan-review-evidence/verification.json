@@ -1,0 +1,175 @@
+{
+  "revision_checks": {
+    "F-01": true,
+    "F-02": true,
+    "F-03": true,
+    "F-04": true,
+    "F-05": true,
+    "F-06": true,
+    "F-07": true
+  },
+  "archived_inventory_counts": {
+    "documents": 3,
+    "tables": 259,
+    "references": 17,
+    "same_value_references": 17
+  },
+  "inventory_sha256": "16e5665426f131ad2a26e6123a9fda4ae5334484e80abb4fc1a577489f7b3ffe",
+  "local_links_checked": 14,
+  "snapshots": {
+    "2026-10-28-other-table-facts-repair-proposal.md": {
+      "before_sha256": "3ca6fda6d0804abd3b895db6d0f9998f31efbdf818ebe8c500cbf3f7d17570be",
+      "after_sha256": "c4bbdf3dd0e27dc8eec6379a344f8aa76466db9e95b108db474eb6593ed298c8"
+    },
+    "2026-10-27-p5-upload-index-facts-handoff.md": {
+      "before_sha256": "8975f049ee4dc26f38d00efc6e48d39ff390c135ca0cef9a6c5931ea544a760a",
+      "after_sha256": "148442bff7aac32378a9e845cbfc66f276122df5be047035bebfc4256f670d94"
+    }
+  },
+  "source_evidence": {
+    "backend/app/facts/extractor.py": {
+      "sha256": "b712d5ce11fdce9483f4a698585e87c740bbba175b2772a3240ed5bf0835a911",
+      "matches": [
+        {
+          "line": 567,
+          "text": "    if kind == \"other\":"
+        },
+        {
+          "line": 591,
+          "text": "    period_type = default_period_type(table.statement_kind)"
+        },
+        {
+          "line": 710,
+          "text": "        if metric.statement is not table.statement_kind and not inline_cash_balance:"
+        }
+      ]
+    },
+    "backend/app/facts/committer.py": {
+      "sha256": "c20863d52bbe3aefcb26ff8b584d3660b58bca64e78650b96dae63df377c2d6a",
+      "matches": [
+        {
+          "line": 326,
+          "text": "        context = metadata.get(\"inline_scope_contexts\", {}).get("
+        },
+        {
+          "line": 345,
+          "text": "            metadata.get(\"source_metric_contexts\", {}).get(str(source_cell[0])),"
+        },
+        {
+          "line": 397,
+          "text": "                report.duplicates += 1"
+        },
+        {
+          "line": 441,
+          "text": "                report.duplicates += 1"
+        }
+      ]
+    },
+    "backend/app/facts/production.py": {
+      "sha256": "023ab0621cba1d4b021c04aeccc46172a0b43897927d415330adb3db5270912f",
+      "matches": [
+        {
+          "line": 44,
+          "text": "    for path in sorted(directory.rglob(\"*.py\")):"
+        },
+        {
+          "line": 270,
+          "text": "                FactProductionJob.producer_version == self.producer_version,"
+        },
+        {
+          "line": 273,
+          "text": "        if existing:"
+        },
+        {
+          "line": 319,
+          "text": "                FactProductionJob.producer_version == self.producer_version,"
+        },
+        {
+          "line": 322,
+          "text": "        if existing:"
+        },
+        {
+          "line": 379,
+          "text": "                                FactProductionJob.producer_version == self.producer_version,"
+        }
+      ]
+    },
+    "backend/app/facts/source_snapshot.py": {
+      "sha256": "afd773716a20baa9fc9b45b084edf4713eba0f5d7aa6b25b75c1edd1f025a9cc",
+      "matches": [
+        {
+          "line": 31,
+          "text": "VERSION = \"facts-source-v2\""
+        },
+        {
+          "line": 74,
+          "text": "        legacy_table = legacy and cls is TableData and actual == expected - {\"cell_dimensions\"}"
+        },
+        {
+          "line": 75,
+          "text": "        if cls is None or (actual != expected and not legacy_table):"
+        }
+      ]
+    },
+    "backend/app/facts/chunk_lifecycle.py": {
+      "sha256": "20c61929436f1a3a37d618b339254de2b419d92fb48fdf518870913025f194f7",
+      "matches": [
+        {
+          "line": 36,
+          "text": "        raise ValueError(\"重建输入与已存源格不同，必须重新摄取文档\")"
+        },
+        {
+          "line": 59,
+          "text": "                raise ValueError(\"重建将删除仍被事实引用的行片，已拒绝\")"
+        },
+        {
+          "line": 74,
+          "text": "                    delete(ChunkEmbedding).where(ChunkEmbedding.chunk_id == existing_chunk.chunk_id)"
+        }
+      ]
+    },
+    "backend/app/facts/authority.py": {
+      "sha256": "6f9f89af70d81ff5dfb8128da335ccb441deabcfa46528ea9fab741a98dd8545",
+      "matches": [
+        {
+          "line": 36,
+          "text": "    if table.source_authority != \"unknown\":"
+        }
+      ]
+    },
+    "docs/review/2026-10-30-other-table-plan-review-evidence/before/2026-10-28-other-table-facts-repair-proposal.md": {
+      "sha256": "3ca6fda6d0804abd3b895db6d0f9998f31efbdf818ebe8c500cbf3f7d17570be",
+      "matches": [
+        {
+          "line": 23,
+          "text": "本方案不预设本次缺口中有多少可以恢复为事实。唯一表数、可恢复源格及剩余原因由阶段 A 的实际盘点确定。"
+        },
+        {
+          "line": 36,
+          "text": "PDF 路径协调 ADR-0059 正文回流与续表保护"
+        },
+        {
+          "line": 89,
+          "text": "- 所有新候选经过现有 `commit_facts` 唯一入口，写入层复查持久化来源证据。"
+        },
+        {
+          "line": 112,
+          "text": "| A：基线与盘点 | 登记代码、原件摘要、文档身份及事实基线；按文档和表序号盘点；优先核对 NVIDIA 三大主表的解析与分类 | 每个目标表有归类、源位置、预期结果和具体原因；支持范围及参考源格清单已冻结 |"
+        },
+        {
+          "line": 118,
+          "text": "本次讨论中的 Microsoft、NVIDIA、Walmart 年报作为已暴露样本处理。实施前登记其原件摘要及适用的数据集身份，用于允许的开发验证；泛化检查另选未参与规则调整、且允许使用的公开样本。正式未见集继续遵守项目既定隔离规则。"
+        },
+        {
+          "line": 128,
+          "text": "5. 开发样本与泛化样本分别报告结果；泛化发现需要改规则时，重新登记该样本的用途。"
+        },
+        {
+          "line": 139,
+          "text": "| 仅事实规则及事实作业版本改变，L1 来源与切片一致 | 登记事实补建范围，验证事实及其查询／计算结果；符合既有来源、切片和模型一致性条件的向量可以复用 |"
+        }
+      ]
+    }
+  },
+  "errors": []
+}

@@ -26,7 +26,7 @@
 > 数字与规则由确定性代码负责，LLM 只做解释与归因；状态机负责可恢复的长程执行。
 > RAG 只是其中一块拼图（详见 [ROADMAP.md §1 能力价值矩阵](./ROADMAP.md)）。
 
-**当前进度（2026-10-19）**：P0/P1 正式关闭，P2 年度核心正式关闭；P3 基础 RAG 已交付、严格验收开放；P4 原生编排和零模型工程验收已交付、真实接入开放；P5 完整业务代码与持久八 State 已实现，真实在线和总体验收开放；P6 WP01～WP05 代码与定向回归已交付、WP06 总验收开放；P7/P8 尚未形成阶段级交付。
+**当前进度（2026-11-10）**：P0/P1 和 P2 年度主表核心已关闭。P3 正文与表格词法统一使用 BM25，[F-02 验收](docs/implementation/2026-11-09-answer-calibration-handoff.md)登记范围已通过。P4 工作流工程、P5 持久业务流程、P6 本地报告导出及 P7 四页前端已有工程交付。生产启用及各阶段剩余验收见 [TODO](TODO.md) 和 [ROADMAP](ROADMAP.md)。
 
 **前阶段进展（2026-10-26）**：R10 已完成 [Okta／CrowdStrike 四命题业务／成本意见绑定](docs/implementation/2026-10-26-p5-r10-business-review.md)：1 项实际答复、4 个具体命题、2 家公司，11 项检查通过；两案对应业务／成本待复核项已关闭，完整画像和最终控制仍待核验。[旁及曝光解析](docs/implementation/2026-10-26-p5-r10-exposure-resolution.md)明确解析 10 主体、5 名称继续保守排除，5 项检查通过；Salesforce（CRM／1108524）与 P3 保护名册有主体交集，已排除后续未见资格，原密封名单保留，正式评测前须由合格资料保管角色处理。
 
@@ -39,7 +39,7 @@
 | 可恢复编排 | PG＋asyncio 双层 Plan/Cursor、预算/unknown、API/独立 worker、SSE/取消/重启工程验收，见[最新记录](docs/implementation/2026-10-17-p4-cancel-and-live-sse.md)；工作流默认关闭，真实向量/重排及费用门未闭合 |
 | 尽调业务 | [P5.1 基础](docs/implementation/2026-10-18-p5-foundation.md)与[P5.2 首链](docs/implementation/2026-10-18-p5-first-chain.md)：冻结快照、十二规则输入目录、R01～R03、数字重算/引用、离线 JSON/Markdown 和最小事务恢复；后续已补齐十二规则、同业/假设、持久八 State/API、受控在线出口和评测工具，见[本轮交付](docs/implementation/2026-10-18-p5-business-delivery.md)；真实数据/在线总验收仍开放 |
 
-当前执行任务和所有剩余门统一维护在 [TODO](TODO.md) 与 [ROADMAP 当前状态](ROADMAP.md#当前实施状态2026-10-18)。历史标注、部分绑定和试验过程留在交付记录，不能继续作为当前“未开始”状态。
+当前执行任务和所有剩余门统一维护在 [TODO](TODO.md) 与 [ROADMAP 当前状态](ROADMAP.md#当前实施状态2026-10-26)。历史标注、部分绑定和试验过程留在交付记录，不能继续作为当前“未开始”状态。
 
 私有摄入/向量化及内容复核已有记录，[Windows 宿主隔离](docs/review/2026-10-12-host-isolation.md)已验证；私有最终来源绑定、前提/Gold 收据衔接、CentOS 三方 Boundary 及正式密封仍未闭合。P3 性能按已采纳协议 v2 将 13s 作为报告目标，其余质量/词法 50ms/可靠性等硬门保留。
 
@@ -51,6 +51,12 @@ HTTP 上传保留解析、切片及可选向量化；已迁移的独立实例启
 
 - [快速开始](#快速开始)
 - [P0 已落地的能力](#p0-已落地的能力)
+- [P1 已落地的能力](#p1-已落地的能力)
+- [P2 已落地的能力](#p2-已落地的能力)
+- [P3 已交付的能力](#p3-已交付的能力)
+- [P4 已交付的能力](#p4-已交付的能力)
+- [P5 已交付的能力](#p5-已交付的能力)
+- [P6 已交付的能力](#p6-已交付的能力)
 - [API 约定](#api-约定)
 - [如何新增一个 API 路由](#如何新增一个-api-路由)
 - [配置说明](#配置说明)
@@ -146,6 +152,68 @@ python scripts/dev.py cov       # 同一覆盖率门（需要真实 PostgreSQL�
 | SSE 事件 | 统一构造，自动注入 trace_id 与业务上下文 | `app/observability/sse.py` |
 | 基础设施客户端 | DB / Redis / LLM，延迟建连、失败降级不阻断启动 | `app/db/` `app/cache/` `app/llm/` |
 | 迁移基线 | Alembic + pgvector / pg_trgm 扩展 + `dynamic_config` 表 | `migrations/` |
+
+## P1 已落地的能力
+
+P1 摄取流水线已正式关闭。扫描件 OCR 的能力和边界见下方[文档摄取](#文档摄取)说明。
+
+| 能力 | 说明 | 关键文件 |
+|---|---|---|
+| 文档接入与解析 | 接收 SEC HTML / PDF，识别文本、表格和页面布局；扫描件可走 OCR | `backend/app/ingest/parser.py` `html_pass.py` `layout.py` `ocr.py` |
+| 表格与来源定位 | 提取 HTML/PDF 表格、处理续表与表头上下文，保留页码、单元格和原文坐标 | `backend/app/ingest/html_tables.py` `pdf_tables.py` `continuations.py` `header.py` |
+| 持久摄取任务 | 保存任务状态与进度，支持 SSE 进度回放、失败重试和中断恢复；重复文件可复用 | `backend/app/ingest/jobs.py` `store.py` `backend/app/api/routers/documents.py` |
+
+## P2 已落地的能力
+
+年度主表核心已正式验收关闭；季度、港股、附注及更广官方来源覆盖仍是扩展工作。
+
+| 能力 | 说明 | 关键文件 |
+|---|---|---|
+| 财务事实抽取与核验 | 从 HTML、PDF、SEC XBRL 和 A 股来源生成候选事实，校验主体、期间、币种、单位及来源；冲突保留权威度与版本关系 | `backend/app/facts/pipeline.py` `extractor.py` `xbrl.py` `a_share.py` `authority.py` |
+| 受控事实入库与查询 | 经 Facts Committer 写入可追溯事实，按实体、scope、期间和单位查询 | `backend/app/facts/committer.py` `query.py` `models.py` |
+| 确定性财务计算 | 对合格事实做比率、增减和勾稽计算，派生结果保留输入事实引用 | `backend/app/facts/calculations.py` `validation.py` |
+
+## P3 已交付的能力
+
+基础 RAG 已交付。正文与表格词法统一使用 BM25，向量召回、RRF 融合与可选重排继续参与检索。[两路 BM25 实施与验收](docs/implementation/2026-11-09-bm25-switch-handoff.md) · [F-02 验收](docs/implementation/2026-11-09-answer-calibration-handoff.md)。P3 总体验收和 F-02 生产启用仍单列。
+
+| 能力 | 说明 | 关键文件 |
+|---|---|---|
+| 结构化优先检索 | 可先从已核验财务事实和计算路径回答，再为文本问题构造检索计划 | `backend/app/rag/structured.py` `query_analysis.py` `facts_scope.py` |
+| 多路召回与可选重排 | 正文与表格词法使用 BM25；向量召回经 RRF 融合，可按配置启用重排 | `backend/app/rag/lexical.py` `vector.py` `rrf.py` `rerank_stage.py` |
+| 证据回查与充分性判断 | 返回带来源定位的证据包，回查原文并标记证据不足或评分未校准 | `backend/app/rag/models.py` `hydration.py` `source_eligibility.py` `evaluation.py` |
+
+## P4 已交付的能力
+
+持久工作流及零模型工程验收已交付；真实供应商能力、费用硬界及真实向量/重排全链仍待验，生产默认关闭。
+
+| 能力 | 说明 | 关键文件 |
+|---|---|---|
+| 可恢复的 Plan/Cursor 工作流 | 用 PostgreSQL 保存计划、游标、步骤状态和事件，由 asyncio worker 执行；支持租约与 fencing，避免旧执行者覆盖新状态 | `backend/app/workflow/engine.py` `repository.py` `backend/app/runs/repository.py` `worker.py` |
+| 预算与未知结果管理 | 逐次调用记录用量、费用预留和回执；无法确认外部动作结果时保留 `unknown`，恢复时不盲目重发 | `backend/app/runs/budget.py` `metering.py` `recovery.py` `usage.py` |
+| 运行 API、SSE 与恢复 | 提供运行状态/事件读取、活动 SSE、取消、worker 接管与重启恢复 | `backend/app/api/routers/runs.py` `backend/app/runs/runtime.py` `recovery.py` |
+
+## P5 已交付的能力
+
+十二条规则、八阶段持久流程和报告工具已实现；当前仍在补真实业务输入、画像与 Gold 资格，在线 M4 和正式 M5 未完成。
+
+| 能力 | 说明 | 关键文件 |
+|---|---|---|
+| 冻结输入与规则评估 | 按冻结快照和版本化规则执行确定性财务检查；假设状态与证据分开保存，未评估不当作未触发 | `backend/app/diligence/snapshot.py` `analysis.py` `plan.py` `backend/app/db/models/diligence.py` |
+| 可追溯计算与证据 | 把结论绑定到事实、来源和计算输入，保留口径及拒绝原因 | `backend/app/diligence/inputs.py` `evidence.py` `peers.py` `contracts.py` |
+| 持久业务流程与报告 | 持久化八个业务状态，支持本地 JSON/Markdown 报告、报告声明和评测入口 | `backend/app/diligence/store.py` `report.py` `local.py` `evaluation.py` |
+
+当前开发 Gold 为 74 条（36 正／38 负）；R10 规模方案 A 只获准用于开发候选，不代表同业准入或生产批准。详见 [TODO 当前状态](TODO.md#当前状态与推进顺序)。
+
+## P6 已交付的能力
+
+治理代码、审批流程和本地报告导出工程候选已有交付；WP06/P6 总验收仍开放，真实 L2/L3 工具及生产生命周期尚未完成。
+
+| 能力 | 说明 | 关键文件 |
+|---|---|---|
+| MCP 工具治理 | 通过统一客户端调用工具，按 L0～L3 风险级别施加授权与回执要求；支持受控假服务进行工程验证 | `backend/app/mcp/client.py` `types.py` `fake_server.py` |
+| 人工审批与恢复 | 高风险调用可挂起等待批准、拒绝、过期或撤权；恢复时核对原调用身份和状态 | `backend/app/gating/approvals.py` `workflow.py` `report_recovery.py` |
+| 防篡改审计与报告导出 | 追加式 hash-chain 审计和独立签名锚点；本地报告导出受身份、资源范围及内容签核约束 | `backend/app/gating/audit.py` `report_api.py` `report_page.py` `backend/app/db/models/report_exports.py` |
 
 ---
 

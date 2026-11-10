@@ -2,7 +2,7 @@
 
 截至 2026-11-08，**other 的 B2、B3 整体验收关闭（用户确认），B4 首批三类现金支付验收通过**。**B5.1 贷款与存款、B5.2 净利息的独立与隔离真库验收通过**。手续费 v15 工程验收通过，独立支出覆盖为 1/2 家，收入和净额各为 0/2 家。WR/F-03、正式评测与生产启用单列。见[B5 当前记录](../implementation/2026-11-07-other-table-b5.md)。
 
-实施顺序与分批门槛见 [ADR-0069](0069-first-batch-note-evidence-contract.md)；历史及当前阶段分别见 [B2.1](../implementation/2026-10-31-other-table-b2.md)、[B2.2](../implementation/2026-10-31-other-table-b22.md)、[B2.3](../implementation/2026-11-02-other-table-b23.md)。
+PDF 正文恢复按 [ADR-0059](0059-p3-pdf-table-demotion-before-corpus-rebuild.md)及[实施记录](../implementation/2026-10-30-pdf-text-recovery.md)继续；ADR-0069 的扩展阶段 C 是 PDF 附注事实抽取，不替代正文修复。旧 other C0/C1 与 C2/C3 结果保留在[实施记录](../implementation/2026-10-30-other-table-repair.md)及[接续记录](../implementation/2026-10-30-other-table-admission.md)，不作为新泛化规则已通过的证明。
 
 P5 R04 [0066 成本展示符号契约](./0066-p5-r04-qualified-cost-presentation.md)已采纳并完成[开发闭环](../implementation/2026-10-29-p5-qualified-cost-acceptance.md)：来源登记、版本4公式／报告、双八阶段及43完整分母通过；原生抽取、独立样本及阈值门保持。
 
@@ -31,6 +31,8 @@ P5 [方案自审与优化](../review/2026-10-17-p5-plan-review.md)保留原稿�
 
 当前执行范围：[0052 基础 RAG 优先交付](./0052-p3-basic-rag-delivery-scope.md)已按负责人费用反馈收敛：先复用完整已有数据做离线回归，pro 仅用于必要缺口的有界补测；暂缓全量 pro Train/Dev 及重复三轮全链。当前修订和离线阶段新增付费调用上限 0，后续补测先明确单价与费用上限。原严格 P3 协议和历史结果保持，基础工程交付单独记录。
 
+PDF 正文恢复的实施依据：[0059 低质量 PDF 表转正文](./0059-p3-pdf-table-demotion-before-corpus-rebuild.md)已采纳、待实施。按用户 2026-10-30 确认的[总推进方案](../plans/2026-10-30-project-integrated-implementation-plan.md)，先在独立新候选修复、后做 P3 总体验收；先完成代码及正文/续表/事实回归，再按新版本重建、校准及验收，旧封存保留。实施入口已并入[表格与正文统一修复方案](../plans/2026-10-28-other-table-facts-repair-proposal.md)的 WP 工作包；附注事实分支分别记录决策与验收状态。
+
 最新采纳：[0051 原45窗口新型号有界试验](./0051-p3-support-model-capability-trial.md)：负责人明确允许deepseek-v4-pro；[45次实测](../implementation/2026-10-16-p3-support-model-pro.md)35有效/10失败，零调用恢复2项后仍有Intel误放行及8失败，拒绝推广。原完整定位输入及提示保持，不切生产。[0050](./0050-p3-frozen-question-conditions.md)已有失败方案及原ADR-0049绑定字节保持。
 
 最新修复：[0050 原生来源选择与资格核验](./0050-p3-frozen-question-conditions.md)已完成[32调用内的定向回归](../implementation/2026-10-16-p3-native-support-contract-repair.md)：30新生成经无损解码均有效，4模型错误支持由程序转未知；未切生产，完整Train、冻结Dev和正式验收待做。原失败快照及ADR-0049/0051绑定字节保持。
@@ -51,10 +53,12 @@ P5 [方案自审与优化](../review/2026-10-17-p5-plan-review.md)保留原稿�
 | [0072](./0072-report-auto-acquisition.md) | 官方年报发现与获取；复用已有问答/P5，补 P4 执行接线、P1 任务级处理与原子交接、内容核对及访问资格 | 修订版 4 已采纳、实施中；已落地元数据发现及持久交接基础，G1/G2 未关闭（[记录](../implementation/2026-11-08-report-acquisition.md)） | P1/P4/P6，衔接 P2/P3/P5/P7 |
 | [0071](./0071-p7-creator-report-read-grant.md) | 发布事务内登记报告身份并授予服务端可证明创建者 `read`；幂等、不恢复显式撤权 | 已采纳；F2 创建者阅读闭环，F3 审批/回放复用（[记录](../implementation/2026-11-04-p7-frontend-f3.md)） | P7 F2/F3 |
 | [0070](./0070-p7-input-authorization-and-budget-ceiling.md) | P7 已登记输入的当前主体创建授权与服务端预算天花板；创建事务内复核 | 已采纳；F2 创建前置；F2 页面/实时状态已完成（[记录](../implementation/2026-11-04-p7-frontend-f2.md)），正式验收开放 | P7 F2 |
+| [0067](./0067-unified-evaluation-and-release-evidence.md) | 统一评测适配、发布候选与原始证据绑定、离线/正式模式及实验消费边界 | 修订版 2 提议，待采纳；已同步 P8 方案复审，尚未实施 | P8 |
 | [0065](./0065-p5-r10-multisource-profile-binding.md) | R10 多来源画像证据包、冻结资格与输入版本兼容 | 已采纳；CRWD／OKTA完整开发画像已独立签收并登记，后继6缺口；S／RBRK、统计／生产仍开放 | P5 R10 |
 | [0064](0064-upload-facts-production.md) | 上传后自动识别主体及持久事实生产 | 已采纳；最终开发验收关闭；含报告状态传递／范围拒绝，原85未验证保留，生产关闭 | P1/P2/P5 |
 | [0063](./0063-p5-r10-business-cost-and-size-policy-proposal.md) | R10 六原则及 A 绝对十倍规模带 | 已采纳，仅开发候选；四案技术分带完成，画像／统计／生产未批准 | P5 R10 |
 | [0062](./0062-p5-qualified-customer-receivables.md) | R07 客户分项资格与选择、空阈值计算、派生引用和信息截止 | 已采纳；A～E 实施及保留运行回读完成，正式门保持 | P5 D4 |
+| [0059](./0059-p3-pdf-table-demotion-before-corpus-rebuild.md) | 低质量 PDF 表转正文，作为下一轮 P3 语料重建前置；保留旧封存并验证续表/事实兼容 | 已采纳、待实施；独立候选先修复与回归，重建后再做 P3 总体验收 | P1 / P3（P2 兼容） |
 | [0058](./0058-p5-policy-change-timing.md) | R12 提示当期及已宣布未来重大变更，区分报告期、生效期间、预测/实际，关联同一事件 | 用户已采纳；类型及报告出口已实现，个案资格/独立 gold 另验 | P5 |
 | [0057](./0057-p6-tool-governance-and-human-approval.md) | P6 总体方案：MCP/真实授权、P4 持久执行、拒绝与 unknown、签名锚点、最小审批页及完整验收 | 已采纳；WP01～WP05 代码交付，WP06 总验收开放 | P6 |
 | [0056](./0056-p5-annual-period-comparability.md) | 已核验完整年度接受一天长度差；53/52 周标注并排除直接校准 | 用户已采纳；仅三个开发目标的离线政策，业务阈值仍开放 | P5 |

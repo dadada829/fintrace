@@ -1,0 +1,127 @@
+{
+  "before/2026-10-30-p8-master-plan.md": {
+    "sha256": "bd1ee48a8b5ac66e4248b5e1a8fab6e0b0a68fc3dfda4fd38fb85cf3405c9432",
+    "matches": [
+      {
+        "line": 77,
+        "text": "正式冻结要求干净 checkout。开发预演允许 dirty，但必须记录完整相关差异和未跟踪文件，产物只能标为开发结果。候选创建后不覆盖文件；任何影响结论的源码、评测器、政策或输入变化创建新候选，并重判消费资格。"
+      },
+      {
+        "line": 87,
+        "text": "- 请求范围全过且证据齐备，进程才返回 0；失败返回 1，阻断/未完成返回 2。`status/report` 查询也按这一规则反映目标范围。"
+      },
+      {
+        "line": 122,
+        "text": "默认离线模式仍使用本地 PostgreSQL、Redis、HTTP 和受控假服务；“离线”指禁止外部数据/模型出口。依赖不可达或强制测试被跳过时返回非零。缓存/录制回执可用于确定性回放，但必须保留其来源身份，不能计为本轮真实在线调用。"
+      },
+      {
+        "line": 162,
+        "text": "两次从独立干净 checkout 运行离线 eval，固定依赖、原件、语料快照、配置和预录回执；各自使用新建测试命名空间与输出目录。随机性、时区/locale、排序和精度等条件显式固定。真实语料恢复遵守 ADR-0031，核验实际 source/Facts/chunks/FTS/embeddings 内容，不能只对清单文件求 hash。"
+      },
+      {
+        "line": 181,
+        "text": "| A4 去 rerank | 保持上游候选池/过滤/预算，按冻结召回融合顺序取相同数量 | Recall@10、MRR、表格 Recall@5、引用质量、时间/费用 | 记录候选与排序；如需充分性阈值，提前在开发集分别校准并冻结 |"
+      },
+      {
+        "line": 189,
+        "text": "报告配对差值、样本量、按文档/依赖组的变化和费用；重复标签或重叠年报不充作独立样本。模型实验报告三轮分布，配对/抽样算法与种子预先固定。不得承诺某组件必有正收益。"
+      },
+      {
+        "line": 197,
+        "text": "至少十份完整文档按冻结名单运行，登记从接受已登记任务到完整报告发布的主时钟；上传/解析/索引冷启动、审批等待、检索/生成、恢复/重试各自单列，保持定义一致。只有真实完成的端到端报告进入完成耗时分布，失败/超时仍计入总分母并单列；不得仅以最快成功样本代表全体。"
+      },
+      {
+        "line": 256,
+        "text": "前阶段硬门、数据、权限、预算和实验消费协议齐备"
+      },
+      {
+        "line": 258,
+        "text": "P8-M3 冻结正式 RC -> 一次登记的正式实验批次"
+      },
+      {
+        "line": 293,
+        "text": "| G07 性能与费用 | 至少十份完整文档；P50/P95、峰值内存、token/发送/费用和失败分母；>20% 退化均解释并获准 | 原始采样、逐调用回执、计算与对账索引 |"
+      }
+    ]
+  },
+  "scripts/p2_gold_eval.py": {
+    "sha256": "0d244840859c3f30a144b44bb37fd24b03fb8c905800348aed759ac5ca19f1f9",
+    "matches": [
+      {
+        "line": 745,
+        "text": "        if claim.mode != \"acceptance\":"
+      },
+      {
+        "line": 746,
+        "text": "            readiness.append(\"已消费样本回归运行不能关闭 P2\")"
+      },
+      {
+        "line": 809,
+        "text": "    status = \"failed\" if not all(checks.values()) else \"incomplete\" if readiness else \"passed\""
+      },
+      {
+        "line": 974,
+        "text": "            readiness.append(\"已消费样本回归运行不能关闭 P2\")"
+      },
+      {
+        "line": 1054,
+        "text": "        if summary[\"status\"] in {\"incomplete\", \"validated_only\"}"
+      }
+    ]
+  },
+  "scripts/p5_freeze_candidate.py": {
+    "sha256": "21282dfc527f5e6293cbcb93768e061ed3c2f1f7c10ad7b9f598f8d8952acf88",
+    "matches": [
+      {
+        "line": 30,
+        "text": "        \"docs/evaluation/p5/**/*.json\","
+      },
+      {
+        "line": 45,
+        "text": "        \"git_head\": subprocess.check_output("
+      }
+    ]
+  },
+  "scripts/p6_unified_acceptance.py": {
+    "sha256": "7f44b0432e4524bf8b4ec3b31b2e8b04ff85193327c462fc939b7a78efeaff56",
+    "matches": [
+      {
+        "line": 126,
+        "text": "        \"candidate_nonce\": os.environ[\"P6_CANDIDATE_NONCE\"],"
+      },
+      {
+        "line": 439,
+        "text": "        \"candidate_nonce\": candidate[\"external_nonce\"],"
+      },
+      {
+        "line": 485,
+        "text": "            \"candidate_nonce\": candidate[\"external_nonce\"],"
+      },
+      {
+        "line": 505,
+        "text": "        latest = attempts[-1]"
+      },
+      {
+        "line": 518,
+        "text": "                and receipt.get(\"candidate_nonce\") == candidate.get(\"external_nonce\")"
+      },
+      {
+        "line": 555,
+        "text": "        latest = attempts[-1]"
+      }
+    ]
+  },
+  "docs/implementation/2026-10-24-p7-master-plan.md": {
+    "sha256": "59458ea31649ecd157d9dedadbe763c7af917d5d906fe98a048a350ebc2d27fa",
+    "matches": [
+      {
+        "line": 255,
+        "text": "正式十个 run 来自按 P5 协议完成的 holdout 执行。P7 开发不能提前查看密封材料；在 P5 的独立评测完成并封存输出后，再按授权消费这些运行产物做 UI/回放验收。P7 使用这些产物不构成新的“未见财务泛化”结果。"
+      },
+      {
+        "line": 259,
+        "text": "若 P7 压缩改变 P5 实际模型输入，必须在使用正式未见集前冻结包含该策略的联合候选，并在公开开发集完成调试。P5 已消费过的 holdout 不能通过再次重跑变回未见；若压缩在 M5 后才引入，需另行安排符合曝光协议的后继质量验收，并保留旧结果。"
+      }
+    ]
+  }
+}

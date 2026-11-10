@@ -1,0 +1,26 @@
+--- before/0067-unified-evaluation-and-release-evidence.md
++++ 0067-unified-evaluation-and-release-evidence.md
+@@ -1,7 +1,7 @@
+ # ADR-0067：统一评测入口与发布证据契约
+ 
+ - 日期：2026-10-30（Asia/Shanghai）。
+-- 状态：提议，待采纳；本次仅编写方案，不表示已实施或已通过 P8。
++- 状态：修订版 2 提议，待采纳；与 P8 方案复审同步，不表示已实施或已通过 P8。
+ - 关联阶段：P8，消费 P0～P7 的适用评测证据。
+ - 配套方案：[P8 总体实施方案](../implementation/2026-10-30-p8-master-plan.md)。
+ - 约束来源：[ADR-0027](0027-stage-acceptance-evidence-contract.md)、[ADR-0028](0028-uv-lockfile-reproducibility.md)、[ADR-0031](0031-p3-eval-corpus-and-freeze-strategy.md)、[P5 总方案](../implementation/2026-10-17-p5-overall-implementation-plan.md)。
+@@ -24,6 +24,14 @@
+ 8. 运行产物不可覆盖，Markdown 只汇总最终有效结果，逐案/日志另存。可分发报告及证据索引从本机忽略目录归档到可交付位置；受限内容保留访问条件与保管责任。
+ 
+ 本决策不降低任何前阶段验收线。若缩小支持范围或改变消费/阈值政策，需要对应版本化决策并保留原结果。
++
++修订版 2 明确以下实施约束，细节及证据见[方案复审](../review/2026-10-30-p8-plan-review.md)：
++
++- 冻结联合 RC 的前提是开发质量和执行资格，当前 RC 的正式 P5/P7 等结果随后按依赖产生；消除“先全门通过再冻结”的循环。
++- RC 下登记 variant/environment/attempt，冻结输入与结果分离；消融配置差异须预登记。第二次确定性复现重新执行，不能复用第一次门结果。
++- 原生状态、工程回归和正式资格分字段校验。P2 regression 的 incomplete/2 不直接变绿，也不无条件阻断合格回归；先建立可验证的结构化适配契约。
++- 离线进程显式设置自有资源和凭据，阻断外部出口，覆盖子进程与清理范围；业务库和封存来源不作为可写测试目标。
++- 消融只归因于实际干预；rerank 固定排序实验与重新校准的总体效果分别报告。三轮性能按固定文档与逐轮结果统计，完整基线每轮均需至少十份完整报告。
+ 
+ ## 理由
+ 
