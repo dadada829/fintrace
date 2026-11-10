@@ -1,12 +1,26 @@
 """原文选择协议的技术边界；不作为独立业务标签或校准样本。"""
 
+from contextlib import asynccontextmanager
 from copy import deepcopy
 from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock
+from uuid import UUID
 
 import httpx
+import pytest
 
-from app.api.product_quotes import local_quote_selection, quote_options
+from app.api.product_budget import LLM_MAX_MESSAGE_BYTES
+from app.api.product_quotes import (
+    apply_text_coverage,
+    coverage_quote_options,
+    local_quote_selection,
+    parse_quote_decision,
+    quote_options,
+)
+from app.api.routers import retrieve, upload_product
 from app.api.routers.upload_product import render_answer, select_quotes
+from app.api.schemas.retrieve import RetrieveRequest
+from app.config.models import IngestSection
 from tests.test_upload_product_contracts import bundle, evidence
 
 
@@ -28,6 +42,53 @@ def multiple_fragments():
     )
 
 
+def multiple_hits():
+    source = multiple_fragments()
+    second = source.items[0].model_copy(deep=True)
+    second.evidence_id = "e2"
+    second.source_fragments = [second.source_fragments[1]]
+    source.items.append(second)
+    return source
+
+
+@pytest.mark.parametrize("distinct", [None, "doc_id", "page_no", "source_version"])
+def test_coverage_input_uses_primary_hits_and_deduplicates_only_identical_sources(distinct):
+    source = multiple_fragments()
+    repeated = source.items[0].model_copy(deep=True)
+    repeated.evidence_id = "e2"
+    fragment = repeated.source_fragments[0]
+    if distinct == "doc_id":
+        fragment.doc_id = "00000000-0000-0000-0000-000000000002"
+    elif distinct == "page_no":
+        fragment.locators[0].page_no = 2
+    elif distinct == "source_version":
+        fragment.source_version = 2
+    source.items.append(repeated)
+    original = source.model_copy(deep=True)
+
+    options = coverage_quote_options(source)
+
+    assert [option.option_id for option in options] == (
+        ["quote-0-0"] if distinct is None else ["quote-0-0", "quote-1-0"]
+    )
+    assert all(
+        option.fragment.quote == source.items[0].source_fragments[0].quote for option in options
+    )
+    assert source == original
+    assert len(quote_options(source)) == 4
+
+
+@pytest.mark.parametrize("invalid", ["empty", "unlocated"])
+def test_coverage_input_never_promotes_page_context_when_primary_hit_is_invalid(invalid):
+    source = multiple_fragments()
+    if invalid == "empty":
+        source.items[0].source_fragments[0].quote = " "
+    else:
+        source.items[0].source_fragments[0].locators = []
+    assert coverage_quote_options(source) == []
+    assert quote_options(source)[-1].option_id == "quote-0-1"
+
+
 def test_local_selection_can_choose_later_fragment_without_changing_sufficiency():
     source = multiple_fragments()
     selected = local_quote_selection(source)
@@ -44,8 +105,8 @@ def test_local_selection_can_choose_later_fragment_without_changing_sufficiency(
 
 
 async def test_model_sees_complete_later_fragment_and_render_uses_exact_same_quote(monkeypatch):
-    source = multiple_fragments()
-    source.items[0].source_fragments[1].quote += " full original paragraph" * 200
+    source = multiple_hits()
+    source.items[1].source_fragments[0].quote += " full original paragraph" * 200
     captured = []
 
     class Sender:
@@ -63,7 +124,13 @@ async def test_model_sees_complete_later_fragment_and_render_uses_exact_same_quo
                         "choices": [
                             {
                                 "finish_reason": "stop",
-                                "message": {"content": '{"ids":["quote-0-1"]}'},
+                                "message": {
+                                    "content": (
+                                        '{"ids":["quote-1-0"],"complete":true,"missing":[],'
+                                        '"support":[{"id":"quote-1-0",'
+                                        '"quote":"Security incidents"}]}'
+                                    )
+                                },
                             }
                         ]
                     },
@@ -86,16 +153,164 @@ async def test_model_sees_complete_later_fragment_and_render_uses_exact_same_quo
         )
     )
     selected = await select_quotes(request, source, "fixture")
-    assert selected == ["quote-0-1"]
+    assert selected.ids == ["quote-1-0"] and selected.coverage == "complete"
     import json
 
     sent = json.loads(captured[0]["messages"][1]["content"])["evidence"]
     assert len(sent) == 2
-    expected = source.items[0].source_fragments[1].quote
+    expected = source.items[1].source_fragments[0].quote
     assert len(expected) > 2500 and sent[1]["quote"] == expected
-    rendered = render_answer(source, selected)
+    assert [option["id"] for option in sent] == ["quote-0-0", "quote-1-0"]
+    rendered = render_answer(source, selected.ids)
     assert expected in rendered["answer"]
     assert rendered["citations"][0]["quote"] == sent[1]["quote"]
+
+
+@pytest.mark.parametrize("control", ["\x12", "\x7f", "\x85"])
+@pytest.mark.parametrize("all_unreadable", [False, True])
+async def test_control_encoded_source_is_preserved_but_never_sent_to_model(
+    monkeypatch, control, all_unreadable
+):
+    import json
+
+    source = multiple_hits()
+    source.items[0].source_fragments[0].quote = "Encoded" + control + "font text"
+    source.items[1].source_fragments[0].quote = (
+        "Encoded" + control + "font text" if all_unreadable else "Readable policy.\n\t\f原文。"
+    )
+    original = source.model_copy(deep=True)
+    calls = []
+
+    class Sender:
+        def __init__(self, *args):
+            pass
+
+        def bind(self, endpoint, body):
+            sent = json.loads(body["messages"][1]["content"])["evidence"]
+            calls.append(sent)
+
+            async def send(client, headers):
+                return httpx.Response(
+                    200,
+                    request=httpx.Request("POST", endpoint),
+                    json={
+                        "choices": [
+                            {
+                                "finish_reason": "stop",
+                                "message": {
+                                    "content": json.dumps(
+                                        {
+                                            "ids": ["quote-1-0"],
+                                            "complete": True,
+                                            "missing": [],
+                                            "support": [
+                                                {"id": "quote-1-0", "quote": "Readable policy."}
+                                            ],
+                                        }
+                                    )
+                                },
+                            }
+                        ]
+                    },
+                )
+
+            return send
+
+    monkeypatch.setattr(upload_product, "BudgetSender", Sender)
+    config = SimpleNamespace(
+        file=SimpleNamespace(
+            ingest=SimpleNamespace(product_models_enabled=True), llm=SimpleNamespace(timeout_s=5)
+        ),
+        llm_model="fixture",
+        llm_api_key=None,
+        llm_base_url="https://fixture.invalid",
+    )
+    request = SimpleNamespace(
+        app=SimpleNamespace(
+            state=SimpleNamespace(config=config, ingest=SimpleNamespace(factory=None))
+        )
+    )
+    decision = await select_quotes(request, source, "fixture")
+    assert source.items == original.items
+    assert any("不可打印控制字符" in warning for warning in source.warnings)
+    if all_unreadable:
+        assert calls == [] and decision.coverage == "unavailable"
+    else:
+        assert decision.coverage == "complete" and decision.ids == ["quote-1-0"]
+        assert calls == [[{"id": "quote-1-0", "quote": source.items[1].source_fragments[0].quote}]]
+
+
+@pytest.mark.parametrize("text", ["long source " * 6000, "完整原文" * 6000], ids=["ascii", "utf8"])
+@pytest.mark.parametrize("oversized_first", [False, True])
+async def test_quote_capacity_keeps_whole_ranked_fragments_or_skips_model(
+    monkeypatch, text, oversized_first
+):
+    import json
+
+    source = multiple_hits()
+    source.items[int(not oversized_first)].source_fragments[0].quote = text
+    original = source.model_copy(deep=True)
+    calls = []
+
+    class Sender:
+        def __init__(self, *args):
+            pass
+
+        def bind(self, endpoint, body):
+            assert len(str(body["messages"]).encode()) <= LLM_MAX_MESSAGE_BYTES
+            sent = json.loads(body["messages"][1]["content"])["evidence"]
+            calls.append(sent)
+
+            async def send(client, headers):
+                return httpx.Response(
+                    200,
+                    request=httpx.Request("POST", endpoint),
+                    json={
+                        "choices": [
+                            {
+                                "finish_reason": "stop",
+                                "message": {
+                                    "content": json.dumps(
+                                        {
+                                            "ids": [sent[0]["id"]],
+                                            "complete": True,
+                                            "missing": [],
+                                            "support": [sent[0]],
+                                        }
+                                    )
+                                },
+                            }
+                        ]
+                    },
+                )
+
+            return send
+
+    monkeypatch.setattr(upload_product, "BudgetSender", Sender)
+    config = SimpleNamespace(
+        file=SimpleNamespace(
+            ingest=SimpleNamespace(product_models_enabled=True), llm=SimpleNamespace(timeout_s=5)
+        ),
+        llm_model="fixture",
+        llm_api_key=None,
+        llm_base_url="https://fixture.invalid",
+    )
+    request = SimpleNamespace(
+        app=SimpleNamespace(
+            state=SimpleNamespace(config=config, ingest=SimpleNamespace(factory=None))
+        )
+    )
+    decision = await select_quotes(request, source, "fixture")
+    assert source.items == original.items
+    assert source.query == original.query
+    assert any("仅核验" in warning for warning in source.warnings)
+    if oversized_first:
+        assert calls == [] and decision.coverage == "unavailable"
+    else:
+        assert decision.ids == ["quote-0-0"] and decision.coverage == "complete"
+        assert calls == [
+            [{"id": "quote-0-0", "quote": original.items[0].source_fragments[0].quote}]
+        ]
 
 
 def test_unknown_selection_and_missing_locator_cannot_create_original_quote():
@@ -105,3 +320,216 @@ def test_unknown_selection_and_missing_locator_cannot_create_original_quote():
     assert quote_options(source) == []
     result = render_answer(source, ["invented", "quote-0-1"])
     assert not result["citations"] and "Security incidents" not in result["answer"]
+
+
+def test_one_selected_fragment_produces_one_citation_when_fragments_repeat():
+    source = multiple_fragments()
+    selected = source.items[0].source_fragments[1]
+    source.items[0].source_fragments.append(deepcopy(selected))
+
+    result = render_answer(source, ["quote-0-1"])
+
+    assert len(result["citations"]) == 1
+    assert result["citations"][0]["quote"] == selected.quote
+
+
+async def test_answer_preserves_local_citations_when_model_selection_fails(monkeypatch):
+    source = multiple_fragments()
+    source.route = "text_retrieval"
+    source.sufficiency = "sufficient"
+    doc_id = UUID(source.items[0].source_fragments[0].doc_id)
+    session = SimpleNamespace(
+        execute=AsyncMock(), scalar=AsyncMock(return_value=0), add=Mock(), commit=AsyncMock()
+    )
+
+    @asynccontextmanager
+    async def factory():
+        yield session
+
+    config = SimpleNamespace(file=SimpleNamespace(ingest=IngestSection()))
+    request = SimpleNamespace(
+        state=SimpleNamespace(product_principal="fixture", allowed_doc_ids={doc_id}),
+        app=SimpleNamespace(
+            state=SimpleNamespace(config=config, ingest=SimpleNamespace(factory=factory))
+        ),
+    )
+    monkeypatch.setattr(
+        retrieve, "_deps", lambda request: retrieve.RetrievalDeps(factory, None, None)
+    )
+    monkeypatch.setattr(retrieve, "run_evidence_retrieval", AsyncMock())
+    monkeypatch.setattr(retrieve, "bundle_to_model", lambda evidence: source)
+    monkeypatch.setattr(upload_product, "bundle_exit", lambda evidence: None)
+    monkeypatch.setattr(upload_product, "select_quotes", AsyncMock(side_effect=ValueError))
+
+    result = await upload_product.answer(
+        request,
+        RetrieveRequest(query=source.query, allowed_doc_ids=[doc_id], entity_name="fixture"),
+    )
+
+    assert result["sufficiency"] == "insufficient"
+    assert result["evidence"]["text_coverage"] == "unavailable"
+    assert "text_support_unavailable" in result["evidence"]["reason_codes"]
+    assert "模型证据选择不可用" in result["warnings"][0]
+    first, relevant = source.items[0].source_fragments
+    assert relevant.quote in {citation["quote"] for citation in result["citations"]}
+    assert result["answer"].index(relevant.quote) < result["answer"].index(first.quote)
+
+
+def test_coverage_veto_downgrades_calibrated_relevance_and_preserves_original():
+    source = multiple_fragments()
+    source.sufficiency = "sufficient"
+    selection = parse_quote_decision(
+        {
+            "ids": ["quote-0-1"],
+            "complete": False,
+            "missing": ["individual approval records"],
+            "support": [],
+        },
+        {option.option_id: option.fragment.quote for option in quote_options(source)},
+    )
+    apply_text_coverage(source, selection.coverage)
+    rendered = render_answer(source, selection.ids)
+    assert rendered["sufficiency"] == "insufficient"
+    assert "text_support_incomplete" in rendered["evidence"]["reason_codes"]
+    assert len(rendered["citations"]) == 1
+
+
+def test_complete_claim_accepts_source_line_breaks():
+    selection = parse_quote_decision(
+        {
+            "ids": ["quote-0-1"],
+            "complete": True,
+            "missing": [],
+            "support": [{"id": "quote-0-1", "quote": "translated at the average exchange rate"}],
+        },
+        {"quote-0-1": "Revenue and expenses are translated at the average \nexchange rate."},
+    )
+    assert selection.coverage == "complete"
+    assert selection.ids == ["quote-0-1"]
+
+
+@pytest.mark.parametrize("invalid", [None, "unknown_id", "duplicate", "witness", "missing"])
+def test_incomplete_overselection_validates_every_reference_before_limiting_display(invalid):
+    quotes = {f"quote-{index}-0": f"Policy paragraph {index}." for index in range(4)}
+    payload = {
+        "ids": list(quotes),
+        "complete": False,
+        "missing": ["每位销售人员的佣金计算工作底稿"],
+        "support": [{"id": "quote-3-0", "quote": quotes["quote-3-0"]}],
+    }
+    if invalid == "unknown_id":
+        payload["ids"][3] = "invented"
+    elif invalid == "duplicate":
+        payload["ids"][3] = payload["ids"][0]
+    elif invalid == "witness":
+        payload["support"][0]["quote"] = "An unsupported claim."
+    elif invalid == "missing":
+        payload["missing"] = []
+    if invalid:
+        with pytest.raises(ValueError):
+            parse_quote_decision(payload, quotes)
+    else:
+        decision = parse_quote_decision(payload, quotes)
+        assert decision.ids == list(quotes)[:3]
+        assert decision.coverage == "incomplete"
+        source = multiple_fragments()
+        source.sufficiency = "sufficient"
+        apply_text_coverage(source, decision.coverage)
+        assert source.sufficiency == "insufficient"
+
+
+@pytest.mark.parametrize("omit_last_witness", [False, True])
+def test_complete_selection_keeps_all_required_sources_and_checks_every_witness(omit_last_witness):
+    quotes = {f"quote-{index}-0": f"Required clause {index}." for index in range(4)}
+    payload = {
+        "ids": list(quotes),
+        "complete": True,
+        "missing": [],
+        "support": [{"id": key, "quote": quote} for key, quote in quotes.items()],
+    }
+    if omit_last_witness:
+        payload["support"].pop()
+        with pytest.raises(ValueError, match="逐条原文支撑"):
+            parse_quote_decision(payload, quotes)
+    else:
+        result = parse_quote_decision(payload, quotes)
+        assert result.coverage == "complete" and result.ids == list(quotes)
+
+
+@pytest.mark.parametrize("second_witness", ["included in interest expense", "included in revenue"])
+def test_multiple_requirements_can_have_separate_witnesses_in_one_fragment(second_witness):
+    payload = {
+        "ids": ["quote-0-1"],
+        "complete": True,
+        "missing": [],
+        "support": [
+            {"id": "quote-0-1", "quote": "amortized using the straight-line method"},
+            {"id": "quote-0-1", "quote": second_witness},
+        ],
+    }
+    quotes = {
+        "quote-0-1": "Issuance costs are amortized using the straight-line method. "
+        "Amortization is included in interest expense."
+    }
+    if second_witness == "included in interest expense":
+        result = parse_quote_decision(payload, quotes)
+        assert result.coverage == "complete" and result.ids == ["quote-0-1"]
+    else:
+        with pytest.raises(ValueError, match="无法回查"):
+            parse_quote_decision(payload, quotes)
+
+
+@pytest.mark.parametrize(
+    ("witness", "matches"),
+    [
+        ("Recognize revenue on redemption. ... Estimate breakage proportionally.", True),
+        ("Estimate breakage proportionally. … Recognize revenue on redemption.", False),
+        ("Recognize revenue on redemption. … Recognize breakage immediately.", False),
+    ],
+)
+def test_complete_claim_verifies_excerpts_separated_by_an_omission(witness, matches):
+    payload = {
+        "ids": ["quote-0-1"],
+        "complete": True,
+        "missing": [],
+        "support": [{"id": "quote-0-1", "quote": witness}],
+    }
+    quotes = {
+        "quote-0-1": "Recognize revenue on redemption. This applies to gift cards. "
+        "Estimate breakage proportionally."
+    }
+    if matches:
+        assert parse_quote_decision(payload, quotes).coverage == "complete"
+    else:
+        with pytest.raises(ValueError, match="无法回查"):
+            parse_quote_decision(payload, quotes)
+
+
+def test_complete_claim_rejects_a_witness_absent_from_selected_quote():
+    with pytest.raises(ValueError, match="无法回查"):
+        parse_quote_decision(
+            {
+                "ids": ["quote-0-1"],
+                "complete": True,
+                "missing": [],
+                "support": [{"id": "quote-0-1", "quote": "approved every item"}],
+            },
+            {"quote-0-1": "The company reviews inventory for obsolescence."},
+        )
+
+
+def test_complete_claim_still_rejects_unwitnessed_selected_fragments():
+    with pytest.raises(ValueError, match="逐条原文支撑"):
+        parse_quote_decision(
+            {
+                "ids": ["quote-0-0", "quote-1-0", "quote-2-0"],
+                "complete": True,
+                "missing": [],
+                "support": [{"id": "quote-0-0", "quote": "The recognition policy."}],
+            },
+            {
+                "quote-0-0": "The recognition policy.",
+                "quote-1-0": "Related overview.",
+                "quote-2-0": "Additional context.",
+            },
+        )

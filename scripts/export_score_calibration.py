@@ -58,6 +58,11 @@ def check_binding(rows: list[dict], binding: dict, path: str) -> None:
             raise ValueError("评分样本与冻结模型、配置或语料身份不匹配")
         if row["path"] != path or not row.get("issuer_group"):
             raise ValueError("评分路径或发行人分组缺失")
+        if row["status"] == "executed" and row.get("text_coverage") not in {
+            "complete",
+            "incomplete",
+        }:
+            raise ValueError("评分成功样本缺少所选原文的覆盖判定")
 
 
 def fit(rows: list[dict], binding: dict, *, path: str, dataset_id: str, source_sha: str) -> dict:
@@ -103,7 +108,7 @@ def validate(
         return report, None
     artifact = CalibrationArtifact.model_validate(
         {
-            "schema_version": "score-calibration-artifact-v1",
+            "schema_version": "score-calibration-artifact-v2",
             "gate_ref": "p3-calibration-gates-v2",
             "entries": [
                 {

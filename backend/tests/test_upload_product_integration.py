@@ -214,3 +214,38 @@ async def test_shared_budget_records_usage_and_blocks_before_network(factory):
             assert await spent(session) == Decimal(".01935008")
     finally:
         await finish(ingest, indexing, facts)
+
+
+async def test_deepseek_bound_exceeded_preserves_actual_usage_and_stops_call(factory):
+    ingest, indexing, facts, _ = setup(
+        factory,
+        indexing_total_budget="1",
+        product_models_enabled=True,
+        product_billing_reference="fixture",
+        product_llm_input_price_per_million="1.5",
+        product_llm_output_price_per_million="6",
+    )
+    sender = BudgetSender(factory, ingest.config, "alice", "llm")
+    body = {"model": "deepseek-flash", "messages": ["source"], "max_tokens": 1024}
+    prompt_tokens = len(str(body["messages"]).encode()) + 1537
+    reserved = sender.bound(body)[0]
+
+    def handler(request):
+        return httpx.Response(
+            200, json={"usage": {"prompt_tokens": prompt_tokens, "completion_tokens": 1024}}
+        )
+
+    try:
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            with pytest.raises(RunStateConflictError, match="超过登记上界"):
+                await sender.bind("https://fixture.invalid/chat/completions", body)(
+                    client, headers={}
+                )
+        async with factory() as session:
+            call = await session.scalar(select(ProductModelCall))
+            assert call.state == "billing_bound_exceeded"
+            assert call.reserved == reserved
+            assert call.actual == reserved + Decimal("0.0000015")
+            assert await spent(session) == call.actual
+    finally:
+        await finish(ingest, indexing, facts)

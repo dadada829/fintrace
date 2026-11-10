@@ -1,0 +1,255 @@
+{
+  "schema_version": "f02-input-repair-resume-v3",
+  "date": "2026-11-10",
+  "status": "input repair complete; development 3/3; independent qualification open",
+  "pipeline_sha256": "07c858ee67994e91c256537d2514ef91406c1d590b066fb4358f411867b39b15",
+  "corpus_sha256": "d97a56497cf5219eac65f94bc2d3b06928aa6e59b2b7472b7696c547a83f6a58",
+  "previous_formal": {
+    "pipeline_sha256": "d4ca81321e1f8aa84a4b56f1ba67d5d953d3c87989556d7f2b47c63f22d1eb1e",
+    "train_positive": "20/20",
+    "train_false_positive": "0/20",
+    "threshold": 0.9009572267532349,
+    "dev": {
+      "schema_version": "score-calibration-validation-v1",
+      "path": "rerank",
+      "passed": false,
+      "result": {
+        "scored_counts": {
+          "positive": 9,
+          "negative": 10
+        },
+        "metrics": {
+          "registered": 20,
+          "positive": 10,
+          "negative": 10,
+          "unlabeled": 0,
+          "failed": 1,
+          "true_positive": 9,
+          "false_positive": 0,
+          "true_positive_rate": 0.9,
+          "false_positive_rate": 0.0,
+          "denominator_preserved": true
+        },
+        "passed": false,
+        "threshold": 0.9009572267532349,
+        "threshold_changed_on_dev": false
+      },
+      "train_sha256": "65e8720958190f098348763bbf22fa25f46fa72b53553319478818d44e4eaba0",
+      "validation_sha256": "176428e8570fb73f75b2df2cd01839053c3503eedc2d298db8930f174d71e5f9",
+      "issuer_groups": [
+        "HRB",
+        "KMX"
+      ],
+      "threshold_changed_on_dev": false,
+      "accepted_positive_missing_citations": []
+    },
+    "failed_query_id": "f02-20261110-v7-HRB-P02",
+    "original_results_preserved": true
+  },
+  "input_repair": {
+    "kind": "offline-input-audit-only",
+    "pipeline_sha256": "07c858ee67994e91c256537d2514ef91406c1d590b066fb4358f411867b39b15",
+    "cases": 60,
+    "split_counts": {
+      "train": 40,
+      "dev": 20
+    },
+    "positives": 30,
+    "positives_with_full_reference_before": 30,
+    "positives_with_full_reference_after": 30,
+    "reference_losses": [],
+    "expanded_fragments": 5098,
+    "sent_fragments": 480,
+    "expanded_quote_chars": 1458926,
+    "sent_quote_chars": 246279,
+    "previous_sent_message_bytes": 1742842,
+    "new_message_bytes": 354929,
+    "source_fragments_preserved": true,
+    "original_failed_response_still_rejected": "完整覆盖缺少逐条原文支撑或仍有缺口",
+    "failed_case": {
+      "query_id": "f02-20261110-v7-HRB-P02",
+      "split": "dev",
+      "positive": true,
+      "saved_result": "f02-formal-20261110-v7\\dev-live-v3\\f02-20261110-v7-HRB-P02-result.json",
+      "saved_result_sha256": "4c3271ea38ffdee648264919df55299eba9857d2965ae51469ed4f259cc5a36a",
+      "matched_items": 8,
+      "expanded_fragments": 144,
+      "sent_fragments": 8,
+      "expanded_quote_chars": 33977,
+      "sent_quote_chars": 4381,
+      "previous_sent_fragments": 144,
+      "previous_message_bytes": 41289,
+      "new_message_bytes": 6183,
+      "missing_reference_clauses_before": [],
+      "missing_reference_clauses_after": [],
+      "source_fragments_preserved": true
+    },
+    "model_calls": 0,
+    "delta_cny": "0",
+    "synthetic_capture_reply_is_not_scored": true,
+    "independent_qualification": false,
+    "original_scores_unchanged": true
+  },
+  "development_candidates": [
+    {
+      "candidate": 1,
+      "pipeline_sha256": "417795bb54fd8c3618eb22645f8f26517ff5a7e4959ddaed30bbf5f93fbb080c",
+      "registered": 4,
+      "passed": 3,
+      "model_calls": 4,
+      "delta_cny": "0.41779200",
+      "independent_qualification": false
+    },
+    {
+      "candidate": 2,
+      "pipeline_sha256": "374bf20c4bbd4840809dbe8c9a170d9048ac0dc328c2436a107bbea8d3c890a6",
+      "registered": 4,
+      "passed": 3,
+      "model_calls": 4,
+      "delta_cny": "0.41779200",
+      "independent_qualification": false
+    },
+    {
+      "candidate": 3,
+      "pipeline_sha256": "07c858ee67994e91c256537d2514ef91406c1d590b066fb4358f411867b39b15",
+      "registered": 3,
+      "passed": 3,
+      "model_calls": 3,
+      "delta_cny": "0.31334400",
+      "independent_qualification": false
+    }
+  ],
+  "final_development_rows": [
+    {
+      "query_id": "f02-20261110-v7-HRB-P02",
+      "expected_coverage": "complete",
+      "status": "passed",
+      "coverage": "complete",
+      "selected_ids": [
+        "quote-0-0",
+        "quote-1-0"
+      ],
+      "missing_clauses": [],
+      "sufficiency": "insufficient",
+      "source_fragments_preserved": true
+    },
+    {
+      "query_id": "upload-calibration-train-WMT-008",
+      "expected_coverage": "complete",
+      "status": "passed",
+      "coverage": "complete",
+      "selected_ids": [
+        "quote-0-0"
+      ],
+      "missing_clauses": [],
+      "sufficiency": "insufficient",
+      "source_fragments_preserved": true
+    },
+    {
+      "query_id": "f02-20261110-v7-HRB-N02",
+      "expected_coverage": "incomplete",
+      "status": "passed",
+      "coverage": "incomplete",
+      "selected_ids": [],
+      "missing_clauses": [],
+      "sufficiency": "insufficient",
+      "source_fragments_preserved": true
+    }
+  ],
+  "engineering": {
+    "tests": 185,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "ruff": "passed",
+    "format": "passed",
+    "mypy": "2 source files passed; follow_imports=silent",
+    "full_backend": false
+  },
+  "budget": {
+    "shared_limit_cny": "22.86424580",
+    "shared_spent_cny": "22.82066248",
+    "remaining_cny": "0.04358332",
+    "development_model_calls": 11,
+    "development_reserved_cny": "1.14892800",
+    "historical_reservations_preserved": true,
+    "automatic_retries": 0,
+    "confirmed_bill": false
+  },
+  "protected": {
+    "counts": {
+      "product_questions": 8,
+      "product_model_calls": 9
+    },
+    "source_ledger_sha256": "0be90fc1d4907370d75c88a221d8fd99e96c5f76c94e9bdc7341a44c3543d4f3",
+    "readonly_checked": true,
+    "default_registry_empty": true,
+    "production_enabled": false
+  },
+  "qualification": {
+    "f02_closed": false,
+    "qualified_artifact_exported": false,
+    "independent_dev_required": true,
+    "rubrik_done": false,
+    "loading_restart_done": false,
+    "observed_issuer_groups": [
+      "MSFT",
+      "NVDA",
+      "CMG",
+      "CTAS",
+      "TSCO",
+      "LEVI",
+      "ROST",
+      "PAYX",
+      "KMX",
+      "HRB"
+    ],
+    "old_threshold_rebound": false,
+    "train_minimum_new_llm_calls": 39,
+    "train_minimum_new_llm_reserve_cny": "4.07347200",
+    "note": "New-source independent group and exact whole-phase budget still need preparation; 4.07347200 is Train only, not a complete-acceptance quote"
+  },
+  "evidence": [
+    {
+      "path": "backend\\var\\calibration-repair-20261109\\f02-formal-20261110-v7\\train-fitted-v4.json",
+      "sha256": "65e8720958190f098348763bbf22fa25f46fa72b53553319478818d44e4eaba0"
+    },
+    {
+      "path": "backend\\var\\calibration-repair-20261109\\f02-formal-20261110-v7\\dev-validation-v1.json",
+      "sha256": "2e7a1a376ff80ccc11884e6653e7f3f43308266667a9917ed3516ee65456ba79"
+    },
+    {
+      "path": "backend\\var\\calibration-repair-20261109\\f02-formal-20261110-v7\\dev-scores-v1.json",
+      "sha256": "176428e8570fb73f75b2df2cd01839053c3503eedc2d298db8930f174d71e5f9"
+    },
+    {
+      "path": "backend\\var\\calibration-repair-20261109\\f02-formal-20261110-v7\\dev-live-v3\\summary.json",
+      "sha256": "ecd24ce67ca27419b2f24b694fec5c0cb01eb2296ff023b216f9f2c8d57a1b57"
+    },
+    {
+      "path": "backend\\var\\calibration-repair-20261109\\f02-input-development-20261110-v8\\offline-input-audit-v3.json",
+      "sha256": "73ccf4da83825026b77a240cf7e4ce137167b0002efcf5415d7dcae1f3aa4832"
+    },
+    {
+      "path": "backend\\var\\calibration-repair-20261109\\f02-input-development-20261110-v8\\final-targeted-v3.xml",
+      "sha256": "c72c1edfa618d524f8ff743bea3d3264f9c29ec58b04a1f8f4adca42b5afda9e"
+    },
+    {
+      "path": "backend\\var\\calibration-repair-20261109\\f02-input-development-20261110-v8\\coverage-live-v1\\summary.json",
+      "sha256": "6c74d692c0763368c67ddb9ef840e3514b5878b278d1ad2c9fdb21b16306d6d4"
+    },
+    {
+      "path": "backend\\var\\calibration-repair-20261109\\f02-input-development-20261110-v8\\coverage-live-v2\\summary.json",
+      "sha256": "526b74982cc42eec7c33b3a3147535d2d07b952bf897c2184256c28a2338a076"
+    },
+    {
+      "path": "backend\\var\\calibration-repair-20261109\\f02-input-development-20261110-v8\\coverage-live-v3\\summary.json",
+      "sha256": "93c02fe32e6a1877127585cb74fd3461fa03f1979ba249f762c2ba03893b1620"
+    }
+  ],
+  "sources": {
+    "backend\\app\\api\\product_quotes.py": "f64a2e95e1a31fef1136cae2314492adc3a231acecad1642b3a365d8943f0eee",
+    "backend\\app\\api\\routers\\upload_product.py": "4ac10c2521a2571f5eeac949bd626d34b829bb51a177b2798f4c6cd476c5e079",
+    "backend\\tests\\test_upload_quote_selection.py": "df1d4e77f7e37378af732021edec0a2c68430c9ddd72b78e98d40736bdec589f"
+  }
+}

@@ -47,6 +47,9 @@ def binding():
             "embedding_dim": 1024,
             "embedding_provider": "http://isolated.test",
             "rerank_provider": "http://isolated.test",
+            "coverage_policy": "selected-quote-coverage-v1",
+            "coverage_model": "fake-coverage",
+            "coverage_provider": "http://isolated.test",
             "rrf_k": 60,
             "rrf_top_n": 100,
             "rerank_top_n": 10,
@@ -68,6 +71,7 @@ def rows(split, *, negatives_high=False):
             "score": 0.9 if label or negatives_high else 0.1,
             "actual_path": "rerank",
             "status": "executed",
+            "text_coverage": "complete",
             **bound,
         }
         for label in [0, 1]
@@ -104,6 +108,20 @@ def test_failed_dev_never_exports_and_cannot_change_train_threshold():
     )
     assert report["passed"] is False and artifact is None
     assert train == before
+
+
+def test_incomplete_text_evidence_vetoes_high_relevance_and_remains_in_denominator():
+    train = fit(
+        rows("train"), binding(), path="rerank", dataset_id="synthetic", source_sha="c" * 64
+    )
+    dev = rows("dev", negatives_high=True)
+    for row in dev:
+        if not row["support_label"]:
+            row["text_coverage"] = "incomplete"
+    report, artifact = validate(dev, train, train_sha="d" * 64, dev_sha="e" * 64)
+    assert report["passed"] and artifact is not None
+    assert artifact["entries"][0]["validation"]["scored_negative"] == 10
+    assert artifact["entries"][0]["validation"]["false_positive"] == 0
 
 
 @pytest.mark.parametrize("drift", ["issuer", "corpus", "model", "query_id"])
@@ -282,13 +300,13 @@ def test_loaded_app_registry_reaches_real_request_dependencies(tmp_path, monkeyp
     assert (
         data["sufficiency"]
         == {
-            "supported": "sufficient",
+            "supported": "insufficient",
             "empty": "insufficient",
             "conflict": "conflicting",
         }[scenario]
     )
     if scenario == "supported":
-        assert digest in data["ranking"]["calibration_ref"]
+        assert data["ranking"]["calibration_ref"] is None
     else:
         assert data["answer_slots"] == []
 

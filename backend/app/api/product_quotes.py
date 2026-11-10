@@ -4,8 +4,87 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from typing import Literal
 
 from app.api.schemas.retrieve import EvidenceBundleModel, SourceFragmentModel
+
+CoverageStatus = Literal["complete", "incomplete", "unavailable"]
+
+
+@dataclass(frozen=True)
+class QuoteDecision:
+    ids: list[str]
+    coverage: CoverageStatus
+
+
+def _matches_witness(span: str, quote: str) -> bool:
+    span = " ".join(span.split())
+    remaining = " ".join(quote.split())
+    if span in remaining:
+        return True
+    # An explicit omission may separate ordered excerpts of the same fragment.
+    for excerpt in re.split(r" (?:\.{3}|…) ", span):
+        _, match, remaining = remaining.partition(excerpt)
+        if not match:
+            return False
+    return True
+
+
+def parse_quote_decision(payload: dict, quotes: dict[str, str]) -> QuoteDecision:
+    """Verify each witness against the original text of its selected fragment."""
+    ids, complete, missing, support = (
+        payload[key] for key in ("ids", "complete", "missing", "support")
+    )
+    if (
+        not isinstance(ids, list)
+        or any(not isinstance(key, str) or key not in quotes for key in ids)
+        or len(set(ids)) != len(ids)
+        or not isinstance(complete, bool)
+        or not isinstance(missing, list)
+        or any(not isinstance(gap, str) or not gap.strip() for gap in missing)
+        or not isinstance(support, list)
+    ):
+        raise ValueError("原文覆盖结果不符合协议")
+    witnesses = set()
+    for witness in support:
+        key, span = witness["id"], witness["quote"]
+        if (
+            key not in ids
+            or not isinstance(span, str)
+            or not span.strip()
+            or not _matches_witness(span, quotes[key])
+        ):
+            raise ValueError("支撑片段无法回查到所选原文")
+        witnesses.add(key)
+    if complete:
+        if missing or not ids or witnesses != set(ids):
+            raise ValueError("完整覆盖缺少逐条原文支撑或仍有缺口")
+        return QuoteDecision(ids, "complete")
+    if not missing:
+        raise ValueError("证据不足时需要明确缺失内容")
+    # An explicit gap remains valid when the provider over-selects context.
+    # Validate every ID and witness first; only limit the displayed references.
+    return QuoteDecision(ids[:3], "incomplete")
+
+
+def apply_text_coverage(bundle: EvidenceBundleModel, status: CoverageStatus) -> None:
+    """Coverage can veto calibrated relevance. It never promotes an insufficient answer."""
+    bundle.text_coverage = status
+    if status == "complete":
+        return
+    reason = f"text_support_{status}"
+    gap = (
+        "所选原文未完整覆盖问题要求的内容或细节"
+        if status == "incomplete"
+        else "所选原文的覆盖情况未能核验"
+    )
+    bundle.sufficiency = "insufficient"
+    bundle.reason_codes.append(reason)
+    bundle.gaps.append(gap)
+    for requirement in bundle.requirements:
+        if requirement.kind == "text_support":
+            requirement.satisfied = False
+            requirement.gap = requirement.gap or gap
 
 
 @dataclass(frozen=True)
@@ -22,6 +101,26 @@ def quote_options(bundle: EvidenceBundleModel) -> list[QuoteOption]:
         for fragment_index, fragment in enumerate(item.source_fragments)
         if fragment.quote.strip() and fragment.locators
     ]
+
+
+def coverage_quote_options(bundle: EvidenceBundleModel) -> list[QuoteOption]:
+    """Send each matched source once; keep later fragments for source lookup.
+
+    Evidence construction puts the matched fragment first, then page/cell
+    context. Full source identity preserves equal text at distinct locations.
+    """
+    options = []
+    seen = set()
+    for item_index, item in enumerate(bundle.items[:10]):
+        for fragment in item.source_fragments[:1]:
+            if not fragment.quote.strip() or not fragment.locators:
+                continue
+            identity = fragment.model_dump_json()
+            if identity in seen:
+                continue
+            seen.add(identity)
+            options.append(QuoteOption(f"quote-{item_index}-0", item.evidence_id, fragment))
+    return options
 
 
 def local_quote_selection(bundle: EvidenceBundleModel) -> list[str]:

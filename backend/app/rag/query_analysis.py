@@ -840,6 +840,10 @@ _REPORT_LOCATOR_PREFIX = re.compile(
     r"|^\s*(?:in|according to)\s+(?:this|the)\s+(?:annual\s+)?report\s*[,;:]?\s*",
     re.IGNORECASE,
 )
+_SYMBOL_REPORT_LOCATOR_PREFIX = re.compile(
+    r"^\s*[A-Z][A-Z0-9.-]{0,15}\s*(?:年报|财报|报告)"
+    r"(?:中|里|(?=如何|怎么))\s*[，,:：]?\s*"
+)
 
 
 def retrieval_query(parsed: ParsedQuery) -> str:
@@ -853,6 +857,7 @@ def retrieval_query(parsed: ParsedQuery) -> str:
         if len(parsed.constraints.allowed_doc_ids) == 1 and parsed.comparison is None:
             query = _REPORT_QUESTION_PREFIX.sub("", query).strip()
             query = _REPORT_LOCATOR_PREFIX.sub("", query).strip()
+            query = _SYMBOL_REPORT_LOCATOR_PREFIX.sub("", query).strip()
         query = query or parsed.query
     if parsed.intent is not Intent.TEXT_EVIDENCE or not re.search(
         r"source\s+cell|定位.+原格", query, re.IGNORECASE

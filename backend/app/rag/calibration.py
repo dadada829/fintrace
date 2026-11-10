@@ -17,6 +17,7 @@ from app.errors import ConfigError
 from app.rag.evaluation import CalibrationRegistry, ScoreCalibration
 
 SHA256 = r"^[0-9a-f]{64}$"
+COVERAGE_POLICY = "selected-quote-coverage-v1"
 
 
 class CalibrationBinding(BaseModel):
@@ -31,6 +32,9 @@ class CalibrationBinding(BaseModel):
     embedding_dim: int = Field(gt=0)
     embedding_provider: str = Field(min_length=1)
     rerank_provider: str = Field(min_length=1)
+    coverage_policy: Literal["selected-quote-coverage-v1"]
+    coverage_model: str = Field(min_length=1)
+    coverage_provider: str = Field(min_length=1)
     rrf_k: int = Field(gt=0)
     rrf_top_n: int = Field(gt=0)
     rerank_top_n: int = Field(gt=0)
@@ -86,7 +90,7 @@ class CalibrationEntry(BaseModel):
 class CalibrationArtifact(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    schema_version: Literal["score-calibration-artifact-v1"]
+    schema_version: Literal["score-calibration-artifact-v2"]
     gate_ref: Literal["p3-calibration-gates-v2"]
     entries: list[CalibrationEntry] = Field(min_length=1)
 
@@ -122,6 +126,9 @@ def pipeline_digest() -> str:
     paths = [
         *sorted((app / "rag").glob("*.py")),
         app / "api/routers/retrieve.py",
+        app / "api/routers/upload_product.py",
+        app / "api/product_quotes.py",
+        app / "api/schemas/retrieve.py",
         app / "embed/client.py",
         app / "embed/store.py",
         app / "rerank/client.py",
@@ -140,6 +147,8 @@ def runtime_config(manager: ConfigManager) -> dict[str, object]:
         "embedding_dim": manager.file.embedding.dim,
         "embedding_provider": manager.embedding_base_url.rstrip("/"),
         "rerank_provider": manager.rerank_base_url.rstrip("/"),
+        "coverage_model": manager.llm_model,
+        "coverage_provider": manager.llm_base_url.rstrip("/"),
     }
 
 

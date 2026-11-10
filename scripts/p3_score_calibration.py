@@ -30,6 +30,8 @@ def predict(row: dict[str, Any], threshold: float | None, path: str) -> bool:
     score = row["score"]
     if threshold is None or score is None or row["status"] != "executed":
         return False
+    if row.get("text_coverage", "complete") != "complete":
+        return False
     return score <= threshold if path == "vector" else score >= threshold
 
 

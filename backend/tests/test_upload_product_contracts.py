@@ -103,6 +103,17 @@ def test_llm_64k_byte_boundary_and_reservation(text):
         sender("llm").bound(body)
 
 
+@pytest.mark.parametrize("text", ["short source", "中" * 21332], ids=["short", "64k"])
+def test_deepseek_reserves_actual_input_bytes_and_keeps_original_template_margin(text):
+    body = {"model": "deepseek-flash", "messages": [text], "max_tokens": 1024}
+    input_bound = len(str(body["messages"]).encode()) + 1536
+    expected = (Decimal(input_bound) * Decimal("1.5") + 1024 * Decimal("6")) / 1000000
+    assert sender("llm").bound(body)[0] == expected
+    assert sender("llm").bound(body)[0] <= Decimal("0.104448")
+    body["model"] = "other-model"
+    assert sender("llm").bound(body)[0] == Decimal("0.104448")
+
+
 def bundle(**changes):
     body = {
         "schema_version": "evidence-bundle-v1",

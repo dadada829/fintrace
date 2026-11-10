@@ -15,6 +15,8 @@ from app.db.models.index_jobs import IndexBatch, ProductModelCall
 from app.embed.jobs import Factory, digest
 from app.errors import RunStateConflictError
 
+LLM_MAX_MESSAGE_BYTES = 64000
+
 
 async def spent(session: Any) -> Decimal:
     total = Decimal(0)
@@ -77,9 +79,14 @@ class BudgetSender:
             price = c.product_llm_input_price_per_million
             out_price = c.product_llm_output_price_per_million
             # UTF-8 字节数 + 模板预留，作为文本 tokenizer 的保守上界；禁用图片/工具。
-            if len(str(body.get("messages", [])).encode()) > 64000:
+            message_bytes = len(str(body.get("messages", [])).encode())
+            if message_bytes > LLM_MAX_MESSAGE_BYTES:
                 raise RunStateConflictError("回答证据超过输入上界")
             tokens, output = 65536, body.get("max_tokens", 1024)
+            if body.get("model") == "deepseek-flash":
+                # 原 65536 上界 = 64000 输入字节 + 1536 模板余量。
+                # 精简原文后只对新调用按实际字节数预留，旧调用不重新计价。
+                tokens = message_bytes + (65536 - LLM_MAX_MESSAGE_BYTES)
             if output != 1024:
                 raise RunStateConflictError("回答输出上界改变")
         if price is None or out_price is None:

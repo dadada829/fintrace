@@ -1,0 +1,285 @@
+{
+  "schema_version": "f02-coverage-resume-v2",
+  "date": "2026-11-10",
+  "scope": "Offline completion of saved Train citation audits and remaining-budget readiness; no new independent score",
+  "pipeline_sha256": "011b7e6536f47b0bccb989e69cfd3dfcf5a9d0657686439e96a0335c0ffba2a0",
+  "corpus_sha256": "3c014877c93869b876b4ad036e8572e0052138f7ba80edbb686cb0eb8f564575",
+  "dev_sha256": "a3c0abcc99ed4586193d7f9e7d9a16c6c6053aa26a7a76fc97fc725737aa190e",
+  "train": {
+    "registered": 40,
+    "executed_and_audited": 32,
+    "completed_labels": {
+      "1": 16,
+      "0": 16
+    },
+    "complete_positive": 16,
+    "complete_negative": 0,
+    "pending_query_ids": [
+      "upload-calibration-train-CVX-001",
+      "upload-calibration-train-CVX-002",
+      "upload-calibration-train-CVX-006",
+      "upload-calibration-train-CVX-007",
+      "upload-calibration-train-CVX-033",
+      "upload-calibration-train-CVX-034",
+      "upload-calibration-train-CVX-035",
+      "upload-calibration-train-CVX-039"
+    ],
+    "original_error_count": 32,
+    "original_scores_sha256": "1ef0123e63762e5473919bced595894d48cf695178b2a31af16030f649e78f61",
+    "corrected_scores_sha256": "1bdfbbaeed3fdfe0b09c06651e902e9d5678d363924d7ed778aad3364a61df19",
+    "citation_audit_sha256": "21ded2fcad14f7575236981acb0f789138376967aecb49f3fc7cefbf1b8ba58c",
+    "external_calls": 0,
+    "delta_cny": "0",
+    "fit_started": false,
+    "dev_scoring_started": false
+  },
+  "audit_correction": {
+    "original_exception": "FileNotFoundError",
+    "original_exception_rows": 32,
+    "cause": "Runner set executed before reading the absent train-citation-audit.json",
+    "source": "v3 existing frozen-clause versus verbatim spelling audit",
+    "frozen_cases_or_labels_changed": false,
+    "source_request_response_chains_checked": 96,
+    "identity": [
+      "role",
+      "provider endpoint",
+      "model in full request body",
+      "full request body",
+      "response body"
+    ],
+    "network_connections_blocked_during_reaudit": true,
+    "original_results_preserved": true
+  },
+  "budget": {
+    "pipeline_sha256": "011b7e6536f47b0bccb989e69cfd3dfcf5a9d0657686439e96a0335c0ffba2a0",
+    "corpus_sha256": "3c014877c93869b876b4ad036e8572e0052138f7ba80edbb686cb0eb8f564575",
+    "dev_sha256": "a3c0abcc99ed4586193d7f9e7d9a16c6c6053aa26a7a76fc97fc725737aa190e",
+    "current_spent_cny": "14.80678752",
+    "current_available_cny": "2.05745828",
+    "completed_train_replay": 32,
+    "pending_train": 8,
+    "remaining_phases": {
+      "train_pending": {
+        "questions": 8,
+        "upper_cny": "1.36788752",
+        "cases": [
+          {
+            "query_id": "upload-calibration-train-CVX-001",
+            "upper_cny": "0.17137444"
+          },
+          {
+            "query_id": "upload-calibration-train-CVX-002",
+            "upper_cny": "0.17103844"
+          },
+          {
+            "query_id": "upload-calibration-train-CVX-006",
+            "upper_cny": "0.17061844"
+          },
+          {
+            "query_id": "upload-calibration-train-CVX-007",
+            "upper_cny": "0.17095444"
+          },
+          {
+            "query_id": "upload-calibration-train-CVX-033",
+            "upper_cny": "0.17078644"
+          },
+          {
+            "query_id": "upload-calibration-train-CVX-034",
+            "upper_cny": "0.17019844"
+          },
+          {
+            "query_id": "upload-calibration-train-CVX-035",
+            "upper_cny": "0.17129044"
+          },
+          {
+            "query_id": "upload-calibration-train-CVX-039",
+            "upper_cny": "0.17162644"
+          }
+        ]
+      },
+      "independent_dev": {
+        "questions": 20,
+        "upper_cny": "3.90231560",
+        "cases": [
+          {
+            "query_id": "f02-20261110-v5-ROST-P01",
+            "upper_cny": "0.21180504"
+          },
+          {
+            "query_id": "f02-20261110-v5-ROST-P02",
+            "upper_cny": "0.21247704"
+          },
+          {
+            "query_id": "f02-20261110-v5-ROST-P03",
+            "upper_cny": "0.21172104"
+          },
+          {
+            "query_id": "f02-20261110-v5-ROST-P04",
+            "upper_cny": "0.21141304"
+          },
+          {
+            "query_id": "f02-20261110-v5-ROST-P05",
+            "upper_cny": "0.21172104"
+          },
+          {
+            "query_id": "f02-20261110-v5-ROST-N01",
+            "upper_cny": "0.21242104"
+          },
+          {
+            "query_id": "f02-20261110-v5-ROST-N02",
+            "upper_cny": "0.21205704"
+          },
+          {
+            "query_id": "f02-20261110-v5-ROST-N03",
+            "upper_cny": "0.21197304"
+          },
+          {
+            "query_id": "f02-20261110-v5-ROST-N04",
+            "upper_cny": "0.21214104"
+          },
+          {
+            "query_id": "f02-20261110-v5-ROST-N05",
+            "upper_cny": "0.21200104"
+          },
+          {
+            "query_id": "f02-20261110-v5-PAYX-P01",
+            "upper_cny": "0.17733452"
+          },
+          {
+            "query_id": "f02-20261110-v5-PAYX-P02",
+            "upper_cny": "0.17867852"
+          },
+          {
+            "query_id": "f02-20261110-v5-PAYX-P03",
+            "upper_cny": "0.17842652"
+          },
+          {
+            "query_id": "f02-20261110-v5-PAYX-P04",
+            "upper_cny": "0.17775452"
+          },
+          {
+            "query_id": "f02-20261110-v5-PAYX-P05",
+            "upper_cny": "0.17825852"
+          },
+          {
+            "query_id": "f02-20261110-v5-PAYX-N01",
+            "upper_cny": "0.17845452"
+          },
+          {
+            "query_id": "f02-20261110-v5-PAYX-N02",
+            "upper_cny": "0.17859452"
+          },
+          {
+            "query_id": "f02-20261110-v5-PAYX-N03",
+            "upper_cny": "0.17845452"
+          },
+          {
+            "query_id": "f02-20261110-v5-PAYX-N04",
+            "upper_cny": "0.17834252"
+          },
+          {
+            "query_id": "f02-20261110-v5-PAYX-N05",
+            "upper_cny": "0.17828652"
+          }
+        ]
+      },
+      "product_regression": {
+        "questions": 4,
+        "upper_cny": "0.74275328",
+        "cases": [
+          {
+            "query_id": "upload-calibration-regression-RBRK-031",
+            "upper_cny": "0.18552032"
+          },
+          {
+            "query_id": "upload-calibration-regression-RBRK-032",
+            "upper_cny": "0.18568832"
+          },
+          {
+            "query_id": "upload-calibration-regression-RBRK-063",
+            "upper_cny": "0.18610832"
+          },
+          {
+            "query_id": "upload-calibration-regression-RBRK-064",
+            "upper_cny": "0.18543632"
+          }
+        ]
+      }
+    },
+    "total_upper_cny": "6.01295640",
+    "minimum_additional_cny": "3.95549812",
+    "requested_addition_cny": "5",
+    "available_if_approved_cny": "7.05745828",
+    "shared_limit_if_approved_cny": "21.86424580",
+    "paid_dispatch_authorized": false,
+    "external_retries": 0,
+    "exact_request_replay_required": true,
+    "denominator": "Original Train 20 positive + 20 negative; independent Dev 10 positive + 10 negative; regression 2 positive + 2 negative"
+  },
+  "new_independent_dev": {
+    "issuers": [
+      "ROST",
+      "PAYX"
+    ],
+    "period": "FY2024",
+    "positive": 10,
+    "negative": 10,
+    "model_outputs_observed": false,
+    "scoring_started": false
+  },
+  "engineering_checks": {
+    "reused": true,
+    "targeted_tests": 251,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "source_changed_since_prior_checks": false,
+    "full_backend_run": false,
+    "new_verification": "Offline audit process exit 0; original request/response bodies and source hashes rechecked"
+  },
+  "calibrated_artifact_created": false,
+  "production_enabled": false,
+  "F02_closed": false,
+  "evidence": [
+    {
+      "path": "backend/var/calibration-repair-20261109/f02-formal-20261110-v5/train-dry-scores.json",
+      "sha256": "1ef0123e63762e5473919bced595894d48cf695178b2a31af16030f649e78f61"
+    },
+    {
+      "path": "backend/var/calibration-repair-20261109/f02-formal-20261110-v5/train-dry-pending.json",
+      "sha256": "1088afceda9b585109e823b9a75458dde6e5737a52013322ff338c0284df94bb"
+    },
+    {
+      "path": "backend/var/calibration-repair-20261109/f02-formal-20261110-v5/train-dry-audited-scores-v2.json",
+      "sha256": "1bdfbbaeed3fdfe0b09c06651e902e9d5678d363924d7ed778aad3364a61df19"
+    },
+    {
+      "path": "backend/var/calibration-repair-20261109/f02-formal-20261110-v5/train-dry-audit-v2.json",
+      "sha256": "1e35a91ca5a4242cf57038a6de5ad691ad79149050b0027b45cbf62c6cc04c2b"
+    },
+    {
+      "path": "backend/var/calibration-repair-20261109/f02-formal-20261110-v5/audit-train-dry-v2.py",
+      "sha256": "30b01ec4fecafb05e4635e379c50e529dbe7404952c68281e7210bec98635623"
+    },
+    {
+      "path": "backend/var/calibration-repair-20261109/f02-formal-20261110-v5/train-citation-audit.json",
+      "sha256": "21ded2fcad14f7575236981acb0f789138376967aecb49f3fc7cefbf1b8ba58c"
+    },
+    {
+      "path": "backend/var/calibration-repair-20261109/f02-formal-20261110-v5/budget-plan-v1.json",
+      "sha256": "1e2e5f759fda35aa1cbffc30d7df53e72779f21536457823283548d283e83da8"
+    },
+    {
+      "path": "backend/var/calibration-repair-20261109/f02-formal-20261110-v5/corpus-frozen.json",
+      "sha256": "10255477ff71d0ae63b148f7af397994f7e92d5f2cad654d4cf9f3e67cac0298"
+    },
+    {
+      "path": "backend/var/calibration-repair-20261109/f02-formal-20261110-v5/dev-frozen.json",
+      "sha256": "a3c0abcc99ed4586193d7f9e7d9a16c6c6053aa26a7a76fc97fc725737aa190e"
+    },
+    {
+      "path": "docs/implementation/2026-11-09-answer-calibration-evidence/coverage-resume-20261110-v1.json",
+      "sha256": "3ec4ede6c6dfb03e507ea27bd97e011939ac61e150eb4346eb3356f66c228912"
+    }
+  ]
+}

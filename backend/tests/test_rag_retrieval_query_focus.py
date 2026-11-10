@@ -44,6 +44,33 @@ def test_multiple_documents_keep_report_identity():
     assert retrieval_query(parsed) == query.removesuffix("请引用原文。")
 
 
+@pytest.mark.parametrize("symbol", ["ZXQ", "BRK.B", "A7-X"])
+@pytest.mark.parametrize(
+    "report,question", [("年报中", "存货的计价方法是什么？"), ("财报", "如何确认预计销售对冲？")]
+)
+def test_single_document_symbol_report_locator_keeps_the_business_question(
+    symbol, report, question
+):
+    query = f"{symbol} {report}{question}请引用原文。"
+    parsed = analyze(query, explicit=ExplicitConstraints(allowed_doc_ids={DOC}))
+    constraints = parsed.constraints
+    assert retrieval_query(parsed) == question
+    assert parsed.query == query and parsed.constraints is constraints
+
+
+@pytest.mark.parametrize(
+    "query,docs",
+    [
+        ("ZXQ 年报中存货的计价方法是什么？", {DOC, uuid.UUID(int=2)}),
+        ("ZXQ 年报与 LMN 年报的存货政策有何不同？", {DOC}),
+        ("ZXQ 年报中营业收入金额是多少？", {DOC}),
+    ],
+)
+def test_symbol_report_locator_keeps_multiple_subjects_and_numeric_questions(query, docs):
+    parsed = analyze(query, explicit=ExplicitConstraints(allowed_doc_ids=docs))
+    assert retrieval_query(parsed) == query
+
+
 def test_explicit_scope_and_period_are_not_reparsed_from_projection():
     from datetime import date
 

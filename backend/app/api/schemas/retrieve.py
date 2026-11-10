@@ -17,7 +17,7 @@ from __future__ import annotations
 import uuid
 from datetime import date
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -201,6 +201,7 @@ class EvidenceBundleModel(BaseModel):
     items: list[EvidenceItemModel]
     answer_slots: list[AnswerSlotModel]
     sufficiency: str
+    text_coverage: Literal["complete", "incomplete", "unavailable"] | None = None
     retrieval_health: str
     reason_codes: list[str]
     gaps: list[str]
