@@ -451,6 +451,7 @@ async def run_evidence_retrieval(
     *,
     body: RetrieveRequest,
     deadline: float,
+    structured_only: bool = False,
 ) -> EvidenceBundle:
     """全链编排（与 HTTP 层解耦；测试直接喂假 deps 与假时钟）。"""
     parsed = _parse(body)
@@ -466,7 +467,7 @@ async def run_evidence_retrieval(
     outcome = await _run_structured_probe(deps.session_factory, parsed, deadline=deadline)
 
     retrieval = _RetrievalOutcome()
-    if outcome.channel in _RETRIEVAL_ROUTES:
+    if not structured_only and outcome.channel in _RETRIEVAL_ROUTES:
         retrieval = await _run_retrieval_chain(
             deps, parsed, deadline=deadline, parser_version=parser_version
         )

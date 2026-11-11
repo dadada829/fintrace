@@ -17,7 +17,13 @@ from app.api.schemas.retrieve import RetrieveRequest
 from app.config.manager import ConfigManager
 from app.config.models import RetrievalSection
 from app.errors import ConfigError
-from app.rag.calibration import CalibrationArtifact, load_calibrations, runtime_config
+from app.rag.calibration import (
+    COMPOSITE_COVERAGE_POLICY,
+    COVERAGE_POLICY,
+    CalibrationArtifact,
+    load_calibrations,
+    runtime_config,
+)
 from app.rag.evaluation import CalibrationRegistry
 from app.rag.hydration import RankingHydration, StructuredHydration
 from app.rag.models import ProbeReason, RouteChannel, StructuredOutcome
@@ -96,6 +102,23 @@ def write_artifact(tmp_path, payload=None):
     path = tmp_path / "synthetic-calibration.json"
     path.write_text(json.dumps(payload or synthetic_artifact()), encoding="utf-8")
     return path, hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_composite_calibration_loads_without_qualifying_m2(tmp_path):
+    payload = synthetic_artifact()
+    entry = payload["entries"][0]
+    entry["config_ref"]["coverage_policy"] = COMPOSITE_COVERAGE_POLICY
+    path, digest = write_artifact(tmp_path, payload)
+    registry = load_calibrations(str(path), digest)
+    assert registry.lookup("rerank", model=entry["model"], config_ref=entry["config_ref"])
+    assert (
+        registry.lookup(
+            "rerank",
+            model=entry["model"],
+            config_ref={**entry["config_ref"], "coverage_policy": COVERAGE_POLICY},
+        )
+        is None
+    )
 
 
 def test_failed_dev_never_exports_and_cannot_change_train_threshold():

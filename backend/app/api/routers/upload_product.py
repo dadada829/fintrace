@@ -13,9 +13,12 @@ from typing import Any
 
 import httpx
 from fastapi import Request
+from pydantic import Field
 from sqlalchemy import func, select, text
 from starlette.responses import HTMLResponse
 
+from app.answer.composite import bind_composite_number, compose_analysis, disclosure_eligible
+from app.answer.generation import registered_synthesis_model
 from app.answer.service import present_answer, synthesize_answer
 from app.api.envelope import make_router
 from app.api.product_budget import LLM_MAX_MESSAGE_BYTES, BudgetSender, spent
@@ -35,12 +38,19 @@ from app.db.models.ingest import Document
 from app.embed.client import EmbeddingClient
 from app.embed.jobs import digest
 from app.errors import RunStateConflictError, ValidationError
-from app.rag.calibration import COVERAGE_POLICY
-from app.rag.evaluation import CombinationOutcome, bundle_exit
+from app.rag.calibration import COMPOSITE_COVERAGE_POLICY, COVERAGE_POLICY
+from app.rag.evaluation import CalibrationRegistry, CombinationOutcome, bundle_exit
+from app.rag.models import Intent
 from app.rerank.client import RerankClient
 
 router = make_router(tags=["upload-product"])
 page_router = make_router(tags=["upload-product"])
+
+
+class ProductAnswerRequest(RetrieveRequest):
+    disclosure_query: str | None = Field(
+        default=None, pattern=r"\S", description="M3：同一报告范围的必需定性披露子问题"
+    )
 
 
 @router.get("/product-budget", summary="查询本实例共同费用上限")
@@ -82,7 +92,12 @@ async def list_documents(request: Request) -> dict[str, Any]:
 
 
 async def select_quotes(
-    request: Request, bundle: EvidenceBundleModel, principal: str, *, deadline: float | None = None
+    request: Request,
+    bundle: EvidenceBundleModel,
+    principal: str,
+    *,
+    deadline: float | None = None,
+    disclosure_only: bool = False,
 ) -> QuoteDecision:
     config = request.app.state.config
     c = config.file.ingest
@@ -143,6 +158,11 @@ async def select_quotes(
         "max_tokens": 1024,
         "thinking": {"type": "disabled"},
     }
+    if disclosure_only:
+        body["messages"][0]["content"] += (
+            "这里只判定披露子问题。仅接受该报告明确归属于所问主体、期间及事项的披露，"
+            "不能借用其他主体或期间的解释，不能因事实并列就推断因果。"
+        )
     omitted = False
     while len(str(body["messages"]).encode()) > LLM_MAX_MESSAGE_BYTES and options:
         options.pop()
@@ -246,7 +266,148 @@ def render_answer(bundle: EvidenceBundleModel, selected: list[str]) -> dict[str,
     }
 
 
-@router.post("/answers", summary="在授权文档内提问并返回原文引用")
+def _require_authorized_sources(bundle: EvidenceBundleModel, allowed: set[uuid.UUID]) -> None:
+    if any(
+        uuid.UUID(fragment.doc_id) not in allowed
+        for item in bundle.items
+        for fragment in item.source_fragments
+    ):
+        raise ValidationError("证据引用超出服务端文档授权范围")
+
+
+async def _answer_composite(
+    request: Request,
+    body: RetrieveRequest,
+    disclosure_query: str,
+    deps: retrieve.RetrievalDeps,
+    principal: str,
+    deadline: float,
+) -> dict[str, Any]:
+    runtime = request.app.state.ingest
+    manager = request.app.state.config
+    numeric = retrieve.bundle_to_model(
+        await retrieve.run_evidence_retrieval(
+            deps, body=body, deadline=deadline, structured_only=True
+        )
+    )
+    allowed = set(body.allowed_doc_ids)
+    _require_authorized_sources(numeric, allowed)
+    number = bind_composite_number(numeric)
+    if number is None:
+        return compose_analysis(numeric, disclosure_query, reason="composite_numeric_unavailable")
+    try:
+        async with asyncio.timeout_at(deadline):
+            presentation = await present_answer(
+                numeric, render_answer(numeric, []), runtime.factory, allowed
+            )
+    except TimeoutError:
+        return compose_analysis(numeric, disclosure_query, reason="request_deadline")
+    if presentation["answer_mode"] != "deterministic":
+        return compose_analysis(
+            numeric.model_copy(update={"items": [], "answer_slots": []}),
+            disclosure_query,
+            reason="source_identity_unavailable",
+        )
+    claim = number.claim(presentation)
+    if manager.file.answer_synthesis.request_budget_cny is None or not registered_synthesis_model(
+        manager
+    ):
+        return compose_analysis(
+            numeric, disclosure_query, claim=claim, reason="composite_model_or_budget_unconfigured"
+        )
+    disclosure_calibrations = CalibrationRegistry()
+    for entry in deps.calibrations.all() if deps.calibrations is not None else ():
+        if entry.config_ref.get("coverage_policy") == COMPOSITE_COVERAGE_POLICY:
+            disclosure_calibrations.register(entry)
+    if not disclosure_calibrations.all():
+        return compose_analysis(
+            numeric, disclosure_query, claim=claim, reason="composite_calibration_unavailable"
+        )
+    doc_id = uuid.UUID(number.current.source_fragments[0].doc_id)
+    text_request = RetrieveRequest(
+        query=disclosure_query,
+        allowed_doc_ids=[doc_id],
+        entity_id=number.current.entity_id,
+        manifest=body.manifest,
+    )
+    if retrieve._parse(text_request).intent is not Intent.TEXT_EVIDENCE:
+        return compose_analysis(
+            numeric, disclosure_query, claim=claim, reason="composite_disclosure_question_required"
+        )
+    text_deps = replace(
+        deps,
+        calibrations=disclosure_calibrations,
+        calibration_config={
+            **deps.calibration_config,
+            "coverage_policy": COMPOSITE_COVERAGE_POLICY,
+        },
+    )
+    text_bundle = retrieve.bundle_to_model(
+        await retrieve.run_evidence_retrieval(text_deps, body=text_request, deadline=deadline)
+    )
+    _require_authorized_sources(text_bundle, {doc_id})
+    if not disclosure_eligible(text_bundle, number):
+        return compose_analysis(
+            numeric,
+            disclosure_query,
+            text=text_bundle.model_copy(
+                update={"items": [], "answer_slots": [], "text_coverage": "unavailable"}
+            ),
+            claim=claim,
+            reason="composite_disclosure_ineligible",
+        )
+    try:
+        decision = await select_quotes(
+            request, text_bundle, principal, deadline=deadline, disclosure_only=True
+        )
+    except (
+        ValueError,
+        KeyError,
+        IndexError,
+        TypeError,
+        httpx.HTTPError,
+        RunStateConflictError,
+        TimeoutError,
+    ):
+        decision = QuoteDecision([], "unavailable")
+    apply_text_coverage(text_bundle, decision.coverage)
+    if decision.coverage != "complete":
+        return compose_analysis(
+            numeric,
+            disclosure_query,
+            text=text_bundle,
+            claim=claim,
+            reason="composite_disclosure_unavailable",
+        )
+    disclosure = await synthesize_answer(
+        text_bundle,
+        render_answer(text_bundle, decision.ids),
+        decision,
+        runtime.factory,
+        {doc_id},
+        manager=manager,
+        principal=principal,
+        deadline=deadline,
+        deterministic_claim=claim,
+        numeric_warnings=tuple(numeric.warnings),
+    )
+    return compose_analysis(
+        numeric,
+        disclosure_query,
+        text=text_bundle,
+        presentation=presentation,
+        claim=claim,
+        disclosure=disclosure,
+        derivations=number.derivations(claim),
+        reason="verified",
+    )
+
+
+@router.post("/answers", name="answer", summary="在授权文档内提问并返回原文引用")
+async def product_answer(request: Request, body: ProductAnswerRequest) -> dict[str, Any]:
+    return await answer(request, body)
+
+
 async def answer(request: Request, body: RetrieveRequest) -> dict[str, Any]:
     principal = getattr(request.state, "product_principal", None)
     allowed: set[uuid.UUID] = getattr(request.state, "allowed_doc_ids", set())
@@ -256,8 +417,18 @@ async def answer(request: Request, body: RetrieveRequest) -> dict[str, Any]:
     runtime = request.app.state.ingest
     config = request.app.state.config
     c = config.file.ingest
-    if len(body.query.encode()) > c.product_max_query_bytes:
+    disclosure_query = body.disclosure_query if isinstance(body, ProductAnswerRequest) else None
+    if (
+        len(body.query.encode()) + len((disclosure_query or "").encode())
+        > c.product_max_query_bytes
+    ):
         raise ValidationError("问题超过输入容量上界")
+    if disclosure_query is not None and not (
+        config.file.answer_synthesis.enabled
+        and config.file.answer_synthesis.composite_enabled
+        and c.product_models_enabled
+    ):
+        raise ValidationError("数值与披露联合分析尚未启用")
     async with runtime.factory() as session:
         if body.entity_id is None and body.entity_name is None:
             entities = set(
@@ -280,7 +451,12 @@ async def answer(request: Request, body: RetrieveRequest) -> dict[str, Any]:
             ProductQuestion(
                 question_id=uuid.uuid4(),
                 principal=principal,
-                request_sha256=digest(body.model_dump(mode="json")),
+                request_sha256=digest(
+                    body.model_dump(
+                        mode="json",
+                        exclude={"disclosure_query"} if disclosure_query is None else None,
+                    )
+                ),
             )
         )
         await session.commit()
@@ -309,6 +485,10 @@ async def answer(request: Request, body: RetrieveRequest) -> dict[str, Any]:
         )
 
     try:
+        if disclosure_query is not None:
+            return await _answer_composite(
+                request, body, disclosure_query, deps, principal, deadline
+            )
         bundle = await retrieve.run_evidence_retrieval(deps, body=body, deadline=deadline)
         model = retrieve.bundle_to_model(bundle)
         evidence_scope = (
@@ -316,12 +496,7 @@ async def answer(request: Request, body: RetrieveRequest) -> dict[str, Any]:
             if config.file.answer_presentation.enabled or config.file.answer_synthesis.enabled
             else allowed
         )
-        if any(
-            uuid.UUID(f.doc_id) not in evidence_scope
-            for item in model.items
-            for f in item.source_fragments
-        ):
-            raise ValidationError("证据引用超出服务端文档授权范围")
+        _require_authorized_sources(model, evidence_scope)
         selected = [i.evidence_id for i in model.items[:3]]
         decision = QuoteDecision([], "unavailable")
         eligible = (

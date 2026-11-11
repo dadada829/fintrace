@@ -472,7 +472,6 @@ def test_verifier_requirement_mapping_must_match_its_own_claims():
         {"max_generation_calls": 2},
         {"max_verification_calls": 0},
         {"max_output_tokens": 2048},
-        {"composite_enabled": True},
         {"request_budget_cny": "NaN"},
         {"model": "unbound"},
     ],

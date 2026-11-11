@@ -4,7 +4,7 @@ import asyncio
 import logging
 import time
 import uuid
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from decimal import Decimal, DecimalException
 from typing import Any
 
@@ -16,6 +16,7 @@ from app.answer.generation import (
     VERIFICATION_VERSION,
     SynthesisRunner,
     SynthesisUnavailableError,
+    registered_synthesis_model,
     synthesis_identity,
 )
 from app.answer.grounding import GroundingUnavailableError, build_grounding
@@ -30,6 +31,7 @@ from app.api.schemas.retrieve import AnswerSlotModel, EvidenceBundleModel, Evide
 from app.config.manager import ConfigManager
 from app.db.models.ingest import Document
 from app.embed.jobs import Factory, digest
+from app.rag.calibration import COMPOSITE_COVERAGE_POLICY
 from app.rag.evaluation import LEGAL_VALUE_PAIRS
 from app.rag.hydration import normalize_quote, quote_hash
 
@@ -254,6 +256,8 @@ async def synthesize_answer(
     manager: ConfigManager,
     principal: str,
     deadline: float,
+    deterministic_claim: dict[str, Any] | None = None,
+    numeric_warnings: tuple[str, ...] = (),
 ) -> dict[str, Any]:
     """冻结最终裁决；任一步拒绝都原子回退，不改变证据状态或检索健康。"""
     config = manager.file.answer_synthesis
@@ -293,9 +297,13 @@ async def synthesize_answer(
         result["synthesis_status"] = "not_required"
         audit["reason_code"] = "deterministic_answer"
         return result
-    if not config.text_evidence_enabled or not manager.file.ingest.product_models_enabled:
+    composite = deterministic_claim is not None
+    generation_enabled = config.composite_enabled if composite else config.text_evidence_enabled
+    if not generation_enabled or not manager.file.ingest.product_models_enabled:
         result["synthesis_status"] = "disabled"
-        audit["reason_code"] = "text_generation_disabled"
+        audit["reason_code"] = (
+            "composite_generation_disabled" if composite else "text_generation_disabled"
+        )
         return result
     if (
         bundle.route != "text_retrieval"
@@ -307,6 +315,10 @@ async def synthesize_answer(
         or not bundle.ranking
         or not bundle.ranking.calibration_ref
         or bundle.ranking.scoring_path != "rerank"
+        or (
+            composite
+            and bundle.ranking.config_ref.get("coverage_policy") != COMPOSITE_COVERAGE_POLICY
+        )
         or any(not r.satisfied for r in bundle.requirements)
     ):
         return result
@@ -314,13 +326,7 @@ async def synthesize_answer(
         result["synthesis_status"] = "skipped_budget"
         audit["reason_code"] = "request_budget_unconfigured"
         return result
-    if (
-        config.model != manager.llm_model
-        or not config.provider
-        or config.provider.rstrip("/") != manager.llm_base_url.rstrip("/")
-        or not config.billing_reference
-        or config.billing_reference != manager.file.ingest.product_billing_reference
-    ):
+    if not registered_synthesis_model(manager):
         audit["reason_code"] = "model_billing_registration_mismatch"
         return result
     runner = SynthesisRunner(manager, factory, principal, deadline)
@@ -330,14 +336,40 @@ async def synthesize_answer(
         async with asyncio.timeout_at(deadline):
             sources = await _resolve_sources(factory, baseline["citations"], allowed)
             context = build_grounding(bundle, decision, baseline["citations"], sources)
-            audit["context_sha256"] = digest(asdict(context))
-            draft = await runner.generate(context)
+            if composite:
+                limitations = dict.fromkeys(
+                    (*dict(context.limitations).values(), *numeric_warnings)
+                )
+                context = replace(
+                    context,
+                    limitations=tuple(
+                        (f"L{index:02}", text) for index, text in enumerate(limitations, 1)
+                    ),
+                )
+                audit["context_sha256"] = digest(
+                    {"disclosure": asdict(context), "deterministic_claim": deterministic_claim}
+                )
+                draft = await runner.generate(context, disclosure_only=True)
+                if any(claim.id == "C00" for claim in draft.claims):
+                    raise DraftRejectedError("claim_identity")
+            else:
+                audit["context_sha256"] = digest(asdict(context))
+                draft = await runner.generate(context)
             validate_draft(
                 draft, context, max_claims=config.max_claims, max_claim_chars=config.max_claim_chars
             )
             segments = render_claims(draft, context)
+            if deterministic_claim is not None:
+                for segment in segments:
+                    if segment["quote_refs"]:
+                        segment["text"] = f"公司披露：{segment['text']}"
+                segments.insert(0, deterministic_claim)
             answer = "\n".join(segment["text"] for segment in segments)
-            verification = await runner.verify(context, draft, answer)
+            verification = (
+                await runner.verify(context, draft, answer, deterministic_claim=deterministic_claim)
+                if composite
+                else await runner.verify(context, draft, answer)
+            )
             validate_verification(draft, context, verification)
             if time.monotonic() >= deadline:
                 raise SynthesisUnavailableError("failed", "request_deadline")
@@ -356,6 +388,11 @@ async def synthesize_answer(
                     {**source, "quote_ref": quote_refs[source["source_ref"]]} for source in sources
                 ],
             )
+            if composite:
+                result["verified_disclosure_requirements"] = {
+                    verdict.requirement_ref: verdict.claim_ids
+                    for verdict in verification.requirements
+                }
     except PresentationUnavailableError:
         # 版本或原文身份失效时，不能再次交付同一非法来源的原文回退。
         result.update(

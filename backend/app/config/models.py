@@ -392,11 +392,11 @@ class AnswerPresentationSection(_Section):
 
 
 class AnswerSynthesisSection(_Section):
-    """M2 独立开关及发送资格；费用政策绑定实际模型和端点。"""
+    """文本与联合分析独立开关；费用政策绑定实际模型和端点。"""
 
     enabled: bool = False
     text_evidence_enabled: bool = False
-    composite_enabled: Literal[False] = False
+    composite_enabled: bool = False
     max_output_tokens: Literal[1024] = 1024
     max_generation_calls: Literal[1] = 1
     max_verification_calls: Literal[1] = 1
