@@ -1,0 +1,76 @@
+{
+  "schema_version": "answer-m2-calibration-interruption-v1",
+  "recorded_on_local": "2026-11-12",
+  "candidate_sha256": "7ad21d410a737fbc350b1f82a9893bd0b2179a2f9a4b03c6bf658c7f7eac83a9",
+  "pipeline_sha256": "ed54f3c84921695db08d14f8d212448486fef5465a9cb7efd2b4a7dbebaec984",
+  "corpus_sha256": "735f8c81f9bbadb3bd5cf2892646c9b8fca57768aaadcc810c9f16620c393a77",
+  "calibration_run": "calibration-expanded-v8",
+  "resume_plan_sha256": "ba0e80ee4e0aabe0defbc966689f452370e59ca9113a078559cac16c76ed3e79",
+  "preserved_before_resume": {
+    "completed_cases": 33,
+    "files_unchanged": 269,
+    "reconciled_provider_calls": 33,
+    "next_query_exact_receipts_replayed": ["embedding", "rerank"]
+  },
+  "historical_registered": 64,
+  "historical_executed": 60,
+  "train": {
+    "executed": 40,
+    "threshold": 0.8913183808326721,
+    "positive_accepted": 19,
+    "positive_denominator": 20,
+    "negative_accepted": 0,
+    "negative_denominator": 20,
+    "fitted_sha256": "682225984eda92fdb6894b85da80b2647c64aaba1c17b5544f4d50ccec55875c"
+  },
+  "dev": {
+    "executed": 20,
+    "coverage_classified": 19,
+    "coverage_unavailable": 1,
+    "scores_sha256": "716c1f7dc78d85721c7eaa48feb6ba093b8e1b86b63c6ca26d01da71aec1f9e5",
+    "threshold_changed_on_dev": false,
+    "export_error": "评分成功样本缺少所选原文的覆盖判定",
+    "offline_failed_classification": {
+      "positive_accepted": 10,
+      "positive_denominator": 10,
+      "negative_accepted": 0,
+      "negative_denominator": 10,
+      "failed": 1,
+      "passed": false
+    }
+  },
+  "failure": {
+    "query_id": "f02-20261110-v12-INTU-N01",
+    "role": "llm",
+    "step": "quote_selection",
+    "response_status": 200,
+    "call_id": "4f239b51-55d0-4eb4-9ad0-6a8dc532e63a",
+    "provider_call_state": "provider_succeeded",
+    "request_sha256": "5a4cb0cc231be80b32ec56ba437a9748a4a22fee5e7c35906e58d4bf3cb0862c",
+    "request_file_sha256": "a8e659e7a8963c4ad2d31dd4730859a82c14f108def78b7c61520009b51e4dd3",
+    "response_file_sha256": "b67c3bc784cb6671cbfd1a91ab343d6fc7b3d5a51568ad6db92cd6a54a718534",
+    "result_file_sha256": "79cbb1720b8c62132ab8f016d995fd425d2856459cd772ceafa92f89eef6d73d",
+    "invalid_witness_id": "quote-0-0",
+    "parser_error": "支撑片段无法回查到所选原文",
+    "product_sufficiency": "insufficient",
+    "product_text_coverage": "unavailable"
+  },
+  "reconciled_provider_calls": 60,
+  "new_conservative_cny_since_calibration_start": "1.08707250",
+  "new_conservative_cny_since_resume": "0.49829550",
+  "spent_and_reserved_cny": "40.52254368",
+  "shared_cap_cny": "44.86424580",
+  "remaining_cny": "4.34170212",
+  "automatic_retries": 0,
+  "calibration_artifact_qualified": false,
+  "loading_regression_executed": 0,
+  "loading_regression_registered": 4,
+  "independent_scoring_started": false,
+  "recovery_proposal": {
+    "approval": "pending current user; no recovery sent",
+    "maximum_additional_sends_for_failed_step": 1,
+    "additional_step_reservation_cny": "0.02068200",
+    "new_budget_increase_requested": false,
+    "scope": "Send only the failed quote-selection endpoint and body once, preserving the original request, response, decision and cost. Reuse the unchanged fitted train, other successful dev observations and exact retrieval receipts. If the recovered coverage passes unchanged validation, execute the four pending loading regressions before the already authorized independent evaluation. Stop on a further failure without retrying."
+  }
+}

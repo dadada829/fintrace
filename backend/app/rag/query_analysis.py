@@ -92,7 +92,8 @@ _NUMERIC_RE = re.compile(r"是多少|多少|金额|数值|多大|规模|有多�
 _COMPUTE_MARK_RE = re.compile(r"计算|算一下|增长率|增长率是多少|compute|calculate")
 _DIRECT_VALUE_RE = re.compile(r"^\s*what\s+(?:is|are)\b", re.IGNORECASE)
 _POLICY_SUBJECT_RE = re.compile(
-    r"政策|方法|方式|计量基础|会计处理|确认原则|确认时点"
+    r"政策|方法|方式|计量基础|计量依据|会计处理|确认原则|确认时点|确认条件|确认收入|收入确认"
+    r"|折算|汇率|保修|履约义务|运输|装卸|运费"
     r"|\b(?:polic(?:y|ies)|methods?|accounting treatment|measurement basis|recognition criteria)\b",
     re.IGNORECASE,
 )
@@ -113,6 +114,40 @@ _OPEN_DESCRIPTION_RE = re.compile(
 )
 _DIAGNOSTIC_REQUEST_RE = re.compile(
     r"是否|有没有问题|异常|对比|趋势|怎么样|如何看待|(?:质量|风险)(?:如何|怎样)|analyse|analyze|\bcompare\b",
+    re.IGNORECASE,
+)
+_POLICY_EVALUATION_RE = re.compile(
+    r"有没有问题|异常|对比|趋势|健康|质量|风险|怎么样|如何看待|合理|激进|保守"
+    r"|故意|操纵|虚增|虚减|隐瞒|错报|违规"
+    r"|analyse|analyze|\bcompare\b",
+    re.IGNORECASE,
+)
+
+# 跨语言词法召回只补充披露主题，不删主体、条件、否定或原始问题。
+# 英文词形同时保留单复数，兼容当前词法配置；重排与覆盖仍消费原业务问句。
+_DISCLOSURE_TOPICS = tuple(
+    (re.compile(pattern, re.IGNORECASE), terms)
+    for pattern, terms in (
+        (r"收入|营收|销售|\brevenue\b|\bsales\b", "revenue recognition sales"),
+        (
+            r"坏账|应收|信用损失|\breceivables?\b|\bdoubtful\b",
+            "receivables receivable doubtful allowance credit losses",
+        ),
+        (r"存货|库存|\binventor(?:y|ies)\b", "inventories inventory cost"),
+        (r"保修|质保|\bwarrant(?:y|ies)\b", "warranty warranties"),
+        (r"运输|装卸|运费|\bshipping\b|\bhandling\b", "shipping handling"),
+        (r"外币|汇兑|汇率|折算|\bforeign currency\b", "foreign currency translation exchange"),
+        (r"租赁|\bleases?\b", "lease leases"),
+        (r"折旧|\bdepreciation\b", "depreciation"),
+        (r"摊销|\bamortization\b", "amortization"),
+        (r"商誉|\bgoodwill\b", "goodwill impairment"),
+        (r"所得税|\bincome taxes?\b", "income taxes"),
+        (r"公允价值|\bfair value\b", "fair value"),
+        (r"套期|衍生工具|\bhedg\w*\b|\bderivatives?\b", "hedging derivatives"),
+    )
+)
+_UNRESOLVED_POLICY_RE = re.compile(
+    r"(?:这|那|该)(?:一)?(?:项|种)?(?:会计)?政策|\b(?:this|that)\s+(?:accounting\s+)?policy\b",
     re.IGNORECASE,
 )
 
@@ -641,7 +676,7 @@ def _decide_intent(
     if (
         not direct_value
         and _POLICY_SUBJECT_RE.search(main)
-        and not _DIAGNOSTIC_REQUEST_RE.search(text)
+        and not _POLICY_EVALUATION_RE.search(text)
     ):
         return Intent.TEXT_EVIDENCE
     if _DIAG_RE.search(text):
@@ -788,6 +823,12 @@ def analyze(
     intent = _decide_intent(
         text, metric_code=metric_code, comparison=comparison, looks_numeric=looks_numeric
     )
+    if (
+        intent is Intent.TEXT_EVIDENCE
+        and _UNRESOLVED_POLICY_RE.search(text)
+        and not any(pattern.search(text) for pattern, _terms in _DISCLOSURE_TOPICS)
+    ):
+        sources["text_subject"] = ResolutionSource.AMBIGUOUS
     unsupported_expression, requested_output_unit = parse_numeric_request(text)
     if _WHY_RE.search(text) or _DIAG_RE.search(text):
         # 原因/诊断题中提及算式或单位不代表要求执行数值变换。
@@ -887,6 +928,25 @@ def retrieval_query(parsed: ParsedQuery) -> str:
             scope = "母公司" if re.search(r"[\u3400-\u9fff]", alias) else "parent"
     # 完整期间仍留在 parsed 的答案资格门；切片缺列头时不让日期词挡住行召回。
     return " ".join(x for x in (alias, scope) if x)
+
+
+def lexical_query(parsed: ParsedQuery) -> str:
+    """中文披露主题附带英文检索词；不改模型问题、路由或最终答案约束。"""
+    query = retrieval_query(parsed)
+    if (
+        parsed.intent is not Intent.TEXT_EVIDENCE
+        or parsed.looks_numeric
+        or not re.search(r"[\u3400-\u9fff]", query)
+    ):
+        return query
+    terms = dict.fromkeys(
+        term
+        for pattern, aliases in _DISCLOSURE_TOPICS
+        if pattern.search(query)
+        for term in aliases.split()
+        if not re.search(rf"\b{re.escape(term)}\b", query, re.IGNORECASE)
+    )
+    return " ".join((query, *terms))
 
 
 def formula_input_codes(code: str) -> tuple[str, ...]:

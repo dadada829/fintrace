@@ -7,7 +7,7 @@ import uuid
 import pytest
 
 from app.facts.models import Scope
-from app.rag.query_analysis import ExplicitConstraints, analyze, retrieval_query
+from app.rag.query_analysis import ExplicitConstraints, analyze, lexical_query, retrieval_query
 
 DOC = uuid.UUID(int=1)
 
@@ -166,3 +166,85 @@ def test_open_word_does_not_override_risk_diagnosis():
 
     parsed = analyze("存货风险怎样？", explicit=ExplicitConstraints(allowed_doc_ids={DOC}))
     assert parsed.intent is Intent.DIAGNOSTIC
+
+
+@pytest.mark.parametrize(
+    "query,expected_terms",
+    [
+        ("Nordson 的坏账备抵主要依据什么确定，何时核销应收账款？", {"receivables", "doubtful"}),
+        ("Nordson 当前存货采用什么计量基础与成本方法？", {"inventories", "cost"}),
+        ("Nordson 单独出售的保修合同收入在何时确认？", {"warranty", "warranties"}),
+        ("境外业务非功能货币交易的汇兑损益如何列报？", {"currency", "exchange"}),
+    ],
+)
+def test_cross_language_lexical_terms_preserve_model_question_and_constraints(
+    query, expected_terms
+):
+    parsed = analyze(query, explicit=ExplicitConstraints(allowed_doc_ids={DOC}))
+    constraints = parsed.constraints
+    projected = lexical_query(parsed)
+    assert expected_terms <= set(projected.split())
+    assert projected.startswith(query)
+    assert retrieval_query(parsed) == query
+    assert parsed.constraints is constraints and parsed.query == query
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "What is the inventory accounting policy?",
+        "2024 年存货金额是多少？",
+        "存货风险怎样？",
+    ],
+)
+def test_lexical_topic_expansion_does_not_change_other_routes(query):
+    parsed = analyze(query, explicit=ExplicitConstraints(allowed_doc_ids={DOC}))
+    assert lexical_query(parsed) == retrieval_query(parsed)
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "Fastenal 的运输装卸收费是否包含在净销售额中，收费收入在何时确认？",
+        "运费是否计入收入？",
+    ],
+)
+def test_factual_shipping_disclosures_stay_text(query):
+    from app.rag.models import Intent
+
+    parsed = analyze(query, explicit=ExplicitConstraints(allowed_doc_ids={DOC}))
+    assert parsed.intent is Intent.TEXT_EVIDENCE
+
+
+@pytest.mark.parametrize("query", ["运输收费是否合理？", "收入确认政策是否故意虚增利润？"])
+def test_policy_judgments_remain_diagnostic(query):
+    from app.rag.models import Intent
+
+    parsed = analyze(query, explicit=ExplicitConstraints(allowed_doc_ids={DOC}))
+    assert parsed.intent is Intent.DIAGNOSTIC
+
+
+@pytest.mark.parametrize(
+    "query", ["Fastenal Company 这项政策到底什么时候适用？", "When does this policy apply?"]
+)
+async def test_unresolved_policy_reference_clarifies_without_querying_facts(query):
+    from app.rag.models import RouteChannel
+    from app.rag.structured import decide_route, run_structured
+
+    parsed = analyze(query, explicit=ExplicitConstraints(allowed_doc_ids={DOC}))
+    assert decide_route(parsed, ()).channel is RouteChannel.CLARIFY
+    # 纯澄清不使用会话；即使子预算已尽也不能发起无意义查询。
+    outcome = await run_structured(None, parsed, deadline_monotonic=0)
+    assert outcome.channel is RouteChannel.CLARIFY
+    assert "政策" in outcome.reason_detail
+
+
+@pytest.mark.parametrize(
+    "query", ["收入确认采用这项政策时，何时转移控制权？", "When does this inventory policy apply?"]
+)
+def test_policy_reference_with_explicit_topic_keeps_the_topic(query):
+    from app.rag.models import RouteChannel
+    from app.rag.structured import decide_route
+
+    parsed = analyze(query, explicit=ExplicitConstraints(allowed_doc_ids={DOC}))
+    assert decide_route(parsed, ()).channel is RouteChannel.TEXT_RETRIEVAL

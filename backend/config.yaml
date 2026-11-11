@@ -107,6 +107,21 @@ answer_presentation:
   # ADR-0073 确定性回答展示。先在验收环境按需开启。
   enabled: false
 
+answer_synthesis:
+  # ADR-0073 M2：独立语义核验通过后才交付；未登记预算和模型时不发送。
+  enabled: false
+  text_evidence_enabled: false
+  composite_enabled: false
+  max_output_tokens: 1024
+  max_generation_calls: 1
+  max_verification_calls: 1
+  request_budget_cny: null
+  model: null
+  provider: null
+  billing_reference: null
+  max_claims: 6
+  max_claim_chars: 600
+
 runs:
   # OQ9：显式登记供应商能力、冻结语料与独立只读连接后才启用；默认不注册真实检索动作。
   retrieval_manifest_path: null

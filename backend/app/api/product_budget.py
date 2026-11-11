@@ -38,6 +38,7 @@ async def spent(session: Any) -> Decimal:
 class BudgetSender:
     def __init__(self, factory: Factory, config: IngestSection, principal: str, role: str):
         self.factory, self.config, self.principal, self.role = factory, config, principal, role
+        self.call_ids: list[str] = []
 
     def bound(self, body: Mapping[str, Any]) -> tuple[Decimal, Decimal, Decimal]:
         c = self.config
@@ -117,6 +118,7 @@ class BudgetSender:
                     )
                 )
                 await session.commit()
+            self.call_ids.append(str(call_id))
             response = await client.post(url, headers=headers, json=dict(body))
             try:
                 payload = response.json()

@@ -1,0 +1,41 @@
+{
+  "schema_version": "answer-m2-acceptance-v1",
+  "recorded_on_local": "2026-11-12",
+  "candidate_sha256": "7ad21d410a737fbc350b1f82a9893bd0b2179a2f9a4b03c6bf658c7f7eac83a9",
+  "pipeline_sha256": "ed54f3c84921695db08d14f8d212448486fef5465a9cb7efd2b4a7dbebaec984",
+  "corpus_sha256": "735f8c81f9bbadb3bd5cf2892646c9b8fca57768aaadcc810c9f16620c393a77",
+  "machine_gates_sha256": "a566d4414568577ac7890b029e6fec8cd0c0a46c2ac962a914745b0c7c122711",
+  "calibration_checks_sha256": "c60d028209f6fc2139309ab6e2b8f04e311d9d6cebc30ae3ffed78502583acd9",
+  "rollback_checks_sha256": "eb4584c9b5e7f5c02b80d614d92bc17cee60d28f4bd8052b0af48f5ffd3f1628",
+  "paired_human_scores_sha256": "969bd8f664170e6a31faf4724ef79b609f0b916f9204c39a42fe0873a60f9cda",
+  "private_blind_key_sha256": "27459018292243e110f48847c373e2e6000917104b3901981bbef249d1007186",
+  "human_review_method": "AI draft, current user attested item-by-item review against the reference and confirmed preferences and issue flags before unblinding",
+  "unblinding_check": "Verified both rendered answer texts against the original product response and captured baseline for all 20 pairs; no ratings changed after unblinding.",
+  "paired_review": {
+    "registered": 20,
+    "reviewed": 20,
+    "candidate_preferred": 16,
+    "baseline_preferred": 0,
+    "ties": 4,
+    "minimum_candidate_preferred": 12,
+    "unsupported_or_numeric_error_cases": 0,
+    "lost_limitation_or_faithfulness_decline_cases": 0,
+    "reported_disagreements": 0,
+    "passed": true,
+    "candidate_preferred_ids": [
+      "M2D-MIDD-P02", "M2D-MIDD-P03", "M2D-MIDD-P04", "M2D-MIDD-P05",
+      "M2D-LII-P01", "M2D-LII-P02", "M2D-LII-P03", "M2D-LII-P04", "M2D-LII-P05",
+      "M2D-RYI-P01", "M2D-RYI-P05",
+      "M2D-HNI-P01", "M2D-HNI-P02", "M2D-HNI-P03", "M2D-HNI-P04", "M2D-HNI-P05"
+    ],
+    "tie_ids": ["M2D-MIDD-P01", "M2D-RYI-P02", "M2D-RYI-P03", "M2D-RYI-P04"]
+  },
+  "machine_gates_passed": true,
+  "calibration_and_loading_regression_passed": true,
+  "startup_and_flag_rollback_passed": true,
+  "full_adr_m2_passed": true,
+  "scope": "M2 frozen fourth-group candidate and its release checks only; no M1 real table fallback, M3 or broader M4 production rollout qualification.",
+  "model_sends_for_acceptance_reconciliation": 0,
+  "production_synthesis_enabled": false,
+  "committed_or_pushed_in_acceptance_reconciliation": false
+}

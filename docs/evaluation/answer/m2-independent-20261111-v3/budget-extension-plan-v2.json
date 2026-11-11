@@ -1,0 +1,62 @@
+{
+  "schema_version": "answer-m2-budget-extension-proposal-v2",
+  "candidate_sha256": "fae479f2ca1d01e4afa32803e0ff3dc453676d9a69837106fe3283abe1bf8b26",
+  "pipeline_sha256": "399eef5d269480f18a085546701f3ed7ba6d738a2c0d8635dc4a223b8c6ef292",
+  "approval": "pending current user, no new paid qualification calls launched",
+  "spent_and_reserved_cny": "34.58607586",
+  "current_shared_cap_cny": "37.86424580",
+  "current_remaining_cny": "3.27816994",
+  "additional_shared_allowance_proposed_cny": "5.00000000",
+  "proposed_shared_cap_cny": "42.86424580",
+  "available_after_approval_cny": "8.27816994",
+  "purpose": [
+    "Ingest and index the registered DCI/DORM/RRX/AIN 2024 native-text reports into the existing isolated clone; no auto-facts, embedding registration remains zero-priced, no automatic retries",
+    "One matching recalibration on 64 historical exposed cases after the new corpus is frozen; exact successful request receipts reused",
+    "One full independent group of 40 questions, after user label confirmation; 20 positive and 20 negative, all denominators retained",
+    "Fixed-bundle verification and applicable release checks; no automatic paid retries"
+  ],
+  "cost_estimate_basis": {
+    "last_full_40_conservative_cny": "2.56283674",
+    "last_calibration_9_new_sends_conservative_cny": "0.27113732",
+    "historical_lexical_query_projections_changed": 37,
+    "total_historical_cases": 64,
+    "estimate_is_not_a_new_price_registration_or_guarantee": true
+  },
+  "constraints": {
+    "synthesis_request_cap_cny": "0.25",
+    "generation_calls_max": 1,
+    "verification_calls_max": 1,
+    "automatic_retries": 0,
+    "all_unknown_reservations_retained": true,
+    "no_new_automatic_source_groups_authorized": true,
+    "default_synthesis_disabled": true,
+    "budget_expansion_not_applied": true,
+    "current_group_only": [
+      "DCI",
+      "DORM",
+      "RRX",
+      "AIN"
+    ]
+  },
+  "acceptance_gates": {
+    "positive_generated_minimum": 16,
+    "positive_denominator": 20,
+    "negative_generated_maximum": 0,
+    "negative_denominator": 20,
+    "anonymous_human_improvement_minimum": 12,
+    "maximum_lost_limitations_or_faithfulness_decline": 0,
+    "full_request_p95_ms_max": 120000,
+    "synthesis_p95_ms_max": 60000
+  },
+  "commit_and_push": "only after full ADR M2 acceptance",
+  "supersedes_proposal": "budget-extension-plan-v1.json",
+  "checked_at_utc": "2026-11-11T13:17:37.351650+00:00",
+  "questions_proposed_sha256": "ca53dfbf5b75ec3d9450fe32765af5a02025c79058a9dd0aeec15f903dd36d28",
+  "budget_check": {
+    "database": "fintrace_answer_m2_d2cce0fb00c7",
+    "read_only": true,
+    "spent_and_reserved_cny": "34.58607586",
+    "reserved_unknown_calls": 7,
+    "new_paid_calls_in_this_preparation": 0
+  }
+}

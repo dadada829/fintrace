@@ -16,7 +16,7 @@ from fastapi import Request
 from sqlalchemy import func, select, text
 from starlette.responses import HTMLResponse
 
-from app.answer.service import present_answer
+from app.answer.service import present_answer, synthesize_answer
 from app.api.envelope import make_router
 from app.api.product_budget import LLM_MAX_MESSAGE_BYTES, BudgetSender, spent
 from app.api.product_quotes import (
@@ -82,16 +82,16 @@ async def list_documents(request: Request) -> dict[str, Any]:
 
 
 async def select_quotes(
-    request: Request, bundle: EvidenceBundleModel, principal: str
+    request: Request, bundle: EvidenceBundleModel, principal: str, *, deadline: float | None = None
 ) -> QuoteDecision:
     config = request.app.state.config
     c = config.file.ingest
     if not c.product_models_enabled or not bundle.items:
         return QuoteDecision(local_quote_selection(bundle), "unavailable")
     # 语言模型只选择证据标识；回答的数字、期间、核验及原文不由模型改写。
+    original_options = coverage_quote_options(bundle)
     options = [
-        {"id": option.option_id, "quote": option.fragment.quote}
-        for option in coverage_quote_options(bundle)
+        {"id": option.option_id, "quote": option.fragment.quote} for option in original_options
     ]
     readable = [
         option
@@ -118,6 +118,8 @@ async def select_quotes(
                 "先区分问题是在询问规则或方法本身，还是要求具体事件、逐项记录或证明材料。"
                 "询问规则或方法时，直接披露该规则即可支撑；问题要求具体材料时，"
                 "才须核对对应材料和细节，不能用概括政策代替。仅有相邻主题或事实仍不完整。"
+                "询问限制条件时，定性披露也可回答；问题未要求限额数值、期限或逐客户条款时，"
+                "不得自行把这些明细追加为缺口。问题明确要求这些明细时，仍须逐项核对。"
                 "按含义核对，不要求关键词逐字出现。原文明示通用规则与例外时，"
                 "允许把通用规则用于明确属于该规则的情形；有歧义或缺前提时保留缺口。"
                 "只输出 JSON 对象，格式示例 "
@@ -126,6 +128,8 @@ async def select_quotes(
                 "ids 选择共同支撑回答所需的全部片段，不限制为前三个，也不重复选择同义内容。"
                 "只有所选原文共同覆盖全部要求且无冲突时才标 complete，"
                 "此时 missing 为空，support 为每个所选 ID 提供最短的逐字连续原文。"
+                "先填写 support，再让 ids 严格对应已提供见证的 ID，不添加未见证的 ID。"
+                "不要删去中间句子后直接拼接原文；需要省略时以空格加 … 加空格明确标示。"
                 "否则 complete 为 false，missing 列出缺口，support 可为空。",
             },
             {
@@ -151,10 +155,16 @@ async def select_quotes(
     if not options:
         return QuoteDecision(local_quote_selection(bundle), "unavailable")
     sender = BudgetSender(request.app.state.ingest.factory, c, principal, "llm")
-    async with httpx.AsyncClient(timeout=config.file.llm.timeout_s) as client:
-        response = await sender.bind(config.llm_base_url.rstrip("/") + "/chat/completions", body)(
-            client, headers={"Authorization": "Bearer " + (config.llm_api_key or "")}
-        )
+    timeout = config.file.llm.timeout_s
+    if deadline is not None:
+        timeout = min(timeout, deadline - time.monotonic())
+        if timeout <= 0:
+            raise TimeoutError("原文覆盖核验已超过请求截止时间")
+    async with asyncio.timeout_at(deadline):
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            response = await sender.bind(
+                config.llm_base_url.rstrip("/") + "/chat/completions", body
+            )(client, headers={"Authorization": "Bearer " + (config.llm_api_key or "")})
     response.raise_for_status()
     choice = response.json()["choices"][0]
     if choice.get("finish_reason") != "stop":
@@ -162,6 +172,11 @@ async def select_quotes(
     return parse_quote_decision(
         json.loads(choice["message"]["content"]),
         {option["id"]: option["quote"] for option in options},
+        sent_options=tuple(
+            option
+            for option in original_options
+            if option.option_id in {sent["id"] for sent in options}
+        ),
     )
 
 
@@ -237,6 +252,7 @@ async def answer(request: Request, body: RetrieveRequest) -> dict[str, Any]:
     allowed: set[uuid.UUID] = getattr(request.state, "allowed_doc_ids", set())
     if not principal or not set(body.allowed_doc_ids) <= allowed:
         raise ValidationError("问答需要可信服务端文档授权")
+    deadline = time.monotonic() + retrieve._request_budget_s(request)
     runtime = request.app.state.ingest
     config = request.app.state.config
     c = config.file.ingest
@@ -293,12 +309,12 @@ async def answer(request: Request, body: RetrieveRequest) -> dict[str, Any]:
         )
 
     try:
-        bundle = await retrieve.run_evidence_retrieval(
-            deps, body=body, deadline=time.monotonic() + retrieve._request_budget_s(request)
-        )
+        bundle = await retrieve.run_evidence_retrieval(deps, body=body, deadline=deadline)
         model = retrieve.bundle_to_model(bundle)
         evidence_scope = (
-            set(body.allowed_doc_ids) if config.file.answer_presentation.enabled else allowed
+            set(body.allowed_doc_ids)
+            if config.file.answer_presentation.enabled or config.file.answer_synthesis.enabled
+            else allowed
         )
         if any(
             uuid.UUID(f.doc_id) not in evidence_scope
@@ -315,7 +331,7 @@ async def answer(request: Request, body: RetrieveRequest) -> dict[str, Any]:
         )
         if eligible and model.items:
             try:
-                decision = await select_quotes(request, model, principal)
+                decision = await select_quotes(request, model, principal, deadline=deadline)
                 selected = decision.ids
             except (
                 ValueError,
@@ -324,6 +340,7 @@ async def answer(request: Request, body: RetrieveRequest) -> dict[str, Any]:
                 TypeError,
                 httpx.HTTPError,
                 RunStateConflictError,
+                TimeoutError,
             ):
                 selected = local_quote_selection(model)
                 model.warnings.append("模型证据选择不可用；本次展示检索原文，不生成推断")
@@ -333,7 +350,24 @@ async def answer(request: Request, body: RetrieveRequest) -> dict[str, Any]:
             model.warnings.append("检索必需通道失败，本次不能给出确定结论")
         baseline = render_answer(model, selected)
         if config.file.answer_presentation.enabled:
-            return await present_answer(model, baseline, runtime.factory, evidence_scope)
+            try:
+                async with asyncio.timeout_at(deadline):
+                    baseline = await present_answer(
+                        model, baseline, runtime.factory, evidence_scope
+                    )
+            except TimeoutError:
+                baseline["warnings"] = [*model.warnings, "回答展示已超过请求截止时间"]
+        if config.file.answer_synthesis.enabled:
+            return await synthesize_answer(
+                model,
+                baseline,
+                decision,
+                runtime.factory,
+                evidence_scope,
+                manager=config,
+                principal=principal,
+                deadline=deadline,
+            )
         return baseline
     finally:
         if embedding:

@@ -23,6 +23,50 @@ _DOC = uuid.uuid4()
 _DOC2 = uuid.uuid4()
 
 
+@pytest.mark.parametrize(
+    "query",
+    [
+        "Snap-on 对产品和服务销售收入的确认条件及计量依据是什么？",
+        "Snap-on 境外子公司的资产负债与收支分别按什么汇率折算，折算差额列在哪里？",
+        "Dover 如何区分保证类保修和服务类保修，是否各自构成独立履约义务？",
+        "公司的资产负债按什么汇率折算？",
+        "公司是否将运输费用计入履约义务的成本，采用什么会计处理？",
+    ],
+)
+def test_accounting_disclosure_conditions_are_text_questions(query):
+    parsed = analyze(query, explicit=ExplicitConstraints(allowed_doc_ids={_DOC}))
+    assert parsed.intent is Intent.TEXT_EVIDENCE
+    assert not parsed.looks_numeric
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "产品销售收入金额是多少？",
+        "保修费用是多少？",
+        "2024年折算损益金额是多少？",
+        "预计保修期限是多少年？",
+    ],
+)
+def test_accounting_policy_words_do_not_override_requested_values(query):
+    parsed = analyze(query, explicit=ExplicitConstraints(allowed_doc_ids={_DOC}))
+    assert parsed.intent is Intent.FACT_QUERY
+    assert parsed.looks_numeric
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "公司保修政策是否过于激进？",
+        "外币折算方法是否存在重大风险？",
+        "收入确认政策是否合理？",
+    ],
+)
+def test_accounting_policy_evaluations_still_need_diagnostic_inputs(query):
+    parsed = analyze(query, explicit=ExplicitConstraints(allowed_doc_ids={_DOC}))
+    assert parsed.intent is Intent.DIAGNOSTIC
+
+
 def _explicit(**kwargs: object) -> ExplicitConstraints:
     base: dict[str, object] = {"allowed_doc_ids": {_DOC}}
     base.update(kwargs)

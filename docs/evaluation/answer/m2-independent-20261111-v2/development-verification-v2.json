@@ -1,0 +1,61 @@
+{
+  "schema_version": "answer-m2-development-repair-verification-v2",
+  "candidate_sha256": "fae479f2ca1d01e4afa32803e0ff3dc453676d9a69837106fe3283abe1bf8b26",
+  "pipeline_sha256": "399eef5d269480f18a085546701f3ed7ba6d738a2c0d8635dc4a223b8c6ef292",
+  "scope": "development engineering results only; source groups v1 and v2 are no longer independent",
+  "distinct_nonintegration_passed": 514,
+  "distinct_integration_passed": 6,
+  "unresolved_failures": 0,
+  "original_routing_failures_preserved": 15,
+  "receipts": [
+    {
+      "local_receipt": "backend/var/adr0073-m2-20261111/development-recall-repair-v1.xml",
+      "sha256": "0c9a3671e90ea9acb0d783ea5351d05954824198019463fde1102dc523c1a7df",
+      "executed": 224,
+      "passed": 224,
+      "failed": 0
+    },
+    {
+      "local_receipt": "backend/var/adr0073-m2-20261111/development-recall-routing-v1.xml",
+      "sha256": "a02982d45171307608b7fb060c8efbd100cea813369ac3bb8f38e8dcef521d7f",
+      "executed": 290,
+      "passed": 275,
+      "failed": 15
+    },
+    {
+      "local_receipt": "backend/var/adr0073-m2-20261111/development-recall-routing-v2.xml",
+      "sha256": "f11c92ec329d660a045e1dd4dfa7e16309238931833d38d446d5773fc57740bd",
+      "executed": 39,
+      "passed": 39,
+      "failed": 0
+    },
+    {
+      "local_receipt": "backend/var/adr0073-m2-20261111/integration-recall-repaired-v1.xml",
+      "sha256": "16fde26ddb7e122476bdd7187630fc9909aa133ffb8138056f5ade5e2218d635",
+      "executed": 3,
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "local_receipt": "backend/var/adr0073-m2-20261111/integration-recall-product-v1.xml",
+      "sha256": "f9953e8f843f47fe26b9d0c384d3f7e412c901a5ff5888549d69bf3ec8ca13e7",
+      "executed": 3,
+      "passed": 3,
+      "failed": 0
+    }
+  ],
+  "lexical_recall": {
+    "registered": 20,
+    "reference_recalled": 18,
+    "scope": "development narrative lexical recall only; not rerank, generation or independent qualification",
+    "external_sends": 0
+  },
+  "static_checks": {
+    "ruff_source_and_tests": 10,
+    "format_files": 10,
+    "mypy_files": 10,
+    "passed": true
+  },
+  "calibration": "pending new matching artifact",
+  "independent_quality": "pending third group labels, machine evaluation and anonymous paired human scores"
+}

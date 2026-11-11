@@ -1,19 +1,40 @@
 """在检索与覆盖判定之后，为产品问答生成可追溯的展示内容。"""
 
+import asyncio
+import logging
+import time
 import uuid
+from dataclasses import asdict
 from decimal import Decimal, DecimalException
 from typing import Any
 
 from sqlalchemy import select
 
 from app.answer.formatting import exact_value, numeric_sentence
+from app.answer.generation import (
+    GENERATION_VERSION,
+    VERIFICATION_VERSION,
+    SynthesisRunner,
+    SynthesisUnavailableError,
+    synthesis_identity,
+)
+from app.answer.grounding import GroundingUnavailableError, build_grounding
+from app.answer.validation import (
+    DraftRejectedError,
+    render_claims,
+    validate_draft,
+    validate_verification,
+)
+from app.api.product_quotes import QuoteDecision
 from app.api.schemas.retrieve import AnswerSlotModel, EvidenceBundleModel, EvidenceItemModel
+from app.config.manager import ConfigManager
 from app.db.models.ingest import Document
-from app.embed.jobs import Factory
+from app.embed.jobs import Factory, digest
 from app.rag.evaluation import LEGAL_VALUE_PAIRS
 from app.rag.hydration import normalize_quote, quote_hash
 
 _NUMERIC_ROUTES = {"facts": "fact", "calculation": "calc", "table_fallback": "table"}
+logger = logging.getLogger(__name__)
 
 
 class PresentationUnavailableError(ValueError):
@@ -221,3 +242,143 @@ async def _present_numeric(
         "segments": segments,
         "sources": sources,
     }
+
+
+async def synthesize_answer(
+    bundle: EvidenceBundleModel,
+    baseline: dict[str, Any],
+    decision: QuoteDecision,
+    factory: Factory,
+    allowed: set[uuid.UUID],
+    *,
+    manager: ConfigManager,
+    principal: str,
+    deadline: float,
+) -> dict[str, Any]:
+    """冻结最终裁决；任一步拒绝都原子回退，不改变证据状态或检索健康。"""
+    config = manager.file.answer_synthesis
+    if not config.enabled:
+        return baseline
+    mode = baseline.get("answer_mode", "fallback")
+    if "answer_mode" not in baseline:
+        if bundle.retrieval_health == "failed" or bundle.sufficiency == "conflicting":
+            mode = "fallback"
+        elif bundle.route == "clarify" or bundle.sufficiency == "ambiguous":
+            mode = "clarification"
+        elif bundle.route in _NUMERIC_ROUTES and bundle.sufficiency == "sufficient":
+            mode = "deterministic"
+        elif bundle.intent == "text_evidence" and baseline["citations"]:
+            mode = "evidence_excerpt"
+    result = {
+        **baseline,
+        "presentation_version": "answer-presentation-v1",
+        "answer_mode": mode,
+        "synthesis_status": "skipped_evidence",
+        "segments": baseline.get("segments", [{"text": baseline["answer"], "source_refs": []}]),
+        "sources": baseline.get("sources", []),
+    }
+    audit: dict[str, Any] = {
+        "generation_version": GENERATION_VERSION,
+        "verification_version": VERIFICATION_VERSION,
+        "bundle_id": bundle.bundle_id,
+        "candidate_sha256": synthesis_identity(manager),
+        "model": manager.llm_model,
+        "provider": manager.llm_base_url.rstrip("/"),
+        "validated": False,
+        "calls": [],
+        "reason_code": "text_evidence_ineligible",
+    }
+    result["synthesis"] = audit
+    if mode == "deterministic":
+        result["synthesis_status"] = "not_required"
+        audit["reason_code"] = "deterministic_answer"
+        return result
+    if not config.text_evidence_enabled or not manager.file.ingest.product_models_enabled:
+        result["synthesis_status"] = "disabled"
+        audit["reason_code"] = "text_generation_disabled"
+        return result
+    if (
+        bundle.route != "text_retrieval"
+        or bundle.intent != "text_evidence"
+        or bundle.sufficiency != "sufficient"
+        or bundle.retrieval_health not in {"normal", "degraded"}
+        or bundle.text_coverage != "complete"
+        or bundle.answer_slots
+        or not bundle.ranking
+        or not bundle.ranking.calibration_ref
+        or bundle.ranking.scoring_path != "rerank"
+        or any(not r.satisfied for r in bundle.requirements)
+    ):
+        return result
+    if config.request_budget_cny is None:
+        result["synthesis_status"] = "skipped_budget"
+        audit["reason_code"] = "request_budget_unconfigured"
+        return result
+    if (
+        config.model != manager.llm_model
+        or not config.provider
+        or config.provider.rstrip("/") != manager.llm_base_url.rstrip("/")
+        or not config.billing_reference
+        or config.billing_reference != manager.file.ingest.product_billing_reference
+    ):
+        audit["reason_code"] = "model_billing_registration_mismatch"
+        return result
+    runner = SynthesisRunner(manager, factory, principal, deadline)
+    try:
+        if time.monotonic() >= deadline:
+            raise SynthesisUnavailableError("skipped_deadline", "request_deadline")
+        async with asyncio.timeout_at(deadline):
+            sources = await _resolve_sources(factory, baseline["citations"], allowed)
+            context = build_grounding(bundle, decision, baseline["citations"], sources)
+            audit["context_sha256"] = digest(asdict(context))
+            draft = await runner.generate(context)
+            validate_draft(
+                draft, context, max_claims=config.max_claims, max_claim_chars=config.max_claim_chars
+            )
+            segments = render_claims(draft, context)
+            answer = "\n".join(segment["text"] for segment in segments)
+            verification = await runner.verify(context, draft, answer)
+            validate_verification(draft, context, verification)
+            if time.monotonic() >= deadline:
+                raise SynthesisUnavailableError("failed", "request_deadline")
+            audit.update(
+                validated=True,
+                reason_code="verified",
+                verification_sha256=digest(verification.model_dump(mode="json")),
+            )
+            quote_refs = {quote.source_ref: quote.quote_ref for quote in context.quotes}
+            result.update(
+                answer=answer,
+                answer_mode="grounded_generation",
+                synthesis_status="succeeded",
+                segments=segments,
+                sources=[
+                    {**source, "quote_ref": quote_refs[source["source_ref"]]} for source in sources
+                ],
+            )
+    except PresentationUnavailableError:
+        # 版本或原文身份失效时，不能再次交付同一非法来源的原文回退。
+        result.update(
+            answer="本次原文无法安全展示，请核对证据明细。",
+            citations=[],
+            sources=[],
+            segments=[{"text": "本次原文无法安全展示，请核对证据明细。", "source_refs": []}],
+            answer_mode="fallback",
+        )
+        audit["reason_code"] = "source_identity_unavailable"
+    except GroundingUnavailableError:
+        audit["reason_code"] = "grounding_unavailable"
+    except DraftRejectedError as exc:
+        result["synthesis_status"] = "failed"
+        audit["reason_code"] = str(exc)
+    except SynthesisUnavailableError as exc:
+        result["synthesis_status"] = exc.status
+        audit["reason_code"] = exc.reason
+    except TimeoutError:
+        result["synthesis_status"] = "failed" if runner.calls else "skipped_deadline"
+        audit["reason_code"] = "request_deadline"
+    finally:
+        audit["calls"] = runner.calls
+        audit["request_reserved_cny"] = str(runner.reserved)
+        logger.info("answer_synthesis", extra={"synthesis_audit": audit})
+    return result

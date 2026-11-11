@@ -391,6 +391,30 @@ class AnswerPresentationSection(_Section):
     enabled: bool = False
 
 
+class AnswerSynthesisSection(_Section):
+    """M2 独立开关及发送资格；费用政策绑定实际模型和端点。"""
+
+    enabled: bool = False
+    text_evidence_enabled: bool = False
+    composite_enabled: Literal[False] = False
+    max_output_tokens: Literal[1024] = 1024
+    max_generation_calls: Literal[1] = 1
+    max_verification_calls: Literal[1] = 1
+    request_budget_cny: Decimal | None = Field(default=None, gt=0, allow_inf_nan=False)
+    model: str | None = Field(default=None, min_length=1)
+    provider: str | None = Field(default=None, min_length=1)
+    billing_reference: str | None = Field(default=None, min_length=1)
+    max_claims: int = Field(default=6, ge=1, le=8)
+    max_claim_chars: int = Field(default=600, ge=1, le=800)
+
+    @model_validator(mode="after")
+    def check_model_registration(self) -> AnswerSynthesisSection:
+        registration = (self.model, self.provider, self.billing_reference)
+        if any(registration) and not all(registration):
+            raise ValueError("answer_synthesis 的模型、端点和费用政策必须同时登记")
+        return self
+
+
 class ConfigFile(BaseModel):
     """config.yaml 的根结构。"""
 
@@ -413,6 +437,7 @@ class ConfigFile(BaseModel):
     answer_presentation: AnswerPresentationSection = Field(
         default_factory=AnswerPresentationSection
     )
+    answer_synthesis: AnswerSynthesisSection = Field(default_factory=AnswerSynthesisSection)
 
     @model_validator(mode="after")
     def _p7_requires_governance(self) -> ConfigFile:

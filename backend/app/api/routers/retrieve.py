@@ -88,7 +88,7 @@ from app.rag.models import (
     RouteChannel,
     StructuredOutcome,
 )
-from app.rag.query_analysis import ExplicitConstraints, analyze, retrieval_query
+from app.rag.query_analysis import ExplicitConstraints, analyze, lexical_query, retrieval_query
 from app.rag.rerank_stage import (
     RankingChain,
     RerankStageResult,
@@ -268,6 +268,7 @@ async def _run_retrieval_chain(
     fanout = await run_four_channels(
         deps.session_factory,
         query=query,
+        lexical_query=lexical_query(parsed),
         query_vector=None,
         model=model,
         allowed_doc_ids=allowed,

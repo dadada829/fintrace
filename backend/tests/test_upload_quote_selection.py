@@ -20,7 +20,7 @@ from app.api.product_quotes import (
 from app.api.routers import retrieve, upload_product
 from app.api.routers.upload_product import render_answer, select_quotes
 from app.api.schemas.retrieve import RetrieveRequest
-from app.config.models import IngestSection
+from app.config.models import ConfigFile
 from tests.test_upload_product_contracts import bundle, evidence
 
 
@@ -346,7 +346,7 @@ async def test_answer_preserves_local_citations_when_model_selection_fails(monke
     async def factory():
         yield session
 
-    config = SimpleNamespace(file=SimpleNamespace(ingest=IngestSection()))
+    config = SimpleNamespace(file=ConfigFile())
     request = SimpleNamespace(
         state=SimpleNamespace(product_principal="fixture", allowed_doc_ids={doc_id}),
         app=SimpleNamespace(

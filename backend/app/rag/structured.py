@@ -381,6 +381,12 @@ def decide_route(
     要带全部输入的来源（ADR-0029 §2）。
     """
     inputs = tuple(calc_inputs)
+    if parsed.sources.get("text_subject") is ResolutionSource.AMBIGUOUS:
+        return StructuredOutcome(
+            RouteChannel.CLARIFY,
+            ProbeReason.AMBIGUOUS_IDENTITY,
+            reason_detail="政策指代未明确，请说明政策名称或具体披露事项",
+        )
     request_gap = numeric_request_gap(parsed)
     if request_gap is not None:
         reason, detail = request_gap
@@ -665,6 +671,7 @@ async def run_structured(
     """
     if (
         numeric_request_gap(parsed) is not None
+        or parsed.sources.get("text_subject") is ResolutionSource.AMBIGUOUS
         or parsed.intent is Intent.TEXT_EVIDENCE
         or parsed.sources.get("period") is ResolutionSource.AMBIGUOUS
     ):

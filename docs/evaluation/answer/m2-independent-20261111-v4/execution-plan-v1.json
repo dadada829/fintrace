@@ -1,0 +1,75 @@
+{
+  "schema_version": "answer-m2-next-round-proposal-v1",
+  "created_at_utc": "2026-11-11T14:12:11.914450+00:00",
+  "approval": "pending user; no new source group opened or new paid run started",
+  "candidate_sha256": "7ad21d410a737fbc350b1f82a9893bd0b2179a2f9a4b03c6bf658c7f7eac83a9",
+  "pipeline_sha256": "ed54f3c84921695db08d14f8d212448486fef5465a9cb7efd2b4a7dbebaec984",
+  "current_spent_and_reserved_cny": "39.43547118",
+  "current_cap_cny": "42.86424580",
+  "current_remaining_cny": "3.42877462",
+  "recommended_additional_allowance_cny": "2.00000000",
+  "recommended_new_cap_cny": "44.86424580",
+  "available_with_recommended_increase_cny": "5.42877462",
+  "purpose": [
+    "One new native-text accounting-disclosure source group, four issuers, 20 positive and 20 negative questions; labels require human confirmation before scoring.",
+    "Ingest into the same task-isolated clone, zero-priced embedding registration and no automatic facts; source substitutions only before labels/scoring and with recorded amendments.",
+    "One matching 64-case historical recalibration after corpus freeze, using exact successful endpoint/body receipts; no automatic retries of any prior failed request.",
+    "One full 40-case independent HTTP evaluation, fixed-bundle replay and matching release checks.",
+    "Anonymous paired human quality review of all 20 positives only if machine gates pass; full ADR acceptance required before commit/push."
+  ],
+  "proposed_sources": [
+    {
+      "issuer": "MIDD",
+      "issuer_name": "The Middleby Corporation",
+      "year": 2024,
+      "proposed_url": "https://www.annualreports.com/HostedData/AnnualReportArchive/m/NASDAQ_MIDD_2024.pdf",
+      "content_inspected": false
+    },
+    {
+      "issuer": "NPO",
+      "issuer_name": "Enpro Inc.",
+      "year": 2024,
+      "proposed_url": "https://www.annualreports.com/HostedData/AnnualReportArchive/n/NYSE_NPO_2024.pdf",
+      "content_inspected": false
+    },
+    {
+      "issuer": "HAYW",
+      "issuer_name": "Hayward Holdings",
+      "year": 2024,
+      "proposed_url": "https://www.annualreports.com/HostedData/AnnualReportArchive/h/NYSE_HAYW_2024.pdf",
+      "content_inspected": false
+    },
+    {
+      "issuer": "LII",
+      "issuer_name": "Lennox International",
+      "year": 2024,
+      "proposed_url": "https://www.annualreports.com/HostedData/AnnualReportArchive/l/NYSE_LII_2024.pdf",
+      "content_inspected": false
+    }
+  ],
+  "source_exposure_audit": "Limited issuer-name search in docs/implementation, docs/review, docs/evaluation/answer excluding protected/holdout and P3-named files; no observed final-proposal issuer matches. No matching isolated ingest filenames. Not a global historical non-exposure claim. WNC and GTES were rejected as proposed choices after prior-project metadata matches; no report content was fetched.",
+  "estimate_basis": {
+    "last_40_case_conservative_cny": "2.42019444",
+    "last_full_64_recalibration_with_lexical_request_changes_and_one_recovery_cny": "2.42920088",
+    "successful_embedding_and_rerank_requests_will_be_reused_only_when_identical": true,
+    "new_coverage_prompt_requires_new_coverage_receipts": true,
+    "cost_is_not_guaranteed": true
+  },
+  "constraints": {
+    "automatic_retries": 0,
+    "all_original_failures_and_unknown_reservations_retained": true,
+    "request_synthesis_budget_cny": "0.25",
+    "positive_generated_minimum": 16,
+    "positive_denominator": 20,
+    "negative_generated_maximum": 0,
+    "negative_denominator": 20,
+    "paired_human_improvement_minimum": 12,
+    "lost_limitations_or_faithfulness_decline_maximum": 0,
+    "full_request_p95_limit_ms": 120000,
+    "synthesis_p95_limit_ms": 60000,
+    "default_synthesis_disabled": true,
+    "thresholds_not_relaxed": true,
+    "no_further_automatic_source_groups": true
+  },
+  "alternative_without_budget_increase": "User may authorize this one round under the original 42.86424580 cap; funding exhaustion stops sends and remains a failed/incomplete measurement, without silent top-up."
+}

@@ -1,0 +1,81 @@
+{
+  "schema_version": "answer-m2-engineering-verification-v1",
+  "candidate_sha256": "6ee677c17c27ef9fbde03b0e6a51bc7156e75696dd1242601034696913881715",
+  "pipeline_sha256": "a72d2a09692de0576c0028c1ad9291fd498f62cb817b6ce519908fbe8b5f6f1b",
+  "source": "existing successful run receipts; not a new test execution",
+  "checks": [
+    {
+      "scope": "synthesis, query analysis and focused retrieval",
+      "local_receipt": "backend/var/adr0073-m2-20261111/development-repair-v1.xml",
+      "receipt_sha256": "65ae015da45c0f7b84f6fbcaa945e3f89eaf757c79546626160ca913a9d9864e",
+      "registered": 186,
+      "passed": 186,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "scope": "affected product routes and structured/numeric/source-period regressions",
+      "local_receipt": "backend/var/adr0073-m2-20261111/development-repair-routing-v1.xml",
+      "receipt_sha256": "b353ad31c027435e6b3b1a7a0959bf5c12e988a700fb1f10cf79bcbf2df5dd5b",
+      "registered": 194,
+      "passed": 194,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "scope": "calibration loading, product contracts and quote selection",
+      "local_receipt": "backend/var/adr0073-m2-20261111/development-repair-contracts-v1.xml",
+      "receipt_sha256": "be72b3f87bfe359b75df0a28788e3d98038f7f4f3643ed8764d97102c4c2843b",
+      "registered": 81,
+      "passed": 81,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "scope": "isolated PostgreSQL model-call ledger, cancellation, budget and authorization integration",
+      "local_receipt": "backend/var/adr0073-m2-20261111/integration-repaired-v2.xml",
+      "receipt_sha256": "df6b9f51d943aad4eb51affbf6b4e7ceed4c42f6342df8318de8cbd87a9cf134",
+      "registered": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "total_distinct_tests": 467,
+  "integration_transport": "isolated MockTransport, no live provider sends",
+  "excluded_empty_run": {
+    "local_receipt": "backend/var/adr0073-m2-20261111/integration-repaired-v1.xml",
+    "executed": 0,
+    "qualified": false
+  },
+  "calibration": {
+    "artifact_sha256": "611db4f2fcff3b1c5213ec4659ad56dfbc694226f12a92098682308133e8721d",
+    "corpus_sha256": "1b6bdd61e968186fe2d44283192db0389ec3ad5c938d2aaa62308f4321c059df",
+    "executed": 64,
+    "equivalent_to_historical_outputs": 54,
+    "new_external_sends": 9,
+    "new_conservative_cny": "0.27113732",
+    "validation": {
+      "scored_counts": {
+        "positive": 10,
+        "negative": 10
+      },
+      "metrics": {
+        "registered": 20,
+        "positive": 10,
+        "negative": 10,
+        "unlabeled": 0,
+        "failed": 0,
+        "true_positive": 9,
+        "false_positive": 0,
+        "true_positive_rate": 0.9,
+        "false_positive_rate": 0.0,
+        "denominator_preserved": true
+      },
+      "passed": true,
+      "threshold": 0.891941487789154,
+      "threshold_changed_on_dev": false
+    }
+  },
+  "independent_generation_and_human_quality": "not established by these engineering results"
+}

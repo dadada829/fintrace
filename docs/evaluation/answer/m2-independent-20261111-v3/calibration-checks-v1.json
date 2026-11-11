@@ -1,0 +1,136 @@
+{
+  "schema_version": "answer-m2-calibration-checks-v1",
+  "recorded_at_utc": "2026-11-11T13:49:01.057786+00:00",
+  "candidate_sha256": "fae479f2ca1d01e4afa32803e0ff3dc453676d9a69837106fe3283abe1bf8b26",
+  "pipeline_sha256": "399eef5d269480f18a085546701f3ed7ba6d738a2c0d8635dc4a223b8c6ef292",
+  "corpus_sha256": "bfadcbeaf6d9310db711963c4611a77fde9ab6b55402bd4b4aca212e2831b284",
+  "artifact_sha256": "70af71283bbf8942f332590c00075ebbea9bc0e30597a54d4299bb8cd9acbe26",
+  "artifact_qualified": true,
+  "threshold": 0.8913183808326721,
+  "threshold_changed_on_dev": false,
+  "train": {
+    "positive": 20,
+    "negative": 20,
+    "scored_positive": 20,
+    "scored_negative": 20,
+    "true_positive": 20,
+    "false_positive": 0,
+    "failed": 0,
+    "unlabeled": 0
+  },
+  "dev": {
+    "positive": 10,
+    "negative": 10,
+    "scored_positive": 10,
+    "scored_negative": 10,
+    "true_positive": 10,
+    "false_positive": 0,
+    "failed": 0,
+    "unlabeled": 0
+  },
+  "historical_registered": 64,
+  "historical_executed": 64,
+  "historical_output_equivalent": 21,
+  "regression_decisions_compatible": 4,
+  "regression_denominator": 4,
+  "regression": [
+    {
+      "query_id": "upload-calibration-regression-RBRK-031",
+      "current": {
+        "intent": "text_evidence",
+        "route": "text_retrieval",
+        "sufficiency": "sufficient",
+        "text_coverage": "complete",
+        "retrieval_health": "normal"
+      },
+      "original": {
+        "intent": "text_evidence",
+        "route": "text_retrieval",
+        "sufficiency": "sufficient",
+        "text_coverage": "complete",
+        "retrieval_health": "normal"
+      },
+      "decisions_compatible": true,
+      "calibration_loaded": true
+    },
+    {
+      "query_id": "upload-calibration-regression-RBRK-032",
+      "current": {
+        "intent": "text_evidence",
+        "route": "text_retrieval",
+        "sufficiency": "sufficient",
+        "text_coverage": "complete",
+        "retrieval_health": "normal"
+      },
+      "original": {
+        "intent": "text_evidence",
+        "route": "text_retrieval",
+        "sufficiency": "sufficient",
+        "text_coverage": "complete",
+        "retrieval_health": "normal"
+      },
+      "decisions_compatible": true,
+      "calibration_loaded": true
+    },
+    {
+      "query_id": "upload-calibration-regression-RBRK-063",
+      "current": {
+        "intent": "text_evidence",
+        "route": "text_retrieval",
+        "sufficiency": "insufficient",
+        "text_coverage": "incomplete",
+        "retrieval_health": "normal"
+      },
+      "original": {
+        "intent": "text_evidence",
+        "route": "text_retrieval",
+        "sufficiency": "insufficient",
+        "text_coverage": "incomplete",
+        "retrieval_health": "normal"
+      },
+      "decisions_compatible": true,
+      "calibration_loaded": true
+    },
+    {
+      "query_id": "upload-calibration-regression-RBRK-064",
+      "current": {
+        "intent": "text_evidence",
+        "route": "text_retrieval",
+        "sufficiency": "insufficient",
+        "text_coverage": "incomplete",
+        "retrieval_health": "normal"
+      },
+      "original": {
+        "intent": "text_evidence",
+        "route": "text_retrieval",
+        "sufficiency": "insufficient",
+        "text_coverage": "incomplete",
+        "retrieval_health": "normal"
+      },
+      "decisions_compatible": true,
+      "calibration_loaded": true
+    }
+  ],
+  "first_attempt_interruption_retained": true,
+  "first_attempt_failed_query": "upload-calibration-train-CVX-007",
+  "original_unknown_reservation_retained_cny": "0.03225432",
+  "recovery_authorization_sha256": "425a5652261915a4a0c349021eb96a1fbd4248b680e2cd720395c766fdc22d81",
+  "recovery_additional_failed_step_sends": 1,
+  "automatic_retries": 0,
+  "new_external_calls": 72,
+  "new_call_states": {
+    "provider_succeeded": 71,
+    "reserved_unknown": 1
+  },
+  "new_conservative_cny": "2.42920088",
+  "shared_cap_cny": "42.86424580",
+  "before_cny": "34.58607586",
+  "after_calibration_cny": "37.01527674",
+  "indexing_documents": 4,
+  "indexed_chunks": 2482,
+  "source_hash_matches": 20,
+  "references_in_persisted_pages": 20,
+  "whole_references_in_single_chunks": 19,
+  "remaining_reference_exact_spans_persisted": true,
+  "scope": "Historical exposed calibration and loading regression; not independent answer quality."
+}

@@ -1,0 +1,45 @@
+{
+  "schema_version": "answer-m2-failure-diagnosis-v1",
+  "after_role_transition": true,
+  "original_candidate_sha256": "fae479f2ca1d01e4afa32803e0ff3dc453676d9a69837106fe3283abe1bf8b26",
+  "positive_failures": 9,
+  "categories": {
+    "unbound_numeric_nonvalue_words": [
+      "M2C-AIN-P02",
+      "M2C-AIN-P05"
+    ],
+    "coverage_witness_protocol": [
+      "M2C-AIN-P03",
+      "M2C-DORM-P03"
+    ],
+    "coverage_interpretation": [
+      "M2C-DORM-P04"
+    ],
+    "calibrated_relevance_below_threshold": [
+      "M2C-AIN-P04"
+    ],
+    "semantic_verifier_rejected": [
+      "M2C-DORM-P01"
+    ],
+    "provider_failure": [
+      "M2C-DORM-P02",
+      "M2C-RRX-P05"
+    ]
+  },
+  "numeric_fix_scope": "Ordinary non-value words only; ordinals, ratios and accompanying quantities still rejected. Two original drafts now pass numeric scanning, without new generation or semantic verification.",
+  "protocol_findings": {
+    "M2C-AIN-P03": "Witness spliced non-contiguous source sentences without an explicit omission marker.",
+    "M2C-DORM-P03": "Two IDs selected but only one ID had a source witness; strict contract correctly rejected it."
+  },
+  "other_findings": {
+    "M2C-DORM-P02": "Rerank HTTP 400 code 20015, generic invalid parameter message; root cause not established. No resend.",
+    "M2C-RRX-P05": "Rerank timeout, original unknown reservation retained. No resend.",
+    "M2C-AIN-P04": "Coverage complete but no item crossed the frozen relevance threshold; threshold unchanged.",
+    "M2C-DORM-P04": "Coverage model requested additional numeric/time/customer-term details beyond the proposed qualitative reference.",
+    "M2C-DORM-P01": "Semantic verifier marked all claims unsupported; original rejection retained, not overridden."
+  },
+  "current_candidate_sha256": "7ad21d410a737fbc350b1f82a9893bd0b2179a2f9a4b03c6bf658c7f7eac83a9",
+  "current_pipeline_sha256": "ed54f3c84921695db08d14f8d212448486fef5465a9cb7efd2b4a7dbebaec984",
+  "independent_quality_passed": false,
+  "new_paid_calls_for_diagnosis": 0
+}

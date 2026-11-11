@@ -1,0 +1,50 @@
+{
+  "schema_version": "answer-m2-source-amendment-v1",
+  "registered_at_utc": "2026-11-11T14:20:41.696046+00:00",
+  "retained": [
+    "MIDD",
+    "LII"
+  ],
+  "removed": [
+    {
+      "issuer": "NPO",
+      "reason": "One HTTP 404; no PDF content, labels, or scores obtained."
+    },
+    {
+      "issuer": "HAYW",
+      "reason": "One HTTP 503; no PDF content, labels, or scores obtained."
+    }
+  ],
+  "documents": [
+    {
+      "issuer": "RYI",
+      "issuer_name": "Ryerson Holding Corporation",
+      "year": 2024,
+      "proposed_source_url": "https://www.annualreports.com/HostedData/AnnualReportArchive/r/NYSE_RYI_2024.pdf",
+      "source_role": "prospective_independent",
+      "content_inspected_before_amendment": false
+    },
+    {
+      "issuer": "ZEUS",
+      "issuer_name": "Olympic Steel Inc.",
+      "year": 2024,
+      "proposed_source_url": "https://www.annualreports.com/HostedData/AnnualReportArchive/z/NASDAQ_ZEUS_2024.pdf",
+      "source_role": "prospective_independent",
+      "content_inspected_before_amendment": false
+    }
+  ],
+  "reason": "Replace failed sources before labels or model scoring, within the authorized four-issuer group; no automatic fetch retries.",
+  "proposed_but_not_fetched_alternatives_rejected": [
+    {
+      "issuer": "AOS",
+      "reason": "Earlier M2 group registration observed."
+    },
+    {
+      "issuer": "GRC",
+      "reason": "Prior-project source metadata registration observed."
+    }
+  ],
+  "exposure_audit": "Same limited public documentation search; no observed Ryerson/Olympic Steel issuer-name or annual-report URL matches. No claim of global historical non-exposure.",
+  "no_protected_p3_questions_or_labels_read": true,
+  "source_content_inspected_before_amendment": false
+}

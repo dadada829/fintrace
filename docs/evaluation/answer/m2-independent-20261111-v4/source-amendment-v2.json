@@ -1,0 +1,29 @@
+{
+  "schema_version": "answer-m2-source-amendment-v1",
+  "registered_at_utc": "2026-11-11T14:24:42.365040+00:00",
+  "retained": [
+    "MIDD",
+    "LII",
+    "RYI"
+  ],
+  "removed": [
+    {
+      "issuer": "ZEUS",
+      "reason": "One HTTP 404; no PDF content, labels, or scores obtained."
+    }
+  ],
+  "documents": [
+    {
+      "issuer": "KMT",
+      "issuer_name": "Kennametal Inc.",
+      "year": 2024,
+      "proposed_source_url": "https://www.annualreports.com/HostedData/AnnualReportArchive/k/NYSE_KMT_2024.pdf",
+      "source_role": "prospective_independent",
+      "content_inspected_before_amendment": false
+    }
+  ],
+  "reason": "Replace failed source before labels or model scoring within the authorized four-issuer group; no automatic fetch retries.",
+  "exposure_audit": "Limited issuer-name and annual-report URL search in docs/implementation, docs/review and docs/evaluation/answer excluding P3/protected/holdout paths: no observed Kennametal or NYSE_KMT/NASDAQ_KMT matches. No global historical non-exposure claim.",
+  "no_protected_p3_questions_or_labels_read": true,
+  "source_content_inspected_before_amendment": false
+}

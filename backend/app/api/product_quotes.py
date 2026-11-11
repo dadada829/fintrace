@@ -15,6 +15,8 @@ CoverageStatus = Literal["complete", "incomplete", "unavailable"]
 class QuoteDecision:
     ids: list[str]
     coverage: CoverageStatus
+    sent_options: tuple[QuoteOption, ...] = ()
+    witnesses: tuple[tuple[str, str], ...] = ()
 
 
 def _matches_witness(span: str, quote: str) -> bool:
@@ -30,7 +32,9 @@ def _matches_witness(span: str, quote: str) -> bool:
     return True
 
 
-def parse_quote_decision(payload: dict, quotes: dict[str, str]) -> QuoteDecision:
+def parse_quote_decision(
+    payload: dict, quotes: dict[str, str], *, sent_options: tuple[QuoteOption, ...] = ()
+) -> QuoteDecision:
     """Verify each witness against the original text of its selected fragment."""
     ids, complete, missing, support = (
         payload[key] for key in ("ids", "complete", "missing", "support")
@@ -59,12 +63,22 @@ def parse_quote_decision(payload: dict, quotes: dict[str, str]) -> QuoteDecision
     if complete:
         if missing or not ids or witnesses != set(ids):
             raise ValueError("完整覆盖缺少逐条原文支撑或仍有缺口")
-        return QuoteDecision(ids, "complete")
+        return QuoteDecision(
+            ids,
+            "complete",
+            tuple(
+                QuoteOption(o.option_id, o.evidence_id, o.fragment.model_copy(deep=True))
+                for o in sent_options
+            ),
+            tuple((w["id"], w["quote"]) for w in support),
+        )
     if not missing:
         raise ValueError("证据不足时需要明确缺失内容")
     # An explicit gap remains valid when the provider over-selects context.
     # Validate every ID and witness first; only limit the displayed references.
-    return QuoteDecision(ids[:3], "incomplete")
+    return QuoteDecision(
+        ids[:3], "incomplete", sent_options, tuple((w["id"], w["quote"]) for w in support)
+    )
 
 
 def apply_text_coverage(bundle: EvidenceBundleModel, status: CoverageStatus) -> None:

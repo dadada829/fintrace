@@ -50,7 +50,7 @@ PDF 正文恢复的实施依据：[0059 低质量 PDF 表转正文](./0059-p3-pd
 
 | 编号 | 决策 | 状态 | 关联阶段 |
 |---|---|---|---|
-| [0073](./0073-unified-intelligent-answer-deterministic-grounded-generation.md) | 统一问答的确定性数值与证据约束生成 | 修订版 2 实施中，M1 工程交付完成，真实表格回退验收开放 | P2/P3/P5/P7/P8 |
+| [0073](./0073-unified-intelligent-answer-deterministic-grounded-generation.md) | 统一问答的确定性数值与证据约束生成 | M1 工程交付完成；M2 冻结候选验收通过；生产默认未启用 | P2/P3/P5/P7/P8 |
 | [0072](./0072-report-auto-acquisition.md) | 官方年报发现与获取；复用已有问答/P5，补 P4 执行接线、P1 任务级处理与原子交接、内容核对及访问资格 | 修订版 4 已采纳、实施中；已落地元数据发现及持久交接基础，G1/G2 未关闭（[记录](../implementation/2026-11-08-report-acquisition.md)） | P1/P4/P6，衔接 P2/P3/P5/P7 |
 | [0071](./0071-p7-creator-report-read-grant.md) | 发布事务内登记报告身份并授予服务端可证明创建者 `read`；幂等、不恢复显式撤权 | 已采纳；F2 创建者阅读闭环，F3 审批/回放复用（[记录](../implementation/2026-11-04-p7-frontend-f3.md)） | P7 F2/F3 |
 | [0070](./0070-p7-input-authorization-and-budget-ceiling.md) | P7 已登记输入的当前主体创建授权与服务端预算天花板；创建事务内复核 | 已采纳；F2 创建前置；F2 页面/实时状态已完成（[记录](../implementation/2026-11-04-p7-frontend-f2.md)），正式验收开放 | P7 F2 |

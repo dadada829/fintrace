@@ -330,6 +330,7 @@ async def run_four_channels(
     limits: Mapping[str, int] = DEFAULT_LIMITS,
     embed: EmbedFn | None = None,
     deadline_monotonic: float | None = None,
+    lexical_query: str | None = None,
 ) -> FanoutResult:
     """并发跑四路（每路独立会话，同一汇合点收集）。embedding 失败只拖倒 vector。
 
@@ -341,6 +342,7 @@ async def run_four_channels(
     四路在**同一个** `asyncio.gather` 汇合点创建与收集（R-05）：向量两路
     只依赖共享 embedding，不等词法；词法也不等 embedding。外层被取消时
     `finally` 保证嵌入任务与各路一起回收（资源释放）。
+    `lexical_query` 只供词法两路补充跨语言主题词，查询嵌入仍使用 `query`。
     """
     docs = frozenset(allowed_doc_ids)
     if not docs:
@@ -361,14 +363,14 @@ async def run_four_channels(
     tasks: list[Awaitable[ChannelRun]] = [
         _run_lexical(
             session_factory,
-            query=query,
+            query=query if lexical_query is None else lexical_query,
             allowed_doc_ids=docs,
             space=EvidenceSpace.NARRATIVE,
             limit=limits[NARRATIVE_LEXICAL],
         ),
         _run_lexical(
             session_factory,
-            query=query,
+            query=query if lexical_query is None else lexical_query,
             allowed_doc_ids=docs,
             space=EvidenceSpace.TABLE,
             limit=limits[TABLE_LEXICAL],

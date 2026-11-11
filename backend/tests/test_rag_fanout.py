@@ -121,6 +121,34 @@ def _patch_channels(monkeypatch, *, lexical_error=None, vector_error=None) -> di
 
 class TestHappyPath:
     @pytest.mark.asyncio
+    async def test_lexical_expansion_does_not_change_the_shared_embedding(self, monkeypatch):
+        lexical_queries = []
+        embedding_queries = []
+        _patch_channels(monkeypatch)
+
+        async def lexical(session, query, **kwargs):
+            lexical_queries.append((query, kwargs["allowed_doc_ids"]))
+            return _lexical_result(kwargs["space"])
+
+        async def embed(query):
+            embedding_queries.append(query)
+            return [0.0] * 1024
+
+        monkeypatch.setattr(fanout, "retrieve_lexical_channel", lexical)
+        result = await run_four_channels(
+            cast("async_sessionmaker", _CountingFactory()),
+            query="保修条款是什么？",
+            lexical_query="保修条款是什么？ warranty warranties",
+            query_vector=None,
+            model="m",
+            allowed_doc_ids={_DOC},
+            embed=embed,
+        )
+        assert embedding_queries == ["保修条款是什么？"]
+        assert lexical_queries == [("保修条款是什么？ warranty warranties", frozenset({_DOC}))] * 2
+        assert all(run.status == "ok" for run in result.runs)
+
+    @pytest.mark.asyncio
     async def test_four_channels_independent_sessions(self, monkeypatch) -> None:
         factory = _CountingFactory()
         calls = _patch_channels(monkeypatch)
