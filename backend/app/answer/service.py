@@ -356,7 +356,11 @@ async def synthesize_answer(
                 audit["context_sha256"] = digest(asdict(context))
                 draft = await runner.generate(context)
             validate_draft(
-                draft, context, max_claims=config.max_claims, max_claim_chars=config.max_claim_chars
+                draft,
+                context,
+                max_claims=config.max_claims,
+                max_claim_chars=config.max_claim_chars,
+                disclosure_only=composite,
             )
             segments = render_claims(draft, context)
             if deterministic_claim is not None:

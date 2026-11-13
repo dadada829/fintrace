@@ -10,7 +10,15 @@ class DraftRejectedError(ValueError):
     """供应商草稿不能作为已验证答案交付。"""
 
 
-def _has_numeric_expression(text: str) -> bool:
+def _has_numeric_expression(text: str, *, disclosure_only: bool = False) -> bool:
+    if disclosure_only:
+        # Relative references and pronouns do not state a financial value.
+        # The verifier still checks what they refer to and the reporting period.
+        text = re.sub(
+            r"(?<![零〇一二三四五六七八九十百千万亿两第])(?:两者|二者|上一财年|同一资产负债表日)",
+            "",
+            text,
+        )
     # 这些完整词中的“一”表达普通词义，不是数值或数量。
     text = re.sub(
         r"一般|一致|一旦|统一|一贯|一律|一并|进一步|唯一|某一时点|同一时点|零部件|零配件|零件|零售",
@@ -65,7 +73,12 @@ def render_claims(draft: ClaimDraft, context: GroundingContext) -> list[dict]:
 
 
 def validate_draft(
-    draft: ClaimDraft, context: GroundingContext, *, max_claims: int, max_claim_chars: int
+    draft: ClaimDraft,
+    context: GroundingContext,
+    *,
+    max_claims: int,
+    max_claim_chars: int,
+    disclosure_only: bool = False,
 ) -> None:
     ids = [claim.id for claim in draft.claims]
     if len(set(ids)) != len(ids) or len(ids) > max_claims:
@@ -98,7 +111,7 @@ def validate_draft(
                 raise DraftRejectedError("claim_source")
             # M2 没有合法数值槽；包括年份、中文数词和比例在内的数值不自由转述。
             # Unicode numeric 覆盖全角、上标、罗马数字等；遇到数值表达整次退回原文。
-            if _has_numeric_expression(text):
+            if _has_numeric_expression(text, disclosure_only=disclosure_only):
                 raise DraftRejectedError("unbound_numeric_expression")
             covered.update(claim.requirement_refs)
     if covered != requirements.keys():
