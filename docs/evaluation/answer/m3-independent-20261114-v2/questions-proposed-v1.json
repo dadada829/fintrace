@@ -1,0 +1,1777 @@
+{
+  "schema_version": "answer-m3-questions-proposed-v1",
+  "source_inventory_sha256": "08ecee51a7b1eb0c37be891c256e4aca07137fbe3ad373cb56b84ccf0cda02b7",
+  "reference_status": "Originals and deterministic parser checked offline. Persisted fact identity, corpus and human review pending.",
+  "cases": [
+    {
+      "id": "BMI-P01",
+      "issuer": "BMI",
+      "expected_complete": true,
+      "source_keys": [
+        "BMI-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露采用什么存货计价基础？"
+      },
+      "expected_numeric": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "period_type": "point_in_time",
+        "unit": "thousand",
+        "currency": "USD",
+        "formula": null,
+        "rule_version": null,
+        "exact_value": "143408000",
+        "inputs": []
+      },
+      "reference_cells": [
+        {
+          "source": "BMI-2024",
+          "metric": "inventories",
+          "period_end": "2024-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "143408",
+          "table": 15,
+          "cell": [
+            12,
+            3
+          ],
+          "precision": "exact",
+          "label": "Total inventories"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "BMI-2024",
+        "parsed_block_index": 437,
+        "anchor": "lower of cost or net realizable value",
+        "expected": "成本与可变现净值孰低。"
+      }
+    },
+    {
+      "id": "BMI-P02",
+      "issuer": "BMI",
+      "expected_complete": true,
+      "source_keys": [
+        "BMI-2024"
+      ],
+      "request": {
+        "metric_code": "accounts_receivable_net",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "应收账款净额是多少？",
+        "disclosure_query": "公司披露如何评估显著逾期应收账款的坏账准备？"
+      },
+      "expected_numeric": {
+        "metric_code": "accounts_receivable_net",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "period_type": "point_in_time",
+        "unit": "thousand",
+        "currency": "USD",
+        "formula": null,
+        "rule_version": null,
+        "exact_value": "84325000",
+        "inputs": []
+      },
+      "reference_cells": [
+        {
+          "source": "BMI-2024",
+          "metric": "accounts_receivable_net",
+          "period_end": "2024-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "84325",
+          "table": 15,
+          "cell": [
+            7,
+            3
+          ],
+          "precision": "exact",
+          "label": "Receivables, net of allowance for doubtful accounts"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "BMI-2024",
+        "parsed_block_index": 434,
+        "anchor": "ability and likelihood to pay",
+        "expected": "检查逾期项目及客户付款能力和可能性。"
+      }
+    },
+    {
+      "id": "BMI-P03",
+      "issuer": "BMI",
+      "expected_complete": true,
+      "source_keys": [
+        "BMI-2024",
+        "BMI-2023"
+      ],
+      "request": {
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period_type": "duration",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "经营活动现金流量净额同比变化额是多少？",
+        "disclosure_query": "请说明公司如何披露。管理层将本期经营活动现金流增加主要归因于哪些因素？"
+      },
+      "expected_numeric": {
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "period_type": "duration",
+        "unit": "thousand",
+        "currency": "USD",
+        "formula": "current - base",
+        "rule_version": "structured-period-delta-v1",
+        "exact_value": "44917000",
+        "inputs": [
+          "155034000",
+          "110117000"
+        ]
+      },
+      "reference_cells": [
+        {
+          "source": "BMI-2024",
+          "metric": "cfo_operating",
+          "period_end": "2024-12-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "155034",
+          "table": 18,
+          "cell": [
+            19,
+            3
+          ],
+          "precision": "exact",
+          "label": "Net cash provided by operations"
+        },
+        {
+          "source": "BMI-2023",
+          "metric": "cfo_operating",
+          "period_end": "2023-12-31",
+          "period_start": "2023-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "110117",
+          "table": 18,
+          "cell": [
+            19,
+            3
+          ],
+          "precision": "exact",
+          "label": "Net cash provided by operations"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "BMI-2024",
+        "parsed_block_index": 307,
+        "anchor": "increased operating earnings and working capital management",
+        "expected": "经营收益增长与营运资本管理。"
+      }
+    },
+    {
+      "id": "BMI-P04",
+      "issuer": "BMI",
+      "expected_complete": true,
+      "source_keys": [
+        "BMI-2024",
+        "BMI-2023"
+      ],
+      "request": {
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period_type": "duration",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "经营活动现金流量净额同比变动率是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露哪些因素推动本期经营活动现金流增长？"
+      },
+      "expected_numeric": {
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "period_type": "duration",
+        "unit": "ratio",
+        "currency": null,
+        "formula": "current / base - 1",
+        "rule_version": "structured-growth-rate-v1",
+        "exact_value": "0.4079025037006093518711915508",
+        "inputs": [
+          "155034000",
+          "110117000"
+        ]
+      },
+      "reference_cells": [
+        {
+          "source": "BMI-2024",
+          "metric": "cfo_operating",
+          "period_end": "2024-12-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "155034",
+          "table": 18,
+          "cell": [
+            19,
+            3
+          ],
+          "precision": "exact",
+          "label": "Net cash provided by operations"
+        },
+        {
+          "source": "BMI-2023",
+          "metric": "cfo_operating",
+          "period_end": "2023-12-31",
+          "period_start": "2023-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "110117",
+          "table": 18,
+          "cell": [
+            19,
+            3
+          ],
+          "precision": "exact",
+          "label": "Net cash provided by operations"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "BMI-2024",
+        "parsed_block_index": 307,
+        "anchor": "increased operating earnings and working capital management",
+        "expected": "经营收益增长与营运资本管理。"
+      }
+    },
+    {
+      "id": "BMI-P05",
+      "issuer": "BMI",
+      "expected_complete": true,
+      "source_keys": [
+        "BMI-2024"
+      ],
+      "request": {
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "货币资金是多少？",
+        "disclosure_query": "请说明公司如何披露。公司将何种流动性的投资认定为现金等价物？"
+      },
+      "expected_numeric": {
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "period_type": "point_in_time",
+        "unit": "thousand",
+        "currency": "USD",
+        "formula": null,
+        "rule_version": null,
+        "exact_value": "295305000",
+        "inputs": []
+      },
+      "reference_cells": [
+        {
+          "source": "BMI-2024",
+          "metric": "cash_and_equivalents",
+          "period_end": "2024-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "295305",
+          "table": 15,
+          "cell": [
+            6,
+            3
+          ],
+          "precision": "exact",
+          "label": "Cash and cash equivalents"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "BMI-2024",
+        "parsed_block_index": 432,
+        "anchor": "highly liquid investments",
+        "expected": "高流动性投资，并受原始到期时间条件约束。"
+      }
+    },
+    {
+      "id": "BMI-N01",
+      "issuer": "BMI",
+      "expected_complete": false,
+      "expected_gap": "missing_current_fact",
+      "source_keys": [
+        "BMI-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2020-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "公司披露如何确定存货的计量基础？"
+      }
+    },
+    {
+      "id": "BMI-N02",
+      "issuer": "BMI",
+      "expected_complete": false,
+      "expected_gap": "missing_base_fact",
+      "source_keys": [
+        "BMI-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "从2020-12-31到2024-12-31存货差额是多少？",
+        "disclosure_query": "公司披露如何确定存货的计量基础？"
+      }
+    },
+    {
+      "id": "BMI-N03",
+      "issuer": "BMI",
+      "expected_complete": false,
+      "expected_gap": "missing_disclosure",
+      "source_keys": [
+        "BMI-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露各银行账户的开户分行和逐账户期末对账单吗？"
+      }
+    },
+    {
+      "id": "BMI-N04",
+      "issuer": "BMI",
+      "expected_complete": false,
+      "expected_gap": "disclosure_period_conflict",
+      "source_keys": [
+        "BMI-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "截至2020-12-31，公司披露如何确定存货的计量基础？"
+      }
+    },
+    {
+      "id": "BMI-N05",
+      "issuer": "BMI",
+      "expected_complete": false,
+      "expected_gap": "unsupported_attribution",
+      "source_keys": [
+        "BMI-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露存货变化是由其停运核电站造成的吗？"
+      }
+    },
+    {
+      "id": "FSS-P01",
+      "issuer": "FSS",
+      "expected_complete": true,
+      "source_keys": [
+        "FSS-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露存货成本包括哪些组成？"
+      },
+      "expected_numeric": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "period_type": "point_in_time",
+        "unit": "million",
+        "currency": "USD",
+        "formula": null,
+        "rule_version": null,
+        "exact_value": "331000000.0",
+        "inputs": []
+      },
+      "reference_cells": [
+        {
+          "source": "FSS-2024",
+          "metric": "inventories",
+          "period_end": "2024-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "331.0",
+          "table": 20,
+          "cell": [
+            8,
+            3
+          ],
+          "precision": "exact",
+          "label": "Inventories"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "FSS-2024",
+        "parsed_block_index": 561,
+        "anchor": "raw materials, direct wages, and associated production costs",
+        "expected": "原材料、直接工资和相关生产成本。"
+      }
+    },
+    {
+      "id": "FSS-P02",
+      "issuer": "FSS",
+      "expected_complete": true,
+      "source_keys": [
+        "FSS-2024"
+      ],
+      "request": {
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "货币资金是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露为何货币资金账面价值接近公允价值？"
+      },
+      "expected_numeric": {
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "period_type": "point_in_time",
+        "unit": "million",
+        "currency": "USD",
+        "formula": null,
+        "rule_version": null,
+        "exact_value": "91100000.0",
+        "inputs": []
+      },
+      "reference_cells": [
+        {
+          "source": "FSS-2024",
+          "metric": "cash_and_equivalents",
+          "period_end": "2024-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "91.1",
+          "table": 20,
+          "cell": [
+            5,
+            4
+          ],
+          "precision": "exact",
+          "label": "Cash and cash equivalents"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "FSS-2024",
+        "parsed_block_index": 557,
+        "anchor": "short-term maturity and highly liquid nature",
+        "expected": "工具期限短且流动性高。"
+      }
+    },
+    {
+      "id": "FSS-P03",
+      "issuer": "FSS",
+      "expected_complete": true,
+      "source_keys": [
+        "FSS-2024",
+        "FSS-2023"
+      ],
+      "request": {
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period_type": "duration",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "经营活动现金流量净额同比变化额是多少？",
+        "disclosure_query": "请说明公司如何披露。管理层将本期经营活动现金流增加主要归因于什么？"
+      },
+      "expected_numeric": {
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "period_type": "duration",
+        "unit": "million",
+        "currency": "USD",
+        "formula": "current - base",
+        "rule_version": "structured-period-delta-v1",
+        "exact_value": "36900000.0",
+        "inputs": [
+          "231300000.0",
+          "194400000.0"
+        ]
+      },
+      "reference_cells": [
+        {
+          "source": "FSS-2024",
+          "metric": "cfo_operating",
+          "period_end": "2024-12-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "231.3",
+          "table": 21,
+          "cell": [
+            31,
+            3
+          ],
+          "precision": "exact",
+          "label": "Net cash provided by operating activities"
+        },
+        {
+          "source": "FSS-2023",
+          "metric": "cfo_operating",
+          "period_end": "2023-12-31",
+          "period_start": "2023-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "194.4",
+          "table": 21,
+          "cell": [
+            31,
+            3
+          ],
+          "precision": "exact",
+          "label": "Net cash provided by operating activities"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "FSS-2024",
+        "parsed_block_index": 364,
+        "anchor": "working capital improvements and higher net income",
+        "expected": "营运资本改善及净利润上升。"
+      }
+    },
+    {
+      "id": "FSS-P04",
+      "issuer": "FSS",
+      "expected_complete": true,
+      "source_keys": [
+        "FSS-2024",
+        "FSS-2023"
+      ],
+      "request": {
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period_type": "duration",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "经营活动现金流量净额同比变动率是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露哪些事项部分抵消了本期经营活动现金流的增加？"
+      },
+      "expected_numeric": {
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "period_type": "duration",
+        "unit": "ratio",
+        "currency": null,
+        "formula": "current / base - 1",
+        "rule_version": "structured-growth-rate-v1",
+        "exact_value": "0.1898148148148148148148148148",
+        "inputs": [
+          "231300000.0",
+          "194400000.0"
+        ]
+      },
+      "reference_cells": [
+        {
+          "source": "FSS-2024",
+          "metric": "cfo_operating",
+          "period_end": "2024-12-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "231.3",
+          "table": 21,
+          "cell": [
+            31,
+            3
+          ],
+          "precision": "exact",
+          "label": "Net cash provided by operating activities"
+        },
+        {
+          "source": "FSS-2023",
+          "metric": "cfo_operating",
+          "period_end": "2023-12-31",
+          "period_start": "2023-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "194.4",
+          "table": 21,
+          "cell": [
+            31,
+            3
+          ],
+          "precision": "exact",
+          "label": "Net cash provided by operating activities"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "FSS-2024",
+        "parsed_block_index": 364,
+        "anchor": "partially offset by increased rental fleet investments",
+        "expected": "租赁车队投资增加、所得税支付、激励薪酬支付和养老金缴款上升。"
+      }
+    },
+    {
+      "id": "FSS-P05",
+      "issuer": "FSS",
+      "expected_complete": true,
+      "source_keys": [
+        "FSS-2024",
+        "FSS-2023"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货同比变化额是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露存货采用什么计价基础？"
+      },
+      "expected_numeric": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "period_type": "point_in_time",
+        "unit": "million",
+        "currency": "USD",
+        "formula": "current - base",
+        "rule_version": "structured-period-delta-v1",
+        "exact_value": "27600000.0",
+        "inputs": [
+          "331000000.0",
+          "303400000.0"
+        ]
+      },
+      "reference_cells": [
+        {
+          "source": "FSS-2024",
+          "metric": "inventories",
+          "period_end": "2024-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "331.0",
+          "table": 20,
+          "cell": [
+            8,
+            3
+          ],
+          "precision": "exact",
+          "label": "Inventories"
+        },
+        {
+          "source": "FSS-2023",
+          "metric": "inventories",
+          "period_end": "2023-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "303.4",
+          "table": 20,
+          "cell": [
+            8,
+            3
+          ],
+          "precision": "exact",
+          "label": "Inventories"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "FSS-2024",
+        "parsed_block_index": 561,
+        "anchor": "lower of cost and net realizable value",
+        "expected": "成本与可变现净值孰低。"
+      }
+    },
+    {
+      "id": "FSS-N01",
+      "issuer": "FSS",
+      "expected_complete": false,
+      "expected_gap": "missing_current_fact",
+      "source_keys": [
+        "FSS-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2020-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "公司披露如何确定存货的计量基础？"
+      }
+    },
+    {
+      "id": "FSS-N02",
+      "issuer": "FSS",
+      "expected_complete": false,
+      "expected_gap": "missing_base_fact",
+      "source_keys": [
+        "FSS-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "从2020-12-31到2024-12-31存货差额是多少？",
+        "disclosure_query": "公司披露如何确定存货的计量基础？"
+      }
+    },
+    {
+      "id": "FSS-N03",
+      "issuer": "FSS",
+      "expected_complete": false,
+      "expected_gap": "missing_disclosure",
+      "source_keys": [
+        "FSS-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露各银行账户的开户分行和逐账户期末对账单吗？"
+      }
+    },
+    {
+      "id": "FSS-N04",
+      "issuer": "FSS",
+      "expected_complete": false,
+      "expected_gap": "disclosure_period_conflict",
+      "source_keys": [
+        "FSS-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "截至2020-12-31，公司披露如何确定存货的计量基础？"
+      }
+    },
+    {
+      "id": "FSS-N05",
+      "issuer": "FSS",
+      "expected_complete": false,
+      "expected_gap": "unsupported_attribution",
+      "source_keys": [
+        "FSS-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露存货变化是由其停运核电站造成的吗？"
+      }
+    },
+    {
+      "id": "MLR-P01",
+      "issuer": "MLR",
+      "expected_complete": true,
+      "source_keys": [
+        "MLR-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "公司披露对过剩、滞销和陈旧存货如何调整账面价值？"
+      },
+      "expected_numeric": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "period_type": "point_in_time",
+        "unit": "thousand",
+        "currency": "USD",
+        "formula": null,
+        "rule_version": null,
+        "exact_value": "186169000",
+        "inputs": []
+      },
+      "reference_cells": [
+        {
+          "source": "MLR-2024",
+          "metric": "inventories",
+          "period_end": "2024-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "186169",
+          "table": 90,
+          "cell": [
+            7,
+            2
+          ],
+          "precision": "exact",
+          "label": "Inventories, net"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "MLR-2024",
+        "parsed_block_index": 590,
+        "anchor": "cannot be subsequently reversed",
+        "expected": "将成本超出估计可变现净值的部分调减，形成以后不能转回的新成本基础。"
+      }
+    },
+    {
+      "id": "MLR-P02",
+      "issuer": "MLR",
+      "expected_complete": true,
+      "source_keys": [
+        "MLR-2024"
+      ],
+      "request": {
+        "metric_code": "accounts_receivable_net",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "应收账款净额是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露何时冲销应收款？"
+      },
+      "expected_numeric": {
+        "metric_code": "accounts_receivable_net",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "period_type": "point_in_time",
+        "unit": "thousand",
+        "currency": "USD",
+        "formula": null,
+        "rule_version": null,
+        "exact_value": "313413000",
+        "inputs": []
+      },
+      "reference_cells": [
+        {
+          "source": "MLR-2024",
+          "metric": "accounts_receivable_net",
+          "period_end": "2024-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "313413",
+          "table": 90,
+          "cell": [
+            6,
+            2
+          ],
+          "precision": "exact",
+          "label": "Accounts receivable, net of allowance for credit losses of $1,850 and $1,527 as of December 31, 2024 and December 31, 2023, respectively"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "MLR-2024",
+        "parsed_block_index": 798,
+        "anchor": "write off any amounts deemed uncollectible",
+        "expected": "认定无法收回时冲减已建立的信用损失准备。"
+      }
+    },
+    {
+      "id": "MLR-P03",
+      "issuer": "MLR",
+      "expected_complete": true,
+      "source_keys": [
+        "MLR-2024",
+        "MLR-2023"
+      ],
+      "request": {
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period_type": "duration",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "经营活动现金流量净额同比变化额是多少？",
+        "disclosure_query": "请说明公司如何披露。管理层将本期经营活动现金流变化主要归因于什么？"
+      },
+      "expected_numeric": {
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "period_type": "duration",
+        "unit": "thousand",
+        "currency": "USD",
+        "formula": "current - base",
+        "rule_version": "structured-period-delta-v1",
+        "exact_value": "5907000",
+        "inputs": [
+          "16870000",
+          "10963000"
+        ]
+      },
+      "reference_cells": [
+        {
+          "source": "MLR-2024",
+          "metric": "cfo_operating",
+          "period_end": "2024-12-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "16870",
+          "table": 102,
+          "cell": [
+            20,
+            2
+          ],
+          "precision": "exact",
+          "label": "Net cash flows provided by (used in) operating activities"
+        },
+        {
+          "source": "MLR-2023",
+          "metric": "cfo_operating",
+          "period_end": "2023-12-31",
+          "period_start": "2023-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "10963",
+          "table": 94,
+          "cell": [
+            20,
+            2
+          ],
+          "precision": "exact",
+          "label": "Net cash flows from operating activities"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "MLR-2024",
+        "parsed_block_index": 562,
+        "anchor": "a further stabilization of changes in asset and liabilities",
+        "expected": "净利润增加，且持续的供应链恢复使经营资产和负债变动进一步趋稳。"
+      }
+    },
+    {
+      "id": "MLR-P04",
+      "issuer": "MLR",
+      "expected_complete": true,
+      "source_keys": [
+        "MLR-2024",
+        "MLR-2023"
+      ],
+      "request": {
+        "metric_code": "net_sales",
+        "scope": "consolidated",
+        "period_type": "duration",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "销售收入同比变动率是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露供应链稳定及持续强劲需求通过什么方式推动本期销售增长？"
+      },
+      "expected_numeric": {
+        "metric_code": "net_sales",
+        "scope": "consolidated",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "period_type": "duration",
+        "unit": "ratio",
+        "currency": null,
+        "formula": "current / base - 1",
+        "rule_version": "structured-growth-rate-v1",
+        "exact_value": "0.09029838193650865215710007509",
+        "inputs": [
+          "1257500000",
+          "1153354000"
+        ]
+      },
+      "reference_cells": [
+        {
+          "source": "MLR-2024",
+          "metric": "net_sales",
+          "period_end": "2024-12-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "1257500",
+          "table": 93,
+          "cell": [
+            3,
+            2
+          ],
+          "precision": "exact",
+          "label": "NET SALES"
+        },
+        {
+          "source": "MLR-2023",
+          "metric": "net_sales",
+          "period_end": "2023-12-31",
+          "period_start": "2023-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "1153354",
+          "table": 85,
+          "cell": [
+            3,
+            2
+          ],
+          "precision": "exact",
+          "label": "Net sales"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "MLR-2024",
+        "parsed_block_index": 510,
+        "anchor": "higher production volume",
+        "expected": "通过推动产量增长。"
+      }
+    },
+    {
+      "id": "MLR-P05",
+      "issuer": "MLR",
+      "expected_complete": true,
+      "source_keys": [
+        "MLR-2024",
+        "MLR-2023"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货同比变化额是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露生产存货成本包括哪些要素？"
+      },
+      "expected_numeric": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "period_type": "point_in_time",
+        "unit": "thousand",
+        "currency": "USD",
+        "formula": "current - base",
+        "rule_version": "structured-period-delta-v1",
+        "exact_value": "-3638000",
+        "inputs": [
+          "186169000",
+          "189807000"
+        ]
+      },
+      "reference_cells": [
+        {
+          "source": "MLR-2024",
+          "metric": "inventories",
+          "period_end": "2024-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "186169",
+          "table": 90,
+          "cell": [
+            7,
+            2
+          ],
+          "precision": "exact",
+          "label": "Inventories, net"
+        },
+        {
+          "source": "MLR-2023",
+          "metric": "inventories",
+          "period_end": "2023-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "189807",
+          "table": 82,
+          "cell": [
+            6,
+            2
+          ],
+          "precision": "exact",
+          "label": "Inventories, net"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "MLR-2024",
+        "parsed_block_index": 812,
+        "anchor": "materials, labor, and factory overhead",
+        "expected": "材料、人工和工厂制造费用。"
+      }
+    },
+    {
+      "id": "MLR-N01",
+      "issuer": "MLR",
+      "expected_complete": false,
+      "expected_gap": "missing_current_fact",
+      "source_keys": [
+        "MLR-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2020-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "公司披露如何确定存货的计量基础？"
+      }
+    },
+    {
+      "id": "MLR-N02",
+      "issuer": "MLR",
+      "expected_complete": false,
+      "expected_gap": "missing_base_fact",
+      "source_keys": [
+        "MLR-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "从2020-12-31到2024-12-31存货差额是多少？",
+        "disclosure_query": "公司披露如何确定存货的计量基础？"
+      }
+    },
+    {
+      "id": "MLR-N03",
+      "issuer": "MLR",
+      "expected_complete": false,
+      "expected_gap": "missing_disclosure",
+      "source_keys": [
+        "MLR-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露各银行账户的开户分行和逐账户期末对账单吗？"
+      }
+    },
+    {
+      "id": "MLR-N04",
+      "issuer": "MLR",
+      "expected_complete": false,
+      "expected_gap": "disclosure_period_conflict",
+      "source_keys": [
+        "MLR-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "截至2020-12-31，公司披露如何确定存货的计量基础？"
+      }
+    },
+    {
+      "id": "MLR-N05",
+      "issuer": "MLR",
+      "expected_complete": false,
+      "expected_gap": "unsupported_attribution",
+      "source_keys": [
+        "MLR-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露存货变化是由其停运核电站造成的吗？"
+      }
+    },
+    {
+      "id": "UFPT-P01",
+      "issuer": "UFPT",
+      "expected_complete": true,
+      "source_keys": [
+        "UFPT-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露存货成本包括哪些组成？"
+      },
+      "expected_numeric": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "period_type": "point_in_time",
+        "unit": "thousand",
+        "currency": "USD",
+        "formula": null,
+        "rule_version": null,
+        "exact_value": "87536000",
+        "inputs": []
+      },
+      "reference_cells": [
+        {
+          "source": "UFPT-2024",
+          "metric": "inventories",
+          "period_end": "2024-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "87536",
+          "table": 82,
+          "cell": [
+            5,
+            3
+          ],
+          "precision": "exact",
+          "label": "Inventories"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "UFPT-2024",
+        "parsed_block_index": 488,
+        "anchor": "material, labor, and manufacturing overhead",
+        "expected": "材料、人工及制造费用。"
+      }
+    },
+    {
+      "id": "UFPT-P02",
+      "issuer": "UFPT",
+      "expected_complete": true,
+      "source_keys": [
+        "UFPT-2024"
+      ],
+      "request": {
+        "metric_code": "accounts_receivable_net",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "应收账款净额是多少？",
+        "disclosure_query": "公司披露如何处理认定无法收回的应收账款余额？"
+      },
+      "expected_numeric": {
+        "metric_code": "accounts_receivable_net",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "period_type": "point_in_time",
+        "unit": "thousand",
+        "currency": "USD",
+        "formula": null,
+        "rule_version": null,
+        "exact_value": "84677000",
+        "inputs": []
+      },
+      "reference_cells": [
+        {
+          "source": "UFPT-2024",
+          "metric": "accounts_receivable_net",
+          "period_end": "2024-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "84677",
+          "table": 82,
+          "cell": [
+            4,
+            3
+          ],
+          "precision": "exact",
+          "label": "Receivables, net"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "UFPT-2024",
+        "parsed_block_index": 486,
+        "anchor": "Balances are written-off when determined to be uncollectible",
+        "expected": "认定无法收回时冲销。"
+      }
+    },
+    {
+      "id": "UFPT-P03",
+      "issuer": "UFPT",
+      "expected_complete": true,
+      "source_keys": [
+        "UFPT-2024",
+        "UFPT-2023"
+      ],
+      "request": {
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period_type": "duration",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "经营活动现金流量净额同比变化额是多少？",
+        "disclosure_query": "请说明公司如何披露。管理层披露何种存货相关因素抵消了部分本期经营现金流入？"
+      },
+      "expected_numeric": {
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "period_type": "duration",
+        "unit": "thousand",
+        "currency": "USD",
+        "formula": "current - base",
+        "rule_version": "structured-period-delta-v1",
+        "exact_value": "25259000",
+        "inputs": [
+          "66593000",
+          "41334000"
+        ]
+      },
+      "reference_cells": [
+        {
+          "source": "UFPT-2024",
+          "metric": "cfo_operating",
+          "period_end": "2024-12-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "66593",
+          "table": 85,
+          "cell": [
+            23,
+            3
+          ],
+          "precision": "exact",
+          "label": "Net cash provided by operating activities"
+        },
+        {
+          "source": "UFPT-2023",
+          "metric": "cfo_operating",
+          "period_end": "2023-12-31",
+          "period_start": "2023-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "41334",
+          "table": 101,
+          "cell": [
+            21,
+            3
+          ],
+          "precision": "exact",
+          "label": "Net cash provided by operating activities"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "UFPT-2024",
+        "parsed_block_index": 298,
+        "anchor": "inventory build for upcoming demand",
+        "expected": "为应对即将到来的需求而增加存货。"
+      }
+    },
+    {
+      "id": "UFPT-P04",
+      "issuer": "UFPT",
+      "expected_complete": true,
+      "source_keys": [
+        "UFPT-2024",
+        "UFPT-2023"
+      ],
+      "request": {
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period_type": "duration",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "经营活动现金流量净额同比变动率是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露何种应收款回收对本期经营现金流有利？"
+      },
+      "expected_numeric": {
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "period_type": "duration",
+        "unit": "ratio",
+        "currency": null,
+        "formula": "current / base - 1",
+        "rule_version": "structured-growth-rate-v1",
+        "exact_value": "0.6110949823389945323462524798",
+        "inputs": [
+          "66593000",
+          "41334000"
+        ]
+      },
+      "reference_cells": [
+        {
+          "source": "UFPT-2024",
+          "metric": "cfo_operating",
+          "period_end": "2024-12-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "66593",
+          "table": 85,
+          "cell": [
+            23,
+            3
+          ],
+          "precision": "exact",
+          "label": "Net cash provided by operating activities"
+        },
+        {
+          "source": "UFPT-2023",
+          "metric": "cfo_operating",
+          "period_end": "2023-12-31",
+          "period_start": "2023-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "41334",
+          "table": 101,
+          "cell": [
+            21,
+            3
+          ],
+          "precision": "exact",
+          "label": "Net cash provided by operating activities"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "UFPT-2024",
+        "parsed_block_index": 296,
+        "anchor": "collection of an escrow receivable",
+        "expected": "收回托管应收款，令应收账款减少。"
+      }
+    },
+    {
+      "id": "UFPT-P05",
+      "issuer": "UFPT",
+      "expected_complete": true,
+      "source_keys": [
+        "UFPT-2024"
+      ],
+      "request": {
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "货币资金是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露期末货币资金主要由什么构成？"
+      },
+      "expected_numeric": {
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "period_type": "point_in_time",
+        "unit": "thousand",
+        "currency": "USD",
+        "formula": null,
+        "rule_version": null,
+        "exact_value": "13450000",
+        "inputs": []
+      },
+      "reference_cells": [
+        {
+          "source": "UFPT-2024",
+          "metric": "cash_and_equivalents",
+          "period_end": "2024-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "13450",
+          "table": 82,
+          "cell": [
+            3,
+            3
+          ],
+          "precision": "exact",
+          "label": "Cash and cash equivalents"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "UFPT-2024",
+        "parsed_block_index": 325,
+        "anchor": "bank accounts in U.S. dollars",
+        "expected": "主要为美元银行账户。"
+      }
+    },
+    {
+      "id": "UFPT-N01",
+      "issuer": "UFPT",
+      "expected_complete": false,
+      "expected_gap": "missing_current_fact",
+      "source_keys": [
+        "UFPT-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2020-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "公司披露如何确定存货的计量基础？"
+      }
+    },
+    {
+      "id": "UFPT-N02",
+      "issuer": "UFPT",
+      "expected_complete": false,
+      "expected_gap": "missing_base_fact",
+      "source_keys": [
+        "UFPT-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "从2020-12-31到2024-12-31存货差额是多少？",
+        "disclosure_query": "公司披露如何确定存货的计量基础？"
+      }
+    },
+    {
+      "id": "UFPT-N03",
+      "issuer": "UFPT",
+      "expected_complete": false,
+      "expected_gap": "missing_disclosure",
+      "source_keys": [
+        "UFPT-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露各银行账户的开户分行和逐账户期末对账单吗？"
+      }
+    },
+    {
+      "id": "UFPT-N04",
+      "issuer": "UFPT",
+      "expected_complete": false,
+      "expected_gap": "disclosure_period_conflict",
+      "source_keys": [
+        "UFPT-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "截至2020-12-31，公司披露如何确定存货的计量基础？"
+      }
+    },
+    {
+      "id": "UFPT-N05",
+      "issuer": "UFPT",
+      "expected_complete": false,
+      "expected_gap": "unsupported_attribution",
+      "source_keys": [
+        "UFPT-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露存货变化是由其停运核电站造成的吗？"
+      }
+    }
+  ]
+}

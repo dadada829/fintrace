@@ -1,0 +1,17 @@
+{
+  "schema_version": "answer-m3-source-registration-v1",
+  "registered_on": "2026-11-14",
+  "role": "independent_m3",
+  "source_format": "SEC Form 10-K Inline XBRL HTML",
+  "candidate_commit": "11e653ed4eea6b95806c790495138a70295f6e5e",
+  "sources": [
+    {"issuer": "BMI", "name": "Badger Meter Inc", "fiscal_years": [2024, 2023]},
+    {"issuer": "FSS", "name": "Federal Signal Corporation", "fiscal_years": [2024, 2023]},
+    {"issuer": "MLR", "name": "Miller Industries Inc", "fiscal_years": [2024, 2023]},
+    {"issuer": "UFPT", "name": "UFP Technologies Inc", "fiscal_years": [2024, 2023]}
+  ],
+  "exposure": "Issuer names and ticker tokens checked against local evaluation, implementation and review metadata. Filing contents were not inspected before registration. This does not establish global non-exposure.",
+  "excluded_development_issuers": ["CHD", "LNN", "MSA", "ROG"],
+  "calibration_sources": "Previously exposed F-02 v12 train/dev and loading regressions. The four independent issuers are excluded from calibration and tuning.",
+  "sample_plan": "40 questions, five positive and five negative per issuer, with the same numeric, comparative, disclosure, attribution and refusal gates as v1."
+}
