@@ -1,0 +1,20 @@
+{
+  "schema_version": "answer-m3-source-registration-v1",
+  "registered_on": "2026-11-13",
+  "role": "independent_m3",
+  "source_format": "SEC Form 10-K Inline XBRL HTML",
+  "sources": [
+    {"issuer": "MSA", "name": "MSA Safety Incorporated", "fiscal_years": [2024, 2023]},
+    {"issuer": "CHD", "name": "Church & Dwight Co., Inc.", "fiscal_years": [2024, 2023]},
+    {"issuer": "ROG", "name": "Rogers Corporation", "fiscal_years": [2024, 2023]},
+    {"issuer": "ESE", "name": "ESCO Technologies Inc.", "fiscal_years": [2024, 2023]}
+  ],
+  "exposure": "Issuer names and tickers checked against local implementation, review and answer evaluation metadata. Filing contents had not been inspected at registration. This audit does not establish global non-exposure.",
+  "calibration_sources": "Previously exposed F-02 v12 train/dev and historical loading regressions. The independent issuers and their questions are excluded from calibration and tuning.",
+  "required_coverage": [
+    "Committed fact plus qualitative disclosure from the same current report",
+    "Two-period difference and growth rate with both committed input facts and current-report disclosure",
+    "Explicit management attribution with no inferred causation",
+    "Missing numeric fact or prior input, missing disclosure, conflicting disclosure period, and unsupported attribution"
+  ]
+}
