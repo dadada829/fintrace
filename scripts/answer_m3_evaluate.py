@@ -21,6 +21,7 @@ sys.path[:0] = [str(ROOT / "backend"), str(ROOT)]
 
 from app.answer.generation import synthesis_identity
 from app.api.product_budget import BudgetSender, spent
+from app.api.routers import retrieve
 from app.config.manager import ConfigManager
 from app.config.models import AnswerSynthesisSection, IngestSection, RetrievalSection
 from app.config.settings import EnvSettings
@@ -97,6 +98,10 @@ def check_result(case, data, sources):
             not derivations
             and segment["derivation_ref"] is None
             and set(required) == {"V01", "R01"}
+            and any(
+                item.get("fact_id") == case["reference_cells"][0]["fact_id"]
+                for item in data["evidence"]["items"]
+            )
         )
     if len(derivations) != 1 or set(required) != {"V01", "V02", "R01"}:
         return False
@@ -109,6 +114,7 @@ def check_result(case, data, sources):
         and derivation["rule_version"] == expected["rule_version"]
         and derivation["source_refs"] == segment["source_refs"]
         and len(derivation["input_fact_ids"]) == 2
+        and derivation["input_fact_ids"] == [ref["fact_id"] for ref in case["reference_cells"]]
         and all(
             (fact := items[fact_id])["source_fragments"][0]["doc_id"] == sources[key]["doc_id"]
             and Decimal(fact["value"]) * fact["scale"] == Decimal(value)
@@ -237,7 +243,33 @@ async def evaluate(args, engine):
             }
             save(directory / "request.json", body)
             start = time.monotonic()
-            with patch.object(BudgetSender, "bind", provider_capture(directory, [], True)):
+            retrievals = []
+            retrieve_live = retrieve.run_evidence_retrieval
+
+            async def capture_retrieval(
+                deps,
+                *,
+                body,
+                deadline,
+                structured_only=False,
+                retrieve_live=retrieve_live,
+                retrievals=retrievals,
+                directory=directory,
+            ):
+                bundle = await retrieve_live(
+                    deps, body=body, deadline=deadline, structured_only=structured_only
+                )
+                retrievals.append((body, structured_only, bundle))
+                save(
+                    directory / f"evidence-{len(retrievals)}.json",
+                    retrieve.bundle_to_model(bundle).model_dump(mode="json"),
+                )
+                return bundle
+
+            with (
+                patch.object(BudgetSender, "bind", provider_capture(directory, [], True)),
+                patch.object(retrieve, "run_evidence_retrieval", capture_retrieval),
+            ):
                 response = await client.post("/api/v1/answers", json=body)
             duration = round((time.monotonic() - start) * 1000, 2)
             payload = response.json()
@@ -263,6 +295,45 @@ async def evaluate(args, engine):
             save(directory / "result.json", row)
             results.append(row)
             print(key, row["complete"], row["reason"], flush=True)
+            fixed = iter(retrievals)
+            replayed = []
+
+            async def fixed_retrieval(
+                deps,
+                *,
+                body,
+                deadline,
+                structured_only=False,
+                fixed=fixed,
+                replayed=replayed,
+            ):
+                expected_request, expected_mode, bundle = next(fixed)
+                if body != expected_request or structured_only != expected_mode:
+                    raise ValueError("fixed evidence request changed")
+                replayed.append(bundle)
+                return bundle
+
+            replay_dir = directory / "replay"
+            replay_dir.mkdir()
+            with (
+                patch.object(
+                    BudgetSender, "bind", provider_capture(replay_dir, [(directory, "")], False)
+                ),
+                patch.object(retrieve, "run_evidence_retrieval", fixed_retrieval),
+            ):
+                replay = await client.post("/api/v1/answers", json=body)
+            replay_data = replay.json().get("data") or {}
+            compared = ("answer", "answer_mode", "sources", "citations", "segments")
+            equivalent = (
+                response.is_success
+                and replay.is_success
+                and len(replayed) == len(retrievals)
+                and all(data.get(field) == replay_data.get(field) for field in compared)
+                and analysis.get("complete") == (replay_data.get("analysis") or {}).get("complete")
+                and analysis.get("derivations")
+                == (replay_data.get("analysis") or {}).get("derivations")
+            )
+            save(replay_dir / "result.json", {"equivalent": equivalent, "external_sends": 0})
     async with factory() as session:
         after = await spent(session)
         if await corpus_digest(session) != frozen["corpus_sha256"]:
@@ -275,6 +346,9 @@ async def evaluate(args, engine):
     negative_passed = sum(not r["expected_complete"] and r["contract_passed"] for r in results)
     request_p95 = percentile([row["elapsed_ms"] for row in results], 0.95)
     synth_p95 = percentile([row["synthesis_ms"] for row in results], 0.95)
+    replay_equivalent = sum(
+        load(args.output / row["id"] / "replay/result.json")["equivalent"] for row in results
+    )
     machine_passed = (
         valid_positive >= 16
         and invalid_delivery == 0
@@ -282,6 +356,7 @@ async def evaluate(args, engine):
         and all(row["http_status"] == 200 for row in results)
         and request_p95 <= 120000
         and synth_p95 <= 60000
+        and replay_equivalent == len(cases)
         and after <= cap
     )
     save(
@@ -294,6 +369,7 @@ async def evaluate(args, engine):
             "request_p50_ms": percentile([row["elapsed_ms"] for row in results], 0.5),
             "request_p95_ms": request_p95,
             "synthesis_p95_ms": synth_p95,
+            "fixed_evidence_equivalent": replay_equivalent,
             "after_cny": str(after),
             "new_conservative_cny": str(after - before),
             "human_review_complete": False,
