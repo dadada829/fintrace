@@ -134,6 +134,7 @@ _DISCLOSURE_TOPICS = tuple(
             "receivables receivable doubtful allowance credit losses",
         ),
         (r"存货|库存|\binventor(?:y|ies)\b", "inventories inventory cost"),
+        (r"货币资金|现金|\bcash\b", "cash equivalents"),
         (r"保修|质保|\bwarrant(?:y|ies)\b", "warranty warranties"),
         (r"运输|装卸|运费|\bshipping\b|\bhandling\b", "shipping handling"),
         (r"外币|汇兑|汇率|折算|\bforeign currency\b", "foreign currency translation exchange"),

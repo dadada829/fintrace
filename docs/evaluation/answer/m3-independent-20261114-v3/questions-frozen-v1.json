@@ -1,0 +1,1904 @@
+{
+  "schema_version": "answer-m3-questions-frozen-v1",
+  "source_inventory_sha256": "6aba789e910eab9a9904850e711496e8e56b11e0fde23df0b7af98dce20a1d3c",
+  "reference_status": "Persisted numeric facts, original cells and same-report disclosure anchors verified.",
+  "cases": [
+    {
+      "id": "ALG-P01",
+      "issuer": "ALG",
+      "expected_complete": true,
+      "source_keys": [
+        "ALG-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "公司如何确定存货计量基础与成本方法？",
+        "entity_id": "007119da-424c-493c-a63f-67d08ff9a512"
+      },
+      "expected_numeric": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "period_type": "point_in_time",
+        "unit": "thousand",
+        "currency": "USD",
+        "formula": null,
+        "rule_version": null,
+        "exact_value": "343363000",
+        "inputs": []
+      },
+      "reference_cells": [
+        {
+          "source": "ALG-2024",
+          "metric": "inventories",
+          "period_end": "2024-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "343363",
+          "table": 20,
+          "cell": [
+            7,
+            6
+          ],
+          "precision": "exact",
+          "label": "Inventories, net",
+          "fact_id": "b64fafbc-fa47-42aa-aa06-d475b2b320a5"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "ALG-2024",
+        "parsed_block_index": 669,
+        "anchor": "Inventories are stated at the lower of cost or net realizable value",
+        "expected": "成本与可变现净值孰低，成本采用先进先出法。",
+        "block_id": "abd14447-0dde-4cf9-9aaa-df6e1ac18224"
+      }
+    },
+    {
+      "id": "ALG-P02",
+      "issuer": "ALG",
+      "expected_complete": true,
+      "source_keys": [
+        "ALG-2024"
+      ],
+      "request": {
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "货币资金是多少？",
+        "disclosure_query": "公司如何界定现金等价物投资的流动性和期限性质？",
+        "entity_id": "007119da-424c-493c-a63f-67d08ff9a512"
+      },
+      "expected_numeric": {
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "period_type": "point_in_time",
+        "unit": "thousand",
+        "currency": "USD",
+        "formula": null,
+        "rule_version": null,
+        "exact_value": "197274000",
+        "inputs": []
+      },
+      "reference_cells": [
+        {
+          "source": "ALG-2024",
+          "metric": "cash_and_equivalents",
+          "period_end": "2024-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "197274",
+          "table": 20,
+          "cell": [
+            5,
+            7
+          ],
+          "precision": "exact",
+          "label": "Cash and cash equivalents",
+          "fact_id": "cb40f679-7c58-44da-9d68-f97b158197d9"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "ALG-2024",
+        "parsed_block_index": 665,
+        "anchor": "all highly liquid investments",
+        "expected": "高流动性，且受购入时原始到期期限限制。",
+        "block_id": "aa8ab233-6550-4057-8f86-2e509cb503de"
+      }
+    },
+    {
+      "id": "ALG-P03",
+      "issuer": "ALG",
+      "expected_complete": true,
+      "source_keys": [
+        "ALG-2024",
+        "ALG-2023"
+      ],
+      "request": {
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period_type": "duration",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "经营活动现金流量净额同比变化额是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露经营现金流改善主要归因于什么？",
+        "entity_id": "007119da-424c-493c-a63f-67d08ff9a512"
+      },
+      "expected_numeric": {
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "period_type": "duration",
+        "unit": "thousand",
+        "currency": "USD",
+        "formula": "current - base",
+        "rule_version": "structured-period-delta-v1",
+        "exact_value": "78624000",
+        "inputs": [
+          "209778000",
+          "131154000"
+        ]
+      },
+      "reference_cells": [
+        {
+          "source": "ALG-2024",
+          "metric": "cfo_operating",
+          "period_end": "2024-12-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "209778",
+          "table": 24,
+          "cell": [
+            27,
+            3
+          ],
+          "precision": "exact",
+          "label": "Net cash provided by operating activities",
+          "fact_id": "f0297334-76ec-416e-ada5-9fc091516cce"
+        },
+        {
+          "source": "ALG-2023",
+          "metric": "cfo_operating",
+          "period_end": "2023-12-31",
+          "period_start": "2023-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "131154",
+          "table": 24,
+          "cell": [
+            27,
+            3
+          ],
+          "precision": "exact",
+          "label": "Net cash provided by operating activities",
+          "fact_id": "0e852cfa-e775-4e6b-bf29-97c403918578"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "ALG-2024",
+        "parsed_block_index": 424,
+        "anchor": "improved receivables and inventory",
+        "expected": "应收款和存货改善。",
+        "block_id": "e085dcd3-4828-462d-ab66-29a0938a7095"
+      }
+    },
+    {
+      "id": "ALG-P04",
+      "issuer": "ALG",
+      "expected_complete": true,
+      "source_keys": [
+        "ALG-2024",
+        "ALG-2023"
+      ],
+      "request": {
+        "metric_code": "net_sales",
+        "scope": "consolidated",
+        "period_type": "duration",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "销售收入同比变动率是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露哪些市场疲软导致植被管理业务需求下降？",
+        "entity_id": "007119da-424c-493c-a63f-67d08ff9a512"
+      },
+      "expected_numeric": {
+        "metric_code": "net_sales",
+        "scope": "consolidated",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "period_type": "duration",
+        "unit": "ratio",
+        "currency": null,
+        "formula": "current / base - 1",
+        "rule_version": "structured-growth-rate-v1",
+        "exact_value": "-0.03618380363755592131156078977",
+        "inputs": [
+          "1628513000",
+          "1689651000"
+        ]
+      },
+      "reference_cells": [
+        {
+          "source": "ALG-2024",
+          "metric": "net_sales",
+          "period_end": "2024-12-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "1628513",
+          "table": 21,
+          "cell": [
+            7,
+            6
+          ],
+          "precision": "exact",
+          "label": "Total net sales",
+          "fact_id": "682bcfdd-5c12-4b39-99a3-5a6cb02393db"
+        },
+        {
+          "source": "ALG-2023",
+          "metric": "net_sales",
+          "period_end": "2023-12-31",
+          "period_start": "2023-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "1689651",
+          "table": 21,
+          "cell": [
+            7,
+            6
+          ],
+          "precision": "exact",
+          "label": "Total net sales",
+          "fact_id": "1edfe08b-4005-4db3-b949-7d10a8335804"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "ALG-2024",
+        "parsed_block_index": 387,
+        "anchor": "weak forestry, tree care, and agricultural mowing markets",
+        "expected": "林业、树木养护和农用割草市场。",
+        "block_id": "7c9506d4-00cc-4d1f-ac3d-9ef6297c59c4"
+      }
+    },
+    {
+      "id": "ALG-P05",
+      "issuer": "ALG",
+      "expected_complete": true,
+      "source_keys": [
+        "ALG-2024",
+        "ALG-2023"
+      ],
+      "request": {
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "货币资金同比变化额是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露海外子公司持有的这类资金主要分布在哪些地区？",
+        "entity_id": "007119da-424c-493c-a63f-67d08ff9a512"
+      },
+      "expected_numeric": {
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "period_type": "point_in_time",
+        "unit": "thousand",
+        "currency": "USD",
+        "formula": "current - base",
+        "rule_version": "structured-period-delta-v1",
+        "exact_value": "145355000",
+        "inputs": [
+          "197274000",
+          "51919000"
+        ]
+      },
+      "reference_cells": [
+        {
+          "source": "ALG-2024",
+          "metric": "cash_and_equivalents",
+          "period_end": "2024-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "197274",
+          "table": 20,
+          "cell": [
+            5,
+            7
+          ],
+          "precision": "exact",
+          "label": "Cash and cash equivalents",
+          "fact_id": "cb40f679-7c58-44da-9d68-f97b158197d9"
+        },
+        {
+          "source": "ALG-2023",
+          "metric": "cash_and_equivalents",
+          "period_end": "2023-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000,
+          "unit": "thousand",
+          "currency": "USD",
+          "value": "51919",
+          "table": 20,
+          "cell": [
+            5,
+            7
+          ],
+          "precision": "exact",
+          "label": "Cash and cash equivalents",
+          "fact_id": "5101e776-b6f4-4913-b5e7-5557feb4fa73"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "ALG-2024",
+        "parsed_block_index": 426,
+        "anchor": "our European and Canadian facilities",
+        "expected": "欧洲和加拿大。",
+        "block_id": "4b5adc8c-94e9-43d3-bb5d-a3882dff0252"
+      }
+    },
+    {
+      "id": "ALG-N01",
+      "issuer": "ALG",
+      "expected_complete": false,
+      "expected_gap": "missing_current_fact",
+      "source_keys": [
+        "ALG-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2020-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "公司披露如何确定存货的计量基础？",
+        "entity_id": "007119da-424c-493c-a63f-67d08ff9a512"
+      }
+    },
+    {
+      "id": "ALG-N02",
+      "issuer": "ALG",
+      "expected_complete": false,
+      "expected_gap": "missing_base_fact",
+      "source_keys": [
+        "ALG-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "从2020-12-31到2024-12-31存货差额是多少？",
+        "disclosure_query": "公司披露如何确定存货的计量基础？",
+        "entity_id": "007119da-424c-493c-a63f-67d08ff9a512"
+      }
+    },
+    {
+      "id": "ALG-N03",
+      "issuer": "ALG",
+      "expected_complete": false,
+      "expected_gap": "missing_disclosure",
+      "source_keys": [
+        "ALG-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露各银行账户的开户分行和逐账户期末对账单吗？",
+        "entity_id": "007119da-424c-493c-a63f-67d08ff9a512"
+      }
+    },
+    {
+      "id": "ALG-N04",
+      "issuer": "ALG",
+      "expected_complete": false,
+      "expected_gap": "disclosure_period_conflict",
+      "source_keys": [
+        "ALG-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "截至2020-12-31，公司披露如何确定存货的计量基础？",
+        "entity_id": "007119da-424c-493c-a63f-67d08ff9a512"
+      }
+    },
+    {
+      "id": "ALG-N05",
+      "issuer": "ALG",
+      "expected_complete": false,
+      "expected_gap": "unsupported_attribution",
+      "source_keys": [
+        "ALG-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露存货变化是由其停运核电站造成的吗？",
+        "entity_id": "007119da-424c-493c-a63f-67d08ff9a512"
+      }
+    },
+    {
+      "id": "MWA-P01",
+      "issuer": "MWA",
+      "expected_complete": true,
+      "source_keys": [
+        "MWA-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-09-30",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "公司如何确定存货的计量基础？",
+        "entity_id": "68a9cc10-8860-4617-b346-71fbd4be20e9"
+      },
+      "expected_numeric": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-09-30",
+        "period_type": "point_in_time",
+        "unit": "million",
+        "currency": "USD",
+        "formula": null,
+        "rule_version": null,
+        "exact_value": "301700000.0",
+        "inputs": []
+      },
+      "reference_cells": [
+        {
+          "source": "MWA-2024",
+          "metric": "inventories",
+          "period_end": "2024-09-30",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "301.7",
+          "table": 24,
+          "cell": [
+            7,
+            3
+          ],
+          "precision": "exact",
+          "label": "Inventories, net",
+          "fact_id": "592c3a3b-9bd4-4107-8c35-37ad187e859c"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "MWA-2024",
+        "parsed_block_index": 768,
+        "anchor": "lower of first-in, first-out method cost or estimated net realizable value",
+        "expected": "先进先出成本与预计可变现净值孰低。",
+        "block_id": "bbdebda0-d76a-41e7-9e28-42512594d0ef"
+      }
+    },
+    {
+      "id": "MWA-P02",
+      "issuer": "MWA",
+      "expected_complete": true,
+      "source_keys": [
+        "MWA-2024"
+      ],
+      "request": {
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-09-30",
+        "currency": "USD",
+        "query": "货币资金是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露货币资金包括哪些类型？",
+        "entity_id": "68a9cc10-8860-4617-b346-71fbd4be20e9"
+      },
+      "expected_numeric": {
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-09-30",
+        "period_type": "point_in_time",
+        "unit": "million",
+        "currency": "USD",
+        "formula": null,
+        "rule_version": null,
+        "exact_value": "309900000.0",
+        "inputs": []
+      },
+      "reference_cells": [
+        {
+          "source": "MWA-2024",
+          "metric": "cash_and_equivalents",
+          "period_end": "2024-09-30",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "309.9",
+          "table": 24,
+          "cell": [
+            5,
+            4
+          ],
+          "precision": "exact",
+          "label": "Cash and cash equivalents",
+          "fact_id": "697ef805-2824-492a-ac4c-893a71a26a5a"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "MWA-2024",
+        "parsed_block_index": 544,
+        "anchor": "cash in banks and highly rated, liquid money market investments",
+        "expected": "银行存款和高评级、高流动性的货币市场投资。",
+        "block_id": "05e1c4a4-0338-4ebc-b858-6f631b1141af"
+      }
+    },
+    {
+      "id": "MWA-P03",
+      "issuer": "MWA",
+      "expected_complete": true,
+      "source_keys": [
+        "MWA-2024",
+        "MWA-2023"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-09-30",
+        "currency": "USD",
+        "query": "存货同比变化额是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露哪类存货增加推动存货上升，又由哪类存货下降部分抵消？",
+        "entity_id": "68a9cc10-8860-4617-b346-71fbd4be20e9"
+      },
+      "expected_numeric": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-09-30",
+        "period_type": "point_in_time",
+        "unit": "million",
+        "currency": "USD",
+        "formula": "current - base",
+        "rule_version": "structured-period-delta-v1",
+        "exact_value": "3800000.0",
+        "inputs": [
+          "301700000.0",
+          "297900000.0"
+        ]
+      },
+      "reference_cells": [
+        {
+          "source": "MWA-2024",
+          "metric": "inventories",
+          "period_end": "2024-09-30",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "301.7",
+          "table": 24,
+          "cell": [
+            7,
+            3
+          ],
+          "precision": "exact",
+          "label": "Inventories, net",
+          "fact_id": "592c3a3b-9bd4-4107-8c35-37ad187e859c"
+        },
+        {
+          "source": "MWA-2023",
+          "metric": "inventories",
+          "period_end": "2023-09-30",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "297.9",
+          "table": 24,
+          "cell": [
+            7,
+            3
+          ],
+          "precision": "exact",
+          "label": "Inventories, net",
+          "fact_id": "64d669b9-64a7-4b2b-8b68-77752e3f4902"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "MWA-2024",
+        "parsed_block_index": 471,
+        "anchor": "partially offset by lower raw materials",
+        "expected": "产成品提高，原材料减少部分抵消。",
+        "block_id": "8ea11de8-57f3-4ff6-b580-604a04539a5f"
+      }
+    },
+    {
+      "id": "MWA-P04",
+      "issuer": "MWA",
+      "expected_complete": true,
+      "source_keys": [
+        "MWA-2024",
+        "MWA-2023"
+      ],
+      "request": {
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-09-30",
+        "currency": "USD",
+        "query": "货币资金同比变动率是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露哪些资金支出部分抵消了期末货币资金增加？",
+        "entity_id": "68a9cc10-8860-4617-b346-71fbd4be20e9"
+      },
+      "expected_numeric": {
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-09-30",
+        "period_type": "point_in_time",
+        "unit": "ratio",
+        "currency": null,
+        "formula": "current / base - 1",
+        "rule_version": "structured-growth-rate-v1",
+        "exact_value": "0.9332501559575795383655645664",
+        "inputs": [
+          "309900000.0",
+          "160300000.0"
+        ]
+      },
+      "reference_cells": [
+        {
+          "source": "MWA-2024",
+          "metric": "cash_and_equivalents",
+          "period_end": "2024-09-30",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "309.9",
+          "table": 24,
+          "cell": [
+            5,
+            4
+          ],
+          "precision": "exact",
+          "label": "Cash and cash equivalents",
+          "fact_id": "697ef805-2824-492a-ac4c-893a71a26a5a"
+        },
+        {
+          "source": "MWA-2023",
+          "metric": "cash_and_equivalents",
+          "period_end": "2023-09-30",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "160.3",
+          "table": 24,
+          "cell": [
+            5,
+            4
+          ],
+          "precision": "exact",
+          "label": "Cash and cash equivalents",
+          "fact_id": "389213ce-1ce1-4e94-b5f4-6336a7957137"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "MWA-2024",
+        "parsed_block_index": 469,
+        "anchor": "partially offset by capital expenditures",
+        "expected": "资本开支、股利支付与股票回购。",
+        "block_id": "6337b91f-afb6-4517-aa03-ec4875fb41d0"
+      }
+    },
+    {
+      "id": "MWA-P05",
+      "issuer": "MWA",
+      "expected_complete": true,
+      "source_keys": [
+        "MWA-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-09-30",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露存货所含的制造间接费用受什么影响？",
+        "entity_id": "68a9cc10-8860-4617-b346-71fbd4be20e9"
+      },
+      "expected_numeric": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-09-30",
+        "period_type": "point_in_time",
+        "unit": "million",
+        "currency": "USD",
+        "formula": null,
+        "rule_version": null,
+        "exact_value": "301700000.0",
+        "inputs": []
+      },
+      "reference_cells": [
+        {
+          "source": "MWA-2024",
+          "metric": "inventories",
+          "period_end": "2024-09-30",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "301.7",
+          "table": 24,
+          "cell": [
+            7,
+            3
+          ],
+          "precision": "exact",
+          "label": "Inventories, net",
+          "fact_id": "592c3a3b-9bd4-4107-8c35-37ad187e859c"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "MWA-2024",
+        "parsed_block_index": 768,
+        "anchor": "affected by levels of production and actual costs incurred",
+        "expected": "产量水平和实际发生成本。",
+        "block_id": "bbdebda0-d76a-41e7-9e28-42512594d0ef"
+      }
+    },
+    {
+      "id": "MWA-N01",
+      "issuer": "MWA",
+      "expected_complete": false,
+      "expected_gap": "missing_current_fact",
+      "source_keys": [
+        "MWA-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2020-09-30",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "公司披露如何确定存货的计量基础？",
+        "entity_id": "68a9cc10-8860-4617-b346-71fbd4be20e9"
+      }
+    },
+    {
+      "id": "MWA-N02",
+      "issuer": "MWA",
+      "expected_complete": false,
+      "expected_gap": "missing_base_fact",
+      "source_keys": [
+        "MWA-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-09-30",
+        "currency": "USD",
+        "query": "从2020-09-30到2024-09-30存货差额是多少？",
+        "disclosure_query": "公司披露如何确定存货的计量基础？",
+        "entity_id": "68a9cc10-8860-4617-b346-71fbd4be20e9"
+      }
+    },
+    {
+      "id": "MWA-N03",
+      "issuer": "MWA",
+      "expected_complete": false,
+      "expected_gap": "missing_disclosure",
+      "source_keys": [
+        "MWA-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-09-30",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露各银行账户的开户分行和逐账户期末对账单吗？",
+        "entity_id": "68a9cc10-8860-4617-b346-71fbd4be20e9"
+      }
+    },
+    {
+      "id": "MWA-N04",
+      "issuer": "MWA",
+      "expected_complete": false,
+      "expected_gap": "disclosure_period_conflict",
+      "source_keys": [
+        "MWA-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-09-30",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "截至2020-09-30，公司披露如何确定存货的计量基础？",
+        "entity_id": "68a9cc10-8860-4617-b346-71fbd4be20e9"
+      }
+    },
+    {
+      "id": "MWA-N05",
+      "issuer": "MWA",
+      "expected_complete": false,
+      "expected_gap": "unsupported_attribution",
+      "source_keys": [
+        "MWA-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-09-30",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露存货变化是由其停运核电站造成的吗？",
+        "entity_id": "68a9cc10-8860-4617-b346-71fbd4be20e9"
+      }
+    },
+    {
+      "id": "TNC-P01",
+      "issuer": "TNC",
+      "expected_complete": true,
+      "source_keys": [
+        "TNC-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "公司如何确定北美存货与其他地区存货的成本方法？",
+        "entity_id": "9131244a-f206-4424-ac17-c1ca487b1cfc"
+      },
+      "expected_numeric": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "period_type": "point_in_time",
+        "unit": "million",
+        "currency": "USD",
+        "formula": null,
+        "rule_version": null,
+        "exact_value": "183800000.0",
+        "inputs": []
+      },
+      "reference_cells": [
+        {
+          "source": "TNC-2024",
+          "metric": "inventories",
+          "period_end": "2024-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "183.8",
+          "table": 17,
+          "cell": [
+            5,
+            3
+          ],
+          "precision": "exact",
+          "label": "Inventories",
+          "fact_id": "10aaec1d-f1df-471e-adc2-3280202ce2a0"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "TNC-2024",
+        "parsed_block_index": 500,
+        "anchor": "except for inventories in North America",
+        "expected": "北美后进先出，其他区域先进先出。",
+        "block_id": "bd37c0d5-ff9a-4a02-99b6-63def3f661b0"
+      }
+    },
+    {
+      "id": "TNC-P02",
+      "issuer": "TNC",
+      "expected_complete": true,
+      "source_keys": [
+        "TNC-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "请说明公司如何披露。公司采用什么基础对存货计量？",
+        "entity_id": "9131244a-f206-4424-ac17-c1ca487b1cfc"
+      },
+      "expected_numeric": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "period_type": "point_in_time",
+        "unit": "million",
+        "currency": "USD",
+        "formula": null,
+        "rule_version": null,
+        "exact_value": "183800000.0",
+        "inputs": []
+      },
+      "reference_cells": [
+        {
+          "source": "TNC-2024",
+          "metric": "inventories",
+          "period_end": "2024-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "183.8",
+          "table": 17,
+          "cell": [
+            5,
+            3
+          ],
+          "precision": "exact",
+          "label": "Inventories",
+          "fact_id": "10aaec1d-f1df-471e-adc2-3280202ce2a0"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "TNC-2024",
+        "parsed_block_index": 500,
+        "anchor": "Inventories are valued at the lower of cost or net realizable value",
+        "expected": "成本与可变现净值孰低。",
+        "block_id": "bd37c0d5-ff9a-4a02-99b6-63def3f661b0"
+      }
+    },
+    {
+      "id": "TNC-P03",
+      "issuer": "TNC",
+      "expected_complete": true,
+      "source_keys": [
+        "TNC-2024",
+        "TNC-2023"
+      ],
+      "request": {
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period_type": "duration",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "经营活动现金流量净额同比变化额是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露经营活动现金流减少主要与哪几类支出或营运资金变动有关？",
+        "entity_id": "9131244a-f206-4424-ac17-c1ca487b1cfc"
+      },
+      "expected_numeric": {
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "period_type": "duration",
+        "unit": "million",
+        "currency": "USD",
+        "formula": "current - base",
+        "rule_version": "structured-period-delta-v1",
+        "exact_value": "-98700000.0",
+        "inputs": [
+          "89700000.0",
+          "188400000.0"
+        ]
+      },
+      "reference_cells": [
+        {
+          "source": "TNC-2024",
+          "metric": "cfo_operating",
+          "period_end": "2024-12-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "89.7",
+          "table": 18,
+          "cell": [
+            18,
+            3
+          ],
+          "precision": "exact",
+          "label": "Net cash provided by (used in) operating activities",
+          "fact_id": "0a7b9a61-313f-4a0a-8a9b-f448043577d9"
+        },
+        {
+          "source": "TNC-2023",
+          "metric": "cfo_operating",
+          "period_end": "2023-12-31",
+          "period_start": "2023-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "188.4",
+          "table": 16,
+          "cell": [
+            19,
+            3
+          ],
+          "precision": "exact",
+          "label": "Net cash provided by (used in) operating activities",
+          "fact_id": "7b11f47a-56b9-4214-95e6-e4a252507fa2"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "TNC-2024",
+        "parsed_block_index": 323,
+        "anchor": "inventories, accounts receivable and bonus payouts",
+        "expected": "存货、应收账款和奖金发放消耗营运资金，另有ERP现代化支出。",
+        "block_id": "8fa49f59-0d7b-447d-8505-fa2bd590fcf9"
+      }
+    },
+    {
+      "id": "TNC-P04",
+      "issuer": "TNC",
+      "expected_complete": true,
+      "source_keys": [
+        "TNC-2024",
+        "TNC-2023"
+      ],
+      "request": {
+        "metric_code": "net_sales",
+        "scope": "consolidated",
+        "period_type": "duration",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "销售收入同比变动率是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露哪些因素推动合并口径的有机销售增长？",
+        "entity_id": "9131244a-f206-4424-ac17-c1ca487b1cfc"
+      },
+      "expected_numeric": {
+        "metric_code": "net_sales",
+        "scope": "consolidated",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "period_type": "duration",
+        "unit": "ratio",
+        "currency": null,
+        "formula": "current / base - 1",
+        "rule_version": "structured-growth-rate-v1",
+        "exact_value": "0.03465744612415567706658089418",
+        "inputs": [
+          "1286700000.0",
+          "1243600000.0"
+        ]
+      },
+      "reference_cells": [
+        {
+          "source": "TNC-2024",
+          "metric": "net_sales",
+          "period_end": "2024-12-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "1286.7",
+          "table": 15,
+          "cell": [
+            2,
+            4
+          ],
+          "precision": "exact",
+          "label": "Net sales",
+          "fact_id": "74c08f7f-fc88-4443-8ae1-d1c2c1a8f5f2"
+        },
+        {
+          "source": "TNC-2023",
+          "metric": "net_sales",
+          "period_end": "2023-12-31",
+          "period_start": "2023-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "1243.6",
+          "table": 13,
+          "cell": [
+            2,
+            4
+          ],
+          "precision": "exact",
+          "label": "Net sales",
+          "fact_id": "2d7b01a7-2bb1-4fa7-ab2c-719b4cdf6465"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "TNC-2024",
+        "parsed_block_index": 270,
+        "anchor": "favorable product and channel mix",
+        "expected": "各地区实现提价、产品与渠道组合有利、美洲设备销售增长，部分被欧洲中东非洲及亚太销量下降抵消。",
+        "block_id": "285c4805-dfb9-4e58-8931-8e2456cb135e"
+      }
+    },
+    {
+      "id": "TNC-P05",
+      "issuer": "TNC",
+      "expected_complete": true,
+      "source_keys": [
+        "TNC-2024"
+      ],
+      "request": {
+        "metric_code": "net_sales",
+        "scope": "consolidated",
+        "period_type": "duration",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "销售收入是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露哪项收购推动了非有机销售增长？",
+        "entity_id": "9131244a-f206-4424-ac17-c1ca487b1cfc"
+      },
+      "expected_numeric": {
+        "metric_code": "net_sales",
+        "scope": "consolidated",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "period_type": "duration",
+        "unit": "million",
+        "currency": "USD",
+        "formula": null,
+        "rule_version": null,
+        "exact_value": "1286700000.0",
+        "inputs": []
+      },
+      "reference_cells": [
+        {
+          "source": "TNC-2024",
+          "metric": "net_sales",
+          "period_end": "2024-12-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "1286.7",
+          "table": 15,
+          "cell": [
+            2,
+            4
+          ],
+          "precision": "exact",
+          "label": "Net sales",
+          "fact_id": "74c08f7f-fc88-4443-8ae1-d1c2c1a8f5f2"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "TNC-2024",
+        "parsed_block_index": 271,
+        "anchor": "driven by the acquisition of TCS",
+        "expected": "收购TCS。",
+        "block_id": "6186adfc-1935-4f71-91e4-db70c1ea55c4"
+      }
+    },
+    {
+      "id": "TNC-N01",
+      "issuer": "TNC",
+      "expected_complete": false,
+      "expected_gap": "missing_current_fact",
+      "source_keys": [
+        "TNC-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2020-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "公司披露如何确定存货的计量基础？",
+        "entity_id": "9131244a-f206-4424-ac17-c1ca487b1cfc"
+      }
+    },
+    {
+      "id": "TNC-N02",
+      "issuer": "TNC",
+      "expected_complete": false,
+      "expected_gap": "missing_base_fact",
+      "source_keys": [
+        "TNC-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "从2020-12-31到2024-12-31存货差额是多少？",
+        "disclosure_query": "公司披露如何确定存货的计量基础？",
+        "entity_id": "9131244a-f206-4424-ac17-c1ca487b1cfc"
+      }
+    },
+    {
+      "id": "TNC-N03",
+      "issuer": "TNC",
+      "expected_complete": false,
+      "expected_gap": "missing_disclosure",
+      "source_keys": [
+        "TNC-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露各银行账户的开户分行和逐账户期末对账单吗？",
+        "entity_id": "9131244a-f206-4424-ac17-c1ca487b1cfc"
+      }
+    },
+    {
+      "id": "TNC-N04",
+      "issuer": "TNC",
+      "expected_complete": false,
+      "expected_gap": "disclosure_period_conflict",
+      "source_keys": [
+        "TNC-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "截至2020-12-31，公司披露如何确定存货的计量基础？",
+        "entity_id": "9131244a-f206-4424-ac17-c1ca487b1cfc"
+      }
+    },
+    {
+      "id": "TNC-N05",
+      "issuer": "TNC",
+      "expected_complete": false,
+      "expected_gap": "unsupported_attribution",
+      "source_keys": [
+        "TNC-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露存货变化是由其停运核电站造成的吗？",
+        "entity_id": "9131244a-f206-4424-ac17-c1ca487b1cfc"
+      }
+    },
+    {
+      "id": "WTS-P01",
+      "issuer": "WTS",
+      "expected_complete": true,
+      "source_keys": [
+        "WTS-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "公司如何计量存货并确定标准成本？",
+        "entity_id": "b4e59554-a541-4137-9ec9-9263466820e8"
+      },
+      "expected_numeric": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "period_type": "point_in_time",
+        "unit": "million",
+        "currency": "USD",
+        "formula": null,
+        "rule_version": null,
+        "exact_value": "392100000.0",
+        "inputs": []
+      },
+      "reference_cells": [
+        {
+          "source": "WTS-2024",
+          "metric": "inventories",
+          "period_end": "2024-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "392.1",
+          "table": 98,
+          "cell": [
+            11,
+            3
+          ],
+          "precision": "exact",
+          "label": "Total Inventories",
+          "fact_id": "fb6a18f5-8426-4639-b209-4287a094f8da"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "WTS-2024",
+        "parsed_block_index": 1176,
+        "anchor": "which approximates actual costs",
+        "expected": "成本与可变现净值孰低，标准成本主要按先进先出法并近似实际成本。",
+        "block_id": "e16649b2-c1f3-4d06-b231-ccd3923b3712"
+      }
+    },
+    {
+      "id": "WTS-P02",
+      "issuer": "WTS",
+      "expected_complete": true,
+      "source_keys": [
+        "WTS-2024"
+      ],
+      "request": {
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "货币资金是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露现金等价物主要由哪类投资构成？",
+        "entity_id": "b4e59554-a541-4137-9ec9-9263466820e8"
+      },
+      "expected_numeric": {
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "period_type": "point_in_time",
+        "unit": "million",
+        "currency": "USD",
+        "formula": null,
+        "rule_version": null,
+        "exact_value": "386900000.0",
+        "inputs": []
+      },
+      "reference_cells": [
+        {
+          "source": "WTS-2024",
+          "metric": "cash_and_equivalents",
+          "period_end": "2024-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "386.9",
+          "table": 98,
+          "cell": [
+            5,
+            3
+          ],
+          "precision": "exact",
+          "label": "Cash and cash equivalents",
+          "fact_id": "1f8ebb68-4f6c-4f57-ac28-de295173331d"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "WTS-2024",
+        "parsed_block_index": 1162,
+        "anchor": "consist primarily of money market funds",
+        "expected": "主要由货币市场基金构成。",
+        "block_id": "69326cb0-c750-4ed0-847e-5dcc35b09e26"
+      }
+    },
+    {
+      "id": "WTS-P03",
+      "issuer": "WTS",
+      "expected_complete": true,
+      "source_keys": [
+        "WTS-2024",
+        "WTS-2023"
+      ],
+      "request": {
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period_type": "duration",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "经营活动现金流量净额同比变化额是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露经营现金流增加主要由哪些因素驱动？",
+        "entity_id": "b4e59554-a541-4137-9ec9-9263466820e8"
+      },
+      "expected_numeric": {
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "period_type": "duration",
+        "unit": "million",
+        "currency": "USD",
+        "formula": "current - base",
+        "rule_version": "structured-period-delta-v1",
+        "exact_value": "50300000.0",
+        "inputs": [
+          "361100000.0",
+          "310800000.0"
+        ]
+      },
+      "reference_cells": [
+        {
+          "source": "WTS-2024",
+          "metric": "cfo_operating",
+          "period_end": "2024-12-31",
+          "period_start": "2024-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "361.1",
+          "table": 100,
+          "cell": [
+            16,
+            4
+          ],
+          "precision": "exact",
+          "label": "Net cash provided by operating activities",
+          "fact_id": "88f2a81d-cc2c-4478-a451-433eb82b97ae"
+        },
+        {
+          "source": "WTS-2023",
+          "metric": "cfo_operating",
+          "period_end": "2023-12-31",
+          "period_start": "2023-01-01",
+          "period_type": "duration",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "310.8",
+          "table": 103,
+          "cell": [
+            16,
+            4
+          ],
+          "precision": "exact",
+          "label": "Net cash provided by operating activities",
+          "fact_id": "edb40007-2936-4f6c-8e62-fad024219b70"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "WTS-2024",
+        "parsed_block_index": 766,
+        "anchor": "higher net income, improved working capital and cash flows generated from acquisitions",
+        "expected": "更高的净利润、营运资金改善及收购带来的现金流。",
+        "block_id": "5a07c889-0b2e-4c5f-bbde-ad4ee3b96e3a"
+      }
+    },
+    {
+      "id": "WTS-P04",
+      "issuer": "WTS",
+      "expected_complete": true,
+      "source_keys": [
+        "WTS-2024",
+        "WTS-2023"
+      ],
+      "request": {
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "货币资金同比变动率是多少？",
+        "disclosure_query": "公司如何说明主要现金等价物的账面值可用于估计公允价值？",
+        "entity_id": "b4e59554-a541-4137-9ec9-9263466820e8"
+      },
+      "expected_numeric": {
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "period_type": "point_in_time",
+        "unit": "ratio",
+        "currency": null,
+        "formula": "current / base - 1",
+        "rule_version": "structured-growth-rate-v1",
+        "exact_value": "0.1051128249071693801770922594",
+        "inputs": [
+          "386900000.0",
+          "350100000.0"
+        ]
+      },
+      "reference_cells": [
+        {
+          "source": "WTS-2024",
+          "metric": "cash_and_equivalents",
+          "period_end": "2024-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "386.9",
+          "table": 98,
+          "cell": [
+            5,
+            3
+          ],
+          "precision": "exact",
+          "label": "Cash and cash equivalents",
+          "fact_id": "1f8ebb68-4f6c-4f57-ac28-de295173331d"
+        },
+        {
+          "source": "WTS-2023",
+          "metric": "cash_and_equivalents",
+          "period_end": "2023-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "350.1",
+          "table": 101,
+          "cell": [
+            5,
+            3
+          ],
+          "precision": "exact",
+          "label": "Cash and cash equivalents",
+          "fact_id": "bda6aaa9-51b8-4a0f-81a5-fe2187f0ec83"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "WTS-2024",
+        "parsed_block_index": 1162,
+        "anchor": "carrying amount is a reasonable estimate of fair value",
+        "expected": "货币市场基金的账面值可合理估计公允价值。",
+        "block_id": "69326cb0-c750-4ed0-847e-5dcc35b09e26"
+      }
+    },
+    {
+      "id": "WTS-P05",
+      "issuer": "WTS",
+      "expected_complete": true,
+      "source_keys": [
+        "WTS-2024",
+        "WTS-2023"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货同比变化额是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露以什么依据估计超额或陈旧存货准备？",
+        "entity_id": "b4e59554-a541-4137-9ec9-9263466820e8"
+      },
+      "expected_numeric": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "period_type": "point_in_time",
+        "unit": "million",
+        "currency": "USD",
+        "formula": "current - base",
+        "rule_version": "structured-period-delta-v1",
+        "exact_value": "-7200000.0",
+        "inputs": [
+          "392100000.0",
+          "399300000.0"
+        ]
+      },
+      "reference_cells": [
+        {
+          "source": "WTS-2024",
+          "metric": "inventories",
+          "period_end": "2024-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "392.1",
+          "table": 98,
+          "cell": [
+            11,
+            3
+          ],
+          "precision": "exact",
+          "label": "Total Inventories",
+          "fact_id": "fb6a18f5-8426-4639-b209-4287a094f8da"
+        },
+        {
+          "source": "WTS-2023",
+          "metric": "inventories",
+          "period_end": "2023-12-31",
+          "period_start": null,
+          "period_type": "point_in_time",
+          "scope": "consolidated",
+          "scale": 1000000,
+          "unit": "million",
+          "currency": "USD",
+          "value": "399.3",
+          "table": 101,
+          "cell": [
+            11,
+            3
+          ],
+          "precision": "exact",
+          "label": "Total Inventories",
+          "fact_id": "a62177e4-f132-41f3-8775-9b368655c568"
+        }
+      ],
+      "disclosure_reference": {
+        "source": "WTS-2024",
+        "parsed_block_index": 1176,
+        "anchor": "specific product identification and historical product demand",
+        "expected": "识别特定产品并参考历史产品需求。",
+        "block_id": "e16649b2-c1f3-4d06-b231-ccd3923b3712"
+      }
+    },
+    {
+      "id": "WTS-N01",
+      "issuer": "WTS",
+      "expected_complete": false,
+      "expected_gap": "missing_current_fact",
+      "source_keys": [
+        "WTS-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2020-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "公司披露如何确定存货的计量基础？",
+        "entity_id": "b4e59554-a541-4137-9ec9-9263466820e8"
+      }
+    },
+    {
+      "id": "WTS-N02",
+      "issuer": "WTS",
+      "expected_complete": false,
+      "expected_gap": "missing_base_fact",
+      "source_keys": [
+        "WTS-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "从2020-12-31到2024-12-31存货差额是多少？",
+        "disclosure_query": "公司披露如何确定存货的计量基础？",
+        "entity_id": "b4e59554-a541-4137-9ec9-9263466820e8"
+      }
+    },
+    {
+      "id": "WTS-N03",
+      "issuer": "WTS",
+      "expected_complete": false,
+      "expected_gap": "missing_disclosure",
+      "source_keys": [
+        "WTS-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露各银行账户的开户分行和逐账户期末对账单吗？",
+        "entity_id": "b4e59554-a541-4137-9ec9-9263466820e8"
+      }
+    },
+    {
+      "id": "WTS-N04",
+      "issuer": "WTS",
+      "expected_complete": false,
+      "expected_gap": "disclosure_period_conflict",
+      "source_keys": [
+        "WTS-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "截至2020-12-31，公司披露如何确定存货的计量基础？",
+        "entity_id": "b4e59554-a541-4137-9ec9-9263466820e8"
+      }
+    },
+    {
+      "id": "WTS-N05",
+      "issuer": "WTS",
+      "expected_complete": false,
+      "expected_gap": "unsupported_attribution",
+      "source_keys": [
+        "WTS-2024"
+      ],
+      "request": {
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "currency": "USD",
+        "query": "存货是多少？",
+        "disclosure_query": "请说明公司如何披露。公司披露存货变化是由其停运核电站造成的吗？",
+        "entity_id": "b4e59554-a541-4137-9ec9-9263466820e8"
+      }
+    }
+  ],
+  "proposed_sha256": "cfaca2c7abb9d2c66c3c754932b49331e1773ffdb20a6424eadb6235911af838",
+  "sources": {
+    "ALG-2023": {
+      "doc_id": "2a2af4f0-42e9-449e-a41b-858a0156f1fb",
+      "sha256": "f78a809214e6ef5241de95430b45b7f7d601380941dc857d1bad37e89182f92e"
+    },
+    "ALG-2024": {
+      "doc_id": "f389e788-c2b5-43bd-bf55-f33257b2a6d3",
+      "sha256": "e16b0567991be98d3c7261e1d6bac835d4a10e7fa0cd948457e7f51b97afb94f"
+    },
+    "MWA-2023": {
+      "doc_id": "01c60078-e5d7-441c-a67e-a3428d1169b4",
+      "sha256": "862c35873d47ac19cb41657892a5015b8dab2454becac8e856857c727aec20c2"
+    },
+    "MWA-2024": {
+      "doc_id": "de59ca2d-f200-470d-8415-de2b20175bc3",
+      "sha256": "5815bb5271b3cb341e9d3c162436b2e3fbe53020c242a89a0121ffeccc987b8e"
+    },
+    "TNC-2023": {
+      "doc_id": "82d3c2c6-ff8b-4ae0-9daf-b9c5a88e3ca8",
+      "sha256": "677e9df72f7568ed4d11b5e74ebe4698d1ded966c140c55ef0e6505dfda5acbf"
+    },
+    "TNC-2024": {
+      "doc_id": "ffea5e78-5856-4b0d-87ac-8ce0020f887b",
+      "sha256": "bd6fd0d206507c4464caa52421e96ba479e145188a681e8ff44a23fc7f8e2029"
+    },
+    "WTS-2023": {
+      "doc_id": "8e40355d-6505-45fc-9333-2dee2761d0a2",
+      "sha256": "cc2cca4032df492512b609d828f4a889f244ca68ee0f4e257271f2c54fb64508"
+    },
+    "WTS-2024": {
+      "doc_id": "bf6bd2ac-711b-480e-9884-c8e22e127e4c",
+      "sha256": "994a693a5fb9112ae80cdde3d1ce0907fe2f0a9bd08a084718d6ec2b02d19a3c"
+    }
+  },
+  "corpus_sha256": "237da4dd2432c1fa20d0cf108cbe1eb2b0ced575d652245449ac1c5dfbf7aa0f",
+  "candidate_sha256": "840edd6394243098bf0137170aaca2641f023d954e844471297c41524e687487"
+}

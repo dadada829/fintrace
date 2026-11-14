@@ -1,7 +1,7 @@
 # ADR-0073：统一智能问答——确定性回答与证据约束生成
 
 - 日期：2026-11-10（Asia/Shanghai）。
-- 状态：按修订版 2 实施。M1 工程交付完成，真实表格回退验收开放。M2 冻结候选验收通过，生产默认未启用。M3 显式联合分析链路已实现，独立校准和验收开放。
+- 状态：按修订版 2 实施。M1 工程交付完成，真实表格回退验收开放。M2 与 M3 冻结候选验收通过，生产默认未启用。
 - 关联阶段：P2 数值与计算、P3 检索与证据裁决、P5 报告写作机制复用、P7 展示、P8 评测证据。
 - 约束来源：[ADR-0011](0011-deterministic-core-llm-shell.md)、[ADR-0029](0029-p3-evidence-bundle-contract.md)、[ADR-0049](0049-p3-quoted-support-verification.md)、[ADR-0052](0052-p3-basic-rag-delivery-scope.md)、[ADR-0055](0055-p5-deterministic-diligence-foundation.md)、[ADR-0027](0027-stage-acceptance-evidence-contract.md)。[ADR-0067](0067-unified-evaluation-and-release-evidence.md)仍为提议，可预留证据适配，不将其实现作为本方案的工程前置。
 
@@ -284,4 +284,4 @@ M1/M2 构成首版，M3 是后续能力。M4 是各阶段发布都要经过的�
 
 ## 15. M3 实施状态
 
-[M3 联合分析](../implementation/2026-11-12-adr0073-m3-composite-analysis.md)通过 `/answers` 显式 `disclosure_query` 复用事实与现有跨期计算，披露限于本期报告且独立核验。适用校准和全部子需求均满足后才交付完整分析。专用校准已通过，首组独立正例 9/20，低于 16/20 门槛。反例全部拒绝联合交付。默认关闭。
+[M3 联合分析](../implementation/2026-11-12-adr0073-m3-composite-analysis.md)通过 `/answers` 显式 `disclosure_query` 复用事实与现有跨期计算，披露限于本期报告且独立核验。适用校准和全部子需求均满足后才交付完整分析。第三组冻结候选经同候选定向恢复后，正例 18/20、反例 20/20、固定证据回放 40/40。匿名成对人工复核确认 14/20 改善。M3 默认关闭。[验收记录](../evaluation/answer/m3-independent-20261114-v3/m3-acceptance-v1.json)

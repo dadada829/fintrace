@@ -362,6 +362,16 @@ async def synthesize_answer(
                 max_claim_chars=config.max_claim_chars,
                 disclosure_only=composite,
             )
+            if composite:
+                # Limits are validated above and rendered from context by the server.
+                # Do not ask the verifier to judge them as report claims.
+                draft = draft.model_copy(
+                    update={
+                        "claims": [
+                            claim for claim in draft.claims if claim.type == "disclosed_fact"
+                        ]
+                    }
+                )
             segments = render_claims(draft, context)
             if deterministic_claim is not None:
                 for segment in segments:

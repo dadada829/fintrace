@@ -15,7 +15,8 @@ def _has_numeric_expression(text: str, *, disclosure_only: bool = False) -> bool
         # Relative references and pronouns do not state a financial value.
         # The verifier still checks what they refer to and the reporting period.
         text = re.sub(
-            r"(?<![零〇一二三四五六七八九十百千万亿两第])(?:两者|二者|上一财年|同一资产负债表日)",
+            r"(?<![零〇一二三四五六七八九十百千万亿两第])"
+            r"(?:两者|二者|上一财年|前一期|同一资产负债表日|二手(?=设备|车辆|商品|市场))",
             "",
             text,
         )

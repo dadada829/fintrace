@@ -314,3 +314,49 @@ async def test_composite_opt_in_is_separate_and_default_off(monkeypatch):
         await upload_product.product_answer(case.request, case.body)
     assert not case.calls
     case.session.add.assert_not_called()
+
+
+async def test_server_limitations_are_preserved_outside_disclosure_verdicts(monkeypatch):
+    from tests.test_answer_synthesis import draft_payload
+
+    case = _case_request(monkeypatch)
+    warning = "解析器版本按应用版本绑定。"
+    case.text.warnings = [warning]
+    draft = draft_payload()
+    draft["claims"].append(
+        {
+            "id": "C02",
+            "type": "limitation",
+            "text_template": warning,
+            "quote_refs": [],
+            "numeric_refs": [],
+            "requirement_refs": [],
+            "derivation_ref": None,
+            "limitation_ref": "L01",
+        }
+    )
+    calls = fake_provider(monkeypatch, draft=draft)
+    result = await upload_product.product_answer(case.request, case.body)
+    assert result["analysis"]["complete"]
+    assert result["answer"].count(warning) == 1
+    payload = json.loads(calls[1][1]["messages"][1]["content"])
+    assert [claim["id"] for claim in payload["draft"]["claims"]] == ["C01"]
+    assert payload["context"]["limitations"] == [["L01", warning]]
+    assert result["analysis"]["requirements"][-1]["claim_ids"] == ["C01"]
+
+
+@pytest.mark.parametrize(
+    ("text", "rejected"),
+    [
+        ("前一期的经营现金流增加。", False),
+        ("二手设备需求增加。", False),
+        ("二手设备增长百分之二。", True),
+        ("第前一期", True),
+        ("九十天或以下", True),
+        ("三个月或更短", True),
+    ],
+)
+def test_disclosure_numeric_word_boundaries(text, rejected):
+    from app.answer.validation import _has_numeric_expression
+
+    assert _has_numeric_expression(text, disclosure_only=True) is rejected

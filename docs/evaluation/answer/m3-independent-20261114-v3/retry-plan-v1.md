@@ -1,0 +1,1 @@
+Third-round recovery authorized by the user. Raise the shared cap by CNY 5 to 57.24361788. Resend each of the five failed positive HTTP requests once on the identical candidate, frozen corpus and calibration. Preserve original outcomes and report recovery separately.

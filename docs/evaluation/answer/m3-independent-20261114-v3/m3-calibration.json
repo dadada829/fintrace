@@ -1,0 +1,52 @@
+{
+  "schema_version": "score-calibration-artifact-v2",
+  "gate_ref": "p3-calibration-gates-v2",
+  "entries": [
+    {
+      "scoring_path": "rerank",
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "threshold": 0.7080820202827454,
+      "config_ref": {
+        "pipeline_sha256": "182867819990be69c75f672aa56ea4b0b9cbca2f7dadf189faa22c1c6454c4a5",
+        "corpus_sha256": "237da4dd2432c1fa20d0cf108cbe1eb2b0ced575d652245449ac1c5dfbf7aa0f",
+        "parser_version": "0.1.0",
+        "intent": "text_evidence",
+        "route": "text_retrieval",
+        "embedding_model": "BAAI/bge-m3",
+        "embedding_dim": 1024,
+        "embedding_provider": "https://api.siliconflow.cn/v1",
+        "rerank_provider": "https://api.siliconflow.cn/v1",
+        "coverage_policy": "composite-disclosure-coverage-v1",
+        "coverage_model": "deepseek-flash",
+        "coverage_provider": "https://tokenflux.dev/v1",
+        "rrf_k": 60,
+        "rrf_top_n": 100,
+        "rerank_top_n": 10,
+        "deliver_top_n": 8
+      },
+      "trained_on": "adr0073-m3-expanded-development-v1",
+      "train_sha256": "eedcc02e6943762c139848d5555cd45098782251e0bde356f440e99f78dc4412",
+      "validation_sha256": "3552f40e6ad1f348e82abd1e8c6e23566b3a84fbb898d6104252884394c8d351",
+      "train": {
+        "positive": 25,
+        "negative": 23,
+        "scored_positive": 25,
+        "scored_negative": 23,
+        "true_positive": 23,
+        "false_positive": 0,
+        "failed": 0,
+        "unlabeled": 0
+      },
+      "validation": {
+        "positive": 10,
+        "negative": 10,
+        "scored_positive": 10,
+        "scored_negative": 10,
+        "true_positive": 10,
+        "false_positive": 0,
+        "failed": 0,
+        "unlabeled": 0
+      }
+    }
+  ]
+}
