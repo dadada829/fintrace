@@ -61,6 +61,7 @@ from app.errors import (
     InternalInvariantError,
     ValidationError,
 )
+from app.facts.metric_dict import by_code
 from app.observability.logging import get_logger
 from app.rag.calibration import corpus_digest, runtime_config
 from app.rag.evaluation import (
@@ -84,6 +85,7 @@ from app.rag.hydration import (
 )
 from app.rag.lexical import NARRATIVE_LEXICAL, TABLE_LEXICAL
 from app.rag.models import (
+    Intent,
     ParsedQuery,
     RouteChannel,
     StructuredOutcome,
@@ -249,6 +251,7 @@ async def _run_retrieval_chain(
     *,
     deadline: float,
     parser_version: str,
+    route: RouteChannel,
 ) -> _RetrievalOutcome:
     """四路 fan-out → RRF → 同次 Rerank → Hydration（ADR-0029 §4）。"""
     query = retrieval_query(parsed)
@@ -259,6 +262,19 @@ async def _run_retrieval_chain(
     if embedding is not None and getattr(embedding, "configured", False):
         embed_fn = embedding.embed_query
         model = str(embedding.model)
+
+    statement_metric = None
+    if (
+        route is RouteChannel.TABLE_FALLBACK
+        and parsed.intent is Intent.FACT_QUERY
+        and embed_fn is None
+        and not getattr(deps.rerank, "configured", False)
+        and len(allowed) == 1
+        and parsed.constraints.metric_code
+    ):
+        metric = by_code(parsed.constraints.metric_code)
+        if metric is not None and not metric.is_computed:
+            statement_metric = metric
 
     # embedding 子预算（F-08）：与 rerank 同一切分口径，约束共享查询嵌入，
     # 到期只降级向量两路——健康的词法路必须已经在跑。
@@ -275,6 +291,7 @@ async def _run_retrieval_chain(
         limits=DEFAULT_LIMITS,
         embed=embed_fn,
         deadline_monotonic=embed_deadline,
+        table_statement_metric=statement_metric,
     )
     _guard_channel_failures(fanout)
 
@@ -469,7 +486,7 @@ async def run_evidence_retrieval(
     retrieval = _RetrievalOutcome()
     if not structured_only and outcome.channel in _RETRIEVAL_ROUTES:
         retrieval = await _run_retrieval_chain(
-            deps, parsed, deadline=deadline, parser_version=parser_version
+            deps, parsed, deadline=deadline, parser_version=parser_version, route=outcome.channel
         )
 
     structured_hydration = await _hydrate_structured(

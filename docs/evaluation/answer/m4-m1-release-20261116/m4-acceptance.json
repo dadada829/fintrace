@@ -1,0 +1,42 @@
+{
+  "decision": "not_passed",
+  "scope": "M1 single authorized report direct values; isolated release rehearsal only",
+  "production_default_enabled": false,
+  "product_code_changed": false,
+  "gates": {
+    "same_candidate_identity": "passed",
+    "calibration_loading_and_application_startup": "passed",
+    "legacy_fields": "passed",
+    "in_memory_flag_baseline": "passed",
+    "actual_config_refresh_shutdown": "failed",
+    "numeric_identity": "passed",
+    "permissions_and_invalid_query": "passed",
+    "latency": "passed",
+    "zero_new_model_fees": "passed"
+  },
+  "full_request_p50_ms": 59665.09,
+  "full_request_p95_ms": 76536.7,
+  "positive_exact": "25/25",
+  "negative_refusals": "26/26",
+  "http_success": "51/51",
+  "targeted_tests_passed": 85,
+  "blocker": {
+    "requested_presentation_enabled": false,
+    "effective_presentation_enabled": true,
+    "reason": "ConfigManager static settings lock rejects file refresh for answer_presentation.enabled; direct in-memory mutation does not validate operational rollback"
+  },
+  "restart_after_file_change": "not_tested",
+  "evidence_sha256": {
+    "config-refresh-failure.json": "ecb2492659cdceb52081f8c8d0ccc802cfca948511cc20715c0860ec464b67fc",
+    "config-refresh-failure.log": "6efead9c13c6bdd237ac8685129b5db28c9f04185c8f96c8f791c9a1b22d84a9",
+    "final-audit.json": "d557486035860c181f944d0fcd96cf0ef57aa6e90bac7792b295cd57fab7a4d9",
+    "gates.json": "68f5c563538eddc9f06cf105b2bb9e3be4540525bc5b4ce21b083fc9d5fbdef8",
+    "http-results.json": "73ecdfc2a2def5b8d9315b48e9dd5980c25cfcdcb9e0bc077a3b88f2c519c3e5",
+    "http-summary.json": "9e5b78c002023ad30d6c941455cdc73260d88b5707fe71d5b3efca72fba2f25e",
+    "initial-diagnostic-timeouts.json": "39642acf9360d22217e92de2fef65fe5cf7e3345c638476761c27beab920aca1",
+    "release-tests.xml": "32705e16dc5524b30cf13e0c2f50137311c7cedef7572b6910d63ae842fe8097",
+    "restart-1-checks.json": "0cb4db8515ad8299c3a469fa029effea54c8a874e544ece4d2066cf8f131592b",
+    "restart-2-summary.json": "ce63a9713714028c4914e08c0dc0e4e6218954d97e9955b646ad3765a88080f8",
+    "runtime-identity.json": "d06f0defbffbf4f72a207c86d1a10d3d57602c1598e0f4f935e60c2b2726b9f5"
+  }
+}

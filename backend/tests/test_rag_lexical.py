@@ -176,6 +176,22 @@ class TestStatementShape:
         )
         assert stmt.compile(dialect=postgresql.dialect()).params["types"] == ["row", "intro"]
 
+    def test_statement_candidates_are_filtered_before_bm25_ranking(self) -> None:
+        _, _, tsq = build_tsquery("Total liabilities")
+        assert tsq is not None
+        candidate_id = uuid.uuid4()
+        stmt = build_lexical_stmt(
+            allowed_doc_ids={_DOC},
+            space=EvidenceSpace.TABLE,
+            limit=10,
+            tsq=tsq,
+            candidate_ids={candidate_id},
+        ).compile(dialect=postgresql.dialect())
+        sql = str(stmt)
+        assert sql.index("chunks.chunk_id = ANY") < sql.index("), scores AS")
+        assert stmt.params["candidates"] == [candidate_id]
+        assert stmt.params["docs"] == [_DOC]
+
     def test_empty_doc_scope_rejected(self) -> None:
         with pytest.raises(ValueError, match="allowed_doc_ids"):
             build_lexical_stmt(

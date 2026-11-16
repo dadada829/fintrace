@@ -27,12 +27,16 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from sqlalchemy import Float, Select, bindparam, column, func, select, text, true
+from sqlalchemy import Float, Select, and_, bindparam, column, func, select, text, true
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql.selectable import TextualSelect
 
+from app.chunking.tables import ChunkType
 from app.db.models.chunks import Chunk
+from app.db.models.ingest import Table, TableCell
+from app.facts.extractor import detect_scope
+from app.facts.metric_dict import MetricDef, normalize_label
 from app.observability.logging import get_logger
 from app.rag.bm25 import PARAMETERS, RANK_SQL, query_lexemes
 from app.rag.lexical_filter import absorbed_or_filter
@@ -183,13 +187,15 @@ def build_lexical_stmt(
     space: EvidenceSpace,
     limit: int,
     tsq: str,
+    candidate_ids: Collection[uuid.UUID] = (),
 ) -> TextualSelect:
     """在 FTS 匹配后按 BM25 排序。tsq 只接受本模块的 SQL 骨架。"""
     if not allowed_doc_ids:
         raise ValueError("allowed_doc_ids 为空：空集合不是全库（方案 F-01）")
     k1, b = PARAMETERS[space]
-    return (
-        text(RANK_SQL.format(tsq=tsq))
+    candidate_filter = "AND chunks.chunk_id = ANY(CAST(:candidates AS uuid[]))"
+    stmt = (
+        text(RANK_SQL.format(tsq=tsq, candidate_filter=candidate_filter if candidate_ids else ""))
         .bindparams(
             bindparam("docs", sorted(allowed_doc_ids)),
             bindparam("types", list(space.chunk_types)),
@@ -199,6 +205,42 @@ def build_lexical_stmt(
         )
         .columns(Chunk.chunk_id, Chunk.text, column("score", Float()))
     )
+    return stmt.bindparams(candidates=sorted(candidate_ids)) if candidate_ids else stmt
+
+
+def matches_statement_label(metric: MetricDef, label: str) -> bool:
+    label = normalize_label(label)
+    if label in {"total cost of revenue", "total cost of revenues"}:
+        label = label.removeprefix("total ")
+    return label in metric.aliases
+
+
+async def _statement_rows(
+    session: AsyncSession, doc_ids: Collection[uuid.UUID], metric: MetricDef
+) -> set[uuid.UUID]:
+    # Hydration uses the first nonempty cell as the row label. A later text cell
+    # can nominate the row here, but cannot qualify it for an answer.
+    stmt = (
+        select(Chunk.chunk_id, Table.title, TableCell.norm_text)
+        .join(Table, Table.table_id == Chunk.table_id)
+        .join(
+            TableCell,
+            and_(TableCell.table_id == Table.table_id, TableCell.row_idx == Chunk.row_idx),
+        )
+        .where(
+            Chunk.doc_id.in_(doc_ids),
+            Chunk.chunk_type == ChunkType.ROW.value,
+            Table.doc_id == Chunk.doc_id,
+            Table.statement_kind == metric.statement,
+            TableCell.value_num.is_(None),
+            TableCell.norm_text.is_not(None),
+        )
+    )
+    return {
+        chunk_id
+        for chunk_id, title, label in (await session.execute(stmt)).all()
+        if detect_scope(title) is not None and matches_statement_label(metric, label)
+    }
 
 
 def default_limit_for(space: EvidenceSpace) -> int:
@@ -207,7 +249,11 @@ def default_limit_for(space: EvidenceSpace) -> int:
 
 
 def _build_restoring_stmt(
-    *, allowed_doc_ids: Collection[uuid.UUID], space: EvidenceSpace, limit: int
+    *,
+    allowed_doc_ids: Collection[uuid.UUID],
+    space: EvidenceSpace,
+    limit: int,
+    candidate_ids: Collection[uuid.UUID] = (),
 ) -> Select:
     """恢复与查询共用一次往返；零命中仍返回一行恢复凭据。"""
     restored = (
@@ -224,6 +270,7 @@ def _build_restoring_stmt(
         space=space,
         limit=limit,
         tsq="CAST(:prepared_tsquery AS tsquery)",
+        candidate_ids=candidate_ids,
     ).lateral("ranked")
     return (
         select(ranked.c.chunk_id, ranked.c.text, ranked.c.score, restored.c.restored_mode)
@@ -283,6 +330,7 @@ async def retrieve_lexical_channel(
     allowed_doc_ids: Collection[uuid.UUID],
     space: EvidenceSpace,
     limit: int | None = None,
+    statement_metric: MetricDef | None = None,
 ) -> LexicalChannelResult:
     """一路词法召回（Narrative 或 Table 空间）。
 
@@ -309,10 +357,16 @@ async def retrieve_lexical_channel(
         )
     # 范围检查在 LOCAL 设置前完成；冻结调用方可变集合。
     docs = frozenset(allowed_doc_ids)
+    if not docs:
+        raise ValueError("allowed_doc_ids 为空：空集合不是全库（方案 F-01）")
+    candidate_ids = (
+        await _statement_rows(session, docs, statement_metric) if statement_metric else ()
+    )
     stmt = _build_restoring_stmt(
         allowed_doc_ids=docs,
         space=space,
         limit=limit,
+        candidate_ids=candidate_ids,
     )
     rows = await _retrieve_restored_rows(session, stmt, tsq=tsq, query=query)
     if any(row.chunk_id is not None and row.score is None for row in rows):

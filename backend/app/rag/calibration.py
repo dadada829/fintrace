@@ -65,13 +65,29 @@ class CalibrationMetrics(BaseModel):
         )
 
 
+class TableLexicalBinding(BaseModel):
+    """A model-free score is qualified only for direct table values."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    pipeline_sha256: str = Field(pattern=SHA256)
+    corpus_sha256: str = Field(pattern=SHA256)
+    parser_version: str = Field(min_length=1)
+    intent: Literal["fact_query"]
+    route: Literal["table_fallback"]
+    rrf_k: int = Field(gt=0)
+    rrf_top_n: int = Field(gt=0)
+    rerank_top_n: int = Field(gt=0)
+    deliver_top_n: int = Field(gt=0)
+
+
 class CalibrationEntry(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
-    scoring_path: Literal["rerank"]
-    model: str = Field(min_length=1)
+    scoring_path: Literal["rerank", "lexical"]
+    model: str | None = Field(min_length=1)
     threshold: float
-    config_ref: CalibrationBinding
+    config_ref: CalibrationBinding | TableLexicalBinding
     trained_on: str = Field(min_length=1)
     train_sha256: str = Field(pattern=SHA256)
     validation_sha256: str = Field(pattern=SHA256)
@@ -80,6 +96,11 @@ class CalibrationEntry(BaseModel):
 
     @model_validator(mode="after")
     def check_qualification(self) -> CalibrationEntry:
+        if self.scoring_path == "lexical":
+            if self.model is not None or not isinstance(self.config_ref, TableLexicalBinding):
+                raise ValueError("词法校准仅适用于无模型的表格回退")
+        elif self.model is None or not isinstance(self.config_ref, CalibrationBinding):
+            raise ValueError("重排校准须绑定文本检索和实际模型")
         # 与 protocol-adopted-v2 的单路门一致；失败/未标注不从分母中删除。
         if not self.train.qualified(20, validate=False) or not self.validation.qualified(
             10, validate=True

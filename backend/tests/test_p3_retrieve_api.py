@@ -213,9 +213,10 @@ def _install_stubs(monkeypatch, *, outcome, fanout=None, ranking=None, structure
         embed,
         deadline_monotonic=None,
         lexical_query=None,
+        table_statement_metric=None,
     ):
         del query, query_vector, model, allowed_doc_ids, limits, embed, deadline_monotonic
-        del lexical_query
+        del lexical_query, table_statement_metric
         return fanout
 
     monkeypatch.setattr(retrieve_router, "run_four_channels", _run_channels)

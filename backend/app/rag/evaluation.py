@@ -45,12 +45,13 @@ import re
 import uuid
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from enum import StrEnum
 from itertools import pairwise
 
 from app.errors import InternalInvariantError
+from app.facts.extractor import detect_scope
 from app.facts.metric_dict import by_code, match_metric
 from app.rag.facts_scope import ScopedFactView
 from app.rag.fanout import ChannelRun
@@ -64,7 +65,7 @@ from app.rag.hydration import (
     SourceFragment,
     StructuredHydration,
 )
-from app.rag.lexical import NARRATIVE_LEXICAL, TABLE_LEXICAL
+from app.rag.lexical import NARRATIVE_LEXICAL, TABLE_LEXICAL, matches_statement_label
 from app.rag.models import (
     Intent,
     NumericSlot,
@@ -867,6 +868,7 @@ _HEADER_END_LABEL_RE = re.compile(
 )
 _HEADER_YEAR_RE = re.compile(r"(?:19|20)\d{2}")
 _HEADER_CALENDAR_ANNUAL_RE = re.compile(r"年度|全年|年报|calendar\s*year", re.IGNORECASE)
+_HEADER_YEAR_ENDED_RE = re.compile(r"\b(?:fiscal\s+)?years?\s+ended\b", re.IGNORECASE)
 _HEADER_FY_RE = re.compile(r"(?<![A-Za-z])(?:fy|fiscal\s*year)\s*(?:19|20)\d{2}", re.IGNORECASE)
 # 形似日期但本模块不认识：日在前数字日期（25/01/2026）、有月份名却解析
 # 失败。遇到它们显式缺口，不退化为年份匹配（R-02）。
@@ -1134,8 +1136,29 @@ def _numeric_caliber_gap(hydrated: HydratedTable) -> str | None:
     return None
 
 
+def _consecutive_annual_spans(cells: Sequence[NumericCell]) -> dict[int, date]:
+    """Use the preceding annual column's explicit end to establish the start."""
+    annual: dict[date, int] = {}
+    for cell in cells:
+        if not _HEADER_YEAR_ENDED_RE.search(_header_text(cell.header_path)):
+            continue
+        dates, invalid = _header_date_status(cell.header_path)
+        if invalid or len(dates) != 1 or dates[0] in annual:
+            return {}
+        annual[dates[0]] = cell.col_idx
+    starts = {}
+    for prior, end in pairwise(sorted(annual)):
+        if prior.year == end.year - 1 and (prior.month, prior.day) == (end.month, end.day):
+            starts[annual[end]] = prior + timedelta(days=1)
+    return starts
+
+
 def _select_answer_cell(
-    numeric_cells: Sequence[NumericCell], parsed: ParsedQuery
+    numeric_cells: Sequence[NumericCell],
+    parsed: ParsedQuery,
+    *,
+    annual_starts: Mapping[int, date] | None = None,
+    verify_statement: bool = False,
 ) -> tuple[NumericCell | None, str | None]:
     """从 table row 的数值格里选**唯一**答案格（确定性规则，不猜）。
 
@@ -1158,7 +1181,30 @@ def _select_answer_cell(
     reasons: list[str] = []
     for cell in valued:
         ok, gap = _cell_matches_requested_period(cell, period)
-        if ok:
+        bare_year = (
+            verify_statement
+            and _header_period(cell.header_path) is None
+            and _header_years(cell.header_path) == (period.period_end.year,)
+        )
+        if bare_year and _HEADER_YEAR_RE.fullmatch(_header_text(cell.header_path)):
+            ok = cell.inline_period == (period.period_start, period.period_end)
+            gap = None if ok else "年份列头缺少与请求期间一致的原格 XBRL 上下文"
+        elif verify_statement and (
+            (bare_year and ok)
+            or (
+                cell.inline_period is not None
+                and cell.inline_period != (period.period_start, period.period_end)
+            )
+        ):
+            reasons.append("原格期间与请求期间不一致或无法核实")
+            continue
+        if ok or (
+            annual_starts
+            and period.period_start is not None
+            and annual_starts.get(cell.col_idx) == period.period_start
+            and _header_dates(cell.header_path) == (period.period_end,)
+            and _header_period(cell.header_path) == (None, period.period_end)
+        ):
             matched.append(cell)
         elif gap:
             reasons.append(gap)
@@ -1173,14 +1219,45 @@ def _select_answer_cell(
     return None, REASON_NUMERIC_CELL_AMBIGUOUS
 
 
-def _table_item(hydrated: HydratedTable, parsed: ParsedQuery) -> tuple[EvidenceItem, str | None]:
+def _table_item(
+    hydrated: HydratedTable, parsed: ParsedQuery, *, verify_statement: bool = False
+) -> tuple[EvidenceItem, str | None]:
     """table row → evidence item（身份门 + 口径门 + 期间核对都过才绑数值格）。"""
     numeric_cell: NumericCell | None = None
     gap: str | None = None
+    scope = None
+    metric = None
+    period = parsed.constraints.period
+    annual_starts: dict[int, date] = {}
     if hydrated.kind == "row":
         gap = _table_identity_gap(hydrated, parsed)
+        if gap is None and verify_statement:
+            scope = detect_scope(hydrated.table_title)
+            metric = match_metric(hydrated.row_label or "")
+            if (
+                scope is None
+                or (parsed.constraints.scope is not None and scope != parsed.constraints.scope)
+                or not parsed.constraints.metric_code
+                or metric is None
+                or metric.statement != hydrated.statement_kind
+                or metric.is_computed
+                or not matches_statement_label(metric, hydrated.row_label or "")
+                or period is None
+                or period.period_type != metric.period_type
+                or (metric.period_type.value != "point_in_time" and period.period_start is None)
+            ):
+                gap = "原表标题、指标或期间不足以核实所请求的报表口径"
         if gap is None:
-            numeric_cell, gap = _select_answer_cell(hydrated.numeric_cells, parsed)
+            cells = (
+                hydrated.statement_cells
+                if verify_statement and hydrated.statement_cells is not None
+                else hydrated.numeric_cells
+            )
+            if verify_statement and period and period.period_start is not None:
+                annual_starts = _consecutive_annual_spans(cells)
+            numeric_cell, gap = _select_answer_cell(
+                cells, parsed, annual_starts=annual_starts, verify_statement=verify_statement
+            )
         if numeric_cell is not None:
             # R-07：先验数值口径再授予资格——缺 unit/scale 是可空源数据的
             # 常态，不是"缺个单位也能交付"，更不是让 _slot_of 抛内部错误。
@@ -1190,12 +1267,23 @@ def _table_item(hydrated: HydratedTable, parsed: ParsedQuery) -> tuple[EvidenceI
     # 期间身份从**列头原文**建立（F-10：Table item 也要带可机读期间字段，
     # 只带请求窗不能证明答案格本身属于该期间）。
     span = _header_period(numeric_cell.header_path) if numeric_cell is not None else None
+    if span is None and verify_statement and numeric_cell is not None:
+        span = numeric_cell.inline_period
     if span is None and numeric_cell is not None:
         years = _header_years(numeric_cell.header_path)
         if len(years) == 1:
             span = _month_span(years[0], 1, 12)
     period_start = span[0] if span else None
     period_end = span[1] if span else None
+    if numeric_cell is not None and period_start is None:
+        period_start = annual_starts.get(numeric_cell.col_idx)
+    if (
+        verify_statement
+        and numeric_cell is not None
+        and metric is not None
+        and metric.period_type.value == "point_in_time"
+    ):
+        period_start = None
     return (
         EvidenceItem(
             evidence_id=uuid.uuid4(),
@@ -1208,6 +1296,13 @@ def _table_item(hydrated: HydratedTable, parsed: ParsedQuery) -> tuple[EvidenceI
             value_source_tier=ValueSourceTier.TABLE_CELL if numeric_cell is not None else None,
             numeric_cell_locator=_cell_locator_str(numeric_cell) if numeric_cell else None,
             table_kind=hydrated.kind,
+            metric_code=metric.code if numeric_cell is not None and metric else None,
+            scope=scope.value if numeric_cell is not None and scope else None,
+            period_type=(
+                period.period_type.value
+                if verify_statement and numeric_cell is not None and period and period.period_type
+                else None
+            ),
             period_start=period_start,
             period_end=period_end,
             pre_rerank_rank=hydrated.pre_rerank_rank,
@@ -1293,7 +1388,15 @@ def evaluate(input: EvaluationInput) -> EvidenceBundle:
     ranking = input.ranking_hydration
     retrieval_items: list[EvidenceItem] = []
     if ranking is not None:
-        retrieval_items, retrieval_gaps = _retrieval_items(ranking, parsed)
+        retrieval_items, retrieval_gaps = _retrieval_items(
+            ranking,
+            parsed,
+            verify_statement=(
+                route is RouteChannel.TABLE_FALLBACK
+                and parsed.intent is Intent.FACT_QUERY
+                and actual_scoring_path(input.chain, input.channel_runs) == PATH_LEXICAL
+            ),
+        )
         gaps.extend(retrieval_gaps)
         items.extend(retrieval_items)
         if ranking.refilled:
@@ -1457,7 +1560,7 @@ def _structured_items(input: EvaluationInput) -> tuple[list[EvidenceItem], list[
 
 
 def _retrieval_items(
-    ranking: RankingHydration, parsed: ParsedQuery
+    ranking: RankingHydration, parsed: ParsedQuery, *, verify_statement: bool = False
 ) -> tuple[list[EvidenceItem], list[str]]:
     """概率证据 → items（narrative 恒无数值；table row 按唯一性绑答案格）。"""
     items: list[EvidenceItem] = []
@@ -1498,7 +1601,7 @@ def _retrieval_items(
                     )
                 )
                 continue
-            item, gap = _table_item(hydrated, parsed)
+            item, gap = _table_item(hydrated, parsed, verify_statement=verify_statement)
             items.append(item)
             if gap is not None and hydrated.kind == "row":
                 gaps.append(f"table row {hydrated.chunk_id}: {gap}")
@@ -1712,6 +1815,18 @@ def _check_numeric(
             f"评分路径 {path} 无适用校准（score_uncalibrated）：非空候选不判充分",
             REASON_SCORE_UNCALIBRATED,
         )
+    if path == PATH_LEXICAL and (
+        len(input.parsed.constraints.allowed_doc_ids) != 1
+        or len(
+            {
+                (item.scope, item.currency, item.value * item.scale)
+                for item in valued
+                if item.value is not None and item.scale is not None
+            }
+        )
+        > 1
+    ):
+        return False, None, "表格候选数值或口径不唯一", REASON_NUMERIC_CELL_AMBIGUOUS
     relevant = [
         item
         for item in valued

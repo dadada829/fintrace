@@ -32,6 +32,7 @@ from typing import Any, Literal
 
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
+from app.facts.metric_dict import MetricDef
 from app.observability.logging import get_logger
 from app.observability.redaction import redact_text
 from app.rag.lexical import (
@@ -157,6 +158,7 @@ async def _run_lexical(
     allowed_doc_ids: frozenset[uuid.UUID],
     space: EvidenceSpace,
     limit: int,
+    statement_metric: MetricDef | None = None,
 ) -> ChannelRun:
     channel = NARRATIVE_LEXICAL if space is EvidenceSpace.NARRATIVE else TABLE_LEXICAL
     try:
@@ -167,6 +169,7 @@ async def _run_lexical(
                 allowed_doc_ids=allowed_doc_ids,
                 space=space,
                 limit=limit,
+                statement_metric=statement_metric,
             )
     except Exception as exc:  # noqa: BLE001 — 单路故障必须隔离成状态，不拖死其余路
         return ChannelRun(
@@ -331,6 +334,7 @@ async def run_four_channels(
     embed: EmbedFn | None = None,
     deadline_monotonic: float | None = None,
     lexical_query: str | None = None,
+    table_statement_metric: MetricDef | None = None,
 ) -> FanoutResult:
     """并发跑四路（每路独立会话，同一汇合点收集）。embedding 失败只拖倒 vector。
 
@@ -374,6 +378,7 @@ async def run_four_channels(
             allowed_doc_ids=docs,
             space=EvidenceSpace.TABLE,
             limit=limits[TABLE_LEXICAL],
+            statement_metric=table_statement_metric,
         ),
     ]
     if not model_ready:

@@ -1,0 +1,19 @@
+{
+  "scope": "ADR0073 M4 for M1 single authorized report direct numeric answers only",
+  "authorization": "User confirmed this scope, full request p95 <= 120 seconds, and zero new model fees in the current chat on 2026-11-16 Asia/Shanghai",
+  "pipeline_sha256": "6c8c28053f70c1a34a42b1acd8cafa39d03b657dbe71ff230a060fc5d50b1e28",
+  "corpus_sha256": "cb75c226dcaf610f2e23e253317e21b6d474c4dd95598b7a27bbd3c799db8bf3",
+  "calibration_sha256": "47779de574e5336eba4924048ed1a0e1b1931fe1ed7b0039f7bf76213d7525c5",
+  "sample_identity": "Reuse the M1 frozen 25 positives, 25 negatives, and one wrong calendar period regression; no new independence claim",
+  "full_request_p95_ms_max": 120000,
+  "new_model_calls_max": 0,
+  "new_model_fees_cny_max": "0",
+  "wrong_numeric_deliveries_max": 0,
+  "positive_exact_required": 25,
+  "negative_refusals_required": 26,
+  "unauthorized_status_required": 403,
+  "process_starts_required": 2,
+  "rollback": "Disable answer_presentation with answer_synthesis disabled; response must match the legacy renderer",
+  "production": "User explicitly limited this acceptance to the isolated release rehearsal in the current chat; production remains disabled",
+  "record_timing": "This file records the previously confirmed user gates after initial probes began; it is not a pre-run registration receipt"
+}

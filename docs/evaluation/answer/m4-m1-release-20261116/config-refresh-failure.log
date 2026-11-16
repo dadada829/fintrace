@@ -1,0 +1,20 @@
+config_refresh_rejected
+Traceback (most recent call last):
+  File "C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\answer_m4_m1_release.py", line 243, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "D:\develop\Miniconda3\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "D:\develop\Miniconda3\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "D:\develop\Miniconda3\Lib\asyncio\base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\answer_m4_m1_release.py", line 171, in main
+    await presentation_enabled(False)
+  File "C:\Users\wyh30\.zcode\workspace\default\fintrace\scripts\answer_m4_m1_release.py", line 125, in presentation_enabled
+    assert manager.file.answer_presentation.enabled == enabled
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

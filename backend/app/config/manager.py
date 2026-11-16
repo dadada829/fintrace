@@ -41,6 +41,8 @@ _OVERRIDABLE_EXACT: frozenset[str] = frozenset(
         "http.request_timeout_s",
         "health.timeout_s",
         "storage.min_free_mb",
+        # M1 展示由每次请求读取；允许运行时关停，不改变模型或校准身份。
+        "answer_presentation.enabled",
         "llm.model",
         "llm.timeout_s",
         "llm.probe_on_ready",

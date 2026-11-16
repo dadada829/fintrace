@@ -26,7 +26,7 @@ import pytest
 
 from app.api.schemas.retrieve import bundle_to_model
 from app.errors import ErrorCode, InternalInvariantError
-from app.facts.models import Scope
+from app.facts.models import PeriodType, Scope
 from app.facts.query import FactSource, FactView
 from app.rag.evaluation import (
     BUNDLE_SCHEMA_VERSION,
@@ -1468,6 +1468,140 @@ def _table_fallback_input(
         channel_runs=_channel_runs(),
         chain=_chain(rrf, rerank_items=chain_rerank_items),
     )
+
+
+@pytest.mark.parametrize(
+    ("title", "kind", "label", "expected"),
+    [
+        ("合并利润表", "income_statement", "营业收入", True),
+        ("母公司利润表", "income_statement", "营业收入", False),
+        ("合并现金流量表", "cash_flow", "营业收入", False),
+        ("合并利润表", "income_statement", "营业收入变化", False),
+    ],
+)
+def test_table_lexical_calibration_checks_source_statement(title, kind, label, expected):
+    hydrated = _table_row_hydrated()
+    cell = replace(hydrated.numeric_cells[0], header_path=("2024年1月1日至2024年12月31日",))
+    row = replace(
+        hydrated,
+        table_title=title,
+        statement_kind=kind,
+        row_label=label,
+        numeric_cells=(cell,),
+        channel_scores={"table_lexical": 7.0},
+    )
+    parsed = analyze(
+        "营业收入是多少",
+        explicit=ExplicitConstraints(
+            allowed_doc_ids=[DOC],
+            entity_id=ENTITY,
+            metric_code="total_revenue",
+            scope=Scope.CONSOLIDATED,
+            period_start=date(2024, 1, 1),
+            period_end=date(2024, 12, 31),
+            period_type=PeriodType.DURATION,
+        ),
+    )
+    registry = CalibrationRegistry()
+    registry.register(ScoreCalibration("lexical", min_relevant_score=1.0))
+    input = _table_fallback_input(row, parsed, chain_rerank_items=[])
+    result = evaluate(
+        replace(input, calibrations=registry, channel_runs=_channel_runs(vector_failed=True))
+    )
+    assert bool(result.answer_slots) is expected
+    if expected:
+        (item,) = [i for i in result.items if i.value_source_tier is ValueSourceTier.TABLE_CELL]
+        assert item.scope == "consolidated"
+        assert item.period_type == "duration"
+
+
+@pytest.mark.parametrize(
+    ("prior_header", "expected"),
+    [("Year Ended December 31, 2023", True), ("December 31, 2023", False)],
+)
+def test_table_lexical_annual_start_requires_prior_annual_end(prior_header, expected):
+    row = _table_row_hydrated()
+    cell = row.numeric_cells[0]
+    row = replace(
+        row,
+        table_title="Consolidated Statements of Income",
+        statement_kind="income_statement",
+        row_label="Total cost of revenue",
+        channel_scores={"table_lexical": 7.0},
+        numeric_cells=(
+            replace(cell, header_path=("Year Ended December 31, 2024",)),
+            replace(cell, col_idx=2, header_path=(prior_header,)),
+        ),
+    )
+    parsed = analyze(
+        "Total cost of revenue",
+        explicit=ExplicitConstraints(
+            allowed_doc_ids=[DOC],
+            entity_id=ENTITY,
+            metric_code="cost_of_revenue",
+            scope=Scope.CONSOLIDATED,
+            period_start=date(2024, 1, 1),
+            period_end=date(2024, 12, 31),
+            period_type=PeriodType.DURATION,
+        ),
+    )
+    registry = CalibrationRegistry()
+    registry.register(ScoreCalibration("lexical", min_relevant_score=1.0))
+    input = _table_fallback_input(row, parsed, chain_rerank_items=[])
+    result = evaluate(
+        replace(input, calibrations=registry, channel_runs=_channel_runs(vector_failed=True))
+    )
+    assert bool(result.answer_slots) is expected
+    if expected:
+        (item,) = [i for i in result.items if i.value_source_tier is ValueSourceTier.TABLE_CELL]
+        assert item.period_start == date(2024, 1, 1)
+
+
+@pytest.mark.parametrize(
+    ("inline_end", "requested_end", "expected"),
+    [
+        (None, date(2024, 12, 31), False),
+        (date(2024, 10, 31), date(2024, 12, 31), False),
+        (date(2024, 10, 31), date(2024, 10, 31), True),
+    ],
+)
+def test_lexical_year_only_column_requires_the_source_instant(inline_end, requested_end, expected):
+    row = _table_row_hydrated()
+    cell = replace(
+        row.numeric_cells[0],
+        header_path=("2024",),
+        inline_period=(None, inline_end) if inline_end else None,
+    )
+    row = replace(
+        row,
+        table_title="Consolidated Balance Sheets",
+        statement_kind="balance_sheet",
+        row_label="Total assets",
+        channel_scores={"table_lexical": 7.0},
+        numeric_cells=(cell,),
+    )
+    parsed = analyze(
+        "Total assets",
+        explicit=ExplicitConstraints(
+            allowed_doc_ids=[DOC],
+            entity_id=ENTITY,
+            metric_code="total_assets",
+            scope=Scope.CONSOLIDATED,
+            period_end=requested_end,
+            period_type=PeriodType.POINT_IN_TIME,
+        ),
+    )
+    registry = CalibrationRegistry()
+    registry.register(ScoreCalibration("lexical", min_relevant_score=1.0))
+    source = _table_fallback_input(row, parsed, chain_rerank_items=[])
+    result = evaluate(
+        replace(source, calibrations=registry, channel_runs=_channel_runs(vector_failed=True))
+    )
+    assert bool(result.answer_slots) is expected
+    if expected:
+        (item,) = [i for i in result.items if i.value_source_tier is ValueSourceTier.TABLE_CELL]
+        assert item.period_start is None
+        assert item.period_end == requested_end
 
 
 def _register_rerank_calibration(monkeypatch) -> None:

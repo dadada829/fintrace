@@ -121,6 +121,34 @@ def test_composite_calibration_loads_without_qualifying_m2(tmp_path):
     )
 
 
+def test_table_lexical_artifact_cannot_calibrate_text_or_model_paths(tmp_path):
+    payload = synthetic_artifact()
+    entry = payload["entries"][0]
+    entry.update(scoring_path="lexical", model=None)
+    binding = entry["config_ref"]
+    for name in (
+        "embedding_model",
+        "embedding_dim",
+        "embedding_provider",
+        "rerank_provider",
+        "coverage_policy",
+        "coverage_model",
+        "coverage_provider",
+    ):
+        del binding[name]
+    binding.update(intent="fact_query", route="table_fallback")
+    path, digest = write_artifact(tmp_path, payload)
+    registry = load_calibrations(str(path), digest)
+    assert registry.lookup("lexical", config_ref=binding)
+    assert registry.lookup("rerank", model="fake-rerank", config_ref=binding) is None
+    assert (
+        registry.lookup(
+            "lexical", config_ref={**binding, "intent": "text_evidence", "route": "text_retrieval"}
+        )
+        is None
+    )
+
+
 def test_failed_dev_never_exports_and_cannot_change_train_threshold():
     train = fit(
         rows("train"), binding(), path="rerank", dataset_id="synthetic", source_sha="c" * 64

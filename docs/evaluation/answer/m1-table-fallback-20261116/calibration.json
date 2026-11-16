@@ -1,0 +1,45 @@
+{
+  "schema_version": "score-calibration-artifact-v2",
+  "gate_ref": "p3-calibration-gates-v2",
+  "entries": [
+    {
+      "scoring_path": "lexical",
+      "model": null,
+      "threshold": 2.2161776530430135,
+      "config_ref": {
+        "pipeline_sha256": "6c8c28053f70c1a34a42b1acd8cafa39d03b657dbe71ff230a060fc5d50b1e28",
+        "corpus_sha256": "cb75c226dcaf610f2e23e253317e21b6d474c4dd95598b7a27bbd3c799db8bf3",
+        "parser_version": "0.1.0",
+        "intent": "fact_query",
+        "route": "table_fallback",
+        "rrf_k": 60,
+        "rrf_top_n": 100,
+        "rerank_top_n": 10,
+        "deliver_top_n": 8
+      },
+      "trained_on": "adr0073-m1-table-lexical-20261116-v5",
+      "train_sha256": "9ee6020bb7d10fb720e9f4075ad97bb08a2feceece26e56c93e8f4dc096a4200",
+      "validation_sha256": "5d85e2fad0ea4917658bfada32ce91b9d2b0c1d8262c7d340f6b80393e34daf6",
+      "train": {
+        "positive": 56,
+        "negative": 56,
+        "scored_positive": 56,
+        "scored_negative": 56,
+        "true_positive": 37,
+        "false_positive": 0,
+        "failed": 0,
+        "unlabeled": 0
+      },
+      "validation": {
+        "positive": 25,
+        "negative": 25,
+        "scored_positive": 25,
+        "scored_negative": 25,
+        "true_positive": 25,
+        "false_positive": 0,
+        "failed": 0,
+        "unlabeled": 0
+      }
+    }
+  ]
+}

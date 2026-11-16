@@ -35,6 +35,7 @@ import re
 import uuid
 from collections.abc import Awaitable, Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from datetime import date
 from decimal import Decimal
 from enum import StrEnum
 from typing import Any, Generic, TypeVar
@@ -159,6 +160,7 @@ class NumericCell:
     raw_text: str | None
     header_path: tuple[str, ...]
     locator: SourceLocator
+    inline_period: tuple[date | None, date] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -211,6 +213,9 @@ class HydratedTable:
     channel_ranks: Mapping[str, int] = field(default_factory=dict)
     channel_scores: Mapping[str, float] = field(default_factory=dict)
     context_fragments: tuple[SourceFragment, ...] = ()
+    table_title: str | None = None
+    statement_kind: str | None = None
+    statement_cells: tuple[NumericCell, ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -316,6 +321,8 @@ class LoadedTable:
     currency: str | None
     page_no: int | None
     source_pages: Mapping[str, object] | None
+    statement_kind: str | None = None
+    extraction_metadata: Mapping[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)
@@ -813,6 +820,40 @@ def _row_chunk_quote(cells: Sequence[LoadedCell]) -> str:
     )
 
 
+def _inline_cell_period(
+    evidence: Mapping[str, Any], row: int, col: int
+) -> tuple[date | None, date] | None:
+    bindings = evidence.get("cells", {}).get(f"{row},{col}", [])
+    if len(bindings) != 1 or bindings[0].get("hidden"):
+        return None
+    attrs = dict(bindings[0]["attributes"])
+    contexts = evidence.get("contexts", {}).get(attrs.get("contextref"), [])
+    if len(contexts) != 1:
+        return None
+    namespace = "http://www.xbrl.org/2003/instance"
+    periods = [
+        node
+        for node in contexts[0].get("children", [])
+        if node["namespace"] == namespace and node["tag"].rsplit(":", 1)[-1] == "period"
+    ]
+    if len(periods) != 1:
+        return None
+    children = periods[0]["children"]
+    try:
+        dates = {
+            node["tag"].rsplit(":", 1)[-1]: date.fromisoformat(node["text"].strip())
+            for node in children
+            if node["namespace"] == namespace
+        }
+    except ValueError:
+        return None
+    if len(children) == 1 and "instant" in dates:
+        return None, dates["instant"]
+    if len(children) == 2 and dates.keys() == {"startdate", "enddate"}:
+        return dates["startdate"], dates["enddate"]
+    return None
+
+
 def _hydrate_table_row(
     chunk: LoadedChunk,
     ranked: RankedItem,
@@ -860,6 +901,17 @@ def _hydrate_table_row(
         for cell in cells
         if cell.value_num is not None
     )
+    roles = table.extraction_metadata.get("source_column_roles", {})
+    contexts = table.extraction_metadata.get("inline_scope_contexts", {})
+    inline = table.extraction_metadata.get("inline_source_evidence", {})
+    if inline.get("source_sha256") != document.file_hash:
+        inline = {}
+    statement_cells = tuple(
+        replace(cell, inline_period=_inline_cell_period(inline, cell.row_idx, cell.col_idx))
+        for cell in numeric_cells
+        if roles.get(str(cell.col_idx)) not in {"note_reference", "entity_subset"}
+        and not contexts.get(f"{cell.row_idx},{cell.col_idx}", {}).get("dimensions")
+    )
     pages, bboxes, origin = _row_source_mapping(table, chunk.row_idx)
     fragment = _fragment(
         document,
@@ -878,6 +930,9 @@ def _hydrate_table_row(
             table_ordinal=table.ordinal,
             table_anchor=table_anchor,
             row_label=label_cell.norm_text,
+            table_title=table.title,
+            statement_kind=table.statement_kind,
+            statement_cells=statement_cells,
             numeric_cells=numeric_cells,
             period_headers=_period_headers([c for c in cells if c.value_num is not None]),
             unit=table.unit,
@@ -1336,6 +1391,8 @@ async def load_hydration_snapshot(
                     Table.doc_id,
                     Table.ordinal,
                     Table.title,
+                    Table.statement_kind,
+                    Table.extract_quality,
                     Table.unit,
                     Table.scale,
                     Table.currency,
@@ -1350,6 +1407,8 @@ async def load_hydration_snapshot(
                 doc_id=row.doc_id,
                 ordinal=row.ordinal,
                 title=row.title,
+                statement_kind=row.statement_kind,
+                extraction_metadata=row.extract_quality or {},
                 unit=row.unit,
                 scale=row.scale,
                 currency=row.currency,

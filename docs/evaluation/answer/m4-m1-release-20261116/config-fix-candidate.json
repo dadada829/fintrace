@@ -1,0 +1,25 @@
+{
+  "candidate": "adr0073-m4-m1-config-refresh-20261116-v1",
+  "change": "Only allow answer_presentation.enabled in existing runtime whitelist",
+  "config_manager_sha256": "47468ab9cae94f246a895081d0f88393c8278930029cd1ba9e4bef9401295101",
+  "diff_against_prechange_base": "diff --git a/backend/app/config/manager.py b/backend/app/config/manager.py\nindex 2d2570f2..76f46cfc 100644\n--- a/backend/app/config/manager.py\n+++ b/backend/app/config/manager.py\n@@ -41,6 +41,8 @@ _OVERRIDABLE_EXACT: frozenset[str] = frozenset(\n         \"http.request_timeout_s\",\n         \"health.timeout_s\",\n         \"storage.min_free_mb\",\n+        # M1 展示由每次请求读取；允许运行时关停，不改变模型或校准身份。\n+        \"answer_presentation.enabled\",\n         \"llm.model\",\n         \"llm.timeout_s\",\n         \"llm.probe_on_ready\",\n",
+  "previous_frozen_files_unchanged": {
+    "backend/app/api/routers/upload_product.py": "9dcbbce4a078d149532f0eb1a469aac6b90083f8b7da49dffb30695a71f77ac3",
+    "backend/app/answer/service.py": "430041dbc69c797ac4ffe87693b3fb283e15b64e4ddccf1b531024820fa30d35",
+    "backend/config.yaml": "3189134960396b85d23910ae1dacb2ee6e9c92b5a7a0d5ad2a8b4dc126b25dcb",
+    "backend/uv.lock": "e2926f353665ef49d1536e3dff9252c1bebef60bc26e68214f5b69f11d2266b3"
+  },
+  "reused_full_request_result": {
+    "path": "http-summary.json",
+    "sha256": "9e5b78c002023ad30d6c941455cdc73260d88b5707fe71d5b3efca72fba2f25e",
+    "p50_ms": 59665.09,
+    "p95_ms": 76536.7,
+    "status": "historical result reused by scoped impact analysis, not a new measurement"
+  },
+  "new_measurements": [
+    "129 targeted tests",
+    "real file-refresh on/off/on product requests",
+    "two separate process starts"
+  ],
+  "production_enabled": false
+}

@@ -351,6 +351,73 @@ class TestConfigManager:
         assert manager.file.logging.level == "WARNING"
 
     @pytest.mark.asyncio
+    @pytest.mark.parametrize("initial", [False, True])
+    async def test_presentation_file_refresh_survives_static_lock(
+        self, tmp_path: Path, initial: bool
+    ) -> None:
+        path = tmp_path / "config.yaml"
+        path.write_text(
+            yaml.safe_dump({"answer_presentation": {"enabled": initial}}), encoding="utf-8"
+        )
+        manager = ConfigManager(make_env(config_file=str(path)))
+        manager.lock_static_settings()
+
+        path.write_text(
+            yaml.safe_dump({"answer_presentation": {"enabled": not initial}}), encoding="utf-8"
+        )
+        await manager.refresh(with_db=False)
+
+        assert manager.file.answer_presentation.enabled is not initial
+        assert manager.file.answer_synthesis.enabled is False
+        assert "answer_presentation.enabled" in manager.effective_dict()["overridable_keys"]
+
+    def test_presentation_override_keeps_type_validation_and_static_boundaries(
+        self, tmp_path: Path
+    ) -> None:
+        manager = ConfigManager(make_env(), file_config=make_config_file(tmp_path))
+        manager.lock_static_settings()
+        manager.apply_overrides({"answer_presentation.enabled": True})
+        assert manager.file.answer_presentation.enabled is True
+        manager.apply_overrides({"answer_presentation.enabled": "invalid"})
+        assert manager.file.answer_presentation.enabled is True
+        assert manager.overrides == {"answer_presentation.enabled": True}
+        manager.apply_overrides({"answer_presentation.enabled": False})
+        assert manager.file.answer_presentation.enabled is False
+        for key in (
+            "answer_synthesis.enabled",
+            "answer_synthesis.text_evidence_enabled",
+            "answer_synthesis.composite_enabled",
+            "retrieval.calibration_file",
+            "ingest.product_models_enabled",
+        ):
+            assert not is_overridable(key), key
+
+    @pytest.mark.asyncio
+    async def test_presentation_switch_cannot_refresh_alongside_static_change(
+        self, tmp_path: Path
+    ) -> None:
+        path = tmp_path / "config.yaml"
+        path.write_text(
+            yaml.safe_dump({"answer_presentation": {"enabled": True}}), encoding="utf-8"
+        )
+        manager = ConfigManager(make_env(config_file=str(path)))
+        manager.lock_static_settings()
+        path.write_text(
+            yaml.safe_dump(
+                {
+                    "answer_presentation": {"enabled": False},
+                    "answer_synthesis": {"enabled": True},
+                }
+            ),
+            encoding="utf-8",
+        )
+
+        await manager.refresh(with_db=False)
+
+        assert manager.file.answer_presentation.enabled is True
+        assert manager.file.answer_synthesis.enabled is False
+
+    @pytest.mark.asyncio
     async def test_refresh_keeps_last_known_good_overrides_when_db_unavailable(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:

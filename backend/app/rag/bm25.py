@@ -75,6 +75,7 @@ WITH corpus AS (
     WHERE chunks.doc_id = ANY(CAST(:docs AS uuid[]))
       AND chunks.chunk_type = ANY(CAST(:types AS varchar[]))
       AND chunks.content_tsv @@ {tsq}
+      {candidate_filter}
 ), scores AS (
     SELECT document.chunk_id,
            sum(idf.weight * term.tf * (:k1 + 1)

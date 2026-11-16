@@ -1,0 +1,43 @@
+{
+  "decision": "passed_isolated_M1_release_rehearsal",
+  "candidate": "adr0073-m4-m1-config-refresh-20261116-v1",
+  "production_enabled": false,
+  "previous_failed_receipt": "m4-acceptance.json",
+  "scope": "single authorized report direct numeric answers; M1 only",
+  "new_verification": {
+    "targeted_tests_passed": 129,
+    "process_starts_passed": 2,
+    "real_report_on_off_on_cycles": 4,
+    "distinct_issuers": 3,
+    "file_refreshes_applied": 8,
+    "invalid_auth_status": 401,
+    "invalid_query_status": 422,
+    "new_model_calls": 0,
+    "new_fees_cny": "0",
+    "ledger_cny": "52.71359218"
+  },
+  "reused_by_change_impact": {
+    "full_http_success": "51/51",
+    "positive_exact": "25/25",
+    "negative_refusals": "26/26",
+    "unauthorized_status": 403,
+    "p50_ms": 59665.09,
+    "p95_ms": 76536.7,
+    "request_p95_limit_ms": 120000,
+    "source": "http-summary.json",
+    "reason": "Config whitelist only; unchanged default config, pipeline, calibration and corpus; new checks verify configuration equality except switch and stable answer equivalence across refresh"
+  },
+  "operational_boundary": "Apply YAML then explicitly await ConfigManager.refresh(with_db=False) in the running application; no new public management endpoint or automatic file watcher; existing in-flight requests are not recalled",
+  "config_manager_sha256": "47468ab9cae94f246a895081d0f88393c8278930029cd1ba9e4bef9401295101",
+  "pipeline_sha256": "6c8c28053f70c1a34a42b1acd8cafa39d03b657dbe71ff230a060fc5d50b1e28",
+  "corpus_sha256": "cb75c226dcaf610f2e23e253317e21b6d474c4dd95598b7a27bbd3c799db8bf3",
+  "calibration_sha256": "47779de574e5336eba4924048ed1a0e1b1931fe1ed7b0039f7bf76213d7525c5",
+  "evidence_sha256": {
+    "config-fix-candidate.json": "8b703710c191e4eea753389648aac51cddf59107c8760ec8e4e6e40e4d54d098",
+    "config-fix-tests.xml": "4d133108f07e14e5f310514a6cce1220c84c273dfc038d819b092192c37c098a",
+    "config-fix-refresh-receipts.json": "23ab71692bdafde074c1cd07c37d72335ad70601f260ad1d0b572051ee96d1be",
+    "config-fix-start-1-summary.json": "9279ca1ad3f3e72260a211af5f4c1fac0b2bd994bccfa72866177373c53d538e",
+    "config-fix-start-2-summary.json": "984405dbf174428d9c6d1bede50d774eab67b75527ea894f7db3dcf9710ef808",
+    "http-summary.json": "9e5b78c002023ad30d6c941455cdc73260d88b5707fe71d5b3efca72fba2f25e"
+  }
+}
