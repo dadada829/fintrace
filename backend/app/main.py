@@ -49,6 +49,7 @@ from app.api.routers import (
     governance,
     health,
     meta,
+    preparations,
     retrieve,
     run_views,
     runs,
@@ -82,6 +83,7 @@ from app.health.service import HealthService
 from app.ingest.jobs import IngestRuntime
 from app.llm.client import LLMClient, get_llm_or_none, init_llm, reset_llm
 from app.observability.logging import get_logger, setup_logging
+from app.preparation.assembly import assemble as assemble_preparation
 from app.rag.calibration import load_calibrations
 from app.rerank.client import RerankClient, get_rerank_or_none, init_rerank, reset_rerank
 from app.runs.runtime import RunsRuntime
@@ -310,6 +312,7 @@ def create_app(
         else:
             app.state.governance = None
         app.state.acquisition = None
+        app.state.preparation = None
         app.state.runs = None
         try:
             if engine is not None:
@@ -339,9 +342,19 @@ def create_app(
                 app.state.acquisition.set_waker(app.state.runs.wake_worker)
             if app.state.runs is not None and manager.file.runs.inline_worker:
                 app.state.runs.start_inline_worker()
+            if governance_runtime is not None and app.state.ingest is not None:
+                app.state.preparation = await assemble_preparation(
+                    governance_runtime.factory,
+                    app.state.ingest.factory,
+                    manager.file,
+                    acquisition=app.state.acquisition,
+                    facts=app.state.facts,
+                )
             _logger.info("app_started", extra={"health_checks": registry.names()})
             yield
         finally:
+            if app.state.preparation is not None:
+                await app.state.preparation.close()
             # 先让执行中的步骤收尾，再关闭它们依赖的 MCP、下载和 P1 客户端。
             if app.state.runs is not None:
                 await app.state.runs.close()
@@ -373,6 +386,7 @@ def create_app(
     app.state.config = manager
     app.state.calibrations = calibrations
     app.state.p7_enabled = manager.file.p7.enabled
+    app.state.preparation_enabled = manager.file.preparation.enabled
     app.state.started_at_monotonic = started_at
 
     _register_middleware(app, manager, settings)
@@ -570,6 +584,7 @@ def _register_routes(app: FastAPI, manager: ConfigManager) -> None:
     app.include_router(governance.router, prefix=prefix)
     # P7 读取面：路由常挂；缺少 P6 治理运行时/身份时由依赖 fail-closed。
     app.include_router(run_views.router, prefix=prefix)
+    app.include_router(preparations.router, prefix=prefix)
 
 
 def get_app_config() -> ConfigManager:

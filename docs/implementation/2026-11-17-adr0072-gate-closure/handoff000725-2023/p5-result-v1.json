@@ -1,0 +1,154 @@
+{
+  "database": "fintrace_acq_gates_20261117",
+  "readonly_database": "fintrace_acq_read_20261117",
+  "run_id": "62964d3c-1df7-4551-94c9-62ca11454e0e",
+  "doc_id": "49736897-b558-4588-bc52-125c87cd8c7d",
+  "original_sha256": "eef1ea3583fd9c7a82ba863dcc765ef486f298f14ebfaf39bfdd084e942af389",
+  "binding_fingerprint": "ef402b42433000300ea7679ce529e8ffe19cae150fcb0a58f23ad6e2da478491",
+  "source_fact_job": {
+    "job_id": "52125fa8-84e0-41d6-8741-2cdb45c7b784",
+    "doc_id": "49736897-b558-4588-bc52-125c87cd8c7d",
+    "status": "succeeded",
+    "producer_version": "upload-facts-v2",
+    "producer_sha256": "e868b4fc2e31e4b86a3ad80c50db058f2de8ca0230fb3b44d17dd449f9882643",
+    "source_file_sha256": "eef1ea3583fd9c7a82ba863dcc765ef486f298f14ebfaf39bfdd084e942af389",
+    "source_snapshot_sha256": "f1d290708bdf641863c0491adc46827a7462b8f3a37b6321f812649e15fecc8b",
+    "entity_id": "73a6811a-0ee9-466d-911b-7d448773b156",
+    "entity_namespace": "cn-szse",
+    "entity_value": "000725",
+    "reason": "completed_with_gaps",
+    "issuer_evidence": {
+      "reason": "verified_acquisition_identity",
+      "version": "acquisition-fact-issuer-v1",
+      "evidence": [
+        {
+          "kind": "cn-security-code",
+          "page": 10,
+          "value": "000725"
+        },
+        {
+          "kind": "cn-exchange",
+          "page": 10,
+          "value": "cn-szse"
+        }
+      ],
+      "identity": {
+        "name": "京东方Ａ",
+        "value": "000725",
+        "namespace": "cn-szse"
+      },
+      "acquisition": {
+        "binding_id": "e5076692-bd34-4448-a4b7-2a382d560f2d",
+        "file_sha256": "eef1ea3583fd9c7a82ba863dcc765ef486f298f14ebfaf39bfdd084e942af389",
+        "name_source": "frozen official issuer directory; display name",
+        "acquisition_id": "1f24386f-d3e5-444d-aafe-7443b637f3a1",
+        "verification_sha256": "6c8c3e8d14b7abce6ecd7ee13d3e124c2f008cffe8998821a030ed2d916f0474",
+        "verification_version": "acquisition-content-v1",
+        "directory_record_sha256": "964b22a289be6175aea2f6608e6d3924ede77435f423f8858228e441eadf7615",
+        "source_execution_config": {
+          "source_deployment_id": "7e3d85ae7aa349b1848ec408b8099360",
+          "source_manifest_file": "C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\var\\acquisition-20261108\\source-deployment-v2.json",
+          "source_manifest_sha256": "5bc47328825013bb0c1e0b25bdf6f50e0a43abdb1cef6bd9f6ad61e8f17e2095"
+        }
+      }
+    },
+    "confirmation": null,
+    "attempt": 1,
+    "result": {
+      "commit": {
+        "gaps": 13,
+        "written": 97,
+        "duplicates": 41,
+        "superseded": 0,
+        "conflict_details": [
+          "investment_income 2023-12-31 '投资收益'：同批已有同口径事实（值 810709642 ≠ 702555344），保留先到者",
+          "investment_income 2022-12-31 '投资收益'：同批已有同口径事实（值 6094267884 ≠ 528103680），保留先到者",
+          "investment_income 2023-12-31 '投资收益'：同批已有同口径事实（值 810709642 ≠ 702555344），保留先到者",
+          "investment_income 2022-12-31 '投资收益'：同批已有同口径事实（值 6094267884 ≠ 528103680），保留先到者",
+          "investment_income 2023-12-31 '投资收益'：同批已有同口径事实（值 1991483354 ≠ 429364809），保留先到者",
+          "investment_income 2022-12-31 '投资收益'：同批已有同口径事实（值 1934087931 ≠ 328861860），保留先到者"
+        ],
+        "unresolved_cells": 0,
+        "duplicate_details": [
+          "property_plant_equipment 2023-12-31 '固定资产'：库内已有同值事实，保留先到者",
+          "intangible_assets 2023-12-31 '无形资产'：库内已有同值事实，保留先到者",
+          "goodwill 2023-12-31 '商誉'：库内已有同值事实，保留先到者",
+          "deferred_tax_assets 2023-12-31 '递延所得税资产'：库内已有同值事实，保留先到者",
+          "short_term_borrowings 2023-12-31 '短期借款'：同批同值重复，保留先到者",
+          "short_term_borrowings 2022-12-31 '短期借款'：同批同值重复，保留先到者",
+          "accounts_payable 2023-12-31 '应付账款'：同批同值重复，保留先到者",
+          "accounts_payable 2022-12-31 '应付账款'：同批同值重复，保留先到者",
+          "contract_liabilities 2023-12-31 '合同负债'：同批同值重复，保留先到者",
+          "contract_liabilities 2022-12-31 '合同负债'：同批同值重复，保留先到者",
+          "other_payables 2023-12-31 '其他应付款'：同批同值重复，保留先到者",
+          "other_payables 2022-12-31 '其他应付款'：同批同值重复，保留先到者",
+          "cash_and_equivalents 2023-12-31 '货币资金'：库内已有同值事实，保留先到者",
+          "accounts_receivable_net 2023-12-31 '应收账款'：库内已有同值事实，保留先到者",
+          "other_receivables 2023-12-31 '其他应收款'：库内已有同值事实，保留先到者",
+          "inventories 2023-12-31 '存货'：库内已有同值事实，保留先到者",
+          "other_current_assets 2023-12-31 '其他流动资产'：库内已有同值事实，保留先到者",
+          "total_assets 2023-12-31 '资产合计'：库内已有同值事实，保留先到者",
+          "property_plant_equipment 2023-12-31 '固定资产'：库内已有同值事实，保留先到者",
+          "intangible_assets 2023-12-31 '无形资产'：库内已有同值事实，保留先到者",
+          "accounts_payable 2023-12-31 '应付账款'：库内已有同值事实，保留先到者",
+          "contract_liabilities 2023-12-31 '合同负债'：库内已有同值事实，保留先到者",
+          "other_payables 2023-12-31 '其他应付款'：库内已有同值事实，保留先到者",
+          "total_liabilities 2023-12-31 '负债合计'：库内已有同值事实，保留先到者",
+          "long_term_debt 2023-12-31 '长期借款'：库内已有同值事实，保留先到者",
+          "deferred_tax_liabilities 2023-12-31 '递延所得税负债'：库内已有同值事实，保留先到者",
+          "other_long_term_liabilities 2023-12-31 '其他非流动负债'：库内已有同值事实，保留先到者",
+          "marketing 2023-12-31 '销售费用'：同批同值重复，保留先到者",
+          "marketing 2022-12-31 '销售费用'：同批同值重复，保留先到者",
+          "general_and_administrative 2023-12-31 '管理费用'：同批同值重复，保留先到者",
+          "general_and_administrative 2022-12-31 '管理费用'：同批同值重复，保留先到者",
+          "research_and_development 2023-12-31 '研发费用'：同批同值重复，保留先到者",
+          "research_and_development 2022-12-31 '研发费用'：同批同值重复，保留先到者",
+          "interest_expense 2023-12-31 '其中：利息费用'：同批同值重复，保留先到者",
+          "interest_expense 2022-12-31 '其中：利息费用'：同批同值重复，保留先到者",
+          "interest_income 2023-12-31 '利息收入'：同批同值重复，保留先到者",
+          "interest_income 2022-12-31 '利息收入'：同批同值重复，保留先到者",
+          "investment_income 2023-12-31 '投资收益'：同批同值重复，保留先到者",
+          "investment_income 2022-12-31 '投资收益'：同批同值重复，保留先到者",
+          "provision_for_credit_losses 2023-12-31 '信用减值损失'：同批同值重复，保留先到者",
+          "provision_for_credit_losses 2022-12-31 '信用减值损失'：同批同值重复，保留先到者"
+        ],
+        "rejected_conflicts": 6
+      },
+      "warnings": [
+        "LLM 补充通道未启用",
+        "未提供独立来源，交叉校验结果为 no_data"
+      ],
+      "model_calls": 0,
+      "external_requests": 0,
+      "official_reference": null,
+      "extraction_gaps_written": 333,
+      "candidate_validation_counts": {
+        "no_data": 164
+      },
+      "active_fact_validation_counts": {
+        "no_data": 97
+      },
+      "independent_source_validation": "no_data"
+    },
+    "error": null,
+    "last_event_id": 3
+  },
+  "snapshot_sha256": "816d56acfcfb3099d8a442b46f30f9ada4894df8a1a625a0e7321fa6cb423aa1",
+  "input_sha256": "9f75345cb1a3eae6d252e46b04f5ae436ee3cacfac04302dbd1b5d86a0281feb",
+  "read_snapshot_facts": 10,
+  "snapshot_gaps": 16,
+  "report_status": "degraded",
+  "rules": 12,
+  "unassessed": 12,
+  "citations": 2,
+  "unbound_occurrences": 0,
+  "states_passed": 8,
+  "published_matches_offline": true,
+  "budget_ledger": 0,
+  "model_calls": 0,
+  "production_enabled": false,
+  "p7_authenticated_create_tested": false,
+  "p7_transactional_admission_tested": true,
+  "missing_grant_rejected_before_operator_grant": true,
+  "six_checks_acceptance_claimed": false
+}

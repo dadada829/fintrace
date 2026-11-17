@@ -29,9 +29,12 @@ def _company_section(blocks: list[Block]) -> list[Block]:
     for block in blocks:
         compact = re.sub(r"\s", "", block.text or "")
         if block.block_type is BlockKind.TITLE:
+            company_heading = r"公司(?:简介(?:和主要财务指标)?|概况|信息|资料)"
             if re.fullmatch(
-                r"(?:第[一二三四五六七八九十0-9]+[章节])?公司(?:简介(?:和主要财务指标)?|概况|信息|资料)",
-                compact,
+                rf"(?:第[一二三四五六七八九十0-9]+[章节])?{company_heading}", compact
+            ) or re.search(
+                rf"\s第[一二三四五六七八九十0-9]+[章节]\s*{company_heading}\s*$",
+                block.text or "",
             ):
                 active = True
             elif re.match(r"第[一二三四五六七八九十0-9]+[章节]", compact):
@@ -39,6 +42,36 @@ def _company_section(blocks: list[Block]) -> list[Block]:
         if active:
             section.append(block)
     return section
+
+
+def _stock_overviews(
+    section: list[Block], table_texts: dict[int, str]
+) -> list[tuple[str, int | None]]:
+    """Keep a split stock table within its explicit heading, subsection and page."""
+
+    def block_text(block: Block) -> str:
+        return table_texts.get(block.source_table_ordinal, block.text or "")  # type: ignore[arg-type]
+
+    views = [(block_text(block), block.page_no) for block in section]
+    for index, heading in enumerate(section):
+        if not re.fullmatch(
+            r"(?:[一二三四五六七八九十0-9]+、)?公司股票简况",
+            re.sub(r"\s", "", heading.text or ""),
+        ):
+            continue
+        parts = [heading.text or ""]
+        for block in section[index + 1 :]:
+            if block.page_no != heading.page_no:
+                break
+            compact = re.sub(r"\s", "", block.text or "")
+            if block.block_type is BlockKind.TITLE or re.match(
+                r"[一二三四五六七八九十0-9]+、", compact
+            ):
+                break
+            if block.block_type not in {BlockKind.HEADER, BlockKind.FOOTER}:
+                parts.append(block_text(block))
+        views.append(("\n".join(parts), heading.page_no))
+    return views
 
 
 def report_issuer(
@@ -72,8 +105,8 @@ def report_issuer(
         )
     identities = {(r.identity.namespace, r.identity.value) for r in resolutions if r.identity}
     evidence = [e for r in resolutions for e in r.evidence]
-    for block in section:
-        compact = re.sub(r"\s", "", block.text or "")
+    for overview, page_no in _stock_overviews(section, table_texts):
+        compact = re.sub(r"\s", "", overview)
         if not (
             "公司股票简况" in compact
             and "股票种类" in compact
@@ -88,8 +121,10 @@ def report_issuer(
             "北京证券交易所": "cn-bse",
         }
         markets = {namespace for exchange, namespace in exchanges.items() if exchange in compact}
-        codes = set(re.findall(r"(?<!\d)[0-9]{6}(?!\d)", compact))
-        evidence.append(IssuerEvidence("cn-stock-overview", block.text or "", block.page_no))
+        # Preserve boundaries between source blocks: a trailing security code
+        # followed by a page number must not become a seven-digit identifier.
+        codes = set(re.findall(r"(?<!\d)[0-9]{6}(?!\d)", overview))
+        evidence.append(IssuerEvidence("cn-stock-overview", overview, page_no))
         if len(markets) != 1 or len(codes) != 1:
             return IssuerResolution(None, "issuer_conflict", tuple(evidence))
         identities.add((next(iter(markets)), next(iter(codes))))

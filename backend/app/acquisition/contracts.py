@@ -212,10 +212,14 @@ def select_candidate(
     )
 
 
-def annual_title(title: str) -> tuple[int | None, str, str]:
+def annual_title(
+    title: str,
+) -> tuple[int | None, Literal["annual_full", "other"], Literal["zh", "other"]]:
     normalized = re.sub(r"\s|<[^>]+>", "", title)
     year = re.search(r"((?:19|20)\d{2})年(?:年度报告|年报)", normalized)
-    language = "other" if re.search(r"英文|英语|English", normalized, re.I) else "zh"
+    language: Literal["zh", "other"] = (
+        "other" if re.search(r"英文|英语|English", normalized, re.I) else "zh"
+    )
     full = bool(year) and not re.search(r"摘要|公告|说明|提示|审计报告|董事会", normalized)
     return int(year[1]) if year else None, "annual_full" if full else "other", language
 

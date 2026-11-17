@@ -1,0 +1,58 @@
+{
+  "classification": "real_public_source_candidate_not_m1_acceptance",
+  "issuer": "Taiwan Semiconductor Manufacturing Company Limited",
+  "cik": "1046179",
+  "fiscal_year": 2025,
+  "report_end": "2025-12-31",
+  "filing_date": "2026-04-16",
+  "accession": "0001628280-26-025362",
+  "source_sha256": "6d2d642e66a3e4bc02aa86d92a914e59063f933f8e18519ea6ddd0ef269eb58e",
+  "source_bytes": 10355935,
+  "official_url": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm",
+  "acquisition_and_parse": {
+    "official_submissions_endpoint": "https://data.sec.gov/submissions/CIK0001046179.json",
+    "table_count": 182,
+    "block_count": 4763,
+    "fact_candidate_count": 76,
+    "required_metric_candidates": 17,
+    "new_database_writes": 0,
+    "new_model_calls": 0,
+    "new_model_cost_cny": "0"
+  },
+  "required_checks": {
+    "R01": {
+      "recognized": false,
+      "reason": "target consolidated total_equity fact not produced"
+    },
+    "R02": {
+      "recognized": true,
+      "reason": "target total_assets, total_current_assets, and total_noncurrent_assets candidates share USD, million scale, consolidated scope, and target date"
+    },
+    "R03": {
+      "recognized": true,
+      "reason": "target total_liabilities, total_current_liabilities, and total_noncurrent_liabilities candidates share USD, million scale, consolidated scope, and target date"
+    },
+    "R04": {
+      "recognized": false,
+      "reason": "the full statement source table has a TWD target-period revenue cell, but the deterministic extractor did not produce it; do not combine it with USD summary candidates or create a manual fact"
+    },
+    "R06": {
+      "recognized": false,
+      "reason": "complete comparable revenue and operating-cash-flow candidates for both FY2024 and FY2025 were not produced"
+    },
+    "R09": {
+      "recognized": false,
+      "reason": "target consolidated goodwill and total_equity candidates not produced"
+    }
+  },
+  "qualification_gaps": [
+    "historical public research material; not an independent unseen source",
+    "no verified current product-document access grant or M1 owner mapping",
+    "no current p4-retrieval-readonly environment handoff bound to this filing and its producer identity",
+    "no real v3 DiligenceInputs with approved source context",
+    "no P5 input registration, trusted grant wait/issue/readback, or P7 acceptance",
+    "the R06/R09 candidate thresholds are authorized for non-production isolated validation only"
+  ],
+  "m1_passed": false,
+  "production_enabled": false
+}

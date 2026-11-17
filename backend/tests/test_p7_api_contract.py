@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+import hashlib
 import uuid
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
+from fastapi import FastAPI, Response
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from app.api.product_access import AccessRegistry, ProductAccessMiddleware
 from app.config.loader import load_config_file
 from app.config.manager import ConfigManager
 from app.config.models import ConfigFile
@@ -73,6 +76,11 @@ def test_p7_routes_are_mounted_with_versioned_schemas(tmp_path: Path) -> None:
     with TestClient(app) as client:
         paths = client.get("/openapi.json").json()["paths"]
     expected = {
+        "/api/v1/p7/preparation-options",
+        "/api/v1/p7/preparations",
+        "/api/v1/p7/preparations/{preparation_id}",
+        "/api/v1/p7/preparations/{preparation_id}/confirm",
+        "/api/v1/p7/preparations/{preparation_id}/start",
         "/api/v1/p7/runs",
         "/api/v1/p7/runs/{run_id}",
         "/api/v1/p7/runs/{run_id}/events",
@@ -89,6 +97,12 @@ def test_p7_routes_are_mounted_with_versioned_schemas(tmp_path: Path) -> None:
         "/api/v1/p7/runs/{run_id}/stream",
     }
     assert expected <= set(paths)
+    assert paths["/api/v1/p7/preparation-options"].keys() == {"get"}
+    assert paths["/api/v1/p7/preparations"].keys() == {"post"}
+    assert "202" in paths["/api/v1/p7/preparations"]["post"]["responses"]
+    assert paths["/api/v1/p7/preparations/{preparation_id}"].keys() == {"get"}
+    assert paths["/api/v1/p7/preparations/{preparation_id}/confirm"].keys() == {"post"}
+    assert paths["/api/v1/p7/preparations/{preparation_id}/start"].keys() == {"post"}
 
 
 def test_p7_stream_is_timeout_exempt() -> None:
@@ -120,3 +134,58 @@ def test_p7_permissions_are_registered() -> None:
     assert Permission.VIEW_RUN.value == "view_run"
     assert Permission.CREATE_RUN.value == "create_run"
     assert Permission.READ_SOURCE.value == "read_source"
+
+
+@pytest.mark.parametrize(
+    ("state", "method", "path", "status"),
+    [
+        ("p7", "GET", "/api/v1/p7/preparation-options", 204),
+        ("preparation", "GET", "/api/v1/p7/preparation-options", 204),
+        ("preparation", "POST", "/api/v1/p7/preparations", 204),
+        (
+            "preparation",
+            "GET",
+            "/api/v1/p7/preparations/00000000-0000-0000-0000-000000000001",
+            204,
+        ),
+        (
+            "preparation",
+            "POST",
+            "/api/v1/p7/preparations/00000000-0000-0000-0000-000000000001/confirm",
+            204,
+        ),
+        (
+            "preparation",
+            "POST",
+            "/api/v1/p7/preparations/00000000-0000-0000-0000-000000000001/start",
+            204,
+        ),
+        ("p7", "GET", "/api/v1/p7/runs", 401),
+        ("preparation", "POST", "/api/v1/p7/runs/00000000-0000-0000-0000-000000000001/cancel", 401),
+        ("preparation", "GET", "/api/v1/runs", 401),
+    ],
+)
+def test_product_access_opens_only_explicit_preparation_routes(state, method, path, status):
+    app = FastAPI()
+    app.state.p7_enabled = state == "p7"
+    app.state.preparation_enabled = state == "preparation"
+
+    @app.api_route("/{path:path}", methods=["GET", "POST"])
+    async def reached_route(path: str):
+        return Response(status_code=204)
+
+    app.add_middleware(
+        ProductAccessMiddleware,
+        prefix="/api/v1",
+        registry=AccessRegistry(
+            entries=[
+                {
+                    "principal": "fixture",
+                    "token_sha256": hashlib.sha256(b"fixture").hexdigest(),
+                }
+            ]
+        ),
+    )
+    with TestClient(app) as client:
+        response = client.request(method, path)
+    assert response.status_code == status

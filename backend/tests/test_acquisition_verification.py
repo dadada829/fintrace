@@ -96,3 +96,78 @@ def test_split_cover_preserves_year_block_boundary(case):
         assert years == {2023, 2024}
     else:
         assert not years
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "actual",
+        "page_marker",
+        "outside_section",
+        "other_page",
+        "new_subsection",
+        "conflict",
+        "no_header",
+    ],
+)
+def test_real_split_stock_overview_stays_with_its_heading_and_company_section(case):
+    fixture = json.loads(
+        (Path(__file__).parent / "fixtures/acquisition/identity-603598-v1.json").read_bytes()
+    )
+    blocks = [Block(**b, order_index=i) for i, b in enumerate(fixture["blocks"])]
+    for block in blocks:
+        block.block_type = BlockKind(block.block_type)
+    row = next(b for b in blocks if "603598" in (b.text or ""))
+    if case == "page_marker":
+        row.text = "A 股 上海证券交易所 引力传媒 603598"
+        blocks.append(Block(page_no=6, text="6 / 204", block_type=BlockKind.PARA))
+    elif case == "outside_section":
+        blocks = [b for b in blocks if b.block_type is not BlockKind.TITLE]
+    elif case == "other_page":
+        row.page_no = 7
+    elif case == "new_subsection":
+        blocks.insert(blocks.index(row), Block(page_no=6, text="六、其他资料"))
+    elif case == "conflict":
+        row.text += " A 股 深圳证券交易所 000001"
+    elif case == "no_header":
+        blocks = [b for b in blocks if "股票种类" not in (b.text or "")]
+    result = report_issuer(blocks, SourceKind.NATIVE_PDF)
+    if case in {"actual", "page_marker"}:
+        assert result.identity is not None
+        assert (result.identity.namespace, result.identity.value) == ("cn-sse", "603598")
+        assert any(e.page == 6 for e in result.evidence)
+    else:
+        assert result.identity is None
+
+
+@pytest.mark.parametrize("case", ["actual", "paragraph_only", "missing_table", "other_section"])
+def test_real_merged_company_heading_retains_its_stock_table_boundary(case):
+    fixture = json.loads(
+        (Path(__file__).parent / "fixtures/acquisition/identity-603993-v1.json").read_bytes()
+    )
+    blocks = [Block(**b) for b in fixture["blocks"]]
+    for block in blocks:
+        block.block_type = BlockKind(block.block_type)
+    if case == "paragraph_only":
+        for block in blocks:
+            if "公司简介和主要财务指标" in (block.text or ""):
+                block.block_type = BlockKind.PARA
+    elif case == "other_section":
+        for block in blocks:
+            if "公司简介和主要财务指标" in (block.text or ""):
+                block.text = "第四节 同业比较"
+    rows = {}
+    for cell in fixture["cells"]:
+        rows.setdefault(cell["row_idx"], []).append(cell["raw_text"] or "")
+    text = "\n".join(" ".join(cells) for cells in rows.values())
+    result = report_issuer(
+        blocks,
+        SourceKind.NATIVE_PDF,
+        table_texts={} if case == "missing_table" else {fixture["table_ordinal"]: text},
+    )
+    if case == "actual":
+        assert result.identity is not None
+        assert (result.identity.namespace, result.identity.value) == ("cn-sse", "603993")
+        assert any(e.page == 16 for e in result.evidence)
+    else:
+        assert result.identity is None

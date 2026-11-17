@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import re
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -108,6 +109,13 @@ class CninfoDiscovery:
             and (
                 str(row.get("orgId", "")).startswith(ORG_PREFIXES[intent.issuer.namespace])
                 or (str(row.get("orgId", "")).isascii() and str(row.get("orgId", "")).isdecimal())
+                # A/H issuers can share the H-share institution identifier. The
+                # exact A-share directory entry locates it; report content must
+                # still independently prove the requested exchange and code.
+                or (
+                    re.fullmatch(r"gshk[0-9]+", str(row.get("orgId", ""))) is not None
+                    and row.get("type") == "shj"
+                )
             )
             and row.get("category") == "A股"
         ]

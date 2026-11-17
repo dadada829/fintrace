@@ -1,0 +1,55 @@
+{
+  "scope": "existing P5 archives and backend/var snapshots",
+  "result": "no eligible financial-six-checks-v1 acceptance candidate",
+  "best_existing_base": {
+    "path": "docs/review/2026-10-18-p5-completion/accepted/offline/inputs.json",
+    "schema": "p5-diligence-inputs-v1",
+    "assessed_required_rules": 4,
+    "required_rule_count": 6,
+    "unassessed": {
+      "R06": "policy_unconfigured",
+      "R09": "policy_unconfigured"
+    },
+    "classification": "historical development/regression; not eligible for new acceptance"
+  },
+  "additional_backend_var_inputs": [
+    {
+      "path": "backend/var/other-b4-20261105/publication-v1/inputs.json",
+      "schema": "p5-diligence-inputs-v2",
+      "assessed_required_rules": 0
+    },
+    {
+      "path": "backend/var/p5-r07-admission-20261023/candidate-before-review-notes/inputs.json",
+      "schema": "p5-diligence-inputs-v1",
+      "assessed_required_rules": 0
+    },
+    {
+      "path": "backend/var/upload-facts-final-acceptance-20261027/snapshots/RBRK-inputs.json",
+      "schema": "p5-diligence-inputs-v1",
+      "assessed_required_rules": 2
+    },
+    {
+      "path": "backend/var/upload-facts-final-acceptance-20261027/snapshots/CVX-inputs.json",
+      "schema": "p5-diligence-inputs-v1",
+      "assessed_required_rules": 1
+    }
+  ],
+  "threshold_readiness": {
+    "R06": {
+      "positive": 2,
+      "negative": 0,
+      "label_quota_ready": false,
+      "policy": "no business divergence threshold approved"
+    },
+    "R09": {
+      "positive": 10,
+      "negative": 0,
+      "label_quota_ready": false,
+      "policy": "goodwill/equity threshold not selected"
+    }
+  },
+  "new_candidate_created": false,
+  "reason": "creating a complete candidate requires new financial facts and business thresholds that are outside the adopted M1 policy; archived inputs cannot be upgraded into acceptance evidence",
+  "new_model_calls": 0,
+  "new_model_cost_cny": "0"
+}

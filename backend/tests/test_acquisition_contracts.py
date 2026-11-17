@@ -131,3 +131,29 @@ async def test_numeric_official_org_id_is_opaque_and_still_requires_unique_recor
         else:
             with pytest.raises(ValueError, match="无法唯一定位"):
                 await source.resolve(intent)
+
+
+@pytest.mark.parametrize("case", ["actual", "not_a_share", "wrong_code", "ambiguous", "bad_org"])
+async def test_real_a_h_directory_requires_exact_unique_a_share_entry(tmp_path, case):
+    rows = json.loads((FIXTURES / "issuer-603993-v1.json").read_bytes())
+    if case == "not_a_share":
+        rows[0]["category"] = "港股"
+    elif case == "wrong_code":
+        rows[0]["code"] = "003993"
+    elif case == "ambiguous":
+        rows.append({**rows[0], "orgId": "gshk0000000"})
+    elif case == "bad_org":
+        rows[0]["orgId"] = "gshk"
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda _: httpx.Response(200, json=rows))
+    ) as client:
+        source = CninfoDiscovery(
+            SourcePolicy(qualification_reference="real-a-h-directory"), tmp_path, client
+        )
+        intent = request("603993").freeze(datetime(2026, 11, 17, tzinfo=UTC))
+        if case == "actual":
+            result = await source.resolve(intent)
+            assert result.org_id == "gshk0003993" and result.issuer.value == "603993"
+        else:
+            with pytest.raises(ValueError, match="无法唯一定位"):
+                await source.resolve(intent)

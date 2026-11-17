@@ -11,6 +11,7 @@ from app.db.base import Base
 from app.db.models import acquisition as acquisition
 from app.db.models import diligence as diligence
 from app.db.models import index_jobs as index_jobs
+from app.db.models import preparation as preparation
 from app.db.models import report_exports as report_exports
 from app.db.models.chunk_embeddings import ChunkEmbedding
 from app.db.models.chunks import Chunk

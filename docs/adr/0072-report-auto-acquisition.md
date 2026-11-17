@@ -4,6 +4,7 @@
 
 - 初稿：2026-11-03；修订版 4：2026-11-08（Asia/Shanghai）。
 - 决策状态：**Accepted，已采纳**（2026-11-08，用户明确授权实施）。执行与实测状态见[实施记录](../implementation/2026-11-08-report-acquisition.md)。
+- 验收状态（2026-11-17）：G1 尚未关闭；G2 的 v1 隔离确定性消费联调及当前只读交接批次通过。报告为 degraded，不代表财务质量、ADR0074 M1/M2 或生产通过；见[实测与完整分母](../implementation/2026-11-17-adr0072-gates-and-readonly-handoff.md)。
 - 首版范围：巨潮资讯上的 A 股年度报告，按沪、深、北三个交易所分别确认来源覆盖。
 - 关联：[ADR-0025 来源契约](0025-review-boundaries-and-source-contract.md)、[ADR-0053 编排内核](0053-p4b-workflow-engine-choice.md)、[ADR-0055 尽调业务](0055-p5-deterministic-diligence-foundation.md)、[ADR-0057 工具治理](0057-p6-tool-governance-and-human-approval.md)、[ADR-0064 上传事实生产](0064-upload-facts-production.md)、[ADR-0070 输入授权](0070-p7-input-authorization-and-budget-ceiling.md)。
 - 方案修订依据：当前工作树的静态读码及既有交付记录。修订方案时未运行网络请求、模型调用、数据库迁移或后端测试；采纳后的实现与实测另见实施记录。下文验收数字均为**拟定门槛**。

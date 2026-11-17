@@ -186,6 +186,7 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
     bbox = table.table_bbox
     if bbox is None:
         return
+    annual_year: str | None = None
     titles = [
         (text, box)
         for text, box in lines
@@ -216,6 +217,17 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
                 if match is not None:
                     if is_statement_title_line(text, match.group(0)):
                         table.title = match.group(0)
+                        if re.fullmatch(
+                            r"(?:合并|母公司|银行|公司)(?:利润表|损益表|现金流量表)", table.title
+                        ):
+                            annual_headings = {
+                                re.sub(r"\s+", "", heading)
+                                for heading, heading_box in lines
+                                if title_box.y1 <= heading_box.y0 < bbox.y0
+                                and re.fullmatch(r"(?:19|20)\d{2}\s*年度", heading)
+                            }
+                            if len(annual_headings) == 1:
+                                annual_year = next(iter(annual_headings))[:4]
                     else:
                         # 已核对的管理层摘要仍可分类，但正文描述不能取得主表资格。
                         table.title = text
@@ -268,6 +280,9 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
         if col <= table.label_column or abs(edges[col] - box.x1) > 50:
             continue
         label = re.sub(r"\s+", "", matches[0].group(0))
+        if annual_year is not None and label in {annual_year, f"{annual_year}年"}:
+            # 仅补同年列；比较年不借用当年的年度声明。
+            label = f"{annual_year}年度"
         if re.fullmatch(r"(?:19|20)\d{2}年?", label):
             # 年份与月日分两行的列头：只拼同一金额列上方、紧邻下方的唯一月日。
             # 不继承报表总日期，不按年末猜测，不跨列借用其他日期。

@@ -102,7 +102,8 @@ async def probe(args: argparse.Namespace) -> dict:
             state_path,
             {
                 "version": "acquisition-user-workflow-v1",
-                "question": args.question,
+                "question": args.question
+                or f"获取 {args.namespace}:{args.code} FY{args.year} 官方年度报告全文。",
                 "mapping": "operator-mapped; no natural-language endpoint claimed",
                 "request": request.model_dump(mode="json"),
                 "directory_task_id": str(uuid.uuid4()),
@@ -397,7 +398,7 @@ def main():
     parser.add_argument("--year", type=int, default=2024)
     parser.add_argument(
         "--question",
-        default="帮我找公牛集团（603195）2024年的官方年报全文，我想接着问它的营收和利润。",
+        help="请求叙述；省略时由结构化主体与财年生成，不沿用其他公司的问题",
     )
     result = asyncio.run(probe(parser.parse_args()))
     print(

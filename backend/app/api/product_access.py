@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import re
 import uuid
 from pathlib import Path
 from typing import Any
@@ -106,6 +107,30 @@ class ProductAccessMiddleware(BaseHTTPMiddleware):
         if not path.startswith(self.prefix + "/"):
             return await call_next(request)
         route = path[len(self.prefix) :].strip("/").split("/")
+        # 仅新增明确经过 P7 治理认证的产品路由；它们使用治理令牌并在服务端映射读权。
+        # 其余原产品控制面仍走下面的产品令牌及文档检查。
+        p7_path = "/".join(route)
+        if bool(getattr(request.app.state, "p7_enabled", False)) and (
+            request.method == "GET" and p7_path == "p7/preparation-options"
+        ):
+            return await call_next(request)
+        if bool(getattr(request.app.state, "preparation_enabled", False)) and (
+            (
+                request.method == "GET"
+                and p7_path in {"p7/preparation-options", "p7/inputs", "p7/runs"}
+            )
+            or (request.method == "POST" and p7_path in {"p7/preparations", "p7/runs"})
+            or (request.method == "GET" and re.fullmatch(r"p7/preparations/[0-9a-f-]{36}", p7_path))
+            or (
+                request.method == "POST"
+                and re.fullmatch(r"p7/preparations/[0-9a-f-]{36}/(?:confirm|start)", p7_path)
+            )
+            or (
+                request.method == "GET"
+                and re.fullmatch(r"p7/runs/[0-9a-f-]{36}(?:/(?:events|report|cost))?", p7_path)
+            )
+        ):
+            return await call_next(request)
         # 产品实例只开放本流程。旧开发控制面不作为绕过文档权限的旁路。
         if route[0] == "product-session" and request.method == "POST":
             if request.headers.get("x-fintrace-request") != "1":

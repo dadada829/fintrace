@@ -1,0 +1,541 @@
+{
+  "preparation_id": "352626f3-d9fa-4784-9ef8-cb59d455e672",
+  "acquisition_id": "1f24386f-d3e5-444d-aafe-7443b637f3a1",
+  "doc_id": "49736897-b558-4588-bc52-125c87cd8c7d",
+  "file_sha256": "eef1ea3583fd9c7a82ba863dcc765ef486f298f14ebfaf39bfdd084e942af389",
+  "fact_job_id": "52125fa8-84e0-41d6-8741-2cdb45c7b784",
+  "readonly_binding_fingerprint": "ef402b42433000300ea7679ce529e8ffe19cae150fcb0a58f23ad6e2da478491",
+  "signature_verified": true,
+  "product_handoff_verifier_accepted": true,
+  "production_identity_readback": [
+    {
+      "doc_ids": [
+        "49736897-b558-4588-bc52-125c87cd8c7d"
+      ],
+      "document": {
+        "doc_id": "49736897-b558-4588-bc52-125c87cd8c7d",
+        "file_sha256": "eef1ea3583fd9c7a82ba863dcc765ef486f298f14ebfaf39bfdd084e942af389",
+        "version": 1,
+        "source_kind": "native_pdf",
+        "original_bytes": 6731637,
+        "parser_version": "0.1.0"
+      },
+      "production_job_id": "52125fa8-84e0-41d6-8741-2cdb45c7b784",
+      "producer_version": "upload-facts-v2",
+      "producer_sha256": "e868b4fc2e31e4b86a3ad80c50db058f2de8ca0230fb3b44d17dd449f9882643",
+      "source_snapshot_sha256": "f1d290708bdf641863c0491adc46827a7462b8f3a37b6321f812649e15fecc8b"
+    }
+  ],
+  "snapshot_exact_readback": true,
+  "coverage": {
+    "mode": "financial-six-checks-v1",
+    "schema_version": "p5-diligence-inputs-v3",
+    "target_end": "2023-12-31",
+    "required": [
+      {
+        "code": "R01",
+        "title": "资产负债权益勾稽",
+        "required": true,
+        "period_end": "2023-12-31",
+        "deliverable": false,
+        "roles": [
+          {
+            "role": "assets",
+            "metric_codes": [
+              "total_assets"
+            ],
+            "periods_required": 1,
+            "period_kind": "point_in_time"
+          },
+          {
+            "role": "liabilities",
+            "metric_codes": [
+              "total_liabilities"
+            ],
+            "periods_required": 1,
+            "period_kind": "point_in_time"
+          },
+          {
+            "role": "equity",
+            "metric_codes": [
+              "total_equity"
+            ],
+            "periods_required": 1,
+            "period_kind": "point_in_time"
+          }
+        ],
+        "result": {
+          "code": "R01",
+          "version": "2",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2023-12-31"
+          },
+          "input_sha256": "9f75345cb1a3eae6d252e46b04f5ae436ee3cacfac04302dbd1b5d86a0281feb",
+          "policy_sha256": "32ad87d3cb03f2968ea23fde567699df72e672a92c341fa305b0eb0999c3779e",
+          "outcome": "unassessed",
+          "reason": "missing_input",
+          "explanation": "必需输入缺失、歧义或单位不可比较；未用其他期间填补",
+          "inputs": [],
+          "measures": [],
+          "qualification_hashes": [],
+          "peer_comparison": null
+        },
+        "reason": "missing_input"
+      },
+      {
+        "code": "R02",
+        "title": "资产组成勾稽",
+        "required": true,
+        "period_end": "2023-12-31",
+        "deliverable": false,
+        "roles": [
+          {
+            "role": "assets",
+            "metric_codes": [
+              "total_assets"
+            ],
+            "periods_required": 1,
+            "period_kind": "point_in_time"
+          },
+          {
+            "role": "current",
+            "metric_codes": [
+              "total_current_assets"
+            ],
+            "periods_required": 1,
+            "period_kind": "point_in_time"
+          },
+          {
+            "role": "noncurrent",
+            "metric_codes": [
+              "total_noncurrent_assets"
+            ],
+            "periods_required": 1,
+            "period_kind": "point_in_time"
+          }
+        ],
+        "result": {
+          "code": "R02",
+          "version": "2",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2023-12-31"
+          },
+          "input_sha256": "9f75345cb1a3eae6d252e46b04f5ae436ee3cacfac04302dbd1b5d86a0281feb",
+          "policy_sha256": "32ad87d3cb03f2968ea23fde567699df72e672a92c341fa305b0eb0999c3779e",
+          "outcome": "unassessed",
+          "reason": "missing_input",
+          "explanation": "必需输入缺失、歧义或单位不可比较；未用其他期间填补",
+          "inputs": [],
+          "measures": [],
+          "qualification_hashes": [],
+          "peer_comparison": null
+        },
+        "reason": "missing_input"
+      },
+      {
+        "code": "R03",
+        "title": "负债组成勾稽",
+        "required": true,
+        "period_end": "2023-12-31",
+        "deliverable": false,
+        "roles": [
+          {
+            "role": "liabilities",
+            "metric_codes": [
+              "total_liabilities"
+            ],
+            "periods_required": 1,
+            "period_kind": "point_in_time"
+          },
+          {
+            "role": "current",
+            "metric_codes": [
+              "total_current_liabilities"
+            ],
+            "periods_required": 1,
+            "period_kind": "point_in_time"
+          },
+          {
+            "role": "noncurrent",
+            "metric_codes": [
+              "total_noncurrent_liabilities"
+            ],
+            "periods_required": 1,
+            "period_kind": "point_in_time"
+          }
+        ],
+        "result": {
+          "code": "R03",
+          "version": "2",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2023-12-31"
+          },
+          "input_sha256": "9f75345cb1a3eae6d252e46b04f5ae436ee3cacfac04302dbd1b5d86a0281feb",
+          "policy_sha256": "32ad87d3cb03f2968ea23fde567699df72e672a92c341fa305b0eb0999c3779e",
+          "outcome": "unassessed",
+          "reason": "missing_input",
+          "explanation": "必需输入缺失、歧义或单位不可比较；未用其他期间填补",
+          "inputs": [],
+          "measures": [],
+          "qualification_hashes": [],
+          "peer_comparison": null
+        },
+        "reason": "missing_input"
+      },
+      {
+        "code": "R04",
+        "title": "收入成本毛利勾稽",
+        "required": true,
+        "period_end": "2023-12-31",
+        "deliverable": false,
+        "roles": [
+          {
+            "role": "revenue",
+            "metric_codes": [
+              "total_revenue",
+              "net_sales",
+              "total_operating_revenue"
+            ],
+            "periods_required": 1,
+            "period_kind": "duration"
+          },
+          {
+            "role": "cost",
+            "metric_codes": [
+              "cost_of_revenue"
+            ],
+            "periods_required": 1,
+            "period_kind": "duration"
+          },
+          {
+            "role": "gross_profit",
+            "metric_codes": [
+              "gross_profit"
+            ],
+            "periods_required": 1,
+            "period_kind": "duration"
+          }
+        ],
+        "result": {
+          "code": "R04",
+          "version": "2",
+          "period": {
+            "kind": "duration",
+            "start": "2023-01-01",
+            "end": "2023-12-31"
+          },
+          "input_sha256": "9f75345cb1a3eae6d252e46b04f5ae436ee3cacfac04302dbd1b5d86a0281feb",
+          "policy_sha256": "32ad87d3cb03f2968ea23fde567699df72e672a92c341fa305b0eb0999c3779e",
+          "outcome": "unassessed",
+          "reason": "missing_input",
+          "explanation": "gross_profit 缺失或有多个口径",
+          "inputs": [
+            {
+              "role": "revenue",
+              "fact_id": "c88084ef-f4f9-4db2-a929-61b1602dcb0e"
+            },
+            {
+              "role": "cost",
+              "fact_id": "f3c3ad41-3312-4176-b798-492d7a739bd6"
+            }
+          ],
+          "measures": [],
+          "qualification_hashes": [],
+          "peer_comparison": null
+        },
+        "reason": "missing_input"
+      },
+      {
+        "code": "R06",
+        "title": "营收与经营现金流跨期背离",
+        "required": true,
+        "period_end": "2023-12-31",
+        "deliverable": false,
+        "roles": [
+          {
+            "role": "revenue",
+            "metric_codes": [
+              "total_revenue",
+              "net_sales",
+              "total_operating_revenue"
+            ],
+            "periods_required": 2,
+            "period_kind": "duration"
+          },
+          {
+            "role": "operating",
+            "metric_codes": [
+              "cfo_operating"
+            ],
+            "periods_required": 2,
+            "period_kind": "duration"
+          }
+        ],
+        "result": {
+          "code": "R06",
+          "version": "2",
+          "period": {
+            "kind": "duration",
+            "start": "2023-01-01",
+            "end": "2023-12-31"
+          },
+          "input_sha256": "9f75345cb1a3eae6d252e46b04f5ae436ee3cacfac04302dbd1b5d86a0281feb",
+          "policy_sha256": "32ad87d3cb03f2968ea23fde567699df72e672a92c341fa305b0eb0999c3779e",
+          "outcome": "unassessed",
+          "reason": "policy_unconfigured",
+          "explanation": "未冻结此规则阈值",
+          "inputs": [],
+          "measures": [],
+          "qualification_hashes": [],
+          "peer_comparison": null
+        },
+        "reason": "policy_unconfigured"
+      },
+      {
+        "code": "R09",
+        "title": "商誉相对净资产集中度",
+        "required": true,
+        "period_end": "2023-12-31",
+        "deliverable": false,
+        "roles": [
+          {
+            "role": "goodwill",
+            "metric_codes": [
+              "goodwill"
+            ],
+            "periods_required": 1,
+            "period_kind": "point_in_time"
+          },
+          {
+            "role": "equity",
+            "metric_codes": [
+              "total_equity"
+            ],
+            "periods_required": 1,
+            "period_kind": "point_in_time"
+          }
+        ],
+        "result": {
+          "code": "R09",
+          "version": "2",
+          "period": {
+            "kind": "point_in_time",
+            "start": null,
+            "end": "2023-12-31"
+          },
+          "input_sha256": "9f75345cb1a3eae6d252e46b04f5ae436ee3cacfac04302dbd1b5d86a0281feb",
+          "policy_sha256": "32ad87d3cb03f2968ea23fde567699df72e672a92c341fa305b0eb0999c3779e",
+          "outcome": "unassessed",
+          "reason": "policy_unconfigured",
+          "explanation": "未冻结此规则阈值",
+          "inputs": [],
+          "measures": [],
+          "qualification_hashes": [],
+          "peer_comparison": null
+        },
+        "reason": "policy_unconfigured"
+      }
+    ],
+    "other_results": [
+      {
+        "code": "R05",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2023-01-01",
+          "end": "2023-12-31"
+        },
+        "input_sha256": "9f75345cb1a3eae6d252e46b04f5ae436ee3cacfac04302dbd1b5d86a0281feb",
+        "policy_sha256": "32ad87d3cb03f2968ea23fde567699df72e672a92c341fa305b0eb0999c3779e",
+        "outcome": "unassessed",
+        "reason": "unqualified_evidence",
+        "explanation": "现金完整组成项尚无唯一合格核验记录",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R07",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2023-01-01",
+          "end": "2023-12-31"
+        },
+        "input_sha256": "9f75345cb1a3eae6d252e46b04f5ae436ee3cacfac04302dbd1b5d86a0281feb",
+        "policy_sha256": "32ad87d3cb03f2968ea23fde567699df72e672a92c341fa305b0eb0999c3779e",
+        "outcome": "unassessed",
+        "reason": "policy_unconfigured",
+        "explanation": "未冻结此规则阈值",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R08",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2023-01-01",
+          "end": "2023-12-31"
+        },
+        "input_sha256": "9f75345cb1a3eae6d252e46b04f5ae436ee3cacfac04302dbd1b5d86a0281feb",
+        "policy_sha256": "32ad87d3cb03f2968ea23fde567699df72e672a92c341fa305b0eb0999c3779e",
+        "outcome": "unassessed",
+        "reason": "policy_unconfigured",
+        "explanation": "未冻结此规则阈值",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R10",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2023-01-01",
+          "end": "2023-12-31"
+        },
+        "input_sha256": "9f75345cb1a3eae6d252e46b04f5ae436ee3cacfac04302dbd1b5d86a0281feb",
+        "policy_sha256": "32ad87d3cb03f2968ea23fde567699df72e672a92c341fa305b0eb0999c3779e",
+        "outcome": "unassessed",
+        "reason": "policy_unconfigured",
+        "explanation": "同业样本量及离群政策尚未冻结",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R11",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2023-01-01",
+          "end": "2023-12-31"
+        },
+        "input_sha256": "9f75345cb1a3eae6d252e46b04f5ae436ee3cacfac04302dbd1b5d86a0281feb",
+        "policy_sha256": "32ad87d3cb03f2968ea23fde567699df72e672a92c341fa305b0eb0999c3779e",
+        "outcome": "unassessed",
+        "reason": "unqualified_evidence",
+        "explanation": "没有针对该期间和命题的合格文本核验",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      },
+      {
+        "code": "R12",
+        "version": "2",
+        "period": {
+          "kind": "duration",
+          "start": "2023-01-01",
+          "end": "2023-12-31"
+        },
+        "input_sha256": "9f75345cb1a3eae6d252e46b04f5ae436ee3cacfac04302dbd1b5d86a0281feb",
+        "policy_sha256": "32ad87d3cb03f2968ea23fde567699df72e672a92c341fa305b0eb0999c3779e",
+        "outcome": "unassessed",
+        "reason": "missing_publication",
+        "explanation": "主财报公开日期未经核验",
+        "inputs": [],
+        "measures": [],
+        "qualification_hashes": [],
+        "peer_comparison": null
+      }
+    ],
+    "input_gaps": [
+      {
+        "reason": "period_incomparable",
+        "detail": "事实资格/源格验证失败，需上游修复后创建新快照",
+        "fact_id": "9748ed43-6aff-411d-863e-50d03383f8b3"
+      },
+      {
+        "reason": "period_incomparable",
+        "detail": "事实资格/源格验证失败，需上游修复后创建新快照",
+        "fact_id": "a6a6544a-16dd-43ee-a0ac-c2d5a4225725"
+      },
+      {
+        "reason": "period_incomparable",
+        "detail": "事实资格/源格验证失败，需上游修复后创建新快照",
+        "fact_id": "5007e5ba-d997-4ede-9b0f-ea401b2eab19"
+      },
+      {
+        "reason": "period_incomparable",
+        "detail": "事实资格/源格验证失败，需上游修复后创建新快照",
+        "fact_id": "26bd86ea-ec38-474c-810e-bbbdc7288ebe"
+      },
+      {
+        "reason": "period_incomparable",
+        "detail": "事实资格/源格验证失败，需上游修复后创建新快照",
+        "fact_id": "9642162d-11f9-4b93-b0cb-01e2df519afa"
+      },
+      {
+        "reason": "period_incomparable",
+        "detail": "事实资格/源格验证失败，需上游修复后创建新快照",
+        "fact_id": "7686855d-d688-4e48-8e04-814c22448945"
+      },
+      {
+        "reason": "period_incomparable",
+        "detail": "事实资格/源格验证失败，需上游修复后创建新快照",
+        "fact_id": "cdc7b0f7-a753-4a1c-a1e4-2a83ec23170c"
+      },
+      {
+        "reason": "period_incomparable",
+        "detail": "事实资格/源格验证失败，需上游修复后创建新快照",
+        "fact_id": "9e6a96fd-c4e0-4294-a32f-e7daf499230f"
+      },
+      {
+        "reason": "period_incomparable",
+        "detail": "事实资格/源格验证失败，需上游修复后创建新快照",
+        "fact_id": "f5406422-690e-4002-b834-5209b32bf6e5"
+      },
+      {
+        "reason": "period_incomparable",
+        "detail": "事实资格/源格验证失败，需上游修复后创建新快照",
+        "fact_id": "14331d57-d5bc-48ab-9977-6fc2f2372aa6"
+      },
+      {
+        "reason": "period_incomparable",
+        "detail": "事实资格/源格验证失败，需上游修复后创建新快照",
+        "fact_id": "d082a69d-c32f-43d8-bcf8-17b1696d7cf7"
+      },
+      {
+        "reason": "period_incomparable",
+        "detail": "事实资格/源格验证失败，需上游修复后创建新快照",
+        "fact_id": "b01c5db1-49bc-4581-9de2-5540c637bded"
+      },
+      {
+        "reason": "period_incomparable",
+        "detail": "事实资格/源格验证失败，需上游修复后创建新快照",
+        "fact_id": "544a286a-6a55-40f4-a4d2-7a25934260ac"
+      },
+      {
+        "reason": "period_incomparable",
+        "detail": "事实资格/源格验证失败，需上游修复后创建新快照",
+        "fact_id": "1b73150a-5daf-4249-a5cd-c3e226374f81"
+      },
+      {
+        "reason": "period_incomparable",
+        "detail": "事实资格/源格验证失败，需上游修复后创建新快照",
+        "fact_id": "03f1adda-56f9-4567-9afb-c7a60b90031d"
+      },
+      {
+        "reason": "period_incomparable",
+        "detail": "事实资格/源格验证失败，需上游修复后创建新快照",
+        "fact_id": "ff143435-3adc-4962-b5dd-73c83cf60a57"
+      }
+    ],
+    "deliverable": false
+  },
+  "six_checks_acceptance_claimed": false,
+  "production_enabled": false
+}

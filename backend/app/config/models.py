@@ -385,6 +385,41 @@ class P7Section(_Section):
     enabled: bool = False
 
 
+class PreparationSection(_Section):
+    """ADR0074 preparation stages; external work is separately gated."""
+
+    enabled: bool = False
+    catalog_file: str | None = None
+    catalog_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    timeout_s: int = Field(default=3600, ge=60, le=86400)
+    retry_interval_s: float = Field(default=5, ge=1, le=60)
+    automatic_acquisition_enabled: bool = False
+    automatic_fact_production_enabled: bool = False
+    handoff_manifest_file: str | None = None
+    handoff_public_key_b64: str | None = None
+
+    @model_validator(mode="after")
+    def catalog_pair(self):
+        if (self.catalog_file is None) != (self.catalog_sha256 is None):
+            raise ValueError("准备目录文件与摘要须同时登记")
+        if self.enabled and self.catalog_file is None:
+            raise ValueError("准备功能需要真实材料目录")
+        if (self.handoff_manifest_file is None) != (self.handoff_public_key_b64 is None):
+            raise ValueError("只读交接清单与签名公钥须同时登记")
+        if self.handoff_public_key_b64 is not None:
+            try:
+                import base64
+
+                key = base64.b64decode(self.handoff_public_key_b64, validate=True)
+            except (ValueError, TypeError) as exc:
+                raise ValueError("交接公钥必须是 Base64 编码的 Ed25519 公钥") from exc
+            if len(key) != 32:
+                raise ValueError("交接 Ed25519 公钥必须为 32 字节")
+        if self.automatic_fact_production_enabled and self.handoff_manifest_file is None:
+            raise ValueError("自动事实补产需要登记受信任的只读交接清单和公钥")
+        return self
+
+
 class AnswerPresentationSection(_Section):
     """ADR-0073 确定性回答展示。"""
 
@@ -430,6 +465,7 @@ class ConfigFile(BaseModel):
     governance: GovernanceSection = Field(default_factory=GovernanceSection)
     acquisition: AcquisitionSection = Field(default_factory=AcquisitionSection)
     p7: P7Section = Field(default_factory=P7Section)
+    preparation: PreparationSection = Field(default_factory=PreparationSection)
     llm: LLMSection = Field(default_factory=LLMSection)
     embedding: EmbeddingSection = Field(default_factory=EmbeddingSection)
     rerank: RerankSection = Field(default_factory=RerankSection)
@@ -441,6 +477,24 @@ class ConfigFile(BaseModel):
 
     @model_validator(mode="after")
     def _p7_requires_governance(self) -> ConfigFile:
+        if self.preparation.enabled and not (
+            self.p7.enabled
+            and self.ingest.product_access_file
+            and self.ingest.product_access_sha256
+        ):
+            raise ValueError("准备功能需要 P7 和显式产品身份映射")
+        if self.preparation.automatic_acquisition_enabled and not self.acquisition.enabled:
+            raise ValueError("准备自动获取需要 ADR-0072 获取运行时已启用")
+        if (
+            self.preparation.automatic_acquisition_enabled
+            or self.preparation.automatic_fact_production_enabled
+        ) and not self.preparation.enabled:
+            raise ValueError("准备子阶段开关需要准备功能已启用")
+        if (
+            self.preparation.automatic_fact_production_enabled
+            and not self.ingest.auto_facts_enabled
+        ):
+            raise ValueError("准备自动事实补产需要既有事实生产运行时已启用")
         if self.p7.enabled and not self.governance.enabled:
             raise ValueError("p7.enabled 需要 governance.enabled：P7 不建立第二套身份")
         if self.acquisition.enabled and not (

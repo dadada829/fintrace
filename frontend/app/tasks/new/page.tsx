@@ -5,11 +5,12 @@ import { useCallback, useEffect, useState } from "react";
 
 import { StatusView } from "@/components/StatusView";
 import { CreateRunForm } from "@/features/tasks/CreateRunForm";
+import { CompanyPreparation } from "@/features/tasks/CompanyPreparation";
 import { ApiError, isApiError } from "@/lib/api/errors";
 import { createDueDiligenceRun, type CreateRunInput } from "@/lib/api/runs";
 import type { InputSummary } from "@/lib/api/schemas";
 import { fetchInputs } from "@/lib/api/reports";
-import { useSessionStore } from "@/lib/auth/session";
+import { useSession, useSessionStore } from "@/lib/auth/session";
 import { stateForError, type ViewState } from "@/lib/ui/states";
 
 type Load =
@@ -25,6 +26,7 @@ function asApiError(error: unknown): ApiError {
 
 export default function NewTaskPage() {
   const store = useSessionStore();
+  const session = useSession();
   const router = useRouter();
   const [reloadKey, setReloadKey] = useState(0);
   // 结果绑定产生它的查询键；键变化时视为加载中，旧结果不再展示。
@@ -72,6 +74,7 @@ export default function NewTaskPage() {
         </p>
       </div>
 
+
       {load.phase === "loading" ? <StatusView state="loading" /> : null}
       {load.phase === "error" ? (
         <StatusView
@@ -81,6 +84,11 @@ export default function NewTaskPage() {
           onRetry={retry}
         />
       ) : null}
+      <CompanyPreparation
+        key={session.epoch}
+        onCreated={(runId) => router.push(`/tasks/${runId}`)}
+      />
+      <h2>从现有分析材料创建</h2>
       {load.phase === "ready" && load.inputs.length === 0 ? (
         <StatusView
           state="empty"

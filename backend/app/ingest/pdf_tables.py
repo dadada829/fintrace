@@ -16,6 +16,7 @@ pymupdf 是可选导入：没装时本模块给出明确错误，而不是让整
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Callable
 from typing import Any
@@ -31,7 +32,12 @@ from app.ingest.models import (
     StatementKind,
     TableData,
 )
-from app.ingest.normalize import detect_explicit_currency, detect_report_currencies, normalize_text
+from app.ingest.normalize import (
+    detect_explicit_currency,
+    detect_report_currencies,
+    normalize_text,
+    parse_number,
+)
 from app.observability.logging import get_logger
 
 _logger = get_logger("fintrace.ingest")
@@ -370,7 +376,100 @@ def _extract_page_tables(
                 "pdf_aligned_text_fallback",
                 extra={"page_no": page_no, "tables": len(finder.tables)},
             )
+    for original in list(tables):
+        if original.extractor is not Extractor.PDF_TEXT:
+            continue
+        restored = _clipped_label_view(page, original, words, ordinal)
+        if restored is not None:
+            restored.source_fragments = source_word_fragments(restored, words)
+            tables.append(restored)
+            if restored.table_bbox is not None:
+                table_bboxes.append(restored.table_bbox)
+            ordinal += 1
     return tables, table_bboxes
+
+
+def _clipped_label_view(
+    page: object, original: TableData, words: list[Any], ordinal: int
+) -> TableData | None:
+    """补充由原页完整词证明的左边界视图，保留原视图及全部数值列。
+
+    text 策略按重复对齐推断边界，缩进行较多时会切掉短科目的前缀。
+    只接受跨越左边界、同一行唯一且以原格全文结尾的完整非数值词。
+    行边界和其他列固定；重新抽取后任何非首列变化都会拒收。
+    """
+    if original.table_bbox is None or original.page_no is None:
+        return None
+    left = original.table_bbox.x0
+    proofs: list[dict[str, Any]] = []
+    for row_index, row in enumerate(original.grid):
+        box = original.cell_bboxes.get((row_index, 0))
+        fragment = normalize_text(row[0] or "") if row else ""
+        if box is None or box.x0 != left or not fragment or parse_number(fragment) is not None:
+            continue
+        matching = [
+            word
+            for word in words
+            if word[0] < left < word[2] <= box.x1
+            and box.y0 <= (word[1] + word[3]) / 2 < box.y1
+            and normalize_text(str(word[4])).endswith(fragment)
+            and normalize_text(str(word[4])) != fragment
+            and parse_number(str(word[4])) is None
+        ]
+        if len(matching) == 1:
+            word = matching[0]
+            proofs.append(
+                {
+                    "row": row_index,
+                    "fragment": fragment,
+                    "word": str(word[4]),
+                    "bbox": list(word[:4]),
+                }
+            )
+    if not proofs:
+        return None
+    x_edges = sorted({v for b in original.cell_bboxes.values() for v in (b.x0, b.x1)})
+    y_edges = sorted({v for b in original.cell_bboxes.values() for v in (b.y0, b.y1)})
+    # Merged or ragged cells do not provide one unambiguous grid to replay.
+    if len(x_edges) != original.n_cols + 1 or len(y_edges) != original.n_rows + 1:
+        return None
+    x_edges[0] = min(proof["bbox"][0] for proof in proofs)
+    clip = [x_edges[0], original.table_bbox.y0, original.table_bbox.x1, original.table_bbox.y1]
+    try:
+        finder = page.find_tables(  # type: ignore[attr-defined]
+            vertical_strategy="explicit",
+            horizontal_strategy="explicit",
+            vertical_lines=x_edges,
+            horizontal_lines=y_edges,
+            clip=clip,
+        )
+        if len(finder.tables) != 1:
+            return None
+        restored = _table_from_pymupdf(
+            finder.tables[0], original.page_no, ordinal, Extractor.PDF_TEXT
+        )
+    except Exception as exc:  # noqa: BLE001 -- 隔离第三方补充视图失败，原抽取结果保持可用
+        _logger.warning(
+            "pdf_label_view_failed", extra={"page_no": original.page_no, "error": str(exc)}
+        )
+        return None
+    if len(restored.grid) != len(original.grid):
+        return None
+    proven_rows = {proof["row"]: normalize_text(proof["word"]) for proof in proofs}
+    for row_index, (before, after) in enumerate(zip(original.grid, restored.grid, strict=True)):
+        if len(before) != len(after) or before[1:] != after[1:]:
+            return None
+        if before[0] != after[0] and after[0] != proven_rows.get(row_index):
+            return None
+    if not any(restored.grid[p["row"]][0] == normalize_text(p["word"]) for p in proofs):
+        return None
+    restored.quality.extraction_parameters = {
+        "strategy": "explicit",
+        "label_boundary_original_ordinal": original.ordinal,
+        "label_boundary_original_x0": str(left),
+        "label_boundary_proofs": json.dumps(proofs, ensure_ascii=False, sort_keys=True),
+    }
+    return restored
 
 
 def _needs_aligned_text_fallback(page: object, tables: list[TableData]) -> bool:

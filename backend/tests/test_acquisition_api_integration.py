@@ -309,11 +309,11 @@ async def test_standalone_worker_boots_and_stops_from_deployment(deployment, tmp
     config_file.write_text(config.model_dump_json(), encoding="utf-8")
     env = {
         **os.environ,
-        "DATABASE_URL": url,
-        "ENV": "test",
-        "CONFIG_FILE": str(config_file),
-        "LOG_LEVEL": "INFO",
-        "LOG_FORMAT": "json",
+        "FINTRACE_DATABASE_URL": url,
+        "FINTRACE_ENV": "test",
+        "FINTRACE_CONFIG_FILE": str(config_file),
+        "FINTRACE_LOG_LEVEL": "INFO",
+        "FINTRACE_LOG_FORMAT": "json",
         "PYTHONUTF8": "1",
     }
     process = await asyncio.create_subprocess_exec(
