@@ -12,7 +12,7 @@ from typing import Any
 import httpx
 
 from app.answer.contracts import ClaimDraft, GroundingContext, Verification
-from app.api.product_budget import LLM_MAX_MESSAGE_BYTES, BudgetSender
+from app.api.product_budget import LLM_MAX_MESSAGE_BYTES, BudgetSender, DispatchGuard
 from app.config.manager import ConfigManager
 from app.embed.jobs import Factory, digest
 from app.errors import RunStateConflictError
@@ -131,9 +131,18 @@ def _response_content(response: httpx.Response) -> str:
 
 
 class SynthesisRunner:
-    def __init__(self, manager: ConfigManager, factory: Factory, principal: str, deadline: float):
+    def __init__(
+        self,
+        manager: ConfigManager,
+        factory: Factory,
+        principal: str,
+        deadline: float,
+        *,
+        dispatch_guard: DispatchGuard | None = None,
+    ):
         self.manager, self.factory, self.principal = manager, factory, principal
         self.deadline = deadline
+        self.dispatch_guard = dispatch_guard
         self.reserved = Decimal(0)
         self.calls: list[dict[str, Any]] = []
 
@@ -150,7 +159,13 @@ class SynthesisRunner:
         config = manager.file.answer_synthesis
         if time.monotonic() >= self.deadline:
             raise SynthesisUnavailableError("skipped_deadline", "request_deadline")
-        sender = BudgetSender(self.factory, manager.file.ingest, self.principal, role)
+        sender = (
+            BudgetSender(self.factory, manager.file.ingest, self.principal, role)
+            if self.dispatch_guard is None
+            else BudgetSender(
+                self.factory, manager.file.ingest, self.principal, role, guard=self.dispatch_guard
+            )
+        )
         body = {
             "model": manager.llm_model,
             "messages": [

@@ -103,15 +103,21 @@ retrieval:
   calibration_file: null
   calibration_sha256: null
 
+ingest:
+  # 启用产品问答模型能力。外发仍须登记实际供应商费用政策与预算。
+  product_models_enabled: true
+
+conversations:
+  enabled: true
+
 answer_presentation:
-  # ADR-0073 确定性回答展示。先在验收环境按需开启。
-  enabled: false
+  enabled: true
 
 answer_synthesis:
-  # ADR-0073：M2 文本与 M3 联合分析独立启用；默认不发送生成调用。
-  enabled: false
-  text_evidence_enabled: false
-  composite_enabled: false
+  # 文本与联合分析仍须通过校准、来源、模型和费用准入。
+  enabled: true
+  text_evidence_enabled: true
+  composite_enabled: true
   max_output_tokens: 1024
   max_generation_calls: 1
   max_verification_calls: 1

@@ -74,6 +74,7 @@ from app.facts.note_fees import fee_statement_source_reason
 from app.facts.pdf_guard import (
     canonical_label,
     is_standalone_pdf_revenue,
+    pdf_label_column,
     pdf_row_error,
     pdf_value_error,
 )
@@ -627,7 +628,7 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
     source_authority = table_authority(table)
 
     for row_idx, row in enumerate(table.grid):
-        label = _row_label(row, table.label_column)
+        label = _row_label(row, pdf_label_column(table, row_idx))
         rest = row[table.label_column + 1 :]
         if all(cell is None or is_blank(cell) for cell in rest):
             # 小节标签行（`Current assets:`）—— 不带数字，往后传

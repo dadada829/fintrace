@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import time
 import uuid
+from dataclasses import replace
 
 import pytest
 
@@ -20,7 +21,13 @@ from app.rag.rerank_stage import (
     build_ranking_chain,
     run_rerank_stage,
 )
-from app.rag.rrf import NARRATIVE_LEXICAL, RankedCandidate, RrfResult, fuse_channels
+from app.rag.rrf import (
+    DISCLOSURE_NARRATIVE,
+    NARRATIVE_LEXICAL,
+    RankedCandidate,
+    RrfResult,
+    fuse_channels,
+)
 
 
 def _rrf(n: int, *, top_n: int = 100) -> RrfResult:
@@ -67,6 +74,27 @@ class _Item:
 
 
 class TestHappyPath:
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("full_response", [True, False])
+    async def test_disclosure_context_requires_actual_score_and_keeps_rank(self, full_response):
+        rrf = _rrf(14)
+        context = replace(rrf.candidates[-1], channel_ranks={DISCLOSURE_NARRATIVE: 1})
+        rrf = replace(rrf, candidates=(*rrf.candidates[:-1], context))
+        items = [_Item(index=i, score=1.0 - i / 100) for i in range(14 if full_response else 10)]
+        result = await run_rerank_stage(_FakeRerankClient(items=items), rrf, "营业收入为何下降")
+        chain = result.chain
+        assert result.requested_top_n == 14
+        if full_response:
+            assert chain.disclosure_context_id == context.chunk_id
+            assert [item.final_rank for item in chain.delivered] == [*range(1, 8), 14]
+            assert chain.delivered[-1].rerank_score == items[-1].score
+            assert len(chain.effective_top) == 11
+            assert chain.config_ref["rerank_top_n"] == RERANK_TOP_N
+        else:
+            assert chain.degraded
+            assert chain.disclosure_context_id is None
+            assert chain.delivered_ids == tuple(item.chunk_id for item in rrf.candidates[:8])
+
     @pytest.mark.asyncio
     async def test_same_run_top10_deliver_top8(self) -> None:
         rrf = _rrf(50)

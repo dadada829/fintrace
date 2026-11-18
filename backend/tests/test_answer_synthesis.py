@@ -497,6 +497,7 @@ async def test_answers_route_uses_one_deadline_and_closed_flag_restores_baseline
     manager = manager_for()
     # 路由接线检查隔离检索客户端；合成开关由真实配置控制。
     manager.file.ingest.product_models_enabled = False
+    manager.file.answer_presentation.enabled = False
     deadlines = []
 
     async def retrieval_call(deps, *, body, deadline):

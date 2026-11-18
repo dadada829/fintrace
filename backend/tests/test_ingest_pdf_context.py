@@ -21,7 +21,7 @@ from app.ingest.models import (
     StatementKind,
     TableData,
 )
-from app.ingest.pdf_context import _DATE, STATEMENT_TITLE, annotate_pdf_context
+from app.ingest.pdf_context import _DATE, STATEMENT_TITLE, _text_column_edges, annotate_pdf_context
 from app.ingest.store import build_cell_rows, build_table_row
 
 
@@ -116,6 +116,56 @@ def test_real_coordinates_keep_current_year_and_exclude_notes(snapshots, index):
         assert periods[2].period_start == date(2024, 1, 1)
         assert periods[3].period_start == date(2023, 1, 1)
         assert periods[2].precision == periods[3].precision == "exact"
+
+
+@pytest.mark.parametrize(
+    ("second_amount", "expected"),
+    [
+        (BBox(45, 20, 59, 29), {1: 54.5}),
+        (BBox(51, 20, 59, 29), {}),
+        (BBox(45, 20, 77, 29), {}),
+    ],
+)
+def test_amounts_sharing_one_grid_column_need_consistent_original_alignment(
+    second_amount, expected
+):
+    table = TableData(
+        grid=[["项目", "1,000"], ["其他", "(2,000)"]],
+        cell_bboxes={(0, 1): BBox(10, 0, 100, 10), (1, 1): BBox(10, 20, 100, 30)},
+    )
+    lines = [("1,000", BBox(35, 0, 50, 9)), ("(2,000)", second_amount)]
+
+    assert _text_column_edges(table, lines) == expected
+    assert bool(table.context_error) == (not expected)
+
+
+@pytest.mark.parametrize("has_accounting_year", [True, False])
+def test_bare_comparison_year_requires_the_report_accounting_calendar(has_accounting_year):
+    table = TableData(
+        grid=[["项目", "2024年", "2023年"], ["营业收入", "1,000", "800"]],
+        title="合并利润表",
+        header_rows=1,
+        statement_kind=StatementKind.INCOME_STATEMENT,
+        extractor=Extractor.PDF_TEXT,
+        period_labels={1: "2024年", 2: "2023年"},
+    )
+    table.quality.extraction_parameters.update(
+        report_period_start="2024-01-01", report_period_end="2024-12-31"
+    )
+    if has_accounting_year:
+        table.quality.extraction_parameters["accounting_year_text"] = (
+            "本集团会计年度采用公历年度，即每年自1月1日起至12月31日止。"
+        )
+
+    periods = detect_period_columns(table)
+
+    assert periods[1].period_start == date(2024, 1, 1)
+    if has_accounting_year:
+        assert periods[2].period_start == date(2023, 1, 1)
+        assert periods[2].precision == "exact"
+    else:
+        assert periods[2].period_start is None
+        assert periods[2].precision == "year"
 
 
 def test_real_merged_row_sources_survive_storage(snapshots):

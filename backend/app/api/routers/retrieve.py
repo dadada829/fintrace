@@ -63,7 +63,8 @@ from app.errors import (
 )
 from app.facts.metric_dict import by_code
 from app.observability.logging import get_logger
-from app.rag.calibration import corpus_digest, runtime_config
+from app.rag.calibration import COMPOSITE_COVERAGE_POLICY, corpus_digest, runtime_config
+from app.rag.disclosure_recall import disclosure_metric
 from app.rag.evaluation import (
     CalibrationRegistry,
     CombinationOutcome,
@@ -97,7 +98,7 @@ from app.rag.rerank_stage import (
     build_ranking_chain,
     run_rerank_stage,
 )
-from app.rag.rrf import RrfResult, fuse_channels
+from app.rag.rrf import DISCLOSURE_NARRATIVE, RrfResult, fuse_channels
 from app.rag.source_eligibility import filter_uncitable_intros
 from app.rag.structured import run_structured
 
@@ -292,6 +293,11 @@ async def _run_retrieval_chain(
         embed=embed_fn,
         deadline_monotonic=embed_deadline,
         table_statement_metric=statement_metric,
+        disclosure_metric_code=(
+            disclosure_metric(parsed)
+            if deps.calibration_config.get("coverage_policy") == COMPOSITE_COVERAGE_POLICY
+            else None
+        ),
     )
     _guard_channel_failures(fanout)
 
@@ -329,7 +335,11 @@ def _guard_channel_failures(fanout: FanoutResult) -> None:
                 "channels": [{"channel": run.channel, "error": run.error} for run in mismatch]
             },
         )
-    ran = [run for run in fanout.runs if run.status != "skipped"]
+    ran = [
+        run
+        for run in fanout.runs
+        if run.status != "skipped" and run.channel != DISCLOSURE_NARRATIVE
+    ]
     if ran and all(run.status == "failed" for run in ran):
         details = {
             "channels": [
@@ -469,9 +479,13 @@ async def run_evidence_retrieval(
     body: RetrieveRequest,
     deadline: float,
     structured_only: bool = False,
+    parsed: ParsedQuery | None = None,
 ) -> EvidenceBundle:
     """全链编排（与 HTTP 层解耦；测试直接喂假 deps 与假时钟）。"""
-    parsed = _parse(body)
+    if parsed is None:
+        parsed = _parse(body)
+    elif parsed.constraints.allowed_doc_ids != frozenset(body.allowed_doc_ids):
+        raise ValidationError("已解析问题的文档范围不一致")
     async with deps.session_factory() as session:
         missing = await _missing_documents(session, parsed.constraints.allowed_doc_ids)
     if missing:

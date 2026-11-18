@@ -50,6 +50,8 @@ PDF 正文恢复的实施依据：[0059 低质量 PDF 表转正文](./0059-p3-pd
 
 | 编号 | 决策 | 状态 | 关联阶段 |
 |---|---|---|---|
+| [0077](./0077-conversation-memory-v1.md) | 会话记忆 V1：PostgreSQL 会话持久化 + 确定性上下文解析 + 受控记忆提交；复用现有 /answers 执行链路；每轮重算授权 | 已采纳，PR-4 页面及真实财报数值用例 5 家 23 轮通过；归因工程验证通过，待同候选校准和独立验收 | P3/P4/P7，衔接 P2/P5/P8 |
+| [0075](./0075-resumable-annual-report-question.md) | 自然语言定位年报、按需准备与可恢复问答；数值直答优先 | 已采纳；首期 M1，尚未验收 | P1/P2/P3/P4/P6/P8 |
 | [0074](./0074-diligence-preparation-pipeline.md) | 财务尽调输入自动准备流水线；六阶段衔接 P1/P2/P3 → P5 冻结输入；M1-M4 四阶段 | 已采纳，M1 工程实现完成；真实材料准入未通过，默认关闭 | P1/P2/P3/P4/P5/P6/P7 |
 | [0073](./0073-unified-intelligent-answer-deterministic-grounded-generation.md) | 统一问答的确定性数值与证据约束生成 | M1/M2/M3 冻结候选通过；M4 的 M1 隔离发布演练经关停修复补验通过，生产关闭 | P2/P3/P5/P7/P8 |
 | [0072](./0072-report-auto-acquisition.md) | 官方年报发现与获取；复用已有问答/P5，补 P4 执行接线、P1 任务级处理与原子交接、内容核对及访问资格 | 修订版 4 已采纳；G1 开放，G2 的 v1 隔离确定性消费及只读交接批次通过，生产关闭（[实测](../implementation/2026-11-17-adr0072-gates-and-readonly-handoff.md)） | P1/P4/P6，衔接 P2/P3/P5/P7 |

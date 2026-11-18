@@ -39,7 +39,7 @@ from dataclasses import dataclass, field, replace
 from typing import Final, Literal, Protocol
 
 from app.errors import RateLimitedError, RerankUnavailableError
-from app.rag.rrf import RrfResult
+from app.rag.rrf import DISCLOSURE_NARRATIVE, RrfResult
 from app.rerank.client import RerankItem
 
 
@@ -96,11 +96,12 @@ class RankingChain:
     query: str
     items: tuple[RankedItem, ...]  # 全量（RRF Top-100 截断后）
     reranked_ids: tuple[object, ...]  # 同次 rerank Top-N 的 chunk_id 顺序
-    delivered_ids: tuple[object, ...]  # 实际交付（Top-8）
+    delivered_ids: tuple[object, ...]  # 水合前的交付计划，最多 8 条
     degraded: bool
     reason_code: str | None
     model: str | None
     config_ref: Mapping[str, object] = field(default_factory=dict)
+    disclosure_context_id: object | None = None
 
     @property
     def pre_rerank(self) -> tuple[RankedItem, ...]:
@@ -132,16 +133,20 @@ class RankingChain:
 
     @property
     def effective_top(self) -> tuple[RankedItem, ...]:
-        """本次交付评估实际消费的最终候选（Top-10，装载/水合/排名记录同源）。
-
-        正常 = 同次 rerank Top-10；降级（未配置 / 失败 / 缺条 / 预算不足、
-        空候选）= **原 RRF 前十**。"失败回退原 RRF"的承诺必须延伸到
-        hydration：`reranked_ids` 为空的降级链若只被当作"没有 reranked"，
-        全部 RRF 候选会被整体丢出装载与回查，"可选重排不可用"就静默变成
-        "没有证据"（F-02）。
-        """
+        """装载同次重排的回填窗口及披露上下文。降级时沿原 RRF 前十回查。"""
         if self.reranked_ids:
-            return self.reranked
+            ranked = self.reranked
+            if not any(DISCLOSURE_NARRATIVE in item.channel_ranks for item in ranked):
+                return ranked
+            # The additional scores establish the original rank. Only hydrate
+            # the normal refill window and the one reserved context candidate.
+            leading = ranked[: max(RERANK_TOP_N, len(self.delivered_ids))]
+            extra = tuple(
+                item
+                for item in ranked[len(leading) :]
+                if item.chunk_id == self.disclosure_context_id
+            )
+            return (*leading, *extra)
         return tuple(self.items[:RERANK_TOP_N])
 
 
@@ -220,6 +225,15 @@ def build_ranking_chain(
         if reranked_ids
         else tuple(item.chunk_id for item in frozen_items[:effective_deliver])
     )
+    disclosure_context_id = None
+    if reranked_ids and not degraded:
+        for item in items:
+            if DISCLOSURE_NARRATIVE in item.channel_ranks and (
+                item.rerank_rank is not None and item.rerank_rank > effective_deliver
+            ):
+                disclosure_context_id = item.chunk_id
+                delivered_ids = (*delivered_ids[:-1], disclosure_context_id)
+                break
     config_ref = {
         "rrf_k": rrf.k,
         "rrf_top_n": rrf.top_n,
@@ -236,6 +250,7 @@ def build_ranking_chain(
         reason_code=reason_code,
         model=model,
         config_ref=config_ref,
+        disclosure_context_id=disclosure_context_id,
     )
 
 
@@ -306,7 +321,10 @@ async def run_rerank_stage(
                 error="剩余预算不足，跳过 rerank 外调（ADR-0013）",
             )
 
-    expected = min(top_n, len(candidates))
+    # Request the context candidate's true score even beyond the normal
+    # refill window. Keep the configured window stable in the calibration binding.
+    has_context = any(DISCLOSURE_NARRATIVE in item.channel_ranks for item in candidates)
+    expected = len(candidates) if has_context else min(top_n, len(candidates))
     documents = [candidate.text for candidate in candidates]
     try:
         if remaining is None:

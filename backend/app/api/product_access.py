@@ -12,6 +12,7 @@ from typing import Any
 from fastapi import Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.responses import JSONResponse, Response
 
@@ -70,29 +71,33 @@ def denied(message: str, status: int = 403) -> JSONResponse:
     )
 
 
-async def allowed_documents(factory: Any, entry: AccessEntry) -> set[uuid.UUID]:
-    async with factory() as session:
-        uploaded = (
-            await session.scalars(
-                select(IngestJob.doc_id)
-                .join(ProductUpload, ProductUpload.job_id == IngestJob.job_id)
-                .where(ProductUpload.principal == entry.principal, IngestJob.doc_id.is_not(None))
+async def allowed_documents(
+    factory: Any, entry: AccessEntry, *, db: AsyncSession | None = None
+) -> set[uuid.UUID]:
+    if db is None:
+        async with factory() as session:
+            return await allowed_documents(factory, entry, db=session)
+    uploaded = (
+        await db.scalars(
+            select(IngestJob.doc_id)
+            .join(ProductUpload, ProductUpload.job_id == IngestJob.job_id)
+            .where(ProductUpload.principal == entry.principal, IngestJob.doc_id.is_not(None))
+        )
+    ).all()
+    acquired = (
+        await db.execute(
+            select(ReportDocumentBinding.doc_id, Run.execution_config)
+            .join(AcquisitionJob, AcquisitionJob.binding_id == ReportDocumentBinding.binding_id)
+            .join(Run, Run.run_id == AcquisitionJob.run_id)
+            .where(
+                AcquisitionJob.creator == entry.principal,
+                AcquisitionJob.access_granted.is_(True),
+                AcquisitionJob.stage == "completed",
+                ReportDocumentBinding.status == "content_verified",
+                ReportDocumentBinding.doc_id.is_not(None),
             )
-        ).all()
-        acquired = (
-            await session.execute(
-                select(ReportDocumentBinding.doc_id, Run.execution_config)
-                .join(AcquisitionJob, AcquisitionJob.binding_id == ReportDocumentBinding.binding_id)
-                .join(Run, Run.run_id == AcquisitionJob.run_id)
-                .where(
-                    AcquisitionJob.creator == entry.principal,
-                    AcquisitionJob.access_granted.is_(True),
-                    AcquisitionJob.stage == "completed",
-                    ReportDocumentBinding.status == "content_verified",
-                    ReportDocumentBinding.doc_id.is_not(None),
-                )
-            )
-        ).all()
+        )
+    ).all()
     qualified = {doc_id for doc_id, config in acquired if source_access(config)[0]}
     return set(entry.doc_ids) | {d for d in uploaded if d is not None} | qualified
 
@@ -161,16 +166,13 @@ class ProductAccessMiddleware(BaseHTTPMiddleware):
             )
             return response
         bearer = request.headers.get("authorization", "")
-        token = (
-            bearer[7:]
-            if bearer.startswith("Bearer ")
-            else request.cookies.get("fintrace_product", "")
-        )
+        uses_bearer = bearer.startswith("Bearer ")
+        token = bearer[7:] if uses_bearer else request.cookies.get("fintrace_product", "")
         entry = self.registry.authenticate(token)
         if entry is None:
             return denied("需要部署方签发的访问令牌", 401)
         if (
-            not bearer
+            not uses_bearer
             and request.method not in {"GET", "HEAD"}
             and (
                 request.headers.get("x-fintrace-request") != "1"
@@ -185,6 +187,42 @@ class ProductAccessMiddleware(BaseHTTPMiddleware):
             return denied("产品实例尚未就绪", 503)
         docs = await allowed_documents(runtime.factory, entry)
         request.state.allowed_doc_ids = docs
+        if route[0] == "conversations":
+            collection = len(route) == 1 and request.method in {"GET", "POST"}
+            member = (
+                len(route) == 2
+                and re.fullmatch(r"[0-9a-fA-F-]{36}", route[1])
+                and request.method in {"GET", "PATCH", "DELETE"}
+            )
+            enabled = bool(getattr(request.app.state, "conversations_enabled", False))
+            turns = (
+                len(route) in {3, 4}
+                and re.fullmatch(r"[0-9a-fA-F-]{36}", route[1])
+                and route[2] == "turns"
+                and (
+                    (len(route) == 3 and request.method in {"GET", "POST"})
+                    or (
+                        len(route) == 4
+                        and request.method == "GET"
+                        and re.fullmatch(r"[0-9a-fA-F-]{36}", route[3])
+                    )
+                )
+            )
+            if not (collection or member or turns) or (
+                not enabled and request.method not in {"GET", "DELETE"}
+            ):
+                return denied("此产品实例未开放该会话接口")
+
+            async def current_documents(db: AsyncSession) -> set[uuid.UUID]:
+                current_entry = self.registry.authenticate(token)
+                if current_entry is None or current_entry.principal != entry.principal:
+                    return set()
+                return await allowed_documents(runtime.factory, current_entry, db=db)
+
+            request.state.current_product_documents = current_documents
+            conversation_response = await call_next(request)
+            conversation_response.headers["Cache-Control"] = "no-store"
+            return conversation_response
         if route[0] == "documents" and len(route) == 1 and request.method == "POST":
             if not entry.upload:
                 return denied("此身份不允许上传")

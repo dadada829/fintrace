@@ -90,7 +90,7 @@ def column_edges(table: TableData) -> dict[int, float]:
 
 def _text_column_edges(table: TableData, lines: list[tuple[str, BBox]]) -> dict[int, float]:
     """用金额原文位置代替抽表网格的空白边界；同值且坐标相交才绑定。"""
-    edges: dict[int, list[float]] = {}
+    columns: dict[int, list[BBox]] = {}
     numeric = [(parse_number(text), box) for text, box in lines]
     for (row, col), cell_box in table.cell_bboxes.items():
         cell = table.grid[row][col] or ""
@@ -108,11 +108,24 @@ def _text_column_edges(table: TableData, lines: list[tuple[str, BBox]]) -> dict[
             and min(box.x1, cell_box.x1) > max(box.x0, cell_box.x0)
         ]
         if len(matches) == 1:
-            edges.setdefault(col, []).append(matches[0].x1)
-    if any(max(values) - min(values) > 8 for values in edges.values()):
-        table.context_error = table.context_error or "PDF 同一金额网格列跨多个物理列，不能确认期间"
-        return {}
-    return {col: median(values) for col, values in edges.items()}
+            columns.setdefault(col, []).append(matches[0])
+    edges = {}
+    for col, boxes in columns.items():
+        right_edges = [box.x1 for box in boxes]
+        leftmost_right_edge = min(right_edges)
+        spread = max(right_edges) - leftmost_right_edge
+        # 空格或括号可令行末偏移近一个字号。只有原文水平区间仍共同相交，
+        # 且偏移与实际字号相称时，才可视作同一个物理列。
+        if spread > 8 and (
+            spread > 1.2 * median(box.y1 - box.y0 for box in boxes)
+            or max(box.x0 for box in boxes) >= leftmost_right_edge
+        ):
+            table.context_error = (
+                table.context_error or "PDF 同一金额网格列跨多个物理列，不能确认期间"
+            )
+            return {}
+        edges[col] = median(right_edges)
+    return edges
 
 
 def _annual_heading_for_year(

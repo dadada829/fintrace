@@ -17,6 +17,8 @@ def build_grounding(
     decision: QuoteDecision,
     citations: list[dict[str, Any]],
     sources: list[dict[str, Any]],
+    *,
+    disclosure_only: bool = False,
 ) -> GroundingContext:
     if (
         decision.coverage != "complete"
@@ -28,7 +30,10 @@ def build_grounding(
         or len(citations) != len(sources)
     ):
         raise GroundingUnavailableError("生成缺少完整需求或覆盖见证")
-    legal = {option.option_id: option for option in coverage_quote_options(bundle)}
+    legal = {
+        option.option_id: option
+        for option in coverage_quote_options(bundle, disclosure_only=disclosure_only)
+    }
     sent = {option.option_id: option for option in decision.sent_options}
     if len(sent) != len(decision.sent_options) or any(
         legal.get(key) != option for key, option in sent.items()

@@ -44,6 +44,7 @@ from app.api.middleware.trace import TraceIdMiddleware
 from app.api.product_access import AccessRegistry, ProductAccessMiddleware
 from app.api.routers import (
     acquisition,
+    conversations,
     documents,
     fact_production,
     governance,
@@ -387,6 +388,7 @@ def create_app(
     app.state.calibrations = calibrations
     app.state.p7_enabled = manager.file.p7.enabled
     app.state.preparation_enabled = manager.file.preparation.enabled
+    app.state.conversations_enabled = manager.file.conversations.enabled
     app.state.started_at_monotonic = started_at
 
     _register_middleware(app, manager, settings)
@@ -402,6 +404,8 @@ def create_app(
     register_exception_handlers(app)
     _register_routes(app, manager)
     app.include_router(upload_product.router, prefix=manager.file.app.api_prefix)
+    if access.product_access_file and access.product_access_sha256:
+        app.include_router(conversations.router, prefix=manager.file.app.api_prefix)
     app.include_router(upload_product.page_router)
 
     return app

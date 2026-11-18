@@ -29,6 +29,7 @@ from app.rag.lexical import NARRATIVE_LEXICAL, TABLE_LEXICAL
 
 NARRATIVE_VECTOR: Final = "narrative_vector"
 TABLE_VECTOR: Final = "table_vector"
+DISCLOSURE_NARRATIVE: Final = "disclosure_narrative"
 
 ALL_CHANNELS: Final = (NARRATIVE_LEXICAL, TABLE_LEXICAL, NARRATIVE_VECTOR, TABLE_VECTOR)
 
@@ -118,7 +119,7 @@ def fuse_channels(
 ) -> RrfResult:
     """把多路候选融合为 RRF first-stage ranking（纯函数，单测直接喂数据）。
 
-    `channels` 的键是通道名（`ALL_CHANNELS` 词汇表），值是**已按该路
+    `channels` 的键是基础通道或披露补召回，值是**已按该路
     排名排好**的候选序列。缺失的通道不出现在映射里——该路贡献 0，
     不等于错误（可能是 embedding 挂了只剩 lexical，§十三）。
     """
@@ -129,9 +130,9 @@ def fuse_channels(
     merged: dict[uuid.UUID, _MergeEntry] = {}
     per_channel_counts: dict[str, int] = {}
     for channel, candidates in channels.items():
-        if channel not in ALL_CHANNELS:
+        if channel not in (*ALL_CHANNELS, DISCLOSURE_NARRATIVE):
             raise ValueError(
-                f"未知通道 {channel!r}：合法值 {list(ALL_CHANNELS)}"
+                f"未知通道 {channel!r}：合法值 {[*ALL_CHANNELS, DISCLOSURE_NARRATIVE]}"
                 "（通道词汇表冻结，写错名 = 静默少一路）"
             )
         ranked = _dedup_with_ranks(candidates)
@@ -157,8 +158,18 @@ def fuse_channels(
     fused.sort(key=lambda candidate: (-candidate.rrf_score, candidate.chunk_id))
     total = len(fused)
     truncated = max(total - top_n, 0)
+    selected = fused[:top_n]
+    # Keep at most one disclosure supplement in the reranker input. Its position
+    # cannot bypass the rerank, hydration or quote-coverage gates.
+    if channels.get(DISCLOSURE_NARRATIVE) and not any(
+        DISCLOSURE_NARRATIVE in item.channel_ranks for item in selected
+    ):
+        for item in fused[top_n:]:
+            if DISCLOSURE_NARRATIVE in item.channel_ranks:
+                selected[-1] = item
+                break
     return RrfResult(
-        candidates=tuple(fused[:top_n]),
+        candidates=tuple(selected),
         k=k,
         top_n=top_n,
         total_before_truncation=total,

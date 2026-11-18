@@ -333,8 +333,7 @@ def _has_explicit_cn_annual_year(table: TableData, col: int, year: int) -> bool:
     # for a standalone primary flow statement. Keep the literal declaration in
     # the persisted extraction metadata; never infer a period from a filename.
     if (
-        context.get("report_period_start") == f"{year}-01-01"
-        and context.get("report_period_end") == f"{year}-12-31"
+        table.source_authority != "mda"
         and re.fullmatch(
             r"(?:合并|母公司|银行|公司)(?:利润表|损益表|现金流量表)", table.title or ""
         )
@@ -343,7 +342,23 @@ def _has_explicit_cn_annual_year(table: TableData, col: int, year: int) -> bool:
             " ".join(cell or "" for row in table.grid[: table.header_rows] for cell in row),
         )
     ):
-        return True
+        if (
+            context.get("report_period_start") == f"{year}-01-01"
+            and context.get("report_period_end") == f"{year}-12-31"
+        ):
+            return True
+        # 比较列的精确期间还需要会计政策明确每年采用同一公历年度。
+        if (
+            context.get("accounting_year_text")
+            and context.get("report_period_start") == f"{year + 1}-01-01"
+            and context.get("report_period_end") == f"{year + 1}-12-31"
+            and len(table.period_labels) == 2
+            and {
+                label.replace(" ", "").removesuffix("年") for label in table.period_labels.values()
+            }
+            == {str(year), str(year + 1)}
+        ):
+            return True
     pattern = re.compile(r"(?:19|20)\d{2}\s*年度")
     start = max(table.label_column + 1, col - 2)
     end = min(table.n_cols, col + 3)

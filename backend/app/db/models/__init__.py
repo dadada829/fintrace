@@ -9,6 +9,7 @@ from __future__ import annotations
 from app.chunking.tables import ChunkType
 from app.db.base import Base
 from app.db.models import acquisition as acquisition
+from app.db.models import conversations as conversations
 from app.db.models import diligence as diligence
 from app.db.models import index_jobs as index_jobs
 from app.db.models import preparation as preparation

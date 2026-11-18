@@ -44,8 +44,14 @@ _logger = get_logger("fintrace.ingest")
 
 _REPORT_PERIOD = re.compile(
     r"报告期(?:内)?(?:、(?:本期|本年))*\s*指\s*"
-    r"(?P<year>(?:19|20)\d{2})\s*年\s*1\s*月\s*1\s*日\s*(?:至|到)\s*"
+    r"(?P<year>(?:19|20)\d{2})\s*年\s*0?1\s*月\s*0?1\s*日\s*(?:至|到)\s*"
     r"(?P=year)\s*年\s*12\s*月\s*31\s*日"
+)
+_ACCOUNTING_YEAR = re.compile(
+    r"^\s*(?:本集团|本公司及本集团)会计年度采用公历年度\s*[，,]\s*即每年自\s*"
+    r"(?P<start_month>\d{1,2})\s*月\s*(?P<start_day>\d{1,2})\s*日\s*起\s*至\s*"
+    r"(?P<end_month>\d{1,2})\s*月\s*(?P<end_day>\d{1,2})\s*日\s*止\s*。?",
+    re.MULTILINE,
 )
 
 # 页级文本抽取上限：整份 PDF 的文本用于检索，但单页超长时截断，
@@ -174,6 +180,7 @@ def extract_pages(
     result = ParseResult(source_kind=SourceKind.NATIVE_PDF, extractor=Extractor.PDF_LINES)
     report_currencies: set[str] = set()
     report_periods: dict[str, dict[str, str | int]] = {}
+    accounting_years: dict[tuple[int, ...], dict[str, str | int]] = {}
     current_authority = "unknown"
 
     with pymupdf.open(stream=data, filetype="pdf") as doc:
@@ -187,7 +194,7 @@ def extract_pages(
             # from the front matter. Only plain text is read on skipped pages.
             raw_text = page.get_text()
             report_currencies.update(detect_report_currencies(raw_text))
-            if page_index < 5:
+            if page_index < 10:
                 for match in _REPORT_PERIOD.finditer(raw_text):
                     year = match["year"]
                     report_periods[year] = {
@@ -196,6 +203,15 @@ def extract_pages(
                         "report_period_text": match[0],
                         "report_period_page": page_index + 1,
                     }
+            for match in _ACCOUNTING_YEAR.finditer(raw_text):
+                bounds = tuple(map(int, match.groups()))
+                accounting_years.setdefault(
+                    bounds,
+                    {
+                        "accounting_year_text": match[0].strip(),
+                        "accounting_year_page": page_index + 1,
+                    },
+                )
             if page_numbers is not None and page_index + 1 not in page_numbers:
                 for text in raw_text.splitlines():
                     if (authority := section_authority(text)) is not None:
@@ -269,8 +285,11 @@ def extract_pages(
                 on_page(len(result.pages), doc.page_count)
 
     if len(report_periods) == 1:
+        annual_context = next(iter(report_periods.values()))
+        if set(accounting_years) == {(1, 1, 12, 31)}:
+            annual_context.update(accounting_years[(1, 1, 12, 31)])
         for table in result.tables:
-            table.quality.extraction_parameters.update(next(iter(report_periods.values())))
+            table.quality.extraction_parameters.update(annual_context)
 
     if len(report_currencies) == 1:
         report_currency = next(iter(report_currencies))

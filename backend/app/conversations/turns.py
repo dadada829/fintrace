@@ -1,0 +1,513 @@
+"""Admission, publication and readback of synchronous conversation turns."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import time
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from typing import Any, Literal, cast
+from uuid import UUID, uuid4
+
+from pydantic import TypeAdapter
+from pydantic import ValidationError as InvalidPayload
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.answer.composite import bind_composite_number
+from app.api.product_budget import DispatchGuard, register_product_question
+from app.api.schemas.retrieve import EvidenceBundleModel, EvidenceItemModel
+from app.config.models import ConfigFile
+from app.conversations.committer import VerifiedAnswerIdentity, commit_memory
+from app.conversations.materials import current_sources, load_selected
+from app.conversations.repository import ConversationRepository
+from app.conversations.resolver import (
+    RESOLVER_VERSION,
+    AmbiguousQuestion,
+    ResolvedQuestion,
+    SelectedDocument,
+    UnsupportedQuestion,
+    resolve_question,
+)
+from app.conversations.schemas import (
+    ConversationContext,
+    SourceIdentity,
+    SubmitTurn,
+    TurnPage,
+    TurnView,
+)
+from app.db.models.conversations import ConversationSession, ConversationTurn
+from app.embed.jobs import Factory, digest
+from app.errors import (
+    AppError,
+    ForbiddenError,
+    NotFoundError,
+    PayloadTooLargeError,
+    RunStateConflictError,
+    ValidationError,
+)
+from app.facts.models import Scope
+from app.rag.models import ParsedQuery, PeriodWindow
+
+Authorizer = Callable[[AsyncSession], Awaitable[set[UUID]]]
+Executor = Callable[[ResolvedQuestion, UUID, float, DispatchGuard], Awaitable[dict[str, Any]]]
+Sufficiency = Literal["sufficient", "insufficient", "conflicting", "ambiguous"]
+_PARSED = TypeAdapter(ParsedQuery)
+_SOURCES = TypeAdapter(list[SourceIdentity])
+
+
+@dataclass(frozen=True)
+class Admission:
+    turn_id: UUID
+    question_id: UUID
+    deadline: datetime
+    context: ConversationContext
+    documents: tuple[SelectedDocument, ...]
+    scope_revision: int
+
+    @property
+    def sources(self) -> frozenset[SourceIdentity]:
+        return frozenset(doc.source for doc in self.documents)
+
+
+def _snapshot_sources(turn: ConversationTurn) -> frozenset[SourceIdentity] | None:
+    # Old/test-only rows without a dependency closure are never projected as answers.
+    if not turn.source_dependencies:
+        return None
+    try:
+        return frozenset(_SOURCES.validate_python(turn.source_dependencies))
+    except InvalidPayload:
+        return None
+
+
+def _view(
+    row: ConversationSession, turn: ConversationTurn, visible: frozenset[SourceIdentity]
+) -> TurnView:
+    dependencies = _snapshot_sources(turn)
+    completed = turn.execution_status == "completed"
+    hidden = completed and (dependencies is None or not dependencies <= visible)
+    answer = None
+    clarification = None
+    if not hidden and completed:
+        if turn.answer_snapshot is not None:
+            answer = dict(turn.answer_snapshot)
+            if turn.evidence_snapshot is not None:
+                answer["evidence"] = turn.evidence_snapshot
+        if turn.resolution_status == "ambiguous" and turn.parsed_question is not None:
+            clarification = turn.parsed_question.get("gap")
+    return TurnView.model_validate(
+        {
+            "turn_id": turn.turn_id,
+            "seq": turn.seq,
+            "question": turn.question,
+            "execution_status": turn.execution_status,
+            "resolution_status": None if hidden else turn.resolution_status,
+            "sufficiency": None if hidden else turn.sufficiency,
+            "answer": answer,
+            "clarification": clarification,
+            "clarification_turn_id": (
+                turn.turn_id
+                if clarification is not None
+                and (row.context.get("pending") or {}).get("turn_id") == str(turn.turn_id)
+                else None
+            ),
+            "reason": "source_unavailable" if hidden else turn.error_code,
+            "context_version": row.context_version,
+            "can_continue": row.active_turn_id is None
+            and set(row.selected_doc_ids) <= {source.doc_id for source in visible},
+            "content_hidden": hidden,
+        }
+    )
+
+
+def _evidence(
+    answer: dict[str, Any],
+    resolution: ResolvedQuestion,
+    selected: frozenset[SourceIdentity],
+) -> tuple[EvidenceBundleModel, VerifiedAnswerIdentity | None]:
+    bundle = EvidenceBundleModel.model_validate(answer["evidence"])
+    refs = frozenset(
+        SourceIdentity(
+            doc_id=UUID(fragment.doc_id),
+            document_hash=fragment.document_hash,
+            source_version=fragment.source_version,
+            parser_version=fragment.parser_version,
+            locator_version=fragment.locator_version,
+        )
+        for item in bundle.items
+        for fragment in item.source_fragments
+    )
+    if not refs <= selected:
+        raise ForbiddenError("证据来源已变化")
+    if answer["sufficiency"] != "sufficient":
+        return bundle, None
+    if bundle.sufficiency != "sufficient" or len(bundle.answer_slots) != 1 or not refs:
+        raise ValidationError("答案缺少可确认的证据身份")
+    if resolution.growth_requirement is not None:
+        if bundle.route != "composite" or answer.get("analysis", {}).get("complete") is not True:
+            raise ValidationError("披露归因尚未完成核验")
+        return bundle, None
+    item_id = bundle.answer_slots[0].evidence_id
+    items = [item for item in bundle.items if item.evidence_id == item_id]
+    if len(items) != 1:
+        raise ValidationError("答案槽未绑定唯一证据")
+    item = items[0]
+    comparison = resolution.parsed.comparison
+    if comparison is not None:
+        pair = bind_composite_number(bundle)
+        formula = "current - base" if comparison.output == "delta" else "current / base - 1"
+        if (
+            pair is None
+            or pair.formula != formula
+            or comparison.base_period is None
+            or not _matches_window(pair.facts[1], comparison.base_period)
+        ):
+            raise ValidationError("比较答案缺少可确认的基期证据")
+        item = pair.current
+    elif item.source_type == "calc":
+        # Formula outputs may have no direct entity/period carrier. Their numeric
+        # provenance is already validated by P3, and they do not confirm new memory fields.
+        return bundle, None
+    constraints = resolution.parsed.constraints
+    period = constraints.period
+    if (
+        item.entity_id != str(constraints.entity_id)
+        or item.metric_code != constraints.metric_code
+        or not item.source_fragments
+        or not (period and item.scope and item.metric_code and constraints.entity_id)
+        or not _matches_window(item, period)
+    ):
+        raise ValidationError("证据身份与已解析约束不一致")
+    return bundle, VerifiedAnswerIdentity(
+        constraints.entity_id,
+        item.metric_code,
+        period,
+        Scope(item.scope),
+        item.currency,
+        tuple(sorted(refs, key=lambda ref: ref.doc_id)),
+    )
+
+
+def _matches_window(item: EvidenceItemModel, period: PeriodWindow) -> bool:
+    return (
+        item.period_type == period.period_type
+        and item.period_end == period.period_end.isoformat()
+        and item.period_start == (period.period_start.isoformat() if period.period_start else None)
+    )
+
+
+class ConversationTurns:
+    def __init__(
+        self,
+        factory: Factory,
+        principal: str,
+        config: ConfigFile,
+        authorize: Authorizer,
+        execution_enabled: Callable[[], bool] | None = None,
+    ):
+        self.factory = factory
+        self.principal = principal
+        self.config = config
+        self.authorize = authorize
+        self.execution_enabled = execution_enabled
+
+    def _require_execution_enabled(self) -> None:
+        if self.execution_enabled is not None and not self.execution_enabled():
+            raise RunStateConflictError("会话轮次执行已关闭")
+
+    async def _visible(self, db: AsyncSession, doc_ids: set[UUID]) -> frozenset[SourceIdentity]:
+        return await current_sources(db, doc_ids & await self.authorize(db))
+
+    async def _admit(
+        self,
+        session_id: UUID,
+        body: SubmitTurn,
+        *,
+        budget_seconds: float,
+    ) -> Admission | UUID | None:
+        fingerprint = digest(body.model_dump(mode="json", exclude={"client_request_id"}))
+        async with self.factory() as db, db.begin():
+            repo = ConversationRepository(db, self.principal)
+            row = await repo.get(session_id, lock=True)
+            existing = await repo.by_request(session_id, body.client_request_id)
+            if existing is not None:
+                if existing.request_sha256 != fingerprint:
+                    raise RunStateConflictError("请求键已用于不同提问")
+                return existing.turn_id
+            self._require_execution_enabled()
+            # Recover first, and commit the recovery even if the new request carries an old version.
+            if await repo.expire_active_turn(row, now=datetime.now(UTC)):
+                return None
+            if row.context_version != body.expected_context_version or row.active_turn_id:
+                raise RunStateConflictError("会话上下文已变化或有轮次正在执行")
+            if row.last_admitted_turn_seq >= self.config.conversations.max_turns_per_session:
+                raise RunStateConflictError("会话轮次已达到上限")
+            submitted_bytes = len(body.question.encode())
+            if body.clarification is not None:
+                submitted_bytes += len(body.clarification.answer.encode())
+            if submitted_bytes > self.config.ingest.product_max_query_bytes:
+                raise ValidationError("问题超过输入容量上界")
+            context = ConversationContext.from_storage(row.context, row.context_schema_version)
+            if body.clarification is not None and (
+                context.pending is None
+                or context.pending.turn_id != body.clarification.clarification_of_turn_id
+                or context.pending.scope_revision != row.scope_revision
+            ):
+                raise RunStateConflictError("澄清项已过期")
+            if (
+                body.clarification is not None
+                and context.pending is not None
+                and len(context.pending.question.encode()) + len(body.clarification.answer.encode())
+                > self.config.ingest.product_max_query_bytes
+            ):
+                raise ValidationError("澄清后的问题超过输入容量上界")
+            doc_ids = set(row.selected_doc_ids)
+            sources = await self._visible(db, doc_ids)
+            if {source.doc_id for source in sources} != doc_ids:
+                raise ForbiddenError("所选文档不在当前授权范围")
+            documents = await load_selected(db, sources)
+            turn_id, question_id = uuid4(), uuid4()
+            deadline = datetime.now(UTC) + timedelta(seconds=budget_seconds)
+            await register_product_question(
+                db,
+                question_id=question_id,
+                principal=self.principal,
+                digest=fingerprint,
+                limit=self.config.ingest.product_max_questions,
+            )
+            await db.flush()
+            row.last_admitted_turn_seq += 1
+            turn = ConversationTurn(
+                turn_id=turn_id,
+                session_id=session_id,
+                seq=row.last_admitted_turn_seq,
+                client_request_id=body.client_request_id,
+                request_sha256=fingerprint,
+                question=body.question,
+                clarification=body.clarification.model_dump(mode="json")
+                if body.clarification
+                else None,
+                context_version_used=row.context_version,
+                scope_revision_used=row.scope_revision,
+                frozen_scope={
+                    "sources": _SOURCES.dump_python([doc.source for doc in documents], mode="json")
+                },
+                question_id=question_id,
+                deadline=deadline,
+            )
+            db.add(turn)
+            await db.flush()
+            row.active_turn_id = turn_id
+            return Admission(turn_id, question_id, deadline, context, documents, row.scope_revision)
+
+    @staticmethod
+    async def _matching(
+        repo: ConversationRepository, session_id: UUID, turn_id: UUID, *, status: str
+    ) -> tuple[ConversationSession, ConversationTurn]:
+        row = await repo.get(session_id, lock=True)
+        turn = await repo.turn(session_id, turn_id)
+        if (
+            row.active_turn_id != turn_id
+            or turn.execution_status != status
+            or row.context_version != turn.context_version_used
+            or row.scope_revision != turn.scope_revision_used
+            or turn.deadline <= datetime.now(UTC)
+        ):
+            raise RunStateConflictError("轮次执行资格已失效")
+        return row, turn
+
+    async def _check_sources(self, db: AsyncSession, admitted: Admission) -> None:
+        visible = await self._visible(db, {source.doc_id for source in admitted.sources})
+        if admitted.sources != visible:
+            raise ForbiddenError("所选文档权限或版本已变化")
+
+    async def _claim(self, session_id: UUID, admitted: Admission) -> None:
+        self._require_execution_enabled()
+        async with self.factory() as db, db.begin():
+            repo = ConversationRepository(db, self.principal)
+            _, turn = await self._matching(repo, session_id, admitted.turn_id, status="pending")
+            await self._check_sources(db, admitted)
+            turn.execution_status = "running"
+            turn.started_at = datetime.now(UTC)
+
+    def _guard(self, session_id: UUID, admitted: Admission) -> DispatchGuard:
+        async def guard(db: AsyncSession, step: str) -> tuple[UUID, str]:
+            self._require_execution_enabled()
+            repo = ConversationRepository(db, self.principal)
+            await self._matching(repo, session_id, admitted.turn_id, status="running")
+            await self._check_sources(db, admitted)
+            if await repo.has_dispatch(admitted.turn_id, step):
+                raise RunStateConflictError("轮次模型步骤已登记")
+            return admitted.turn_id, step
+
+        return guard
+
+    async def _publish(
+        self,
+        session_id: UUID,
+        admitted: Admission,
+        resolution: ResolvedQuestion | AmbiguousQuestion | UnsupportedQuestion,
+        answer: dict[str, Any] | None,
+    ) -> None:
+        proof = None
+        bundle = None
+        sufficiency = None
+        if answer is not None and isinstance(resolution, ResolvedQuestion):
+            if (
+                len(json.dumps(answer, ensure_ascii=False).encode())
+                > self.config.conversations.max_snapshot_bytes
+            ):
+                raise PayloadTooLargeError(
+                    "答案超过会话快照容量", details={"reason": "snapshot_too_large"}
+                )
+            bundle, proof = _evidence(answer, resolution, admitted.sources)
+            result_status = answer["sufficiency"]
+            if result_status not in {"sufficient", "insufficient", "conflicting", "ambiguous"}:
+                raise ValueError("unexpected answer sufficiency")
+            sufficiency = cast(Sufficiency, result_status)
+        context = commit_memory(
+            admitted.context,
+            turn_id=admitted.turn_id,
+            scope_revision=admitted.scope_revision,
+            current_sources=admitted.sources,
+            execution_status="completed",
+            resolution=resolution,
+            sufficiency=sufficiency,
+            verified_identity=proof,
+        )
+        if context.blocked_reason == "evidence_identity_mismatch":
+            raise ValidationError("答案身份与已解析约束不一致")
+        async with self.factory() as db, db.begin():
+            repo = ConversationRepository(db, self.principal)
+            row, turn = await self._matching(repo, session_id, admitted.turn_id, status="running")
+            await self._check_sources(db, admitted)
+            now = datetime.now(UTC)
+            turn.execution_status = "completed"
+            turn.resolution_status = resolution.status
+            turn.resolver_version = RESOLVER_VERSION
+            turn.sufficiency = sufficiency
+            # The entire queried scope is the conservative dependency closure, including gaps,
+            # derived constraints and clarification candidates, not only visible citations.
+            turn.source_dependencies = turn.frozen_scope["sources"]
+            if isinstance(resolution, ResolvedQuestion):
+                turn.parsed_question = {
+                    "query": _PARSED.dump_python(resolution.parsed, mode="json")
+                }
+                if resolution.growth_requirement is not None:
+                    requirement = resolution.growth_requirement
+                    turn.parsed_question["growth"] = {
+                        "direction": requirement.direction,
+                        "topic": requirement.disclosure_topic,
+                        "query": _PARSED.dump_python(requirement.numeric_query, mode="json"),
+                    }
+            elif isinstance(resolution, AmbiguousQuestion):
+                turn.parsed_question = {"gap": resolution.gap.model_dump(mode="json")}
+            else:
+                turn.error_code = resolution.reason
+            if answer is not None and bundle is not None:
+                turn.answer_snapshot = {
+                    key: value for key, value in answer.items() if key != "evidence"
+                }
+                turn.evidence_snapshot = bundle.model_dump(mode="json")
+                turn.evidence_bundle_id = bundle.bundle_id
+            turn.finished_at = now
+            row.context = context.model_dump(mode="json", exclude_none=True)
+            row.last_turn_seq = turn.seq
+            row.context_version += 1
+            row.active_turn_id = None
+            row.updated_at = now
+
+    async def _interrupt(self, session_id: UUID, turn_id: UUID, reason: str) -> None:
+        async with self.factory() as db, db.begin():
+            repo = ConversationRepository(db, self.principal)
+            try:
+                row = await repo.get(session_id, lock=True)
+            except NotFoundError:
+                return
+            if row.active_turn_id == turn_id:
+                await repo.interrupt_active_turn(row, now=datetime.now(UTC), reason=reason)
+
+    async def submit(
+        self,
+        session_id: UUID,
+        body: SubmitTurn,
+        *,
+        budget_seconds: float,
+        execute: Executor,
+    ) -> TurnView:
+        admitted = await self._admit(session_id, body, budget_seconds=budget_seconds)
+        if admitted is None:
+            raise RunStateConflictError("上轮已收尾，请刷新会话版本")
+        if isinstance(admitted, UUID):
+            return await self.get(session_id, admitted)
+        deadline = time.monotonic() + (admitted.deadline - datetime.now(UTC)).total_seconds()
+        try:
+            async with asyncio.timeout_at(deadline):
+                await self._claim(session_id, admitted)
+                result = resolve_question(
+                    body.question,
+                    turn_id=admitted.turn_id,
+                    context=admitted.context,
+                    documents=admitted.documents,
+                    scope_revision=admitted.scope_revision,
+                    reply=body.clarification,
+                )
+                answer = None
+                if isinstance(result, ResolvedQuestion):
+                    answer = await execute(
+                        result, admitted.question_id, deadline, self._guard(session_id, admitted)
+                    )
+                await self._publish(session_id, admitted, result, answer)
+        except asyncio.CancelledError:
+            await self._interrupt(session_id, admitted.turn_id, "interrupted")
+            raise
+        except Exception as exc:
+            reason = (
+                "scope_revoked"
+                if isinstance(exc, ForbiddenError)
+                else "snapshot_too_large"
+                if isinstance(exc, PayloadTooLargeError)
+                else "interrupted"
+                if isinstance(exc, TimeoutError)
+                else "execution_failed"
+            )
+            await self._interrupt(session_id, admitted.turn_id, reason)
+            details = {"turn_id": str(admitted.turn_id), "reason": reason}
+            if isinstance(exc, AppError):
+                exc.details.update(details)
+                raise
+            if isinstance(exc, TimeoutError):
+                raise RunStateConflictError("轮次超时，请查看已保存状态", details=details) from exc
+            raise AppError("会话轮次执行失败", details=details) from exc
+        return await self.get(session_id, admitted.turn_id)
+
+    async def get(self, session_id: UUID, turn_id: UUID) -> TurnView:
+        async with self.factory() as db, db.begin():
+            repo = ConversationRepository(db, self.principal)
+            row = await repo.get(session_id, lock=True)
+            await repo.expire_active_turn(row, now=datetime.now(UTC))
+            turn = await repo.turn(session_id, turn_id)
+            deps = _snapshot_sources(turn) or frozenset()
+            visible = await self._visible(
+                db, set(row.selected_doc_ids) | {ref.doc_id for ref in deps}
+            )
+            return _view(row, turn, visible)
+
+    async def page(self, session_id: UUID, *, after: int, limit: int) -> TurnPage:
+        async with self.factory() as db, db.begin():
+            repo = ConversationRepository(db, self.principal)
+            row = await repo.get(session_id, lock=True)
+            await repo.expire_active_turn(row, now=datetime.now(UTC))
+            turns = await repo.turns(session_id, after=after, limit=limit + 1)
+            doc_ids = set(row.selected_doc_ids)
+            for turn in turns[:limit]:
+                doc_ids.update(ref.doc_id for ref in _snapshot_sources(turn) or ())
+            visible = await self._visible(db, doc_ids)
+            return TurnPage(
+                items=[_view(row, turn, visible) for turn in turns[:limit]],
+                next_cursor=turns[limit - 1].seq if len(turns) > limit else None,
+                context_version=row.context_version,
+                active_turn_id=row.active_turn_id,
+                scope_valid=set(row.selected_doc_ids) <= {ref.doc_id for ref in visible},
+            )

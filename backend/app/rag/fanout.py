@@ -30,11 +30,13 @@ from collections.abc import Awaitable, Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.facts.metric_dict import MetricDef
 from app.observability.logging import get_logger
 from app.observability.redaction import redact_text
+from app.rag.disclosure_recall import retrieve_disclosure_narrative
 from app.rag.lexical import (
     NARRATIVE_LEXICAL,
     TABLE_LEXICAL,
@@ -44,6 +46,7 @@ from app.rag.lexical import (
 from app.rag.models import NARRATIVE_DEFAULT_LIMIT, TABLE_DEFAULT_LIMIT
 from app.rag.rrf import (
     ALL_CHANNELS,
+    DISCLOSURE_NARRATIVE,
     NARRATIVE_VECTOR,
     TABLE_VECTOR,
     RankedCandidate,
@@ -149,6 +152,34 @@ def _safe_error(exc: BaseException, *, channel: str, reason_code: str) -> str:
         },
     )
     return f"{type(exc).__name__}（原始异常已入内部日志；分类见 reason_code={reason_code}）"
+
+
+async def _run_disclosure_narrative(
+    session_factory: async_sessionmaker,
+    doc_id: uuid.UUID,
+    metric_code: str,
+    deadline_monotonic: float | None,
+) -> ChannelRun:
+    try:
+        async with asyncio.timeout_at(deadline_monotonic), session_factory() as session:
+            candidate = await retrieve_disclosure_narrative(
+                session, doc_id=doc_id, metric_code=metric_code
+            )
+    except (SQLAlchemyError, TimeoutError) as exc:
+        reason = "disclosure_narrative_unavailable"
+        return ChannelRun(
+            DISCLOSURE_NARRATIVE,
+            "failed",
+            error=_safe_error(exc, channel=DISCLOSURE_NARRATIVE, reason_code=reason),
+            reason_code=reason,
+            requested=1,
+        )
+    return ChannelRun(
+        DISCLOSURE_NARRATIVE,
+        "ok",
+        candidates=(candidate,) if candidate is not None else (),
+        requested=1,
+    )
 
 
 async def _run_lexical(
@@ -335,6 +366,7 @@ async def run_four_channels(
     deadline_monotonic: float | None = None,
     lexical_query: str | None = None,
     table_statement_metric: MetricDef | None = None,
+    disclosure_metric_code: str | None = None,
 ) -> FanoutResult:
     """并发跑四路（每路独立会话，同一汇合点收集）。embedding 失败只拖倒 vector。
 
@@ -381,6 +413,12 @@ async def run_four_channels(
             statement_metric=table_statement_metric,
         ),
     ]
+    if disclosure_metric_code is not None and len(docs) == 1:
+        tasks.append(
+            _run_disclosure_narrative(
+                session_factory, next(iter(docs)), disclosure_metric_code, deadline_monotonic
+            )
+        )
     if not model_ready:
         tasks.extend(
             _ready(

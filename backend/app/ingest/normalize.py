@@ -129,7 +129,7 @@ _REPORT_CURRENCY_RE = re.compile(
     re.I,
 )
 _CN_REPORT_CURRENCY_RE = re.compile(
-    r"(?:编制(?:本|合并)?财务报表|本(?:合并)?财务报表)"
+    r"(?:编制(?:本|合并)?财务报表(?:时)?|本(?:合并)?财务报表)"
     r"(?:所采用的货币|的列报货币)(?:均)?(?:为|是)"
     r"(?P<currency>人民币|美元|港元|港币|CNY|RMB|USD|HKD)",
     re.I,

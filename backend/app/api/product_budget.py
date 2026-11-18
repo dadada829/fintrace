@@ -3,19 +3,38 @@
 from __future__ import annotations
 
 import uuid
-from collections.abc import Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from decimal import Decimal
 from typing import Any
 
 import httpx
 from sqlalchemy import func, select, text
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config.models import IngestSection
-from app.db.models.index_jobs import IndexBatch, ProductModelCall
+from app.db.models.index_jobs import IndexBatch, ProductModelCall, ProductQuestion
 from app.embed.jobs import Factory, digest
 from app.errors import RunStateConflictError
 
 LLM_MAX_MESSAGE_BYTES = 64000
+DispatchGuard = Callable[[AsyncSession, str], Awaitable[tuple[uuid.UUID, str]]]
+
+
+async def register_product_question(
+    session: AsyncSession,
+    *,
+    question_id: uuid.UUID,
+    principal: str,
+    digest: str,
+    limit: int,
+) -> None:
+    await session.execute(text("SELECT pg_advisory_xact_lock(730271002)"))
+    count = await session.scalar(select(func.count()).select_from(ProductQuestion)) or 0
+    if count >= limit:
+        raise RunStateConflictError("本批问答次数上限已达到")
+    session.add(
+        ProductQuestion(question_id=question_id, principal=principal, request_sha256=digest)
+    )
 
 
 async def spent(session: Any) -> Decimal:
@@ -36,9 +55,20 @@ async def spent(session: Any) -> Decimal:
 
 
 class BudgetSender:
-    def __init__(self, factory: Factory, config: IngestSection, principal: str, role: str):
+    def __init__(
+        self,
+        factory: Factory,
+        config: IngestSection,
+        principal: str,
+        role: str,
+        *,
+        guard: DispatchGuard | None = None,
+        step: str | None = None,
+    ):
         self.factory, self.config, self.principal, self.role = factory, config, principal, role
         self.call_ids: list[str] = []
+        self.guard = guard
+        self.step = step or role
 
     def bound(self, body: Mapping[str, Any]) -> tuple[Decimal, Decimal, Decimal]:
         c = self.config
@@ -104,6 +134,9 @@ class BudgetSender:
             call_id = uuid.uuid4()
             async with self.factory() as session:
                 await session.execute(text("SELECT pg_advisory_xact_lock(730271001)"))
+                turn_id = step = None
+                if self.guard is not None:
+                    turn_id, step = await self.guard(session, self.step)
                 if await spent(session) + reserved > self.config.indexing_total_budget:
                     raise RunStateConflictError("共同费用上限已达到，模型调用暂停")
                 session.add(
@@ -115,6 +148,8 @@ class BudgetSender:
                         request_sha256=digest(dict(body)),
                         reserved=reserved,
                         state="reserved_unknown",
+                        conversation_turn_id=turn_id,
+                        conversation_step=step,
                     )
                 )
                 await session.commit()

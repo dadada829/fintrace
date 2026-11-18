@@ -259,6 +259,8 @@ class TestCurrencyAndPeriod:
             == "HKD"
         )
         assert detect_report_currency("Hong Kong is a major financial centre") is None
+        assert detect_report_currency("本公司编制本财务报表时所采用的货币为人民币。") == "CNY"
+        assert detect_report_currency("境外子公司的记账本位币为人民币。") is None
 
     def test_currency_unknown_is_none_not_default(self):
         """不要默认为 CNY —— 那是猜（BABA 的 20-F 就是 USD 报表）。"""

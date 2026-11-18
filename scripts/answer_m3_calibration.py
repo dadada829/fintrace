@@ -20,6 +20,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "backend"), str(ROOT)]
 
+from app.answer.execution import _require_authorized_sources
 from app.api.product_budget import BudgetSender, spent
 from app.api.routers import retrieve, upload_product
 from app.api.schemas.retrieve import RetrieveRequest
@@ -141,7 +142,7 @@ async def measure(request, body, factory, registry):
     bundle = retrieve.bundle_to_model(
         await retrieve.run_evidence_retrieval(deps, body=body, deadline=deadline)
     )
-    upload_product._require_authorized_sources(bundle, set(body.allowed_doc_ids))
+    _require_authorized_sources(bundle, set(body.allowed_doc_ids))
     ranking = bundle.ranking
     if ranking is None or ranking.scoring_path != "rerank":
         raise ValueError("calibration requires an actual rerank exit")

@@ -7,7 +7,16 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import DateTime, ForeignKey, Integer, Numeric, String, UniqueConstraint, func
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Integer,
+    Numeric,
+    String,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -65,6 +74,13 @@ class ProductUpload(Base):
 
 class ProductModelCall(Base):
     __tablename__ = "product_model_calls"
+    __table_args__ = (
+        UniqueConstraint("conversation_turn_id", "conversation_step"),
+        CheckConstraint(
+            "(conversation_turn_id IS NULL) = (conversation_step IS NULL)",
+            name="conversation_call_identity",
+        ),
+    )
     call_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
     principal: Mapped[str] = mapped_column(String(128))
     role: Mapped[str] = mapped_column(String(24))
@@ -74,6 +90,10 @@ class ProductModelCall(Base):
     actual: Mapped[Decimal | None] = mapped_column(Numeric(), nullable=True)
     usage: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
     state: Mapped[str] = mapped_column(String(32))
+    conversation_turn_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("conversation_turns.turn_id")
+    )
+    conversation_step: Mapped[str | None] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

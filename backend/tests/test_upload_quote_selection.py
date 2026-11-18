@@ -104,6 +104,48 @@ def test_local_selection_can_choose_later_fragment_without_changing_sufficiency(
     assert result["sufficiency"] == "insufficient" and result["gaps"] == ["score_uncalibrated"]
 
 
+def test_disclosure_coverage_includes_only_located_same_page_narrative_context():
+    source = multiple_fragments()
+    item = source.items[0]
+    item.source_type = "narrative"
+    primary, context = item.source_fragments
+    assert context.locators[0].page_no != primary.locators[0].page_no
+    assert [x.option_id for x in coverage_quote_options(source, disclosure_only=True)] == [
+        "quote-0-0"
+    ]
+    context.locators[0].page_no = primary.locators[0].page_no
+    context.locators[0].bbox = [1, 2, 3, 4]
+    options = coverage_quote_options(source, disclosure_only=True)
+    assert [x.option_id for x in options] == ["quote-0-0", "quote-0-1"]
+    assert [x.option_id for x in coverage_quote_options(source)] == ["quote-0-0"]
+    assert render_answer(source, ["quote-0-1"])["citations"][0]["quote"] == context.quote
+    context.document_hash = "b" * 64
+    assert [x.option_id for x in coverage_quote_options(source, disclosure_only=True)] == [
+        "quote-0-0"
+    ]
+
+
+def test_disclosure_coverage_includes_table_original_page_context():
+    source = multiple_fragments()
+    item = source.items[0]
+    item.source_type = "table"
+    primary, context = item.source_fragments
+    locator = context.locators[0]
+    locator.bbox = [1, 2, 3, 4]
+    assert locator.page_no != primary.locators[0].page_no
+    assert len(coverage_quote_options(source, disclosure_only=True)) == 1
+    locator.page_no = primary.locators[0].page_no
+    locator.table_ordinal = None
+    assert [x.option_id for x in coverage_quote_options(source, disclosure_only=True)] == [
+        "quote-0-0",
+        "quote-0-1",
+    ]
+    assert render_answer(source, ["quote-0-1"])["citations"][0]["quote"] == context.quote
+    assert len(coverage_quote_options(source)) == 1
+    locator.table_ordinal = 1
+    assert len(coverage_quote_options(source, disclosure_only=True)) == 1
+
+
 async def test_model_sees_complete_later_fragment_and_render_uses_exact_same_quote(monkeypatch):
     source = multiple_hits()
     source.items[1].source_fragments[0].quote += " full original paragraph" * 200
@@ -347,6 +389,8 @@ async def test_answer_preserves_local_citations_when_model_selection_fails(monke
         yield session
 
     config = SimpleNamespace(file=ConfigFile())
+    config.file.answer_presentation.enabled = False
+    config.file.answer_synthesis.enabled = False
     request = SimpleNamespace(
         state=SimpleNamespace(product_principal="fixture", allowed_doc_ids={doc_id}),
         app=SimpleNamespace(
@@ -406,6 +450,31 @@ def test_complete_claim_accepts_source_line_breaks():
     )
     assert selection.coverage == "complete"
     assert selection.ids == ["quote-0-1"]
+
+
+@pytest.mark.parametrize(
+    ("source", "witness", "valid"),
+    [
+        ("經營活動產生的現\r\n 金流量淨額減少", "現金流量淨額減少", True),
+        ("現 金流量淨額減少", "現金流量淨額減少", False),
+        ("現\n\n金流量淨額減少", "現金流量淨額減少", False),
+        ("現\n金流量淨額減少", "現金流量淨額增加", False),
+        ("现金流量 12\n34 元", "现金流量 1234 元", False),
+    ],
+)
+def test_han_line_wrap_preserves_non_layout_content(source, witness, valid):
+    quotes = {"quote-0-0": source}
+    payload = {
+        "ids": ["quote-0-0"],
+        "complete": True,
+        "missing": [],
+        "support": [{"id": "quote-0-0", "quote": witness}],
+    }
+    if valid:
+        assert parse_quote_decision(payload, quotes).coverage == "complete"
+    else:
+        with pytest.raises(ValueError, match="支撑片段无法回查"):
+            parse_quote_decision(payload, quotes)
 
 
 @pytest.mark.parametrize("invalid", [None, "unknown_id", "duplicate", "witness", "missing"])

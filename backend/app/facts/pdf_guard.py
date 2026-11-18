@@ -45,6 +45,19 @@ def canonical_label(text: str) -> str:
     return normalized.removeprefix("其中：").removeprefix("其中:").strip()
 
 
+def pdf_label_column(table: TableData, row_idx: int) -> int:
+    """用同一行的合并格锚点读取标签，保留金额列和源格坐标。"""
+    column = table.label_column
+    row = table.grid[row_idx]
+    if table.extractor not in _PDF or column >= len(row) or row[column] is not None:
+        return column
+    for anchor in range(column - 1, -1, -1):
+        row_span, col_span = table.spans.get((row_idx, anchor), (1, 1))
+        if row_span == 1 and anchor + col_span > column and row[anchor]:
+            return anchor
+    return column
+
+
 def is_standalone_pdf_revenue(table: TableData, row_idx: int) -> bool:
     """原主表的首个完整金额行可直接写 Revenue；分部／拆分收入行不享此规则。"""
     from app.facts.authority import table_authority
@@ -125,7 +138,7 @@ def pdf_row_error(
     if not isinstance(row_idx, int) or row_idx < 0 or row_idx >= len(table.grid):
         return f"源行越界：row {row_idx} 不在表格 {len(table.grid)} 行范围内"
     row = table.grid[row_idx]
-    raw_label = label if label is not None else row[table.label_column] or ""
+    raw_label = label if label is not None else row[pdf_label_column(table, row_idx)] or ""
     label = canonical_label(raw_label)
     if (
         metric.code == "deferred_revenue_current"

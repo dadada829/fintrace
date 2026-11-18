@@ -9,6 +9,8 @@ from typing import Literal
 from app.api.schemas.retrieve import EvidenceBundleModel, SourceFragmentModel
 
 CoverageStatus = Literal["complete", "incomplete", "unavailable"]
+_HAN = r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]"
+_HAN_LINE_WRAP = re.compile(rf"(?<={_HAN})[ \t]*\r?\n[ \t]*(?={_HAN})")
 
 
 @dataclass(frozen=True)
@@ -19,9 +21,7 @@ class QuoteDecision:
     witnesses: tuple[tuple[str, str], ...] = ()
 
 
-def _matches_witness(span: str, quote: str) -> bool:
-    span = " ".join(span.split())
-    remaining = " ".join(quote.split())
+def _ordered_excerpt_match(span: str, remaining: str) -> bool:
     if span in remaining:
         return True
     # An explicit omission may separate ordered excerpts of the same fragment.
@@ -30,6 +30,17 @@ def _matches_witness(span: str, quote: str) -> bool:
         if not match:
             return False
     return True
+
+
+def _matches_witness(span: str, quote: str) -> bool:
+    if _ordered_excerpt_match(" ".join(span.split()), " ".join(quote.split())):
+        return True
+    # PDF visual wraps can split a Chinese term. Preserve literal spaces,
+    # non-Han boundaries and paragraph breaks.
+    return _ordered_excerpt_match(
+        " ".join(_HAN_LINE_WRAP.sub("", span).split()),
+        " ".join(_HAN_LINE_WRAP.sub("", quote).split()),
+    )
 
 
 def parse_quote_decision(
@@ -117,23 +128,49 @@ def quote_options(bundle: EvidenceBundleModel) -> list[QuoteOption]:
     ]
 
 
-def coverage_quote_options(bundle: EvidenceBundleModel) -> list[QuoteOption]:
-    """Send each matched source once; keep later fragments for source lookup.
+def coverage_quote_options(
+    bundle: EvidenceBundleModel, *, disclosure_only: bool = False
+) -> list[QuoteOption]:
+    """Keep matched sources first; attribution can also inspect their original PDF pages.
 
     Evidence construction puts the matched fragment first, then page/cell
     context. Full source identity preserves equal text at distinct locations.
     """
+    matches = []
+    narrative_context = []
+    table_page_context = []
+    for item_index, item in enumerate(bundle.items[:10]):
+        if not item.source_fragments:
+            continue
+        primary, *additional = item.source_fragments
+        if not primary.quote.strip() or not primary.locators:
+            continue
+        matches.append(QuoteOption(f"quote-{item_index}-0", item.evidence_id, primary))
+        if not disclosure_only or item.source_type not in {"narrative", "table"}:
+            continue
+        pages = {loc.page_no for loc in primary.locators if loc.page_no is not None}
+        for index, fragment in enumerate(additional, start=1):
+            if (
+                fragment.doc_id == primary.doc_id
+                and fragment.document_hash == primary.document_hash
+                and fragment.source_version == primary.source_version
+                and fragment.quote.strip()
+                and fragment.locators
+                and all(loc.page_no in pages and loc.bbox for loc in fragment.locators)
+            ):
+                option = QuoteOption(f"quote-{item_index}-{index}", item.evidence_id, fragment)
+                if item.source_type == "narrative":
+                    narrative_context.append(option)
+                elif all(loc.table_ordinal is None for loc in fragment.locators):
+                    table_page_context.append(option)
     options = []
     seen = set()
-    for item_index, item in enumerate(bundle.items[:10]):
-        for fragment in item.source_fragments[:1]:
-            if not fragment.quote.strip() or not fragment.locators:
-                continue
-            identity = fragment.model_dump_json()
-            if identity in seen:
-                continue
+    for option in (*matches, *narrative_context, *table_page_context):
+        fragment = option.fragment
+        identity = fragment.model_dump_json()
+        if identity not in seen:
             seen.add(identity)
-            options.append(QuoteOption(f"quote-{item_index}-0", item.evidence_id, fragment))
+            options.append(option)
     return options
 
 

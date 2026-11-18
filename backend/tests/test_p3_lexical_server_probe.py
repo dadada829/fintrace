@@ -26,12 +26,18 @@ def production_stmt():
 
 
 def test_clock_is_outside_materialized_production_topk_and_uses_strict_order():
-    sql = str(probe.server_timed_statement(production_stmt()).compile(dialect=dialect()))
+    compiled = probe.server_timed_statement(production_stmt()).compile(dialect=dialect())
+    sql = str(compiled)
     assert "server_observed_rows AS MATERIALIZED" in sql
     assert "clock_timestamp() - statement_timestamp()" in sql
     assert "LEFT OUTER JOIN LATERAL" in sql and "LIMIT" in sql
     assert "ORDER BY server_observed_rows.score DESC, server_observed_rows.chunk_id ASC" in sql
-    assert "chunks.doc_id IN" in sql and "chunks.chunk_type IN" in sql
+    doc_param = compiled.positiontup.index("docs") + 1
+    type_param = compiled.positiontup.index("types") + 1
+    assert f"chunks.doc_id = ANY(CAST(${doc_param} AS uuid[]))" in sql
+    assert f"chunks.chunk_type = ANY(CAST(${type_param} AS varchar[]))" in sql
+    assert compiled.params["docs"] == [UUID(int=1)]
+    assert compiled.params["types"] == list(probe.EvidenceSpace.NARRATIVE.chunk_types)
     assert "set_config" in sql and "restored_mode" in sql
     with pytest.raises(ValueError, match="requires_restoring"):
         probe.server_timed_statement(select(literal(1)))

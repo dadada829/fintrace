@@ -26,6 +26,7 @@ from app.answer.validation import (
     validate_draft,
     validate_verification,
 )
+from app.api.product_budget import DispatchGuard
 from app.api.product_quotes import QuoteDecision
 from app.api.schemas.retrieve import AnswerSlotModel, EvidenceBundleModel, EvidenceItemModel
 from app.config.manager import ConfigManager
@@ -258,6 +259,7 @@ async def synthesize_answer(
     deadline: float,
     deterministic_claim: dict[str, Any] | None = None,
     numeric_warnings: tuple[str, ...] = (),
+    dispatch_guard: DispatchGuard | None = None,
 ) -> dict[str, Any]:
     """冻结最终裁决；任一步拒绝都原子回退，不改变证据状态或检索健康。"""
     config = manager.file.answer_synthesis
@@ -329,13 +331,19 @@ async def synthesize_answer(
     if not registered_synthesis_model(manager):
         audit["reason_code"] = "model_billing_registration_mismatch"
         return result
-    runner = SynthesisRunner(manager, factory, principal, deadline)
+    runner = (
+        SynthesisRunner(manager, factory, principal, deadline)
+        if dispatch_guard is None
+        else SynthesisRunner(manager, factory, principal, deadline, dispatch_guard=dispatch_guard)
+    )
     try:
         if time.monotonic() >= deadline:
             raise SynthesisUnavailableError("skipped_deadline", "request_deadline")
         async with asyncio.timeout_at(deadline):
             sources = await _resolve_sources(factory, baseline["citations"], allowed)
-            context = build_grounding(bundle, decision, baseline["citations"], sources)
+            context = build_grounding(
+                bundle, decision, baseline["citations"], sources, disclosure_only=composite
+            )
             if composite:
                 limitations = dict.fromkeys(
                     (*dict(context.limitations).values(), *numeric_warnings)

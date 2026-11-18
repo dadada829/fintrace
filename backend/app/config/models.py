@@ -93,7 +93,7 @@ class StorageSection(_Section):
 class IngestSection(_Section):
     product_access_file: str | None = None
     product_access_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
-    product_models_enabled: bool = False
+    product_models_enabled: bool = True
     product_rerank_price_per_million: Decimal | None = Field(default=None, ge=0)
     product_llm_input_price_per_million: Decimal | None = Field(default=None, ge=0)
     product_llm_output_price_per_million: Decimal | None = Field(default=None, ge=0)
@@ -420,18 +420,26 @@ class PreparationSection(_Section):
         return self
 
 
+class ConversationsSection(_Section):
+    enabled: bool = True
+    retention_days: int | None = Field(default=None, ge=1, le=3650)
+    max_sessions: int = Field(default=100, ge=1, le=10000)
+    max_turns_per_session: int = Field(default=100, ge=1, le=10000)
+    max_snapshot_bytes: int = Field(default=262144, ge=1024, le=2097152)
+
+
 class AnswerPresentationSection(_Section):
     """ADR-0073 确定性回答展示。"""
 
-    enabled: bool = False
+    enabled: bool = True
 
 
 class AnswerSynthesisSection(_Section):
     """文本与联合分析独立开关；费用政策绑定实际模型和端点。"""
 
-    enabled: bool = False
-    text_evidence_enabled: bool = False
-    composite_enabled: bool = False
+    enabled: bool = True
+    text_evidence_enabled: bool = True
+    composite_enabled: bool = True
     max_output_tokens: Literal[1024] = 1024
     max_generation_calls: Literal[1] = 1
     max_verification_calls: Literal[1] = 1
@@ -466,6 +474,7 @@ class ConfigFile(BaseModel):
     acquisition: AcquisitionSection = Field(default_factory=AcquisitionSection)
     p7: P7Section = Field(default_factory=P7Section)
     preparation: PreparationSection = Field(default_factory=PreparationSection)
+    conversations: ConversationsSection = Field(default_factory=ConversationsSection)
     llm: LLMSection = Field(default_factory=LLMSection)
     embedding: EmbeddingSection = Field(default_factory=EmbeddingSection)
     rerank: RerankSection = Field(default_factory=RerankSection)

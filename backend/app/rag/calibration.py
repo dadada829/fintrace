@@ -18,7 +18,7 @@ from app.rag.evaluation import CalibrationRegistry, ScoreCalibration
 
 SHA256 = r"^[0-9a-f]{64}$"
 COVERAGE_POLICY = "selected-quote-coverage-v1"
-COMPOSITE_COVERAGE_POLICY = "composite-disclosure-coverage-v1"
+COMPOSITE_COVERAGE_POLICY = "composite-disclosure-coverage-v7"
 
 
 class CalibrationBinding(BaseModel):
@@ -33,7 +33,16 @@ class CalibrationBinding(BaseModel):
     embedding_dim: int = Field(gt=0)
     embedding_provider: str = Field(min_length=1)
     rerank_provider: str = Field(min_length=1)
-    coverage_policy: Literal["selected-quote-coverage-v1", "composite-disclosure-coverage-v1"]
+    coverage_policy: Literal[
+        "selected-quote-coverage-v1",
+        "composite-disclosure-coverage-v1",
+        "composite-disclosure-coverage-v2",
+        "composite-disclosure-coverage-v3",
+        "composite-disclosure-coverage-v4",
+        "composite-disclosure-coverage-v5",
+        "composite-disclosure-coverage-v6",
+        "composite-disclosure-coverage-v7",
+    ]
     coverage_model: str = Field(min_length=1)
     coverage_provider: str = Field(min_length=1)
     rrf_k: int = Field(gt=0)
@@ -149,6 +158,8 @@ def pipeline_digest() -> str:
         *sorted((app / "rag").glob("*.py")),
         app / "api/routers/retrieve.py",
         app / "api/routers/upload_product.py",
+        *sorted((app / "answer").glob("*.py")),
+        app / "api/product_budget.py",
         app / "api/product_quotes.py",
         app / "api/schemas/retrieve.py",
         app / "embed/client.py",

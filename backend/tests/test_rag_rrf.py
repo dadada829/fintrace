@@ -12,6 +12,7 @@ import pytest
 
 from app.rag.rrf import (
     ALL_CHANNELS,
+    DISCLOSURE_NARRATIVE,
     NARRATIVE_LEXICAL,
     NARRATIVE_VECTOR,
     RRF_K,
@@ -93,6 +94,20 @@ class TestRrfMath:
 
 
 class TestTruncation:
+    def test_disclosure_candidate_keeps_one_rerank_slot(self) -> None:
+        result = fuse_channels(
+            {
+                NARRATIVE_LEXICAL: [_cand(_A, 0.9, NARRATIVE_LEXICAL)],
+                NARRATIVE_VECTOR: [_cand(_A, 0.2, NARRATIVE_VECTOR)],
+                DISCLOSURE_NARRATIVE: [_cand(_B, 0.5, DISCLOSURE_NARRATIVE)],
+            },
+            top_n=1,
+        )
+        assert [candidate.chunk_id for candidate in result.candidates] == [_B]
+        assert result.candidates[0].channel_ranks == {DISCLOSURE_NARRATIVE: 1}
+        assert result.total_before_truncation == 2
+        assert result.truncated == 1
+
     def test_top_n_truncation_is_observable(self) -> None:
         candidates = [
             _cand(uuid.UUID(int=i), 1.0 - i / 1000, NARRATIVE_LEXICAL) for i in range(1, 6)

@@ -1,7 +1,7 @@
 # ADR-0073：统一智能问答——确定性回答与证据约束生成
 
 - 日期：2026-11-10（Asia/Shanghai）。
-- 状态：按修订版 2 实施。M1 真实表格回退及 M2、M3 冻结候选验收通过。生产发布由 M4 验证，相关开关默认关闭。
+- 状态：按修订版 2 实施。M1 真实表格回退及 M2、M3 冻结候选验收通过。生产发布由 M4 验证。本文记录当时的默认关闭策略，当前仓库默认开关见 [ADR-0077 PR-4](0077-conversation-memory-v1.md#73-验收矩阵)。
 - M4：M1 范围的隔离发布演练经关停修复补验通过；两次进程启动及三家发行人的真实配置刷新回滚通过，完整请求延迟与零费用证据按影响分析复用。用户限定本次仅隔离演练，生产继续关闭。见 [M4 验收](../implementation/2026-11-16-adr0073-m4-m1-release.md)。
 - 关联阶段：P2 数值与计算、P3 检索与证据裁决、P5 报告写作机制复用、P7 展示、P8 评测证据。
 - 约束来源：[ADR-0011](0011-deterministic-core-llm-shell.md)、[ADR-0029](0029-p3-evidence-bundle-contract.md)、[ADR-0049](0049-p3-quoted-support-verification.md)、[ADR-0052](0052-p3-basic-rag-delivery-scope.md)、[ADR-0055](0055-p5-deterministic-diligence-foundation.md)、[ADR-0027](0027-stage-acceptance-evidence-contract.md)。[ADR-0067](0067-unified-evaluation-and-release-evidence.md)仍为提议，可预留证据适配，不将其实现作为本方案的工程前置。

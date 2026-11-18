@@ -305,9 +305,9 @@ async def test_semantic_rejection_does_not_publish_either_claim(monkeypatch):
     assert all(not entry["claim_ids"] for entry in result["analysis"]["requirements"])
 
 
-async def test_composite_opt_in_is_separate_and_default_off(monkeypatch):
+async def test_composite_can_be_disabled_independently_of_text_generation(monkeypatch):
     case = _case_request(monkeypatch)
-    assert AnswerSynthesisSection().composite_enabled is False
+    assert AnswerSynthesisSection().composite_enabled is True
     case.manager.file.answer_synthesis.composite_enabled = False
     case.manager.file.answer_synthesis.text_evidence_enabled = True
     with pytest.raises(ValidationError, match="尚未启用"):

@@ -54,6 +54,32 @@ def test_intact_pdf_row_passes_with_source_cell():
     assert result.candidates[0].source_cell == (1, 1)
 
 
+@pytest.mark.parametrize("has_span", [True, False])
+def test_merged_pdf_label_uses_same_row_anchor_and_keeps_amount_cells(has_span):
+    table = TableData(
+        grid=[
+            ["", "项目", "2024年度", "2023年度"],
+            ["经营活动产生的现金流量净额", None, "100", "90"],
+        ],
+        spans={(1, 0): (1, 2)} if has_span else {},
+        label_column=1,
+        title="合并现金流量表",
+        extractor=Extractor.PDF_LINES,
+        statement_kind=StatementKind.CASH_FLOW,
+        quality=ExtractQuality(numeric_ratio=0.3),
+        header_rows=1,
+        unit="千",
+        scale=1000,
+        currency="CNY",
+    )
+
+    result = extract_table(table, scope=Scope.CONSOLIDATED)
+
+    expected = {(1, 2), (1, 3)} if has_span else set()
+    assert {fact.source_cell for fact in result.candidates} == expected
+    assert all(fact.metric_code == "cfo_operating" for fact in result.candidates)
+
+
 def test_qualified_prefix_match_is_not_proof_of_pdf_label_integrity():
     result = extract_table(pdf_table("Total assets cut fragment"))
     assert not result.candidates
